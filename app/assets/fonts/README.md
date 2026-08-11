@@ -30,6 +30,19 @@ body copy — just less gothic.
 ### Where it is used
 
 Display only: the wordmark, page titles, `h1`–`h3`. Blackletter at paragraph
-sizes is genuinely hard to read, so body copy stays on the sans stack. If you
+sizes is genuinely hard to read, so body copy runs on a second face. If you
 swap the face, change `--font-display` in `app/assets/tailwind/application.css`
 and nothing else.
+
+## Domine (body)
+
+There is no sans-serif anywhere in this design. Body copy uses Domine — the
+serif hackclub/rpg uses — pulled from Google Fonts by the `@import` at the top
+of `app/assets/tailwind/application.css`, falling back through Iowan Old Style
+→ Charter → Palatino → Georgia. Every step of that stack is a serif, so an
+offline or blocked font request degrades to another serif rather than to a
+system sans.
+
+`--font-sans` is deliberately redefined to the same serif stack. Tailwind ships
+a sans-serif default for it, and leaving that in place would mean a single
+stray `font-sans` utility could quietly reintroduce one.

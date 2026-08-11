@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
 module Ui
-  # The masthead, shared by both layouts. `links` is a plain array so the
-  # admin layout can pass a different set without a second component.
+  # The signpost: the left sidebar, shared by both layouts. `links` is a plain
+  # array so the admin layout can pass a different set without a second
+  # component.
+  #
+  # Modelled on hackclub/rpg's Signpost — each destination is a timber plate
+  # hanging between two posts, rather than a row of tabs.
   class NavComponent < BaseComponent
     Link = Data.define(:label, :href, :active)
 
@@ -16,9 +20,17 @@ module Ui
 
     attr_reader :current_user, :links, :badge
 
-    def link_classes(active)
-      base = "rounded-md px-3 py-1.5 text-sm transition-colors"
-      active ? "#{base} bg-brass-700/25 text-brass-400" : "#{base} text-parchment-300 hover:text-brass-400"
+    # The plate itself. Active reads as lit; the rest sit in shadow until
+    # hovered.
+    def plate_classes(active)
+      base = "sign-plate group flex items-center justify-between gap-2 px-3 py-2.5 " \
+             "text-sm uppercase tracking-[0.14em] transition-colors duration-200"
+
+      if active
+        "#{base} border-brass-600 bg-timber-600 text-brass-400"
+      else
+        "#{base} text-parchment-300 hover:bg-timber-600 hover:text-brass-400"
+      end
     end
   end
 end

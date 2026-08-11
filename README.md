@@ -119,8 +119,12 @@ Titles use **GreenGoth**, a blackletter display face
 free for commercial use, which permits self-hosting). **The font file is not
 committed** — see [`app/assets/fonts/README.md`](app/assets/fonts/README.md)
 for the one-step install. Without it the app renders fine on a serif fallback
-stack; only the gothic flavour is missing. Body copy stays on a sans stack,
-because blackletter at paragraph sizes is unreadable.
+stack; only the gothic flavour is missing.
+
+Body copy is **Domine**, a serif, because blackletter at paragraph sizes is
+unreadable. There is no sans-serif anywhere in the design — `--font-sans` and
+`--default-font-family` are both redefined to the serif stack so that neither a
+stray `font-sans` utility nor Tailwind's preflight can reintroduce one.
 
 ---
 

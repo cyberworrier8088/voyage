@@ -14,17 +14,24 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="antialiased">
+  <%# Signpost on the left, everything else to its right. The sidebar is
+      sticky and full-height from lg up, and stacks above the content below
+      that — there is no off-canvas drawer to get out of sync. %>
+  <body class="antialiased lg:flex lg:items-start">
     <%= render Ui::NavComponent.new(current_user: current_user, links: main_nav_links) %>
 
-    <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <%= render Ui::FlashComponent.new(flash) %>
-      <%= yield %>
-    </main>
+    <%# min-h-dvh + mt-auto: the column always fills the viewport, so a short
+        page never leaves a bare strip beside the full-height signpost. %>
+    <div class="vignette flex min-h-dvh min-w-0 flex-1 flex-col">
+      <main class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-8">
+        <%= render Ui::FlashComponent.new(flash) %>
+        <%= yield %>
+      </main>
 
-    <footer class="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-      <div class="rule-fade mb-4"></div>
-      <p class="text-xs text-parchment-500"><%= Keep::NAME %> — <%= Keep::TAGLINE %></p>
-    </footer>
+      <footer class="mx-auto mt-auto w-full max-w-5xl px-4 pb-10 sm:px-8">
+        <div class="rule-fade mb-4"></div>
+        <p class="text-xs text-parchment-500"><%= Keep::NAME %> — <%= Keep::TAGLINE %></p>
+      </footer>
+    </div>
   </body>
 </html>

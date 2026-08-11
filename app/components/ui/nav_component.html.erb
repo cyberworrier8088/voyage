@@ -1,30 +1,54 @@
-<header class="sticky top-0 z-30 border-b border-brass-600/25 bg-night-950/85 backdrop-blur-md">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
-    <%= link_to root_path, class: "flex items-center gap-2.5 shrink-0" do %>
-      <span class="text-lg text-brass-500" aria-hidden="true">⚜</span>
-      <span class="text-gilded font-display text-xl leading-none"><%= Keep::NAME %></span>
-    <% end %>
+<aside class="flex shrink-0 flex-col gap-5 border-b border-brass-700/30 bg-night-900/60 px-4 py-6
+              lg:sticky lg:top-0 lg:h-dvh lg:w-72 lg:border-r lg:border-b-0 lg:overflow-y-auto">
+  <%= link_to root_path, class: "block text-center link-wavy" do %>
+    <span class="block text-2xl text-brass-500" aria-hidden="true">⚜</span>
+    <span class="text-gilded block font-display text-3xl leading-tight"><%= Keep::NAME %></span>
+  <% end %>
 
-    <% if badge.present? %>
+  <% if badge.present? %>
+    <div class="text-center">
       <%= render Ui::BadgeComponent.new(badge, tone: :arcane) %>
-    <% end %>
-
-    <nav class="flex items-center gap-1" aria-label="Main">
-      <% links.each do |link| %>
-        <%= link_to link.label, link.href, class: link_classes(link.active) %>
-      <% end %>
-    </nav>
-
-    <div class="ml-auto flex items-center gap-2">
-      <% if current_user %>
-        <span class="hidden text-sm text-parchment-500 sm:inline"><%= current_user.display_name %></span>
-        <% if current_user.admin? %>
-          <%= render Ui::BadgeComponent.new("Admin", tone: :brass) %>
-        <% end %>
-        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: sign_out_path, method: :delete) do %>
-          Sign out
-        <% end %>
-      <% end %>
     </div>
-  </div>
-</header>
+  <% end %>
+
+  <div class="rule-fade"></div>
+
+  <nav aria-label="Main">
+    <% links.each do |link| %>
+      <%# Two posts the plate hangs from, exactly as rpg draws a signpost. %>
+      <div class="flex justify-between px-2" aria-hidden="true">
+        <div class="h-4 border-l-2 border-timber-900"></div>
+        <div class="h-4 border-r-2 border-timber-900"></div>
+      </div>
+      <%= link_to link.href, class: plate_classes(link.active),
+            aria: { current: link.active ? "page" : nil } do %>
+        <span aria-hidden="true">•</span>
+        <span class="min-w-0 truncate"><%= link.label %></span>
+        <span aria-hidden="true">•</span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <% if current_user %>
+    <div class="mt-auto space-y-3 pt-6">
+      <div class="rule-fade"></div>
+      <div class="surface-sunken vignette-sm px-3 py-2.5">
+        <p class="truncate text-sm text-parchment-100"><%= current_user.display_name %></p>
+        <p class="truncate text-xs text-parchment-500"><%= current_user.email.presence || "no email" %></p>
+        <% if current_user.admin? %>
+          <div class="mt-2"><%= render Ui::BadgeComponent.new("Admin", tone: :brass) %></div>
+        <% end %>
+      </div>
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: sign_out_path,
+            method: :delete, label: "Sign out", full_width: true) %>
+    </div>
+  <% else %>
+    <%# Signed out, the signpost points at exactly one place. %>
+    <div class="mt-auto space-y-3 pt-6">
+      <div class="rule-fade"></div>
+      <%= render Ui::ButtonComponent.new(:primary, size: :sm, full_width: true,
+            href: auth_request_path(provider: "hack_club"), method: :post,
+            label: "⚜ Enter") %>
+    </div>
+  <% end %>
+</aside>
