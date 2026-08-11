@@ -42,13 +42,5 @@
       <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: sign_out_path,
             method: :delete, label: "Sign out", full_width: true) %>
     </div>
-  <% else %>
-    <%# Signed out, the signpost points at exactly one place. %>
-    <div class="mt-auto space-y-3 pt-6">
-      <div class="rule-fade"></div>
-      <%= render Ui::ButtonComponent.new(:primary, size: :sm, full_width: true,
-            href: auth_request_path(provider: "hack_club"), method: :post,
-            label: "⚜ Enter") %>
-    </div>
   <% end %>
 </aside>

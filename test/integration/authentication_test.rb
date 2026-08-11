@@ -10,6 +10,19 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: /#{Keep::NAME}/
   end
 
+  test "the home page has no sidebar" do
+    get root_path
+
+    assert_select "aside", count: 0
+  end
+
+  test "every signed-in page does have the sidebar" do
+    sign_in_as(create_user)
+    get projects_path
+
+    assert_select "aside nav[aria-label=?]", "Main"
+  end
+
   test "signing in creates a user and lands on their submissions" do
     OmniAuth.config.mock_auth[:hack_club] = hack_club_auth_hash(
       uid: "ident!newcomer", email: "new@example.com", name: "Newcomer", slack_id: "U9"

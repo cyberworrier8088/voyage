@@ -5,9 +5,13 @@ class ApplicationController < ActionController::Base
 
   before_action :require_authentication!
 
-  helper_method :current_user, :signed_in?, :admin?, :settings, :submissions_locked?
+  helper_method :current_user, :signed_in?, :admin?, :settings, :submissions_locked?, :sidebar?
 
   private
+
+  # Every page hangs off the signpost except the front gate, which is a
+  # standalone landing page. Controllers opt out by overriding this.
+  def sidebar? = true
 
   def current_user
     return @current_user if defined?(@current_user)

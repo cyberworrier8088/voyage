@@ -18,7 +18,9 @@
       sticky and full-height from lg up, and stacks above the content below
       that — there is no off-canvas drawer to get out of sync. %>
   <body class="antialiased lg:flex lg:items-start">
-    <%= render Ui::NavComponent.new(current_user: current_user, links: main_nav_links) %>
+    <% if sidebar? %>
+      <%= render Ui::NavComponent.new(current_user: current_user, links: main_nav_links) %>
+    <% end %>
 
     <%# min-h-dvh + mt-auto: the column always fills the viewport, so a short
         page never leaves a bare strip beside the full-height signpost. %>

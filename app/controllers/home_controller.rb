@@ -8,4 +8,10 @@ class HomeController < ApplicationController
   def show
     redirect_to projects_path if signed_in?
   end
+
+  private
+
+  # The front gate is a full-bleed landing page. Its only destination is the
+  # sign-in button in the hero, so a signpost here would point at nothing.
+  def sidebar? = false
 end
