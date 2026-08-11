@@ -10,11 +10,13 @@ module Ui
   # Input styling lives here and only here, so every text box, date picker and
   # checkbox in the app changes together.
   class FieldComponent < BaseComponent
+    # Square, thick-edged and sunk into the page — a slot you drop something
+    # into rather than a rounded web input.
     INPUT_CLASSES = <<~CLASSES.squish
-      block w-full rounded-lg border border-night-400/60 bg-night-950/70 px-3 py-2
+      block w-full border-2 border-night-400/60 bg-night-950/70 px-3 py-2
       text-sm text-parchment-100 placeholder:text-parchment-500/60
+      shadow-[inset_2px_2px_0_0_rgb(0_0_0/0.6)]
       transition-colors focus:border-brass-500 focus:outline-none
-      focus:ring-2 focus:ring-brass-500/30
     CLASSES
 
     ERROR_CLASSES = "border-ember-500 focus:border-ember-500 focus:ring-ember-500/30"
@@ -52,7 +54,7 @@ module Ui
     end
 
     def checkbox_classes
-      "h-4 w-4 rounded border-night-400 bg-night-950 text-brass-500 " \
+      "h-4 w-4 rounded-none border-2 border-night-400 bg-night-950 text-brass-500 " \
       "focus:ring-2 focus:ring-brass-500/40 focus:ring-offset-0 cursor-pointer"
     end
 

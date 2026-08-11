@@ -27,13 +27,13 @@
 
   <%= render Ui::PanelComponent.new(title: "Screenshot") do %>
     <% if @project.screenshot_viewable? %>
-      <div class="mb-4 overflow-hidden rounded-lg border border-night-400/50">
+      <div class="mb-4 overflow-hidden border-2 border-night-400/50">
         <%= image_tag @project.screenshot, alt: "Current screenshot", class: "max-h-64 w-full object-cover" %>
       </div>
     <% end %>
     <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field,
           label: "Replace image", accept: Project::SCREENSHOT_TYPES.join(","),
-          class: "file:mr-3 file:rounded-md file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
+          class: "file:mr-3 file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
                  "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
   <% end %>
 

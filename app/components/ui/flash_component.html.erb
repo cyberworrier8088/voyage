@@ -1,7 +1,7 @@
 <div class="mb-6 space-y-2" role="status" aria-live="polite">
   <% messages.each do |key, message| %>
     <% tone = tone_for(key) %>
-    <div class="flex items-start gap-3 rounded-lg border px-4 py-3 text-sm <%= tone[:classes] %>">
+    <div class="flex items-start gap-3 border-2 px-4 py-3 text-sm shadow-[3px_3px_0_0_var(--color-night-950)] <%= tone[:classes] %>">
       <span class="mt-px text-base leading-none" aria-hidden="true"><%= tone[:icon] %></span>
       <span><%= message %></span>
     </div>

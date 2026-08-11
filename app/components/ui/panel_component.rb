@@ -13,11 +13,11 @@ module Ui
     renders_one :footer
 
     TONES = {
-      default: "surface-panel",
-      sunken: "surface-sunken",
+      default: "plate rivets",
+      sunken: "plate plate-sunken",
       # For the "submissions are locked" and error states.
-      warning: "surface-panel border-ember-500/45 bg-ember-700/10",
-      success: "surface-panel border-verdant-500/45 bg-verdant-700/10"
+      warning: "plate plate-warning rivets",
+      success: "plate plate-success rivets"
     }.freeze
 
     def initialize(title: nil, subtitle: nil, tone: :default, padded: true, **options)

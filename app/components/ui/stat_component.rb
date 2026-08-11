@@ -12,7 +12,7 @@ module Ui
     end
 
     def call
-      tag.div(**merge_attrs("surface-panel px-5 py-4", @options)) do
+      tag.div(**merge_attrs("plate rivets px-5 py-4", @options)) do
         safe_join([
           tag.p(@label, class: "text-xs font-semibold uppercase tracking-[0.16em] text-parchment-500"),
           tag.p(@value, class: "mt-2 font-display text-3xl leading-none #{value_color}"),

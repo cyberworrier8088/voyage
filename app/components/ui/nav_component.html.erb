@@ -32,7 +32,7 @@
   <% if current_user %>
     <div class="mt-auto space-y-3 pt-6">
       <div class="rule-fade"></div>
-      <div class="surface-sunken vignette-sm px-3 py-2.5">
+      <div class="plate plate-sunken px-3 py-2.5">
         <p class="truncate text-sm text-parchment-100"><%= current_user.display_name %></p>
         <p class="truncate text-xs text-parchment-500"><%= current_user.email.presence || "no email" %></p>
         <% if current_user.admin? %>

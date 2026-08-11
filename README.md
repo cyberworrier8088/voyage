@@ -95,8 +95,17 @@ set for.
 Everything visual lives in two places:
 
 - **`app/assets/tailwind/application.css`** — the whole palette, type stack,
-  shadows and radii as `@theme` tokens, plus a few named surface utilities
-  (`surface-panel`, `rule-fade`, `text-gilded`). No view hardcodes a hex value.
+  shadows and radii as `@theme` tokens, plus the gamified chrome the whole kit
+  is built from — `plate` (a chamfered panel, with `rivets`, `plate-sunken`,
+  `plate-warning`, `plate-success` and `plate-strip`), `banner` /
+  `banner-quiet` (nameplates), `btn-key` (a button you can press), `chip`,
+  `rule-fade` and `text-gilded`. No view hardcodes a hex value.
+
+  The chamfer is a `clip-path`, which cuts through a normal CSS `border` and
+  leaves the diagonals bare — so a plate paints its edge as its own background
+  and lays the fill on a pseudo-element inset by the edge width. Same reason
+  depth comes from `filter: drop-shadow` rather than `box-shadow`: a shadow
+  would be clipped away with the corners.
 - **`app/components/ui/`** — the component set: `ButtonComponent`,
   `PanelComponent`, `FieldComponent`, `BadgeComponent`, `FlashComponent`,
   `EmptyStateComponent`, `PageHeaderComponent`, `StatComponent`,

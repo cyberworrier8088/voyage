@@ -21,10 +21,10 @@
     <% if any? || orphaned.any? %>
       <div class="surface-sunken max-h-72 space-y-1 overflow-y-auto p-2">
         <% available.each do |ht| %>
-          <label class="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-night-700/50">
+          <label class="flex cursor-pointer items-center gap-3 px-2 py-2 transition-colors hover:bg-night-700/50">
             <%= check_box_tag HackatimePickerComponent::FIELD_NAME, ht.name, checked?(ht.name),
                   id: "ht_#{ht.name.parameterize}",
-                  class: "h-4 w-4 shrink-0 rounded border-night-400 bg-night-950 text-brass-500 focus:ring-2 focus:ring-brass-500/40" %>
+                  class: "h-4 w-4 shrink-0 rounded-none border-2 border-night-400 bg-night-950 text-brass-500 focus:ring-2 focus:ring-brass-500/40" %>
             <span class="min-w-0 flex-1 truncate text-sm text-parchment-100"><%= ht.name %></span>
             <%= render Ui::BadgeComponent.new("#{ht.hours}h",
                   tone: ht.total_seconds.positive? ? :verdant : :neutral) %>
@@ -32,10 +32,10 @@
         <% end %>
 
         <% orphaned.each do |name| %>
-          <label class="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 hover:bg-night-700/50">
+          <label class="flex cursor-pointer items-center gap-3 px-2 py-2 hover:bg-night-700/50">
             <%= check_box_tag HackatimePickerComponent::FIELD_NAME, name, true,
                   id: "ht_orphan_#{name.parameterize}",
-                  class: "h-4 w-4 shrink-0 rounded border-night-400 bg-night-950 text-brass-500 focus:ring-2 focus:ring-brass-500/40" %>
+                  class: "h-4 w-4 shrink-0 rounded-none border-2 border-night-400 bg-night-950 text-brass-500 focus:ring-2 focus:ring-brass-500/40" %>
             <span class="min-w-0 flex-1 truncate text-sm text-parchment-300"><%= name %></span>
             <%= render Ui::BadgeComponent.new("not found", tone: :ember) %>
           </label>

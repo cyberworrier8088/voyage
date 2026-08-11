@@ -3,10 +3,15 @@
     <header class="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
       <div class="min-w-0">
         <% if title.present? %>
-          <h2 class="font-display text-xl text-brass-400 leading-tight"><%= title %></h2>
+          <%# The plaque is the heading. The dash is the tally mark Last Meadow
+              stamps on the left of its nameplates. %>
+          <h2 class="banner-quiet max-w-full font-display text-xl leading-tight">
+            <span class="text-brass-600" aria-hidden="true">—</span>
+            <span class="min-w-0 truncate"><%= title %></span>
+          </h2>
         <% end %>
         <% if subtitle.present? %>
-          <p class="mt-1 text-sm text-parchment-500"><%= subtitle %></p>
+          <p class="mt-2 text-sm text-parchment-500"><%= subtitle %></p>
         <% end %>
       </div>
       <% if actions? %>
@@ -19,7 +24,6 @@
   <div class="<%= body_classes %>"><%= content %></div>
 
   <% if footer? %>
-    <div class="rule-fade"></div>
-    <div class="px-5 py-4 sm:px-6 bg-night-950/40"><%= footer %></div>
+    <div class="plate-strip px-5 py-4 sm:px-6"><%= footer %></div>
   <% end %>
 <% end %>
