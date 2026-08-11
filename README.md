@@ -1,0 +1,146 @@
+# The Keep
+
+A You Ship, We Ship submission platform for Hack Club, in the shape the
+existing YSWS programs use: participants sign in with Hack Club Auth, connect
+Hackatime, and submit projects backed by logged hours; admins review everyone,
+control the counting window, and open or close the round.
+
+Rails 8.1 · SQLite · Tailwind CSS v4 · ViewComponent.
+
+See [RESEARCH.md](RESEARCH.md) for what a YSWS program is and for every
+integration contract this code is written against — endpoints, scopes, claims,
+and the one thing that could not be verified from the public docs.
+
+---
+
+## Getting it running
+
+```bash
+bundle install
+cp .env.example .env      # then fill it in — see below
+bin/rails db:prepare
+bin/rails db:seed         # optional demo data
+bin/dev                   # http://localhost:3000
+```
+
+### Filling in `.env`
+
+| Variable | Where it comes from |
+|---|---|
+| `HACKCLUB_CLIENT_ID` / `_SECRET` | <https://auth.hackclub.com/developer_apps> — redirect URI `{APP_URL}/auth/hack_club/callback` |
+| `HACKATIME_CLIENT_ID` / `_SECRET` | <https://hackatime.hackclub.com/oauth/applications> — mark it **confidential**, redirect URI `{APP_URL}/auth/hackatime/callback` |
+| `HACKCLUB_AUTH_URL` | Defaults to the staging instance outside production. Set to `https://auth.hackclub.com` for the real thing. |
+| `BOOTSTRAP_ADMIN_EMAILS` | Comma-separated. These become admins on first sign-in. |
+
+`.env` is gitignored. Active Record encryption keys live in Rails encrypted
+credentials — keep `config/master.key` safe and out of the repo.
+
+### Making yourself the first admin
+
+There is a chicken-and-egg problem: promoting an admin requires the admin
+panel, which requires being an admin. Put your email in
+`BOOTSTRAP_ADMIN_EMAILS` before your first sign-in. After that, admins promote
+each other from the panel. The last remaining admin cannot demote themselves.
+
+---
+
+## How it fits together
+
+```
+User ──< Project ──< HackatimeLink
+                        (a named Hackatime project + cached seconds)
+Setting  (singleton: submission lock + program-wide start date)
+```
+
+- **Identity** is the OIDC `sub` claim from Hack Club Auth, not email — email
+  can change. Slack ID, verification status and YSWS eligibility come from
+  Hack Club's custom scopes and may be refused for community apps, in which
+  case those fields stay null and nothing breaks.
+- **Hackatime** is a separate, optional OAuth handshake layered on an existing
+  session. It never creates or identifies a user.
+- **Counted time** is cached on `HackatimeLink`, refreshed by
+  `Hackatime::Refresher`, and never fetched during a page render — a slow
+  Hackatime cannot take a page down.
+
+### The counting window
+
+Only Hackatime time logged on or after a start date counts. That date is
+**admin-controlled**:
+
+1. `Setting#default_hackatime_start_on` — the program-wide default.
+2. `User#hackatime_start_on` — a per-user override, editable on the user's
+   admin page. Blank falls back to the default.
+
+Participants cannot set it. `User#counting_start_on` resolves the two.
+
+> The one unverified contract in this app is whether Hackatime's projects
+> endpoint honours `start_date`. `Hackatime::Client#windowed` cross-checks the
+> per-project sum against the `/hours` endpoint (which definitely does) and
+> flags a mismatch instead of hiding it. Read RESEARCH.md §3 before treating
+> these numbers as a payout figure.
+
+### The submission lock
+
+`Setting#submissions_locked` blocks participants from creating, editing or
+withdrawing submissions. It is enforced in `Project#submissions_must_be_unlocked`
+— **a model validation, not a controller check** — so console work and any
+future API endpoint are covered too. Admins bypass it explicitly via
+`bypass_submission_lock`, which is single-use and clears after the save it was
+set for.
+
+---
+
+## The design system
+
+Everything visual lives in two places:
+
+- **`app/assets/tailwind/application.css`** — the whole palette, type stack,
+  shadows and radii as `@theme` tokens, plus a few named surface utilities
+  (`surface-panel`, `rule-fade`, `text-gilded`). No view hardcodes a hex value.
+- **`app/components/ui/`** — the component set: `ButtonComponent`,
+  `PanelComponent`, `FieldComponent`, `BadgeComponent`, `FlashComponent`,
+  `EmptyStateComponent`, `PageHeaderComponent`, `StatComponent`,
+  `NavComponent`, `DefinitionListComponent`.
+
+A redesign is an edit to the token block and, at most, the component classes.
+Views compose components; they do not style.
+
+Two domain components — `ProjectCardComponent` and `HackatimePickerComponent` —
+sit alongside them so the participant and admin views render submissions
+identically.
+
+Program naming (`The Keep`, tagline, pitch) is in
+`config/initializers/branding.rb`.
+
+### Fonts
+
+Titles use **GreenGoth**, a blackletter display face
+([Fontesk](https://fontesk.com/greengoth-font/), by Dimitri Antonov, listed
+free for commercial use, which permits self-hosting). **The font file is not
+committed** — see [`app/assets/fonts/README.md`](app/assets/fonts/README.md)
+for the one-step install. Without it the app renders fine on a serif fallback
+stack; only the gothic flavour is missing. Body copy stays on a sans stack,
+because blackletter at paragraph sizes is unreadable.
+
+---
+
+## Tests
+
+```bash
+bin/rails test          # models, services, integration
+bin/rails test:system   # real browser walkthrough, writes tmp/screenshots/
+bin/rails zeitwerk:check
+bundle exec rubocop
+bundle exec brakeman
+```
+
+No test touches the network — WebMock blocks it and OmniAuth runs in test mode.
+
+The suite deliberately covers the things that would be expensive to get wrong:
+admin authorization on **every** admin route (enumerated, so a new route that
+forgets `Admin::BaseController` fails), screenshot content-type rejection, the
+submission lock on create *and* update, the start-date window reaching the
+Hackatime request, and sign-in creating then re-finding the same user.
+
+`test/system/walkthrough_test.rb` renders every page in headless Firefox and
+saves screenshots — proof the app paints, not just that the ERB parsed.

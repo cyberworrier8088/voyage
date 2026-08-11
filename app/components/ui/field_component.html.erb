@@ -1,0 +1,24 @@
+<% if checkbox? %>
+  <div class="flex items-start gap-3">
+    <div class="mt-0.5"><%= input %></div>
+    <div class="min-w-0">
+      <%= form.label name, label_text, class: "block cursor-pointer text-sm font-medium text-parchment-100" %>
+      <% if hint.present? %>
+        <p class="mt-0.5 text-xs text-parchment-500"><%= hint %></p>
+      <% end %>
+    </div>
+  </div>
+<% else %>
+  <div>
+    <%= form.label name, label_text,
+          class: "mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-parchment-500" %>
+    <%= input %>
+    <% if hint.present? %>
+      <p class="mt-1.5 text-xs text-parchment-500"><%= hint %></p>
+    <% end %>
+  </div>
+<% end %>
+
+<% if errors? %>
+  <p id="<%= error_id %>" class="mt-1.5 text-xs text-ember-300"><%= errors.to_sentence.upcase_first %></p>
+<% end %>

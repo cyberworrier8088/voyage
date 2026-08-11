@@ -1,0 +1,81 @@
+<% content_for :title, "Overview" %>
+
+<%= render Ui::PageHeaderComponent.new(
+      eyebrow: "Admin", title: "The Court",
+      description: "Everyone in the hall, everything they have shipped.") %>
+
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <%= render Ui::StatComponent.new(label: "Users", value: @user_count,
+        hint: "#{@admin_count} #{'admin'.pluralize(@admin_count)}") %>
+  <%= render Ui::StatComponent.new(label: "Submissions", value: @project_count, tone: :arcane) %>
+  <%= render Ui::StatComponent.new(label: "Hackatime linked", value: @connected_count,
+        hint: "of #{@user_count} users", tone: :verdant) %>
+  <%= render Ui::StatComponent.new(label: "Counted hours", value: hours(@counted_seconds),
+        hint: "cached — refresh per submission") %>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-2">
+  <%= render Ui::PanelComponent.new(
+        title: "Submission gate",
+        subtitle: submissions_locked? ? "Locked — participants cannot create or edit." : "Open.",
+        tone: submissions_locked? ? :warning : :success) do %>
+
+    <% if submissions_locked? %>
+      <p class="mb-4 text-sm text-parchment-300">
+        Participants currently see: <em class="text-ember-300"><%= settings.default_locked_message %></em>
+      </p>
+      <%= render Ui::ButtonComponent.new(:primary, href: unlock_admin_settings_path, method: :post) do %>
+        Unlock submissions
+      <% end %>
+    <% else %>
+      <%= form_with url: lock_admin_settings_path, method: :post, class: "space-y-4" do %>
+        <div>
+          <%= label_tag :locked_message, "Message shown while locked (optional)",
+                class: "mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-parchment-500" %>
+          <%= text_field_tag :locked_message, nil,
+                placeholder: "The gates are sealed until the next round.",
+                class: Ui::FieldComponent::INPUT_CLASSES %>
+        </div>
+        <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Lock submissions") %>
+      <% end %>
+    <% end %>
+
+    <p class="mt-4 text-xs text-parchment-500">
+      Locking blocks participants at the model layer, not just in the UI. Admins can still edit.
+    </p>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(
+        title: "Counting window",
+        subtitle: "Program-wide default start date for Hackatime time.") do %>
+    <%= form_with model: settings, url: admin_settings_path, method: :patch,
+          scope: :setting, class: "space-y-4" do |f| %>
+      <%= render Ui::FieldComponent.new(form: f, name: :default_hackatime_start_on, as: :date_field,
+            label: "Default start date",
+            hint: "Applies to every user without their own override. Blank means all time counts.") %>
+      <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Save") %>
+    <% end %>
+
+    <p class="mt-4 text-xs text-parchment-500">
+      Override it for one person from their user page.
+    </p>
+  <% end %>
+</div>
+
+<%= render Ui::PanelComponent.new(title: "Latest submissions", class: "mt-6",
+      padded: @recent_projects.empty?) do |panel| %>
+  <% panel.with_action do %>
+    <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: admin_projects_path, label: "See all") %>
+  <% end %>
+
+  <% if @recent_projects.any? %>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <% @recent_projects.each do |project| %>
+        <%= render ProjectCardComponent.new(project: project, href: admin_project_path(project), show_owner: true) %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "No submissions yet",
+          description: "The hall is quiet.") %>
+  <% end %>
+<% end %>

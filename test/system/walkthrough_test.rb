@@ -1,0 +1,82 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# Renders every top-level page in a real browser and saves a screenshot of
+# each. This is the evidence that the app boots and the design system actually
+# paints — a green request-spec proves the ERB parsed, not that anyone can look
+# at it.
+#
+# Screenshots land in tmp/screenshots/.
+class WalkthroughTest < ApplicationSystemTestCase
+  setup do
+    Setting.current.update!(default_hackatime_start_on: Date.new(2026, 6, 1))
+
+    @admin = create_user(admin: true, name: "Quirrel", email: "quirrel@example.com",
+                         slack_id: "U0GATEKEEPER", verification_status: "verified",
+                         ysws_eligible: true)
+    @maker = create_user(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER")
+
+    @project = create_project(user: @maker, title: "Wayward Compass",
+                              description: "A pocket cartographer that redraws the map as you walk it. " \
+                                            "Written over three weeks of very late nights.",
+                              hackatime_names: %w[wayward-compass])
+    @project.hackatime_links.first.update!(counted_seconds: 41_400, counted_at: Time.current)
+
+    create_project(user: @maker, title: "Lumafly Lantern",
+                   description: "A tiny lamp that follows your cursor.",
+                   hackatime_names: %w[lantern])
+  end
+
+  test "walks the participant and admin surfaces" do
+    visit root_path
+    assert_selector "h1", text: "The Keep"
+    screenshot "01-home"
+
+    sign_in_as(@maker)
+    assert_selector "h1", text: "Submissions"
+    screenshot "02-submissions"
+
+    click_on "New submission"
+    assert_selector "h1", text: "New submission"
+    screenshot "03-new-submission"
+
+    visit project_path(@project)
+    assert_selector "h1", text: "Wayward Compass"
+    screenshot "04-submission"
+
+    # Same browser, admin session.
+    sign_in_as(@admin)
+    visit admin_root_path
+    assert_selector "h1", text: "The Court"
+    screenshot "05-admin-overview"
+
+    click_on "Users"
+    assert_selector "h1", text: "Users"
+    screenshot "06-admin-users"
+
+    visit edit_admin_user_path(@maker)
+    assert_selector "h1", text: "Cornifer"
+    screenshot "07-admin-user-edit"
+
+    visit admin_project_path(@project)
+    assert_selector "h1", text: "Wayward Compass"
+    screenshot "08-admin-submission"
+  end
+
+  test "shows the locked state to participants" do
+    Setting.lock!("The gates are sealed until the next round.")
+
+    sign_in_as(@maker)
+    assert_text "The gates are sealed"
+    screenshot "09-locked"
+  end
+
+  private
+
+  def screenshot(name)
+    path = Rails.root.join("tmp/screenshots/#{name}.png")
+    FileUtils.mkdir_p(path.dirname)
+    page.save_screenshot(path)
+  end
+end

@@ -1,0 +1,75 @@
+<%# Shared by new and edit so the two can never drift. %>
+<%= form_with model: project, class: "space-y-6" do |f| %>
+  <% if project.errors.any? %>
+    <%= render Ui::PanelComponent.new(tone: :warning) do %>
+      <p class="mb-2 text-sm font-semibold text-ember-300">
+        <%= pluralize(project.errors.count, "problem") %> stopped this from saving:
+      </p>
+      <ul class="list-disc space-y-1 pl-5 text-sm text-ember-300">
+        <% project.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "The work") do %>
+    <div class="space-y-5">
+      <%= render Ui::FieldComponent.new(form: f, name: :title,
+            placeholder: "What did you build?", maxlength: 120) %>
+
+      <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6,
+            placeholder: "What is it, how does it work, what was hard about it?",
+            hint: "Reviewers read this first.") %>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository URL",
+              placeholder: "https://github.com/you/thing") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo URL",
+              placeholder: "https://your-thing.example") %>
+      </div>
+    </div>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Screenshot",
+        subtitle: "One image — PNG, JPEG, GIF, WebP or AVIF, up to 10MB.") do %>
+    <%# `persisted?` and not just `attached?`: after a failed create the upload
+        is attached in memory but has no blob record yet, and asking such an
+        attachment for a URL raises. %>
+    <% if project.screenshot.attachment&.persisted? %>
+      <div class="mb-4 overflow-hidden rounded-lg border border-night-400/50">
+        <%= image_tag project.screenshot, alt: "Current screenshot", class: "max-h-64 w-full object-cover" %>
+      </div>
+      <p class="mb-2 text-xs text-parchment-500">Choosing a new file replaces this one.</p>
+    <% end %>
+
+    <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field,
+          label: "Image file", accept: Project::SCREENSHOT_TYPES.join(","),
+          class: "file:mr-3 file:rounded-md file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
+                 "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Proof of work",
+        subtitle: "Link the Hackatime projects this work was logged under.") do %>
+    <%= render HackatimePickerComponent.new(
+          available: available_hackatime_projects,
+          selected: project.hackatime_links.reject(&:marked_for_destruction?).map(&:hackatime_project_name),
+          connected: current_user.hackatime_connected?,
+          start_on: current_user.counting_start_on) %>
+  <% end %>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit) do %>
+      <%= project.persisted? ? "Save changes" : "Submit" %>
+    <% end %>
+    <%= render Ui::ButtonComponent.new(:ghost,
+          href: project.persisted? ? project_path(project) : projects_path, label: "Cancel") %>
+
+    <% if project.persisted? %>
+      <div class="ml-auto">
+        <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: project_path(project), method: :delete,
+              form: { data: { turbo_confirm: "Withdraw this submission for good?" } }, label: "Withdraw") %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

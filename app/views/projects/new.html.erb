@@ -1,0 +1,8 @@
+<% content_for :title, "New submission" %>
+
+<%= render Ui::PageHeaderComponent.new(
+      eyebrow: "Lay it before the court",
+      title: "New submission",
+      description: "Title, description, one screenshot, and the Hackatime projects behind it.") %>
+
+<%= render "form", project: @project, available_hackatime_projects: @available_hackatime_projects %>

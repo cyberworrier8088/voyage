@@ -1,0 +1,11 @@
+# frozen_string_literal: true
+
+module Admin
+  # Every admin controller inherits from here, so the authorization check
+  # cannot be forgotten on a new action — it is a class-level before_action on
+  # the shared parent, not something each controller opts into.
+  class BaseController < ApplicationController
+    before_action :require_admin!
+    layout "admin"
+  end
+end

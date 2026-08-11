@@ -1,0 +1,49 @@
+<% content_for :title, "#{Keep::NAME} — #{Keep::TAGLINE}" %>
+
+<div class="mx-auto max-w-3xl py-6 text-center sm:py-14">
+  <p class="mb-4 flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] text-brass-600">
+    <span class="inline-block h-px w-8 bg-brass-600"></span>
+    You Ship, We Ship
+    <span class="inline-block h-px w-8 bg-brass-600"></span>
+  </p>
+
+  <h1 class="text-gilded font-display text-5xl leading-[1.05] sm:text-7xl"><%= Keep::NAME %></h1>
+
+  <p class="mx-auto mt-6 max-w-xl text-lg text-parchment-300"><%= Keep::PITCH %></p>
+
+  <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+    <%= render Ui::ButtonComponent.new(:primary, size: :lg,
+          href: auth_request_path(provider: "hack_club"), method: :post) do %>
+      ⚜ Enter with Hack Club
+    <% end %>
+  </div>
+
+  <% if submissions_locked? %>
+    <p class="mt-6 text-sm text-ember-300"><%= settings.default_locked_message %></p>
+  <% end %>
+</div>
+
+<div class="rule-fade my-10"></div>
+
+<div class="grid gap-4 sm:grid-cols-3">
+  <%= render Ui::PanelComponent.new(title: "1. Build") do %>
+    <p class="text-sm text-parchment-500">
+      Make something real and keep Hackatime running while you work. The hours
+      are your proof.
+    </p>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "2. Submit") do %>
+    <p class="text-sm text-parchment-500">
+      Give it a title, a description and a screenshot, then link the Hackatime
+      projects the work came from.
+    </p>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "3. We ship") do %>
+    <p class="text-sm text-parchment-500">
+      A reviewer looks over your submission and the hours behind it. Ship, and
+      we ship back.
+    </p>
+  <% end %>
+</div>

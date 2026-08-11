@@ -1,0 +1,54 @@
+<div>
+  <p class="mb-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-parchment-500">
+    Hackatime projects
+  </p>
+
+  <% unless connected? %>
+    <div class="surface-sunken flex flex-wrap items-center justify-between gap-3 p-4">
+      <p class="text-sm text-parchment-500">
+        Connect Hackatime to attach your logged hours to this submission.
+      </p>
+      <%= render Ui::ButtonComponent.new(:arcane, size: :sm,
+            href: auth_request_path(provider: "hackatime"), method: :post) do %>
+        Connect Hackatime
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if connected? %>
+    <p class="mb-2 text-xs text-parchment-500"><%= window_note %></p>
+
+    <% if any? || orphaned.any? %>
+      <div class="surface-sunken max-h-72 space-y-1 overflow-y-auto p-2">
+        <% available.each do |ht| %>
+          <label class="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-night-700/50">
+            <%= check_box_tag HackatimePickerComponent::FIELD_NAME, ht.name, checked?(ht.name),
+                  id: "ht_#{ht.name.parameterize}",
+                  class: "h-4 w-4 shrink-0 rounded border-night-400 bg-night-950 text-brass-500 focus:ring-2 focus:ring-brass-500/40" %>
+            <span class="min-w-0 flex-1 truncate text-sm text-parchment-100"><%= ht.name %></span>
+            <%= render Ui::BadgeComponent.new("#{ht.hours}h",
+                  tone: ht.total_seconds.positive? ? :verdant : :neutral) %>
+          </label>
+        <% end %>
+
+        <% orphaned.each do |name| %>
+          <label class="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 hover:bg-night-700/50">
+            <%= check_box_tag HackatimePickerComponent::FIELD_NAME, name, true,
+                  id: "ht_orphan_#{name.parameterize}",
+                  class: "h-4 w-4 shrink-0 rounded border-night-400 bg-night-950 text-brass-500 focus:ring-2 focus:ring-brass-500/40" %>
+            <span class="min-w-0 flex-1 truncate text-sm text-parchment-300"><%= name %></span>
+            <%= render Ui::BadgeComponent.new("not found", tone: :ember) %>
+          </label>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="surface-sunken p-4 text-sm text-parchment-500">
+        Hackatime has no projects for you in this window yet. Log some time and come back.
+      </div>
+    <% end %>
+  <% end %>
+
+  <%# Always present so unticking every box actually clears the links, rather
+      than the parameter vanishing and the server keeping the old set. %>
+  <%= hidden_field_tag HackatimePickerComponent::FIELD_NAME, "", id: nil %>
+</div>

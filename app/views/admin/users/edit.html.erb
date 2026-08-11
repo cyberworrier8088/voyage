@@ -1,0 +1,48 @@
+<% content_for :title, "Editing #{@user.display_name}" %>
+
+<%= render Ui::PageHeaderComponent.new(eyebrow: "Edit user", title: @user.display_name) do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:ghost, href: admin_user_path(@user), label: "Cancel") %>
+  <% end %>
+<% end %>
+
+<%= form_with model: @user, url: admin_user_path(@user), method: :patch, class: "space-y-6" do |f| %>
+  <%= render Ui::PanelComponent.new(title: "Identity",
+        subtitle: "These come from Hack Club Auth and are overwritten on next sign-in unless the claim is missing.") do %>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <%= render Ui::FieldComponent.new(form: f, name: :name) %>
+      <%= render Ui::FieldComponent.new(form: f, name: :email) %>
+      <%= render Ui::FieldComponent.new(form: f, name: :slack_id, label: "Slack ID") %>
+      <%= render Ui::FieldComponent.new(form: f, name: :verification_status) %>
+    </div>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Standing") do %>
+    <div class="space-y-4">
+      <%= render Ui::FieldComponent.new(form: f, name: :admin, as: :check_box,
+            label: "Administrator",
+            hint: "Full access to this panel, every user and every submission.") %>
+      <%= render Ui::FieldComponent.new(form: f, name: :ysws_eligible, as: :check_box,
+            label: "YSWS eligible",
+            hint: "Normally set from the verification_status claim at sign-in.") %>
+    </div>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Counting window",
+        subtitle: "When this user's Hackatime time starts counting.") do %>
+    <div class="max-w-sm">
+      <%= render Ui::FieldComponent.new(form: f, name: :hackatime_start_on, as: :date_field,
+            label: "Start date override",
+            hint: "Leave blank to use the program default (#{short_date(settings.default_hackatime_start_on)}). " \
+                  "Time logged before this date is never counted.") %>
+    </div>
+    <div class="mt-4">
+      <%= render Ui::FieldComponent.new(form: f, name: :hackatime_user_id, label: "Hackatime ID") %>
+    </div>
+  <% end %>
+
+  <div class="flex items-center gap-3">
+    <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "Save user") %>
+    <%= render Ui::ButtonComponent.new(:ghost, href: admin_user_path(@user), label: "Cancel") %>
+  </div>
+<% end %>

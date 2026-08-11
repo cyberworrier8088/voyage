@@ -1,0 +1,44 @@
+<% content_for :title, "Editing #{@project.title}" %>
+
+<%= render Ui::PageHeaderComponent.new(eyebrow: "Edit submission", title: @project.title,
+      description: "Admin edits bypass the submission lock.") %>
+
+<%= form_with model: @project, url: admin_project_path(@project), method: :patch, class: "space-y-6" do |f| %>
+  <% if @project.errors.any? %>
+    <%= render Ui::PanelComponent.new(tone: :warning) do %>
+      <ul class="list-disc space-y-1 pl-5 text-sm text-ember-300">
+        <% @project.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "The work") do %>
+    <div class="space-y-5">
+      <%= render Ui::FieldComponent.new(form: f, name: :title, maxlength: 120) %>
+      <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6) %>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository URL") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo URL") %>
+      </div>
+    </div>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Screenshot") do %>
+    <% if @project.screenshot_viewable? %>
+      <div class="mb-4 overflow-hidden rounded-lg border border-night-400/50">
+        <%= image_tag @project.screenshot, alt: "Current screenshot", class: "max-h-64 w-full object-cover" %>
+      </div>
+    <% end %>
+    <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field,
+          label: "Replace image", accept: Project::SCREENSHOT_TYPES.join(","),
+          class: "file:mr-3 file:rounded-md file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
+                 "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
+  <% end %>
+
+  <div class="flex items-center gap-3">
+    <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "Save submission") %>
+    <%= render Ui::ButtonComponent.new(:ghost, href: admin_project_path(@project), label: "Cancel") %>
+  </div>
+<% end %>

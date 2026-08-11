@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+/* ===========================================================================
+   Design tokens
+   ---------------------------------------------------------------------------
+   This block is the whole visual identity. Every component reads from these
+   names and nothing else hardcodes a hex value, so a redesign is an edit to
+   this file rather than a sweep through the views.
+
+   The palette is a night-time fantasy one: deep indigo ground, brass and
+   ember highlights, verdant greens. Deliberately saturated — a washed-out
+   parchment-beige look is a failure state here, not a fallback.
+   =========================================================================== */
+
+@theme {
+  /* --- Ground: deep indigo, from near-black to a lit dusk ---------------- */
+  --color-night-950: #07060f;
+  --color-night-900: #0d0a1a;
+  --color-night-800: #151027;
+  --color-night-700: #1e1736;
+  --color-night-600: #2b2149;
+  --color-night-500: #3b2f63;
+  --color-night-400: #55467f;
+
+  /* --- Brass: the primary accent. Gilding, borders, headings ------------- */
+  --color-brass-400: #f0cd82;
+  --color-brass-500: #d9a94e;
+  --color-brass-600: #b8862f;
+  --color-brass-700: #8a6220;
+
+  /* --- Verdant: growth, success, "shipped" ------------------------------- */
+  --color-verdant-300: #7fdcaa;
+  --color-verdant-500: #2f9e63;
+  --color-verdant-700: #1c5f3c;
+
+  /* --- Ember: danger, locks, destructive actions ------------------------- */
+  --color-ember-300: #f79a9a;
+  --color-ember-500: #c8384f;
+  --color-ember-700: #7d1f31;
+
+  /* --- Arcane: secondary accent, links, informational -------------------- */
+  --color-arcane-300: #b79cf5;
+  --color-arcane-500: #7c5cd6;
+  --color-arcane-700: #4b3388;
+
+  /* --- Parchment: text on the dark ground -------------------------------- */
+  --color-parchment-100: #f6efe0;
+  --color-parchment-300: #ddd0b6;
+  --color-parchment-500: #a99b80;
+
+  /* --- Type ------------------------------------------------------------- */
+  /* GreenGoth is display-only. Blackletter is unreadable at body sizes, and
+     the file is not committed (see app/assets/fonts/README.md), so the
+     fallback stack has to look intentional on its own. */
+  --font-display: "GreenGoth", "Cinzel", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  /* --- Depth ------------------------------------------------------------ */
+  --shadow-glow: 0 0 0 1px rgb(217 169 78 / 0.18), 0 18px 45px -22px rgb(0 0 0 / 0.9);
+  --shadow-lift: 0 22px 55px -28px rgb(0 0 0 / 0.95);
+
+  --radius-panel: 0.9rem;
+}
+
+/* ===========================================================================
+   Fonts
+   `font-display: swap` plus a real fallback stack means a missing GreenGoth
+   file degrades to a serif rather than to invisible text.
+   =========================================================================== */
+
+@font-face {
+  font-family: "GreenGoth";
+  src: url("greengoth.woff2") format("woff2"),
+       url("greengoth.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ===========================================================================
+   Base
+   =========================================================================== */
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-night-950);
+    color: var(--color-parchment-100);
+    font-family: var(--font-sans);
+    /* Two soft light sources — brass low-left, arcane high-right — so the
+       page reads as lit rather than as a flat dark rectangle. */
+    background-image:
+      radial-gradient(ellipse 80% 55% at 12% 105%, rgb(184 134 47 / 0.16), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 88% -10%, rgb(124 92 214 / 0.20), transparent 62%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+
+  ::selection {
+    background-color: var(--color-brass-500);
+    color: var(--color-night-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brass-400);
+    outline-offset: 2px;
+  }
+}
+
+/* ===========================================================================
+   Utilities
+   Named, reusable surface treatments. Components compose these instead of
+   restating long gradient/border strings.
+   =========================================================================== */
+
+@utility surface-panel {
+  background-color: color-mix(in oklab, var(--color-night-800) 88%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-brass-500) 22%, transparent);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-glow);
+  backdrop-filter: blur(2px);
+}
+
+@utility surface-sunken {
+  background-color: color-mix(in oklab, var(--color-night-950) 70%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-night-400) 40%, transparent);
+  border-radius: calc(var(--radius-panel) - 0.3rem);
+}
+
+/* A hairline rule that fades out at both ends, like an inked divider. */
+@utility rule-fade {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in oklab, var(--color-brass-500) 55%, transparent),
+    transparent
+  );
+}
+
+/* Gilded display text for the wordmark and page titles. */
+@utility text-gilded {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-brass-400) 0%,
+    var(--color-brass-500) 55%,
+    var(--color-brass-700) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

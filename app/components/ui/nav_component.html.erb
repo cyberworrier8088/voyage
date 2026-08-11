@@ -1,0 +1,30 @@
+<header class="sticky top-0 z-30 border-b border-brass-600/25 bg-night-950/85 backdrop-blur-md">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
+    <%= link_to root_path, class: "flex items-center gap-2.5 shrink-0" do %>
+      <span class="text-lg text-brass-500" aria-hidden="true">⚜</span>
+      <span class="text-gilded font-display text-xl leading-none"><%= Keep::NAME %></span>
+    <% end %>
+
+    <% if badge.present? %>
+      <%= render Ui::BadgeComponent.new(badge, tone: :arcane) %>
+    <% end %>
+
+    <nav class="flex items-center gap-1" aria-label="Main">
+      <% links.each do |link| %>
+        <%= link_to link.label, link.href, class: link_classes(link.active) %>
+      <% end %>
+    </nav>
+
+    <div class="ml-auto flex items-center gap-2">
+      <% if current_user %>
+        <span class="hidden text-sm text-parchment-500 sm:inline"><%= current_user.display_name %></span>
+        <% if current_user.admin? %>
+          <%= render Ui::BadgeComponent.new("Admin", tone: :brass) %>
+        <% end %>
+        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: sign_out_path, method: :delete) do %>
+          Sign out
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,32 @@
+# frozen_string_literal: true
+
+# Program-wide configuration. Exactly one row ever exists — the `singleton`
+# column is always 0 and carries a unique index, so a race that tries to
+# create a second row hits the database constraint rather than quietly
+# producing two sources of truth.
+class Setting < ApplicationRecord
+  SINGLETON = 0
+
+  validates :singleton, inclusion: { in: [ SINGLETON ] }, uniqueness: true
+
+  def self.current
+    find_or_create_by!(singleton: SINGLETON)
+  rescue ActiveRecord::RecordNotUnique
+    # Lost a create race; the winner's row is there now.
+    find_by!(singleton: SINGLETON)
+  end
+
+  def self.submissions_locked? = current.submissions_locked?
+
+  def self.lock!(message = nil)
+    current.update!(submissions_locked: true, locked_message: message.presence)
+  end
+
+  def self.unlock!
+    current.update!(submissions_locked: false, locked_message: nil)
+  end
+
+  def default_locked_message
+    locked_message.presence || "Submissions are sealed for now. Check back when the gates reopen."
+  end
+end

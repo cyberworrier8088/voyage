@@ -1,0 +1,73 @@
+<% content_for :title, @user.display_name %>
+
+<%= render Ui::PageHeaderComponent.new(eyebrow: "User", title: @user.display_name) do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:primary, href: edit_admin_user_path(@user), label: "Edit") %>
+  <% end %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:ghost, href: admin_users_path, label: "All users") %>
+  <% end %>
+<% end %>
+
+<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+  <div class="space-y-6">
+    <%= render Ui::PanelComponent.new(title: "Identity") do %>
+      <%= render Ui::DefinitionListComponent.new do |list| %>
+        <% list.with_row(label: "Name", value: @user.name) %>
+        <% list.with_row(label: "Email", value: @user.email) %>
+        <% list.with_row(label: "Slack ID", value: @user.slack_id, mono: true) %>
+        <% list.with_row(label: "Hack Club Auth ID", value: @user.hca_id, mono: true) %>
+        <% list.with_row(label: "Verification", value: @user.verification_status) %>
+        <% list.with_row(label: "YSWS eligible") do %>
+          <%= render Ui::BadgeComponent.new(@user.ysws_eligible? ? "Yes" : "No",
+                tone: @user.ysws_eligible? ? :verdant : :neutral) %>
+        <% end %>
+        <% list.with_row(label: "Admin") do %>
+          <%= render Ui::BadgeComponent.new(@user.admin? ? "Yes" : "No",
+                tone: @user.admin? ? :brass : :neutral) %>
+        <% end %>
+        <% list.with_row(label: "First seen", value: short_date(@user.created_at)) %>
+      <% end %>
+    <% end %>
+
+    <%= render Ui::PanelComponent.new(title: "Hackatime",
+          tone: @user.hackatime_connected? ? :success : :default) do %>
+      <%= render Ui::DefinitionListComponent.new do |list| %>
+        <% list.with_row(label: "Connection") do %>
+          <%= render Ui::BadgeComponent.new(
+                @user.hackatime_connected? ? "Connected" : (@user.hackatime_token_expired? ? "Token expired" : "Not connected"),
+                tone: @user.hackatime_connected? ? :verdant : :ember) %>
+        <% end %>
+        <% list.with_row(label: "Hackatime ID", value: @user.hackatime_user_id, mono: true) %>
+        <% list.with_row(label: "GitHub", value: @user.hackatime_username, mono: true) %>
+        <% list.with_row(label: "Token expires", value: @user.hackatime_token_expires_at&.strftime("%-d %b %Y %H:%M")) %>
+        <% list.with_row(label: "Counting from") do %>
+          <span class="text-parchment-100"><%= short_date(@user.counting_start_on) %></span>
+          <% if @user.inherits_start_date? %>
+            <span class="ml-1 text-xs text-parchment-500">(program default)</span>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <p class="mt-4 text-xs text-parchment-500">
+        Only time logged on or after the counting start date is attributed to this
+        user's submissions. Set a per-user override on the edit page.
+      </p>
+    <% end %>
+  </div>
+
+  <%= render Ui::PanelComponent.new(title: "Submissions",
+        subtitle: pluralize(@projects.size, "submission"),
+        padded: @projects.empty?) do %>
+    <% if @projects.any? %>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <% @projects.each do |project| %>
+          <%= render ProjectCardComponent.new(project: project, href: admin_project_path(project)) %>
+        <% end %>
+      </div>
+    <% else %>
+      <%= render Ui::EmptyStateComponent.new(title: "Nothing shipped",
+            description: "This user has not submitted anything yet.") %>
+    <% end %>
+  <% end %>
+</div>

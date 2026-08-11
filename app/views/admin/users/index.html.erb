@@ -1,0 +1,77 @@
+<% content_for :title, "Users" %>
+
+<%= render Ui::PageHeaderComponent.new(
+      eyebrow: "Admin", title: "Users",
+      description: "Everyone who has signed in, and what we know about them.") %>
+
+<%= render Ui::PanelComponent.new(class: "mb-6") do %>
+  <%= form_with url: admin_users_path, method: :get, class: "flex flex-wrap items-end gap-3" do %>
+    <div class="min-w-56 flex-1">
+      <%= label_tag :q, "Search",
+            class: "mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-parchment-500" %>
+      <%= text_field_tag :q, params[:q], placeholder: "Name, email, Slack ID or HCA ID",
+            class: Ui::FieldComponent::INPUT_CLASSES %>
+    </div>
+    <div class="min-w-40">
+      <%= label_tag :filter, "Show",
+            class: "mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-parchment-500" %>
+      <%= select_tag :filter,
+            options_for_select([ [ "Everyone", "" ], [ "Admins", "admins" ], [ "Hackatime connected", "connected" ] ], params[:filter]),
+            class: Ui::FieldComponent::INPUT_CLASSES %>
+    </div>
+    <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Filter") %>
+  <% end %>
+<% end %>
+
+<%= render Ui::PanelComponent.new(padded: false) do %>
+  <% if @users.any? %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-night-400/30 text-xs uppercase tracking-[0.14em] text-parchment-500">
+          <tr>
+            <th class="px-5 py-3 font-semibold">User</th>
+            <th class="px-5 py-3 font-semibold">Slack ID</th>
+            <th class="px-5 py-3 font-semibold">Counting from</th>
+            <th class="px-5 py-3 font-semibold">Hackatime</th>
+            <th class="px-5 py-3 text-right font-semibold">Projects</th>
+            <th class="px-5 py-3"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-night-400/20">
+          <% @users.each do |user| %>
+            <tr class="transition-colors hover:bg-night-700/40">
+              <td class="px-5 py-3">
+                <div class="flex items-center gap-2">
+                  <%= link_to user.display_name, admin_user_path(user),
+                        class: "font-medium text-parchment-100 hover:text-brass-400" %>
+                  <% if user.admin? %><%= render Ui::BadgeComponent.new("Admin", tone: :brass) %><% end %>
+                  <% if user.ysws_eligible? %><%= render Ui::BadgeComponent.new("Eligible", tone: :verdant) %><% end %>
+                </div>
+                <p class="text-xs text-parchment-500"><%= user.email.presence || "no email" %></p>
+              </td>
+              <td class="px-5 py-3 font-mono text-xs text-parchment-300"><%= user.slack_id.presence || "—" %></td>
+              <td class="px-5 py-3">
+                <span class="text-parchment-100"><%= short_date(user.counting_start_on) %></span>
+                <% if user.inherits_start_date? %>
+                  <span class="ml-1 text-xs text-parchment-500">(default)</span>
+                <% end %>
+              </td>
+              <td class="px-5 py-3">
+                <%= render Ui::BadgeComponent.new(
+                      user.hackatime_connected? ? "Connected" : "Not linked",
+                      tone: user.hackatime_connected? ? :verdant : :neutral) %>
+              </td>
+              <td class="px-5 py-3 text-right text-parchment-100"><%= user.projects_count %></td>
+              <td class="px-5 py-3 text-right">
+                <%= link_to "Edit", edit_admin_user_path(user), class: "text-xs text-brass-500 hover:text-brass-400" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "No users match",
+          description: "Try a different search.") %>
+  <% end %>
+<% end %>

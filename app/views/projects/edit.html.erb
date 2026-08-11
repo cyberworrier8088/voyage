@@ -1,0 +1,6 @@
+<% content_for :title, "Editing #{@project.title}" %>
+
+<%= render Ui::PageHeaderComponent.new(
+      eyebrow: "Revise", title: @project.title) %>
+
+<%= render "form", project: @project, available_hackatime_projects: @available_hackatime_projects %>

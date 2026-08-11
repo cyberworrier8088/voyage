@@ -1,0 +1,25 @@
+<%= tag.section(**wrapper_attrs) do %>
+  <% if header? %>
+    <header class="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
+      <div class="min-w-0">
+        <% if title.present? %>
+          <h2 class="font-display text-xl text-brass-400 leading-tight"><%= title %></h2>
+        <% end %>
+        <% if subtitle.present? %>
+          <p class="mt-1 text-sm text-parchment-500"><%= subtitle %></p>
+        <% end %>
+      </div>
+      <% if actions? %>
+        <div class="flex flex-wrap items-center gap-2"><%= safe_join(actions) %></div>
+      <% end %>
+    </header>
+    <div class="rule-fade mt-5"></div>
+  <% end %>
+
+  <div class="<%= body_classes %>"><%= content %></div>
+
+  <% if footer? %>
+    <div class="rule-fade"></div>
+    <div class="px-5 py-4 sm:px-6 bg-night-950/40"><%= footer %></div>
+  <% end %>
+<% end %>

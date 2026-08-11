@@ -1,0 +1,116 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class AuthenticationTest < ActionDispatch::IntegrationTest
+  test "the home page is public and offers a sign-in" do
+    get root_path
+
+    assert_response :success
+    assert_select "h1", text: /#{Keep::NAME}/
+  end
+
+  test "signing in creates a user and lands on their submissions" do
+    OmniAuth.config.mock_auth[:hack_club] = hack_club_auth_hash(
+      uid: "ident!newcomer", email: "new@example.com", name: "Newcomer", slack_id: "U9"
+    )
+
+    assert_difference "User.count", 1 do
+      get "/auth/hack_club/callback"
+    end
+
+    assert_redirected_to projects_path
+    user = User.find_by(hca_id: "ident!newcomer")
+
+    assert_equal "U9", user.slack_id
+
+    follow_redirect!
+
+    assert_response :success
+  end
+
+  test "signing in a second time re-finds the existing user" do
+    user = create_user(hca_id: "ident!returning")
+
+    assert_no_difference "User.count" do
+      sign_in_as(user)
+    end
+  end
+
+  test "a failed callback does not create a session" do
+    OmniAuth.config.mock_auth[:hack_club] = :invalid_credentials
+
+    get "/auth/hack_club/callback"
+    follow_redirect! while response.redirect?
+
+    assert_response :success
+    # Still signed out, so protected pages remain closed.
+    get projects_path
+
+    assert_redirected_to root_path
+  end
+
+  test "protected pages redirect a signed-out visitor" do
+    get projects_path
+
+    assert_redirected_to root_path
+
+    get new_project_path
+
+    assert_redirected_to root_path
+  end
+
+  test "signing out clears the session" do
+    sign_in_as(create_user)
+    get projects_path
+
+    assert_response :success
+
+    delete sign_out_path
+
+    assert_redirected_to root_path
+
+    get projects_path
+
+    assert_redirected_to root_path
+  end
+
+  test "a signed-in visitor is sent from the home page to their submissions" do
+    sign_in_as(create_user)
+    get root_path
+
+    assert_redirected_to projects_path
+  end
+
+  test "connecting Hackatime stores the token against the signed-in user" do
+    user = create_user
+    sign_in_as(user)
+
+    OmniAuth.config.mock_auth[:hackatime] = hackatime_auth_hash(uid: "77", token: "ht_live")
+    get "/auth/hackatime/callback"
+
+    assert_redirected_to projects_path
+    user.reload
+
+    assert_equal "77", user.hackatime_user_id
+    assert_equal "ht_live", user.hackatime_access_token
+    assert user.hackatime_connected?
+  end
+
+  test "disconnecting Hackatime clears the token" do
+    user = connected_user
+    sign_in_as(user)
+
+    delete hackatime_connection_path
+
+    assert_not user.reload.hackatime_connected?
+  end
+
+  test "the Hackatime callback does nothing for a signed-out visitor" do
+    OmniAuth.config.mock_auth[:hackatime] = hackatime_auth_hash
+
+    get "/auth/hackatime/callback"
+
+    assert_redirected_to root_path
+  end
+end
