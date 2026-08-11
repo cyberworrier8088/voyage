@@ -36,6 +36,18 @@ class WalkthroughTest < ApplicationSystemTestCase
     sweep_the_hearth
     screenshot "01-home-sparks"
 
+    # The map has no affordance to click — you just keep scrolling and the fire
+    # dissolves into it — so the walkthrough scrolls the way a visitor would.
+    scroll_to find("section#marchlands"), align: :top
+    assert_selector "section#marchlands article.parchment", text: "Aldren"
+    sleep 0.3
+    screenshot "01b-home-marchlands"
+
+    # Halfway down: the seam, where the ASCII and the map are both on screen.
+    page.scroll_to(0, (page.evaluate_script("window.innerHeight") * 0.82).to_i)
+    sleep 0.3
+    screenshot "01c-home-seam"
+
     sign_in_as(@maker)
 
     assert_selector "h1", text: "Submissions"

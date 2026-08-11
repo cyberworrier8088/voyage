@@ -1,6 +1,9 @@
 /* Domine (body) is the serif hackclub/rpg uses. If the network is unavailable
-   the stack below falls back to another serif — never to a sans. */
-@import url("https://fonts.googleapis.com/css2?family=Domine:wght@400..700&display=swap");
+   the stack below falls back to another serif — never to a sans.
+
+   Caveat is the one hand on the site. It exists for the letter pinned to the
+   map and nothing else — a hand-written plea has to look hand-written. */
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Domine:wght@400..700&display=swap");
 @import "tailwindcss";
 
 /* ===========================================================================
@@ -68,6 +71,15 @@
   --color-parchment-300: #bcc4c4;
   --color-parchment-500: #8a9495;
 
+  /* --- Vellum: the map and the letter laid on it ------------------------
+     Warm on purpose, and the only warm light tones in the kit. Parchment-*
+     above is the cool grey the dark pages read text in; this is actual paper,
+     seen in daylight, and the two are not interchangeable. */
+  --color-vellum-100: #efe3ca;
+  --color-vellum-300: #d9c6a2;
+  --color-vellum-500: #c8b189;
+  --color-ink-900: #2a1d14;
+
   /* --- Type -------------------------------------------------------------
      There is no sans-serif anywhere in this design. `--font-sans` is
      overridden to the serif stack on purpose: Tailwind ships a sans default,
@@ -76,10 +88,15 @@
 
      GreenGoth is display-only — blackletter is unreadable at body sizes, and
      the file is not committed (see app/assets/fonts/README.md), so the
-     fallback stack has to look intentional on its own. */
+     fallback stack has to look intentional on its own.
+
+     `--font-hand` is a fourth voice, deliberately scoped: it is for text that
+     is meant to read as written by a character in the world, not by the site.
+     Anything else should still be display, serif or mono. */
   --font-display: "GreenGoth", "Cinzel Decorative", "Cinzel", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-serif: "Domine", "Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   --font-sans: "Domine", "Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --font-hand: "Caveat", "Segoe Script", "Bradley Hand", "Brush Script MT", cursive;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
   /* Preflight sets `html { font-family: var(--default-font-family, <a system
      sans>) }`. Naming it here is what removes that last sans-serif. */
@@ -569,13 +586,106 @@
     50%      { opacity: 0.35; }
   }
 
+  /* =========================================================================
+     The marchlands — the map screen below the front gate
+     ========================================================================= */
+
+  .marchlands {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    /* Pulled up under the hearth, then padded by the same amount so the letter
+       still lands in the middle of the screen. The overlap is the whole trick:
+       it gives the map somewhere to fade in *over* the fire, instead of the two
+       screens meeting at a hard line. */
+    margin-top: -24vh;
+    padding-top: 24vh;
+  }
+
+  /* The map is the whole background and is meant to stay legible, so nothing
+     above it is allowed to be opaque edge to edge — the letter is a patch, not
+     a cover.
+     The mask is what dissolves the ASCII: across the overlap the map is
+     transparent and the fire shows through it, and by the time the fade is
+     done the fire is gone. */
+  .marchlands__map {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    -webkit-mask-image: linear-gradient(to bottom,
+      transparent 0%, rgb(0 0 0 / 0.18) 9%, rgb(0 0 0 / 0.62) 16%, #000 24%);
+    mask-image: linear-gradient(to bottom,
+      transparent 0%, rgb(0 0 0 / 0.18) 9%, rgb(0 0 0 / 0.62) 16%, #000 24%);
+  }
+
+  /* Just enough darkness at the rim to seat the map on a black page and to
+     stop the parchment glowing against a bright sea. The top is left alone —
+     the map's own fade owns that edge. */
+  .marchlands__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      radial-gradient(ellipse 78% 78% at 50% 50%, transparent 42%, rgb(20 9 21 / 0.72) 100%),
+      linear-gradient(to bottom, transparent 70%, rgb(0 0 0 / 0.6));
+  }
+
+  /* A torn sheet laid on the map at an angle. The tear is a clip-path with
+     deliberately uneven vertices — a straight-edged rectangle reads as a
+     browser element sitting on top of a picture, which is exactly what it
+     must not read as. */
+  .parchment {
+    position: relative;
+    z-index: 2;
+    width: min(30rem, calc(100vw - 3rem));
+    padding: 3rem 2.75rem 2.5rem;
+    transform: rotate(-3.5deg);
+    color: var(--color-ink-900);
+    /* Off-centre where there is room for it, so the letter does not land on
+       top of the one thing on the map worth reading — the Keep itself. */
+    @media (width >= 64rem) {
+      transform: translateX(-18%) rotate(-3.5deg);
+    }
+    background-color: var(--color-vellum-300);
+    background-image:
+      radial-gradient(ellipse at 22% 18%, rgb(255 250 235 / 0.85), transparent 55%),
+      radial-gradient(ellipse at 82% 88%, rgb(133 100 60 / 0.32), transparent 58%),
+      linear-gradient(160deg, var(--color-vellum-100), var(--color-vellum-300) 62%, var(--color-vellum-500));
+    filter: drop-shadow(0 26px 30px rgb(0 0 0 / 0.62));
+    clip-path: polygon(
+      1% 2%, 14% 0.4%, 29% 2.4%, 46% 0.6%, 62% 2.8%, 78% 0.8%, 93% 2.6%, 99% 1.4%,
+      98.4% 16%, 99.6% 33%, 97.8% 50%, 99.4% 67%, 98% 84%, 99% 98%,
+      85% 99.6%, 70% 97.4%, 54% 99.4%, 38% 97.2%, 23% 99.6%, 9% 97.8%, 1.2% 99%,
+      2.4% 82%, 0.6% 65%, 2.6% 49%, 0.4% 32%, 2.2% 17%
+    );
+  }
+
+  /* The fold. One creased line down the sheet, which is what sells "this was
+     carried here" more than any amount of texture. */
+  .parchment::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 38%;
+    width: 26px;
+    pointer-events: none;
+    background: linear-gradient(90deg,
+      transparent, rgb(120 90 52 / 0.22) 45%, rgb(255 252 240 / 0.5) 58%, transparent);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .menu-panel { animation: none; }
     .notice-dot { animation: none; }
   }
-
-  /* rpg underlines links with a wavy rule on hover. */
 }
+
+/* rpg underlines links with a wavy rule on hover. */
 
 @utility link-wavy {
   text-decoration-line: none;

@@ -97,6 +97,19 @@ per frame. Mousing across it shoves heat at the cursor and throws sparks.
 the panels are mutually exclusive and that is only cheap if a single object
 knows about all of them.
 
+Keep scrolling and the fire dissolves into a map of the marchlands, with a
+letter from the local lord dropped on it at an angle. There is deliberately no
+"scroll down" button: the map section is pulled up under the hearth with a
+negative margin (and padded back by the same amount, so its content still
+centres) and its background image fades in from nothing with a `mask-image`
+ramp. Across the overlap the ASCII shows *through* the map, which is the only
+reason the two screens do not meet at a visible seam.
+
+The map is a placeholder — `app/assets/images/map-placeholder.svg`, drawn
+inline, carrying a "PLACEHOLDER MAP" cartouche so it cannot be shipped by
+accident. Its content sits inside a 100-unit gutter because the section crops
+it to whatever shape the viewport is. Swap the file, keep the name.
+
 ---
 
 ## The design system
@@ -140,7 +153,10 @@ for the one-step install. Without it the app renders fine on a serif fallback
 stack; only the gothic flavour is missing.
 
 Body copy is **Domine**, a serif, because blackletter at paragraph sizes is
-unreadable. There is no sans-serif anywhere in the design — `--font-sans` and
+unreadable. **Caveat** (`font-hand`) is the one hand, and it is scoped to text
+that is meant to read as written by someone in the world rather than by the
+site — today that is the lord's letter on the map and nothing else. There is no
+sans-serif anywhere in the design — `--font-sans` and
 `--default-font-family` are both redefined to the serif stack so that neither a
 stray `font-sans` utility nor Tailwind's preflight can reintroduce one.
 

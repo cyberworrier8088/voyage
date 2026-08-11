@@ -113,3 +113,39 @@
     <% end %>
   </div>
 </section>
+
+<%# --- The marchlands ------------------------------------------------------
+    A map with a letter dropped on it at an angle. The letter is small and
+    tilted on purpose: the brief is that most of the map stays visible.
+
+    There is no "scroll down" affordance. The section is pulled up underneath
+    the fire and its map fades in from nothing, so the ASCII dissolves into
+    the map as you scroll rather than ending at a seam. %>
+<section class="marchlands" id="marchlands">
+  <%= image_tag "map-placeholder.svg", alt: "", aria: { hidden: true },
+        class: "marchlands__map" %>
+  <div class="marchlands__scrim" aria-hidden="true"></div>
+
+  <article class="parchment font-hand">
+    <p class="text-3xl leading-tight">To whoever still answers letters,</p>
+
+    <p class="mt-4 text-2xl leading-snug">
+      The beasts came down out of the Teeth again on the third night of the
+      harvest. They took the east fields whole, and the granary after it. My
+      levies are farmhands with billhooks and I will not spend them on this.
+    </p>
+
+    <p class="mt-4 text-2xl leading-snug">
+      They tell me there are builders beyond the wall — people who make a thing
+      that works and then actually finish it. I have coin, a hall, and a very
+      long table. Bring me what you have made and I will see you paid for it.
+    </p>
+
+    <p class="mt-6 text-2xl">Before the frost, if you can manage it.</p>
+
+    <p class="mt-5 text-right text-3xl leading-tight">
+      — Aldren<br>
+      <span class="text-2xl">Lord of the Marchlands</span>
+    </p>
+  </article>
+</section>

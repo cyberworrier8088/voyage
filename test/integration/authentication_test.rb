@@ -34,6 +34,13 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "div[role=dialog][aria-label=?]", "How it works"
   end
 
+  test "the front gate scrolls down into the marchlands" do
+    get root_path
+
+    assert_select "section#marchlands img.marchlands__map"
+    assert_select "section#marchlands article.parchment", text: /beasts came down/
+  end
+
   test "the notice bell only exists once there are patch notes" do
     get root_path
 
