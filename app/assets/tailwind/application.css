@@ -10,52 +10,63 @@
    names and nothing else hardcodes a hex value, so a redesign is an edit to
    this file rather than a sweep through the views.
 
-   Tuned after hackclub/rpg: a cold slate-charcoal ground lit by a warm amber
-   accent, timber signage, and a heavy vignette. Deliberately saturated — a
-   washed-out parchment-beige look is a failure state here, not a fallback.
+   Layout is after hackclub/rpg: a left signpost, a vignetted content column.
+   The palette is the supplied one — a near-black slate ground, plum timber,
+   crimson and salmon warmth, sand gilding, sage-slate for anything cool:
+
+     #000000  #1f232e  #5f737b  #a2b3b2  #431837
+     #a53551  #e18f89  #e1c0a9  #e8e3e3
+
+   Every ramp below is anchored on one of those nine. Deliberately saturated —
+   a washed-out beige look is a failure state here, not a fallback.
    =========================================================================== */
 
 @theme {
-  /* --- Ground: cold slate, from near-black to a lit dusk ----------------- */
-  --color-night-950: #0f1016;
-  --color-night-900: #1c1d26;
-  --color-night-800: #22242f;
-  --color-night-700: #293340;
-  --color-night-600: #333e50;
-  --color-night-500: #414f66;
-  --color-night-400: #5a6a85;
+  /* --- Ground: black up through the palette's slate navy ----------------- */
+  --color-night-950: #000000;
+  --color-night-900: #14171e;
+  --color-night-800: #1f232e;
+  --color-night-700: #2b313d;
+  --color-night-600: #3d4650;
+  --color-night-500: #5f737b;
+  --color-night-400: #7c8f93;
 
-  /* --- Brass: the primary accent. Gilding, borders, headings ------------- */
-  --color-brass-400: #f7c188;
-  --color-brass-500: #f2994b;
-  --color-brass-600: #cf7530;
-  --color-brass-700: #8f4e20;
+  /* --- Brass: the primary accent. Gilding, borders, headings.
+         Sand rather than gold, so it never fights the crimson. ----------- */
+  --color-brass-400: #eed6c3;
+  --color-brass-500: #e1c0a9;
+  --color-brass-600: #bf9a80;
+  --color-brass-700: #866a55;
 
   /* --- Timber: the signpost. Only the sidebar signage uses these --------- */
-  --color-timber-600: #8a5427;
-  --color-timber-700: #6b3f1d;
-  --color-timber-800: #4e2d14;
-  --color-timber-900: #2e1608;
+  --color-timber-600: #5c2249;
+  --color-timber-700: #431837;
+  --color-timber-800: #2e1026;
+  --color-timber-900: #1a0915;
 
-  /* --- Verdant: growth, success, "shipped" ------------------------------- */
-  --color-verdant-300: #86e0a8;
-  --color-verdant-500: #35a86a;
-  --color-verdant-700: #1d5f3f;
+  /* --- Verdant: growth, success, "shipped". The one hue the source palette
+         does not carry, so it is pulled toward the sage in #a2b3b2 rather
+         than being a pure green that would sit outside the set. Green enough
+         to read as success next to a neutral pill, though — a sage that close
+         to slate made "Eligible" and "Not linked" look identical. -------- */
+  --color-verdant-300: #a3d6ae;
+  --color-verdant-500: #4c8f60;
+  --color-verdant-700: #274c33;
 
   /* --- Ember: danger, locks, destructive actions ------------------------- */
-  --color-ember-300: #f9a2a2;
-  --color-ember-500: #d8434f;
-  --color-ember-700: #85212b;
+  --color-ember-300: #e18f89;
+  --color-ember-500: #a53551;
+  --color-ember-700: #601c30;
 
   /* --- Arcane: secondary accent, links, informational -------------------- */
-  --color-arcane-300: #b3a6f2;
-  --color-arcane-500: #7d6ad6;
-  --color-arcane-700: #463a8a;
+  --color-arcane-300: #a2b3b2;
+  --color-arcane-500: #5f737b;
+  --color-arcane-700: #3a474d;
 
   /* --- Parchment: text on the dark ground -------------------------------- */
-  --color-parchment-100: #f5ecdd;
-  --color-parchment-300: #d9cbb4;
-  --color-parchment-500: #a2947c;
+  --color-parchment-100: #e8e3e3;
+  --color-parchment-300: #bcc4c4;
+  --color-parchment-500: #8a9495;
 
   /* --- Type -------------------------------------------------------------
      There is no sans-serif anywhere in this design. `--font-sans` is
@@ -75,7 +86,7 @@
   --default-font-family: "Domine", "Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
 
   /* --- Depth ------------------------------------------------------------ */
-  --shadow-glow: 0 0 0 1px rgb(242 153 75 / 0.18), 0 18px 45px -22px rgb(0 0 0 / 0.9);
+  --shadow-glow: 0 0 0 1px rgb(225 192 169 / 0.16), 0 18px 45px -22px rgb(0 0 0 / 0.9);
   --shadow-lift: 0 22px 55px -28px rgb(0 0 0 / 0.95);
 
   --radius-panel: 0.5rem;
@@ -109,11 +120,12 @@
     background-color: var(--color-night-950);
     color: var(--color-parchment-100);
     font-family: var(--font-serif);
-    /* Two soft light sources — amber low-left, arcane high-right — so the
-       page reads as lit rather than as a flat dark rectangle. */
+    /* Two soft light sources — crimson low-left, slate high-right — so the
+       page reads as lit rather than as a flat dark rectangle. The ground is
+       true black, so these are the only thing keeping it from looking dead. */
     background-image:
-      radial-gradient(ellipse 80% 55% at 12% 105%, rgb(207 117 48 / 0.18), transparent 60%),
-      radial-gradient(ellipse 70% 50% at 88% -10%, rgb(125 106 214 / 0.18), transparent 62%);
+      radial-gradient(ellipse 80% 55% at 12% 105%, rgb(165 53 81 / 0.30), transparent 64%),
+      radial-gradient(ellipse 70% 50% at 88% -10%, rgb(95 115 123 / 0.26), transparent 64%);
     background-attachment: fixed;
     min-height: 100dvh;
   }
@@ -131,6 +143,12 @@
   :focus-visible {
     outline: 2px solid var(--color-brass-400);
     outline-offset: 2px;
+  }
+
+  /* Turbo's default is a hard blue — the only off-palette pixel in the app,
+     and it shows on every navigation. */
+  .turbo-progress-bar {
+    background-color: var(--color-brass-500);
   }
 }
 
