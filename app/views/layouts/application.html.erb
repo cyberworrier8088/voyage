@@ -25,8 +25,17 @@
     <%# min-h-dvh + mt-auto: the column always fills the viewport, so a short
         page never leaves a bare strip beside the full-height signpost. %>
     <div class="vignette flex min-h-dvh min-w-0 flex-1 flex-col">
-      <main class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-8">
-        <%= render Ui::FlashComponent.new(flash) %>
+      <main class="<%= full_bleed? ? "w-full" : "mx-auto w-full max-w-5xl px-4 py-10 sm:px-8" %>">
+        <%# A full-bleed page has no padding of its own, so the flash brings
+            its own gutter rather than being pinned to the viewport edge. The
+            wrapper is conditional too — an empty one would add 24px to a
+            hero that is meant to be exactly one viewport tall. %>
+        <% flash_banner = Ui::FlashComponent.new(flash) %>
+        <% if flash_banner.render? %>
+          <div class="<%= "mx-auto w-full max-w-3xl px-4 pt-6" if full_bleed? %>">
+            <%= render flash_banner %>
+          </div>
+        <% end %>
         <%= yield %>
       </main>
 

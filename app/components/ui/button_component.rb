@@ -13,6 +13,12 @@ module Ui
       # Gilded and lit — the single most important action on a page.
       primary: "bg-gradient-to-b from-brass-400 to-brass-600 text-night-950 border-brass-700 " \
                "hover:from-brass-400 hover:to-brass-500 hover:shadow-[0_0_24px_-4px_var(--color-brass-500)]",
+      # Primary, plus a permanent ember glow. For a lone hero call-to-action
+      # with nothing else on screen to compete with — it would be noise
+      # anywhere a second button exists.
+      beacon: "bg-gradient-to-b from-brass-400 to-brass-600 text-night-950 border-brass-700 " \
+              "shadow-[0_0_50px_-10px_var(--color-ember-500)] " \
+              "hover:from-brass-400 hover:to-brass-500 hover:shadow-[0_0_70px_-6px_var(--color-ember-500)]",
       # Engraved into the panel; for everything alongside a primary.
       secondary: "bg-night-700/70 text-parchment-100 border-night-400/60 " \
                  "hover:bg-night-600/80 hover:border-brass-600/60",

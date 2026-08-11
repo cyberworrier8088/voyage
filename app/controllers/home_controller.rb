@@ -14,4 +14,7 @@ class HomeController < ApplicationController
   # The front gate is a full-bleed landing page. Its only destination is the
   # sign-in button in the hero, so a signpost here would point at nothing.
   def sidebar? = false
+
+  # The hearth runs edge to edge and sets its own height.
+  def full_bleed? = true
 end

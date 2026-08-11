@@ -216,6 +216,95 @@
   box-shadow: inset 0 0 10px 3px rgb(0 0 0 / 0.35);
 }
 
+/* ===========================================================================
+   The hearth — the front gate's fire.
+   ---------------------------------------------------------------------------
+   Three stacked layers under one centrepiece: a breathing glow, the ASCII
+   flames themselves, and a scrim that punches a dark hole in the middle so the
+   wordmark and its one button stay the only thing worth looking at.
+
+   The flames carry no colour of their own. The gradient below is clipped to
+   the glyphs, so a character is coloured by how high up the flame it sits —
+   which is why `hearth_controller.js` only ever writes plain text.
+   =========================================================================== */
+
+.hearth {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+
+.hearth__flames {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: pre;
+  user-select: none;
+  font-family: var(--font-mono);
+  /* Small on purpose: more cells means finer tongues rather than a skyline. */
+  font-size: clamp(8px, 0.8vw, 12px);
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  /* Stops are placed against the controller's `reach` — the flame dies a
+     little under halfway up, so the ramp has to be spent by then or most of
+     the fire renders as dark maroon noise. */
+  background-image: linear-gradient(
+    to top,
+    var(--color-parchment-100) 0%,
+    var(--color-brass-500) 5%,
+    var(--color-ember-300) 13%,
+    var(--color-ember-500) 24%,
+    var(--color-timber-700) 37%,
+    transparent 54%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The heat haze the flames sit in. Without this the fire reads as flat text. */
+.hearth__glow {
+  position: absolute;
+  inset-inline: -10%;
+  bottom: -18%;
+  height: 72%;
+  z-index: 0;
+  /* Two lobes: a tight sand-hot bloom sitting on the base of the fire, and a
+     wide crimson wash above it. One alone reads as a coloured rectangle. */
+  background:
+    radial-gradient(ellipse 42% 34% at 50% 104%, rgb(225 192 169 / 0.36), transparent 68%),
+    radial-gradient(ellipse at 50% 100%, rgb(225 143 137 / 0.34), rgb(165 53 81 / 0.26) 40%, transparent 72%);
+  filter: blur(26px);
+  animation: hearth-breathe 5.5s ease-in-out infinite;
+}
+
+@keyframes hearth-breathe {
+  0%, 100% { opacity: 0.72; transform: scaleY(1); }
+  50%      { opacity: 1;    transform: scaleY(1.07); }
+}
+
+/* Legibility, and the reason the eye lands where it does. */
+.hearth__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 46% 44% at 50% 45%,
+    rgb(0 0 0 / 0.9),
+    rgb(0 0 0 / 0.66) 46%,
+    transparent 78%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hearth__glow { animation: none; }
+}
+
 /* rpg underlines links with a wavy rule on hover. */
 @utility link-wavy {
   text-decoration-line: none;

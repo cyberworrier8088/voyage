@@ -5,13 +5,18 @@ class ApplicationController < ActionController::Base
 
   before_action :require_authentication!
 
-  helper_method :current_user, :signed_in?, :admin?, :settings, :submissions_locked?, :sidebar?
+  helper_method :current_user, :signed_in?, :admin?, :settings, :submissions_locked?,
+                :sidebar?, :full_bleed?
 
   private
 
   # Every page hangs off the signpost except the front gate, which is a
   # standalone landing page. Controllers opt out by overriding this.
   def sidebar? = true
+
+  # Whether the page draws its own edges. Normal pages sit in a centred,
+  # padded column; a full-bleed one gets the raw viewport.
+  def full_bleed? = false
 
   def current_user
     return @current_user if defined?(@current_user)

@@ -10,6 +10,16 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: /#{Keep::NAME}/
   end
 
+  test "the front gate carries the hearth and exactly one call to action" do
+    get root_path
+
+    assert_select "section.hearth[data-controller=?]", "hearth"
+    assert_select "pre[data-hearth-target=?]", "canvas"
+    # The single button is the whole point of the page — a second one landing
+    # here is a design regression, not just an extra link.
+    assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 1
+  end
+
   test "the home page has no sidebar" do
     get root_path
 
