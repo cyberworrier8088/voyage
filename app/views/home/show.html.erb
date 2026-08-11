@@ -26,9 +26,8 @@
     <%# One button on the whole screen. That is the point of the page. %>
     <div class="mt-10">
       <%= render Ui::ButtonComponent.new(:beacon, size: :lg,
-            href: auth_request_path(provider: "hack_club"),
-            method: :post,
-            label: "☞ Enter with Hack Club ☜") %>
+            label: "☞ Enter with Hack Club ☜",
+            **provider_button_options("hack_club")) %>
     </div>
 
     <% if submissions_locked? %>

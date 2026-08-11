@@ -23,6 +23,22 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 1
   end
 
+  # The failure this guards against is invisible: with Turbo left on, the
+  # button submits over fetch, the request phase's 302 to the provider is
+  # cross-origin, fetch cannot hand it back to the page, and Turbo drops it.
+  # Nothing errors, nothing navigates, and clicking sign-in does nothing at
+  # all. See ApplicationHelper#provider_button_options.
+  test "every sign-in button opts out of Turbo so the provider redirect is followed" do
+    get root_path
+    assert_select "form[action=?][data-turbo=?]",
+                  auth_request_path(provider: "hack_club"), "false"
+
+    sign_in_as(create_user)
+    get projects_path
+    assert_select "form[action=?][data-turbo=?]",
+                  auth_request_path(provider: "hackatime"), "false"
+  end
+
   test "the front gate is a main menu, not a marketing page" do
     get root_path
 

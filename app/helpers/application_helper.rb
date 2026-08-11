@@ -35,6 +35,25 @@ module ApplicationHelper
     tag.div(class: token_list("admin-tool", options.delete(:class)), **options, &block)
   end
 
+  # Everything a button that kicks off an OmniAuth request phase needs. There
+  # are three of them (Hack Club sign-in, and Hackatime in two places) and all
+  # three need the same two unobvious things, so the reasons live here once
+  # rather than in each view:
+  #
+  #   `method: :post`, because OmniAuth is configured POST-only — see
+  #   config/initializers/omniauth.rb — so these cannot be plain links.
+  #
+  #   `turbo: false`, because the request phase answers with a 302 to the
+  #   provider's own origin. Turbo submits forms over fetch, and fetch cannot
+  #   hand a cross-origin redirect back to the page, so Turbo swallows the
+  #   response and the button appears to do nothing whatsoever. Switching Turbo
+  #   off puts the submission back on the browser, which follows it fine. This
+  #   is not optional decoration: without it, sign-in is simply broken.
+  def provider_button_options(provider)
+    { href: auth_request_path(provider: provider), method: :post,
+      form: { data: { turbo: false } } }
+  end
+
   def hours(seconds) = "#{(seconds.to_i / 3600.0).round(1)}h"
 
   def short_date(date) = date.present? ? date.to_date.strftime("%-d %b %Y") : "—"

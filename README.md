@@ -43,6 +43,15 @@ Setting  (singleton: submission lock, program-wide start date, patch notes)
   case those fields stay null and nothing breaks.
 - **Hackatime** is a separate, optional OAuth handshake layered on an existing
   session. It never creates or identifies a user.
+- **Every button that starts a handshake** goes through
+  `ApplicationHelper#provider_button_options`, which supplies `method: :post`
+  (OmniAuth is configured POST-only, so a third-party page cannot kick a user
+  through a login round-trip) and `data-turbo="false"`. The second one is
+  load-bearing: the request phase answers with a 302 to the provider's origin,
+  and Turbo submits forms over `fetch`, which cannot hand a cross-origin
+  redirect back to the page — so with Turbo on, the sign-in button silently
+  does nothing at all. An integration test asserts the attribute on all of
+  them, because the failure is invisible.
 - **Counted time** is cached on `HackatimeLink`, refreshed by
   `Hackatime::Refresher`, and never fetched during a page render — a slow
   Hackatime cannot take a page down.

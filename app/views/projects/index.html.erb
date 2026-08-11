@@ -26,8 +26,8 @@
     <% if current_user.hackatime_connected? %>
       <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: hackatime_connection_path, method: :delete, label: "Disconnect") %>
     <% else %>
-      <%= render Ui::ButtonComponent.new(:arcane, size: :sm,
-            href: auth_request_path(provider: "hackatime"), method: :post, label: "Connect Hackatime") %>
+      <%= render Ui::ButtonComponent.new(:arcane, size: :sm, label: "Connect Hackatime",
+            **provider_button_options("hackatime")) %>
     <% end %>
   <% end %>
 

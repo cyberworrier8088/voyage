@@ -8,10 +8,8 @@
       <p class="text-sm text-parchment-500">
         Connect Hackatime to attach your logged hours to this submission.
       </p>
-      <%= render Ui::ButtonComponent.new(:arcane, size: :sm,
-            href: auth_request_path(provider: "hackatime"), method: :post) do %>
-        Connect Hackatime
-      <% end %>
+      <%= render Ui::ButtonComponent.new(:arcane, size: :sm, label: "Connect Hackatime",
+            **helpers.provider_button_options("hackatime")) %>
     </div>
   <% end %>
 
