@@ -105,10 +105,11 @@ centres) and its background image fades in from nothing with a `mask-image`
 ramp. Across the overlap the ASCII shows *through* the map, which is the only
 reason the two screens do not meet at a visible seam.
 
-The map is a placeholder — `app/assets/images/map-placeholder.svg`, drawn
-inline, carrying a "PLACEHOLDER MAP" cartouche so it cannot be shipped by
-accident. Its content sits inside a 100-unit gutter because the section crops
-it to whatever shape the viewport is. Swap the file, keep the name.
+The map itself is a placeholder off placehold.co, named once in
+`Keep::MAP_PLACEHOLDER_URL`. It is remote on purpose — nothing committed here
+pretends to be the map — so dropping in the real art is one line. Whatever
+replaces it gets cropped with `object-fit: cover` to whatever shape the
+viewport is, so keep the interesting parts away from the edges.
 
 ---
 

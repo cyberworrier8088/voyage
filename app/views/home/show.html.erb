@@ -122,8 +122,11 @@
     the fire and its map fades in from nothing, so the ASCII dissolves into
     the map as you scroll rather than ending at a seam. %>
 <section class="marchlands" id="marchlands">
-  <%= image_tag "map-placeholder.svg", alt: "", aria: { hidden: true },
-        class: "marchlands__map" %>
+  <%# Stood up on placehold.co until there is real art. It is a remote URL on
+      purpose — nothing in the repo pretends to be the map, so swapping in the
+      finished piece is a one-line change here. %>
+  <%= image_tag Keep::MAP_PLACEHOLDER_URL, alt: "", aria: { hidden: true },
+        loading: "lazy", class: "marchlands__map" %>
   <div class="marchlands__scrim" aria-hidden="true"></div>
 
   <article class="parchment font-hand">
