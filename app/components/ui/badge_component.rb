@@ -31,7 +31,9 @@ module Ui
       [
         # Square and hard-shadowed, not a pill. One rounded thing left in a set
         # of chamfered plates is what makes the whole set look accidental.
-        "chip inline-flex items-center gap-1.5 border px-2.5 py-0.5",
+        # `chip` owns the border width — a `border` utility here would beat it,
+        # since utilities outrank the components layer by design.
+        "chip inline-flex items-center gap-1.5 px-2.5 py-0.5",
         "text-xs font-medium tracking-wide whitespace-nowrap",
         TONES[@tone]
       ]

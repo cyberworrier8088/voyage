@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_11_022620) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_11_054640) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -66,6 +66,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_11_022620) do
     t.datetime "created_at", null: false
     t.date "default_hackatime_start_on"
     t.string "locked_message"
+    t.text "patch_notes"
+    t.datetime "patch_notes_published_at"
     t.integer "singleton", default: 0, null: false
     t.boolean "submissions_locked", default: false, null: false
     t.datetime "updated_at", null: false

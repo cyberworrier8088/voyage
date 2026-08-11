@@ -206,311 +206,377 @@
   box-shadow: inset 0 0 10px 3px rgb(0 0 0 / 0.35);
 }
 
-/* ===========================================================================
-   The hearth — the front gate's fire.
-   ---------------------------------------------------------------------------
-   Four stacked layers under one centrepiece: a breathing glow, the ASCII
-   flames, a scrim that punches a dark hole in the middle so the wordmark and
-   its one button stay the only thing worth looking at, and the sparks the
-   pointer throws off.
+/* Everything below is in the components layer on purpose. Tailwind orders
+   its layers theme < base < components < utilities, and an *unlayered* rule
+   beats all of them — so leaving `.plate { position: relative }` outside a
+   layer silently defeated every `absolute` utility put on a plate. Inside
+   `components`, utilities win, which is the whole contract the views rely
+   on. */
+@layer components {
+  /* ===========================================================================
+     The hearth — the front gate's fire.
+     ---------------------------------------------------------------------------
+     Four stacked layers under one centrepiece: a breathing glow, the ASCII
+     flames, a scrim that punches a dark hole in the middle so the wordmark and
+     its one button stay the only thing worth looking at, and the sparks the
+     pointer throws off.
 
-   The flames carry no colour of their own. The gradient below is clipped to
-   the glyphs, so a character is coloured by how high up the flame it sits —
-   which is why `hearth_controller.js` only ever writes plain text.
-   =========================================================================== */
+     The flames carry no colour of their own. The gradient below is clipped to
+     the glyphs, so a character is coloured by how high up the flame it sits —
+     which is why `hearth_controller.js` only ever writes plain text.
+     =========================================================================== */
 
-.hearth {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  min-height: 100dvh;
+  .hearth {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+  }
+
+  /* Both text layers share one character grid, so their metrics must match
+     exactly — the controller measures a cell once and drives both from it. */
+  .hearth__flames,
+  .hearth__sparks {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    overflow: hidden;
+    white-space: pre;
+    user-select: none;
+    /* The section owns the pointer; these are painted on top of it. */
+    pointer-events: none;
+    font-family: var(--font-mono);
+    /* Small on purpose: more cells means finer tongues rather than a skyline. */
+    font-size: clamp(8px, 0.8vw, 12px);
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+  }
+
+  .hearth__flames {
+    z-index: 0;
+    /* Stops are placed against the controller's `reach` — the flame dies a
+       little under halfway up, so the ramp has to be spent by then or most of
+       the fire renders as dark maroon noise. */
+    background-image: linear-gradient(
+      to top,
+      var(--color-parchment-100) 0%,
+      var(--color-brass-500) 5%,
+      var(--color-ember-300) 13%,
+      var(--color-ember-500) 24%,
+      var(--color-timber-700) 37%,
+      transparent 54%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Sparks sit above the scrim, so they still read when one drifts across the
+     dark hole the scrim punches in the middle. They carry their own colour
+     rather than borrowing the flame gradient, which runs out halfway up — a
+     spark using it would vanish the moment it cleared the fire. */
+  .hearth__sparks {
+    z-index: 2;
+    color: var(--color-brass-400);
+    text-shadow: 0 0 9px rgb(225 143 137 / 0.8);
+  }
+
+  /* The heat haze the flames sit in. Without this the fire reads as flat text. */
+  .hearth__glow {
+    position: absolute;
+    inset-inline: -10%;
+    bottom: -18%;
+    height: 72%;
+    z-index: 0;
+    /* Two lobes: a tight sand-hot bloom sitting on the base of the fire, and a
+       wide crimson wash above it. One alone reads as a coloured rectangle. */
+    background:
+      radial-gradient(ellipse 42% 34% at 50% 104%, rgb(225 192 169 / 0.36), transparent 68%),
+      radial-gradient(ellipse at 50% 100%, rgb(225 143 137 / 0.34), rgb(165 53 81 / 0.26) 40%, transparent 72%);
+    filter: blur(26px);
+    animation: hearth-breathe 5.5s ease-in-out infinite;
+  }
+
+  @keyframes hearth-breathe {
+    0%, 100% { opacity: 0.72; transform: scaleY(1); }
+    50%      { opacity: 1;    transform: scaleY(1.07); }
+  }
+
+  /* Legibility, and the reason the eye lands where it does. */
+  .hearth__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(
+      ellipse 46% 44% at 50% 45%,
+      rgb(0 0 0 / 0.9),
+      rgb(0 0 0 / 0.66) 46%,
+      transparent 78%
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hearth__glow { animation: none; }
+  }
+
+  /* ===========================================================================
+     Gamified chrome
+     ---------------------------------------------------------------------------
+     After Last Meadow: everything is a cut-out piece of kit rather than a web
+     card. Boxes have their corners chamfered off, titles sit on a plaque with a
+     sloped end, and buttons are physical things that move when you press them.
+     Last Meadow is ink on white and its plaque is the darkest thing on screen;
+     we are the inverse, so ours is the brightest — a brass plate.
+
+     The chamfer is a clip-path, which means a normal CSS `border` would be cut
+     through and leave the diagonals bare. So a plate paints its edge as its own
+     background and lays the fill on a pseudo-element inset by the edge width,
+     with `clip-path: inherit` so the fill takes the same shape. Everything
+     between the two is the border.
+     =========================================================================== */
+
+  :root {
+    --notch-sm: 5px;
+    --notch-md: 11px;
+  }
+
+  .plate {
+    --notch: var(--notch-md);
+    --plate-edge: color-mix(in oklab, var(--color-brass-500) 42%, transparent);
+    --plate-fill: color-mix(in oklab, var(--color-night-900) 92%, transparent);
+
+    position: relative;
+    /* The fill and the rivets ride on z-index: -1, which has to stay inside the
+       plate rather than sinking behind whatever is under it. */
+    isolation: isolate;
+    background-color: var(--plate-edge);
+    /* A box-shadow would be clipped away with the corners, so depth has to come
+       from a filter — which follows the chamfered silhouette instead of the
+       rectangle, and is the only reason the cut corners read as cut. */
+    filter: drop-shadow(0 12px 16px rgb(0 0 0 / 0.55));
+    clip-path: polygon(
+      0 var(--notch),
+      var(--notch) 0,
+      calc(100% - var(--notch)) 0,
+      100% var(--notch),
+      100% calc(100% - var(--notch)),
+      calc(100% - var(--notch)) 100%,
+      var(--notch) 100%,
+      0 calc(100% - var(--notch))
+    );
+  }
+
+  .plate::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    background-color: var(--plate-fill);
+    /* Percentages resolve against this box, not the parent's, so inheriting the
+       polygon gives the same chamfer one step smaller. */
+    clip-path: inherit;
+  }
+
+  .plate-sunken {
+    --notch: var(--notch-sm);
+    --plate-edge: color-mix(in oklab, var(--color-night-400) 45%, transparent);
+    --plate-fill: color-mix(in oklab, var(--color-night-950) 75%, transparent);
+    filter: none;
+  }
+
+  .plate-warning {
+    --plate-edge: color-mix(in oklab, var(--color-ember-500) 65%, transparent);
+    --plate-fill: color-mix(in oklab, var(--color-ember-700) 22%, var(--color-night-900));
+  }
+
+  .plate-success {
+    --plate-edge: color-mix(in oklab, var(--color-verdant-500) 60%, transparent);
+    --plate-fill: color-mix(in oklab, var(--color-verdant-700) 22%, var(--color-night-900));
+  }
+
+  /* Four corner studs, as though the plate were pinned down. Decorative only,
+     and cheap: one pseudo-element with the same 1px image drawn four times. */
+  .rivets::after {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image:
+      linear-gradient(var(--color-brass-500) 0 0),
+      linear-gradient(var(--color-brass-500) 0 0),
+      linear-gradient(var(--color-brass-500) 0 0),
+      linear-gradient(var(--color-brass-500) 0 0);
+    background-size: 4px 4px;
+    background-repeat: no-repeat;
+    background-position: 0 0, 100% 0, 0 100%, 100% 100%;
+  }
+
+  /* The strip along the bottom of a card, where Last Meadow keeps its counts. */
+  .plate-strip {
+    border-top: 2px solid color-mix(in oklab, var(--color-brass-500) 32%, transparent);
+    background-color: rgb(0 0 0 / 0.45);
+  }
+
+  /* --- Plaques ------------------------------------------------------------
+     A title is a nameplate with one squared end and one sloped, so it reads as
+     a physical label rather than as a line of text. */
+
+  .banner,
+  .banner-quiet {
+    --notch: var(--notch-sm);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.45rem 2rem 0.45rem 1.05rem;
+    clip-path: polygon(
+      0 var(--notch),
+      var(--notch) 0,
+      100% 0,
+      calc(100% - 20px) 100%,
+      var(--notch) 100%,
+      0 calc(100% - var(--notch))
+    );
+  }
+
+  .banner {
+    background-image: linear-gradient(180deg, var(--color-brass-400), var(--color-brass-600));
+    color: var(--color-night-950);
+  }
+
+  /* Quieter, for panel headings — a page can only have one loudest thing on it. */
+  .banner-quiet {
+    background-color: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
+    color: var(--color-brass-400);
+  }
+
+  .banner-quiet::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    clip-path: inherit;
+    background-color: var(--color-night-950);
+  }
+
+  /* --- Keys ---------------------------------------------------------------
+     Buttons are objects. A hard offset shadow gives them height, an inner rule
+     gives them the drawn-twice look Last Meadow's boxes have, and pressing one
+     drops it onto the page instead of fading its colour. */
+
+  .btn-key {
+    position: relative;
+    border-radius: 0;
+    /* The offset shadow is the key's height and belongs to every button; the
+       second slot is left open so a variant can hang a glow off it without
+       losing the height. `:hover` here outranks Tailwind's `hover:shadow-*`, so
+       a variant that set the whole property instead would silently do nothing. */
+    box-shadow: 3px 3px 0 0 var(--color-night-950), var(--key-glow, 0 0 #0000);
+    transition: transform 100ms ease, box-shadow 100ms ease;
+  }
+
+  .btn-key::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    pointer-events: none;
+    border: 1px solid currentColor;
+    opacity: 0.3;
+  }
+
+  .btn-key:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--color-night-950), var(--key-glow-hover, var(--key-glow, 0 0 #0000));
+  }
+
+  /* Travel equal to the shadow, so the key lands exactly where the shadow was. */
+  .btn-key:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 0 var(--color-night-950), var(--key-glow, 0 0 #0000);
+  }
+
+  .btn-key:disabled {
+    box-shadow: none;
+  }
+
+  /* Chips and inputs go square to match — a rounded pill next to a chamfered
+     plate is the one thing that makes the whole set look accidental. */
+  .chip {
+    border-radius: 0;
+    border-width: 2px;
+    box-shadow: 2px 2px 0 0 rgb(0 0 0 / 0.5);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-key { transition: none; }
+    .btn-key:hover:not(:disabled) { transform: none; }
+  }
+
+  /* --- The front gate's title bar ----------------------------------------
+     Glyph keys in the corner, and the panels they open. */
+
+  /* The corner furniture goes in its own layer rather than straight into the
+     hearth. `.hearth` is a centring grid, and grid alignment re-centres even an
+     absolutely positioned child once it has a definite width — which quietly
+     dragged the patch-notes panel into the middle of the screen. A plain
+     absolute layer has no such opinion.
+
+     It covers the fire, so it passes the pointer through and only the keys and
+     panels take it back; otherwise it would swallow every spark. */
+  .hearth__ui {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  .hearth__ui > * {
+    pointer-events: auto;
+  }
+
+  .menu-panel {
+    /* Wide enough to read, never wider than the phone it is on. */
+    width: min(21rem, calc(100vw - 2rem));
+    text-align: left;
+    animation: menu-panel-in 140ms ease-out;
+  }
+
+  @keyframes menu-panel-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* The unread mark on the notice key. Sits outside the key so the key's own
+     press travel does not drag it around. */
+  .notice-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 11px;
+    height: 11px;
+    background-color: var(--color-ember-500);
+    border: 2px solid var(--color-night-950);
+    animation: notice-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes notice-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.35; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-panel { animation: none; }
+    .notice-dot { animation: none; }
+  }
+
+  /* rpg underlines links with a wavy rule on hover. */
 }
 
-/* Both text layers share one character grid, so their metrics must match
-   exactly — the controller measures a cell once and drives both from it. */
-.hearth__flames,
-.hearth__sparks {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  overflow: hidden;
-  white-space: pre;
-  user-select: none;
-  /* The section owns the pointer; these are painted on top of it. */
-  pointer-events: none;
-  font-family: var(--font-mono);
-  /* Small on purpose: more cells means finer tongues rather than a skyline. */
-  font-size: clamp(8px, 0.8vw, 12px);
-  line-height: 1.05;
-  letter-spacing: 0.04em;
-}
-
-.hearth__flames {
-  z-index: 0;
-  /* Stops are placed against the controller's `reach` — the flame dies a
-     little under halfway up, so the ramp has to be spent by then or most of
-     the fire renders as dark maroon noise. */
-  background-image: linear-gradient(
-    to top,
-    var(--color-parchment-100) 0%,
-    var(--color-brass-500) 5%,
-    var(--color-ember-300) 13%,
-    var(--color-ember-500) 24%,
-    var(--color-timber-700) 37%,
-    transparent 54%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Sparks sit above the scrim, so they still read when one drifts across the
-   dark hole the scrim punches in the middle. They carry their own colour
-   rather than borrowing the flame gradient, which runs out halfway up — a
-   spark using it would vanish the moment it cleared the fire. */
-.hearth__sparks {
-  z-index: 2;
-  color: var(--color-brass-400);
-  text-shadow: 0 0 9px rgb(225 143 137 / 0.8);
-}
-
-/* The heat haze the flames sit in. Without this the fire reads as flat text. */
-.hearth__glow {
-  position: absolute;
-  inset-inline: -10%;
-  bottom: -18%;
-  height: 72%;
-  z-index: 0;
-  /* Two lobes: a tight sand-hot bloom sitting on the base of the fire, and a
-     wide crimson wash above it. One alone reads as a coloured rectangle. */
-  background:
-    radial-gradient(ellipse 42% 34% at 50% 104%, rgb(225 192 169 / 0.36), transparent 68%),
-    radial-gradient(ellipse at 50% 100%, rgb(225 143 137 / 0.34), rgb(165 53 81 / 0.26) 40%, transparent 72%);
-  filter: blur(26px);
-  animation: hearth-breathe 5.5s ease-in-out infinite;
-}
-
-@keyframes hearth-breathe {
-  0%, 100% { opacity: 0.72; transform: scaleY(1); }
-  50%      { opacity: 1;    transform: scaleY(1.07); }
-}
-
-/* Legibility, and the reason the eye lands where it does. */
-.hearth__scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: radial-gradient(
-    ellipse 46% 44% at 50% 45%,
-    rgb(0 0 0 / 0.9),
-    rgb(0 0 0 / 0.66) 46%,
-    transparent 78%
-  );
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hearth__glow { animation: none; }
-}
-
-/* ===========================================================================
-   Gamified chrome
-   ---------------------------------------------------------------------------
-   After Last Meadow: everything is a cut-out piece of kit rather than a web
-   card. Boxes have their corners chamfered off, titles sit on a plaque with a
-   sloped end, and buttons are physical things that move when you press them.
-   Last Meadow is ink on white and its plaque is the darkest thing on screen;
-   we are the inverse, so ours is the brightest — a brass plate.
-
-   The chamfer is a clip-path, which means a normal CSS `border` would be cut
-   through and leave the diagonals bare. So a plate paints its edge as its own
-   background and lays the fill on a pseudo-element inset by the edge width,
-   with `clip-path: inherit` so the fill takes the same shape. Everything
-   between the two is the border.
-   =========================================================================== */
-
-:root {
-  --notch-sm: 5px;
-  --notch-md: 11px;
-}
-
-.plate {
-  --notch: var(--notch-md);
-  --plate-edge: color-mix(in oklab, var(--color-brass-500) 42%, transparent);
-  --plate-fill: color-mix(in oklab, var(--color-night-900) 92%, transparent);
-
-  position: relative;
-  /* The fill and the rivets ride on z-index: -1, which has to stay inside the
-     plate rather than sinking behind whatever is under it. */
-  isolation: isolate;
-  background-color: var(--plate-edge);
-  /* A box-shadow would be clipped away with the corners, so depth has to come
-     from a filter — which follows the chamfered silhouette instead of the
-     rectangle, and is the only reason the cut corners read as cut. */
-  filter: drop-shadow(0 12px 16px rgb(0 0 0 / 0.55));
-  clip-path: polygon(
-    0 var(--notch),
-    var(--notch) 0,
-    calc(100% - var(--notch)) 0,
-    100% var(--notch),
-    100% calc(100% - var(--notch)),
-    calc(100% - var(--notch)) 100%,
-    var(--notch) 100%,
-    0 calc(100% - var(--notch))
-  );
-}
-
-.plate::before {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  z-index: -1;
-  background-color: var(--plate-fill);
-  /* Percentages resolve against this box, not the parent's, so inheriting the
-     polygon gives the same chamfer one step smaller. */
-  clip-path: inherit;
-}
-
-.plate-sunken {
-  --notch: var(--notch-sm);
-  --plate-edge: color-mix(in oklab, var(--color-night-400) 45%, transparent);
-  --plate-fill: color-mix(in oklab, var(--color-night-950) 75%, transparent);
-  filter: none;
-}
-
-.plate-warning {
-  --plate-edge: color-mix(in oklab, var(--color-ember-500) 65%, transparent);
-  --plate-fill: color-mix(in oklab, var(--color-ember-700) 22%, var(--color-night-900));
-}
-
-.plate-success {
-  --plate-edge: color-mix(in oklab, var(--color-verdant-500) 60%, transparent);
-  --plate-fill: color-mix(in oklab, var(--color-verdant-700) 22%, var(--color-night-900));
-}
-
-/* Four corner studs, as though the plate were pinned down. Decorative only,
-   and cheap: one pseudo-element with the same 1px image drawn four times. */
-.rivets::after {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.5;
-  background-image:
-    linear-gradient(var(--color-brass-500) 0 0),
-    linear-gradient(var(--color-brass-500) 0 0),
-    linear-gradient(var(--color-brass-500) 0 0),
-    linear-gradient(var(--color-brass-500) 0 0);
-  background-size: 4px 4px;
-  background-repeat: no-repeat;
-  background-position: 0 0, 100% 0, 0 100%, 100% 100%;
-}
-
-/* The strip along the bottom of a card, where Last Meadow keeps its counts. */
-.plate-strip {
-  border-top: 2px solid color-mix(in oklab, var(--color-brass-500) 32%, transparent);
-  background-color: rgb(0 0 0 / 0.45);
-}
-
-/* --- Plaques ------------------------------------------------------------
-   A title is a nameplate with one squared end and one sloped, so it reads as
-   a physical label rather than as a line of text. */
-
-.banner,
-.banner-quiet {
-  --notch: var(--notch-sm);
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.45rem 2rem 0.45rem 1.05rem;
-  clip-path: polygon(
-    0 var(--notch),
-    var(--notch) 0,
-    100% 0,
-    calc(100% - 20px) 100%,
-    var(--notch) 100%,
-    0 calc(100% - var(--notch))
-  );
-}
-
-.banner {
-  background-image: linear-gradient(180deg, var(--color-brass-400), var(--color-brass-600));
-  color: var(--color-night-950);
-}
-
-/* Quieter, for panel headings — a page can only have one loudest thing on it. */
-.banner-quiet {
-  background-color: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
-  color: var(--color-brass-400);
-}
-
-.banner-quiet::before {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  z-index: -1;
-  clip-path: inherit;
-  background-color: var(--color-night-950);
-}
-
-/* --- Keys ---------------------------------------------------------------
-   Buttons are objects. A hard offset shadow gives them height, an inner rule
-   gives them the drawn-twice look Last Meadow's boxes have, and pressing one
-   drops it onto the page instead of fading its colour. */
-
-.btn-key {
-  position: relative;
-  border-radius: 0;
-  /* The offset shadow is the key's height and belongs to every button; the
-     second slot is left open so a variant can hang a glow off it without
-     losing the height. `:hover` here outranks Tailwind's `hover:shadow-*`, so
-     a variant that set the whole property instead would silently do nothing. */
-  box-shadow: 3px 3px 0 0 var(--color-night-950), var(--key-glow, 0 0 #0000);
-  transition: transform 100ms ease, box-shadow 100ms ease;
-}
-
-.btn-key::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  pointer-events: none;
-  border: 1px solid currentColor;
-  opacity: 0.3;
-}
-
-.btn-key:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 0 var(--color-night-950), var(--key-glow-hover, var(--key-glow, 0 0 #0000));
-}
-
-/* Travel equal to the shadow, so the key lands exactly where the shadow was. */
-.btn-key:active:not(:disabled) {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 0 var(--color-night-950), var(--key-glow, 0 0 #0000);
-}
-
-.btn-key:disabled {
-  box-shadow: none;
-}
-
-/* Chips and inputs go square to match — a rounded pill next to a chamfered
-   plate is the one thing that makes the whole set look accidental. */
-.chip {
-  border-radius: 0;
-  border-width: 2px;
-  box-shadow: 2px 2px 0 0 rgb(0 0 0 / 0.5);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .btn-key { transition: none; }
-  .btn-key:hover:not(:disabled) { transform: none; }
-}
-
-/* rpg underlines links with a wavy rule on hover. */
 @utility link-wavy {
   text-decoration-line: none;
   &:hover {

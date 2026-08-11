@@ -23,7 +23,7 @@ module Admin
     private
 
     def settings_params
-      params.expect(setting: [ :default_hackatime_start_on, :locked_message ])
+      params.expect(setting: [ :default_hackatime_start_on, :locked_message, :patch_notes ])
     end
   end
 end

@@ -30,13 +30,14 @@ class WalkthroughTest < ApplicationSystemTestCase
 
   test "walks the participant and admin surfaces" do
     visit root_path
-    assert_selector "h1", text: "The Keep"
+    assert_selector "h1", text: Keep::NAME
     screenshot "01-home"
 
     sweep_the_hearth
     screenshot "01-home-sparks"
 
     sign_in_as(@maker)
+
     assert_selector "h1", text: "Submissions"
     screenshot "02-submissions"
 
@@ -65,6 +66,28 @@ class WalkthroughTest < ApplicationSystemTestCase
     visit admin_project_path(@project)
     assert_selector "h1", text: "Wayward Compass"
     screenshot "08-admin-submission"
+  end
+
+  test "the front gate's keys open one panel at a time" do
+    Setting.current.update!(patch_notes: "Round two is open. Bring something finished.")
+
+    visit root_path
+    assert_no_selector "[role=dialog]", visible: true
+
+    find("button[aria-label='Patch notes']").click
+    assert_selector "[role=dialog][aria-label='Patch notes']", text: "Round two is open"
+    screenshot "10-home-patch-notes"
+
+    # Opening another key has to put the first one away — they share a corner.
+    find("button[aria-label='Settings']").click
+    assert_no_selector "[role=dialog][aria-label='Patch notes']", visible: true
+    assert_selector "[role=dialog][aria-label='Settings']"
+    screenshot "11-home-settings"
+
+    # The dot is the "you have not read this" mark, so opening the notes once
+    # has to clear it and keep it clear on the next visit.
+    visit root_path
+    assert_no_selector "[data-menu-target=dot]", visible: true
   end
 
   test "shows the locked state to participants" do

@@ -9,6 +9,12 @@ class Setting < ApplicationRecord
 
   validates :singleton, inclusion: { in: [ SINGLETON ] }, uniqueness: true
 
+  # The front gate shows a dot on the notice bell when the notes are newer than
+  # what a visitor last opened, so the timestamp has to move when — and only
+  # when — the text actually changes. Stamping it on every save would make the
+  # dot reappear each time an admin touched an unrelated setting.
+  before_save :stamp_patch_notes, if: :patch_notes_changed?
+
   def self.current
     find_or_create_by!(singleton: SINGLETON)
   rescue ActiveRecord::RecordNotUnique
@@ -28,5 +34,13 @@ class Setting < ApplicationRecord
 
   def default_locked_message
     locked_message.presence || "Submissions are sealed for now. Check back when the gates reopen."
+  end
+
+  def patch_notes? = patch_notes.present?
+
+  private
+
+  def stamp_patch_notes
+    self.patch_notes_published_at = patch_notes? ? Time.current : nil
   end
 end

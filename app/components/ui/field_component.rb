@@ -19,6 +19,11 @@ module Ui
       transition-colors focus:border-brass-500 focus:outline-none
     CLASSES
 
+    CHECKBOX_CLASSES = <<~CLASSES.squish
+      h-4 w-4 rounded-none border-2 border-night-400 bg-night-950 text-brass-500
+      accent-brass-500 focus:ring-2 focus:ring-brass-500/40 focus:ring-offset-0 cursor-pointer
+    CLASSES
+
     ERROR_CLASSES = "border-ember-500 focus:border-ember-500 focus:ring-ember-500/30"
 
     def initialize(form:, name:, as: :text_field, label: nil, hint: nil, **input_options)
@@ -46,16 +51,11 @@ module Ui
 
     def input
       options = @input_options.dup
-      klass = checkbox? ? checkbox_classes : class_names(INPUT_CLASSES, (ERROR_CLASSES if errors?))
+      klass = checkbox? ? CHECKBOX_CLASSES : class_names(INPUT_CLASSES, (ERROR_CLASSES if errors?))
       options[:class] = class_names(klass, options[:class])
       options[:aria] = { invalid: true, describedby: error_id }.merge(options[:aria] || {}) if errors?
 
       form.public_send(as, name, **options)
-    end
-
-    def checkbox_classes
-      "h-4 w-4 rounded-none border-2 border-night-400 bg-night-950 text-brass-500 " \
-      "focus:ring-2 focus:ring-brass-500/40 focus:ring-offset-0 cursor-pointer"
     end
 
     def error_id = "#{form.object_name}_#{name}_error"

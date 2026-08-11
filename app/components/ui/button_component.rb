@@ -37,6 +37,8 @@ module Ui
     }.freeze
 
     SIZES = {
+      # Square, for the glyph keys in the front gate's title bar.
+      icon: "h-10 w-10 p-0 text-lg",
       sm: "px-3 py-1.5 text-xs gap-1.5",
       md: "px-4 py-2 text-sm gap-2",
       lg: "px-6 py-3 text-base gap-2.5"

@@ -1,18 +1,3 @@
-# The Keep
-
-A You Ship, We Ship submission platform for Hack Club, in the shape the
-existing YSWS programs use: participants sign in with Hack Club Auth, connect
-Hackatime, and submit projects backed by logged hours; admins review everyone,
-control the counting window, and open or close the round.
-
-Rails 8.1 · SQLite · Tailwind CSS v4 · ViewComponent.
-
-See [RESEARCH.md](RESEARCH.md) for what a YSWS program is and for every
-integration contract this code is written against — endpoints, scopes, claims,
-and the one thing that could not be verified from the public docs.
-
----
-
 ## Getting it running
 
 ```bash
@@ -49,7 +34,7 @@ each other from the panel. The last remaining admin cannot demote themselves.
 ```
 User ──< Project ──< HackatimeLink
                         (a named Hackatime project + cached seconds)
-Setting  (singleton: submission lock + program-wide start date)
+Setting  (singleton: submission lock, program-wide start date, patch notes)
 ```
 
 - **Identity** is the OIDC `sub` claim from Hack Club Auth, not email — email
@@ -88,6 +73,30 @@ future API endpoint are covered too. Admins bypass it explicitly via
 `bypass_submission_lock`, which is single-use and clears after the save it was
 set for.
 
+### Patch notes
+
+`Setting#patch_notes` is free text an admin publishes from the dashboard. The
+front gate shows it behind a notice key, with a dot until the visitor opens it —
+which is why `patch_notes_published_at` is stamped on a `before_save` guarded by
+`patch_notes_changed?`. Stamping it on every save would relight the dot for
+everyone each time an admin touched an unrelated setting. The browser remembers
+what it has read in `localStorage`; nothing about it is stored server-side.
+
+---
+
+## The front gate
+
+The signed-out home page is a game's main menu, not a landing page: one screen,
+the wordmark, one button, and glyph keys in the corner for settings, the notice
+panel and a ? that holds the three steps. Behind it is `hearth_controller.js` —
+a Doom-style fire simulated as heat in a typed array, rendered as ASCII, and
+coloured by a gradient clipped to the glyphs so it costs one `textContent` write
+per frame. Mousing across it shoves heat at the cursor and throws sparks.
+
+`menu_controller.js` owns the keys. One controller for the whole bar, because
+the panels are mutually exclusive and that is only cheap if a single object
+knows about all of them.
+
 ---
 
 ## The design system
@@ -118,8 +127,8 @@ Two domain components — `ProjectCardComponent` and `HackatimePickerComponent` 
 sit alongside them so the participant and admin views render submissions
 identically.
 
-Program naming (`The Keep`, tagline, pitch) is in
-`config/initializers/branding.rb`.
+Program naming (the wordmark, tagline and the three steps behind the ? key) is
+in `config/initializers/branding.rb`.
 
 ### Fonts
 

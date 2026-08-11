@@ -1,8 +1,11 @@
 <% content_for :title, "#{Keep::NAME} — #{Keep::TAGLINE}" %>
 
-<%# The hearth. Everything in here except the centre block is decoration and
-    is hidden from assistive tech — the fire is atmosphere, not content. %>
-<section class="hearth" data-controller="hearth">
+<%# The front gate is a game's main menu: one screen, a wordmark, one button,
+    and a row of glyph keys in the corner. Everything except the centre block
+    is decoration and is hidden from assistive tech — the fire is atmosphere,
+    not content. %>
+<section class="hearth" data-controller="hearth menu"
+         data-menu-notes-stamp-value="<%= settings.patch_notes_published_at&.to_i %>">
   <div class="hearth__glow" aria-hidden="true"></div>
   <pre class="hearth__flames" data-hearth-target="canvas" aria-hidden="true"></pre>
   <div class="hearth__scrim" aria-hidden="true"></div>
@@ -10,61 +13,103 @@
       dark middle. Mouse across the fire and they come off it. %>
   <pre class="hearth__sparks" data-hearth-target="sparks" aria-hidden="true"></pre>
 
-  <div class="relative z-10 px-6 py-20 text-center">
-    <p class="mb-5 flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-[0.34em] text-brass-600">
-      <span class="inline-block h-px w-10 bg-brass-700"></span>
-      You Ship, We Ship
-      <span class="inline-block h-px w-10 bg-brass-700"></span>
-    </p>
+  <%# --- Centre ---------------------------------------------------------- %>
+  <div class="relative z-10 px-6 text-center">
+    <h1 class="text-gilded font-display text-7xl leading-[0.95] sm:text-9xl"><%= Keep::NAME %></h1>
 
-    <h1 class="text-gilded font-display text-6xl leading-[0.95] sm:text-8xl"><%= Keep::NAME %></h1>
-
-    <p class="mx-auto mt-7 max-w-md text-lg leading-relaxed text-parchment-300">
-      <%= Keep::PITCH %>
-    </p>
+    <%# The reference rules its wordmark off with a long double line. %>
+    <div class="mx-auto mt-4 max-w-lg space-y-1" aria-hidden="true">
+      <div class="rule-fade"></div>
+      <div class="rule-fade"></div>
+    </div>
 
     <%# One button on the whole screen. That is the point of the page. %>
     <div class="mt-10">
       <%= render Ui::ButtonComponent.new(:beacon, size: :lg,
             href: auth_request_path(provider: "hack_club"),
             method: :post,
-            label: "⚜ Enter with Hack Club") %>
+            label: "☞ Enter with Hack Club ☜") %>
     </div>
 
     <% if submissions_locked? %>
       <p class="mt-7 text-sm text-ember-300"><%= settings.default_locked_message %></p>
     <% end %>
   </div>
-</section>
 
-<%# Below the fold on purpose. The hero gets the eye; this is for whoever
-    scrolls to find out what they are actually signing up for. %>
-<section class="mx-auto max-w-4xl px-6 py-24">
-  <div class="rule-fade mb-14"></div>
+  <%# --- Corner furniture -------------------------------------------------
+      Its own layer, because `.hearth` centres its children and would drag
+      these into the middle of the screen. %>
+  <div class="hearth__ui">
+    <div class="absolute right-4 top-4 flex items-center gap-2">
+      <% if settings.patch_notes? %>
+        <div class="relative">
+          <%= render Ui::ButtonComponent.new(:secondary, size: :icon, label: "!",
+                aria: { label: "Patch notes", expanded: false, haspopup: "dialog" },
+                data: { menu_target: "key", panel: "notes",
+                        action: "menu#toggle", menu_panel_param: "notes" }) %>
+          <%# Hidden until the notes are newer than whatever this browser has
+              already opened; the controller decides on connect. %>
+          <span class="notice-dot" data-menu-target="dot" aria-hidden="true" hidden></span>
+        </div>
+      <% end %>
 
-  <div class="grid gap-10 sm:grid-cols-3">
-    <div>
-      <p class="font-display text-2xl text-brass-500">1. Build</p>
-      <p class="mt-2 text-sm leading-relaxed text-parchment-500">
-        Make something real and keep Hackatime running while you work. The
-        hours are your proof.
-      </p>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :icon, label: "?",
+            aria: { label: "How it works", expanded: false, haspopup: "dialog" },
+            data: { menu_target: "key", panel: "help",
+                    action: "menu#toggle", menu_panel_param: "help" }) %>
+
+      <%= render Ui::ButtonComponent.new(:secondary, size: :icon, label: "⚙",
+            aria: { label: "Settings", expanded: false, haspopup: "dialog" },
+            data: { menu_target: "key", panel: "settings",
+                    action: "menu#toggle", menu_panel_param: "settings" }) %>
     </div>
 
-    <div>
-      <p class="font-display text-2xl text-brass-500">2. Submit</p>
-      <p class="mt-2 text-sm leading-relaxed text-parchment-500">
-        Give it a title, a description and a screenshot, then link the
-        Hackatime projects the work came from.
-      </p>
+    <div class="plate menu-panel absolute right-4 top-[4.25rem] p-5"
+         role="dialog" aria-label="Settings"
+         data-menu-target="panel" data-panel="settings" hidden>
+      <p class="mb-3 font-display text-lg text-brass-400">Settings</p>
+      <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
+        <%= check_box_tag "hearth_animation", "1", true,
+              class: Ui::FieldComponent::CHECKBOX_CLASSES,
+              data: { menu_target: "hearthToggle", action: "menu#toggleHearth" } %>
+        <span>
+          Animate the hearth
+          <span class="mt-0.5 block text-xs text-parchment-500">
+            Off leaves the fire on screen but stops it moving.
+          </span>
+        </span>
+      </label>
     </div>
 
-    <div>
-      <p class="font-display text-2xl text-brass-500">3. We ship</p>
-      <p class="mt-2 text-sm leading-relaxed text-parchment-500">
-        A reviewer looks over your submission and the hours behind it. Ship,
-        and we ship back.
-      </p>
+    <div class="plate menu-panel absolute right-4 top-[4.25rem] p-5"
+         role="dialog" aria-label="How it works"
+         data-menu-target="panel" data-panel="help" hidden>
+      <p class="mb-3 font-display text-lg text-brass-400">How it works</p>
+      <ol class="space-y-3">
+        <% Keep::STEPS.each_with_index do |(step, blurb), index| %>
+          <li>
+            <p class="font-display text-base text-parchment-100"><%= index + 1 %>. <%= step %></p>
+            <p class="mt-0.5 text-xs leading-relaxed text-parchment-500"><%= blurb %></p>
+          </li>
+        <% end %>
+      </ol>
     </div>
+
+    <% if settings.patch_notes? %>
+      <%# Bottom-right, where the reference keeps its notes. %>
+      <div class="plate menu-panel absolute bottom-6 right-6 p-5"
+           role="dialog" aria-label="Patch notes"
+           data-menu-target="panel" data-panel="notes" hidden>
+        <p class="mb-3 font-display text-lg text-brass-400">Patch notes</p>
+        <div class="max-h-64 overflow-y-auto text-sm leading-relaxed text-parchment-300">
+          <%= simple_format settings.patch_notes, class: "mb-2 last:mb-0" %>
+        </div>
+        <% if settings.patch_notes_published_at %>
+          <p class="mt-3 text-xs text-parchment-500">
+            <%= l settings.patch_notes_published_at.to_date, format: :long %>
+          </p>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 </section>

@@ -43,10 +43,13 @@ export default class extends Controller {
   // without bound and every frame gets more expensive than the last.
   static MAX_SPARKS = 240
 
+  static SETTING_KEY = "keep:hearth"
+
   connect() {
     this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     this.onResize = this.debounce(() => this.reset(), 150)
     window.addEventListener("resize", this.onResize)
+    window.addEventListener("keep:settings-changed", this.onSettingsChanged)
     this.element.addEventListener("pointermove", this.onPointerMove)
     this.element.addEventListener("pointerleave", this.onPointerLeave)
     this.reset()
@@ -54,11 +57,26 @@ export default class extends Controller {
 
   disconnect() {
     window.removeEventListener("resize", this.onResize)
+    window.removeEventListener("keep:settings-changed", this.onSettingsChanged)
     this.element.removeEventListener("pointermove", this.onPointerMove)
     this.element.removeEventListener("pointerleave", this.onPointerLeave)
     cancelAnimationFrame(this.handle)
     clearTimeout(this.resizeTimer)
   }
+
+  // The system preference wins outright; the in-page toggle can only turn the
+  // fire off on top of it, never force motion on someone who asked for none.
+  get animated() {
+    if (this.reducedMotion.matches) return false
+
+    try {
+      return window.localStorage.getItem(this.constructor.SETTING_KEY) !== "off"
+    } catch {
+      return true
+    }
+  }
+
+  onSettingsChanged = () => this.reset()
 
   // --- Pointer -----------------------------------------------------------
 
@@ -101,8 +119,10 @@ export default class extends Controller {
     for (let i = 0; i < this.rows + 40; i++) this.step()
     this.render()
 
-    // Still a fire, just not a moving one.
-    if (this.reducedMotion.matches) return
+    // Still a fire, just not a moving one — turning the animation off in the
+    // front gate's settings leaves the burnt-in frame on screen rather than a
+    // blank rectangle where the hearth was.
+    if (!this.animated) return
 
     this.interval = 1000 / this.fpsValue
     this.lastFrame = 0

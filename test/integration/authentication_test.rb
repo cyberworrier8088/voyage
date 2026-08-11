@@ -13,7 +13,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   test "the front gate carries the hearth and exactly one call to action" do
     get root_path
 
-    assert_select "section.hearth[data-controller=?]", "hearth"
+    assert_select "section.hearth[data-controller=?]", "hearth menu"
     assert_select "pre[data-hearth-target=?]", "canvas"
     # The sparks layer is a separate element on purpose; without it the
     # controller throws on the first frame the pointer emits anything.
@@ -21,6 +21,31 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     # The single button is the whole point of the page — a second one landing
     # here is a design regression, not just an extra link.
     assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 1
+  end
+
+  test "the front gate is a main menu, not a marketing page" do
+    get root_path
+
+    # A game menu has one button and no sales copy. The three steps moved
+    # behind the ? key; nothing on the page restates them.
+    assert_select "section.hearth h1", text: Keep::NAME
+    assert_select "button[aria-label=?]", "Settings"
+    assert_select "button[aria-label=?]", "How it works"
+    assert_select "div[role=dialog][aria-label=?]", "How it works"
+  end
+
+  test "the notice bell only exists once there are patch notes" do
+    get root_path
+
+    assert_select "button[aria-label=?]", "Patch notes", count: 0
+
+    Setting.current.update!(patch_notes: "The gates open Friday.")
+    get root_path
+
+    assert_select "button[aria-label=?]", "Patch notes"
+    assert_select "div[role=dialog][aria-label=?]", "Patch notes"
+    assert_select "section.hearth[data-menu-notes-stamp-value=?]",
+                  Setting.current.patch_notes_published_at.to_i.to_s
   end
 
   test "the home page has no sidebar" do
