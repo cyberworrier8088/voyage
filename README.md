@@ -105,13 +105,20 @@ knows about all of them.
 
 Keep scrolling and the fire burns down onto a map of the marchlands, with a
 letter from the local lord dropped on it at an angle. There is deliberately no
-"scroll down" button, and nothing fades: the map section is pulled up under the
-hearth with a negative margin (and padded back by the same amount, so its
-content still centres), and `z-index` puts the flames over it, so the map's top
-edge lands under the densest part of the fire. Only the last few viewport
-percent of the ASCII is masked off, so the flame does not stop dead in a
-straight line. An earlier version faded the whole map in over the seam instead
-and it read as a washed-out band across the top of it.
+"scroll down" button, and the map does not fade in: the hearth is a viewport and
+a bit tall (`116dvh`, padded back by the overhang so the wordmark still centres
+in the first screen), the map section is pulled up by that same overhang so its
+top edge lands exactly on the fold, and `z-index` puts the flames over it. So
+the front gate is dark to the bottom of screen one and the fire carries on down
+over the top of the map, thinned out by a mask spanning the whole overhang —
+otherwise the flame's base, which is its densest row, would stop dead in a
+straight line. The glow behind it is masked on the same two lines, or
+`overflow: hidden` clips it mid-strength and draws a warm band across the map.
+
+Two earlier versions are worth not repeating: fading the whole map in over the
+seam read as a washed-out band across the top of it, and sliding the map up
+*above* the fold instead put its bright vellum directly behind the near-white
+base of the flame, which read as a solid block.
 
 The map itself is a placeholder off placehold.co, named once in
 `Keep::MAP_PLACEHOLDER_URL`. It is remote on purpose — nothing committed here

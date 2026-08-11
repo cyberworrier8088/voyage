@@ -249,11 +249,16 @@
     overflow: hidden;
     display: grid;
     place-items: center;
-    min-height: 100dvh;
-    /* The map is slid up underneath this and the fire is drawn over it, which
-       is what joins the two screens — no fade anywhere. `z-index` is the whole
-       reason it works: the marchlands comes later in the document and would
-       otherwise paint on top of the flames. */
+    /* Taller than the screen by exactly the overhang, and padded by the same
+       amount so the wordmark still centres in the first viewport. The extra
+       height hangs *below* the fold, which is the whole point: the front gate
+       stays dark to its bottom edge and the fire carries on down over the top of
+       the map. Slide the map up above the fold instead and its bright vellum
+       ends up behind the flame's densest row, which reads as a solid block.
+       `z-index` is what puts the fire over the map — the marchlands comes later
+       in the document and would otherwise paint on top of it. */
+    min-height: 116dvh;
+    padding-bottom: 16vh;
     z-index: 1;
   }
 
@@ -293,12 +298,13 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    /* The base of the flame is its densest row, so where the section ends the
-       ASCII would stop dead in a straight line across the map behind it. Five
-       viewport-percent of fade is too short to read as a gradient and long
-       enough to kill the edge. */
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 5vh), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 5vh), transparent);
+    /* Full strength down to the fold, then spent across the overhang. The base
+       of the flame is its densest row, so left alone it would lie across the map
+       as a solid slab and stop dead in a straight line. Thinned out like this it
+       reads as fire burning down into the marchlands. Keep the distance in step
+       with `.hearth`'s padding-bottom. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16vh), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 16vh), transparent);
   }
 
   /* Sparks sit above the scrim, so they still read when one drifts across the
@@ -315,14 +321,22 @@
   .hearth__glow {
     position: absolute;
     inset-inline: -10%;
-    bottom: -18%;
-    height: 72%;
+    /* Anchored in vh, not percentages, so the numbers read against the two lines
+       that matter: the fold at 100vh and the section's own bottom edge at
+       116vh. Both lobes are brightest at their bottom, which hangs below the
+       section, so `overflow: hidden` cuts them off mid-strength and draws a warm
+       band across the top of the map. The mask is what ends the glow instead:
+       full strength down to the fold, spent by the time the section is. */
+    top: 52vh;
+    bottom: -21vh;
     z-index: 0;
     /* Two lobes: a tight sand-hot bloom sitting on the base of the fire, and a
        wide crimson wash above it. One alone reads as a coloured rectangle. */
     background:
       radial-gradient(ellipse 42% 34% at 50% 104%, rgb(225 192 169 / 0.36), transparent 68%),
       radial-gradient(ellipse at 50% 100%, rgb(225 143 137 / 0.34), rgb(165 53 81 / 0.26) 40%, transparent 72%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 48vh, transparent 64vh);
+    mask-image: linear-gradient(to bottom, #000 48vh, transparent 64vh);
     filter: blur(26px);
     animation: hearth-breathe 5.5s ease-in-out infinite;
   }
@@ -608,11 +622,9 @@
     display: grid;
     place-items: center;
     min-height: 100dvh;
-    /* Slid up behind the bottom of the fire, and padded back by the same amount
-       so the letter still lands in the middle of its own screen. The map's top
-       edge lands under the densest, brightest part of the flame, which is what
-       hides it — by the time you have scrolled a screen it is above the
-       viewport and the map is clean. */
+    /* Slid up under the hearth's overhang so its top edge lands exactly on the
+       fold, and padded back by the same amount so the letter still centres in
+       its own screen. */
     margin-top: -16vh;
     padding-top: 16vh;
     z-index: 0;
