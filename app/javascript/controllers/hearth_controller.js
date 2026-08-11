@@ -104,8 +104,9 @@ export default class extends Controller {
     // No frame loop when the fire is off, so nothing would ever draw the
     // sparks — and someone who asked for no motion did not ask for this.
     if (!this.animated) return
-    // Panels are UI. Ticking a checkbox should not set off fireworks.
-    if (event.target.closest?.(".menu-panel")) return
+    // Nothing guards the menu panels or the toasts: both are fixed to the
+    // viewport from the layout, so they are not descendants of this section and
+    // a click on one never reaches this listener in the first place.
 
     const box = this.element.getBoundingClientRect()
     this.burst((event.clientX - box.left) / this.charWidth,

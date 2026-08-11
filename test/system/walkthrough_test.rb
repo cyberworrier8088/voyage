@@ -51,7 +51,14 @@ class WalkthroughTest < ApplicationSystemTestCase
     sign_in_as(@maker)
 
     assert_selector "h1", text: "Submissions"
+    # The keys came in with the visitor, and the sign-in notice arrives as a
+    # toast in the corner rather than as a band pushed into the page.
+    assert_selector ".menu-bar button[aria-label='Settings']"
+    assert_selector ".toast", text: "Welcome"
     screenshot "02-submissions"
+
+    find(".toast button[aria-label='Dismiss notification']").click
+    assert_no_selector ".toast"
 
     click_on "New submission"
     assert_selector "h1", text: "New submission"

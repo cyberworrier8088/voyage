@@ -559,26 +559,22 @@
     .btn-key:hover:not(:disabled) { transform: none; }
   }
 
-  /* --- The front gate's title bar ----------------------------------------
-     Glyph keys in the corner, and the panels they open. */
+  /* --- The title bar ------------------------------------------------------
+     Glyph keys in the corner of every page, and the panels they open. */
 
-  /* The corner furniture goes in its own layer rather than straight into the
-     hearth. `.hearth` is a centring grid, and grid alignment re-centres even an
-     absolutely positioned child once it has a definite width — which quietly
-     dragged the patch-notes panel into the middle of the screen. A plain
-     absolute layer has no such opinion.
+  /* Fixed to the corner of the viewport, not to a section, because the bar is
+     rendered from the layout and outlives whatever page is under it. It is
+     sized by its contents on purpose — an element stretched across the corner
+     would swallow clicks meant for the page, and on the home page those clicks
+     throw sparks off the fire.
 
-     It covers the fire, so it passes the pointer through and only the keys and
-     panels take it back; otherwise it would swallow every spark. */
-  .hearth__ui {
-    position: absolute;
-    inset: 0;
-    z-index: 30;
-    pointer-events: none;
-  }
-
-  .hearth__ui > * {
-    pointer-events: auto;
+     Above the toast stack, so an open panel covers a notification rather than
+     being half-hidden behind one. */
+  .menu-bar {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 40;
   }
 
   .menu-panel {
@@ -609,6 +605,82 @@
   @keyframes notice-pulse {
     0%, 100% { opacity: 1; }
     50%      { opacity: 0.35; }
+  }
+
+  /* --- Notifications ------------------------------------------------------
+     Flash messages, stacked under the glyph keys. Fixed, because a flash is an
+     interruption and not part of the document — rendered inline it shoved the
+     page down and moved whatever the reader was already looking at.
+
+     `top` clears the key row (1rem of gap, a 2.5rem key, another 0.75rem). The
+     stack passes the pointer through so the empty width beside a short toast is
+     not a dead strip laid over the page; each toast takes it back. */
+  .toast-stack {
+    position: fixed;
+    top: 4.25rem;
+    right: 1rem;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(24rem, calc(100vw - 2rem));
+    pointer-events: none;
+  }
+
+  .toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-width: 2px;
+    font-size: 0.875rem;
+    pointer-events: auto;
+    position: relative;
+    isolation: isolate;
+    /* Opaque, unlike the inline banner this replaces. A translucent tint read
+       fine over a padded column; over the map or the fire the page shows
+       straight through it.
+
+       The tone's colour cannot go here — it arrives as a `bg-*` utility, and
+       utilities outrank this layer, so it would replace the opaque base rather
+       than sit on it. So the tone hands over a `--toast-tint` instead and the
+       pseudo-element below lays it over the top. */
+    background-color: var(--color-night-800);
+    box-shadow: 3px 3px 0 0 var(--color-night-950);
+    animation: toast-in 160ms ease-out;
+  }
+
+  /* Negative z-index paints above the element's own background but below its
+     text, which is exactly the sandwich wanted: night, then tint, then words. */
+  .toast::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--toast-tint, transparent);
+    opacity: 0.22;
+  }
+
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateX(12px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .toast__dismiss {
+    flex: none;
+    margin-top: -0.125rem;
+    padding: 0 0.125rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    cursor: pointer;
+    /* Inherits the tone's colour, dimmed, so a dismiss never competes with the
+       message it sits beside. */
+    opacity: 0.6;
+    transition: opacity 120ms ease-out;
+  }
+
+  .toast__dismiss:hover {
+    opacity: 1;
   }
 
   /* =========================================================================

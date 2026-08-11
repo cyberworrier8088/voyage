@@ -13,7 +13,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   test "the front gate carries the hearth and exactly one call to action" do
     get root_path
 
-    assert_select "section.hearth[data-controller=?]", "hearth menu"
+    assert_select "section.hearth[data-controller=?]", "hearth"
     assert_select "pre[data-hearth-target=?]", "canvas"
     # The sparks layer is a separate element on purpose; without it the
     # controller throws on the first frame the pointer emits anything.
@@ -37,6 +37,28 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get projects_path
     assert_select "form[action=?][data-turbo=?]",
                   auth_request_path(provider: "hackatime"), "false"
+  end
+
+  # The keys are furniture a visitor meets on the way in, so they have to still
+  # be in the same corner once that visitor is signed in.
+  test "the glyph keys follow the visitor onto every signed-in page" do
+    sign_in_as(create_user)
+    get projects_path
+
+    assert_select ".menu-bar button[aria-label=?]", "How it works"
+    assert_select ".menu-bar button[aria-label=?]", "Settings"
+    assert_select ".menu-bar div[role=dialog][aria-label=?]", "Settings"
+  end
+
+  test "a flash renders as a dismissable notification rather than inline" do
+    # Signing in leaves a "Welcome" notice on the page it lands on.
+    sign_in_as(create_user, name: "Hornet")
+
+    # The point of the change: it is pinned to the corner, not pushed into the
+    # document where it shoves the page down around whatever is being read.
+    assert_select "main .toast", count: 0
+    assert_select ".toast-stack .toast", text: /Welcome/
+    assert_select ".toast button[aria-label=?]", "Dismiss notification"
   end
 
   test "the front gate is a main menu, not a marketing page" do
@@ -67,7 +89,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_select "button[aria-label=?]", "Patch notes"
     assert_select "div[role=dialog][aria-label=?]", "Patch notes"
-    assert_select "section.hearth[data-menu-notes-stamp-value=?]",
+    assert_select ".menu-bar[data-menu-notes-stamp-value=?]",
                   Setting.current.patch_notes_published_at.to_i.to_s
   end
 

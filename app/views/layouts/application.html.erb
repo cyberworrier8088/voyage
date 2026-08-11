@@ -26,16 +26,6 @@
         page never leaves a bare strip beside the full-height signpost. %>
     <div class="vignette flex min-h-dvh min-w-0 flex-1 flex-col">
       <main class="<%= full_bleed? ? "w-full" : "mx-auto w-full max-w-5xl px-4 py-10 sm:px-8" %>">
-        <%# A full-bleed page has no padding of its own, so the flash brings
-            its own gutter rather than being pinned to the viewport edge. The
-            wrapper is conditional too — an empty one would add 24px to a
-            hero that is meant to be exactly one viewport tall. %>
-        <% flash_banner = Ui::FlashComponent.new(flash) %>
-        <% if flash_banner.render? %>
-          <div class="<%= "mx-auto w-full max-w-3xl px-4 pt-6" if full_bleed? %>">
-            <%= render flash_banner %>
-          </div>
-        <% end %>
         <%= yield %>
       </main>
 
@@ -44,5 +34,13 @@
         <p class="text-xs text-parchment-500"><%= Keep::NAME %> — <%= Keep::TAGLINE %></p>
       </footer>
     </div>
+
+    <%# Both of these are pinned to the top-right corner of the viewport, so
+        they go last and at body level — nested inside the column above they
+        would be at the mercy of its stacking and overflow. The keys are on
+        every page on purpose: whatever a visitor learned to reach for on the
+        way in is still in the same place once they are signed in. %>
+    <%= render Ui::TitleBarComponent.new(settings: settings) %>
+    <%= render Ui::FlashComponent.new(flash) %>
   </body>
 </html>

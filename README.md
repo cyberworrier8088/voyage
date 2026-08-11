@@ -85,32 +85,27 @@ set for.
 ### Patch notes
 
 `Setting#patch_notes` is free text an admin publishes from the dashboard. The
-front gate shows it behind a notice key, with a dot until the visitor opens it —
-which is why `patch_notes_published_at` is stamped on a `before_save` guarded by
-`patch_notes_changed?`. Stamping it on every save would relight the dot for
-everyone each time an admin touched an unrelated setting. The browser remembers
-what it has read in `localStorage`; nothing about it is stored server-side.
+notice key in the corner of every page shows it, with a dot until the reader
+opens it — which is why `patch_notes_published_at` is stamped on a `before_save`
+guarded by `patch_notes_changed?`. Stamping it on every save would relight the
+dot for everyone each time an admin touched an unrelated setting. The browser
+remembers what it has read in `localStorage`; nothing is stored server-side.
 
 ---
 
 ## The front gate
 
 The signed-out home page is a game's main menu, not a landing page: one screen,
-the wordmark, one button, and glyph keys in the corner for settings, the notice
-panel and a ? that holds the three steps. Behind it is `hearth_controller.js` —
-a Doom-style fire simulated as heat in a typed array, rendered as ASCII, and
-coloured by a gradient clipped to the glyphs so it costs one `textContent` write
-per frame. Mousing across it shoves heat at the cursor and throws sparks;
-clicking pops a burst wherever it lands, including up in the empty sky where
-hovering deliberately does nothing.
+the wordmark, and one button. Behind it is `hearth_controller.js` — a Doom-style
+fire simulated as heat in a typed array, rendered as ASCII, and coloured by a
+gradient clipped to the glyphs so it costs one `textContent` write per frame.
+Mousing across it shoves heat at the cursor and throws sparks; clicking pops a
+burst wherever it lands, including up in the empty sky where hovering
+deliberately does nothing.
 
 The gradient's stops are placed against the controller's `reach` value — how far
 up the frame the flame climbs. Change one and you have to change the other, or
 the top of the fire renders as dark maroon noise.
-
-`menu_controller.js` owns the keys. One controller for the whole bar, because
-the panels are mutually exclusive and that is only cheap if a single object
-knows about all of them.
 
 Keep scrolling and the fire burns down onto a map of the marchlands, with a
 letter from the local lord dropped on it at an angle. There is deliberately no
@@ -137,6 +132,34 @@ viewport is, so keep the interesting parts away from the edges.
 
 ---
 
+## The corner
+
+Two things are pinned to the top-right of **every** page, rendered from the
+layout rather than from any view, and both at body level so no page's stacking
+or overflow can trap them:
+
+- **`Ui::TitleBarComponent`** — the glyph keys: patch notes, a ? holding the
+  three steps, and settings. They started on the home page and now follow the
+  visitor in, so whatever they learned to reach for on the way through the door
+  is still in the same corner afterwards. `menu_controller.js` owns the whole
+  bar rather than one controller per key, because the panels are mutually
+  exclusive — opening one has to close the others, and that is only cheap if a
+  single object knows about all of them.
+- **`Ui::FlashComponent`** — notifications, stacked under the keys, each with a
+  dismiss ✕ (`toast_controller.js`). They were inline banners inside `<main>`,
+  which meant every flash shoved the page down around whatever was being read.
+  Nothing auto-dismisses: half of these carry a failure someone needs to
+  actually read. Dismissal removes the element outright rather than animating
+  out, because `animationend` never fires under `prefers-reduced-motion` and a
+  ✕ that sometimes does nothing is worse than a missing fade.
+
+A toast paints an opaque `night-800` base and takes its tone colour from a
+`--toast-tint` custom property rather than a `bg-*` utility. That is not
+fussiness: utilities outrank `@layer components`, so a `bg-*` tone would
+*replace* the opaque base instead of tinting it, and the map and the fire would
+show straight through the notification.
+---
+
 ## The design system
 
 Everything visual lives in two places:
@@ -156,7 +179,7 @@ Everything visual lives in two places:
 - **`app/components/ui/`** — the component set: `ButtonComponent`,
   `PanelComponent`, `FieldComponent`, `BadgeComponent`, `FlashComponent`,
   `EmptyStateComponent`, `PageHeaderComponent`, `StatComponent`,
-  `NavComponent`, `DefinitionListComponent`.
+  `NavComponent`, `DefinitionListComponent`, `TitleBarComponent`.
 
 A redesign is an edit to the token block and, at most, the component classes.
 Views compose components; they do not style.

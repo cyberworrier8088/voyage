@@ -1,11 +1,10 @@
 <% content_for :title, "#{Keep::NAME} — #{Keep::TAGLINE}" %>
 
-<%# The front gate is a game's main menu: one screen, a wordmark, one button,
-    and a row of glyph keys in the corner. Everything except the centre block
-    is decoration and is hidden from assistive tech — the fire is atmosphere,
-    not content. %>
-<section class="hearth" data-controller="hearth menu"
-         data-menu-notes-stamp-value="<%= settings.patch_notes_published_at&.to_i %>">
+<%# The front gate is a game's main menu: one screen, a wordmark and one button.
+    The glyph keys that used to live in this corner are in the layout now, on
+    every page. Everything here except the centre block is decoration and is
+    hidden from assistive tech — the fire is atmosphere, not content. %>
+<section class="hearth" data-controller="hearth">
   <div class="hearth__glow" aria-hidden="true"></div>
   <pre class="hearth__flames" data-hearth-target="canvas" aria-hidden="true"></pre>
   <div class="hearth__scrim" aria-hidden="true"></div>
@@ -35,82 +34,6 @@
     <% end %>
   </div>
 
-  <%# --- Corner furniture -------------------------------------------------
-      Its own layer, because `.hearth` centres its children and would drag
-      these into the middle of the screen. %>
-  <div class="hearth__ui">
-    <div class="absolute right-4 top-4 flex items-center gap-2">
-      <% if settings.patch_notes? %>
-        <div class="relative">
-          <%= render Ui::ButtonComponent.new(:secondary, size: :icon, label: "!",
-                aria: { label: "Patch notes", expanded: false, haspopup: "dialog" },
-                data: { menu_target: "key", panel: "notes",
-                        action: "menu#toggle", menu_panel_param: "notes" }) %>
-          <%# Hidden until the notes are newer than whatever this browser has
-              already opened; the controller decides on connect. %>
-          <span class="notice-dot" data-menu-target="dot" aria-hidden="true" hidden></span>
-        </div>
-      <% end %>
-
-      <%= render Ui::ButtonComponent.new(:secondary, size: :icon, label: "?",
-            aria: { label: "How it works", expanded: false, haspopup: "dialog" },
-            data: { menu_target: "key", panel: "help",
-                    action: "menu#toggle", menu_panel_param: "help" }) %>
-
-      <%= render Ui::ButtonComponent.new(:secondary, size: :icon, label: "⚙",
-            aria: { label: "Settings", expanded: false, haspopup: "dialog" },
-            data: { menu_target: "key", panel: "settings",
-                    action: "menu#toggle", menu_panel_param: "settings" }) %>
-    </div>
-
-    <div class="plate menu-panel absolute right-4 top-[4.25rem] p-5"
-         role="dialog" aria-label="Settings"
-         data-menu-target="panel" data-panel="settings" hidden>
-      <p class="mb-3 font-display text-lg text-brass-400">Settings</p>
-      <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
-        <%= check_box_tag "hearth_animation", "1", true,
-              class: Ui::FieldComponent::CHECKBOX_CLASSES,
-              data: { menu_target: "hearthToggle", action: "menu#toggleHearth" } %>
-        <span>
-          Animate the hearth
-          <span class="mt-0.5 block text-xs text-parchment-500">
-            Off leaves the fire on screen but stops it moving.
-          </span>
-        </span>
-      </label>
-    </div>
-
-    <div class="plate menu-panel absolute right-4 top-[4.25rem] p-5"
-         role="dialog" aria-label="How it works"
-         data-menu-target="panel" data-panel="help" hidden>
-      <p class="mb-3 font-display text-lg text-brass-400">How it works</p>
-      <ol class="space-y-3">
-        <% Keep::STEPS.each_with_index do |(step, blurb), index| %>
-          <li>
-            <p class="font-display text-base text-parchment-100"><%= index + 1 %>. <%= step %></p>
-            <p class="mt-0.5 text-xs leading-relaxed text-parchment-500"><%= blurb %></p>
-          </li>
-        <% end %>
-      </ol>
-    </div>
-
-    <% if settings.patch_notes? %>
-      <%# Bottom-right, where the reference keeps its notes. %>
-      <div class="plate menu-panel absolute bottom-6 right-6 p-5"
-           role="dialog" aria-label="Patch notes"
-           data-menu-target="panel" data-panel="notes" hidden>
-        <p class="mb-3 font-display text-lg text-brass-400">Patch notes</p>
-        <div class="max-h-64 overflow-y-auto text-sm leading-relaxed text-parchment-300">
-          <%= simple_format settings.patch_notes, class: "mb-2 last:mb-0" %>
-        </div>
-        <% if settings.patch_notes_published_at %>
-          <p class="mt-3 text-xs text-parchment-500">
-            <%= l settings.patch_notes_published_at.to_date, format: :long %>
-          </p>
-        <% end %>
-      </div>
-    <% end %>
-  </div>
 </section>
 
 <%# --- The marchlands ------------------------------------------------------
