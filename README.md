@@ -107,6 +107,21 @@ The gradient's stops are placed against the controller's `reach` value — how f
 up the frame the flame climbs. Change one and you have to change the other, or
 the top of the fire renders as dark maroon noise.
 
+The fire burns against `public/hero.jpg` — the Voyage key art — rather than flat
+black, under `.hearth__dim`. That dimmer is load-bearing, not mood: the painting
+is pale pink and the flame's gradient runs to near-white at its base, so at
+anything near full brightness the two cancel out and there is no visible fire.
+Two things to know before swapping the art:
+
+- It is displayed with plain `object-fit: cover`, so the whole frame is in play —
+  including the artwork's own "hack club Voyage" wordmark and NYX cartouche,
+  which sit across the middle and land behind THE KEEP. The dimmer knocks them a
+  long way back. To crop past them instead, scale `.hearth__scene img` up with
+  `transform-origin: 50% 100%` so the zoom stays anchored to the bottom edge.
+- It lives in `public/`, so it is served as `/hero.jpg` with **no digest** — a
+  replacement of the same name will be cached by browsers that already have it.
+  Moving it into `app/assets/images` would buy fingerprinting.
+
 Keep scrolling and the fire burns down onto a map of the marchlands, with a
 letter from the local lord dropped on it at an angle. There is deliberately no
 "scroll down" button, and the map does not fade in: the hearth is a viewport and
@@ -114,10 +129,16 @@ a bit tall (`116dvh`, padded back by the overhang so the wordmark still centres
 in the first screen), the map section is pulled up by that same overhang so its
 top edge lands exactly on the fold, and `z-index` puts the flames over it. So
 the front gate is dark to the bottom of screen one and the fire carries on down
-over the top of the map, thinned out by a mask spanning the whole overhang —
-otherwise the flame's base, which is its densest row, would stop dead in a
-straight line. The glow behind it is masked on the same two lines, or
-`overflow: hidden` clips it mid-strength and draws a warm band across the map.
+over the top of the map, thinned out across the whole overhang — otherwise the
+flame's base, which is its densest row, would stop dead in a straight line.
+
+That fade band is `--hearth-fade`, declared once on `.hearth` and inherited by
+every opaque layer inside it: the flames, the hero art and the dimmer all have
+to stop being opaque over exactly the same distance or the seam reappears as a
+hard edge in one of them. The glow is the one exception — it hangs below the
+section, so its own box is the wrong ruler and it measures the same two lines in
+absolute `vh` instead. Left unmasked, `overflow: hidden` clipped it mid-strength
+and drew a warm band across the top of the map.
 
 Two earlier versions are worth not repeating: fading the whole map in over the
 seam read as a washed-out band across the top of it, and sliding the map up

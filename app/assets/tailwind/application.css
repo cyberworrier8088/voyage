@@ -257,9 +257,63 @@
        ends up behind the flame's densest row, which reads as a solid block.
        `z-index` is what puts the fire over the map — the marchlands comes later
        in the document and would otherwise paint on top of it. */
-    min-height: 116dvh;
-    padding-bottom: 16vh;
+    --overhang: 16vh;
+    min-height: calc(100dvh + var(--overhang));
+    padding-bottom: var(--overhang);
     z-index: 1;
+
+    /* Every opaque layer in here has to stop being opaque across exactly this
+       band, or the seam onto the map shows as a hard edge somewhere. It is one
+       ramp, declared once, and inherited by the layers that use it. (The glow
+       cannot: it hangs below the section, so its own box is the wrong ruler and
+       it measures the same two lines in absolute vh instead.) */
+    --hearth-fade: linear-gradient(to bottom, #000 calc(100% - var(--overhang)), transparent);
+  }
+
+  /* The painting the fire burns against, in place of the flat black this page
+     used to be. Held down hard, and not out of timidity: the artwork is pale
+     pink and the flame's own gradient runs to near-white at its base, so at
+     anything close to full brightness the two cancel out and the fire simply
+     is not there. Desaturating before dimming is deliberate too — dimming a
+     saturated pink on its own turns it muddy brown.
+
+     Both layers are spent across the overhang along with the fire. They are
+     opaque, and the map is directly underneath them — left alone they cover its
+     top edge and the seam that took four attempts to get right is a hard line
+     again. */
+  .hearth__scene,
+  .hearth__dim {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    -webkit-mask-image: var(--hearth-fade);
+    mask-image: var(--hearth-fade);
+  }
+
+  .hearth__scene {
+    overflow: hidden;
+  }
+
+  .hearth__scene img {
+    /* Plain `cover`: the whole painting, scaled to fill and cropped only by what
+       the viewport's aspect cannot fit. Worth knowing that this leaves the
+       artwork's own "hack club Voyage" wordmark and NYX cartouche in frame,
+       across the middle, where they land behind THE KEEP — the dimmer knocks
+       them a long way back but does not remove them. Cropping past them means
+       scaling the image up and anchoring it to its bottom edge instead. */
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.55) brightness(0.4);
+  }
+
+  /* An even wash of the darkest colour in the kit over the top. The scrim
+     further down only darkens the middle of the screen; the corners sit outside
+     its reach, and the painting is at its brightest exactly there. This also
+     pulls the whole thing towards a palette colour, so what is behind the fire
+     reads as night rather than as a dimmed photograph. */
+  .hearth__dim {
+    background-color: rgb(16 8 18 / 0.6);
   }
 
   /* Both text layers share one character grid, so their metrics must match
@@ -301,10 +355,9 @@
     /* Full strength down to the fold, then spent across the overhang. The base
        of the flame is its densest row, so left alone it would lie across the map
        as a solid slab and stop dead in a straight line. Thinned out like this it
-       reads as fire burning down into the marchlands. Keep the distance in step
-       with `.hearth`'s padding-bottom. */
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16vh), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 16vh), transparent);
+       reads as fire burning down into the marchlands. */
+    -webkit-mask-image: var(--hearth-fade);
+    mask-image: var(--hearth-fade);
   }
 
   /* Sparks sit above the scrim, so they still read when one drifts across the

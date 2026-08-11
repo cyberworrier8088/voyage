@@ -72,6 +72,16 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "div[role=dialog][aria-label=?]", "How it works"
   end
 
+  # The dimmer is not decoration: the artwork is pale pink and the flame's own
+  # gradient runs to near-white at its base, so without it the two cancel out
+  # and there is no visible fire at all.
+  test "the front gate is painted on the hero art behind a dimmer" do
+    get root_path
+
+    assert_select "section.hearth .hearth__scene img[src=?]", "/hero.jpg"
+    assert_select "section.hearth .hearth__dim"
+  end
+
   test "the front gate scrolls down into the marchlands" do
     get root_path
 

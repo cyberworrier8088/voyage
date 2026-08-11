@@ -5,6 +5,14 @@
     every page. Everything here except the centre block is decoration and is
     hidden from assistive tech — the fire is atmosphere, not content. %>
 <section class="hearth" data-controller="hearth">
+  <%# The sky the fire burns against. Straight out of public/ rather than the
+      asset pipeline, which is where it was dropped — so it is referenced by a
+      root-relative path and carries no digest. Decoration, so no alt text, and
+      eager rather than lazy: it is the first thing on the page. %>
+  <div class="hearth__scene" aria-hidden="true">
+    <%= image_tag "/hero.jpg", alt: "" %>
+  </div>
+  <div class="hearth__dim" aria-hidden="true"></div>
   <div class="hearth__glow" aria-hidden="true"></div>
   <pre class="hearth__flames" data-hearth-target="canvas" aria-hidden="true"></pre>
   <div class="hearth__scrim" aria-hidden="true"></div>
