@@ -219,9 +219,10 @@
 /* ===========================================================================
    The hearth — the front gate's fire.
    ---------------------------------------------------------------------------
-   Three stacked layers under one centrepiece: a breathing glow, the ASCII
-   flames themselves, and a scrim that punches a dark hole in the middle so the
-   wordmark and its one button stay the only thing worth looking at.
+   Four stacked layers under one centrepiece: a breathing glow, the ASCII
+   flames, a scrim that punches a dark hole in the middle so the wordmark and
+   its one button stay the only thing worth looking at, and the sparks the
+   pointer throws off.
 
    The flames carry no colour of their own. The gradient below is clipped to
    the glyphs, so a character is coloured by how high up the flame it sits —
@@ -237,19 +238,27 @@
   min-height: 100dvh;
 }
 
-.hearth__flames {
+/* Both text layers share one character grid, so their metrics must match
+   exactly — the controller measures a cell once and drives both from it. */
+.hearth__flames,
+.hearth__sparks {
   position: absolute;
   inset: 0;
-  z-index: 0;
   margin: 0;
   overflow: hidden;
   white-space: pre;
   user-select: none;
+  /* The section owns the pointer; these are painted on top of it. */
+  pointer-events: none;
   font-family: var(--font-mono);
   /* Small on purpose: more cells means finer tongues rather than a skyline. */
   font-size: clamp(8px, 0.8vw, 12px);
   line-height: 1.05;
   letter-spacing: 0.04em;
+}
+
+.hearth__flames {
+  z-index: 0;
   /* Stops are placed against the controller's `reach` — the flame dies a
      little under halfway up, so the ramp has to be spent by then or most of
      the fire renders as dark maroon noise. */
@@ -265,6 +274,16 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Sparks sit above the scrim, so they still read when one drifts across the
+   dark hole the scrim punches in the middle. They carry their own colour
+   rather than borrowing the flame gradient, which runs out halfway up — a
+   spark using it would vanish the moment it cleared the fire. */
+.hearth__sparks {
+  z-index: 2;
+  color: var(--color-brass-400);
+  text-shadow: 0 0 9px rgb(225 143 137 / 0.8);
 }
 
 /* The heat haze the flames sit in. Without this the fire reads as flat text. */

@@ -9,8 +9,12 @@ import { Controller } from "@hotwired/stimulus"
 // the text and is clipped to it, so a character's colour follows its height up
 // the flame. That means one textContent write per frame instead of thousands
 // of coloured spans, which is what makes this cheap enough to leave running.
+//
+// Sparks are a second layer rather than more characters in the first, because
+// the flame layer has no colour of its own — a spark drawn into it would be
+// invisible the moment it rose past the point where the gradient runs out.
 export default class extends Controller {
-  static targets = ["canvas"]
+  static targets = ["canvas", "sparks"]
   static values = {
     fps: { type: Number, default: 24 },
     // How far up the frame the flame should climb, as a fraction of its
@@ -32,17 +36,46 @@ export default class extends Controller {
   // symbol ramp — they read as embers rather than as a gradient swatch.
   static RAMP = "  ..':;i!ltfxXO0#%@"
 
+  // Bright while young, faint as it dies.
+  static SPARK_RAMP = "*+=:.'"
+
+  // A ceiling, not a target. Without it a frantic mouse can grow the pool
+  // without bound and every frame gets more expensive than the last.
+  static MAX_SPARKS = 240
+
   connect() {
     this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     this.onResize = this.debounce(() => this.reset(), 150)
     window.addEventListener("resize", this.onResize)
+    this.element.addEventListener("pointermove", this.onPointerMove)
+    this.element.addEventListener("pointerleave", this.onPointerLeave)
     this.reset()
   }
 
   disconnect() {
     window.removeEventListener("resize", this.onResize)
+    this.element.removeEventListener("pointermove", this.onPointerMove)
+    this.element.removeEventListener("pointerleave", this.onPointerLeave)
     cancelAnimationFrame(this.handle)
     clearTimeout(this.resizeTimer)
+  }
+
+  // --- Pointer -----------------------------------------------------------
+
+  onPointerMove = (event) => {
+    const box = this.element.getBoundingClientRect()
+    this.pointerCol = (event.clientX - box.left) / this.charWidth
+    this.pointerRow = (event.clientY - box.top) / this.lineHeight
+    this.pointerInside = true
+  }
+
+  onPointerLeave = () => {
+    this.pointerInside = false
+    // Forget where the cursor was. Otherwise re-entering the section on the
+    // far side reads as one enormous frame of movement and dumps the whole
+    // spark budget in a single burst.
+    this.lastCol = null
+    this.lastRow = null
   }
 
   // --- Setup -------------------------------------------------------------
@@ -53,6 +86,13 @@ export default class extends Controller {
     this.heat = new Uint8Array(this.cols * this.rows)
     this.source = new Float32Array(this.cols).fill(1)
     this.scratch = new Float32Array(this.cols)
+    this.sparks = []
+    this.blankLine = " ".repeat(this.cols)
+    this.sparksDrawn = false
+    // The grid just changed size, so the last cursor position is in the old
+    // coordinate space and would read as a jump.
+    this.lastCol = null
+    this.lastRow = null
 
     // Heat climbs one row per step, so from a cold grid the fire takes a row's
     // worth of frames to reach full height — several seconds of a hero that
@@ -77,14 +117,14 @@ export default class extends Controller {
     probe.textContent = "0".repeat(100)
     probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre"
     this.canvasTarget.appendChild(probe)
-    const charWidth = probe.getBoundingClientRect().width / 100
+    this.charWidth = probe.getBoundingClientRect().width / 100
     probe.remove()
 
-    const lineHeight = parseFloat(getComputedStyle(this.canvasTarget).lineHeight)
+    this.lineHeight = parseFloat(getComputedStyle(this.canvasTarget).lineHeight)
     const box = this.element.getBoundingClientRect()
 
-    this.cols = Math.max(24, Math.ceil(box.width / charWidth) + 1)
-    this.rows = Math.max(16, Math.ceil(box.height / lineHeight) + 1)
+    this.cols = Math.max(24, Math.ceil(box.width / this.charWidth) + 1)
+    this.rows = Math.max(16, Math.ceil(box.height / this.lineHeight) + 1)
 
     // rows × reach is how many rows a tongue should survive; multiplying by
     // the mean decay turns that into the heat it has to start with.
@@ -103,8 +143,90 @@ export default class extends Controller {
     // A slow lateral draught. Pure symmetric randomness reads as static;
     // letting the whole fire lean one way and then the other is most of what
     // makes it look alive.
-    this.step(Math.sin(now / 3400) * 0.8)
+    const wind = Math.sin(now / 3400) * 0.8
+
+    this.step(wind)
+    this.stir()
+    this.driftSparks(wind)
+
     this.render()
+    this.renderSparks()
+  }
+
+  // --- Pointer interaction -----------------------------------------------
+
+  // The pointer does two things: it shoves heat into the grid, so the flame
+  // visibly leans toward the cursor, and it throws sparks off. Emission is
+  // driven from the frame loop rather than from pointermove, because
+  // pointermove fires at whatever rate the device feels like — tying spark
+  // count to it means a high-polling-rate mouse produces a firehose.
+  stir() {
+    if (!this.pointerInside) return
+
+    const { cols, rows, heat, peak } = this
+    const col = this.pointerCol
+    const row = this.pointerRow
+
+    // Only the fire responds. Gating on the flame's geometric reach rather
+    // than on the heat under the cursor keeps this open-loop — sampling heat
+    // we ourselves injected last frame would let a puff sustain itself
+    // anywhere on the page, including the empty sky above the fire where the
+    // gradient is transparent and none of it would even be visible.
+    if (row < rows * (1 - this.reachValue) - 2) return
+
+    const speed = Math.hypot(col - (this.lastCol ?? col), row - (this.lastRow ?? row))
+    const dx = col - (this.lastCol ?? col)
+    this.lastCol = col
+    this.lastRow = row
+
+    // A small hot blob under the cursor. It rises and decays like any other
+    // heat, so what you see is a puff of flame chasing the pointer.
+    const cx = Math.round(col)
+    const cy = Math.round(row)
+    for (let y = cy - 1; y <= cy + 1; y++) {
+      if (y < 0 || y >= rows) continue
+      for (let x = cx - 2; x <= cx + 2; x++) {
+        if (x < 0 || x >= cols) continue
+        const index = y * cols + x
+        heat[index] = Math.min(255, Math.max(heat[index], (peak * 0.75) | 0))
+      }
+    }
+
+    const count = Math.min(6, 1 + Math.round(speed / 2))
+    for (let i = 0; i < count; i++) this.emitSpark(cx, cy, dx)
+  }
+
+  emitSpark(col, row, drag) {
+    if (this.sparks.length >= this.constructor.MAX_SPARKS) return
+
+    const life = 26 + ((Math.random() * 26) | 0)
+    this.sparks.push({
+      x: col + (Math.random() - 0.5) * 5,
+      y: row + (Math.random() - 0.5) * 2,
+      // Flung sideways by however fast the cursor was moving, so dragging
+      // across the fire trails sparks behind rather than dropping them.
+      vx: (Math.random() - 0.5) * 1.6 + drag * 0.3,
+      vy: -(0.4 + Math.random() * 1.1),
+      life,
+      maxLife: life
+    })
+  }
+
+  driftSparks(wind) {
+    const { cols, rows, sparks } = this
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const spark = sparks[i]
+      spark.x += spark.vx + wind * 0.35
+      spark.y += spark.vy
+      spark.vy += 0.022 // it runs out of lift and starts to fall back
+      spark.vx *= 0.985
+      spark.life--
+
+      const spent = spark.life <= 0
+      const gone = spark.x < 0 || spark.x >= cols || spark.y < 0 || spark.y >= rows
+      if (spent || gone) sparks.splice(i, 1)
+    }
   }
 
   step(wind = 0) {
@@ -175,6 +297,46 @@ export default class extends Controller {
     }
 
     this.canvasTarget.textContent = lines.join("\n")
+  }
+
+  // Sparks are sparse, so only the rows that actually hold one get built —
+  // every other row reuses one cached blank string.
+  renderSparks() {
+    const { cols, rows, sparks, blankLine } = this
+
+    if (sparks.length === 0) {
+      if (this.sparksDrawn) {
+        this.sparksTarget.textContent = ""
+        this.sparksDrawn = false
+      }
+      return
+    }
+
+    const ramp = this.constructor.SPARK_RAMP
+    const byRow = new Map()
+
+    for (const spark of sparks) {
+      const y = spark.y | 0
+      const x = spark.x | 0
+      if (y < 0 || y >= rows || x < 0 || x >= cols) continue
+
+      const age = 1 - spark.life / spark.maxLife
+      const char = ramp[Math.min(ramp.length - 1, (age * ramp.length) | 0)]
+
+      const row = byRow.get(y)
+      if (row) row.push([ x, char ])
+      else byRow.set(y, [ [ x, char ] ])
+    }
+
+    const lines = new Array(rows).fill(blankLine)
+    for (const [ y, hits ] of byRow) {
+      const chars = blankLine.split("")
+      for (const [ x, char ] of hits) chars[x] = char
+      lines[y] = chars.join("")
+    }
+
+    this.sparksTarget.textContent = lines.join("\n")
+    this.sparksDrawn = true
   }
 
   // --- Utilities ---------------------------------------------------------

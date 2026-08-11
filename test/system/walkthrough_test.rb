@@ -33,6 +33,9 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_selector "h1", text: "The Keep"
     screenshot "01-home"
 
+    sweep_the_hearth
+    screenshot "01-home-sparks"
+
     sign_in_as(@maker)
     assert_selector "h1", text: "Submissions"
     screenshot "02-submissions"
@@ -73,6 +76,23 @@ class WalkthroughTest < ApplicationSystemTestCase
   end
 
   private
+
+  # Drags the pointer across the bottom of the hearth, where the fire actually
+  # is, and gives the frame loop a moment to throw sparks. Nothing to assert
+  # on — the canvas is one <pre> of ASCII — so this exists to put something in
+  # the screenshot that a still page would never show.
+  def sweep_the_hearth
+    hearth = find("section.hearth")
+    height = hearth.native.size.height
+    # Selenium's move_to offsets are measured from the element's centre, so
+    # this lands the pointer down in the fire rather than up in the wordmark.
+    action = page.driver.browser.action.move_to(hearth.native, 0, (height * 0.3).to_i)
+
+    8.times { |i| action = action.move_by(60, i.even? ? -14 : 14) }
+    action.perform
+
+    sleep 0.4
+  end
 
   def screenshot(name)
     path = Rails.root.join("tmp/screenshots/#{name}.png")

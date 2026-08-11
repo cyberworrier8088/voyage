@@ -15,6 +15,9 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_select "section.hearth[data-controller=?]", "hearth"
     assert_select "pre[data-hearth-target=?]", "canvas"
+    # The sparks layer is a separate element on purpose; without it the
+    # controller throws on the first frame the pointer emits anything.
+    assert_select "pre[data-hearth-target=?]", "sparks"
     # The single button is the whole point of the page — a second one landing
     # here is a design regression, not just an extra link.
     assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 1
