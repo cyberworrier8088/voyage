@@ -21,7 +21,10 @@ export default class extends Controller {
     // height. Peak heat is derived from this rather than fixed, because decay
     // is per *row* — a fixed peak makes the fire fill a short viewport and
     // look like a skyline in a tall one.
-    reach: { type: Number, default: 0.5 }
+    // `.hearth__flames`'s gradient stops are placed against this number — the
+    // ramp has to be spent by the time the flame dies or the top of the fire
+    // renders as dark maroon noise. Move one, move the other.
+    reach: { type: Number, default: 0.72 }
   }
 
   // Mean heat lost per row, i.e. the mean of `(Math.random() * 4) | 0`. Peak
@@ -43,6 +46,10 @@ export default class extends Controller {
   // without bound and every frame gets more expensive than the last.
   static MAX_SPARKS = 240
 
+  // Sparks per click. Enough to read as a pop, small enough that a drum roll of
+  // clicks cannot spend the whole budget before the first batch dies.
+  static BURST = 20
+
   static SETTING_KEY = "keep:hearth"
 
   connect() {
@@ -52,6 +59,7 @@ export default class extends Controller {
     window.addEventListener("keep:settings-changed", this.onSettingsChanged)
     this.element.addEventListener("pointermove", this.onPointerMove)
     this.element.addEventListener("pointerleave", this.onPointerLeave)
+    this.element.addEventListener("click", this.onClick)
     this.reset()
   }
 
@@ -60,6 +68,7 @@ export default class extends Controller {
     window.removeEventListener("keep:settings-changed", this.onSettingsChanged)
     this.element.removeEventListener("pointermove", this.onPointerMove)
     this.element.removeEventListener("pointerleave", this.onPointerLeave)
+    this.element.removeEventListener("click", this.onClick)
     cancelAnimationFrame(this.handle)
     clearTimeout(this.resizeTimer)
   }
@@ -85,6 +94,22 @@ export default class extends Controller {
     this.pointerCol = (event.clientX - box.left) / this.charWidth
     this.pointerRow = (event.clientY - box.top) / this.lineHeight
     this.pointerInside = true
+  }
+
+  // A click is answered wherever it lands, including the empty sky where
+  // `stir` deliberately stays quiet. Hovering reads as brushing the flames and
+  // should only work where there are flames; a click is deliberate, so it gets
+  // a pop of sparks either way.
+  onClick = (event) => {
+    // No frame loop when the fire is off, so nothing would ever draw the
+    // sparks — and someone who asked for no motion did not ask for this.
+    if (!this.animated) return
+    // Panels are UI. Ticking a checkbox should not set off fireworks.
+    if (event.target.closest?.(".menu-panel")) return
+
+    const box = this.element.getBoundingClientRect()
+    this.burst((event.clientX - box.left) / this.charWidth,
+               (event.clientY - box.top) / this.lineHeight)
   }
 
   onPointerLeave = () => {
@@ -230,6 +255,31 @@ export default class extends Controller {
       life,
       maxLife: life
     })
+  }
+
+  // A struck pop rather than a fountain: angles spread evenly over the upper
+  // half of the circle so it reads as something knocked loose, not as more of
+  // the fire's own updraught. Sideways speed is stretched because the grid's
+  // cells are much taller than they are wide.
+  burst(col, row) {
+    const { sparks } = this
+
+    for (let i = 0; i < this.constructor.BURST; i++) {
+      if (sparks.length >= this.constructor.MAX_SPARKS) return
+
+      const angle = Math.PI * (0.1 + Math.random() * 0.8)
+      const speed = 0.6 + Math.random() * 1.5
+      const life = 20 + ((Math.random() * 26) | 0)
+
+      sparks.push({
+        x: col,
+        y: row,
+        vx: Math.cos(angle) * speed * 1.5,
+        vy: -Math.sin(angle) * speed,
+        life,
+        maxLife: life
+      })
+    }
   }
 
   driftSparks(wind) {

@@ -113,9 +113,15 @@ class WalkthroughTest < ApplicationSystemTestCase
   private
 
   # Drags the pointer across the bottom of the hearth, where the fire actually
-  # is, and gives the frame loop a moment to throw sparks. Nothing to assert
-  # on — the canvas is one <pre> of ASCII — so this exists to put something in
-  # the screenshot that a still page would never show.
+  # is, then clicks up in the empty sky, which the controller answers with a
+  # burst of its own.
+  #
+  # Nothing here is asserted. Sparks only exist as characters in a <pre> that
+  # the animation frame loop writes, and requestAnimationFrame is not reliably
+  # scheduled in headless Firefox — it stalls for stretches of a second at a
+  # time, with or without any interaction. A test that waits for a rendered
+  # spark passes or fails on that stall, so this exists to put the interaction
+  # in the screenshot rather than to make a claim the environment cannot keep.
   def sweep_the_hearth
     hearth = find("section.hearth")
     height = hearth.native.size.height
@@ -125,8 +131,10 @@ class WalkthroughTest < ApplicationSystemTestCase
 
     8.times { |i| action = action.move_by(60, i.even? ? -14 : 14) }
     action.perform
-
     sleep 0.4
+
+    find("section.hearth h1").click
+    sleep 0.2
   end
 
   def screenshot(name)

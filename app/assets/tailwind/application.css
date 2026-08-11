@@ -250,6 +250,11 @@
     display: grid;
     place-items: center;
     min-height: 100dvh;
+    /* The map is slid up underneath this and the fire is drawn over it, which
+       is what joins the two screens — no fade anywhere. `z-index` is the whole
+       reason it works: the marchlands comes later in the document and would
+       otherwise paint on top of the flames. */
+    z-index: 1;
   }
 
   /* Both text layers share one character grid, so their metrics must match
@@ -273,21 +278,27 @@
 
   .hearth__flames {
     z-index: 0;
-    /* Stops are placed against the controller's `reach` — the flame dies a
-       little under halfway up, so the ramp has to be spent by then or most of
-       the fire renders as dark maroon noise. */
+    /* Stops are placed against the controller's `reach` — the flame climbs a
+       little under three-quarters of the way up, so the ramp has to be spent by
+       then or the top of the fire renders as dark maroon noise. */
     background-image: linear-gradient(
       to top,
       var(--color-parchment-100) 0%,
-      var(--color-brass-500) 5%,
-      var(--color-ember-300) 13%,
-      var(--color-ember-500) 24%,
-      var(--color-timber-700) 37%,
-      transparent 54%
+      var(--color-brass-500) 7%,
+      var(--color-ember-300) 22%,
+      var(--color-ember-500) 42%,
+      var(--color-timber-700) 62%,
+      transparent 80%
     );
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    /* The base of the flame is its densest row, so where the section ends the
+       ASCII would stop dead in a straight line across the map behind it. Five
+       viewport-percent of fade is too short to read as a gradient and long
+       enough to kill the edge. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 5vh), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 5vh), transparent);
   }
 
   /* Sparks sit above the scrim, so they still read when one drifts across the
@@ -597,20 +608,22 @@
     display: grid;
     place-items: center;
     min-height: 100dvh;
-    /* Pulled up under the hearth, then padded by the same amount so the letter
-       still lands in the middle of the screen. The overlap is the whole trick:
-       it gives the map somewhere to fade in *over* the fire, instead of the two
-       screens meeting at a hard line. */
-    margin-top: -24vh;
-    padding-top: 24vh;
+    /* Slid up behind the bottom of the fire, and padded back by the same amount
+       so the letter still lands in the middle of its own screen. The map's top
+       edge lands under the densest, brightest part of the flame, which is what
+       hides it — by the time you have scrolled a screen it is above the
+       viewport and the map is clean. */
+    margin-top: -16vh;
+    padding-top: 16vh;
+    z-index: 0;
   }
 
   /* The map is the whole background and is meant to stay legible, so nothing
      above it is allowed to be opaque edge to edge — the letter is a patch, not
      a cover.
-     The mask is what dissolves the ASCII: across the overlap the map is
-     transparent and the fire shows through it, and by the time the fade is
-     done the fire is gone. */
+     Opaque all the way to its top edge. An earlier version faded it in over
+     the seam and the ramp read as a washed-out band across the top of the
+     map — the fire hanging over it does that job better and without the haze. */
   .marchlands__map {
     position: absolute;
     inset: 0;
@@ -618,10 +631,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    -webkit-mask-image: linear-gradient(to bottom,
-      transparent 0%, rgb(0 0 0 / 0.18) 9%, rgb(0 0 0 / 0.62) 16%, #000 24%);
-    mask-image: linear-gradient(to bottom,
-      transparent 0%, rgb(0 0 0 / 0.18) 9%, rgb(0 0 0 / 0.62) 16%, #000 24%);
   }
 
   /* Just enough darkness at the rim to seat the map on a black page and to

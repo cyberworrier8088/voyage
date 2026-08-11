@@ -91,19 +91,27 @@ the wordmark, one button, and glyph keys in the corner for settings, the notice
 panel and a ? that holds the three steps. Behind it is `hearth_controller.js` —
 a Doom-style fire simulated as heat in a typed array, rendered as ASCII, and
 coloured by a gradient clipped to the glyphs so it costs one `textContent` write
-per frame. Mousing across it shoves heat at the cursor and throws sparks.
+per frame. Mousing across it shoves heat at the cursor and throws sparks;
+clicking pops a burst wherever it lands, including up in the empty sky where
+hovering deliberately does nothing.
+
+The gradient's stops are placed against the controller's `reach` value — how far
+up the frame the flame climbs. Change one and you have to change the other, or
+the top of the fire renders as dark maroon noise.
 
 `menu_controller.js` owns the keys. One controller for the whole bar, because
 the panels are mutually exclusive and that is only cheap if a single object
 knows about all of them.
 
-Keep scrolling and the fire dissolves into a map of the marchlands, with a
+Keep scrolling and the fire burns down onto a map of the marchlands, with a
 letter from the local lord dropped on it at an angle. There is deliberately no
-"scroll down" button: the map section is pulled up under the hearth with a
-negative margin (and padded back by the same amount, so its content still
-centres) and its background image fades in from nothing with a `mask-image`
-ramp. Across the overlap the ASCII shows *through* the map, which is the only
-reason the two screens do not meet at a visible seam.
+"scroll down" button, and nothing fades: the map section is pulled up under the
+hearth with a negative margin (and padded back by the same amount, so its
+content still centres), and `z-index` puts the flames over it, so the map's top
+edge lands under the densest part of the fire. Only the last few viewport
+percent of the ASCII is masked off, so the flame does not stop dead in a
+straight line. An earlier version faded the whole map in over the seam instead
+and it read as a washed-out band across the top of it.
 
 The map itself is a placeholder off placehold.co, named once in
 `Keep::MAP_PLACEHOLDER_URL`. It is remote on purpose — nothing committed here
