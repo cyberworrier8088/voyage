@@ -1,6 +1,14 @@
 Rails.application.routes.draw do
   root "home#show"
 
+  # The overworld, at an address of its own. It used to share `/` with the front
+  # gate — one action rendering whichever of two unrelated screens `signed_in?`
+  # said to — which meant the app's home screen could not be linked to, could
+  # not be bookmarked as itself, and could not be told apart from the gate in a
+  # log or a redirect. `/` is still the gate; anybody with a session is sent
+  # here from it.
+  get "/home", to: "home#overview", as: :overview
+
   # OmniAuth request phase is POST-only (see config/initializers/omniauth.rb),
   # so these are button_to targets, not links.
   post "/auth/:provider", to: "sessions#passthru", as: :auth_request,

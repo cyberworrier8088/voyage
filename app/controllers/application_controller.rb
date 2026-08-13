@@ -8,13 +8,16 @@ class ApplicationController < ActionController::Base
   before_action :set_current_actor
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
-                :submissions_locked?, :sidebar?, :full_bleed?, :footer?
+                :submissions_locked?, :rail_links?, :full_bleed?, :footer?
 
   private
 
-  # Every page hangs off the signpost except the front gate, which is a
-  # standalone landing page. Controllers opt out by overriding this.
-  def sidebar? = true
+  # Whether the rail offers anywhere to go on this page. The keys that open a
+  # panel are on every page regardless; this is only about the destinations,
+  # and the one page that says no is the onboarding flow, whose links all point
+  # at rooms you cannot use until it is finished. Controllers opt out by
+  # overriding this.
+  def rail_links? = true
 
   # Whether the page draws its own edges. Normal pages sit in a centred,
   # padded column; a full-bleed one gets the raw viewport.

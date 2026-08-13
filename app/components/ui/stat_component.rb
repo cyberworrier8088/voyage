@@ -14,7 +14,7 @@ module Ui
     def call
       tag.div(**merge_attrs("plate rivets reveal px-5 py-4", @options)) do
         safe_join([
-          tag.p(@label, class: "text-xs font-semibold uppercase tracking-[0.16em] text-parchment-500"),
+          tag.p(@label, class: "caps-label text-parchment-500"),
           # The number runs up to itself. `tally` is the tabular figures that
           # keep it from shuffling about while it climbs; the controller is the
           # climb, and it renders the server's own string either way.

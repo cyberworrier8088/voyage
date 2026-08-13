@@ -1,7 +1,7 @@
 <% content_for :title, "Overview" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Admin", title: "The Court",
+      eyebrow: "Admin", title: "Overview",
       description: "Everyone in the hall, everything they have shipped.") %>
 
 <div class="reveal-set mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -31,7 +31,7 @@
       <%= form_with url: lock_admin_settings_path, method: :post, class: "space-y-4" do %>
         <div>
           <%= label_tag :locked_message, "Message shown while locked (optional)",
-                class: "mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-parchment-500" %>
+                class: "mb-1.5 block caps-label text-parchment-500" %>
           <%= text_field_tag :locked_message, nil,
                 placeholder: "The gates are sealed until the next round.",
                 class: Ui::FieldComponent::INPUT_CLASSES %>
@@ -64,7 +64,7 @@
 
 <%= render Ui::PanelComponent.new(
       title: "Patch notes", class: "mt-6",
-      subtitle: "Shown behind the ! key in the corner of every page.") do %>
+      subtitle: "Shown behind the ! key in the corner, on every page.") do %>
   <%= form_with model: settings, url: admin_settings_path, method: :patch,
         scope: :setting, class: "space-y-4" do |f| %>
     <%= render Ui::FieldComponent.new(form: f, name: :patch_notes, as: :text_area, rows: 6,

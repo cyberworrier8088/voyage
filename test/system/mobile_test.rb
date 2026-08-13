@@ -44,7 +44,7 @@ class MobileTest < ApplicationSystemTestCase
   test "the phone really is a phone" do
     pick_up_the_phone
 
-    on_phone(root_path) do
+    on_phone(overview_path) do
       assert_equal MobileViewport::WIDTH, page.evaluate_script("window.innerWidth"),
                    "the harness is not the width it claims, so nothing below it means anything"
       assert_equal MobileViewport::HEIGHT, page.evaluate_script("window.innerHeight")
@@ -60,7 +60,7 @@ class MobileTest < ApplicationSystemTestCase
   test "the participant's screens hold their width and keep their actions in reach" do
     pick_up_the_phone
 
-    on_phone(root_path) do
+    on_phone(overview_path) do
       assert_selector "h1 img.hearth__wordmark"
       assert_holds_its_width "the front gate"
       # The one control on the front gate, and the reason anybody is here.
@@ -74,7 +74,7 @@ class MobileTest < ApplicationSystemTestCase
     # The same address, now the overworld. The rail is furniture pinned over
     # the map rather than laid out in the flow, which is exactly the kind of
     # thing that is fine on a desk and hanging off the side of a phone.
-    on_phone(root_path) do
+    on_phone(overview_path) do
       assert_selector ".overview h1", text: "The Marchlands"
       assert_holds_its_width "the overview"
       assert_reachable "Your submissions"
@@ -89,10 +89,12 @@ class MobileTest < ApplicationSystemTestCase
       assert_selector "h1", text: "Submissions"
       assert_holds_its_width "the submissions list"
       assert_reachable "New submission"
-      # The glyph keys are pinned to the corner of the viewport on every page.
-      # On a desk they sit in empty margin; on a phone there is no margin, so
-      # this is where they would land on top of the page's own furniture.
-      assert_reachable_by_label "Settings"
+      # The rail runs down the edge of the viewport on every page and the three
+      # panel keys sit in the far corner. On a desk both are in empty margin;
+      # on a phone there is no margin, so this is where either of them would
+      # land on top of the page's own furniture.
+      assert_reachable_key "Submissions"
+      assert_reachable_corner_key "Settings"
     end
     screenshot "m02-submissions"
 
@@ -120,7 +122,7 @@ class MobileTest < ApplicationSystemTestCase
     pick_up_the_phone
 
     on_phone(admin_root_path) do
-      assert_selector "h1", text: "The Court"
+      assert_selector "h1", text: "Overview"
       # Four stat plates and two columns of panels: the densest thing in the
       # app, and the first place a fixed width would show.
       assert_holds_its_width "the admin overview"
@@ -182,7 +184,96 @@ class MobileTest < ApplicationSystemTestCase
     screenshot "m09-onboarding-answers"
   end
 
+  # The rail's whole bargain, and the reason the signpost is gone. There is no
+  # drawer, no ☰, no breakpoint that changes the shape of anything: the column
+  # a phone gets is the column a desk gets with smaller captions. So the thing
+  # to prove on a 390px screen is that nothing had to be hidden to fit.
+  test "the rail is the same rail on a phone, with nothing folded away" do
+    sign_in_as(@maker)
+    pick_up_the_phone
+
+    on_phone(overview_path) do
+      # Every destination on screen, on arrival, without opening anything. The
+      # signpost could not do this: it took the first 370px of an 844px phone,
+      # so it had to be shut, which meant a controller, a scrim and a ☰.
+      %w[Submissions Inventory Skills Leaderboard].each do |name|
+        assert_selector ".rail .rail__name", text: /#{name}/i, visible: true
+      end
+      assert_holds_its_width "the overview beside the rail"
+
+      # And the page is beside the rail rather than under it. The body reserves
+      # the lane, so this is the assertion that the reservation is real.
+      assert_clear_of_the_rail find(".overview h1"), "the greeting"
+      assert_within_the_viewport find(".overview h1"), "the greeting"
+    end
+    screenshot "m11-rail"
+
+    # Sign-out moved into the account panel when the sidebar that used to hold
+    # it went, and the panel opens upward off a pill on the floor of the
+    # screen. A panel that opened off the bottom would be sign-out nobody on a
+    # phone can reach, so it is checked here rather than only on a desk.
+    on_phone(overview_path) do
+      find(".account button[data-panel='account']").click
+
+      panel = find("[data-panel='account'][role=dialog]", visible: true)
+      assert_within_the_viewport panel, "the account panel"
+      assert_over_the_rail panel, "the account panel"
+      assert_selector "[data-panel='account'] button", text: "Sign out", visible: true
+      assert_holds_its_width "the account panel open"
+    end
+    screenshot "m12-account"
+  end
+
   private
+
+  # Nothing the page draws may start inside the rail's lane. Measured off the
+  # rail's own right edge rather than a number copied out of the stylesheet, so
+  # this still means something after the lane is retuned.
+  #
+  # After the element has stopped moving, because a panel arrives on a 6px
+  # slide and measuring it on the frame it becomes visible reports where it was
+  # rather than where it is going to sit. Waiting on the element's own
+  # animations rather than sleeping, so this neither flakes nor costs anything
+  # once nothing is animating.
+  def assert_clear_of_the_rail(element, what)
+    settle(element)
+
+    lane = page.evaluate_script("document.querySelector('.rail__stack').getBoundingClientRect().right")
+    left = page.evaluate_script("arguments[0].getBoundingClientRect().left", element)
+
+    assert_operator left, :>=, lane,
+      "#{what} starts at #{left.round}px, inside the rail's lane, which ends at #{lane.round}px"
+  end
+
+  # A panel 21rem wide, pinned to the right edge of a 390px phone, reaches back
+  # across the rail's lane — and that is fine. It is a menu, and a menu is
+  # allowed to cover the furniture for as long as it is open. What is not fine
+  # is covering it from underneath: the rail and the corners share one z-index
+  # band, so the only thing keeping the panel's left half touchable is DOM
+  # order. Asserted by asking the browser what it would actually hand a tap,
+  # rather than by reading z-indexes back out of the stylesheet.
+  def assert_over_the_rail(element, what)
+    settle(element)
+
+    on_top = page.evaluate_script(<<~JS, element)
+      (function (el) {
+        const box = el.getBoundingClientRect()
+        return el.contains(document.elementFromPoint(box.left + 4, box.top + box.height / 2))
+      })(arguments[0])
+    JS
+
+    assert on_top, "#{what} is painted under the rail, so its left edge cannot be touched"
+  end
+
+  # Resolves once every animation on the element has finished. `getAnimations`
+  # returns nothing at all when none are running, so this is a no-op then
+  # rather than a wait.
+  def settle(element)
+    page.evaluate_async_script(<<~JS, element)
+      const [element, done] = arguments
+      Promise.all(element.getAnimations().map((a) => a.finished)).then(done, done)
+    JS
+  end
 
   # The phone itself.
   #
@@ -270,10 +361,19 @@ class MobileTest < ApplicationSystemTestCase
     assert_control find_button_or_link(label), label.inspect
   end
 
-  # The same, for a control with no text of its own — the glyph keys say what
-  # they are in `aria-label` and nowhere else.
-  def assert_reachable_by_label(label)
-    assert_control find("[aria-label='#{label}']", match: :first), label.inspect
+  # The same, for a key in the rail. Found by its caption, which is real text
+  # in the key rather than an `aria-label` on it — and matched case-insensitively
+  # because CSS sets it in small caps, and what a browser reports as an
+  # element's text is what it renders.
+  def assert_reachable_key(name)
+    assert_control find(".rail__key", text: /#{name}/i, match: :first), name.inspect
+  end
+
+  # And for the three in the top-right corner, which carry no caption at all —
+  # they are glyphs, so the label they are found by is the `aria-label`, which
+  # is the same string this is asserting is reachable.
+  def assert_reachable_corner_key(label)
+    assert_control find(".menu-bar button[aria-label='#{label}']"), label.inspect
   end
 
   def assert_reachable_field(label)

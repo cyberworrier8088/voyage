@@ -8,13 +8,13 @@
   <%= form_with url: admin_users_path, method: :get, class: "flex flex-wrap items-end gap-3" do %>
     <div class="min-w-56 flex-1">
       <%= label_tag :q, "Search",
-            class: "mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-parchment-500" %>
+            class: "mb-1.5 block caps-label text-parchment-500" %>
       <%= text_field_tag :q, params[:q], placeholder: "Name, email, Slack ID or HCA ID",
             class: Ui::FieldComponent::INPUT_CLASSES %>
     </div>
     <div class="min-w-40">
       <%= label_tag :filter, "Show",
-            class: "mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-parchment-500" %>
+            class: "mb-1.5 block caps-label text-parchment-500" %>
       <%= select_tag :filter,
             options_for_select([ [ "Everyone", "" ], [ "Admins", "admins" ], [ "Reviewers and above", "reviewers" ],
                                  [ "Hackatime connected", "connected" ] ], params[:filter]),
@@ -28,7 +28,7 @@
   <% if @users.any? %>
     <div class="overflow-x-auto">
       <table class="w-full text-left text-sm">
-        <thead class="border-b border-night-400/30 text-xs uppercase tracking-[0.14em] text-parchment-500">
+        <thead class="border-b border-night-400/30 caps-label text-parchment-500">
           <tr>
             <th class="px-5 py-3 font-semibold">User</th>
             <th class="px-5 py-3 font-semibold">Slack ID</th>

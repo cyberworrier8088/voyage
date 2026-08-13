@@ -1,35 +1,33 @@
 # frozen_string_literal: true
 
-# Two screens on one address.
+# The two screens at the front of the app, one address each.
 #
-# Signed out it is the front gate: a game's main menu, one wordmark and one
-# button, with the email question on the way through. See
-# app/views/home/show.html.erb.
+# `show` is the front gate at `/`: a game's main menu, one wordmark and one
+# button, with the email question on the way through.
 #
-# Signed in it is the overworld you land on once there is a save file — the
-# map, and a rail of keys onto the things you are carrying. See
-# app/views/home/overview.html.erb. It used to be the gate again with the
-# question swapped for a door, which meant the first thing anybody saw after
-# signing in was the screen they had just come through.
+# `overview` is the overworld at `/home` — the map, and a rail of keys onto the
+# things you are carrying. It is where a save file lands.
 class HomeController < ApplicationController
   skip_before_action :require_authentication!, only: :show
 
+  # The gate is the same screen either way. A session does not get bounced off
+  # it: the letter and the fire are the program's pitch, and somebody already
+  # signed in is allowed to come back and look at them. All that changes is the
+  # one control — the sign-in form becomes a door onto the overworld.
   def show
-    render :overview if signed_in?
+  end
+
+  def overview
   end
 
   private
 
-  # The gate is a landing page whose only destination is its own sign-in
-  # button, so a signpost there would point at nothing. The overview is inside
-  # the app and keeps it: it is a home screen, not a cutscene, and it is the
-  # one place the rest of the app has to be reachable from.
-  def sidebar? = signed_in?
+  def gate? = action_name == "show"
 
   # Both of them run edge to edge and set their own height.
   def full_bleed? = true
 
   # The overview fills the window by design, so anything after it is a
   # scrollbar rather than a footer. The gate keeps its colophon.
-  def footer? = !signed_in?
+  def footer? = gate?
 end

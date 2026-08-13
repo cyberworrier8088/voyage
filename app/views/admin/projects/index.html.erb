@@ -8,7 +8,7 @@
   <%= form_with url: admin_projects_path, method: :get, class: "flex flex-wrap items-end gap-3" do %>
     <div class="min-w-56 flex-1">
       <%= label_tag :q, "Search",
-            class: "mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-parchment-500" %>
+            class: "mb-1.5 block caps-label text-parchment-500" %>
       <%= text_field_tag :q, params[:q], placeholder: "Title, or the submitter's name or email",
             class: Ui::FieldComponent::INPUT_CLASSES %>
     </div>

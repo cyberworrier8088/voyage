@@ -50,15 +50,24 @@ class WalkthroughTest < ApplicationSystemTestCase
 
     sign_in_as(@maker)
 
-    assert_selector "h1", text: "Submissions"
+    # Signing in lands on the overworld, not on the filing cabinet: coming back
+    # to a game puts you on the map.
+    assert_selector "h1", text: "The Marchlands"
     # The keys came in with the visitor, and the sign-in notice arrives as a
     # toast in the corner rather than as a band pushed into the page.
-    assert_selector ".menu-bar button[aria-label='Settings']"
+    assert_selector ".menu-bar button[data-panel='settings']"
     assert_selector ".toast", text: "Welcome"
-    screenshot "02-submissions"
+    screenshot "02-overview"
 
+    # Dismissed here rather than after the next step: the notice is a flash, so
+    # it is spent by the first navigation and there would be nothing left to
+    # click on the far side of one.
     find(".toast button[aria-label='Dismiss notification']").click
     assert_no_selector ".toast"
+
+    # And the cabinet is one step from the map, off the rail.
+    click_through "Submissions", to: "Submissions"
+    screenshot "02b-submissions"
 
     click_through "New submission", to: "New submission"
     screenshot "03-new-submission"
@@ -70,7 +79,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     # Same browser, admin session.
     sign_in_as(@admin)
     visit admin_root_path
-    assert_selector "h1", text: "The Court"
+    assert_selector "h1", text: "Overview"
     screenshot "05-admin-overview"
 
     click_through "Users", to: "Users"
@@ -100,11 +109,12 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_no_selector "[role=dialog]", visible: true
     assert_no_selector "[data-menu-target=dot]", visible: true
 
-    find("button[aria-label='Patch notes']").click
+    find(".menu-bar button[data-panel='notes']").click
     assert_selector "[role=dialog][aria-label='Patch notes']", text: "Round two is open"
 
-    # Opening another key has to put the first one away, because they share a corner.
-    find("button[aria-label='Settings']").click
+    # Opening another key has to put the first one away, because they share the
+    # one position under the corner they hang off.
+    find(".menu-bar button[data-panel='settings']").click
     assert_no_selector "[role=dialog][aria-label='Patch notes']", visible: true
     assert_selector "[role=dialog][aria-label='Settings']"
     screenshot "11-home-settings"
@@ -343,10 +353,15 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "21-onboarding-done"
   end
 
+  # Where the notice lives is the submissions list and the front gate. Sign-in
+  # lands on the overworld now, which does not carry it — so this walks to it
+  # rather than asserting on arrival, which is what it used to be able to do.
   test "shows the locked state to participants" do
     Setting.lock!("The gates are sealed until the next round.")
 
     sign_in_as(@maker)
+    visit projects_path
+
     assert_text "The gates are sealed"
     screenshot "09-locked"
   end

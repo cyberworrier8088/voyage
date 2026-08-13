@@ -37,10 +37,20 @@ module Ui
              "hover:text-brass-400 hover:border-brass-600/40"
     }.freeze
 
+    # `btn-key` carries the chamfer-free square edge, the hard offset shadow and
+    # the press travel. A button here is a thing you push, not a rectangle that
+    # changes colour. Public because things that are not buttons have had to
+    # borrow the look before, and restating it is how two of them drift.
+    BASE_CLASSES = "btn-key inline-flex items-center justify-center border-2 font-medium tracking-wide " \
+                   "cursor-pointer select-none"
+
+    # `key-reach` on the two that draw under 44px: it leaves the key the size it
+    # is and hangs an invisible 44px target off it. See the rule in
+    # application.css for why the drawn size is not simply raised instead.
     SIZES = {
-      # Square, for the glyph keys in the front gate's title bar.
-      icon: "h-10 w-10 p-0 text-lg",
-      sm: "px-3 py-1.5 text-xs gap-1.5",
+      # Square, for glyph keys that carry no caption.
+      icon: "key-reach h-10 w-10 p-0 text-lg",
+      sm: "key-reach px-3 py-1.5 text-xs gap-1.5",
       md: "px-4 py-2 text-sm gap-2",
       lg: "px-6 py-3 text-base gap-2.5"
     }.freeze
@@ -94,11 +104,7 @@ module Ui
 
     def classes
       [
-        # `btn-key` carries the chamfer-free square edge, the hard offset
-        # shadow and the press travel. A button here is a thing you push, not
-        # a rectangle that changes colour.
-        "btn-key inline-flex items-center justify-center border-2 font-medium tracking-wide",
-        "cursor-pointer select-none",
+        BASE_CLASSES,
         "disabled:opacity-40 disabled:cursor-not-allowed",
         SIZES[@size],
         VARIANTS[@variant],

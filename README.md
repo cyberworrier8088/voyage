@@ -29,7 +29,7 @@ Four of them, on `User#role`, each a superset of the one before it:
 |---|---|
 | `participant` | ship their own submissions. The default. |
 | `reviewer` | that, plus the review panel at `/review`. Nothing in `/admin`. |
-| `admin` | that, plus the whole Court: users, settings, editing any submission. |
+| `admin` | that, plus the whole admin area: users, settings, editing any submission. |
 | `super_admin` | that, plus handing out roles. |
 
 `User#admin?` covers admin *and* super admin, and `User#can_review?` covers
@@ -288,7 +288,7 @@ happens after a round closes.
 ### Patch notes
 
 `Setting#patch_notes` is free text an admin publishes from the dashboard. The
-notice key in the corner of every page shows it, with a dot until the reader
+notice key in the rail, on every page, shows it, with a dot until the reader
 opens it, which is why `patch_notes_published_at` is stamped on a `before_save`
 guarded by `patch_notes_changed?`. Stamping it on every save would relight the
 dot for everyone each time an admin touched an unrelated setting. The browser
@@ -301,10 +301,22 @@ remembers what it has read in `localStorage`; nothing is stored server-side.
 The home page is a game's main menu, not a landing page: one screen, the
 wordmark, one control.
 
-One address, two screens. Signed out you get the gate. Signed in you get [the
-overview](#the-overview) instead — a main menu that skips itself once you have
-a save file is not a main menu, but neither is one you are walked through every
-time you come back to a game you are already playing.
+Two screens, an address each: the gate is `/`, [the overview](#the-overview) is
+`/home`. A session does not get bounced off the gate — the fire and the lord's
+letter are the pitch, and somebody already signed in is allowed to come back and
+look at them, the way a main menu is still there after you have a save file.
+What a session changes is the one control: the email question becomes a door
+onto `/home`, because there is nothing left to ask.
+
+Signing in goes straight to `/home` rather than through the gate, though. That
+is the fallback destination only — a visitor bounced off a deep link still lands
+where they were headed.
+
+They shared `/` at first, one action rendering whichever screen `signed_in?`
+said to. That worked, but the app's home screen had no address of its own: it
+could not be linked to, could not be bookmarked as itself, and could not be
+told apart from the gate in a redirect or a log line. The redirect makes the
+same decision in the one place it belongs, and leaves each screen a name.
 
 The block sits hard against the left edge (`place-items: center start`) rather
 than in the middle. It is the only thing on the screen, so it does not need the
@@ -440,67 +452,139 @@ viewport is, so keep the interesting parts away from the edges.
 
 ---
 
+## The rail
+
+One column of glyph keys floating down the left edge of every page you can
+navigate from, rendered from the layout by `Ui::RailComponent`. It answers one
+question — **where can I go** — and nothing else: what the app has to say about
+itself is in [the corner](#the-corners), and who you are is in the opposite one.
+
+It replaced the **signpost**, an 18rem sidebar of timber plates. That was a real
+column in the layout, which meant that below `64rem` it had to become an
+off-canvas drawer behind a ☰ — a `<details open>`, a scrim, a controller, an
+`inert` seal over the rest of the body, a `turbo:before-cache` handler to stop
+the back button restoring an open drawer, and one breakpoint spelled once in the
+stylesheet and again in JavaScript. A column narrow enough to float never needed
+to get out of the way, so none of that survives; `signpost_controller.js` is
+gone entirely.
+
+- **No breakpoint changes the shape of anything.** The rail on a phone is the
+  rail on a desk with smaller captions — `--rail-key`, `--rail-name` and
+  `--rail-float` are the only things that move, and `--rail-lane` is derived
+  from the last two rather than typed, so retuning either cannot leave the
+  page's gutter behind. A system test on a 390px screen asserts every
+  destination is on screen on arrival with nothing opened.
+- **It floats rather than sits against the frame.** `--rail-float` is the
+  padding on `.rail__stack`, the same on both sides, which is why the lane is
+  just the key plus twice it.
+- **The body reserves the lane, and only when there is a rail to reserve it
+  for.** `body:has(.rail) { padding-left: var(--rail-lane) }`, so a full-bleed
+  page cannot forget to leave room and end up with its heading under the keys —
+  and the front gate, which has no destinations and so draws no rail, does not
+  get an empty 5rem strip down one side of a screen meant to run edge to edge.
+  `:has` is load-bearing here rather than a flourish, and safe to lean on:
+  `allow_browser versions: :modern` already refuses every browser without it. A
+  system test measures the page's left edge against the rail's own right edge
+  rather than against a number copied out of the CSS.
+- **The rail itself passes the pointer through** (`pointer-events: none`, with
+  the keys taking it back). A 100dvh strip laid down the side would otherwise
+  swallow the clicks that throw sparks off the fire on the gate.
+- **Every key carries its name as real text**, always on, at every width. Not a
+  tooltip and not a label that slides out beside it: a caption that only appears
+  under a pointer is information a touch screen never gets. It is also the key's
+  accessible name, so what a screen reader announces is the string everyone else
+  is reading — which is why no key in the rail carries an `aria-label`, and why
+  the tests assert the caption rather than a second name for the same thing.
+- **The keys are `.rail__key plate`**, chamfered with `clip-path`, which clips
+  everything the element paints. So a caption wider than its key is not a
+  caption hanging over the edge — it is one with its end cut off, and nothing in
+  the DOM says so. A system test measures every caption against its key.
+- **Role-locked destinations sit below a rule of their own.** The review queue
+  and the admin area are rooms you are in because of what your account is, not
+  rooms everybody shares, and `Key#gated` is what marks them. The rule says so
+  to whoever can see it; a second `<nav>` landmark named *Staff* is what says it
+  to whoever cannot, which is why the tests assert the two named landmarks and
+  not the presence of a decorative div. Inside the admin area the rail swaps its
+  destinations for that area's own and draws no rule, because in there is
+  nothing on the far side of one.
+- **Signed out, and mid-onboarding, there is no rail at all.** Onboarding opts
+  out through `rail_links?`: its links all point at rooms you cannot use until
+  it is finished. Settings and the way out are not part of the flow and are not
+  hostage to it — neither was ever in the rail.
+
 ## The overview
 
-What you land on once you are signed in: the map full-bleed, a greeting in the
-corner, and a rail of keys down the right-hand side for inventory, skills and
-leaderboard. The gate is a landing page with nowhere to go but its own button,
-so it has no signpost; the overview is inside the app and keeps it.
+What you land on once you are signed in: the map full-bleed and a greeting in
+the corner. It used to own a rail of its own down the right-hand edge, plus a
+dialog that rail opened; both are gone.
 
-All three are real routes — `/inventory`, `/skills`, `/leaderboard` — and all
-three are placeholders for now, each one an honest empty state rather than a
-key that does nothing when pressed. The leaderboard is deliberately not wired
-to real counts: the moment it ranks people it needs an answer for what it ranks
-on and who is allowed to appear on it, and neither is settled.
+Inventory, skills and the leaderboard are real routes — `/inventory`,
+`/skills`, `/leaderboard` — reachable from the rail on every page, and all
+three are placeholders for now: an honest empty state each rather than a key
+that does nothing when pressed. The leaderboard is deliberately not wired to
+real counts, because the moment it ranks people it needs an answer for what it
+ranks on and who is allowed to appear on it, and neither is settled.
 
-The rail opens them in a dialog over the map without leaving the map, and the
-arrangement that makes that safe is worth stating once:
-
-- `Ui::HudComponent` wraps each page's body in a Turbo frame. The rail points
-  at that frame, so **the modal loads the actual route** rather than a copy of
-  it kept in step by hand.
-- The **⤢ Fullscreen** control in the dialog is a plain link to the very
-  address on display, targeting `_top`. Expanding a panel *becomes* that page.
-- The frame id is `Ui::HudComponent::FRAME`, shared with the dialog markup and
-  `hud_controller.js`. Get it wrong and nothing errors — the click just
-  navigates the whole page and the modal never opens — so a test asserts the
-  two match.
-- The keys are **plain links in the markup**. `hud_controller.js` aims them at
-  the frame on connect, so a browser that never runs it navigates to three real
-  pages instead of loading them into a dialog nothing can open.
-- It is a real `<dialog>` opened with `showModal()`, which is where the focus
-  trap, the inert background and Esc come from. Closing hands focus back to the
-  key that opened it, and resets the frame so the next key does not open onto
-  the last one's panel.
+They used to open in a `<dialog>` over whichever page you were on, loaded
+through a Turbo frame aimed at those same addresses, with a **⤢ Fullscreen**
+link that turned the panel into the page. It worked, and it is gone on purpose.
+A room you can be *in* has a URL you can send somebody, a back button that
+means what it says, and one rendering instead of two that had to be stopped
+from disagreeing — and the rail can mark which one you are in, which the dialog
+could never do, because it opened over the map without the rail ever moving.
+`Ui::HudComponent` is what is left: the shape those three pages share, a
+`Ui::PageHeaderComponent` — the only thing in the app that renders an `<h1>` —
+plus a **← The Marchlands** link, because a page whose only exit is the app's
+own furniture reads as one with no way out of itself.
 
 The map is the same picture and the same CSS as the one under the front gate —
 `.overview__map` shares `.marchlands__map`'s rule outright. What differs is the
 scrim: it has to make the greeting readable, and the corner wash that does that
-on a wide screen is a small ellipse in a tall narrow box, so below the
-signpost's breakpoint it becomes a band across the top instead.
+on a wide screen is a small ellipse in a tall narrow box, so below `64rem` it
+becomes a band across the top instead.
 
 ---
 
-## The corner
+## The corners
 
-Two things are pinned to the top-right of **every** page, rendered from the
-layout rather than from any view, and both at body level so no page's stacking
-or overflow can trap them:
+Three things are pinned over every page, rendered from the layout rather than
+from any view, and at body level so no page's stacking or overflow can trap
+them. All three live in one `Ui::RailComponent` render — not because they are
+one piece of furniture, but because `menu_controller.js` has to own every panel
+from a single Stimulus scope. Split across two components they would be two
+controllers that cannot see each other, and the account panel would open over a
+settings panel left standing behind it.
 
-- **`Ui::TitleBarComponent`**: the glyph keys: patch notes, a ? holding the
-  three steps, and settings. They started on the home page and now follow the
-  visitor in, so whatever they learned to reach for on the way through the door
-  is still in the same corner afterwards. `menu_controller.js` owns the whole
-  bar rather than one controller per key, because the panels are mutually
-  exclusive: opening one has to close the others, and that is only cheap if a
-  single object knows about all of them.
-- **`Ui::FlashComponent`**: notifications, stacked under the keys, each with a
-  dismiss ✕ (`toast_controller.js`). They were inline banners inside `<main>`,
-  which meant every flash shoved the page down around whatever was being read.
-  Nothing auto-dismisses: half of these carry a failure someone needs to
-  actually read. Dismissal removes the element outright rather than animating
-  out, because `animationend` never fires under `prefers-reduced-motion` and a
-  ✕ that sometimes does nothing is worse than a missing fade.
+- **Top right: `!`, `?`, `⚙`.** Patch notes, how it works, settings. These are
+  not destinations — the rail answers "where can I go", these are the app
+  talking about itself, and a column mixing the two is a column you have to
+  read rather than scan. Glyph only, so unlike a rail key their name is an
+  `aria-label`: a caption under a key in a column costs nothing, and three
+  captions across a corner would be a toolbar sitting where every page's first
+  line of content starts. `.plate` clips its children, so the unread dot on the
+  notice key is a *sibling* hung off `.key-slot`, not a child.
+- **Bottom right: the account.** A pill with the display name in it rather than
+  a fourth glyph, because the name is the entire point — a ◈ in a corner does
+  not answer "am I still signed in as who I think I am". Its panel opens
+  *upward*: anchored to a control on the floor of the screen, one hung below
+  would open off the page. The name is clamped, because it is the one thing in
+  the app sized by something a stranger typed, and a chamfer clips rather than
+  wraps.
+- **`Ui::FlashComponent`**: notifications, stacked under the three keys at
+  `top: 4.25rem` so a toast never lands on the settings key while telling you
+  what it did, each with a dismiss ✕ (`toast_controller.js`). They were inline
+  banners inside `<main>`, which meant every flash shoved the page down around
+  whatever was being read. Nothing auto-dismisses: half of these carry a failure
+  someone needs to actually read. Dismissal removes the element outright rather
+  than animating out, because `animationend` never fires under
+  `prefers-reduced-motion` and a ✕ that sometimes does nothing is worse than a
+  missing fade.
+
+A desk has empty margin in both corners and a phone has none, so below `sm` the
+content column takes extra room top and bottom (`--corner-drop` is how far the
+bar reaches, stated in terms of the bar rather than as a number that stops being
+true when a key changes size). Without it the page's own title opens underneath
+the `!` key.
 
 The settings panel grows one extra control in development: **Reset the
 database**, which clears every table, purges the uploads and re-runs
@@ -517,6 +601,7 @@ A toast paints an opaque `night-800` base and takes its tone colour from a
 fussiness: utilities outrank `@layer components`, so a `bg-*` tone would
 *replace* the opaque base instead of tinting it, and the map and the fire would
 show straight through the notification.
+
 ---
 
 ## The design system
@@ -528,7 +613,29 @@ Everything visual lives in two places:
   is built from: `plate` (a chamfered panel, with `rivets`, `plate-sunken`,
   `plate-warning`, `plate-success` and `plate-strip`), `banner` /
   `banner-quiet` (nameplates), `btn-key` (a button you can press), `chip`,
-  `rule-fade` and `text-gilded`. No view hardcodes a hex value.
+  `caps-label` (the small-caps label above a value), `key-reach` (an invisible
+  44px touch target on a key that draws smaller), `rule-fade` and
+  `text-gilded`.
+
+  No view hardcodes a colour, with exactly one exception:
+  `Ui::FieldComponent::INPUT_CLASSES` carries
+  `shadow-[inset_2px_2px_0_0_rgb(0_0_0/0.6)]`. It is the pressed-in shadow
+  inside a field, it is pure black rather than any palette colour because that
+  is what "a hole" looks like against every ground the input sits on, and one
+  site is under the bar for pulling a token out. Named here rather than left
+  for a grep to find, because a rule that is 99% true and unstated is worse
+  than one that is stated with its exception — the first time someone finds the
+  exception, they stop believing the rule.
+
+  `caps-label` is worth naming because of what it does *not* set. Uppercase
+  serif closes up badly, so every field label, column head, stat caption and
+  definition term was opening its tracking by hand — and drifting, 0.12em in
+  one component and 0.16em in the next, because nobody chose either. The
+  number is now `--tracking-caps`, spelled once and shared with the in-world
+  speaker names in a scene. Colour stays a utility on the element: it is the
+  one part that genuinely varies by ground (muted on a panel, lighter on a
+  scene, ember when the rail says the app is in development), so the
+  class carries the type style and nothing else.
 
   The chamfer is a `clip-path`, which cuts through a normal CSS `border` and
   leaves the diagonals bare, so a plate paints its edge as its own background
@@ -538,7 +645,7 @@ Everything visual lives in two places:
 - **`app/components/ui/`**: the component set: `ButtonComponent`,
   `PanelComponent`, `FieldComponent`, `BadgeComponent`, `FlashComponent`,
   `EmptyStateComponent`, `PageHeaderComponent`, `StatComponent`,
-  `NavComponent`, `DefinitionListComponent`, `TitleBarComponent`.
+  `RailComponent`, `DefinitionListComponent`, `HudComponent`.
 
 On top of that sits the motion layer — four duration tokens and one easing
 curve, `key-lift` / `key-flat` (a card, row or sign you can press, answering
@@ -573,6 +680,53 @@ site. Today that is the lord's letter on the map and nothing else. There is no
 sans-serif anywhere in the design: `--font-sans` and
 `--default-font-family` are both redefined to the serif stack so that neither a
 stray `font-sans` utility nor Tailwind's preflight can reintroduce one.
+
+Domine and Caveat are **served from this origin**, out of `app/assets/fonts/`.
+They used to arrive through an `@import url("https://fonts.googleapis.com/…")`
+at the top of `application.css`, which was wrong twice: it broke the
+no-external-asset-hosts rule stated a few lines further up this file, and an
+`@import` is the slowest way there is to ask for a font — the browser cannot
+discover the URL until it has already fetched and parsed a render-blocking
+stylesheet, so the request is a second round trip stacked behind the first.
+Both faces are OFL and variable across 400–700, so one file covers every weight
+the design uses, split latin / latin-ext under `unicode-range` the way Google's
+own CSS splits them. An integration test asserts that no stylesheet or page
+reaches another host, and it is written against **both** spellings of the
+import, because Tailwind rewrites `@import url("x")` to a bare `@import "x"` in
+the build and a check for only the first form passes against a stylesheet that
+is still calling Google.
+
+### The art
+
+Everything in `public/` is WebP or SVG, and there is no JPEG or PNG fallback
+anywhere. That is not a gamble: `allow_browser versions: :modern` in
+`ApplicationController` is *defined* by Rails as the set of browsers that
+support WebP, so anything that could not decode one has already been turned
+away with a 406 before a page renders.
+
+The front gate used to ship about 4.5 MB of images. It now ships under 400 KB,
+and none of that came from changing what is on the screen:
+
+| | before | after |
+|---|---|---|
+| `hero.jpg` → `hero-{1200,1800,2360}.webp` | 3.2 MB, one size | 47–135 KB, one of three fetched |
+| `hero.png` | 5.7 MB, referenced by nothing | deleted |
+| `logo.png` → `logo.webp` | 300 KB | 101 KB |
+| `map.svg` | 954 KB | 774 KB |
+
+The map is the one that is still large, and it is worth knowing why it is not
+smaller. The obvious suspect is the two WOFF2 fonts base64'd into it — but
+those are only 44 KB together. The weight is 877 `<path>` elements holding
+733 KB of `d` attribute: the export wrote coordinates to as many as **fourteen**
+decimal places. Rounding to one or two took 180 KB off, and a browser render of
+the before and after differs by an average of 0.07/255 per pixel, which is
+antialiasing. It compresses to about 265 KB on the wire, and Thruster
+(already in the `Gemfile`) is what gzips it in production.
+
+Both `<img>`s carry the file's own `1873×975` so the page does not reflow when
+it lands, the gate's copy is `loading="lazy"` because it starts a screen below
+the fold, and the overview's copy is `fetchpriority="high"` because it is the
+largest thing above it.
 
 ---
 

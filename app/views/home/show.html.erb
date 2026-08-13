@@ -8,9 +8,16 @@
   <%# The sky the fire burns against. Straight out of public/ rather than the
       asset pipeline, which is where it was dropped, so it is referenced by a
       root-relative path and carries no digest. Decoration, so no alt text, and
-      eager rather than lazy: it is the first thing on the page. %>
+      eager rather than lazy: it is the first thing on the page — which is also
+      why it carries `fetchpriority` and a `srcset`. It is `cover` over the
+      whole viewport, so `sizes` is `100vw` and a phone takes the 1200. The
+      intrinsic size is the real 2360x1640 so the box is reserved before the
+      bytes land; the CSS overrides both. %>
   <div class="hearth__scene" aria-hidden="true">
-    <%= image_tag "/hero.jpg", alt: "" %>
+    <%= image_tag Keep.hero_url, alt: "",
+          srcset: Keep.hero_srcset, sizes: "100vw",
+          width: Keep::HERO_WIDTH, height: Keep::HERO_HEIGHT,
+          fetchpriority: "high", decoding: "async" %>
   </div>
   <div class="hearth__dim" aria-hidden="true"></div>
   <div class="hearth__glow" aria-hidden="true"></div>
@@ -28,7 +35,10 @@
         is still the page's heading: it stays inside the h1 and the alt text
         carries what the artwork says. Also out of public/, so no digest. %>
     <h1>
-      <%= image_tag "/logo.png", alt: "hack club Voyage", class: "hearth__wordmark" %>
+      <%# 1344px of artwork for a 42rem cap — 2x, and no more. Intrinsic size
+          given so the rules below it do not jump when the artwork lands. %>
+      <%= image_tag Keep::LOGO_URL, alt: "hack club Voyage", class: "hearth__wordmark",
+            width: 1344, height: 576, fetchpriority: "high" %>
     </h1>
 
     <%# The reference rules its wordmark off with a long double line. It is
@@ -58,7 +68,7 @@
     <% if signed_in? %>
       <div class="mt-10">
         <%= render Ui::ButtonComponent.new(:beacon, size: :lg,
-              label: "☞ enter ☜", href: projects_path) %>
+              label: "☞ enter ☜", href: overview_path) %>
       </div>
     <% else %>
       <%= form_with **provider_form_options("hack_club"), class: "mt-9" do |form| %>
@@ -66,7 +76,10 @@
             repeating the word "email". Someone reading with a screen reader
             gets the reason for the question, not just its type. %>
         <%= form.label :login_hint, "free stickers for getting started ↓",
-              class: "block text-xs tracking-[0.14em] text-parchment-300" %>
+              # Not `caps-label`, deliberately: it sits where a field label
+              # sits, but it is a sales line in the site's own lowercase
+              # voice, and small caps would shout it.
+              class: "block text-xs tracking-[var(--tracking-caps)] text-parchment-300" %>
         <div class="mt-2.5 flex flex-wrap items-center gap-3">
           <%= form.email_field :login_hint, required: true, autocomplete: "email",
                 placeholder: "you@example.com", class: "hearth__email" %>
@@ -96,7 +109,8 @@
       the map is the table it is dropped on. Lazy, unlike the hero, because it
       starts a screen below the fold. %>
   <%= image_tag Keep::MAP_URL, alt: "", aria: { hidden: true },
-        loading: "lazy", class: "marchlands__map" %>
+        loading: "lazy", decoding: "async", class: "marchlands__map",
+        width: Keep::MAP_WIDTH, height: Keep::MAP_HEIGHT %>
   <div class="marchlands__scrim" aria-hidden="true"></div>
 
   <article class="parchment font-hand">

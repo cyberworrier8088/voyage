@@ -1,12 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 import { SETTINGS, chosen, choose, read, write } from "settings"
 
-// The title bar in the corner of every page: a row of glyph keys, each opening
-// one panel.
+// Every panel the app opens over a page: the three glyph keys in the top-right
+// corner, and the account pill in the bottom-right one.
 //
-// One controller for the whole bar rather than one per key, because the panels
-// are mutually exclusive: opening the notices has to close the settings, and
-// that is only cheap if a single object knows about all of them.
+// One controller for all of them rather than one per key, because they are
+// mutually exclusive: opening the notices has to close the settings, and the
+// account has to close both. That is only cheap if a single object knows about
+// every one of them — which is also why they are all rendered by
+// Ui::RailComponent despite standing in different corners. Two components would
+// be two controllers that cannot see each other.
 export default class extends Controller {
   static targets = ["panel", "key", "dot", "switch"]
   static values = {
@@ -83,7 +86,7 @@ export default class extends Controller {
     this.dotTarget.hidden = !this.notesUnread
   }
 
-  // A dot in the corner is easy to miss, and notes nobody reads are notes
+  // A dot on a key is easy to miss, and notes nobody reads are notes
   // nobody wrote. So the first page load after they are published opens the
   // panel itself, which is also why it is a small panel under the key rather
   // than a modal: it says its piece without standing in the doorway.

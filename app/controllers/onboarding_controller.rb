@@ -15,9 +15,10 @@ class OnboardingController < ApplicationController
   # Otherwise `require_onboarding!` would redirect this controller to itself.
   def onboarding_exempt? = true
 
-  # The flow is its own thing, without the signpost: the nav links to places
-  # you cannot go yet.
-  def sidebar? = false
+  # The flow is its own thing: the rail's destinations all point at places you
+  # cannot go yet. Its keys stay — settings and the way out are not part of the
+  # flow and should not be hostage to it.
+  def rail_links? = false
 
   # And it is played on a stage the size of the window. The padded column would
   # frame it, and the footer would hang a scrollbar off the bottom of a scene

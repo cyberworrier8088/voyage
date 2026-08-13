@@ -1,52 +1,62 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
-  RailKey = Struct.new(:label, :glyph, :href, keyword_init: true)
+  Key = Ui::RailComponent::Key
 
-  # The rail down the side of the signed-in overview. Here beside
-  # `main_nav_links` for the same reason that one is here: a list of
-  # destinations is not markup, and the view should not be the place a fourth
-  # one gets added.
+  # Everywhere the rail can take you, in the order it draws them. A list of
+  # destinations is not markup, so it lives here rather than in the layout: the
+  # view should not be the place a seventh one gets added.
   #
-  # Glyphs rather than artwork, like the keys in the title bar — the app has
-  # no icon set and is not about to grow one for three placeholders.
+  # It used to be two lists — the signpost's plates and the overview's three
+  # floating keys — because those were two different pieces of furniture on
+  # opposite edges of the screen. One rail means one list.
+  #
+  # Glyphs rather than artwork: the app has no icon set and is not about to
+  # grow one, and a glyph with its name written under it does not need to carry
+  # the meaning on its own.
   def rail_keys
-    [
-      RailKey.new(label: "Inventory", glyph: "☰", href: inventory_path),
-      RailKey.new(label: "Skills", glyph: "✦", href: skills_path),
-      RailKey.new(label: "Leaderboard", glyph: "♛", href: leaderboard_path)
-    ]
-  end
-
-  def main_nav_links
     return [] unless signed_in?
 
-    links = [
-      Ui::NavComponent::Link.new(label: "Submissions", href: projects_path,
-                                 active: controller_name == "projects" && !admin_area?)
+    keys = [
+      Key.new(label: "Submissions", glyph: "✉", href: projects_path,
+              active: controller_name == "projects" && !admin_area?),
+      Key.new(label: "Inventory", glyph: "☰", href: inventory_path,
+              active: controller_name == "inventory"),
+      Key.new(label: "Skills", glyph: "✦", href: skills_path,
+              active: controller_name == "skills"),
+      Key.new(label: "Leaderboard", glyph: "♛", href: leaderboard_path,
+              active: controller_name == "leaderboard")
     ]
-    # Reviewers who are not admins get the review panel and nothing else, so
-    # the link has to stand on its own rather than hang off the Court.
-    if can_review?
-      links << Ui::NavComponent::Link.new(label: "Review", href: review_root_path,
-                                          active: review_area?)
-    end
-    if admin?
-      links << Ui::NavComponent::Link.new(label: "Court", href: admin_root_path, active: false)
-    end
-    links
+    # Everything above is the same for everybody signed in. Everything below is
+    # a room you are only in because of what your account is, and `gated:` is
+    # what makes the rail draw the line — literally, as a rule across the
+    # column, and structurally, as a second landmark with its own name so the
+    # separation is not only a visual one.
+    #
+    # Reviewers who are not admins get the review queue and nothing else, so
+    # the key has to stand on its own rather than hang off the admin area.
+    keys << Key.new(label: "Review", glyph: "⚖", href: review_root_path,
+                    active: review_area?, gated: true) if can_review?
+    keys << Key.new(label: "Admin", glyph: "♜", href: admin_root_path, gated: true) if admin?
+    keys
   end
 
-  def admin_nav_links
+  # Inside the admin area the rail swaps its destinations for that area's own,
+  # so the admin panel is navigable without going back out through the hall.
+  # The way back is the wordmark key, which the rail draws above all of these.
+  #
+  # None of these is marked `gated:` even though every one of them is: the rule
+  # separates the rooms you are in by role from the rooms everybody shares, and
+  # in here there is nothing on the other side of it to separate them from.
+  def admin_rail_keys
     [
-      Ui::NavComponent::Link.new(label: "Overview", href: admin_root_path,
-                                 active: controller_name == "dashboard"),
-      Ui::NavComponent::Link.new(label: "Users", href: admin_users_path,
-                                 active: controller_name == "users"),
-      Ui::NavComponent::Link.new(label: "Submissions", href: admin_projects_path,
-                                 active: controller_name == "projects" && admin_area?),
-      Ui::NavComponent::Link.new(label: "Review", href: review_root_path,
-                                 active: review_area?)
+      Key.new(label: "Overview", glyph: "♜", href: admin_root_path,
+              active: controller_name == "dashboard"),
+      Key.new(label: "Users", glyph: "☗", href: admin_users_path,
+              active: controller_name == "users"),
+      Key.new(label: "Submissions", glyph: "✉", href: admin_projects_path,
+              active: controller_name == "projects" && admin_area?),
+      Key.new(label: "Review", glyph: "⚖", href: review_root_path, active: review_area?)
     ]
   end
 
