@@ -4,8 +4,8 @@ require "omniauth-oauth2"
 
 module OmniAuth
   module Strategies
-    # Hackatime is a plain Doorkeeper OAuth2 provider — no OIDC discovery, no
-    # id_token — so it gets a small hand-rolled strategy rather than the OIDC
+    # Hackatime is a plain Doorkeeper OAuth2 provider with no OIDC discovery and no
+    # id_token, so it gets a small hand-rolled strategy rather than the OIDC
     # one used for Hack Club Auth. Endpoints per RESEARCH.md §3.
     class Hackatime < OmniAuth::Strategies::OAuth2
       option :name, "hackatime"

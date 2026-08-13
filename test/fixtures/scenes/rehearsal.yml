@@ -1,0 +1,52 @@
+# A scenario that exists only for the tests, and the proof that a scenario is
+# nothing but a file: nothing in app/ knows this one is here. It is found
+# because test_helper adds this directory to `Dialogue.paths`.
+title: A rehearsal
+
+cast:
+  keeper:
+    name: The Keeper
+    portrait: /portraits/aldren.svg
+    alt: "{{ name }}, waiting"
+    side: npc
+  you:
+    name: Someone
+    portrait: /portraits/unknown.svg
+    side: you
+  ghost:
+    name: A voice
+    portrait: /portraits/unknown.svg
+    side: sideways
+
+backgrounds:
+  hall: /backgrounds/hall.svg
+  workbench: /backgrounds/workbench.svg
+
+scenes:
+  meeting:
+    background: hall
+    lines:
+      - speaker: keeper
+        text: Well met, <strong>{{ name }}</strong>.
+      - speaker: you
+        background: workbench
+        text: And you.
+    choices:
+      - say: I brought {{ thing }}.
+        field: user_calling
+        value: Artificer
+        reply: So you did.
+      - say: Nothing to say.
+
+  silence:
+    background: hall
+
+beats:
+  aside:
+    speaker: keeper
+    text: "{{ word }}."
+
+fragments:
+  verdict:
+    good: Good.
+    bad: Not good.

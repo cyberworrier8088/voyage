@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_11_054640) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_12_084252) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -50,14 +50,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_11_054640) do
     t.index ["project_id"], name: "index_hackatime_links_on_project_id"
   end
 
+  create_table "project_events", force: :cascade do |t|
+    t.integer "actor_id"
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.json "details"
+    t.integer "kind", null: false
+    t.integer "project_id", null: false
+    t.integer "visibility", default: 0, null: false
+    t.index ["actor_id"], name: "index_project_events_on_actor_id"
+    t.index ["project_id", "created_at"], name: "index_project_events_on_project_id_and_created_at"
+    t.index ["project_id"], name: "index_project_events_on_project_id"
+  end
+
   create_table "projects", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "demo_url"
     t.text "description", null: false
     t.string "repo_url"
+    t.datetime "shipped_at"
+    t.integer "status", default: 0, null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.index ["status", "shipped_at"], name: "index_projects_on_status_and_shipped_at"
     t.index ["user_id", "created_at"], name: "index_projects_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_projects_on_user_id"
   end
@@ -75,7 +91,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_11_054640) do
   end
 
   create_table "users", force: :cascade do |t|
-    t.boolean "admin", default: false, null: false
+    t.string "calling"
+    t.string "character_name"
+    t.integer "craft"
     t.datetime "created_at", null: false
     t.string "email"
     t.text "hackatime_access_token"
@@ -85,18 +103,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_11_054640) do
     t.string "hackatime_user_id"
     t.string "hackatime_username"
     t.string "hca_id", null: false
+    t.string "kin"
+    t.integer "might"
     t.string "name"
+    t.integer "onboarding_step", default: 0, null: false
+    t.string "portrait"
+    t.integer "role", default: 0, null: false
     t.string "slack_id"
+    t.integer "spirit"
     t.datetime "updated_at", null: false
     t.string "verification_status"
+    t.integer "wits"
     t.boolean "ysws_eligible", default: false, null: false
     t.index ["email"], name: "index_users_on_email"
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true
+    t.index ["onboarding_step"], name: "index_users_on_onboarding_step"
+    t.index ["role"], name: "index_users_on_role"
     t.index ["slack_id"], name: "index_users_on_slack_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "hackatime_links", "projects"
+  add_foreign_key "project_events", "projects"
+  add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"
 end

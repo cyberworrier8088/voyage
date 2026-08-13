@@ -1,0 +1,37 @@
+<% content_for :title, "Review" %>
+
+<%= render Ui::PageHeaderComponent.new(
+      eyebrow: "Review", title: "The queue",
+      description: "Longest wait first. Open one, read the trail, then decide.") %>
+
+<div class="reveal-set grid gap-4 sm:grid-cols-3">
+  <%= render Ui::StatComponent.new(label: "Waiting", value: @queue.size) %>
+  <%= render Ui::StatComponent.new(label: "Sent back", value: @returned.size,
+        hint: "with the participant") %>
+  <%= render Ui::StatComponent.new(label: "Approved", value: @approved.size) %>
+</div>
+
+<%= render Ui::PanelComponent.new(title: "Waiting for a reviewer", class: "mt-6",
+      subtitle: "Ordered by how long they have been waiting.",
+      padded: @queue.empty?) do %>
+  <% if @queue.empty? %>
+    <%= render Ui::EmptyStateComponent.new(title: "Nothing is waiting",
+          description: "Every submission that has been handed in has been dealt with.") %>
+  <% else %>
+    <%= render "review/projects/table", projects: @queue, waiting: true %>
+  <% end %>
+<% end %>
+
+<% if @returned.any? %>
+  <%= render Ui::PanelComponent.new(title: "Sent back", class: "mt-6",
+        subtitle: "Waiting on the participant to fix something and ship again.") do %>
+    <%= render "review/projects/table", projects: @returned, waiting: false %>
+  <% end %>
+<% end %>
+
+<% if @approved.any? %>
+  <%= render Ui::PanelComponent.new(title: "Approved", class: "mt-6",
+        subtitle: "The fifty most recent.") do %>
+    <%= render "review/projects/table", projects: @approved, waiting: false %>
+  <% end %>
+<% end %>

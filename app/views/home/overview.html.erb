@@ -1,0 +1,71 @@
+<% content_for :title, "#{Keep::NAME} — the marchlands" %>
+
+<%# The signed-in home. Where the front gate is a main menu, this is the
+    overworld you land on once there is a save file: the map, and a rail of
+    keys down the side that open onto the things you are carrying.
+
+    Everything hangs off one controller so the rail and the dialog it fills
+    are the same scope. %>
+<div class="overview" data-controller="hud">
+  <%# Decoration for assistive tech: an unlabelled fantasy map carries no
+      information a screen reader can use, and the page's meaning is in the
+      heading and the rail. Eager, unlike the copy of it under the front gate,
+      because here it is the first thing on the page rather than a screen
+      below the fold. %>
+  <%= image_tag Keep::MAP_URL, alt: "", aria: { hidden: true },
+        class: "overview__map" %>
+  <div class="overview__scrim" aria-hidden="true"></div>
+
+  <div class="overview__hail reveal">
+    <h1 class="banner font-display text-2xl sm:text-3xl">The Marchlands</h1>
+    <p class="mt-3 max-w-xs text-sm leading-relaxed text-parchment-300">
+      Welcome back, <%= current_user.name %>. Aldren's writ still stands, and
+      the frost is not here yet.
+    </p>
+    <div class="mt-5">
+      <%= render Ui::ButtonComponent.new(:primary, label: "Your submissions",
+            href: projects_path) %>
+    </div>
+  </div>
+
+  <%# The rail. A <nav> because that is what it is, and each key is a plain
+      link to a real address — the dialog is an enhancement the controller
+      adds on connect, so a browser that never runs it still goes somewhere
+      when one of these is pressed. %>
+  <nav class="rail" aria-label="Your character">
+    <% rail_keys.each do |key| %>
+      <%# The name is inside the key and always on, rather than a label that
+          slides out beside it. Two reasons, and the second is the load-bearing
+          one: a caption that only appears under the pointer is information a
+          touch screen never gets, and a plate is chamfered with `clip-path`,
+          which clips everything the element paints — so a label positioned
+          outside its box is not a label, it is nothing.
+
+          Visible text rather than an `aria-label`, so what a screen reader
+          announces is the same string everyone else is reading. %>
+      <%= link_to key.href, class: "rail__key plate key-lift",
+            data: { hud_target: "key", hud_title_param: key.label,
+                    action: "hud#open" } do %>
+        <span class="rail__glyph" aria-hidden="true"><%= key.glyph %></span>
+        <span class="rail__name"><%= key.label %></span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <%# The dialog is a real <dialog>, opened with `showModal`, which is what
+      buys the focus trap, the inert background and Esc for nothing. It sits
+      in the top layer, so being nested inside a clipped, stacked section does
+      not trap it.
+
+      The frame starts with a line of copy in it rather than empty: it is what
+      shows for the moment between the key being pressed and the panel
+      arriving, and an empty dialog reads as a broken one. %>
+  <dialog class="hud" data-hud-target="dialog"
+          data-action="click->hud#clickedOutside close->hud#closed">
+    <div class="hud__body">
+      <%= turbo_frame_tag Ui::HudComponent::FRAME do %>
+        <p class="hud__waiting">Fetching…</p>
+      <% end %>
+    </div>
+  </dialog>
+</div>

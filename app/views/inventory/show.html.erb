@@ -1,0 +1,9 @@
+<% content_for :title, "Inventory — #{Keep::NAME}" %>
+
+<%= render Ui::HudComponent.new(title: "Inventory", href: inventory_path,
+      subtitle: "What you are carrying") do %>
+  <%= render Ui::EmptyStateComponent.new(glyph: "☰",
+        title: "Your pack is empty",
+        description: "Prizes from finished work will land here. " \
+                     "Nothing has been won yet.") %>
+<% end %>

@@ -3,17 +3,25 @@
 # Every user-visible name for the program lives here. Renaming the site is a
 # change to this file, not a grep across the views.
 module Keep
-  NAME = "THE KEEP"
-  TAGLINE = "A You Ship, We Ship hall for makers"
+  NAME = "Voyage"
+  # Set under the wordmark on the front gate, and reused as the page title's
+  # second half, the meta description and the footer line, so the motto only
+  # ever exists in one place.
+  TAGLINE = "Build. Battle. Repeat."
 
-  # The map under the lord's letter on the front gate. Vellum on ink, sized to
-  # the aspect the section crops to. Replace with a real asset when there is
-  # one — this is the only reference to it.
-  MAP_PLACEHOLDER_URL =
-    "https://placehold.co/1600x1100/d9c6a2/2a1d14/png?text=Map+of+the+Marchlands"
+  # The map under the lord's letter on the front gate. Out of public/ rather
+  # than the asset pipeline, like the hero and the wordmark, so it is a
+  # root-relative path and carries no digest. Wider than the screen it lands in,
+  # and `.marchlands__map` crops it to fit; this is the only reference to it.
+  MAP_URL = "/map.svg"
 
-  # The front gate is a game's main menu — a wordmark and one button, no sales
-  # copy — so the three steps live behind its ? key rather than on the page.
+  # The mark, for the places that want the sigil on its own rather than the
+  # wordmark: the loading curtain between pages, and the browser tab. Same
+  # reasoning as the map — art out of public/, named once.
+  LOGO_URL = "/logo.png"
+
+  # The front gate is a game's main menu: a wordmark and one control, no sales
+  # copy, so the three steps live behind its ? key rather than on the page.
   STEPS = [
     [ "Build", "Make something real and keep Hackatime running while you work." ],
     [ "Submit", "A title, a description, a screenshot, and the projects behind it." ],

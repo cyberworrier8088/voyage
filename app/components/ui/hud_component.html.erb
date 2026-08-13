@@ -1,0 +1,30 @@
+<%# The frame is the seam between the two renderings, and it is on the outside
+    of the panel rather than inside it so that the dialog swaps the whole
+    boxed region — chrome, title and all — instead of pouring new body copy
+    into last panel's frame. %>
+<%# `helpers.` because Turbo's tag helpers are added to ActionView::Base and a
+    component is not one. %>
+<%= helpers.turbo_frame_tag Ui::HudComponent::FRAME do %>
+  <%= render Ui::PanelComponent.new(title: title, subtitle: subtitle) do |panel| %>
+    <% if in_the_dialog? %>
+      <% panel.with_action do %>
+        <%# `turbo_frame: "_top"` is what makes this an escape rather than a
+            reload of the panel it sits in: without it the link would target
+            the frame it was delivered into and replace the dialog's contents
+            with the same thing again. %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "⤢ Fullscreen",
+              href: href, data: { turbo_frame: "_top" }) %>
+      <% end %>
+      <%# In the panel's own header rather than floating over its corner: the
+          fullscreen control is already there, and a close stud pinned to the
+          top right would land on top of it. Esc closes the dialog too — this
+          is here for everyone not using a keyboard. %>
+      <% panel.with_action do %>
+        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "✕",
+              aria: { label: "Close" }, data: { action: "hud#close" }) %>
+      <% end %>
+    <% end %>
+
+    <%= content %>
+  <% end %>
+<% end %>

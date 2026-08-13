@@ -19,7 +19,7 @@
 
 <%= render Ui::PanelComponent.new(
       title: "Hackatime",
-      subtitle: current_user.hackatime_connected? ? "Connected — hours are attached automatically." : "Not connected.",
+      subtitle: current_user.hackatime_connected? ? "Connected. Hours are attached automatically." : "Not connected.",
       tone: current_user.hackatime_connected? ? :success : :default,
       class: "mb-6") do |panel| %>
   <% panel.with_action do %>
@@ -47,7 +47,7 @@
 <% end %>
 
 <% if @projects.any? %>
-  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  <div class="reveal-set grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
     <% @projects.each do |project| %>
       <%= render ProjectCardComponent.new(project: project) %>
     <% end %>

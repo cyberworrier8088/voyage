@@ -1,0 +1,8 @@
+<% content_for :title, "Leaderboard — #{Keep::NAME}" %>
+
+<%= render Ui::HudComponent.new(title: "Leaderboard", href: leaderboard_path,
+      subtitle: "Who is ahead") do %>
+  <%= render Ui::EmptyStateComponent.new(glyph: "♛",
+        title: "No standings yet",
+        description: "The board goes up once there is something to rank.") %>
+<% end %>

@@ -1,12 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
+import { SETTINGS, chosen, choose, read, write } from "settings"
 
-// The front gate's title bar: a row of glyph keys, each opening one panel.
+// The title bar in the corner of every page: a row of glyph keys, each opening
+// one panel.
 //
 // One controller for the whole bar rather than one per key, because the panels
-// are mutually exclusive — opening the notices has to close the settings, and
+// are mutually exclusive: opening the notices has to close the settings, and
 // that is only cheap if a single object knows about all of them.
 export default class extends Controller {
-  static targets = ["panel", "key", "dot", "hearthToggle"]
+  static targets = ["panel", "key", "dot", "switch"]
   static values = {
     // When the notes were last published. Compared against what this browser
     // has already seen to decide whether the bell wears a dot.
@@ -14,12 +16,12 @@ export default class extends Controller {
   }
 
   static SEEN_KEY = "keep:notes-seen"
-  static HEARTH_KEY = "keep:hearth"
 
   connect() {
     this.open = null
     this.syncDot()
-    this.syncHearthToggle()
+    this.syncSwitches()
+    this.announceNotes()
     document.addEventListener("keydown", this.onKeydown)
     document.addEventListener("click", this.onDocumentClick)
   }
@@ -69,48 +71,57 @@ export default class extends Controller {
 
   // --- The notice dot ----------------------------------------------------
 
+  // Notes this browser has not opened yet. The stamp moves only when an admin
+  // changes the text, so this is "there is something new", not "you have been
+  // here before".
+  get notesUnread() {
+    return !!this.notesStampValue && read(this.constructor.SEEN_KEY) !== this.notesStampValue
+  }
+
   syncDot() {
     if (!this.hasDotTarget) return
-    this.dotTarget.hidden = !this.notesStampValue || this.read(this.constructor.SEEN_KEY) === this.notesStampValue
+    this.dotTarget.hidden = !this.notesUnread
+  }
+
+  // A dot in the corner is easy to miss, and notes nobody reads are notes
+  // nobody wrote. So the first page load after they are published opens the
+  // panel itself, which is also why it is a small panel under the key rather
+  // than a modal: it says its piece without standing in the doorway.
+  //
+  // Marked seen on the way in, not on the way out. Every Turbo navigation
+  // reconnects this controller, so notes still unread after being shown would
+  // reopen the panel on every page the visitor touched.
+  announceNotes() {
+    if (!this.notesUnread) return
+
+    this.show("notes")
+    this.markNotesSeen()
   }
 
   markNotesSeen() {
-    this.write(this.constructor.SEEN_KEY, this.notesStampValue)
+    write(this.constructor.SEEN_KEY, this.notesStampValue)
     this.syncDot()
   }
 
   // --- Settings ----------------------------------------------------------
 
-  // The hearth reads the same key on connect, so this only has to persist the
-  // choice and say that it changed — it never reaches into the fire itself.
-  toggleHearth(event) {
-    this.write(this.constructor.HEARTH_KEY, event.currentTarget.checked ? "on" : "off")
-    window.dispatchEvent(new CustomEvent("keep:settings-changed"))
+  // This panel owns the checkboxes and nothing else. Flipping one writes the
+  // choice and shouts once; the controller that owns the flourish is the one
+  // listening, so nothing here has to know that a hearth or a curtain exists.
+  toggleSetting(event) {
+    const key = SETTINGS[event.params.setting]
+    if (!key) return
+
+    choose(key, event.currentTarget.checked)
   }
 
-  syncHearthToggle() {
-    if (!this.hasHearthToggleTarget) return
-    this.hearthToggleTarget.checked = this.read(this.constructor.HEARTH_KEY) !== "off"
-  }
-
-  // --- Storage -----------------------------------------------------------
-
-  // localStorage throws rather than returning null when a browser has storage
-  // switched off. Neither of the two things stored here is worth breaking the
-  // page over, so both accesses fail quietly and the defaults stand.
-  read(key) {
-    try {
-      return window.localStorage.getItem(key)
-    } catch {
-      return null
-    }
-  }
-
-  write(key, value) {
-    try {
-      window.localStorage.setItem(key, value)
-    } catch {
-      // Nothing to do — the setting just will not persist.
-    }
+  // What is stored, not what will happen: a box that unticks itself because the
+  // machine asked for reduced motion is a box lying about what it will do when
+  // that setting changes back. The note under the three says so in words.
+  syncSwitches() {
+    this.switchTargets.forEach((box) => {
+      const key = SETTINGS[box.dataset.menuSettingParam]
+      if (key) box.checked = chosen(key)
+    })
   }
 }

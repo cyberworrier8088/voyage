@@ -19,9 +19,26 @@
 
   <%= render Ui::PanelComponent.new(title: "Standing") do %>
     <div class="space-y-4">
-      <%= render Ui::FieldComponent.new(form: f, name: :admin, as: :check_box,
-            label: "Administrator",
-            hint: "Full access to this panel, every user and every submission.") %>
+      <%# Only a super admin may appoint. For anyone else the select is not
+          rendered at all and the current role is stated instead, so the form
+          never offers a control that the controller is going to ignore. %>
+      <% if current_user.can_assign_roles? %>
+        <div class="max-w-sm">
+          <%= render Ui::FieldComponent.new(form: f, name: :role, as: :select,
+                choices: User.roles.keys.map { |role| [ role.humanize, role ] },
+                label: "Role",
+                hint: "Reviewer opens the review panel. Admin adds every user and submission. " \
+                      "Super admin adds this control, and is the only role that can hand out roles.") %>
+        </div>
+      <% else %>
+        <%= render Ui::DefinitionListComponent.new do |list| %>
+          <% list.with_row(label: "Role") do %>
+            <%= role_badge(@user) || render(Ui::BadgeComponent.new("Participant", tone: :neutral)) %>
+            <span class="ml-2 text-xs text-parchment-500">Only a super admin can change this.</span>
+          <% end %>
+        <% end %>
+      <% end %>
+
       <%= render Ui::FieldComponent.new(form: f, name: :ysws_eligible, as: :check_box,
             label: "YSWS eligible",
             hint: "Normally set from the verification_status claim at sign-in.") %>

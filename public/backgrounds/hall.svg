@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Placeholder backdrop: the great hall">
+  <!-- Placeholder backdrop. Flat shapes, drawn wide (16:9) because it is
+       painted across the whole viewport behind the dialogue box and cropped by
+       `object-fit: cover`. Nothing important sits in the bottom third: the text
+       box covers it. Replace the file, keep the name — Onboarding.background_url
+       keys off it. -->
+  <defs>
+    <linearGradient id="hall-air" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#20252e"/>
+      <stop offset="1" stop-color="#0d1014"/>
+    </linearGradient>
+    <radialGradient id="hall-fire" cx="0.5" cy="0.62" r="0.42">
+      <stop offset="0" stop-color="#c8a06a" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#c8a06a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#hall-air)"/>
+
+  <!-- Columns down both sides, near ones larger, for depth. -->
+  <g fill="#151a21">
+    <rect x="0" y="60" width="120" height="840"/>
+    <rect x="1480" y="60" width="120" height="840"/>
+    <rect x="190" y="140" width="80" height="760"/>
+    <rect x="1330" y="140" width="80" height="760"/>
+  </g>
+  <g fill="#c8a06a" fill-opacity=".18">
+    <rect x="0" y="60" width="120" height="14"/>
+    <rect x="1480" y="60" width="120" height="14"/>
+    <rect x="190" y="140" width="80" height="12"/>
+    <rect x="1330" y="140" width="80" height="12"/>
+  </g>
+
+  <!-- Banners hung between them. -->
+  <g fill="#431837" fill-opacity=".75">
+    <path d="M320 120h110v300l-55-40-55 40z"/>
+    <path d="M1170 120h110v300l-55-40-55 40z"/>
+  </g>
+
+  <!-- The hearth at the far end, and the light it throws. -->
+  <rect x="640" y="470" width="320" height="230" fill="#0a0c0f"/>
+  <path d="M700 700h200l-30-120a70 70 0 0 0-140 0z" fill="#c8a06a" fill-opacity=".35"/>
+  <rect width="1600" height="900" fill="url(#hall-fire)"/>
+
+  <!-- The very long table, running out of frame both ways. -->
+  <rect x="0" y="706" width="1600" height="26" fill="#3a2a1c"/>
+  <rect x="0" y="700" width="1600" height="10" fill="#c8a06a" fill-opacity=".45"/>
+
+  <text x="40" y="660" font-family="serif" font-size="20" fill="#c8a06a" fill-opacity=".32" text-anchor="start">
+    placeholder backdrop: the great hall
+  </text>
+</svg>

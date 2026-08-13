@@ -14,7 +14,7 @@ class SettingTest < ActiveSupport::TestCase
   end
 
   # The front gate's unread dot compares this stamp against what a browser has
-  # already opened, so an unrelated save must not move it — or every admin edit
+  # already opened, so an unrelated save must not move it, or every admin edit
   # would light the bell for everyone again.
   test "saving an unrelated setting leaves the notes stamp alone" do
     setting = Setting.current

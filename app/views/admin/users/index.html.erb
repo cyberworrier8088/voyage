@@ -16,7 +16,8 @@
       <%= label_tag :filter, "Show",
             class: "mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-parchment-500" %>
       <%= select_tag :filter,
-            options_for_select([ [ "Everyone", "" ], [ "Admins", "admins" ], [ "Hackatime connected", "connected" ] ], params[:filter]),
+            options_for_select([ [ "Everyone", "" ], [ "Admins", "admins" ], [ "Reviewers and above", "reviewers" ],
+                                 [ "Hackatime connected", "connected" ] ], params[:filter]),
             class: Ui::FieldComponent::INPUT_CLASSES %>
     </div>
     <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Filter") %>
@@ -37,14 +38,14 @@
             <th class="px-5 py-3"><span class="sr-only">Actions</span></th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-night-400/20">
+        <tbody class="reveal-set divide-y divide-night-400/20">
           <% @users.each do |user| %>
-            <tr class="transition-colors hover:bg-night-700/40">
+            <tr class="key-lift hover:bg-night-700/40 focus-within:bg-night-700/40">
               <td class="px-5 py-3">
                 <div class="flex items-center gap-2">
                   <%= link_to user.display_name, admin_user_path(user),
                         class: "font-medium text-parchment-100 hover:text-brass-400" %>
-                  <% if user.admin? %><%= render Ui::BadgeComponent.new("Admin", tone: :brass) %><% end %>
+                  <%= role_badge(user) %>
                   <% if user.ysws_eligible? %><%= render Ui::BadgeComponent.new("Eligible", tone: :verdant) %><% end %>
                 </div>
                 <p class="text-xs text-parchment-500"><%= user.email.presence || "no email" %></p>

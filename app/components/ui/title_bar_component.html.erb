@@ -1,18 +1,20 @@
 <%# Fixed, and last in the body, so it is not at the mercy of whatever page it
-    floats over. It is only as wide as the keys themselves — an element
+    floats over. It is only as wide as the keys themselves, because an element
     stretched across the corner would eat clicks meant for the page under it,
     and on the home page those clicks throw sparks. %>
 <div class="menu-bar" data-controller="menu"
      data-menu-notes-stamp-value="<%= notes_stamp %>">
   <div class="flex items-center gap-2">
-    <% if patch_notes? %>
-      <div class="relative">
-        <%= key(label: "!", panel: "notes", aria_label: "Patch notes") %>
-        <%# Hidden until the notes are newer than whatever this browser has
-            already opened; the controller decides on connect. %>
-        <span class="notice-dot" data-menu-target="dot" aria-hidden="true" hidden></span>
-      </div>
-    <% end %>
+    <%# The notice key sits in the corner whether or not there is anything
+        behind it yet, like the other two: a row of keys that gains and loses a
+        member depending on server state teaches the corner twice. With no notes
+        published it opens onto a single line saying so. %>
+    <div class="relative">
+      <%= key(label: "!", panel: "notes", aria_label: "Patch notes") %>
+      <%# Hidden until the notes are newer than whatever this browser has
+          already opened; the controller decides on connect. %>
+      <span class="notice-dot" data-menu-target="dot" aria-hidden="true" hidden></span>
+    </div>
 
     <%= key(label: "?", panel: "help", aria_label: "How it works") %>
     <%= key(label: "⚙", panel: "settings", aria_label: "Settings") %>
@@ -22,19 +24,49 @@
        role="dialog" aria-label="Settings"
        data-menu-target="panel" data-panel="settings" hidden>
     <p class="mb-3 font-display text-lg text-brass-400">Settings</p>
-    <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
-      <%= check_box_tag "hearth_animation", "1", true,
-            class: Ui::FieldComponent::CHECKBOX_CLASSES,
-            data: { menu_target: "hearthToggle", action: "menu#toggleHearth" } %>
-      <span>
-        Animate the hearth
-        <%# The toggle is reachable from every page but only one page has a
-            fire on it, so the hint says where the change will show up. %>
-        <span class="mt-0.5 block text-xs text-parchment-500">
-          Off leaves the fire on the home page but stops it moving.
-        </span>
-      </span>
-    </label>
+
+    <%# Each switch writes one key and shouts once; the controller that owns the
+        flourish is what listens, so nothing here knows what a fire or a curtain
+        is. The hints say *where* the change will show, because the panel is
+        reachable from every page and none of the three is visible on all. %>
+    <div class="space-y-3">
+      <% SWITCHES.each do |key, label, hint| %>
+        <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
+          <%= check_box_tag key, "1", true,
+                class: Ui::FieldComponent::CHECKBOX_CLASSES,
+                data: { menu_target: "switch", menu_setting_param: key,
+                        action: "menu#toggleSetting" } %>
+          <span>
+            <%= label %>
+            <span class="mt-0.5 block text-xs text-parchment-500"><%= hint %></span>
+          </span>
+        </label>
+      <% end %>
+    </div>
+
+    <%# Once, under all three, rather than three times over. %>
+    <p class="mt-3 border-t border-night-400/40 pt-3 text-xs leading-relaxed text-parchment-500">
+      All three are off regardless if your system asks for reduced motion.
+    </p>
+
+    <%# Development only, and last in the panel so the one irreversible control
+        in the app is not the first thing under the cursor. `button_to` is a
+        form, which is fine here: the panel is a plain div, not a form. %>
+    <% if dev? %>
+      <div class="mt-4 border-t border-night-400/40 pt-4">
+        <p class="mb-2 text-xs uppercase tracking-[0.14em] text-ember-300">Development</p>
+        <%# `Ui::` spelled out: a template is not lexically inside the class, so
+            the bare constant does not resolve the way it does in the .rb. %>
+        <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Reset the database",
+              href: helpers.dev_reset_path, method: :post,
+              form: { data: { turbo_confirm: "Wipe every row and run the seeds again? " \
+                                             "Everything you have made here goes." } }) %>
+        <p class="mt-2 text-xs leading-relaxed text-parchment-500">
+          Clears every table, purges the uploads and re-runs <code>db/seeds.rb</code>.
+          Signs you out, because the account you are signed in as will not survive it.
+        </p>
+      </div>
+    <% end %>
   </div>
 
   <div class="plate menu-panel <%= PANEL_POSITION %> p-5"
@@ -51,11 +83,14 @@
     </ol>
   </div>
 
-  <% if patch_notes? %>
-    <div class="plate menu-panel <%= PANEL_POSITION %> p-5"
-         role="dialog" aria-label="Patch notes"
-         data-menu-target="panel" data-panel="notes" hidden>
-      <p class="mb-3 font-display text-lg text-brass-400">Patch notes</p>
+  <%# The most recent notes, and only those: an admin publishing again replaces
+      the text rather than adding to a list, so what is behind the key is
+      always the current word from the keep. %>
+  <div class="plate menu-panel <%= PANEL_POSITION %> p-5"
+       role="dialog" aria-label="Patch notes"
+       data-menu-target="panel" data-panel="notes" hidden>
+    <p class="mb-3 font-display text-lg text-brass-400">Patch notes</p>
+    <% if patch_notes? %>
       <div class="max-h-64 overflow-y-auto text-sm leading-relaxed text-parchment-300">
         <%= simple_format settings.patch_notes, class: "mb-2 last:mb-0" %>
       </div>
@@ -64,6 +99,10 @@
           <%= l settings.patch_notes_published_at.to_date, format: :long %>
         </p>
       <% end %>
-    </div>
-  <% end %>
+    <% else %>
+      <p class="text-sm leading-relaxed text-parchment-500">
+        Nothing to report yet. This is where word of what changed will arrive.
+      </p>
+    <% end %>
+  </div>
 </div>

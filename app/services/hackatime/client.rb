@@ -33,7 +33,7 @@ module Hackatime
     # The public docs do not state whether this endpoint honours `start_date`
     # (RESEARCH.md flags this as the one unverified contract). We send it
     # anyway and cross-check the result against /hours, which definitely does
-    # honour it — see `#windowed`.
+    # honour it; see `#windowed`.
     def projects(start_date: nil, include_archived: false)
       params = { include_archived: include_archived }
       params[:start_date] = start_date.to_date.iso8601 if start_date.present?
@@ -66,7 +66,7 @@ module Hackatime
     # If the sum of per-project seconds materially exceeds the account-wide
     # windowed total, the project endpoint ignored `start_date` and we are
     # looking at lifetime numbers. `consistent` false means "show these as
-    # unverified" — it does not mean "hide them".
+    # unverified". It does not mean "hide them".
     def windowed(start_date: nil)
       projects = projects(start_date: start_date)
       account_total = total_seconds(start_date: start_date)

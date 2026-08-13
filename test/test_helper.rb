@@ -8,6 +8,9 @@ WebMock.disable_net_connect!(allow_localhost: true)
 
 OmniAuth.config.test_mode = true
 
+# Scenarios the suite writes for itself, alongside the ones the app ships with.
+Dialogue.paths << Rails.root.join("test/fixtures/scenes")
+
 module ActiveSupport
   class TestCase
     parallelize(workers: :number_of_processors)
@@ -33,13 +36,39 @@ module ActiveSupport
     # externally-issued id (hca_id) and a file attachment, both of which are
     # awkward to express in YAML.
 
+    # `admin: true` is kept as a shorthand for `role: :admin` because most
+    # callers only care about the one bit, and reads better than spelling the
+    # role out at every call site that just needs someone with the run of the
+    # place.
+    # An established participant: through the door, character built, free to
+    # use the app. That is what almost every test means by "a user", and it is
+    # what the database mostly holds. A brand new account is the special case,
+    # so it gets its own builder rather than a flag here.
     def create_user(admin: false, **attrs)
       User.create!({
         hca_id: "ident!#{SecureRandom.hex(6)}",
         email: "maker-#{SecureRandom.hex(3)}@example.com",
         name: "Maker",
-        admin: admin
+        role: admin ? :admin : :participant,
+        onboarding_step: :done
       }.merge(attrs))
+    end
+
+    # Fresh out of the Hack Club Auth callback: no character, no abilities, no
+    # submissions, and gated out of the rest of the app until they have some.
+    def create_newcomer(**attrs)
+      create_user(onboarding_step: :character, **attrs)
+    end
+
+    def create_reviewer(**attrs) = create_user(role: :reviewer, **attrs)
+
+    # A submission in the reviewers' queue: created, then handed in the way its
+    # owner would hand it in, so its paper trail starts with a real ship entry
+    # rather than a status set behind the model's back.
+    def create_shipped_project(user: nil, actor: nil, **attrs)
+      project = create_project(user: user, **attrs)
+      project.ship!(actor: actor || project.user)
+      project.reload
     end
 
     def create_project(user: nil, hackatime_names: [], **attrs)

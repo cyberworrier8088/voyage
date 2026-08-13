@@ -8,17 +8,18 @@ module Ui
   #   render Ui::ButtonComponent.new(:primary, href: new_project_path)
   #   render Ui::ButtonComponent.new(:danger, href: x, method: :delete)
   #   render Ui::ButtonComponent.new(:ghost, type: :submit)
+  #   render Ui::ButtonComponent.new(:danger, type: :submit, form_id: "withdraw")
   class ButtonComponent < BaseComponent
     VARIANTS = {
-      # Gilded and lit — the single most important action on a page.
+      # Gilded and lit: the single most important action on a page.
       # Glows hang off `--key-glow` rather than off `shadow-*`, because
-      # `.btn-key` owns box-shadow outright — it is what gives a key its
+      # `.btn-key` owns box-shadow outright. It is what gives a key its
       # height, and a variant that overwrote the property would flatten it.
       primary: "bg-gradient-to-b from-brass-400 to-brass-600 text-night-950 border-brass-700 " \
                "hover:from-brass-400 hover:to-brass-500 " \
                "[--key-glow-hover:0_0_24px_-4px_var(--color-brass-500)]",
       # Primary, plus a permanent ember glow. For a lone hero call-to-action
-      # with nothing else on screen to compete with — it would be noise
+      # with nothing else on screen to compete with. It would be noise
       # anywhere a second button exists.
       beacon: "bg-gradient-to-b from-brass-400 to-brass-600 text-night-950 border-brass-700 " \
               "hover:from-brass-400 hover:to-brass-500 " \
@@ -46,11 +47,20 @@ module Ui
 
     # `label:` rather than a block is the norm here. A brace-block returning a
     # bare string does not survive being captured inside another component's
-    # slot, which silently produces a button with no text — so the label is an
+    # slot, which silently produces a button with no text, so the label is an
     # argument, and block content is only a fallback for rich markup.
+    # `form_id:` is the HTML `form` attribute: it submits a form the button is
+    # not inside. Needed wherever a second action sits in the middle of another
+    # form, because a nested <form> is not nesting at all — the parser closes
+    # the outer one at the inner </form> and every control after that point
+    # stops belonging to anything.
+    #
+    # Not to be confused with `form:`, which is options for the wrapper
+    # `button_to` generates when `href:` and `method:` are given.
     def initialize(variant = :primary, label: nil, size: :md, href: nil, method: nil, type: :button,
-                   disabled: false, full_width: false, **options)
+                   disabled: false, full_width: false, form_id: nil, **options)
       @label = label
+      options[:form] = form_id if form_id
       @variant = VARIANTS.key?(variant) ? variant : :primary
       @size = SIZES.key?(size) ? size : :md
       @href = href
@@ -85,7 +95,7 @@ module Ui
     def classes
       [
         # `btn-key` carries the chamfer-free square edge, the hard offset
-        # shadow and the press travel — a button here is a thing you push, not
+        # shadow and the press travel. A button here is a thing you push, not
         # a rectangle that changes colour.
         "btn-key inline-flex items-center justify-center border-2 font-medium tracking-wide",
         "cursor-pointer select-none",

@@ -1,0 +1,6 @@
+<% content_for :title, "Start the quest" %>
+
+<%# One step with two faces: the brief, or his answer to what you wrote on it.
+    `persisted?` is the only question, which is why the controller hands over an
+    unsaved project rather than nil when there is nothing yet. %>
+<%= render @quest.persisted? ? "reply" : "brief", quest: @quest %>

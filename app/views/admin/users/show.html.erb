@@ -22,9 +22,8 @@
           <%= render Ui::BadgeComponent.new(@user.ysws_eligible? ? "Yes" : "No",
                 tone: @user.ysws_eligible? ? :verdant : :neutral) %>
         <% end %>
-        <% list.with_row(label: "Admin") do %>
-          <%= render Ui::BadgeComponent.new(@user.admin? ? "Yes" : "No",
-                tone: @user.admin? ? :brass : :neutral) %>
+        <% list.with_row(label: "Role") do %>
+          <%= role_badge(@user) || render(Ui::BadgeComponent.new("Participant", tone: :neutral)) %>
         <% end %>
         <% list.with_row(label: "First seen", value: short_date(@user.created_at)) %>
       <% end %>

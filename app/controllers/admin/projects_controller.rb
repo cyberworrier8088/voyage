@@ -22,7 +22,7 @@ module Admin
 
     def update
       # Admins are the review path, so they can correct a submission after the
-      # round closes. Participants cannot — see Project#submissions_must_be_unlocked.
+      # round closes. Participants cannot; see Project#submissions_must_be_unlocked.
       @project.bypass_submission_lock = true
 
       if @project.update(project_params)

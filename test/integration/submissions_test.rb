@@ -52,6 +52,48 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # A nested <form> is not nesting. The parser drops the inner start tag and
+  # closes the *outer* form at the inner `</form>`, so every control after that
+  # point belongs to no form at all — and both of the buttons that were nested
+  # here sat above the Submit button. The result was that anyone who had not
+  # already connected Hackatime could fill in the whole submission form and
+  # find that the Submit button did nothing, silently, with no error anywhere.
+  #
+  # Nothing in a rendered-HTML assertion catches that on its own, so this is the
+  # blunt version: no form inside a form, anywhere on the pages that carry one.
+  test "no page nests a form inside another form" do
+    user = create_user
+    project = create_project(user: user, hackatime_names: %w[alpha])
+    sign_in_as(user)
+
+    [ root_path, projects_path, new_project_path,
+      project_path(project), edit_project_path(project) ].each do |path|
+      get path
+
+      assert_select "form form", count: 0, message: "#{path} nests a form inside a form"
+    end
+  end
+
+  # The two buttons that used to be nested. They are outside the submission
+  # form now and reach it by id, which only works while the form is actually
+  # there under that id.
+  test "the buttons hoisted out of the submission form still have their forms" do
+    user = create_user
+    project = create_project(user: user)
+    sign_in_as(user)
+
+    get edit_project_path(project)
+
+    assert_select "button[form=?][type=submit]", HackatimePickerComponent::CONNECT_FORM_ID
+    assert_select "form##{HackatimePickerComponent::CONNECT_FORM_ID}[action=?]",
+                  auth_request_path(provider: "hackatime")
+
+    assert_select "button[form=?][type=submit]", "withdraw_project"
+    assert_select "form#withdraw_project[action=?]", project_path(project) do
+      assert_select "input[name=_method][value=?]", "delete"
+    end
+  end
+
   # --- Lock ------------------------------------------------------------
 
   test "a locked round blocks the participant create and edit routes" do

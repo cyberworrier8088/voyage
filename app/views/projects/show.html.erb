@@ -2,7 +2,17 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Submission", title: @project.title) do |header| %>
-  <% unless submissions_locked? %>
+  <%# Shipping is the loud action on this page whenever it is available, which
+      is exactly twice: when the draft is ready, and after it has been sent
+      back and fixed. %>
+  <% if @project.shippable? && !submissions_locked? %>
+    <% header.with_action do %>
+      <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,
+            label: @project.shipped_before? ? "⚑ Ship it again" : "⚑ Ship it",
+            form: { data: { turbo_confirm: "Hand this to the reviewers?" } }) %>
+    <% end %>
+  <% end %>
+  <% if @project.owner_editable? && !submissions_locked? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, href: edit_project_path(@project), label: "Edit") %>
     <% end %>
@@ -11,6 +21,24 @@
     <%= render Ui::ButtonComponent.new(:ghost, href: projects_path, label: "All submissions") %>
   <% end %>
 <% end %>
+
+<%# Where it stands, said once and said first. A participant coming back to this
+    page after a rejection is here for exactly one thing: what the reviewer
+    said. %>
+<div class="mb-6 flex flex-wrap items-center gap-3">
+  <%= status_badge(@project) %>
+  <p class="text-sm text-parchment-500">
+    <% if @project.draft? %>
+      Nobody has seen this yet. Ship it when it is ready.
+    <% elsif @project.submitted? %>
+      With the reviewers since <%= short_date(@project.shipped_at) %>.
+    <% elsif @project.rejected? %>
+      Sent back to you. Fix what the reviewer asked for, then ship it again.
+    <% else %>
+      Approved. Nothing more to do.
+    <% end %>
+  </p>
+</div>
 
 <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
   <div class="space-y-6">
@@ -25,6 +53,18 @@
       <div class="prose-sm whitespace-pre-line text-sm leading-relaxed text-parchment-300">
         <%= @project.description %>
       </div>
+    <% end %>
+
+    <%# The participant's half of the paper trail. Same component the reviewers
+        read, fed a deliberately smaller collection: shared events only. The
+        filtering happens here, in the choice of collection, so there is no
+        chance of an internal note leaking through a rendering branch. %>
+    <% unless @project.draft? %>
+      <%= render Ui::PanelComponent.new(title: "History",
+            subtitle: "Your ships, and anything a reviewer has passed on to you.") do %>
+        <%= render Ui::TimelineComponent.new(events: @project.shared_events,
+              empty_message: "Nothing here yet.") %>
+      <% end %>
     <% end %>
   </div>
 

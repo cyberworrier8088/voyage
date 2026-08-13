@@ -1,0 +1,59 @@
+<% if events.empty? %>
+  <p class="text-sm text-parchment-500"><%= empty_message %></p>
+<% else %>
+  <%# An ordered list, because the order is the meaning. The rail is drawn on
+      the list items rather than as one absolute line, so it cannot end up the
+      wrong length when an entry wraps to three lines. %>
+  <ol class="reveal-set space-y-0">
+    <% events.each_with_index do |event, index| %>
+      <li class="flex gap-3">
+        <div class="flex flex-col items-center">
+          <span class="<%= glyph_classes(entry(event)[:tone]) %>" aria-hidden="true"><%= entry(event)[:glyph] %></span>
+          <%# No rail below the last entry: the trail stops where the story does. %>
+          <% unless index == events.size - 1 %>
+            <span class="w-0.5 flex-1 bg-night-400/40" aria-hidden="true"></span>
+          <% end %>
+        </div>
+
+        <div class="min-w-0 flex-1 <%= index == events.size - 1 ? "pb-0" : "pb-5" %>">
+          <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+            <span class="font-medium text-parchment-100"><%= actor_name(event) %></span>
+            <span class="text-parchment-300"><%= headline(event) %></span>
+            <%# The exact time is in the title attribute rather than on screen:
+                "3 days ago" is what a reviewer actually reads, and the precise
+                stamp is what they need when something is disputed. %>
+            <time datetime="<%= event.created_at.iso8601 %>"
+                  title="<%= l event.created_at, format: :long %>"
+                  class="text-xs text-parchment-500"><%= time_ago_in_words(event.created_at) %> ago</time>
+            <% if event.internal? %>
+              <%= render Ui::BadgeComponent.new("Internal", tone: :arcane) %>
+            <% end %>
+          </p>
+
+          <% if event.body.present? %>
+            <%# Quoted rather than run into the headline, so a paragraph of
+                feedback reads as the reviewer's words and not as the app's. %>
+            <blockquote class="surface-sunken mt-2 whitespace-pre-line border-l-2 border-brass-700/60 px-3 py-2
+                               text-sm leading-relaxed text-parchment-300"><%= event.body %></blockquote>
+          <% end %>
+
+          <% if event.edited? && diff_rows(event).any? %>
+            <dl class="surface-sunken mt-2 space-y-2 px-3 py-2 text-xs">
+              <% diff_rows(event).each do |field, change| %>
+                <div>
+                  <dt class="font-semibold uppercase tracking-[0.12em] text-parchment-500"><%= field_label(field) %></dt>
+                  <dd class="mt-0.5 space-y-0.5">
+                    <%# Struck-through before, plain after. Two lines rather than
+                        an arrow: either value can be a paragraph. %>
+                    <p class="text-ember-300/80 line-through"><%= change["from"].presence || "(blank)" %></p>
+                    <p class="text-parchment-100"><%= change["to"].presence || "(blank)" %></p>
+                  </dd>
+                </div>
+              <% end %>
+            </dl>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+<% end %>

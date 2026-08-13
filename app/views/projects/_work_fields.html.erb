@@ -1,0 +1,20 @@
+<%# locals: (f:) %>
+<%# The work itself: what it is called, what it is, and where to find it —
+    exactly `Project::TRAILED_FIELDS`, which is no coincidence. Shared, because
+    the way in asks for these four and nothing else, and a first submission
+    should not be a rehearsal of the form used for every one after it. %>
+<div class="space-y-5">
+  <%= render Ui::FieldComponent.new(form: f, name: :title,
+        placeholder: "What did you build?", maxlength: 120) %>
+
+  <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6,
+        placeholder: "What is it, how does it work, what was hard about it?",
+        hint: "Reviewers read this first.") %>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository URL",
+          placeholder: "https://github.com/you/thing") %>
+    <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo URL",
+          placeholder: "https://your-thing.example") %>
+  </div>
+</div>

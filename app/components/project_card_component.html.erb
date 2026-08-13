@@ -1,20 +1,26 @@
 <%# A collectible card: chamfered, studded at the corners, with its counts on
-    a strip along the bottom the way Last Meadow keeps its class totals. %>
+    a strip along the bottom the way Last Meadow keeps its class totals.
+
+    `key-lift` is the same physicality a button has, and it is a shared class
+    rather than the hand-rolled hover this used to carry: the card lifted under
+    a pointer, and did nothing at all under a keyboard, which told anybody
+    tabbing through a grid that the app had lost track of them. %>
 <%= link_to(href || project_path(project),
-      class: "group plate rivets block overflow-hidden transition-transform duration-150 " \
-             "hover:-translate-y-0.5 hover:[--plate-edge:var(--color-brass-500)]") do %>
+      class: "group plate rivets key-lift block overflow-hidden") do %>
   <div class="mx-[2px] mt-[2px] aspect-[16/9] overflow-hidden bg-night-950">
     <% if screenshot_ready? %>
       <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
             loading: "lazy",
-            class: "h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" %>
+            class: "h-full w-full object-cover transition-transform duration-[--dur-travel] " \
+                   "group-hover:scale-[1.03] group-focus-visible:scale-[1.03]" %>
     <% else %>
       <div class="flex h-full items-center justify-center text-3xl text-night-400" aria-hidden="true">⚔</div>
     <% end %>
   </div>
 
   <div class="p-4">
-    <h3 class="font-display text-lg leading-tight text-parchment-100 group-hover:text-brass-400">
+    <h3 class="font-display text-lg leading-tight text-parchment-100
+               group-hover:text-brass-400 group-focus-visible:text-brass-400">
       <%= project.title %>
     </h3>
 
@@ -25,8 +31,10 @@
     <p class="mt-2 line-clamp-2 text-sm text-parchment-500"><%= project.description %></p>
   </div>
 
-  <%# Two counts on one line, kept terse so a narrow card never wraps them. %>
-  <div class="plate-strip mx-[2px] mb-[2px] flex items-center gap-1.5 px-4 py-2.5">
+  <%# Where it stands, then its two counts. Terse labels, and allowed to wrap:
+      three badges is one more than a narrow card can hold on one line. %>
+  <div class="plate-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-1.5 px-4 py-2.5">
+    <%= helpers.status_badge(project) %>
     <%= render Ui::BadgeComponent.new("#{hours}h", tone: hours.positive? ? :verdant : :neutral, icon: "⌛") %>
     <%= render Ui::BadgeComponent.new("#{link_count} linked", tone: :arcane, icon: "⛓",
           title: pluralize(link_count, "Hackatime project")) %>

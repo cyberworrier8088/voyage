@@ -1,0 +1,40 @@
+<%# locals: (quest:) %>
+<%# The last step before there is anything to show for it: the brief is in
+    config/scenes/onboarding.yml under `quest_brief`, and this is the four
+    fields it ends by asking for. %>
+<%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_brief",
+      roll: false, open: quest.errors.any? } do |scene| %>
+  <% scene.with_prompt do %>
+    <h1 class="mb-3 font-display text-2xl leading-tight text-parchment-100">
+      Take the quest
+    </h1>
+    <p class="mb-6 text-sm leading-relaxed text-parchment-300">
+      What you mean to build, in your own words. The screenshot and the hours come
+      later, on the submission itself.
+    </p>
+
+    <%# Not the shell's `alert` slot: that one carries the user's errors, and this
+        form is not saving a user. %>
+    <% if quest.errors.any? %>
+      <div class="mb-5">
+        <%= render Ui::PanelComponent.new(tone: :warning) do %>
+          <ul class="list-disc space-y-1 pl-5 text-sm text-ember-300">
+            <% quest.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= form_with model: quest, url: quest_onboarding_path(step: Onboarding::LAST_STEP),
+          class: "space-y-6" do |f| %>
+      <%# The submission form renders this same partial inside its "The work"
+          panel. No panel here: the scene's modal is already the frame. %>
+      <%= render "projects/work_fields", f: f %>
+
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
+            label: "Take the quest") %>
+    <% end %>
+  <% end %>
+<% end %>

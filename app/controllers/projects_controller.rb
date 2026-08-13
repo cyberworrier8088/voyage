@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 class ProjectsController < ApplicationController
-  before_action :set_project, only: %i[show edit update destroy refresh]
-  before_action :block_when_locked, only: %i[new create edit update destroy]
+  before_action :set_project, only: %i[show edit update destroy refresh ship]
+  before_action :block_when_locked, only: %i[new create edit update destroy ship]
+  before_action :require_owner_editable!, only: %i[edit update destroy]
 
   def index
     @projects = current_user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: :blob)
@@ -23,7 +24,10 @@ class ProjectsController < ApplicationController
 
     if @project.save
       Hackatime::Refresher.call(@project) if current_user.hackatime_connected?
-      redirect_to @project, notice: "Submission received."
+      # A new submission is a draft. Nothing reaches a reviewer until its owner
+      # says it is ready, so the wording here has to make the second step
+      # obvious rather than implying the work is done.
+      redirect_to @project, notice: "Draft saved. Ship it when it is ready for review."
     else
       @available_hackatime_projects = available_hackatime_projects
       render :new, status: :unprocessable_content
@@ -49,6 +53,20 @@ class ProjectsController < ApplicationController
     redirect_to projects_path, notice: "Submission withdrawn.", status: :see_other
   end
 
+  # Handing in, and handing in again after a rejection. The model decides
+  # whether that is allowed and writes the trail entry; this only has to say so.
+  def ship
+    if @project.ship!(actor: current_user)
+      redirect_to @project, notice: "Shipped. A reviewer will take it from here."
+    else
+      redirect_to @project, alert: "That submission is already with the reviewers."
+    end
+  rescue ActiveRecord::RecordInvalid => e
+    # Most likely a submission that no longer passes its own validations, e.g.
+    # the round closed between the page rendering and the button being pressed.
+    redirect_to @project, alert: e.record.errors.full_messages.to_sentence
+  end
+
   # Pull fresh Hackatime numbers on demand. Never called during a render.
   def refresh
     result = Hackatime::Refresher.call(@project)
@@ -61,6 +79,13 @@ class ProjectsController < ApplicationController
   end
 
   private
+
+  # No exemption from the gate, deliberately. The way in used to hand the
+  # participant out to `new` and `create` mid-flow, which meant this controller
+  # carried two of onboarding's rules — which actions to let through, and when
+  # to advance the step. The last step asks for the work on its own stage now
+  # and makes the draft itself, so both of those rules went back where they
+  # belong and nothing here knows the flow exists.
 
   # Scoping through `current_user` is the whole authorization story here: a
   # project belonging to someone else is simply not found.
@@ -96,7 +121,7 @@ class ProjectsController < ApplicationController
   end
 
   # Names the user can choose from, straight off Hackatime. Returns [] rather
-  # than raising when Hackatime is unreachable — the form still works, it just
+  # than raising when Hackatime is unreachable. The form still works, it just
   # falls back to free text.
   def available_hackatime_projects
     return [] unless current_user.hackatime_connected?
@@ -106,6 +131,16 @@ class ProjectsController < ApplicationController
   rescue Hackatime::Client::Error => e
     Rails.logger.warn("Could not list Hackatime projects: #{e.message}")
     []
+  end
+
+  # An approved submission is the record of what was approved. Its owner
+  # changing it afterwards would leave the reviewer's justification describing
+  # something that no longer exists. Admins can still correct one, and that
+  # correction lands in the trail.
+  def require_owner_editable!
+    return if @project.owner_editable?
+
+    redirect_to @project, alert: "This submission has been approved and can no longer be changed."
   end
 
   def block_when_locked

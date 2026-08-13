@@ -10,7 +10,8 @@ module Admin
                    .group("users.id")
                    .order(created_at: :desc)
 
-      @users = @users.where(admin: true) if params[:filter] == "admins"
+      @users = @users.merge(User.admins) if params[:filter] == "admins"
+      @users = @users.merge(User.reviewers) if params[:filter] == "reviewers"
       @users = @users.where.not(hackatime_access_token: nil) if params[:filter] == "connected"
 
       if params[:q].present?
@@ -47,7 +48,7 @@ module Admin
     # program-wide default.
     def user_params
       permitted = params.expect(user: [ :name, :email, :slack_id, :verification_status,
-                                        :ysws_eligible, :admin, :hackatime_start_on,
+                                        :ysws_eligible, :role, :hackatime_start_on,
                                         :hackatime_user_id ])
 
       # `key?` and not just `blank?`: a PATCH that never mentions the start
@@ -57,25 +58,35 @@ module Admin
         permitted[:hackatime_start_on] = nil
       end
 
-      guard_last_admin(permitted)
+      guard_role(permitted)
     end
 
-    # Removing your own admin flag when you are the only admin locks everyone
-    # out of the panel permanently. Refuse.
-    def guard_last_admin(permitted)
-      demoting = permitted.key?(:admin) &&
-                 !ActiveModel::Type::Boolean.new.cast(permitted[:admin]) &&
-                 @user.admin?
+    # Roles are the one thing on this form an ordinary admin cannot touch, and
+    # the check is here rather than in the view: hiding the select is a
+    # courtesy, dropping the parameter is the actual rule.
+    #
+    # The second half of it protects the last super admin. Only a super admin
+    # can appoint one, so demoting the last one locks the power to appoint out
+    # of the program permanently, and no amount of database access short of a
+    # console gets it back.
+    def guard_role(permitted)
+      return permitted.except(:role) unless permitted.key?(:role)
 
-      permitted.except(:admin).tap do |p|
-        if demoting && User.admins.count <= 1
-          # Not flash.now: a successful update redirects, and flash.now would
-          # be dropped before the next request could show it.
-          flash[:alert] = "You cannot remove the last admin."
-        else
-          p[:admin] = permitted[:admin] if permitted.key?(:admin)
-        end
+      role = permitted[:role].to_s
+
+      unless current_user.can_assign_roles?
+        flash[:alert] = "Only a super admin can change someone's role."
+        return permitted.except(:role)
       end
+
+      if @user.super_admin? && role != "super_admin" && User.role_super_admin.count <= 1
+        # Not flash.now: a successful update redirects, and flash.now would be
+        # dropped before the next request could show it.
+        flash[:alert] = "You cannot demote the last super admin."
+        return permitted.except(:role)
+      end
+
+      permitted
     end
   end
 end

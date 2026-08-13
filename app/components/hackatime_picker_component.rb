@@ -12,6 +12,10 @@
 class HackatimePickerComponent < Ui::BaseComponent
   FIELD_NAME = "project[hackatime_project_names][]"
 
+  # The id of the connect-to-Hackatime form, which the page embedding this
+  # component has to render outside its own form. See the template.
+  CONNECT_FORM_ID = "hackatime_connect"
+
   def initialize(available:, selected: [], connected: true, start_on: nil)
     @available = Array(available)
     @selected = Array(selected).map(&:to_s)
@@ -29,13 +33,13 @@ class HackatimePickerComponent < Ui::BaseComponent
 
   def checked?(name) = selected.include?(name.to_s)
 
-  # Names that are linked but no longer come back from Hackatime — renamed or
+  # Names that are linked but no longer come back from Hackatime, whether renamed or
   # deleted upstream. Keep them tickable so saving the form does not silently
   # drop the link.
   def orphaned = selected - available.map(&:name)
 
   def window_note
-    return "Counting all logged time — no start date is set for you yet." if start_on.blank?
+    return "Counting all logged time. No start date is set for you yet." if start_on.blank?
 
     "Only time logged on or after #{start_on.strftime('%-d %B %Y')} counts."
   end
