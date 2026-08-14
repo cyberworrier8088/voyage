@@ -1,10 +1,5 @@
-<%# A collectible card: chamfered, studded at the corners, with its counts on
-    a strip along the bottom the way Last Meadow keeps its class totals.
-
-    `key-lift` is the same physicality a button has, and it is a shared class
-    rather than the hand-rolled hover this used to carry: the card lifted under
-    a pointer, and did nothing at all under a keyboard, which told anybody
-    tabbing through a grid that the app had lost track of them. %>
+<%# `key-lift` rather than a hand-rolled hover: it answers to focus too, so a
+    card still lifts for anybody tabbing through the grid. %>
 <%= link_to(href || project_path(project),
       class: "group plate rivets key-lift block overflow-hidden") do %>
   <div class="mx-[2px] mt-[2px] aspect-[16/9] overflow-hidden bg-night-950">
@@ -31,8 +26,7 @@
     <p class="mt-2 line-clamp-2 text-sm text-parchment-500"><%= project.description %></p>
   </div>
 
-  <%# Where it stands, then its two counts. Terse labels, and allowed to wrap:
-      three badges is one more than a narrow card can hold on one line. %>
+  <%# Allowed to wrap: three badges is one more than a narrow card holds. %>
   <div class="plate-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-1.5 px-4 py-2.5">
     <%= helpers.status_badge(project) %>
     <%= render Ui::BadgeComponent.new("#{hours}h", tone: hours.positive? ? :verdant : :neutral, icon: "⌛") %>

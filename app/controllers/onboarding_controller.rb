@@ -68,7 +68,6 @@ class OnboardingController < ApplicationController
     end
   end
 
-  # The click that closes the scene, once Aldren has answered the quest.
   def finish
     return redirect_to onboarding_path(@step) unless @quest.persisted?
 

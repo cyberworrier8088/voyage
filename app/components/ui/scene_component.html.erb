@@ -1,6 +1,5 @@
 <%= tag.div(**wrapper_attrs) do %>
-  <%# The backdrop. Decorative: everything the scene actually says is in the
-      text box, so a described painting would only be noise on the way to it. %>
+  <%# Decorative: everything the scene says is in the text box below. %>
   <img class="scene__bg" src="<%= background_url %>" alt="" data-scene-target="backdrop">
   <div class="scene__scrim" aria-hidden="true"></div>
 
@@ -8,14 +7,11 @@
     <div class="scene__hud"><%= hud %></div>
   <% end %>
 
-  <%# Both speakers stand on the stage the whole time; the one talking is lit
-      and the other is dimmed back into the scene. That is the switch, and it
-      costs no layout. %>
+  <%# Both speakers stand on stage the whole time; the one talking is lit. %>
   <img class="scene__sprite scene__sprite--npc" src="<%= npc.portrait %>" alt="<%= npc.alt %>">
   <img class="scene__sprite scene__sprite--you" src="<%= you.portrait %>" alt="<%= you.alt %>">
 
-  <%# `role=button` and a tabindex, because clicking the scene is the control:
-      the caret is the affordance, not the hit area. %>
+  <%# Clicking the scene is the control; the caret is only the affordance. %>
   <div class="scene__box plate" data-scene-target="box" tabindex="0" role="button"
        aria-label="Continue"
        data-action="keydown.enter->scene#advance keydown.space->scene#advance">
@@ -23,16 +19,14 @@
       <span class="scene__name" data-scene-target="speaker"><%= first_speaker %></span>
     </div>
 
-    <%# `aria-live`, because with the controller running the lines replace one
-        another in place and nothing else would announce the change. %>
+    <%# `aria-live`: lines replace one another in place. %>
     <div class="scene__lines" aria-live="polite" data-scene-target="lines"><%= safe_join(lines) %></div>
 
     <span class="scene__caret" data-scene-target="caret" aria-hidden="true">▶</span>
   </div>
 
-  <%# What you can say back. Hidden until the talking runs out, and hidden
-      outright without JavaScript: picking a line is flavour, and the form in
-      the panel is the thing that actually answers him. %>
+  <%# Flavour only — hidden until the talking runs out, and gone entirely
+      without JavaScript. The form in the panel is what answers him. %>
   <% if choices.any? %>
     <div class="scene__choices" data-scene-target="choices" hidden>
       <div class="scene__choices-list" role="menu" aria-label="What you say">

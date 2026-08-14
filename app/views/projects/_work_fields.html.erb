@@ -1,8 +1,6 @@
 <%# locals: (f:) %>
-<%# The work itself: what it is called, what it is, and where to find it —
-    exactly `Project::TRAILED_FIELDS`, which is no coincidence. Shared, because
-    the way in asks for these four and nothing else, and a first submission
-    should not be a rehearsal of the form used for every one after it. %>
+<%# Exactly `Project::TRAILED_FIELDS`, which is no coincidence. Shared with
+    the onboarding brief, which asks for these four and nothing else. %>
 <div class="space-y-5">
   <%= render Ui::FieldComponent.new(form: f, name: :title,
         placeholder: "What did you build?", maxlength: 120) %>

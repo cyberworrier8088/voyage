@@ -196,13 +196,13 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "an even spread reads as a jack of all trades rather than as a leader" do
+  test "an even spread reads as a bit of everything rather than as a leader" do
     @newcomer.update!(character_name: "Bramwyn", kin: "Fenborn", calling: "Artificer",
                       portrait: "cinder", might: 3, craft: 3, wits: 2, spirit: 2,
                       onboarding_step: :first_project)
     get onboarding_path(step: "first_project")
 
-    assert_select ".scene__line[data-side=npc]", text: /jack of all trades/
+    assert_select ".scene__line[data-side=npc]", text: /a bit of everything/i
   end
 
   # Quoting the form directly underneath the form back at you is not memory,
@@ -404,10 +404,10 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     # What a project is, why the hours are needed, what it pays, and that none
     # of it is binding — four things he says on the way to the door, each
     # against its own backdrop.
-    assert_select ".scene__line", text: /somebody who is not you has to be able to run it/
-    assert_select ".scene__line", text: /cannot reward you without proof/
-    assert_select ".scene__line", text: /prizes found nowhere else in these lands/
-    assert_select ".scene__line", text: /Change your mind as often as you please/
+    assert_select ".scene__line", text: /someone else has to be able to run it/
+    assert_select ".scene__line", text: /cannot pay you without proof/
+    assert_select ".scene__line", text: /prizes you cannot get anywhere else/
+    assert_select ".scene__line", text: /Change your mind as often as you like/
     assert_select ".scene__line[data-background=?]", Onboarding.script.background_url("workbench")
     assert_select ".scene__line[data-background=?]", Onboarding.script.background_url("hours")
     assert_select ".scene__line[data-background=?]", Onboarding.script.background_url("reward")
@@ -477,7 +477,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     # By name, and with a remark about what was actually on the table.
     assert_select ".scene__line", text: /Wayward Compass/
     assert_select ".scene__line", text: /watch it run/
-    assert_select ".scene__line", text: /I look forward to seeing it/
+    assert_select ".scene__line", text: /I want to see it/
     # And the form is gone: the quest is taken.
     assert_select "form[action=?]", quest_onboarding_path(step: "first_project"), count: 0
   end

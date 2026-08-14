@@ -4,9 +4,8 @@
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:ghost, href: review_root_path, label: "Back to the queue") %>
   <% end %>
-  <%# Admins can correct a submission, and any correction lands in the trail
-      below with their name on it. Reviewers cannot: their job is to judge what
-      was handed in, not to fix it first. %>
+  <%# Admins only: a reviewer's job is to judge what was handed in, not to fix
+      it first. Any correction lands in the trail below. %>
   <% if admin? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, href: edit_admin_project_path(@project),
@@ -38,10 +37,8 @@
       <div class="whitespace-pre-line text-sm leading-relaxed text-parchment-300"><%= @project.description %></div>
     <% end %>
 
-    <%# The improvement over every review panel that came before this one: the
-        whole life of the submission in one list, internal notes included, so a
-        second reviewer inherits the first one's reasoning instead of guessing
-        at it. %>
+    <%# Internal notes included, so a second reviewer inherits the first
+        one's reasoning instead of guessing at it. %>
     <%= render Ui::PanelComponent.new(title: "Paper trail",
           subtitle: "Everything that has happened to this submission, oldest first.") do |panel| %>
       <%= render Ui::TimelineComponent.new(events: @events,
@@ -56,10 +53,9 @@
       <%= render "review/projects/decision_form", project: @project, decision: @decision %>
     <% else %>
       <%= render Ui::PanelComponent.new(title: "Already decided", tone: :sunken) do %>
-        <%# Reached two ways: by opening a decided submission, and by pressing a
-            verdict button on one that was decided a second earlier by somebody
-            else. The second reviewer has to be told their click did nothing,
-            and told it here, because the form they used is gone. %>
+        <%# Also reached by pressing a verdict on a submission somebody else
+            decided a second earlier: the form they used is gone, so the news
+            that their click did nothing has to land here. %>
         <% if @decision&.errors&.[](:base)&.any? %>
           <div class="plate plate-warning mb-4 px-4 py-3">
             <ul class="space-y-1 text-sm text-ember-300">
@@ -72,13 +68,13 @@
 
         <p class="text-sm text-parchment-300">
           <% if @project.approved? %>
-            This submission has been approved, and that is the end of the line for it.
-            The decision and the case for it are in the trail above.
+            Approved, and that is the end of the line. The decision and the case
+            for it are in the trail above.
           <% elsif @project.rejected? %>
-            This submission has been sent back. It returns to the queue as soon as the
-            participant ships it again, and this same trail comes with it.
+            Sent back. It returns to the queue as soon as the participant ships
+            again, and this trail comes with it.
           <% else %>
-            This submission has not been shipped, so there is nothing to decide yet.
+            Not shipped yet, so there is nothing to decide.
           <% end %>
           You can still add to the trail.
         </p>

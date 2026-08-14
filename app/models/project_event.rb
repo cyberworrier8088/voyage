@@ -43,10 +43,6 @@ class ProjectEvent < ApplicationRecord
   # Immutable once written. Correcting the record means adding to it.
   def readonly? = persisted?
 
-  # Ships are the participant's own doing and read as one thing in the
-  # timeline; the queue and the copy care which was the first.
-  def ship? = shipped? || reshipped?
-
   def decision? = approved? || rejected?
 
   private

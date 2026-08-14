@@ -1,8 +1,5 @@
 <% content_for :title, "Spend your points" %>
 
-<%# Step two. He has your name by now, so the shell has already played it back
-    in your own voice before he answers — which is the moment the scene switches
-    sides for the first time. %>
 <%= render layout: "shell", locals: { step: "abilities", scene: "abilities",
       bindings: { pool: Onboarding::ABILITY_POOL } } do |scene| %>
 
@@ -14,22 +11,19 @@
     <%= form_with model: current_user, url: onboarding_path(step: "abilities"), method: :patch,
           class: "space-y-6" do |f| %>
 
-      <%# The counter, the keys and the submit button are all inside the
-          controller's element, because it disables the last of those until the
-          pool is empty. %>
+      <%# Counter, keys and submit all inside the controller's element: it
+          disables the last of those until the pool is empty. %>
       <div data-controller="points"
            data-points-pool-value="<%= Onboarding::ABILITY_POOL %>"
            data-points-min-value="<%= Onboarding::ABILITY_MIN %>"
            data-points-max-value="<%= Onboarding::ABILITY_MAX %>"
            class="space-y-6">
 
-        <%# `role=status` so the count is spoken as it changes rather than only
-            being repainted. %>
+        <%# `role=status` so the count is spoken as it changes. %>
         <div role="status" aria-live="polite"
              class="flex items-baseline gap-3 border-b-2 border-night-400/40 pb-4">
-          <%# No `text-*` utility here on purpose: a utility outranks the
-              component layer, and the layer is what recolours this as the pool
-              runs out. The colour lives with the two state classes. %>
+          <%# No `text-*` utility: it would outrank the component layer, which
+              is what recolours this as the pool runs out. %>
           <span class="font-display text-4xl" data-points-target="remaining">
             <%= Onboarding::ABILITY_POOL %>
           </span>
@@ -45,17 +39,15 @@
                 <p class="mt-0.5 text-xs text-parchment-500"><%= hint %></p>
               </div>
 
-              <%# `shrink-0`, or the label beside it wins the row and squeezes
-                  the keys down to a sliver. %>
+              <%# `shrink-0`, or the label squeezes the keys to a sliver. %>
               <div class="flex shrink-0 items-center gap-2">
                 <%= render Ui::ButtonComponent.new(:secondary, size: :icon, label: "−",
                       aria: { label: "Lower #{label}" },
                       data: { points_target: "down", action: "points#decrement",
                               points_key_param: key }) %>
 
-                <%# A real number input, not a readonly display: with the
-                    controller dead you can still type a spread in, and the
-                    server is the thing that decides whether it adds up. %>
+                <%# A real input, not a readonly display: with the controller
+                    dead you can still type a spread in. %>
                 <%= f.number_field key, value: current_user.public_send(key) || Onboarding::ABILITY_MIN,
                       in: Onboarding::ABILITY_MIN..Onboarding::ABILITY_MAX, required: true,
                       inputmode: "numeric",

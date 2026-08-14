@@ -1,20 +1,9 @@
-<%# The stage every step is played on: the backdrop, both faces, the tally of
-    where you are, whatever you have already told him, and the dice — the same
-    control on every step, so it is defined once here.
+<%# The stage every onboarding step is played on. `scene` names a scene in
+    config/scenes/onboarding.yml; `bindings` are the values its lines want;
+    `recap:` false skips the previous answer; `roll:` false drops the dice;
+    `open:` forces the panel open past the talking.
 
-    The script is not here either. `scene` names a scene in
-    config/scenes/onboarding.yml and the stage plays it; a step template is
-    left with nothing but the thing it is asking for.
-
-    `step` is the current step's key. `scene` is the script it plays and the
-    backdrop comes with it. `bindings` are the values that scene's lines want.
-    `recap:` is false for a scene that follows another on the same step, where
-    the beat behind it has already been played once.
-    `roll:` is false on a step with nothing to roll. `open:` forces the panel
-    open past the talking, for a step whose refusals are not the user's own —
-    the last one saves a project, and its errors are on that rather than on
-    `current_user`. %>
-<%# `local_assigns` and not `defined?(roll)`: the parser marks `roll` as a local
+    `local_assigns` and not `defined?(roll)`: the parser marks `roll` as a local
     the moment it sees the assignment, so `roll = defined?(roll) ? roll : true`
     reads its own half-built self and lands on nil every time. %>
 <% roll = local_assigns.fetch(:roll, true) %>
@@ -25,17 +14,13 @@
       background_url: script_scene.background_url,
       npc: script.character(:aldren),
       you: script.character(:you),
-      # Straight to the panel when the server has just refused something, or
-      # when this step already has an answer in it — a failed submit, a roll of
-      # the dice, a back button. You have read these lines; making you click
-      # through them again to get at the form is how a scene becomes a chore.
+      # Straight to the panel when the step already has an answer or a refusal
+      # in it: you have read these lines, and re-reading them is a chore.
       open: local_assigns[:open] || current_user.errors.any? ||
             answer_line(current_user, step).present?) do |stage| %>
 
   <% stage.with_hud do %>
-    <%# Three tally marks, lit as far as you have got. Not a progress bar:
-        three steps is few enough to show as itself, and a bar would imply
-        there is more of this than there is. %>
+    <%# Tally marks rather than a bar: three steps is few enough to show. %>
     <ol class="flex items-center gap-2 border border-brass-500/30 bg-black/55 px-4 py-2"
         aria-label="Progress">
       <% Onboarding::STEPS.each_with_index do |key, index| %>
@@ -51,9 +36,6 @@
     </ol>
   <% end %>
 
-  <%# What you last told him, as the opening beat. This is where the scene
-      switches sides for the first time: on a you-beat your face lights, his
-      dims, and the nameplate says your character's name back at you. %>
   <% if said %>
     <% stage.with_line(speaker: said.speaker.name, side: said.side) { said.text } %>
   <% end %>
@@ -74,10 +56,8 @@
     <% end %>
   <% end %>
 
-  <%# Its own form, and a sibling of the step's rather than a child, because a
-      nested form is invalid HTML and a submit button inside the step's form
-      would carry the step's half-filled values along with it. Rolling is a
-      write, so it is a POST. %>
+  <%# A sibling of the step's form, never a child: nested forms are invalid and
+      this submit would carry the step's half-filled values along with it. %>
   <% if roll %>
     <% stage.with_aside do %>
       <div class="flex flex-wrap items-center gap-3 border-t-2 border-night-400/40 pt-5">

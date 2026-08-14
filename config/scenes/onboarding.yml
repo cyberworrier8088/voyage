@@ -50,28 +50,28 @@ scenes:
     background: hall
     lines:
       - speaker: aldren
-        text: You came. Good — I had begun to think the roads had swallowed the lot of you.
+        text: You came. Good. I was starting to think nobody would.
 
       - speaker: aldren
         text: >-
-          I will be plain, since my letter was not. The beasts out of the Teeth
-          cannot be cut down. Steel does not hold them and I have the graves to
-          prove it.
+          My letter was vague. I will be clear. Monsters come down from the
+          mountains, and swords do not stop them. I have buried enough people
+          to be sure of that.
 
       - speaker: aldren
         text: >-
-          Legend says they only fall to adventurers with the creativity to
-          <strong class="text-parchment-100">build</strong> — a real thing, made
-          by hand, that works. That is the weapon. It is why I sent for you and
-          not for soldiers.
+          The old stories say only one thing beats them: something
+          <strong class="text-parchment-100">built</strong>. A real thing, made
+          by hand, that works. That is the weapon. That is why I sent for
+          makers and not soldiers.
 
       - speaker: aldren
         text: >-
-          Bring me one and I will pay you in rare and exotic prizes, found
-          nowhere else in these lands. That is the whole of the bargain.
+          Build one for me and I will pay you. Rare prizes, the kind you cannot
+          find anywhere else. That is the deal.
 
       - speaker: aldren
-        text: So. Before I put you on the roll — who am I talking to?
+        text: So. Before I add you to the list — who are you?
 
     # What you can say back. Flavour with one convenience attached: an answer
     # fills in the field it has just answered, which you can still change in the
@@ -81,27 +81,26 @@ scenes:
         field: user_calling
         value: Wayfinder
         reply: >-
-          East. Then you have seen the roads everyone keeps warning me about,
-          and you came anyway. That will do.
+          East. So you have seen the roads everyone warns me about, and you
+          came anyway. That will do.
 
       - say: A sword-for-hire. The pay sounded good.
         field: user_calling
         value: Bulwark
         reply: >-
-          Honest, at least. It is good pay — better for finishing a thing than
-          for starting one, mind.
+          Honest, at least. It is good pay — better for finishing something
+          than for starting it.
 
       - say: I forge things. Weapons, mostly.
         field: user_calling
         value: Artificer
         reply: >-
-          A maker. That is precisely and only what I am short of, so you can
-          probably guess why the letter went out.
+          A maker. That is exactly what I am short of. Now you know why I sent
+          the letter.
 
       - say: "Honestly? I'm unemployed."
         reply: >-
-          …Splendid. Then your calendar is clear, and I have a very long table
-          to fill.
+          …Then your week is free, and I have a very long table to fill.
 
   # Step two. He has your name by now, so the recap has already played it back
   # in your own voice before he answers.
@@ -110,20 +109,20 @@ scenes:
     lines:
       - speaker: aldren
         text: >-
-          Well met. I am not raising an army — I am taking on <em>one of you</em>,
-          and I would like to know which one.
+          Good to meet you. I am not raising an army. I am hiring
+          <em>one person</em>, and I want to know who.
 
       - speaker: aldren
         background: workbench
         text: >-
           Four things matter out there. You have
-          <strong class="text-brass-400">{{ pool }} points</strong>; put them
-          where they are true and spend them all.
+          <strong class="text-brass-400">{{ pool }} points</strong>. Put them
+          where they fit you, and use all of them.
 
       - speaker: aldren
         text: >-
-          Pile them into one thing or spread them thin. Neither is wrong, and
-          none of it decides anything except how you answer for yourself.
+          Put them all in one thing, or spread them out. Neither is wrong. This
+          decides nothing except how you describe yourself.
 
   # Step three, before there is a project: what the app wants, said once, by the
   # only person in a position to say it.
@@ -133,40 +132,41 @@ scenes:
       - speaker: aldren
         background: workbench
         text: >-
-          Your first time through these gates, I think. Then I will issue you a
-          quest, and a small one: build your first project.
+          Your first time here, I think. Then here is your first quest, and it
+          is a small one: build one project.
 
       - speaker: aldren
         text: >-
-          A tool, a game, a website, a library, a physical thing with code in
-          it. Not big, not original — it has to
-          <strong class="text-parchment-100">work</strong>, and somebody who is
-          not you has to be able to run it.
+          A tool, a game, a website, a library, or a physical thing with code
+          in it. It does not have to be big or new. It has to
+          <strong class="text-parchment-100">work</strong>, and someone else
+          has to be able to run it.
 
       # The reason in front of the instruction. "Connect Hackatime" is a chore;
       # "I cannot pay out on a story" is why.
       - speaker: aldren
         background: hours
         text: >-
-          I cannot reward you without proof, mind, and I will not take your word
-          for the hours. Link the Hackatime projects you build it under and they
-          come across on their own — you never type a number at me. That comes
-          later, with the picture; neither is wanted tonight.
+          I cannot pay you without proof, and I will not simply believe you
+          about the hours. Link the Hackatime projects you build it under and
+          the hours arrive on their own. You never type a number. That part
+          comes later, with the picture. Neither is needed tonight.
 
       - speaker: aldren
         background: reward
         text: >-
-          A reviewer reads it properly and writes back. Approved work is paid in
-          prizes found nowhere else in these lands; refused work comes back with
-          a reason, and nothing you build for me is wasted.
+          A reviewer will read it properly and write back. Work that is
+          accepted is paid in prizes you cannot get anywhere else. Work that is
+          turned down comes back with a reason. Nothing you build for me is
+          wasted.
 
       # Last, because the thing most likely to stop somebody starting is the
       # fear that starting is a decision.
       - speaker: aldren
         text: >-
-          So — what will you build? Change your mind as often as you please. The
-          idea is yours until you hand it in, and you may rewrite every word of
-          it after.
+          So — what will you build? Change your mind as often as you like. The
+          idea is yours until you hand it in, and you can rewrite all of it
+          afterwards.
 
   # And step three once it has been answered. Naming the thing back is the
   # point: a reply that would fit any project at all is a receipt.
@@ -177,13 +177,13 @@ scenes:
         background: workbench
         text: >-
           <q class="text-parchment-100">{{ title }}</q> — noted, and on the
-          roll. {{ appraisal }}
+          list. {{ appraisal }}
 
       - speaker: aldren
         background: reward
         text: >-
-          I look forward to seeing it. Bring it back with a picture of the thing
-          and the hours behind it, and we will talk about what it is worth.
+          I want to see it. Bring it back with a picture of the thing and the
+          hours behind it, and we will talk about what it is worth.
 
 # What has already passed between you, replayed as the opening beats of every
 # later step. Written as speech rather than as a summary table: it is a
@@ -202,18 +202,18 @@ fragments:
   # spent a minute on that form and having it read back at you is a receipt.
   ability_appraisal:
     generalist: >-
-      A jack of all trades, then. That will serve you well — the beasts are not
-      all the same shape.
-    leaders: "{{ leaders }}, then. That will serve you well enough out there."
+      A bit of everything, then. That will help you — the monsters are not all
+      the same.
+    leaders: "{{ leaders }}, then. That will serve you well out there."
 
   # His answer to the quest. Same rule: he remarks on what was put on the table,
   # and the links are the only part of it a man who has not seen the code can
   # honestly judge.
   quest_appraisal:
     demo: >-
-      You have even left me somewhere to go and watch it run, which is more than
-      most bring me on the first night.
+      You have even given me somewhere to watch it run, which is more than most
+      people bring me on the first night.
     repo: >-
-      The workings are open, I see. Good — I would rather read them than be told
-      about them.
+      The code is open, I see. Good — I would rather read it than be told about
+      it.
     none: Nothing to look at yet, which is the honest answer before a thing exists.

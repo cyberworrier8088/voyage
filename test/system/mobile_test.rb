@@ -201,8 +201,10 @@ class MobileTest < ApplicationSystemTestCase
       end
       assert_holds_its_width "the overview beside the rail"
 
-      # And the page is beside the rail rather than under it. The body reserves
-      # the lane, so this is the assertion that the reservation is real.
+      # The map is meant to run under the keys — nothing reserves a lane any
+      # more, so that the world passes beneath the rail rather than starting
+      # beside it. The greeting is the part that still has to clear them, and
+      # a 390px screen is where it is closest to not doing so.
       assert_clear_of_the_rail find(".overview h1"), "the greeting"
       assert_within_the_viewport find(".overview h1"), "the greeting"
     end

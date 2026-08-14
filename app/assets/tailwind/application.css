@@ -120,13 +120,11 @@
 /* ===========================================================================
    The faces
    ---------------------------------------------------------------------------
-   All three are served from this origin. They used to come through an
-   `@import url("https://fonts.googleapis.com/...")` at the top of this file,
-   which was wrong twice over: it broke the "no external asset hosts" rule this
-   project states in both README and PRODUCT, and an `@import` is the slowest
-   possible way to ask for a font — the browser cannot even discover the URL
-   until it has fetched and parsed this stylesheet, so the request is a second
-   round trip stacked behind a render-blocking one.
+   All three are served from this origin, which the "no external asset hosts"
+   rule in both README and PRODUCT requires. Never reach for `@import` here
+   either: the browser cannot discover the URL until it has fetched and parsed
+   this stylesheet, so the font becomes a second round trip stacked behind a
+   render-blocking one.
 
    Domine and Caveat are both OFL, which is what makes self-hosting legal as
    well as sensible. Both are variable across 400-700, so one file covers every
@@ -218,23 +216,6 @@
     min-height: 100dvh;
   }
 
-  /* The lane the rail runs in. Reserved on <body> rather than on the content
-     column, so that a full-bleed page — the front gate, the overworld, the
-     onboarding stage — cannot forget to leave room and end up with its heading
-     underneath the keys. The rail itself is `fixed` and does not occupy this;
-     it just never has to fight anything for it.
-
-     Conditional on the rail actually being there, because on the front gate
-     and mid-onboarding it is not: there is nowhere to go from either. An
-     unconditional gutter would be an empty 5rem strip down the side of the one
-     page in the app that is meant to run edge to edge. `:has` is load-bearing
-     rather than a flourish, and it is safe to lean on — `allow_browser
-     versions: :modern` in ApplicationController already refuses every browser
-     that lacks it. */
-  body:has(.rail) {
-    padding-left: var(--rail-lane);
-  }
-
   h1, h2, h3 {
     font-family: var(--font-display);
     letter-spacing: 0.01em;
@@ -280,19 +261,6 @@
     color-mix(in oklab, var(--color-brass-500) 55%, transparent),
     transparent
   );
-}
-
-/* Gilded display text for the wordmark and page titles. */
-@utility text-gilded {
-  background-image: linear-gradient(
-    180deg,
-    var(--color-brass-400) 0%,
-    var(--color-brass-500) 55%,
-    var(--color-brass-700) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 /* rpg's signature: an inner shadow that darkens the edges of a surface, so
@@ -361,8 +329,8 @@
     --hearth-fade: linear-gradient(to bottom, #000 calc(100% - var(--overhang)), transparent);
   }
 
-  /* The painting the fire burns against, in place of the flat black this page
-     used to be. Held down hard, and not out of timidity: the artwork is pale
+  /* The painting the fire burns against. Held down hard, and not out of
+     timidity: the artwork is pale
      pink and the flame's own gradient runs to near-white at its base, so at
      anything close to full brightness the two cancel out and the fire simply
      is not there. Desaturating before dimming is deliberate too, because dimming a
@@ -401,15 +369,13 @@
     filter: saturate(0.72) brightness(0.86);
   }
 
-  /* The darkest colour in the kit, ramped in from nothing.
-     It used to be a flat 60% wash across the whole section, which is a blunt
-     instrument: the fire only needs something to burn against down where the
-     flames actually are, and holding the entire painting down to buy that
-     throws away the top two-thirds of the artwork for no gain.
-     So it starts fully transparent, stays that way across the sky, and only
-     comes on around the height the tallest tongues reach. By the base it is
-     doing the work the flat wash used to. The scrim carries it the rest of the
-     way down.
+  /* The darkest colour in the kit, ramped in from nothing. A flat wash across
+     the whole section would be a blunt instrument: the fire only needs
+     something to burn against down where the flames actually are, and holding
+     the entire painting down to buy that throws away the top two-thirds of the
+     artwork for no gain. So it starts fully transparent, stays that way across
+     the sky, and only comes on around the height the tallest tongues reach.
+     The scrim carries it the rest of the way down.
 
      Stops in `vh`, not percentages, for the same reason the glow's are: this
      box is the section, which is 116vh, so a percentage here is measured
@@ -515,9 +481,12 @@
 
   .hearth__email::placeholder { color: rgb(138 148 149 / 0.7); }
 
+  /* The brass edge on any focus, the ring only on a keyboard one — and the
+     ring is not waived here the way the plate keys waive it. There is no
+     clip-path on this box to clip an outline away, so there is nothing to
+     replace it with, and this is the one input on the front gate. */
   .hearth__email:focus {
     border-color: var(--color-brass-500);
-    outline: none;
   }
 
   /* Both text layers share one character grid, so their metrics must match
@@ -602,9 +571,8 @@
        a `transform` the browser has to re-run that 26px blur every frame,
        because the surface it is blurring keeps changing size. Opacity does not
        touch the blurred surface at all — it is composited, so the blur
-       rasterises once and the fire breathes for free. The `scaleY(1.07)` that
-       used to ride along was the expensive half and the half nobody could see
-       under 26px of blur. */
+       rasterises once and the fire breathes for free. Do not add a `scale` to
+       this: it is the expensive half, and invisible under 26px of blur. */
     animation: hearth-breathe 5.5s ease-in-out infinite;
     /* Promoted on purpose: this is the one element in the app that animates
        continuously, so it is the one place the hint is not speculative. */
@@ -877,6 +845,14 @@
      middle and no key ever steals a click meant for the one beside it.
 
      WCAG 2.5.5 Target Size Enhanced (AAA); 2.5.8 (AA) was already met. */
+  /* Its own positioning context, so the reach is measured against the key and
+     not against whatever happens to be positioned above it. Every key that
+     already carries this is `relative` through `.plate`; a bare button is not,
+     and centred its box on the whole toast instead. */
+  .key-reach {
+    position: relative;
+  }
+
   .key-reach::before {
     content: "";
     position: absolute;
@@ -1052,11 +1028,6 @@
      the corner (see `.menu-bar` below) and who you are is on the floor (see
      `.account`). Three pieces, three corners, one job each.
 
-     The rail replaced the signpost, which was an 18rem sidebar of timber
-     plates — a real column in the layout, which meant that below `lg` it had
-     to turn into an off-canvas drawer behind a ☰, with a scrim, a controller,
-     and one breakpoint spelled once here and again in JavaScript.
-
      Nothing here has a breakpoint that changes the *shape* of anything. The
      rail is the same object at 320px as at 2560px; only the type gets smaller.
      That is what being 5rem wide buys — a column that narrow never needed to
@@ -1105,6 +1076,33 @@
     display: flex;
     align-items: center;
     pointer-events: none;
+  }
+
+  /* The rail hovers over the page; it does not stand beside it. <body> used to
+     reserve `--rail-lane` as a gutter, which kept every page clear of the keys
+     but also meant the page *started* at the lane — so the map stopped short
+     of the left edge and the rail read as a sidebar in a column of its own
+     rather than as keys floating over the world.
+
+     So nothing is inset any more, and the map, the fire and every background
+     run the full width of the window underneath the keys.
+
+     Which leaves one real problem the gutter was solving: on a padded page the
+     column is centred, and once the window is narrower than the column plus
+     two lanes there is no longer enough margin for the keys to float over, and
+     paragraphs start passing under them. Below that width — and only there —
+     the column gets pushed clear. Above it the centring already provides the
+     room and this does nothing.
+
+     `74rem` is not a taste number: it is `max-w-5xl` (64rem) plus a lane on
+     each side, which is exactly the width at which the margin stops being
+     wide enough. Full-bleed pages are deliberately not in here — the gate,
+     the overworld and the onboarding stage own their own layout and are the
+     ones that are supposed to run under the keys. */
+  @media (width < 74rem) {
+    body:has(.rail) .page-column {
+      padding-left: var(--rail-lane);
+    }
   }
 
   /* Its own scroll, and only when it needs one: an admin on a short laptop has
@@ -1177,6 +1175,86 @@
   .rail__glyph {
     font-size: 1.35rem;
     line-height: 1;
+  }
+
+  /* A destination whose key is a painted item rather than a plate. No
+     background, no chamfer, no edge: the item is the button, and a plate under
+     it would be a picture of a thing sitting on a picture of a thing.
+
+     Which leaves the caption as the only part of the control that is still
+     chrome, and it stays — it is the key's accessible name, and "the item is
+     the button" is an argument about the plate, not about whether a rail of
+     wordless paintings is navigable. Room under it instead of the plate's
+     padding, so the captions still line up with the glyph keys' captions. */
+  .rail__key--art {
+    padding: 0.3rem 0.25rem 0.45rem;
+  }
+
+  /* A plate key's caption is legible because it has a plate behind it. An art
+     key's has whatever the page put there — and the page underneath is now the
+     map, which is parchment: pale text on pale paper, and the caption vanishes
+     exactly where the rail is most likely to be sitting.
+
+     A dark halo rather than a panel behind the words, because a panel is the
+     plate coming back. Spread over four offsets instead of one blurred shadow
+     so the letters are ringed on every side rather than lit from one corner. */
+  .rail__key--art .rail__name {
+    text-shadow:
+      0 1px 2px rgb(0 0 0 / 0.9),
+      0 -1px 2px rgb(0 0 0 / 0.9),
+      1px 0 2px rgb(0 0 0 / 0.9),
+      -1px 0 2px rgb(0 0 0 / 0.9);
+  }
+
+  /* A painted item in place of the glyph, on the destinations that have one.
+
+     Wider than the key, and deliberately: each painting sits in the middle of
+     a square canvas that is ~20% transparent margin on every side, so with
+     `contain` the drawn art is only ever 80% of the box it is given. Sizing
+     the box to the key drew an item noticeably smaller than the plate keys
+     beside it. Overscaling the box by a quarter puts the art back at roughly
+     the key's own width, and it can overflow because an art key has no plate
+     and so no `clip-path` to cut it off. The lane is `--rail-key` plus twice
+     `--rail-float`, which is where the spill has to stay inside.
+
+     The box is fixed rather than left to the image, because these load after
+     the first paint: without a reserved square the whole column jumps when
+     they arrive. */
+  .rail__art {
+    width: calc(var(--rail-key) * 1.25);
+    height: calc(var(--rail-key) * 1.25);
+    object-fit: contain;
+    /* Held back at rest so that lighting up means something — with six keys
+       all at full strength there is no room left to say "this one". The shadow
+       is what seats the item on the page now that it has no plate to sit on.
+
+       On the `filter` and not on the element: `opacity` on the key would take
+       the caption down with it, and these two want to move separately. */
+    filter: brightness(0.82) saturate(0.92) drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
+    transition: filter var(--dur-tap) var(--ease-key);
+  }
+
+  /* Under the pointer, and where you already are. The plate keys say "here" by
+     lighting their fill and edge to brass; with no plate to light, an art key
+     says it by coming up to full strength with a brass glow behind it — the
+     same "lit rather than in shadow" distinction, spelled in the only terms a
+     picture has. */
+  .rail__key--art:hover .rail__art,
+  .rail__key--art:focus-visible .rail__art {
+    filter: brightness(1) saturate(1) drop-shadow(0 3px 5px rgb(0 0 0 / 0.6));
+  }
+
+  .rail__key--art.rail__key--here .rail__art {
+    filter: brightness(1.06) saturate(1.05)
+      drop-shadow(0 0 7px color-mix(in oklab, var(--color-brass-400) 60%, transparent))
+      drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
+  }
+
+  /* The caption is the other half of "this one", and the half that survives a
+     screen or a pair of eyes that cannot separate a lit painting from an
+     unlit one. A brightness step is not a state on its own. */
+  .rail__key--art.rail__key--here .rail__name {
+    color: var(--color-brass-400);
   }
 
   /* Real text inside the key, always on — not a tooltip, and not a label that
@@ -1418,11 +1496,7 @@
      The overview: the same map, as a home screen
      -------------------------------------------------------------------------
      What you land on once you are signed in: the map, and a greeting in the
-     top corner. It used to own a rail of keys down its right-hand edge and the
-     dialog they opened; both are the layout's now, so the things you carry are
-     reachable from every page rather than only from here.
-
-     The map itself borrows `.marchlands__map` outright rather than restating
+     top corner. The map itself borrows `.marchlands__map` outright rather than restating
      it — same picture, same sepia, one place to change it.
      ========================================================================= */
 
@@ -1455,10 +1529,6 @@
     z-index: 1;
     background:
       var(--overview-wash),
-      /* There used to be a band of dark down the right edge here, ground for
-         the three keys this page kept on that side. They are in the rail now,
-         which runs outside this box entirely — the body reserves its lane — so
-         the band was shading a strip of map with nothing on it. */
       radial-gradient(ellipse 78% 78% at 50% 50%, transparent 44%, rgb(20 9 21 / 0.7) 100%),
       linear-gradient(to bottom, transparent 68%, rgb(0 0 0 / 0.6));
 
@@ -1471,10 +1541,25 @@
     }
   }
 
+  /* The map is meant to pass under the rail — that is the whole reason nothing
+     reserves a lane any more. The greeting is not: the keys float over the
+     world, not over the sentence telling you what the world is.
+
+     So the text block clears them itself, which is what a full-bleed page
+     signs up for. `margin` rather than the `padding` a padded page uses,
+     because `max-width` here is measuring the line and should keep measuring
+     the line rather than the line plus a gutter. */
   .overview__hail {
     position: relative;
     z-index: 2;
     max-width: min(24rem, 100%);
+  }
+
+  /* Conditional for the same reason the old gutter was: no rail, nothing to
+     clear, and an unconditional 5rem would be a greeting mysteriously indented
+     from an edge with nothing on it. */
+  body:has(.rail) .overview__hail {
+    margin-left: var(--rail-lane);
   }
 
   /* The map runs edge to edge, so the greeting starts at the top of the screen

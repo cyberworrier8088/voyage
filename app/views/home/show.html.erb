@@ -1,18 +1,8 @@
 <% content_for :title, "#{Keep::NAME} — #{Keep::TAGLINE}" %>
 
-<%# The front gate is a game's main menu: one screen, a wordmark and one button.
-    The glyph keys that used to live in this corner are in the layout now, on
-    every page. Everything here except the centre block is decoration and is
-    hidden from assistive tech: the fire is atmosphere, not content. %>
+<%# A game's main menu: one screen, one control. Everything but the centre
+    block is atmosphere and hidden from assistive tech. %>
 <section class="hearth" data-controller="hearth">
-  <%# The sky the fire burns against. Straight out of public/ rather than the
-      asset pipeline, which is where it was dropped, so it is referenced by a
-      root-relative path and carries no digest. Decoration, so no alt text, and
-      eager rather than lazy: it is the first thing on the page — which is also
-      why it carries `fetchpriority` and a `srcset`. It is `cover` over the
-      whole viewport, so `sizes` is `100vw` and a phone takes the 1200. The
-      intrinsic size is the real 2360x1640 so the box is reserved before the
-      bytes land; the CSS overrides both. %>
   <div class="hearth__scene" aria-hidden="true">
     <%= image_tag Keep.hero_url, alt: "",
           srcset: Keep.hero_srcset, sizes: "100vw",
@@ -21,50 +11,30 @@
   </div>
   <div class="hearth__dim" aria-hidden="true"></div>
   <div class="hearth__glow" aria-hidden="true"></div>
-  <%# The scrim comes *before* the flames on purpose: it is the dark bed the fire
-      lies on so the ASCII has something to read against, not a veil over it. %>
+  <%# Before the flames on purpose: this is the bed the fire lies on, not a
+      veil over it. Reordering these two puts the fire out. %>
   <div class="hearth__scrim" aria-hidden="true"></div>
   <pre class="hearth__flames" data-hearth-target="canvas" aria-hidden="true"></pre>
-  <%# Sparks sit above everything below them, so one still reads once it drifts
-      up out of the fire. Mouse across the flames and they come off. %>
   <pre class="hearth__sparks" data-hearth-target="sparks" aria-hidden="true"></pre>
 
-  <%# --- The block ------------------------------------------------------- %>
   <div class="hearth__panel">
-    <%# The wordmark is artwork, so it is an image rather than set type, but it
-        is still the page's heading: it stays inside the h1 and the alt text
-        carries what the artwork says. Also out of public/, so no digest. %>
+    <%# The wordmark is artwork but still the page's heading, so the alt text
+        has to carry what the artwork says. %>
     <h1>
-      <%# 1344px of artwork for a 42rem cap — 2x, and no more. Intrinsic size
-          given so the rules below it do not jump when the artwork lands. %>
       <%= image_tag Keep::LOGO_URL, alt: "hack club Voyage", class: "hearth__wordmark",
             width: 1344, height: 576, fetchpriority: "high" %>
     </h1>
 
-    <%# The reference rules its wordmark off with a long double line. It is
-        sized off the wordmark rather than the panel's measure, so both lines
-        stop where the artwork does. %>
     <div class="hearth__rules" aria-hidden="true">
       <div></div>
       <div></div>
     </div>
 
-    <%# The motto, set between the rules and the one control. It is the same
-        string as the page title's second half and the footer's, out of
-        `Keep::TAGLINE`, so there is nowhere for two versions of it to drift
-        apart. Not `aria-hidden`: it is the only line of copy on the page. %>
     <p class="hearth__motto"><%= Keep::TAGLINE %></p>
 
-    <%# One control on the whole screen. That is the point of the page.
-
-        Signed in, it is a door. There is nothing left to ask for, so asking
-        again would be a form that exists to be ignored.
-
-        Signed out, it is the door plus the one question worth asking on the
-        way through, which is where to post the stickers. That address is not
-        stored here: it rides the handshake as `login_hint`, which the OIDC
-        request phase forwards to Hack Club Auth, so whoever lands on the
-        provider finds it already filled in and has one fewer thing to type. %>
+    <%# The email is never stored: it rides the handshake as `login_hint` so
+        the provider opens with it already filled in. See
+        `ApplicationHelper#provider_form_options`. %>
     <% if signed_in? %>
       <div class="mt-10">
         <%= render Ui::ButtonComponent.new(:beacon, size: :lg,
@@ -72,13 +42,8 @@
       </div>
     <% else %>
       <%= form_with **provider_form_options("hack_club"), class: "mt-9" do |form| %>
-        <%# The label carries the pitch rather than sitting above the box
-            repeating the word "email". Someone reading with a screen reader
-            gets the reason for the question, not just its type. %>
         <%= form.label :login_hint, "free stickers for getting started ↓",
-              # Not `caps-label`, deliberately: it sits where a field label
-              # sits, but it is a sales line in the site's own lowercase
-              # voice, and small caps would shout it.
+              # Not `caps-label`: small caps would shout a sales line.
               class: "block text-xs tracking-[var(--tracking-caps)] text-parchment-300" %>
         <div class="mt-2.5 flex flex-wrap items-center gap-3">
           <%= form.email_field :login_hint, required: true, autocomplete: "email",
@@ -96,40 +61,31 @@
 
 </section>
 
-<%# --- The marchlands ------------------------------------------------------
-    A map with a letter dropped on it at an angle. The letter is small and
-    tilted on purpose: the brief is that most of the map stays visible.
-
-    There is no "scroll down" affordance. This section is pulled up so its top
-    edge lands on the fold, and the hearth hangs over it and carries on burning
-    down across the top of the map, so the ASCII thins out into it rather than
-    ending at a seam. %>
+<%# No "scroll down" affordance: this section is pulled up so its top edge
+    lands on the fold and the hearth burns down across it. The overlap is spelt
+    in CSS as `--overhang`, and both sides have to agree. %>
 <section class="marchlands" id="marchlands">
-  <%# Decoration, so no alt text: the letter carries the section's meaning and
-      the map is the table it is dropped on. Lazy, unlike the hero, because it
-      starts a screen below the fold. %>
   <%= image_tag Keep::MAP_URL, alt: "", aria: { hidden: true },
         loading: "lazy", decoding: "async", class: "marchlands__map",
         width: Keep::MAP_WIDTH, height: Keep::MAP_HEIGHT %>
   <div class="marchlands__scrim" aria-hidden="true"></div>
 
   <article class="parchment font-hand">
-    <p class="text-3xl leading-tight">To whoever still answers letters,</p>
+    <p class="text-3xl leading-tight">To anyone who still reads letters,</p>
 
     <p class="mt-4 text-2xl leading-snug">
-      The beasts came down out of the Teeth again on the third night of the
-      harvest. They took the east fields whole, and the granary after it. My
-      levies are farmhands with billhooks and I will not spend them on this.
+      The monsters came down from the mountains again last week. They took the
+      east fields, then the grain store. The only soldiers I have are farmers
+      with borrowed tools, and I will not send them to die.
     </p>
 
     <p class="mt-4 text-2xl leading-snug">
-      Legend says these things only fall to adventurers with the creativity to
-      build — people who make a thing that works and then actually finish it.
-      Bring me what you have made and I will pay you in rare and exotic prizes,
-      found nowhere else in these lands.
+      The old stories say these things only fall to builders — to anyone who
+      makes something real and actually finishes it. Bring me what you have
+      made and I will pay you in rare prizes you cannot get anywhere else.
     </p>
 
-    <p class="mt-6 text-2xl">Before the frost, if you can manage it.</p>
+    <p class="mt-6 text-2xl">Before winter, if you can.</p>
 
     <p class="mt-5 text-right text-3xl leading-tight">
       — Aldren<br>

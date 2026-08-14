@@ -20,10 +20,8 @@ class SessionsController < ApplicationController
     auth = request.env["omniauth.auth"]
     return failure if auth.blank?
 
-    # Read before `sign_in`, never after: signing in rotates the session id with
-    # `reset_session`, which takes `return_to` down with it. Reading it on the
-    # far side always found nil, so a visitor bounced off a deep link was
-    # always dropped on their submissions instead of the page they asked for.
+    # Read before `sign_in`, never after: signing in calls `reset_session`,
+    # which takes `return_to` down with it.
     destination = session[:return_to]
     user = User.from_omniauth(auth)
     sign_in(user)
@@ -40,13 +38,10 @@ class SessionsController < ApplicationController
     redirect_to root_path, notice: "Signed out."
   end
 
-  # Why the reason is read off `request.env` and not `params`: OmniAuth only
-  # puts `message` and `strategy` in the query string when the failure travels
-  # through `OmniAuth::FailureEndpoint`. We bypass that endpoint — `on_failure`
-  # in the initializer calls this action directly — so `params[:message]` is
-  # always blank, and the log line dutifully recorded "OmniAuth failure:  ()"
-  # for every failure there has ever been. `omniauth.error.type` is set on the
-  # env either way.
+  # Read off `request.env` and not `params`: OmniAuth only fills the query
+  # string when the failure travels through `OmniAuth::FailureEndpoint`, and
+  # `on_failure` in the initializer calls this action directly. The env keys
+  # are set either way.
   def failure
     reason = request.env["omniauth.error.type"].presence || params[:message]
     strategy = request.env["omniauth.error.strategy"]&.name || params[:strategy]
@@ -56,15 +51,10 @@ class SessionsController < ApplicationController
   end
 
   # Fixed copy, chosen by OmniAuth's own error key. The provider's error text is
-  # never rendered — it is attacker-influenced — but the key is ours, from a
-  # closed vocabulary, so it can pick between messages that actually help.
+  # attacker-influenced and never rendered; the key is from a closed vocabulary.
   #
-  # `csrf_detected` earns the longest one. It means the callback arrived without
-  # the state the request phase stored, and the overwhelmingly common cause is
-  # not an attack: it is the session cookie having been minted on a different
-  # origin, or having been cleared mid-handshake. Told "Sign-in failed or was
-  # cancelled", nobody would ever guess that. See lib/canonical_host.rb, which
-  # removes the usual cause outright.
+  # `csrf_detected` earns the longest one: the usual cause is not an attack but
+  # a session cookie minted on a different origin. See lib/canonical_host.rb.
   FAILURE_MESSAGES = Hash.new("Sign-in failed. Please try again.").merge(
     "access_denied" => "Sign-in was cancelled. Nothing was shared with us.",
     "csrf_detected" => "Your sign-in could not be matched to this browser session. " \
@@ -78,19 +68,8 @@ class SessionsController < ApplicationController
 
   private
 
-  # A new account has not built a character yet, so it goes to the workshop
-  # rather than to a home screen it has not earned. `Onboarding` owns that
-  # decision so the callback does not have to know the shape of the flow.
-  #
-  # Everyone else lands on the overworld. It used to be the submissions list,
-  # which was the right answer back when `/` was the gate for signed-in
-  # visitors too and the overview had no address to send anyone to — but
-  # dropping somebody straight into a filing cabinet is not how you come back
-  # to a game. You come back to the map, and walk to the cabinet if that is
-  # what you wanted.
-  #
-  # This is only the fallback. A visitor bounced off a deep link still goes
-  # where they were headed: `create` reads `session[:return_to]` first.
+  # Only the fallback: a visitor bounced off a deep link still goes where they
+  # were headed, because `create` reads `session[:return_to]` first.
   def after_sign_in_path(user)
     user.onboarded? ? overview_path : onboarding_path(Onboarding::FIRST_STEP)
   end

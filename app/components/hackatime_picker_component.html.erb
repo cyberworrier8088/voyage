@@ -8,10 +8,8 @@
       <p class="text-sm text-parchment-500">
         Connect Hackatime to attach your logged hours to this submission.
       </p>
-      <%# The handshake is a POST and so needs a form, but this component is
-          rendered inside the submission form, and a nested form silently
-          breaks the outer one. So the button submits a form declared beside
-          the submission form instead — see projects/_form. %>
+      <%# Submits a form declared beside the submission form — nesting one
+          here would silently break the outer one. See projects/_form. %>
       <%= render Ui::ButtonComponent.new(:arcane, size: :sm, type: :submit,
             label: "Connect Hackatime",
             form_id: HackatimePickerComponent::CONNECT_FORM_ID) %>

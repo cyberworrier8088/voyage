@@ -1,16 +1,12 @@
-<%# The verdict. Two buttons on one form rather than a mode switch: the reviewer
-    fills in what they have to say and then chooses which thing they are doing,
-    and the form needs no JavaScript to know which fields matter. Which fields
-    are required for which button is ReviewDecision's business, and it answers
-    with the errors attached to the field that is missing. %>
-<%= render Ui::PanelComponent.new(title: "Your verdict",
-      subtitle: "Nothing is sent back without a reason, and nothing is approved without a justification.") do %>
+<%# Two buttons on one form rather than a mode switch, so nothing here needs
+    JavaScript to know which fields matter — ReviewDecision decides that. %>
+<%# No subtitle: the two field hints already carry the rule, at the point where
+    it applies. %>
+<%= render Ui::PanelComponent.new(title: "Your verdict") do %>
   <%= form_with model: decision, url: review_project_decision_path(project),
         scope: :review_decision, class: "space-y-5" do |f| %>
     <% if decision.errors.any? %>
-      <%# Base errors only: everything attached to a field is rendered under
-          that field by FieldComponent, and printing both reads as the form
-          shouting the same complaint twice. %>
+      <%# Base errors only — FieldComponent renders the rest under its field. %>
       <% if decision.errors[:base].any? %>
         <div class="plate plate-warning px-4 py-3">
           <ul class="space-y-1 text-sm text-ember-300">
@@ -24,9 +20,8 @@
 
     <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 5,
           label: "To the participant",
-          hint: "They will read this word for word, on their own submission page. " \
-                "Required either way: it is the reason if you send this back, and the " \
-                "word they get if you approve it.",
+          hint: "They read this word for word on their own submission page. Required " \
+                "either way: the reason if you send it back, the word they get if you approve.",
           placeholder: "What you looked at, and what you concluded.") %>
 
     <%= render Ui::FieldComponent.new(form: f, name: :justification, as: :text_area, rows: 6,
@@ -34,8 +29,8 @@
           hint: "Reviewers and admins only. Required to approve.",
           placeholder: "Why this deserves the hours claimed.") %>
 
-    <%# Lifted from the Horizons reviewers' guide, in the form rather than in a
-        document nobody opens while they are actually reviewing. %>
+    <%# From the Horizons reviewers' guide, in the form rather than in a doc
+        nobody opens while they are actually reviewing. %>
     <details class="surface-sunken px-4 py-3">
       <summary class="cursor-pointer caps-label text-parchment-500">
         What a justification should cover
@@ -54,9 +49,7 @@
     </details>
 
     <div class="flex flex-wrap items-center gap-3">
-      <%# Both buttons submit this same form; the value of the pressed one is the
-          verdict. Send back is the plainer of the two on purpose: approving is
-          the decision that pays out, so it should be the deliberate one. %>
+      <%# The value of the pressed button is the verdict. %>
       <%= render Ui::ButtonComponent.new(:primary, type: :submit, size: :lg, label: "✔ Approve",
             name: "review_decision[verdict]", value: "approve") %>
       <%= render Ui::ButtonComponent.new(:danger, type: :submit, size: :lg, label: "✖ Send back",

@@ -12,11 +12,8 @@
         <th class="px-5 py-3"></th>
       </tr>
     </thead>
-    <%# `reveal-set` deals the queue out a row at a time, which is what makes a
-        list of things waiting on you read as a list of things waiting on you.
-        `key-lift` on the row rather than on the link inside it: the row is the
-        unit a reviewer picks, and its `:focus-within` is what lights it up
-        when the tab key lands on the title. %>
+    <%# `key-lift` on the row, not the link inside it: the row is the unit a
+        reviewer picks, and `:focus-within` lights it when tab lands. %>
     <tbody class="reveal-set divide-y divide-night-400/20">
       <% projects.each do |project| %>
         <tr class="key-lift hover:bg-night-700/40 focus-within:bg-night-700/40">

@@ -1,38 +1,23 @@
 # frozen_string_literal: true
 
 module Ui
-  # Everything the app draws over a page rather than in it, in one component
-  # because it is all one Stimulus scope. Three pieces, three corners:
+  # Everything the app draws over a page rather than in it. Three pieces,
+  # three corners:
   #
   #   .rail      the destinations, floating down the left
   #   .menu-bar  patch notes, how it works and settings, top right
   #   .account   who you are and the way out, bottom right
   #
-  # The rail replaced the signpost, which was an 18rem sidebar of timber
-  # plates — a real column in the layout, which meant that below `lg` it had to
-  # become an off-canvas drawer behind a ☰: a `<details>`, a scrim, a
-  # controller, an `inert` seal and one breakpoint spelled once in CSS and
-  # again in JavaScript. A column of keys narrow enough to float never needed
-  # to get out of the way, so none of that survives. The rail on a phone is the
-  # rail on a desk with smaller captions.
-  #
-  # The three panel keys and the account are not in the rail. They are what
-  # they always were and where they always were — glyph keys in the top-right
-  # corner, and an account control of its own — because they are not places to
-  # go. The rail is a list of destinations; these are the app talking about
-  # itself.
-  #
-  # They are all in one component regardless, and that is the load-bearing
-  # part: `menu_controller.js` owns every panel in here from a single scope, so
-  # opening one closes the others. Split across two components it would be two
-  # controllers that cannot see each other, and the account panel would open
-  # over a settings panel that stayed open behind it.
+  # One component because it is one Stimulus scope: `menu_controller.js` owns
+  # every panel in here, so opening one closes the others. Split in two, the
+  # account panel would open over a settings panel that stayed open behind it.
   class RailComponent < BaseComponent
-    # A destination. `gated` marks the ones a plain participant does not have —
-    # the review queue and the admin area — which the rail draws below a rule
-    # and inside a landmark of their own.
-    class Key < Data.define(:label, :glyph, :href, :active, :gated)
-      def initialize(label:, glyph:, href:, active: false, gated: false) = super
+    # A destination. `gated` marks the staff ones, which the rail draws below a
+    # rule and inside a landmark of their own. `art` is a painted item standing
+    # in for the glyph; `glyph` stays required as the fallback, or an image
+    # that 404s leaves a hole where the mark was.
+    class Key < Data.define(:label, :glyph, :href, :active, :gated, :art)
+      def initialize(label:, glyph:, href:, active: false, gated: false, art: nil) = super
     end
 
     def initialize(current_user:, settings:, keys: [])
@@ -52,9 +37,7 @@ module Ui
 
     def patch_notes? = settings.patch_notes?
 
-    # The reset key is a development convenience and nothing else. Asked here
-    # rather than in the template so there is one place to read the rule, and
-    # asked at render time rather than at boot so it cannot be baked into a
+    # Asked at render time rather than at boot, so it cannot be baked into a
     # cached component.
     def dev? = Rails.env.development?
 
@@ -62,10 +45,8 @@ module Ui
     # whether the notice key wears its unread dot.
     def notes_stamp = settings.patch_notes_published_at&.to_i
 
-    # The flourishes a visitor can switch off, in the order they meet them. The
-    # keys match app/javascript/settings.js, which is the only place they mean
-    # anything: nothing server-side reads them, so a choice belongs to the
-    # browser it was made in.
+    # The flourishes a visitor can switch off. The keys match
+    # app/javascript/settings.js; nothing server-side reads them.
     SWITCHES = [
       [ "hearth", "Animate the hearth",
         "Off leaves the fire on the home page but stops it moving." ],
@@ -75,45 +56,59 @@ module Ui
         "Off drops the wipe and the loading screen between pages." ]
     ].freeze
 
-    # The three in the corner, left to right in the order they matter to
-    # somebody who has just arrived: what is new, what any of this is, and what
-    # they can turn off.
+    # Left to right in the order they matter to somebody who has just arrived.
     PANELS = [
       [ "notes", "!", "Patch notes" ],
       [ "help", "?", "How it works" ],
       [ "settings", "⚙", "Settings" ]
     ].freeze
 
-    # Keys share a corner, so the panels are mutually exclusive and share one
-    # position: directly under the bar, right-aligned with it.
-    PANEL_POSITION = "absolute right-0 top-[3.25rem]"
+    # One panel, four times over. `label` is spelled once and used twice — the
+    # dialog's accessible name and its visible heading — which is the point of
+    # the method: at each call site they were two strings kept in step by hand.
+    #
+    # `up:` is the account's, whose control sits on the floor of the screen.
+    def panel(name, label, up: false, &block)
+      position = up ? "menu-panel--up bottom-[3.25rem]" : "top-[3.25rem]"
 
-    # The account's panel opens upwards instead, because its control is at the
-    # bottom of the screen and a panel hung below it would open off the page.
-    ACCOUNT_PANEL_POSITION = "absolute right-0 bottom-[3.25rem]"
-
-    def key_classes(active = false)
-      base = "rail__key plate key-lift"
-      active ? "#{base} rail__key--here" : base
-    end
-
-    # One key, drawn the same on either side of the rule. The glyph is hidden
-    # from anything reading aloud and the name is not: the caption is the key's
-    # accessible name, so what gets announced is the string everybody else is
-    # looking at.
-    def render_key(key)
-      link_to key.href, class: key_classes(key.active),
-                        aria: { current: key.active ? "page" : nil } do
-        tag.span(key.glyph, class: "rail__glyph", aria: { hidden: true }) +
-          tag.span(key.label, class: "rail__name")
+      tag.div(class: class_names("plate menu-panel absolute right-0 p-5", position),
+              role: "dialog", aria: { label: label },
+              data: { menu_target: "panel", panel: name }, hidden: true) do
+        tag.p(label, class: "mb-3 font-display text-lg text-brass-400") + capture(&block)
       end
     end
 
-    # The three in the corner. Glyph only, so the name lives in `aria-label` —
-    # unlike a key in the rail, which carries its name as visible text. The
-    # difference is the space: a caption under a key in a column costs nothing,
-    # and three captions across a corner would be a toolbar sitting where every
-    # page's first line of content starts.
+    # A key with art has no plate under it: the painting is the whole control.
+    # That also hands focus back to the app's ordinary outline —
+    # `.plate.key-lift:focus-visible` kills the outline because `clip-path`
+    # would clip it away, and there is no clip path here.
+    def key_classes(active = false, art: nil)
+      base = art.present? ? "rail__key rail__key--art key-lift" : "rail__key plate key-lift"
+      active ? "#{base} rail__key--here" : base
+    end
+
+    def render_key(key)
+      link_to key.href, class: key_classes(key.active, art: key.art),
+                        aria: { current: key.active ? "page" : nil } do
+        key_mark(key) + tag.span(key.label, class: "rail__name")
+      end
+    end
+
+    # Both marks are hidden from anything reading aloud: the caption under them
+    # is the key's accessible name, and a mark that announced itself too would
+    # have every destination read out twice.
+    #
+    # The art is addressed from the root because it lives in `public/`, not in
+    # the pipeline — a bare "inventory.webp" would send Propshaft looking for a
+    # logical path that does not exist.
+    def key_mark(key)
+      return tag.span(key.glyph, class: "rail__glyph", aria: { hidden: true }) if key.art.blank?
+
+      image_tag key.art, class: "rail__art", alt: "", aria: { hidden: true }
+    end
+
+    # Glyph only, so the name lives in `aria-label`: three captions across a
+    # corner would be a toolbar sitting where the page's content starts.
     def corner_key(label:, panel:, aria_label:)
       render ButtonComponent.new(:secondary, size: :icon, label: label,
         aria: { label: aria_label, expanded: false, haspopup: "dialog" },

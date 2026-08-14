@@ -3,58 +3,46 @@
 module ApplicationHelper
   Key = Ui::RailComponent::Key
 
-  # Everywhere the rail can take you, in the order it draws them. A list of
-  # destinations is not markup, so it lives here rather than in the layout: the
-  # view should not be the place a seventh one gets added.
-  #
-  # It used to be two lists — the signpost's plates and the overview's three
-  # floating keys — because those were two different pieces of furniture on
-  # opposite edges of the screen. One rail means one list.
-  #
-  # Glyphs rather than artwork: the app has no icon set and is not about to
-  # grow one, and a glyph with its name written under it does not need to carry
-  # the meaning on its own.
+  # The painted items, named once because both key lists below reach for the
+  # same picture of the same place. The rest have no art drawn yet and fall
+  # back to their glyphs on their own.
+  ART = {
+    submissions: "/submissions.webp",
+    inventory: "/inventory.webp",
+    leaderboard: "/leaderboard.webp"
+  }.freeze
+
   def rail_keys
     return [] unless signed_in?
 
     keys = [
-      Key.new(label: "Submissions", glyph: "✉", href: projects_path,
+      Key.new(label: "Submissions", glyph: "✉", art: ART[:submissions], href: projects_path,
               active: controller_name == "projects" && !admin_area?),
-      Key.new(label: "Inventory", glyph: "☰", href: inventory_path,
+      Key.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
               active: controller_name == "inventory"),
       Key.new(label: "Skills", glyph: "✦", href: skills_path,
               active: controller_name == "skills"),
-      Key.new(label: "Leaderboard", glyph: "♛", href: leaderboard_path,
+      Key.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
               active: controller_name == "leaderboard")
     ]
-    # Everything above is the same for everybody signed in. Everything below is
-    # a room you are only in because of what your account is, and `gated:` is
-    # what makes the rail draw the line — literally, as a rule across the
-    # column, and structurally, as a second landmark with its own name so the
-    # separation is not only a visual one.
-    #
-    # Reviewers who are not admins get the review queue and nothing else, so
-    # the key has to stand on its own rather than hang off the admin area.
+    # Below the rule: rooms you are only in because of what your account is.
+    # `gated:` is what draws that line, as a rule and as a second landmark.
     keys << Key.new(label: "Review", glyph: "⚖", href: review_root_path,
                     active: review_area?, gated: true) if can_review?
     keys << Key.new(label: "Admin", glyph: "♜", href: admin_root_path, gated: true) if admin?
     keys
   end
 
-  # Inside the admin area the rail swaps its destinations for that area's own,
-  # so the admin panel is navigable without going back out through the hall.
-  # The way back is the wordmark key, which the rail draws above all of these.
-  #
-  # None of these is marked `gated:` even though every one of them is: the rule
-  # separates the rooms you are in by role from the rooms everybody shares, and
-  # in here there is nothing on the other side of it to separate them from.
+  # Inside the admin area the rail swaps its destinations for that area's own.
+  # Nothing is `gated:` here: with every key gated there is nothing on the
+  # other side of the rule to separate them from.
   def admin_rail_keys
     [
       Key.new(label: "Overview", glyph: "♜", href: admin_root_path,
               active: controller_name == "dashboard"),
       Key.new(label: "Users", glyph: "☗", href: admin_users_path,
               active: controller_name == "users"),
-      Key.new(label: "Submissions", glyph: "✉", href: admin_projects_path,
+      Key.new(label: "Submissions", glyph: "✉", art: ART[:submissions], href: admin_projects_path,
               active: controller_name == "projects" && admin_area?),
       Key.new(label: "Review", glyph: "⚖", href: review_root_path, active: review_area?)
     ]
@@ -76,28 +64,14 @@ module ApplicationHelper
     render Ui::BadgeComponent.new(user.role_label, tone: ROLE_TONES.fetch(user.role.to_sym, :neutral))
   end
 
-  # From thirdrail: render a block only for admins. Handy for slipping a
-  # moderator-only control into a participant-facing view.
-  def admin_tool(**options, &block)
-    return unless current_user&.admin?
-
-    tag.div(class: token_list("admin-tool", options.delete(:class)), **options, &block)
-  end
-
-  # Everything a button that kicks off an OmniAuth request phase needs. There
-  # are three of them (Hack Club sign-in, and Hackatime in two places) and all
-  # three need the same two unobvious things, so the reasons live here once
-  # rather than in each view:
+  # Everything a button that kicks off an OmniAuth request phase needs.
   #
   #   `method: :post`, because OmniAuth is configured POST-only (see
   #   config/initializers/omniauth.rb) so these cannot be plain links.
   #
-  #   `turbo: false`, because the request phase answers with a 302 to the
-  #   provider's own origin. Turbo submits forms over fetch, and fetch cannot
-  #   hand a cross-origin redirect back to the page, so Turbo swallows the
-  #   response and the button appears to do nothing whatsoever. Switching Turbo
-  #   off puts the submission back on the browser, which follows it fine. This
-  #   is not optional decoration: without it, sign-in is simply broken.
+  #   `turbo: false`, because the request phase answers with a cross-origin
+  #   302, which fetch cannot hand back to the page: Turbo swallows it and the
+  #   button appears to do nothing. Without this, sign-in is broken.
   def provider_button_options(provider)
     { href: auth_request_path(provider: provider), method: :post,
       form: { data: { turbo: false } } }
@@ -110,9 +84,8 @@ module ApplicationHelper
       data: { turbo: false } }
   end
 
-  # Where a submission stands, in the words the participant sees. "Sent back"
-  # rather than "rejected": the state is the work being in their hands again,
-  # and the reviewer's reason is right underneath it.
+  # In the words the participant sees. "Sent back" rather than "rejected": the
+  # state is the work being in their hands again.
   STATUS_BADGES = {
     "draft" => [ "Draft", :neutral ],
     "submitted" => [ "In review", :brass ],
@@ -125,8 +98,6 @@ module ApplicationHelper
     render Ui::BadgeComponent.new(label, tone: tone)
   end
 
-  # How long a submission has been waiting, for the queue. Reviewers work the
-  # top of the list, so this is the number that decides what to open next.
   def waiting_for(project)
     project.shipped_at.present? ? "#{time_ago_in_words(project.shipped_at)}" : "—"
   end

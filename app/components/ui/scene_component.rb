@@ -27,12 +27,9 @@ module Ui
     # What the scene is asking for: a form, or the door out. Optional — a beat
     # can be pure talk.
     renders_one :prompt
-    # The two things that belong in the panel but not to the step: whatever the
-    # server refused, above the form, and the dice, below it. Separate slots
-    # rather than one block because they have different owners — the shell
-    # writes these, the step writes the prompt — and because the dice have to
-    # land *outside* the step's `<form>`, which a single block could not
-    # promise.
+    # Whatever the server refused, above the form, and the dice below it. The
+    # shell writes both; the step writes the prompt. Separate slots because the
+    # dice have to land *outside* the step's `<form>`.
     renders_one :alert
     renders_one :aside
     renders_one :hud
@@ -56,22 +53,18 @@ module Ui
         tag.div(class: "scene__line", hidden: false, data: {
           scene_target: "line", speaker: speaker, side: side, background: background_url
         }.compact) do
-          # The label is how a no-JavaScript reader knows who is talking; with
-          # the controller alive the nameplate says it instead and this is
-          # hidden. Two ways to say one thing, never both at once.
+          # How a no-JavaScript reader knows who is talking. With the
+          # controller alive the nameplate says it and this is hidden.
           tag.span(speaker, class: "scene__line-speaker") + tag.div(content, class: "scene__line-body")
         end
       end
     end
 
-    # One thing you can say back. The label is the line itself, because that is
-    # what picking it makes you say; `reply` is what he says to it, and
-    # `field`/`value` let a choice fill in the part of the form it has just
-    # answered — you can still change it in the panel afterwards.
+    # One thing you can say back. `reply` is what he says to it, and
+    # `field`/`value` fill in the part of the form it just answered.
     #
-    # Flavour, and only flavour: the form underneath is the thing that decides
-    # what is saved, which is why these are allowed to be invisible without
-    # JavaScript rather than needing a no-script path of their own.
+    # Flavour only — the form underneath decides what is saved — which is why
+    # these can simply vanish without JavaScript.
     class ChoiceComponent < BaseComponent
       def initialize(say:, reply: nil, field: nil, value: nil)
         @say = say
@@ -88,24 +81,19 @@ module Ui
       end
     end
 
-    # `npc` and `you` are the two `Dialogue::Character`s on the stage: their
-    # faces stand on it the whole time and their names go on the plate, including
-    # for the beats the browser writes itself — picking an answer puts your line
-    # and the reply in the box, and the server rendered neither.
+    # The two `Dialogue::Character`s on the stage. Their names are handed to
+    # the controller too, for the beats the browser writes itself.
     def initialize(background_url:, npc:, you:, open: false, **options)
       @background_url = background_url
       @npc = npc
       @you = you
-      # Skip the talking and open the prompt straight away: you have been on
-      # this step before, and making somebody click through the same four lines
-      # after every failed submit is how a scene becomes a chore.
+      # Skip the talking: you have been on this step before.
       @open = open
       @options = options
     end
 
-    # Pours a scripted scene onto the stage: every line, then everything that
-    # can be said back. Called for its effect on the slots, so it belongs inside
-    # the render block with the rest of them.
+    # Pours a scripted scene onto the stage. Called for its effect on the
+    # slots, so it belongs inside the render block with the rest of them.
     def play(scene, **bindings)
       scene.lines(**bindings).each do |line|
         with_line(speaker: line.speaker.name, side: line.side,

@@ -259,7 +259,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select "section#marchlands img.marchlands__map"
-    assert_select "section#marchlands article.parchment", text: /beasts came down/
+    assert_select "section#marchlands article.parchment", text: /monsters came down/
   end
 
   test "the notice key is always in the corner, and says so when there is nothing" do
@@ -279,16 +279,30 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
                   Setting.current.patch_notes_published_at.to_i.to_s
   end
 
-  # Signed out there is nowhere to go, so the rail is not drawn at all — and
-  # the lane the body reserves for it goes with it, because `body:has(.rail)`
-  # is what reserves it. A gate that runs edge to edge cannot have an empty
-  # 5rem strip down one side of it. What stays is the corner: the app can still
-  # explain itself to somebody who has not signed in.
+  # The rail is not drawn on the gate at all — and the lane the body reserves
+  # for it goes with it, because `body:has(.rail)` is what reserves it. A gate
+  # that runs edge to edge cannot have an empty 5rem strip down one side of it.
+  # What stays is the corner: the app can still explain itself to somebody who
+  # has not signed in.
   test "the front gate has no rail, and the corner regardless" do
     get root_path
 
     assert_select ".rail", count: 0
     assert_select ".menu-bar button", count: 3
+  end
+
+  # Signed out there is nowhere to go anyway. Signed in there is, and the gate
+  # still does not offer it: a main menu has one control on it, and the whole
+  # overworld hanging down the side of the pitch is not that. `rail_links?`,
+  # the same lever the onboarding flow pulls.
+  test "the front gate has no rail signed in either" do
+    sign_in_as(create_user)
+    get root_path
+
+    assert_select ".rail", count: 0
+    assert_select ".menu-bar button", count: 3
+    # The account is not a destination, so it is not what went away.
+    assert_select ".account__pill"
   end
 
   # And once there is somewhere to go, the rail carries it. No drawer, no
@@ -308,6 +322,43 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     # no sidebar to hold it.
     assert_select ".rail a[href=?]", overview_path
     assert_select ".account form[action=?] input[name=_method][value=?]", sign_out_path, "delete"
+  end
+
+  # Three of the destinations have a painted item instead of a glyph. Asserted
+  # as "art where there is art, glyph where there is not" rather than as three
+  # img tags, because the half that would break silently is the fallback: a key
+  # with neither is a key with a caption and a hole above it.
+  test "the rail draws art for the destinations that have it and glyphs for the rest" do
+    sign_in_as(create_user)
+    get projects_path
+
+    assert_select ".rail__key img.rail__art[src=?]", "/submissions.webp"
+    assert_select ".rail__key img.rail__art[src=?]", "/inventory.webp"
+    assert_select ".rail__key img.rail__art[src=?]", "/leaderboard.webp"
+
+    # Decorative: the caption beside it is already the link's accessible name,
+    # so art that announced itself would read every destination out twice.
+    assert_select "img.rail__art[alt=?]", ""
+
+    # And Skills, which has no art drawn for it, is not left blank.
+    assert_select ".rail__key", text: /Skills/ do
+      assert_select ".rail__glyph", text: "✦"
+    end
+  end
+
+  # The item is the key, not a picture sitting on one: an art key carries no
+  # plate at all. Worth an assertion of its own because the failure is silent —
+  # a stray `plate` reads as a slightly heavier key rather than as broken, and
+  # it also takes the focus ring with it, since `.plate.key-lift:focus-visible`
+  # trades the outline for a lit plate edge that an art key does not have.
+  test "an art key is the art, with no plate under it" do
+    sign_in_as(create_user)
+    get projects_path
+
+    assert_select ".rail__key--art", 3
+    assert_select ".rail__key--art.plate", count: 0
+    # The glyph keys keep theirs — the wordmark and Skills.
+    assert_select ".rail__key.plate", 2
   end
 
   # A room you are in because of what your account is does not belong in the

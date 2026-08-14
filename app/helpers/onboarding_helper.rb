@@ -53,7 +53,7 @@ module OnboardingHelper
 
   private
 
-  # A jack of all trades, or the one or two things out in front — never a number,
+  # A bit of everything, or the one or two things out in front — never a number,
   # because you just spent a minute on that form and having it read back at you
   # is a receipt rather than a reply.
   def ability_appraisal(shape)

@@ -333,7 +333,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     # And he has read it: the project by name, and a remark on what was
     # actually filled in rather than a receipt that would fit anything. A beat
     # or two in, because the recap of the earlier steps is said first.
-    play_to_text "noted, and on the roll"
+    play_to_text "noted, and on the list"
     assert_text "watch it run"
 
     play_the_scene

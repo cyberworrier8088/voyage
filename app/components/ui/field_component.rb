@@ -11,12 +11,19 @@ module Ui
   # checkbox in the app changes together.
   class FieldComponent < BaseComponent
     # Square, thick-edged and sunk into the page: a slot you drop something
-    # into rather than a rounded web input.
+    # into rather than a rounded web input. The same treatment as
+    # `surface-sunken`, hand-rolled rather than composed because a field wants a
+    # stronger edge than a list does — but the same shadow, so the two agree.
+    #
+    # No `focus:outline-none`: it was killing the app's own brass ring on every
+    # text box in the app, and a border recolour on its own is a thinner signal
+    # than every other control here gives. The ring and the brass border now
+    # land together.
     INPUT_CLASSES = <<~CLASSES.squish
       block w-full border-2 border-night-400/60 bg-night-950/70 px-3 py-2
       text-sm text-parchment-100 placeholder:text-parchment-500/60
-      shadow-[inset_2px_2px_0_0_rgb(0_0_0/0.6)]
-      transition-colors focus:border-brass-500 focus:outline-none
+      shadow-[inset_2px_2px_0_0_rgb(0_0_0/0.5)]
+      transition-colors focus:border-brass-500
     CLASSES
 
     CHECKBOX_CLASSES = <<~CLASSES.squish

@@ -13,9 +13,6 @@
     <% end %>
   <% end %>
 
-  <%# The same four fields the way in asks for, and the same partial: a
-      participant's first submission and their tenth describe the work through
-      one piece of markup. %>
   <%= render Ui::PanelComponent.new(title: "The work") do %>
     <%= render "projects/work_fields", f: f %>
   <% end %>
@@ -63,13 +60,9 @@
   </div>
 <% end %>
 
-<%# Both of these are separate POSTs that belong to buttons sitting in the
-    middle of the form above, and a form cannot contain another form: the
-    parser closes the outer one at the inner `</form>` and everything after it,
-    the Submit button included, stops belonging to any form at all. That is not
-    a theoretical tidiness point — it is why nobody without Hackatime already
-    connected could submit anything. So the forms live out here and their
-    buttons point at them by id. %>
+<%# Out here, with their buttons pointing at them by id: nested inside the
+    form above, the parser would close the outer form at the inner `</form>`
+    and the Submit button would stop belonging to any form at all. %>
 <% unless current_user.hackatime_connected? %>
   <%= form_with(**provider_form_options("hackatime"),
                 id: HackatimePickerComponent::CONNECT_FORM_ID) { } %>

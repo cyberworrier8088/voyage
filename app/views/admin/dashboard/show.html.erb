@@ -70,9 +70,9 @@
     <%= render Ui::FieldComponent.new(form: f, name: :patch_notes, as: :text_area, rows: 6,
           label: "What changed",
           placeholder: "hey everyone, we just opened the gates for round two…",
-          hint: "Saving new text opens the notice panel once for everyone on their next " \
-                "page load, and puts the dot back on the key. Leave blank and the key " \
-                "stays where it is, saying there is nothing to report.") %>
+          hint: "Saving new text opens the panel once for everyone on their next page " \
+                "load and puts the dot back on the key. Leave it blank and the key " \
+                "says there is nothing to report.") %>
     <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Publish notes") %>
   <% end %>
 

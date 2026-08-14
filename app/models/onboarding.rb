@@ -1,15 +1,10 @@
 # frozen_string_literal: true
 
-# The character sheet's vocabulary, and the order of the way in.
-#
-# All of it lives here rather than in the controller or the views because three
-# separate things need to agree on it: the form that offers the choices, the
-# validation that accepts them, and the randomiser that invents them. Two of
-# those three drifting apart is how you end up with a "Roll" button that
-# produces a character the form will not save.
-#
-# Deliberately small. A participant is here to submit a project; the character
-# is flavour that takes a minute, not a second app.
+# The character sheet's vocabulary, and the order of the way in. All in one
+# place because three things have to agree on it: the form that offers the
+# choices, the validation that accepts them, and the randomiser that invents
+# them. Two of the three drifting apart is a "Roll" button that produces a
+# character the form will not save.
 module Onboarding
   # Six of each, no more. The point is a quick, characterful choice, and a
   # dropdown of thirty is a chore rather than a decision.
@@ -31,9 +26,8 @@ module Onboarding
     [ "Lamplighter", "Goes first into the dark bits." ]
   ].freeze
 
-  # Placeholder art, and honest about it: flat SVG silhouettes served straight
-  # out of public/, the same way the hero and the map are. Swapping in real
-  # portraits is a matter of replacing six files and touching nothing else.
+  # Placeholder art: flat SVG silhouettes out of public/, the same way the hero
+  # and the map are. Real portraits mean replacing six files and nothing else.
   PORTRAITS = %w[ash birch cinder dusk fen quill].freeze
 
   def self.portrait_url(key) = "/portraits/#{key}.svg"
@@ -54,10 +48,8 @@ module Onboarding
                              portrait: (portrait_url(user.portrait) if user.portrait.present?) })
   end
 
-  # The four abilities. Every participant gets the same pool of points and
-  # spends all of it across the four — spend up on one thing or spread it thin,
-  # but the total is fixed, so nobody can out-build anybody by filling the form
-  # in more greedily.
+  # The four abilities. The pool is fixed and has to be spent to the last
+  # point, so nobody can out-build anybody by filling the form in greedily.
   ABILITIES = [
     [ :might, "Might", "Shipping the unglamorous part anyway." ],
     [ :craft, "Craft", "How close the thing lands to the thing you meant." ],
@@ -67,10 +59,8 @@ module Onboarding
 
   ABILITY_KEYS = ABILITIES.map(&:first).freeze
 
-  # Floor of 1 so nobody is a zero at anything, ceiling of 5 so the pool has to
-  # be spread over at least three of the four. With four abilities that leaves
-  # 4 points already committed and 6 genuinely free — enough to make a shape,
-  # few enough to decide in a moment.
+  # Floor of 1 so nobody is a zero at anything; ceiling of 5 so the pool has to
+  # be spread over at least three of the four.
   ABILITY_MIN = 1
   ABILITY_MAX = 5
   ABILITY_POOL = 10
@@ -86,28 +76,23 @@ module Onboarding
   KIN_NAMES = KINS.map(&:first).freeze
   CALLING_NAMES = CALLINGS.map(&:first).freeze
 
-  # Two syllables bolted together. Not clever, and it does not need to be: the
-  # button exists so that someone who does not want to name a character can
-  # stop thinking about it, which a list of pre-written names would also do
-  # less well, because six of them repeat by lunchtime.
+  # Two syllables bolted together, rather than a list of pre-written names:
+  # six of those repeat by lunchtime.
   NAME_HEADS = %w[Bram Corr Del Fen Hal Ives Mab Nix Oro Pell Ryn Sel Tam Vess Wyn Zel].freeze
   NAME_TAILS = %w[ric wyn dara mor thil vane sk drift holt marsh ember quill].freeze
 
   def self.random_name = "#{NAME_HEADS.sample}#{NAME_TAILS.sample}".capitalize
 
-  # Everything the character step asks for, decided at once. Returns a hash
-  # ready to hand to `update`, so the randomiser and the form write through the
-  # same path and cannot disagree about what is valid.
+  # A hash ready to hand to `update`, so the randomiser and the form write
+  # through the same path and cannot disagree about what is valid.
   def self.random_character
     { character_name: random_name, kin: KIN_NAMES.sample,
       calling: CALLING_NAMES.sample, portrait: PORTRAITS.sample }
   end
 
-  # Everyone at the floor, then the rest of the pool handed out one point at a
-  # time to whichever abilities still have room. Built this way rather than by
-  # picking four numbers and hoping, because it cannot produce a spread the
-  # form would refuse: the floor, the ceiling and the total are all satisfied
-  # by construction.
+  # Everyone at the floor, then the pool handed out a point at a time to
+  # whichever abilities still have room: the floor, the ceiling and the total
+  # are satisfied by construction, so it cannot roll a spread the form refuses.
   def self.random_abilities
     spread = ABILITY_KEYS.index_with { ABILITY_MIN }
 
@@ -118,14 +103,12 @@ module Onboarding
     spread
   end
 
-  # What a spread says about somebody, in words. Aldren reads the shape of it
-  # and never the sheet: "Craft, then" is a thing a person says, and "Might 3,
-  # Craft 5, Wits 1, Spirit 1" is a character sheet being recited out loud.
+  # What a spread says about somebody, in words, so Aldren reads the shape of
+  # it rather than reciting the sheet out loud.
   #
-  # `:generalist` when nothing really leads — a point of daylight between the
-  # best and the worst is not a specialism, and neither is being joint-best at
-  # three things. Otherwise the one or two labels out in front. nil until every
-  # ability has a number, so a half-filled user gets no line at all.
+  # `:generalist` when nothing leads: one point of daylight is not a specialism,
+  # and neither is being joint-best at three things. nil until every ability has
+  # a number, so a half-filled user gets no line at all.
   def self.ability_shape(user)
     spread = ABILITIES.map { |key, label, _| [ label, user.public_send(key) ] }
     return if spread.any? { |_, value| value.nil? }

@@ -20,33 +20,25 @@ class User < ApplicationRecord
   #   reviewer      opens the review panel, comments, approves, rejects
   #   admin         all of that, plus every user and every submission
   #   super_admin   all of that, plus handing out these roles
-  # Prefixed, so the generated predicates are `role_admin?` and friends and the
-  # capability questions below are free to keep the short names. `admin?` has
-  # meant "may open the admin area" everywhere in this app since before there
-  # were roles, and it has to keep meaning that: an exact-match `admin?` from
-  # the enum would quietly start excluding super admins from every gate.
+  # Prefixed so the capability questions below keep the short names: an
+  # exact-match `admin?` from the enum would quietly start excluding super
+  # admins from every gate that has always meant "may open the admin area".
   enum :role, { participant: 0, reviewer: 1, admin: 2, super_admin: 3 },
        prefix: :role, validate: true, default: :participant
 
   scope :admins, -> { where(role: [ :admin, :super_admin ]) }
   scope :reviewers, -> { where(role: [ :reviewer, :admin, :super_admin ]) }
 
-  # How far into the way in they got. New accounts start at the first step;
-  # everyone who predates the character sheet was backfilled to `done` by the
-  # migration, because handing a working account a character sheet on its next
-  # page load is not onboarding, it is an interruption.
+  # How far into the way in they got. Accounts predating the character sheet
+  # were backfilled to `done` by the migration.
   #
-  # Prefixed for the same reason `role` is, and here it is load-bearing rather
-  # than tidy: an unprefixed value called `character` would define `User#done?`
-  # and `User.character`, and one called `abilities` would collide with
-  # `ActiveRecord::Base#attributes` if it were ever renamed to match the UI copy.
+  # Prefixed, and load-bearing here: unprefixed, `character` would define
+  # `User#done?` and `User.character`.
   enum :onboarding_step, { character: 0, abilities: 1, first_project: 2, done: 3 },
        prefix: :onboarding, validate: true, default: :character
 
-  # Validated per step rather than always: a half-built character is the normal
-  # state of a row between the first page and the last, and the model has to be
-  # able to hold one. Each step's form runs its own context, so the step you are
-  # on is the only thing being checked.
+  # Validated per step: a half-built character is the normal state of a row
+  # between the first page and the last, and the model has to hold one.
   with_options on: :character_step do
     validates :character_name, presence: true, length: { maximum: 40 }
     validates :kin, inclusion: { in: Onboarding::KIN_NAMES }
@@ -85,23 +77,16 @@ class User < ApplicationRecord
     user
   end
 
-  # Escape hatch for the chicken-and-egg problem: the first admin cannot be
-  # promoted through the admin panel, because reaching the admin panel
-  # requires already being an admin.
+  # Escape hatch: the first admin cannot be promoted through the admin panel,
+  # because reaching it requires already being an admin.
   #
-  # Two lists, because email is not guaranteed to arrive. This app cannot be
-  # granted the `email` scope (see HACK_CLUB_OIDC_SCOPES), so if the provider
-  # does not volunteer the claim, `BOOTSTRAP_ADMIN_EMAILS` has nothing to match
-  # and there is no way to mint the first super admin at all.
-  # `BOOTSTRAP_ADMIN_HCA_IDS` is the fallback that cannot fail: `sub` is the one
-  # claim `openid` always carries. Sign in once, read your `hca_id` off the row
-  # that just appeared, put it in `.env`, and sign in again.
+  # Two lists, because this app cannot be granted the `email` scope (see
+  # HACK_CLUB_OIDC_SCOPES) and the claim may never arrive.
+  # `BOOTSTRAP_ADMIN_HCA_IDS` is the fallback that cannot fail: `sub` is the
+  # one claim `openid` always carries.
   #
-  # Both lists are matched against claims from the provider and nothing else. In
-  # particular the front gate's email box is *not* consulted: it is unverified
-  # text a visitor types, it reaches the provider as `login_hint` and never
-  # touches this record, and matching a bootstrap list against it would let
-  # anyone who can guess an admin's address type their way to super admin.
+  # Both are matched against provider claims and nothing else — never the front
+  # gate's email box, which is unverified text a visitor types.
   def self.bootstrap_admin?(user)
     return true if env_list("BOOTSTRAP_ADMIN_HCA_IDS").include?(user.hca_id.to_s.strip.downcase)
     return false if user.email.blank?
@@ -116,9 +101,7 @@ class User < ApplicationRecord
 
   # --- Capabilities ------------------------------------------------------
   #
-  # Every gate in the app asks one of these three questions rather than testing
-  # a role directly, so adding a rung to the ladder never means hunting for
-  # `role == :admin` in a view.
+  # Every gate asks one of these rather than testing a role directly.
 
   def admin? = role_admin? || role_super_admin?
 
@@ -126,16 +109,14 @@ class User < ApplicationRecord
 
   def can_review? = role_reviewer? || admin?
 
-  # Handing out roles is the one power an admin does not have. Otherwise
-  # "administrator" and "can appoint administrators" are the same job, and the
-  # blast radius of one compromised admin account is the whole program.
+  # The one power an admin does not have: otherwise the blast radius of one
+  # compromised admin account is the whole program.
   def can_assign_roles? = super_admin?
 
   def role_label = role.humanize
 
-  # The character's name comes first: it is the one a participant chose, and on
-  # a community app that cannot be granted the `profile` scope it is very often
-  # the only name we have at all. See HACK_CLUB_OIDC_SCOPES.
+  # The character's name first: without the `profile` scope it is very often
+  # the only name we have. See HACK_CLUB_OIDC_SCOPES.
   def display_name = character_name.presence || name.presence || email.presence || hca_id
 
   # --- Onboarding --------------------------------------------------------
@@ -146,22 +127,14 @@ class User < ApplicationRecord
 
   def portrait_url = Onboarding.portrait_url(portrait.presence || Onboarding::PORTRAITS.first)
 
-  # `[[label, score]]` in the order the sheet lists them, for the views.
-  def ability_scores
-    Onboarding::ABILITIES.map { |key, label, _hint| [ label, public_send(key) ] }
-  end
-
-  # Moves to the next step, or finishes. Idempotent at the end: `done` is not
-  # one of `Onboarding::STEPS` — it is the state of having no step — so calling
-  # this on someone already finished has to be a no-op rather than an attempt
-  # to index past the end of the list.
+  # Idempotent at the end: `done` is not one of `Onboarding::STEPS`, so this
+  # has to no-op rather than index past the end of the list.
   def advance_onboarding!
     return if onboarded?
 
     index = Onboarding::STEPS.index(onboarding_step)
     update_column(:onboarding_step, self.class.onboarding_steps[Onboarding::STEPS[index + 1] || "done"])
   end
-
 
   # --- Hackatime ---------------------------------------------------------
 
@@ -198,9 +171,7 @@ class User < ApplicationRecord
   private
 
   # One pool, spent to the last point. The counter beside the form does this
-  # arithmetic live, but the form is not where it is decided: the browser can be
-  # told anything, and a character sheet nobody else can beat is only true while
-  # it is checked here.
+  # live, but the browser can be told anything.
   def abilities_spend_the_whole_pool
     given = Onboarding::ABILITY_KEYS.index_with { |key| public_send(key) }
 

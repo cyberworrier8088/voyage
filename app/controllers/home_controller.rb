@@ -24,6 +24,13 @@ class HomeController < ApplicationController
 
   def gate? = action_name == "show"
 
+  # The gate is a main menu, and a main menu has one control on it. Signed out
+  # the rail is empty anyway; signed in it would hang the whole overworld down
+  # the side of the pitch, which is the one screen that should not offer
+  # anywhere to go but through. The corner keys stay — those are the app
+  # talking about itself, not places to go.
+  def rail_links? = !gate?
+
   # Both of them run edge to edge and set their own height.
   def full_bleed? = true
 

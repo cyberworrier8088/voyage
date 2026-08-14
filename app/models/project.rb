@@ -32,10 +32,8 @@ class Project < ApplicationRecord
   scope :awaiting_review, -> { submitted.order(:shipped_at) }
   scope :reviewed, -> { where(status: [ :approved, :rejected ]) }
 
-  # Fields whose changes are worth an entry in the paper trail. A whitelist,
-  # not a blacklist: `status` and `shipped_at` move through the methods below,
-  # which write their own far more meaningful entries, and a blacklist would
-  # start trailing every column added later by accident.
+  # Fields whose changes are worth a trail entry. A whitelist: `status` and
+  # `shipped_at` move through the methods below, which write better entries.
   TRAILED_FIELDS = %w[title description repo_url demo_url].freeze
 
   validates :title, presence: true, length: { maximum: 120 }
@@ -90,9 +88,8 @@ class Project < ApplicationRecord
   # second one's transaction finds it no longer submitted and is refused.
   def decidable? = submitted?
 
-  # Approval says two things at once, to two audiences, and both are written
-  # here rather than left to the caller to remember: the word the participant
-  # gets, and the case the next reviewer to open this project will read.
+  # Two audiences at once: the word the participant gets, and the case the
+  # next reviewer to open this will read.
   def approve!(reviewer:, message:, justification:)
     decide!(:approved, reviewer: reviewer, body: message, justification: justification)
   end
@@ -126,12 +123,9 @@ class Project < ApplicationRecord
   # raises "Cannot get a signed_id for a new record".
   def screenshot_viewable? = screenshot.attachment&.persisted? || false
 
-  # Set by the controller when an admin is acting, so admins can still fix a
-  # submission after the deadline. Participants cannot.
-  #
-  # Single-use on purpose: it clears after the save it was set for, so a
-  # long-lived object cannot carry an admin's bypass into a later, unrelated
-  # write.
+  # Set by the controller when an admin is acting, so they can still fix a
+  # submission after the deadline. Single-use: it clears after the save, so no
+  # long-lived object carries the bypass into a later write.
   attr_accessor :bypass_submission_lock
 
   after_save { self.bypass_submission_lock = false }
@@ -159,13 +153,11 @@ class Project < ApplicationRecord
     end
   end
 
-  # An edit, in the trail, in the reviewer's terms: which fields moved and what
-  # they moved from. This is what makes "the repo URL changed after I rejected
-  # it" visible instead of something a reviewer has to take on trust.
+  # Which fields moved and what they moved from, so "the repo URL changed
+  # after I rejected it" is visible rather than taken on trust.
   #
-  # Silent when nobody is behind the change. A console fix or a seed run has no
-  # actor, and an entry attributed to nobody is worse than no entry: it reads as
-  # the participant's doing.
+  # Silent with no actor: a console fix attributed to nobody reads as the
+  # participant's doing, which is worse than no entry at all.
   def record_edit
     return if Current.actor.blank?
 
@@ -180,14 +172,11 @@ class Project < ApplicationRecord
                    details: diff)
   end
 
-  # The description can be five thousand characters and the trail is a summary,
-  # not a second copy of the record. Enough to see what changed, not the whole
-  # essay twice per edit.
+  # The trail is a summary, not a second copy of a 5,000-character field.
   def truncate_for_trail(value) = value.presence && value.to_s.truncate(160)
 
-  # The one context that judges a project on the work alone. Named for the
-  # panel it belongs to, because that is the whole rule: these are the fields
-  # `_work_fields` renders, and nothing outside it is being asked for yet.
+  # The one context that judges a project on the work alone: exactly the
+  # fields `_work_fields` renders, and nothing else asked for yet.
   def the_work_only? = validation_context == :the_work
 
   # `presence` above catches a missing file; this catches a wrong one. Both

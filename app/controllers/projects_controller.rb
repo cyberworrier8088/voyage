@@ -80,12 +80,9 @@ class ProjectsController < ApplicationController
 
   private
 
-  # No exemption from the gate, deliberately. The way in used to hand the
-  # participant out to `new` and `create` mid-flow, which meant this controller
-  # carried two of onboarding's rules — which actions to let through, and when
-  # to advance the step. The last step asks for the work on its own stage now
-  # and makes the draft itself, so both of those rules went back where they
-  # belong and nothing here knows the flow exists.
+  # No exemption from the onboarding gate, deliberately: the last step asks for
+  # the work on its own stage and makes the draft itself, so nothing here has
+  # to know the flow exists.
 
   # Scoping through `current_user` is the whole authorization story here: a
   # project belonging to someone else is simply not found.

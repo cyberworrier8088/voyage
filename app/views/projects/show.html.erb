@@ -2,9 +2,6 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Submission", title: @project.title) do |header| %>
-  <%# Shipping is the loud action on this page whenever it is available, which
-      is exactly twice: when the draft is ready, and after it has been sent
-      back and fixed. %>
   <% if @project.shippable? && !submissions_locked? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,
@@ -22,9 +19,8 @@
   <% end %>
 <% end %>
 
-<%# Where it stands, said once and said first. A participant coming back to this
-    page after a rejection is here for exactly one thing: what the reviewer
-    said. %>
+<%# First, because somebody back here after a rejection came for exactly
+    this. %>
 <div class="mb-6 flex flex-wrap items-center gap-3">
   <%= status_badge(@project) %>
   <p class="text-sm text-parchment-500">
@@ -55,10 +51,9 @@
       </div>
     <% end %>
 
-    <%# The participant's half of the paper trail. Same component the reviewers
-        read, fed a deliberately smaller collection: shared events only. The
-        filtering happens here, in the choice of collection, so there is no
-        chance of an internal note leaking through a rendering branch. %>
+    <%# Same component the reviewers read, fed shared events only. The
+        filtering is in the collection, not in a rendering branch, so an
+        internal note has no way to leak through. %>
     <% unless @project.draft? %>
       <%= render Ui::PanelComponent.new(title: "History",
             subtitle: "Your ships, and anything a reviewer has passed on to you.") do %>
