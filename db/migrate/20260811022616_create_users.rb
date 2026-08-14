@@ -2,7 +2,7 @@ class CreateUsers < ActiveRecord::Migration[8.1]
   def change
     create_table :users do |t|
       # Identity, as issued by Hack Club Auth. `hca_id` is the OIDC `sub`
-      # claim ("ident!abc123") and is the only stable key — email can change.
+      # claim ("ident!abc123") and is the only stable key. Email can change.
       t.string  :hca_id, null: false
       t.string  :email
       t.string  :name

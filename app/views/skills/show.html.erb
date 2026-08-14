@@ -1,0 +1,8 @@
+<% content_for :title, "Skills — #{Keep::NAME}" %>
+
+<%= render Ui::HudComponent.new(title: "Skills",
+      subtitle: "What you have learned") do %>
+  <%= render Ui::EmptyStateComponent.new(glyph: "✦",
+        title: "Nothing learned yet",
+        description: "The trades you pick up along the way will be listed here.") %>
+<% end %>

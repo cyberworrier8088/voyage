@@ -85,7 +85,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     sign_in_as(create_user(admin: true))
 
     patch admin_user_path(user), params: {
-      user: { name: "Renamed", slack_id: "U777", hackatime_start_on: "2026-07-01", admin: "1" }
+      user: { name: "Renamed", slack_id: "U777", hackatime_start_on: "2026-07-01" }
     }
 
     assert_redirected_to admin_user_path(user)
@@ -94,7 +94,29 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_equal "Renamed", user.name
     assert_equal "U777", user.slack_id
     assert_equal Date.new(2026, 7, 1), user.hackatime_start_on
-    assert user.admin?
+  end
+
+  test "an ordinary admin cannot hand out roles" do
+    user = create_user
+    sign_in_as(create_user(admin: true))
+
+    patch admin_user_path(user), params: { user: { name: "Renamed", role: "admin" } }
+    follow_redirect!
+
+    assert user.reload.role_participant?, "the role parameter must be dropped, not applied"
+    assert_equal "Renamed", user.name, "and the rest of the form must still save"
+    assert_select "body", text: /Only a super admin can change someone.s role/
+  end
+
+  test "a super admin can appoint a reviewer" do
+    user = create_user
+    sign_in_as(create_user(role: :super_admin))
+
+    patch admin_user_path(user), params: { user: { role: "reviewer" } }
+
+    assert user.reload.role_reviewer?
+    assert user.can_review?
+    assert_not user.admin?, "a reviewer is not an admin"
   end
 
   test "clearing the start date returns the user to the program default" do
@@ -119,31 +141,33 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
                  "an update that never mentions the start date must not clear it"
   end
 
-  test "the last admin is told why the demotion did not take" do
-    admin = create_user(admin: true)
-    sign_in_as(admin)
+  test "the last super admin is told why the demotion did not take" do
+    boss = create_user(role: :super_admin)
+    sign_in_as(boss)
 
-    patch admin_user_path(admin), params: { user: { admin: "0" } }
+    patch admin_user_path(boss), params: { user: { role: "participant" } }
     follow_redirect!
 
-    assert_select "body", text: /cannot remove the last admin/
+    assert_select "body", text: /cannot demote the last super admin/
   end
 
-  test "the last admin cannot demote themselves" do
-    admin = create_user(admin: true)
-    sign_in_as(admin)
+  test "the last super admin cannot demote themselves" do
+    boss = create_user(role: :super_admin)
+    sign_in_as(boss)
 
-    patch admin_user_path(admin), params: { user: { admin: "0" } }
+    patch admin_user_path(boss), params: { user: { role: "participant" } }
 
-    assert admin.reload.admin?, "the only admin must not be able to lock everyone out"
+    assert boss.reload.super_admin?,
+           "demoting the last super admin locks the power to appoint out of the program"
   end
 
-  test "an admin can be demoted when another admin remains" do
-    other = create_user(admin: true)
-    sign_in_as(create_user(admin: true))
+  test "a super admin can be demoted when another super admin remains" do
+    other = create_user(role: :super_admin)
+    sign_in_as(create_user(role: :super_admin))
 
-    patch admin_user_path(other), params: { user: { admin: "0" } }
+    patch admin_user_path(other), params: { user: { role: "admin" } }
 
-    assert_not other.reload.admin?
+    assert other.reload.role_admin?
+    assert_not other.super_admin?
   end
 end

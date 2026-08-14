@@ -1,5 +1,5 @@
 <div>
-  <p class="mb-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-parchment-500">
+  <p class="mb-1.5 caps-label text-parchment-500">
     Hackatime projects
   </p>
 
@@ -8,8 +8,13 @@
       <p class="text-sm text-parchment-500">
         Connect Hackatime to attach your logged hours to this submission.
       </p>
-      <%= render Ui::ButtonComponent.new(:arcane, size: :sm, label: "Connect Hackatime",
-            **helpers.provider_button_options("hackatime")) %>
+      <%# The handshake is a POST and so needs a form, but this component is
+          rendered inside the submission form, and a nested form silently
+          breaks the outer one. So the button submits a form declared beside
+          the submission form instead — see projects/_form. %>
+      <%= render Ui::ButtonComponent.new(:arcane, size: :sm, type: :submit,
+            label: "Connect Hackatime",
+            form_id: HackatimePickerComponent::CONNECT_FORM_ID) %>
     </div>
   <% end %>
 
@@ -19,7 +24,8 @@
     <% if any? || orphaned.any? %>
       <div class="surface-sunken max-h-72 space-y-1 overflow-y-auto p-2">
         <% available.each do |ht| %>
-          <label class="flex cursor-pointer items-center gap-3 px-2 py-2 transition-colors hover:bg-night-700/50">
+          <label class="key-flat flex cursor-pointer items-center gap-3 px-2 py-2
+                        hover:bg-night-700/50 focus-within:bg-night-700/50">
             <%= check_box_tag HackatimePickerComponent::FIELD_NAME, ht.name, checked?(ht.name),
                   id: "ht_#{ht.name.parameterize}",
                   class: class_names("shrink-0", Ui::FieldComponent::CHECKBOX_CLASSES) %>
@@ -30,7 +36,8 @@
         <% end %>
 
         <% orphaned.each do |name| %>
-          <label class="flex cursor-pointer items-center gap-3 px-2 py-2 hover:bg-night-700/50">
+          <label class="key-flat flex cursor-pointer items-center gap-3 px-2 py-2
+                        hover:bg-night-700/50 focus-within:bg-night-700/50">
             <%= check_box_tag HackatimePickerComponent::FIELD_NAME, name, true,
                   id: "ht_orphan_#{name.parameterize}",
                   class: class_names("shrink-0", Ui::FieldComponent::CHECKBOX_CLASSES) %>

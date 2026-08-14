@@ -1,0 +1,219 @@
+# The way in, as a script.
+#
+# Everything a scene is made of lives in a file like this one: who is in it,
+# where it is played, what is said, and what you can say back. Nothing here is
+# read by Rails on boot — `Dialogue.scenario("onboarding")` loads it by
+# filename, so a second scenario is a second file in this directory and no Ruby
+# at all.
+#
+#   cast        who can speak. `side` decides which half of the stage they
+#               stand on and which of the two lights up when they talk. The
+#               player is a member like any other; the app overrides their name
+#               and face at render time (see `Onboarding.script`).
+#   backgrounds the backdrops this scenario can play against, by name.
+#   scenes      the scripts themselves. A scene opens on one background and any
+#               line may swap it mid-conversation.
+#   beats       single lines used outside a scene — here, the recap of what has
+#               already been said.
+#   fragments   sentences the app picks between. Which one applies is a decision
+#               with rules behind it, so the choosing stays in Ruby and only the
+#               words live here.
+#
+# `{{ name }}` is filled in from the bindings the caller passes, escaped. Markup
+# is allowed and rendered as written: this file is source, not user input.
+title: The way in
+
+cast:
+  aldren:
+    name: Aldren, Lord of the Marchlands
+    portrait: /portraits/aldren.svg
+    alt: "{{ name }}, waiting on your answer"
+    side: npc
+  # Whoever turned up, before they have said who they are. Both halves of the
+  # name and the face are overridden the moment the character step is answered.
+  you:
+    name: You
+    portrait: /portraits/unknown.svg
+    side: you
+
+backgrounds:
+  hall: /backgrounds/hall.svg
+  workbench: /backgrounds/workbench.svg
+  hours: /backgrounds/hours.svg
+  reward: /backgrounds/reward.svg
+
+scenes:
+  # Step one, and the opening: Aldren says what the bargain is and then asks who
+  # turned up. These five beats are the only place the premise gets explained,
+  # so they say it straight and get out of the way.
+  character:
+    background: hall
+    lines:
+      - speaker: aldren
+        text: You came. Good — I had begun to think the roads had swallowed the lot of you.
+
+      - speaker: aldren
+        text: >-
+          I will be plain, since my letter was not. The beasts out of the Teeth
+          cannot be cut down. Steel does not hold them and I have the graves to
+          prove it.
+
+      - speaker: aldren
+        text: >-
+          Legend says they only fall to adventurers with the creativity to
+          <strong class="text-parchment-100">build</strong> — a real thing, made
+          by hand, that works. That is the weapon. It is why I sent for you and
+          not for soldiers.
+
+      - speaker: aldren
+        text: >-
+          Bring me one and I will pay you in rare and exotic prizes, found
+          nowhere else in these lands. That is the whole of the bargain.
+
+      - speaker: aldren
+        text: So. Before I put you on the roll — who am I talking to?
+
+    # What you can say back. Flavour with one convenience attached: an answer
+    # fills in the field it has just answered, which you can still change in the
+    # panel. The last one is a joke, and he has an answer for it.
+    choices:
+      - say: An adventurer. From a long way east of here.
+        field: user_calling
+        value: Wayfinder
+        reply: >-
+          East. Then you have seen the roads everyone keeps warning me about,
+          and you came anyway. That will do.
+
+      - say: A sword-for-hire. The pay sounded good.
+        field: user_calling
+        value: Bulwark
+        reply: >-
+          Honest, at least. It is good pay — better for finishing a thing than
+          for starting one, mind.
+
+      - say: I forge things. Weapons, mostly.
+        field: user_calling
+        value: Artificer
+        reply: >-
+          A maker. That is precisely and only what I am short of, so you can
+          probably guess why the letter went out.
+
+      - say: "Honestly? I'm unemployed."
+        reply: >-
+          …Splendid. Then your calendar is clear, and I have a very long table
+          to fill.
+
+  # Step two. He has your name by now, so the recap has already played it back
+  # in your own voice before he answers.
+  abilities:
+    background: hall
+    lines:
+      - speaker: aldren
+        text: >-
+          Well met. I am not raising an army — I am taking on <em>one of you</em>,
+          and I would like to know which one.
+
+      - speaker: aldren
+        background: workbench
+        text: >-
+          Four things matter out there. You have
+          <strong class="text-brass-400">{{ pool }} points</strong>; put them
+          where they are true and spend them all.
+
+      - speaker: aldren
+        text: >-
+          Pile them into one thing or spread them thin. Neither is wrong, and
+          none of it decides anything except how you answer for yourself.
+
+  # Step three, before there is a project: what the app wants, said once, by the
+  # only person in a position to say it.
+  quest_brief:
+    background: hall
+    lines:
+      - speaker: aldren
+        background: workbench
+        text: >-
+          Your first time through these gates, I think. Then I will issue you a
+          quest, and a small one: build your first project.
+
+      - speaker: aldren
+        text: >-
+          A tool, a game, a website, a library, a physical thing with code in
+          it. Not big, not original — it has to
+          <strong class="text-parchment-100">work</strong>, and somebody who is
+          not you has to be able to run it.
+
+      # The reason in front of the instruction. "Connect Hackatime" is a chore;
+      # "I cannot pay out on a story" is why.
+      - speaker: aldren
+        background: hours
+        text: >-
+          I cannot reward you without proof, mind, and I will not take your word
+          for the hours. Link the Hackatime projects you build it under and they
+          come across on their own — you never type a number at me. That comes
+          later, with the picture; neither is wanted tonight.
+
+      - speaker: aldren
+        background: reward
+        text: >-
+          A reviewer reads it properly and writes back. Approved work is paid in
+          prizes found nowhere else in these lands; refused work comes back with
+          a reason, and nothing you build for me is wasted.
+
+      # Last, because the thing most likely to stop somebody starting is the
+      # fear that starting is a decision.
+      - speaker: aldren
+        text: >-
+          So — what will you build? Change your mind as often as you please. The
+          idea is yours until you hand it in, and you may rewrite every word of
+          it after.
+
+  # And step three once it has been answered. Naming the thing back is the
+  # point: a reply that would fit any project at all is a receipt.
+  quest_reply:
+    background: hall
+    lines:
+      - speaker: aldren
+        background: workbench
+        text: >-
+          <q class="text-parchment-100">{{ title }}</q> — noted, and on the
+          roll. {{ appraisal }}
+
+      - speaker: aldren
+        background: reward
+        text: >-
+          I look forward to seeing it. Bring it back with a picture of the thing
+          and the hours behind it, and we will talk about what it is worth.
+
+# What has already passed between you, replayed as the opening beats of every
+# later step. Written as speech rather than as a summary table: it is a
+# conversation, and "Kin: Fenborn" is not a thing anybody says out loud.
+beats:
+  character_answered:
+    speaker: you
+    text: "My name is {{ name }}. {{ kin }} born, {{ calling }} by trade."
+
+  abilities_answered:
+    speaker: aldren
+    text: "{{ appraisal }}"
+
+fragments:
+  # His answer to the spread, and deliberately not a number in sight — you just
+  # spent a minute on that form and having it read back at you is a receipt.
+  ability_appraisal:
+    generalist: >-
+      A jack of all trades, then. That will serve you well — the beasts are not
+      all the same shape.
+    leaders: "{{ leaders }}, then. That will serve you well enough out there."
+
+  # His answer to the quest. Same rule: he remarks on what was put on the table,
+  # and the links are the only part of it a man who has not seen the code can
+  # honestly judge.
+  quest_appraisal:
+    demo: >-
+      You have even left me somewhere to go and watch it run, which is more than
+      most bring me on the first night.
+    repo: >-
+      The workings are open, I see. Good — I would rather read them than be told
+      about them.
+    none: Nothing to look at yet, which is the honest answer before a thing exists.

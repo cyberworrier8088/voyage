@@ -1,0 +1,15 @@
+<%# An ordinary page, and it gets what every other page in the app gets: the
+    shared header, which is the only thing that renders an <h1>, and one way
+    back inside the page itself. The rail carries a key to the overworld, but a
+    page whose only exit is the app's own furniture reads as one with no way
+    out of itself. %>
+<%= render Ui::PageHeaderComponent.new(title: title, description: subtitle) do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+          label: "← The Marchlands", href: helpers.overview_path) %>
+  <% end %>
+<% end %>
+
+<%= render Ui::PanelComponent.new do %>
+  <%= content %>
+<% end %>

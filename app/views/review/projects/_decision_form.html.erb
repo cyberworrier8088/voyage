@@ -1,0 +1,67 @@
+<%# The verdict. Two buttons on one form rather than a mode switch: the reviewer
+    fills in what they have to say and then chooses which thing they are doing,
+    and the form needs no JavaScript to know which fields matter. Which fields
+    are required for which button is ReviewDecision's business, and it answers
+    with the errors attached to the field that is missing. %>
+<%= render Ui::PanelComponent.new(title: "Your verdict",
+      subtitle: "Nothing is sent back without a reason, and nothing is approved without a justification.") do %>
+  <%= form_with model: decision, url: review_project_decision_path(project),
+        scope: :review_decision, class: "space-y-5" do |f| %>
+    <% if decision.errors.any? %>
+      <%# Base errors only: everything attached to a field is rendered under
+          that field by FieldComponent, and printing both reads as the form
+          shouting the same complaint twice. %>
+      <% if decision.errors[:base].any? %>
+        <div class="plate plate-warning px-4 py-3">
+          <ul class="space-y-1 text-sm text-ember-300">
+            <% decision.errors[:base].each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    <% end %>
+
+    <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 5,
+          label: "To the participant",
+          hint: "They will read this word for word, on their own submission page. " \
+                "Required either way: it is the reason if you send this back, and the " \
+                "word they get if you approve it.",
+          placeholder: "What you looked at, and what you concluded.") %>
+
+    <%= render Ui::FieldComponent.new(form: f, name: :justification, as: :text_area, rows: 6,
+          label: "Internal justification",
+          hint: "Reviewers and admins only. Required to approve.",
+          placeholder: "Why this deserves the hours claimed.") %>
+
+    <%# Lifted from the Horizons reviewers' guide, in the form rather than in a
+        document nobody opens while they are actually reviewing. %>
+    <details class="surface-sunken px-4 py-3">
+      <summary class="cursor-pointer caps-label text-parchment-500">
+        What a justification should cover
+      </summary>
+      <ul class="mt-3 space-y-1.5 text-xs leading-relaxed text-parchment-300">
+        <li>What was built, and which platforms you confirmed it working on.</li>
+        <li>What evidence you examined: repo, commits, demo, README.</li>
+        <li>Whether the commit history is consistent with the hours claimed.</li>
+        <li>Any hours you would discount, and why.</li>
+        <li>If it is unusually good, what makes it unusually good.</li>
+      </ul>
+      <p class="mt-3 text-xs text-parchment-500">
+        Be thorough above eight hours. A one-line justification on a forty-hour
+        submission is not a justification.
+      </p>
+    </details>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <%# Both buttons submit this same form; the value of the pressed one is the
+          verdict. Send back is the plainer of the two on purpose: approving is
+          the decision that pays out, so it should be the deliberate one. %>
+      <%= render Ui::ButtonComponent.new(:primary, type: :submit, size: :lg, label: "✔ Approve",
+            name: "review_decision[verdict]", value: "approve") %>
+      <%= render Ui::ButtonComponent.new(:danger, type: :submit, size: :lg, label: "✖ Send back",
+            name: "review_decision[verdict]", value: "reject") %>
+      <p class="text-xs text-parchment-500">Either way, this goes into the trail with your name on it.</p>
+    </div>
+  <% end %>
+<% end %>

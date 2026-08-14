@@ -1,0 +1,300 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class ReviewFlowTest < ActionDispatch::IntegrationTest
+  # --- Who gets in ---------------------------------------------------------
+
+  # Enumerated rather than spot-checked, the same way the admin routes are: a
+  # new review action that forgets to inherit Review::BaseController should
+  # fail this.
+  def review_requests(project)
+    [
+      [ :get, review_root_path ],
+      [ :get, review_projects_path ],
+      [ :get, review_project_path(project) ],
+      [ :post, review_project_comments_path(project), { project_event: { body: "Let me in" } } ],
+      [ :post, review_project_decision_path(project),
+        { review_decision: { verdict: "approve", message: "Mine now", justification: "Because" } } ]
+    ]
+  end
+
+  test "every review route 404s for a participant" do
+    project = create_shipped_project
+    sign_in_as create_user
+
+    review_requests(project).each do |verb, path, params|
+      public_send(verb, path, params: params)
+      assert_response :not_found, "#{verb.upcase} #{path} was reachable by a participant"
+    end
+
+    assert project.reload.submitted?
+    assert_equal 1, project.events.count
+  end
+
+  test "every review route bounces a signed-out visitor to the front gate" do
+    project = create_shipped_project
+
+    review_requests(project).each do |verb, path, params|
+      public_send(verb, path, params: params)
+      assert_redirected_to root_path
+    end
+
+    assert project.reload.submitted?
+  end
+
+  # A reviewer is not an admin. This is the whole reason the panel is its own
+  # namespace, so it is worth a test of its own rather than trusting the layout.
+  test "a reviewer still cannot reach the admin panel" do
+    sign_in_as create_reviewer
+
+    get admin_root_path
+    assert_response :not_found
+
+    get admin_users_path
+    assert_response :not_found
+  end
+
+  test "a participant cannot find the review panel at all" do
+    sign_in_as create_user
+
+    # 404 and not 403: a participant should not learn that this exists.
+    get review_root_path
+    assert_response :not_found
+  end
+
+  test "a signed-out visitor is sent to the front gate" do
+    get review_root_path
+    assert_redirected_to root_path
+  end
+
+  test "a reviewer sees the queue" do
+    project = create_shipped_project(title: "Wayward Compass")
+    sign_in_as create_reviewer
+
+    get review_root_path
+    assert_response :success
+    assert_select "a", text: project.title
+  end
+
+  test "an admin sees the same queue" do
+    create_shipped_project(title: "Needle")
+    sign_in_as create_user(admin: true)
+
+    get review_root_path
+    assert_response :success
+    assert_select "a", text: "Needle"
+  end
+
+  test "a draft is not in the panel, and its id cannot be guessed into view" do
+    draft = create_project(title: "Not finished")
+    sign_in_as create_reviewer
+
+    get review_root_path
+    assert_select "a", text: "Not finished", count: 0
+
+    get review_project_path(draft)
+    assert_response :not_found
+  end
+
+  # --- The trail ----------------------------------------------------------
+
+  test "the reviewers' page shows internal notes and the participant's does not" do
+    project = create_shipped_project
+    reviewer = create_reviewer
+    project.comment!(actor: reviewer, body: "Commits look padded to me.", internal: true)
+    project.comment!(actor: reviewer, body: "Could you add a README?", internal: false)
+
+    sign_in_as reviewer
+    get review_project_path(project)
+    assert_response :success
+    assert_match "Commits look padded to me.", response.body
+    assert_match "Could you add a README?", response.body
+
+    delete sign_out_path
+    sign_in_as project.user
+    get project_path(project)
+    assert_response :success
+    assert_no_match "Commits look padded to me.", response.body
+    assert_match "Could you add a README?", response.body
+  end
+
+  test "an internal justification never reaches the participant" do
+    project = create_shipped_project
+    project.approve!(reviewer: create_reviewer, message: "Nicely done.",
+                     justification: "Discounted two hours of setup.")
+
+    sign_in_as project.user
+    get project_path(project)
+    assert_match "Nicely done.", response.body
+    assert_no_match "Discounted two hours of setup.", response.body
+  end
+
+  test "an admin's edit shows up in the trail with their name on it" do
+    project = create_shipped_project
+    admin = create_user(admin: true, name: "Quirrel")
+
+    sign_in_as admin
+    patch admin_project_path(project), params: {
+      project: { repo_url: "https://github.com/hackclub/voyage" }
+    }
+
+    get review_project_path(project)
+    assert_match "Quirrel", response.body
+    assert_match "github.com/hackclub/voyage", response.body
+  end
+
+  # --- Deciding -----------------------------------------------------------
+
+  test "a reviewer can leave an internal note" do
+    project = create_shipped_project
+    sign_in_as create_reviewer
+
+    post review_project_comments_path(project), params: {
+      project_event: { body: "Waiting on the demo link.", internal: "1" }
+    }
+
+    assert_redirected_to review_project_path(project)
+    assert project.events.reload.last.internal?
+  end
+
+  test "a comment can be forwarded to the participant instead" do
+    project = create_shipped_project
+    sign_in_as create_reviewer
+
+    post review_project_comments_path(project), params: {
+      project_event: { body: "Which platforms did you test on?", internal: "0" }
+    }
+
+    assert project.events.reload.last.shared?
+  end
+
+  test "sending a submission back requires a reason" do
+    project = create_shipped_project
+    sign_in_as create_reviewer
+
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "reject", message: "" }
+    }
+
+    assert_response :unprocessable_content
+    assert_match "cannot be blank", response.body
+    assert project.reload.submitted?
+  end
+
+  test "approving requires an internal justification as well as a note" do
+    project = create_shipped_project
+    sign_in_as create_reviewer
+
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "approve", message: "Looks good.", justification: "" }
+    }
+
+    assert_response :unprocessable_content
+    assert_match "internal case for approving", response.body
+    assert project.reload.submitted?
+  end
+
+  test "a full rejection sends it back with the reason attached" do
+    project = create_shipped_project
+    sign_in_as create_reviewer
+
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "reject", message: "The demo link 404s." }
+    }
+
+    assert_redirected_to review_project_path(project)
+    assert project.reload.rejected?
+
+    # And the participant reads it on their own page, unprompted.
+    delete sign_out_path
+    sign_in_as project.user
+    get project_path(project)
+    assert_match "The demo link 404s.", response.body
+    assert_match "Ship it again", response.body
+  end
+
+  test "a full approval closes the submission" do
+    project = create_shipped_project
+    sign_in_as create_reviewer
+
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "approve", message: "Approved.", justification: "Commits check out." }
+    }
+
+    assert project.reload.approved?
+    assert_equal %w[shipped approved justified], project.events.oldest_first.pluck(:kind)
+  end
+
+  test "a reviewer cannot decide their own submission" do
+    reviewer = create_reviewer
+    project = create_shipped_project(user: reviewer)
+    sign_in_as reviewer
+
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "approve", message: "Mine is great.", justification: "By me." }
+    }
+
+    assert_response :unprocessable_content
+    assert_match "cannot review your own submission", response.body
+    assert project.reload.submitted?
+  end
+
+  test "the second reviewer to press a button is told why nothing happened" do
+    project = create_shipped_project
+    project.reject!(reviewer: create_reviewer, reason: "No.")
+    sign_in_as create_reviewer
+
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "approve", message: "Yes.", justification: "Because." }
+    }
+
+    assert_response :unprocessable_content
+    assert_match "Only a submission waiting for review can be decided.", response.body
+    assert project.reload.rejected?
+  end
+
+  # --- The participant's side ---------------------------------------------
+
+  test "a participant ships a draft and it lands in the queue" do
+    project = create_project
+    sign_in_as project.user
+
+    post ship_project_path(project)
+
+    assert_redirected_to project_path(project)
+    assert project.reload.submitted?
+    assert project.events.sole.shipped?
+  end
+
+  test "a participant cannot ship somebody else's draft" do
+    project = create_project
+    sign_in_as create_user
+
+    post ship_project_path(project)
+    assert_response :not_found
+    assert project.reload.draft?
+  end
+
+  test "an approved submission can no longer be edited by its owner" do
+    project = create_shipped_project
+    project.approve!(reviewer: create_reviewer, message: "Done.", justification: "Checked.")
+    sign_in_as project.user
+
+    get edit_project_path(project)
+    assert_redirected_to project_path(project)
+
+    patch project_path(project), params: { project: { title: "Sneaky rename" } }
+    assert_equal "A Thing", project.reload.title
+  end
+
+  test "shipping is refused once the round has closed" do
+    project = create_project
+    Setting.current.update!(submissions_locked: true)
+    sign_in_as project.user
+
+    post ship_project_path(project)
+
+    assert project.reload.draft?
+  end
+end

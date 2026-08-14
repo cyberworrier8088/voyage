@@ -10,7 +10,7 @@ module Ui
   # Input styling lives here and only here, so every text box, date picker and
   # checkbox in the app changes together.
   class FieldComponent < BaseComponent
-    # Square, thick-edged and sunk into the page — a slot you drop something
+    # Square, thick-edged and sunk into the page: a slot you drop something
     # into rather than a rounded web input.
     INPUT_CLASSES = <<~CLASSES.squish
       block w-full border-2 border-night-400/60 bg-night-950/70 px-3 py-2
@@ -41,19 +41,37 @@ module Ui
 
     def label_text = @label || name.to_s.humanize
 
-    def errors = Array(form.object&.errors&.[](name))
+    # A form with nothing behind it (`form_with url:` and a bare scope) has no
+    # errors to report, and its builder's object is `false` rather than nil, so
+    # safe navigation alone does not cover it.
+    def errors
+      return [] unless form.object.respond_to?(:errors)
+
+      Array(form.object.errors[name])
+    end
 
     def errors? = errors.any?
 
-    # Checkboxes need the label beside the box, not above it — different
+    # Checkboxes need the label beside the box, not above it, and different
     # enough in layout to be worth branching in the template.
     def checkbox? = as == :check_box
 
+    # `select` is the one helper whose signature does not fit the pattern: it
+    # takes its choices positionally and splits the rest into two separate
+    # hashes. Pass them as `choices:` and this sorts it out.
+    def select? = as == :select
+
     def input
       options = @input_options.dup
+      choices = options.delete(:choices)
       klass = checkbox? ? CHECKBOX_CLASSES : class_names(INPUT_CLASSES, (ERROR_CLASSES if errors?))
       options[:class] = class_names(klass, options[:class])
       options[:aria] = { invalid: true, describedby: error_id }.merge(options[:aria] || {}) if errors?
+
+      if select?
+        select_options = { include_blank: options.delete(:include_blank) }.compact
+        return form.select(name, choices, select_options, **options)
+      end
 
       form.public_send(as, name, **options)
     end

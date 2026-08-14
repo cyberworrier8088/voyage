@@ -1,0 +1,27 @@
+<%# Adding to the trail without deciding anything. Available whatever state the
+    submission is in, including after a decision: the trail is a conversation
+    between reviewers, and it does not close when a verdict lands.
+
+    The checkbox defaults to internal. Getting this wrong in the safe direction
+    means a colleague misses a note; getting it wrong in the other direction
+    means a participant reads working-out that was never meant for them. %>
+<%= form_with url: review_project_comments_path(project), scope: :project_event,
+      class: "space-y-3" do |f| %>
+  <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 3,
+        label: "Add to the trail",
+        placeholder: "What you found, what you are waiting on, what the next reviewer should know.") %>
+
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
+      <%= f.check_box :internal, checked: true, class: Ui::FieldComponent::CHECKBOX_CLASSES %>
+      <span>
+        Internal
+        <span class="mt-0.5 block text-xs text-parchment-500">
+          Unticked, this is forwarded to the participant and shows on their submission.
+        </span>
+      </span>
+    </label>
+
+    <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Add note") %>
+  </div>
+<% end %>

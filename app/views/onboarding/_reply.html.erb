@@ -1,0 +1,26 @@
+<%# locals: (quest:) %>
+<%# The last step once it has been answered: `quest_reply` names the project
+    back and says what he makes of it, from the same file as everything else.
+    The appraisal is one of three sentences in it — `quest_appraisal` decides
+    which. %>
+<%# `recap: false`: this is the second scene of the same step, and he said his
+    piece about your abilities on the first one. %>
+<%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_reply",
+      roll: false, recap: false,
+      bindings: { title: quest.title, appraisal: quest_appraisal(quest) } } do |scene| %>
+  <% scene.with_prompt do %>
+    <h1 class="mb-3 font-display text-2xl leading-tight text-parchment-100">
+      <%= quest.title %>
+    </h1>
+    <p class="mb-6 text-sm leading-relaxed text-parchment-300">
+      Saved as a draft, and yours to change. The screenshot and the Hackatime
+      projects are waiting on the submission itself — nothing reaches a reviewer
+      until you ship it.
+    </p>
+
+    <%# A POST, because it writes: this is where the way in ends and the rest of
+        the app opens. %>
+    <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Into the keep",
+          href: finish_onboarding_path(step: Onboarding::LAST_STEP), method: :post) %>
+  <% end %>
+<% end %>

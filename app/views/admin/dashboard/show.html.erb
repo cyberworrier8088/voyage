@@ -1,23 +1,23 @@
 <% content_for :title, "Overview" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Admin", title: "The Court",
+      eyebrow: "Admin", title: "Overview",
       description: "Everyone in the hall, everything they have shipped.") %>
 
-<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<div class="reveal-set mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
   <%= render Ui::StatComponent.new(label: "Users", value: @user_count,
         hint: "#{@admin_count} #{'admin'.pluralize(@admin_count)}") %>
   <%= render Ui::StatComponent.new(label: "Submissions", value: @project_count, tone: :arcane) %>
   <%= render Ui::StatComponent.new(label: "Hackatime linked", value: @connected_count,
         hint: "of #{@user_count} users", tone: :verdant) %>
   <%= render Ui::StatComponent.new(label: "Counted hours", value: hours(@counted_seconds),
-        hint: "cached — refresh per submission") %>
+        hint: "cached, refresh per submission") %>
 </div>
 
 <div class="grid gap-6 lg:grid-cols-2">
   <%= render Ui::PanelComponent.new(
         title: "Submission gate",
-        subtitle: submissions_locked? ? "Locked — participants cannot create or edit." : "Open.",
+        subtitle: submissions_locked? ? "Locked. Participants cannot create or edit." : "Open.",
         tone: submissions_locked? ? :warning : :success) do %>
 
     <% if submissions_locked? %>
@@ -31,7 +31,7 @@
       <%= form_with url: lock_admin_settings_path, method: :post, class: "space-y-4" do %>
         <div>
           <%= label_tag :locked_message, "Message shown while locked (optional)",
-                class: "mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-parchment-500" %>
+                class: "mb-1.5 block caps-label text-parchment-500" %>
           <%= text_field_tag :locked_message, nil,
                 placeholder: "The gates are sealed until the next round.",
                 class: Ui::FieldComponent::INPUT_CLASSES %>
@@ -64,14 +64,15 @@
 
 <%= render Ui::PanelComponent.new(
       title: "Patch notes", class: "mt-6",
-      subtitle: "Shown behind the notice bell on the front gate.") do %>
+      subtitle: "Shown behind the ! key in the corner, on every page.") do %>
   <%= form_with model: settings, url: admin_settings_path, method: :patch,
         scope: :setting, class: "space-y-4" do |f| %>
     <%= render Ui::FieldComponent.new(form: f, name: :patch_notes, as: :text_area, rows: 6,
           label: "What changed",
           placeholder: "hey everyone, we just opened the gates for round two…",
-          hint: "Leave blank to hide the bell entirely. Saving new text makes the bell " \
-                "show its dot again for everyone.") %>
+          hint: "Saving new text opens the notice panel once for everyone on their next " \
+                "page load, and puts the dot back on the key. Leave blank and the key " \
+                "stays where it is, saying there is nothing to report.") %>
     <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Publish notes") %>
   <% end %>
 
@@ -89,7 +90,7 @@
   <% end %>
 
   <% if @recent_projects.any? %>
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="reveal-set grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       <% @recent_projects.each do |project| %>
         <%= render ProjectCardComponent.new(project: project, href: admin_project_path(project), show_owner: true) %>
       <% end %>

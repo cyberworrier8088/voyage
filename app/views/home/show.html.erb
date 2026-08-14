@@ -3,42 +3,94 @@
 <%# The front gate is a game's main menu: one screen, a wordmark and one button.
     The glyph keys that used to live in this corner are in the layout now, on
     every page. Everything here except the centre block is decoration and is
-    hidden from assistive tech — the fire is atmosphere, not content. %>
+    hidden from assistive tech: the fire is atmosphere, not content. %>
 <section class="hearth" data-controller="hearth">
   <%# The sky the fire burns against. Straight out of public/ rather than the
-      asset pipeline, which is where it was dropped — so it is referenced by a
+      asset pipeline, which is where it was dropped, so it is referenced by a
       root-relative path and carries no digest. Decoration, so no alt text, and
-      eager rather than lazy: it is the first thing on the page. %>
+      eager rather than lazy: it is the first thing on the page — which is also
+      why it carries `fetchpriority` and a `srcset`. It is `cover` over the
+      whole viewport, so `sizes` is `100vw` and a phone takes the 1200. The
+      intrinsic size is the real 2360x1640 so the box is reserved before the
+      bytes land; the CSS overrides both. %>
   <div class="hearth__scene" aria-hidden="true">
-    <%= image_tag "/hero.jpg", alt: "" %>
+    <%= image_tag Keep.hero_url, alt: "",
+          srcset: Keep.hero_srcset, sizes: "100vw",
+          width: Keep::HERO_WIDTH, height: Keep::HERO_HEIGHT,
+          fetchpriority: "high", decoding: "async" %>
   </div>
   <div class="hearth__dim" aria-hidden="true"></div>
   <div class="hearth__glow" aria-hidden="true"></div>
-  <pre class="hearth__flames" data-hearth-target="canvas" aria-hidden="true"></pre>
+  <%# The scrim comes *before* the flames on purpose: it is the dark bed the fire
+      lies on so the ASCII has something to read against, not a veil over it. %>
   <div class="hearth__scrim" aria-hidden="true"></div>
-  <%# Sparks live above the scrim so they still read once one drifts over the
-      dark middle. Mouse across the fire and they come off it. %>
+  <pre class="hearth__flames" data-hearth-target="canvas" aria-hidden="true"></pre>
+  <%# Sparks sit above everything below them, so one still reads once it drifts
+      up out of the fire. Mouse across the flames and they come off. %>
   <pre class="hearth__sparks" data-hearth-target="sparks" aria-hidden="true"></pre>
 
-  <%# --- Centre ---------------------------------------------------------- %>
-  <div class="relative z-10 px-6 text-center">
-    <h1 class="text-gilded font-display text-7xl leading-[0.95] sm:text-9xl"><%= Keep::NAME %></h1>
+  <%# --- The block ------------------------------------------------------- %>
+  <div class="hearth__panel">
+    <%# The wordmark is artwork, so it is an image rather than set type, but it
+        is still the page's heading: it stays inside the h1 and the alt text
+        carries what the artwork says. Also out of public/, so no digest. %>
+    <h1>
+      <%# 1344px of artwork for a 42rem cap — 2x, and no more. Intrinsic size
+          given so the rules below it do not jump when the artwork lands. %>
+      <%= image_tag Keep::LOGO_URL, alt: "hack club Voyage", class: "hearth__wordmark",
+            width: 1344, height: 576, fetchpriority: "high" %>
+    </h1>
 
-    <%# The reference rules its wordmark off with a long double line. %>
-    <div class="mx-auto mt-4 max-w-lg space-y-1" aria-hidden="true">
-      <div class="rule-fade"></div>
-      <div class="rule-fade"></div>
+    <%# The reference rules its wordmark off with a long double line. It is
+        sized off the wordmark rather than the panel's measure, so both lines
+        stop where the artwork does. %>
+    <div class="hearth__rules" aria-hidden="true">
+      <div></div>
+      <div></div>
     </div>
 
-    <%# One button on the whole screen. That is the point of the page. %>
-    <div class="mt-10">
-      <%= render Ui::ButtonComponent.new(:beacon, size: :lg,
-            label: "☞ Enter with Hack Club ☜",
-            **provider_button_options("hack_club")) %>
-    </div>
+    <%# The motto, set between the rules and the one control. It is the same
+        string as the page title's second half and the footer's, out of
+        `Keep::TAGLINE`, so there is nowhere for two versions of it to drift
+        apart. Not `aria-hidden`: it is the only line of copy on the page. %>
+    <p class="hearth__motto"><%= Keep::TAGLINE %></p>
+
+    <%# One control on the whole screen. That is the point of the page.
+
+        Signed in, it is a door. There is nothing left to ask for, so asking
+        again would be a form that exists to be ignored.
+
+        Signed out, it is the door plus the one question worth asking on the
+        way through, which is where to post the stickers. That address is not
+        stored here: it rides the handshake as `login_hint`, which the OIDC
+        request phase forwards to Hack Club Auth, so whoever lands on the
+        provider finds it already filled in and has one fewer thing to type. %>
+    <% if signed_in? %>
+      <div class="mt-10">
+        <%= render Ui::ButtonComponent.new(:beacon, size: :lg,
+              label: "☞ enter ☜", href: overview_path) %>
+      </div>
+    <% else %>
+      <%= form_with **provider_form_options("hack_club"), class: "mt-9" do |form| %>
+        <%# The label carries the pitch rather than sitting above the box
+            repeating the word "email". Someone reading with a screen reader
+            gets the reason for the question, not just its type. %>
+        <%= form.label :login_hint, "free stickers for getting started ↓",
+              # Not `caps-label`, deliberately: it sits where a field label
+              # sits, but it is a sales line in the site's own lowercase
+              # voice, and small caps would shout it.
+              class: "block text-xs tracking-[var(--tracking-caps)] text-parchment-300" %>
+        <div class="mt-2.5 flex flex-wrap items-center gap-3">
+          <%= form.email_field :login_hint, required: true, autocomplete: "email",
+                placeholder: "you@example.com", class: "hearth__email" %>
+          <%= render Ui::ButtonComponent.new(:beacon, size: :lg, type: :submit,
+                label: "☞ enter ☜") %>
+        </div>
+      <% end %>
+    <% end %>
 
     <% if submissions_locked? %>
-      <p class="mt-7 text-sm text-ember-300"><%= settings.default_locked_message %></p>
+      <p class="mt-7 max-w-md text-sm text-ember-300"><%= settings.default_locked_message %></p>
     <% end %>
   </div>
 
@@ -53,11 +105,12 @@
     down across the top of the map, so the ASCII thins out into it rather than
     ending at a seam. %>
 <section class="marchlands" id="marchlands">
-  <%# Stood up on placehold.co until there is real art. It is a remote URL on
-      purpose — nothing in the repo pretends to be the map, so swapping in the
-      finished piece is a one-line change here. %>
-  <%= image_tag Keep::MAP_PLACEHOLDER_URL, alt: "", aria: { hidden: true },
-        loading: "lazy", class: "marchlands__map" %>
+  <%# Decoration, so no alt text: the letter carries the section's meaning and
+      the map is the table it is dropped on. Lazy, unlike the hero, because it
+      starts a screen below the fold. %>
+  <%= image_tag Keep::MAP_URL, alt: "", aria: { hidden: true },
+        loading: "lazy", decoding: "async", class: "marchlands__map",
+        width: Keep::MAP_WIDTH, height: Keep::MAP_HEIGHT %>
   <div class="marchlands__scrim" aria-hidden="true"></div>
 
   <article class="parchment font-hand">
@@ -70,9 +123,10 @@
     </p>
 
     <p class="mt-4 text-2xl leading-snug">
-      They tell me there are builders beyond the wall — people who make a thing
-      that works and then actually finish it. I have coin, a hall, and a very
-      long table. Bring me what you have made and I will see you paid for it.
+      Legend says these things only fall to adventurers with the creativity to
+      build — people who make a thing that works and then actually finish it.
+      Bring me what you have made and I will pay you in rare and exotic prizes,
+      found nowhere else in these lands.
     </p>
 
     <p class="mt-6 text-2xl">Before the frost, if you can manage it.</p>

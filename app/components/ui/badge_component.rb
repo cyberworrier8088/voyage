@@ -31,7 +31,7 @@ module Ui
       [
         # Square and hard-shadowed, not a pill. One rounded thing left in a set
         # of chamfered plates is what makes the whole set look accidental.
-        # `chip` owns the border width — a `border` utility here would beat it,
+        # `chip` owns the border width, and a `border` utility here would beat it,
         # since utilities outrank the components layer by design.
         "chip inline-flex items-center gap-1.5 px-2.5 py-0.5",
         "text-xs font-medium tracking-wide whitespace-nowrap",

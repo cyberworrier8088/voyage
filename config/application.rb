@@ -8,7 +8,6 @@ Bundler.require(*Rails.groups)
 
 module V2
   class Application < Rails::Application
-    # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
@@ -17,7 +16,7 @@ module V2
     # `omniauth` is excluded because Zeitwerk would camelize the directory to
     # `Omniauth`, while the gem's namespace is `OmniAuth`. The strategy is
     # required explicitly from config/initializers/omniauth.rb instead, which
-    # it has to be anyway — the middleware stack is built before autoloading
+    # it has to be anyway: the middleware stack is built before autoloading
     # is available.
     config.autoload_lib(ignore: %w[assets tasks omniauth])
 

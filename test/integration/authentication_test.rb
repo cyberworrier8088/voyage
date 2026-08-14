@@ -3,11 +3,76 @@
 require "test_helper"
 
 class AuthenticationTest < ActionDispatch::IntegrationTest
+  # Pinned, because getting it wrong takes sign-in down for everybody instead of
+  # degrading anything: Doorkeeper refuses the whole authorization request with
+  # `invalid_scope`. The list was established by probing the token endpoint with
+  # the real client id, against a deliberately bogus scope as the control (see
+  # RESEARCH.md §2). A unit test cannot re-run that probe — the suite has no
+  # network — so this guards the list against being "corrected" back to
+  # something that reads better and does not work.
+  test "we ask Hack Club Auth only for scopes this client is registered for" do
+    assert_equal %i[openid email verification_status], HACK_CLUB_OIDC_SCOPES
+
+    # Both are on the provider's community tier and so are a tick-box away on
+    # the developer app — but *this* client is not registered for them yet, and
+    # each one takes the whole authorization request down with it until it is.
+    # Registration first, then this list.
+    [ :profile, :slack_id ].each do |unregistered|
+      assert_not_includes HACK_CLUB_OIDC_SCOPES, unregistered,
+                          "#{unregistered} is not registered for this client and takes sign-in down with it"
+    end
+
+    # Registered, and still not asked for: no OIDC claim binds to `scope: :name`,
+    # so it only adds "See your name" to the consent screen and returns nothing.
+    assert_not_includes HACK_CLUB_OIDC_SCOPES, :name
+
+    # Accepted, and still not ours to ask for when nothing in the app reads them.
+    [ :phone, :birthdate, :address ].each do |unused|
+      assert_not_includes HACK_CLUB_OIDC_SCOPES, unused
+    end
+  end
+
+  # The consequence of the above, written down where it will be noticed. The
+  # provider binds the `name` claim to the `profile` scope
+  # (`hackclub/auth`, `config/initializers/doorkeeper_openid_connect.rb`); no
+  # claim is bound to `name`, which is a REST API scope. So this client asks for
+  # a scope that cannot produce a claim and every account arrives nameless.
+  #
+  # Registering `profile` and setting `HACKCLUB_SCOPES` fixes it without a code
+  # change, and this test is what should fail when that happens.
+  #
+  # `email` was the same problem and has been fixed that way already: it is its
+  # own scope, it was ticked on 12 Aug 2026, and addresses arrive now. `profile`
+  # is the one still outstanding, and it is what carries the name.
+  test "no scope we ask for actually carries a name claim" do
+    assert_not_includes HACK_CLUB_OIDC_SCOPES, :profile,
+                        "profile is the only scope that carries `name`; if it has been " \
+                        "registered, set HACKCLUB_SCOPES and update this test"
+
+    assert_includes HACK_CLUB_OIDC_SCOPES, :email,
+                    "email is registered and carries the only email claim — and " \
+                    "BOOTSTRAP_ADMIN_EMAILS has nothing to match without it"
+  end
+
+  # Until a name claim arrives, the character a participant builds on the way in
+  # is the only name we have for them — so it has to win.
+  test "display name prefers the character over the empty provider claims" do
+    user = create_user(name: nil, email: nil, character_name: "Bramwyn")
+
+    assert_equal "Bramwyn", user.display_name
+
+    nameless = create_user(name: nil, email: nil, hca_id: "ident!nameless")
+
+    assert_equal "ident!nameless", nameless.display_name
+  end
+
   test "the home page is public and offers a sign-in" do
     get root_path
 
     assert_response :success
-    assert_select "h1", text: /#{Keep::NAME}/
+    # The heading is the Voyage wordmark artwork, so the page's accessible name
+    # comes from the image's alt text rather than from set type.
+    assert_select "h1 img[alt=?]", "hack club Voyage"
   end
 
   test "the front gate carries the hearth and exactly one call to action" do
@@ -18,9 +83,24 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     # The sparks layer is a separate element on purpose; without it the
     # controller throws on the first frame the pointer emits anything.
     assert_select "pre[data-hearth-target=?]", "sparks"
-    # The single button is the whole point of the page — a second one landing
+    # The single control is the whole point of the page. A second one landing
     # here is a design regression, not just an extra link.
     assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 1
+  end
+
+  # The email is not stored anywhere. Its whole job is to reach the provider as
+  # `login_hint`, which omniauth_openid_connect reads straight off the request
+  # params and puts on the authorize URL, so Hack Club Auth opens with the
+  # address already filled in. Rename the field and that silently stops
+  # happening: the handshake still works, it just asks for the email twice.
+  test "the gate collects an email and hands it to the provider as a login hint" do
+    get root_path
+
+    assert_select "form[action=?][data-turbo=?]",
+                  auth_request_path(provider: "hack_club"), "false" do
+      assert_select "input[type=email][name=?][required]", "login_hint"
+    end
+    assert_select "label[for=?]", "login_hint", text: /free stickers/
   end
 
   # The failure this guards against is invisible: with Turbo left on, the
@@ -40,7 +120,9 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   end
 
   # The keys are furniture a visitor meets on the way in, so they have to still
-  # be in the same corner once that visitor is signed in.
+  # be in the same corner once that visitor is signed in. These three carry no
+  # caption — that is the trade for standing in a row rather than a column — so
+  # the name is an `aria-label`, and it is the only name they have.
   test "the glyph keys follow the visitor onto every signed-in page" do
     sign_in_as(create_user)
     get projects_path
@@ -48,6 +130,53 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select ".menu-bar button[aria-label=?]", "How it works"
     assert_select ".menu-bar button[aria-label=?]", "Settings"
     assert_select ".menu-bar div[role=dialog][aria-label=?]", "Settings"
+  end
+
+  # Every flourish in the app can be switched off from one panel, and every one
+  # of them arrives switched on. The checkbox is what a visitor sees before any
+  # JavaScript runs, so `checked` in the markup is the default — a panel that
+  # rendered them unticked and relied on the controller to tick them would show
+  # three lies for a frame.
+  test "each flourish has a switch, and all of them start on" do
+    sign_in_as(create_user)
+    get projects_path
+
+    Ui::RailComponent::SWITCHES.each do |key, label, _|
+      # `message:` and not a trailing string: assert_select reads a bare String
+      # after the substitutions as the text the element must have, so a helpful
+      # failure message becomes a second assertion that always fails.
+      assert_select "input[type=checkbox][name=?][checked=checked][data-menu-setting-param=?]",
+                    key, key, message: "no switch for #{label.inspect}"
+    end
+  end
+
+  # The curtain is scenery over a navigation, and a screen reader hearing about
+  # the journey as well as the destination hears about it twice.
+  test "the curtain is on every page, and says nothing to anyone reading aloud" do
+    sign_in_as(create_user)
+    get projects_path
+
+    assert_select ".curtain[data-controller=curtain][aria-hidden=true]" do
+      assert_select ".curtain__errand"
+    end
+  end
+
+  # The reset key wipes the database. It belongs to a developer looking at a
+  # local copy and nobody else, so its absence everywhere else is the thing
+  # worth pinning: the route is not drawn outside development, and a settings
+  # panel that offered the button would raise on the missing path helper rather
+  # than render a dead one.
+  test "the reset key is nowhere to be found outside development" do
+    assert_not Rails.application.routes.url_helpers.respond_to?(:dev_reset_path),
+               "the reset route is drawn in #{Rails.env}"
+
+    sign_in_as(create_user)
+    get projects_path
+
+    assert_select "div[role=dialog][aria-label=?]", "Settings" do
+      assert_select "form", count: 0
+      assert_select "*", text: /Reset the database/, count: 0
+    end
   end
 
   test "a flash renders as a dismissable notification rather than inline" do
@@ -66,9 +195,9 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     # A game menu has one button and no sales copy. The three steps moved
     # behind the ? key; nothing on the page restates them.
-    assert_select "section.hearth h1", text: Keep::NAME
-    assert_select "button[aria-label=?]", "Settings"
-    assert_select "button[aria-label=?]", "How it works"
+    assert_select "section.hearth h1 img.hearth__wordmark"
+    assert_select ".menu-bar button[aria-label=?]", "Settings"
+    assert_select ".menu-bar button[aria-label=?]", "How it works"
     assert_select "div[role=dialog][aria-label=?]", "How it works"
   end
 
@@ -78,8 +207,52 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   test "the front gate is painted on the hero art behind a dimmer" do
     get root_path
 
-    assert_select "section.hearth .hearth__scene img[src=?]", "/hero.jpg"
+    # The largest thing on the largest page, so its delivery is asserted rather
+    # than assumed: a `srcset` so a phone does not fetch the desktop crop, and
+    # an intrinsic size so the fire is not drawn over a box that then resizes.
+    assert_select "section.hearth .hearth__scene img[src=?][srcset][width][height]",
+                  Keep.hero_url
     assert_select "section.hearth .hearth__dim"
+  end
+
+  # Every image on the front gate is served from this origin and in a format the
+  # browser gate already guarantees. `allow_browser versions: :modern` is
+  # defined by Rails as the browsers that support WebP, so a WebP with no
+  # fallback is not a bet — anything that could not decode one was turned away
+  # with a 406 before this page rendered.
+  test "the front gate's art is local, and none of it is a legacy format" do
+    get root_path
+
+    assert_select "img" do |images|
+      assert_predicate images, :any?
+      images.each do |img|
+        src = img["src"]
+
+        assert_match(/\A\//, src, "#{src} is not served from this origin")
+        assert_no_match(/\.(jpe?g|png)\z/i, src, "#{src} is a legacy raster format")
+      end
+    end
+  end
+
+  # The stylesheet used to open with an `@import` at fonts.googleapis.com, which
+  # broke the project's own "no external asset hosts" rule and put a third-party
+  # request in front of a page used by minors. The faces are in
+  # app/assets/fonts/ now, and this is what stops the next one creeping back.
+  test "no page reaches out to another host for an asset" do
+    get root_path
+
+    assert_select "link[href^=?]", "http", count: 0
+    assert_select "script[src^=?]", "http", count: 0
+
+    # Both spellings. Tailwind rewrites `@import url("…")` in the source to a
+    # bare `@import "…"` in the build, so a check for only the `url()` form
+    # passes against a stylesheet that is still reaching out to Google — which
+    # is exactly what it did until this line was written the other way round.
+    # The license banner is the one external URL allowed, and it is a comment.
+    css = Rails.application.assets.load_path.find("tailwind.css").content.gsub(%r{/\*.*?\*/}m, "")
+
+    assert_no_match %r{@import\s+(url\()?["']?https?://}, css
+    assert_no_match %r{url\(["']?https?://}, css
   end
 
   test "the front gate scrolls down into the marchlands" do
@@ -89,34 +262,102 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "section#marchlands article.parchment", text: /beasts came down/
   end
 
-  test "the notice bell only exists once there are patch notes" do
+  test "the notice key is always in the corner, and says so when there is nothing" do
     get root_path
 
-    assert_select "button[aria-label=?]", "Patch notes", count: 0
+    assert_select ".menu-bar button[aria-label=?]", "Patch notes"
+    assert_select "div[role=dialog][aria-label=?]", "Patch notes", text: /Nothing to report/
+    # No stamp, so nothing for the browser to compare against: no dot, and the
+    # panel does not open itself.
+    assert_select ".rail-root[data-menu-notes-stamp-value=?]", ""
 
     Setting.current.update!(patch_notes: "The gates open Friday.")
     get root_path
 
-    assert_select "button[aria-label=?]", "Patch notes"
-    assert_select "div[role=dialog][aria-label=?]", "Patch notes"
-    assert_select ".menu-bar[data-menu-notes-stamp-value=?]",
+    assert_select "div[role=dialog][aria-label=?]", "Patch notes", text: /gates open Friday/
+    assert_select ".rail-root[data-menu-notes-stamp-value=?]",
                   Setting.current.patch_notes_published_at.to_i.to_s
   end
 
-  test "the home page has no sidebar" do
+  # Signed out there is nowhere to go, so the rail is not drawn at all — and
+  # the lane the body reserves for it goes with it, because `body:has(.rail)`
+  # is what reserves it. A gate that runs edge to edge cannot have an empty
+  # 5rem strip down one side of it. What stays is the corner: the app can still
+  # explain itself to somebody who has not signed in.
+  test "the front gate has no rail, and the corner regardless" do
     get root_path
 
-    assert_select "aside", count: 0
+    assert_select ".rail", count: 0
+    assert_select ".menu-bar button", count: 3
   end
 
-  test "every signed-in page does have the sidebar" do
+  # And once there is somewhere to go, the rail carries it. No drawer, no
+  # breakpoint, no second rendering behind a ☰: it is `fixed` and the body
+  # reserves its lane, so what a phone gets is what a desk gets with smaller
+  # captions. That is the whole reason the signpost is gone.
+  test "every signed-in page carries the destinations in the same rail" do
     sign_in_as(create_user)
     get projects_path
 
-    assert_select "aside nav[aria-label=?]", "Main"
+    assert_select ".rail nav[aria-label=?]", "Main" do
+      assert_select "a .rail__name", text: "Submissions"
+      assert_select "a .rail__name", text: "Inventory"
+    end
+    # The way back to the overworld at the head of the rail, and the account in
+    # the opposite corner, which is where signing out lives now that there is
+    # no sidebar to hold it.
+    assert_select ".rail a[href=?]", overview_path
+    assert_select ".account form[action=?] input[name=_method][value=?]", sign_out_path, "delete"
   end
 
-  test "signing in creates a user and lands on their submissions" do
+  # A room you are in because of what your account is does not belong in the
+  # same run of keys as the ones everybody has. The rule across the column says
+  # so to whoever can see it; the second landmark, with its own name, is what
+  # says it to whoever cannot. Asserted as two named navs rather than as the
+  # presence of a decorative div, because the div is the half that does not
+  # matter.
+  test "the rail keeps the role-locked destinations behind a line of their own" do
+    sign_in_as(create_user(role: :admin))
+    get projects_path
+
+    assert_select ".rail nav[aria-label=?]", "Main" do
+      assert_select "a[href=?]", projects_path
+      assert_select "a[href=?]", admin_root_path, count: 0
+    end
+    assert_select ".rail nav[aria-label=?]", "Staff" do
+      assert_select "a[href=?]", admin_root_path
+      assert_select "a[href=?]", review_root_path
+    end
+  end
+
+  # And a participant has nothing on the far side of it, so there is no line
+  # and no second landmark — an empty group with a rule over it would be the
+  # app pointing at a door it will not name.
+  test "a participant's rail is one group with no line in it" do
+    sign_in_as(create_user)
+    get projects_path
+
+    assert_select ".rail nav[aria-label=?]", "Main"
+    assert_select ".rail nav[aria-label=?]", "Staff", count: 0
+    assert_select ".rail .rail__rule", count: 1
+  end
+
+  # The onboarding flow opts out of the destinations — they all point at rooms
+  # you cannot use until it is finished — so it has no rail either. Settings
+  # and the way out are not part of the flow and should not be hostage to it,
+  # and neither of those was ever in the rail.
+  test "the way in drops the rail but keeps the corners" do
+    sign_in_as(create_user(onboarding_step: 0))
+    get onboarding_path(Onboarding::FIRST_STEP)
+
+    assert_select ".rail", count: 0
+    assert_select ".menu-bar button[aria-label=?]", "Settings"
+    assert_select ".account form[action=?]", sign_out_path
+  end
+
+  # A brand new account has nothing to show on a submissions list, so it lands
+  # in the way in rather than on an empty page with no obvious next move.
+  test "signing in creates a user and starts them on the way in" do
     OmniAuth.config.mock_auth[:hack_club] = hack_club_auth_hash(
       uid: "ident!newcomer", email: "new@example.com", name: "Newcomer", slack_id: "U9"
     )
@@ -125,14 +366,41 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
       get "/auth/hack_club/callback"
     end
 
-    assert_redirected_to projects_path
+    assert_redirected_to onboarding_path(step: "character")
     user = User.find_by(hca_id: "ident!newcomer")
 
     assert_equal "U9", user.slack_id
+    assert_not user.onboarded?
 
     follow_redirect!
 
     assert_response :success
+  end
+
+  # The overworld, not the submissions list. Coming back to a game puts you on
+  # the map; the filing cabinet is somewhere you walk to from there.
+  test "signing in an established participant lands on the overview" do
+    user = create_user(hca_id: "ident!established")
+    OmniAuth.config.mock_auth[:hack_club] = hack_club_auth_hash(uid: user.hca_id)
+
+    get "/auth/hack_club/callback"
+
+    assert_redirected_to overview_path
+  end
+
+  # `sign_in` rotates the session id, which used to take `return_to` with it,
+  # so a visitor bounced off a deep link was always dropped on their
+  # submissions instead of the page they had asked for.
+  test "a visitor bounced off a deep link is returned to it after signing in" do
+    user = create_user
+    get new_project_path
+
+    assert_redirected_to root_path
+
+    OmniAuth.config.mock_auth[:hack_club] = hack_club_auth_hash(uid: user.hca_id)
+    get "/auth/hack_club/callback"
+
+    assert_redirected_to new_project_path
   end
 
   test "signing in a second time re-finds the existing user" do
@@ -181,11 +449,36 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
-  test "a signed-in visitor is sent from the home page to their submissions" do
+  # Two screens, two addresses, and the gate stays the gate for everybody. What
+  # a session changes is the one control on it: no point asking for an email
+  # from somebody who is already in, so the form becomes a door onto `/home`.
+  test "the gate's one control becomes a door once you are signed in" do
     sign_in_as(create_user)
     get root_path
 
-    assert_redirected_to projects_path
+    assert_response :success
+    assert_select "section.hearth"
+    assert_select "a[href=?]", overview_path, text: /enter/
+    # And no sign-in form put in front of somebody who has already signed in.
+    assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 0
+    assert_select "input[name=?]", "login_hint", count: 0
+  end
+
+  # The overworld used to own a rail of its own, down the right-hand edge of
+  # the map, holding the three things you are carrying, and a dialog it opened
+  # them into. Both are gone: the rail is the layout's, on the left with
+  # everything else, and the three are pages you navigate to. What is left is
+  # the map and the greeting, which is all this page ever actually was.
+  test "the overworld no longer carries furniture of its own" do
+    sign_in_as(create_user)
+    get overview_path
+
+    assert_select ".overview .rail", count: 0
+    assert_select ".overview [data-controller~=menu]", count: 0
+    assert_select "dialog", count: 0
+    # But the keys it used to hold are still one press away, from here and
+    # from everywhere else.
+    assert_select ".rail a[href=?]", inventory_path
   end
 
   test "connecting Hackatime stores the token against the signed-in user" do

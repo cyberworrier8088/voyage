@@ -13,26 +13,15 @@
     <% end %>
   <% end %>
 
+  <%# The same four fields the way in asks for, and the same partial: a
+      participant's first submission and their tenth describe the work through
+      one piece of markup. %>
   <%= render Ui::PanelComponent.new(title: "The work") do %>
-    <div class="space-y-5">
-      <%= render Ui::FieldComponent.new(form: f, name: :title,
-            placeholder: "What did you build?", maxlength: 120) %>
-
-      <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6,
-            placeholder: "What is it, how does it work, what was hard about it?",
-            hint: "Reviewers read this first.") %>
-
-      <div class="grid gap-5 sm:grid-cols-2">
-        <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository URL",
-              placeholder: "https://github.com/you/thing") %>
-        <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo URL",
-              placeholder: "https://your-thing.example") %>
-      </div>
-    </div>
+    <%= render "projects/work_fields", f: f %>
   <% end %>
 
   <%= render Ui::PanelComponent.new(title: "Screenshot",
-        subtitle: "One image — PNG, JPEG, GIF, WebP or AVIF, up to 10MB.") do %>
+        subtitle: "One image: PNG, JPEG, GIF, WebP or AVIF, up to 10MB.") do %>
     <%# `persisted?` and not just `attached?`: after a failed create the upload
         is attached in memory but has no blob record yet, and asking such an
         attachment for a URL raises. %>
@@ -67,9 +56,26 @@
 
     <% if project.persisted? %>
       <div class="ml-auto">
-        <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: project_path(project), method: :delete,
-              form: { data: { turbo_confirm: "Withdraw this submission for good?" } }, label: "Withdraw") %>
+        <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Withdraw",
+              form_id: "withdraw_project") %>
       </div>
     <% end %>
   </div>
+<% end %>
+
+<%# Both of these are separate POSTs that belong to buttons sitting in the
+    middle of the form above, and a form cannot contain another form: the
+    parser closes the outer one at the inner `</form>` and everything after it,
+    the Submit button included, stops belonging to any form at all. That is not
+    a theoretical tidiness point — it is why nobody without Hackatime already
+    connected could submit anything. So the forms live out here and their
+    buttons point at them by id. %>
+<% unless current_user.hackatime_connected? %>
+  <%= form_with(**provider_form_options("hackatime"),
+                id: HackatimePickerComponent::CONNECT_FORM_ID) { } %>
+<% end %>
+
+<% if project.persisted? %>
+  <%= form_with(url: project_path(project), method: :delete, id: "withdraw_project",
+                data: { turbo_confirm: "Withdraw this submission for good?" }) { } %>
 <% end %>

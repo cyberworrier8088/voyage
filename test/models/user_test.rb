@@ -62,7 +62,7 @@ class UserTest < ActiveSupport::TestCase
 
     # Demoted later, then signs in again: stays demoted.
     user = User.find_by(hca_id: "ident!abc")
-    user.update!(admin: false)
+    user.update!(role: :participant)
 
     with_bootstrap_admins("maker@example.com") do
       assert_not User.from_omniauth(auth_hash).admin?
@@ -72,6 +72,49 @@ class UserTest < ActiveSupport::TestCase
   test "bootstrap matching ignores case and surrounding whitespace" do
     with_bootstrap_admins(" MAKER@example.com , other@example.com ") do
       assert User.from_omniauth(auth_hash).admin?
+    end
+  end
+
+  # The path that has to work when the provider sends no email, which for this
+  # app is the normal case rather than the unlucky one: there is no `email`
+  # scope to be had, so `sub` is the only identifier guaranteed to arrive.
+  test "promotes a bootstrap admin by hca_id when no email arrives" do
+    with_env("BOOTSTRAP_ADMIN_HCA_IDS", "ident!abc") do
+      user = User.from_omniauth(auth_hash(email: nil))
+
+      assert user.super_admin?
+      assert_nil user.email
+    end
+  end
+
+  test "hca_id bootstrap matching ignores case and surrounding whitespace" do
+    with_env("BOOTSTRAP_ADMIN_HCA_IDS", " IDENT!ABC , ident!other ") do
+      assert User.from_omniauth(auth_hash(email: nil)).super_admin?
+    end
+  end
+
+  test "an account not on either list is nobody special" do
+    with_env("BOOTSTRAP_ADMIN_HCA_IDS", "ident!somebody-else") do
+      with_bootstrap_admins("somebody-else@example.com") do
+        assert User.from_omniauth(auth_hash).role_participant?
+      end
+    end
+  end
+
+  # The trap worth a test of its own. The front gate takes an email in a box and
+  # sends it to the provider as `login_hint`; it is unverified text a stranger
+  # typed. If it ever reached the bootstrap list, anyone who could guess an
+  # admin's address could type their way to super admin. It must be the
+  # provider's claim or nothing.
+  test "only the provider's own email can put an account on the bootstrap list" do
+    with_bootstrap_admins("annabel@hackclub.com") do
+      # Whatever was typed into the front gate's box reaches the provider as
+      # `login_hint` and never appears in the payload that comes back, so the
+      # only email in play here is the one the provider issued.
+      impostor = User.from_omniauth(auth_hash(uid: "ident!impostor", email: "stranger@example.com"))
+
+      assert impostor.role_participant?
+      assert_not impostor.admin?
     end
   end
 
@@ -120,11 +163,13 @@ class UserTest < ActiveSupport::TestCase
 
   private
 
-  def with_bootstrap_admins(value)
-    previous = ENV["BOOTSTRAP_ADMIN_EMAILS"]
-    ENV["BOOTSTRAP_ADMIN_EMAILS"] = value
+  def with_bootstrap_admins(value, &block) = with_env("BOOTSTRAP_ADMIN_EMAILS", value, &block)
+
+  def with_env(name, value)
+    previous = ENV[name]
+    ENV[name] = value
     yield
   ensure
-    ENV["BOOTSTRAP_ADMIN_EMAILS"] = previous
+    ENV[name] = previous
   end
 end

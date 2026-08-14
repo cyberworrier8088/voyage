@@ -21,7 +21,7 @@ module Ui
       def call
         tag.div(class: "flex flex-wrap items-baseline justify-between gap-2 py-2.5") do
           safe_join([
-            tag.dt(@label, class: "text-xs font-semibold uppercase tracking-[0.14em] text-parchment-500"),
+            tag.dt(@label, class: "caps-label text-parchment-500"),
             tag.dd(displayed_value, class: value_classes)
           ])
         end

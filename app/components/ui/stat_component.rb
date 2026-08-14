@@ -12,10 +12,14 @@ module Ui
     end
 
     def call
-      tag.div(**merge_attrs("plate rivets px-5 py-4", @options)) do
+      tag.div(**merge_attrs("plate rivets reveal px-5 py-4", @options)) do
         safe_join([
-          tag.p(@label, class: "text-xs font-semibold uppercase tracking-[0.16em] text-parchment-500"),
-          tag.p(@value, class: "mt-2 font-display text-3xl leading-none #{value_color}"),
+          tag.p(@label, class: "caps-label text-parchment-500"),
+          # The number runs up to itself. `tally` is the tabular figures that
+          # keep it from shuffling about while it climbs; the controller is the
+          # climb, and it renders the server's own string either way.
+          tag.p(@value, class: "tally mt-2 font-display text-3xl leading-none #{value_color}",
+                        data: { controller: "tally" }),
           (tag.p(@hint, class: "mt-1.5 text-xs text-parchment-500") if @hint.present?)
         ].compact)
       end

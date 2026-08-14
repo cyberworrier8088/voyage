@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Placeholder portrait: nobody yet">
+  <!-- Whoever is answering, before they have picked a face. Deliberately
+       emptier than the six choices: it is a gap in the conversation, not an
+       option. -->
+  <rect width="96" height="96" fill="#22262d"/>
+  <circle cx="48" cy="36" r="17" fill="none" stroke="#8a8f98" stroke-opacity=".5" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M16 96c0-19 14-32 32-32s32 13 32 32z" fill="none" stroke="#8a8f98" stroke-opacity=".5" stroke-width="2" stroke-dasharray="5 4"/>
+  <rect x="4" y="4" width="88" height="88" fill="none" stroke="#8a8f98" stroke-opacity=".35" stroke-width="2"/>
+  <text x="48" y="90" font-family="serif" font-size="9" fill="#8a8f98" fill-opacity=".8" text-anchor="middle">you</text>
+</svg>

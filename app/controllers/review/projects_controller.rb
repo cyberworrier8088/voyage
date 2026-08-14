@@ -1,0 +1,35 @@
+# frozen_string_literal: true
+
+module Review
+  class ProjectsController < BaseController
+    before_action :set_project, only: :show
+
+    # Three lists rather than one filtered table: what is waiting, what has been
+    # sent back and not yet reshipped, and what is done. A reviewer opening this
+    # page is nearly always here for the first one, so it comes first and the
+    # others are the record.
+    def index
+      @queue = scope.awaiting_review
+      @returned = scope.rejected.order(updated_at: :desc)
+      @approved = scope.approved.order(updated_at: :desc).limit(50)
+    end
+
+    def show
+      @decision = ReviewDecision.new(project: @project, reviewer: current_user)
+      # The whole trail, internal entries included. This is the reviewers' room.
+      @events = @project.events.includes(:actor)
+    end
+
+    private
+
+    # Drafts are nobody's business but their owner's: a submission enters this
+    # panel when it is handed in, not when it is started. `show` is scoped the
+    # same way, so a draft's id cannot be guessed into view.
+    def scope
+      Project.where.not(status: :draft)
+             .includes(:user, :hackatime_links, screenshot_attachment: :blob)
+    end
+
+    def set_project = @project = scope.find(params[:id])
+  end
+end

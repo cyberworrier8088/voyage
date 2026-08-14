@@ -3,7 +3,7 @@ class CreateHackatimeLinks < ActiveRecord::Migration[8.1]
     create_table :hackatime_links do |t|
       t.references :project, null: false, foreign_key: true
 
-      # Hackatime identifies projects by name, not by a numeric id — the
+      # Hackatime identifies projects by name, not by a numeric id, so the
       # projects endpoint returns names. Store the name we were given.
       t.string :hackatime_project_name, null: false
 

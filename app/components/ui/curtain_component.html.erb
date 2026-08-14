@@ -1,0 +1,16 @@
+<%# `aria-hidden`: the curtain is scenery over a navigation the browser already
+    announces, and narrating it too would tell the journey twice. %>
+<div class="curtain" data-controller="curtain" aria-hidden="true">
+  <%# Two halves meeting in the middle. A wipe has an edge you can see; a fade
+      is what you settle for when you cannot afford one. %>
+  <div class="curtain__half curtain__half--top"></div>
+  <div class="curtain__half curtain__half--bottom"></div>
+
+  <%# Shown only once the wait has earned it: a sigil flashing up for 80ms on a
+      fast page is noise, not polish. The controller decides when. %>
+  <div class="curtain__card">
+    <%= image_tag Keep::LOGO_URL, alt: "", aria: { hidden: true }, class: "curtain__sigil" %>
+    <p class="curtain__errand"><%= errand %></p>
+    <div class="curtain__bar"><span></span></div>
+  </div>
+</div>

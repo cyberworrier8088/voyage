@@ -1,8 +1,18 @@
 # frozen_string_literal: true
 
 # Connecting Hackatime is a second, optional OAuth handshake layered on top of
-# an existing Hack Club Auth session — it never creates or identifies a user.
+# an existing Hack Club Auth session. It never creates or identifies a user.
 class HackatimeConnectionsController < ApplicationController
+  # The submission form offers this handshake, and that form is the last step of
+  # onboarding, so the callback has to be able to land mid-flow. Without the
+  # exemption `require_onboarding!` would bounce the callback before the token
+  # was ever stored, and connecting would silently do nothing.
+  #
+  # These actions still redirect to `projects_path` afterwards; for someone
+  # mid-flow that is bounced straight back to the step they were on, which is
+  # where they wanted to be.
+  def onboarding_exempt? = true
+
   def create
     auth = request.env["omniauth.auth"]
     return redirect_to(projects_path, alert: "Could not connect Hackatime.") if auth.blank?

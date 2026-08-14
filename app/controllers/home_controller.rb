@@ -1,20 +1,33 @@
 # frozen_string_literal: true
 
-# The front gate. Signed-out visitors get the pitch and a sign-in button;
-# signed-in ones are sent straight to their submissions.
+# The two screens at the front of the app, one address each.
+#
+# `show` is the front gate at `/`: a game's main menu, one wordmark and one
+# button, with the email question on the way through.
+#
+# `overview` is the overworld at `/home` — the map, and a rail of keys onto the
+# things you are carrying. It is where a save file lands.
 class HomeController < ApplicationController
   skip_before_action :require_authentication!, only: :show
 
+  # The gate is the same screen either way. A session does not get bounced off
+  # it: the letter and the fire are the program's pitch, and somebody already
+  # signed in is allowed to come back and look at them. All that changes is the
+  # one control — the sign-in form becomes a door onto the overworld.
   def show
-    redirect_to projects_path if signed_in?
+  end
+
+  def overview
   end
 
   private
 
-  # The front gate is a full-bleed landing page. Its only destination is the
-  # sign-in button in the hero, so a signpost here would point at nothing.
-  def sidebar? = false
+  def gate? = action_name == "show"
 
-  # The hearth runs edge to edge and sets its own height.
+  # Both of them run edge to edge and set their own height.
   def full_bleed? = true
+
+  # The overview fills the window by design, so anything after it is a
+  # scrollbar rather than a footer. The gate keeps its colophon.
+  def footer? = gate?
 end
