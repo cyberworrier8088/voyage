@@ -16,8 +16,11 @@
     <%# The public page, said out loud on the way in rather than left to be
         found later. Default-on is only honest if the box is ticked in front of
         somebody and they can untick it here, before there is anything to read.
-        The address is not shown because it does not exist yet: it is chosen
-        the moment this button is pressed. %>
+
+        Worded exactly as it is at /profile and on the profile page, because
+        three spellings of one switch is three switches as far as anybody
+        reading is concerned. The one line under it is where to find it again,
+        and nothing else: what the page holds is visible on the page. %>
     <%= form_with url: finish_onboarding_path(step: Onboarding::LAST_STEP), method: :post,
           class: "space-y-4" do %>
       <div class="plate plate-sunken px-4 py-3">
@@ -26,12 +29,9 @@
           <%= check_box_tag :profile_public, "1", true,
                 class: Ui::FieldComponent::CHECKBOX_CLASSES %>
           <span>
-            Give me a page anybody can read
+            Make my profile publicly visible
             <span class="mt-1 block text-xs leading-relaxed text-parchment-500">
-              At /u/ and a name of your choosing: your character, your
-              abilities, your badges and the work that gets approved. Never your
-              name, your email or where you are. You can turn it off, or change
-              the name, from your account at any time.
+              Change this any time under Your page, in settings.
             </span>
           </span>
         </label>
