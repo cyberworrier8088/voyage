@@ -16,7 +16,7 @@ require "test_helper"
 # reachable from anywhere; the assertions live here because this is still the
 # screen they belong to.
 class OverviewTest < ActionDispatch::IntegrationTest
-  DESTINATIONS = %w[Inventory Skills Leaderboard].freeze
+  DESTINATIONS = %w[Inventory Skills Standings].freeze
 
   setup do
     @user = create_user(name: "Cornifer")

@@ -22,7 +22,7 @@ module ApplicationHelper
               active: controller_name == "inventory"),
       Key.new(label: "Skills", glyph: "✦", href: skills_path,
               active: controller_name == "skills"),
-      Key.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
+      Key.new(label: "Standings", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
               active: controller_name == "leaderboard")
     ]
     # Below the rule: rooms you are only in because of what your account is.

@@ -97,6 +97,12 @@
         <% list.with_row(label: "Verification", value: @project.user.verification_status) %>
         <% list.with_row(label: "Counting from", value: short_date(@project.user.counting_start_on)) %>
       <% end %>
+
+      <%# How far along they are, for tone. Beside the verdict controls rather
+          than above the work: the submission is what is being judged, and a
+          standing readout over the top of it invites judging the person. %>
+      <div class="rule-fade my-4"></div>
+      <%= render ParticipantStandingComponent.new(user: @project.user) %>
     <% end %>
 
     <%= render Ui::PanelComponent.new(title: "Hours claimed",

@@ -1351,8 +1351,8 @@
     display: grid;
     place-items: center;
     gap: 0.2rem;
-    /* Sized off the longest caption the rail can hold — "Leaderboard" and
-       "Submissions", both eleven characters — and checked at that width rather
+    /* Sized off the longest caption the rail can hold — "Submissions", eleven
+       characters — and checked at that width rather
        than estimated. A plate is chamfered with `clip-path`, which clips
        everything the element paints, so a caption that overruns its key is not
        a caption hanging over the edge: it is a caption with its end cut off. */
