@@ -112,7 +112,11 @@
           corner is a link to a page now. This panel is on every screen and
           needs no username to be reachable, which the profile page does. %>
       <% if current_user %>
-        <div class="mt-4 border-t border-night-400/40 pt-4">
+        <div class="mt-4 space-y-2 border-t border-night-400/40 pt-4">
+          <%# The only way to the visibility switch. It is not on the profile
+              page, because it hides the profile page. %>
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: helpers.profile_settings_path,
+                label: "Your page", full_width: true) %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: helpers.sign_out_path,
                 method: :delete, label: "Sign out", full_width: true) %>
         </div>

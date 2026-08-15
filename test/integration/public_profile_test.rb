@@ -21,6 +21,20 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  # A profile is a public page, but somebody signed in who follows a link to
+  # one is still inside the app and must not lose the way back to it.
+  test "a signed-in visitor keeps the rail, and a stranger never had one" do
+    get profile_path("bramric")
+
+    assert_select ".rail__key", count: 0
+
+    sign_in_as(create_user)
+    get profile_path("bramric")
+
+    assert_select "a.rail__key[href=?]", skills_path
+    assert_select "a.rail__key[href=?]", projects_path
+  end
+
   # These are minors. Nothing that identifies the person behind the character
   # may be on a page anybody can load.
   test "nothing identifying the person is anywhere on it" do

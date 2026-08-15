@@ -1,42 +1,38 @@
 # frozen_string_literal: true
 
-# The two decisions a participant makes about their public page: what it is
-# called, and whether it exists.
+# The one decision a participant makes about their public page: whether it
+# exists.
 #
-# Written from the form on the page itself, which is the only place either
-# appears. A rename goes through `User#rename!` rather than `update`, because
-# the old name has to keep resolving, and because a rename can fail (taken,
-# reserved, malformed) and has to say why.
+# Not the address. A username is handed out by AssignUsernameJob and is the
+# only string in this app a stranger types into an address bar, so letting it
+# be edited means every page somebody has shared can stop answering on the name
+# they shared. Staff can still force one through Admin::UsersController, which
+# is where a name that has to change belongs: rarely, by somebody accountable,
+# with the reason written down.
+#
+# A page of its own rather than a panel on the profile, because the switch
+# hides the page it would be drawn on.
 class ProfileSettingsController < ApplicationController
+  def show
+  end
+
   def update
     current_user.profile_public = public_switch
 
-    if renaming?
-      return redirect_back_with_error unless current_user.rename!(params[:username])
-    elsif !current_user.save
-      return redirect_back_with_error
+    unless current_user.save
+      return redirect_to profile_settings_path,
+                         alert: current_user.errors.full_messages.to_sentence.presence ||
+                                "That did not save."
     end
 
-    redirect_back fallback_location: overview_path, notice: "Saved."
+    redirect_to profile_settings_path, notice: "Saved."
   end
 
   private
-
-  def renaming?
-    params.key?(:username) && Usernames.normalize(params[:username]) != current_user.username
-  end
 
   # An unchecked checkbox submits nothing, so the hidden field beside it is
   # what makes "off" reach the server at all.
   def public_switch
     ActiveModel::Type::Boolean.new.cast(params[:profile_public]) || false
-  end
-
-  # Back to the page the form is on, with the reason in the flash. Not a
-  # re-render: the form is one panel on a page built from the ledger, and
-  # rebuilding all of it to redraw one field is work nobody asked for.
-  def redirect_back_with_error
-    redirect_back fallback_location: overview_path,
-                  alert: current_user.errors.full_messages.to_sentence.presence || "That did not save."
   end
 end

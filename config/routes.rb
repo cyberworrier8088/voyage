@@ -63,10 +63,12 @@ Rails.application.routes.draw do
   get "/u/:username/card.png", to: "share_cards#show", as: :profile_card,
       constraints: { username: Usernames::SEGMENT }, format: false
 
-  # The two decisions somebody makes about their own page, written from the
-  # form on it. Named `profile_settings` rather than `profile` so the public
-  # route above keeps the readable helper.
-  resource :profile_settings, only: :update, path: "profile"
+  # The one decision somebody makes about their own page: whether it exists.
+  # A page of its own rather than a panel on the profile, because a switch that
+  # hides the page it is drawn on is a switch you have to flip to find out where
+  # it went. Named `profile_settings` rather than `profile` so the public route
+  # above keeps the readable helper.
+  resource :profile_settings, only: [ :show, :update ], path: "profile"
 
   resource :inventory, only: :show, controller: "inventory"
   resource :skills, only: :show, controller: "skills"

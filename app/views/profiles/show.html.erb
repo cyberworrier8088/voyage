@@ -82,42 +82,19 @@
     <% end %>
   <% end %>
 
-  <%# Only the person it belongs to, and only on their own page: the settings
-      are next to the thing they change. %>
-  <% if @owner %>
-    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Your page") do %>
-      <%= form_with url: profile_settings_path, method: :patch,
-            class: "flex flex-wrap items-end gap-3" do %>
-        <label class="text-sm text-parchment-100">
-          <span class="caps-label mb-1 block text-parchment-500">Address</span>
-          <span class="flex items-center gap-1">
-            <span class="text-sm text-parchment-500">/u/</span>
-            <%= text_field_tag :username, @user.username,
-                  class: Ui::FieldComponent::INPUT_CLASSES,
-                  pattern: Usernames::HTML_PATTERN, maxlength: Usernames::MAX_LENGTH,
-                  autocapitalize: "off", spellcheck: "false",
-                  title: "Letters, digits, hyphens and underscores. " \
-                         "#{Usernames::MIN_LENGTH} to #{Usernames::MAX_LENGTH} characters." %>
-          </span>
-        </label>
-
-        <%# An unticked box submits nothing, so this is what makes "off" reach
-            the server at all. %>
-        <%= hidden_field_tag :profile_public, "0", id: nil %>
-        <label class="flex cursor-pointer items-center gap-2 py-2 text-sm text-parchment-100">
-          <%= check_box_tag :profile_public, "1", @user.profile_public?,
-                class: Ui::FieldComponent::CHECKBOX_CLASSES %>
-          Make my profile publicly visible
-        </label>
-
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save", type: :submit) %>
-      <% end %>
-
-      <% unless @user.profile_public? %>
-        <p class="mt-3 text-sm text-ember-300">
+  <%# The one line the owner gets on their own page, and only when it is off:
+      otherwise this looks like a live page to the person least able to check.
+      The switch itself is at /profile, because a control that hides the page
+      it is drawn on cannot be on that page. %>
+  <% if @owner && !@user.profile_visible? %>
+    <%= render Ui::PanelComponent.new(tone: :sunken) do %>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-ember-300">
           Hidden. This address is a 404 for everybody but you.
         </p>
-      <% end %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Your page settings",
+              href: profile_settings_path) %>
+      </div>
     <% end %>
   <% end %>
 

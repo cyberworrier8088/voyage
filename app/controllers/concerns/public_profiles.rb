@@ -42,6 +42,14 @@ module PublicProfiles
   # Where the old name goes. Each controller answers for its own route.
   def redirect_to_current_name(_user) = raise(NotImplementedError)
 
-  # Nothing to sign in for, and no character to be missing.
-  def rail_links? = false
+  # A public page, but not always a public visitor. Somebody signed in who
+  # follows a link to a profile is still inside the app and should not lose the
+  # way back to it, so they keep the rail. A stranger has nowhere to be sent:
+  # every destination on it needs a session, and `rail_keys` returns none of
+  # them without one anyway.
+  #
+  # Gated on `onboarded?` rather than on the session alone, because half the
+  # destinations are sealed against progress that an account part-way through
+  # the way in has not got.
+  def rail_links? = signed_in? && current_user.onboarded?
 end

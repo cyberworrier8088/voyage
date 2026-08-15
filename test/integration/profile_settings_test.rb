@@ -32,38 +32,55 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the form is on the page it changes, and nobody else sees it" do
+  test "the switch is on a page of its own, not on the profile" do
+    get profile_settings_path
+
+    assert_response :success
+    assert_select "form[action=?] input[name=profile_public]", profile_settings_path
+
     get profile_path("bramric")
 
-    assert_select "form[action=?] input[name=username]", profile_settings_path
-
-    delete sign_out_path
-    get profile_path("bramric")
-
-    assert_select "form[action=?]", profile_settings_path, count: 0
+    assert_select "input[name=profile_public]", count: 0
   end
 
-  test "the box is drawn with the rule the server will apply" do
-    get profile_path("bramric")
+  # The address is handed out once. Editing it would break every link somebody
+  # has already shared, so there is no field for it and the parameter is not
+  # read: a hand-rolled request must not be able to do what the form cannot.
+  test "the address is shown but cannot be edited" do
+    get profile_settings_path
 
-    assert_select "input[name=username][pattern=?]", Usernames::HTML_PATTERN
-    assert_select "input[name=username][maxlength=?]", Usernames::MAX_LENGTH.to_s
+    assert_select "input[name=username]", count: 0
+    assert_select "body", text: /#{Regexp.escape(profile_url("bramric"))}/
   end
 
-  # Otherwise switching it off locks you out of the switch that turns it on.
+  test "a username parameter is ignored, however it arrives" do
+    patch profile_settings_path, params: { username: "corr", profile_public: "1" }
+
+    assert_equal "bramric", @user.reload.username
+    assert_empty @user.former_usernames
+  end
+
+  test "a username parameter cannot take a reserved name either" do
+    patch profile_settings_path, params: { username: "admin", profile_public: "1" }
+
+    assert_equal "bramric", @user.reload.username
+  end
+
+  # Otherwise switching it off leaves you on a 404 with no way back to the
+  # switch. The panel on the page is a signpost to /profile, not the switch.
   test "your own page still renders once you have hidden it" do
-    patch profile_settings_path, params: { username: "bramric", profile_public: "0" }
+    patch profile_settings_path, params: { profile_public: "0" }
     get profile_path("bramric")
 
     assert_response :success
-    assert_select "input[name=profile_public]"
+    assert_select "a[href=?]", profile_settings_path
     # And the card panel is gone with it: that route is a 404 for a hidden
     # page, so the preview would be a broken image.
     assert_select "[data-controller=share]", count: 0
   end
 
   test "hiding it still hides it from everybody else" do
-    patch profile_settings_path, params: { username: "bramric", profile_public: "0" }
+    patch profile_settings_path, params: { profile_public: "0" }
     delete sign_out_path
 
     get profile_path("bramric")
@@ -71,62 +88,26 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "renaming keeps the old address pointing at the page" do
-    patch profile_settings_path, params: { username: "corr", profile_public: "1" }
-
-    assert_equal "corr", @user.reload.username
-    assert_equal [ "bramric" ], @user.former_usernames.pluck(:username)
-  end
-
-  test "a name is folded to lowercase on the way in" do
-    patch profile_settings_path, params: { username: "CoRR", profile_public: "1" }
-
-    assert_equal "corr", @user.reload.username
-  end
-
-  test "a reserved name is refused and says so" do
-    patch profile_settings_path, params: { username: "admin", profile_public: "1" }
-
-    assert_equal "bramric", @user.reload.username
-    assert_match(/reserved/i, flash[:alert])
-  end
-
-  test "a name somebody else is using is refused" do
-    create_user(username: "corr")
-
-    patch profile_settings_path, params: { username: "corr", profile_public: "1" }
-
-    assert_equal "bramric", @user.reload.username
-    assert flash[:alert].present?
-  end
-
-  test "a name somebody else used to use is refused too" do
-    create_user(username: "corr").rename!("delwyn")
-
-    patch profile_settings_path, params: { username: "corr", profile_public: "1" }
-
-    assert_equal "bramric", @user.reload.username
-  end
-
-  test "switching the page off does not change its name" do
-    patch profile_settings_path, params: { username: "bramric", profile_public: "0" }
+  test "the switch goes both ways" do
+    patch profile_settings_path, params: { profile_public: "0" }
 
     assert_not @user.reload.profile_public?
-    assert_equal "bramric", @user.username
-    assert_empty @user.former_usernames
+
+    patch profile_settings_path, params: { profile_public: "1" }
+
+    assert_predicate @user.reload, :profile_public?
   end
 
-  test "saving the same name again is not a rename" do
-    patch profile_settings_path, params: { username: "bramric", profile_public: "1" }
-
-    assert_empty @user.reload.former_usernames
-  end
-
-  test "signed out, there is nothing to rename" do
+  test "signed out, there is no switch to reach" do
     delete sign_out_path
-    patch profile_settings_path, params: { username: "corr" }
+
+    get profile_settings_path
 
     assert_redirected_to root_path
-    assert_equal "bramric", @user.reload.username
+
+    patch profile_settings_path, params: { profile_public: "0" }
+
+    assert_redirected_to root_path
+    assert_predicate @user.reload, :profile_public?
   end
 end
