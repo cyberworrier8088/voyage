@@ -59,13 +59,18 @@ class Devlog < ApplicationRecord
   def approve!(reviewer:, note: nil)
     return false unless pending?
 
-    transaction do
-      update!(status: :approved, reviewer: reviewer, reviewed_at: Time.current,
-              review_note: note.presence)
-      project.events.create!(actor: reviewer, kind: :devlogged, visibility: :shared,
-                             body: body.truncate(160))
-      Award.grant!(user: user, kind: :devlogged, source: self, actor: reviewer)
+    # A rank or a badge crossed by this devlog rides along in the same DM.
+    extra = Notices.standing_change(user) do
+      transaction do
+        update!(status: :approved, reviewer: reviewer, reviewed_at: Time.current,
+                review_note: note.presence)
+        project.events.create!(actor: reviewer, kind: :devlogged, visibility: :shared,
+                               body: body.truncate(160))
+        Award.grant!(user: user, kind: :devlogged, source: self, actor: reviewer)
+      end
     end
+
+    Notices.devlog(self, approved: true, note: note, extra: extra)
     true
   end
 
@@ -76,6 +81,8 @@ class Devlog < ApplicationRecord
 
     update!(status: :rejected, reviewer: reviewer, reviewed_at: Time.current,
             review_note: note.presence)
+    Notices.devlog(self, approved: false, note: note)
+    true
   end
 
   # What a participant is shown beside a pending devlog. Greyed, and never

@@ -131,6 +131,12 @@ class Award < ApplicationRecord
     # world without this award in it.
     Badges.refresh!(user)
 
+    # An admin grant is the one kind with no page of its own that the
+    # participant was already looking at when it happened. Every other kind is
+    # something they just did, or something a review path is already DMing
+    # about, so this is the only one that notifies from here.
+    Notices.grant(award) if award.granted?
+
     award
   end
 

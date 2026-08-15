@@ -45,6 +45,10 @@ Rails.application.routes.draw do
   # `controller:` spelled out because a singular resource still pluralises the
   # controller it looks for, and "InventoriesController" is not a thing anybody
   # would go looking for.
+  # The account panel's notification switches. Update-only: there is nothing to
+  # show that the panel is not already showing.
+  resource :notifications, only: :update
+
   resource :inventory, only: :show, controller: "inventory"
   resource :skills, only: :show, controller: "skills"
   resource :leaderboard, only: :show, controller: "leaderboard"

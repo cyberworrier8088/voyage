@@ -97,16 +97,23 @@ class Project < ApplicationRecord
   def ship!(actor:)
     return false unless shippable?
 
-    transaction do
-      kind = shipped_before? ? :reshipped : :shipped
-      update!(status: :submitted, shipped_at: Time.current)
-      events.create!(actor: actor, kind: kind, visibility: :shared)
-      # Paid to the owner and not to `actor`: an admin shipping on somebody's
-      # behalf is still the owner's submission. Once per project, so a reship
-      # after a rejection does not pay again. The coming back is what `revised`
-      # already paid for, at the moment it was hardest to keep going.
-      Award.grant!(user: user, kind: :shipped, source: self)
+    # No DM for shipping itself: the participant just pressed the button and is
+    # looking at the page. A badge or a rank crossed by shipping has nothing
+    # else carrying it, though, so that one sends for itself.
+    Notices.standing_change(user, alone: true) do
+      transaction do
+        kind = shipped_before? ? :reshipped : :shipped
+        update!(status: :submitted, shipped_at: Time.current)
+        events.create!(actor: actor, kind: kind, visibility: :shared)
+        # Paid to the owner and not to `actor`: an admin shipping on somebody's
+        # behalf is still the owner's submission. Once per project, so a reship
+        # after a rejection does not pay again. The coming back is what `revised`
+        # already paid for, at the moment it was hardest to keep going.
+        Award.grant!(user: user, kind: :shipped, source: self)
+      end
     end
+
+    true
   end
 
   # --- Reviewing it ------------------------------------------------------
@@ -206,6 +213,13 @@ class Project < ApplicationRecord
   private
 
   def decide!(verdict, reviewer:, body:, justification: nil)
+    # One decision, one DM. Whatever the verdict moved (a rank, a badge, two
+    # badges) is composed into the same message rather than chasing it.
+    extra = Notices.standing_change(user) { record_decision(verdict, reviewer, body, justification) }
+    Notices.verdict(self, verdict: verdict, reason: body, extra: extra)
+  end
+
+  def record_decision(verdict, reviewer, body, justification)
     transaction do
       # `decidable?` is checked inside the transaction and against a locked
       # row, not in the controller: the check and the write have to be one

@@ -157,10 +157,16 @@ class User < ApplicationRecord
     index = Onboarding::STEPS.index(onboarding_step)
     update_column(:onboarding_step, self.class.onboarding_steps[Onboarding::STEPS[index + 1] || "done"])
 
+    return unless onboarded?
+
     # The first advance lands in the first session, before anything has been
     # built or judged: finishing the way in is itself the first act, so the
     # sheet a newcomer lands on has a number on it that they put there.
-    Award.grant!(user: self, kind: :enlisted) if onboarded?
+    Award.grant!(user: self, kind: :enlisted)
+    # Sent here rather than at account creation. At sign-up there is no
+    # character and no sheet, so a DM then points at the form somebody is
+    # already filling in.
+    Notices.welcome(self)
   end
 
   # --- Standing ----------------------------------------------------------
@@ -235,6 +241,24 @@ class User < ApplicationRecord
   # per-user override. The admin panel shows this so it is obvious which
   # users have been individually adjusted.
   def inherits_start_date? = hackatime_start_on.nil?
+
+  # --- Notifications -----------------------------------------------------
+
+  # The categories this account has switched off, as strings. Normalised on the
+  # way in so an unknown key from a stale form cannot sit in the column
+  # silencing nothing and confusing the panel.
+  def muted_notices = super.to_a.map(&:to_s) & Notice::KEYS
+
+  def muted?(category) = muted_notices.include?(category.to_s)
+
+  # Takes the categories that are still *on*, because that is what a form of
+  # checkboxes submits. The column stores the inverse, so a category added to
+  # the catalogue later starts switched on for everybody rather than silently
+  # muted for every existing account.
+  def keep_notices!(wanted)
+    wanted = Array(wanted).map(&:to_s)
+    update!(muted_notices: Notice::KEYS - wanted)
+  end
 
   def disconnect_hackatime!
     update!(

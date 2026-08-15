@@ -148,6 +148,52 @@
           <% end %>
         </div>
 
+        <%# The bot's switches. A real form to the server, unlike the settings
+            panel above it, because these decide what a background job does
+            when nobody has this page open. %>
+        <div class="mt-4 border-t border-night-400/40 pt-4">
+          <p class="mb-2 caps-label text-brass-400">Slack messages</p>
+
+          <%= form_with url: notifications_path, method: :patch, class: "space-y-3" do %>
+            <%# An unchecked box submits nothing, so this is what makes "off"
+                reach the controller at all. %>
+            <%= hidden_field_tag :slack_dms, "0", id: nil %>
+            <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
+              <%= check_box_tag :slack_dms, "1", current_user.slack_dms?,
+                    class: Ui::FieldComponent::CHECKBOX_CLASSES %>
+              <span>
+                Message me on Slack
+                <span class="mt-0.5 block text-xs text-parchment-500">
+                  Off stops all of it. The individual ones below stay as you left them.
+                </span>
+              </span>
+            </label>
+
+            <%# Named `notices[]` and posting what is *on*: the column stores the
+                inverse, so a category added later is on for everybody who has
+                never opened this panel. The empty hidden field is what makes
+                "all of them off" reach the server as an empty list rather than
+                as no parameter at all. %>
+            <%= hidden_field_tag "notices[]", "", id: nil %>
+            <div class="space-y-3 border-l border-night-400/40 pl-3">
+              <% Notice::CATALOGUE.each do |category| %>
+                <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
+                  <%= check_box_tag "notices[]", category.key,
+                        !current_user.muted?(category.key), id: "notice_#{category.key}",
+                        class: Ui::FieldComponent::CHECKBOX_CLASSES %>
+                  <span>
+                    <%= category.name %>
+                    <span class="mt-0.5 block text-xs text-parchment-500"><%= category.hint %></span>
+                  </span>
+                </label>
+              <% end %>
+            </div>
+
+            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Save", type: :submit,
+                  full_width: true) %>
+          <% end %>
+        </div>
+
         <div class="mt-3">
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: sign_out_path,
                 method: :delete, label: "Sign out", full_width: true) %>

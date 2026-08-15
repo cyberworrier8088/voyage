@@ -125,6 +125,29 @@ module ActiveSupport
         .to_return(status: 200, body: { total_seconds: total_seconds }.to_json,
                    headers: { "Content-Type" => "application/json" })
     end
+
+    def slack_url(method) = "#{Rails.application.config.slack.base_url}/#{method}"
+
+    # Slack answers 200 with `ok: false` for failures, so the status is a
+    # separate argument from the outcome and defaults to 200 even for a refusal.
+    # The envelope can be written inline as keywords (`ok: false, error: "..."`)
+    # or passed as a hash when `status:` is also in play.
+    def stub_slack(method, body = nil, status: 200, headers: {}, **envelope)
+      stub_request(:any, slack_url(method))
+        .with(query: hash_including({}))
+        .to_return(status: status, body: (body || envelope).to_json,
+                   headers: { "Content-Type" => "application/json" }.merge(headers))
+    end
+
+    # A token for the length of the block. `Client.new` reads the config at
+    # call time, so this is enough to make the whole path live in a test.
+    def with_slack_token(token = "xoxb-test")
+      was = Rails.application.config.slack.token
+      Rails.application.config.slack.token = token
+      yield
+    ensure
+      Rails.application.config.slack.token = was
+    end
   end
 end
 
