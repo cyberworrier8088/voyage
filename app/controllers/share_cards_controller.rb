@@ -41,7 +41,6 @@ class ShareCardsController < ApplicationController
 
   def disposition = params[:download].present? ? "attachment" : "inline"
 
-  # The card for the current name, at the current name's address.
   def redirect_to_current_name(user)
     redirect_to profile_card_path(user.username), status: :moved_permanently
   end

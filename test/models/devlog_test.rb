@@ -16,7 +16,7 @@ class DevlogTest < ActiveSupport::TestCase
     @user.reload
   end
 
-  def write_devlog(body: "Wired the ledger up to the four abilities and fixed the off-by-one.")
+  def write_devlog(body: "Wired the ledger up to the award table and fixed the off-by-one.")
     Devlog.create(project: @project, body: body)
   end
 
@@ -56,7 +56,7 @@ class DevlogTest < ActiveSupport::TestCase
     devlog = write_devlog
     devlog.approve!(reviewer: @reviewer)
 
-    assert_equal Award::ACTS["devlogged"].first, Award.find_by(source: devlog).coins
+    assert_equal Award::ACTS["devlogged"], Award.find_by(source: devlog).coins
   end
 
   test "the interval is a setting and not a constant" do
@@ -89,13 +89,13 @@ class DevlogTest < ActiveSupport::TestCase
 
     assert devlog.pending?
     assert_equal before, @user.reload.coins, "nothing is paid while it waits"
-    assert_equal Award::ACTS["devlogged"].first, devlog.pending_coins
+    assert_equal Award::ACTS["devlogged"], devlog.pending_coins
 
     devlog.approve!(reviewer: @reviewer, note: "Real work.")
 
     assert devlog.reload.approved?
     assert_equal @reviewer, devlog.reviewer
-    assert_equal before + Award::ACTS["devlogged"].first, @user.reload.coins
+    assert_equal before + Award::ACTS["devlogged"], @user.reload.coins
   end
 
   test "a rejected devlog pays nothing and takes nothing back" do

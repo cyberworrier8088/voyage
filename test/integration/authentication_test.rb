@@ -83,8 +83,11 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     # The sparks layer is a separate element on purpose; without it the
     # controller throws on the first frame the pointer emits anything.
     assert_select "pre[data-hearth-target=?]", "sparks"
-    # The single control is the whole point of the page. A second one landing
-    # here is a design regression, not just an extra link.
+    # One hero control, which now opens the conversation rather than a sign-in.
+    # The only other thing on the page is the quiet way back for somebody who
+    # has already been here, and a second sign-in landing here is a design
+    # regression rather than an extra link.
+    assert_select "a[href=?]", onboarding_path(step: Onboarding::FIRST_STEP), count: 1
     assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 1
   end
 
@@ -93,14 +96,31 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # params and puts on the authorize URL, so Hack Club Auth opens with the
   # address already filled in. Rename the field and that silently stops
   # happening: the handshake still works, it just asks for the email twice.
-  test "the gate collects an email and hands it to the provider as a login hint" do
-    get root_path
+  #
+  # It is asked for at the end of the way in rather than at the front door, on
+  # the screen that follows taking the quest: the conversation with Aldren runs
+  # signed out, and an account is what a promise to somebody needs.
+  test "the last screen of the way in collects an email and hands it to the provider as a login hint" do
+    patch onboarding_path(step: "character"),
+          params: { user: { character_name: "Bramwyn", character_class: "Wizard" } }
+    post accept_onboarding_path(step: "first_project")
+    get onboarding_path(step: "first_project")
 
     assert_select "form[action=?][data-turbo=?]",
                   auth_request_path(provider: "hack_club"), "false" do
       assert_select "input[type=email][name=?][required]", "login_hint"
     end
-    assert_select "label[for=?]", "login_hint", text: /free stickers/
+    assert_select "label[for=?]", "login_hint"
+  end
+
+  # And the front door opens on the conversation, with a way past it for
+  # somebody who has already had it.
+  test "the gate leads into the way in, and offers sign-in to anybody who has been here" do
+    get root_path
+
+    assert_select "a[href=?]", onboarding_path(step: Onboarding::FIRST_STEP)
+    assert_select "form[action=?][data-turbo=?]",
+                  auth_request_path(provider: "hack_club"), "false"
   end
 
   # The failure this guards against is invisible: with Turbo left on, the
@@ -193,9 +213,9 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get projects_path
 
     assert_select "div[role=dialog][aria-label=?]", "Settings" do
-      # Signing out is the one form the panel carries outside development.
-      assert_select "form", count: 1
-      assert_select "form[action=?]", sign_out_path
+      # Signing out lives in the account corner, so outside development the
+      # panel carries no form at all.
+      assert_select "form", count: 0
       assert_select "*", text: /Reset the database/, count: 0
     end
   end
@@ -321,10 +341,11 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select ".rail", count: 0
-    # Three corner keys, plus the sign-out button inside the settings panel.
-    assert_select ".menu-bar button", count: 4
-    # The account is not a destination, so it is not what went away.
+    assert_select ".menu-bar button", count: 3
+    # The account is not a destination, so it is not what went away, and the
+    # way out rides along with it.
     assert_select ".account__pill"
+    assert_select ".account form[action=?]", sign_out_path
   end
 
   # And once there is somewhere to go, the rail carries it. No drawer, no
@@ -342,11 +363,10 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
       assert_select "a .rail__name", text: "Submissions"
       assert_select "a .rail__name", text: "Inventory"
     end
-    # The way back to the overworld at the head of the rail, and signing out in
-    # the settings panel, which is the corner that needs nothing of the account
-    # to be reachable.
+    # The way back to the overworld at the head of the rail, and signing out
+    # beside the name in the bottom corner.
     assert_select ".rail a[href=?]", overview_path
-    assert_select ".menu-bar form[action=?] input[name=_method][value=?]", sign_out_path, "delete"
+    assert_select ".account form[action=?] input[name=_method][value=?]", sign_out_path, "delete"
   end
 
   # Three of the destinations have a painted item instead of a glyph. Asserted
@@ -365,9 +385,9 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     # so art that announced itself would read every destination out twice.
     assert_select "img.rail__art[alt=?]", ""
 
-    # And Skills, which has no art drawn for it, is not left blank.
-    assert_select ".rail__key", text: /Skills/ do
-      assert_select ".rail__glyph", text: "✦"
+    # And Coins, which has no art drawn for it, is not left blank.
+    assert_select ".rail__key", text: /Coins/ do
+      assert_select ".rail__glyph", text: "◈"
     end
   end
 
@@ -428,7 +448,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_select ".rail", count: 0
     assert_select ".menu-bar button[aria-label=?]", "Settings"
-    assert_select ".menu-bar form[action=?]", sign_out_path
+    assert_select ".account form[action=?]", sign_out_path
   end
 
   # A brand new account has nothing to show on a submissions list, so it lands

@@ -7,7 +7,7 @@
 // reads as a glitch.
 //
 // Shared rather than owned by one controller, for the same reason `settings.js`
-// is: the ship button, the verdict and the ability sheet all strike, and three
+// is: the ship button, the verdict and the coins page all strike, and three
 // slightly different shakes is exactly the inconsistency `docs/game-feel.md`
 // says the eye notices.
 import { reducedMotion } from "settings"

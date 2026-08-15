@@ -35,16 +35,6 @@ class AwardTest < ActiveSupport::TestCase
     assert_equal 40, user.coins
   end
 
-  test "a grant carries coins and no ability" do
-    user = create_user
-    award = Award.grant!(user: user, kind: :granted, coins: 30, reason: "Ran an event.")
-
-    assert_nil award.ability
-    assert_equal 0, award.ability_points
-    assert_equal({ "might" => 0, "wits" => 0, "craft" => 0, "spirit" => 0 },
-                 Award.ability_points_for(user))
-  end
-
   test "the same act is only ever paid for once" do
     user = create_user
 
@@ -70,7 +60,7 @@ class AwardTest < ActiveSupport::TestCase
     3.times { user.advance_onboarding! }
 
     assert user.onboarded?
-    assert_equal Award::ACTS["enlisted"].first, user.coins
+    assert_equal Award::ACTS["enlisted"], user.coins
     assert_equal "Stranger", user.rank
   end
 
@@ -90,7 +80,6 @@ class AwardTest < ActiveSupport::TestCase
     award = Award.find_by(user: user, kind: :shipped)
 
     assert_equal project, award.source
-    assert_equal "might", award.ability
   end
 
   test "a reship does not pay a second time" do
@@ -112,7 +101,7 @@ class AwardTest < ActiveSupport::TestCase
 
     assert_not_nil award, "a rejection must leave the participant with something"
     assert_equal reviewer, award.actor
-    assert_equal Award::ACTS["revised"].first, award.coins
+    assert_equal Award::ACTS["revised"], award.coins
   end
 
   test "approval pays more than anything else an act can" do
@@ -120,7 +109,7 @@ class AwardTest < ActiveSupport::TestCase
     project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
 
     assert Award.paid?(user: project.user, kind: :approved, source: project)
-    assert_equal Award::ACTS.values.map(&:first).max, Award::ACTS["approved"].first
+    assert_equal Award::ACTS.values.max, Award::ACTS["approved"]
   end
 
   test "answering a reviewer pays once per submission" do
@@ -152,22 +141,10 @@ class AwardTest < ActiveSupport::TestCase
     project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
     user = project.user.reload
 
-    expected = %w[drafted shipped approved].sum { |kind| Award::ACTS[kind].first }
+    expected = %w[drafted shipped approved].sum { |kind| Award::ACTS[kind] }
 
     assert_equal expected, user.coins
     assert_equal Award.where(user: user).sum(:coins), user.coins
-  end
-
-  test "abilities are the sheet plus everything earned since" do
-    user = create_user(might: 4, wits: 3, craft: 2, spirit: 1)
-    create_shipped_project(user: user)
-
-    scores = user.ability_scores
-
-    assert_equal 5, scores[:might], "shipping feeds might"
-    assert_equal 4, scores[:wits], "drafting feeds wits"
-    assert_equal 2, scores[:craft], "nothing has fed craft yet"
-    assert_equal 1, scores[:spirit]
   end
 
   test "rank climbs with standing and stops at the top" do

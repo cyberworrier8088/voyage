@@ -3,8 +3,8 @@
 # The one page in this app a stranger can read.
 #
 # Everything on it is the in-world character and the work: the character name,
-# the class and guild, the four abilities, standing, the run, the badges on
-# display and the submissions that got through. Never the email, the real name,
+# the class and guild, standing, the run, the badges on display and the
+# submissions that got through. Never the email, the real name,
 # a location or anything else Hack Club Auth told us. These are minors, and a
 # public page carrying an identity is a different object from one carrying a
 # character.
@@ -43,8 +43,6 @@ class ProfilesController < ApplicationController
   def render_profile(user)
     @user = user
     @owner = user == current_user
-    @scores = user.ability_scores
-    @ceiling = Onboarding.ability_ceiling(@scores)
     @pinned = user.badges.pinned
     # Approved work only. A queue is a private thing: what somebody has handed
     # in and is waiting on is theirs to share, and a public list of pending

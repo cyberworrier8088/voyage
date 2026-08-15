@@ -1,0 +1,30 @@
+<%# The yes, and the one thing it turns out to need. Last rather than first: a
+    stranger has now heard what this is and said they want it, which is the
+    only point at which "make an account" is a small ask.
+
+    Everything they have said so far is in the session, not the database, and
+    `Onboarding::WayIn.apply` writes it onto whatever account comes back. %>
+<%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_taken",
+      roll: false, recap: false, open: true } do |scene| %>
+  <% scene.with_prompt do %>
+    <h1 class="mb-3 font-display text-2xl leading-tight text-parchment-100">
+      One thing first
+    </h1>
+    <p class="mb-6 text-sm leading-relaxed text-parchment-300">
+      A quest is a promise to somebody, so Aldren needs to know who he is
+      promising. Hack Club Auth is how you sign in, and it is how the prizes
+      find you at the end. Your name and your class are already saved.
+    </p>
+
+    <%# The email is never stored: it rides the handshake as `login_hint` so
+        the provider opens with it already filled in. %>
+    <%= form_with **provider_form_options("hack_club"), class: "space-y-3" do |form| %>
+      <%= form.label :login_hint, "Your email",
+            class: "caps-label block text-parchment-500" %>
+      <%= form.email_field :login_hint, required: true, autocomplete: "email",
+            placeholder: "you@example.com", class: "hearth__email" %>
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
+            label: "Take the quest") %>
+    <% end %>
+  <% end %>
+<% end %>

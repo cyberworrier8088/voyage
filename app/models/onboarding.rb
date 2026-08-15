@@ -57,46 +57,13 @@ module Onboarding
                              portrait: (user.portrait_url if user.character?) })
   end
 
-  # The four abilities. The pool is fixed and has to be spent to the last
-  # point, so nobody can out-build anybody by filling the form in greedily.
-  ABILITIES = [
-    [ :might, "Might", "Shipping the unglamorous part anyway." ],
-    [ :craft, "Craft", "How close the thing lands to the thing you meant." ],
-    [ :wits, "Wits", "Reading the error message properly the first time." ],
-    [ :spirit, "Spirit", "Still being here on day nine." ]
-  ].freeze
-
-  ABILITY_KEYS = ABILITIES.map(&:first).freeze
-
-  # Floor of 1 so nobody is a zero at anything; ceiling of 5 so the pool has to
-  # be spread over at least three of the four.
-  ABILITY_MIN = 1
-  ABILITY_MAX = 5
-  ABILITY_POOL = 10
-
-  # What an ability meter is drawn out of, once scores start growing past the
-  # point-buy ceiling.
-  #
-  # The ceiling climbs in whole steps rather than rescaling to whatever the
-  # highest score happens to be. A notch has to keep meaning one point: if the
-  # scale slid continuously, a meter would sometimes shrink when a *different*
-  # ability went up, which is the one thing a progress display must never do.
-  ABILITY_METER_STEP = 10
-
-  # Always leaves headroom, so a maxed-out meter is never the shape somebody is
-  # stuck at.
-  def self.ability_ceiling(scores)
-    highest = scores.values.map(&:to_i).max.to_i
-    ((highest / ABILITY_METER_STEP) + 1) * ABILITY_METER_STEP
-  end
-
-  STEPS = %w[character abilities first_project].freeze
+  STEPS = %w[character first_project].freeze
   FIRST_STEP = STEPS.first
   LAST_STEP = STEPS.last
 
-  # The last step is a briefing, not a form: there is nothing on it the dice
+  # The last step is an offer, not a form: there is nothing on it the dice
   # could decide.
-  ROLLABLE_STEPS = %w[character abilities].freeze
+  ROLLABLE_STEPS = %w[character].freeze
 
   CLASS_NAMES = CLASSES.map(&:first).freeze
   GUILD_NAMES = GUILDS.map(&:first).freeze
@@ -117,36 +84,5 @@ module Onboarding
   # through the same path and cannot disagree about what is valid.
   def self.random_character
     { character_name: random_name, character_class: CLASS_NAMES.sample }
-  end
-
-  # Everyone at the floor, then the pool handed out a point at a time to
-  # whichever abilities still have room: the floor, the ceiling and the total
-  # are satisfied by construction, so it cannot roll a spread the form refuses.
-  def self.random_abilities
-    spread = ABILITY_KEYS.index_with { ABILITY_MIN }
-
-    (ABILITY_POOL - ABILITY_MIN * ABILITY_KEYS.size).times do
-      spread[spread.keys.select { |key| spread[key] < ABILITY_MAX }.sample] += 1
-    end
-
-    spread
-  end
-
-  # What a spread says about somebody, in words, so Aldren reads the shape of
-  # it rather than reciting the sheet out loud.
-  #
-  # `:generalist` when nothing leads: one point of daylight is not a specialism,
-  # and neither is being joint-best at three things. nil until every ability has
-  # a number, so a half-filled user gets no line at all.
-  def self.ability_shape(user)
-    spread = ABILITIES.map { |key, label, _| [ label, user.public_send(key) ] }
-    return if spread.any? { |_, value| value.nil? }
-
-    best = spread.map(&:last).max
-    leaders = spread.select { |_, value| value == best }.map(&:first)
-
-    return :generalist if best - spread.map(&:last).min <= 1 || leaders.length > 2
-
-    leaders
   end
 end

@@ -87,7 +87,7 @@ class Devlog < ApplicationRecord
 
   # What a participant is shown beside a pending devlog. Greyed, and never
   # added to the displayed total.
-  def pending_coins = Award::ACTS["devlogged"].first
+  def pending_coins = Award::ACTS["devlogged"]
 
   private
 

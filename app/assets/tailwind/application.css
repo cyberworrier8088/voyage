@@ -1481,12 +1481,21 @@
      Bottom right: who the session belongs to, and the way out. A pill with the
      name in it rather than another glyph key, because the name is the point:
      a ◈ in a corner does not answer "am I still signed in as who I think I
-     am", which is the only question this control exists for. */
+     am", which is the only question this control exists for. Sign out sits
+     beside it, so the control that changes the answer is next to the answer.
+
+     Centred rather than baseline-aligned: the pill is 2.5rem and the sm button
+     is shorter, and the two read as one corner control only if they share a
+     middle. `--corner-drop` is the height of the whole cluster plus its inset,
+     which is what the pages in this file duck under at the bottom. */
   .account {
     position: fixed;
     bottom: 1rem;
     right: 1rem;
     z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .account__pill {
@@ -1753,13 +1762,65 @@
   }
 
   @media (width >= 64rem) {
+    /* Exactly a screen, not at least one: this is a home screen and the map is
+       the whole of it, so the window is the frame. Anything that does not fit
+       scrolls inside the column it belongs to rather than moving the map. */
     .overview {
+      height: 100dvh;
       grid-template-columns: minmax(0, 24rem) 1fr minmax(0, 22rem);
+      /* One row, the height of the window less this element's own padding, and
+         stretched rather than started: the boards measure themselves against
+         the row, so the padding is subtracted for them and no rule below has to
+         restate a number that lives up here. */
+      grid-template-rows: minmax(0, 1fr);
+      align-content: stretch;
     }
 
+    /* Bounded by the two corners it shares this column with: the three keys at
+       the top and the account pill at the bottom. Without the bound the boards
+       run past the bottom of the window and the fixed pill sits on top of
+       whichever hall entry happens to be down there.
+
+       The column itself never scrolls. What gives instead is the boards: both
+       shrink to share the height, so each plate is whole on the screen with its
+       heading and its bottom edge showing. A board that had to be scrolled into
+       view was worse than a short one, because a half-drawn plate reads as the
+       page being broken rather than as there being more underneath. */
     .overview__boards {
       grid-column: 3;
       grid-row: 1;
+      /* Its height is the row's, less the clearance it already keeps top and
+         bottom for the corner furniture. `min-height: 0` is what lets it be
+         shorter than the two plates want to be. */
+      min-height: 0;
+      /* `clip` and not `hidden`: `hidden` makes a scroll port that nothing can
+         scroll by hand but anything can scroll by script, and the walkthrough
+         calling `scrollIntoView` on the hall was enough to shove both plates up
+         out of their own box with no way to put them back. */
+      overflow: clip;
+    }
+
+    /* Both are flex columns so their heading stays put and only the list under
+       it gives. `min-height: 0` on each, because a flex item will not shrink
+       below its content without it and the pair would push past the bottom
+       again. The charter goes first and keeps what it needs: it is the list of
+       things to do. The hall takes the rest, since it is the one that grows
+       without limit as the program runs. */
+    .charter,
+    .hall {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .charter { flex: 0 1 auto; }
+    .hall { flex: 1 1 auto; }
+
+    .charter__list,
+    .hall__list {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
   }
 

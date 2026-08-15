@@ -102,11 +102,7 @@ class Ceremony
 
   def coins = award&.coins.to_i
 
-  def ability = award&.ability.presence
-
-  def ability_name = ability && Onboarding::ABILITIES.find { |key, _| key.to_s == ability }&.at(1)
-
-  def paid? = coins.positive? || ability.present?
+  def paid? = coins.positive?
 
   # --- What it revealed ----------------------------------------------------
 
@@ -129,7 +125,7 @@ class Ceremony
   # --- The coin meter ------------------------------------------------------
   #
   # Across the current rung, the same way StandingComponent measures it, so the
-  # bar that fills here and the bar on the Skills page are the same bar at the
+  # bar that fills here and the bar on the coins page are the same bar at the
   # same position. Two different pictures of one number is how somebody stops
   # trusting either.
 
@@ -151,7 +147,7 @@ class Ceremony
   # arrangement to be told what happened.
   def summary
     parts = [ "#{headline} #{line}" ]
-    parts << "This earned #{coins} coins and a point of #{ability_name}." if paid? && ability_name
+    parts << "This earned #{coins} coins." if paid?
     parts << "You are #{rank} now." if ranked_up?
     parts << "New badge: #{badges.map(&:name).to_sentence}." if badges.any?
     parts.join(" ")

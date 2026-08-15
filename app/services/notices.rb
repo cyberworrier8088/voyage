@@ -112,7 +112,7 @@ module Notices
     # admin grant must not look like.
     def grant(award)
       Notice.deliver(
-        user: award.user, category: :grant, path: routes.skills_path,
+        user: award.user, category: :grant, path: routes.coins_path,
         text: "#{award.coins} coins were added to your standing.\n\n" \
               "The reason given:\n>#{quote(award.reason)}"
       )

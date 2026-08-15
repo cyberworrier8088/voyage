@@ -43,9 +43,10 @@ backgrounds:
   reward: /backgrounds/reward.svg
 
 scenes:
-  # Step one, and the opening: Aldren says what the bargain is and then asks who
-  # turned up. These five beats are the only place the premise gets explained,
-  # so they say it straight and get out of the way.
+  # Step one, and the opening: the bargain, then the question. Three beats and
+  # a choice. Every beat somebody has to click through before they have done
+  # anything is a beat they can leave on, so the premise is said once, short,
+  # and the question arrives while they are still reading.
   character:
     background: hall
     lines:
@@ -54,24 +55,13 @@ scenes:
 
       - speaker: aldren
         text: >-
-          My letter was vague. I will be clear. Monsters come down from the
-          mountains, and swords do not stop them. I have buried enough people
-          to be sure of that.
+          Monsters come down from the mountains and swords do not stop them.
+          Only something <strong class="text-parchment-100">built</strong>
+          does. A real thing, made by hand, that works.
 
       - speaker: aldren
         text: >-
-          The old stories say only one thing beats them: something
-          <strong class="text-parchment-100">built</strong>. A real thing, made
-          by hand, that works. That is the weapon. That is why I sent for
-          makers and not soldiers.
-
-      - speaker: aldren
-        text: >-
-          Build one for me and I will pay you. Rare prizes, the kind you cannot
-          find anywhere else. That is the deal.
-
-      - speaker: aldren
-        text: So. Before I add you to the list, who are you?
+          Build one for me and I pay you in rare prizes. So. Who are you?
 
     # What you can say back. Flavour with one convenience attached: an answer
     # fills in the field it has just answered, which you can still change in the
@@ -80,110 +70,85 @@ scenes:
       - say: An adventurer. From a long way east of here.
         field: user_character_class
         value: Ranger
-        reply: >-
-          East. So you have seen the roads everyone warns me about, and you
-          came anyway. That will do.
+        reply: East. You came anyway. That will do.
 
       - say: A sword-for-hire. The pay sounded good.
         field: user_character_class
         value: Fighter
-        reply: >-
-          Honest, at least. It is good pay, better for finishing something
-          than for starting it.
+        reply: Honest, at least. It is better pay for finishing than for starting.
 
       - say: I forge things. Weapons, mostly.
         field: user_character_class
         value: Wizard
-        reply: >-
-          A maker. That is exactly what I am short of. Now you know why I sent
-          the letter.
+        reply: A maker. That is exactly what I am short of.
 
       - say: "Honestly? I'm unemployed."
-        reply: >-
-          …Then your week is free, and I have a very long table to fill.
+        reply: "…Then your week is free, and I have a long table to fill."
 
-  # Step two. He has your name by now, so the recap has already played it back
-  # in your own voice before he answers.
-  abilities:
-    background: hall
-    lines:
-      - speaker: aldren
-        text: >-
-          Good to meet you. I am not raising an army. I am hiring
-          <em>one person</em>, and I want to know who.
-
-      - speaker: aldren
-        background: workbench
-        text: >-
-          Four things matter out there. You have
-          <strong class="text-brass-400">{{ pool }} points</strong>. Put them
-          where they fit you, and use all of them.
-
-      - speaker: aldren
-        text: >-
-          Put them all in one thing, or spread them out. Neither is wrong. This
-          decides nothing except how you describe yourself.
-
-  # Step three, before there is a project: what the app wants, said once, by the
-  # only person in a position to say it.
-  quest_brief:
+  # Step two, and the offer: what the app wants, said once, by the only person
+  # in a position to say it, and then a question with two honest answers to it.
+  # Nothing is built here. He asks, you take it, and the building happens in
+  # the app where there is somewhere to put it.
+  quest_offer:
     background: hall
     lines:
       - speaker: aldren
         background: workbench
         text: >-
-          Your first time here, I think. Then here is your first quest, and it
-          is a small one: build one project.
-
-      - speaker: aldren
-        text: >-
-          A tool, a game, a website, a library, or a physical thing with code
-          in it. It does not have to be big or new. It has to
-          <strong class="text-parchment-100">work</strong>, and someone else
-          has to be able to run it.
+          Your first quest, and a small one: build one project. A tool, a game,
+          a website, a physical thing with code in it. It only has to
+          <strong class="text-parchment-100">work</strong>.
 
       # The reason in front of the instruction. "Connect Hackatime" is a chore;
-      # "I cannot pay out on a story" is why.
+      # "I will not pay out on a story" is why.
       - speaker: aldren
         background: hours
         text: >-
-          I cannot pay you without proof, and I will not simply believe you
-          about the hours. Link the Hackatime projects you build it under and
-          the hours arrive on their own. You never type a number. That part
-          comes later, with the picture. Neither is needed tonight.
+          I will not take your word on the hours. Link your Hackatime projects
+          and they arrive on their own. The picture and the hours can wait.
 
       - speaker: aldren
         background: reward
         text: >-
-          A reviewer will read it properly and write back. Work that is
-          accepted is paid in prizes you cannot get anywhere else. Work that is
-          turned down comes back with a reason. Nothing you build for me is
-          wasted.
+          A reviewer reads it and writes back. Accepted work is paid in prizes
+          you cannot get anywhere else. Turned-down work comes back with a
+          reason.
 
       # Last, because the thing most likely to stop somebody starting is the
       # fear that starting is a decision.
       - speaker: aldren
-        text: >-
-          So. What will you build? Change your mind as often as you like. The
-          idea is yours until you hand it in, and you can rewrite all of it
-          afterwards.
+        text: So. Will you take it?
 
-  # And step three once it has been answered. Naming the thing back is the
-  # point: a reply that would fit any project at all is a receipt.
-  quest_reply:
+  # The second answer to that question, and the whole reason there are two. A
+  # teenager who is not sure they can build anything is the most likely person
+  # in the room to close the tab, and "yes or nothing" is what makes them do
+  # it. He talks them down in plain words, with no in-world hedging, and then
+  # asks again.
+  quest_wavering:
     background: hall
     lines:
       - speaker: aldren
-        background: workbench
         text: >-
-          <q class="text-parchment-100">{{ title }}</q>. Noted, and on the
-          list. {{ appraisal }}
-
+          Nobody here had built one before their first one. That is what a
+          first one is.
       - speaker: aldren
-        background: reward
         text: >-
-          I want to see it. Bring it back with a picture of the thing and the
-          hours behind it, and we will talk about what it is worth.
+          You will get stuck. When you do, ask. There are people in the Slack
+          who answer questions all day, and none of them think yours is stupid.
+      - speaker: aldren
+        text: >-
+          Small counts. A page, a script, a toy. Take as long as you need and
+          change your mind as often as you like. So. Will you take it?
+
+  # And the offer taken. One line, because the next thing they see is the app
+  # itself and the tour is what does the explaining from here.
+  quest_taken:
+    background: hall
+    lines:
+      - speaker: aldren
+        text: >-
+          Good. Come on, then. Let me walk you round the marchlands and show
+          you how the work gets handed in.
 
 # What has already passed between you, replayed as the opening beats of every
 # later step. Written as speech rather than as a summary table: it is a
@@ -193,27 +158,3 @@ beats:
     speaker: you
     text: "My name is {{ name }}. {{ character_class }}, out of {{ guild }}."
 
-  abilities_answered:
-    speaker: aldren
-    text: "{{ appraisal }}"
-
-fragments:
-  # His answer to the spread, and deliberately not a number in sight. You just
-  # spent a minute on that form and having it read back at you is a receipt.
-  ability_appraisal:
-    generalist: >-
-      A bit of everything, then. That will help you: the monsters are not all
-      the same.
-    leaders: "{{ leaders }}, then. That will serve you well out there."
-
-  # His answer to the quest. Same rule: he remarks on what was put on the table,
-  # and the links are the only part of it a man who has not seen the code can
-  # honestly judge.
-  quest_appraisal:
-    demo: >-
-      You have even given me somewhere to watch it run, which is more than most
-      people bring me on the first night.
-    repo: >-
-      The code is open, I see. Good. I would rather read it than be told about
-      it.
-    none: Nothing to look at yet, which is the honest answer before a thing exists.

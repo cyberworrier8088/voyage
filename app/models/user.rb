@@ -82,7 +82,9 @@ class User < ApplicationRecord
   #
   # Prefixed, and load-bearing here: unprefixed, `character` would define
   # `User#done?` and `User.character`.
-  enum :onboarding_step, { character: 0, abilities: 1, first_project: 2, done: 3 },
+  # 1 is missing on purpose: it was the point-buy step, and dropping the value
+  # rather than renumbering left every row after it where it already was.
+  enum :onboarding_step, { character: 0, first_project: 2, done: 3 },
        prefix: :onboarding, validate: true, default: :character
 
   # Validated per step: a half-built character is the normal state of a row
@@ -97,8 +99,6 @@ class User < ApplicationRecord
   # anybody, so the only way a wrong one gets here is a bug, and a bug should
   # not be able to write one on any path.
   validates :guild, inclusion: { in: Onboarding::GUILD_NAMES }, allow_nil: true
-
-  validate :abilities_spend_the_whole_pool, on: :abilities_step
 
   # Dealt at creation rather than when the way in finishes, so there is never
   # a row without one and nothing downstream has to hold a blank. It confers
@@ -247,18 +247,6 @@ class User < ApplicationRecord
   # draw and not an edge case: "nothing further to earn" is a different thing
   # to say than "0 to go".
   def next_rank = Keep.next_rank_for(coins)
-
-  # What the four abilities are *now*: what was chosen at the character sheet,
-  # plus everything earned since. The point-buy numbers are the starting
-  # position, not the whole story, and until the ledger existed they were the
-  # whole story and never moved again.
-  def ability_scores
-    earned = Award.ability_points_for(self)
-
-    Onboarding::ABILITY_KEYS.index_with do |key|
-      public_send(key).to_i + earned[key.to_s].to_i
-    end
-  end
 
   # --- Days and streaks --------------------------------------------------
 
@@ -416,23 +404,6 @@ class User < ApplicationRecord
       errors.add(:username, "is reserved")
     elsif FormerUsername.where(username: username).where.not(user_id: id).exists?
       errors.add(:username, "has already been used by somebody else")
-    end
-  end
-
-  # One pool, spent to the last point. The counter beside the form does this
-  # live, but the browser can be told anything.
-  def abilities_spend_the_whole_pool
-    given = Onboarding::ABILITY_KEYS.index_with { |key| public_send(key) }
-
-    if given.value?(nil)
-      errors.add(:base, "Give every ability a number.")
-    elsif given.values.any? { |n| !n.between?(Onboarding::ABILITY_MIN, Onboarding::ABILITY_MAX) }
-      errors.add(:base, "Every ability has to be between #{Onboarding::ABILITY_MIN} " \
-                        "and #{Onboarding::ABILITY_MAX}.")
-    elsif given.values.sum != Onboarding::ABILITY_POOL
-      over = given.values.sum - Onboarding::ABILITY_POOL
-      errors.add(:base, "You have spent #{given.values.sum} of your #{Onboarding::ABILITY_POOL} " \
-                        "points, #{over.positive? ? "#{over} too many" : "#{-over} still to spend"}.")
     end
   end
 end

@@ -1,0 +1,17 @@
+<% content_for :title, "Coins — #{Keep::NAME}" %>
+
+<%= render Ui::HudComponent.new(title: "Coins",
+      subtitle: "What you have earned, and what earned it") do %>
+  <div class="space-y-6">
+    <%= render StandingComponent.new(user: current_user) %>
+
+    <%= render Ui::PanelComponent.new(tone: :sunken,
+          title: "What moved these",
+          subtitle: "Newest first. Coins only ever go up.") do %>
+      <%# The honest empty state, kept: a page with nothing on it yet says so
+          rather than showing a ledger of nothing. %>
+      <%= render AwardLedgerComponent.new(awards: @awards,
+            empty_message: "Nothing yet. Ship something and this fills up.") %>
+    <% end %>
+  </div>
+<% end %>

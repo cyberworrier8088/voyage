@@ -5,8 +5,8 @@ module Ui
   # three corners:
   #
   #   .rail      the destinations, floating down the left
-  #   .menu-bar  patch notes, how it works, settings and the way out, top right
-  #   .account   your portrait and your name, linking to your page, bottom right
+  #   .menu-bar  patch notes, how it works and settings, top right
+  #   .account   your portrait, your name and the way out, bottom right
   #
   # One component because it is one Stimulus scope: `menu_controller.js` owns
   # every panel in here, so opening one closes the others. Split in two, one

@@ -24,8 +24,8 @@ module ApplicationHelper
   # Two of the four are sealed on arrival, and the two that are not are the two
   # that would be lying if they were. Submissions is where the acts that open
   # the others actually happen, and sealing the only door out is how a rail
-  # becomes a wall. Skills is the character sheet somebody just spent a scene
-  # building, so it is already full the moment they land.
+  # becomes a wall. Coins is where the ledger explains itself, and a sealed
+  # ledger is the app refusing to say how any of this works.
   #
   # A seal is a mark on a checklist and not an authorization: the routes stay
   # open, and a participant who types /inventory gets the inventory. Progression
@@ -52,8 +52,8 @@ module ApplicationHelper
               active: controller_name == "projects" && !admin_area?),
       Key.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
               active: controller_name == "inventory", seal: seal_for(:inventory)),
-      Key.new(label: "Skills", glyph: "✦", href: skills_path,
-              active: controller_name == "skills"),
+      Key.new(label: "Coins", glyph: "◈", href: coins_path,
+              active: controller_name == "coins"),
       Key.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
               active: controller_name == "leaderboard", seal: seal_for(:leaderboard))
     ]

@@ -21,10 +21,15 @@ class SessionsController < ApplicationController
     return failure if auth.blank?
 
     # Read before `sign_in`, never after: signing in calls `reset_session`,
-    # which takes `return_to` down with it.
+    # which takes both of these down with it. The way in is the conversation
+    # somebody had with Aldren before they had an account; it is carried across
+    # the handshake by hand and written onto the account that comes back.
     destination = session[:return_to]
+    way_in = session[Onboarding::WayIn::KEY]
     user = User.from_omniauth(auth)
     sign_in(user)
+    session[Onboarding::WayIn::KEY] = way_in if way_in.present?
+    Onboarding::WayIn.apply(session, user)
 
     redirect_to(destination || after_sign_in_path(user),
                 notice: "Welcome, #{user.display_name}.")
@@ -71,6 +76,6 @@ class SessionsController < ApplicationController
   # Only the fallback: a visitor bounced off a deep link still goes where they
   # were headed, because `create` reads `session[:return_to]` first.
   def after_sign_in_path(user)
-    user.onboarded? ? overview_path : onboarding_path(Onboarding::FIRST_STEP)
+    user.onboarded? ? overview_path : onboarding_path(user.onboarding_step)
   end
 end

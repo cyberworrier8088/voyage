@@ -43,7 +43,7 @@ class UsernameAssignmentTest < ActionDispatch::IntegrationTest
   test "the last screen of the way in offers the page and its opt-out" do
     user = create_newcomer(onboarding_step: :first_project, character_name: "Bramric")
     sign_in_as(user)
-    create_project(user: user)
+    post accept_onboarding_path(step: "first_project")
 
     get onboarding_path(step: "first_project")
 
@@ -54,7 +54,7 @@ class UsernameAssignmentTest < ActionDispatch::IntegrationTest
   test "unticking it on the way in means no page" do
     user = create_newcomer(onboarding_step: :first_project, character_name: "Bramric")
     sign_in_as(user)
-    create_project(user: user)
+    post accept_onboarding_path(step: "first_project")
 
     post finish_onboarding_path(step: "first_project"), params: { profile_public: "0" }
 

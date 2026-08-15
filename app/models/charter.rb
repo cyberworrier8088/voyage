@@ -26,37 +26,37 @@ module Charter
     Task.new(
       key: "ship_one", name: "Hand something in",
       line: "Ship a submission and put it in front of a reviewer.",
-      glyph: "⚑", coins: Award::ACTS.fetch("shipped").first, target: 1,
+      glyph: "⚑", coins: Award::ACTS.fetch("shipped"), target: 1,
       done: ->(user) { Award.where(user: user, kind: :shipped).count }
     ),
     Task.new(
       key: "devlog_one", name: "Write it down",
       line: "Get one devlog checked and counted.",
-      glyph: "✎", coins: Award::ACTS.fetch("devlogged").first, target: 1,
+      glyph: "✎", coins: Award::ACTS.fetch("devlogged"), target: 1,
       done: ->(user) { Award.where(user: user, kind: :devlogged).count }
     ),
     Task.new(
       key: "answer_two", name: "Answer the court",
       line: "Reply to a reviewer on two of your submissions.",
-      glyph: "✉", coins: Award::ACTS.fetch("answered").first * 2, target: 2,
+      glyph: "✉", coins: Award::ACTS.fetch("answered") * 2, target: 2,
       done: ->(user) { Award.where(user: user, kind: :answered).count }
     ),
     Task.new(
       key: "draft_two", name: "Keep a second iron in",
       line: "Have two submissions started at once.",
-      glyph: "☰", coins: Award::ACTS.fetch("drafted").first, target: 2,
+      glyph: "☰", coins: Award::ACTS.fetch("drafted"), target: 2,
       done: ->(user) { user.projects.count }
     ),
     Task.new(
       key: "ship_three", name: "Three in the round",
       line: "Ship three submissions before the round closes.",
-      glyph: "⚔", coins: Award::ACTS.fetch("shipped").first * 3, target: 3,
+      glyph: "⚔", coins: Award::ACTS.fetch("shipped") * 3, target: 3,
       done: ->(user) { Award.where(user: user, kind: :shipped).count }
     ),
     Task.new(
       key: "revise_one", name: "Take it back up",
       line: "Rework a submission that was sent back, and ship it again.",
-      glyph: "⟲", coins: Award::ACTS.fetch("revised").first, target: 1,
+      glyph: "⟲", coins: Award::ACTS.fetch("revised"), target: 1,
       done: ->(user) { Award.where(user: user, kind: :revised).count }
     )
   ].freeze

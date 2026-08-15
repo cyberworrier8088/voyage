@@ -20,16 +20,11 @@
           <% end %>
         </div>
 
-        <%# What it was worth, as the two things it moved. Coins are brass and
-            an ability point is verdant, the same everywhere. %>
+        <%# What it was worth. Brass, the same as every other coin figure. %>
         <div class="flex shrink-0 items-center gap-1.5">
           <% if award.coins.positive? %>
             <%= render Ui::BadgeComponent.new("+#{award.coins}", tone: :brass, icon: "◈",
                   title: "#{award.coins} coins") %>
-          <% end %>
-          <% if award.ability_points.positive? && ability_label(award) %>
-            <%= render Ui::BadgeComponent.new("+#{award.ability_points} #{ability_label(award)}",
-                  tone: :verdant) %>
           <% end %>
         </div>
       </li>

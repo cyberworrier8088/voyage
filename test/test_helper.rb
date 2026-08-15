@@ -58,7 +58,7 @@ module ActiveSupport
       }.merge(attrs))
     end
 
-    # Fresh out of the Hack Club Auth callback: no character, no abilities, no
+    # Fresh out of the Hack Club Auth callback: no character, no
     # submissions, and gated out of the rest of the app until they have some.
     def create_newcomer(**attrs)
       create_user(onboarding_step: :character, tour_seen_at: nil, **attrs)

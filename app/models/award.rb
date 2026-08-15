@@ -24,8 +24,8 @@ class Award < ApplicationRecord
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :actor, class_name: "User", optional: true
 
-  # What was done. The ability each one feeds is in ACTS below, not here, so
-  # the mapping can be read as a single table rather than reconstructed from a
+  # What was done. What each one pays is in ACTS below, not here, so the
+  # mapping can be read as a single table rather than reconstructed from a
   # scattering of constants.
   enum :kind, {
     enlisted: 0,     # finished the way in
@@ -38,27 +38,17 @@ class Award < ApplicationRecord
     granted: 7       # an admin decided this was worth something
   }, validate: true
 
-  # kind => [coins, ability]
-  #
-  # The ability each act feeds is meant to be guessable without being told:
-  # shipping is might, revising is craft, talking to a reviewer or writing a
-  # devlog is wits, and coming back after a rejection, or being handed
-  # something for helping, is spirit. A participant who cannot work out why a
-  # number moved has been given a number, not a reward.
+  # kind => coins.
   ACTS = {
-    "enlisted" => [ 10, :spirit ],
-    "drafted" => [ 10, :wits ],
-    "shipped" => [ 25, :might ],
-    "revised" => [ 15, :craft ],
-    "approved" => [ 40, :might ],
-    "devlogged" => [ 12, :wits ],
-    "answered" => [ 8, :wits ],
-    # Coins the admin names, and no ability at all. An admin grant is for the
-    # things the program cannot see, like helping somebody in a thread or
-    # running an event, and there is no honest way to decide which of the four that was.
-    # A guess here would put a number on a sheet that the participant cannot
-    # trace back to anything they did.
-    "granted" => [ 0, nil ]
+    "enlisted" => 10,
+    "drafted" => 10,
+    "shipped" => 25,
+    "revised" => 15,
+    "approved" => 40,
+    "devlogged" => 12,
+    "answered" => 8,
+    # The admin names the number on this one, so the table has none to give.
+    "granted" => 0
   }.freeze
 
   # The one kind that is never deduplicated: an admin handing out the same
@@ -76,11 +66,7 @@ class Award < ApplicationRecord
   # deciding you deserved something is not you turning up.
   QUALIFYING = %w[enlisted drafted shipped devlogged answered].freeze
 
-  ABILITIES = Onboarding::ABILITY_KEYS.map(&:to_s).freeze
-
   validates :coins, numericality: { greater_than_or_equal_to: 0, only_integer: true }
-  validates :ability_points, numericality: { greater_than_or_equal_to: 0, only_integer: true }
-  validates :ability, inclusion: { in: ABILITIES }, allow_nil: true
   # An admin handing out a number without saying why is the one case where the
   # reason is the substance rather than a note about it: the participant is
   # shown this sentence, and "someone decided you deserved 50 coins" with no
@@ -106,7 +92,7 @@ class Award < ApplicationRecord
   # index covers rather than a flag on the source, so nothing has to remember
   # to set one.
   def self.grant!(user:, kind:, source: nil, actor: nil, reason: nil, coins: nil, once: nil)
-    coins_for, ability = ACTS.fetch(kind.to_s)
+    coins_for = ACTS.fetch(kind.to_s)
     once = !REPEATABLE.include?(kind.to_s) if once.nil?
 
     return nil if once && paid?(user: user, kind: kind, source: source)
@@ -118,12 +104,7 @@ class Award < ApplicationRecord
       # Only ever added. A caller may name a larger number than the table's,
       # never a negative one. The validation refuses it, so there is no path
       # by which a total goes down.
-      coins: coins || coins_for,
-      ability: ability&.to_s,
-      # One point per award, always. The interesting number is how many times
-      # you did the thing, and a variable ability gain would make the sheet a
-      # second standing track rather than a record of what you actually do.
-      ability_points: ability ? 1 : 0
+      coins: coins || coins_for
     )
 
     # After the row exists, not before: every condition in the catalogue is a
@@ -161,12 +142,4 @@ class Award < ApplicationRecord
   # --- Reading them ------------------------------------------------------
 
   def self.coins_for(user) = where(user: user).sum(:coins)
-
-  # The four totals, as a hash, including the ones nobody has fed yet. A sheet
-  # missing three of its four rows because they happen to be zero is a broken
-  # sheet, not an empty one.
-  def self.ability_points_for(user)
-    counted = where(user: user).where.not(ability: nil).group(:ability).sum(:ability_points)
-    ABILITIES.index_with { |ability| counted[ability].to_i }
-  end
 end

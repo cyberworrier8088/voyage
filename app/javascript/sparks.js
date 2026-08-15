@@ -55,7 +55,7 @@ function field() {
 }
 
 // Which of the palette's meanings this burst carries. `brass` is coins and
-// rank, `verdant` is a badge or an ability gained: the same two meanings those
+// rank, `verdant` is a badge: the same two meanings those
 // ramps have everywhere else in the app, so a burst is never the one place a
 // colour means something new. No hex here: the class picks the token up.
 const TONES = new Set([ "brass", "verdant" ])

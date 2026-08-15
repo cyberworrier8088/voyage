@@ -108,17 +108,15 @@
         motion. Sound is only ever on if you turn it on here.
       </p>
 
-      <%# Here rather than beside the portrait in the corner, because the
-          corner is a link to a page now. This panel is on every screen and
-          needs no username to be reachable, which the profile page does. %>
+      <%# Here rather than on the profile page, because this panel is on every
+          screen and needs no username to be reachable, which that page does.
+          Sign out is not here: it sits next to the name it signs you out of. %>
       <% if current_user %>
         <div class="mt-4 space-y-2 border-t border-night-400/40 pt-4">
           <%# The only way to the visibility switch. It is not on the profile
               page, because it hides the profile page. %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: helpers.profile_settings_path,
                 label: "Your page", full_width: true) %>
-          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: helpers.sign_out_path,
-                method: :delete, label: "Sign out", full_width: true) %>
         </div>
       <% end %>
 
@@ -140,9 +138,10 @@
     <% end %>
   </div>
 
-  <%# The portrait and the name the site knows you by, and a link to the page
-      that carries both. It used to open a panel of settings; the settings are
-      on that page now, where you can see what they change. %>
+  <%# The portrait and the name the site knows you by, a link to the page that
+      carries both, and the way out beside it. Sign out is here rather than
+      buried in the settings panel because this is the corner that answers "who
+      am I signed in as", and the answer to that is where you go to change it. %>
   <% if current_user %>
     <div class="account">
       <%# A link only when there is a page to link to. Without a username the
@@ -160,6 +159,9 @@
           <%= account_face %>
         </span>
       <% end %>
+
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: helpers.sign_out_path,
+            method: :delete, label: "Sign out") %>
     </div>
   <% end %>
 </div>

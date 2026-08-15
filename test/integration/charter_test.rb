@@ -46,13 +46,13 @@ class CharterTest < ActionDispatch::IntegrationTest
   end
 
   # Submissions is the room where the acts that open the others happen, and
-  # Skills is the sheet somebody has just finished building. Sealing either
+  # Coins is the sheet somebody has just finished building. Sealing either
   # would be sealing a door with something behind it.
-  test "submissions and skills are never sealed" do
+  test "submissions and coins are never sealed" do
     get overview_path
 
     assert_select ".rail nav a[href=?]", projects_path
-    assert_select ".rail nav a[href=?]", skills_path
+    assert_select ".rail nav a[href=?]", coins_path
   end
 
   test "shipping opens the key it said it would" do

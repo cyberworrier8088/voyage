@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Ui
-  # The shape the three side rooms share: inventory, skills, leaderboard.
+  # The shape the three side rooms share: inventory, coins, leaderboard.
   #
   #   render Ui::HudComponent.new(title: "Inventory", subtitle: "…") do
   #     "body"

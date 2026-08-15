@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_15_234500) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_16_090000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -64,8 +64,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_234500) do
   end
 
   create_table "awards", force: :cascade do |t|
-    t.string "ability"
-    t.integer "ability_points", default: 0, null: false
     t.integer "actor_id"
     t.integer "coins", default: 0, null: false
     t.datetime "created_at", null: false
@@ -179,7 +177,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_234500) do
     t.string "avatar_url"
     t.string "character_class"
     t.string "character_name"
-    t.integer "craft"
     t.datetime "created_at", null: false
     t.string "email"
     t.string "guild"
@@ -191,7 +188,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_234500) do
     t.string "hackatime_username"
     t.string "hca_id", null: false
     t.integer "longest_streak_days", default: 0, null: false
-    t.integer "might"
     t.json "muted_notices", default: [], null: false
     t.string "name"
     t.integer "onboarding_step", default: 0, null: false
@@ -202,7 +198,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_234500) do
     t.datetime "slack_checked_at"
     t.boolean "slack_dms", default: true, null: false
     t.string "slack_id"
-    t.integer "spirit"
     t.datetime "streak_computed_at"
     t.integer "streak_days", default: 0, null: false
     t.integer "streak_freezes", default: 0, null: false
@@ -211,7 +206,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_234500) do
     t.datetime "updated_at", null: false
     t.string "username"
     t.string "verification_status"
-    t.integer "wits"
     t.boolean "ysws_eligible", default: false, null: false
     t.index ["email"], name: "index_users_on_email"
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true

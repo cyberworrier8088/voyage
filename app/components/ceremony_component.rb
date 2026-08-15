@@ -28,7 +28,7 @@ class CeremonyComponent < Ui::BaseComponent
   def ceremony = @ceremony ||= Ceremony.for(project)
 
   delegate :tier, :glyph, :tone, :headline, :line, :key, :verdict_words,
-           :coins, :ability_name, :paid?, :coins_total, :rank, :ranked_up?,
+           :coins, :paid?, :coins_total, :rank, :ranked_up?,
            :badges, :reveal?, :next_rank, :rung_floor, :rung_span,
            :rung_progress, :to_go, :summary, to: :ceremony
 

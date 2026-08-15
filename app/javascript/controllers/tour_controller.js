@@ -68,9 +68,12 @@ export default class extends Controller {
     const step = this.steps[this.index]
     const { PAD } = this.constructor
 
-    // Instant, not smooth: a tour that slides the page under you on every
-    // click is a tour you have to wait for.
-    step.node?.scrollIntoView({ block: "center", inline: "nearest" })
+    // Only when the thing is actually off the screen, and only far enough to
+    // put it back on: `block: "center"` on something already in view still
+    // scrolls, and on the home screen, which is exactly one window tall, that
+    // meant scrolling the page off its own bottom edge to centre a board that
+    // was in front of you the whole time.
+    if (this.offscreen(step.node)) step.node.scrollIntoView({ block: "nearest", inline: "nearest" })
     const box = step.node?.getBoundingClientRect()
 
     // No target, no hole: the ring goes, and the dark it was casting moves to
@@ -93,6 +96,13 @@ export default class extends Controller {
     this.nextTarget.textContent = this.index + 1 === this.steps.length ? "Done" : "Next"
 
     this.place(step.place, box)
+  }
+
+  offscreen(node) {
+    if (!node) return false
+
+    const box = node.getBoundingClientRect()
+    return box.top < 0 || box.bottom > innerHeight
   }
 
   // Beside the target where there is room, and clamped to the viewport where

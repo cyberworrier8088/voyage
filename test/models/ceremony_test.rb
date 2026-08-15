@@ -46,15 +46,14 @@ class CeremonyTest < ActiveSupport::TestCase
   test "a ship reports what it paid" do
     ceremony = Ceremony.for(create_shipped_project)
 
-    assert_equal Award::ACTS["shipped"].first, ceremony.coins
-    assert_equal "Might", ceremony.ability_name
+    assert_equal Award::ACTS["shipped"], ceremony.coins
     assert_predicate ceremony, :paid?
   end
 
   test "a rejection reports the revising award, because it was really granted" do
     ceremony = Ceremony.for(rejected_project)
 
-    assert_equal Award::ACTS["revised"].first, ceremony.coins
+    assert_equal Award::ACTS["revised"], ceremony.coins
     assert_predicate ceremony, :paid?
   end
 

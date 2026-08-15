@@ -76,7 +76,6 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Wayward Compass"
     screenshot "04-submission"
 
-    # Same browser, admin session.
     sign_in_as(@admin)
     visit admin_root_path
     assert_selector "h1", text: "Overview"
@@ -267,7 +266,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "18-onboarding-rolled"
 
     fill_in "Name", with: "Bramwyn"
-    submit_step "Next: what you are good at", to: "abilities"
+    submit_step "Next: the quest", to: "first_project"
 
     # Answering switched the scene over: the nameplate wears the name that was
     # not there a moment ago, and the first beat of this step is your own line
@@ -275,79 +274,41 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_selector ".scene__name", text: /Bramwyn/i
     assert_selector ".scene[data-side=you]"
 
-    play_the_scene
-    assert_selector "h1", text: "What are you good at?"
-
-    # The point-buy, which is the only part of the way in with any JavaScript
-    # behind it, so this is the only place the counter and the keys are
-    # exercised at all.
-    assert_selector "[data-points-target=remaining]", text: "6"
-    assert_button "Next: the quest", disabled: true
-
-    # The keys are found by aria-label, the way the glyph keys are: Capybara's
-    # button locator does not read aria-label unless told to.
-    #
-    # The floor holds: everything starts at 1 and cannot go lower.
-    assert_selector "button[aria-label='Lower Might'][disabled]"
-
-    4.times { find("button[aria-label='Raise Might']").click }
-    assert_selector "[data-points-target=remaining]", text: "2"
-    # Might is at the ceiling now, so its own key goes quiet while the others
-    # stay live.
-    assert_selector "button[aria-label='Raise Might'][disabled]"
-    assert_no_selector "button[aria-label='Raise Craft'][disabled]"
-
-    find("button[aria-label='Raise Craft']").click
-    find("button[aria-label='Raise Wits']").click
-    assert_selector "[data-points-target=remaining]", text: "0"
-    # Nothing left to give, so every key up goes quiet and the door opens.
-    assert_selector "button[aria-label='Raise Spirit'][disabled]"
-    assert_button "Next: the quest", disabled: false
-    screenshot "19-onboarding-abilities"
-
-    submit_step "Next: the quest", to: "first_project"
-
-    # The last step is the brief, and it walks: the backdrop changes under him
+    # The last step is the offer, and it walks: the backdrop changes under him
     # as he moves from the workbench to the hours to what it pays.
     backdrop = find(".scene__bg")[:src]
     play_the_scene
-    # The last thing he says before the panel: one line, and the rest of the
-    # brief already read and gone.
-    assert_text "What will you build?"
+    # The last thing he says before the panel: one question, and the rest of
+    # the brief already read and gone.
+    assert_text "Will you take it?"
     assert_no_text "prizes found nowhere else in these lands"
     assert_not_equal backdrop, find(".scene__bg")[:src],
                      "the scene should have moved rooms by the end of the brief"
-    assert_selector "h1", text: "Take the quest"
+    assert_selector "h1", text: "Your first quest"
+    # Nothing is built on the way in: the offer is the whole of this step.
+    assert_no_selector "input[type=file]"
+    assert_no_field "Title"
     screenshot "20-onboarding-quest"
 
-    # Answered on the stage, in the scene's own panel, and with nothing asked
-    # for that a newcomer cannot have yet.
-    assert_no_selector "input[type=file]"
-    fill_in "Title", with: "Lantern"
-    fill_in "Description", with: "A tiny lamp that follows your cursor across the page."
-    fill_in "Demo URL", with: "https://lantern.example.com"
-    screenshot "20b-onboarding-quest-form"
-
-    # Never leaves the step, and comes back on a line nobody has clicked
-    # through yet, so the landmark is the form going away rather than any text.
-    click_until("Take the quest") { has_no_button?("Take the quest", wait: 3) }
-
-    # And he has read it: the project by name, and a remark on what was
-    # actually filled in rather than a receipt that would fit anything. A beat
-    # or two in, because the recap of the earlier steps is said first.
-    play_to_text "Noted, and on the list"
-    assert_text "watch it run"
-
+    # The other answer, and the reason it exists: it is answered rather than
+    # pushed past, and the offer survives it.
+    click_until("I'm not sure I can build anything") { has_no_button?("I'll take it", wait: 3) }
+    play_to_text "no question is too small"
     play_the_scene
-    assert_selector "h1", text: "Lantern"
-    screenshot "20c-onboarding-reply"
+    assert_selector "h1", text: "Still yours to take"
+    screenshot "20b-onboarding-wavering"
 
     assert_equal "Bramwyn", newcomer.reload.character_name
     assert_not newcomer.onboarded?, "the way in should not end before the door"
 
-    click_through "Into the keep", to: "Lantern"
+    click_until("I'll take it") { has_no_button?("I'll take it", wait: 3) }
+    play_to_text "walk you round the marchlands"
+    play_the_scene
+    assert_selector "h1", text: "The quest is yours"
+    screenshot "20c-onboarding-taken"
+
+    click_through "Into the keep", to: "The Marchlands"
     assert newcomer.reload.onboarded?, "the closing click should finish the way in"
-    assert_predicate newcomer.projects.sole, :draft?
 
     # And the rest of the app opens up, which it did not a moment ago.
     visit projects_path

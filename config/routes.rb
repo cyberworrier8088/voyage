@@ -16,8 +16,8 @@ Rails.application.routes.draw do
   delete "/sign_out", to: "sessions#destroy", as: :sign_out
   delete "/hackatime", to: "hackatime_connections#destroy", as: :hackatime_connection
 
-  # The way in. `:step` is constrained to the three real steps so a typo is a
-  # 404 from the router rather than a controller branch, and `roll` is a POST
+  # The way in. `:step` is constrained to the real steps so a typo is a 404
+  # from the router rather than a controller branch, and `roll` is a POST
   # because it writes.
   get "/onboarding/:step", to: "onboarding#show", as: :onboarding,
       constraints: { step: Regexp.union(Onboarding::STEPS) }
@@ -25,13 +25,12 @@ Rails.application.routes.draw do
         constraints: { step: Regexp.union(Onboarding::STEPS) }
   post "/onboarding/:step/roll", to: "onboarding#roll", as: :roll_onboarding,
        constraints: { step: Regexp.union(Onboarding::STEPS) }
-  # The last step's two writes: `quest` takes the work and makes the draft,
-  # `finish` closes the scene once Aldren has answered it. Two actions because
-  # there is a beat of conversation between them, and somebody who shuts the tab
-  # in the middle should come back to the reply rather than to the rest of the
-  # app. Constrained to the one step they belong to, so the controller does not
-  # have to ask.
-  post "/onboarding/:step/quest", to: "onboarding#quest", as: :quest_onboarding,
+  # The last step's two writes: `accept` takes the quest, `finish` closes the
+  # scene. Two actions because there is a beat of conversation between them,
+  # and because a stranger may do the first and not the second: accepting is
+  # what puts the sign-in in front of them. Constrained to the one step they
+  # belong to, so the controller does not have to ask.
+  post "/onboarding/:step/accept", to: "onboarding#accept", as: :accept_onboarding,
        constraints: { step: Onboarding::LAST_STEP }
   post "/onboarding/:step/finish", to: "onboarding#finish", as: :finish_onboarding,
        constraints: { step: Onboarding::LAST_STEP }
@@ -71,7 +70,7 @@ Rails.application.routes.draw do
   resource :profile_settings, only: [ :show, :update ], path: "profile"
 
   resource :inventory, only: :show, controller: "inventory"
-  resource :skills, only: :show, controller: "skills"
+  resource :coins, only: :show, controller: "coins"
   resource :leaderboard, only: :show, controller: "leaderboard"
 
   # The walkthrough on /home marking itself finished. Create only: there is

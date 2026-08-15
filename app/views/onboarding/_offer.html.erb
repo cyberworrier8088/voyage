@@ -1,0 +1,37 @@
+<%# locals: (wavering:) %>
+<%# The offer, and the two things anybody actually says back to one. "Yes" is
+    the button; "I don't think I can build anything" is the other, and it is a
+    real answer rather than a smaller yes: he talks it down in plain words and
+    asks again. Nothing is built on this screen. %>
+<%= render layout: "shell", locals: {
+      step: Onboarding::LAST_STEP, roll: false,
+      scene: wavering ? "quest_wavering" : "quest_offer",
+      recap: !wavering } do |scene| %>
+  <% scene.with_prompt do %>
+    <h1 class="mb-3 font-display text-2xl leading-tight text-parchment-100">
+      <%= wavering ? "Still yours to take" : "Your first quest" %>
+    </h1>
+    <p class="mb-6 text-sm leading-relaxed text-parchment-300">
+      <% if wavering %>
+        You do not have to know what you are making yet, and you do not have to
+        finish it today. Ask for help whenever you want it.
+      <% else %>
+        Build one project. You pick what it is, and you can change your mind
+        as often as you like.
+      <% end %>
+    </p>
+
+    <div class="space-y-3">
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "I'll take it",
+            href: accept_onboarding_path(step: Onboarding::LAST_STEP), method: :post) %>
+
+      <%# Only on the first pass: he has already answered this once, and an
+          escape hatch that loops back to the same reassurance is a maze. %>
+      <% unless wavering %>
+        <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
+              label: "I'm not sure I can build anything",
+              href: onboarding_path(step: Onboarding::LAST_STEP, say: "nervous")) %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

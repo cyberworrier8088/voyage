@@ -63,6 +63,4 @@ class AwardLedgerComponent < Ui::BaseComponent
     else "#{base} bg-night-700/70 text-parchment-300 border-night-400/50"
     end
   end
-
-  def ability_label(award) = award.ability&.capitalize
 end

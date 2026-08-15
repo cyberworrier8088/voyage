@@ -32,26 +32,21 @@
 
     <p class="hearth__motto"><%= Keep::TAGLINE %></p>
 
-    <%# The email is never stored: it rides the handshake as `login_hint` so
-        the provider opens with it already filled in. See
-        `ApplicationHelper#provider_form_options`. %>
-    <% if signed_in? %>
-      <div class="mt-10">
-        <%= render Ui::ButtonComponent.new(:beacon, size: :lg,
-              label: "☞ enter ☜", href: overview_path) %>
-      </div>
-    <% else %>
-      <%= form_with **provider_form_options("hack_club"), class: "mt-9" do |form| %>
-        <%= form.label :login_hint, "free stickers for getting started ↓",
-              # Not `caps-label`: small caps would shout a sales line.
-              class: "block text-xs tracking-[var(--tracking-caps)] text-parchment-300" %>
-        <div class="mt-2.5 flex flex-wrap items-center gap-3">
-          <%= form.email_field :login_hint, required: true, autocomplete: "email",
-                placeholder: "you@example.com", class: "hearth__email" %>
-          <%= render Ui::ButtonComponent.new(:beacon, size: :lg, type: :submit,
-                label: "☞ enter ☜") %>
-        </div>
-      <% end %>
+    <%# The door opens on the conversation, not on a sign-in. Nobody has been
+        told what this is yet, and an account is a strange thing to ask for
+        first; Aldren asks for one at the end of the way in, once there is a
+        quest to attach it to. Somebody who already has one says so below. %>
+    <div class="mt-10">
+      <%= render Ui::ButtonComponent.new(:beacon, size: :lg, label: "☞ enter ☜",
+            href: signed_in? ? overview_path : onboarding_path(step: Onboarding::FIRST_STEP)) %>
+    </div>
+
+    <% unless signed_in? %>
+      <p class="mt-4">
+        <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
+              label: "I already have an account",
+              **provider_button_options("hack_club")) %>
+      </p>
     <% end %>
 
     <% if submissions_locked? %>

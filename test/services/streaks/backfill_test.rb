@@ -28,7 +28,6 @@ module Streaks
       assert_requested yesterday, times: 1, at_least_times: nil
     end
 
-    # The only day still moving.
     test "today is refetched every run" do
       @user.update!(hackatime_start_on: @user.today)
       today = stub_day(@user.today, 1.hour.to_i)

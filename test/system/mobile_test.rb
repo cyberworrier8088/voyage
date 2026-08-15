@@ -233,7 +233,7 @@ class MobileTest < ApplicationSystemTestCase
       panel = find("[data-panel='settings'][role=dialog]", visible: true)
       assert_within_the_viewport panel, "the settings panel"
       assert_over_the_rail panel, "the settings panel"
-      assert_selector "[data-panel='settings'] button", text: "Sign out", visible: true
+      assert_selector ".account button", text: "Sign out", visible: true
       assert_holds_its_width "the settings panel open"
     end
     screenshot "m12-account"

@@ -1,23 +1,34 @@
 # frozen_string_literal: true
 
-# The way in: three steps, played as a scene. The last one asks for a first
-# project without leaving the stage: the same four fields the submission form
-# calls "the work", saved as a real draft.
+# The way in: two steps, played as a scene. Who you are, and then the offer of
+# a first quest, which you can take or say you are nervous about.
 #
-# There is no wizard object and no state machine gem. The step lives in one
-# integer column on the user, `require_onboarding!` reads it, and this
+# It runs signed out. Everything up to the moment somebody accepts is a
+# conversation, and asking a teenager to hand over an account before anybody
+# has told them what this is loses most of them at the door. `Onboarding::WayIn`
+# is what holds a visitor's answers until there is a row to write them to;
+# taking the quest is the one act that needs a Hack Club Auth account, and it
+# says so on the button.
+#
+# There is no wizard object and no state machine gem. For somebody signed in
+# the step lives in one integer column, `require_onboarding!` reads it, and this
 # controller writes it.
 class OnboardingController < ApplicationController
+  # The whole point: the scene plays for a stranger.
+  skip_before_action :require_authentication!
+
   before_action :set_step
-  before_action :require_current_step!, only: %i[show quest finish]
-  before_action :set_quest, only: %i[show quest finish], if: :last_step?
+  before_action :require_current_step!, only: %i[show finish]
+  before_action :require_account!, only: :finish
+
+  helper_method :way_in
 
   # Otherwise `require_onboarding!` would redirect this controller to itself.
   def onboarding_exempt? = true
 
   # The flow is its own thing: the rail's destinations all point at places you
-  # cannot go yet. Its keys stay, because settings and the way out are not part of the
-  # flow and should not be hostage to it.
+  # cannot go yet. Its keys stay, because settings and the way out are not part
+  # of the flow and should not be hostage to it.
   def rail_links? = false
 
   # And it is played on a stage the size of the window. The padded column would
@@ -31,13 +42,11 @@ class OnboardingController < ApplicationController
   end
 
   def update
-    current_user.assign_attributes(step_params)
+    way_in.assign(step_params)
 
-    # Saved in the context named for the step, so a character submission is
-    # never judged against the ability rules and vice versa.
-    if current_user.save(context: :"#{@step}_step")
-      current_user.advance_onboarding!
-      redirect_to onboarding_path(current_user.onboarding_step)
+    if way_in.save(@step)
+      way_in.advance!
+      redirect_to onboarding_path(way_in.step)
     else
       render @step, status: :unprocessable_content
     end
@@ -50,40 +59,39 @@ class OnboardingController < ApplicationController
   def roll
     return redirect_to onboarding_path(@step) unless Onboarding::ROLLABLE_STEPS.include?(@step)
 
-    current_user.update!(random_for(@step))
+    way_in.roll!
     redirect_to onboarding_path(@step)
   end
 
-  # The last step's answer. `:the_work` is what lets a draft exist before there
-  # is a screenshot to attach to it. See `Project#the_work_only?`.
-  def quest
-    return redirect_to onboarding_path(@step) if @quest.persisted?
-
-    @quest = current_user.projects.new(quest_params)
-
-    if @quest.save(context: :the_work)
-      redirect_to onboarding_path(@step)
-    else
-      render @step, status: :unprocessable_content
-    end
+  # Taking the quest. Remembered rather than acted on: nothing is built here,
+  # and the project itself is made in the app, on the board, where the tour
+  # ends up pointing.
+  #
+  # A stranger may say yes. What they cannot do is finish, so saying it is what
+  # puts the sign-in in front of them, with the answer they have already given
+  # held in the session until they come back with an account to write it to.
+  def accept
+    way_in.accept!
+    redirect_to onboarding_path(@step)
   end
 
   def finish
-    return redirect_to onboarding_path(@step) unless @quest.persisted?
+    return redirect_to onboarding_path(@step) unless way_in.accepted?
 
     # Answered on the last screen, which is also where the page is described.
     # Public by default is only honest if the switch was in front of them, so
     # it is set here rather than left to be discovered on the page itself.
     current_user.update!(profile_public: ActiveModel::Type::Boolean.new.cast(params[:profile_public]) || false)
     current_user.advance_onboarding!
-    # Out onto the home screen rather than straight into the draft they just
-    # made. It is the first time they have seen the app at all, and it is where
-    # the walkthrough runs; the draft is one press away on the card that tells
-    # them to go and finish it.
-    redirect_to overview_path, notice: "Draft saved. Add a screenshot and the hours, then ship it."
+    Onboarding::WayIn.clear(session)
+    # Out onto the home screen, which is where the walkthrough runs. It ends on
+    # the quest he just handed them.
+    redirect_to overview_path, notice: "Quest taken. Aldren will show you round."
   end
 
   private
+
+  def way_in = @way_in ||= Onboarding::WayIn.new(session, current_user)
 
   def set_step
     @step = params[:step].to_s
@@ -93,33 +101,22 @@ class OnboardingController < ApplicationController
   # Arriving at a step you have walked past, or one you have not earned, is a
   # bookmark or a back button rather than an error.
   def require_current_step!
-    return if @step == current_user.onboarding_step
+    return if @step == way_in.step
 
-    redirect_to onboarding_path(current_user.onboarding_step)
+    redirect_to onboarding_path(way_in.step)
   end
 
-  def last_step? = @step == Onboarding::LAST_STEP
+  # The one wall in the flow, and it is at the end of it rather than the start:
+  # a quest is a promise to somebody, and there is nobody to promise until
+  # there is an account. Everything before this point is readable by a stranger.
+  def require_account!
+    return if signed_in?
 
-  # An unsaved project when there is none yet, so `persisted?` is the single
-  # question the last step branches on: the brief, or Aldren's reply to it.
-  def set_quest
-    @quest = current_user.projects.newest_first.first || current_user.projects.new
+    session[:return_to] = onboarding_path(@step)
+    redirect_to root_path, alert: "Take the quest with a Hack Club account, so the prizes have somewhere to go."
   end
-
-  def quest_params = params.expect(project: [ :title, :description, :repo_url, :demo_url ])
 
   def step_params
-    case @step
-    when "character"
-      params.expect(user: [ :character_name, :character_class ])
-    when "abilities"
-      params.expect(user: Onboarding::ABILITY_KEYS)
-    else
-      {}
-    end
-  end
-
-  def random_for(step)
-    step == "abilities" ? Onboarding.random_abilities : Onboarding.random_character
+    @step == "character" ? params.expect(user: [ :character_name, :character_class ]) : {}
   end
 end

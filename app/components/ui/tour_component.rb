@@ -34,18 +34,18 @@ module Ui
         body: "This is a program and role-playing game (RPG) where you can earn cool " \
               "prizes for building cool things." },
       { target: ".next-step", title: "Not sure what to do?", place: "bottom",
-        body: "This is your next goal. Do this one thing, and a new one takes its place." },
+        body: "Check here! It'll tell you what's next for you." },
       { target: ".rail", title: "Getting around", place: "right",
-        body: "Your submissions, your stuff, your character sheet and the leaderboard. " \
-              "A couple are locked until you ship something." },
+        body: "Check this sidebar to see your projects, your Voyage inventory and the leaderboard." \
+              "A couple are locked until you progress further." },
       { target: ".charter", title: "Your quests", place: "left",
-        body: "Finish these to earn coins, our currency. The bar shows how far along you are." },
+        body: "Earn coins (our currency!) by completing quests!" },
       { target: ".hall", title: "What everyone's up to", place: "left",
-        body: "Every time somebody ships or gets approved, it shows up here." },
-      { target: ".account", title: "This is you", place: "left",
-        body: "Your public profile. Send the link to anyone you want to show your work to." },
+        body: "Every time somebody ships or gets approved, it shows up here. Check out what other people are building!" },
+      { target: ".account", title: "Your profile", place: "left",
+        body: "This is public by default! Send the link to anyone you want to show your work to." },
       { target: ".menu-bar", title: "Last thing", place: "left",
-        body: "What's new, how it all works, and your settings. Sign out is in there too." }
+        body: "See updates and edit settings on the website." }
     ].freeze
 
     def initialize(user:, steps: STEPS)

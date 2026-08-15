@@ -73,7 +73,7 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
     user = create_shipped_project.user
     sign_in_as(user)
 
-    [ skills_path, inventory_path, leaderboard_path ].each do |path|
+    [ coins_path, inventory_path, leaderboard_path ].each do |path|
       get path
 
       assert_response :success
@@ -85,7 +85,7 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
   test "no progression surface promises a prize" do
     sign_in_as(create_user)
 
-    [ skills_path, inventory_path, leaderboard_path ].each do |path|
+    [ coins_path, inventory_path, leaderboard_path ].each do |path|
       get path
 
       assert_no_match(/\bprize|reward\b/i, response.body, "#{path} promises something undecided")

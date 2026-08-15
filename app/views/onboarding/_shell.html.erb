@@ -8,7 +8,8 @@
     reads its own half-built self and lands on nil every time. %>
 <% roll = local_assigns.fetch(:roll, true) %>
 <% script_scene = script.scene(scene) %>
-<% said = last_answer(current_user, before: step) if local_assigns.fetch(:recap, true) %>
+<% you = way_in.record %>
+<% said = last_answer(you, before: step) if local_assigns.fetch(:recap, true) %>
 
 <%= render Ui::SceneComponent.new(
       background_url: script_scene.background_url,
@@ -16,8 +17,8 @@
       you: script.character(:you),
       # Straight to the panel when the step already has an answer or a refusal
       # in it: you have read these lines, and re-reading them is a chore.
-      open: local_assigns[:open] || current_user.errors.any? ||
-            answer_line(current_user, step).present?) do |stage| %>
+      open: local_assigns[:open] || you.errors.any? ||
+            answer_line(you, step).present?) do |stage| %>
 
   <% stage.with_hud do %>
     <%# Tally marks rather than a bar: three steps is few enough to show. %>
@@ -44,9 +45,9 @@
 
   <%= yield stage %>
 
-  <% if current_user.errors.any? %>
+  <% if you.errors.any? %>
     <% stage.with_alert do %>
-      <%= render Ui::ErrorsComponent.new(current_user) %>
+      <%= render Ui::ErrorsComponent.new(you) %>
     <% end %>
   <% end %>
 

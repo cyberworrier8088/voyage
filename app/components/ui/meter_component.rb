@@ -6,7 +6,7 @@ module Ui
   #   render Ui::MeterComponent.new(value: 4, max: 10, tone: :verdant,
   #                                 label: "Might")
   #
-  # Notched rather than solid, because "four of ten" is the sentence an ability
+  # Notched rather than solid, because "four of ten" is the sentence a quest
   # score is making and a smooth bar says "some of the way" instead. The notch
   # spacing is derived from `max`, so a meter out of 10 has ten divisions and a
   # meter out of 6 has six, and nothing has to be told twice.

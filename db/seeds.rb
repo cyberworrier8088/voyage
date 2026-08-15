@@ -36,9 +36,7 @@ makers = [
     # only on first insert, so re-running the seeds does not reshuffle
     # everyone's character sheet.
     if user.new_record?
-      user.assign_attributes(Onboarding.random_character
-        .merge(Onboarding.random_abilities)
-        .merge(onboarding_step: :done))
+      user.assign_attributes(Onboarding.random_character.merge(onboarding_step: :done))
     end
     user.save!
   end

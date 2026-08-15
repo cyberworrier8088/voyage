@@ -30,15 +30,12 @@
             +<span class="tally"><%= coins %></span> coins
           <% end %>
         <% end %>
-        <% if ability_name %>
-          <%= render Ui::BadgeComponent.new("+1 #{ability_name}", tone: :verdant, icon: "✦") %>
-        <% end %>
         <span class="text-xs text-parchment-500">Kept, whatever happens next.</span>
       </div>
     <% end %>
 
     <%# Beat three: where that leaves the total. Same rung, same maths and the
-        same bar as the Skills page. %>
+        same bar as the coins page. %>
     <div class="ceremony__step space-y-1.5" data-ceremony-target="step">
       <div class="flex items-baseline justify-between gap-3">
         <p class="caps-label text-parchment-500">Coins</p>

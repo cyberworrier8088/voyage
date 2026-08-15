@@ -25,10 +25,10 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   end
 
   test "the gate follows the step rather than always pointing at the first one" do
-    @newcomer.update!(onboarding_step: :abilities)
+    @newcomer.update!(onboarding_step: :first_project)
     get projects_path
 
-    assert_redirected_to onboarding_path(step: "abilities")
+    assert_redirected_to onboarding_path(step: "first_project")
   end
 
   test "an established participant never sees it" do
@@ -50,7 +50,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   end
 
   test "jumping ahead to a step you have not reached bounces back" do
-    get onboarding_path(step: "abilities")
+    get onboarding_path(step: "first_project")
 
     assert_redirected_to onboarding_path(step: "character")
   end
@@ -136,8 +136,8 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   test "once you have said who you are, the reply side is you" do
     @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
-                      portrait: "cinder", onboarding_step: :abilities)
-    get onboarding_path(step: "abilities")
+                      portrait: "cinder", onboarding_step: :first_project)
+    get onboarding_path(step: "first_project")
 
     assert_select "img.scene__sprite--you[src=?]", Onboarding.portrait_url("cinder")
     assert_select ".scene__line[data-side=you][data-speaker=?]", "Bramwyn"
@@ -145,64 +145,14 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   test "what you have already told him opens the scene, in the right voices" do
     @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
-                      portrait: "cinder", might: 5, craft: 2, wits: 2, spirit: 1,
-                      onboarding_step: :abilities)
-    get onboarding_path(step: "abilities")
+                      portrait: "cinder", onboarding_step: :first_project)
+    get onboarding_path(step: "first_project")
 
-    # Who you are is yours to say; what he made of it is his.
+    # Who you are is yours to say, and said once: a step opens on the beat
+    # directly behind it and no further back.
     assert_select ".scene__line[data-side=you]", count: 1
     assert_select ".scene__line[data-side=you]",
                   text: /My name is Bramwyn\. Wizard, out of \w+\./
-  end
-
-  # A step opens on the beat directly behind it and no further back. Replaying
-  # the whole conversation means introducing yourself again two screens after
-  # you did it, which reads as the scene having lost its place.
-  test "only the answer just given is replayed" do
-    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
-                      portrait: "cinder", might: 5, craft: 2, wits: 2, spirit: 1,
-                      onboarding_step: :first_project)
-    get onboarding_path(step: "first_project")
-
-    assert_select ".scene__line[data-side=npc]", text: /Might, then/
-    assert_select ".scene__line[data-side=you]", count: 0
-  end
-
-  # And the reply is the second scene of one step, so the beat behind it has
-  # already been played once.
-  test "the reply to the quest replays nothing at all" do
-    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
-                      portrait: "cinder", might: 5, craft: 2, wits: 2, spirit: 1,
-                      onboarding_step: :first_project)
-    create_project(user: @newcomer, title: "Wayward Compass")
-
-    get onboarding_path(step: "first_project")
-
-    assert_select ".scene__line", text: /Wayward Compass/
-    assert_select ".scene__line", text: /Might, then/, count: 0
-    assert_select ".scene__line[data-side=you]", count: 0
-  end
-
-  # He reacts to the shape of the spread and never reads it back: a list of
-  # four numbers you just typed in is a receipt, not a reply.
-  test "the appraisal of your abilities never quotes the sheet" do
-    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
-                      portrait: "cinder", might: 5, craft: 2, wits: 2, spirit: 1,
-                      onboarding_step: :first_project)
-    get onboarding_path(step: "first_project")
-
-    Onboarding::ABILITIES.each do |_, label, _|
-      assert_select ".scene__line", text: /#{label} \d/, count: 0
-    end
-  end
-
-  test "an even spread reads as a bit of everything rather than as a leader" do
-    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
-                      portrait: "cinder", might: 3, craft: 3, wits: 2, spirit: 2,
-                      onboarding_step: :first_project)
-    get onboarding_path(step: "first_project")
-
-    assert_select ".scene__line[data-side=npc]", text: /a bit of everything/i
   end
 
   # Quoting the form directly underneath the form back at you is not memory,
@@ -253,16 +203,16 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a completed character advances to the abilities step" do
+  test "a completed character advances to the quest" do
     patch onboarding_path(step: "character"), params: { user: {
       character_name: "Bramwyn", character_class: "Wizard", portrait: "cinder"
     } }
 
-    assert_redirected_to onboarding_path(step: "abilities")
+    assert_redirected_to onboarding_path(step: "first_project")
     @newcomer.reload
 
     assert_equal "Bramwyn", @newcomer.character_name
-    assert @newcomer.onboarding_abilities?
+    assert @newcomer.onboarding_first_project?
   end
 
   test "a character with no name does not advance" do
@@ -283,69 +233,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_nil @newcomer.reload.character_class
-  end
-
-  # --- Step two: the abilities -------------------------------------------
-
-  test "the abilities step offers a key each way and counts the pool down" do
-    @newcomer.update!(onboarding_step: :abilities)
-    get onboarding_path(step: "abilities")
-
-    assert_select "[data-controller=points][data-points-pool-value=?]",
-                  Onboarding::ABILITY_POOL.to_s
-    assert_select "[data-points-target=remaining]", text: Onboarding::ABILITY_POOL.to_s
-
-    Onboarding::ABILITY_KEYS.each do |key|
-      assert_select "input[type=number][name=?][data-ability=?]", "user[#{key}]", key.to_s
-      assert_select "button[data-points-key-param=?][data-points-target=up]", key.to_s
-      assert_select "button[data-points-key-param=?][data-points-target=down]", key.to_s
-    end
-  end
-
-  test "the abilities step advances when the whole pool is spent" do
-    @newcomer.update!(onboarding_step: :abilities)
-
-    patch onboarding_path(step: "abilities"),
-          params: { user: { might: 5, craft: 2, wits: 2, spirit: 1 } }
-
-    assert_redirected_to onboarding_path(step: "first_project")
-    assert @newcomer.reload.onboarding_first_project?
-    assert_equal 5, @newcomer.might
-  end
-
-  # The counter in the browser is a courtesy. The rule is here, or a character
-  # sheet nobody else can beat is one edited form field away.
-  test "overspending the pool is refused" do
-    @newcomer.update!(onboarding_step: :abilities)
-
-    patch onboarding_path(step: "abilities"),
-          params: { user: { might: 5, craft: 5, wits: 5, spirit: 5 } }
-
-    assert_response :unprocessable_content
-    assert_select "li", text: /10 too many/
-    assert @newcomer.reload.onboarding_abilities?
-  end
-
-  test "leaving points unspent is refused, and says how many are left" do
-    @newcomer.update!(onboarding_step: :abilities)
-
-    patch onboarding_path(step: "abilities"),
-          params: { user: { might: 1, craft: 1, wits: 1, spirit: 1 } }
-
-    assert_response :unprocessable_content
-    assert_select "li", text: /6 still to spend/
-  end
-
-  # The ceiling is what stops the whole pool going into one ability, and it is
-  # the bound the +/- keys enforce in the browser, so it has to hold here too.
-  test "a score above the ceiling is refused even when the total is right" do
-    @newcomer.update!(onboarding_step: :abilities)
-
-    patch onboarding_path(step: "abilities"),
-          params: { user: { might: 7, craft: 1, wits: 1, spirit: 1 } }
-
-    assert_response :unprocessable_content
-    assert_select "li", text: /between #{Onboarding::ABILITY_MIN} and #{Onboarding::ABILITY_MAX}/
   end
 
   # --- Rolling ------------------------------------------------------------
@@ -373,19 +260,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "rolled abilities always spend the pool and always fit the bounds" do
-    20.times do
-      rolled = Onboarding.random_abilities
-
-      assert_equal Onboarding::ABILITY_POOL, rolled.values.sum
-      assert rolled.values.all? { |n| n.between?(Onboarding::ABILITY_MIN, Onboarding::ABILITY_MAX) },
-             "rolled #{rolled.values.inspect}, which is outside the bounds"
-      @newcomer.assign_attributes(rolled)
-
-      assert @newcomer.valid?(:abilities_step), @newcomer.errors.full_messages.to_sentence
-    end
-  end
-
   test "the last step has nothing to roll" do
     @newcomer.update!(onboarding_step: :first_project)
     get onboarding_path(step: "first_project")
@@ -400,136 +274,103 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_redirected_to onboarding_path(step: "first_project")
   end
 
-  # --- Step three: the quest -----------------------------------------------
+  # --- Step two: the offer -------------------------------------------------
 
   # Somebody who has just named a character still does not know what this app
   # wants from them. The letter says "bring me what you have made"; this step is
-  # where that becomes a brief.
-  test "the last step explains the quest before handing over the form" do
+  # where that becomes an offer they can take or turn over.
+  test "the last step explains the quest before asking for an answer" do
     @newcomer.update!(onboarding_step: :first_project)
     get onboarding_path(step: "first_project")
 
     assert_response :success
-    # What a project is, why the hours are needed, what it pays, and that none
-    # of it is binding. Four things he says on the way to the door, each
-    # against its own backdrop.
-    assert_select ".scene__line", text: /someone else has to be able to run it/
-    assert_select ".scene__line", text: /cannot pay you without proof/
+    # What a project is, why the hours are needed, what it pays, and then the
+    # question. Four things he says on the way to the door, each against its
+    # own backdrop.
+    assert_select ".scene__line", text: /build one project/
+    assert_select ".scene__line", text: /not take your word on the hours/
     assert_select ".scene__line", text: /prizes you cannot get anywhere else/
-    assert_select ".scene__line", text: /Change your mind as often as you like/
+    assert_select ".scene__line", text: /Will you take it\?/
     assert_select ".scene__line[data-background=?]", Onboarding.script.background_url("workbench")
     assert_select ".scene__line[data-background=?]", Onboarding.script.background_url("hours")
     assert_select ".scene__line[data-background=?]", Onboarding.script.background_url("reward")
   end
 
-  # The quest is answered on the stage, in the scene's own panel. Being handed
-  # off to another page in the middle of a conversation is what this replaced,
-  # so the assertion is about where the form posts as much as that it exists.
-  test "the last step asks for the work in the scene's own panel" do
+  # Two answers, and the second one is a real answer rather than a smaller yes.
+  # A newcomer who is not sure they can build anything is the likeliest person
+  # in the room to close the tab, and "yes or nothing" is what makes them.
+  test "the offer has two answers to it" do
     @newcomer.update!(onboarding_step: :first_project)
     get onboarding_path(step: "first_project")
 
-    assert_select ".scene__modal form[action=?]", quest_onboarding_path(step: "first_project") do
-      assert_select "input[name=?]", "project[title]"
-      assert_select "textarea[name=?]", "project[description]"
-      assert_select "input[name=?]", "project[repo_url]"
-      assert_select "input[name=?]", "project[demo_url]"
-    end
+    assert_select "form[action=?]", accept_onboarding_path(step: "first_project")
+    assert_select "a[href=?]", onboarding_path(step: "first_project", say: "nervous")
   end
 
-  # "The work" and nothing else. The screenshot and the Hackatime picker are
-  # the two things a newcomer cannot possibly have yet, and asking for either
-  # of them here is what would send them off to find one.
-  test "the last step asks for nothing but the work" do
+  # Plain words, no in-world hedging, and the offer of help said out loud.
+  test "saying you are nervous is answered rather than pushed past" do
     @newcomer.update!(onboarding_step: :first_project)
-    get onboarding_path(step: "first_project")
-
-    assert_select "input[type=file]", count: 0
-    assert_select "[name=?]", "project[hackatime_project_names][]", count: 0
-  end
-
-  # The same four fields the submission form renders in its own "The work"
-  # panel, from the same partial. The point of extracting it was that the two
-  # cannot drift, so the test is that they have not.
-  test "the work asked for on the way in is the work asked for ever after" do
-    sign_in_as(create_user)
-    get new_project_path
+    get onboarding_path(step: "first_project", say: "nervous")
 
     assert_response :success
-    %w[title description repo_url demo_url].each do |field|
-      assert_select "[name=?]", "project[#{field}]", message: "the form lost #{field}"
-    end
-  end
-
-  test "answering the quest makes a draft and brings back an answer to it" do
-    @newcomer.update!(onboarding_step: :first_project)
-
-    assert_difference "Project.count", 1 do
-      post quest_onboarding_path(step: "first_project"), params: { project: {
-        title: "Wayward Compass", description: "A pocket cartographer.",
-        demo_url: "https://compass.example.com"
-      } }
-    end
-
-    assert_redirected_to onboarding_path(step: "first_project")
-    # Not finished yet: he has something to say about it first, and the step is
-    # what holds the participant there to hear it.
+    assert_select ".scene__line", text: /ask/i
+    assert_select ".scene__line", text: /Slack/
+    # And the offer is still on the table, without a second door back to the
+    # same reassurance.
+    assert_select "form[action=?]", accept_onboarding_path(step: "first_project")
+    assert_select "a[href=?]", onboarding_path(step: "first_project", say: "nervous"), count: 0
     assert @newcomer.reload.onboarding_first_project?
-
-    project = @newcomer.projects.sole
-
-    assert project.draft?
-    assert_not project.screenshot.attached?
-
-    get onboarding_path(step: "first_project")
-
-    # By name, and with a remark about what was actually on the table.
-    assert_select ".scene__line", text: /Wayward Compass/
-    assert_select ".scene__line", text: /watch it run/
-    assert_select ".scene__line", text: /I want to see it/
-    # And the form is gone: the quest is taken.
-    assert_select "form[action=?]", quest_onboarding_path(step: "first_project"), count: 0
   end
 
-  # The screenshot is the one validation the way in stands down, and it stands
-  # down for exactly one context. A title is still a title.
-  test "a quest with no title is refused, on the stage, with the form still open" do
+  # Nothing is built on the way in. The first project is made in the app, on
+  # the board, with the same form every project after it uses.
+  test "the way in asks for no project at all" do
     @newcomer.update!(onboarding_step: :first_project)
 
     assert_no_difference "Project.count" do
-      post quest_onboarding_path(step: "first_project"),
-           params: { project: { title: "", description: "Something." } }
+      get onboarding_path(step: "first_project")
+      post accept_onboarding_path(step: "first_project")
     end
 
-    assert_response :unprocessable_content
-    assert_select "li", text: /Title can't be blank/
-    # Straight back to the form rather than to the top of a brief already read.
-    assert_select ".scene[data-scene-open-value=true]"
+    assert_select "input[name=?]", "project[title]", count: 0
+    assert_select "input[type=file]", count: 0
+  end
+
+  test "taking the quest holds them for the last beat rather than finishing" do
+    @newcomer.update!(onboarding_step: :first_project)
+
+    post accept_onboarding_path(step: "first_project")
+
+    assert_redirected_to onboarding_path(step: "first_project")
     assert @newcomer.reload.onboarding_first_project?
+
+    get onboarding_path(step: "first_project")
+
+    # He says he will walk them round, which is the tour, and the closing
+    # click is what sends them to it.
+    assert_select ".scene__line", text: /walk you round the marchlands/
+    assert_select "form[action=?]", finish_onboarding_path(step: "first_project")
+    assert_select "form[action=?]", accept_onboarding_path(step: "first_project"), count: 0
   end
 
   test "the closing click is what finishes the way in" do
     @newcomer.update!(onboarding_step: :first_project)
-    post quest_onboarding_path(step: "first_project"),
-         params: { project: { title: "A Thing", description: "It does things." } }
+    post accept_onboarding_path(step: "first_project")
 
     post finish_onboarding_path(step: "first_project")
 
     assert @newcomer.reload.onboarded?
-    # Onto the home screen and not into the draft: it is the first time they
-    # have seen the app, and it is where the walkthrough runs.
+    # Onto the home screen, which is where the walkthrough runs.
     assert_redirected_to overview_path
-    assert_predicate @newcomer.projects.sole, :persisted?
 
-    # And the rest of the app opens up.
     get projects_path
 
     assert_response :success
   end
 
-  # Closing a scene that was never answered would advance the step and leave
-  # the participant inside the app with nothing started.
-  test "the closing click does nothing without a quest behind it" do
+  # Closing a scene whose offer was never taken would advance the step and
+  # leave the participant inside the app having agreed to nothing.
+  test "the closing click does nothing without a yes behind it" do
     @newcomer.update!(onboarding_step: :first_project)
 
     post finish_onboarding_path(step: "first_project")
@@ -538,20 +379,8 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert @newcomer.reload.onboarding_first_project?
   end
 
-  # A double submit, or the same scene open in two tabs. The second one must
-  # not quietly make a second project.
-  test "answering the quest twice makes one project" do
-    @newcomer.update!(onboarding_step: :first_project)
-    2.times do
-      post quest_onboarding_path(step: "first_project"),
-           params: { project: { title: "A Thing", description: "It does things." } }
-    end
-
-    assert_equal 1, @newcomer.projects.count
-  end
-
-  # The gate has no openings in it any more: the last step makes its own draft,
-  # so the submissions controller stays shut until the way in is done.
+  # The gate has no openings in it: the way in builds nothing, so the
+  # submissions controller stays shut until it is done.
   test "the last step does not open the rest of the app" do
     @newcomer.update!(onboarding_step: :first_project)
     project = create_project(user: @newcomer)
@@ -559,6 +388,116 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     get project_path(project)
 
     assert_redirected_to onboarding_path(step: "first_project")
+  end
+
+  # --- Without an account --------------------------------------------------
+  #
+  # The whole conversation runs for a stranger. Asking a teenager for an
+  # account before anybody has told them what this is loses most of them at the
+  # door, so the one wall is at the end: taking the quest is a promise to
+  # somebody, and there is nobody to promise until there is an account.
+
+  test "a stranger can walk in and be talked to" do
+    delete sign_out_path
+    get onboarding_path(step: "character")
+
+    assert_response :success
+    assert_select ".scene__line[data-side=npc]"
+    assert_select "form[action=?]", onboarding_path(step: "character")
+  end
+
+  test "what a stranger says is held in the session and not in the database" do
+    delete sign_out_path
+
+    assert_no_difference "User.count" do
+      patch onboarding_path(step: "character"),
+            params: { user: { character_name: "Bramwyn", character_class: "Wizard" } }
+    end
+
+    assert_redirected_to onboarding_path(step: "first_project")
+
+    get onboarding_path(step: "first_project")
+
+    # And it is played back to them in their own voice, guild and all, exactly
+    # as it would be for somebody signed in.
+    assert_select ".scene__line[data-side=you]", text: /My name is Bramwyn\. Wizard, out of \w+\./
+  end
+
+  test "a stranger is refused the same answers a signed-in newcomer is" do
+    delete sign_out_path
+
+    patch onboarding_path(step: "character"),
+          params: { user: { character_name: "", character_class: "Dragon" } }
+
+    assert_response :unprocessable_content
+    get onboarding_path(step: "first_project")
+
+    assert_redirected_to onboarding_path(step: "character")
+  end
+
+  test "taking the quest is where the account is asked for" do
+    delete sign_out_path
+    patch onboarding_path(step: "character"),
+          params: { user: { character_name: "Bramwyn", character_class: "Wizard" } }
+
+    assert_no_difference "User.count" do
+      post accept_onboarding_path(step: "first_project")
+    end
+
+    assert_redirected_to onboarding_path(step: "first_project")
+
+    get onboarding_path(step: "first_project")
+
+    assert_response :success
+    assert_select "form[action=?]", auth_request_path(provider: "hack_club")
+    # Not finished, and no way to finish, until there is somebody to finish.
+    assert_select "form[action=?]", finish_onboarding_path(step: "first_project"), count: 0
+  end
+
+  test "finishing without an account is refused outright" do
+    delete sign_out_path
+    patch onboarding_path(step: "character"),
+          params: { user: { character_name: "Bramwyn", character_class: "Wizard" } }
+    post accept_onboarding_path(step: "first_project")
+
+    post finish_onboarding_path(step: "first_project")
+
+    assert_redirected_to root_path
+  end
+
+  test "the answers land on the account that comes back from the handshake" do
+    delete sign_out_path
+    patch onboarding_path(step: "character"),
+          params: { user: { character_name: "Bramwyn", character_class: "Wizard" } }
+    post accept_onboarding_path(step: "first_project")
+
+    OmniAuth.config.mock_auth[:hack_club] =
+      hack_club_auth_hash(uid: "ident!stranger", email: "stranger@example.com", name: "A Stranger")
+    get "/auth/hack_club/callback"
+
+    user = User.find_by(hca_id: "ident!stranger")
+
+    assert_equal "Bramwyn", user.character_name
+    assert_equal "Wizard", user.character_class
+    assert_predicate user, :onboarding_first_project?
+    # Back to the beat they left on rather than to the start of the scene.
+    assert_redirected_to onboarding_path(step: "first_project")
+    follow_redirect!
+
+    assert_select "form[action=?]", finish_onboarding_path(step: "first_project")
+  end
+
+  # A cookie left over from a conversation somebody walked away from must never
+  # rewrite a character sheet that already exists.
+  test "a stale way in cannot overwrite an account that already has a sheet" do
+    established = create_user(character_name: "Hornet", character_class: "Ranger")
+    delete sign_out_path
+    patch onboarding_path(step: "character"),
+          params: { user: { character_name: "Bramwyn", character_class: "Wizard" } }
+
+    sign_in_as(established)
+
+    assert_equal "Hornet", established.reload.character_name
   end
 
   test "finishing does not run twice and cannot walk past the end" do

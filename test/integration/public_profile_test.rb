@@ -32,7 +32,7 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     sign_in_as(create_user)
     get profile_path("bramric")
 
-    assert_select "a.rail__key[href=?]", skills_path
+    assert_select "a.rail__key[href=?]", coins_path
     assert_select "a.rail__key[href=?]", projects_path
   end
 

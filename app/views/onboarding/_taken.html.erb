@@ -1,16 +1,14 @@
-<%# locals: (quest:) %>
-<%# The last step once it has been answered. `recap: false` because this is
-    the second scene of the same step. %>
-<%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_reply",
-      roll: false, recap: false,
-      bindings: { title: quest.title, appraisal: quest_appraisal(quest) } } do |scene| %>
+<%# The last screen of the way in. He says he will walk them round, and the
+    button does exactly that: out onto /home, where the tour starts. %>
+<%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_taken",
+      roll: false, recap: false } do |scene| %>
   <% scene.with_prompt do %>
     <h1 class="mb-3 font-display text-2xl leading-tight text-parchment-100">
-      <%= quest.title %>
+      The quest is yours
     </h1>
     <p class="mb-6 text-sm leading-relaxed text-parchment-300">
-      Saved as a draft, and yours to change. The screenshot and the Hackatime
-      projects come later. Nothing reaches a reviewer until you ship it.
+      It is on your board now, and nothing about it is a deadline. Aldren will
+      show you where everything is on the way past.
     </p>
 
     <%# The public page, said out loud on the way in rather than left to be

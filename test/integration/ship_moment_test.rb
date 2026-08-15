@@ -89,7 +89,7 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /The demo link 404s\./
     # The award is the point: "nothing you did counted" is not true, and the
     # page carrying the bad news is where the true version belongs.
-    assert_select "body", text: /#{Award::ACTS['revised'].first} coins/
+    assert_select "body", text: /#{Award::ACTS['revised']} coins/
     assert_select "a[href=?]", edit_project_path(project)
   end
 

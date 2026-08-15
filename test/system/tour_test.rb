@@ -21,7 +21,6 @@ class TourTest < ApplicationSystemTestCase
     # and the copy is rewritten more often than the machinery.
     assert_selector ".tour__card", text: first_step[:title]
     assert_selector ".tour__card", text: "1 OF #{steps.size}"
-    # Nothing to go back to on the first step.
     assert_no_selector ".tour__card", text: "Back"
 
     screenshot "40-tour"
