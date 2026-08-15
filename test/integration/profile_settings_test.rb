@@ -8,17 +8,52 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     sign_in_as(@user)
   end
 
-  test "the account panel links to your own page" do
+  test "the corner pill is a link to your own page, and wears your name" do
     get overview_path
 
-    assert_select "a[href=?]", profile_path("bramric"), text: %r{/u/bramric}
+    assert_select ".account a[href=?]", profile_path("bramric") do
+      assert_select ".account__name", text: "@bramric"
+      assert_select "img.account__portrait"
+    end
+  end
+
+  test "the form is on the page it changes, and nobody else sees it" do
+    get profile_path("bramric")
+
+    assert_select "form[action=?] input[name=username]", profile_settings_path
+
+    delete sign_out_path
+    get profile_path("bramric")
+
+    assert_select "form[action=?]", profile_settings_path, count: 0
   end
 
   test "the box is drawn with the rule the server will apply" do
-    get overview_path
+    get profile_path("bramric")
 
     assert_select "input[name=username][pattern=?]", Usernames::HTML_PATTERN
     assert_select "input[name=username][maxlength=?]", Usernames::MAX_LENGTH.to_s
+  end
+
+  # Otherwise switching it off locks you out of the switch that turns it on.
+  test "your own page still renders once you have hidden it" do
+    patch profile_settings_path, params: { username: "bramric", profile_public: "0" }
+    get profile_path("bramric")
+
+    assert_response :success
+    assert_select "input[name=profile_public]"
+    # And the card panel is gone with it: that route is a 404 for a hidden
+    # page, so the preview would be a broken image.
+    assert_select "[data-controller=share]", count: 0
+  end
+
+  test "hiding it still hides it from everybody else" do
+    patch profile_settings_path, params: { username: "bramric", profile_public: "0" }
+    delete sign_out_path
+
+    get profile_path("bramric")
+
+    assert_response :not_found
   end
 
   test "renaming keeps the old address pointing at the page" do

@@ -73,7 +73,7 @@ class OnboardingController < ApplicationController
 
     # Answered on the last screen, which is also where the page is described.
     # Public by default is only honest if the switch was in front of them, so
-    # it is set here rather than left to be discovered in the account panel.
+    # it is set here rather than left to be discovered on the page itself.
     current_user.update!(profile_public: ActiveModel::Type::Boolean.new.cast(params[:profile_public]) || false)
     current_user.advance_onboarding!
     redirect_to @quest, notice: "Draft saved. Add a screenshot and the hours, then ship it."

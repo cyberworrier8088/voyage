@@ -38,9 +38,16 @@ Rails.application.config.hackatime.base_url =
 Rails.application.config.slack = ActiveSupport::OrderedOptions.new
 Rails.application.config.slack.base_url =
   ENV.fetch("SLACK_API_URL", "https://slack.com/api").chomp("/")
+#
+# Never in the test environment, whatever is lying around in `.env` or in the
+# credentials file. Half the suite asserts what happens when there is no bot,
+# and those tests passing or failing must not depend on whether the person
+# running them happens to have a working token on their machine.
 Rails.application.config.slack.token =
-  Rails.application.credentials.dig(:slack, :bot_token).presence ||
-  ENV["SLACK_BOT_TOKEN"].presence
+  unless Rails.env.test?
+    Rails.application.credentials.dig(:slack, :bot_token).presence ||
+      ENV["SLACK_BOT_TOKEN"].presence
+  end
 
 # Fail closed, loudly. A missing token is otherwise a silent no-op: every DM
 # in the program stops and nothing anywhere says so, because a notification

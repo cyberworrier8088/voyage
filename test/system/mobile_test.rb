@@ -33,7 +33,8 @@ class MobileTest < ApplicationSystemTestCase
     @admin = create_user(admin: true, name: "Quirrel", email: "quirrel@example.com",
                          slack_id: "U0GATEKEEPER", verification_status: "verified",
                          ysws_eligible: true)
-    @maker = create_user(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER")
+    @maker = create_user(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER",
+                         username: "cornifer")
 
     @project = create_project(user: @maker, title: "Wayward Compass",
                               description: "A pocket cartographer that redraws the map as you walk it.",
@@ -220,18 +221,20 @@ class MobileTest < ApplicationSystemTestCase
     end
     screenshot "m11-rail"
 
-    # Sign-out moved into the account panel when the sidebar that used to hold
-    # it went, and the panel opens upward off a pill on the floor of the
-    # screen. A panel that opened off the bottom would be sign-out nobody on a
-    # phone can reach, so it is checked here rather than only on a desk.
+    # Signing out lives in the settings panel, which hangs off the top right and
+    # opens downward. The pill on the floor of the screen is a link to the
+    # public page now, and both have to be reachable with one thumb on a 390px
+    # screen rather than only on a desk.
     on_phone(overview_path) do
-      find(".account button[data-panel='account']").click
+      assert_selector ".account a[href='/u/#{@maker.username}'] img.account__portrait"
 
-      panel = find("[data-panel='account'][role=dialog]", visible: true)
-      assert_within_the_viewport panel, "the account panel"
-      assert_over_the_rail panel, "the account panel"
-      assert_selector "[data-panel='account'] button", text: "Sign out", visible: true
-      assert_holds_its_width "the account panel open"
+      find(".menu-bar button[aria-label='Settings']").click
+
+      panel = find("[data-panel='settings'][role=dialog]", visible: true)
+      assert_within_the_viewport panel, "the settings panel"
+      assert_over_the_rail panel, "the settings panel"
+      assert_selector "[data-panel='settings'] button", text: "Sign out", visible: true
+      assert_holds_its_width "the settings panel open"
     end
     screenshot "m12-account"
   end

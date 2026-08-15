@@ -5,12 +5,12 @@ module Ui
   # three corners:
   #
   #   .rail      the destinations, floating down the left
-  #   .menu-bar  patch notes, how it works and settings, top right
-  #   .account   who you are and the way out, bottom right
+  #   .menu-bar  patch notes, how it works, settings and the way out, top right
+  #   .account   your portrait and your name, linking to your page, bottom right
   #
   # One component because it is one Stimulus scope: `menu_controller.js` owns
-  # every panel in here, so opening one closes the others. Split in two, the
-  # account panel would open over a settings panel that stayed open behind it.
+  # every panel in here, so opening one closes the others. Split in two, one
+  # panel would open over another that stayed open behind it.
   class RailComponent < BaseComponent
     # A destination. `gated` marks the staff ones, which the rail draws below a
     # rule and inside a landmark of their own. `art` is a painted item standing
@@ -43,6 +43,21 @@ module Ui
     def gated_keys = keys.select(&:gated)
 
     def patch_notes? = settings.patch_notes?
+
+    # The corner pill. It is the public page's address, so it shows the
+    # username rather than the display name: those are different strings, and
+    # the one worth putting in a corner is the one somebody can be found at.
+    #
+    # A name is assigned by AssignUsernameJob when the way in finishes, so the
+    # gap where there is not one yet is seconds long. It still has to lead
+    # somewhere, and the map is the only page every account can load.
+    def named? = current_user.username.present?
+
+    def account_href = named? ? helpers.profile_path(current_user.username) : helpers.overview_path
+
+    def account_label = named? ? "@#{current_user.username}" : current_user.display_name
+
+    def account_aria = named? ? "Your page, @#{current_user.username}" : "Your account"
 
     # Asked at render time rather than at boot, so it cannot be baked into a
     # cached component.
@@ -78,15 +93,11 @@ module Ui
       [ "settings", "⚙", "Settings" ]
     ].freeze
 
-    # One panel, four times over. `label` is spelled once and used twice, as the
+    # One panel, three times over. `label` is spelled once and used twice, as the
     # dialog's accessible name and its visible heading, which is the point of
     # the method: at each call site they were two strings kept in step by hand.
-    #
-    # `up:` is the account's, whose control sits on the floor of the screen.
-    def panel(name, label, up: false, &block)
-      position = up ? "menu-panel--up bottom-[3.25rem]" : "top-[3.25rem]"
-
-      tag.div(class: class_names("plate menu-panel absolute right-0 p-5", position),
+    def panel(name, label, &block)
+      tag.div(class: "plate menu-panel absolute right-0 top-[3.25rem] p-5",
               role: "dialog", aria: { label: label },
               data: { menu_target: "panel", panel: name }, hidden: true) do
         tag.p(label, class: "mb-3 font-display text-lg text-brass-400") + capture(&block)

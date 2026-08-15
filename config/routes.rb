@@ -63,12 +63,9 @@ Rails.application.routes.draw do
   get "/u/:username/card.png", to: "share_cards#show", as: :profile_card,
       constraints: { username: Usernames::SEGMENT }, format: false
 
-  # The account panel's own writes. Update-only: there is nothing to show that
-  # the panel is not already showing.
-  resource :notifications, only: :update
-  # The name on the public page, and whether there is one at all. Named
-  # `profile_settings` rather than `profile` so the public route above keeps
-  # the readable helper.
+  # The two decisions somebody makes about their own page, written from the
+  # form on it. Named `profile_settings` rather than `profile` so the public
+  # route above keeps the readable helper.
   resource :profile_settings, only: :update, path: "profile"
 
   resource :inventory, only: :show, controller: "inventory"

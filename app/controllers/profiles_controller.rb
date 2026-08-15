@@ -18,12 +18,23 @@ class ProfilesController < ApplicationController
   include PublicProfiles
 
   def show
-    return unless (user = public_profile)
+    user = own_profile || public_profile
+    return unless user
 
     render_profile(user)
   end
 
   private
+
+  # Your own page renders even when you have switched it off, because the
+  # switch that turns it back on is on it. Anybody else asking for a switched
+  # off page still gets the same 404 as a name nobody has ever had, so this
+  # tells a stranger nothing.
+  def own_profile
+    return unless signed_in? && current_user.username.present? && current_user.character?
+
+    current_user if Usernames.normalize(params[:username]) == current_user.username
+  end
 
   def redirect_to_current_name(user)
     redirect_to profile_path(user.username), status: :moved_permanently
@@ -31,6 +42,7 @@ class ProfilesController < ApplicationController
 
   def render_profile(user)
     @user = user
+    @owner = user == current_user
     @scores = user.ability_scores
     @ceiling = Onboarding.ability_ceiling(@scores)
     @pinned = user.badges.pinned

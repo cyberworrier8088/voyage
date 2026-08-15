@@ -3,7 +3,7 @@
 # What the bot is allowed to DM about, and whether this participant wants it.
 #
 # One list, in one file, because three things have to agree on it: the senders
-# in `Notices`, the checkboxes in the account panel, and the column that stores
+# in `Notices`, `User#keep_notices!`, and the column that stores
 # the opt-outs. A category that exists in a sender and not in the panel is a
 # message nobody can turn off.
 module Notice

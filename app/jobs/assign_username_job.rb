@@ -17,7 +17,7 @@ class AssignUsernameJob < ApplicationJob
 
   # A cap rather than an open loop. If five goes cannot find a free name the
   # problem is not contention, and the account simply has no public page until
-  # somebody picks one in the account panel.
+  # somebody picks one on their own page.
   MAX_TRIES = 5
 
   discard_on ActiveJob::DeserializationError, ActiveRecord::RecordNotFound

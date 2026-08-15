@@ -3,9 +3,10 @@
 # The two decisions a participant makes about their public page: what it is
 # called, and whether it exists.
 #
-# Separate from NotificationsController because these two write through
-# `rename!`, which keeps the old name resolving, and because a failed rename
-# has to say why. A muted category cannot fail.
+# Written from the form on the page itself, which is the only place either
+# appears. A rename goes through `User#rename!` rather than `update`, because
+# the old name has to keep resolving, and because a rename can fail (taken,
+# reserved, malformed) and has to say why.
 class ProfileSettingsController < ApplicationController
   def update
     current_user.profile_public = public_switch
@@ -31,9 +32,9 @@ class ProfileSettingsController < ApplicationController
     ActiveModel::Type::Boolean.new.cast(params[:profile_public]) || false
   end
 
-  # The account panel is a panel and not a page, so there is nowhere to render
-  # errors into. They ride back on the flash instead, which the panel is
-  # already sitting on top of.
+  # Back to the page the form is on, with the reason in the flash. Not a
+  # re-render: the form is one panel on a page built from the ledger, and
+  # rebuilding all of it to redraw one field is work nobody asked for.
   def redirect_back_with_error
     redirect_back fallback_location: overview_path,
                   alert: current_user.errors.full_messages.to_sentence.presence || "That did not save."

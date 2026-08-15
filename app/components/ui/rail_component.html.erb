@@ -108,6 +108,16 @@
         motion. Sound is only ever on if you turn it on here.
       </p>
 
+      <%# Here rather than beside the portrait in the corner, because the
+          corner is a link to a page now. This panel is on every screen and
+          needs no username to be reachable, which the profile page does. %>
+      <% if current_user %>
+        <div class="mt-4 border-t border-night-400/40 pt-4">
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: helpers.sign_out_path,
+                method: :delete, label: "Sign out", full_width: true) %>
+        </div>
+      <% end %>
+
       <%# Last in the panel, so the one irreversible control in the app is not
           the first thing under the cursor. %>
       <% if dev? %>
@@ -126,130 +136,17 @@
     <% end %>
   </div>
 
-  <%# A pill rather than a glyph key: a ◈ in a corner is not an answer to "am
-      I still signed in as the account I think I am". %>
+  <%# The portrait and the name the site knows you by, and a link to the page
+      that carries both. It used to open a panel of settings; the settings are
+      on that page now, where you can see what they change. %>
   <% if current_user %>
     <div class="account">
-      <button type="button" class="account__pill plate key-lift"
-              aria-expanded="false" aria-haspopup="dialog"
-              data-menu-target="key" data-panel="account"
-              data-action="menu#toggle" data-menu-panel-param="account">
-        <span class="account__glyph" aria-hidden="true">◈</span>
-        <span class="account__name"><%= current_user.display_name %></span>
-      </button>
-
-      <%= panel "account", "Account", up: true do %>
-
-        <div class="plate plate-sunken px-3 py-2.5">
-          <p class="truncate text-sm text-parchment-100"><%= current_user.display_name %></p>
-          <p class="truncate text-xs text-parchment-500"><%= current_user.email.presence || "no email" %></p>
-          <% if current_user.admin? %>
-            <div class="mt-2"><%= render Ui::BadgeComponent.new("Admin", tone: :brass) %></div>
-          <% end %>
-        </div>
-
-        <%# The public page: its address, and whether it has one. Above the
-            notification switches because it is the thing a participant is most
-            likely to have come in here looking for. %>
-        <div class="mt-4 border-t border-night-400/40 pt-4">
-          <p class="mb-2 caps-label text-brass-400">Your page</p>
-
-          <%= form_with url: profile_settings_path, method: :patch, class: "space-y-3" do %>
-            <% if current_user.username.present? %>
-              <%# The link itself, not just the name. "Public by default" is
-                  only honest if the page is one tap away from the account it
-                  belongs to. %>
-              <%= link_to helpers.profile_path(current_user.username),
-                    class: "block truncate text-sm text-brass-400 underline underline-offset-2" do %>
-                /u/<%= current_user.username %>
-              <% end %>
-            <% end %>
-
-            <label class="block text-sm text-parchment-100">
-              <span class="caps-label mb-1 block text-parchment-500">Name on it</span>
-              <%= text_field_tag :username, current_user.username,
-                    class: Ui::FieldComponent::INPUT_CLASSES,
-                    pattern: Usernames::HTML_PATTERN,
-                    maxlength: Usernames::MAX_LENGTH, autocapitalize: "off", spellcheck: "false",
-                    title: "Letters, digits, hyphens and underscores. " \
-                           "#{Usernames::MIN_LENGTH} to #{Usernames::MAX_LENGTH} characters." %>
-              <span class="mt-1 block text-xs text-parchment-500">
-                Changing it keeps the old address working, so a link you have
-                already shared does not break.
-              </span>
-            </label>
-
-            <%= hidden_field_tag :profile_public, "0", id: nil %>
-            <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
-              <%= check_box_tag :profile_public, "1", current_user.profile_public?,
-                    class: Ui::FieldComponent::CHECKBOX_CLASSES %>
-              <span>
-                Anybody can read it
-                <span class="mt-0.5 block text-xs text-parchment-500">
-                  Your character, your abilities, your badges and your approved
-                  work. Never your name, your email or where you are. Off makes
-                  the address a 404.
-                </span>
-              </span>
-            </label>
-
-            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Save", type: :submit,
-                  full_width: true) %>
-          <% end %>
-        </div>
-
-        <%# The bot's switches. A real form to the server, unlike the settings
-            panel above it, because these decide what a background job does
-            when nobody has this page open. %>
-        <div class="mt-4 border-t border-night-400/40 pt-4">
-          <p class="mb-2 caps-label text-brass-400">Slack messages</p>
-
-          <%= form_with url: notifications_path, method: :patch, class: "space-y-3" do %>
-            <%# An unchecked box submits nothing, so this is what makes "off"
-                reach the controller at all. %>
-            <%= hidden_field_tag :slack_dms, "0", id: nil %>
-            <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
-              <%= check_box_tag :slack_dms, "1", current_user.slack_dms?,
-                    class: Ui::FieldComponent::CHECKBOX_CLASSES %>
-              <span>
-                Message me on Slack
-                <span class="mt-0.5 block text-xs text-parchment-500">
-                  Off stops all of it. The individual ones below stay as you left them.
-                </span>
-              </span>
-            </label>
-
-            <%# Named `notices[]` and posting what is *on*: the column stores the
-                inverse, so a category added later is on for everybody who has
-                never opened this panel. The empty hidden field is what makes
-                "all of them off" reach the server as an empty list rather than
-                as no parameter at all. %>
-            <%= hidden_field_tag "notices[]", "", id: nil %>
-            <div class="space-y-3 border-l border-night-400/40 pl-3">
-              <% Notice::CATALOGUE.each do |category| %>
-                <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
-                  <%= check_box_tag "notices[]", category.key,
-                        !current_user.muted?(category.key), id: "notice_#{category.key}",
-                        class: Ui::FieldComponent::CHECKBOX_CLASSES %>
-                  <span>
-                    <%= category.name %>
-                    <span class="mt-0.5 block text-xs text-parchment-500"><%= category.hint %></span>
-                  </span>
-                </label>
-              <% end %>
-            </div>
-
-            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Save", type: :submit,
-                  full_width: true) %>
-          <% end %>
-        </div>
-
-        <div class="mt-3">
-          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: sign_out_path,
-                method: :delete, label: "Sign out", full_width: true) %>
-        </div>
+      <%= link_to account_href, class: "account__pill plate key-lift",
+            aria: { label: account_aria } do %>
+        <%= image_tag current_user.portrait_url, class: "account__portrait", alt: "",
+              aria: { hidden: true } %>
+        <span class="account__name"><%= account_label %></span>
       <% end %>
     </div>
   <% end %>
-
 </div>

@@ -193,7 +193,9 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get projects_path
 
     assert_select "div[role=dialog][aria-label=?]", "Settings" do
-      assert_select "form", count: 0
+      # Signing out is the one form the panel carries outside development.
+      assert_select "form", count: 1
+      assert_select "form[action=?]", sign_out_path
       assert_select "*", text: /Reset the database/, count: 0
     end
   end
@@ -319,7 +321,8 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select ".rail", count: 0
-    assert_select ".menu-bar button", count: 3
+    # Three corner keys, plus the sign-out button inside the settings panel.
+    assert_select ".menu-bar button", count: 4
     # The account is not a destination, so it is not what went away.
     assert_select ".account__pill"
   end
@@ -339,11 +342,11 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
       assert_select "a .rail__name", text: "Submissions"
       assert_select "a .rail__name", text: "Inventory"
     end
-    # The way back to the overworld at the head of the rail, and the account in
-    # the opposite corner, which is where signing out lives now that there is
-    # no sidebar to hold it.
+    # The way back to the overworld at the head of the rail, and signing out in
+    # the settings panel, which is the corner that needs nothing of the account
+    # to be reachable.
     assert_select ".rail a[href=?]", overview_path
-    assert_select ".account form[action=?] input[name=_method][value=?]", sign_out_path, "delete"
+    assert_select ".menu-bar form[action=?] input[name=_method][value=?]", sign_out_path, "delete"
   end
 
   # Three of the destinations have a painted item instead of a glyph. Asserted
@@ -425,7 +428,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_select ".rail", count: 0
     assert_select ".menu-bar button[aria-label=?]", "Settings"
-    assert_select ".account form[action=?]", sign_out_path
+    assert_select ".menu-bar form[action=?]", sign_out_path
   end
 
   # A brand new account has nothing to show on a submissions list, so it lands

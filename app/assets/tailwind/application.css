@@ -1500,9 +1500,17 @@
     color: var(--color-brass-400);
   }
 
-  .account__glyph {
-    font-size: 1rem;
-    line-height: 1;
+  /* The same portrait the profile page and the share card draw, at the size a
+     pill can carry. Fixed with `flex-shrink: 0`, because the name beside it is
+     user-supplied and would otherwise squeeze the face into an oval. */
+  .account__portrait {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--color-brass-600) 60%, transparent);
+    background: var(--color-night-900);
+    object-fit: cover;
   }
 
   /* Clamped, because a display name is user-supplied and the pill is the one
@@ -1540,18 +1548,6 @@
   /* Down from the bar it hangs off. */
   @keyframes menu-panel-in {
     from { opacity: 0; transform: translateY(-6px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  /* The account's panel opens upward instead: its control sits on the floor of
-     the screen, and a panel hung below it would open off the page. So it also
-     arrives from below, because a panel that rises should not slide down. */
-  .menu-panel--up {
-    animation-name: menu-panel-up;
-  }
-
-  @keyframes menu-panel-up {
-    from { opacity: 0; transform: translateY(6px); }
     to   { opacity: 1; transform: translateY(0); }
   }
 

@@ -75,35 +75,79 @@
     <% end %>
   <% end %>
 
+  <%# Only the person it belongs to, and only on their own page: the settings
+      are next to the thing they change. %>
+  <% if @owner %>
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Your page") do %>
+      <%= form_with url: profile_settings_path, method: :patch,
+            class: "flex flex-wrap items-end gap-3" do %>
+        <label class="text-sm text-parchment-100">
+          <span class="caps-label mb-1 block text-parchment-500">Address</span>
+          <span class="flex items-center gap-1">
+            <span class="text-sm text-parchment-500">/u/</span>
+            <%= text_field_tag :username, @user.username,
+                  class: Ui::FieldComponent::INPUT_CLASSES,
+                  pattern: Usernames::HTML_PATTERN, maxlength: Usernames::MAX_LENGTH,
+                  autocapitalize: "off", spellcheck: "false",
+                  title: "Letters, digits, hyphens and underscores. " \
+                         "#{Usernames::MIN_LENGTH} to #{Usernames::MAX_LENGTH} characters." %>
+          </span>
+        </label>
+
+        <%# An unticked box submits nothing, so this is what makes "off" reach
+            the server at all. %>
+        <%= hidden_field_tag :profile_public, "0", id: nil %>
+        <label class="flex cursor-pointer items-center gap-2 py-2 text-sm text-parchment-100">
+          <%= check_box_tag :profile_public, "1", @user.profile_public?,
+                class: Ui::FieldComponent::CHECKBOX_CLASSES %>
+          Make my profile publicly visible
+        </label>
+
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save", type: :submit) %>
+      <% end %>
+
+      <% unless @user.profile_public? %>
+        <p class="mt-3 text-sm text-ember-300">
+          Hidden. This address is a 404 for everybody but you.
+        </p>
+      <% end %>
+    <% end %>
+  <% end %>
+
   <%# The card this page hands to a chat client, shown rather than described,
       because the point of it is what it looks like. Everything here works
-      without JavaScript except the two copy buttons, which cannot. %>
-  <%= render Ui::PanelComponent.new(tone: :sunken, title: "Share this",
-        subtitle: "The picture below is what a link to this page turns into.") do %>
-    <div data-controller="share"
-         data-share-url-value="<%= profile_url(@user.username) %>"
-         data-share-card-value="<%= profile_card_path(@user.username, v: @card_digest) %>">
-      <%= image_tag profile_card_path(@user.username, v: @card_digest),
-            width: ShareCard::WIDTH, height: ShareCard::HEIGHT, loading: "lazy",
-            alt: "The share card for #{@user.character_name}",
-            class: "w-full rounded border border-night-400/60 bg-night-950" %>
+      without JavaScript except the two copy buttons, which cannot.
+      Not drawn for a hidden page: the card route is a 404 for it too, so the
+      preview would be a broken image and the copy buttons would copy a link
+      that answers nothing. %>
+  <% if @user.profile_visible? %>
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Share this",
+          subtitle: "The picture below is what a link to this page turns into.") do %>
+      <div data-controller="share"
+           data-share-url-value="<%= profile_url(@user.username) %>"
+           data-share-card-value="<%= profile_card_path(@user.username, v: @card_digest) %>">
+        <%= image_tag profile_card_path(@user.username, v: @card_digest),
+              width: ShareCard::WIDTH, height: ShareCard::HEIGHT, loading: "lazy",
+              alt: "The share card for #{@user.character_name}",
+              class: "w-full rounded border border-night-400/60 bg-night-950" %>
 
-      <div class="mt-4 flex flex-wrap items-center gap-2">
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Copy link",
-              data: { action: "share#copyLink" }) %>
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Copy card",
-              data: { action: "share#copyCard" }) %>
-        <%# A plain link, so it still saves the file with scripting off. %>
-        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Save the card",
-              href: profile_card_path(@user.username, download: 1),
-              download: "#{@user.username}-#{Keep::NAME.parameterize}.png") %>
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Copy link",
+                data: { action: "share#copyLink" }) %>
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Copy card",
+                data: { action: "share#copyCard" }) %>
+          <%# A plain link, so it still saves the file with scripting off. %>
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Save the card",
+                href: profile_card_path(@user.username, download: 1),
+                download: "#{@user.username}-#{Keep::NAME.parameterize}.png") %>
 
-        <p class="text-xs text-parchment-500" role="status" aria-live="polite"
-           data-share-target="status"></p>
+          <p class="text-xs text-parchment-500" role="status" aria-live="polite"
+             data-share-target="status"></p>
+        </div>
+
+        <p class="mt-3 break-all text-xs text-parchment-500"><%= profile_url(@user.username) %></p>
       </div>
-
-      <p class="mt-3 break-all text-xs text-parchment-500"><%= profile_url(@user.username) %></p>
-    </div>
+    <% end %>
   <% end %>
 
   <%= render Ui::PanelComponent.new(title: "Shipped",

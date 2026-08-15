@@ -171,9 +171,15 @@ class StreakTest < ActiveSupport::TestCase
     @user.update!(time_zone: "Pacific/Kiritimati")
     other = create_user(time_zone: "Pacific/Niue")
 
-    # Twenty-six hours apart. There is a real span of the day where these two
-    # are not on the same date, which is the whole reason this column exists.
-    assert_operator (@user.today - other.today).abs, :<=, 1
+    # Kiritimati is UTC+14 and Niue is UTC-11, twenty-five hours apart, so for
+    # one hour in every twenty-four they are two calendar days apart. Pinned to
+    # an instant inside that hour rather than left to the clock: this used to
+    # assert the gap was never more than a day, which was true for twenty-three
+    # hours out of every twenty-four and a red suite for the other one.
+    travel_to Time.utc(2026, 6, 1, 10, 30) do
+      assert_equal 2, (@user.today - other.today).to_i
+    end
+
     assert_equal "UTC", create_user.time_zone_or_default
   end
 
