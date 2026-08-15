@@ -86,6 +86,55 @@ class GameFeelTest < ApplicationSystemTestCase
     screenshot "23-admin-tallies"
   end
 
+  # --- The ship moment ------------------------------------------------------
+
+  # The sequence exists nowhere but in a browser: the server sends one finished
+  # panel either way, and whether it was dealt out a beat at a time or simply
+  # appeared is a difference no integration test can see.
+  test "the ship moment deals itself out and leaves nothing behind" do
+    project = @maker.projects.first
+    project.ship!(actor: @maker)
+    sign_in_as(@maker)
+    visit project_path(project)
+
+    # It played. Asserted through the marker the controller leaves rather than
+    # by catching the staged class mid-sequence, which is a race the test would
+    # lose about one time in ten and never on the machine it was written on.
+    assert_selector ".ceremony[data-ceremony-played]"
+
+    # And it finished. `assert_no_selector` waits, which is the right kind of
+    # waiting here: the sequence runs on `setTimeout` beats rather than on CSS
+    # animations, so `settle_the_screen` would look at an empty animation list
+    # between two beats and call the screen still.
+    #
+    # Every beat visible, the staged class gone, and — the part that actually
+    # breaks — nothing left armed: a `data-arm` still on the page is a meter or
+    # a count whose turn never came.
+    assert_no_selector ".ceremony--staged"
+    assert_no_selector ".ceremony__step--waiting", visible: :all
+    assert_no_selector "[data-arm]", visible: :all
+    assert_selector ".ceremony [data-controller=meter]", visible: :all
+
+    screenshot "25-ship-moment"
+  end
+
+  # Esc, a click, and the key that says so all do the same thing, and the thing
+  # they do is show the rest. Somebody who does not want to watch a sequence
+  # must never be watching it to find out what happened.
+  test "the ship moment can be cut short" do
+    project = @maker.projects.first
+    project.ship!(actor: @maker)
+    sign_in_as(@maker)
+    visit project_path(project)
+
+    assert_selector ".ceremony[data-ceremony-played]"
+    find("body").send_keys(:escape)
+
+    assert_no_selector ".ceremony--staged"
+    assert_no_selector ".ceremony__step--waiting", visible: :all
+    assert_no_selector "[data-arm]", visible: :all
+  end
+
   private
 
   # Hands the stat plate to a fresh controller, which starts a fresh count.

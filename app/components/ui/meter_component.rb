@@ -22,6 +22,9 @@ module Ui
     # the meter draws a coarser grid rather than a hundred hairlines.
     MAX_NOTCHES = 20
 
+    # `animate:` takes `true`, `false`, or `:deferred` — armed but not yet
+    # connected, for a meter that belongs to a beat later in a sequence. See
+    # the `data-arm` convention in docs/game-feel.md.
     def initialize(value:, max:, tone: :verdant, label: nil, animate: true, **options)
       @value = value.to_i
       @max = [ max.to_i, 1 ].max
@@ -61,7 +64,12 @@ module Ui
     def animation_data
       return @options[:data] unless @animate
 
-      (@options[:data] || {}).merge(controller: "meter", meter_fill_value: "#{percent}%")
+      data = (@options[:data] || {}).merge(meter_fill_value: "#{percent}%")
+      # Deferred means everything is in place except the controller, which
+      # whatever owns the sequence attaches when this beat comes round. The
+      # server-rendered fill is already correct either way, so a sequence that
+      # never gets that far leaves a right meter rather than an empty one.
+      data.merge(@animate == :deferred ? { arm: "meter" } : { controller: "meter" })
     end
 
     def percent = ((@value.clamp(0, @max) / @max.to_f) * 100).round(2)

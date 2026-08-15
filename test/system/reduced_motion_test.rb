@@ -73,6 +73,34 @@ class ReducedMotionTest < ApplicationSystemTestCase
     assert_selector "[data-controller=tally]", text: User.count.to_s
   end
 
+  # The ship moment is the loudest thing on the site and the easiest to get
+  # wrong here: a panel that deals itself out over a second is motion whether
+  # or not anything slides, and the failure mode of half-honouring the request
+  # is somebody never seeing the beats that were still queued.
+  #
+  # So the sequence does not run at all, which is a different thing from
+  # running silently: every beat is on screen at once, and the marker the
+  # controller leaves when it stages is absent.
+  test "the ship moment does not play, and nothing is missing because of it" do
+    project = @maker.projects.first
+    project.ship!(actor: @maker)
+    sign_in_as(@maker)
+    visit project_path(project)
+
+    assert_selector ".ceremony"
+    assert_no_selector "[data-ceremony-played]", visible: :all
+    assert_no_selector ".ceremony--staged"
+    assert_no_selector ".ceremony__step--waiting", visible: :all
+
+    # The words all arrived, including the beat a sequence would have shown
+    # last. Nothing here is behind an animation that was never allowed to run.
+    assert_text "Shipped."
+    assert_text "coins"
+    assert_selector ".ceremony__step", count: 4
+
+    screenshot "26-ship-moment-still"
+  end
+
   private
 
   def focus(element)

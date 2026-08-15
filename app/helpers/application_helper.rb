@@ -108,6 +108,10 @@ module ApplicationHelper
   def landing_data(project)
     tier = LANDING_TIERS[project.status]
     return {} if tier.nil?
+    # A ceremony on the same page owns the moment and plays its own strike on
+    # its own beat. Two things firing on connect is two shakes and two chimes
+    # a fifth of a second apart, which reads as a bug rather than as weight.
+    return {} if Ceremony.for(project)
 
     { data: { controller: "impact", impact_tier_value: tier,
               impact_on_connect_value: true,

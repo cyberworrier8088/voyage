@@ -19,6 +19,12 @@
   <% end %>
 <% end %>
 
+<%# The moment, if there is one. Above everything, including the screenshot:
+    somebody arriving from a ship or from a verdict came for this and nothing
+    else on the page. It renders itself away when the project is a draft or
+    when there is no entry marking an occasion. %>
+<%= render CeremonyComponent.new(project: @project, class: "mb-6") %>
+
 <%# First, because somebody back here after a rejection came for exactly
     this. %>
 <div class="mb-6 flex flex-wrap items-center gap-3" <%= tag.attributes(landing_data(@project)) %>>
@@ -64,6 +70,18 @@
   </div>
 
   <div class="space-y-6">
+    <%# Where it is in the process, what happens to it next, and — only when
+        enough submissions have actually been decided for the number to mean
+        anything — roughly how long that has been taking. Never what the
+        answer will be. %>
+    <% unless @project.draft? %>
+      <%= render Ui::PanelComponent.new(title: "Where it stands") do %>
+        <%= render SubmissionStatusComponent.new(project: @project) %>
+      <% end %>
+    <% end %>
+
+    <%= render NextActComponent.new(project: @project, locked: submissions_locked?) %>
+
     <%= render Ui::PanelComponent.new(title: "Proof of work",
           subtitle: "Counting from #{short_date(current_user.counting_start_on)}") do |panel| %>
       <% panel.with_action do %>

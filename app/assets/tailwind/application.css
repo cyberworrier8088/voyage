@@ -2366,3 +2366,58 @@
     text-underline-offset: 4px;
   }
 }
+
+/* =============================================================================
+   The ceremony: the ship moment, dealt one beat at a time.
+
+   Every rule here is subtractive. The panel is complete and correct with none
+   of this applied — that is the whole safety of it — and `.ceremony--staged`,
+   which only ever arrives from ceremony_controller.js, is what temporarily
+   takes a beat away so it can arrive. No JavaScript, a thrown error, or a
+   reader that ignores CSS all land on the finished panel.
+   ============================================================================= */
+@layer components {
+  .ceremony__step {
+    /* Only what is coming back moves, and only in the two properties the rest
+       of the app moves things in. `--dur-travel` because a beat is something
+       crossing a distance, which is exactly what this is. */
+    transition:
+      opacity var(--dur-travel) var(--ease-key),
+      transform var(--dur-travel) var(--ease-key);
+  }
+
+  /* Hidden but laid out: `visibility` and not `display`, so the panel is its
+     full height from the first frame and nothing below it jumps four times
+     while the sequence plays. A ceremony that shoves the page around is a
+     ceremony that makes you lose your place in it. */
+  .ceremony--staged .ceremony__step--waiting {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+
+  /* The skip control has nothing to skip until something is playing. */
+  .ceremony__skip {
+    display: none;
+  }
+
+  .ceremony--staged .ceremony__skip {
+    display: block;
+  }
+
+  /* Belt and braces. The controller already declines to stage anything under
+     reduced motion, but the class is one line away from being added by
+     something else later, and the failure mode of getting that wrong is a
+     panel somebody never sees the rest of. */
+  @media (prefers-reduced-motion: reduce) {
+    .ceremony__step {
+      transition: none;
+    }
+
+    .ceremony--staged .ceremony__step--waiting {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
