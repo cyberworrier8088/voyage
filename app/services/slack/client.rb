@@ -80,7 +80,11 @@ module Slack
     # is the reason this call is worth making at all: it settles the streak's
     # local-day boundary from the workspace rather than guessing from a
     # browser.
-    Profile = Data.define(:id, :handle, :time_zone)
+    # Biggest to smallest. Slack always sends the whole set or none of it, but
+    # the fallbacks cost nothing and a missing key must not be an exception.
+    AVATAR_SIZES = %w[image_512 image_192 image_72 image_48].freeze
+
+    Profile = Data.define(:id, :handle, :time_zone, :avatar_url)
 
     def info(slack_id)
       user = call(:get, "users.info", user: slack_id)["user"] || {}
@@ -91,7 +95,12 @@ module Slack
         # is what somebody chose to be called and is very often blank, so it
         # cannot be the only source.
         handle: user.dig("profile", "display_name").presence || user["name"].presence,
-        time_zone: user["tz"].presence
+        time_zone: user["tz"].presence,
+        # Largest first. Slack serves several sizes and the card draws at 176
+        # square, so 512 is the smallest one that is not upscaled. Every size
+        # is optional: a workspace account that never set a picture has none,
+        # and the caller falls back to the silhouette.
+        avatar_url: AVATAR_SIZES.filter_map { |key| user.dig("profile", key).presence }.first
       )
     rescue Refused => e
       raise unless UNREACHABLE.include?(e.code)

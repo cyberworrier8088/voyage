@@ -44,9 +44,11 @@ module Slack
         # timezone in this app has said something more specific than their
         # Slack profile does, and the bot must not overwrite it.
         user.time_zone = profile.time_zone if user.time_zone.blank? && profile.time_zone.present?
+        user.avatar_url = profile.avatar_url if profile.avatar_url.present?
       end
 
       user.save!
+      fetch_avatar(user)
       profile.present?
     rescue Client::Error => e
       # A broken token or a Slack outage is not this user's problem. Stamp it
@@ -54,6 +56,18 @@ module Slack
       Rails.logger.warn("[slack] lookup failed for user #{user.id}: #{e.message}")
       user.update_columns(slack_checked_at: Time.current)
       false
+    end
+
+    # Off to FetchAvatarJob, but only when there is something new to fetch: an
+    # address we already hold the picture for is not worth a round trip to
+    # somebody else's CDN on every notification this participant causes.
+    #
+    # Called after the save, so the job reads a row with the address on it.
+    def self.fetch_avatar(user)
+      return if user.avatar_url.blank?
+      return if user.avatar.attached? && !user.saved_change_to_avatar_url?
+
+      FetchAvatarJob.perform_later(user_id: user.id)
     end
 
     # The handle to seed a username from, or nil. Phase 6's default username

@@ -49,8 +49,12 @@ module Onboarding
     scenario = Dialogue.scenario(SCENARIO)
     return scenario if user.nil?
 
+    # Gated on having said who you are, not on having a face: everybody is
+    # dealt a silhouette at creation and most people arrive with a Slack
+    # picture, so a face is no longer the thing that is missing before the
+    # first answer. The name is.
     scenario.starring(you: { name: user.character_name,
-                             portrait: (portrait_url(user.portrait) if user.portrait.present?) })
+                             portrait: (user.portrait_url if user.character?) })
   end
 
   # The four abilities. The pool is fixed and has to be spent to the last
@@ -112,8 +116,7 @@ module Onboarding
   # A hash ready to hand to `update`, so the randomiser and the form write
   # through the same path and cannot disagree about what is valid.
   def self.random_character
-    { character_name: random_name, character_class: CLASS_NAMES.sample,
-      portrait: PORTRAITS.sample }
+    { character_name: random_name, character_class: CLASS_NAMES.sample }
   end
 
   # Everyone at the floor, then the pool handed out a point at a time to

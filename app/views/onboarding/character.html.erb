@@ -23,28 +23,9 @@
                     "harder for any of the four.") %>
       </div>
 
-      <%# The input is off-screen rather than `display: none`, so it stays
-          keyboard-reachable and the ring below shows its focus. %>
-      <fieldset>
-        <legend class="mb-2 caps-label text-parchment-300">
-          And your face
-          <span class="ml-1 normal-case tracking-normal text-parchment-500">
-            (placeholder art for now, real portraits are coming)
-          </span>
-        </legend>
-        <div class="grid grid-cols-3 gap-3 sm:grid-cols-6">
-          <% Onboarding::PORTRAITS.each do |key| %>
-            <label class="group cursor-pointer">
-              <%= f.radio_button :portrait, key, class: "peer sr-only" %>
-              <%= image_tag Onboarding.portrait_url(key), alt: "Portrait: #{key}",
-                    class: "w-full border-2 border-night-400/60 transition " \
-                           "peer-checked:border-brass-500 peer-focus-visible:ring-2 " \
-                           "peer-focus-visible:ring-brass-500/50 group-hover:border-brass-600/60" %>
-              <span class="mt-1 block text-center text-xs text-parchment-500"><%= key.capitalize %></span>
-            </label>
-          <% end %>
-        </div>
-      </fieldset>
+      <%# No face to pick. It is the Slack profile picture, fetched by the bot
+          (see FetchAvatarJob), and a silhouette until that lands or for
+          somebody the workspace has never heard of. %>
 
       <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
             label: "Next: what you are good at") %>

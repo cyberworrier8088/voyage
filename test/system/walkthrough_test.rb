@@ -251,7 +251,9 @@ class WalkthroughTest < ApplicationSystemTestCase
     play_the_scene
     assert_selector "h1", text: "Who am I talking to?"
     assert_equal "Wizard", find("#user_character_class").value
-    assert_selector "img[alt^='Portrait:']", count: Onboarding::PORTRAITS.size
+    # A name and a class, and no face to pick: it is the Slack profile picture
+    # now, fetched by the bot rather than chosen off a grid.
+    assert_no_selector "img[alt^='Portrait:']"
     screenshot "17d-onboarding-character"
 
     # The escape hatch, which is the whole reason this step is allowed to exist:

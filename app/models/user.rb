@@ -36,6 +36,11 @@ class User < ApplicationRecord
   # does not say `restrict_with_error`.
   has_one_attached :share_card
 
+  # The Slack profile picture, downloaded once by FetchAvatarJob. Held rather
+  # than hotlinked because the share card is drawn against a file on disk, and
+  # so a Slack outage does not blank every face in the app.
+  has_one_attached :avatar
+
   encrypts :hackatime_access_token
   encrypts :hackatime_refresh_token
 
@@ -100,6 +105,12 @@ class User < ApplicationRecord
   # nothing and is never re-rolled: a guild you can leave by refreshing is not
   # a guild.
   before_create { self.guild ||= Onboarding.random_guild }
+
+  # The face is the Slack profile picture now, so this is only the stand-in for
+  # somebody the bot cannot reach. Dealt rather than asked for: one fewer
+  # question on the way in, and six silhouettes shared out beats one silhouette
+  # repeated.
+  before_create { self.portrait ||= Onboarding::PORTRAITS.sample }
 
   after_update :record_admin_edit
 
@@ -180,7 +191,23 @@ class User < ApplicationRecord
 
   def character? = character_name.present?
 
-  def portrait_url = Onboarding.portrait_url(portrait.presence || Onboarding::PORTRAITS.first)
+  # The Slack picture if we have managed to fetch one, and a silhouette if not.
+  # `portrait` is dealt at creation rather than chosen, so the fallback is at
+  # least not the same face for everybody who has no Slack account.
+  def portrait_url
+    # Proxied rather than redirected: this address is rendered into a page that
+    # anybody can load and into the share card's markup, and a redirect to a
+    # signed URL expires. `only_path`, because this is reached from jobs and
+    # from the card as well as from a request, and outside a request there is
+    # no host to infer.
+    if avatar.attached?
+      return Rails.application.routes.url_helpers.rails_storage_proxy_path(avatar, only_path: true)
+    end
+
+
+    Onboarding.portrait_url(portrait.presence || Onboarding::PORTRAITS.first)
+  end
+
 
   # Idempotent at the end: `done` is not one of `Onboarding::STEPS`, so this
   # has to no-op rather than index past the end of the list.

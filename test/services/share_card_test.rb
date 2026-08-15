@@ -96,4 +96,34 @@ class ShareCardTest < ActiveSupport::TestCase
   # eight bytes of signature, four of length, four of type, then the two
   # dimensions as big-endian 32-bit integers.
   def png_size(png) = png[16, 8].unpack("N2")
+
+  # The whole reason the avatar is stored rather than hotlinked: ImageMagick is
+  # handed a path on this machine and never an address.
+  test "the Slack face is drawn on the card once it has been fetched" do
+    without_face = ShareCard.digest_for(@user)
+    @user.avatar.attach(io: StringIO.new(one_pixel_png), filename: "a.png",
+                        content_type: "image/png")
+
+    assert_not_equal without_face, ShareCard.digest_for(@user),
+                     "a new face has to reach an unfurler, so the digest has to move"
+
+    png = ShareCard.new(@user).to_png
+
+    assert png.start_with?("\x89PNG".b)
+  end
+
+  test "a face that cannot be read falls back to the silhouette rather than failing" do
+    @user.avatar.attach(io: StringIO.new("not an image at all"), filename: "a.png",
+                        content_type: "image/png")
+
+    assert_nothing_raised { ShareCard.new(@user).to_png }
+  end
+
+  private
+
+  def one_pixel_png
+    Base64.decode64(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+    )
+  end
 end

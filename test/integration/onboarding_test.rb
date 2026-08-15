@@ -217,14 +217,25 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   # --- Step one: the character -------------------------------------------
 
-  test "the character step offers a class and placeholder portraits" do
+  # A name and a class, and nothing else. The face is the Slack profile
+  # picture now, so there is nothing to pick and no field to post past.
+  test "the character step asks for a name and a class, and not a face" do
     get onboarding_path(step: "character")
 
     assert_response :success
     assert_select "select[name=?]", "user[character_class]"
-    assert_select "input[type=radio][name=?]", "user[portrait]",
-                  count: Onboarding::PORTRAITS.size
-    assert_select "img[src=?]", Onboarding.portrait_url("ash")
+    assert_select "input[name=?]", "user[character_name]"
+    assert_select "input[name=?]", "user[portrait]", count: 0
+  end
+
+  test "a face cannot be posted past the form that no longer offers one" do
+    dealt = @newcomer.portrait
+
+    patch onboarding_path(step: "character"), params: { user: {
+      character_name: "Bramwyn", character_class: "Wizard", portrait: "quill"
+    } }
+
+    assert_equal dealt, @newcomer.reload.portrait
   end
 
   # The roll button is a POST and so is a form of its own, which is exactly why
