@@ -30,7 +30,8 @@ module OnboardingHelper
       return if user.character_name.blank?
 
       script.beat(:character_answered, name: user.character_name,
-                                       kin: user.kin, calling: user.calling)
+                                       character_class: user.character_class,
+                                       guild: user.guild)
     when "abilities"
       shape = Onboarding.ability_shape(user)
       return if shape.nil?

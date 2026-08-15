@@ -107,7 +107,7 @@ class OnboardingController < ApplicationController
   def step_params
     case @step
     when "character"
-      params.expect(user: [ :character_name, :kin, :calling, :portrait ])
+      params.expect(user: [ :character_name, :character_class, :portrait ])
     when "abilities"
       params.expect(user: Onboarding::ABILITY_KEYS)
     else

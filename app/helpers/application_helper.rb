@@ -176,7 +176,7 @@ module ApplicationHelper
   # same as the page itself: no name, no email, no school, nothing that would
   # identify the person behind the character.
   def profile_description(user)
-    parts = [ "#{user.kin} #{user.calling}." ]
+    parts = [ "#{user.character_class} of #{user.guild}." ]
     parts << "#{pluralize(user.coins, 'coin')} earned"
     parts << "#{pluralize(user.projects.approved.count, 'submission')} approved"
     parts << "#{user.counted_hours} hours counted"

@@ -65,8 +65,8 @@ class DialogueTest < ActiveSupport::TestCase
 
     assert_equal "I brought a lantern.", choice.say
     assert_equal "So you did.", choice.reply
-    assert_equal "user_calling", choice.field
-    assert_equal "Artificer", choice.value
+    assert_equal "user_character_class", choice.field
+    assert_equal "Wizard", choice.value
     assert_nil script.scene("meeting").choices(thing: "x").second.reply
   end
 

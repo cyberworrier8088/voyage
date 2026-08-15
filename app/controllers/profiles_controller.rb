@@ -3,7 +3,7 @@
 # The one page in this app a stranger can read.
 #
 # Everything on it is the in-world character and the work: the character name,
-# the kin and calling, the four abilities, standing, the run, the badges on
+# the class and guild, the four abilities, standing, the run, the badges on
 # display and the submissions that got through. Never the email, the real name,
 # a location or anything else Hack Club Auth told us. These are minors, and a
 # public page carrying an identity is a different object from one carrying a

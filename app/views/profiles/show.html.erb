@@ -11,7 +11,7 @@
 <% end %>
 
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: "#{@user.kin} #{@user.calling}",
+      eyebrow: "#{@user.guild} · #{@user.character_class}",
       title: @user.character_name,
       description: "#{@user.rank}, with #{pluralize(@user.coins, 'coin')} earned.") do |header| %>
   <% header.with_action do %>

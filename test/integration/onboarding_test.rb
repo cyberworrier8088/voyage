@@ -99,17 +99,17 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     assert_select ".scene__choices [role=menu] .choice", count: 4
     assert_select ".choice", text: /I'm unemployed/
-    assert_select ".choice[data-field=user_calling][data-value=Artificer]",
+    assert_select ".choice[data-field=user_character_class][data-value=Wizard]",
                   text: /I forge things/
-    assert_select "select#user_calling"
+    assert_select "select#user_character_class"
 
-    # Every calling a choice claims to set has to be one the form would accept.
+    # Every class a choice claims to set has to be one the form would accept.
     css_select(".choice[data-value]").each do |choice|
-      assert_includes Onboarding::CALLING_NAMES, choice["data-value"]
+      assert_includes Onboarding::CLASS_NAMES, choice["data-value"]
     end
   end
 
-  # The joke has no calling behind it, and should not quietly pick one.
+  # The joke has no class behind it, and should not quietly pick one.
   test "the joke answer fills nothing in" do
     get onboarding_path(step: "character")
 
@@ -135,7 +135,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   end
 
   test "once you have said who you are, the reply side is you" do
-    @newcomer.update!(character_name: "Bramwyn", kin: "Fenborn", calling: "Artificer",
+    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
                       portrait: "cinder", onboarding_step: :abilities)
     get onboarding_path(step: "abilities")
 
@@ -144,7 +144,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   end
 
   test "what you have already told him opens the scene, in the right voices" do
-    @newcomer.update!(character_name: "Bramwyn", kin: "Fenborn", calling: "Artificer",
+    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
                       portrait: "cinder", might: 5, craft: 2, wits: 2, spirit: 1,
                       onboarding_step: :abilities)
     get onboarding_path(step: "abilities")
@@ -152,14 +152,14 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     # Who you are is yours to say; what he made of it is his.
     assert_select ".scene__line[data-side=you]", count: 1
     assert_select ".scene__line[data-side=you]",
-                  text: /My name is Bramwyn\. Fenborn born, Artificer by trade\./
+                  text: /My name is Bramwyn\. Wizard, out of \w+\./
   end
 
   # A step opens on the beat directly behind it and no further back. Replaying
   # the whole conversation means introducing yourself again two screens after
   # you did it, which reads as the scene having lost its place.
   test "only the answer just given is replayed" do
-    @newcomer.update!(character_name: "Bramwyn", kin: "Fenborn", calling: "Artificer",
+    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
                       portrait: "cinder", might: 5, craft: 2, wits: 2, spirit: 1,
                       onboarding_step: :first_project)
     get onboarding_path(step: "first_project")
@@ -171,7 +171,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   # And the reply is the second scene of one step, so the beat behind it has
   # already been played once.
   test "the reply to the quest replays nothing at all" do
-    @newcomer.update!(character_name: "Bramwyn", kin: "Fenborn", calling: "Artificer",
+    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
                       portrait: "cinder", might: 5, craft: 2, wits: 2, spirit: 1,
                       onboarding_step: :first_project)
     create_project(user: @newcomer, title: "Wayward Compass")
@@ -186,7 +186,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   # He reacts to the shape of the spread and never reads it back: a list of
   # four numbers you just typed in is a receipt, not a reply.
   test "the appraisal of your abilities never quotes the sheet" do
-    @newcomer.update!(character_name: "Bramwyn", kin: "Fenborn", calling: "Artificer",
+    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
                       portrait: "cinder", might: 5, craft: 2, wits: 2, spirit: 1,
                       onboarding_step: :first_project)
     get onboarding_path(step: "first_project")
@@ -197,7 +197,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   end
 
   test "an even spread reads as a bit of everything rather than as a leader" do
-    @newcomer.update!(character_name: "Bramwyn", kin: "Fenborn", calling: "Artificer",
+    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
                       portrait: "cinder", might: 3, craft: 3, wits: 2, spirit: 2,
                       onboarding_step: :first_project)
     get onboarding_path(step: "first_project")
@@ -208,7 +208,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   # Quoting the form directly underneath the form back at you is not memory,
   # it is a bug.
   test "the step you are on is not replayed as something you already said" do
-    @newcomer.update!(character_name: "Bramwyn", kin: "Fenborn", calling: "Artificer",
+    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
                       portrait: "cinder")
     get onboarding_path(step: "character")
 
@@ -217,12 +217,11 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   # --- Step one: the character -------------------------------------------
 
-  test "the character step offers kin, calling and placeholder portraits" do
+  test "the character step offers a class and placeholder portraits" do
     get onboarding_path(step: "character")
 
     assert_response :success
-    assert_select "select[name=?]", "user[kin]"
-    assert_select "select[name=?]", "user[calling]"
+    assert_select "select[name=?]", "user[character_class]"
     assert_select "input[type=radio][name=?]", "user[portrait]",
                   count: Onboarding::PORTRAITS.size
     assert_select "img[src=?]", Onboarding.portrait_url("ash")
@@ -245,7 +244,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   test "a completed character advances to the abilities step" do
     patch onboarding_path(step: "character"), params: { user: {
-      character_name: "Bramwyn", kin: "Fenborn", calling: "Artificer", portrait: "cinder"
+      character_name: "Bramwyn", character_class: "Wizard", portrait: "cinder"
     } }
 
     assert_redirected_to onboarding_path(step: "abilities")
@@ -257,22 +256,22 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   test "a character with no name does not advance" do
     patch onboarding_path(step: "character"), params: { user: {
-      character_name: "", kin: "Fenborn", calling: "Artificer", portrait: "cinder"
+      character_name: "", character_class: "Wizard", portrait: "cinder"
     } }
 
     assert_response :unprocessable_content
     assert @newcomer.reload.onboarding_character?
   end
 
-  # The select only offers real kin, so this is about someone posting past the
+  # The select only offers real classes, so this is about someone posting past the
   # form rather than about a mistake in it.
-  test "a kin that is not on the list is refused" do
+  test "a class that is not on the list is refused" do
     patch onboarding_path(step: "character"), params: { user: {
-      character_name: "Bramwyn", kin: "Dragon", calling: "Artificer", portrait: "cinder"
+      character_name: "Bramwyn", character_class: "Dragon", portrait: "cinder"
     } }
 
     assert_response :unprocessable_content
-    assert_nil @newcomer.reload.kin
+    assert_nil @newcomer.reload.character_class
   end
 
   # --- Step two: the abilities -------------------------------------------
@@ -347,8 +346,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     @newcomer.reload
 
     assert @newcomer.character_name.present?
-    assert_includes Onboarding::KIN_NAMES, @newcomer.kin
-    assert_includes Onboarding::CALLING_NAMES, @newcomer.calling
+    assert_includes Onboarding::CLASS_NAMES, @newcomer.character_class
     assert_includes Onboarding::PORTRAITS, @newcomer.portrait
     # Rolling is not finishing: it fills the form in, it does not submit it.
     assert @newcomer.onboarding_character?

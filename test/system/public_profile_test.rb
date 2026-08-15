@@ -11,7 +11,7 @@ require "application_system_test_case"
 class PublicProfileSystemTest < ApplicationSystemTestCase
   setup do
     @maker = create_user(username: "bramric", character_name: "Bramric",
-                         kin: "Fenborn", calling: "Artificer",
+                         character_class: "Wizard", guild: "Thorn",
                          name: "Real Name", email: "real@example.com")
   end
 

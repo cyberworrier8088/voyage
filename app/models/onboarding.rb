@@ -6,24 +6,29 @@
 # them. Two of the three drifting apart is a "Roll" button that produces a
 # character the form will not save.
 module Onboarding
-  # Six of each, no more. The point is a quick, characterful choice, and a
-  # dropdown of thirty is a chore rather than a decision.
-  KINS = [
-    [ "Hearthfolk", "Raised beside the fire. Steady hands, long memory." ],
-    [ "Fenborn", "Out of the marshes. Patient, and hard to surprise." ],
-    [ "Highreach", "From the peaks. Sees further than is comfortable." ],
-    [ "Emberkin", "Born in a forge-town. Warm to the touch." ],
-    [ "Driftling", "No fixed keep. Arrives with the weather." ],
-    [ "Stonewrought", "More or less carved. Slow to move, harder to stop." ]
+  # What you are. Four, named the way a table full of people who have played
+  # one game or another already expects them to be named: the whole point of
+  # this list is that nobody has to be told what it means. The line under each
+  # is about building things, because that is what the program is.
+  #
+  # These replaced a "kin" and a "calling", six of each, invented for this app.
+  # Two made-up words nobody could hold in their head is a character sheet
+  # somebody fills in at random to get past it.
+  CLASSES = [
+    [ "Fighter", "Goes straight at it, and keeps going after it stops being fun." ],
+    [ "Ranger", "Scouts the problem first. Rarely surprised by the same thing twice." ],
+    [ "Wizard", "Reads the documentation. Then reads the source, because it was wrong." ],
+    [ "Monk", "Practises the dull part until it stops being dull." ]
   ].freeze
 
-  CALLINGS = [
-    [ "Artificer", "Builds the thing that builds the thing." ],
-    [ "Wayfinder", "Knows the road before the map does." ],
-    [ "Chronicler", "Writes it down, so it happened." ],
-    [ "Bulwark", "Stands in front of the problem." ],
-    [ "Tinker", "Improves it until it breaks, then once more." ],
-    [ "Lamplighter", "Goes first into the dark bits." ]
+  # What you belong to. Dealt rather than chosen, so it is a room you are put
+  # in with strangers rather than another form field, and one word each so it
+  # fits anywhere a name has to sit next to it.
+  GUILDS = [
+    [ "Ember", "Keeps the forge lit." ],
+    [ "Tide", "Comes back, and comes back." ],
+    [ "Thorn", "Small, and worth respecting." ],
+    [ "Stone", "Still here." ]
   ].freeze
 
   # Placeholder art: flat SVG silhouettes out of public/, the same way the hero
@@ -89,8 +94,13 @@ module Onboarding
   # could decide.
   ROLLABLE_STEPS = %w[character abilities].freeze
 
-  KIN_NAMES = KINS.map(&:first).freeze
-  CALLING_NAMES = CALLINGS.map(&:first).freeze
+  CLASS_NAMES = CLASSES.map(&:first).freeze
+  GUILD_NAMES = GUILDS.map(&:first).freeze
+
+  # The whole of the assignment. A plain sample: there is no balancing to do,
+  # because a guild confers nothing, and weighting it towards the emptiest one
+  # would make the earliest sign-ups worth more than the rest.
+  def self.random_guild = GUILD_NAMES.sample
 
   # Two syllables bolted together, rather than a list of pre-written names:
   # six of those repeat by lunchtime.
@@ -102,8 +112,8 @@ module Onboarding
   # A hash ready to hand to `update`, so the randomiser and the form write
   # through the same path and cannot disagree about what is valid.
   def self.random_character
-    { character_name: random_name, kin: KIN_NAMES.sample,
-      calling: CALLING_NAMES.sample, portrait: PORTRAITS.sample }
+    { character_name: random_name, character_class: CLASS_NAMES.sample,
+      portrait: PORTRAITS.sample }
   end
 
   # Everyone at the floor, then the pool handed out a point at a time to

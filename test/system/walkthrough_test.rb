@@ -246,11 +246,11 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_text "A maker."
     assert_selector ".scene[data-side=npc]"
 
-    # And the panel opens with the calling that answer implied already filled
+    # And the panel opens with the class that answer implied already filled
     # in, still a select, still yours to change.
     play_the_scene
     assert_selector "h1", text: "Who am I talking to?"
-    assert_equal "Artificer", find("#user_calling").value
+    assert_equal "Wizard", find("#user_character_class").value
     assert_selector "img[alt^='Portrait:']", count: Onboarding::PORTRAITS.size
     screenshot "17d-onboarding-character"
 

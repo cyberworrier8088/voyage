@@ -84,12 +84,22 @@ class User < ApplicationRecord
   # between the first page and the last, and the model has to hold one.
   with_options on: :character_step do
     validates :character_name, presence: true, length: { maximum: 40 }
-    validates :kin, inclusion: { in: Onboarding::KIN_NAMES }
-    validates :calling, inclusion: { in: Onboarding::CALLING_NAMES }
+    validates :character_class, inclusion: { in: Onboarding::CLASS_NAMES }
     validates :portrait, inclusion: { in: Onboarding::PORTRAITS }
   end
 
+  # Not `on:` anything, unlike the character sheet: a guild is never typed by
+  # anybody, so the only way a wrong one gets here is a bug, and a bug should
+  # not be able to write one on any path.
+  validates :guild, inclusion: { in: Onboarding::GUILD_NAMES }, allow_nil: true
+
   validate :abilities_spend_the_whole_pool, on: :abilities_step
+
+  # Dealt at creation rather than when the way in finishes, so there is never
+  # a row without one and nothing downstream has to hold a blank. It confers
+  # nothing and is never re-rolled: a guild you can leave by refreshing is not
+  # a guild.
+  before_create { self.guild ||= Onboarding.random_guild }
 
   after_update :record_admin_edit
 

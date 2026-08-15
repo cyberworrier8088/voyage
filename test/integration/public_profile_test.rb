@@ -4,8 +4,9 @@ require "test_helper"
 
 class PublicProfileTest < ActionDispatch::IntegrationTest
   setup do
-    @user = create_user(username: "bramric", character_name: "Bramric", kin: "Fenborn",
-                        calling: "Artificer", email: "bram@example.com", name: "Real Name")
+    @user = create_user(username: "bramric", character_name: "Bramric",
+                        character_class: "Wizard", guild: "Thorn",
+                        email: "bram@example.com", name: "Real Name")
   end
 
   test "a stranger with no session can read it" do
@@ -117,7 +118,7 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
 
     assert_no_match(/bram@example\.com/, description)
     assert_no_match(/Real Name/, description)
-    assert_match(/Fenborn Artificer/, description)
+    assert_match(/Wizard of Thorn/, description)
   end
 
   test "a page inside the app falls back to the program's own card" do

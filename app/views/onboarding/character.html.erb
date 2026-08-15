@@ -15,14 +15,12 @@
               placeholder: "Bramwyn", maxlength: 40,
               hint: "What the keep will call you. Nothing to do with your real name.") %>
 
-        <div class="grid gap-5 sm:grid-cols-2">
-          <%= render Ui::FieldComponent.new(form: f, name: :kin, as: :select,
-                choices: Onboarding::KINS.map { |name, blurb| [ "#{name} — #{blurb}", name ] },
-                include_blank: "Choose your kin") %>
-          <%= render Ui::FieldComponent.new(form: f, name: :calling, as: :select,
-                choices: Onboarding::CALLINGS.map { |name, blurb| [ "#{name} — #{blurb}", name ] },
-                include_blank: "Choose your calling") %>
-        </div>
+        <%= render Ui::FieldComponent.new(form: f, name: :character_class, as: :select,
+              label: "Class",
+              choices: Onboarding::CLASSES.map { |name, blurb| [ "#{name} — #{blurb}", name ] },
+              include_blank: "Choose your class",
+              hint: "Flavour, not mechanics. Nothing in the program is easier or " \
+                    "harder for any of the four.") %>
       </div>
 
       <%# The input is off-screen rather than `display: none`, so it stays

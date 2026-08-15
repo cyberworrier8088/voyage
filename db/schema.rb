@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_15_203000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_15_214500) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -176,11 +176,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_203000) do
   end
 
   create_table "users", force: :cascade do |t|
-    t.string "calling"
+    t.string "character_class"
     t.string "character_name"
     t.integer "craft"
     t.datetime "created_at", null: false
     t.string "email"
+    t.string "guild"
     t.text "hackatime_access_token"
     t.text "hackatime_refresh_token"
     t.date "hackatime_start_on"
@@ -188,7 +189,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_203000) do
     t.string "hackatime_user_id"
     t.string "hackatime_username"
     t.string "hca_id", null: false
-    t.string "kin"
     t.integer "longest_streak_days", default: 0, null: false
     t.integer "might"
     t.json "muted_notices", default: [], null: false

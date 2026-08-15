@@ -78,22 +78,22 @@ scenes:
     # panel. The last one is a joke, and he has an answer for it.
     choices:
       - say: An adventurer. From a long way east of here.
-        field: user_calling
-        value: Wayfinder
+        field: user_character_class
+        value: Ranger
         reply: >-
           East. So you have seen the roads everyone warns me about, and you
           came anyway. That will do.
 
       - say: A sword-for-hire. The pay sounded good.
-        field: user_calling
-        value: Bulwark
+        field: user_character_class
+        value: Fighter
         reply: >-
           Honest, at least. It is good pay, better for finishing something
           than for starting it.
 
       - say: I forge things. Weapons, mostly.
-        field: user_calling
-        value: Artificer
+        field: user_character_class
+        value: Wizard
         reply: >-
           A maker. That is exactly what I am short of. Now you know why I sent
           the letter.
@@ -187,11 +187,11 @@ scenes:
 
 # What has already passed between you, replayed as the opening beats of every
 # later step. Written as speech rather than as a summary table: it is a
-# conversation, and "Kin: Fenborn" is not a thing anybody says out loud.
+# conversation, and "Class: Wizard" is not a thing anybody says out loud.
 beats:
   character_answered:
     speaker: you
-    text: "My name is {{ name }}. {{ kin }} born, {{ calling }} by trade."
+    text: "My name is {{ name }}. {{ character_class }}, out of {{ guild }}."
 
   abilities_answered:
     speaker: aldren

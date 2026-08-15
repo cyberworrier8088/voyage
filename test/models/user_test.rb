@@ -161,6 +161,40 @@ class UserTest < ActiveSupport::TestCase
     assert_not user.inherits_start_date?
   end
 
+  # --- The guild ----------------------------------------------------------
+
+  test "everybody is dealt a guild at creation, whatever else is set" do
+    user = create_user
+
+    assert_includes Onboarding::GUILD_NAMES, user.guild
+  end
+
+  # A guild you can leave by refreshing is not a guild.
+  test "a guild is never re-rolled" do
+    user = create_user
+    dealt = user.guild
+
+    user.update!(character_name: "Bramric")
+    user.save!
+
+    assert_equal dealt, user.reload.guild
+  end
+
+  test "all four come up over enough deals" do
+    dealt = 200.times.map { create_user.guild }.uniq
+
+    assert_equal Onboarding::GUILD_NAMES.sort, dealt.sort
+  end
+
+  # Nobody types this, so the only way a wrong one arrives is a bug, and a bug
+  # must not be able to write one.
+  test "a guild that is not one of the four is refused" do
+    user = create_user
+
+    assert_not user.update(guild: "Dragon")
+    assert_includes Onboarding::GUILD_NAMES, user.reload.guild
+  end
+
   private
 
   def with_bootstrap_admins(value, &block) = with_env("BOOTSTRAP_ADMIN_EMAILS", value, &block)
