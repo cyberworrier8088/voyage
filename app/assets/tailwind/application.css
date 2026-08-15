@@ -929,6 +929,109 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* --- Landing ------------------------------------------------------------
+     Two halves of one moment, driven from `impact.js`: everything stops, and
+     then everything reacts. The freeze is the part that does the work — it is
+     the only moment the screen admits something happened — and a shake on its
+     own reads as a rendering fault rather than as force.
+
+     Both are on `--dur-tap`, the token for the app answering a press, because
+     that is exactly what this is. Nothing here gets a duration of its own. */
+  .hitstop {
+    animation: hitstop var(--dur-tap) step-end;
+  }
+
+  /* `step-end` and a single held frame, deliberately: an eased scale is a
+     squash, which is a different and much cuter language than the one this
+     app speaks. This is a stutter, not a bounce. */
+  @keyframes hitstop {
+    from { transform: scale(0.985); }
+    to   { transform: none; }
+  }
+
+  /* A few pixels and a few tenths of a degree. The rotation is what stops it
+     reading as a glitch: a pure horizontal translate is what a broken
+     stylesheet does, and anything past about half a degree stops being force
+     and starts being a wobble. */
+  .shake {
+    animation: shake calc(var(--dur-swap) * 2) var(--ease-key);
+  }
+
+  .shake--hard {
+    animation-name: shake-hard;
+  }
+
+  @keyframes shake {
+    0%   { transform: none; }
+    20%  { transform: translate3d(-3px, 1px, 0) rotate(-0.3deg); }
+    45%  { transform: translate3d(2px, -1px, 0) rotate(0.25deg); }
+    70%  { transform: translate3d(-1px, 0, 0) rotate(-0.1deg); }
+    100% { transform: none; }
+  }
+
+  @keyframes shake-hard {
+    0%   { transform: none; }
+    15%  { transform: translate3d(-6px, 2px, 0) rotate(-0.6deg); }
+    35%  { transform: translate3d(5px, -2px, 0) rotate(0.5deg); }
+    55%  { transform: translate3d(-4px, 1px, 0) rotate(-0.35deg); }
+    75%  { transform: translate3d(2px, -1px, 0) rotate(0.2deg); }
+    100% { transform: none; }
+  }
+
+  /* --- Shards -------------------------------------------------------------
+     Thrown by `sparks.js`, which appends them here rather than inside the
+     thing that threw them. A plate is chamfered with `clip-path`, which clips
+     everything the element paints, so a shard emitted inside a card would
+     vanish the instant it crossed the card's own edge — the same trap as the
+     focus ring and the notice dot.
+
+     Fixed, full-viewport, and it must never take a pointer: it covers the
+     entire page for as long as a burst lasts. */
+  .spark-field {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .shard {
+    position: fixed;
+    width: 7px;
+    height: 7px;
+    /* Nothing in this app is round. A cut corner, the same language as a
+       plate, so a burst looks like chips off the thing it came from. */
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
+    background: var(--shard-tone);
+    /* `forwards`, or every shard snaps back to full opacity at its origin for
+       the frame between the animation ending and the element being removed. */
+    animation: shard-fly 620ms var(--ease-key) forwards;
+    will-change: transform, opacity;
+  }
+
+  /* The two meanings the palette already carries: brass is coins and rank,
+     verdant is a badge or an ability gained. A burst is never where a colour
+     starts meaning something new. */
+  .shard--brass { --shard-tone: var(--color-brass-500); }
+  .shard--verdant { --shard-tone: var(--color-verdant-500); }
+
+  /* Ends small rather than ending faded alone: a shard that only fades looks
+     like it was switched off, and one that shrinks as it goes looks like it
+     went somewhere. */
+  @keyframes shard-fly {
+    from {
+      opacity: 1;
+      transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform:
+        translate3d(calc(-50% + var(--shard-x)), calc(-50% + var(--shard-y)), 0)
+        rotate(var(--shard-spin))
+        scale(0.4);
+    }
+  }
+
   /* Motion is the enhancement; the state it signals is not. Everything that
      comes back off is a transform or an entrance — hover and focus still
      recolour, the outline still lands, and a set still arrives, all at once
@@ -947,6 +1050,21 @@
 
     .reveal,
     .reveal-set > * { animation: none; }
+
+    /* `impact.js` and `sparks.js` both refuse to run at all under this
+       preference, so these are belt and braces — but they are the belt that
+       holds if a class is ever put on an element by a template rather than by
+       the module. Nothing is lost by removing them: a strike is punctuation on
+       a state that is already rendered in words, and a shard carries no
+       information at all. */
+    .hitstop,
+    .shake,
+    .shard { animation: none; }
+
+    /* Not `display: none` — a shard that is never created is the normal case
+       here, and hiding the field would also hide a burst already in flight
+       when the preference changes mid-session. */
+    .shard { opacity: 0; }
   }
 
   /* --- The rail -----------------------------------------------------------

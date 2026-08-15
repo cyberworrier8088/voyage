@@ -21,7 +21,7 @@
 
 <%# First, because somebody back here after a rejection came for exactly
     this. %>
-<div class="mb-6 flex flex-wrap items-center gap-3">
+<div class="mb-6 flex flex-wrap items-center gap-3" <%= tag.attributes(landing_data(@project)) %>>
   <%= status_badge(@project) %>
   <p class="text-sm text-parchment-500">
     <% if @project.draft? %>

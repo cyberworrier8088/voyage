@@ -46,14 +46,22 @@ module Ui
     def notes_stamp = settings.patch_notes_published_at&.to_i
 
     # The flourishes a visitor can switch off. The keys match
-    # app/javascript/settings.js; nothing server-side reads them.
+    # app/javascript/settings.js, and so does the last column: the box has to
+    # be drawn in the state the browser will actually be in before any script
+    # has run, or a dead controller leaves a ticked box next to a silent app.
+    # Nothing server-side reads any of this — the choice lives in localStorage.
     SWITCHES = [
       [ "hearth", "Animate the hearth",
-        "Off leaves the fire on the home page but stops it moving." ],
+        "Off leaves the fire on the home page but stops it moving.", true ],
       [ "typing", "Type out dialogue",
-        "Off puts each line of the way in on screen whole." ],
+        "Off puts each line of the way in on screen whole.", true ],
       [ "transitions", "Screen transitions",
-        "Off drops the wipe and the loading screen between pages." ]
+        "Off drops the wipe and the loading screen between pages.", true ],
+      # The one switch that starts off. See DEFAULT_OFF in settings.js — a page
+      # that makes a noise nobody asked for is a different order of rudeness
+      # from one that moves.
+      [ "sound", "Sound",
+        "A short chime when something you did lands. Off unless you turn it on.", false ]
     ].freeze
 
     # Left to right in the order they matter to somebody who has just arrived.

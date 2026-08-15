@@ -85,9 +85,9 @@
       <%# Each switch writes one key and shouts once; whichever controller owns
           that flourish listens. Nothing here knows what a fire is. %>
       <div class="space-y-3">
-        <% SWITCHES.each do |key, label, hint| %>
+        <% SWITCHES.each do |key, label, hint, default_on| %>
           <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
-            <%= check_box_tag key, "1", true,
+            <%= check_box_tag key, "1", default_on,
                   class: Ui::FieldComponent::CHECKBOX_CLASSES,
                   data: { menu_target: "switch", menu_setting_param: key,
                           action: "menu#toggleSetting" } %>
@@ -99,8 +99,13 @@
         <% end %>
       </div>
 
+      <%# Sound is named apart from the rest on purpose: reduced motion is a
+          statement about movement, and switching sound on is a more specific
+          thing to have said than that. Overriding it here would make the
+          switch a lie. %>
       <p class="mt-3 border-t border-night-400/40 pt-3 text-xs leading-relaxed text-parchment-500">
-        All three are off regardless if your system asks for reduced motion.
+        The first three are off regardless if your system asks for reduced
+        motion. Sound is only ever on if you turn it on here.
       </p>
 
       <%# Last in the panel, so the one irreversible control in the app is not

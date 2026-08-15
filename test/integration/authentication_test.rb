@@ -132,22 +132,41 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select ".menu-bar div[role=dialog][aria-label=?]", "Settings"
   end
 
-  # Every flourish in the app can be switched off from one panel, and every one
-  # of them arrives switched on. The checkbox is what a visitor sees before any
-  # JavaScript runs, so `checked` in the markup is the default — a panel that
-  # rendered them unticked and relied on the controller to tick them would show
-  # three lies for a frame.
-  test "each flourish has a switch, and all of them start on" do
+  # Every flourish in the app can be switched off from one panel, and each one
+  # arrives in the state the browser will actually be in. The checkbox is what
+  # a visitor sees before any JavaScript runs, so the markup is the default — a
+  # panel that rendered them wrong and relied on the controller to correct them
+  # would show a lie for a frame, and would show it forever to somebody whose
+  # scripts never ran.
+  test "each flourish has a switch, drawn in the state it will be in" do
     sign_in_as(create_user)
     get projects_path
 
-    Ui::RailComponent::SWITCHES.each do |key, label, _|
+    Ui::RailComponent::SWITCHES.each do |key, label, _, default_on|
       # `message:` and not a trailing string: assert_select reads a bare String
       # after the substitutions as the text the element must have, so a helpful
       # failure message becomes a second assertion that always fails.
-      assert_select "input[type=checkbox][name=?][checked=checked][data-menu-setting-param=?]",
+      assert_select "input[type=checkbox][name=?][data-menu-setting-param=?]",
                     key, key, message: "no switch for #{label.inspect}"
+
+      # Substitutions first, then the options hash: assert_select reads its
+      # arguments positionally and a hash in the middle is taken for a
+      # substitution value.
+      assert_select "input[type=checkbox][name=?][checked=checked]", key,
+                    count: default_on ? 1 : 0,
+                    message: "#{label.inspect} should start #{default_on ? "on" : "off"}"
     end
+  end
+
+  # Sound is the only switch that starts off, and the reason is not taste: a
+  # page that makes a noise nobody asked for arrives in a room with other
+  # people in it and cannot be taken back. Asserted by name rather than left to
+  # the loop above, so removing the default from SWITCHES fails here loudly
+  # instead of quietly making the app audible.
+  test "sound starts off, and it is the only one that does" do
+    off = Ui::RailComponent::SWITCHES.reject { |_, _, _, default_on| default_on }
+
+    assert_equal [ "sound" ], off.map(&:first)
   end
 
   # The curtain is scenery over a navigation, and a screen reader hearing about
