@@ -15,19 +15,25 @@ module Ui
     # In the order the eye should travel: the thing to do, the places to go,
     # the two boards, then the two corners. `place` is which side of the
     # target the card prefers.
+    #
+    # Written as somebody standing next to you pointing at things. Say what it
+    # is and what it is for, in words anybody would use: "quests" and
+    # "leaderboard" mean something on sight, and the names the rest of this app
+    # once used for them did not.
     STEPS = [
-      { target: ".next-step", title: "Start here", place: "bottom",
-        body: "One thing to do, always. It changes as you go." },
-      { target: ".rail", title: "Everywhere else", place: "right",
-        body: "Submissions, inventory, skills and standings." },
-      { target: ".charter", title: "The charter", place: "left",
-        body: "Your checklist for the program. Tick these off." },
-      { target: ".hall", title: "The hall", place: "left",
-        body: "What everybody else just did." },
-      { target: ".account", title: "Your page", place: "left",
-        body: "Your public profile, at /u/ and your name." },
-      { target: ".menu-bar", title: "Settings", place: "left",
-        body: "Animation, sound, visibility and the way out." }
+      { target: ".next-step", title: "Not sure what to do?", place: "bottom",
+        body: "This is your next goal. Do this one thing, and a new one takes its place." },
+      { target: ".rail", title: "Getting around", place: "right",
+        body: "Your submissions, your stuff, your character sheet and the leaderboard. " \
+              "A couple are locked until you ship something." },
+      { target: ".charter", title: "Your quests", place: "left",
+        body: "Finish these to earn coins, our currency. The bar shows how far along you are." },
+      { target: ".hall", title: "What everyone's up to", place: "left",
+        body: "Every time somebody ships or gets approved, it shows up here." },
+      { target: ".account", title: "This is you", place: "left",
+        body: "Your public profile. Send the link to anyone you want to show your work to." },
+      { target: ".menu-bar", title: "Last thing", place: "left",
+        body: "What's new, how it all works, and your settings. Sign out is in there too." }
     ].freeze
 
     def initialize(user:, steps: STEPS)

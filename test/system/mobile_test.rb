@@ -92,7 +92,7 @@ class MobileTest < ApplicationSystemTestCase
       # As written, not as rendered: `assert_reachable` matches with XPath,
       # which reads the DOM, where the small-caps the rail is set in has not
       # happened yet.
-      [ "Inventory", "Skills", "Standings" ].each { |key| assert_reachable key }
+      [ "Inventory", "Skills", "Leaderboard" ].each { |key| assert_reachable key }
     end
     screenshot "m10-overview"
 
@@ -207,7 +207,7 @@ class MobileTest < ApplicationSystemTestCase
       # Every destination on screen, on arrival, without opening anything. The
       # signpost could not do this: it took the first 370px of an 844px phone,
       # so it had to be shut, which meant a controller, a scrim and a ☰.
-      %w[Submissions Inventory Skills Standings].each do |name|
+      %w[Submissions Inventory Skills Leaderboard].each do |name|
         assert_selector ".rail .rail__name", text: /#{name}/i, visible: true
       end
       assert_holds_its_width "the overview beside the rail"

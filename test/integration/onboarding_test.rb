@@ -516,7 +516,10 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     post finish_onboarding_path(step: "first_project")
 
     assert @newcomer.reload.onboarded?
-    assert_redirected_to project_path(@newcomer.projects.sole)
+    # Onto the home screen and not into the draft: it is the first time they
+    # have seen the app, and it is where the walkthrough runs.
+    assert_redirected_to overview_path
+    assert_predicate @newcomer.projects.sole, :persisted?
 
     # And the rest of the app opens up.
     get projects_path

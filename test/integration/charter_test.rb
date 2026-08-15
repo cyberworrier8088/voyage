@@ -31,7 +31,7 @@ class CharterTest < ActionDispatch::IntegrationTest
     assert_select ".rail__key--sealed", text: /Inventory/ do
       assert_select ".rail__seal", text: "Ship something first"
     end
-    assert_select ".rail__key--sealed", text: /Standings/ do
+    assert_select ".rail__key--sealed", text: /Leaderboard/ do
       assert_select ".rail__seal", text: "Get one approved"
     end
   end

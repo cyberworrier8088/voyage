@@ -76,7 +76,11 @@ class OnboardingController < ApplicationController
     # it is set here rather than left to be discovered on the page itself.
     current_user.update!(profile_public: ActiveModel::Type::Boolean.new.cast(params[:profile_public]) || false)
     current_user.advance_onboarding!
-    redirect_to @quest, notice: "Draft saved. Add a screenshot and the hours, then ship it."
+    # Out onto the home screen rather than straight into the draft they just
+    # made. It is the first time they have seen the app at all, and it is where
+    # the walkthrough runs; the draft is one press away on the card that tells
+    # them to go and finish it.
+    redirect_to overview_path, notice: "Draft saved. Add a screenshot and the hours, then ship it."
   end
 
   private

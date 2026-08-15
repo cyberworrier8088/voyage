@@ -25,6 +25,23 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller='tour']", count: 0
   end
 
+  # The one arrival that matters: the last click of the way in lands on /home
+  # with the walkthrough over it, rather than in the draft they just made.
+  test "finishing the way in lands on the walkthrough" do
+    newcomer = create_newcomer(name: "Quirrel", email: "quirrel@example.com",
+                               onboarding_step: :first_project)
+    sign_in_as(newcomer)
+
+    post quest_onboarding_path(step: "first_project"),
+         params: { project: { title: "A Thing", description: "It does things." } }
+    post finish_onboarding_path(step: "first_project")
+
+    assert_redirected_to overview_path
+    follow_redirect!
+
+    assert_select "[data-controller='tour']"
+  end
+
   test "every step points at something that is on the page" do
     get overview_path
 

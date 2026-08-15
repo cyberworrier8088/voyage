@@ -5,6 +5,9 @@ require "application_system_test_case"
 # The walkthrough, in a browser: it has to actually find the things it points
 # at, walk forwards and back, and be gone for good once it is closed.
 class TourTest < ApplicationSystemTestCase
+  def steps = Ui::TourComponent::STEPS
+  def first_step = steps.first
+
   setup do
     @maker = create_veteran(name: "Cornifer", email: "cornifer@example.com",
                             slack_id: "U0MAPMAKER", tour_seen_at: nil)
@@ -14,8 +17,10 @@ class TourTest < ApplicationSystemTestCase
   test "it walks the home screen once, then never again" do
     visit overview_path
 
-    assert_selector ".tour__card", text: "Start here"
-    assert_selector ".tour__card", text: "1 OF #{Ui::TourComponent::STEPS.size}"
+    # By the constant and not by the words: this is about the walk working,
+    # and the copy is rewritten more often than the machinery.
+    assert_selector ".tour__card", text: first_step[:title]
+    assert_selector ".tour__card", text: "1 OF #{steps.size}"
     # Nothing to go back to on the first step.
     assert_no_selector ".tour__card", text: "Back"
 
@@ -23,11 +28,11 @@ class TourTest < ApplicationSystemTestCase
 
     click_on "Next"
 
-    assert_selector ".tour__card", text: "Everywhere else"
+    assert_selector ".tour__card", text: steps[1][:title]
 
     click_on "Back"
 
-    assert_selector ".tour__card", text: "Start here"
+    assert_selector ".tour__card", text: first_step[:title]
 
     click_on "Skip"
 
@@ -43,9 +48,9 @@ class TourTest < ApplicationSystemTestCase
   test "the last step ends it" do
     visit overview_path
 
-    (Ui::TourComponent::STEPS.size - 1).times { click_on "Next" }
+    (steps.size - 1).times { click_on "Next" }
 
-    assert_selector ".tour__card", text: "#{Ui::TourComponent::STEPS.size} OF #{Ui::TourComponent::STEPS.size}"
+    assert_selector ".tour__card", text: "#{steps.size} OF #{steps.size}"
 
     click_on "Done"
 

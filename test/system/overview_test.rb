@@ -13,7 +13,7 @@ class OverviewTest < ApplicationSystemTestCase
   setup do
     Setting.current.update!(default_hackatime_start_on: Date.new(2026, 6, 1))
     @maker = create_user(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER")
-    # Inventory and Standings are sealed until an act opens them. These tests
+    # Inventory and Leaderboard are sealed until an act opens them. These tests
     # are about where a key *goes*, so they need the keys to be doors.
     Award.grant!(user: @maker, kind: :shipped)
     Award.grant!(user: @maker, kind: :approved)
