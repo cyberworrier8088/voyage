@@ -11,7 +11,7 @@
       <div class="rail__stack">
         <%# The wordmark and the way home in one key, first because it is the
             one that undoes a wrong turn. %>
-        <%= link_to overview_path, class: key_classes do %>
+        <%= link_to overview_path, class: "#{key_classes} rail__home" do %>
           <span class="rail__glyph" aria-hidden="true">⚜</span>
           <span class="rail__name"><%= Keep::NAME %></span>
         <% end %>

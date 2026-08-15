@@ -207,7 +207,7 @@ Nothing is built during the way in. The first project is made on
 `/projects/new` like every one after it, so the form has one owner, and the
 walkthrough is what carries somebody from the last scene to it.
 
-The walk runs in two legs, form first. Finishing the way in redirects to
+The walk runs in three legs, form first. Finishing the way in redirects to
 `/projects/new`, where `.gate` covers the window with one question, "do you
 know what you want to build", and nothing behind it is reachable until it is
 answered. Somebody who says no is offered a personal website and the guide at
@@ -223,9 +223,11 @@ written form in sessionStorage across the OAuth round trip, and the connect
 form posts an `origin` so Hackatime comes back to the form rather than to
 `/projects`.
 
-Submitting lands on `/home`, and `Charter` still pins **Make your first
-project** to the top of the board, now ticked, because `pin_first_project?`
-holds it there until the walkthrough is over. `HOME_STEPS` opens on that
+Submitting lands on the project's own page, where `SHOW_STEPS` says what the
+page is, points at Ship it and says not yet, and then holds on `.rail__home`:
+the only way on is to go home. `Charter` still pins **Make your first project**
+to the top of the board there, now ticked, because `pin_first_project?` holds
+it there until the walkthrough is over. `HOME_STEPS` opens on that
 finished card as a payoff, walks the boards and the corners, and ends on
 `.next-step`, the one card that answers "what do I do now". Anybody who reaches
 `/home` without a project instead gets `FIRST_QUEST_STEP`, the old held step

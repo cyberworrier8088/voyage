@@ -69,16 +69,27 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
 
   # Saving a first project is not shipping it. Somebody who has just been
   # walked here by a tour has no reason to know that yet, so the notice says it.
-  # Out onto the map rather than onto the project's own page: the board has the
-  # quest they just finished on it, and the rest of the walkthrough is there to
-  # say so.
-  test "saving the first one lands on the map and says to ship it when it is finished" do
+  # Onto the project's own page, where the middle leg of the walkthrough is
+  # waiting to point at it and then send them to the map.
+  test "saving the first one lands on the project and says to ship it when it is finished" do
     post projects_path, params: { project: { title: "Personal website", description: "A page about me." } }
 
-    assert_redirected_to overview_path
+    assert_redirected_to Project.last
     follow_redirect!
 
     assert_select ".flash, [role=status]", text: /ship it here when it is finished/i
+    assert_select ".tour"
+  end
+
+  # And that leg is only for the project they have just made. Anybody else
+  # opening a project page gets no overlay over it.
+  test "the middle leg is gone once there is more than one project" do
+    create_project(user: @user)
+    project = create_project(user: @user, title: "Second")
+
+    get project_path(project)
+
+    assert_select ".tour", false
   end
 
   test "saving a later one keeps the plain draft notice" do

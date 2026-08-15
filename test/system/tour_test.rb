@@ -18,6 +18,33 @@ class TourTest < ApplicationSystemTestCase
     sign_in_as(@maker)
   end
 
+  # The middle leg: it lands on the project it just made, explains the page,
+  # and will not let go of the way home.
+  test "the project page holds the walk until they go home" do
+    maker = create_user(name: "Hornet", email: "hornet@example.com",
+                        slack_id: "U0HORNET", tour_seen_at: nil)
+    sign_in_as(maker)
+
+    visit new_project_path(idea: "yes")
+    fill_in "Title", with: "Personal website"
+    fill_in "Description", with: "A page about me."
+    click_on "Submit"
+
+    assert_selector ".tour__card", text: Ui::TourComponent::SHOW_STEPS.first[:title]
+
+    click_on "Next"
+    click_on "Next"
+
+    # Held: the only thing on the screen that answers a click is the rail.
+    assert_no_selector ".tour__card button", text: "Skip"
+    assert_no_selector ".tour__card button", text: "Next"
+
+    find(".rail__home").click
+
+    assert_selector ".overview h1", text: "The Marchlands"
+    assert_selector ".tour__card", text: first_step[:title]
+  end
+
   test "it walks the home screen once, then never again" do
     visit overview_path
 

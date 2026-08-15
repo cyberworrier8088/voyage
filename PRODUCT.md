@@ -80,11 +80,12 @@ same world.
   portrait. The scenes run for a signed-out visitor too, held in the session,
   and a Hack Club account is asked for at the end, once the quest has been
   offered and accepted.
-- A one-time walkthrough in two legs. The way in hands somebody straight to
+- A one-time walkthrough in three legs. The way in hands somebody straight to
   `/projects/new`, where a full-window question asks whether they know what to
-  build and the walk takes them through the form. Submitting carries them to
-  the home screen, where the same walkthrough opens on the first quest already
-  ticked and finishes on the card that says what to do next.
+  build and the walk takes them through the form. Submitting lands on the
+  project's own page, which is where the walk explains what shipping is. From
+  there it holds on the way home, and the last leg opens on the first quest
+  already ticked and finishes on the card that says what to do next.
 - Submissions (`Project`): title, description, screenshot, repo URL, demo URL,
   and the Hackatime projects behind them. States: **draft → submitted →
   approved / rejected**, with resubmission.

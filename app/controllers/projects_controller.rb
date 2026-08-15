@@ -10,7 +10,12 @@ class ProjectsController < ApplicationController
     @available_hackatime_projects = available_hackatime_projects
   end
 
+  # The middle leg of the walkthrough belongs to somebody who has just made
+  # their first project and has not been shown round yet. `projects.count` and
+  # not `first_project?`: by now the project is saved, so one is the number
+  # that means "this is the one they just made".
   def show
+    @tour = current_user.tour_seen_at.nil? && current_user.projects.count == 1
   end
 
   def new
@@ -35,12 +40,12 @@ class ProjectsController < ApplicationController
       # A new submission is a draft. Nothing reaches a reviewer until its owner
       # says it is ready, so the wording here has to make the second step
       # obvious rather than implying the work is done.
-      # A first project goes out onto the map instead of its own page: the
-      # board has the quest they just finished on it, and the rest of the
-      # walkthrough is waiting there to say so. Everything the project page
-      # would have told them is in the notice.
+      #
+      # Both go to the project page. A first one lands there with the middle
+      # leg of the walkthrough waiting on it, which is what carries them on to
+      # the map; see `Ui::TourComponent::SHOW_STEPS`.
       if first
-        redirect_to overview_path,
+        redirect_to @project,
                     notice: "Saved. It is yours now. Build it, and ship it here when it is finished."
       else
         redirect_to @project, notice: "Draft saved. Ship it when it is ready for review."

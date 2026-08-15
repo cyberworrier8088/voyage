@@ -6,6 +6,7 @@
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,
             label: @project.shipped_before? ? "⚑ Ship it again" : "⚑ Ship it",
+            class: "project-ship",
             form: { data: { turbo_confirm: "Hand this to the reviewers?" } }) %>
     <% end %>
   <% end %>
@@ -27,7 +28,7 @@
 
 <%# First, because somebody back here after a rejection came for exactly
     this. %>
-<div class="mb-6 flex flex-wrap items-center gap-3">
+<div class="project-status mb-6 flex flex-wrap items-center gap-3">
   <%= status_badge(@project) %>
   <p class="text-sm text-parchment-500">
     <% if @project.draft? %>
@@ -89,3 +90,9 @@
     <% end %>
   </div>
 </div>
+
+<%# The middle leg of the walkthrough, for the minute after a first project was
+    made. It ends held on the way home, where the rest of the walk is waiting. %>
+<% if @tour %>
+  <%= render Ui::TourComponent.new(user: current_user, steps: Ui::TourComponent::SHOW_STEPS) %>
+<% end %>

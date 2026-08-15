@@ -72,8 +72,8 @@ module Ui
       body: "This one is already yours. Press it and let's start your first project."
     }.freeze
 
-    # The second leg, on the new submission form, for somebody who has just
-    # been walked here from the board. The first project is the only one
+    # The first leg, on the new submission form, for somebody who has just been
+    # handed here by the last scene of the way in. The first project is the only one
     # anybody gets shown round, so these point at the things a newcomer cannot
     # guess: what to write, what Hackatime is, and that connecting it is a
     # five-second job rather than a commitment.
@@ -101,6 +101,22 @@ module Ui
       { target: ".project-submit", title: "That's it", place: "left", hold: true,
         body: "Press Submit and it is saved as a draft. Nobody reads it until you ship it, and " \
               "you can change every word before then." }
+    ].freeze
+
+    # The middle leg, on the project's own page, for the minute after it was
+    # made. It answers the two questions somebody has the moment they land
+    # here: what is this page, and what happens now. Then it hands them to the
+    # map, where the board is waiting with the quest ticked.
+    SHOW_STEPS = [
+      { target: ".project-status", title: "This is yours now", place: "bottom",
+        body: "This page is where your project lives. Come back to it whenever you want to " \
+              "change something, and nobody else can see it while it is a draft." },
+      { target: ".project-ship", title: "Ship it when it is finished", place: "bottom",
+        body: "Not yet. When the thing is actually built, press this and a reviewer takes a " \
+              "look. Nothing is stopping you pressing it more than once." },
+      # Held: the walk is not over, and the rest of it is on the map.
+      { target: ".rail__home", title: "Now come and see the rest", place: "right", hold: true,
+        body: "Press this to go home. There is a board there with your first quest on it." }
     ].freeze
 
     # The home walk, with the quest step that suits where they actually are:
