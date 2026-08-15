@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_15_091725) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_15_094204) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -197,6 +197,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_091725) do
     t.string "portrait"
     t.boolean "profile_public", default: true, null: false
     t.integer "role", default: 0, null: false
+    t.string "share_card_digest"
     t.datetime "slack_checked_at"
     t.boolean "slack_dms", default: true, null: false
     t.string "slack_id"

@@ -3,7 +3,11 @@
   <%= render "shared/open_graph",
         title: "#{@user.character_name}, #{@user.rank} of #{Keep::NAME}",
         description: profile_description(@user),
-        url: profile_url(@user.username) %>
+        url: profile_url(@user.username),
+        image: profile_card_path(@user.username, v: @card_digest),
+        image_width: ShareCard::WIDTH,
+        image_height: ShareCard::HEIGHT,
+        image_alt: "#{@user.character_name}, #{@user.rank} of #{Keep::NAME}" %>
 <% end %>
 
 <%= render Ui::PageHeaderComponent.new(
@@ -69,6 +73,37 @@
         <% end %>
       </div>
     <% end %>
+  <% end %>
+
+  <%# The card this page hands to a chat client, shown rather than described,
+      because the point of it is what it looks like. Everything here works
+      without JavaScript except the two copy buttons, which cannot. %>
+  <%= render Ui::PanelComponent.new(tone: :sunken, title: "Share this",
+        subtitle: "The picture below is what a link to this page turns into.") do %>
+    <div data-controller="share"
+         data-share-url-value="<%= profile_url(@user.username) %>"
+         data-share-card-value="<%= profile_card_path(@user.username, v: @card_digest) %>">
+      <%= image_tag profile_card_path(@user.username, v: @card_digest),
+            width: ShareCard::WIDTH, height: ShareCard::HEIGHT, loading: "lazy",
+            alt: "The share card for #{@user.character_name}",
+            class: "w-full rounded border border-night-400/60 bg-night-950" %>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Copy link",
+              data: { action: "share#copyLink" }) %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Copy card",
+              data: { action: "share#copyCard" }) %>
+        <%# A plain link, so it still saves the file with scripting off. %>
+        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Save the card",
+              href: profile_card_path(@user.username, download: 1),
+              download: "#{@user.username}-#{Keep::NAME.parameterize}.png") %>
+
+        <p class="text-xs text-parchment-500" role="status" aria-live="polite"
+           data-share-target="status"></p>
+      </div>
+
+      <p class="mt-3 break-all text-xs text-parchment-500"><%= profile_url(@user.username) %></p>
+    </div>
   <% end %>
 
   <%= render Ui::PanelComponent.new(title: "Shipped",

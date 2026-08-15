@@ -21,6 +21,12 @@ module Usernames
   # it has to accept the capitals that `normalize` would have folded.
   HTML_PATTERN = "[A-Za-z0-9][A-Za-z0-9_-]{#{MIN_LENGTH - 1},#{MAX_LENGTH - 1}}"
 
+  # The same rule again for the router, unanchored because a route constraint
+  # is matched against one path segment on its own. Every route with a
+  # `:username` in it uses this, so a request for /u/what%20is%20this is a 404
+  # from the routing table rather than a lookup in a controller.
+  SEGMENT = /#{HTML_PATTERN}/
+
   # Names nobody may take. Impersonation is the realistic abuse here rather
   # than profanity: a profile at /u/admin is a fake staff account, and one at
   # /u/settings is a phishing link that looks like a page of the site.

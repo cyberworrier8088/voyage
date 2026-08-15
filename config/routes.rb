@@ -53,7 +53,15 @@ Rails.application.routes.draw do
   # reserved username (see Usernames::SITE), so this segment can never be
   # shadowed by somebody's page.
   get "/u/:username", to: "profiles#show", as: :profile,
-      constraints: { username: /[A-Za-z0-9][A-Za-z0-9_-]*/ }
+      constraints: { username: Usernames::SEGMENT }
+
+  # The picture a chat client draws for the page above. `format: false` so the
+  # `.png` stays a literal part of the path: it is there because some unfurlers
+  # decide whether a URL is an image by looking at the extension, and Rails
+  # would otherwise eat it as a format and hand back an address with nothing on
+  # the end.
+  get "/u/:username/card.png", to: "share_cards#show", as: :profile_card,
+      constraints: { username: Usernames::SEGMENT }, format: false
 
   # The account panel's own writes. Update-only: there is nothing to show that
   # the panel is not already showing.

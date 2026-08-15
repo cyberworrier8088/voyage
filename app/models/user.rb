@@ -29,6 +29,13 @@ class User < ApplicationRecord
 
   has_many :former_usernames, dependent: :restrict_with_error
 
+  # The 1200x630 PNG a chat client draws when somebody pastes a link to the
+  # public page. Derived art and nothing else, so replacing it purges the old
+  # blob: this is the one thing hanging off a user that is genuinely disposable
+  # and rebuildable from the row, which is why it is the one thing here that
+  # does not say `restrict_with_error`.
+  has_one_attached :share_card
+
   encrypts :hackatime_access_token
   encrypts :hackatime_refresh_token
 
@@ -308,6 +315,30 @@ class User < ApplicationRecord
   # The name to fill a first-time form in with. Asks Slack, so it is a network
   # call and belongs nowhere near a render of somebody else's page.
   def suggested_username = Usernames.suggest_for(self)
+
+  # The stored PNG, redrawn only when something on it has changed.
+  #
+  # `share_card_digest` is everything the drawing reads, hashed, so an unfurler
+  # hitting this a hundred times in a minute costs a hundred string compares
+  # and one file read. The lock is for the cold case: a link posted to a busy
+  # channel arrives as a burst of simultaneous requests, and without it every
+  # one of them would shell out to ImageMagick to produce the same bytes.
+  def share_card!
+    wanted = ShareCard.digest_for(self)
+    return share_card if share_card.attached? && share_card_digest == wanted
+
+    with_lock do
+      reload
+      return share_card if share_card.attached? && share_card_digest == wanted
+
+      png = ShareCard.new(self).to_png
+      share_card.attach(io: StringIO.new(png), filename: "#{username}.png",
+                        content_type: "image/png")
+      update_column(:share_card_digest, wanted)
+    end
+
+    share_card
+  end
 
   def disconnect_hackatime!
     update!(
