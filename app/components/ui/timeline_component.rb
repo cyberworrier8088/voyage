@@ -22,7 +22,9 @@ module Ui
       "rejected" => { glyph: "✖", tone: :ember, verb: "sent this back" },
       "approved" => { glyph: "✔", tone: :verdant, verb: "approved this" },
       "justified" => { glyph: "⚖", tone: :arcane, verb: "recorded the case for the decision" },
-      "edited" => { glyph: "±", tone: :neutral, verb: "changed" }
+      "edited" => { glyph: "±", tone: :neutral, verb: "changed" },
+      "deleted" => { glyph: "⊘", tone: :ember, verb: "took this down" },
+      "restored" => { glyph: "↺", tone: :verdant, verb: "put this back" }
     }.freeze
 
     FALLBACK = { glyph: "·", tone: :neutral, verb: "did something" }.freeze

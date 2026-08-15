@@ -4,10 +4,38 @@
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:primary, href: edit_admin_project_path(@project), label: "Edit") %>
   <% end %>
-  <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:danger, href: admin_project_path(@project), method: :delete,
-          form: { data: { turbo_confirm: "Delete this submission permanently?" } }, label: "Delete") %>
+
+  <%# Three states, and only one of them draws a key. An approved submission
+      draws none at all rather than a disabled one: a control that is only ever
+      refused teaches somebody to try it. %>
+  <% if @project.deleted? %>
+    <% header.with_action do %>
+      <%= render Ui::ButtonComponent.new(:secondary, href: restore_admin_project_path(@project),
+            method: :post, label: "Put it back") %>
+    <% end %>
+  <% elsif @project.deletable? %>
+    <% header.with_action do %>
+      <%# "Take it down" and not "Delete": the button says what happens, and
+          what happens is that it leaves the participant's hands and stays
+          here. A confirm that promised "permanently" was describing something
+          the app no longer does. %>
+      <%= render Ui::ButtonComponent.new(:danger, href: admin_project_path(@project), method: :delete,
+            form: { data: { turbo_confirm: "Take this submission down? It stays here, marked " \
+                                           "deleted, and you can put it back." } },
+            label: "Take it down") %>
+    <% end %>
   <% end %>
+<% end %>
+
+<% if @project.deleted? %>
+  <%# Says the true thing first and says what to do about it. Not a toast: a
+      toast is gone by the next page and this is the state of the record. %>
+  <div class="plate plate-warning mb-6 px-4 py-3">
+    <p class="text-sm text-parchment-100">
+      Taken down <%= time_ago_in_words(@project.deleted_at) %> ago. The
+      participant cannot see or edit it. Nothing has been erased.
+    </p>
+  </div>
 <% end %>
 
 <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

@@ -28,6 +28,12 @@
 
   <%# Allowed to wrap: three badges is one more than a narrow card holds. %>
   <div class="plate-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-1.5 px-4 py-2.5">
+    <%# First badge on the strip, because a card that has been taken down is
+        that before it is anything else. Only ever reachable in the admin grid:
+        nowhere else can load a deleted submission at all. %>
+    <% if project.deleted? %>
+      <%= render Ui::BadgeComponent.new("Taken down", tone: :ember, icon: "⊘") %>
+    <% end %>
     <%= helpers.status_badge(project) %>
     <%= render Ui::BadgeComponent.new("#{hours}h", tone: hours.positive? ? :verdant : :neutral, icon: "⌛") %>
     <%= render Ui::BadgeComponent.new("#{link_count} linked", tone: :arcane, icon: "⛓",

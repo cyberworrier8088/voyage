@@ -13,13 +13,20 @@ class ProjectTest < ActiveSupport::TestCase
     assert_equal 2, user.projects.count
   end
 
-  test "destroying a user destroys their projects and links" do
+  # This used to assert the opposite: that destroying a user took their
+  # submissions with them. It is the one path that could erase a submission —
+  # and every trail entry and award hanging off it — without anybody having
+  # decided to erase anything, so it is now refused. Nothing in the app deletes
+  # a user; this is what keeps that true if something later tries.
+  test "a user with submissions cannot be destroyed" do
     user = create_user
     create_project(user: user, hackatime_names: %w[alpha])
 
-    assert_difference [ "Project.count", "HackatimeLink.count" ], -1 do
-      user.destroy!
+    assert_no_difference [ "User.count", "Project.count", "HackatimeLink.count" ] do
+      assert_not user.destroy
     end
+
+    assert_includes user.errors[:base], "Cannot delete record because dependent projects exist"
   end
 
   test "title and description are required" do
@@ -148,5 +155,88 @@ class ProjectTest < ActiveSupport::TestCase
   test "allows blank urls" do
     project = create_project
     assert project.update(repo_url: "", demo_url: nil)
+  end
+
+  # --- Taken down, never gone ---------------------------------------------
+
+  test "taking a submission down keeps the row and logs who did it" do
+    admin = create_user(admin: true)
+    project = create_project
+
+    assert_difference "ProjectEvent.count", 1 do
+      assert project.delete_by!(actor: admin, reason: "Not a real submission.")
+    end
+
+    assert project.deleted?
+    assert_equal 1, Project.including_deleted.where(id: project.id).count
+
+    entry = project.events.last
+    assert_equal "deleted", entry.kind
+    assert_equal admin, entry.actor
+    assert_equal "Not a real submission.", entry.body
+    # Internal: the reason is written for the next admin to read, and the
+    # participant cannot open the submission at all any more.
+    assert_equal "internal", entry.visibility
+  end
+
+  test "a deleted submission is invisible to every query that is not the admin's" do
+    project = create_project
+    owner = project.user
+    project.delete_by!(actor: create_user(admin: true))
+
+    assert_empty Project.where(id: project.id)
+    assert_empty owner.projects.where(id: project.id)
+    assert_raises(ActiveRecord::RecordNotFound) { Project.find(project.id) }
+
+    assert_equal project, Project.including_deleted.find(project.id)
+    assert_includes Project.deleted, project
+  end
+
+  # The whole point of the rule. Somebody was told this counted.
+  test "an approved submission cannot be taken down by anybody" do
+    project = create_shipped_project
+    project.approve!(reviewer: create_user(admin: true), message: "Good.", justification: nil)
+
+    assert_not project.deletable?
+
+    assert_no_difference "ProjectEvent.count" do
+      assert_not project.delete_by!(actor: create_user(admin: true))
+    end
+
+    assert_not project.reload.deleted?
+  end
+
+  test "a taken-down submission can be put back, and that is logged too" do
+    admin = create_user(admin: true)
+    project = create_project
+    project.delete_by!(actor: admin)
+
+    assert_difference "ProjectEvent.count", 1 do
+      assert project.restore_by!(actor: admin)
+    end
+
+    assert_not project.deleted?
+    assert_equal "restored", project.events.last.kind
+    assert_equal admin, project.events.last.actor
+    assert_includes Project.all, project
+  end
+
+  # Both of these are refusals the participant would otherwise never see
+  # explained: their submission is simply gone from their list, and a stale tab
+  # must not be able to act on it.
+  test "a taken-down submission cannot be shipped, decided or edited by its owner" do
+    project = create_shipped_project
+    project.delete_by!(actor: create_user(admin: true))
+
+    assert_not project.shippable?
+    assert_not project.decidable?
+    assert_not project.owner_editable?
+  end
+
+  test "taking one down works while submissions are locked" do
+    project = create_project
+    Setting.lock!
+
+    assert project.delete_by!(actor: create_user(admin: true))
   end
 end

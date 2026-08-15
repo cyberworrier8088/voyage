@@ -2,10 +2,13 @@
 
 module Admin
   class ProjectsController < BaseController
-    before_action :set_project, only: %i[show edit update destroy]
+    before_action :set_project, only: %i[show edit update destroy restore]
 
     def index
-      @projects = Project.newest_first.includes(:user, :hackatime_links, screenshot_attachment: :blob)
+      # The one area that sees what has been taken down. Everywhere else reads
+      # through `Project`'s default scope and cannot see a deleted row at all.
+      @projects = Project.including_deleted.newest_first
+                         .includes(:user, :hackatime_links, screenshot_attachment: :blob)
 
       if params[:q].present?
         term = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.strip)}%"
@@ -32,14 +35,32 @@ module Admin
       end
     end
 
+    # Named `destroy` because it is the route the table's delete key posts to
+    # and REST has one verb for this. What it does is take the submission down
+    # and keep it: see Project#delete_by!.
     def destroy
-      @project.destroy!
-      redirect_to admin_projects_path, notice: "Submission deleted.", status: :see_other
+      if @project.delete_by!(actor: current_user, reason: params[:reason])
+        redirect_to admin_projects_path, status: :see_other,
+                    notice: "Submission taken down. It is still here, marked deleted."
+      else
+        # The only way to land here is an approved submission, which cannot be
+        # taken down by anyone. Say which rule refused rather than "failed".
+        redirect_to admin_project_path(@project), status: :see_other,
+                    alert: "An approved submission cannot be deleted."
+      end
+    end
+
+    def restore
+      @project.restore_by!(actor: current_user)
+      redirect_to admin_project_path(@project), status: :see_other,
+                  notice: "Submission restored."
     end
 
     private
 
-    def set_project = @project = Project.includes(:user, :hackatime_links).find(params[:id])
+    def set_project
+      @project = Project.including_deleted.includes(:user, :hackatime_links).find(params[:id])
+    end
 
     def project_params
       params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url ])

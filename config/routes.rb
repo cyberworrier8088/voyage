@@ -79,7 +79,11 @@ Rails.application.routes.draw do
       post :unlock
     end
     resources :users, only: [ :index, :show, :edit, :update ]
-    resources :projects, only: [ :index, :show, :edit, :update, :destroy ]
+    # `destroy` takes a submission down without removing it, so there has to be
+    # a way back up. See Project#delete_by!.
+    resources :projects, only: [ :index, :show, :edit, :update, :destroy ] do
+      member { post :restore }
+    end
   end
 
   # Not drawn anywhere else. A destructive route that only refuses at runtime is

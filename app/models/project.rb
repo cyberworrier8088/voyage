@@ -26,6 +26,28 @@ class Project < ApplicationRecord
   # same `ship!` serves both the first hand-in and every one after it.
   enum :status, { draft: 0, submitted: 1, rejected: 2, approved: 3 }, validate: true
 
+  # --- Taken down, never gone --------------------------------------------
+  #
+  # Nothing here is ever permanently deleted. An admin can take a submission
+  # down, and what that does is set a timestamp: it leaves the participant's
+  # hands, stays in the admin's, and keeps whatever a ledger or an award points
+  # at it pointing at something.
+  #
+  # `default_scope` rather than a `.kept` every caller has to remember, and the
+  # reasoning is the same as `require_onboarding!`'s: a page added later should
+  # be covered by default and have to opt out on purpose. The opt-out is
+  # `Project.including_deleted`, which the admin area uses and nothing else
+  # does. Getting this backwards means a screen written six months from now
+  # shows a participant a submission that was taken down for a reason.
+  scope :kept, -> { where(deleted_at: nil) }
+  default_scope { kept }
+
+  # `unscope` and not `unscoped`: the latter drops every condition it is
+  # chained onto as well, so `project.events.unscoped` quietly becomes every
+  # event in the table. This removes exactly the one clause it means to.
+  scope :including_deleted, -> { unscope(where: :deleted_at) }
+  scope :deleted, -> { including_deleted.where.not(deleted_at: nil) }
+
   # The queue: everything waiting, longest wait first. `shipped_at` and not
   # `created_at`, so a reship goes to the back of the line rather than to the
   # position it held before it was sent back.
@@ -66,7 +88,7 @@ class Project < ApplicationRecord
   # A draft can be shipped and a rejected project can be shipped again. One
   # that is already in the queue cannot be shipped twice, and an approved one is
   # finished.
-  def shippable? = draft? || rejected?
+  def shippable? = (draft? || rejected?) && !deleted?
 
   # True the first time only, so the timeline can say "reshipped" and mean it.
   def shipped_before? = events.where(kind: [ :shipped, :reshipped ]).exists?
@@ -86,7 +108,7 @@ class Project < ApplicationRecord
   # Only a submission that is actually in the queue can be decided, so two
   # reviewers landing on the same project cannot both record a verdict: the
   # second one's transaction finds it no longer submitted and is refused.
-  def decidable? = submitted?
+  def decidable? = submitted? && !deleted?
 
   # Two audiences at once: the word the participant gets, and the case the
   # next reviewer to open this will read.
@@ -109,7 +131,42 @@ class Project < ApplicationRecord
   # entries. Internal notes are the reviewers' workings and stay theirs.
   def shared_events = events.shared.includes(:actor)
 
-  def owner_editable? = !approved?
+  def owner_editable? = !approved? && !deleted?
+
+  # --- Taking one down ---------------------------------------------------
+
+  def deleted? = deleted_at.present?
+
+  # An approved submission is the end of the line and somebody was told it
+  # counted. Nothing may make that not have happened — not an admin, not a
+  # console, not a future endpoint — so the rule is on the record rather than
+  # in the controller that happens to call it today.
+  def deletable? = !approved?
+
+  def delete_by!(actor:, reason: nil)
+    return false unless deletable?
+
+    transaction do
+      # Taking a submission down is exactly the kind of thing that has to work
+      # after a round closes, so the lock does not apply. Shipping still does.
+      self.bypass_submission_lock = true
+      update!(deleted_at: Time.current)
+      events.create!(actor: actor, kind: :deleted, body: reason.presence,
+                     visibility: :internal)
+    end
+    true
+  end
+
+  def restore_by!(actor:)
+    return false unless deleted?
+
+    transaction do
+      self.bypass_submission_lock = true
+      update!(deleted_at: nil)
+      events.create!(actor: actor, kind: :restored, visibility: :internal)
+    end
+    true
+  end
 
   # Total counted Hackatime seconds across every linked project. Reads only
   # cached values. Refreshing is Hackatime::Refresher's job, so rendering a

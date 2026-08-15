@@ -4,7 +4,12 @@
 # the OIDC `sub` claim, which is the only identifier the provider promises is
 # stable. Email and name can both change under us.
 class User < ApplicationRecord
-  has_many :projects, dependent: :destroy
+  # `restrict_with_error` and not `destroy`: nothing in this app is ever
+  # permanently deleted, and a cascade is the one path that would delete a
+  # submission — and every award and trail entry hanging off it — without
+  # anybody having decided to. Nothing in the UI destroys a user today; this is
+  # what keeps that true if something ever tries.
+  has_many :projects, dependent: :restrict_with_error
   has_many :hackatime_links, through: :projects
 
   encrypts :hackatime_access_token
