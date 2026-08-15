@@ -148,6 +148,56 @@
           <% end %>
         </div>
 
+        <%# The public page: its address, and whether it has one. Above the
+            notification switches because it is the thing a participant is most
+            likely to have come in here looking for. %>
+        <div class="mt-4 border-t border-night-400/40 pt-4">
+          <p class="mb-2 caps-label text-brass-400">Your page</p>
+
+          <%= form_with url: profile_settings_path, method: :patch, class: "space-y-3" do %>
+            <% if current_user.username.present? %>
+              <%# The link itself, not just the name. "Public by default" is
+                  only honest if the page is one tap away from the account it
+                  belongs to. %>
+              <%= link_to helpers.profile_path(current_user.username),
+                    class: "block truncate text-sm text-brass-400 underline underline-offset-2" do %>
+                /u/<%= current_user.username %>
+              <% end %>
+            <% end %>
+
+            <label class="block text-sm text-parchment-100">
+              <span class="caps-label mb-1 block text-parchment-500">Name on it</span>
+              <%= text_field_tag :username, current_user.username,
+                    class: Ui::FieldComponent::INPUT_CLASSES,
+                    pattern: Usernames::HTML_PATTERN,
+                    maxlength: Usernames::MAX_LENGTH, autocapitalize: "off", spellcheck: "false",
+                    title: "Letters, digits, hyphens and underscores. " \
+                           "#{Usernames::MIN_LENGTH} to #{Usernames::MAX_LENGTH} characters." %>
+              <span class="mt-1 block text-xs text-parchment-500">
+                Changing it keeps the old address working, so a link you have
+                already shared does not break.
+              </span>
+            </label>
+
+            <%= hidden_field_tag :profile_public, "0", id: nil %>
+            <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
+              <%= check_box_tag :profile_public, "1", current_user.profile_public?,
+                    class: Ui::FieldComponent::CHECKBOX_CLASSES %>
+              <span>
+                Anybody can read it
+                <span class="mt-0.5 block text-xs text-parchment-500">
+                  Your character, your abilities, your badges and your approved
+                  work. Never your name, your email or where you are. Off makes
+                  the address a 404.
+                </span>
+              </span>
+            </label>
+
+            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Save", type: :submit,
+                  full_width: true) %>
+          <% end %>
+        </div>
+
         <%# The bot's switches. A real form to the server, unlike the settings
             panel above it, because these decide what a background job does
             when nobody has this page open. %>

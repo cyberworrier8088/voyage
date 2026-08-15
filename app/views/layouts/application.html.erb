@@ -7,7 +7,20 @@
     <meta name="description" content="<%= Keep::TAGLINE %>">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+
     <%= yield :head %>
+
+    <%# The share card. A page with something specific to say fills
+        `:open_graph`; everything else gets the program's own, which says
+        nothing about whoever happens to be signed in. Every route but the
+        public profile needs a session, so an unfurler following a link to one
+        is looking at the front gate and should be told about the front gate. %>
+    <% if content_for?(:open_graph) %>
+      <%= yield :open_graph %>
+    <% else %>
+      <%= render "shared/open_graph", title: Keep::NAME, description: Keep::TAGLINE,
+            url: request.original_url %>
+    <% end %>
 
     <link rel="icon" href="/icon.png" type="image/png">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>

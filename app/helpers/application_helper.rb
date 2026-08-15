@@ -161,6 +161,29 @@ module ApplicationHelper
     project.shipped_at.present? ? "#{time_ago_in_words(project.shipped_at)}" : "—"
   end
 
+  # --- Sharing -----------------------------------------------------------
+
+  # A path an unfurler can fetch. Everything under public/ and everything the
+  # asset pipeline writes is root-relative, and a preview card is drawn by
+  # something that is not on this site and cannot resolve one.
+  def absolute_url(path)
+    return path if path.to_s.start_with?("http://", "https://")
+
+    URI.join(root_url, path).to_s
+  end
+
+  # What a chat window shows under the title. In-world and about the work, the
+  # same as the page itself: no name, no email, no school, nothing that would
+  # identify the person behind the character.
+  def profile_description(user)
+    parts = [ "#{user.kin} #{user.calling}." ]
+    parts << "#{pluralize(user.coins, 'coin')} earned"
+    parts << "#{pluralize(user.projects.approved.count, 'submission')} approved"
+    parts << "#{user.counted_hours} hours counted"
+
+    "#{parts.first} #{parts.drop(1).to_sentence}."
+  end
+
   def hours(seconds) = "#{(seconds.to_i / 3600.0).round(1)}h"
 
   def short_date(date) = date.present? ? date.to_date.strftime("%-d %b %Y") : "—"

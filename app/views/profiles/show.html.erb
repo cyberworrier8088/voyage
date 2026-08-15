@@ -1,0 +1,111 @@
+<% content_for :title, "#{@user.character_name} — #{Keep::NAME}" %>
+<% content_for :open_graph do %>
+  <%= render "shared/open_graph",
+        title: "#{@user.character_name}, #{@user.rank} of #{Keep::NAME}",
+        description: profile_description(@user),
+        url: profile_url(@user.username) %>
+<% end %>
+
+<%= render Ui::PageHeaderComponent.new(
+      eyebrow: "#{@user.kin} #{@user.calling}",
+      title: @user.character_name,
+      description: "#{@user.rank}, with #{pluralize(@user.coins, 'coin')} earned.") do |header| %>
+  <% header.with_action do %>
+    <%# Where a stranger goes next. The only call to action on the page, and it
+        is about them rather than about the person whose page this is. %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+          label: signed_in? ? "← The Marchlands" : "What is #{Keep::NAME}?",
+          href: signed_in? ? overview_path : root_path) %>
+  <% end %>
+<% end %>
+
+<div class="space-y-6">
+  <%= render Ui::PanelComponent.new do %>
+    <div class="flex flex-wrap items-center gap-5">
+      <%= image_tag @user.portrait_url, alt: "", loading: "lazy",
+            class: "h-24 w-24 shrink-0 rounded-full border border-night-400/60 bg-night-900 object-cover" %>
+
+      <dl class="flex flex-wrap gap-x-8 gap-y-3">
+        <div>
+          <dt class="caps-label text-parchment-500">Rank</dt>
+          <dd class="mt-1 font-display text-2xl text-brass-400"><%= @user.rank %></dd>
+        </div>
+        <div>
+          <dt class="caps-label text-parchment-500">Coins</dt>
+          <dd class="tally mt-1 font-display text-2xl text-brass-400"><%= @user.coins %></dd>
+        </div>
+        <div>
+          <dt class="caps-label text-parchment-500">Run</dt>
+          <dd class="tally mt-1 font-display text-2xl text-verdant-300">
+            <%= pluralize(@user.streak_days, "day") %>
+          </dd>
+        </div>
+        <div>
+          <dt class="caps-label text-parchment-500">Hours counted</dt>
+          <dd class="tally mt-1 font-display text-2xl text-verdant-300"><%= @user.counted_hours %></dd>
+        </div>
+      </dl>
+    </div>
+  <% end %>
+
+  <div class="grid gap-3 sm:grid-cols-2">
+    <% Onboarding::ABILITIES.each do |key, name, description| %>
+      <%= render AbilityCardComponent.new(
+            key: key, name: name, description: description,
+            base: @user.public_send(key).to_i,
+            earned: @scores[key].to_i - @user.public_send(key).to_i,
+            ceiling: @ceiling) %>
+    <% end %>
+  </div>
+
+  <%# Only what is pinned. The full grid says what is *missing* as much as what
+      is held, which is a checklist for the person it belongs to and nobody
+      else's business. %>
+  <% if @pinned.any? %>
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "On display") do %>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <% @pinned.each do |badge| %>
+          <%= render BadgeSlotComponent.new(entry: badge.entry, badge: badge, pinnable: false) %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Shipped",
+        subtitle: "Approved work only.") do %>
+    <% if @projects.any? %>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <% @projects.each do |project| %>
+          <%# Not a link, unlike the same tile inside the app: every page it
+              could point at needs a session, so a stranger clicking it would
+              land on the front gate wondering what they did wrong. %>
+          <article class="plate rivets block overflow-hidden">
+            <div class="mx-[2px] mt-[2px] aspect-[16/9] overflow-hidden bg-night-950">
+              <% if project.screenshot_viewable? %>
+                <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
+                      loading: "lazy", class: "h-full w-full object-cover" %>
+              <% else %>
+                <div class="flex h-full items-center justify-center text-3xl text-night-400"
+                     aria-hidden="true">⚔</div>
+              <% end %>
+            </div>
+
+            <div class="p-4">
+              <h3 class="font-display text-lg leading-tight text-parchment-100"><%= project.title %></h3>
+              <p class="mt-2 line-clamp-2 text-sm text-parchment-500"><%= project.description %></p>
+            </div>
+
+            <div class="plate-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-1.5 px-4 py-2.5">
+              <%= render Ui::BadgeComponent.new("Approved", tone: :verdant, icon: "✓") %>
+              <%= render Ui::BadgeComponent.new("#{project.counted_hours}h", tone: :verdant, icon: "⌛") %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-sm text-parchment-500">
+        Nothing through review yet. There will be.
+      </p>
+    <% end %>
+  <% end %>
+</div>

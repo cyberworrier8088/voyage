@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_15_085845) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_15_091725) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -110,6 +110,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_085845) do
     t.index ["user_id"], name: "index_devlogs_on_user_id"
   end
 
+  create_table "former_usernames", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.string "username", null: false
+    t.index ["user_id"], name: "index_former_usernames_on_user_id"
+    t.index ["username"], name: "index_former_usernames_on_username", unique: true
+  end
+
   create_table "hackatime_links", force: :cascade do |t|
     t.datetime "counted_at"
     t.integer "counted_seconds", default: 0, null: false
@@ -186,6 +195,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_085845) do
     t.string "name"
     t.integer "onboarding_step", default: 0, null: false
     t.string "portrait"
+    t.boolean "profile_public", default: true, null: false
     t.integer "role", default: 0, null: false
     t.datetime "slack_checked_at"
     t.boolean "slack_dms", default: true, null: false
@@ -196,6 +206,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_085845) do
     t.integer "streak_freezes", default: 0, null: false
     t.string "time_zone"
     t.datetime "updated_at", null: false
+    t.string "username"
     t.string "verification_status"
     t.integer "wits"
     t.boolean "ysws_eligible", default: false, null: false
@@ -204,6 +215,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_085845) do
     t.index ["onboarding_step"], name: "index_users_on_onboarding_step"
     t.index ["role"], name: "index_users_on_role"
     t.index ["slack_id"], name: "index_users_on_slack_id"
+    t.index ["username"], name: "index_users_on_username", unique: true
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -216,6 +228,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_085845) do
   add_foreign_key "devlogs", "projects"
   add_foreign_key "devlogs", "users"
   add_foreign_key "devlogs", "users", column: "reviewer_id"
+  add_foreign_key "former_usernames", "users"
   add_foreign_key "hackatime_links", "projects"
   add_foreign_key "project_events", "projects"
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify

@@ -14,8 +14,12 @@ class AdminAction < ApplicationRecord
   # `role` is the one that matters. It is the only field on this form that
   # hands out power, and `hackatime_start_on` is the one that quietly changes
   # how much of somebody's work counts.
+  # `username` and `profile_public` are here because both are public-facing and
+  # both are things an admin may have to change on somebody else's account. A
+  # forced rename is exactly the kind of edit the person it happened to should
+  # be able to see a record of.
   USER_FIELDS = %w[role hackatime_start_on hackatime_user_id verification_status
-                   ysws_eligible slack_id].freeze
+                   ysws_eligible slack_id username profile_public].freeze
 
   validates :action, presence: true
 

@@ -27,10 +27,26 @@ class User < ApplicationRecord
   has_many :authored_admin_actions, class_name: "AdminAction", foreign_key: :actor_id,
            dependent: :restrict_with_error, inverse_of: :actor
 
+  has_many :former_usernames, dependent: :restrict_with_error
+
   encrypts :hackatime_access_token
   encrypts :hackatime_refresh_token
 
   validates :hca_id, presence: true, uniqueness: true
+
+  # The address of the public profile. Folded to lowercase on the way in, so
+  # the unique index below is the whole of the uniqueness rule and /u/Aldren
+  # and /u/aldren are one page.
+  normalizes :username, with: ->(name) { Usernames.normalize(name) }
+
+  # Nil until one is chosen, which is the state every account is in between
+  # the first sign-in and the end of onboarding.
+  validates :username, format: { with: Usernames::FORMAT,
+                                 message: "can only use letters, digits, hyphens and underscores, " \
+                                          "and has to start with a letter or a digit" },
+                       length: { in: Usernames::MIN_LENGTH..Usernames::MAX_LENGTH },
+                       uniqueness: true, allow_nil: true
+  validate :username_is_not_spoken_for
 
   # What someone is allowed to do, as one value rather than a drawer of
   # booleans. Ordered by how much they can do, so the predicates below can be
@@ -163,6 +179,9 @@ class User < ApplicationRecord
     # built or judged: finishing the way in is itself the first act, so the
     # sheet a newcomer lands on has a number on it that they put there.
     Award.grant!(user: self, kind: :enlisted)
+    # The address of the public page, decided off the request cycle because
+    # deciding it well means asking Slack. Nothing is public until it lands.
+    AssignUsernameJob.perform_later(user_id: id)
     # Sent here rather than at account creation. At sign-up there is no
     # character and no sheet, so a DM then points at the form somebody is
     # already filling in.
@@ -260,6 +279,36 @@ class User < ApplicationRecord
     update!(muted_notices: Notice::KEYS - wanted)
   end
 
+  # --- The public profile ------------------------------------------------
+
+  # Whether /u/:username answers for this account. Three things have to be
+  # true, and the page is a 404 rather than a refusal if any of them is not:
+  # there has to be a name to answer on, a character to show, and the
+  # participant has to have left the switch on.
+  def profile_visible? = username.present? && character? && profile_public?
+
+  # Changing the name a link points at. The old one is kept forever rather
+  # than freed: somebody has already shared it, and a name that can be picked
+  # up by the next person is a link that quietly starts pointing at a stranger.
+  #
+  # Returns false with errors set, like `update`, so a form can render them.
+  def rename!(to)
+    previous = username
+
+    transaction do
+      self.username = to
+      return false unless save
+
+      FormerUsername.create!(user: self, username: previous) if previous.present? && previous != username
+    end
+
+    true
+  end
+
+  # The name to fill a first-time form in with. Asks Slack, so it is a network
+  # call and belongs nowhere near a render of somebody else's page.
+  def suggested_username = Usernames.suggest_for(self)
+
   def disconnect_hackatime!
     update!(
       hackatime_access_token: nil,
@@ -285,6 +334,21 @@ class User < ApplicationRecord
     return if changes.empty?
 
     AdminAction.record(actor: actor, target: self, action: "user.updated", changes: changes)
+  end
+
+  # Reserved names, and names another account has already answered to. Both
+  # are "taken" as far as somebody choosing one is concerned, and the reason is
+  # said out loud rather than folded into one vague message: "that one is
+  # spoken for" and "that one looks like staff" are different problems with
+  # different fixes.
+  def username_is_not_spoken_for
+    return if username.blank? || !username_changed?
+
+    if Usernames.reserved?(username)
+      errors.add(:username, "is reserved")
+    elsif FormerUsername.where(username: username).where.not(user_id: id).exists?
+      errors.add(:username, "has already been used by somebody else")
+    end
   end
 
   # One pool, spent to the last point. The counter beside the form does this

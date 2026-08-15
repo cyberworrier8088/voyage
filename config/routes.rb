@@ -45,9 +45,23 @@ Rails.application.routes.draw do
   # `controller:` spelled out because a singular resource still pluralises the
   # controller it looks for, and "InventoriesController" is not a thing anybody
   # would go looking for.
-  # The account panel's notification switches. Update-only: there is nothing to
-  # show that the panel is not already showing.
+  # The one public page in the app. Short and at the root rather than under
+  # /users/, because this is the address people paste into a chat.
+  #
+  # The constraint is the username alphabet, so a request for /u/what%20is%20this
+  # is a 404 from the router rather than a controller lookup. `u` itself is a
+  # reserved username (see Usernames::SITE), so this segment can never be
+  # shadowed by somebody's page.
+  get "/u/:username", to: "profiles#show", as: :profile,
+      constraints: { username: /[A-Za-z0-9][A-Za-z0-9_-]*/ }
+
+  # The account panel's own writes. Update-only: there is nothing to show that
+  # the panel is not already showing.
   resource :notifications, only: :update
+  # The name on the public page, and whether there is one at all. Named
+  # `profile_settings` rather than `profile` so the public route above keeps
+  # the readable helper.
+  resource :profile_settings, only: :update, path: "profile"
 
   resource :inventory, only: :show, controller: "inventory"
   resource :skills, only: :show, controller: "skills"
