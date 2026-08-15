@@ -74,6 +74,10 @@ Rails.application.routes.draw do
   resource :skills, only: :show, controller: "skills"
   resource :leaderboard, only: :show, controller: "leaderboard"
 
+  # The walkthrough on /home marking itself finished. Create only: there is
+  # nothing to look at here, and the tour itself is drawn by the page.
+  resource :tour, only: :create
+
   # Choosing which two or three to show off. No index and no show: a badge has
   # no page of its own, only a tile in the grid, so the only thing there is to
   # do to one is pin it.

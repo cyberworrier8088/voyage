@@ -30,3 +30,7 @@
     <%= render LivingHallComponent.new %>
   </div>
 </div>
+
+<%# Last, and only the first time: it points at the things above and at the
+    rail, so everything it names has to exist before it draws. %>
+<%= render Ui::TourComponent.new(user: current_user) %>

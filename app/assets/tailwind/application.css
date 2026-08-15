@@ -2656,3 +2656,36 @@
     }
   }
 }
+
+/* =============================================================================
+   The tour: the one-time walk round /home. See tour_controller.js, which owns
+   every position in here. Nothing animates: it is drawn where it is drawn, and
+   a spotlight that slides between two things is a spotlight you wait for.
+   ============================================================================= */
+@layer components {
+  /* Above the corner furniture and its panels (40, 41), under the curtain
+     (100), which has to be able to close over this like anything else. */
+  .tour__shade {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+  }
+
+  /* The hole. There is no fourth rectangle around it: the dark is one very
+     large spread on this element's own shadow, so the lit patch is always
+     exactly the ring and there is nothing to keep in step with it. */
+  .tour__ring {
+    position: fixed;
+    z-index: 51;
+    border: 2px solid var(--color-brass-500);
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.72);
+    pointer-events: none;
+  }
+
+  .tour__card {
+    position: fixed;
+    z-index: 52;
+    width: min(20rem, calc(100vw - 2rem));
+    padding: 1rem;
+  }
+}

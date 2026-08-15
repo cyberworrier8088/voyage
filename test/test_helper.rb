@@ -50,14 +50,18 @@ module ActiveSupport
         email: "maker-#{SecureRandom.hex(3)}@example.com",
         name: "Maker",
         role: admin ? :admin : :participant,
-        onboarding_step: :done
+        onboarding_step: :done,
+        # Been here before, so /home does not open with the walkthrough over
+        # it. A test about the walkthrough clears this, and `create_newcomer`
+        # does not have it in the first place.
+        tour_seen_at: Time.current
       }.merge(attrs))
     end
 
     # Fresh out of the Hack Club Auth callback: no character, no abilities, no
     # submissions, and gated out of the rest of the app until they have some.
     def create_newcomer(**attrs)
-      create_user(onboarding_step: :character, **attrs)
+      create_user(onboarding_step: :character, tour_seen_at: nil, **attrs)
     end
 
     def create_reviewer(**attrs) = create_user(role: :reviewer, **attrs)

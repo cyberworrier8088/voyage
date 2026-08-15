@@ -1,0 +1,29 @@
+<%# Hidden until the controller has measured the first target, so nothing is
+    painted over the page before it knows where to point. %>
+<div class="tour" data-controller="tour" hidden
+     data-tour-steps-value="<%= payload %>"
+     data-tour-seen-url-value="<%= helpers.tour_path %>">
+  <%# Transparent. It is here to swallow clicks meant for the page behind; the
+      dark comes from the ring's box-shadow. %>
+  <div class="tour__shade"></div>
+  <div class="tour__ring" data-tour-target="ring" aria-hidden="true"></div>
+
+  <div class="plate tour__card" data-tour-target="card"
+       role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <p class="caps-label text-parchment-500" data-tour-target="count"></p>
+    <p class="mt-1 font-display text-lg text-brass-400"
+       id="tour-title" data-tour-target="title"></p>
+    <p class="mt-1 text-sm leading-relaxed text-parchment-300" data-tour-target="body"></p>
+
+    <div class="mt-4 flex items-center justify-end gap-2">
+      <%# Skip first and quietest. Nothing here gates anything, so leaving has
+          to be as easy as carrying on. %>
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Skip",
+            data: { action: "tour#finish" }) %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back",
+            data: { action: "tour#back", tour_target: "back" }) %>
+      <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Next",
+            data: { action: "tour#next", tour_target: "next" }) %>
+    </div>
+  </div>
+</div>
