@@ -617,10 +617,6 @@
     --dur-tap: 100ms;
     --dur-swap: 160ms;
     --dur-travel: 260ms;
-    /* The gap between one item in a set arriving and the next. Small on
-       purpose: a menu that deals itself out is a game, and a menu that takes
-       a second and a half to do it is a loading screen. */
-    --dur-stagger: 45ms;
   }
 
   .plate {
@@ -898,42 +894,9 @@
   }
 
 
-  /* --- Arriving -----------------------------------------------------------
-     A game screen deals itself out; page transitions belong to the curtain
-     further down. `backwards` fill is what makes a delayed item start hidden
-     rather than flashing at full opacity before dropping back to wait. */
-  .reveal {
-    animation: reveal-in var(--dur-travel) var(--ease-key) backwards;
-    animation-delay: calc(var(--reveal-index, 0) * var(--dur-stagger));
-  }
-
-  /* A set of siblings, dealt in order, without any of them having to be told
-     their own index. Capped at eight: past that the last card is waiting the
-     better part of a second for no gain, and a grid of forty submissions
-     would take a full minute to finish arriving. Everything after the eighth
-     comes in with it. */
-  .reveal-set > * {
-    animation: reveal-in var(--dur-travel) var(--ease-key) backwards;
-    animation-delay: calc(8 * var(--dur-stagger));
-  }
-
-  .reveal-set > *:nth-child(1) { animation-delay: 0ms; }
-  .reveal-set > *:nth-child(2) { animation-delay: calc(1 * var(--dur-stagger)); }
-  .reveal-set > *:nth-child(3) { animation-delay: calc(2 * var(--dur-stagger)); }
-  .reveal-set > *:nth-child(4) { animation-delay: calc(3 * var(--dur-stagger)); }
-  .reveal-set > *:nth-child(5) { animation-delay: calc(4 * var(--dur-stagger)); }
-  .reveal-set > *:nth-child(6) { animation-delay: calc(5 * var(--dur-stagger)); }
-  .reveal-set > *:nth-child(7) { animation-delay: calc(6 * var(--dur-stagger)); }
-  .reveal-set > *:nth-child(8) { animation-delay: calc(7 * var(--dur-stagger)); }
-
-  @keyframes reveal-in {
-    from { opacity: 0; transform: translateY(9px); }
-    to   { opacity: 1; transform: none; }
-  }
-
-  /* A number that is going to change under its own steam. Tabular figures, so
-     a counter running up does not shuffle the digits either side of it about
-     while it climbs, and the label under it never moves. */
+  /* Tabular figures for anything printing a number beside a label, so a
+     four-digit coin total and a two-digit one leave the label in the same
+     place. */
   .tally {
     font-variant-numeric: tabular-nums;
   }
@@ -1051,18 +1014,13 @@
      elements, so a meter is two divs at any length and there is no loop in a
      template deciding how many children to draw.
 
-     `--meter-fill` is the only thing that moves, and it is a ratio rather than
-     a percentage because the fill is scaled and not resized: animating `width`
-     puts a layout pass in every frame of every meter on the page, and a Skills
-     page has five of them. `scaleX` runs on the compositor. Nothing is
-     distorted by it: the fill is an empty block of flat colour, and the
-     notches are painted by `.meter::after` over the top, which does not scale
-     with it.
+     `--meter-fill` is a ratio rather than a percentage because the fill is
+     scaled and not resized. Nothing is distorted by it: the fill is an empty
+     block of flat colour, and the notches are painted by `.meter::after` over
+     the top, which does not scale with it.
 
-     The controller takes it from 0 to the real value one frame after connect;
-     with no JS at all the inline style is already the real value, so the meter
-     is correct before anything runs and the animation is purely the
-     enhancement. */
+     The server writes `--meter-fill` as an inline style, so the bar is at its
+     real value in the first paint. It does not fill from zero on arrival. */
   .meter {
     --meter-fill: 0;
     --meter-tone: var(--color-verdant-500);
@@ -1095,9 +1053,6 @@
     /* Anchored left, or the bar would grow out of its own middle. */
     transform: scaleX(var(--meter-fill));
     transform-origin: left center;
-    /* `--dur-travel` and the one easing curve: this is something crossing a
-       distance, which is exactly what that token is for. */
-    transition: transform var(--dur-travel) var(--ease-key);
   }
 
   /* Drawn over the fill, not under it, so the divisions stay legible across
@@ -1225,14 +1180,9 @@
   .slot__glyph { color: var(--slot-ink); }
 
   /* Motion is the enhancement; the state it signals is not. Everything that
-     comes back off is a transform or an entrance. Hover and focus still
-     recolour, the outline still lands, and a set still arrives, all at once
-     and already in place. */
+     comes back off is a transform. Hover and focus still recolour and the
+     outline still lands. */
   @media (prefers-reduced-motion: reduce) {
-    /* The width is still set, so the meter still reads the right number. It just
-       arrives there rather than travelling. */
-    .meter__fill { transition: none; }
-
     .btn-key { transition: none; }
     .btn-key:hover:not(:disabled) { transform: none; }
 
@@ -1243,9 +1193,6 @@
     .key-lift:focus-visible,
     .key-lift:focus-within,
     .key-lift:active { transform: none; }
-
-    .reveal,
-    .reveal-set > * { animation: none; }
 
     /* `impact.js` and `sparks.js` both refuse to run at all under this
        preference, so these are belt and braces, but they are the belt that
@@ -1675,7 +1622,6 @@
        instead. */
     background-color: var(--color-night-800);
     box-shadow: 3px 3px 0 0 var(--color-night-950);
-    animation: toast-in var(--dur-swap) var(--ease-key);
   }
 
   /* Negative z-index paints above the element's own background but below its
@@ -1687,11 +1633,6 @@
     z-index: -1;
     background-color: var(--toast-tint, transparent);
     opacity: 0.22;
-  }
-
-  @keyframes toast-in {
-    from { opacity: 0; transform: translateX(12px); }
-    to   { opacity: 1; transform: none; }
   }
 
   .toast__dismiss {

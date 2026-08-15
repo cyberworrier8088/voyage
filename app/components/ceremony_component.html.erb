@@ -27,7 +27,7 @@
       <div class="ceremony__step flex flex-wrap items-center gap-2" data-ceremony-target="step">
         <% if coins.positive? %>
           <%= render Ui::BadgeComponent.new(tone: :brass, icon: "◈") do %>
-            +<span class="tally" data-arm="tally"><%= coins %></span> coins
+            +<span class="tally"><%= coins %></span> coins
           <% end %>
         <% end %>
         <% if ability_name %>
@@ -45,7 +45,7 @@
         <p class="font-display text-lg text-brass-400"><%= number_with_delimiter(coins_total) %></p>
       </div>
       <%= render Ui::MeterComponent.new(value: rung_progress, max: rung_span, tone: :brass,
-            animate: :deferred, label: meter_label) %>
+            label: meter_label) %>
       <p class="text-xs text-parchment-500">
         <% if next_rank %>
           <%= rank %>, <%= number_with_delimiter(to_go) %> to <%= next_rank.last %>.

@@ -11,10 +11,9 @@ module Ui
   # spacing is derived from `max`, so a meter out of 10 has ten divisions and a
   # meter out of 6 has six, and nothing has to be told twice.
   #
-  # The fill is on the element as an inline style, so the meter is correct
-  # before any JavaScript runs. `meter_controller` only takes it from zero and
-  # puts it back, which makes the animation an enhancement in the literal
-  # sense: remove the controller and the number is still right.
+  # The fill is on the element as an inline style, so the meter is drawn at its
+  # real value in the first paint. There is no JavaScript behind it and it does
+  # not fill from zero on arrival.
   class MeterComponent < BaseComponent
     TONES = %i[brass verdant arcane ember].freeze
 
@@ -22,21 +21,17 @@ module Ui
     # the meter draws a coarser grid rather than a hundred hairlines.
     MAX_NOTCHES = 20
 
-    # `animate:` takes `true`, `false`, or `:deferred`, meaning armed but not yet
-    # connected, for a meter that belongs to a beat later in a sequence. See
-    # the `data-arm` convention in docs/game-feel.md.
-    def initialize(value:, max:, tone: :verdant, label: nil, animate: true, **options)
+    def initialize(value:, max:, tone: :verdant, label: nil, **options)
       @value = value.to_i
       @max = [ max.to_i, 1 ].max
       @tone = TONES.include?(tone) ? tone : :verdant
       @label = label
-      @animate = animate
       @options = options
     end
 
     def call
       tag.div(**merge_attrs(classes, wrapper_options)) do
-        tag.span(nil, class: "meter__fill", data: { meter_target: ("fill" if @animate) }.compact)
+        tag.span(nil, class: "meter__fill")
       end
     end
 
@@ -56,25 +51,12 @@ module Ui
           valuenow: @value, valuemin: 0, valuemax: @max,
           valuetext: "#{@value} of #{@max}",
           label: @label
-        }.compact,
-        data: animation_data
+        }.compact
       )
     end
 
-    def animation_data
-      return @options[:data] unless @animate
-
-      data = (@options[:data] || {}).merge(meter_fill_value: fill.to_s)
-      # Deferred means everything is in place except the controller, which
-      # whatever owns the sequence attaches when this beat comes round. The
-      # server-rendered fill is already correct either way, so a sequence that
-      # never gets that far leaves a right meter rather than an empty one.
-      data.merge(@animate == :deferred ? { arm: "meter" } : { controller: "meter" })
-    end
-
-    # A ratio and not a percentage: the fill is scaled rather than resized, so
-    # that a page of meters does not put a layout pass in every frame. See the
-    # `.meter__fill` rule.
+    # A ratio and not a percentage: the fill is scaled rather than resized. See
+    # the `.meter__fill` rule.
     def fill = (@value.clamp(0, @max) / @max.to_f).round(4)
 
     # One notch per unit while that is countable, and a divisor of `max` after

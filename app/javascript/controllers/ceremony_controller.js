@@ -43,10 +43,7 @@ export default class extends Controller {
     this.timers = []
     this.frame = null
 
-    // Every reason not to play ends the same way: show everything, now, with
-    // whatever is inside it started. Arming still happens, because a second visit in
-    // the same tab should still see its numbers count, and under reduced
-    // motion the controllers being armed decline to move on their own.
+    // Every reason not to play ends the same way: show everything, now.
     if (!this.shouldPlay) {
       this.stepTargets.forEach((step) => this.reveal(step, false))
       return
@@ -56,9 +53,9 @@ export default class extends Controller {
     // Says out loud that this one played, and keeps saying it afterwards. A
     // panel that was never staged and one that has finished its sequence are
     // the same DOM, so without this there is no way to tell whether reduced
-    // motion was honoured or whether the test simply arrived late. Same
-    // reasoning as `data-tally-counting`, and left in place rather than
-    // cleared, because the question it answers is asked at the end.
+    // motion was honoured or whether the test simply arrived late. Left in
+    // place rather than cleared, because the question it answers is asked at
+    // the end.
     this.element.dataset.ceremonyPlayed = ""
     this.element.classList.add(this.constructor.STAGED)
     this.stepTargets.forEach((step) => step.classList.add("ceremony__step--waiting"))
@@ -97,16 +94,8 @@ export default class extends Controller {
     )
   }
 
-  // A step arriving is also the moment anything inside it starts counting or
-  // filling. `data-arm` is the convention: the element is fully rendered and
-  // simply has no controller yet, so handing it its identifier is the whole of
-  // starting it. See docs/game-feel.md.
   reveal(step, last) {
     step.classList.remove("ceremony__step--waiting")
-    step.querySelectorAll("[data-arm]").forEach((element) => {
-      element.dataset.controller = element.dataset.arm
-      delete element.dataset.arm
-    })
 
     // The last beat is the one that was worth waiting for, so it gets its own
     // punctuation rather than borrowing the opening's. Only when there was

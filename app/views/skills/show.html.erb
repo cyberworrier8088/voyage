@@ -5,7 +5,7 @@
   <div class="space-y-6">
     <%= render StandingComponent.new(user: current_user) %>
 
-    <div class="reveal-set grid gap-3 sm:grid-cols-2">
+    <div class="grid gap-3 sm:grid-cols-2">
       <% Onboarding::ABILITIES.each do |key, name, description| %>
         <%= render AbilityCardComponent.new(
               key: key, name: name, description: description,

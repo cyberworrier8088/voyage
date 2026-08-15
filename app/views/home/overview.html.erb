@@ -9,7 +9,7 @@
 
   <%# `map-legible` because everything in here is painted straight onto the
       parchment rather than onto a plate. %>
-  <div class="overview__hail map-legible reveal">
+  <div class="overview__hail map-legible">
     <h1 class="banner font-display text-2xl sm:text-3xl">The Marchlands</h1>
     <p class="mt-3 max-w-xs text-sm leading-relaxed text-parchment-300">
       Welcome back, <%= current_user.name %>. Aldren's offer still stands, and
@@ -25,9 +25,7 @@
           class: "mt-5") %>
   </div>
 
-  <%# Right-hand side of the map, and `reveal-set` so the two boards deal
-      themselves in one after the other rather than both at once. %>
-  <div class="overview__boards reveal-set">
+  <div class="overview__boards">
     <%= render CharterBoardComponent.new(user: current_user) %>
     <%= render LivingHallComponent.new %>
   </div>

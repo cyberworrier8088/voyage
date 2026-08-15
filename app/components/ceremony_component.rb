@@ -33,7 +33,7 @@ class CeremonyComponent < Ui::BaseComponent
            :rung_progress, :to_go, :summary, to: :ceremony
 
   def wrapper_attrs
-    merge_attrs("ceremony plate rivets reveal p-5 sm:p-6", @options.merge(
+    merge_attrs("ceremony plate rivets p-5 sm:p-6", @options.merge(
       data: {
         controller: "ceremony",
         ceremony_tier_value: tier,

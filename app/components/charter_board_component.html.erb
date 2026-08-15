@@ -6,11 +6,7 @@
 
   <ul class="charter__list">
     <% board.each do |task| %>
-      <%# The impact controller lands on the finished ones only, and once per
-          rotation. An unfinished task is a thing to do, and shaking the screen
-          at somebody for not having done it yet is the wrong end of the beat. %>
-      <li class="plate plate-sunken charter__task<%= " charter__task--done" if task.complete? %>"
-          <%= tag.attributes(beat(task)) %>>
+      <li class="plate plate-sunken charter__task<%= " charter__task--done" if task.complete? %>">
         <span class="charter__glyph" aria-hidden="true"><%= task.glyph %></span>
 
         <div class="charter__body">

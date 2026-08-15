@@ -4,7 +4,7 @@
       eyebrow: "Review", title: "The queue",
       description: "Longest wait first. Open one, read the trail, then decide.") %>
 
-<div class="reveal-set grid gap-4 sm:grid-cols-3">
+<div class="grid gap-4 sm:grid-cols-3">
   <%= render Ui::StatComponent.new(label: "Waiting", value: @queue.size) %>
   <%= render Ui::StatComponent.new(label: "Sent back", value: @returned.size,
         hint: "with the participant") %>

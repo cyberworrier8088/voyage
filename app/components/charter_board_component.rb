@@ -28,22 +28,6 @@ class CharterBoardComponent < Ui::BaseComponent
 
   def finished = board.count(&:complete?)
 
-  # Once per task per rotation. Finishing something is news the first time and
-  # furniture on the third page load, and the key changes when the board does,
-  # so the same task completed in a later round gets its moment again.
-  def celebration_key(task) = "charter-#{task.key}-#{Charter.period(user.today)}"
-
-  # Only a completed task carries a beat, and only tier 1: the board is
-  # scenery on a page somebody is passing through, and a full hitstop belongs
-  # to the ship moment rather than to a bar filling in the corner of a map.
-  def beat(task)
-    return {} unless task.complete?
-
-    { data: { controller: "impact", impact_tier_value: 1,
-              impact_on_connect_value: true,
-              impact_once_value: celebration_key(task) } }
-  end
-
   def tone(task) = task.complete? ? :verdant : :brass
 
   def wrapper_attrs = merge_attrs("plate charter", @options)

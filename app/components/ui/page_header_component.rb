@@ -20,7 +20,7 @@ module Ui
     # First in, and with no delay: the title is what a screen is, so it lands
     # while everything under it is still on its way.
     def wrapper_attrs
-      merge_attrs("reveal mb-8", @options)
+      merge_attrs("mb-8", @options)
     end
   end
 end

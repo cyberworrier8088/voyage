@@ -11,7 +11,7 @@
           title: "On display",
           subtitle: "Pick up to #{Badge::PIN_LIMIT}. These are what other people see.") do %>
       <% if @pinned.any? %>
-        <div class="reveal-set grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <% @pinned.each do |badge| %>
             <%= render BadgeSlotComponent.new(entry: badge.entry, badge: badge, pinnable: true) %>
           <% end %>
@@ -26,7 +26,7 @@
     <%= render Ui::PanelComponent.new(
           title: "Everything there is",
           subtitle: "Sealed slots say what opens them. Nothing here is hidden.") do %>
-      <div class="reveal-set grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <% @entries.each do |entry| %>
           <%= render BadgeSlotComponent.new(entry: entry, badge: @held[entry.key],
                 pinnable: @held.key?(entry.key)) %>

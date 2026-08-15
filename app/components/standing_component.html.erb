@@ -9,8 +9,7 @@
       <p class="caps-label text-parchment-500">Coins</p>
       <%# Coins are brass everywhere in this app, and the tally runs the number
           up rather than printing it: a total that climbs reads as earned. %>
-      <p class="tally mt-1 font-display text-3xl leading-none text-brass-400"
-         data-controller="tally"><%= number_with_delimiter(coins) %></p>
+      <p class="tally mt-1 font-display text-3xl leading-none text-brass-400"><%= number_with_delimiter(coins) %></p>
     </div>
   </div>
 
@@ -20,7 +19,7 @@
         <p class="text-sm text-parchment-500">
           Next: <span class="text-parchment-100"><%= next_name %></span>
         </p>
-        <p class="tally text-sm text-parchment-500" data-controller="tally">
+        <p class="tally text-sm text-parchment-500">
           <%= number_with_delimiter(to_go) %> to go
         </p>
       </div>

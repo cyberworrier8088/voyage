@@ -34,12 +34,8 @@ module Ui
 
     def header? = title.present? || subtitle.present? || actions?
 
-    # `reveal`: a panel deals itself in rather than being there already. It is
-    # on the component and not on the pages so that every boxed region in the
-    # app arrives the same way. A screen where two of five panels animate
-    # reads as a bug rather than as a style.
     def wrapper_attrs
-      merge_attrs([ TONES[@tone], "reveal overflow-hidden" ], @options)
+      merge_attrs([ TONES[@tone], "overflow-hidden" ], @options)
     end
 
     def body_classes = padded ? "p-5 sm:p-6" : ""

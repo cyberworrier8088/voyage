@@ -57,33 +57,32 @@ class GameFeelTest < ApplicationSystemTestCase
                  "these answer a pointer and not a keyboard: #{unpaired.join(" | ")}"
   end
 
-  # The stat plates count up to themselves. What matters is the number left on
-  # screen, so that is what is asserted: the controller may animate however it
-  # likes as long as it puts the server's own string back.
-  test "a stat counts up and lands on the number the server sent" do
+  # The stat plates print the server's number and do not move. Nothing counts
+  # up any more, so what is left to guard is the typography: tabular figures
+  # keep the label under a four-digit number in the same place as the label
+  # under a two-digit one.
+  test "a stat prints the server's number in tabular figures" do
     sign_in_as(@admin)
     visit admin_root_path
 
     settle_the_screen
-    assert_selector "[data-controller=tally]", text: User.count.to_s
-
-    # And the tabular figures are on, which is what stops the label under a
-    # running number from shuffling sideways with every frame.
+    assert_selector ".tally", text: User.count.to_s
     assert_equal "tabular-nums",
-                 computed(find("[data-controller=tally]", match: :first), "fontVariantNumeric")
-
-    # Everything above this line would pass just as well if the controller had
-    # never loaded. A number that was never animated and one that has finished
-    # animating are the same DOM, which is exactly what the reduced-motion test
-    # relies on. So the count is started again on purpose and caught in the act,
-    # once the first one has finished and the text is the server's own again.
-    restart_the_count
-    assert_selector "[data-tally-counting]", visible: :all,
-                    text: /\d/
-    settle_the_screen
-    assert_selector "[data-controller=tally]", text: User.count.to_s
+                 computed(find(".tally", match: :first), "fontVariantNumeric")
 
     screenshot "23-admin-tallies"
+  end
+
+  # The page arrives finished. Nothing fades, slides or fills on load, so at
+  # the moment the document is ready there is no animation running anywhere on
+  # it. This is the whole of what "no entrance animations" means, and it is the
+  # only assertion that would catch a `.reveal` being reintroduced.
+  test "nothing on the page animates itself on arrival" do
+    sign_in_as(@admin)
+    visit admin_root_path
+
+    assert_empty running_animations,
+                 "these play on page load: #{running_animations.join(" | ")}"
   end
 
   # --- The ship moment ------------------------------------------------------
@@ -107,13 +106,11 @@ class GameFeelTest < ApplicationSystemTestCase
     # animations, so `settle_the_screen` would look at an empty animation list
     # between two beats and call the screen still.
     #
-    # Every beat visible, the staged class gone, and (the part that actually
-    # breaks) nothing left armed: a `data-arm` still on the page is a meter or
-    # a count whose turn never came.
+    # Every beat visible and the staged class gone, so nothing is left hidden
+    # behind a sequence that stopped halfway.
     assert_no_selector ".ceremony--staged"
     assert_no_selector ".ceremony__step--waiting", visible: :all
-    assert_no_selector "[data-arm]", visible: :all
-    assert_selector ".ceremony [data-controller=meter]", visible: :all
+    assert_selector ".ceremony .meter", visible: :all
 
     screenshot "25-ship-moment"
   end
@@ -132,23 +129,29 @@ class GameFeelTest < ApplicationSystemTestCase
 
     assert_no_selector ".ceremony--staged"
     assert_no_selector ".ceremony__step--waiting", visible: :all
-    assert_no_selector "[data-arm]", visible: :all
   end
 
   private
 
-  # Hands the stat plate to a fresh controller, which starts a fresh count.
+  # Every animation playing on the page that will eventually stop, named by its
+  # keyframes and the element it is on.
   #
-  # Replacing the node rather than reloading the page is what makes this
-  # deterministic: the count lasts well under a second, so watching for the one
-  # the page load started is a race against how busy the machine is. Only safe
-  # once that first count has settled. The clone inherits whatever text is on
-  # screen at the time, and a half-counted number would become the new
-  # controller's idea of the final value.
-  def restart_the_count
-    page.execute_script(<<~JS)
-      const stat = document.querySelector("[data-controller=tally]")
-      stat.replaceWith(stat.cloneNode(true))
+  # Infinite ones are skipped on purpose: the campfire, the pulsing notification
+  # dot, the blinking dialogue cursor and the loading spinner are ambient and
+  # are meant to keep going. What this is looking for is the other kind, the
+  # one that plays once because a page loaded.
+  def running_animations
+    page.evaluate_script(<<~JS)
+      (function () {
+        return document.getAnimations()
+          .filter((animation) => animation.effect &&
+                                 animation.effect.getComputedTiming().iterations !== Infinity)
+          .map((animation) => {
+            const target = animation.effect.target
+            return `${animation.animationName || animation.constructor.name} on ` +
+                   `${target ? target.tagName.toLowerCase() + "." + target.className : "?"}`
+          })
+      })()
     JS
   end
 

@@ -47,11 +47,9 @@ export function strike(element, { tier = 1 } = {}) {
   // stylesheet, and a hardcoded 100 here would drift the first time somebody
   // retunes the clock.
   //
-  // Named rather than taking the first `animationend` that arrives. Most of
-  // what gets struck is a panel or a card, and those carry `.reveal`, whose
-  // entrance finishes at some unrelated moment and would otherwise fire the
-  // shake early, on a page load, before the thing being celebrated has even
-  // finished arriving.
+  // Named rather than taking the first `animationend` that arrives, so an
+  // unrelated animation finishing on the same element cannot fire the shake
+  // early.
   const onEnd = (event) => {
     if (event.animationName !== HITSTOP) return
 

@@ -94,8 +94,7 @@
           rather than run up. The reviewer's copy of it deliberately still is:
           a queue is read for throughput, and a total that takes half a second
           to become legible is half a second spent per submission. %>
-      <p class="tally mb-4 font-display text-4xl text-brass-400"
-         data-controller="tally"><%= @project.counted_hours %>h</p>
+      <p class="tally mb-4 font-display text-4xl text-brass-400"><%= @project.counted_hours %>h</p>
 
       <% if @project.hackatime_links.any? %>
         <ul class="space-y-2">
