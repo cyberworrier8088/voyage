@@ -5,7 +5,7 @@
     would make the badges read as the reward, which is the one thing nobody
     has decided yet. %>
 <%= render Ui::HudComponent.new(title: "Inventory",
-      subtitle: "Badges you have earned, and the ones still sealed") do %>
+      subtitle: "Badges you have earned, and the ones you have not") do %>
   <div class="space-y-6">
     <%= render Ui::PanelComponent.new(tone: :sunken,
           title: "On display",
@@ -25,7 +25,7 @@
 
     <%= render Ui::PanelComponent.new(
           title: "Everything there is",
-          subtitle: "Sealed slots say what opens them. Nothing here is hidden.") do %>
+          subtitle: "Locked badges say what earns them. Nothing here is hidden.") do %>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <% @entries.each do |entry| %>
           <%= render BadgeSlotComponent.new(entry: entry, badge: @held[entry.key],

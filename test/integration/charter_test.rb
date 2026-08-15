@@ -217,7 +217,7 @@ class CharterTest < ActionDispatch::IntegrationTest
     get overview_path
 
     assert_select ".next-step a[href=?]", new_project_path
-    assert_select ".next-step__body", text: /Nothing on the books yet/
+    assert_select ".next-step__body", text: /Nothing started yet/
   end
 
   # The state most likely to end somebody's participation, so it wins over

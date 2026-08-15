@@ -205,16 +205,31 @@ rather than replaying four lines you have read.
 
 Nothing is built during the way in. The first project is made on
 `/projects/new` like every one after it, so the form has one owner, and the
-walkthrough is what carries somebody from the last scene to it. Aldren's last
-line says he will show them round, `Charter` pins **Make your first project** to
-the top of the board as a lit link (`.charter__task--lit`), and the last step of
-`Ui::TourComponent::STEPS` points at that card with `hold: true`: no Skip, no
-Next and no Escape, so the only way past it is to press it. `FORM_STEPS` picks
-the walk back up on the form, where the first project asks for a title and a
-sentence, leaves the screenshot panel out, says the Hackatime link is optional,
-and explains what Hackatime is before anybody is asked to connect it. Somebody
-with no idea what to build is offered a personal website and the guide at
-<https://tribute.athena.hackclub.com>, with the title typed in for them.
+walkthrough is what carries somebody from the last scene to it.
+
+The walk runs in two legs, form first. Finishing the way in redirects to
+`/projects/new`, where `.gate` covers the window with one question, "do you
+know what you want to build", and nothing behind it is reachable until it is
+answered. Somebody who says no is offered a personal website and the guide at
+<https://tribute.athena.hackclub.com>, with the title typed in for them. Only
+then does `Ui::TourComponent::FORM_STEPS` render: the first project asks for a
+title and a sentence, leaves the screenshot panel out, says the Hackatime link
+is optional, and explains what Hackatime is before anybody is asked to connect
+it. Two of those steps do not let go. The first names `require:` fields, so
+Next stays disabled until the title and the description have something in them,
+and the Hackatime and Submit steps use `hold: true`, so the only way on is to
+press what the card points at. `draft_keeper_controller.js` keeps the half
+written form in sessionStorage across the OAuth round trip, and the connect
+form posts an `origin` so Hackatime comes back to the form rather than to
+`/projects`.
+
+Submitting lands on `/home`, and `Charter` still pins **Make your first
+project** to the top of the board, now ticked, because `pin_first_project?`
+holds it there until the walkthrough is over. `HOME_STEPS` opens on that
+finished card as a payoff, walks the boards and the corners, and ends on
+`.next-step`, the one card that answers "what do I do now". Anybody who reaches
+`/home` without a project instead gets `FIRST_QUEST_STEP`, the old held step
+that points at the lit quest and will not let go until it is pressed.
 
 "⚄ Roll the bones" fills a step in server-side, through the same `Onboarding`
 methods the form validates against, so the dice cannot invent a character the

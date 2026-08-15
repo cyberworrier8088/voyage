@@ -12,10 +12,6 @@ module Ui
   # Every line is one sentence. A tour that has to be read is a tour that gets
   # skipped.
   class TourComponent < BaseComponent
-    # In the order the eye should travel: the thing to do, the places to go,
-    # the two boards, then the two corners. `place` is which side of the
-    # target the card prefers.
-    #
     # This is the file to edit to change what the walkthrough says. Each entry
     # is: `target` a CSS selector on /home (or nil for a card in the middle of
     # the screen), `title` the bold line, `body` the sentence under it, `place`
@@ -31,6 +27,7 @@ module Ui
     # is and what it is for, in words anybody would use: "quests" and
     # "leaderboard" mean something on sight, and the names the rest of this app
     # once used for them did not.
+    #
     # The walk round /home, in the order the eye should travel: the hello, the
     # quest they have just done, the two boards, the places to go, the corners,
     # and last of all the one card that answers "what now".
@@ -46,13 +43,13 @@ module Ui
         body: "This is a program and role-playing game (RPG) where you can earn cool " \
               "prizes for building cool things." },
       { target: ".charter__task--first", title: "That's one done", place: "left",
-        body: "Your first quest, finished. That is how every one of them works: do the thing, " \
-              "the board ticks it off, the coins are yours." },
+        body: "Your first quest, ticked off. Every quest works like that: finish it and the " \
+              "coins are yours." },
       { target: ".charter", title: "Your quests", place: "left",
         body: "Earn coins (our currency!) by completing quests!" },
       { target: ".rail", title: "Getting around", place: "right",
-        body: "Check this sidebar to see your projects, your Voyage inventory and the leaderboard." \
-              "A couple are locked until you progress further." },
+        body: "This sidebar has your projects, your inventory and the leaderboard in it. " \
+              "A couple are locked until you have shipped something." },
       { target: ".hall", title: "What everyone's up to", place: "left",
         body: "Every time somebody ships or gets approved, it shows up here. Check out what other people are building!" },
       { target: ".account", title: "Your profile", place: "left",
@@ -89,23 +86,21 @@ module Ui
       { target: ".the-work", title: "Name it", place: "bottom",
         require: [ "#project_title", "#project_description" ],
         hint: "A title and a sentence, then Next.",
-        body: "A name and a sentence is enough to start. Neither is final, and you can " \
-              "rewrite both whenever you like." },
+        body: "A name and a sentence is enough to start. You can rewrite both whenever you like." },
       { target: ".proof-of-work", title: "What is Hackatime?", place: "left",
         body: "Hackatime is a plugin for your editor that counts the time you spend building. " \
               "Install it, start working, and the hours turn up here on their own." },
       # Dropped automatically for anybody already connected, because the button
       # it points at is not on the page for them.
       { target: ".hackatime-connect", title: "Connect it now", place: "left", hold: true,
-        body: "Press this and say yes to Hackatime. Nothing about it is final: your draft is " \
-              "kept, you can pick which projects count later, and you can disconnect it whenever " \
-              "you want." },
+        body: "Press this and say yes to Hackatime. Nothing about it is final. Your draft is kept " \
+              "while you do it, and you can disconnect it again whenever you want." },
       # Held as well: the point of this whole leg is that a project exists at
       # the end of it. Pressing Submit is what carries them to the map, where
       # the rest of the walkthrough is waiting.
       { target: ".project-submit", title: "That's it", place: "left", hold: true,
-        body: "Press Submit and it is yours as a draft. Nobody reads it until you ship it, " \
-              "and you can change every word of it before then." }
+        body: "Press Submit and it is saved as a draft. Nobody reads it until you ship it, and " \
+              "you can change every word before then." }
     ].freeze
 
     # The home walk, with the quest step that suits where they actually are:

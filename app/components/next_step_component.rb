@@ -65,7 +65,7 @@ class NextStepComponent < Ui::BaseComponent
     return nil if projects.any?
 
     {
-      body: "Nothing on the books yet. Start with whatever you are already building.",
+      body: "Nothing started yet. Begin with whatever you are already building.",
       label: "Start a submission",
       href: helpers.new_project_path,
       variant: :primary
@@ -88,7 +88,7 @@ class NextStepComponent < Ui::BaseComponent
 
   def another
     {
-      body: "All caught up. The next one is where the next advance comes from.",
+      body: "All caught up. The next project is where the next coins come from.",
       label: "Start another submission",
       href: helpers.new_project_path,
       variant: :primary

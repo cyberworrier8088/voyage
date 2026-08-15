@@ -1,5 +1,6 @@
 <%# The last screen of the way in. He says he will walk them round, and the
-    button does exactly that: out onto /home, where the tour starts. %>
+    button does exactly that: out onto /projects/new, where the first leg of
+    the walkthrough is waiting. The map comes after the project is made. %>
 <%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_taken",
       roll: false, recap: false } do |scene| %>
   <% scene.with_prompt do %>
@@ -8,7 +9,7 @@
     </h1>
     <p class="mb-6 text-sm leading-relaxed text-parchment-300">
       It is on your board now, and nothing about it is a deadline. Aldren will
-      show you where everything is on the way past.
+      walk you through starting it, and show you round afterwards.
     </p>
 
     <%# The public page, said out loud on the way in rather than left to be
@@ -26,7 +27,7 @@
               hint: "Change this any time under Your page, in settings." %>
       </div>
 
-      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Into the keep",
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Let's go",
             type: :submit) %>
     <% end %>
   <% end %>

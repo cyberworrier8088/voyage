@@ -80,7 +80,7 @@ class ProjectTest < ActiveSupport::TestCase
     project.screenshot.attach(screenshot_upload)
 
     assert_not project.save
-    assert_includes project.errors[:base].to_sentence, "sealed"
+    assert_includes project.errors[:base].to_sentence, "closed"
   end
 
   test "a locked round blocks updating an existing submission" do

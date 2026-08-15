@@ -1,7 +1,7 @@
 <% content_for :title, @first ? "Your first project" : "New submission" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: @first ? "The quest Aldren gave you" : "Lay it before the court",
+      eyebrow: @first ? "Your first quest" : "New submission",
       title: @first ? "Your first project" : "New submission",
       description: @first ? "A name and a sentence is all it takes to start. Everything else can wait." :
                             "Title, description, one screenshot, and the Hackatime projects behind it.") %>
@@ -18,8 +18,8 @@
         Do you know what you want to build?
       </h2>
       <p class="mt-3 text-sm leading-relaxed text-parchment-300">
-        Either answer is fine. If you have something in mind, go and make it. If
-        you do not, Aldren has a suggestion that plenty of people start with.
+        Either answer is fine. If you have something in mind, go and build it.
+        If you do not, there is a suggestion waiting.
       </p>
 
       <div class="mt-6 flex flex-wrap gap-3">

@@ -18,7 +18,7 @@
     <%# Where a stranger goes next. The only call to action on the page, and it
         is about them rather than about the person whose page this is. %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-          label: signed_in? ? "← The Marchlands" : "What is #{Keep::NAME}?",
+          label: signed_in? ? "← Home" : "What is #{Keep::NAME}?",
           href: signed_in? ? overview_path : root_path) %>
   <% end %>
 <% end %>

@@ -32,37 +32,37 @@ module Charter
   CATALOGUE = [
     Task.new(
       key: "ship_one", name: "Hand something in",
-      line: "Ship a submission and put it in front of a reviewer.",
+      line: "Ship a project so a reviewer can look at it.",
       glyph: "⚑", coins: Award::ACTS.fetch("shipped"), target: 1,
       done: ->(user) { Award.where(user: user, kind: :shipped).count }
     ),
     Task.new(
-      key: "devlog_one", name: "Write it down",
-      line: "Get one devlog checked and counted.",
+      key: "devlog_one", name: "Write a devlog",
+      line: "Post one devlog and get it counted.",
       glyph: "✎", coins: Award::ACTS.fetch("devlogged"), target: 1,
       done: ->(user) { Award.where(user: user, kind: :devlogged).count }
     ),
     Task.new(
-      key: "answer_two", name: "Answer the court",
-      line: "Reply to a reviewer on two of your submissions.",
+      key: "answer_two", name: "Reply to a reviewer",
+      line: "Answer a reviewer on two of your projects.",
       glyph: "✉", coins: Award::ACTS.fetch("answered") * 2, target: 2,
       done: ->(user) { Award.where(user: user, kind: :answered).count }
     ),
     Task.new(
-      key: "draft_two", name: "Keep a second iron in",
-      line: "Have two submissions started at once.",
+      key: "draft_two", name: "Start a second project",
+      line: "Have two projects on the go at once.",
       glyph: "☰", coins: Award::ACTS.fetch("drafted"), target: 2,
       done: ->(user) { user.projects.count }
     ),
     Task.new(
-      key: "ship_three", name: "Three in the round",
-      line: "Ship three submissions before the round closes.",
+      key: "ship_three", name: "Ship three projects",
+      line: "Ship three of them before the round closes.",
       glyph: "⚔", coins: Award::ACTS.fetch("shipped") * 3, target: 3,
       done: ->(user) { Award.where(user: user, kind: :shipped).count }
     ),
     Task.new(
-      key: "revise_one", name: "Take it back up",
-      line: "Rework a submission that was sent back, and ship it again.",
+      key: "revise_one", name: "Fix one and send it back",
+      line: "Rework a project that was sent back, then ship it again.",
       glyph: "⟲", coins: Award::ACTS.fetch("revised"), target: 1,
       done: ->(user) { Award.where(user: user, kind: :revised).count }
     )

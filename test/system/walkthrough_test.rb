@@ -259,7 +259,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     # one click fills it in and nothing is lost. Checked with a `with:` regexp
     # rather than by reading `.value`, because the matcher waits for the roll to
     # come back and reading the attribute does not.
-    click_until("⚄ Roll the bones") { has_field?("Name", with: /\S/) }
+    click_until("⚄ Surprise me") { has_field?("Name", with: /\S/) }
     # And coming back to a step you have already answered does not replay four
     # lines you have read: the panel is open on arrival.
     assert_selector "h1", text: "Who am I talking to?"
@@ -293,7 +293,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     # The other answer, and the reason it exists: it is answered rather than
     # pushed past, and the offer survives it.
     click_until("I'm not sure I can build anything") { has_no_button?("I'll take it", wait: 3) }
-    play_to_text "no question is too small"
+    play_to_text "none of them think yours is stupid"
     play_the_scene
     assert_selector "h1", text: "Still yours to take"
     screenshot "20b-onboarding-wavering"
@@ -307,7 +307,9 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_selector "h1", text: "The quest is yours"
     screenshot "20c-onboarding-taken"
 
-    click_through "Into the keep", to: "The Marchlands"
+    # The way in now hands straight to the form, and the map is what the first
+    # project pays for.
+    click_through "Let's go", to: "Your first project"
     assert newcomer.reload.onboarded?, "the closing click should finish the way in"
 
     # And the rest of the app opens up, which it did not a moment ago.

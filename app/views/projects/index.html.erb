@@ -3,7 +3,7 @@
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Your work",
       title: "Submissions",
-      description: "Everything you have laid before the court.") do |header| %>
+      description: "Everything you have submitted.") do |header| %>
   <% unless submissions_locked? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:primary, href: new_project_path, label: "New submission") %>

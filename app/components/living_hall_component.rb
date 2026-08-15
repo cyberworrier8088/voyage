@@ -28,7 +28,7 @@ class LivingHallComponent < Ui::BaseComponent
     "approved" => "had a submission approved",
     "devlogged" => "wrote a devlog that counted",
     "revised" => "took a submission back up",
-    "enlisted" => "arrived in the marchlands"
+    "enlisted" => "joined"
   }.freeze
 
   def initialize(**options)

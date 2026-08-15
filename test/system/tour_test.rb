@@ -5,12 +5,16 @@ require "application_system_test_case"
 # The walkthrough, in a browser: it has to actually find the things it points
 # at, walk forwards and back, and be gone for good once it is closed.
 class TourTest < ApplicationSystemTestCase
-  def steps = Ui::TourComponent::STEPS
+  def steps = Ui::TourComponent::HOME_STEPS
   def first_step = steps.first
 
   setup do
     @maker = create_veteran(name: "Cornifer", email: "cornifer@example.com",
                             slack_id: "U0MAPMAKER", tour_seen_at: nil)
+    # The home walk somebody actually gets: it opens on the first quest already
+    # ticked, so the account has to have a project on it. Without one the board
+    # step holds instead, and there is no Next to press.
+    create_project(user: @maker)
     sign_in_as(@maker)
   end
 

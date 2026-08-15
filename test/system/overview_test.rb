@@ -53,9 +53,9 @@ class OverviewTest < ApplicationSystemTestCase
   # whose only exit is the rail reads as a dead end to whoever arrived by link.
   test "each side room carries its own way back to the map" do
     sign_in_as(@maker)
-    visit skills_path
+    visit inventory_path
 
-    click_link "← The Marchlands"
+    click_link "← Home"
 
     assert_current_path overview_path
     assert_selector ".overview h1", text: "The Marchlands"

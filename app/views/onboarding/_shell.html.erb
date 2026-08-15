@@ -21,7 +21,7 @@
             answer_line(you, step).present?) do |stage| %>
 
   <% stage.with_hud do %>
-    <%# Tally marks rather than a bar: three steps is few enough to show. %>
+    <%# Tally marks rather than a bar: two steps is few enough to show. %>
     <ol class="flex items-center gap-2 border border-brass-500/30 bg-black/55 px-4 py-2"
         aria-label="Progress">
       <% Onboarding::STEPS.each_with_index do |key, index| %>
@@ -56,9 +56,9 @@
   <% if roll %>
     <% stage.with_aside do %>
       <div class="flex flex-wrap items-center gap-3 border-t-2 border-night-400/40 pt-5">
-        <%= render Ui::ButtonComponent.new(:secondary, label: "⚄ Roll the bones",
+        <%= render Ui::ButtonComponent.new(:secondary, label: "⚄ Surprise me",
               href: roll_onboarding_path(step: step), method: :post) %>
-        <p class="text-xs text-parchment-500">Rolls this step for you. Change anything you like afterwards.</p>
+        <p class="text-xs text-parchment-500">Fills this step in for you. Change anything you like afterwards.</p>
       </div>
     <% end %>
   <% end %>

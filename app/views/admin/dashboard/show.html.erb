@@ -33,7 +33,7 @@
           <%= label_tag :locked_message, "Message shown while locked (optional)",
                 class: "mb-1.5 block caps-label text-parchment-500" %>
           <%= text_field_tag :locked_message, nil,
-                placeholder: "The gates are sealed until the next round.",
+                placeholder: "Submissions are closed until the next round.",
                 class: Ui::FieldComponent::INPUT_CLASSES %>
         </div>
         <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Lock submissions") %>
