@@ -7,16 +7,28 @@
         width: Keep::MAP_WIDTH, height: Keep::MAP_HEIGHT %>
   <div class="overview__scrim" aria-hidden="true"></div>
 
-  <div class="overview__hail reveal">
+  <%# `map-legible` because everything in here is painted straight onto the
+      parchment rather than onto a plate. %>
+  <div class="overview__hail map-legible reveal">
     <h1 class="banner font-display text-2xl sm:text-3xl">The Marchlands</h1>
     <p class="mt-3 max-w-xs text-sm leading-relaxed text-parchment-300">
       Welcome back, <%= current_user.name %>. Aldren's offer still stands, and
       winter is not here yet.
     </p>
-    <div class="mt-5">
-      <%= render Ui::ButtonComponent.new(:primary, label: "Your submissions",
-            href: projects_path) %>
-    </div>
+
+    <%= render HorizonComponent.new(ends_on: settings.program_ends_on,
+          today: current_user.today, class: "mt-4") %>
+
+    <%# The one act, directly under the greeting, because this is the corner
+        the eye is already in. %>
+    <%= render NextStepComponent.new(user: current_user, locked: @locked,
+          class: "mt-5") %>
   </div>
 
+  <%# Right-hand side of the map, and `reveal-set` so the two boards deal
+      themselves in one after the other rather than both at once. %>
+  <div class="overview__boards reveal-set">
+    <%= render CharterBoardComponent.new(user: current_user) %>
+    <%= render LivingHallComponent.new %>
+  </div>
 </div>

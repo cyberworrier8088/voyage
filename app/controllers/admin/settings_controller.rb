@@ -5,7 +5,7 @@ module Admin
     # Trailed here rather than in a Setting callback: there is one settings row
     # and it is written by exactly these three actions, so a model callback
     # would buy nothing and would have to work out which of them it was in.
-    SETTING_FIELDS = %w[default_hackatime_start_on locked_message patch_notes
+    SETTING_FIELDS = %w[default_hackatime_start_on program_ends_on locked_message patch_notes
                         submissions_locked].freeze
 
     def update
@@ -43,7 +43,8 @@ module Admin
     end
 
     def settings_params
-      params.expect(setting: [ :default_hackatime_start_on, :locked_message, :patch_notes ])
+      params.expect(setting: [ :default_hackatime_start_on, :program_ends_on, :locked_message,
+                               :patch_notes ])
     end
   end
 end

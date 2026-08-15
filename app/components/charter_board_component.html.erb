@@ -1,0 +1,35 @@
+<%= tag.div(**wrapper_attrs) do %>
+  <div class="charter__head">
+    <h2 class="font-display text-lg text-brass-400">The charter</h2>
+    <p class="caps-label text-parchment-500"><%= finished %>/<%= board.length %></p>
+  </div>
+
+  <ul class="charter__list">
+    <% board.each do |task| %>
+      <%# The impact controller lands on the finished ones only, and once per
+          rotation. An unfinished task is a thing to do, and shaking the screen
+          at somebody for not having done it yet is the wrong end of the beat. %>
+      <li class="plate plate-sunken charter__task<%= " charter__task--done" if task.complete? %>"
+          <%= tag.attributes(beat(task)) %>>
+        <span class="charter__glyph" aria-hidden="true"><%= task.glyph %></span>
+
+        <div class="charter__body">
+          <p class="charter__name"><%= task.name %></p>
+          <p class="charter__line"><%= task.line %></p>
+
+          <%= render Ui::MeterComponent.new(value: task.counted, max: task.target,
+                tone: tone(task), label: task.name, class: "charter__meter") %>
+
+          <p class="charter__foot">
+            <% if task.complete? %>
+              <span class="text-verdant-300">Done.</span>
+            <% else %>
+              <span><%= task.counted %> of <%= task.target %>.</span>
+            <% end %>
+            <span class="text-brass-400">◈ <%= number_with_delimiter(task.coins) %></span>
+          </p>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

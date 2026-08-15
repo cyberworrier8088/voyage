@@ -1,0 +1,21 @@
+<%= tag.div(**wrapper_attrs) do %>
+  <h2 class="font-display text-lg text-brass-400">The hall</h2>
+
+  <% if entries.any? %>
+    <ul class="hall__list">
+      <% entries.each do |award| %>
+        <li class="hall__entry">
+          <span class="hall__who"><%= award.user.display_name %></span>
+          <span class="hall__what"><%= sentence(award) %></span>
+          <span class="hall__when"><%= time_ago_in_words(award.created_at) %> ago</span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <%# The honest version, and the one that ships today. Says what will land
+        here rather than pretending something already has. %>
+    <p class="hall__empty">
+      Quiet so far. When people start handing work in, what they did shows up here.
+    </p>
+  <% end %>
+<% end %>

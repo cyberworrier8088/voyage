@@ -329,7 +329,10 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # reserves its lane, so what a phone gets is what a desk gets with smaller
   # captions. That is the whole reason the signpost is gone.
   test "every signed-in page carries the destinations in the same rail" do
-    sign_in_as(create_user)
+    # A veteran, because two of the four keys are sealed until an act opens
+    # them and a sealed key is a span rather than a link. What this asserts is
+    # the shape of an opened rail; the sealed shape has its own test.
+    sign_in_as(create_veteran)
     get projects_path
 
     assert_select ".rail nav[aria-label=?]", "Main" do
@@ -348,7 +351,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # img tags, because the half that would break silently is the fallback: a key
   # with neither is a key with a caption and a hole above it.
   test "the rail draws art for the destinations that have it and glyphs for the rest" do
-    sign_in_as(create_user)
+    sign_in_as(create_veteran)
     get projects_path
 
     assert_select ".rail__key img.rail__art[src=?]", "/submissions.webp"
@@ -371,7 +374,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # it also takes the focus ring with it, since `.plate.key-lift:focus-visible`
   # trades the outline for a lit plate edge that an art key does not have.
   test "an art key is the art, with no plate under it" do
-    sign_in_as(create_user)
+    sign_in_as(create_veteran)
     get projects_path
 
     assert_select ".rail__key--art", 3
@@ -540,7 +543,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # everything else, and the three are pages you navigate to. What is left is
   # the map and the greeting, which is all this page ever actually was.
   test "the overworld no longer carries furniture of its own" do
-    sign_in_as(create_user)
+    sign_in_as(create_veteran)
     get overview_path
 
     assert_select ".overview .rail", count: 0

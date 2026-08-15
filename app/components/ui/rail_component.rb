@@ -16,8 +16,15 @@ module Ui
     # rule and inside a landmark of their own. `art` is a painted item standing
     # in for the glyph; `glyph` stays required as the fallback, or an image
     # that 404s leaves a hole where the mark was.
-    class Key < Data.define(:label, :glyph, :href, :active, :gated, :art)
-      def initialize(label:, glyph:, href:, active: false, gated: false, art: nil) = super
+    #
+    # `seal` is the act that opens the key, as a sentence. Present means the
+    # key is locked, and the key is still drawn: a rail that grows a new item
+    # when you are not looking teaches the layout twice, and a wall you cannot
+    # see the far side of is not a checklist. Absent means open.
+    class Key < Data.define(:label, :glyph, :href, :active, :gated, :art, :seal)
+      def initialize(label:, glyph:, href:, active: false, gated: false, art: nil, seal: nil) = super
+
+      def sealed? = seal.present?
     end
 
     def initialize(current_user:, settings:, keys: [])
@@ -96,9 +103,29 @@ module Ui
     end
 
     def render_key(key)
+      return render_sealed_key(key) if key.sealed?
+
       link_to key.href, class: key_classes(key.active, art: key.art),
                         aria: { current: key.active ? "page" : nil } do
         key_mark(key) + tag.span(key.label, class: "rail__name")
+      end
+    end
+
+    # A span and not a disabled link: there is nowhere to go, so there should
+    # be nothing in the tab order and nothing that answers a click. The act
+    # that opens it is the accessible name and the tooltip, because a locked
+    # key that will not say what unlocks it is just an absence with a box
+    # drawn round it.
+    #
+    # No art on a sealed key even when the open one has some. The painting is
+    # the reward for opening it, and a greyed-out painting reads as a broken
+    # image rather than as a locked door.
+    def render_sealed_key(key)
+      tag.span(class: "#{key_classes} rail__key--sealed",
+               title: key.seal, aria: { label: "#{key.label}. #{key.seal}" }) do
+        tag.span("✧", class: "rail__glyph", aria: { hidden: true }) +
+          tag.span(key.label, class: "rail__name") +
+          tag.span(key.seal, class: "rail__seal")
       end
     end
 

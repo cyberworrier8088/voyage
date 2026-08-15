@@ -17,7 +17,12 @@ class HomeController < ApplicationController
   def show
   end
 
+  # The map, plus the three things hung on it: how much of the round is left,
+  # the one act to do next, and the board of standing acts. All three read the
+  # ledger and none of them write, so this stays a GET that can be refreshed
+  # without consequence.
   def overview
+    @locked = submissions_locked?
   end
 
   private

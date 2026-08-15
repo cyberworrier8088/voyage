@@ -12,6 +12,38 @@ module ApplicationHelper
     leaderboard: "/leaderboard.webp"
   }.freeze
 
+  # What opens each of the three side rooms, as a sentence and as the code that
+  # checks it. Written like Badges::CATALOGUE and for the same reason: the
+  # words on the seal and the condition behind it have to be next to each other
+  # or they drift.
+  #
+  # Acts, never rank. A key that opens at 200 coins is a wall with a number on
+  # it, and the number is the part nobody can plan around. "Ship something" is
+  # a thing to go and do.
+  #
+  # Two of the four are sealed on arrival, and the two that are not are the two
+  # that would be lying if they were. Submissions is where the acts that open
+  # the others actually happen, and sealing the only door out is how a rail
+  # becomes a wall. Skills is the character sheet somebody just spent a scene
+  # building, so it is already full the moment they land.
+  #
+  # A seal is a mark on a checklist and not an authorization: the routes stay
+  # open, and a participant who types /inventory gets the inventory. Progression
+  # is never allowed to gate functionality, so the sealed key is the app saying
+  # "there is nothing in here yet, and here is what puts something in it".
+  SEALS = {
+    inventory: [ "Ship something first",
+                 ->(user) { Award.exists?(user: user, kind: :shipped) } ],
+    leaderboard: [ "Get one approved",
+                   ->(user) { Award.exists?(user: user, kind: :approved) } ]
+  }.freeze
+
+  # Nil when the room is open, which is what `Key#sealed?` reads.
+  def seal_for(room)
+    words, unlocked = SEALS.fetch(room)
+    words unless unlocked.call(current_user)
+  end
+
   def rail_keys
     return [] unless signed_in?
 
@@ -19,11 +51,11 @@ module ApplicationHelper
       Key.new(label: "Submissions", glyph: "✉", art: ART[:submissions], href: projects_path,
               active: controller_name == "projects" && !admin_area?),
       Key.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
-              active: controller_name == "inventory"),
+              active: controller_name == "inventory", seal: seal_for(:inventory)),
       Key.new(label: "Skills", glyph: "✦", href: skills_path,
               active: controller_name == "skills"),
       Key.new(label: "Standings", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
-              active: controller_name == "leaderboard")
+              active: controller_name == "leaderboard", seal: seal_for(:leaderboard))
     ]
     # Below the rule: rooms you are only in because of what your account is.
     # `gated:` is what draws that line, as a rule and as a second landmark.

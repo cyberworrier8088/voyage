@@ -62,6 +62,20 @@ module ActiveSupport
 
     def create_reviewer(**attrs) = create_user(role: :reviewer, **attrs)
 
+    # Somebody far enough along that every key in the rail is a door.
+    #
+    # Two of the three side rooms are sealed until an act opens them (see
+    # `ApplicationHelper::SEALS`), so a test about where the rail *goes* has to
+    # say which side of that it is standing on. Anything asserting on a link to
+    # /inventory or /leaderboard wants this; anything asserting on the seal
+    # itself wants a plain `create_user`.
+    def create_veteran(**attrs)
+      user = create_user(**attrs)
+      Award.grant!(user: user, kind: :shipped)
+      Award.grant!(user: user, kind: :approved)
+      user
+    end
+
     # A submission in the reviewers' queue: created, then handed in the way its
     # owner would hand it in, so its paper trail starts with a real ship entry
     # rather than a status set behind the model's back.

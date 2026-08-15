@@ -19,7 +19,10 @@ class OverviewTest < ActionDispatch::IntegrationTest
   DESTINATIONS = %w[Inventory Skills Standings].freeze
 
   setup do
-    @user = create_user(name: "Cornifer")
+    # Far enough in that every key is a door. Two of the three side rooms are
+    # sealed until an act opens them, and these tests are about where the rail
+    # goes once it is open. The sealing itself is tested below.
+    @user = create_veteran(name: "Cornifer")
     sign_in_as(@user)
   end
 

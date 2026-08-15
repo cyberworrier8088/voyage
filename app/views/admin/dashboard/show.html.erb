@@ -53,6 +53,12 @@
       <%= render Ui::FieldComponent.new(form: f, name: :default_hackatime_start_on, as: :date_field,
             label: "Default start date",
             hint: "Applies to every user without their own override. Blank means all time counts.") %>
+      <%# Blank is a real state and the one the app ships in. Nothing anywhere
+          announces a deadline until somebody puts a date here. %>
+      <%= render Ui::FieldComponent.new(form: f, name: :program_ends_on, as: :date_field,
+            label: "Round closes",
+            hint: "Shown on the map as remaining time, in each participant's own timezone. " \
+                  "Blank hides it entirely, which is the state to leave it in until the date is real.") %>
       <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Save") %>
     <% end %>
 

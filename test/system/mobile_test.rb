@@ -39,6 +39,13 @@ class MobileTest < ApplicationSystemTestCase
                               description: "A pocket cartographer that redraws the map as you walk it.",
                               hackatime_names: %w[wayward-compass])
     @project.hackatime_links.first.update!(counted_seconds: 41_400, counted_at: Time.current)
+
+    # Every rail key a real link. Two of them are sealed until an act opens
+    # them, and a sealed key is a span, which is correct and is not what this
+    # file is about: these tests measure where furniture lands on a 390px
+    # screen, so they want the rail at its widest and busiest.
+    Award.grant!(user: @maker, kind: :shipped)
+    Award.grant!(user: @maker, kind: :approved)
   end
 
   test "the phone really is a phone" do
@@ -77,7 +84,10 @@ class MobileTest < ApplicationSystemTestCase
     on_phone(overview_path) do
       assert_selector ".overview h1", text: "The Marchlands"
       assert_holds_its_width "the overview"
-      assert_reachable "Your submissions"
+      # The one act the map is offering. Cornifer has a draft, so it is that
+      # draft, and the point of the assertion is that whatever it is, it is a
+      # real target a thumb can hit rather than a line of prose.
+      assert_reachable "Finish Wayward Compass"
       # As written, not as rendered: `assert_reachable` matches with XPath,
       # which reads the DOM, where the small-caps the rail is set in has not
       # happened yet.
