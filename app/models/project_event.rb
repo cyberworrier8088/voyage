@@ -24,7 +24,8 @@ class ProjectEvent < ApplicationRecord
     justified: 5,    # the internal case for a decision
     edited: 6,       # fields changed, with the diff in `details`
     deleted: 7,      # taken down by an admin, with the reason as the body
-    restored: 8      # put back
+    restored: 8,     # put back
+    devlogged: 9     # a devlog was validated, with its opening as the body
   }, validate: true
 
   # `public` is a Ruby keyword and `public?` would collide with Object#public,

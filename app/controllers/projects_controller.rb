@@ -70,6 +70,11 @@ class ProjectsController < ApplicationController
   # Pull fresh Hackatime numbers on demand. Never called during a render.
   def refresh
     result = Hackatime::Refresher.call(@project)
+    # Same trip, because it wants the same thing from the same API and this is
+    # the one moment a participant has already accepted a wait. It fills a
+    # bounded number of days per run, so the cost here does not grow with how
+    # long the program has been running.
+    Streaks::Backfill.call(current_user) if result.ok?
 
     if result.ok?
       redirect_to @project, notice: "Hackatime time refreshed."

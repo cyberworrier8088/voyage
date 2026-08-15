@@ -66,6 +66,16 @@ class Award < ApplicationRecord
   # and the second must not be silently swallowed.
   REPEATABLE = %w[granted].freeze
 
+  # Acts the participant performed themselves, which therefore mark the day as
+  # one they showed up for. Shipping from a phone must not break a run, and
+  # neither must a day spent writing rather than coding.
+  #
+  # `approved` and `revised` are absent on purpose: those land on the
+  # *reviewer's* clock, and crediting somebody a day for being reviewed would
+  # keep a streak alive on a day they did nothing. `granted` too — an admin
+  # deciding you deserved something is not you turning up.
+  QUALIFYING = %w[enlisted drafted shipped devlogged answered].freeze
+
   ABILITIES = Onboarding::ABILITY_KEYS.map(&:to_s).freeze
 
   validates :coins, numericality: { greater_than_or_equal_to: 0, only_integer: true }
@@ -101,6 +111,8 @@ class Award < ApplicationRecord
 
     return nil if once && paid?(user: user, kind: kind, source: source)
 
+    mark_the_day(user, kind)
+
     create!(
       user: user, kind: kind, source: source, actor: actor, reason: reason,
       # Only ever added. A caller may name a larger number than the table's,
@@ -114,6 +126,20 @@ class Award < ApplicationRecord
       ability_points: ability ? 1 : 0
     )
   end
+
+  # An act qualifies the day it happened on, and moves the streak with it.
+  #
+  # Recounting here rather than in a job because this is a write path — a ship,
+  # a devlog, a reply — and the rule the streak has to keep is that a *render*
+  # never computes it. It is a handful of queries against one indexed column,
+  # on a request that was already writing.
+  def self.mark_the_day(user, kind)
+    return unless QUALIFYING.include?(kind.to_s)
+
+    ActivityDay.record!(user: user, on: user.today, source: :act)
+    Streaks::Recount.call(user)
+  end
+  private_class_method :mark_the_day
 
   def self.paid?(user:, kind:, source: nil)
     where(user: user, kind: kind, source_type: source&.class&.name, source_id: source&.id).exists?

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_15_061500) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_15_070300) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -37,6 +37,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_061500) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "activity_days", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.date "on", null: false
+    t.integer "seconds", default: 0, null: false
+    t.integer "source", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id", "on"], name: "index_activity_days_on_user_id_and_on", unique: true
+    t.index ["user_id"], name: "index_activity_days_on_user_id"
   end
 
   create_table "admin_actions", force: :cascade do |t|
@@ -69,6 +80,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_061500) do
     t.index ["user_id", "created_at"], name: "index_awards_on_user_id_and_created_at"
     t.index ["user_id", "kind", "source_type", "source_id"], name: "index_awards_on_user_kind_and_source"
     t.index ["user_id"], name: "index_awards_on_user_id"
+  end
+
+  create_table "devlogs", force: :cascade do |t|
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.integer "project_id", null: false
+    t.text "review_note"
+    t.datetime "reviewed_at"
+    t.integer "reviewer_id"
+    t.integer "seconds_at", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["project_id"], name: "index_devlogs_on_project_id"
+    t.index ["reviewer_id"], name: "index_devlogs_on_reviewer_id"
+    t.index ["status", "created_at"], name: "index_devlogs_on_status_and_created_at"
+    t.index ["user_id", "created_at"], name: "index_devlogs_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_devlogs_on_user_id"
   end
 
   create_table "hackatime_links", force: :cascade do |t|
@@ -115,10 +144,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_061500) do
   create_table "settings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.date "default_hackatime_start_on"
+    t.integer "devlog_interval_seconds", default: 25200, null: false
     t.string "locked_message"
     t.text "patch_notes"
     t.datetime "patch_notes_published_at"
+    t.date "program_ends_on"
     t.integer "singleton", default: 0, null: false
+    t.integer "streak_threshold_seconds", default: 900, null: false
     t.boolean "submissions_locked", default: false, null: false
     t.datetime "updated_at", null: false
     t.index ["singleton"], name: "index_settings_on_singleton", unique: true
@@ -138,6 +170,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_061500) do
     t.string "hackatime_username"
     t.string "hca_id", null: false
     t.string "kin"
+    t.integer "longest_streak_days", default: 0, null: false
     t.integer "might"
     t.string "name"
     t.integer "onboarding_step", default: 0, null: false
@@ -145,6 +178,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_061500) do
     t.integer "role", default: 0, null: false
     t.string "slack_id"
     t.integer "spirit"
+    t.datetime "streak_computed_at"
+    t.integer "streak_days", default: 0, null: false
+    t.integer "streak_freezes", default: 0, null: false
+    t.string "time_zone"
     t.datetime "updated_at", null: false
     t.string "verification_status"
     t.integer "wits"
@@ -158,9 +195,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_061500) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "activity_days", "users"
   add_foreign_key "admin_actions", "users", column: "actor_id"
   add_foreign_key "awards", "users"
   add_foreign_key "awards", "users", column: "actor_id"
+  add_foreign_key "devlogs", "projects"
+  add_foreign_key "devlogs", "users"
+  add_foreign_key "devlogs", "users", column: "reviewer_id"
   add_foreign_key "hackatime_links", "projects"
   add_foreign_key "project_events", "projects"
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify

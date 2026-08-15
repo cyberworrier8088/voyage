@@ -17,6 +17,11 @@ class User < ApplicationRecord
   # Two sides of the audit trail: what was done *to* this account, and what
   # this account did to others. Both restricted for the same reason as the
   # ledger — a trail a cascade can erase is not a trail.
+  has_many :devlogs, dependent: :restrict_with_error
+  # The only association here that is genuinely disposable: a day row is a
+  # cache of what Hackatime already knows, rebuildable from the API and the
+  # ledger, and it holds nothing nobody could recover.
+  has_many :activity_days, -> { order(:on) }, dependent: :destroy, inverse_of: :user
   has_many :admin_actions, as: :target, dependent: :restrict_with_error
   has_many :authored_admin_actions, class_name: "AdminAction", foreign_key: :actor_id,
            dependent: :restrict_with_error, inverse_of: :actor
@@ -184,6 +189,27 @@ class User < ApplicationRecord
       public_send(key).to_i + earned[key.to_s].to_i
     end
   end
+
+  # --- Days and streaks --------------------------------------------------
+
+  # Their zone, not the server's. Nullable until something tells us — the
+  # browser can, and Slack's `users.info` carries a `tz` — and UTC is a guess
+  # in the meantime, so nothing should announce a boundary as though it were
+  # certain.
+  def time_zone_or_default = time_zone.presence || "UTC"
+
+  # What day it is where they are. A UTC day boundary breaks a streak at 3am
+  # for half the world.
+  def today = Time.current.in_time_zone(time_zone_or_default).to_date
+
+  # Tracked seconds across every submission they have. `where(project:
+  # projects)` and not a join, so Project's default scope is applied once and
+  # visibly: time on a submission that was taken down does not count.
+  def counted_seconds = HackatimeLink.where(project: projects).sum(:counted_seconds)
+
+  def counted_hours = (counted_seconds / 3600.0).round(1)
+
+  def streak? = streak_days.positive?
 
   # --- Hackatime ---------------------------------------------------------
 
