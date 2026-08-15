@@ -17,6 +17,21 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # The gap between finishing the way in and AssignUsernameJob landing a name.
+  # A link to the map would have been a click that visibly does nothing.
+  test "the corner pill is not a link while there is no name to link to" do
+    unnamed = create_user(username: nil, character_name: "Cornifer")
+    sign_in_as(unnamed)
+
+    get overview_path
+
+    assert_select ".account a", count: 0
+    assert_select "span.account__pill--waiting" do
+      assert_select ".account__name", text: unnamed.display_name
+      assert_select "img.account__portrait"
+    end
+  end
+
   test "the form is on the page it changes, and nobody else sees it" do
     get profile_path("bramric")
 

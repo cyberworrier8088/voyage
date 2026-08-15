@@ -1500,6 +1500,14 @@
     color: var(--color-brass-400);
   }
 
+  /* The few seconds between finishing the way in and AssignUsernameJob landing
+     a name. Dimmed so the pill does not invite the click it cannot answer, and
+     `cursor: default` so the pointer says the same thing before the click. */
+  .account__pill--waiting {
+    opacity: 0.7;
+    cursor: default;
+  }
+
   /* The same portrait the profile page and the share card draw, at the size a
      pill can carry. Fixed with `flex-shrink: 0`, because the name beside it is
      user-supplied and would otherwise squeeze the face into an oval. */

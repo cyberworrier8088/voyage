@@ -53,11 +53,21 @@ module Ui
     # somewhere, and the map is the only page every account can load.
     def named? = current_user.username.present?
 
-    def account_href = named? ? helpers.profile_path(current_user.username) : helpers.overview_path
+    def account_href = helpers.profile_path(current_user.username)
 
     def account_label = named? ? "@#{current_user.username}" : current_user.display_name
 
-    def account_aria = named? ? "Your page, @#{current_user.username}" : "Your account"
+    def account_aria
+      named? ? "Your page, @#{current_user.username}" : "Signed in as #{current_user.display_name}"
+    end
+
+    # The inside of the pill, spelled once because it is the same whether the
+    # pill is a link or the span that stands in for one before a name lands.
+    def account_face
+      image_tag(current_user.portrait_url, class: "account__portrait", alt: "",
+                aria: { hidden: true }) +
+        tag.span(account_label, class: "account__name")
+    end
 
     # Asked at render time rather than at boot, so it cannot be baked into a
     # cached component.

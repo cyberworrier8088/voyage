@@ -141,11 +141,20 @@
       on that page now, where you can see what they change. %>
   <% if current_user %>
     <div class="account">
-      <%= link_to account_href, class: "account__pill plate key-lift",
-            aria: { label: account_aria } do %>
-        <%= image_tag current_user.portrait_url, class: "account__portrait", alt: "",
-              aria: { hidden: true } %>
-        <span class="account__name"><%= account_label %></span>
+      <%# A link only when there is a page to link to. Without a username the
+          pill used to point at the map, which from the map is a click that
+          does nothing, and a control that answers a click with nothing reads
+          as broken rather than as not-yet. %>
+      <% if named? %>
+        <%= link_to account_href, class: "account__pill plate key-lift",
+              aria: { label: account_aria } do %>
+          <%= account_face %>
+        <% end %>
+      <% else %>
+        <span class="account__pill account__pill--waiting plate"
+              title="Your page is being set up." aria-label="<%= account_aria %>">
+          <%= account_face %>
+        </span>
       <% end %>
     </div>
   <% end %>
