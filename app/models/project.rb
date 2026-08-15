@@ -82,6 +82,7 @@ class Project < ApplicationRecord
   before_save { @screenshot_replaced = persisted? && attachment_changes.key?("screenshot") }
 
   after_update :record_edit
+  after_create :award_first_draft
 
   # --- Handing it in -----------------------------------------------------
 
@@ -100,6 +101,11 @@ class Project < ApplicationRecord
       kind = shipped_before? ? :reshipped : :shipped
       update!(status: :submitted, shipped_at: Time.current)
       events.create!(actor: actor, kind: kind, visibility: :shared)
+      # Paid to the owner and not to `actor`: an admin shipping on somebody's
+      # behalf is still the owner's submission. Once per project, so a reship
+      # after a rejection does not pay again — the coming back is what `revised`
+      # already paid for, at the moment it was hardest to keep going.
+      Award.grant!(user: user, kind: :shipped, source: self)
     end
   end
 
@@ -123,8 +129,18 @@ class Project < ApplicationRecord
   end
 
   def comment!(actor:, body:, internal:)
-    events.create!(actor: actor, kind: :commented, body: body,
-                   visibility: internal ? :internal : :shared)
+    event = events.create!(actor: actor, kind: :commented, body: body,
+                           visibility: internal ? :internal : :shared)
+
+    # Answering the person reviewing your work is worth something, once per
+    # submission. Once and not per-comment on purpose: a per-comment award pays
+    # for typing, and the thing worth encouraging is replying at all rather than
+    # letting a rejection sit.
+    if actor == user && !internal
+      Award.grant!(user: user, kind: :answered, source: self)
+    end
+
+    event
   end
 
   # What the participant is allowed to read: their own submission's public
@@ -207,6 +223,14 @@ class Project < ApplicationRecord
       # to decide at render time which half of a row a reader may see.
       events.create!(actor: reviewer, kind: :justified, body: justification,
                      visibility: :internal) if justification.present?
+
+      # Both verdicts pay. `approved` is the big one, but `revised` exists so
+      # that the page carrying the bad news also carries something earned: a
+      # rejection is the moment a participant is most likely to leave, and
+      # "nothing you did counted" is not true and must not be what the screen
+      # says. Once per project either way.
+      Award.grant!(user: user, kind: verdict == :approved ? :approved : :revised,
+                   source: self, actor: reviewer)
     end
   end
 
@@ -227,6 +251,14 @@ class Project < ApplicationRecord
 
     events.create!(actor: Current.actor, kind: :edited, visibility: :internal,
                    details: diff)
+  end
+
+  # Starting something is worth standing, once, ever. `source: nil` is what
+  # makes it once: the idempotence check matches on user and kind alone, so the
+  # second project finds it already paid. Deliberately not once per project —
+  # paying to press New would make the number measure clicks.
+  def award_first_draft
+    Award.grant!(user: user, kind: :drafted)
   end
 
   # The trail is a summary, not a second copy of a 5,000-character field.

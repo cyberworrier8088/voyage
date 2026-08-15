@@ -51,6 +51,45 @@ module Keep
   # every `<img>` still has to carry.
   def self.hero_url = "/hero-#{HERO_WIDTH}.webp"
 
+  # What a participant is called as they go, and the coins that get them there.
+  #
+  # Six common words in an order nobody has to be told. That is the whole
+  # requirement and it is a hard one: many participants read English as a
+  # second or third language, and a rank whose *position* you cannot guess
+  # carries no information at all — which makes an obscure rank name a worse
+  # failure here than anywhere else in the app, because the order is the only
+  # thing a rank is for.
+  #
+  # An earlier draft ran Stranger, Retainer, Armiger, Marcher, Warden, Marshal.
+  # Every one of the middle four fails that test. These do not.
+  #
+  # Thresholds are in coins and are deliberately not evenly spaced: the first
+  # three are close together so the way in has three real moments in it, and
+  # the last two are far apart because they are meant to take a season.
+  RANKS = [
+    [ 0, "Stranger" ],
+    [ 30, "Squire" ],
+    [ 90, "Knight" ],
+    [ 200, "Captain" ],
+    [ 450, "Champion" ],
+    [ 900, "Legend" ]
+  ].freeze
+
+  # The highest rank whose threshold has been met. Never an index into RANKS
+  # from a stored column: the rank is derived from the ledger every time, so
+  # there is no second copy of it to fall out of step.
+  def self.rank_for(coins)
+    RANKS.reverse_each { |threshold, name| return name if coins >= threshold }
+    RANKS.first.last
+  end
+
+  # The next rung and what it costs, or nil at the top. Nil is a real state the
+  # UI has to draw — "nothing further to earn" is not the same as zero to go,
+  # and a progress bar sitting at 100% forever says the wrong thing.
+  def self.next_rank_for(coins)
+    RANKS.find { |threshold, _| coins < threshold }
+  end
+
   # The front gate is a game's main menu: a wordmark and one control, no sales
   # copy, so the three steps live behind its ? key rather than on the page.
   STEPS = [

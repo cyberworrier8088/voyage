@@ -11,6 +11,15 @@ class User < ApplicationRecord
   # what keeps that true if something ever tries.
   has_many :projects, dependent: :restrict_with_error
   has_many :hackatime_links, through: :projects
+  # Same reasoning as projects: a ledger that a cascade could erase is not a
+  # ledger.
+  has_many :awards, dependent: :restrict_with_error
+  # Two sides of the audit trail: what was done *to* this account, and what
+  # this account did to others. Both restricted for the same reason as the
+  # ledger — a trail a cascade can erase is not a trail.
+  has_many :admin_actions, as: :target, dependent: :restrict_with_error
+  has_many :authored_admin_actions, class_name: "AdminAction", foreign_key: :actor_id,
+           dependent: :restrict_with_error, inverse_of: :actor
 
   encrypts :hackatime_access_token
   encrypts :hackatime_refresh_token
@@ -52,6 +61,8 @@ class User < ApplicationRecord
   end
 
   validate :abilities_spend_the_whole_pool, on: :abilities_step
+
+  after_update :record_admin_edit
 
   # Everything Hack Club Auth tells us that we care about, in one place, so
   # the callback and the tests agree on the mapping.
@@ -139,6 +150,39 @@ class User < ApplicationRecord
 
     index = Onboarding::STEPS.index(onboarding_step)
     update_column(:onboarding_step, self.class.onboarding_steps[Onboarding::STEPS[index + 1] || "done"])
+
+    # The first advance lands in the first session, before anything has been
+    # built or judged: finishing the way in is itself the first act, so the
+    # sheet a newcomer lands on has a number on it that they put there.
+    Award.grant!(user: self, kind: :enlisted) if onboarded?
+  end
+
+  # --- Standing ----------------------------------------------------------
+  #
+  # Every one of these is derived from the ledger on the spot rather than kept
+  # in a column. Two sources of truth for a number somebody cares about is how
+  # a display drifts from an audit trail, and these are cheap: an integer sum
+  # over one indexed column.
+
+  def coins = Award.coins_for(self)
+
+  def rank = Keep.rank_for(coins)
+
+  # `[threshold, name]`, or nil at the top of the track. Nil is a real state to
+  # draw and not an edge case: "nothing further to earn" is a different thing
+  # to say than "0 to go".
+  def next_rank = Keep.next_rank_for(coins)
+
+  # What the four abilities are *now*: what was chosen at the character sheet,
+  # plus everything earned since. The point-buy numbers are the starting
+  # position, not the whole story, and until the ledger existed they were the
+  # whole story and never moved again.
+  def ability_scores
+    earned = Award.ability_points_for(self)
+
+    Onboarding::ABILITY_KEYS.index_with do |key|
+      public_send(key).to_i + earned[key.to_s].to_i
+    end
   end
 
   # --- Hackatime ---------------------------------------------------------
@@ -174,6 +218,23 @@ class User < ApplicationRecord
   end
 
   private
+
+  # An admin editing somebody else's account. Not a self-edit: the same form is
+  # how an admin fixes their own row, and "you changed your own start date" is
+  # noise in a log that exists to answer "who did this to me".
+  #
+  # In the model and not the controller, so a console session or a future
+  # endpoint is trailed too — the same reasoning as Project#record_edit, and the
+  # same `from`/`to` shape so one reader renders both.
+  def record_admin_edit
+    actor = Current.actor
+    return if actor.blank? || actor == self
+
+    changes = AdminAction.diff(self, AdminAction::USER_FIELDS)
+    return if changes.empty?
+
+    AdminAction.record(actor: actor, target: self, action: "user.updated", changes: changes)
+  end
 
   # One pool, spent to the last point. The counter beside the form does this
   # live, but the browser can be told anything.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_15_053511) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_15_061500) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -37,6 +37,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_053511) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "admin_actions", force: :cascade do |t|
+    t.string "action", null: false
+    t.integer "actor_id", null: false
+    t.datetime "created_at", null: false
+    t.json "details"
+    t.integer "target_id", null: false
+    t.string "target_type", null: false
+    t.index ["actor_id", "created_at"], name: "index_admin_actions_on_actor_id_and_created_at"
+    t.index ["actor_id"], name: "index_admin_actions_on_actor_id"
+    t.index ["target_type", "target_id", "created_at"], name: "index_admin_actions_on_target_and_time"
+    t.index ["target_type", "target_id"], name: "index_admin_actions_on_target"
+  end
+
+  create_table "awards", force: :cascade do |t|
+    t.string "ability"
+    t.integer "ability_points", default: 0, null: false
+    t.integer "actor_id"
+    t.integer "coins", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.integer "kind", null: false
+    t.text "reason"
+    t.integer "source_id"
+    t.string "source_type"
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["actor_id"], name: "index_awards_on_actor_id"
+    t.index ["source_type", "source_id"], name: "index_awards_on_source"
+    t.index ["user_id", "created_at"], name: "index_awards_on_user_id_and_created_at"
+    t.index ["user_id", "kind", "source_type", "source_id"], name: "index_awards_on_user_kind_and_source"
+    t.index ["user_id"], name: "index_awards_on_user_id"
   end
 
   create_table "hackatime_links", force: :cascade do |t|
@@ -126,6 +158,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_053511) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "admin_actions", "users", column: "actor_id"
+  add_foreign_key "awards", "users"
+  add_foreign_key "awards", "users", column: "actor_id"
   add_foreign_key "hackatime_links", "projects"
   add_foreign_key "project_events", "projects"
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
