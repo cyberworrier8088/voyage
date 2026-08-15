@@ -1,20 +1,26 @@
 <%= tag.div(**wrapper_attrs) do %>
   <div class="flex items-baseline justify-between gap-3">
-    <h3 class="font-display text-lg leading-tight text-parchment-100"><%= name %></h3>
-    <p class="tally font-display text-2xl leading-none text-verdant-300"><%= score %></p>
+    <h3 class="font-display leading-tight text-parchment-100 <%= compact? ? "text-sm" : "text-lg" %>">
+      <%= name %>
+    </h3>
+    <p class="tally font-display leading-none text-verdant-300 <%= compact? ? "text-lg" : "text-2xl" %>">
+      <%= score %>
+    </p>
   </div>
 
   <%= render Ui::MeterComponent.new(value: score, max: ceiling, tone: AbilityCardComponent::TONE,
-        label: name, class: "mt-2.5") %>
+        label: name, class: compact? ? "mt-1.5" : "mt-2.5") %>
 
-  <p class="mt-2.5 text-sm text-parchment-500"><%= description %></p>
+  <% unless compact? %>
+    <p class="mt-2.5 text-sm text-parchment-500"><%= description %></p>
 
-  <%# What moved it. Silent when nothing has: "+0 earned" is a worse sentence
-      than no sentence, and the meter already says where the score is. %>
-  <% if earned.positive? %>
-    <p class="mt-2 text-xs text-parchment-500">
-      <span class="text-verdant-300">+<%= earned %></span>
-      from what you have done, on top of the <%= base %> you started with.
-    </p>
+    <%# What moved it. Silent when nothing has: "+0 earned" is a worse sentence
+        than no sentence, and the meter already says where the score is. %>
+    <% if earned.positive? %>
+      <p class="mt-2 text-xs text-parchment-500">
+        <span class="text-verdant-300">+<%= earned %></span>
+        from what you have done, on top of the <%= base %> you started with.
+      </p>
+    <% end %>
   <% end %>
 <% end %>

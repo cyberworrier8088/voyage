@@ -50,17 +50,24 @@
         </div>
       </dl>
     </div>
-  <% end %>
 
-  <div class="grid gap-3 sm:grid-cols-2">
-    <% Onboarding::ABILITIES.each do |key, name, description| %>
-      <%= render AbilityCardComponent.new(
-            key: key, name: name, description: description,
-            base: @user.public_send(key).to_i,
-            earned: @scores[key].to_i - @user.public_send(key).to_i,
-            ceiling: @ceiling) %>
-    <% end %>
-  </div>
+    <%# The four abilities, in the panel that already holds the portrait and
+        the standing rather than in four plates under it. On somebody else's
+        page these are one more column of the same reading, so a plate each
+        gave four boxes as tall as the panel above them to carry four numbers.
+        Compact drops the description and the chosen-against-earned split,
+        which are notes to the person the sheet belongs to. Their own sheet at
+        /skills still draws all of it. %>
+    <div class="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-night-400/40 pt-4 sm:grid-cols-4">
+      <% Onboarding::ABILITIES.each do |key, name, description| %>
+        <%= render AbilityCardComponent.new(
+              key: key, name: name, description: description,
+              base: @user.public_send(key).to_i,
+              earned: @scores[key].to_i - @user.public_send(key).to_i,
+              ceiling: @ceiling, compact: true) %>
+      <% end %>
+    </div>
+  <% end %>
 
   <%# Only what is pinned. The full grid says what is *missing* as much as what
       is held, which is a checklist for the person it belongs to and nobody
