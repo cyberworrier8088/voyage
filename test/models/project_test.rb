@@ -14,8 +14,8 @@ class ProjectTest < ActiveSupport::TestCase
   end
 
   # This used to assert the opposite: that destroying a user took their
-  # submissions with them. It is the one path that could erase a submission —
-  # and every trail entry and award hanging off it — without anybody having
+  # submissions with them. It is the one path that could erase a submission,
+  # and every trail entry and award hanging off it, without anybody having
   # decided to erase anything, so it is now refused. Nothing in the app deletes
   # a user; this is what keeps that true if something later tries.
   test "a user with submissions cannot be destroyed" do

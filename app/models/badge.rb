@@ -4,7 +4,7 @@
 # this is the row that says they have it.
 class Badge < ApplicationRecord
   # How many a participant may put on display. Two or three, and the choice is
-  # half the fun — a grid where everything is pinned is a grid where nothing is
+  # half the fun. A grid where everything is pinned is a grid where nothing is
   # chosen.
   PIN_LIMIT = 3
 

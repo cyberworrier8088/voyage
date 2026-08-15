@@ -6,8 +6,8 @@ module Reviews
   # "Roughly when" is the thing somebody waiting on a verdict most wants to
   # know, and it is also the easiest thing on the whole site to lie about.
   # There is no service-level promise anywhere in this program and nothing here
-  # invents one: this measures what has already happened — the gap between
-  # shipping and a verdict, across the last few decided submissions — and
+  # invents one: this measures what has already happened (the gap between
+  # shipping and a verdict, across the last few decided submissions) and
   # refuses to answer at all until enough of them exist for a median to mean
   # anything. An unknown pace renders as nothing, not as a guess.
   #

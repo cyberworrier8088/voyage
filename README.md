@@ -13,9 +13,9 @@ bin/dev                   # http://localhost:3000
 | Variable | Where it comes from |
 |---|---|
 | `HACKCLUB_CLIENT_ID` / `_SECRET` | <https://auth.hackclub.com/developer_apps>, redirect URI `{APP_URL}/auth/hack_club/callback` |
-| `HACKATIME_CLIENT_ID` / `_SECRET` | <https://hackatime.hackclub.com/oauth/applications>. Mark it **confidential**; redirect URI `{APP_URL}/auth/hackatime/callback` |
+| `HACKATIME_CLIENT_ID` / `_SECRET` | <https://hackatime.hackclub.com/oauth/applications>. Mark it confidential; redirect URI `{APP_URL}/auth/hackatime/callback` |
 | `HACKCLUB_AUTH_URL` | Defaults to the staging instance outside production. Set to `https://auth.hackclub.com` for the real thing. |
-| `BOOTSTRAP_ADMIN_EMAILS` | Comma-separated. These become super admins on first sign-in — *if* the provider sends an email claim, which for this app it may not. |
+| `BOOTSTRAP_ADMIN_EMAILS` | Comma-separated. These become super admins on first sign-in, *if* the provider sends an email claim, which for this app it may not. |
 | `BOOTSTRAP_ADMIN_HCA_IDS` | Same, matched on the `sub` claim (`ident!abc123`), which always arrives. Prefer this. |
 
 `.env` is gitignored. Active Record encryption keys live in Rails encrypted
@@ -49,7 +49,7 @@ bin/rails runner 'puts User.pluck(:hca_id, :name, :email)'
 ```
 
 Put your `hca_id` (it looks like `ident!abc123`) in `BOOTSTRAP_ADMIN_HCA_IDS`,
-restart, and sign in again — the promotion happens on account *creation*, so it
+restart, and sign in again. The promotion happens on account *creation*, so it
 needs a second pass. Or skip the round trip entirely:
 
 ```bash
@@ -82,7 +82,7 @@ Setting  (singleton: submission lock, program-wide start date, patch notes)
   are refused as of 12 Aug 2026, whatever the docs and the discovery document
   say, and `name` is registered but has no OIDC claim bound to it, so asking
   buys a line on the consent screen and nothing else.
-  **Do not add a scope to make a missing field appear** — read RESEARCH.md §2,
+  Do not add a scope to make a missing field appear. Read RESEARCH.md §2,
   which has the one-liner that measures what the app is actually allowed. Claims
   that do not arrive leave their columns null and nothing breaks.
 - **Hackatime** is a separate, optional OAuth handshake layered on an existing
@@ -106,21 +106,21 @@ Three gated steps between a first sign-in and the rest of the app, held by
 `require_onboarding!` in `ApplicationController` and a single integer column on
 the user. There is no wizard object and no state machine gem.
 
-It is **played**, not filled in, and none of it is written in Ruby. Each step is
-a visual-novel scene:
-`Ui::SceneComponent` draws a backdrop over the whole window, stands Aldren —
-whose letter is the premise of the whole app, on the front gate — in front of
-it, and puts one line of his dialogue at a time in a text box pinned across the
-bottom. You click the box to advance; when he has asked his question, a panel
-opens over the scene with the form in it. A beat can name a backdrop, and the
-stage moves rooms as the scene reaches it, which is how the last step walks from
-the workbench to the tally of hours to the hall without three pages.
+It is played rather than filled in, and none of it is written in Ruby. Each step
+is a visual-novel scene. `Ui::SceneComponent` draws a backdrop over the whole
+window, stands Aldren (whose letter is the premise of the whole app, on the
+front gate) in front of it, and puts one line of his dialogue at a time in a
+text box pinned across the bottom. You click the box to advance; when he has
+asked his question, a panel opens over the scene with the form in it. A beat can
+name a backdrop, and the stage moves rooms as the scene reaches it, which is how
+the last step walks from the workbench to the tally of hours to the hall without
+three pages.
 
 Where a scene has answers to pick from, the question hands the floor over: the
 options stack vertically, arrow keys move between them (a roving tabindex, so
 the menu is one tab stop rather than four), and picking one writes your line
 into the box and his reply behind it. The character step is the one that has
-them — the three real answers each set the calling they imply, which you can
+them. The three real answers each set the calling they imply, which you can
 still change in the panel afterwards, and the fourth is a joke he has an answer
 for.
 
@@ -147,36 +147,36 @@ scenes:
 `Dialogue.scenario("onboarding")` reads it; `stage.play script.scene("character")`
 pours it onto the stage. `{{ placeholders }}` are filled in from bindings the
 view passes and escaped on the way, while the file's own markup renders as
-written — it is source, not user input. `starring(you: {...})` recasts a copy
-for the person reading, which is how a script written once gets played by
-whoever turned up.
+written, because it is source rather than user input. `starring(you: {...})`
+recasts a copy for the person reading, which is how a script written once gets
+played by whoever turned up.
 
-A **new scenario is a new file** in `config/scenes` and no Ruby at all: the
+A new scenario is a new file in `config/scenes` and no Ruby at all: the
 scene component, the Stimulus controller and the CSS are already general. What
-stays in Ruby is deciding — which recap applies, which of the three appraisals
-he gives — because those have rules behind them; the sentences themselves live
+stays in Ruby is deciding which recap applies and which of the three appraisals
+he gives, because those have rules behind them; the sentences themselves live
 in the file under `beats` and `fragments`. `Dialogue.paths` is an array, so the
 test suite adds `test/fixtures/scenes` and plays a scenario the app has never
 heard of.
 
 Whichever of the two is talking is lit and the other dims back into the room.
 Before the character step is done there is no name and no face, so the nameplate
-says "You" over an empty portrait and gains both the moment you choose them —
+says "You" over an empty portrait and gains both the moment you choose them,
 which is exactly what he is asking about. Each answered step comes back as an
 opening beat of the next one, in whichever voice owns it
 (`OnboardingHelper#answer_line`): who you are is yours to say, and what he made
-of it is his. He appraises the point-buy by its shape and never by its numbers —
+of it is his. He appraises the point-buy by its shape and never by its numbers.
 `Onboarding.ability_shape` returns the one or two abilities out in front, or
-`:generalist` when nothing really leads — because a list of four numbers you
-just typed in is a receipt, not a reply.
+`:generalist` when nothing really leads, because a list of four numbers you
+just typed in is a receipt rather than a reply.
 
 `scene_controller.js` is an enhancement, not the page. The server renders every
 line at once, each labelled with who said it, and the panel open underneath;
 `connect()` adds `scene--js`, which is what folds that down to one line and a
 click. With the controller dead the whole scene is a single read, and the form
-still works. Coming back to a step you have already answered — a failed submit,
-a roll of the dice, a back button — opens the panel straight away rather than
-replaying four lines you have read.
+still works. Coming back to a step you have already answered, after a failed
+submit or a roll of the dice or a back button, opens the panel straight away
+rather than replaying four lines you have read.
 
 1. **Who you are.** Name, kin, calling, portrait.
 2. **What you are good at.** `Onboarding::ABILITY_POOL` points spent across four
@@ -186,7 +186,7 @@ replaying four lines you have read.
    browser can be told anything.
 3. **The quest.** Aldren explains what a project is, why the hours have to be
    visible, and what it pays, walking the scene through three backdrops as he
-   goes, and then asks for it — "the work" (`projects/_work_fields`, the same
+   goes, and then asks for it: "the work" (`projects/_work_fields`, the same
    partial the submission form renders in its own panel), answered in the
    scene's panel rather than on another page. It saves a real draft in the
    `:the_work` validation context, which is the one place a project may exist
@@ -200,7 +200,7 @@ pass. The last step has nothing to roll and says so.
 
 All the art is placeholder and admits it: flat SVGs in `public/portraits/` and
 `public/backgrounds/`, labelled as placeholders in the drawing itself. The two
-that stand in the scene — the unknown portrait and Aldren's — are drawn in the
+that stand in the scene, the unknown portrait and Aldren's, are drawn in the
 same hand, a square bust in a thin frame, so an unreplaced one is obvious.
 Replacing one is replacing a file, and the scene file is where the paths are
 written.
@@ -208,7 +208,7 @@ written.
 ### The counting window
 
 Only Hackatime time logged on or after a start date counts. That date is
-**admin-controlled**:
+admin-controlled:
 
 1. `Setting#default_hackatime_start_on`: the program-wide default.
 2. `User#hackatime_start_on`: a per-user override, editable on the user's
@@ -226,7 +226,7 @@ Participants cannot set it. `User#counting_start_on` resolves the two.
 
 `Setting#submissions_locked` blocks participants from creating, editing or
 withdrawing submissions. It is enforced in `Project#submissions_must_be_unlocked`
-(**a model validation, not a controller check**), so console work and any
+(a model validation, not a controller check), so console work and any
 future API endpoint are covered too. Admins bypass it explicitly via
 `bypass_submission_lock`, which is single-use and clears after the save it was
 set for.
@@ -239,7 +239,7 @@ every one after a rejection, so a rejection is not a terminal state: it is the
 work back in its owner's hands with the reason attached.
 
 Everything that happens to a submission is a row in `project_events`, and the
-trail is the feature, not a log:
+trail is the feature rather than a log:
 
 | `kind` | Written by | Visible to |
 |---|---|---|
@@ -259,8 +259,8 @@ Four things are worth knowing about it:
 - **Visibility is chosen by picking a collection, never by hiding a row.**
   `Project#shared_events` is what the participant's page renders and
   `Project#events` is what the reviewers' page renders; `TimelineComponent`
-  has no idea who is reading. An approval therefore writes **two** rows — the
-  public verdict and the internal justification — rather than one row with two
+  has no idea who is reading. An approval therefore writes **two** rows, the
+  public verdict and the internal justification, rather than one row with two
   bodies, so no renderer ever has to decide which half of a row is safe.
 - **An edit is attributed or it is not recorded.** `record_edit` reads
   `Current.actor` (set per-request in `ApplicationController`) and writes
@@ -281,8 +281,8 @@ field that is missing with the half-written text still in the box, which is
 what a form object is for. `approve!`/`reject!` are the mechanism and assume
 they have been given what they need.
 
-Reviewing is deliberately exempt from the submission lock — `decide!` sets
-`bypass_submission_lock`, `ship!` does not — because reviewing is exactly what
+Reviewing is deliberately exempt from the submission lock. `decide!` sets
+`bypass_submission_lock` and `ship!` does not, because reviewing is exactly what
 happens after a round closes.
 
 ### Patch notes
@@ -298,19 +298,19 @@ remembers what it has read in `localStorage`; nothing is stored server-side.
 
 ## The front gate
 
-The home page is a game's main menu, not a landing page: one screen, the
+The home page is a game's main menu rather than a landing page: one screen, the
 wordmark, one control.
 
 Two screens, an address each: the gate is `/`, [the overview](#the-overview) is
-`/home`. A session does not get bounced off the gate — the fire and the lord's
+`/home`. A session does not get bounced off the gate. The fire and the lord's
 letter are the pitch, and somebody already signed in is allowed to come back and
 look at them, the way a main menu is still there after you have a save file.
 What a session changes is the one control: the email question becomes a door
 onto `/home`, because there is nothing left to ask.
 
 Signing in goes straight to `/home` rather than through the gate, though. That
-is the fallback destination only — a visitor bounced off a deep link still lands
-where they were headed.
+is the fallback destination only, so a visitor bounced off a deep link still
+lands where they were headed.
 
 They shared `/` at first, one action rendering whichever screen `signed_in?`
 said to. That worked, but the app's home screen had no address of its own: it
@@ -398,12 +398,12 @@ centred at 45%, which sat behind the wordmark instead: it dimmed the one part of
 the painting worth looking at and did nothing for the fire.
 
 The fire burns against `public/hero.jpg`, the Voyage key art, rather than flat
-black. `.hearth__dim` sits between them, and it is a **ramp, not a wash**: fully
-transparent across the sky, coming on only around the height the flames reach,
-and near-opaque by the base. A flat 60% wash over the whole section was the
-first attempt and it is a blunt instrument; the fire only needs darkness where
-the fire is, and holding the entire painting down to buy that throws away the
-top two-thirds of the artwork for nothing.
+black. `.hearth__dim` sits between them, and it is a ramp rather than a wash:
+fully transparent across the sky, coming on only around the height the flames
+reach, and near-opaque by the base. A flat 60% wash over the whole section was
+the first attempt and it is a blunt instrument; the fire only needs darkness
+where the fire is, and holding the entire painting down to buy that throws away
+the top two-thirds of the artwork for nothing.
 
 Its stops are in `vh`, not percentages, for the same reason the glow's are: the
 section is `116dvh`, so a percentage is measured against a bottom edge 16vh
@@ -416,7 +416,7 @@ Two things to know before swapping the art:
   which sit across the middle behind the logo. To crop past them instead, scale
   `.hearth__scene img` up with `transform-origin: 50% 100%` so the zoom stays
   anchored to the bottom edge.
-- It lives in `public/`, so it is served as `/hero.jpg` with **no digest**, so a
+- It lives in `public/`, so it is served as `/hero.jpg` with no digest, so a
   replacement of the same name will be cached by browsers that already have it.
   Moving it into `app/assets/images` would buy fingerprinting.
 
@@ -456,12 +456,12 @@ viewport is, so keep the interesting parts away from the edges.
 
 One column of glyph keys floating down the left edge of every page you can
 navigate from, rendered from the layout by `Ui::RailComponent`. It answers one
-question — **where can I go** — and nothing else: what the app has to say about
+question, "where can I go", and nothing else: what the app has to say about
 itself is in [the corner](#the-corners), and who you are is in the opposite one.
 
-It replaced the **signpost**, an 18rem sidebar of timber plates. That was a real
+It replaced the signpost, an 18rem sidebar of timber plates. That was a real
 column in the layout, which meant that below `64rem` it had to become an
-off-canvas drawer behind a ☰ — a `<details open>`, a scrim, a controller, an
+off-canvas drawer behind a ☰: a `<details open>`, a scrim, a controller, an
 `inert` seal over the rest of the body, a `turbo:before-cache` handler to stop
 the back button restoring an open drawer, and one breakpoint spelled once in the
 stylesheet and again in JavaScript. A column narrow enough to float never needed
@@ -469,7 +469,7 @@ to get out of the way, so none of that survives; `signpost_controller.js` is
 gone entirely.
 
 - **No breakpoint changes the shape of anything.** The rail on a phone is the
-  rail on a desk with smaller captions — `--rail-key`, `--rail-name` and
+  rail on a desk with smaller captions. `--rail-key`, `--rail-name` and
   `--rail-float` are the only things that move, and `--rail-lane` is derived
   from the last two rather than typed, so retuning either cannot leave the
   page's gutter behind. A system test on a 390px screen asserts every
@@ -479,8 +479,8 @@ gone entirely.
   just the key plus twice it.
 - **The body reserves the lane, and only when there is a rail to reserve it
   for.** `body:has(.rail) { padding-left: var(--rail-lane) }`, so a full-bleed
-  page cannot forget to leave room and end up with its heading under the keys —
-  and the front gate, which has no destinations and so draws no rail, does not
+  page cannot forget to leave room and end up with its heading under the keys.
+  The front gate, which has no destinations and so draws no rail, does not
   get an empty 5rem strip down one side of a screen meant to run edge to edge.
   `:has` is load-bearing here rather than a flourish, and safe to lean on:
   `allow_browser versions: :modern` already refuses every browser without it. A
@@ -493,11 +493,11 @@ gone entirely.
   tooltip and not a label that slides out beside it: a caption that only appears
   under a pointer is information a touch screen never gets. It is also the key's
   accessible name, so what a screen reader announces is the string everyone else
-  is reading — which is why no key in the rail carries an `aria-label`, and why
+  is reading. That is why no key in the rail carries an `aria-label`, and why
   the tests assert the caption rather than a second name for the same thing.
 - **The keys are `.rail__key plate`**, chamfered with `clip-path`, which clips
   everything the element paints. So a caption wider than its key is not a
-  caption hanging over the edge — it is one with its end cut off, and nothing in
+  caption hanging over the edge, it is one with its end cut off, and nothing in
   the DOM says so. A system test measures every caption against its key.
 - **Role-locked destinations sit below a rule of their own.** The review queue
   and the admin area are rooms you are in because of what your account is, not
@@ -510,7 +510,7 @@ gone entirely.
 - **Signed out, and mid-onboarding, there is no rail at all.** Onboarding opts
   out through `rail_links?`: its links all point at rooms you cannot use until
   it is finished. Settings and the way out are not part of the flow and are not
-  hostage to it — neither was ever in the rail.
+  hostage to it. Neither was ever in the rail.
 
 ## The overview
 
@@ -518,8 +518,8 @@ What you land on once you are signed in: the map full-bleed and a greeting in
 the corner. It used to own a rail of its own down the right-hand edge, plus a
 dialog that rail opened; both are gone.
 
-Inventory, skills and the leaderboard are real routes — `/inventory`,
-`/skills`, `/leaderboard` — reachable from the rail on every page, and all
+Inventory, skills and the leaderboard are real routes (`/inventory`,
+`/skills`, `/leaderboard`), reachable from the rail on every page, and all
 three are placeholders for now: an honest empty state each rather than a key
 that does nothing when pressed. The leaderboard is deliberately not wired to
 real counts, because the moment it ranks people it needs an answer for what it
@@ -530,14 +530,14 @@ through a Turbo frame aimed at those same addresses, with a **⤢ Fullscreen**
 link that turned the panel into the page. It worked, and it is gone on purpose.
 A room you can be *in* has a URL you can send somebody, a back button that
 means what it says, and one rendering instead of two that had to be stopped
-from disagreeing — and the rail can mark which one you are in, which the dialog
+from disagreeing. The rail can also mark which one you are in, which the dialog
 could never do, because it opened over the map without the rail ever moving.
 `Ui::HudComponent` is what is left: the shape those three pages share, a
-`Ui::PageHeaderComponent` — the only thing in the app that renders an `<h1>` —
+`Ui::PageHeaderComponent` (the only thing in the app that renders an `<h1>`)
 plus a **← The Marchlands** link, because a page whose only exit is the app's
 own furniture reads as one with no way out of itself.
 
-The map is the same picture and the same CSS as the one under the front gate —
+The map is the same picture and the same CSS as the one under the front gate.
 `.overview__map` shares `.marchlands__map`'s rule outright. What differs is the
 scrim: it has to make the greeting readable, and the corner wash that does that
 on a wide screen is a small ellipse in a tall narrow box, so below `64rem` it
@@ -549,14 +549,14 @@ becomes a band across the top instead.
 
 Three things are pinned over every page, rendered from the layout rather than
 from any view, and at body level so no page's stacking or overflow can trap
-them. All three live in one `Ui::RailComponent` render — not because they are
+them. All three live in one `Ui::RailComponent` render, not because they are
 one piece of furniture, but because `menu_controller.js` has to own every panel
 from a single Stimulus scope. Split across two components they would be two
 controllers that cannot see each other, and the account panel would open over a
 settings panel left standing behind it.
 
 - **Top right: `!`, `?`, `⚙`.** Patch notes, how it works, settings. These are
-  not destinations — the rail answers "where can I go", these are the app
+  not destinations. The rail answers "where can I go"; these are the app
   talking about itself, and a column mixing the two is a column you have to
   read rather than scan. Glyph only, so unlike a rail key their name is an
   `aria-label`: a caption under a key in a column costs nothing, and three
@@ -564,7 +564,7 @@ settings panel left standing behind it.
   line of content starts. `.plate` clips its children, so the unread dot on the
   notice key is a *sibling* hung off `.key-slot`, not a child.
 - **Bottom right: the account.** A pill with the display name in it rather than
-  a fourth glyph, because the name is the entire point — a ◈ in a corner does
+  a fourth glyph, because the name is the entire point: a ◈ in a corner does
   not answer "am I still signed in as who I think I am". Its panel opens
   *upward*: anchored to a control on the floor of the screen, one hung below
   would open off the page. The name is clamped, because it is the one thing in
@@ -588,7 +588,7 @@ the `!` key.
 
 The settings panel grows one extra control in development: **Reset the
 database**, which clears every table, purges the uploads and re-runs
-`db/seeds.rb`, then signs you out — the account you were using does not survive
+`db/seeds.rb`, then signs you out. The account you were using does not survive
 it. The work is `DevReset`, the route is drawn inside a `Rails.env.development?`
 guard in `config/routes.rb`, so outside development it does not exist rather than
 merely being refused. It deletes rows and leaves the schema alone, because it
@@ -624,12 +624,12 @@ Everything visual lives in two places:
   is what "a hole" looks like against every ground the input sits on, and one
   site is under the bar for pulling a token out. Named here rather than left
   for a grep to find, because a rule that is 99% true and unstated is worse
-  than one that is stated with its exception — the first time someone finds the
+  than one that is stated with its exception. The first time someone finds the
   exception, they stop believing the rule.
 
   `caps-label` is worth naming because of what it does *not* set. Uppercase
   serif closes up badly, so every field label, column head, stat caption and
-  definition term was opening its tracking by hand — and drifting, 0.12em in
+  definition term was opening its tracking by hand, and drifting: 0.12em in
   one component and 0.16em in the next, because nobody chose either. The
   number is now `--tracking-caps`, spelled once and shared with the in-world
   speaker names in a scene. Colour stays a utility on the element: it is the
@@ -647,7 +647,7 @@ Everything visual lives in two places:
   `EmptyStateComponent`, `PageHeaderComponent`, `StatComponent`,
   `RailComponent`, `DefinitionListComponent`, `HudComponent`.
 
-On top of that sits the motion layer — four duration tokens and one easing
+On top of that sits the motion layer: four duration tokens and one easing
 curve, `key-lift` / `key-flat` (a card, row or sign you can press, answering
 the keyboard as well as the pointer), `reveal` / `reveal-set` (a screen dealing
 itself in) and `tally` (a number that counts up to itself). What each of those
@@ -668,8 +668,8 @@ in `config/initializers/branding.rb`.
 
 Titles use **GreenGoth**, a blackletter display face
 ([Fontesk](https://fontesk.com/greengoth-font/), by Dimitri Antonov, listed
-free for commercial use, which permits self-hosting). **The font file is not
-committed**; see [`app/assets/fonts/README.md`](app/assets/fonts/README.md)
+free for commercial use, which permits self-hosting). The font file is not
+committed; see [`app/assets/fonts/README.md`](app/assets/fonts/README.md)
 for the one-step install. Without it the app renders fine on a serif fallback
 stack; only the gothic flavour is missing.
 
@@ -681,17 +681,17 @@ sans-serif anywhere in the design: `--font-sans` and
 `--default-font-family` are both redefined to the serif stack so that neither a
 stray `font-sans` utility nor Tailwind's preflight can reintroduce one.
 
-Domine and Caveat are **served from this origin**, out of `app/assets/fonts/`.
+Domine and Caveat are served from this origin, out of `app/assets/fonts/`.
 They used to arrive through an `@import url("https://fonts.googleapis.com/…")`
 at the top of `application.css`, which was wrong twice: it broke the
 no-external-asset-hosts rule stated a few lines further up this file, and an
-`@import` is the slowest way there is to ask for a font — the browser cannot
+`@import` is the slowest way there is to ask for a font. The browser cannot
 discover the URL until it has already fetched and parsed a render-blocking
 stylesheet, so the request is a second round trip stacked behind the first.
-Both faces are OFL and variable across 400–700, so one file covers every weight
-the design uses, split latin / latin-ext under `unicode-range` the way Google's
-own CSS splits them. An integration test asserts that no stylesheet or page
-reaches another host, and it is written against **both** spellings of the
+Both faces are OFL and variable across 400 to 700, so one file covers every
+weight the design uses, split latin / latin-ext under `unicode-range` the way
+Google's own CSS splits them. An integration test asserts that no stylesheet or
+page reaches another host, and it is written against **both** spellings of the
 import, because Tailwind rewrites `@import url("x")` to a bare `@import "x"` in
 the build and a check for only the first form passes against a stylesheet that
 is still calling Google.
@@ -709,13 +709,13 @@ and none of that came from changing what is on the screen:
 
 | | before | after |
 |---|---|---|
-| `hero.jpg` → `hero-{1200,1800,2360}.webp` | 3.2 MB, one size | 47–135 KB, one of three fetched |
+| `hero.jpg` → `hero-{1200,1800,2360}.webp` | 3.2 MB, one size | 47 to 135 KB, one of three fetched |
 | `hero.png` | 5.7 MB, referenced by nothing | deleted |
 | `logo.png` → `logo.webp` | 300 KB | 101 KB |
 | `map.svg` | 954 KB | 774 KB |
 
 The map is the one that is still large, and it is worth knowing why it is not
-smaller. The obvious suspect is the two WOFF2 fonts base64'd into it — but
+smaller. The obvious suspect is the two WOFF2 fonts base64'd into it, but
 those are only 44 KB together. The weight is 877 `<path>` elements holding
 733 KB of `d` attribute: the export wrote coordinates to as many as **fourteen**
 decimal places. Rounding to one or two took 180 KB off, and a browser render of

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # One-off tokens for milestones. Not coins, not spendable, no effect on
-# anything — their whole value is being worth showing off, which is why the
+# anything. Their whole value is being worth showing off, which is why the
 # display surfaces matter more than the rows and why this table is as small as
 # it is.
 class CreateBadges < ActiveRecord::Migration[8.1]
@@ -21,7 +21,7 @@ class CreateBadges < ActiveRecord::Migration[8.1]
       t.datetime :created_at, null: false
     end
 
-    # Earned once, ever, enforced by the database — the awarding pass is
+    # Earned once, ever, enforced by the database. The awarding pass is
     # idempotent because of this index rather than because it remembers.
     add_index :badges, [ :user_id, :key ], unique: true
     add_index :badges, [ :user_id, :pinned_at ]

@@ -60,7 +60,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   # The way in is played rather than filled in: a backdrop, Aldren standing on
   # it, his lines one at a time in the box along the bottom, and the form in a
   # panel over the top of it when he wants an answer. These pin the framing
-  # rather than the copy — the words will be rewritten, but if a step stops
+  # rather than the copy. The words will be rewritten, but if a step stops
   # naming who is talking it has stopped being a scene and gone back to being a
   # form.
 
@@ -73,7 +73,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
         assert_select "img.scene__bg[src^=?]", "/backgrounds/"
         assert_select "img.scene__sprite--npc[src=?]", aldren.portrait
       end
-      # His lines, in his voice, labelled with his name — every step opens on
+      # His lines, in his voice, labelled with his name. Every step opens on
       # him talking rather than on a heading about him.
       assert_select ".scene__line[data-side=npc][data-speaker=?]", aldren.name
     end
@@ -231,7 +231,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   # The roll button is a POST and so is a form of its own, which is exactly why
   # it is rendered outside the step's form rather than beside the submit button
   # where it belongs visually. Nested, it would close the step's form and the
-  # step's own submit button would stop working — the way the submission form's
+  # step's own submit button would stop working, the way the submission form's
   # did. See the matching guard in submissions_test.
   test "no step nests the roll button's form inside the step's own" do
     Onboarding::STEPS.excluding("first_project").each do |step|
@@ -327,7 +327,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   end
 
   # The ceiling is what stops the whole pool going into one ability, and it is
-  # the bound the +/- keys enforce in the browser — so it has to hold here too.
+  # the bound the +/- keys enforce in the browser, so it has to hold here too.
   test "a score above the ceiling is refused even when the total is right" do
     @newcomer.update!(onboarding_step: :abilities)
 
@@ -402,7 +402,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     # What a project is, why the hours are needed, what it pays, and that none
-    # of it is binding — four things he says on the way to the door, each
+    # of it is binding. Four things he says on the way to the door, each
     # against its own backdrop.
     assert_select ".scene__line", text: /someone else has to be able to run it/
     assert_select ".scene__line", text: /cannot pay you without proof/
@@ -440,7 +440,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   end
 
   # The same four fields the submission form renders in its own "The work"
-  # panel, from the same partial — the point of extracting it was that the two
+  # panel, from the same partial. The point of extracting it was that the two
   # cannot drift, so the test is that they have not.
   test "the work asked for on the way in is the work asked for ever after" do
     sign_in_as(create_user)

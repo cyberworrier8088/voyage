@@ -1,6 +1,6 @@
 <%= tag.div(**wrapper_attrs) do %>
   <%# The whole outcome, once, in one sentence. It is here at first paint, so
-      nothing is announced late and nothing is announced twice — the live
+      nothing is announced late and nothing is announced twice. The live
       region exists so that a reader arriving mid-sequence is never waiting on
       an animation to be told what happened. %>
   <p class="sr-only" role="status"><%= summary %></p>
@@ -21,7 +21,7 @@
     </div>
 
     <%# Beat two: what it paid. Shown after a rejection as well, and that is
-        the point of it — "nothing you did counted" is not true, and the page
+        the point of it. "Nothing you did counted" is not true, and the page
         carrying the bad news is exactly where the true version belongs. %>
     <% if paid? %>
       <div class="ceremony__step flex flex-wrap items-center gap-2" data-ceremony-target="step">
@@ -48,7 +48,7 @@
             animate: :deferred, label: meter_label) %>
       <p class="text-xs text-parchment-500">
         <% if next_rank %>
-          <%= rank %> — <%= number_with_delimiter(to_go) %> to <%= next_rank.last %>.
+          <%= rank %>, <%= number_with_delimiter(to_go) %> to <%= next_rank.last %>.
         <% else %>
           <%= rank %>, and the top of the track.
         <% end %>

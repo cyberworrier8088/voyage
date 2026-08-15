@@ -54,7 +54,7 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
 
   # A nested <form> is not nesting. The parser drops the inner start tag and
   # closes the *outer* form at the inner `</form>`, so every control after that
-  # point belongs to no form at all — and both of the buttons that were nested
+  # point belongs to no form at all, and both of the buttons that were nested
   # here sat above the Submit button. The result was that anyone who had not
   # already connected Hackatime could fill in the whole submission form and
   # find that the Submit button did nothing, silently, with no error anywhere.

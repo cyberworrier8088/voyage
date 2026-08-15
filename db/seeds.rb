@@ -115,7 +115,7 @@ if compass && compass.events.none?
                    body: "Commit history looks thin for 11 hours. Asking about it before I decide.")
   compass.reject!(reviewer: elderbug,
                   reason: "The demo link 404s for me, and the README does not say how to run it. " \
-                          "Fix those two and ship it again — the map redraw itself looks great.")
+                          "Fix those two and ship it again. The map redraw itself looks great.")
 
   # A super admin tidying the record. `Current.actor` is what puts their name
   # on the resulting entry, exactly as it does for a real request.
@@ -129,7 +129,7 @@ if compass && compass.events.none?
   compass.comment!(actor: iselda, internal: true,
                    body: "Demo works now. Ran it on Firefox and Chrome, both fine.")
   compass.comment!(actor: elderbug, internal: false,
-                   body: "Thanks for the quick turnaround — checking the hours now.")
+                   body: "Thanks for the quick turnaround. Checking the hours now.")
   compass.approve!(reviewer: iselda,
                    message: "Approved. The incremental redraw is genuinely clever work.",
                    justification: "A pocket map tool, confirmed working on Firefox and Chrome. " \

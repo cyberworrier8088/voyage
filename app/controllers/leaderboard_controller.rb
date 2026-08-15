@@ -4,7 +4,7 @@
 #
 # What a board would rank, and who would be eligible for it, is not decided.
 # Until it is, this page shows the one set of numbers that is a ranking of
-# nobody against anybody — your own records — and says plainly that the boards
+# nobody against anybody (your own records) and says plainly that the boards
 # are not up yet. A placeholder ladder would be a fabricated ranking, which is
 # the same error as inventing a reward.
 class LeaderboardController < ApplicationController

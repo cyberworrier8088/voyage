@@ -5,7 +5,7 @@ pin "application"
 # beside the entry point instead of living under controllers/ where
 # `pin_all_from` would register it as one.
 pin "settings"
-# The three halves of a thing landing — the freeze and the shake, the shards,
+# The three halves of a thing landing: the freeze and the shake, the shards,
 # the chime. Pinned here for the same reason `settings` is: they are shared by
 # `impact_controller` and by whatever celebrates next, and under `controllers/`
 # `pin_all_from` would register each of them as a Stimulus controller.

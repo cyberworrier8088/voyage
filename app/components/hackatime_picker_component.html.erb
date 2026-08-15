@@ -8,7 +8,7 @@
       <p class="text-sm text-parchment-500">
         Connect Hackatime to attach your logged hours to this submission.
       </p>
-      <%# Submits a form declared beside the submission form — nesting one
+      <%# Submits a form declared beside the submission form. Nesting one
           here would silently break the outer one. See projects/_form. %>
       <%= render Ui::ButtonComponent.new(:arcane, size: :sm, type: :submit,
             label: "Connect Hackatime",

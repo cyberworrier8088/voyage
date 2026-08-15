@@ -5,7 +5,7 @@
 // Every switch defaults to on: the point of the place is that it feels like a
 // game, so going quiet is something you ask for.
 //
-// Sound is the one exception, and it is not a close call — see DEFAULT_OFF.
+// Sound is the one exception, and it is not a close call. See DEFAULT_OFF.
 export const SETTINGS = {
   hearth: "keep:hearth",
   typing: "keep:typing",
@@ -53,7 +53,7 @@ export function chosen(key) {
   return stored !== "off"
 }
 
-// What a controller acts on. The system preference wins outright — a switch can
+// What a controller acts on. The system preference wins outright: a switch can
 // take motion away on top of it, never force it on.
 export function enabled(key) {
   return !reducedMotion() && chosen(key)

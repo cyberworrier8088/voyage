@@ -2,8 +2,8 @@
 
 # One entry in a submission's paper trail.
 #
-# Every kind of entry is one row with the same shape — who, when, what kind,
-# optionally what they said — so the timeline has a single rendering path
+# Every kind of entry is one row with the same shape (who, when, what kind,
+# optionally what they said) so the timeline has a single rendering path
 # instead of one per kind. An approval is two rows (the word to the
 # participant, then the internal justification) rather than one row with two
 # bodies, for the same reason: a reader of this table never has to ask which
@@ -40,7 +40,7 @@ class ProjectEvent < ApplicationRecord
   # A decision has to say something, and a comment with no text is a
   # keystroke, not a comment. Ships, edits and take-downs carry no body at all:
   # what happened is the entry, and a deletion's reason is welcome but not
-  # demanded — the alternative is an admin typing "spam" four hundred times,
+  # demanded. The alternative is an admin typing "spam" four hundred times,
   # which is a field that records nothing while looking like it does.
   validates :body, presence: true, if: :body_required?
   validates :body, length: { maximum: 5_000 }, allow_blank: true

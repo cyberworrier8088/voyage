@@ -16,7 +16,7 @@ require Rails.root.join("lib/canonical_host")
 # default only when the application has none. So neither the docs (what a
 # community app is *allowed* to register for) nor `scopes_supported` in the
 # discovery document (the server-wide default) describes this client. Only the
-# registration does. Probe it — the token endpoint's `client_credentials` grant
+# registration does. Probe it. The token endpoint's `client_credentials` grant
 # validates scopes immediately, and a bogus scope is the control:
 #
 #   400 `invalid_scope`  refused           422  accepted, grant failed later
@@ -33,15 +33,15 @@ require Rails.root.join("lib/canonical_host")
 #   normal_claim(:name, scope: :profile) { ... }
 #
 # There is no claim bound to `scope: :name` at all. `name` is real, and it is a
-# scope of the *REST API* (`GET /api/v1/me`, see `app/models/oauth_scope.rb`) —
-# over OIDC it is accepted, granted, and returns nothing. So `name` is not in
+# scope of the *REST API* (`GET /api/v1/me`, see `app/models/oauth_scope.rb`).
+# Over OIDC it is accepted, granted, and returns nothing. So `name` is not in
 # the list below despite being registered: asking for it puts "See your name" on
 # the consent screen and then hands us nothing, which is worse than not asking.
 #
 # `email` and `email_verified` bind to `scope: :email`, which is registered as
-# of 12 Aug 2026 and is why it is asked for here. `email` is its own scope —
+# of 12 Aug 2026 and is why it is asked for here. `email` is its own scope:
 # `profile` carries `name`, `given_name`, `family_name`, `nickname` and
-# `updated_at`, and no address — so the two are ticked separately.
+# `updated_at`, and no address, so the two are ticked separately.
 #
 # **Names still need one more tick.** `profile` is inside
 # `OAuthScope::COMMUNITY_ALLOWED`, so this app is entitled to it, but the
@@ -69,7 +69,7 @@ app_url = Rails.application.config.app_url
 
 # Before OmniAuth, on purpose: this has to have moved the browser onto the
 # registered origin *before* the request phase mints a state cookie. See
-# lib/canonical_host.rb for the failure it prevents — it is the one that took
+# lib/canonical_host.rb for the failure it prevents. It is the one that took
 # sign-in down, and it announces itself as `csrf_detected`, which sends you
 # looking at CSRF configuration instead of at the address bar.
 #
@@ -77,7 +77,7 @@ app_url = Rails.application.config.app_url
 # (`localhost` and `127.0.0.1`) are a live hazard. Off in test, where the host
 # is `www.example.com` and there is no provider to satisfy. Opt in elsewhere
 # with `CANONICAL_HOST_REDIRECT=true`, and only once you have checked that a
-# proxy in front of the app forwards the host it was dialled on — if it does
+# proxy in front of the app forwards the host it was dialled on. If it does
 # not, this loops.
 if Rails.env.development? || ENV["CANONICAL_HOST_REDIRECT"] == "true"
   Rails.application.config.middleware.use CanonicalHost, app_url
@@ -121,7 +121,7 @@ OmniAuth.config.logger = Rails.logger
 
 # Editing this file has no effect on a running server: initializers run once at
 # boot, and Rails' reloader watches `app/` and `lib/`, not `config/initializers`.
-# That has already cost hours here — you change the scope list, the editor shows
+# That has already cost hours here. You change the scope list, the editor shows
 # the new one, and the provider keeps refusing the old one, which looks exactly
 # like the new list being wrong.
 #

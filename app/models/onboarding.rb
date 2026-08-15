@@ -33,8 +33,8 @@ module Onboarding
   def self.portrait_url(key) = "/portraits/#{key}.svg"
 
   # The script the way in is played from: the other half of the conversation,
-  # the backdrops, and every word said on the way through. It is a file — see
-  # `config/scenes/onboarding.yml` — so the words are not in here.
+  # the backdrops, and every word said on the way through. It is a file (see
+  # `config/scenes/onboarding.yml`) so the words are not in here.
   SCENARIO = "onboarding"
 
   # The scenario with whoever turned up cast as themselves. Before the character

@@ -1,9 +1,9 @@
-<%# `.rail-root` is `display: contents` — never give it a box or a transform.
+<%# `.rail-root` is `display: contents`. Never give it a box or a transform.
     Everything under it is `position: fixed`, and a transformed ancestor would
     become their containing block and silently make them absolute instead. %>
 <div class="rail-root" data-controller="menu"
      data-menu-notes-stamp-value="<%= notes_stamp %>">
-  <%# Full-height but it must not eat clicks — the page shows through it, and
+  <%# Full-height but it must not eat clicks. The page shows through it, and
       on the front gate the empty screen throws sparks. Only the keys take the
       pointer. Absent entirely when there is nowhere to go. %>
   <% if current_user && keys.any? %>
@@ -119,7 +119,7 @@
                                                "Everything you have made here goes." } }) %>
           <p class="mt-2 text-xs leading-relaxed text-parchment-500">
             Clears every table, purges the uploads and re-runs <code>db/seeds.rb</code>.
-            Signs you out — your account will not survive it.
+            Signs you out, and your account will not survive it.
           </p>
         </div>
       <% end %>

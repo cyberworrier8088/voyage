@@ -6,7 +6,7 @@
 #
 #   Standing only goes up. There is no negative award, and a mistake is
 #   corrected by explaining it in a new row rather than by taking a number
-#   back. Everything downstream — the celebration, the rank, the badge — is
+#   back. Everything downstream (the celebration, the rank, the badge) is
 #   built on a total being monotonic, and a total that can drop is one that
 #   cannot safely be celebrated at all.
 #
@@ -42,8 +42,8 @@ class Award < ApplicationRecord
   #
   # The ability each act feeds is meant to be guessable without being told:
   # shipping is might, revising is craft, talking to a reviewer or writing a
-  # devlog is wits, and coming back after a rejection — or being handed
-  # something for helping — is spirit. A participant who cannot work out why a
+  # devlog is wits, and coming back after a rejection, or being handed
+  # something for helping, is spirit. A participant who cannot work out why a
   # number moved has been given a number, not a reward.
   ACTS = {
     "enlisted" => [ 10, :spirit ],
@@ -54,8 +54,8 @@ class Award < ApplicationRecord
     "devlogged" => [ 12, :wits ],
     "answered" => [ 8, :wits ],
     # Coins the admin names, and no ability at all. An admin grant is for the
-    # things the program cannot see — helping somebody in a thread, running an
-    # event — and there is no honest way to decide which of the four that was.
+    # things the program cannot see, like helping somebody in a thread or
+    # running an event, and there is no honest way to decide which of the four that was.
     # A guess here would put a number on a sheet that the participant cannot
     # trace back to anything they did.
     "granted" => [ 0, nil ]
@@ -72,7 +72,7 @@ class Award < ApplicationRecord
   #
   # `approved` and `revised` are absent on purpose: those land on the
   # *reviewer's* clock, and crediting somebody a day for being reviewed would
-  # keep a streak alive on a day they did nothing. `granted` too — an admin
+  # keep a streak alive on a day they did nothing. `granted` too: an admin
   # deciding you deserved something is not you turning up.
   QUALIFYING = %w[enlisted drafted shipped devlogged answered].freeze
 
@@ -116,7 +116,7 @@ class Award < ApplicationRecord
     award = create!(
       user: user, kind: kind, source: source, actor: actor, reason: reason,
       # Only ever added. A caller may name a larger number than the table's,
-      # never a negative one — the validation refuses it, so there is no path
+      # never a negative one. The validation refuses it, so there is no path
       # by which a total goes down.
       coins: coins || coins_for,
       ability: ability&.to_s,
@@ -136,8 +136,8 @@ class Award < ApplicationRecord
 
   # An act qualifies the day it happened on, and moves the streak with it.
   #
-  # Recounting here rather than in a job because this is a write path — a ship,
-  # a devlog, a reply — and the rule the streak has to keep is that a *render*
+  # Recounting here rather than in a job because this is a write path (a ship,
+  # a devlog, a reply) and the rule the streak has to keep is that a *render*
   # never computes it. It is a handful of queries against one indexed column,
   # on a request that was already writing.
   def self.mark_the_day(user, kind)
@@ -156,7 +156,7 @@ class Award < ApplicationRecord
 
   def self.coins_for(user) = where(user: user).sum(:coins)
 
-  # The four totals, as a hash, including the ones nobody has fed yet — a sheet
+  # The four totals, as a hash, including the ones nobody has fed yet. A sheet
   # missing three of its four rows because they happen to be zero is a broken
   # sheet, not an empty one.
   def self.ability_points_for(user)

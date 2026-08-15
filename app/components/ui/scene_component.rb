@@ -24,7 +24,7 @@ module Ui
   # end. `scene_controller.js` is what turns that into one line at a time.
   class SceneComponent < BaseComponent
     renders_many :lines, "LineComponent"
-    # What the scene is asking for: a form, or the door out. Optional — a beat
+    # What the scene is asking for: a form, or the door out. Optional, because a beat
     # can be pure talk.
     renders_one :prompt
     # Whatever the server refused, above the form, and the dice below it. The
@@ -63,7 +63,7 @@ module Ui
     # One thing you can say back. `reply` is what he says to it, and
     # `field`/`value` fill in the part of the form it just answered.
     #
-    # Flavour only — the form underneath decides what is saved — which is why
+    # Flavour only, because the form underneath decides what is saved, which is why
     # these can simply vanish without JavaScript.
     class ChoiceComponent < BaseComponent
       def initialize(say:, reply: nil, field: nil, value: nil)

@@ -36,7 +36,7 @@ module Ui
 
     # `reveal`: a panel deals itself in rather than being there already. It is
     # on the component and not on the pages so that every boxed region in the
-    # app arrives the same way — a screen where two of five panels animate
+    # app arrives the same way. A screen where two of five panels animate
     # reads as a bug rather than as a style.
     def wrapper_attrs
       merge_attrs([ TONES[@tone], "reveal overflow-hidden" ], @options)

@@ -6,7 +6,7 @@
 # touches standing at all. It touches it as a *gate* and never as a rate: hours
 # decide when the next slot opens, never how much the slot is worth. Ten hours
 # and seven hours pay exactly the same, which is what stops this becoming the
-# thing the rest of the app refuses to be — a way to convert seconds into rank.
+# thing the rest of the app refuses to be: a way to convert seconds into rank.
 class Devlog < ApplicationRecord
   belongs_to :project
   belongs_to :user
@@ -35,7 +35,7 @@ class Devlog < ApplicationRecord
   # --- The rate limit ------------------------------------------------------
 
   # Tracked seconds since the last devlog. This is the number the gate is
-  # about, and it is read from the cache the refresher fills — never from the
+  # about, and it is read from the cache the refresher fills, never from the
   # network, so a page render cannot block on Hackatime.
   def self.seconds_since_last(user)
     user.counted_seconds - (where(user: user).maximum(:seconds_at) || 0)
@@ -54,7 +54,7 @@ class Devlog < ApplicationRecord
   # --- The lane ------------------------------------------------------------
 
   # Paid here and nowhere else. Approval is the only state that pays, so there
-  # is never a number to take back — the pending amount was only ever shown
+  # is never a number to take back. The pending amount was only ever shown
   # greyed, and greyed is not the total.
   def approve!(reviewer:, note: nil)
     return false unless pending?
@@ -69,7 +69,7 @@ class Devlog < ApplicationRecord
     true
   end
 
-  # No award, and no clawback either — nothing was paid, so there is nothing to
+  # No award, and no clawback either. Nothing was paid, so there is nothing to
   # reverse. The note is the whole substance of a rejection here.
   def reject!(reviewer:, note:)
     return false unless pending?

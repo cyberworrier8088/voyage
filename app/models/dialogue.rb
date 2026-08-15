@@ -4,7 +4,7 @@
 #
 # A scenario is one YAML file under `config/scenes`: its cast, its backdrops,
 # its scenes and the lines in them. `Dialogue` turns that file into objects the
-# stage can render, and nothing else knows where the words came from — which is
+# stage can render, and nothing else knows where the words came from, which is
 # the point. Rewriting a conversation, adding a character or writing a whole new
 # scenario is editing a file, not touching a view.
 #
@@ -20,8 +20,8 @@ module Dialogue
   # blank line: a script with a typo in it is a broken script.
   MissingKey = Class.new(Error)
 
-  # Where scenarios are looked for, in order. An array so a test — or a plugin,
-  # or an admin-authored directory later — can add its own without moving the
+  # Where scenarios are looked for, in order. An array so a test (or a plugin,
+  # or an admin-authored directory later) can add its own without moving the
   # ones that ship with the app.
   mattr_accessor :paths, default: [ Rails.root.join("config/scenes") ]
 
@@ -51,7 +51,7 @@ module Dialogue
 
   # `{{ name }}`, filled in from the bindings the caller passed.
   #
-  # The template is trusted and its markup is rendered as written — it is source
+  # The template is trusted and its markup is rendered as written. It is source
   # in the repository. What gets poured into it is not, so every binding is
   # escaped on the way in unless it is already marked safe.
   def self.render(template, bindings)

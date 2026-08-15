@@ -10,7 +10,7 @@ require "application_system_test_case"
 # reach the thing the screen is for.
 #
 # Sideways is the one that matters. A page that scrolls horizontally on a phone
-# is not a page with a small bug in it — every vertical swipe drifts, the fixed
+# is not a page with a small bug in it. Every vertical swipe drifts, the fixed
 # furniture in the corner sits over the wrong part of the page, and the reader
 # spends the whole visit fighting the viewport. It is also the failure a
 # desktop screenshot can never show you, which is why it is asserted rather
@@ -132,7 +132,7 @@ class MobileTest < ApplicationSystemTestCase
     on_phone(admin_users_path) do
       assert_selector "h1", text: "Users"
       # The one that has to be got right rather than avoided. A table cannot be
-      # made narrow, so it scrolls inside its own box and the page does not —
+      # made narrow, so it scrolls inside its own box and the page does not,
       # which is only true if the box is really there, and this is the assertion
       # that says so.
       assert_holds_its_width "the user table"
@@ -160,7 +160,7 @@ class MobileTest < ApplicationSystemTestCase
       assert_holds_its_width "the stage"
 
       # No room for two portraits beside a text box at this width, so there are
-      # none — and the conversation is unharmed, which is the whole point of
+      # none, and the conversation is unharmed, which is the whole point of
       # them being scenery rather than content.
       assert_no_selector ".scene__sprite--npc", visible: true
       assert_text "You came. Good"
@@ -201,7 +201,7 @@ class MobileTest < ApplicationSystemTestCase
       end
       assert_holds_its_width "the overview beside the rail"
 
-      # The map is meant to run under the keys — nothing reserves a lane any
+      # The map is meant to run under the keys. Nothing reserves a lane any
       # more, so that the world passes beneath the rail rather than starting
       # beside it. The greeting is the part that still has to clear them, and
       # a 390px screen is where it is closest to not doing so.
@@ -248,7 +248,7 @@ class MobileTest < ApplicationSystemTestCase
   end
 
   # A panel 21rem wide, pinned to the right edge of a 390px phone, reaches back
-  # across the rail's lane — and that is fine. It is a menu, and a menu is
+  # across the rail's lane, and that is fine. It is a menu, and a menu is
   # allowed to cover the furniture for as long as it is open. What is not fine
   # is covering it from underneath: the rail and the corners share one z-index
   # band, so the only thing keeping the panel's left half touchable is DOM
@@ -279,7 +279,7 @@ class MobileTest < ApplicationSystemTestCase
 
   # The phone itself.
   #
-  # Headless Firefox will not make a window narrower than 500px — not by
+  # Headless Firefox will not make a window narrower than 500px. Not by
   # `resize_to` and not by `--width` at launch, and it declines silently in
   # both cases, which is worse than declining loudly: a test written against
   # either passes while quietly measuring a tablet. There is no Chrome on this
@@ -364,15 +364,15 @@ class MobileTest < ApplicationSystemTestCase
   end
 
   # The same, for a key in the rail. Found by its caption, which is real text
-  # in the key rather than an `aria-label` on it — and matched case-insensitively
+  # in the key rather than an `aria-label` on it, and matched case-insensitively
   # because CSS sets it in small caps, and what a browser reports as an
   # element's text is what it renders.
   def assert_reachable_key(name)
     assert_control find(".rail__key", text: /#{name}/i, match: :first), name.inspect
   end
 
-  # And for the three in the top-right corner, which carry no caption at all —
-  # they are glyphs, so the label they are found by is the `aria-label`, which
+  # And for the three in the top-right corner, which carry no caption at all.
+  # They are glyphs, so the label they are found by is the `aria-label`, which
   # is the same string this is asserting is reachable.
   def assert_reachable_corner_key(label)
     assert_control find(".menu-bar button[aria-label='#{label}']"), label.inspect

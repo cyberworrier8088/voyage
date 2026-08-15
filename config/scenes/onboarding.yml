@@ -2,7 +2,7 @@
 #
 # Everything a scene is made of lives in a file like this one: who is in it,
 # where it is played, what is said, and what you can say back. Nothing here is
-# read by Rails on boot — `Dialogue.scenario("onboarding")` loads it by
+# read by Rails on boot. `Dialogue.scenario("onboarding")` loads it by
 # filename, so a second scenario is a second file in this directory and no Ruby
 # at all.
 #
@@ -13,7 +13,7 @@
 #   backgrounds the backdrops this scenario can play against, by name.
 #   scenes      the scripts themselves. A scene opens on one background and any
 #               line may swap it mid-conversation.
-#   beats       single lines used outside a scene — here, the recap of what has
+#   beats       single lines used outside a scene, here the recap of what has
 #               already been said.
 #   fragments   sentences the app picks between. Which one applies is a decision
 #               with rules behind it, so the choosing stays in Ruby and only the
@@ -71,7 +71,7 @@ scenes:
           find anywhere else. That is the deal.
 
       - speaker: aldren
-        text: So. Before I add you to the list — who are you?
+        text: So. Before I add you to the list, who are you?
 
     # What you can say back. Flavour with one convenience attached: an answer
     # fills in the field it has just answered, which you can still change in the
@@ -88,7 +88,7 @@ scenes:
         field: user_calling
         value: Bulwark
         reply: >-
-          Honest, at least. It is good pay — better for finishing something
+          Honest, at least. It is good pay, better for finishing something
           than for starting it.
 
       - say: I forge things. Weapons, mostly.
@@ -164,7 +164,7 @@ scenes:
       # fear that starting is a decision.
       - speaker: aldren
         text: >-
-          So — what will you build? Change your mind as often as you like. The
+          So. What will you build? Change your mind as often as you like. The
           idea is yours until you hand it in, and you can rewrite all of it
           afterwards.
 
@@ -176,7 +176,7 @@ scenes:
       - speaker: aldren
         background: workbench
         text: >-
-          <q class="text-parchment-100">{{ title }}</q> — noted, and on the
+          <q class="text-parchment-100">{{ title }}</q>. Noted, and on the
           list. {{ appraisal }}
 
       - speaker: aldren
@@ -198,11 +198,11 @@ beats:
     text: "{{ appraisal }}"
 
 fragments:
-  # His answer to the spread, and deliberately not a number in sight — you just
+  # His answer to the spread, and deliberately not a number in sight. You just
   # spent a minute on that form and having it read back at you is a receipt.
   ability_appraisal:
     generalist: >-
-      A bit of everything, then. That will help you — the monsters are not all
+      A bit of everything, then. That will help you: the monsters are not all
       the same.
     leaders: "{{ leaders }}, then. That will serve you well out there."
 
@@ -214,6 +214,6 @@ fragments:
       You have even given me somewhere to watch it run, which is more than most
       people bring me on the first night.
     repo: >-
-      The code is open, I see. Good — I would rather read it than be told about
+      The code is open, I see. Good. I would rather read it than be told about
       it.
     none: Nothing to look at yet, which is the honest answer before a thing exists.

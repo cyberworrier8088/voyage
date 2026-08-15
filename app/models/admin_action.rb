@@ -11,8 +11,8 @@ class AdminAction < ApplicationRecord
   # are copied from the provider on every sign-in, so trailing them would fill
   # the log with entries no admin caused.
   #
-  # `role` is the one that matters — it is the only field on this form that
-  # hands out power — and `hackatime_start_on` is the one that quietly changes
+  # `role` is the one that matters. It is the only field on this form that
+  # hands out power, and `hackatime_start_on` is the one that quietly changes
   # how much of somebody's work counts.
   USER_FIELDS = %w[role hackatime_start_on hackatime_user_id verification_status
                    ysws_eligible slack_id].freeze
@@ -23,8 +23,8 @@ class AdminAction < ApplicationRecord
 
   def readonly? = persisted?
 
-  # Nothing to record is the common case — most saves touch nothing on the
-  # list — so this returns nil rather than writing an empty row.
+  # Nothing to record is the common case, since most saves touch nothing on
+  # the list, so this returns nil rather than writing an empty row.
   def self.record(actor:, target:, action:, changes: {})
     return nil if actor.blank?
 

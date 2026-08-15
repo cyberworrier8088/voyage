@@ -6,7 +6,7 @@ import { reducedMotion } from "settings"
 // The fill is rendered by the server as an inline custom property, so the meter
 // is correct with no JavaScript at all. All this does is take it to zero for one
 // frame and let the CSS transition carry it back, which is why a dead or slow
-// controller leaves the right number on screen rather than an empty track — the
+// controller leaves the right number on screen rather than an empty track. The
 // failure mode of a meter that animates *up to* a value is a bar stuck at
 // nothing, and that is a lie about a score.
 //

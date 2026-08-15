@@ -13,7 +13,7 @@ module Ui
     # Square, thick-edged and sunk into the page: a slot you drop something
     # into rather than a rounded web input. The same treatment as
     # `surface-sunken`, hand-rolled rather than composed because a field wants a
-    # stronger edge than a list does — but the same shadow, so the two agree.
+    # stronger edge than a list does, but the same shadow, so the two agree.
     #
     # No `focus:outline-none`: it was killing the app's own brass ring on every
     # text box in the app, and a border recolour on its own is a thinner signal

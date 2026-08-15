@@ -2,13 +2,13 @@
 
 # What just happened to a submission, and what it earned.
 #
-# Not an Active Record model — nothing here is stored. It reads the trail and
+# Not an Active Record model, and nothing here is stored. It reads the trail and
 # the ledger that are already written and works out whether the page being
 # rendered is somebody arriving at news, which is the only question the
 # ceremony needs answered. Kept out of the component so that the decision
 # "there is a moment here" is testable on its own, and so the two places that
-# need to know — the ceremony and the status strip, which must not both throw a
-# party — ask the same object.
+# need to know (the ceremony and the status strip, which must not both throw a
+# party) ask the same object.
 #
 # The three occasions and nothing else. A draft has no ceremony because nobody
 # has seen it; an edit has no ceremony because editing is not an event in
@@ -91,7 +91,7 @@ class Ceremony
   # entry and then the award inside one transaction, so an award belonging to
   # this act is never older than the entry marking it. A reship, or a second
   # rejection, finds only the award the *first* one paid and correctly reports
-  # that this time there was nothing — those acts pay once and saying otherwise
+  # that this time there was nothing. Those acts pay once, and saying otherwise
   # would be inventing a number.
   def award
     return @award if defined?(@award)
@@ -116,7 +116,7 @@ class Ceremony
 
   # Good faith rather than a stored before-and-after: this asks what the rank
   # would have been without what this act paid. Nothing else is usually moving
-  # in the same second, and the sentence it produces — "you are a Knight now" —
+  # in the same second, and the sentence it produces ("you are a Knight now")
   # is either true or absent.
   def ranked_up? = paid? && Keep.rank_for(coins_total - coins) != rank
 

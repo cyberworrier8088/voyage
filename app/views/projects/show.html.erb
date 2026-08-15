@@ -70,9 +70,9 @@
   </div>
 
   <div class="space-y-6">
-    <%# Where it is in the process, what happens to it next, and — only when
+    <%# Where it is in the process, what happens to it next, and, only when
         enough submissions have actually been decided for the number to mean
-        anything — roughly how long that has been taking. Never what the
+        anything, roughly how long that has been taking. Never what the
         answer will be. %>
     <% unless @project.draft? %>
       <%= render Ui::PanelComponent.new(title: "Where it stands") do %>

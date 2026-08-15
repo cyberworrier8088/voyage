@@ -103,7 +103,7 @@ class Project < ApplicationRecord
       events.create!(actor: actor, kind: kind, visibility: :shared)
       # Paid to the owner and not to `actor`: an admin shipping on somebody's
       # behalf is still the owner's submission. Once per project, so a reship
-      # after a rejection does not pay again — the coming back is what `revised`
+      # after a rejection does not pay again. The coming back is what `revised`
       # already paid for, at the moment it was hardest to keep going.
       Award.grant!(user: user, kind: :shipped, source: self)
     end
@@ -154,8 +154,8 @@ class Project < ApplicationRecord
   def deleted? = deleted_at.present?
 
   # An approved submission is the end of the line and somebody was told it
-  # counted. Nothing may make that not have happened — not an admin, not a
-  # console, not a future endpoint — so the rule is on the record rather than
+  # counted. Nothing may make that not have happened, not an admin, not a
+  # console, not a future endpoint, so the rule is on the record rather than
   # in the controller that happens to call it today.
   def deletable? = !approved?
 
@@ -255,7 +255,7 @@ class Project < ApplicationRecord
 
   # Starting something is worth standing, once, ever. `source: nil` is what
   # makes it once: the idempotence check matches on user and kind alone, so the
-  # second project finds it already paid. Deliberately not once per project —
+  # second project finds it already paid. Deliberately not once per project:
   # paying to press New would make the number measure clicks.
   def award_first_draft
     Award.grant!(user: user, kind: :drafted)

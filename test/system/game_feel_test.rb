@@ -21,7 +21,7 @@ class GameFeelTest < ApplicationSystemTestCase
   end
 
   # A card is chamfered with `clip-path`, and `clip-path` clips an element's
-  # whole rendering — the focus outline with it. So the ring has to live inside
+  # whole rendering, the focus outline with it. So the ring has to live inside
   # the clip, and this is the only thing in the suite that can tell whether it
   # is being painted at all. Get it wrong and nothing fails, nothing looks
   # different, and a keyboard simply loses its place in the grid.
@@ -73,7 +73,7 @@ class GameFeelTest < ApplicationSystemTestCase
                  computed(find("[data-controller=tally]", match: :first), "fontVariantNumeric")
 
     # Everything above this line would pass just as well if the controller had
-    # never loaded — a number that was never animated and one that has finished
+    # never loaded. A number that was never animated and one that has finished
     # animating are the same DOM, which is exactly what the reduced-motion test
     # relies on. So the count is started again on purpose and caught in the act,
     # once the first one has finished and the text is the server's own again.
@@ -107,8 +107,8 @@ class GameFeelTest < ApplicationSystemTestCase
     # animations, so `settle_the_screen` would look at an empty animation list
     # between two beats and call the screen still.
     #
-    # Every beat visible, the staged class gone, and — the part that actually
-    # breaks — nothing left armed: a `data-arm` still on the page is a meter or
+    # Every beat visible, the staged class gone, and (the part that actually
+    # breaks) nothing left armed: a `data-arm` still on the page is a meter or
     # a count whose turn never came.
     assert_no_selector ".ceremony--staged"
     assert_no_selector ".ceremony__step--waiting", visible: :all
@@ -142,7 +142,7 @@ class GameFeelTest < ApplicationSystemTestCase
   # Replacing the node rather than reloading the page is what makes this
   # deterministic: the count lasts well under a second, so watching for the one
   # the page load started is a race against how busy the machine is. Only safe
-  # once that first count has settled — the clone inherits whatever text is on
+  # once that first count has settled. The clone inherits whatever text is on
   # screen at the time, and a half-counted number would become the new
   # controller's idea of the final value.
   def restart_the_count

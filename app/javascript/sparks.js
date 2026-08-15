@@ -15,7 +15,7 @@
 import { reducedMotion } from "settings"
 
 // Shards, not circles. Nothing in this app is round, and one pill in a set of
-// chamfered plates is what makes the whole set look accidental — a ring of
+// chamfered plates is what makes the whole set look accidental. A ring of
 // dots would do the same thing to a burst. The cut corner is in the CSS.
 const SHARD = "shard"
 const FIELD = "spark-field"
@@ -38,7 +38,7 @@ let live = 0
 // The field is fixed to the viewport and lives on `<body>`, never inside the
 // element it is thrown from. A plate is chamfered with `clip-path`, which
 // clips *everything* the element paints, so a shard emitted inside a card
-// would not be a shard that flies a short way — it would be one that is
+// would not be a shard that flies a short way. It would be one that is
 // invisible the moment it crosses the card's own edge. Same trap as the focus
 // ring and the notice dot.
 function field() {
@@ -55,7 +55,7 @@ function field() {
 }
 
 // Which of the palette's meanings this burst carries. `brass` is coins and
-// rank, `verdant` is a badge or an ability gained — the same two meanings those
+// rank, `verdant` is a badge or an ability gained: the same two meanings those
 // ramps have everywhere else in the app, so a burst is never the one place a
 // colour means something new. No hex here: the class picks the token up.
 const TONES = new Set([ "brass", "verdant" ])
@@ -95,7 +95,7 @@ export function burst(element, { tier = 1, tone = "brass" } = {}) {
 
     live++
     // `animationend` alone would leak the whole budget on any browser that
-    // drops the event — a background tab, a page hidden mid-burst. The
+    // drops the event, such as a background tab or a page hidden mid-burst. The
     // animation is under half a second, so a generous timeout costs nothing
     // and cannot strand the counter.
     const done = () => {

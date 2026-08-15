@@ -16,7 +16,7 @@ class CreateAwards < ActiveRecord::Migration[8.1]
       # ProjectEvent#kind.
       t.integer :kind, null: false
 
-      # Standing. Only ever positive — a correction is a new row explaining
+      # Standing. Only ever positive. A correction is a new row explaining
       # itself, never a negative one that makes a total go backwards, because
       # a number that can drop is a number nothing can safely celebrate.
       t.integer :coins, null: false, default: 0
@@ -33,7 +33,7 @@ class CreateAwards < ActiveRecord::Migration[8.1]
       t.references :source, polymorphic: true, null: true
 
       # Who granted it, when a person did. Null for everything the program
-      # awarded on its own, which is nearly all of it — and the distinction is
+      # awarded on its own, which is nearly all of it, and the distinction is
       # the point: an unattributed row is the system's, not a quiet admin's.
       t.references :actor, null: true, foreign_key: { to_table: :users }
 

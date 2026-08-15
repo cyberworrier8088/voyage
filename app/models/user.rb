@@ -6,7 +6,7 @@
 class User < ApplicationRecord
   # `restrict_with_error` and not `destroy`: nothing in this app is ever
   # permanently deleted, and a cascade is the one path that would delete a
-  # submission — and every award and trail entry hanging off it — without
+  # submission (and every award and trail entry hanging off it) without
   # anybody having decided to. Nothing in the UI destroys a user today; this is
   # what keeps that true if something ever tries.
   has_many :projects, dependent: :restrict_with_error
@@ -16,7 +16,7 @@ class User < ApplicationRecord
   has_many :awards, dependent: :restrict_with_error
   # Two sides of the audit trail: what was done *to* this account, and what
   # this account did to others. Both restricted for the same reason as the
-  # ledger — a trail a cascade can erase is not a trail.
+  # ledger: a trail a cascade can erase is not a trail.
   has_many :devlogs, dependent: :restrict_with_error
   has_many :badges, dependent: :restrict_with_error
   # The only association here that is genuinely disposable: a day row is a
@@ -107,7 +107,7 @@ class User < ApplicationRecord
   # `BOOTSTRAP_ADMIN_HCA_IDS` is the fallback that cannot fail: `sub` is the
   # one claim `openid` always carries.
   #
-  # Both are matched against provider claims and nothing else — never the front
+  # Both are matched against provider claims and nothing else, never the front
   # gate's email box, which is unverified text a visitor types.
   def self.bootstrap_admin?(user)
     return true if env_list("BOOTSTRAP_ADMIN_HCA_IDS").include?(user.hca_id.to_s.strip.downcase)
@@ -193,8 +193,8 @@ class User < ApplicationRecord
 
   # --- Days and streaks --------------------------------------------------
 
-  # Their zone, not the server's. Nullable until something tells us — the
-  # browser can, and Slack's `users.info` carries a `tz` — and UTC is a guess
+  # Their zone, not the server's. Nullable until something tells us. The
+  # browser can, and Slack's `users.info` carries a `tz`, and UTC is a guess
   # in the meantime, so nothing should announce a boundary as though it were
   # certain.
   def time_zone_or_default = time_zone.presence || "UTC"
@@ -251,7 +251,7 @@ class User < ApplicationRecord
   # noise in a log that exists to answer "who did this to me".
   #
   # In the model and not the controller, so a console session or a future
-  # endpoint is trailed too — the same reasoning as Project#record_edit, and the
+  # endpoint is trailed too, the same reasoning as Project#record_edit, and the
   # same `from`/`to` shape so one reader renders both.
   def record_admin_edit
     actor = Current.actor
@@ -276,7 +276,7 @@ class User < ApplicationRecord
     elsif given.values.sum != Onboarding::ABILITY_POOL
       over = given.values.sum - Onboarding::ABILITY_POOL
       errors.add(:base, "You have spent #{given.values.sum} of your #{Onboarding::ABILITY_POOL} " \
-                        "points — #{over.positive? ? "#{over} too many" : "#{-over} still to spend"}.")
+                        "points, #{over.positive? ? "#{over} too many" : "#{-over} still to spend"}.")
     end
   end
 end

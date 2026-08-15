@@ -21,8 +21,8 @@ export default class extends Controller {
     this.parsed = parsed
     this.start = null
     // Says out loud that this one is counting. The decision not to count is
-    // otherwise invisible — a number that was never animated and a number that
-    // finished animating are the same DOM — so without this there is no way to
+    // otherwise invisible, because a number that was never animated and a number
+    // that finished animating are the same DOM, so without this there is no way to
     // tell whether reduced motion was honoured or whether the test simply
     // arrived late.
     this.element.dataset.tallyCounting = ""

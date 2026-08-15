@@ -5,7 +5,7 @@
 #
 # The same component draws both on purpose. A held badge and its empty socket
 # are the same shape in the same position, so earning one is a tile changing
-# rather than a grid rearranging — and a participant scanning the grid can see
+# rather than a grid rearranging, and a participant scanning the grid can see
 # what is left without the layout moving under them.
 #
 # The unlock condition is on the sealed slot in plain words. Hiding it would be
@@ -33,7 +33,7 @@ class BadgeSlotComponent < Ui::BaseComponent
     merge_attrs([ "slot", tone_class, "flex flex-col items-center p-4 text-center" ], @options)
   end
 
-  # Rarity only shows on a badge somebody has. A sealed slot is sealed first —
+  # Rarity only shows on a badge somebody has. A sealed slot is sealed first:
   # showing how rare a thing you have not earned is would make the grid a
   # ranking of what you are missing.
   def tone_class = held? ? "slot--#{entry.rarity}" : "slot--sealed"

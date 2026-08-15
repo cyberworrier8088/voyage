@@ -172,7 +172,7 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /not a promise/
   end
 
-  # "Don't say what arrives at the end" — nobody has decided this submission's
+  # "Don't say what arrives at the end". Nobody has decided this submission's
   # verdict and the page must not sound as though somebody has.
   test "nothing on the page predicts the verdict" do
     project = create_shipped_project

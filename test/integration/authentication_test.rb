@@ -7,14 +7,14 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # degrading anything: Doorkeeper refuses the whole authorization request with
   # `invalid_scope`. The list was established by probing the token endpoint with
   # the real client id, against a deliberately bogus scope as the control (see
-  # RESEARCH.md §2). A unit test cannot re-run that probe — the suite has no
-  # network — so this guards the list against being "corrected" back to
+  # RESEARCH.md §2). A unit test cannot re-run that probe (the suite has no
+  # network) so this guards the list against being "corrected" back to
   # something that reads better and does not work.
   test "we ask Hack Club Auth only for scopes this client is registered for" do
     assert_equal %i[openid email verification_status], HACK_CLUB_OIDC_SCOPES
 
     # Both are on the provider's community tier and so are a tick-box away on
-    # the developer app — but *this* client is not registered for them yet, and
+    # the developer app, but *this* client is not registered for them yet, and
     # each one takes the whole authorization request down with it until it is.
     # Registration first, then this list.
     [ :profile, :slack_id ].each do |unregistered|
@@ -50,12 +50,12 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
                         "registered, set HACKCLUB_SCOPES and update this test"
 
     assert_includes HACK_CLUB_OIDC_SCOPES, :email,
-                    "email is registered and carries the only email claim — and " \
+                    "email is registered and carries the only email claim, and " \
                     "BOOTSTRAP_ADMIN_EMAILS has nothing to match without it"
   end
 
   # Until a name claim arrives, the character a participant builds on the way in
-  # is the only name we have for them — so it has to win.
+  # is the only name we have for them, so it has to win.
   test "display name prefers the character over the empty provider claims" do
     user = create_user(name: nil, email: nil, character_name: "Bramwyn")
 
@@ -121,7 +121,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
   # The keys are furniture a visitor meets on the way in, so they have to still
   # be in the same corner once that visitor is signed in. These three carry no
-  # caption — that is the trade for standing in a row rather than a column — so
+  # caption (that is the trade for standing in a row rather than a column) so
   # the name is an `aria-label`, and it is the only name they have.
   test "the glyph keys follow the visitor onto every signed-in page" do
     sign_in_as(create_user)
@@ -134,7 +134,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
   # Every flourish in the app can be switched off from one panel, and each one
   # arrives in the state the browser will actually be in. The checkbox is what
-  # a visitor sees before any JavaScript runs, so the markup is the default — a
+  # a visitor sees before any JavaScript runs, so the markup is the default. A
   # panel that rendered them wrong and relied on the controller to correct them
   # would show a lie for a frame, and would show it forever to somebody whose
   # scripts never ran.
@@ -237,7 +237,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # Every image on the front gate is served from this origin and in a format the
   # browser gate already guarantees. `allow_browser versions: :modern` is
   # defined by Rails as the browsers that support WebP, so a WebP with no
-  # fallback is not a bet — anything that could not decode one was turned away
+  # fallback is not a bet. Anything that could not decode one was turned away
   # with a 406 before this page rendered.
   test "the front gate's art is local, and none of it is a legacy format" do
     get root_path
@@ -265,7 +265,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     # Both spellings. Tailwind rewrites `@import url("…")` in the source to a
     # bare `@import "…"` in the build, so a check for only the `url()` form
-    # passes against a stylesheet that is still reaching out to Google — which
+    # passes against a stylesheet that is still reaching out to Google, which
     # is exactly what it did until this line was written the other way round.
     # The license banner is the one external URL allowed, and it is a comment.
     css = Rails.application.assets.load_path.find("tailwind.css").content.gsub(%r{/\*.*?\*/}m, "")
@@ -298,7 +298,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
                   Setting.current.patch_notes_published_at.to_i.to_s
   end
 
-  # The rail is not drawn on the gate at all — and the lane the body reserves
+  # The rail is not drawn on the gate at all, and the lane the body reserves
   # for it goes with it, because `body:has(.rail)` is what reserves it. A gate
   # that runs edge to edge cannot have an empty 5rem strip down one side of it.
   # What stays is the corner: the app can still explain itself to somebody who
@@ -366,8 +366,8 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   end
 
   # The item is the key, not a picture sitting on one: an art key carries no
-  # plate at all. Worth an assertion of its own because the failure is silent —
-  # a stray `plate` reads as a slightly heavier key rather than as broken, and
+  # plate at all. Worth an assertion of its own because the failure is silent.
+  # A stray `plate` reads as a slightly heavier key rather than as broken, and
   # it also takes the focus ring with it, since `.plate.key-lift:focus-visible`
   # trades the outline for a lit plate edge that an art key does not have.
   test "an art key is the art, with no plate under it" do
@@ -376,7 +376,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_select ".rail__key--art", 3
     assert_select ".rail__key--art.plate", count: 0
-    # The glyph keys keep theirs — the wordmark and Skills.
+    # The glyph keys keep theirs: the wordmark and Skills.
     assert_select ".rail__key.plate", 2
   end
 
@@ -401,7 +401,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   end
 
   # And a participant has nothing on the far side of it, so there is no line
-  # and no second landmark — an empty group with a rule over it would be the
+  # and no second landmark. An empty group with a rule over it would be the
   # app pointing at a door it will not name.
   test "a participant's rail is one group with no line in it" do
     sign_in_as(create_user)
@@ -412,8 +412,8 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select ".rail .rail__rule", count: 1
   end
 
-  # The onboarding flow opts out of the destinations — they all point at rooms
-  # you cannot use until it is finished — so it has no rail either. Settings
+  # The onboarding flow opts out of the destinations (they all point at rooms
+  # you cannot use until it is finished) so it has no rail either. Settings
   # and the way out are not part of the flow and should not be hostage to it,
   # and neither of those was ever in the rail.
   test "the way in drops the rail but keeps the corners" do

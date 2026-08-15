@@ -29,7 +29,7 @@ body copy, just less gothic.
 
 ### Where it is used
 
-Display only: the wordmark, page titles, `h1`–`h3`. Blackletter at paragraph
+Display only: the wordmark, page titles, `h1` through `h3`. Blackletter at paragraph
 sizes is genuinely hard to read, so body copy runs on a second face. If you
 swap the face, change `--font-display` in `app/assets/tailwind/application.css`
 and nothing else.
@@ -49,7 +49,7 @@ caveat-latin-ext.woff2   29K
 Both are [SIL Open Font License 1.1][ofl], which is what makes self-hosting
 legal as well as sensible; the full text and the copyright lines travel with
 each family's Google Fonts listing. Both are **variable** across weights
-400–700, so one file per subset covers every weight the design uses instead of
+400 to 700, so one file per subset covers every weight the design uses instead of
 four static cuts.
 
 [ofl]: https://openfontlicense.org/
@@ -58,8 +58,8 @@ They used to come from Google Fonts, through an
 `@import url("https://fonts.googleapis.com/…")` at the top of
 `app/assets/tailwind/application.css`. That was wrong twice over: it broke the
 "no external asset hosts" rule this project states in both `README.md` and
-`PRODUCT.md`, and an `@import` is the slowest possible way to ask for a font —
-the browser cannot even discover the URL until it has fetched and parsed a
+`PRODUCT.md`, and an `@import` is the slowest possible way to ask for a font.
+The browser cannot even discover the URL until it has fetched and parsed a
 render-blocking stylesheet, so the request is a second round trip stacked
 behind the first. `test/integration/authentication_test.rb` now asserts that no
 page and no stylesheet reaches another host.
@@ -75,7 +75,7 @@ Google's own CSS for these families; if you re-subset the fonts yourself,
 re-copy the ranges to match or glyphs will silently fall back.
 
 There is no sans-serif anywhere in this design. The stack falls back through
-Iowan Old Style → Charter → Palatino → Georgia — every step a serif, so a
+Iowan Old Style → Charter → Palatino → Georgia, every step a serif, so a
 blocked or failed font request degrades to another serif rather than to a
 system sans.
 

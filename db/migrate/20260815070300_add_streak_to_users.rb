@@ -21,7 +21,7 @@ class AddStreakToUsers < ActiveRecord::Migration[8.1]
     add_column :users, :longest_streak_days, :integer, null: false, default: 0
 
     # One accrues a week, two is the ceiling. Spent automatically on a missed
-    # day — a freeze you have to remember to click is a freeze that fails at
+    # day. A freeze you have to remember to click is a freeze that fails at
     # exactly the moment it was for.
     add_column :users, :streak_freezes, :integer, null: false, default: 0
     add_column :users, :streak_computed_at, :datetime

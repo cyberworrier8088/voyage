@@ -3,8 +3,8 @@
 # Bounces a browser onto the one origin this app is registered under.
 #
 # This exists because of a specific, silent failure. `redirect_uri` is pinned
-# to `APP_URL` — it has to be, the provider matches it exactly against the
-# redirect URI registered for the client — but nothing stopped you *browsing*
+# to `APP_URL` (it has to be, since the provider matches it exactly against
+# the redirect URI registered for the client) but nothing stopped you *browsing*
 # the app on a different origin. Open `http://127.0.0.1:3000`, press sign in,
 # and:
 #

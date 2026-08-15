@@ -3,14 +3,14 @@
 // Three oscillators and a gain envelope weigh nothing, load instantly and
 // cannot be a request that fails. A sampled chime would be the first external
 // asset in the project and the first thing on the page that has to be fetched
-// before it can be heard — for a sound that lasts a third of a second.
+// before it can be heard, for a sound that lasts a third of a second.
 //
 // --- The rules this obeys, none of which are stylistic -------------------
 //
 //   Muted by default. See DEFAULT_OFF in settings.js.
 //   Never autoplay: the context is not even constructed until a gesture.
 //   No state is audible-only. Everything that chimes has already changed on
-//   screen in words — this is punctuation on a sentence that is already there.
+//   screen in words. This is punctuation on a sentence that is already there.
 import { SETTINGS, chosen } from "settings"
 
 // Deliberately not `enabled()`, which folds in the reduced-motion preference.

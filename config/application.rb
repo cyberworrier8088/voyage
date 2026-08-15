@@ -26,7 +26,7 @@ module V2
     # half a megabyte spent on a phone for nothing.
     #
     # Thruster would do this in front of Puma, but nothing in this repo starts
-    # it — no Dockerfile, no production Procfile — so the app cannot assume it
+    # it (no Dockerfile, no production Procfile) so the app cannot assume it
     # is there. Deflater honours `Accept-Encoding` and skips what is already
     # encoded, so it stays correct if a proxy is added later.
     config.middleware.insert_before ActionDispatch::Static, Rack::Deflater

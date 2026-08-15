@@ -61,7 +61,7 @@ module Ui
     # argument, and block content is only a fallback for rich markup.
     # `form_id:` is the HTML `form` attribute: it submits a form the button is
     # not inside. Needed wherever a second action sits in the middle of another
-    # form, because a nested <form> is not nesting at all — the parser closes
+    # form, because a nested <form> is not nesting at all: the parser closes
     # the outer one at the inner </form> and every control after that point
     # stops belonging to anything.
     #

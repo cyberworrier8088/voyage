@@ -247,7 +247,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_selector ".scene[data-side=npc]"
 
     # And the panel opens with the calling that answer implied already filled
-    # in — still a select, still yours to change.
+    # in, still a select, still yours to change.
     play_the_scene
     assert_selector "h1", text: "Who am I talking to?"
     assert_equal "Artificer", find("#user_calling").value
@@ -311,7 +311,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     play_the_scene
     # The last thing he says before the panel: one line, and the rest of the
     # brief already read and gone.
-    assert_text "what will you build?"
+    assert_text "What will you build?"
     assert_no_text "prizes found nowhere else in these lands"
     assert_not_equal backdrop, find(".scene__bg")[:src],
                      "the scene should have moved rooms by the end of the brief"
@@ -333,7 +333,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     # And he has read it: the project by name, and a remark on what was
     # actually filled in rather than a receipt that would fit anything. A beat
     # or two in, because the recap of the earlier steps is said first.
-    play_to_text "noted, and on the list"
+    play_to_text "Noted, and on the list"
     assert_text "watch it run"
 
     play_the_scene
@@ -354,7 +354,7 @@ class WalkthroughTest < ApplicationSystemTestCase
   end
 
   # Where the notice lives is the submissions list and the front gate. Sign-in
-  # lands on the overworld now, which does not carry it — so this walks to it
+  # lands on the overworld now, which does not carry it, so this walks to it
   # rather than asserting on arrival, which is what it used to be able to do.
   test "shows the locked state to participants" do
     Setting.lock!("The gates are sealed until the next round.")
@@ -407,7 +407,7 @@ class WalkthroughTest < ApplicationSystemTestCase
   # Bounded, so a scene that never opens fails as a scene rather than as a
   # timeout at the next `fill_in`. Two clicks a line rather than one, because
   # the lines type themselves out and the first click on a line that is still
-  # arriving lands it rather than skipping it — so the ceiling is twice the
+  # arriving lands it rather than skipping it, so the ceiling is twice the
   # longest scene plus room to spare.
   def play_the_scene(limit: 24)
     play_until(limit: limit) do
@@ -441,7 +441,7 @@ class WalkthroughTest < ApplicationSystemTestCase
 
   def focused_text = page.evaluate_script("document.activeElement.textContent").to_s.strip
 
-  # The same guard for a click that leaves the heading alone — rolling a step
+  # The same guard for a click that leaves the heading alone. Rolling a step
   # puts you back on the step you were already on, so there is no new page to
   # wait for and the block says what to wait for instead.
   def click_until(label, tries: 3)

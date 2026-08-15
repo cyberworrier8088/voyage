@@ -5,7 +5,7 @@ require "application_system_test_case"
 # The signed-in home screen: the map, and the rail down its side.
 #
 # The three side rooms used to open in a <dialog> over this map, through a
-# Turbo frame, with a fullscreen link out — five tests' worth of machinery for
+# Turbo frame, with a fullscreen link out. Five tests' worth of machinery for
 # keeping a modal and a page from disagreeing, and a rail that could not mark
 # where you were because you never went anywhere. They are pages now, so what
 # is left to prove in a browser is that pressing a key lands on one.
@@ -22,7 +22,7 @@ class OverviewTest < ApplicationSystemTestCase
     assert_selector ".overview h1", text: "The Marchlands"
     assert_no_selector "section.hearth"
     # The rail is the layout's now rather than a column this page happens to
-    # own — it was three keys down the right-hand edge of the map before. What
+    # own. It was three keys down the right-hand edge of the map before. What
     # this asserts is that the map did not arrive without it.
     assert_selector ".rail nav[aria-label='Main']"
 
@@ -59,7 +59,7 @@ class OverviewTest < ApplicationSystemTestCase
 
   # A plate is chamfered with `clip-path`, which clips everything the element
   # paints. So a caption wider than its key does not overhang the edge and stay
-  # readable — its end is cut off, and nothing about the DOM says so. The
+  # readable. Its end is cut off, and nothing about the DOM says so. The
   # longest of the three was doing exactly that.
   test "no key has its name cut off" do
     sign_in_as(@maker)
@@ -82,7 +82,7 @@ class OverviewTest < ApplicationSystemTestCase
   private
 
   # Case-insensitive because the caption is set in small caps by CSS, and what
-  # a browser reports as an element's text is what it *renders* — so the key
+  # a browser reports as an element's text is what it *renders*, so the key
   # saying "Inventory" in the template answers to "INVENTORY" here.
   def open_the_rail(name)
     find(".rail__key", text: /#{name}/i).click

@@ -49,7 +49,7 @@ module Ui
     # app/javascript/settings.js, and so does the last column: the box has to
     # be drawn in the state the browser will actually be in before any script
     # has run, or a dead controller leaves a ticked box next to a silent app.
-    # Nothing server-side reads any of this — the choice lives in localStorage.
+    # Nothing server-side reads any of this; the choice lives in localStorage.
     SWITCHES = [
       [ "hearth", "Animate the hearth",
         "Off leaves the fire on the home page but stops it moving.", true ],
@@ -57,7 +57,7 @@ module Ui
         "Off puts each line of the way in on screen whole.", true ],
       [ "transitions", "Screen transitions",
         "Off drops the wipe and the loading screen between pages.", true ],
-      # The one switch that starts off. See DEFAULT_OFF in settings.js — a page
+      # The one switch that starts off. See DEFAULT_OFF in settings.js. A page
       # that makes a noise nobody asked for is a different order of rudeness
       # from one that moves.
       [ "sound", "Sound",
@@ -71,8 +71,8 @@ module Ui
       [ "settings", "⚙", "Settings" ]
     ].freeze
 
-    # One panel, four times over. `label` is spelled once and used twice — the
-    # dialog's accessible name and its visible heading — which is the point of
+    # One panel, four times over. `label` is spelled once and used twice, as the
+    # dialog's accessible name and its visible heading, which is the point of
     # the method: at each call site they were two strings kept in step by hand.
     #
     # `up:` is the account's, whose control sits on the floor of the screen.
@@ -87,7 +87,7 @@ module Ui
     end
 
     # A key with art has no plate under it: the painting is the whole control.
-    # That also hands focus back to the app's ordinary outline —
+    # That also hands focus back to the app's ordinary outline, since
     # `.plate.key-lift:focus-visible` kills the outline because `clip-path`
     # would clip it away, and there is no clip path here.
     def key_classes(active = false, art: nil)
@@ -107,7 +107,7 @@ module Ui
     # have every destination read out twice.
     #
     # The art is addressed from the root because it lives in `public/`, not in
-    # the pipeline — a bare "inventory.webp" would send Propshaft looking for a
+    # the pipeline, so a bare "inventory.webp" would send Propshaft looking for a
     # logical path that does not exist.
     def key_mark(key)
       return tag.span(key.glyph, class: "rail__glyph", aria: { hidden: true }) if key.art.blank?

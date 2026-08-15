@@ -45,7 +45,7 @@ class SessionsController < ApplicationController
   def failure
     reason = request.env["omniauth.error.type"].presence || params[:message]
     strategy = request.env["omniauth.error.strategy"]&.name || params[:strategy]
-    Rails.logger.warn("OmniAuth failure: #{reason} (#{strategy}) — #{request.env['omniauth.error']&.message}")
+    Rails.logger.warn("OmniAuth failure: #{reason} (#{strategy}): #{request.env['omniauth.error']&.message}")
 
     redirect_to root_path, alert: FAILURE_MESSAGES.fetch(reason.to_s, FAILURE_MESSAGES.default)
   end
@@ -61,7 +61,7 @@ class SessionsController < ApplicationController
                        "Check that you are on #{Rails.application.config.app_url}, " \
                        "make sure cookies are enabled, and try again.",
     "invalid_scope" => "This app is asking Hack Club Auth for something it is not " \
-                       "registered for. That is our bug, not yours — please report it.",
+                       "registered for. That is our bug, not yours. Please report it.",
     "timeout" => "Hack Club Auth did not answer in time. Please try again.",
     "failed_to_connect" => "We could not reach Hack Club Auth. Please try again shortly."
   ).freeze

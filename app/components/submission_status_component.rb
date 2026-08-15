@@ -8,8 +8,8 @@
 # three stages a submission passes through and marks the one it is in.
 #
 # Two rules hold the copy honest. It says what happens next and never what
-# arrives at the end — "a reviewer reads it and writes back", never "you will
-# be approved" — because nobody has decided that and the person who does
+# arrives at the end. It says "a reviewer reads it and writes back", never "you
+# will be approved", because nobody has decided that and the person who does
 # decide it has not seen the work yet. And the wait it quotes is measured, not
 # promised: see Reviews::Pace, which declines to answer rather than guess.
 class SubmissionStatusComponent < Ui::BaseComponent

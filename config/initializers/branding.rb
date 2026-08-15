@@ -15,16 +15,16 @@ module Keep
   # and `.marchlands__map` crops it to fit; this is the only reference to it.
   MAP_URL = "/map.svg"
   # The file's own width and height, passed to both `<img>`s so the browser can
-  # reserve the box before the SVG parses. It is 774 KB of path data — the
+  # reserve the box before the SVG parses. It is 774 KB of path data. The
   # export wrote coordinates to as many as fourteen decimal places, and cutting
-  # that to one or two took 180 KB off without moving a pixel — so it is well
+  # that to one or two took 180 KB off without moving a pixel, so it is well
   # worth not reflowing the page around.
   MAP_WIDTH = 1873
   MAP_HEIGHT = 975
 
   # The mark, for the places that want the sigil on its own rather than the
   # wordmark: the loading curtain between pages, and the browser tab. Same
-  # reasoning as the map — art out of public/, named once.
+  # reasoning as the map: art out of public/, named once.
   LOGO_URL = "/logo.webp"
 
   # The hero painting behind the fire, at three widths for a `srcset`. WebP with
@@ -35,8 +35,8 @@ module Keep
   # is under 270 KB and only one of them is ever fetched.
   HERO_WIDTHS = [ 1200, 1800, 2360 ].freeze
   # The painting's own pixels, and the `width`/`height` the `<img>` carries so
-  # the box is reserved before the bytes land. The CSS overrides both — it is
-  # `cover` over the viewport — but the ratio is what the browser needs.
+  # the box is reserved before the bytes land. The CSS overrides both (it is
+  # `cover` over the viewport) but the ratio is what the browser needs.
   HERO_WIDTH = HERO_WIDTHS.last
   HERO_HEIGHT = 1640
 
@@ -56,7 +56,7 @@ module Keep
   # Six common words in an order nobody has to be told. That is the whole
   # requirement and it is a hard one: many participants read English as a
   # second or third language, and a rank whose *position* you cannot guess
-  # carries no information at all — which makes an obscure rank name a worse
+  # carries no information at all, which makes an obscure rank name a worse
   # failure here than anywhere else in the app, because the order is the only
   # thing a rank is for.
   #
@@ -84,7 +84,7 @@ module Keep
   end
 
   # The next rung and what it costs, or nil at the top. Nil is a real state the
-  # UI has to draw — "nothing further to earn" is not the same as zero to go,
+  # UI has to draw. "Nothing further to earn" is not the same as zero to go,
   # and a progress bar sitting at 100% forever says the wrong thing.
   def self.next_rank_for(coins)
     RANKS.find { |threshold, _| coins < threshold }

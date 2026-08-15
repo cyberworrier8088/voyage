@@ -9,7 +9,7 @@ import { chime } from "sound"
 // The inputs are ordinary number fields, so this is an improvement on a form
 // that already works rather than the form itself: with the controller dead, you
 // type the numbers and the server tells you if they do not add up. That is the
-// same check that runs anyway — `User#abilities_spend_the_whole_pool` — because
+// same check that runs anyway (`User#abilities_spend_the_whole_pool`) because
 // a counter in a browser is a courtesy, not a rule.
 export default class extends Controller {
   static targets = ["input", "remaining", "submit", "up", "down"]

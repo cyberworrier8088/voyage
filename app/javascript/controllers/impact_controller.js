@@ -16,7 +16,7 @@ import { chime } from "sound"
 //   <button data-controller="impact" data-action="impact#land">
 //
 // Nothing here carries information. Every element that lands has already said
-// in words what happened — a status badge, a heading, a number — so a browser
+// in words what happened, whether a status badge, a heading or a number, so a browser
 // that never runs this shows the same page, minus the punctuation.
 export default class extends Controller {
   static values = {
@@ -25,7 +25,7 @@ export default class extends Controller {
     // loudly as the first is what makes the first mean nothing.
     tier: { type: Number, default: 1 },
     // For the case where the moment already happened and the page is arriving
-    // after the fact — a verdict you are reading for the first time. Off by
+    // after the fact: a verdict you are reading for the first time. Off by
     // default, or every card carrying this would fire on every page load.
     onConnect: { type: Boolean, default: false },
     // Once per element per browser, keyed in sessionStorage. A verdict is news

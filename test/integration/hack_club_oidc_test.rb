@@ -61,7 +61,7 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
   # The claims this client actually receives today, which is fewer than the
   # stub above: `name` is bound to the `profile` scope on the provider and we
   # are not registered for it. Sign-in still has to work, and the account still
-  # has to be usable — which is what `character_name` is for. The fallback goes
+  # has to be usable, which is what `character_name` is for. The fallback goes
   # through the email, and past it if even that is missing.
   test "a nameless account still signs in and is still usable" do
     stub_token
@@ -115,7 +115,7 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
   # The reason has to survive to the user. It did not before: `on_failure`
   # calls the controller directly instead of going through
   # `OmniAuth::FailureEndpoint`, so `params[:message]` was always blank and
-  # every failure — cancelled, timed out, misconfigured — produced the same
+  # every failure (cancelled, timed out, misconfigured) produced the same
   # shrug. The reason is on `request.env`, and this is what proves we read it.
   test "a state that does not match the session says so, in words that help" do
     start_handshake
@@ -256,8 +256,8 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # What the provider sends back. The default is a fully-populated identity —
-  # what this app *would* receive if it were registered for `profile` — so the
+  # What the provider sends back. The default is a fully-populated identity,
+  # what this app *would* receive if it were registered for `profile`, so the
   # happy path exercises the whole mapping. Tests that care about the thinner
   # payload we get today pass their own.
   def claims

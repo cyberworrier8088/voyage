@@ -7,7 +7,7 @@
 # and a participant who cannot work out why a number moved has been given a
 # number, not a reward.
 #
-# Same rendering shape as Ui::TimelineComponent, and for the same reason — one
+# Same rendering shape as Ui::TimelineComponent, and for the same reason: one
 # row per entry, one path through the template, no per-kind branches.
 class AwardLedgerComponent < Ui::BaseComponent
   # Glyph, tone and the sentence the row reads as. Dingbats to match the
@@ -38,8 +38,8 @@ class AwardLedgerComponent < Ui::BaseComponent
 
   def entry(award) = ENTRY.fetch(award.kind, FALLBACK)
 
-  # A grant's reason is the substance of the row, not a note about it — the
-  # participant is being told a person decided this — so it replaces the
+  # A grant's reason is the substance of the row rather than a note about it,
+  # because the participant is being told a person decided this, so it replaces the
   # generic sentence rather than sitting under it.
   def headline(award)
     return award.reason if award.granted? && award.reason.present?

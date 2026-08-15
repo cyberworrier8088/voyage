@@ -10,7 +10,7 @@
 #
 # It is deliberately beside the verdict controls and not above the work: the
 # work is what is being judged, and a standing readout over the top of it
-# invites judging the participant instead. It is also deliberately small —
+# invites judging the participant instead. It is also deliberately small:
 # rank, coins, ships, streak, and whatever they chose to show off. Nothing here
 # is a score to review against.
 class ParticipantStandingComponent < Ui::BaseComponent

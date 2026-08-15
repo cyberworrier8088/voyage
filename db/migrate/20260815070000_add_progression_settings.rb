@@ -20,7 +20,7 @@ class AddProgressionSettings < ActiveRecord::Migration[8.1]
                null: false, default: 25_200 # 7 hours
 
     # What makes a day count towards a streak. Low on purpose and binary above
-    # it — fifteen minutes is worth exactly what ten hours is worth, so there
+    # it. Fifteen minutes is worth exactly what ten hours is worth, so there
     # is nothing to gain from padding, which is the whole reason a streak is
     # safe to derive from seconds when standing is not.
     add_column :settings, :streak_threshold_seconds, :integer,

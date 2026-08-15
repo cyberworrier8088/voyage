@@ -40,7 +40,7 @@ Rails.application.routes.draw do
   # inventory and it is yours, so there is no id to put in the path.
   #
   # Each is an ordinary page at its own address. The rail's keys are plain
-  # links — there is no dialog and no Turbo frame — so a room you can be *in*
+  # links (there is no dialog and no Turbo frame) so a room you can be *in*
   # has a URL you can send somebody and a back button that means what it says.
   # `controller:` spelled out because a singular resource still pluralises the
   # controller it looks for, and "InventoriesController" is not a thing anybody

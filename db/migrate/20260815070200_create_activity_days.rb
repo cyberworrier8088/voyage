@@ -3,7 +3,7 @@
 # One row per day a participant did something. The streak is computed from
 # these and nothing else.
 #
-# A day and not a timestamp, and the day is the *participant's* — a UTC day
+# A day and not a timestamp, and the day is the *participant's*. A UTC day
 # boundary breaks a streak at 3am for half the world, which is both wrong and
 # the kind of wrong that reads as the program cheating you.
 class CreateActivityDays < ActiveRecord::Migration[8.1]

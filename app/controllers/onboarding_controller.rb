@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The way in: three steps, played as a scene. The last one asks for a first
-# project without leaving the stage — the same four fields the submission form
+# project without leaving the stage: the same four fields the submission form
 # calls "the work", saved as a real draft.
 #
 # There is no wizard object and no state machine gem. The step lives in one
@@ -16,7 +16,7 @@ class OnboardingController < ApplicationController
   def onboarding_exempt? = true
 
   # The flow is its own thing: the rail's destinations all point at places you
-  # cannot go yet. Its keys stay — settings and the way out are not part of the
+  # cannot go yet. Its keys stay, because settings and the way out are not part of the
   # flow and should not be hostage to it.
   def rail_links? = false
 
@@ -46,7 +46,7 @@ class OnboardingController < ApplicationController
   # Rolls the step's choices and saves them, then puts the participant back on
   # the step to look at what they got. Server-side and a plain form post, so
   # the button works with no JavaScript and cannot invent a character the form
-  # would refuse — `Onboarding` decides both.
+  # would refuse. `Onboarding` decides both.
   def roll
     return redirect_to onboarding_path(@step) unless Onboarding::ROLLABLE_STEPS.include?(@step)
 
@@ -55,7 +55,7 @@ class OnboardingController < ApplicationController
   end
 
   # The last step's answer. `:the_work` is what lets a draft exist before there
-  # is a screenshot to attach to it — see `Project#the_work_only?`.
+  # is a screenshot to attach to it. See `Project#the_work_only?`.
   def quest
     return redirect_to onboarding_path(@step) if @quest.persisted?
 

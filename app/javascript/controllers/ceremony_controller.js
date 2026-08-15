@@ -8,8 +8,8 @@ import { reducedMotion } from "settings"
 //
 // Everything this sequences is already on the page and already correct. The
 // controller's only power is to *hide* finished content for a moment and then
-// let it back in, which is why every failure mode here — no JavaScript, a
-// throw halfway through, reduced motion, a second visit in the same tab —
+// let it back in, which is why every failure mode here (no JavaScript, a
+// throw halfway through, reduced motion, a second visit in the same tab)
 // lands on the same place: the whole panel, visible, right. Nothing is
 // revealed that was not already rendered, and nothing is rendered that only
 // this file knows.
@@ -44,7 +44,7 @@ export default class extends Controller {
     this.frame = null
 
     // Every reason not to play ends the same way: show everything, now, with
-    // whatever is inside it started. Arming still happens — a second visit in
+    // whatever is inside it started. Arming still happens, because a second visit in
     // the same tab should still see its numbers count, and under reduced
     // motion the controllers being armed decline to move on their own.
     if (!this.shouldPlay) {
@@ -64,7 +64,7 @@ export default class extends Controller {
     this.stepTargets.forEach((step) => step.classList.add("ceremony__step--waiting"))
 
     // A frame first, so the browser lays the hidden state out before the first
-    // step comes back — otherwise beat one has nothing to animate from.
+    // step comes back. Otherwise beat one has nothing to animate from.
     this.frame = requestAnimationFrame(() => this.play())
 
     document.addEventListener("keydown", this.onKeydown)

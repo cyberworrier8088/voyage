@@ -22,7 +22,7 @@ module Ui
     # the meter draws a coarser grid rather than a hundred hairlines.
     MAX_NOTCHES = 20
 
-    # `animate:` takes `true`, `false`, or `:deferred` — armed but not yet
+    # `animate:` takes `true`, `false`, or `:deferred`, meaning armed but not yet
     # connected, for a meter that belongs to a beat later in a sequence. See
     # the `data-arm` convention in docs/game-feel.md.
     def initialize(value:, max:, tone: :verdant, label: nil, animate: true, **options)

@@ -95,7 +95,7 @@
   --radius-panel: 0.5rem;
 
   /* Uppercase serif closes up badly, so every small-caps label was opening it
-     by hand and drifting — 0.12em here, 0.16em there. Named once so
+     by hand and drifting: 0.12em here, 0.16em there. Named once so
      `.caps-label` and the scene's speaker names spell the same number. */
   --tracking-caps: 0.14em;
 }
@@ -166,7 +166,7 @@
                  U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Not committed — see app/assets/fonts/README.md. The stack falls back to a
+/* Not committed. See app/assets/fonts/README.md. The stack falls back to a
    serif when it is absent, so this rule pointing at nothing is a supported
    state rather than a broken one. */
 @font-face {
@@ -313,7 +313,7 @@
   /* The painting the fire burns against. Held down hard, and not out of
      timidity: the artwork is pale pink and the flame's gradient runs to
      near-white at its base, so at full brightness the two cancel out and the
-     fire simply is not there. Desaturating before dimming is deliberate too —
+     fire simply is not there. Desaturating before dimming is deliberate too:
      dimming a saturated pink on its own turns it muddy brown. Both layers are
      spent across the overhang along with the fire: they are opaque and the map
      is directly underneath them. */
@@ -334,7 +334,7 @@
     /* Plain `cover`. Worth knowing this leaves the artwork's own "hack club
        Voyage" wordmark and NYX cartouche in frame, across the middle, behind
        the logo; cropping past them means scaling up and anchoring to the bottom
-       edge. A light hand on the filter — the darkness the fire needs is
+       edge. A light hand on the filter, because the darkness the fire needs is
        underneath it, from the dimmer's ramp and the scrim, not an even wash. */
     width: 100%;
     height: 100%;
@@ -445,7 +445,7 @@
 
   .hearth__email::placeholder { color: rgb(138 148 149 / 0.7); }
 
-  /* The brass edge on any focus, the ring only on a keyboard one — and the
+  /* The brass edge on any focus, the ring only on a keyboard one, and the
      ring is not waived here the way the plate keys waive it. There is no
      clip-path on this box to clip an outline away, so there is nothing to
      replace it with, and this is the one input on the front gate. */
@@ -532,7 +532,7 @@
     /* Opacity only, and that is performance rather than taste: this element is
        viewport-wide, runs forever and is blurred, so under a `transform` the
        browser re-runs the 26px blur every frame. Opacity is composited, so the
-       blur rasterises once. Do not add a `scale` — it is the expensive half and
+       blur rasterises once. Do not add a `scale`. It is the expensive half and
        invisible under 26px of blur. */
     animation: hearth-breathe 5.5s ease-in-out infinite;
     /* Promoted on purpose: this is the one element in the app that animates
@@ -546,8 +546,8 @@
   }
 
   /* The dark bed the fire lies on, and the only reason the ASCII reads against a
-     painting at all. It paints below the flames — it comes first and everything
-     here shares z-index 0, so document order is the stack — and it is shaped to
+     painting at all. It paints below the flames (it comes first and everything
+     here shares z-index 0, so document order is the stack) and it is shaped to
      the fire rather than to the middle of the screen, which is what the earlier
      centred ellipse got wrong. Masked with the rest: at full strength it is
      nearly black at its bottom edge, 16vh below the fold and on top of the
@@ -781,7 +781,7 @@
   }
 
   /* Reach, not size. The glyph key draws at 40px and the small key at about 28,
-     both under the 44px a thumb needs — but growing them would make the corner
+     both under the 44px a thumb needs, but growing them would make the corner
      chrome heavy and the inline buttons shouty. So the drawn key stays exactly
      where it is and an invisible box reaches out to meet the finger.
 
@@ -837,7 +837,7 @@
   /* --- Picking a thing up -------------------------------------------------
      Lift for anything you point at and choose: a card in a grid, a row in a
      table, a key in the rail. `:focus-visible` sits beside every `:hover` here,
-     which is the whole reason the class exists — a card that only lifts under a
+     which is the whole reason the class exists. A card that only lifts under a
      pointer tells a keyboard the app has nothing selected, and wired separately
      in two components the two would have drifted.
 
@@ -873,7 +873,7 @@
 
   /* Focus on a plate, which cannot use the outline everything else uses.
      `clip-path` clips an element's entire rendering, outline included, so the
-     chamfer was quietly eating the one mark that says where the keyboard is —
+     chamfer was quietly eating the one mark that says where the keyboard is:
      not dimmed or thinned, not painted at all.
 
      So the ring goes inside the clip instead of around it: the plate's own
@@ -931,8 +931,8 @@
 
   /* --- Landing ------------------------------------------------------------
      Two halves of one moment, driven from `impact.js`: everything stops, and
-     then everything reacts. The freeze is the part that does the work — it is
-     the only moment the screen admits something happened — and a shake on its
+     then everything reacts. The freeze is the part that does the work, because it is
+     the only moment the screen admits something happened, and a shake on its
      own reads as a rendering fault rather than as force.
 
      Both are on `--dur-tap`, the token for the app answering a press, because
@@ -982,7 +982,7 @@
      Thrown by `sparks.js`, which appends them here rather than inside the
      thing that threw them. A plate is chamfered with `clip-path`, which clips
      everything the element paints, so a shard emitted inside a card would
-     vanish the instant it crossed the card's own edge — the same trap as the
+     vanish the instant it crossed the card's own edge, the same trap as the
      focus ring and the notice dot.
 
      Fixed, full-viewport, and it must never take a pointer: it covers the
@@ -1046,7 +1046,7 @@
      a percentage because the fill is scaled and not resized: animating `width`
      puts a layout pass in every frame of every meter on the page, and a Skills
      page has five of them. `scaleX` runs on the compositor. Nothing is
-     distorted by it — the fill is an empty block of flat colour, and the
+     distorted by it: the fill is an empty block of flat colour, and the
      notches are painted by `.meter::after` over the top, which does not scale
      with it.
 
@@ -1092,7 +1092,7 @@
   }
 
   /* Drawn over the fill, not under it, so the divisions stay legible across
-     the boundary — a notch that vanishes where the bar is full is a notch that
+     the boundary. A notch that vanishes where the bar is full is a notch that
      stops being countable at exactly the moment somebody wants to count. */
   .meter::after {
     content: "";
@@ -1118,9 +1118,9 @@
   /* --- Slots --------------------------------------------------------------
      A badge, or the empty socket where one will go.
 
-     Two rules govern this whole block. A rarer badge has to *look* rarer — a
+     Two rules govern this whole block. A rarer badge has to *look* rarer. A
      badge nobody can tell is rare is not worth showing off, which is the only
-     thing a badge is for — so rarity is a different frame, a different glow
+     thing a badge is for, so rarity is a different frame, a different glow
      and a different weight, never just a different word underneath. And a
      sealed slot stays visible with its condition legible: hiding what you have
      not earned is obstruction, and a grid of question marks is a wall rather
@@ -1216,11 +1216,11 @@
   .slot__glyph { color: var(--slot-ink); }
 
   /* Motion is the enhancement; the state it signals is not. Everything that
-     comes back off is a transform or an entrance — hover and focus still
+     comes back off is a transform or an entrance. Hover and focus still
      recolour, the outline still lands, and a set still arrives, all at once
      and already in place. */
   @media (prefers-reduced-motion: reduce) {
-    /* The width is still set — the meter still reads the right number. It just
+    /* The width is still set, so the meter still reads the right number. It just
        arrives there rather than travelling. */
     .meter__fill { transition: none; }
 
@@ -1239,7 +1239,7 @@
     .reveal-set > * { animation: none; }
 
     /* `impact.js` and `sparks.js` both refuse to run at all under this
-       preference, so these are belt and braces — but they are the belt that
+       preference, so these are belt and braces, but they are the belt that
        holds if a class is ever put on an element by a template rather than by
        the module. Nothing is lost by removing them: a strike is punctuation on
        a state that is already rendered in words, and a shard carries no
@@ -1248,7 +1248,7 @@
     .shake,
     .shard { animation: none; }
 
-    /* Not `display: none` — a shard that is never created is the normal case
+    /* Not `display: none`. A shard that is never created is the normal case
        here, and hiding the field would also hide a burst already in flight
        when the preference changes mid-session. */
     .shard { opacity: 0; }
@@ -1311,7 +1311,7 @@
      the column plus two lanes there is no margin left for the keys to float
      over and paragraphs start passing under them. `74rem` is `max-w-5xl` plus a
      lane each side, which is exactly that width. Full-bleed pages are left out
-     on purpose — they are the ones meant to run under the keys. */
+     on purpose: they are the ones meant to run under the keys. */
   @media (width < 74rem) {
     body:has(.rail) .page-column {
       padding-left: var(--rail-lane);
@@ -1362,8 +1362,8 @@
     display: grid;
     place-items: center;
     gap: 0.2rem;
-    /* Sized off the longest caption the rail can hold — "Submissions", eleven
-       characters — and checked at that width rather
+    /* Sized off the longest caption the rail can hold, "Submissions", eleven
+       characters, and checked at that width rather
        than estimated. A plate is chamfered with `clip-path`, which clips
        everything the element paints, so a caption that overruns its key is not
        a caption hanging over the edge: it is a caption with its end cut off. */
@@ -1373,7 +1373,7 @@
     color: var(--color-brass-400);
   }
 
-  /* Where you already are, lit rather than in shadow — the same distinction
+  /* Where you already are, lit rather than in shadow, the same distinction
      the signpost's plates drew, carried over so nobody has to learn a second
      way of reading "this one". */
   .rail__key--here {
@@ -1389,14 +1389,14 @@
   /* A destination whose key is a painted item rather than a plate. No
      background, no chamfer, no edge: the item is the button, and a plate under
      it would be a picture of a thing sitting on a picture of a thing. The
-     caption stays — it is the key's accessible name — with room under it
+     caption stays, because it is the key's accessible name, with room under it
      instead of the plate's padding, so the captions still line up. */
   .rail__key--art {
     padding: 0.3rem 0.25rem 0.45rem;
   }
 
   /* A plate key's caption has a plate behind it. An art key's has whatever the
-     page put there — now the map, which is parchment, so pale text vanishes on
+     page put there, now the map, which is parchment, so pale text vanishes on
      pale paper. A dark halo rather than a panel behind the words, because a
      panel is the plate coming back, spread over four offsets so the letters are
      ringed on every side rather than lit from one corner. */
@@ -1412,7 +1412,7 @@
      that is ~20% transparent margin, so `contain` draws the art at 80% of the
      box it is given; overscaling by a quarter puts it back at roughly the key's
      own width. It can overflow because an art key has no plate and so no
-     `clip-path` to cut it off — the lane is `--rail-key` plus twice
+     `clip-path` to cut it off. The lane is `--rail-key` plus twice
      `--rail-float`, which is where the spill has to stay inside.
 
      The box is fixed rather than left to the image, so the column does not jump
@@ -1430,7 +1430,7 @@
 
   /* Under the pointer, and where you already are. The plate keys say "here" by
      lighting their fill and edge to brass; with no plate to light, an art key
-     says it by coming up to full strength with a brass glow behind it — the
+     says it by coming up to full strength with a brass glow behind it, the
      same "lit rather than in shadow" distinction, spelled in the only terms a
      picture has. */
   .rail__key--art:hover .rail__art,
@@ -1451,7 +1451,7 @@
     color: var(--color-brass-400);
   }
 
-  /* Real text inside the key, always on — not a tooltip, and not a label that
+  /* Real text inside the key, always on. Not a tooltip, and not a label that
      slides out beside it. A caption that only appears under a pointer is
      information a touch screen never gets, and it is also the key's accessible
      name, so what a screen reader announces is the string everybody else is
@@ -1467,7 +1467,7 @@
 
   /* --- The corner ---------------------------------------------------------
      Patch notes, how it works, settings. Not in the rail, because none of them
-     is a place to go — the rail answers "where can I go", these are the app
+     is a place to go. The rail answers "where can I go"; these are the app
      talking about itself, and a column mixing the two has to be read rather
      than scanned.
 
@@ -1486,14 +1486,14 @@
   /* How far down the page the bar reaches: its inset plus a key. Declared so
      the things that duck under it say so in terms of the bar rather than a
      number that stops being true when a key changes size. Only matters on a
-     phone, which has no margin — without it the ! key lands on the title. */
+     phone, which has no margin. Without it the ! key lands on the title. */
   :root {
     --corner-drop: 3.5rem;
   }
 
   /* --- The account --------------------------------------------------------
      Bottom right: who the session belongs to, and the way out. A pill with the
-     name in it rather than another glyph key, because the name is the point —
+     name in it rather than another glyph key, because the name is the point:
      a ◈ in a corner does not answer "am I still signed in as who I think I
      am", which is the only question this control exists for. */
   .account {
@@ -1522,7 +1522,7 @@
   /* Clamped, because a display name is user-supplied and the pill is the one
      thing in the app sized by something a stranger typed. A plate is chamfered
      with `clip-path`, which clips rather than wraps, so an unclamped name does
-     not overflow the pill — it gets its end sliced off at an angle. */
+     not overflow the pill. It gets its end sliced off at an angle. */
   .account__name {
     max-width: 9rem;
     overflow: hidden;
@@ -1536,7 +1536,7 @@
   /* --- The panels ---------------------------------------------------------
      Under the key that opened them, right-aligned with the corner they hang
      off. Every panel in the app is one of these, whichever corner it belongs
-     to, and they are all mutually exclusive — one controller owns the lot (see
+     to, and they are all mutually exclusive, since one controller owns the lot (see
      menu_controller.js), so the position is the only thing that differs. */
   .menu-panel {
     position: absolute;
@@ -1576,7 +1576,7 @@
   /* The unread mark on the notice key. It is a sibling of the key rather than
      a child of it, hung off this wrapper, for two reasons: the key's own press
      travel would otherwise drag it around, and a plate is chamfered with
-     `clip-path`, which clips its children — a dot at -4px inside one is a dot
+     `clip-path`, which clips its children, so a dot at -4px inside one is a dot
      nobody ever sees. */
   .key-slot {
     position: relative;
@@ -1630,7 +1630,7 @@
     isolation: isolate;
     /* Opaque, unlike the inline banner this replaces: a translucent tint read
        fine over a padded column, but over the map or the fire the page shows
-       straight through. The tone's colour cannot go here — it arrives as a
+       straight through. The tone's colour cannot go here, because it arrives as a
        `bg-*` utility, and utilities outrank this layer, so it would replace the
        opaque base rather than sit on it. The tone hands over `--toast-tint`
        instead. */
@@ -1676,7 +1676,7 @@
      The overview: the same map, as a home screen
      -------------------------------------------------------------------------
      The map, and a greeting in the top corner. The map borrows
-     `.marchlands__map` outright rather than restating it — one place to change.
+     `.marchlands__map` outright rather than restating it, so there is one place to change.
      ========================================================================= */
 
   .overview {
@@ -1688,7 +1688,7 @@
     display: grid;
     align-content: start;
     /* A screen, at every width. If the map is what this screen is, it gets a
-       screen — a 400px strip of it with dead black underneath was the worst of
+       screen. A 400px strip of it with dead black underneath was the worst of
        both. */
     min-height: 100dvh;
     padding: clamp(1rem, 3vw, 2.5rem);
@@ -1737,7 +1737,7 @@
   }
 
   /* The map runs edge to edge, so the greeting starts at the top of the screen
-     — and on a phone that is the same top the three keys are pinned to. Wide,
+     and on a phone that is the same top the three keys are pinned to. Wide,
      the greeting is a 24rem column on the left and the keys are in the far
      corner, so they never meet. */
   @media (width < 40rem) {
@@ -1766,7 +1766,7 @@
   }
 
   /* The map is the background and has to stay legible, so the letter is a
-     patch, not a cover — but opaque all the way to its top edge. Fading it in
+     patch rather than a cover, but opaque all the way to its top edge. Fading it in
      over the seam read as a washed-out band across the map; the fire hanging
      over it does that job better. */
   .marchlands__map,
@@ -1779,7 +1779,7 @@
     object-fit: cover;
     /* The file asks for sepia itself but hangs the filter off the outermost
        <svg>, where a browser ignores it, so as an <img> it arrives in full
-       political-atlas green and purple. Applied here instead — an unfiltered
+       political-atlas green and purple. Applied here instead, because an unfiltered
        map is the one thing on the page wearing a different palette. */
     filter: sepia(0.72) saturate(0.85) brightness(0.82) contrast(1.05);
   }
@@ -1849,7 +1849,7 @@
      ---------------------------------------------------------------------------
      Two states written by points_controller.js: ember while the pool is
      overspent, verdant the moment it hits nothing left. Colour is the second
-     signal — the number itself is the first, and `role=status` speaks it. */
+     signal; the number itself is the first, and `role=status` speaks it. */
 
   [data-points-target="remaining"] {
     color: var(--color-brass-400);
@@ -1895,7 +1895,7 @@
     overflow: hidden;
     /* Exactly the window, not merely at least it: a stage with a page scrollbar
        down the side is a screenshot of a game rather than a game. Fixing the
-       height is also what makes the column divide honestly — left as a minimum,
+       height is also what makes the column divide honestly. Left as a minimum,
        a tall form grows the stage and pushes the text box off the screen
        instead of scrolling inside its own panel. */
     height: 100dvh;
@@ -1933,7 +1933,7 @@
   }
 
   /* Ordered here rather than in the template: the template keeps the reading
-     order the conversation has — he talks, then you answer — while the stage
+     order the conversation has (he talks, then you answer) while the stage
      wants the panel above his line. Only a screen reader reads the DOM order,
      and for one of those the line before the form is the right way round. */
   .scene__hud {
@@ -1963,7 +1963,7 @@
   /* Both speakers are the same object: a framed square bust standing clear of
      the text box, his on the left and yours on the right. One rule for the
      geometry, because the two of them being drawn to the same size is the whole
-     point. Off until there is room for them — the panel lands there otherwise. */
+     point. Off until there is room for them, since the panel lands there otherwise. */
   .scene__sprite--npc,
   .scene__sprite--you {
     display: none;
@@ -2022,7 +2022,7 @@
   }
 
   /* The nameplate. Hidden until the controller is alive, because it says who is
-     talking *now*, and without JavaScript everybody is talking at once — the
+     talking *now*, and without JavaScript everybody is talking at once, so the
      per-line labels are the honest answer then. */
   .scene__plate {
     display: none;
@@ -2088,7 +2088,7 @@
   }
 
   /* The blinking ▶ that every text box in the genre puts in the corner while it
-     waits on you. `steps(2)` so it snaps rather than fades — a smooth pulse
+     waits on you. `steps(2)` so it snaps rather than fades, because a smooth pulse
      reads as a loading spinner. */
   .scene__caret {
     position: absolute;
@@ -2147,7 +2147,7 @@
     order: 2;
     /* Stacked, like every other child of the stage. Left static it would lay
        out in the right place and then paint *under* the scrim, which is
-       `position: absolute` — positioned boxes paint above unpositioned ones
+       `position: absolute`, since positioned boxes paint above unpositioned ones
        whatever the source order says. */
     position: relative;
     z-index: 4;
@@ -2223,7 +2223,7 @@
     cursor: pointer;
   }
 
-  /* The caret is gone while a line arrives, so the plate's rim warms instead —
+  /* The caret is gone while a line arrives, so the plate's rim warms instead,
      the one hint that the next click lands the line rather than moving past it. */
   .scene[data-typing] .scene__box {
     --plate-edge: color-mix(in oklab, var(--color-brass-500) 82%, transparent);
@@ -2244,7 +2244,7 @@
    The curtain: the wipe between pages, and the loading screen behind it.
 
    Driven by one class on `<html>`, because `<body>` is what Turbo replaces on a
-   visit and the animation has to survive that — see curtain_controller.js.
+   visit and the animation has to survive that. See curtain_controller.js.
    Nothing is visible until that class lands.
    ============================================================================= */
 @layer components {
@@ -2382,7 +2382,7 @@
    The ceremony: the ship moment, dealt one beat at a time.
 
    Every rule here is subtractive. The panel is complete and correct with none
-   of this applied — that is the whole safety of it — and `.ceremony--staged`,
+   of this applied, which is the whole safety of it, and `.ceremony--staged`,
    which only ever arrives from ceremony_controller.js, is what temporarily
    takes a beat away so it can arrive. No JavaScript, a thrown error, or a
    reader that ignores CSS all land on the finished panel.

@@ -6,7 +6,7 @@ require "test_helper"
 # something a person would actually say about you. The integration tests cover
 # the two lines it produces; these cover where the line between them falls.
 #
-# Not `OnboardingTest` — the integration test for the flow already has that
+# Not `OnboardingTest`. The integration test for the flow already has that
 # name, and two classes of the same name with different superclasses is a load
 # error rather than a merge.
 class AbilityShapeTest < ActiveSupport::TestCase
@@ -35,7 +35,7 @@ class AbilityShapeTest < ActiveSupport::TestCase
     assert_nil Onboarding.ability_shape(user_with(might: 5, craft: 2, wits: 2))
   end
 
-  # Whatever the dice hand out, he has a line for it — the roll cannot land on
+  # Whatever the dice hand out, he has a line for it. The roll cannot land on
   # a spread the appraisal has no answer to.
   test "every rolled spread reads as something" do
     20.times do

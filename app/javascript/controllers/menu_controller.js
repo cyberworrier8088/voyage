@@ -7,7 +7,7 @@ import { SETTINGS, chosen, choose, read, write } from "settings"
 // One controller for all of them rather than one per key, because they are
 // mutually exclusive: opening the notices has to close the settings, and the
 // account has to close both. That is only cheap if a single object knows about
-// every one of them — which is also why they are all rendered by
+// every one of them, which is also why they are all rendered by
 // Ui::RailComponent despite standing in different corners. Two components would
 // be two controllers that cannot see each other.
 export default class extends Controller {

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Dialogue
-  # One beat. Who says it, what they say, and — if the conversation moves — where
+  # One beat. Who says it, what they say, and (if the conversation moves) where
   # the rest of it happens.
   class Line
     def initialize(scenario, data, bindings)

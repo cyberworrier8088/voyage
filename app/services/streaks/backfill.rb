@@ -3,8 +3,8 @@
 module Streaks
   # Fills a participant's activity days from Hackatime, then recounts.
   #
-  # Hackatime has no daily-breakdown endpoint — `/hours` answers one window at
-  # a time — so a day costs a request. That is the whole design problem here,
+  # Hackatime has no daily-breakdown endpoint (`/hours` answers one window at
+  # a time) so a day costs a request. That is the whole design problem here,
   # and the answer is that a past day never changes: once a day has a reading
   # it is never fetched again, so the expensive run is the first one and every
   # run after it costs two or three calls.
@@ -58,7 +58,7 @@ module Streaks
       fetched = 0
 
       dates_to_check.each do |date|
-        # Today is refetched every time — it is the only day still moving.
+        # Today is refetched every time. It is the only day still moving.
         next if known.include?(date) && date != @user.today
         break if fetched >= @limit
 

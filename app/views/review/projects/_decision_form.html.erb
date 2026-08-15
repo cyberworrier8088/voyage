@@ -1,12 +1,12 @@
 <%# Two buttons on one form rather than a mode switch, so nothing here needs
-    JavaScript to know which fields matter — ReviewDecision decides that. %>
+    JavaScript to know which fields matter. ReviewDecision decides that. %>
 <%# No subtitle: the two field hints already carry the rule, at the point where
     it applies. %>
 <%= render Ui::PanelComponent.new(title: "Your verdict") do %>
   <%= form_with model: decision, url: review_project_decision_path(project),
         scope: :review_decision, class: "space-y-5" do |f| %>
     <% if decision.errors.any? %>
-      <%# Base errors only — FieldComponent renders the rest under its field. %>
+      <%# Base errors only. FieldComponent renders the rest under its field. %>
       <% if decision.errors[:base].any? %>
         <div class="plate plate-warning px-4 py-3">
           <ul class="space-y-1 text-sm text-ember-300">

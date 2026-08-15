@@ -5,8 +5,8 @@
 # A page that says "with the reviewers" and stops is a dead end: there is
 # nothing on it to press, so the visit ends there and the next one depends on
 # somebody remembering to come back. Every state of a submission has an obvious
-# next act — even the ones where the honest answer is "nothing to do on this
-# one, so start the next one" — and this says exactly one of them.
+# next act, even the ones where the honest answer is "nothing to do on this
+# one, so start the next one", and this says exactly one of them.
 #
 # One and not a menu. The paradox of choice ends more sessions than difficulty
 # does, and three equally-weighted suggestions is a decision to make rather

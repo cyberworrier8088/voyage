@@ -11,7 +11,7 @@ class DevResetTest < ActiveSupport::TestCase
 
   # Minitest 6 dropped `stub` and there is no mocking gem here, so the one test
   # that needs one swaps the method itself and puts it back. Only safe on an
-  # object that does not already define `name` on its own singleton class —
+  # object that does not already define `name` on its own singleton class.
   # `remove_method` takes the definition away rather than uncovering an earlier
   # one.
   def with_method(object, name, replacement)

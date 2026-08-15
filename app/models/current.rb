@@ -7,7 +7,7 @@
 # checks read `current_user` in the controller, where a missing session is a
 # redirect rather than a silently unattributed write.
 #
-# Reset between requests by Rails. Nil outside one — a console fix or a seed
+# Reset between requests by Rails. Nil outside one: a console fix or a seed
 # run has no actor, and Project#record_edit treats that as "not something to
 # tell a reviewer about".
 class Current < ActiveSupport::CurrentAttributes

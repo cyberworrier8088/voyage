@@ -6,7 +6,7 @@ module Ui
   # One component for both audiences. The participant's page hands it only the
   # shared entries and the review panel hands it everything, so the decision
   # about who may read what is made once, in the controller, by choosing the
-  # collection — never here by hiding a rendered row. A component that filters
+  # collection, never here by hiding a rendered row. A component that filters
   # for privacy is one careless `else` away from leaking.
   #
   #   render Ui::TimelineComponent.new(events: @project.shared_events)

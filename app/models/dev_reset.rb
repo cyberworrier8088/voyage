@@ -7,7 +7,7 @@
 # The wipe is `DELETE FROM` rather than `db:drop db:create db:schema:load`,
 # because this runs inside a live request: dropping the file out from under the
 # connection pool would take the server with it. The schema is untouched, which
-# is the right trade — this is for clearing data, not for replaying migrations.
+# is the right trade. This is for clearing data, not for replaying migrations.
 #
 # Reachable from the settings panel in development only (see the route), and
 # refuses production the way db/seeds.rb does, so the guard survives somebody

@@ -12,7 +12,7 @@ module Streaks
   # from a request.
   #
   # Everything it reads is idempotent. Run it ten times and the answer, the
-  # freeze count and the set of spent freezes are identical — the spends it
+  # freeze count and the set of spent freezes are identical. The spends it
   # would make are already rows, and it finds them rather than making them
   # again.
   class Recount
@@ -31,7 +31,7 @@ module Streaks
 
     def call
       # `reload` and not the loaded association: the caller may have written
-      # days a moment ago — an act does exactly that — and a cached association
+      # days a moment ago (an act does exactly that) and a cached association
       # would count the world as it was before the thing that triggered this.
       days = @user.activity_days.reload.to_a
       by_date = days.index_by(&:on)
@@ -66,14 +66,14 @@ module Streaks
       (earned - spent).clamp(0, MAX_FREEZES)
     end
 
-    # Backwards from today. Today itself is allowed to be empty — the day is
+    # Backwards from today. Today itself is allowed to be empty. The day is
     # not over, and a streak that breaks at breakfast because you have not
     # started yet is punishing somebody for the time of day.
     #
     # A gap is held rather than paid for on sight, and only becomes a spent
     # freeze once a qualified day is found beyond it. Otherwise the walk off
     # the end of somebody's first week would spend both freezes covering days
-    # before they had even signed up — a freeze is for bridging a run, and a
+    # before they had even signed up. A freeze is for bridging a run, and a
     # gap with nothing behind it is where the run started.
     def walk(by_date, qualified, available)
       date = @today

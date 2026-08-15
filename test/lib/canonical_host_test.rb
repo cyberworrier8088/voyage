@@ -32,8 +32,8 @@ class CanonicalHostTest < ActiveSupport::TestCase
     assert_equal "http://localhost:3000/", headers["location"]
   end
 
-  # Redirecting a POST across a cookie-jar boundary cannot work — the session
-  # and its CSRF token are on the other side — so it is not attempted. Once
+  # Redirecting a POST across a cookie-jar boundary cannot work (the session
+  # and its CSRF token are on the other side) so it is not attempted. Once
   # GETs are canonical there is no page on the wrong origin to post from.
   test "unsafe methods are passed through rather than redirected" do
     status, = call(Rack::MockRequest.env_for("http://127.0.0.1:3000/auth/hack_club", method: "POST"))
