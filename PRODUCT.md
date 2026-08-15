@@ -75,10 +75,14 @@ same world.
 **Confirmed and built:**
 
 - Sign-in via Hack Club Auth; optional Hackatime connection.
-- A three-step gated onboarding (character, abilities, first project) played
-  as visual-novel scenes. Character carries a name, a kin, a calling, a
-  portrait, and four abilities: **might, craft, wits, spirit**, allocated by
-  point-buy.
+- A two-step gated onboarding (character, then the quest) played as
+  visual-novel scenes. Character carries a name, a kin, a calling and a
+  portrait. The scenes run for a signed-out visitor too, held in the session,
+  and a Hack Club account is asked for at the end, once the quest has been
+  offered and accepted.
+- A one-time walkthrough of the home screen that ends on the first quest and
+  will not let go of it, carrying somebody into `/projects/new` and through the
+  first submission form.
 - Submissions (`Project`): title, description, screenshot, repo URL, demo URL,
   and the Hackatime projects behind them. States: **draft → submitted →
   approved / rejected**, with resubmission.
@@ -87,12 +91,14 @@ same world.
   users, submissions, and program settings.
 - Program settings as a singleton: submission lock, default start date, patch
   notes, and a locked-message.
-- A signed-in home screen with a rail onto inventory, skills and leaderboard.
+- A signed-in home screen with a rail onto inventory, coins and leaderboard,
+  a quest board, and a hall of what everyone has been doing.
+- The progression layer: coins and rank from acts, badges, streaks, and an
+  award ledger on `/coins`.
 
-**Intended, not yet built:** the progression layer is real product direction,
-not decoration. Inventory, skills and leaderboard are currently honest empty
-states, and future work is expected to build toward them rather than treat them
-as permanent placeholders.
+**Intended, not yet built:** the leaderboard shows a participant their own
+records rather than ranking people, because what it would rank on and who is
+allowed to appear on it are not settled.
 
 **Explicitly undecided, and not to be invented:**
 

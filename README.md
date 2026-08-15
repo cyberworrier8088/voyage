@@ -102,9 +102,22 @@ Setting  (singleton: submission lock, program-wide start date, patch notes)
 
 ### The way in
 
-Three gated steps between a first sign-in and the rest of the app, held by
+Two steps between the front gate and the rest of the app, held by
 `require_onboarding!` in `ApplicationController` and a single integer column on
 the user. There is no wizard object and no state machine gem.
+
+It starts before there is an account. "☞ enter ☜" on the front gate opens the
+first scene for a complete stranger, and `Onboarding::WayIn` holds their answers
+in the encrypted session until there is a row to write them to. Nothing about a
+visitor touches the database until they have a Hack Club account, and the ask
+for one comes at the very end, after Aldren has offered the quest and they have
+said yes: an account is what a prize needs somewhere to go, so it is asked for
+at the moment it means something rather than at the door. `WayIn` hands out a
+real `User`, saved or unsaved, so the scene, the form and the validations all
+work against one object; `WayIn#save` drops errors on the attributes a visitor
+has no way to fill in yet. `sign_in` calls `reset_session`, so
+`SessionsController#create` reads the bag before signing in and writes it back
+afterwards, then `WayIn.apply` folds it into the new row.
 
 It is played rather than filled in, and none of it is written in Ruby. Each step
 is a visual-novel scene. `Ui::SceneComponent` draws a backdrop over the whole
@@ -153,9 +166,9 @@ played by whoever turned up.
 
 A new scenario is a new file in `config/scenes` and no Ruby at all: the
 scene component, the Stimulus controller and the CSS are already general. What
-stays in Ruby is deciding which recap applies and which of the three appraisals
-he gives, because those have rules behind them; the sentences themselves live
-in the file under `beats` and `fragments`. `Dialogue.paths` is an array, so the
+stays in Ruby is deciding which recap applies, because that has rules behind it;
+the sentences themselves live in the file under `beats`. `Dialogue.paths` is an
+array, so the
 test suite adds `test/fixtures/scenes` and plays a scenario the app has never
 heard of.
 
@@ -165,10 +178,7 @@ says "You" over an empty portrait and gains both the moment you choose them,
 which is exactly what he is asking about. Each answered step comes back as an
 opening beat of the next one, in whichever voice owns it
 (`OnboardingHelper#answer_line`): who you are is yours to say, and what he made
-of it is his. He appraises the point-buy by its shape and never by its numbers.
-`Onboarding.ability_shape` returns the one or two abilities out in front, or
-`:generalist` when nothing really leads, because a list of four numbers you
-just typed in is a receipt rather than a reply.
+of it is his.
 
 `scene_controller.js` is an enhancement, not the page. The server renders every
 line at once, each labelled with who said it, and the panel open underneath;
@@ -179,19 +189,32 @@ submit or a roll of the dice or a back button, opens the panel straight away
 rather than replaying four lines you have read.
 
 1. **Who you are.** Name, kin, calling, portrait.
-2. **What you are good at.** `Onboarding::ABILITY_POOL` points spent across four
-   abilities with `−`/`+` keys, a live counter, and a submit button that stays
-   shut until the pool is empty (`points_controller.js`). The counter is a
-   courtesy; `User#abilities_spend_the_whole_pool` is the rule, because the
-   browser can be told anything.
-3. **The quest.** Aldren explains what a project is, why the hours have to be
+2. **The quest.** Aldren explains what a project is, why the hours have to be
    visible, and what it pays, walking the scene through three backdrops as he
-   goes, and then asks for it: "the work" (`projects/_work_fields`, the same
-   partial the submission form renders in its own panel), answered in the
-   scene's panel rather than on another page. It saves a real draft in the
-   `:the_work` validation context, which is the one place a project may exist
-   without a screenshot; he reads it back by name, and the closing click ends
-   the way in on the project's own page.
+   goes, and then offers it rather than collecting it: "So. Will you take it?"
+   Saying yes is the whole step. Saying "I am not sure I can" gets three plain
+   sentences back, that nobody here had built one before their first one, that
+   there are people in the Slack who answer questions all day, and that small
+   counts, and then he asks again.
+
+   The step has three faces, resolved from `(accepted?, signed_in?)` rather than
+   from another column or another route: the offer, then the ask for an account
+   for somebody who said yes without one, then the last screen, which carries
+   the public-profile switch and the button into the keep. A refresh never loses
+   the yes, and a stranger's yes is exactly what triggers the sign-in.
+
+Nothing is built during the way in. The first project is made on
+`/projects/new` like every one after it, so the form has one owner, and the
+walkthrough is what carries somebody from the last scene to it. Aldren's last
+line says he will show them round, `Charter` pins **Make your first project** to
+the top of the board as a lit link (`.charter__task--lit`), and the last step of
+`Ui::TourComponent::STEPS` points at that card with `hold: true`: no Skip, no
+Next and no Escape, so the only way past it is to press it. `FORM_STEPS` picks
+the walk back up on the form, where the first project asks for a title and a
+sentence, leaves the screenshot panel out, says the Hackatime link is optional,
+and explains what Hackatime is before anybody is asked to connect it. Somebody
+with no idea what to build is offered a personal website and the guide at
+<https://tribute.athena.hackclub.com>, with the title typed in for them.
 
 "⚄ Roll the bones" fills a step in server-side, through the same `Onboarding`
 methods the form validates against, so the dice cannot invent a character the
@@ -518,12 +541,12 @@ What you land on once you are signed in: the map full-bleed and a greeting in
 the corner. It used to own a rail of its own down the right-hand edge, plus a
 dialog that rail opened; both are gone.
 
-Inventory, skills and the leaderboard are real routes (`/inventory`,
-`/skills`, `/leaderboard`), reachable from the rail on every page, and all
-three are placeholders for now: an honest empty state each rather than a key
-that does nothing when pressed. The leaderboard is deliberately not wired to
-real counts, because the moment it ranks people it needs an answer for what it
-ranks on and who is allowed to appear on it, and neither is settled.
+Inventory, coins and the leaderboard are real routes (`/inventory`, `/coins`,
+`/leaderboard`), reachable from the rail on every page. Inventory is the badge
+grid, coins is the rank, the coin total and the award ledger, and the
+leaderboard shows your own records only: it is deliberately not wired to a
+ranking of people, because the moment it ranks people it needs an answer for
+what it ranks on and who is allowed to appear on it, and neither is settled.
 
 They used to open in a `<dialog>` over whichever page you were on, loaded
 through a Turbo frame aimed at those same addresses, with a **⤢ Fullscreen**
