@@ -10,8 +10,10 @@
       </p>
       <%# Submits a form declared beside the submission form. Nesting one
           here would silently break the outer one. See projects/_form. %>
+      <%# `.hackatime-connect` is what the walkthrough holds on. See
+          `Ui::TourComponent::FORM_STEPS`. %>
       <%= render Ui::ButtonComponent.new(:arcane, size: :sm, type: :submit,
-            label: "Connect Hackatime",
+            label: "Connect Hackatime", class: "hackatime-connect",
             form_id: HackatimePickerComponent::CONNECT_FORM_ID) %>
     </div>
   <% end %>

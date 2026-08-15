@@ -39,11 +39,13 @@ class CharterBoardComponent < Ui::BaseComponent
   def tone(task) = task.complete? ? :verdant : :brass
 
   # The card itself: a link when the task has somewhere to send them, and lit
-  # while it is still to do. `--lit` is also what the walkthrough's last step
-  # points at, so it is a landmark as well as a colour.
+  # while it is still to do. `--lit` and `--first` are both landmarks for the
+  # walkthrough as well as a colour: one is the quest to go and do, the other
+  # is the same quest with a tick on it.
   def card_attrs(task)
     classes = [ "plate plate-sunken charter__task" ]
     classes << "charter__task--done" if task.complete?
+    classes << "charter__task--first" if task.first?
     classes << "charter__task--lit" if task.door? && !task.complete?
 
     attrs = { class: classes.join(" ") }

@@ -108,12 +108,22 @@ module Charter
     # In front of the rotation rather than among it: somebody with nothing
     # started has one thing to do, and it is this. The board stays the same
     # height, so the newest arrival reads two standing acts rather than three.
-    tasks = [ FIRST_PROJECT, *tasks ].first(ON_THE_BOARD) if user.projects.none?
+    #
+    # It also stays for the length of the walkthrough, ticked, because the walk
+    # round the map opens by pointing at it: a quest that vanished the moment
+    # it was finished would be a quest nobody ever saw themselves finish.
+    tasks = [ FIRST_PROJECT, *tasks ].first(ON_THE_BOARD) if pin_first_project?(user)
 
     tasks.map { |task| Standing.new(task, user) }
   end
 
   def self.find(key) = BY_KEY[key.to_s]
+
+  # Until it is done, and then until the walkthrough that celebrates it is
+  # over. `tour_seen_at` is set by the last card of that walk or by skipping
+  # it, so this is a state somebody leaves once and never returns to.
+  def self.pin_first_project?(user) = user.projects.none? || user.tour_seen_at.nil?
+  private_class_method :pin_first_project?
 
   # The window the board belongs to, as an integer. Also what the celebration
   # keys itself on, so finishing a task plays once in the week it was finished
@@ -145,6 +155,7 @@ module Charter
     def target = task.target
     def route = task.route
     def door? = task.door?
+    def first? = task.key == FIRST_PROJECT.key
 
     # Capped, because a task asking for three ships does not get more finished
     # when you have shipped five, and a bar past its own end reads as a bug.

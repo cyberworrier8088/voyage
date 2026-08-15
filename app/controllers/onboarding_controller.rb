@@ -84,9 +84,11 @@ class OnboardingController < ApplicationController
     current_user.update!(profile_public: ActiveModel::Type::Boolean.new.cast(params[:profile_public]) || false)
     current_user.advance_onboarding!
     Onboarding::WayIn.clear(session)
-    # Out onto the home screen, which is where the walkthrough runs. It ends on
-    # the quest he just handed them.
-    redirect_to overview_path, notice: "Quest taken. Aldren will show you round."
+    # Straight at the quest rather than at the map. He has just handed them one
+    # thing to do, and a tour of the furniture between saying yes and doing it
+    # is a tour nobody remembers. The map comes after the project exists, and
+    # opens by pointing at it, ticked.
+    redirect_to new_project_path, notice: "Quest taken. Let's start it."
   end
 
   private

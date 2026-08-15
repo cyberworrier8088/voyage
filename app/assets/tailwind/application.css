@@ -2753,10 +2753,10 @@
     background: var(--tour-dark);
   }
 
-  /* A step with no way past it but pressing the thing it points at. The shade
-     is only here to swallow clicks meant for the page, so on a held step it
-     stops: the press has to reach what is underneath. */
-  .tour--held .tour__shade {
+  /* A step whose way on is down on the page: pressing the thing it points at,
+     or typing in the fields it is asking for. The shade is only here to
+     swallow clicks meant for the page, so on those steps it stops. */
+  .tour--open .tour__shade {
     pointer-events: none;
   }
 
@@ -2776,5 +2776,25 @@
     z-index: 52;
     width: min(20rem, calc(100vw - 2rem));
     padding: 1rem;
+  }
+
+  /* A question asked across the whole window, before the page behind it is
+     worth reading. It is not a tour step: it is server-rendered, it has no way
+     out but an answer, and the walkthrough does not start until one is given.
+     Same dark as the tour, one layer under its card, so the two never fight. */
+  .gate {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background: rgb(0 0 0 / 0.82);
+    overflow-y: auto;
+  }
+
+  .gate__panel {
+    width: min(34rem, 100%);
+    padding: 2rem;
   }
 }

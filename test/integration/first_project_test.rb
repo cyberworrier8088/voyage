@@ -12,11 +12,24 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     sign_in_as(@user)
   end
 
-  test "the first form asks whether they know what to build" do
+  # Asked across the whole window, on its own, before the form behind it is
+  # worth reading. The walkthrough waits for an answer.
+  test "the first form asks whether they know what to build, and blocks on it" do
     get new_project_path
 
     assert_response :success
-    assert_select "a[href=?]", new_project_path(idea: "no"), text: /Not yet/
+    assert_select ".gate[role=dialog]" do
+      assert_select "a[href=?]", new_project_path(idea: "no"), text: /Not yet/
+      assert_select "a[href=?]", new_project_path(idea: "yes")
+    end
+    assert_select "[data-controller='tour']", count: 0
+  end
+
+  test "answering it puts the gate away and starts the walkthrough" do
+    get new_project_path(idea: "yes")
+
+    assert_select ".gate", count: 0
+    assert_select "[data-controller='tour']"
   end
 
   # "I do not know what to make" is the commonest place a first project dies,
@@ -56,10 +69,13 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
 
   # Saving a first project is not shipping it. Somebody who has just been
   # walked here by a tour has no reason to know that yet, so the notice says it.
-  test "saving the first one says to come back and ship it when it is finished" do
+  # Out onto the map rather than onto the project's own page: the board has the
+  # quest they just finished on it, and the rest of the walkthrough is there to
+  # say so.
+  test "saving the first one lands on the map and says to ship it when it is finished" do
     post projects_path, params: { project: { title: "Personal website", description: "A page about me." } }
 
-    assert_redirected_to project_path(@user.projects.sole)
+    assert_redirected_to overview_path
     follow_redirect!
 
     assert_select ".flash, [role=status]", text: /ship it here when it is finished/i
@@ -79,7 +95,7 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
   # --- The walkthrough's second leg ---------------------------------------
 
   test "the first form is walked round, and every step points at something real" do
-    get new_project_path
+    get new_project_path(idea: "yes")
 
     tour = css_select("[data-controller='tour']").first
 
@@ -99,7 +115,7 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
   test "somebody who has been shown round already is not shown round again" do
     @user.update!(tour_seen_at: Time.current)
 
-    get new_project_path
+    get new_project_path(idea: "yes")
 
     assert_select "[data-controller='tour']", count: 0
   end
@@ -107,20 +123,31 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
   test "a later project is never walked round" do
     create_project(user: @user)
 
-    get new_project_path
+    get new_project_path(idea: "yes")
 
     assert_select "[data-controller='tour']", count: 0
   end
 
-  # The one step with no way past it. Aldren just handed this quest over by
-  # name; a walkthrough that points at it and then lets somebody wander off has
-  # handed them nothing.
-  test "the last step of the home walkthrough holds on the first quest" do
-    last = Ui::TourComponent::STEPS.last
+  # The two steps with no way past them: connecting Hackatime, and saving the
+  # thing. Everything the walkthrough insists on happens on this page.
+  test "the form walkthrough holds on connecting Hackatime and on saving" do
+    held = Ui::TourComponent::FORM_STEPS.select { |step| step[:hold] }
 
-    assert_equal ".charter__task--lit", last[:target]
-    assert last[:hold], "the last step of the walkthrough was skippable"
-    assert Ui::TourComponent::STEPS[0..-2].none? { |step| step[:hold] },
-           "only the last step may hold"
+    assert_equal [ ".hackatime-connect", ".project-submit" ], held.map { |step| step[:target] }
+  end
+
+  # A field somebody has not filled in is the one thing that stops the
+  # walkthrough moving on, and the card says which.
+  test "the first step will not let go until the work has a title and a sentence" do
+    step = Ui::TourComponent::FORM_STEPS.first
+
+    assert_equal [ "#project_title", "#project_description" ], step[:require]
+    assert step[:hint].present?
+  end
+
+  test "connecting Hackatime is promised to be undoable, not final" do
+    connect = Ui::TourComponent::FORM_STEPS.find { |step| step[:target] == ".hackatime-connect" }
+
+    assert_match(/nothing about it is final/i, connect[:body])
   end
 end

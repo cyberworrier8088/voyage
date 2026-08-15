@@ -25,10 +25,9 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller='tour']", count: 0
   end
 
-  # The one arrival that matters: the last click of the way in lands on /home
-  # with the walkthrough over it, which is where Aldren said he would take
-  # them.
-  test "finishing the way in lands on the walkthrough" do
+  # The one arrival that matters: the last click of the way in lands on the
+  # form for the quest he just offered, with the walkthrough over it.
+  test "finishing the way in lands on the first project, being walked through" do
     newcomer = create_newcomer(name: "Quirrel", email: "quirrel@example.com",
                                onboarding_step: :first_project)
     sign_in_as(newcomer)
@@ -36,20 +35,50 @@ class TourTest < ActionDispatch::IntegrationTest
     post accept_onboarding_path(step: "first_project")
     post finish_onboarding_path(step: "first_project")
 
-    assert_redirected_to overview_path
+    assert_redirected_to new_project_path
     follow_redirect!
 
-    assert_select "[data-controller='tour']"
+    # The question first, on its own, and the walkthrough behind it.
+    assert_select ".gate"
+    assert_select "[data-controller='tour']", count: 0
   end
 
   test "every step points at something that is on the page" do
+    create_project(user: @user)
+
     get overview_path
 
     steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
 
-    assert_equal Ui::TourComponent::STEPS.size, steps.size
+    assert_equal Ui::TourComponent::HOME_STEPS.size, steps.size
     # A nil target is the welcome card, which points at nothing on purpose.
     steps.filter_map { |step| step["target"] }.each { |target| assert_select target }
+  end
+
+  # Somebody who reached the map without building anything still gets pointed
+  # at the quest, and cannot walk past it.
+  test "the walk holds on the quest for somebody who has not done it" do
+    get overview_path
+
+    steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
+    held = steps.select { |step| step["hold"] }
+
+    assert_equal [ ".charter__task--lit" ], held.map { |step| step["target"] }
+    steps.filter_map { |step| step["target"] }.each { |target| assert_select target }
+  end
+
+  # And somebody who has just made one is shown it ticked instead, with
+  # nothing in the way.
+  test "the walk opens on the finished quest for somebody who has done it" do
+    create_project(user: @user)
+
+    get overview_path
+
+    steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
+
+    assert_equal ".charter__task--first", steps[1]["target"]
+    assert steps.none? { |step| step["hold"] }, "the walk round the map held somebody up"
+    assert_equal ".next-step", steps.last["target"]
   end
 
   # The rail and the corners are in the layout, so a step pointing at one of

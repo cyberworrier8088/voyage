@@ -4,10 +4,18 @@
     than a field. Nothing is lost; the edit form has it waiting. %>
 <% first = local_assigns.fetch(:first, false) %>
 
-<%= form_with model: project, class: "space-y-6" do |f| %>
+<%# The draft keeper is a new submission's business only: connecting Hackatime
+    is a round trip to another site, and it is asked for while a half-written
+    first project is on screen. An edit form has a saved record behind it and
+    nothing to lose. %>
+<%= form_with model: project, class: "space-y-6",
+      data: project.persisted? ? {} : { controller: "draft-keeper",
+                                        draft_keeper_key_value: "voyage:new-project" } do |f| %>
   <%= render Ui::ErrorsComponent.new(project, heading: true) %>
 
-  <%= render Ui::PanelComponent.new(title: "The work") do %>
+  <%# `.the-work`, `.proof-of-work` and `.project-submit` are landmarks for the
+      walkthrough rather than style hooks. See `Ui::TourComponent::FORM_STEPS`. %>
+  <%= render Ui::PanelComponent.new(title: "The work", class: "the-work") do %>
     <%= render "projects/work_fields", f: f %>
   <% end %>
 
@@ -31,8 +39,6 @@
     <% end %>
   <% end %>
 
-  <%# `.proof-of-work` is a landmark for the walkthrough's Hackatime step, not
-      a style hook. See `Ui::TourComponent::FORM_STEPS`. %>
   <%= render Ui::PanelComponent.new(title: "Proof of work",
         subtitle: first ? "Optional. Link it whenever you like, including after you have started building." :
                           "Link the Hackatime projects this work was logged under.",
@@ -64,8 +70,13 @@
     form above, the parser would close the outer form at the inner `</form>`
     and the Submit button would stop belonging to any form at all. %>
 <% unless current_user.hackatime_connected? %>
+  <%# `origin` is OmniAuth's own way home. Without it the callback lands on the
+      submissions index, which for somebody halfway through writing one is the
+      wrong room. %>
   <%= form_with(**provider_form_options("hackatime"),
-                id: HackatimePickerComponent::CONNECT_FORM_ID) { } %>
+                id: HackatimePickerComponent::CONNECT_FORM_ID) do %>
+    <%= hidden_field_tag :origin, request.fullpath, id: nil %>
+  <% end %>
 <% end %>
 
 <% if project.persisted? %>

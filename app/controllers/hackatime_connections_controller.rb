@@ -28,14 +28,25 @@ class HackatimeConnectionsController < ApplicationController
       hackatime_username: info[:github_username].presence
     )
 
-    redirect_to projects_path, notice: "Hackatime connected."
+    redirect_to came_from, notice: "Hackatime connected."
   rescue ActiveRecord::RecordInvalid => e
     Rails.logger.error("Hackatime connect failed: #{e.message}")
-    redirect_to projects_path, alert: "Could not connect Hackatime."
+    redirect_to came_from, alert: "Could not connect Hackatime."
   end
 
   def destroy
     current_user.disconnect_hackatime!
     redirect_to projects_path, notice: "Hackatime disconnected."
+  end
+
+  private
+
+  # The page that sent them, when the form said so. A single leading slash and
+  # nothing else: an origin is a string from the wire, and one that starts
+  # `//host` or `https://host` is an open redirect wearing a relative path.
+  def came_from
+    origin = request.env["omniauth.origin"].to_s
+
+    origin.match?(%r{\A/(?!/)}) ? origin : projects_path
   end
 end

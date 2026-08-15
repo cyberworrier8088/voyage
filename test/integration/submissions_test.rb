@@ -4,7 +4,11 @@ require "test_helper"
 
 class SubmissionsTest < ActionDispatch::IntegrationTest
   test "a user submits a project end to end" do
-    sign_in_as(create_user)
+    user = create_user
+    # Not their first: a first project is walked through and ends up on the
+    # map instead of its own page. That path is `first_project_test.rb`.
+    create_project(user: user)
+    sign_in_as(user)
 
     assert_difference "Project.count", 1 do
       post projects_path, params: {

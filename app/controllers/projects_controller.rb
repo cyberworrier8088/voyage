@@ -17,6 +17,7 @@ class ProjectsController < ApplicationController
     @project = current_user.projects.new(title: suggested_title)
     @project.hackatime_links.build
     @first = first_project?
+    @idea = idea_answer
     @available_hackatime_projects = available_hackatime_projects
   end
 
@@ -34,11 +35,21 @@ class ProjectsController < ApplicationController
       # A new submission is a draft. Nothing reaches a reviewer until its owner
       # says it is ready, so the wording here has to make the second step
       # obvious rather than implying the work is done.
-      redirect_to @project, notice: first ?
-        "Saved. It is yours now. Build it, and ship it here when it is finished." :
-        "Draft saved. Ship it when it is ready for review."
+      # A first project goes out onto the map instead of its own page: the
+      # board has the quest they just finished on it, and the rest of the
+      # walkthrough is waiting there to say so. Everything the project page
+      # would have told them is in the notice.
+      if first
+        redirect_to overview_path,
+                    notice: "Saved. It is yours now. Build it, and ship it here when it is finished."
+      else
+        redirect_to @project, notice: "Draft saved. Ship it when it is ready for review."
+      end
     else
       @first = first
+      # Past the gate by definition: they have already answered it and typed
+      # something. Asking again on a failed save would throw the answer away.
+      @idea = idea_answer || "yes"
       @available_hackatime_projects = available_hackatime_projects
       render :new, status: :unprocessable_content
     end
@@ -104,10 +115,15 @@ class ProjectsController < ApplicationController
   # record counts towards `none?` while it does not exist in the database.
   def first_project? = !current_user.projects.exists?
 
-  # Somebody who answered "not yet" to Aldren gets the suggestion typed in for
-  # them rather than described. A prefilled field is an editable one, so this
-  # costs nothing to anybody who wanted something else.
-  def suggested_title = params[:idea] == "no" ? "Personal website" : nil
+  # Which of the two answers the gate on a first project got, or nil for
+  # somebody who has not answered it yet. Anything else in the parameter is
+  # not an answer.
+  def idea_answer = params[:idea].presence_in(%w[yes no])
+
+  # Somebody who answered "not yet" gets the suggestion typed in for them
+  # rather than described. A prefilled field is an editable one, so this costs
+  # nothing to anybody who wanted something else.
+  def suggested_title = idea_answer == "no" ? "Personal website" : nil
 
   # Scoping through `current_user` is the whole authorization story here: a
   # project belonging to someone else is simply not found.

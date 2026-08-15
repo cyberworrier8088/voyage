@@ -360,8 +360,8 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     post finish_onboarding_path(step: "first_project")
 
     assert @newcomer.reload.onboarded?
-    # Onto the home screen, which is where the walkthrough runs.
-    assert_redirected_to overview_path
+    # Straight at the quest he just handed over, not at a tour of the map.
+    assert_redirected_to new_project_path
 
     get projects_path
 

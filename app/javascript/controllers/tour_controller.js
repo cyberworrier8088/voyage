@@ -11,7 +11,7 @@ const clamp = (value, size, extent) => Math.max(EDGE, Math.min(value, extent - s
 // the hole is always exactly the ring. The shade underneath it is transparent
 // and exists only to swallow clicks meant for the page behind.
 export default class extends Controller {
-  static targets = ["ring", "card", "title", "body", "count", "back", "next", "skip"]
+  static targets = ["ring", "card", "title", "body", "count", "back", "next", "skip", "hint"]
   static values = { steps: Array, seenUrl: String }
 
   // Room between the ring and the thing it rings, and between the card and
@@ -36,15 +36,20 @@ export default class extends Controller {
     addEventListener("resize", this.draw)
     addEventListener("scroll", this.draw, true)
     document.addEventListener("keydown", this.onKeydown)
+    // On the page rather than on the fields themselves: `input` bubbles, and a
+    // listener per required field would have to be rewired on every step.
+    document.addEventListener("input", this.syncNext)
   }
 
   disconnect() {
     removeEventListener("resize", this.draw)
     removeEventListener("scroll", this.draw, true)
     document.removeEventListener("keydown", this.onKeydown)
+    document.removeEventListener("input", this.syncNext)
   }
 
   next() {
+    if (this.blocked) return
     if (this.index + 1 < this.steps.length) this.move(1)
     else this.finish()
   }
@@ -67,6 +72,33 @@ export default class extends Controller {
   // and Skip, Next and Escape all go for the length of it.
   get held() {
     return Boolean(this.steps[this.index]?.hold)
+  }
+
+  // Fields this step wants something in before it will let go of Next. The
+  // rule is "not empty", not "valid": the form is still the thing that judges
+  // an answer, and a walkthrough that argues with what somebody typed is a
+  // walkthrough they close.
+  get required() {
+    return (this.steps[this.index]?.require || [])
+      .map((selector) => document.querySelector(selector))
+      .filter(Boolean)
+  }
+
+  get blocked() {
+    return this.required.some((field) => field.value.trim() === "")
+  }
+
+  // Held and blocked steps both need the page underneath to answer a press,
+  // because on both of them what happens next happens down there.
+  get open() {
+    return this.held || this.required.length > 0
+  }
+
+  syncNext = () => {
+    const blocked = this.blocked
+
+    this.nextTarget.disabled = blocked
+    this.hintTarget.hidden = !blocked
   }
 
   // --- Drawing -----------------------------------------------------------
@@ -103,7 +135,9 @@ export default class extends Controller {
     this.nextTarget.textContent = this.index + 1 === this.steps.length ? "Done" : "Next"
     this.nextTarget.hidden = this.held
     this.skipTarget.hidden = this.held
-    this.element.classList.toggle("tour--held", this.held)
+    this.hintTarget.textContent = step.hint || ""
+    this.element.classList.toggle("tour--open", this.open)
+    this.syncNext()
 
     this.place(step.place, box)
   }
