@@ -11,7 +11,7 @@ const clamp = (value, size, extent) => Math.max(EDGE, Math.min(value, extent - s
 // the hole is always exactly the ring. The shade underneath it is transparent
 // and exists only to swallow clicks meant for the page behind.
 export default class extends Controller {
-  static targets = ["ring", "card", "title", "body", "count", "back", "next"]
+  static targets = ["ring", "card", "title", "body", "count", "back", "next", "skip"]
   static values = { steps: Array, seenUrl: String }
 
   // Room between the ring and the thing it rings, and between the card and
@@ -59,7 +59,14 @@ export default class extends Controller {
   }
 
   onKeydown = (event) => {
-    if (event.key === "Escape") this.finish()
+    if (event.key === "Escape" && !this.held) this.finish()
+  }
+
+  // A step nobody can walk past: the way on is to press the thing it is
+  // pointing at. The shade stops swallowing clicks so that press can land,
+  // and Skip, Next and Escape all go for the length of it.
+  get held() {
+    return Boolean(this.steps[this.index]?.hold)
   }
 
   // --- Drawing -----------------------------------------------------------
@@ -94,6 +101,9 @@ export default class extends Controller {
     this.countTarget.textContent = `${this.index + 1} of ${this.steps.length}`
     this.backTarget.hidden = this.index === 0
     this.nextTarget.textContent = this.index + 1 === this.steps.length ? "Done" : "Next"
+    this.nextTarget.hidden = this.held
+    this.skipTarget.hidden = this.held
+    this.element.classList.toggle("tour--held", this.held)
 
     this.place(step.place, box)
   }

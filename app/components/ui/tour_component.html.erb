@@ -19,7 +19,7 @@
       <%# Skip first and quietest. Nothing here gates anything, so leaving has
           to be as easy as carrying on. %>
       <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Skip",
-            data: { action: "tour#finish" }) %>
+            data: { action: "tour#finish", tour_target: "skip" }) %>
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back",
             data: { action: "tour#back", tour_target: "back" }) %>
       <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Next",

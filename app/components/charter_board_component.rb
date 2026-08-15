@@ -24,11 +24,32 @@ class CharterBoardComponent < Ui::BaseComponent
 
   attr_reader :user
 
-  def board = @board ||= Charter.board(user).sort_by { |task| task.complete? ? 1 : 0 }
+  # Unfinished first, and the order the board handed them over otherwise:
+  # `sort_by` is not a stable sort, so the index is in the key rather than
+  # trusted to stay put. The pinned first project is first on arrival and has
+  # to stay there.
+  def board
+    @board ||= Charter.board(user).each_with_index
+                      .sort_by { |task, index| [ task.complete? ? 1 : 0, index ] }
+                      .map(&:first)
+  end
 
   def finished = board.count(&:complete?)
 
   def tone(task) = task.complete? ? :verdant : :brass
+
+  # The card itself: a link when the task has somewhere to send them, and lit
+  # while it is still to do. `--lit` is also what the walkthrough's last step
+  # points at, so it is a landmark as well as a colour.
+  def card_attrs(task)
+    classes = [ "plate plate-sunken charter__task" ]
+    classes << "charter__task--done" if task.complete?
+    classes << "charter__task--lit" if task.door? && !task.complete?
+
+    attrs = { class: classes.join(" ") }
+    attrs[:href] = helpers.public_send(task.route) if task.door?
+    attrs
+  end
 
   def wrapper_attrs = merge_attrs("plate charter", @options)
 end

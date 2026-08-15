@@ -1,4 +1,9 @@
-<%# Shared by new and edit so the two can never drift. %>
+<%# Shared by new and edit so the two can never drift. `first` is the one
+    difference: on somebody's first project the screenshot panel is left out,
+    because a picture of a project that does not exist yet is a wall rather
+    than a field. Nothing is lost; the edit form has it waiting. %>
+<% first = local_assigns.fetch(:first, false) %>
+
 <%= form_with model: project, class: "space-y-6" do |f| %>
   <%= render Ui::ErrorsComponent.new(project, heading: true) %>
 
@@ -6,26 +11,32 @@
     <%= render "projects/work_fields", f: f %>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Screenshot",
-        subtitle: "One image: PNG, JPEG, GIF, WebP or AVIF, up to 10MB.") do %>
-    <%# `persisted?` and not just `attached?`: after a failed create the upload
-        is attached in memory but has no blob record yet, and asking such an
-        attachment for a URL raises. %>
-    <% if project.screenshot.attachment&.persisted? %>
-      <div class="mb-4 overflow-hidden border-2 border-night-400/50">
-        <%= image_tag project.screenshot, alt: "Current screenshot", class: "max-h-64 w-full object-cover" %>
-      </div>
-      <p class="mb-2 text-xs text-parchment-500">Choosing a new file replaces this one.</p>
-    <% end %>
+  <% unless first %>
+    <%= render Ui::PanelComponent.new(title: "Screenshot",
+          subtitle: "One image: PNG, JPEG, GIF, WebP or AVIF, up to 10MB.") do %>
+      <%# `persisted?` and not just `attached?`: after a failed create the upload
+          is attached in memory but has no blob record yet, and asking such an
+          attachment for a URL raises. %>
+      <% if project.screenshot.attachment&.persisted? %>
+        <div class="mb-4 overflow-hidden border-2 border-night-400/50">
+          <%= image_tag project.screenshot, alt: "Current screenshot", class: "max-h-64 w-full object-cover" %>
+        </div>
+        <p class="mb-2 text-xs text-parchment-500">Choosing a new file replaces this one.</p>
+      <% end %>
 
-    <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field,
-          label: "Image file", accept: Project::SCREENSHOT_TYPES.join(","),
-          class: "file:mr-3 file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
-                 "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
+      <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field,
+            label: "Image file", accept: Project::SCREENSHOT_TYPES.join(","),
+            class: "file:mr-3 file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
+                   "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
+    <% end %>
   <% end %>
 
+  <%# `.proof-of-work` is a landmark for the walkthrough's Hackatime step, not
+      a style hook. See `Ui::TourComponent::FORM_STEPS`. %>
   <%= render Ui::PanelComponent.new(title: "Proof of work",
-        subtitle: "Link the Hackatime projects this work was logged under.") do %>
+        subtitle: first ? "Optional. Link it whenever you like, including after you have started building." :
+                          "Link the Hackatime projects this work was logged under.",
+        class: "proof-of-work") do %>
     <%= render HackatimePickerComponent.new(
           available: available_hackatime_projects,
           selected: project.hackatime_links.reject(&:marked_for_destruction?).map(&:hackatime_project_name),
@@ -33,7 +44,7 @@
           start_on: current_user.counting_start_on) %>
   <% end %>
 
-  <div class="flex flex-wrap items-center gap-3">
+  <div class="project-submit flex flex-wrap items-center gap-3">
     <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit) do %>
       <%= project.persisted? ? "Save changes" : "Submit" %>
     <% end %>

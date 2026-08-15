@@ -87,6 +87,27 @@ class CharterTest < ActionDispatch::IntegrationTest
     assert_select ".charter__task [role=meter]", Charter::ON_THE_BOARD
   end
 
+  # The quest Aldren hands over by name at the end of the way in. It has to be
+  # on the board when they arrive, first, lit, and a real link: the last step of
+  # the walkthrough points at it and will not let go until it is pressed.
+  test "somebody with nothing built is handed the first project, lit and first" do
+    get overview_path
+
+    assert_select ".charter__task--lit", 1
+    assert_select ".charter__list li:first-child .charter__task--lit[href=?]", new_project_path do
+      assert_select ".charter__name", text: "Make your first project"
+    end
+  end
+
+  test "the first project leaves the board once there is one" do
+    create_project(user: @user)
+
+    get overview_path
+
+    assert_select ".charter__task--lit", count: 0
+    assert_select ".charter__name", text: "Make your first project", count: 0
+  end
+
   # Deterministic from the week and the account. Two loads in the same session
   # must not reshuffle the board under somebody halfway through one of them.
   test "the same week gives the same board" do

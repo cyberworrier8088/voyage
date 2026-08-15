@@ -20,7 +20,14 @@ module Charter
   # coins    what finishing it is worth, for the "pays N" line
   # target   how many of the thing
   # done     takes a user, returns how many they have so far
-  Task = Data.define(:key, :name, :line, :glyph, :coins, :target, :done)
+  # route    the name of a route helper, when the card is a door rather than a
+  #          description. Most are descriptions: "ship three submissions" has
+  #          no one page to send anybody to.
+  Task = Data.define(:key, :name, :line, :glyph, :coins, :target, :done, :route) do
+    def initialize(route: nil, **) = super
+
+    def door? = route.present?
+  end
 
   CATALOGUE = [
     Task.new(
@@ -61,7 +68,23 @@ module Charter
     )
   ].freeze
 
-  BY_KEY = CATALOGUE.index_by(&:key).freeze
+  # The one task that is not on the rotation, because it only happens once and
+  # waiting a week for it to come round would be absurd. Aldren hands this out
+  # by name at the end of the way in, so it is on the board when they arrive,
+  # at the top, lit, and it is the only card that is a door: the tour ends by
+  # pointing at it and walking them through opening it.
+  #
+  # It leaves the board the moment there is a project, finished or not. A
+  # first project is done when it exists; the rest of what to do with it is
+  # what the other cards are for.
+  FIRST_PROJECT = Task.new(
+    key: "first_project", name: "Make your first project",
+    line: "Start it with a name and a sentence. Everything else can come later.",
+    glyph: "✦", coins: Award::ACTS.fetch("drafted"), target: 1,
+    done: ->(user) { user.projects.count }, route: :new_project_path
+  )
+
+  BY_KEY = CATALOGUE.index_by(&:key).merge(FIRST_PROJECT.key => FIRST_PROJECT).freeze
 
   # How many are on the board at once. Two or three: a board of six is a list,
   # and a list is something to read rather than something to do.
@@ -81,7 +104,13 @@ module Charter
   # the whole program is not staring at an identical board.
   def self.board(user, on: nil)
     on ||= user.today
-    rotation(user, on).map { |task| Standing.new(task, user) }
+    tasks = rotation(user, on)
+    # In front of the rotation rather than among it: somebody with nothing
+    # started has one thing to do, and it is this. The board stays the same
+    # height, so the newest arrival reads two standing acts rather than three.
+    tasks = [ FIRST_PROJECT, *tasks ].first(ON_THE_BOARD) if user.projects.none?
+
+    tasks.map { |task| Standing.new(task, user) }
   end
 
   def self.find(key) = BY_KEY[key.to_s]
@@ -114,6 +143,8 @@ module Charter
     def glyph = task.glyph
     def coins = task.coins
     def target = task.target
+    def route = task.route
+    def door? = task.door?
 
     # Capped, because a task asking for three ships does not get more finished
     # when you have shipped five, and a bar past its own end reads as a bug.

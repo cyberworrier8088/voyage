@@ -1,8 +1,48 @@
-<% content_for :title, "New submission" %>
+<% content_for :title, @first ? "Your first project" : "New submission" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Lay it before the court",
-      title: "New submission",
-      description: "Title, description, one screenshot, and the Hackatime projects behind it.") %>
+      eyebrow: @first ? "The quest Aldren gave you" : "Lay it before the court",
+      title: @first ? "Your first project" : "New submission",
+      description: @first ? "A name and a sentence is all it takes to start. Everything else can wait." :
+                            "Title, description, one screenshot, and the Hackatime projects behind it.") %>
 
-<%= render "form", project: @project, available_hackatime_projects: @available_hackatime_projects %>
+<%# The first one only. Somebody who has never done this before is far more
+    likely to be stuck on "what do I make" than on the form, and the answer to
+    that is a suggestion rather than a blank field. It is asked in the open, on
+    the page they are already on, because sending them somewhere to think about
+    it is how a first project stops happening. %>
+<% if @first %>
+  <div class="mb-6">
+    <%= render Ui::PanelComponent.new(tone: :sunken) do %>
+      <p class="font-display text-lg text-brass-400">Do you know what you want to build?</p>
+
+      <% if params[:idea] == "no" %>
+        <p class="mt-2 text-sm leading-relaxed text-parchment-300">
+          Then build a personal website. It is a page about you and the things
+          you make, it is genuinely useful to have, and there is a guide that
+          walks you through the whole thing.
+          <%= link_to "Read the guide", "https://tribute.athena.hackclub.com",
+                class: "text-brass-400 underline", target: "_blank", rel: "noopener" %>.
+          The title is filled in below, and you can change it to anything you like.
+        </p>
+      <% else %>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Yes, I know what I'm making",
+                href: new_project_path(idea: "yes")) %>
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Not yet",
+                href: new_project_path(idea: "no")) %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
+<%= render "form", project: @project, first: @first,
+      available_hackatime_projects: @available_hackatime_projects %>
+
+<%# The second leg of the walkthrough, for somebody who was just walked here
+    from the quest on the board. Only on a first project: nobody wants to be
+    shown round a form they have filled in before. %>
+<% if @first %>
+  <%= render Ui::TourComponent.new(user: current_user, steps: Ui::TourComponent::FORM_STEPS) %>
+<% end %>

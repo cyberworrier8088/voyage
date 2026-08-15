@@ -14,21 +14,31 @@ class ProjectsController < ApplicationController
   end
 
   def new
-    @project = current_user.projects.new
+    @project = current_user.projects.new(title: suggested_title)
     @project.hackatime_links.build
+    @first = first_project?
     @available_hackatime_projects = available_hackatime_projects
   end
 
   def create
     @project = current_user.projects.new(project_params)
+    # Read before the save, or a successful create makes every project look
+    # like a second one.
+    first = first_project?
 
-    if @project.save
+    # `:the_work` judges a first project on the title and the description alone.
+    # The screenshot is still required to ship, so nothing reaches a reviewer
+    # without one; it is only not required to begin.
+    if @project.save(context: first ? :the_work : nil)
       Hackatime::Refresher.call(@project) if current_user.hackatime_connected?
       # A new submission is a draft. Nothing reaches a reviewer until its owner
       # says it is ready, so the wording here has to make the second step
       # obvious rather than implying the work is done.
-      redirect_to @project, notice: "Draft saved. Ship it when it is ready for review."
+      redirect_to @project, notice: first ?
+        "Saved. It is yours now. Build it, and ship it here when it is finished." :
+        "Draft saved. Ship it when it is ready for review."
     else
+      @first = first
       @available_hackatime_projects = available_hackatime_projects
       render :new, status: :unprocessable_content
     end
@@ -88,6 +98,16 @@ class ProjectsController < ApplicationController
   # No exemption from the onboarding gate, deliberately: the way in is a
   # conversation and builds nothing, so the first project is made here like
   # every one after it and nothing here has to know the flow exists.
+
+  # `exists?` and not `none?`: both `new` and `create` have already built an
+  # unsaved project on the association by the time they ask, and that unsaved
+  # record counts towards `none?` while it does not exist in the database.
+  def first_project? = !current_user.projects.exists?
+
+  # Somebody who answered "not yet" to Aldren gets the suggestion typed in for
+  # them rather than described. A prefilled field is an editable one, so this
+  # costs nothing to anybody who wanted something else.
+  def suggested_title = params[:idea] == "no" ? "Personal website" : nil
 
   # Scoping through `current_user` is the whole authorization story here: a
   # project belonging to someone else is simply not found.

@@ -6,25 +6,30 @@
 
   <ul class="charter__list">
     <% board.each do |task| %>
-      <li class="plate plate-sunken charter__task<%= " charter__task--done" if task.complete? %>">
-        <span class="charter__glyph" aria-hidden="true"><%= task.glyph %></span>
+      <li>
+        <%# A card that leads somewhere is a link and not a div with a click on
+            it: the keyboard, the middle button and the status bar all come
+            free, and none of them can be bolted back on afterwards. %>
+        <%= tag.send(task.door? ? :a : :div, **card_attrs(task)) do %>
+          <span class="charter__glyph" aria-hidden="true"><%= task.glyph %></span>
 
-        <div class="charter__body">
-          <p class="charter__name"><%= task.name %></p>
-          <p class="charter__line"><%= task.line %></p>
+          <span class="charter__body">
+            <span class="charter__name block"><%= task.name %></span>
+            <span class="charter__line block"><%= task.line %></span>
 
-          <%= render Ui::MeterComponent.new(value: task.counted, max: task.target,
-                tone: tone(task), label: task.name, class: "charter__meter") %>
+            <%= render Ui::MeterComponent.new(value: task.counted, max: task.target,
+                  tone: tone(task), label: task.name, class: "charter__meter") %>
 
-          <p class="charter__foot">
-            <% if task.complete? %>
-              <span class="text-verdant-300">Done.</span>
-            <% else %>
-              <span><%= task.counted %> of <%= task.target %>.</span>
-            <% end %>
-            <span class="text-brass-400">◈ <%= number_with_delimiter(task.coins) %></span>
-          </p>
-        </div>
+            <span class="charter__foot">
+              <% if task.complete? %>
+                <span class="text-verdant-300">Done.</span>
+              <% else %>
+                <span><%= task.counted %> of <%= task.target %>.</span>
+              <% end %>
+              <span class="text-brass-400">◈ <%= number_with_delimiter(task.coins) %></span>
+            </span>
+          </span>
+        <% end %>
       </li>
     <% end %>
   </ul>
