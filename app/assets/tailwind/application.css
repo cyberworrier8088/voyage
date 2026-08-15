@@ -1042,12 +1042,20 @@
      elements, so a meter is two divs at any length and there is no loop in a
      template deciding how many children to draw.
 
-     `--meter-fill` is the only thing that moves. The controller sets it from 0
-     to the real value one frame after connect; with no JS at all the inline
-     style is already the real value, so the meter is correct before anything
-     runs and the animation is purely the enhancement. */
+     `--meter-fill` is the only thing that moves, and it is a ratio rather than
+     a percentage because the fill is scaled and not resized: animating `width`
+     puts a layout pass in every frame of every meter on the page, and a Skills
+     page has five of them. `scaleX` runs on the compositor. Nothing is
+     distorted by it — the fill is an empty block of flat colour, and the
+     notches are painted by `.meter::after` over the top, which does not scale
+     with it.
+
+     The controller takes it from 0 to the real value one frame after connect;
+     with no JS at all the inline style is already the real value, so the meter
+     is correct before anything runs and the animation is purely the
+     enhancement. */
   .meter {
-    --meter-fill: 0%;
+    --meter-fill: 0;
     --meter-tone: var(--color-verdant-500);
     --meter-step: 10%;
 
@@ -1073,11 +1081,14 @@
   .meter__fill {
     display: block;
     height: 100%;
-    width: var(--meter-fill);
+    width: 100%;
     background-color: var(--meter-tone);
+    /* Anchored left, or the bar would grow out of its own middle. */
+    transform: scaleX(var(--meter-fill));
+    transform-origin: left center;
     /* `--dur-travel` and the one easing curve: this is something crossing a
        distance, which is exactly what that token is for. */
-    transition: width var(--dur-travel) var(--ease-key);
+    transition: transform var(--dur-travel) var(--ease-key);
   }
 
   /* Drawn over the fill, not under it, so the divisions stay legible across

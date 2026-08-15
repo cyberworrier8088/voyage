@@ -46,7 +46,7 @@ module Ui
 
     def wrapper_options
       @options.merge(
-        style: [ @options[:style], "--meter-step: #{step}%", "--meter-fill: #{percent}%" ].compact.join("; "),
+        style: [ @options[:style], "--meter-step: #{step}%", "--meter-fill: #{fill}" ].compact.join("; "),
         # A meter is a real ARIA role and a real value: a screen reader should
         # be told "4 of 10", not handed a decorative div. `aria-label` and not
         # a visible-text association, because the label beside it is a heading
@@ -64,7 +64,7 @@ module Ui
     def animation_data
       return @options[:data] unless @animate
 
-      data = (@options[:data] || {}).merge(meter_fill_value: "#{percent}%")
+      data = (@options[:data] || {}).merge(meter_fill_value: fill.to_s)
       # Deferred means everything is in place except the controller, which
       # whatever owns the sequence attaches when this beat comes round. The
       # server-rendered fill is already correct either way, so a sequence that
@@ -72,7 +72,10 @@ module Ui
       data.merge(@animate == :deferred ? { arm: "meter" } : { controller: "meter" })
     end
 
-    def percent = ((@value.clamp(0, @max) / @max.to_f) * 100).round(2)
+    # A ratio and not a percentage: the fill is scaled rather than resized, so
+    # that a page of meters does not put a layout pass in every frame. See the
+    # `.meter__fill` rule.
+    def fill = (@value.clamp(0, @max) / @max.to_f).round(4)
 
     # One notch per unit while that is countable, and a divisor of `max` after
     # that, so the divisions still line up with real values rather than falling
