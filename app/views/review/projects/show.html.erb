@@ -27,15 +27,8 @@
       </span>
     </div>
 
-    <%= render Ui::PanelComponent.new(padded: false) do %>
-      <% if @project.screenshot_viewable? %>
-        <%= image_tag @project.screenshot, alt: "Screenshot of #{@project.title}", class: "w-full object-cover" %>
-      <% end %>
-    <% end %>
-
-    <%= render Ui::PanelComponent.new(title: "Description") do %>
-      <div class="whitespace-pre-line text-sm leading-relaxed text-parchment-300"><%= @project.description %></div>
-    <% end %>
+    <%= render "projects/screenshot", project: @project %>
+    <%= render "projects/description", project: @project %>
 
     <%# Internal notes included, so a second reviewer inherits the first
         one's reasoning instead of guessing at it. %>
@@ -56,14 +49,8 @@
         <%# Also reached by pressing a verdict on a submission somebody else
             decided a second earlier: the form they used is gone, so the news
             that their click did nothing has to land here. %>
-        <% if @decision&.errors&.[](:base)&.any? %>
-          <div class="plate plate-warning mb-4 px-4 py-3">
-            <ul class="space-y-1 text-sm text-ember-300">
-              <% @decision.errors[:base].each do |message| %>
-                <li><%= message %></li>
-              <% end %>
-            </ul>
-          </div>
+        <% if @decision %>
+          <%= render Ui::ErrorsComponent.new(@decision, base_only: true, class: "mb-4") %>
         <% end %>
 
         <p class="text-sm text-parchment-300">
@@ -107,39 +94,14 @@
 
     <%= render Ui::PanelComponent.new(title: "Hours claimed",
           subtitle: "Hackatime, scoped to #{short_date(@project.user.counting_start_on)}") do %>
-      <p class="mb-4 font-display text-4xl text-brass-400"><%= @project.counted_hours %>h</p>
-
-      <% if @project.hackatime_links.any? %>
-        <ul class="space-y-2">
-          <% @project.hackatime_links.each do |link| %>
-            <li class="surface-sunken flex items-center justify-between gap-3 px-3 py-2">
-              <div class="min-w-0">
-                <p class="truncate text-sm text-parchment-100"><%= link.hackatime_project_name %></p>
-                <p class="text-xs text-parchment-500">
-                  <%= link.never_counted? ? "never refreshed" : "as of #{time_ago_in_words(link.counted_at)} ago" %>
-                </p>
-              </div>
-              <%= render Ui::BadgeComponent.new("#{link.counted_hours}h",
-                    tone: link.never_counted? ? :neutral : :verdant) %>
-            </li>
-          <% end %>
-        </ul>
-      <% else %>
-        <p class="text-sm text-parchment-500">No Hackatime projects linked, so nothing backs the hours.</p>
-      <% end %>
+      <%= render "projects/hackatime_hours", project: @project,
+            empty: "No Hackatime projects linked, so nothing backs the hours." %>
     <% end %>
 
     <%= render Ui::PanelComponent.new(title: "Evidence") do %>
-      <%= render Ui::DefinitionListComponent.new do |list| %>
-        <% list.with_row(label: "Repository") do %>
-          <%= render Ui::ExternalLinkComponent.new(@project.repo_url) %>
-        <% end %>
-        <% list.with_row(label: "Demo") do %>
-          <%= render Ui::ExternalLinkComponent.new(@project.demo_url) %>
-        <% end %>
-        <% list.with_row(label: "Created", value: short_date(@project.created_at)) %>
-        <% list.with_row(label: "Last shipped", value: short_date(@project.shipped_at)) %>
-      <% end %>
+      <%= render "projects/evidence", project: @project,
+            dates: [ [ "Created", @project.created_at ],
+                     [ "Last shipped", @project.shipped_at ] ] %>
     <% end %>
   </div>
 </div>

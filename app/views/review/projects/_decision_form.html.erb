@@ -5,18 +5,8 @@
 <%= render Ui::PanelComponent.new(title: "Your verdict") do %>
   <%= form_with model: decision, url: review_project_decision_path(project),
         scope: :review_decision, class: "space-y-5" do |f| %>
-    <% if decision.errors.any? %>
-      <%# Base errors only. FieldComponent renders the rest under its field. %>
-      <% if decision.errors[:base].any? %>
-        <div class="plate plate-warning px-4 py-3">
-          <ul class="space-y-1 text-sm text-ember-300">
-            <% decision.errors[:base].each do |message| %>
-              <li><%= message %></li>
-            <% end %>
-          </ul>
-        </div>
-      <% end %>
-    <% end %>
+    <%# Base errors only: FieldComponent renders the rest under its field. %>
+    <%= render Ui::ErrorsComponent.new(decision, base_only: true) %>
 
     <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 5,
           label: "To the participant",

@@ -1,17 +1,6 @@
 <%# Shared by new and edit so the two can never drift. %>
 <%= form_with model: project, class: "space-y-6" do |f| %>
-  <% if project.errors.any? %>
-    <%= render Ui::PanelComponent.new(tone: :warning) do %>
-      <p class="mb-2 text-sm font-semibold text-ember-300">
-        <%= pluralize(project.errors.count, "problem") %> stopped this from saving:
-      </p>
-      <ul class="list-disc space-y-1 pl-5 text-sm text-ember-300">
-        <% project.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    <% end %>
-  <% end %>
+  <%= render Ui::ErrorsComponent.new(project, heading: true) %>
 
   <%= render Ui::PanelComponent.new(title: "The work") do %>
     <%= render "projects/work_fields", f: f %>

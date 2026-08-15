@@ -1,0 +1,15 @@
+<%# locals: (project:, dates:) %>
+<%# The two addresses a submission is judged by, and whichever dates the
+    reader needs. `dates` is a list of [label, date] so the reviewer can have
+    two and everybody else one, without a second copy of the links. %>
+<%= render Ui::DefinitionListComponent.new do |list| %>
+  <% list.with_row(label: "Repository") do %>
+    <%= render Ui::ExternalLinkComponent.new(project.repo_url) %>
+  <% end %>
+  <% list.with_row(label: "Demo") do %>
+    <%= render Ui::ExternalLinkComponent.new(project.demo_url) %>
+  <% end %>
+  <% dates.each do |label, date| %>
+    <% list.with_row(label: label, value: short_date(date)) %>
+  <% end %>
+<% end %>

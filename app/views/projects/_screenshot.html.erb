@@ -1,0 +1,9 @@
+<%# locals: (project:) %>
+<%# The panel is drawn whether or not there is a picture in it, so the column
+    keeps its shape while a screenshot is still being processed. %>
+<%= render Ui::PanelComponent.new(padded: false) do %>
+  <% if project.screenshot_viewable? %>
+    <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
+          class: "w-full object-cover" %>
+  <% end %>
+<% end %>

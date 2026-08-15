@@ -125,40 +125,13 @@ module ApplicationHelper
     "approved" => [ "Approved", :verdant ]
   }.freeze
 
-  # What a status change is worth as a moment, for `impact_controller`.
-  #
-  # It lands on the page you read *after* it happened rather than on the button
-  # that caused it: the ship button opens a confirm dialog, so celebrating the
-  # click would celebrate a hand-in that has not happened yet and would still
-  # fire if you backed out.
-  #
-  # A rejection is deliberately absent. Sending work back is the moment most
-  # likely to end somebody's participation, and there is no tier of shake that
-  # improves it.
-  LANDING_TIERS = { "submitted" => 2, "approved" => 3 }.freeze
-
-  def landing_data(project)
-    tier = LANDING_TIERS[project.status]
-    return {} if tier.nil?
-    # A ceremony on the same page owns the moment and plays its own strike on
-    # its own beat. Two things firing on connect is two shakes and two chimes
-    # a fifth of a second apart, which reads as a bug rather than as weight.
-    return {} if Ceremony.for(project)
-
-    { data: { controller: "impact", impact_tier_value: tier,
-              impact_on_connect_value: true,
-              # Once per tab. Reading that you were approved is news the first
-              # time and furniture the fifth.
-              impact_once_value: "project-#{project.id}-#{project.status}" } }
-  end
-
   def status_badge(project)
     label, tone = STATUS_BADGES.fetch(project.status, [ project.status.humanize, :neutral ])
     render Ui::BadgeComponent.new(label, tone: tone)
   end
 
   def waiting_for(project)
-    project.shipped_at.present? ? "#{time_ago_in_words(project.shipped_at)}" : "—"
+    project.shipped_at.present? ? time_ago_in_words(project.shipped_at) : "—"
   end
 
   # --- Sharing -----------------------------------------------------------

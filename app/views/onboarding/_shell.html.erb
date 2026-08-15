@@ -46,13 +46,7 @@
 
   <% if current_user.errors.any? %>
     <% stage.with_alert do %>
-      <%= render Ui::PanelComponent.new(tone: :warning) do %>
-        <ul class="list-disc space-y-1 pl-5 text-sm text-ember-300">
-          <% current_user.errors.full_messages.each do |message| %>
-            <li><%= message %></li>
-          <% end %>
-        </ul>
-      <% end %>
+      <%= render Ui::ErrorsComponent.new(current_user) %>
     <% end %>
   <% end %>
 

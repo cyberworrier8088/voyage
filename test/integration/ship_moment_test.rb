@@ -62,15 +62,17 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     assert_select ".ceremony", count: 0
   end
 
-  # Two things firing on connect is two shakes and two chimes a fifth of a
-  # second apart.
-  test "the status strip stands down while a ceremony is playing" do
+  # The ceremony is the only thing on this page that strikes, sparks or
+  # chimes. There used to be a second one on the status strip, firing as the
+  # page arrived; it went with every other entrance.
+  test "nothing else on the page fires a moment of its own" do
     project = create_shipped_project
     sign_in_as(project.user)
 
     get project_path(project)
 
-    assert_select "[data-impact-on-connect-value]", count: 0
+    assert_select ".ceremony"
+    assert_select "[data-controller~=impact]", count: 0
   end
 
   # --- The rejection path ---------------------------------------------------

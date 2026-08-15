@@ -24,17 +24,8 @@
     <%= form_with url: finish_onboarding_path(step: Onboarding::LAST_STEP), method: :post,
           class: "space-y-4" do %>
       <div class="plate plate-sunken px-4 py-3">
-        <%= hidden_field_tag :profile_public, "0", id: nil %>
-        <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
-          <%= check_box_tag :profile_public, "1", true,
-                class: Ui::FieldComponent::CHECKBOX_CLASSES %>
-          <span>
-            Make my profile publicly visible
-            <span class="mt-1 block text-xs leading-relaxed text-parchment-500">
-              Change this any time under Your page, in settings.
-            </span>
-          </span>
-        </label>
+        <%= render "shared/profile_public_field", checked: true,
+              hint: "Change this any time under Your page, in settings." %>
       </div>
 
       <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Into the keep",

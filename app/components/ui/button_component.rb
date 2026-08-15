@@ -100,8 +100,6 @@ module Ui
 
     def body = content.presence || @label
 
-    private
-
     def classes
       [
         BASE_CLASSES,

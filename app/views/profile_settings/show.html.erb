@@ -5,14 +5,7 @@
   <div class="mx-auto max-w-xl space-y-6">
     <%= render Ui::PanelComponent.new(tone: :sunken, title: "Visibility") do %>
       <%= form_with url: profile_settings_path, method: :patch do %>
-        <%# An unticked box submits nothing, so this is what makes "off" reach
-            the server at all. %>
-        <%= hidden_field_tag :profile_public, "0", id: nil %>
-        <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
-          <%= check_box_tag :profile_public, "1", current_user.profile_public?,
-                class: "#{Ui::FieldComponent::CHECKBOX_CLASSES} mt-0.5" %>
-          Make my profile publicly visible
-        </label>
+        <%= render "shared/profile_public_field", checked: current_user.profile_public? %>
 
         <p class="mt-3 text-sm text-parchment-500">
           <% if current_user.profile_visible? %>
