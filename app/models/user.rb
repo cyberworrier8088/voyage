@@ -18,6 +18,7 @@ class User < ApplicationRecord
   # this account did to others. Both restricted for the same reason as the
   # ledger — a trail a cascade can erase is not a trail.
   has_many :devlogs, dependent: :restrict_with_error
+  has_many :badges, dependent: :restrict_with_error
   # The only association here that is genuinely disposable: a day row is a
   # cache of what Hackatime already knows, rebuildable from the API and the
   # ledger, and it holds nothing nobody could recover.

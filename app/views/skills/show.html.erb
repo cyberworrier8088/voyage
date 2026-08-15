@@ -1,8 +1,27 @@
 <% content_for :title, "Skills — #{Keep::NAME}" %>
 
 <%= render Ui::HudComponent.new(title: "Skills",
-      subtitle: "What you have learned") do %>
-  <%= render Ui::EmptyStateComponent.new(glyph: "✦",
-        title: "Nothing learned yet",
-        description: "The trades you pick up along the way will be listed here.") %>
+      subtitle: "What you have learned, and what taught you it") do %>
+  <div class="space-y-6">
+    <%= render StandingComponent.new(user: current_user) %>
+
+    <div class="reveal-set grid gap-3 sm:grid-cols-2">
+      <% Onboarding::ABILITIES.each do |key, name, description| %>
+        <%= render AbilityCardComponent.new(
+              key: key, name: name, description: description,
+              base: current_user.public_send(key).to_i,
+              earned: @scores[key].to_i - current_user.public_send(key).to_i,
+              ceiling: @ceiling) %>
+      <% end %>
+    </div>
+
+    <%= render Ui::PanelComponent.new(tone: :sunken,
+          title: "What moved these",
+          subtitle: "Newest first. Standing only ever goes up.") do %>
+      <%# The honest empty state, kept: a sheet with nothing on it yet says so
+          rather than showing a ledger of nothing. %>
+      <%= render AwardLedgerComponent.new(awards: @awards,
+            empty_message: "Nothing yet. Ship something and this fills up.") %>
+    <% end %>
+  </div>
 <% end %>

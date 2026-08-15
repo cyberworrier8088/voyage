@@ -1032,11 +1032,187 @@
     }
   }
 
+  /* --- Meters -------------------------------------------------------------
+     A quantity, drawn as a run of notches rather than a bar. Nothing in this
+     app is round and nothing here is continuous either: a solid bar says "some
+     of the way", and notches say "four of ten", which is the sentence an
+     ability score is actually making.
+
+     The notches are one repeating gradient over the whole track rather than N
+     elements, so a meter is two divs at any length and there is no loop in a
+     template deciding how many children to draw.
+
+     `--meter-fill` is the only thing that moves. The controller sets it from 0
+     to the real value one frame after connect; with no JS at all the inline
+     style is already the real value, so the meter is correct before anything
+     runs and the animation is purely the enhancement. */
+  .meter {
+    --meter-fill: 0%;
+    --meter-tone: var(--color-verdant-500);
+    --meter-step: 10%;
+
+    position: relative;
+    overflow: hidden;
+    height: 0.75rem;
+    background-color: color-mix(in oklab, var(--color-night-950) 80%, transparent);
+    border: 2px solid color-mix(in oklab, var(--color-night-400) 45%, transparent);
+    /* The same cut corner as a plate, one step smaller, so a meter set into a
+       card reads as part of the same object. */
+    clip-path: polygon(
+      0 var(--notch-sm),
+      var(--notch-sm) 0,
+      calc(100% - var(--notch-sm)) 0,
+      100% var(--notch-sm),
+      100% calc(100% - var(--notch-sm)),
+      calc(100% - var(--notch-sm)) 100%,
+      var(--notch-sm) 100%,
+      0 calc(100% - var(--notch-sm))
+    );
+  }
+
+  .meter__fill {
+    display: block;
+    height: 100%;
+    width: var(--meter-fill);
+    background-color: var(--meter-tone);
+    /* `--dur-travel` and the one easing curve: this is something crossing a
+       distance, which is exactly what that token is for. */
+    transition: width var(--dur-travel) var(--ease-key);
+  }
+
+  /* Drawn over the fill, not under it, so the divisions stay legible across
+     the boundary — a notch that vanishes where the bar is full is a notch that
+     stops being countable at exactly the moment somebody wants to count. */
+  .meter::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(var(--meter-step) - 2px),
+      rgb(0 0 0 / 0.55) calc(var(--meter-step) - 2px),
+      rgb(0 0 0 / 0.55) var(--meter-step)
+    );
+  }
+
+  .meter--brass { --meter-tone: var(--color-brass-500); }
+  .meter--verdant { --meter-tone: var(--color-verdant-500); }
+  .meter--arcane { --meter-tone: var(--color-arcane-500); }
+  /* Sealed, and the only ember one. Ember means locked here and nowhere else
+     in this file. */
+  .meter--ember { --meter-tone: var(--color-ember-500); }
+
+  /* --- Slots --------------------------------------------------------------
+     A badge, or the empty socket where one will go.
+
+     Two rules govern this whole block. A rarer badge has to *look* rarer — a
+     badge nobody can tell is rare is not worth showing off, which is the only
+     thing a badge is for — so rarity is a different frame, a different glow
+     and a different weight, never just a different word underneath. And a
+     sealed slot stays visible with its condition legible: hiding what you have
+     not earned is obstruction, and a grid of question marks is a wall rather
+     than a checklist.
+
+     Sealed is `ember` and nothing else in this file is. */
+  .slot {
+    --slot-edge: color-mix(in oklab, var(--color-night-400) 50%, transparent);
+    --slot-fill: color-mix(in oklab, var(--color-night-900) 88%, transparent);
+    --slot-glow: transparent;
+    --slot-ink: var(--color-parchment-300);
+    --notch: var(--notch-sm);
+
+    position: relative;
+    isolation: isolate;
+    background-color: var(--slot-edge);
+    filter: drop-shadow(0 0 10px var(--slot-glow));
+    clip-path: polygon(
+      0 var(--notch),
+      var(--notch) 0,
+      calc(100% - var(--notch)) 0,
+      100% var(--notch),
+      100% calc(100% - var(--notch)),
+      calc(100% - var(--notch)) 100%,
+      var(--notch) 100%,
+      0 calc(100% - var(--notch))
+    );
+  }
+
+  .slot::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    background-color: var(--slot-fill);
+    clip-path: inherit;
+  }
+
+  /* Held, common. A plain frame: this is the baseline everything else is read
+     against, so it deliberately has no glow at all. */
+  .slot--common {
+    --slot-edge: color-mix(in oklab, var(--color-brass-500) 45%, transparent);
+    --slot-ink: var(--color-brass-400);
+  }
+
+  /* Held, rare. Brighter frame, a first glow, and the fill picks up the tone
+     so the whole tile reads warm rather than just its border. */
+  .slot--rare {
+    --slot-edge: var(--color-arcane-500);
+    --slot-fill: color-mix(in oklab, var(--color-arcane-700) 30%, var(--color-night-900));
+    --slot-glow: color-mix(in oklab, var(--color-arcane-500) 40%, transparent);
+    --slot-ink: var(--color-arcane-300);
+    --notch: var(--notch-md);
+  }
+
+  /* Held, legendary. The only tile in the app with a double frame and a real
+     halo, and it should stay the only one: the tier means nothing the moment a
+     second thing wears it. */
+  .slot--legendary {
+    --slot-edge: var(--color-brass-400);
+    --slot-fill: color-mix(in oklab, var(--color-brass-700) 34%, var(--color-night-950));
+    --slot-glow: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
+    --slot-ink: var(--color-brass-400);
+    --notch: var(--notch-md);
+    /* The inner keyline that no other tier gets. */
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-brass-400) 45%, transparent);
+  }
+
+  /* Not earned. Dimmer than anything held, hatched so it reads as a socket
+     rather than as a badge that has simply gone grey, and ember-edged because
+     that is what locked means here. */
+  .slot--sealed {
+    --slot-edge: color-mix(in oklab, var(--color-ember-500) 45%, transparent);
+    --slot-fill: color-mix(in oklab, var(--color-night-950) 92%, transparent);
+    --slot-ink: color-mix(in oklab, var(--color-ember-300) 70%, transparent);
+  }
+
+  .slot--sealed::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.22;
+    clip-path: inherit;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 6px,
+      var(--color-ember-500) 6px 7px
+    );
+  }
+
+  .slot__glyph { color: var(--slot-ink); }
+
   /* Motion is the enhancement; the state it signals is not. Everything that
      comes back off is a transform or an entrance — hover and focus still
      recolour, the outline still lands, and a set still arrives, all at once
      and already in place. */
   @media (prefers-reduced-motion: reduce) {
+    /* The width is still set — the meter still reads the right number. It just
+       arrives there rather than travelling. */
+    .meter__fill { transition: none; }
+
     .btn-key { transition: none; }
     .btn-key:hover:not(:disabled) { transform: none; }
 

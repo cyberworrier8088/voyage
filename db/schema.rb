@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_15_070300) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_15_080000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -80,6 +80,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_070300) do
     t.index ["user_id", "created_at"], name: "index_awards_on_user_id_and_created_at"
     t.index ["user_id", "kind", "source_type", "source_id"], name: "index_awards_on_user_kind_and_source"
     t.index ["user_id"], name: "index_awards_on_user_id"
+  end
+
+  create_table "badges", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "key", null: false
+    t.datetime "pinned_at"
+    t.integer "user_id", null: false
+    t.index ["user_id", "key"], name: "index_badges_on_user_id_and_key", unique: true
+    t.index ["user_id", "pinned_at"], name: "index_badges_on_user_id_and_pinned_at"
+    t.index ["user_id"], name: "index_badges_on_user_id"
   end
 
   create_table "devlogs", force: :cascade do |t|
@@ -199,6 +209,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_15_070300) do
   add_foreign_key "admin_actions", "users", column: "actor_id"
   add_foreign_key "awards", "users"
   add_foreign_key "awards", "users", column: "actor_id"
+  add_foreign_key "badges", "users"
   add_foreign_key "devlogs", "projects"
   add_foreign_key "devlogs", "users"
   add_foreign_key "devlogs", "users", column: "reviewer_id"

@@ -47,6 +47,10 @@ module Streaks
         streak_computed_at: Time.current
       )
 
+      # A streak badge is a question about `longest_streak_days`, which only
+      # this method ever moves.
+      Badges.refresh!(@user)
+
       current
     end
 

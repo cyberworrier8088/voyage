@@ -39,17 +39,25 @@ Rails.application.routes.draw do
   # The three the overview's rail opens onto. Singular resources: there is one
   # inventory and it is yours, so there is no id to put in the path.
   #
-  # Each is a real page with a real URL first and a modal second. The rail
-  # loads them into a dialog over the map through a Turbo frame, and the
-  # fullscreen control in that dialog is a plain link to the same address — so
-  # expanding a panel *is* this route, rather than a second copy of it that can
-  # drift.
+  # Each is an ordinary page at its own address. The rail's keys are plain
+  # links — there is no dialog and no Turbo frame — so a room you can be *in*
+  # has a URL you can send somebody and a back button that means what it says.
   # `controller:` spelled out because a singular resource still pluralises the
   # controller it looks for, and "InventoriesController" is not a thing anybody
   # would go looking for.
   resource :inventory, only: :show, controller: "inventory"
   resource :skills, only: :show, controller: "skills"
   resource :leaderboard, only: :show, controller: "leaderboard"
+
+  # Choosing which two or three to show off. No index and no show: a badge has
+  # no page of its own, only a tile in the grid, so the only thing there is to
+  # do to one is pin it.
+  resources :badges, only: [] do
+    member do
+      post :pin
+      delete :unpin
+    end
+  end
 
   resources :projects do
     member do

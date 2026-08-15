@@ -113,7 +113,7 @@ class Award < ApplicationRecord
 
     mark_the_day(user, kind)
 
-    create!(
+    award = create!(
       user: user, kind: kind, source: source, actor: actor, reason: reason,
       # Only ever added. A caller may name a larger number than the table's,
       # never a negative one — the validation refuses it, so there is no path
@@ -125,6 +125,13 @@ class Award < ApplicationRecord
       # second standing track rather than a record of what you actually do.
       ability_points: ability ? 1 : 0
     )
+
+    # After the row exists, not before: every condition in the catalogue is a
+    # question about the ledger, and asking it a moment early answers about the
+    # world without this award in it.
+    Badges.refresh!(user)
+
+    award
   end
 
   # An act qualifies the day it happened on, and moves the streak with it.

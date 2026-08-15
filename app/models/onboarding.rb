@@ -65,6 +65,22 @@ module Onboarding
   ABILITY_MAX = 5
   ABILITY_POOL = 10
 
+  # What an ability meter is drawn out of, once scores start growing past the
+  # point-buy ceiling.
+  #
+  # The ceiling climbs in whole steps rather than rescaling to whatever the
+  # highest score happens to be. A notch has to keep meaning one point: if the
+  # scale slid continuously, a meter would sometimes shrink when a *different*
+  # ability went up, which is the one thing a progress display must never do.
+  ABILITY_METER_STEP = 10
+
+  # Always leaves headroom, so a maxed-out meter is never the shape somebody is
+  # stuck at.
+  def self.ability_ceiling(scores)
+    highest = scores.values.map(&:to_i).max.to_i
+    ((highest / ABILITY_METER_STEP) + 1) * ABILITY_METER_STEP
+  end
+
   STEPS = %w[character abilities first_project].freeze
   FIRST_STEP = STEPS.first
   LAST_STEP = STEPS.last
