@@ -71,7 +71,13 @@
               href: refresh_project_path(@project), method: :post, label: "Refresh") %>
       <% end %>
 
-      <p class="mb-4 font-display text-4xl text-brass-400"><%= @project.counted_hours %>h</p>
+      <%# The one number on this page that is a participant's own effort, and
+          until now the only place in the app where such a number was printed
+          rather than run up. The reviewer's copy of it deliberately still is:
+          a queue is read for throughput, and a total that takes half a second
+          to become legible is half a second spent per submission. %>
+      <p class="tally mb-4 font-display text-4xl text-brass-400"
+         data-controller="tally"><%= @project.counted_hours %>h</p>
 
       <% if @project.hackatime_links.any? %>
         <ul class="space-y-2">
