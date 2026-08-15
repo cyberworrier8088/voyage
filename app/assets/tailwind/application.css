@@ -2665,10 +2665,20 @@
 @layer components {
   /* Above the corner furniture and its panels (40, 41), under the curtain
      (100), which has to be able to close over this like anything else. */
+  .tour {
+    /* One dark, whether it is being cast by the ring's shadow or painted flat
+       across the whole screen on a step with nothing to point at. */
+    --tour-dark: rgb(0 0 0 / 0.72);
+  }
+
   .tour__shade {
     position: fixed;
     inset: 0;
     z-index: 50;
+  }
+
+  .tour--whole .tour__shade {
+    background: var(--tour-dark);
   }
 
   /* The hole. There is no fourth rectangle around it: the dark is one very
@@ -2678,7 +2688,7 @@
     position: fixed;
     z-index: 51;
     border: 2px solid var(--color-brass-500);
-    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.72);
+    box-shadow: 0 0 0 100vmax var(--tour-dark);
     pointer-events: none;
   }
 

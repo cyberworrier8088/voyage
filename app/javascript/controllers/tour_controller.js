@@ -20,11 +20,12 @@ export default class extends Controller {
   static GAP = 14
 
   connect() {
-    // A step whose target is not on this page is dropped rather than drawn
-    // pointing at nothing. A renamed class costs a shorter tour.
+    // A step with no target is a card in the middle of the screen, pointing at
+    // nothing on purpose: that is the hello. A step that *has* a target and
+    // cannot find it is dropped, so a renamed class costs a shorter tour.
     this.steps = this.stepsValue
-      .map((step) => ({ ...step, node: document.querySelector(step.target) }))
-      .filter((step) => step.node)
+      .map((step) => ({ ...step, node: step.target ? document.querySelector(step.target) : null }))
+      .filter((step) => step.node || !step.target)
 
     if (this.steps.length === 0) return this.finish()
 
@@ -69,15 +70,21 @@ export default class extends Controller {
 
     // Instant, not smooth: a tour that slides the page under you on every
     // click is a tour you have to wait for.
-    step.node.scrollIntoView({ block: "center", inline: "nearest" })
-    const box = step.node.getBoundingClientRect()
+    step.node?.scrollIntoView({ block: "center", inline: "nearest" })
+    const box = step.node?.getBoundingClientRect()
 
-    Object.assign(this.ringTarget.style, {
-      top: `${box.top - PAD}px`,
-      left: `${box.left - PAD}px`,
-      width: `${box.width + PAD * 2}px`,
-      height: `${box.height + PAD * 2}px`
-    })
+    // No target, no hole: the ring goes, and the dark it was casting moves to
+    // the shade instead, so the whole screen is under it.
+    this.ringTarget.hidden = !box
+    this.element.classList.toggle("tour--whole", !box)
+    if (box) {
+      Object.assign(this.ringTarget.style, {
+        top: `${box.top - PAD}px`,
+        left: `${box.left - PAD}px`,
+        width: `${box.width + PAD * 2}px`,
+        height: `${box.height + PAD * 2}px`
+      })
+    }
 
     this.titleTarget.textContent = step.title
     this.bodyTarget.textContent = step.body
@@ -94,6 +101,13 @@ export default class extends Controller {
   place(side, box) {
     const { GAP } = this.constructor
     const card = this.cardTarget.getBoundingClientRect()
+
+    if (!box) {
+      this.cardTarget.style.top = `${(innerHeight - card.height) / 2}px`
+      this.cardTarget.style.left = `${(innerWidth - card.width) / 2}px`
+      return
+    }
+
     let top = box.top
     let left = box.left
 

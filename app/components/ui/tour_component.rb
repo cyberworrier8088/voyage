@@ -16,11 +16,23 @@ module Ui
     # the two boards, then the two corners. `place` is which side of the
     # target the card prefers.
     #
+    # This is the file to edit to change what the walkthrough says. Each entry
+    # is: `target` a CSS selector on /home (or nil for a card in the middle of
+    # the screen), `title` the bold line, `body` the sentence under it, `place`
+    # which side of the target the card prefers ("bottom", "left" or "right",
+    # and it flips itself up if there is no room). Add, remove or reorder;
+    # the counter and the buttons follow the list.
+    #
     # Written as somebody standing next to you pointing at things. Say what it
     # is and what it is for, in words anybody would use: "quests" and
     # "leaderboard" mean something on sight, and the names the rest of this app
     # once used for them did not.
     STEPS = [
+      # `target: nil` means the card sits in the middle of the screen with no
+      # hole cut behind it. The hello has nothing to point at yet.
+      { target: nil, title: "Welcome to #{Keep::NAME}!", place: "center",
+        body: "This is a program and role-playing game (RPG) where you can earn cool " \
+              "prizes for building cool things." },
       { target: ".next-step", title: "Not sure what to do?", place: "bottom",
         body: "This is your next goal. Do this one thing, and a new one takes its place." },
       { target: ".rail", title: "Getting around", place: "right",

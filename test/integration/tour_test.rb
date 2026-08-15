@@ -48,7 +48,8 @@ class TourTest < ActionDispatch::IntegrationTest
     steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
 
     assert_equal Ui::TourComponent::STEPS.size, steps.size
-    steps.each { |step| assert_select step["target"] }
+    # A nil target is the welcome card, which points at nothing on purpose.
+    steps.filter_map { |step| step["target"] }.each { |target| assert_select target }
   end
 
   # The rail and the corners are in the layout, so a step pointing at one of
