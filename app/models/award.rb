@@ -19,7 +19,7 @@ class Award < ApplicationRecord
   enum :kind, {
     enlisted: 0,     # finished onboarding
     drafted: 1,      # first submission started
-    shipped: 2,      # handed in
+    shipped: 2,      # shipped for review
     revised: 3,      # sent back, and credited for the work already done
     approved: 4,     # a reviewer said yes
     devlogged: 5,    # a devlog was validated

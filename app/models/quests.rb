@@ -15,7 +15,7 @@ module Quests
 
   CATALOGUE = [
     Task.new(
-      key: "ship_one", name: "Hand something in",
+      key: "ship_one", name: "Ship something",
       line: "Ship a project so a reviewer can look at it.",
       glyph: "⚑", coins: Award::ACTS.fetch("shipped"), target: 1,
       done: ->(user) { Award.where(user: user, kind: :shipped).count }

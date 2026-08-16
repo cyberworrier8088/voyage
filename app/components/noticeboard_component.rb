@@ -24,7 +24,7 @@ class NoticeboardComponent < Ui::BaseComponent
   # amount somebody earned is on their own sheet; the noticeboard is about what
   # happened, not what it paid.
   SENTENCES = {
-    "shipped" => "handed something in",
+    "shipped" => "shipped something",
     "approved" => "had a submission approved",
     "devlogged" => "wrote a devlog that counted",
     "revised" => "took a submission back up",

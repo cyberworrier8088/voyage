@@ -80,8 +80,8 @@ module ActiveSupport
       user
     end
 
-    # A submission in the reviewers' queue: created, then handed in the way its
-    # owner would hand it in, so its paper trail starts with a real ship entry
+    # A submission in the reviewers' queue: created, then shipped the way its
+    # owner would ship it, so its paper trail starts with a real ship entry
     # rather than a status set behind the model's back.
     def create_shipped_project(user: nil, actor: nil, **attrs)
       project = create_project(user: user, **attrs)

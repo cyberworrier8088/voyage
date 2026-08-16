@@ -23,7 +23,7 @@ module Review
     private
 
     # Drafts are nobody's business but their owner's: a submission enters this
-    # panel when it is handed in, not when it is started. `show` is scoped the
+    # panel when it is shipped, not when it is started. `show` is scoped the
     # same way, so a draft's id cannot be guessed into view.
     def scope
       Project.where.not(status: :draft)

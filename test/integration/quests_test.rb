@@ -295,7 +295,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
     assert_select ".noticeboard__entry" do
       assert_select ".noticeboard__who", text: "Iselda"
-      assert_select ".noticeboard__what", text: "handed something in"
+      assert_select ".noticeboard__what", text: "shipped something"
     end
     assert_select ".noticeboard__empty", count: 0
   end

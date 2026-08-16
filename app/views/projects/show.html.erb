@@ -7,7 +7,7 @@
       <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,
             label: @project.shipped_before? ? "⚑ Ship it again" : "⚑ Ship it",
             class: "project-ship",
-            form: { data: { turbo_confirm: "Hand this to the reviewers?" } }) %>
+            form: { data: { turbo_confirm: "Ship this for review?" } }) %>
     <% end %>
   <% end %>
   <% if @project.owner_editable? && !submissions_locked? %>

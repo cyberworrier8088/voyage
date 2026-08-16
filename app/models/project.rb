@@ -13,7 +13,7 @@ class Project < ApplicationRecord
   accepts_nested_attributes_for :hackatime_links, allow_destroy: true
 
   # `rejected` is not terminal: it is the project back in the owner's hands with
-  # the reason attached, which is why one `ship!` serves every hand-in.
+  # the reason attached, which is why one `ship!` serves every ship.
   enum :status, { draft: 0, submitted: 1, rejected: 2, approved: 3 }, validate: true
 
   # --- Taken down, never gone --------------------------------------------
@@ -187,7 +187,7 @@ class Project < ApplicationRecord
       raise ActiveRecord::RecordInvalid, self unless decidable?
 
       # Reviewing happens after a round closes, so verdicts skip the lock.
-      # `ship!` does not set this, so nobody can hand in past the deadline.
+      # `ship!` does not set this, so nobody can ship past the deadline.
       self.bypass_submission_lock = true
       update!(status: verdict)
       events.create!(actor: reviewer, kind: verdict, body: body, visibility: :shared)

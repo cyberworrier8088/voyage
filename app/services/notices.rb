@@ -47,7 +47,7 @@ module Notices
       Notice.deliver(
         user: user, category: :welcome, path: routes.overview_path,
         text: "Welcome to #{Keep::NAME}, #{user.display_name}. " \
-              "Your first act is to hand something in: start a submission, " \
+              "Your first act is to ship something: start a submission, " \
               "put a screenshot on it, and ship it to a reviewer."
       )
     end

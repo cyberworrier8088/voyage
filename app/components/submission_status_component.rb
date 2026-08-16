@@ -11,7 +11,7 @@ class SubmissionStatusComponent < Ui::BaseComponent
   # approval.
   STAGES = [
     { key: :shipped, glyph: "⚑", name: "Shipped",
-      detail: "Handed in and out of your hands." },
+      detail: "Shipped and out of your hands." },
     { key: :queued, glyph: "☰", name: "With a reviewer",
       detail: "In the queue, oldest first." },
     { key: :decided, glyph: "⚖", name: "Decided",

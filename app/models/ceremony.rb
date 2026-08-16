@@ -26,7 +26,7 @@ class Ceremony
     }
   }.freeze
 
-  # A reship is its own entry, so the fourth hand-in is its own moment.
+  # A reship is its own entry, so the fourth ship is its own moment.
   MARKERS = {
     "submitted" => %w[shipped reshipped],
     "approved" => %w[approved],
