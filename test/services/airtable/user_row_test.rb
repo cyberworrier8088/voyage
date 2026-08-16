@@ -31,20 +31,17 @@ module Airtable
                    UserRow.for(user)[Schema.field_name(Quests.find("ship_one"))]
     end
 
-    test "a quest wanting three reports the third and not the first" do
-      user = create_user
-      first = create_project(user: user)
-      travel_to(3.days.ago) { first.ship! actor: user }
-      last = nil
-      travel_to(1.day.ago) do
-        2.times { last = create_shipped_project(user: user) }
+    # Only the quests worth reporting as checkpoints get a column. Shipping a
+    # third project is the same event as shipping a first, counted again.
+    test "a quest with no Airtable name gets no column" do
+      row = UserRow.for(create_user)
+
+      %w[ship_three draft_two].each do |key|
+        task = Quests.find(key)
+
+        assert_not task.synced?
+        assert_not_includes row.keys, "#{Schema.prefix} - #{task.key}"
       end
-
-      third = Award.where(user: user, kind: :shipped).order(:created_at, :id).last
-
-      assert_equal third.created_at.utc.iso8601,
-                   UserRow.for(user)[Schema.field_name(Quests.find("ship_three"))]
-      assert_not_nil last
     end
 
     test "an internal quest gets a column like any other" do

@@ -23,10 +23,21 @@ require Rails.root.join("lib/canonical_host")
 # then set `HACKCLUB_SCOPES="openid profile email verification_status"` and
 # restart. `slack_id` is the same shape, and nothing reads it yet.
 #
-# `phone`, `birthdate` and `address` are accepted and deliberately not asked
-# for: nothing reads them, and data we have no use for is not free.
+# `birthdate` and `address` are read now: they are what the Airtable export
+# reports as Birthday and Country. They stay out of the default all the same,
+# because the default has to work on a registration that was never granted them,
+# and a scope this client is not registered for takes sign-in down rather than
+# returning nothing. A deployment whose registration covers them says so in
+# HACKCLUB_SCOPES. `phone` nothing reads at all.
+#
+# Whatever a deployment sets, it is adding to this list rather than replacing
+# it: `email` carries the only email claim, and without it the export has no
+# address for anybody and BOOTSTRAP_ADMIN_EMAILS matches nothing.
+HACK_CLUB_OIDC_DEFAULT_SCOPES = %w[openid email verification_status].freeze
+
 HACK_CLUB_OIDC_SCOPES =
-  ENV.fetch("HACKCLUB_SCOPES", "openid email verification_status").split.map(&:to_sym).freeze
+  ENV.fetch("HACKCLUB_SCOPES", HACK_CLUB_OIDC_DEFAULT_SCOPES.join(" "))
+     .split.map(&:to_sym).freeze
 
 hca = Rails.application.config.hack_club_auth
 hackatime = Rails.application.config.hackatime

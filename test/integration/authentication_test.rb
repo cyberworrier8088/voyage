@@ -10,31 +10,41 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # RESEARCH.md §2). A unit test cannot re-run that probe (the suite has no
   # network) so this guards the list against being "corrected" back to
   # something that reads better and does not work.
+  # The default, and not `HACK_CLUB_OIDC_SCOPES`: a deployment overrides that one
+  # from HACKCLUB_SCOPES, so asserting on it would be asserting on whatever is in
+  # somebody's `.env` today. What has to hold is that the list this ships with
+  # works on a registration nobody has touched.
   test "we ask Hack Club Auth only for scopes this client is registered for" do
-    assert_equal %i[openid email verification_status], HACK_CLUB_OIDC_SCOPES
+    assert_equal %w[openid email verification_status], HACK_CLUB_OIDC_DEFAULT_SCOPES
 
     # Both are on the provider's community tier and so are a tick-box away on
     # the developer app, but *this* client is not registered for them yet, and
     # each one takes the whole authorization request down with it until it is.
     # Registration first, then this list.
-    [ :profile, :slack_id ].each do |unregistered|
-      assert_not_includes HACK_CLUB_OIDC_SCOPES, unregistered,
+    [ "profile", "slack_id" ].each do |unregistered|
+      assert_not_includes HACK_CLUB_OIDC_DEFAULT_SCOPES, unregistered,
                           "#{unregistered} is not registered for this client and takes sign-in down with it"
     end
 
     # Registered, and still not asked for: no OIDC claim binds to `scope: :name`,
     # so it only adds "See your name" to the consent screen and returns nothing.
-    assert_not_includes HACK_CLUB_OIDC_SCOPES, :name
+    assert_not_includes HACK_CLUB_OIDC_DEFAULT_SCOPES, "name"
 
     # Accepted, and still not in the default. `birthdate` and `address` are read
     # now (the Airtable export reports Birthday and Country), but a deployment
     # asks for them through HACKCLUB_SCOPES on a registration that grants them.
     # Putting them here would ask on every installation, including the ones where
     # that takes sign-in down. `phone` nothing reads at all.
-    [ :phone, :birthdate, :address ].each do |absent|
-      assert_not_includes HACK_CLUB_OIDC_SCOPES, absent
+    [ "phone", "birthdate", "address" ].each do |absent|
+      assert_not_includes HACK_CLUB_OIDC_DEFAULT_SCOPES, absent
     end
   end
+
+  # Deliberately not asserted: that the *configured* list still carries every
+  # claim the app reads. A deployment can drop `email` or `verification_status`
+  # from HACKCLUB_SCOPES, and the columns behind them go null rather than
+  # anything breaking, which is the documented behaviour for a claim that does
+  # not arrive. A test here would be asserting on somebody's `.env`.
 
   # The consequence of the above, written down where it will be noticed. The
   # provider binds the `name` claim to the `profile` scope
@@ -48,12 +58,12 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # `email` was the same problem and has been fixed that way already: it is its
   # own scope, it was ticked on 12 Aug 2026, and addresses arrive now. `profile`
   # is the one still outstanding, and it is what carries the name.
-  test "no scope we ask for actually carries a name claim" do
-    assert_not_includes HACK_CLUB_OIDC_SCOPES, :profile,
+  test "no scope we ship with actually carries a name claim" do
+    assert_not_includes HACK_CLUB_OIDC_DEFAULT_SCOPES, "profile",
                         "profile is the only scope that carries `name`; if it has been " \
                         "registered, set HACKCLUB_SCOPES and update this test"
 
-    assert_includes HACK_CLUB_OIDC_SCOPES, :email,
+    assert_includes HACK_CLUB_OIDC_DEFAULT_SCOPES, "email",
                     "email is registered and carries the only email claim, and " \
                     "BOOTSTRAP_ADMIN_EMAILS has nothing to match without it"
   end

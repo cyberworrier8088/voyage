@@ -227,15 +227,19 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_equal award.created_at, Quests.completed_at(@user, task)
   end
 
-  test "a quest wanting three is unfinished at two" do
-    task = Quests.find("ship_three")
-    2.times { create_shipped_project(user: @user) }
+  # Repeats of something the export already reports are left out of it: shipping
+  # a third project is the same event as shipping a first, counted again.
+  test "a quest that repeats an already reported act has no column" do
+    keys = Quests.synced.map(&:key)
 
-    assert_nil Quests.completed_at(@user, task)
+    assert_not_includes keys, "ship_three"
+    assert_not_includes keys, "draft_two"
+  end
 
-    create_shipped_project(user: @user)
-
-    assert_not_nil Quests.completed_at(@user, task)
+  test "the export names read as one set" do
+    Quests.synced.each do |task|
+      assert_match(/\Avoyage[A-Z][A-Za-z]*\z/, task.airtable_field)
+    end
   end
 
   # --- The end date --------------------------------------------------------

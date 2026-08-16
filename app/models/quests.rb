@@ -13,7 +13,10 @@ module Quests
   # `done` takes a user and returns how many they have. `at` takes a user and
   # returns when they finished, or nil. `route` is a route helper name, for the
   # few cards that are a door rather than a description. `airtable_field` is the
-  # column this quest writes in the export.
+  # column this quest writes in the export, and only the quests worth reporting
+  # as checkpoints have one: a repeat of something already reported, like
+  # shipping a third project when the first is already a column, is not a
+  # checkpoint anybody reads.
   Task = Data.define(:key, :name, :line, :glyph, :coins, :target, :done, :at,
                      :route, :internal, :airtable_field) do
     def initialize(route: nil, internal: false, airtable_field: nil, at: nil, **) = super
@@ -25,8 +28,9 @@ module Quests
     def synced? = airtable_field.present?
   end
 
-  # The created_at of the entry that finished the job, so a quest wanting three
-  # ships reports the third one and not the first.
+  # The created_at of the entry that finished the job, so a quest wanting more
+  # than one reports the one that finished it rather than the one that started
+  # it.
   def self.nth_award_at(kind, target)
     lambda do |user|
       Award.where(user: user, kind: kind).order(:created_at, :id)
@@ -60,17 +64,13 @@ module Quests
       key: "draft_two", name: "Start a second project",
       line: "Have two projects on the go at once.",
       glyph: "☰", coins: Award::ACTS.fetch("first_project_created"), target: 2,
-      airtable_field: "voyageStartedSecondProject",
-      done: ->(user) { user.projects.count },
-      at: nth_project_at(2)
+      done: ->(user) { user.projects.count }
     ),
     Task.new(
       key: "ship_three", name: "Ship three projects",
       line: "Ship three of them before the round closes.",
       glyph: "⚔", coins: Award::ACTS.fetch("shipped") * 3, target: 3,
-      airtable_field: "voyageShippedThree",
-      done: ->(user) { Award.where(user: user, kind: :shipped).count },
-      at: nth_award_at(:shipped, 3)
+      done: ->(user) { Award.where(user: user, kind: :shipped).count }
     ),
     Task.new(
       key: "revise_one", name: "Fix one and send it back",
