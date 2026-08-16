@@ -117,6 +117,13 @@
               page, because it hides the profile page. %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: helpers.profile_settings_path,
                 label: "Your page", full_width: true) %>
+
+          <%# The walk round the map, again. It does not clear the column that
+              says it has been seen: only this leg replays, and the two the
+              walk starts with are about making a first project. %>
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
+                href: helpers.overview_path(tour: 1),
+                label: "Show me round again", full_width: true) %>
         </div>
       <% end %>
 

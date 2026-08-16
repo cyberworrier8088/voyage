@@ -33,18 +33,26 @@ module Ui
 
     ERROR_CLASSES = "border-ember-500 focus:border-ember-500 focus:ring-ember-500/30"
 
-    def initialize(form:, name:, as: :text_field, label: nil, hint: nil, **input_options)
+    # `required: true` marks the label with an asterisk and puts the attribute
+    # on the control. The model is still what judges an answer; this is so
+    # nobody has to submit the form to find out which two boxes are not
+    # optional.
+    def initialize(form:, name:, as: :text_field, label: nil, hint: nil, required: false,
+                   **input_options)
       @form = form
       @name = name
       @as = as
       @label = label
       @hint = hint
+      @required = required
       @input_options = input_options
     end
 
     private
 
     attr_reader :form, :name, :as, :hint
+
+    def required? = @required
 
     def label_text = @label || name.to_s.humanize
 
@@ -71,6 +79,7 @@ module Ui
     def input
       options = @input_options.dup
       choices = options.delete(:choices)
+      options[:required] = true if required?
       klass = checkbox? ? CHECKBOX_CLASSES : class_names(INPUT_CLASSES, (ERROR_CLASSES if errors?))
       options[:class] = class_names(klass, options[:class])
       options[:aria] = { invalid: true, describedby: error_id }.merge(options[:aria] || {}) if errors?

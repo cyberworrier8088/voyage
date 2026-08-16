@@ -43,22 +43,22 @@ module Ui
         body: "This is a program and role-playing game (RPG) where you can earn cool " \
               "prizes for building cool things." },
       { target: ".charter__task--first", title: "That's one done", place: "left",
-        body: "Your first quest, ticked off. Every quest works like that: finish it and the " \
-              "coins are yours." },
+        body: "You've completed your first quest! Finish a quest, and you earn coins " \
+              "(our currency!)." },
       { target: ".charter", title: "Your quests", place: "left",
-        body: "Earn coins (our currency!) by completing quests!" },
+        body: "Earn coins to spend on cool IRL prizes by completing more!" },
       { target: ".rail", title: "Getting around", place: "right",
-        body: "This sidebar has your projects, your inventory and the leaderboard in it. " \
-              "A couple are locked until you have shipped something." },
+        body: "Your projects, inventory and the leaderboard live here. Some unlock once " \
+              "you've shipped something." },
       { target: ".hall", title: "What everyone's up to", place: "left",
-        body: "Every time somebody ships or gets approved, it shows up here. Check out what other people are building!" },
+        body: "See what everyone else is building here." },
       { target: ".account", title: "Your profile", place: "left",
         body: "This is public by default! Send the link to anyone you want to show your work to." },
-      { target: ".menu-bar", title: "Nearly there", place: "left",
-        body: "See updates and edit settings on the website." },
+      { target: ".menu-bar", title: "Settings and updates", place: "left",
+        body: "News, help and your settings are in these three buttons." },
       # Last on purpose. It is the one thing worth remembering out of all of
       # this, so it is the thing said as the overlay goes away.
-      { target: ".next-step", title: "Ever not sure what to do?", place: "bottom",
+      { target: ".next-step", title: "Ever unsure what to do?", place: "bottom",
         body: "Check here! It'll always tell you what's next for you." }
     ].freeze
 
@@ -69,7 +69,7 @@ module Ui
     # `tour_controller.js`.
     FIRST_QUEST_STEP = {
       target: ".charter__task--lit", title: "Your first quest", place: "left", hold: true,
-      body: "This one is already yours. Press it and let's start your first project."
+      body: "Complete your first quest by starting your first project."
     }.freeze
 
     # The first leg, on the new submission form, for somebody who has just been
@@ -85,22 +85,27 @@ module Ui
     FORM_STEPS = [
       { target: ".the-work", title: "Name it", place: "bottom",
         require: [ "#project_title", "#project_description" ],
-        hint: "A title and a sentence, then Next.",
-        body: "A name and a sentence is enough to start. You can rewrite both whenever you like." },
+        hint: "Create your first project.",
+        body: "A name and a short description is enough to start - it doesn't need to be final!" },
       { target: ".proof-of-work", title: "What is Hackatime?", place: "left",
-        body: "Hackatime is a plugin for your editor that counts the time you spend building. " \
-              "Install it, start working, and the hours turn up here on their own." },
+        body: "Hackatime is an editor plugin that tracks how long you spend coding. Your hours " \
+              "show up here on their own." },
       # Dropped automatically for anybody already connected, because the button
       # it points at is not on the page for them.
-      { target: ".hackatime-connect", title: "Connect it now", place: "left", hold: true,
-        body: "Press this and say yes to Hackatime. Nothing about it is final. Your draft is kept " \
-              "while you do it, and you can disconnect it again whenever you want." },
+      { target: ".hackatime-connect", title: "Connect Hackatime", place: "left", hold: true,
+        body: "Click here to connect your Hackatime account to Voyage." },
+      # The other half of that pair, and the reason the walk can be rebuilt
+      # while it is running: this one is not on the page until Hackatime is
+      # connected, and the step above is not on it afterwards. `open` because
+      # the whole step is asking them to use the thing it is pointing at, and
+      # the shade swallows a scroll as readily as a click.
+      { target: ".hackatime-list", title: "Pick your Hackatime projects", place: "left", open: true,
+        body: "Once you start coding, your projects will appear in this list!" },
       # Held as well: the point of this whole leg is that a project exists at
       # the end of it. Pressing Submit is what carries them to the map, where
       # the rest of the walkthrough is waiting.
-      { target: ".project-submit", title: "That's it", place: "left", hold: true,
-        body: "Press Submit and it is saved as a draft. Nobody reads it until you ship it, and " \
-              "you can change every word before then." }
+      { target: ".project-submit", title: "You're done!", place: "left", hold: true,
+        body: "Press Create to make your first project." }
     ].freeze
 
     # The middle leg, on the project's own page, for the minute after it was
@@ -108,15 +113,13 @@ module Ui
     # here: what is this page, and what happens now. Then it hands them to the
     # map, where the board is waiting with the quest ticked.
     SHOW_STEPS = [
-      { target: ".project-status", title: "This is yours now", place: "bottom",
-        body: "This page is where your project lives. Come back to it whenever you want to " \
-              "change something, and nobody else can see it while it is a draft." },
-      { target: ".project-ship", title: "Ship it when it is finished", place: "bottom",
-        body: "Not yet. When the thing is actually built, press this and a reviewer takes a " \
-              "look. Nothing is stopping you pressing it more than once." },
+      { target: ".project-status", title: "Your project's page", place: "bottom",
+        body: "Come back here any time to edit it. Nobody else can see it yet!" },
+      { target: ".project-ship", title: "Ship it when it's built", place: "bottom",
+        body: "Not yet! Press this once you've built it and a reviewer will take a look." },
       # Held: the walk is not over, and the rest of it is on the map.
-      { target: ".rail__home", title: "Now come and see the rest", place: "right", hold: true,
-        body: "Press this to go home. There is a board there with your first quest on it." }
+      { target: ".rail__home", title: "One more thing", place: "right", hold: true,
+        body: "Click here to go home." }
     ].freeze
 
     # The home walk, with the quest step that suits where they actually are:
@@ -128,15 +131,20 @@ module Ui
       HOME_STEPS.map { |step| step[:target] == ".charter__task--first" ? FIRST_QUEST_STEP : step }
     end
 
-    def initialize(user:, steps: nil)
+    def initialize(user:, steps: nil, force: false)
       @user = user
       @steps = steps || self.class.home_steps(user)
+      @force = force
     end
 
     # Once, and only for somebody who has never been shown round. The column
     # is on the user rather than in localStorage because "has this person been
     # shown how this works" is a fact about them, not about a browser.
-    def render? = @user.tour_seen_at.nil?
+    #
+    # `force` is the Settings panel asking for it again. It does not clear the
+    # column: that would put the two starter quests back on the board and offer
+    # to walk them through making a project they have already made.
+    def render? = @force || @user.tour_seen_at.nil?
 
     private
 

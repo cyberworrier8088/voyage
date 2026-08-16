@@ -39,8 +39,7 @@ class NextActComponent < Ui::BaseComponent
   def rework
     {
       title: "What to do next",
-      body: "Change what the reviewer asked for, then ship it again from the top of this page. " \
-            "The trail comes with it, so nobody has to be told twice.",
+      body: "Fix what the reviewer asked for, then ship it again from the top of this page.",
       label: "Edit this submission",
       href: helpers.edit_project_path(project),
       variant: :primary
@@ -50,8 +49,8 @@ class NextActComponent < Ui::BaseComponent
   def another
     {
       title: "What to do next",
-      body: project.approved? ? "This one is finished. The next one is not." :
-                                "Nothing more to do on this one while it is in the queue.",
+      body: project.approved? ? "This one is done. Start another." :
+                                "Nothing to do while a reviewer has it.",
       label: "Start another submission",
       href: helpers.new_project_path,
       variant: project.approved? ? :primary : :secondary

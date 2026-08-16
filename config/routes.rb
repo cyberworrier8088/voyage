@@ -15,6 +15,11 @@ Rails.application.routes.draw do
   match "/auth/failure", to: "sessions#failure", via: [ :get, :post ]
   delete "/sign_out", to: "sessions#destroy", as: :sign_out
   delete "/hackatime", to: "hackatime_connections#destroy", as: :hackatime_connection
+  # The handshake opens in a tab of its own, so the page that asked for it has
+  # to find out on its own that it worked. `status` is what it asks, and
+  # `picker` is the list it swaps in once the answer is yes.
+  get "/hackatime/status", to: "hackatime_connections#status", as: :hackatime_status
+  get "/hackatime/picker", to: "hackatime_connections#picker", as: :hackatime_picker
 
   # The way in. `:step` is constrained to the real steps so a typo is a 404
   # from the router rather than a controller branch, and `roll` is a POST

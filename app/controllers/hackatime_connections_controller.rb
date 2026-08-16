@@ -34,12 +34,39 @@ class HackatimeConnectionsController < ApplicationController
     redirect_to came_from, alert: "Could not connect Hackatime."
   end
 
+  # Polled by the form that opened the handshake in another tab. One boolean,
+  # no caching, and nothing about the token itself.
+  def status
+    render json: { connected: current_user.hackatime_connected? }
+  end
+
+  # The picker as it looks now, for the frame that asked. Nothing is selected:
+  # this only ever replaces the connect button, and somebody who was not
+  # connected a moment ago has no links to preserve.
+  def picker
+    render partial: "projects/hackatime_picker",
+           locals: { available: available_projects, selected: [] }
+  end
+
   def destroy
     current_user.disconnect_hackatime!
     redirect_to projects_path, notice: "Hackatime disconnected."
   end
 
   private
+
+  # Same call the submission form makes, and the same shrug when Hackatime is
+  # having a bad day: an empty list reads as "nothing logged yet", which is the
+  # truth often enough and is never a wall.
+  def available_projects
+    return [] unless current_user.hackatime_connected?
+
+    Hackatime::Client.new(current_user.hackatime_access_token)
+                     .projects(start_date: current_user.counting_start_on)
+  rescue Hackatime::Client::Error => e
+    Rails.logger.warn("Could not list Hackatime projects: #{e.message}")
+    []
+  end
 
   # The page that sent them, when the form said so. A single leading slash and
   # nothing else: an origin is a string from the wire, and one that starts

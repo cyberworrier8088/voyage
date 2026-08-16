@@ -5,11 +5,12 @@
   <%# The two the walkthrough insists on, and the two worth keeping across the
       Hackatime handshake. `draft_keeper` is only mounted on a new submission,
       so these are inert on the edit form. %>
-  <%= render Ui::FieldComponent.new(form: f, name: :title,
+  <%= render Ui::FieldComponent.new(form: f, name: :title, required: true,
         placeholder: "What did you build?", maxlength: 120,
         data: { draft_keeper_target: "field" }) %>
 
   <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6,
+        required: true,
         placeholder: "What is it, how does it work, what was hard about it?",
         hint: "Reviewers read this first.",
         data: { draft_keeper_target: "field" }) %>

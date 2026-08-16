@@ -84,7 +84,20 @@ module Charter
     done: ->(user) { user.projects.count }, route: :new_project_path
   )
 
-  BY_KEY = CATALOGUE.index_by(&:key).merge(FIRST_PROJECT.key => FIRST_PROJECT).freeze
+  # The other one-off, and the other card that is on the board before anybody
+  # has done anything. It is ticked by the last step of the walkthrough, which
+  # is the only thing that writes a `toured` award, so it cannot be finished by
+  # accident and it cannot be finished twice.
+  COMPLETE_TUTORIAL = Task.new(
+    key: "complete_tutorial", name: "Complete the tutorial",
+    line: "Let Aldren walk you round the app. It takes a minute, and it pays.",
+    glyph: "◈", coins: Award::ACTS.fetch("toured"), target: 1,
+    done: ->(user) { Award.where(user: user, kind: :toured).count }
+  )
+
+  BY_KEY = CATALOGUE.index_by(&:key)
+                    .merge(FIRST_PROJECT.key => FIRST_PROJECT,
+                           COMPLETE_TUTORIAL.key => COMPLETE_TUTORIAL).freeze
 
   # How many are on the board at once. Two or three: a board of six is a list,
   # and a list is something to read rather than something to do.
@@ -112,7 +125,9 @@ module Charter
     # It also stays for the length of the walkthrough, ticked, because the walk
     # round the map opens by pointing at it: a quest that vanished the moment
     # it was finished would be a quest nobody ever saw themselves finish.
-    tasks = [ FIRST_PROJECT, *tasks ].first(ON_THE_BOARD) if pin_first_project?(user)
+    tasks = [ COMPLETE_TUTORIAL, *tasks ] if pin_tutorial?(user)
+    tasks = [ FIRST_PROJECT, *tasks ] if pin_first_project?(user)
+    tasks = tasks.first(ON_THE_BOARD)
 
     tasks.map { |task| Standing.new(task, user) }
   end
@@ -124,6 +139,14 @@ module Charter
   # it, so this is a state somebody leaves once and never returns to.
   def self.pin_first_project?(user) = user.projects.none? || user.tour_seen_at.nil?
   private_class_method :pin_first_project?
+
+  # The same, plus the rest of the day it was finished on. The walk marks
+  # itself seen without reloading the page, so a card that left the board the
+  # instant it was earned would be a quest nobody ever saw themselves finish.
+  def self.pin_tutorial?(user)
+    user.tour_seen_at.nil? || user.tour_seen_at.to_date == user.today
+  end
+  private_class_method :pin_tutorial?
 
   # The window the board belongs to, as an integer. Also what the celebration
   # keys itself on, so finishing a task plays once in the week it was finished
@@ -156,6 +179,7 @@ module Charter
     def route = task.route
     def door? = task.door?
     def first? = task.key == FIRST_PROJECT.key
+    def tutorial? = task.key == COMPLETE_TUTORIAL.key
 
     # Capped, because a task asking for three ships does not get more finished
     # when you have shipped five, and a bar past its own end reads as a bug.

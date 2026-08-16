@@ -170,7 +170,7 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
 
     get project_path(project)
 
-    assert_select "body", text: /have been decided about about 2 hours after shipping/
+    assert_select "body", text: /were decided about 2 hours after shipping/
     assert_select "body", text: /not a promise/
   end
 

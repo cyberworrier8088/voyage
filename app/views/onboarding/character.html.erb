@@ -17,14 +17,13 @@
       <div class="space-y-5">
         <%= render Ui::FieldComponent.new(form: f, name: :character_name, label: "Name",
               placeholder: "Bramwyn", maxlength: 40,
-              hint: "What everyone here will call you. Nothing to do with your real name.") %>
+              hint: "What everyone here will call you. Not your real name.") %>
 
         <%= render Ui::FieldComponent.new(form: f, name: :character_class, as: :select,
               label: "Class",
               choices: Onboarding::CLASSES.map { |name, blurb| [ "#{name} — #{blurb}", name ] },
               include_blank: "Choose your class",
-              hint: "Flavour, not mechanics. Nothing in the program is easier or " \
-                    "harder for any of the four.") %>
+              hint: "Just for fun. All four work the same.") %>
       </div>
 
       <%# No face to pick. It is the Slack profile picture, fetched by the bot

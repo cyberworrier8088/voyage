@@ -28,7 +28,7 @@ class TourTest < ApplicationSystemTestCase
     visit new_project_path(idea: "yes")
     fill_in "Title", with: "Personal website"
     fill_in "Description", with: "A page about me."
-    click_on "Submit"
+    click_on "Create"
 
     assert_selector ".tour__card", text: Ui::TourComponent::SHOW_STEPS.first[:title]
 

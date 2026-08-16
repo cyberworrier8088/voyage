@@ -92,8 +92,8 @@ class SubmissionStatusComponent < Ui::BaseComponent
   def pace_line
     return nil unless pace.known?
 
-    "Recently, submissions have been decided about #{helpers.distance_of_time_in_words(pace.typical_seconds)} " \
-      "after shipping. That is what has happened so far, not a promise."
+    "Recent submissions were decided #{helpers.distance_of_time_in_words(pace.typical_seconds)} " \
+      "after shipping. That is what has happened, not a promise."
   end
 
   def wrapper_attrs = merge_attrs("space-y-4", @options)

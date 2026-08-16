@@ -35,7 +35,8 @@ class Award < ApplicationRecord
     approved: 4,     # a reviewer said yes
     devlogged: 5,    # a devlog was validated
     answered: 6,     # replied to a reviewer
-    granted: 7       # an admin decided this was worth something
+    granted: 7,      # an admin decided this was worth something
+    toured: 8        # took the walk round the app
   }, validate: true
 
   # kind => coins.
@@ -47,6 +48,7 @@ class Award < ApplicationRecord
     "approved" => 40,
     "devlogged" => 12,
     "answered" => 8,
+    "toured" => 10,
     # The admin names the number on this one, so the table has none to give.
     "granted" => 0
   }.freeze

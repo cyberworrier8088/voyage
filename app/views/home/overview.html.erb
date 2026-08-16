@@ -33,4 +33,7 @@
 
 <%# Last, and only the first time: it points at the things above and at the
     rail, so everything it names has to exist before it draws. %>
-<%= render Ui::TourComponent.new(user: current_user) %>
+<%# `?tour=1` is the Settings panel's "Show me round again". Only this leg
+    replays: the other two are about making a first project, and by now there
+    is one. %>
+<%= render Ui::TourComponent.new(user: current_user, force: params[:tour].present?) %>

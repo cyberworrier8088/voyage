@@ -6,7 +6,14 @@
 # will dismiss angrily.
 class ToursController < ApplicationController
   def create
-    current_user.update!(tour_seen_at: Time.current) if current_user.tour_seen_at.nil?
+    if current_user.tour_seen_at.nil?
+      current_user.update!(tour_seen_at: Time.current)
+      # The quest on the board that this closes. Written here rather than from
+      # the last card, so skipping counts too: sitting through it is not the
+      # thing being paid for, being shown round once is.
+      Award.grant!(user: current_user, kind: :toured)
+    end
+
     head :no_content
   end
 end

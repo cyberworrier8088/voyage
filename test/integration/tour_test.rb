@@ -9,6 +9,56 @@ class TourTest < ActionDispatch::IntegrationTest
     sign_in_as(@user)
   end
 
+  # The quest the walk itself closes. Skipping counts: what is being paid for
+  # is having been shown round once, not sitting through every card.
+  test "finishing the walk pays the tutorial quest" do
+    assert_equal 0, Award.where(user: @user, kind: :toured).count
+
+    post tour_path
+
+    award = Award.where(user: @user, kind: :toured).sole
+
+    assert_equal Award::ACTS.fetch("toured"), award.coins
+
+    # And never twice, however many times the page says it is done.
+    post tour_path
+
+    assert_equal 1, Award.where(user: @user, kind: :toured).count
+  end
+
+  test "the tutorial quest is on the board, and ticks when the walk ends" do
+    get overview_path
+
+    assert_select ".charter__name", text: "Complete the tutorial"
+    assert_select ".charter__task--done", count: 0
+
+    post tour_path
+    get overview_path
+
+    assert_select ".charter__task--done .charter__name", text: "Complete the tutorial"
+  end
+
+  # Settings offers the walk again. Only this leg replays, and it does not
+  # clear the column: putting "make your first project" back on the board of
+  # somebody with four projects would be a lie.
+  test "the settings panel can ask for the home walk again" do
+    @user.update!(tour_seen_at: Time.current)
+
+    get overview_path
+
+    assert_select "[data-controller='tour']", count: 0
+    assert_select ".menu-bar a[href=?]", overview_path(tour: 1)
+
+    get overview_path(tour: 1)
+
+    tour = css_select("[data-controller='tour']").first
+
+    assert tour, "asking for it again should draw it"
+    steps = JSON.parse(tour["data-tour-steps-value"])
+
+    assert_equal Ui::TourComponent::HOME_STEPS.size, steps.size
+  end
+
   test "somebody who has never been shown round gets it, once" do
     get overview_path
 

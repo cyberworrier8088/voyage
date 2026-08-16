@@ -20,12 +20,7 @@ export default class extends Controller {
   static GAP = 14
 
   connect() {
-    // A step with no target is a card in the middle of the screen, pointing at
-    // nothing on purpose: that is the hello. A step that *has* a target and
-    // cannot find it is dropped, so a renamed class costs a shorter tour.
-    this.steps = this.stepsValue
-      .map((step) => ({ ...step, node: step.target ? document.querySelector(step.target) : null }))
-      .filter((step) => step.node || !step.target)
+    this.steps = this.resolve()
 
     if (this.steps.length === 0) return this.finish()
 
@@ -39,6 +34,10 @@ export default class extends Controller {
     // On the page rather than on the fields themselves: `input` bubbles, and a
     // listener per required field would have to be rewired on every step.
     document.addEventListener("input", this.syncNext)
+    // The page under the tour can gain and lose the things the tour points at.
+    // Connecting Hackatime is the one that does it: the button the walk is
+    // holding on goes, and the list it wants next arrives in its place.
+    document.addEventListener("tour:changed", this.rebuild)
   }
 
   disconnect() {
@@ -46,6 +45,33 @@ export default class extends Controller {
     removeEventListener("scroll", this.draw, true)
     document.removeEventListener("keydown", this.onKeydown)
     document.removeEventListener("input", this.syncNext)
+    document.removeEventListener("tour:changed", this.rebuild)
+  }
+
+  // A step with no target is a card in the middle of the screen, pointing at
+  // nothing on purpose: that is the hello. A step that *has* a target and
+  // cannot find it is dropped, so a renamed class costs a shorter tour, and a
+  // step for a state the page is not in costs nothing at all.
+  resolve() {
+    return this.stepsValue
+      .map((step) => ({ ...step, node: step.target ? document.querySelector(step.target) : null }))
+      .filter((step) => step.node || !step.target)
+  }
+
+  // Work out the walk again against the page as it is now, and stay where we
+  // were. Held by its selector rather than by its number, because the whole
+  // reason for rebuilding is that the numbers have moved. When the step being
+  // stood on is the one that just went away, the index stays put, which lands
+  // on whatever took its place.
+  rebuild = () => {
+    const here = this.steps[this.index]?.target
+
+    this.steps = this.resolve()
+    if (this.steps.length === 0) return this.finish()
+
+    const found = this.steps.findIndex((step) => step.target === here)
+    this.index = found >= 0 ? found : Math.min(this.index, this.steps.length - 1)
+    this.draw()
   }
 
   next() {
@@ -89,9 +115,13 @@ export default class extends Controller {
   }
 
   // Held and blocked steps both need the page underneath to answer a press,
-  // because on both of them what happens next happens down there.
+  // because on both of them what happens next happens down there. `open: true`
+  // is the third case, for a step that is only pointing at something but is
+  // pointing at something you have to be able to use: a list you scroll, or
+  // boxes you tick. The shade swallows the wheel as readily as it swallows a
+  // click, so a scrollable target under it looks broken rather than covered.
   get open() {
-    return this.held || this.required.length > 0
+    return this.held || this.required.length > 0 || Boolean(this.steps[this.index]?.open)
   }
 
   syncNext = () => {

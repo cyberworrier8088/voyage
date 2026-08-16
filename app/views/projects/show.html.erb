@@ -32,11 +32,11 @@
   <%= status_badge(@project) %>
   <p class="text-sm text-parchment-500">
     <% if @project.draft? %>
-      Nobody has seen this yet. Ship it when it is ready.
+      Only you can see this. Ship it when it is ready.
     <% elsif @project.submitted? %>
       With the reviewers since <%= short_date(@project.shipped_at) %>.
     <% elsif @project.rejected? %>
-      Sent back to you. Fix what the reviewer asked for, then ship it again.
+      Fix what the reviewer asked for, then ship it again.
     <% else %>
       Approved. Nothing more to do.
     <% end %>
@@ -53,7 +53,7 @@
         internal note has no way to leak through. %>
     <% unless @project.draft? %>
       <%= render Ui::PanelComponent.new(title: "History",
-            subtitle: "Your ships, and anything a reviewer has passed on to you.") do %>
+            subtitle: "Your ships, and what reviewers have said.") do %>
         <%= render Ui::TimelineComponent.new(events: @project.shared_events,
               empty_message: "Nothing here yet.") %>
       <% end %>

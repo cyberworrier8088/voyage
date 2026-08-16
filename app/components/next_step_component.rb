@@ -44,8 +44,7 @@ class NextStepComponent < Ui::BaseComponent
 
   def rework(project)
     {
-      body: "#{project.title} came back with a note on it. Change what the reviewer asked for, " \
-            "then ship it again.",
+      body: "#{project.title} came back with a note. Fix it, then ship it again.",
       label: "Open #{project.title}",
       href: helpers.project_path(project),
       variant: :primary
@@ -54,7 +53,7 @@ class NextStepComponent < Ui::BaseComponent
 
   def finish(project)
     {
-      body: "#{project.title} is still a draft. Nobody sees it until you hand it in.",
+      body: "#{project.title} is still a draft. Ship it when it is ready.",
       label: "Finish #{project.title}",
       href: helpers.project_path(project),
       variant: :primary
@@ -65,7 +64,7 @@ class NextStepComponent < Ui::BaseComponent
     return nil if projects.any?
 
     {
-      body: "Nothing started yet. Begin with whatever you are already building.",
+      body: "Nothing started yet. Begin with whatever you are building.",
       label: "Start a submission",
       href: helpers.new_project_path,
       variant: :primary
@@ -78,8 +77,7 @@ class NextStepComponent < Ui::BaseComponent
     return nil unless in_review?
 
     {
-      body: "Everything you have is with the reviewers. Nothing to do on those, so the next one " \
-            "is the only thing in your hands.",
+      body: "Everything you have is with the reviewers. Start something new while you wait.",
       label: "Start another submission",
       href: helpers.new_project_path,
       variant: :secondary
@@ -88,7 +86,7 @@ class NextStepComponent < Ui::BaseComponent
 
   def another
     {
-      body: "All caught up. The next project is where the next coins come from.",
+      body: "All caught up. Start another project to earn more coins.",
       label: "Start another submission",
       href: helpers.new_project_path,
       variant: :primary

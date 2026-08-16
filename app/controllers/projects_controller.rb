@@ -23,6 +23,8 @@ class ProjectsController < ApplicationController
     @project.hackatime_links.build
     @first = first_project?
     @idea = idea_answer
+    @ready = ready_to_start?
+    @gate = @first && !@ready
     @available_hackatime_projects = available_hackatime_projects
   end
 
@@ -55,6 +57,8 @@ class ProjectsController < ApplicationController
       # Past the gate by definition: they have already answered it and typed
       # something. Asking again on a failed save would throw the answer away.
       @idea = idea_answer || "yes"
+      @ready = first
+      @gate = false
       @available_hackatime_projects = available_hackatime_projects
       render :new, status: :unprocessable_content
     end
@@ -124,6 +128,15 @@ class ProjectsController < ApplicationController
   # somebody who has not answered it yet. Anything else in the parameter is
   # not an answer.
   def idea_answer = params[:idea].presence_in(%w[yes no])
+
+  # The gate is done with when they have said they know what they are building,
+  # or when they have said they do not and then read the suggestion. Only ever
+  # true on a first project; nobody else is asked.
+  def ready_to_start?
+    return false unless first_project?
+
+    idea_answer == "yes" || (idea_answer == "no" && params[:ack].present?)
+  end
 
   # Somebody who answered "not yet" gets the suggestion typed in for them
   # rather than described. A prefilled field is an editable one, so this costs
