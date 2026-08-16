@@ -30,14 +30,17 @@ require Rails.root.join("lib/canonical_host")
 # returning nothing. A deployment whose registration covers them says so in
 # HACKCLUB_SCOPES. `phone` nothing reads at all.
 #
-# Whatever a deployment sets, it is adding to this list rather than replacing
-# it: `email` carries the only email claim, and without it the export has no
-# address for anybody and BOOTSTRAP_ADMIN_EMAILS matches nothing.
+# Whatever a deployment sets, it is added to this list rather than replacing it.
+# `email` carries the only email claim, and an account that arrives without one
+# is not an admin however BOOTSTRAP_ADMIN_EMAILS is set, has no address for the
+# Airtable export, and cannot be found in Slack by Slack::Directory. A
+# HACKCLUB_SCOPES that happens to omit `email` is asking for extra claims, not
+# asking to lose that one, so the union is what gets sent.
 HACK_CLUB_OIDC_DEFAULT_SCOPES = %w[openid email verification_status].freeze
 
 HACK_CLUB_OIDC_SCOPES =
-  ENV.fetch("HACKCLUB_SCOPES", HACK_CLUB_OIDC_DEFAULT_SCOPES.join(" "))
-     .split.map(&:to_sym).freeze
+  (HACK_CLUB_OIDC_DEFAULT_SCOPES + ENV.fetch("HACKCLUB_SCOPES", "").split)
+    .uniq.map(&:to_sym).freeze
 
 hca = Rails.application.config.hack_club_auth
 hackatime = Rails.application.config.hackatime
