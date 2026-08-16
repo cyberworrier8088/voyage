@@ -11,9 +11,9 @@ class LeaderboardController < ApplicationController
   def show
     @records = {
       "Coins earned" => current_user.coins,
-      "Submissions shipped" => Award.where(user: current_user, kind: :shipped).count,
-      "Approved" => Award.where(user: current_user, kind: :approved).count,
-      "Devlogs counted" => Award.where(user: current_user, kind: :devlogged).count,
+      "Submissions shipped" => LedgerEntry.where(user: current_user, kind: :shipped).count,
+      "Approved" => LedgerEntry.where(user: current_user, kind: :approved).count,
+      "Devlogs counted" => LedgerEntry.where(user: current_user, kind: :devlogged).count,
       "Longest streak" => current_user.longest_streak_days,
       "Streak now" => current_user.streak_days
     }

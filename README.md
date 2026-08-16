@@ -583,7 +583,7 @@ dialog that sidebar opened; both are gone.
 
 Inventory, coins and the leaderboard are real routes (`/inventory`, `/coins`,
 `/leaderboard`), reachable from the sidebar on every page. Inventory is the badge
-grid, coins is the rank, the coin total and the award ledger, and the
+grid, coins is the rank, the coin total and the ledger, and the
 leaderboard shows your own records only: it is deliberately not wired to a
 ranking of people, because the moment it ranks people it needs an answer for
 what it ranks on and who is allowed to appear on it, and neither is settled.

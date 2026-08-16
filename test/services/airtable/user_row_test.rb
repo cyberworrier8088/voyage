@@ -25,9 +25,9 @@ module Airtable
 
     test "a milestone reports when it was reached" do
       user = create_user
-      award = travel_to(3.days.ago) { Award.grant!(user: user, kind: :shipped) }
+      entry = travel_to(3.days.ago) { LedgerEntry.grant!(user: user, kind: :shipped) }
 
-      assert_equal award.created_at.utc.iso8601,
+      assert_equal entry.created_at.utc.iso8601,
                    UserRow.for(user)[Schema.field_name(Quests.find("ship_one"))]
     end
 
@@ -65,7 +65,7 @@ module Airtable
 
       assert_equal was, UserRow.digest_for(user)
 
-      Award.grant!(user: user, kind: :shipped)
+      LedgerEntry.grant!(user: user, kind: :shipped)
 
       assert_not_equal was, UserRow.digest_for(user.reload)
     end

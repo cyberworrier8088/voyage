@@ -31,9 +31,9 @@ module Quests
   # The created_at of the entry that finished the job, so a quest wanting more
   # than one reports the one that finished it rather than the one that started
   # it.
-  def self.nth_award_at(kind, target)
+  def self.nth_entry_at(kind, target)
     lambda do |user|
-      Award.where(user: user, kind: kind).order(:created_at, :id)
+      LedgerEntry.where(user: user, kind: kind).order(:created_at, :id)
            .offset(target - 1).limit(1).pick(:created_at)
     end
   end
@@ -47,38 +47,38 @@ module Quests
     Task.new(
       key: "ship_one", name: "Ship something",
       line: "Ship a project so a reviewer can look at it.",
-      glyph: "⚑", coins: Award::ACTS.fetch("shipped"), target: 1,
+      glyph: "⚑", coins: LedgerEntry::COIN_VALUES.fetch("shipped"), target: 1,
       airtable_field: "voyageShippedFirstProject",
-      done: ->(user) { Award.where(user: user, kind: :shipped).count },
-      at: nth_award_at(:shipped, 1)
+      done: ->(user) { LedgerEntry.where(user: user, kind: :shipped).count },
+      at: nth_entry_at(:shipped, 1)
     ),
     Task.new(
       key: "devlog_one", name: "Write a devlog",
       line: "Post one devlog and get it counted.",
-      glyph: "✎", coins: Award::ACTS.fetch("devlogged"), target: 1,
+      glyph: "✎", coins: LedgerEntry::COIN_VALUES.fetch("devlogged"), target: 1,
       airtable_field: "voyageWroteDevlog",
-      done: ->(user) { Award.where(user: user, kind: :devlogged).count },
-      at: nth_award_at(:devlogged, 1)
+      done: ->(user) { LedgerEntry.where(user: user, kind: :devlogged).count },
+      at: nth_entry_at(:devlogged, 1)
     ),
     Task.new(
       key: "draft_two", name: "Start a second project",
       line: "Have two projects on the go at once.",
-      glyph: "☰", coins: Award::ACTS.fetch("first_project_created"), target: 2,
+      glyph: "☰", coins: LedgerEntry::COIN_VALUES.fetch("first_project_created"), target: 2,
       done: ->(user) { user.projects.count }
     ),
     Task.new(
       key: "ship_three", name: "Ship three projects",
       line: "Ship three of them before the round closes.",
-      glyph: "⚔", coins: Award::ACTS.fetch("shipped") * 3, target: 3,
-      done: ->(user) { Award.where(user: user, kind: :shipped).count }
+      glyph: "⚔", coins: LedgerEntry::COIN_VALUES.fetch("shipped") * 3, target: 3,
+      done: ->(user) { LedgerEntry.where(user: user, kind: :shipped).count }
     ),
     Task.new(
       key: "revise_one", name: "Fix one and send it back",
       line: "Rework a project that was sent back, then ship it again.",
-      glyph: "⟲", coins: Award::ACTS.fetch("reshipped"), target: 1,
+      glyph: "⟲", coins: LedgerEntry::COIN_VALUES.fetch("reshipped"), target: 1,
       airtable_field: "voyageReshipped",
-      done: ->(user) { Award.where(user: user, kind: :reshipped).count },
-      at: nth_award_at(:reshipped, 1)
+      done: ->(user) { LedgerEntry.where(user: user, kind: :reshipped).count },
+      at: nth_entry_at(:reshipped, 1)
     )
   ].freeze
 
@@ -86,21 +86,21 @@ module Quests
   FIRST_PROJECT = Task.new(
     key: "first_project", name: "Make your first project",
     line: "Start it with a name and a sentence. Everything else can come later.",
-    glyph: "✦", coins: Award::ACTS.fetch("first_project_created"), target: 1,
+    glyph: "✦", coins: LedgerEntry::COIN_VALUES.fetch("first_project_created"), target: 1,
     airtable_field: "voyageFirstProject",
     done: ->(user) { user.projects.count },
     at: nth_project_at(1), route: :new_project_path
   )
 
   # The other one-off. Finishing the walkthrough is what finishes onboarding,
-  # so this quest and that award are the same act.
+  # so this quest and that entry are the same act.
   COMPLETE_TUTORIAL = Task.new(
     key: "complete_tutorial", name: "Complete the tutorial",
     line: "Let Aldren walk you round the app. It takes a minute, and it pays.",
-    glyph: "◈", coins: Award::ACTS.fetch("onboarding_completed"), target: 1,
+    glyph: "◈", coins: LedgerEntry::COIN_VALUES.fetch("onboarding_completed"), target: 1,
     airtable_field: "voyageOnboardingCompleted",
-    done: ->(user) { Award.where(user: user, kind: :onboarding_completed).count },
-    at: nth_award_at(:onboarding_completed, 1)
+    done: ->(user) { LedgerEntry.where(user: user, kind: :onboarding_completed).count },
+    at: nth_entry_at(:onboarding_completed, 1)
   )
 
   # Checkpoints, not quests anybody is shown. Kept out of CATALOGUE because
@@ -113,8 +113,8 @@ module Quests
       line: "A reviewer signed off their first submission.",
       glyph: "✔", coins: 0, target: 1, internal: true,
       airtable_field: "voyageFirstApproval",
-      done: ->(user) { Award.where(user: user, kind: :approved).count },
-      at: nth_award_at(:approved, 1)
+      done: ->(user) { LedgerEntry.where(user: user, kind: :approved).count },
+      at: nth_entry_at(:approved, 1)
     )
   ].freeze
 

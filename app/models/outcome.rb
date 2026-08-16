@@ -4,29 +4,29 @@
 # stored: it reads the trail and the ledger and works out whether this render
 # is somebody arriving at news. Kept out of the component so the ceremony and
 # the status strip, which must not both throw a party, ask the same object.
-class Ceremony
-  # `award` is the ledger kind this act pays, `tier` how loudly it lands. Tier
+class Outcome
+  # `kinds` are the ledger kinds this act pays, `tier` how loudly it lands. Tier
   # 0 for a rejection is deliberate: no freeze, no shake, no chime. It still
   # gets the staged reveal, because what is revealed is that it counted.
   OCCASIONS = {
     "submitted" => {
-      award: %w[shipped reshipped], tier: 2, glyph: "⚑", tone: :brass,
+      kinds: %w[shipped reshipped], tier: 2, glyph: "⚑", tone: :brass,
       headline: "Shipped.",
       line: "It is out of your hands and into the queue."
     },
     "approved" => {
-      award: %w[approved], tier: 3, glyph: "✔", tone: :verdant,
+      kinds: %w[approved], tier: 3, glyph: "✔", tone: :verdant,
       headline: "Approved.",
       line: "A reviewer read the whole thing and signed it off."
     },
     "rejected" => {
-      award: [], tier: 0, glyph: "↺", tone: :ember,
+      kinds: [], tier: 0, glyph: "↺", tone: :ember,
       headline: "Sent back.",
       line: "A reviewer has asked for changes. This is a step in the process, not the end of it."
     }
   }.freeze
 
-  # A reship is its own entry, so the fourth ship is its own moment.
+  # A reship is its own marker, so the fourth ship is its own moment.
   MARKERS = {
     "submitted" => %w[shipped reshipped],
     "approved" => %w[approved],
@@ -61,24 +61,24 @@ class Ceremony
 
   # Keyed on the entry and not the status: two rejections are two pieces of
   # news, and keying on "rejected" would make the second one furniture.
-  def key = "ceremony-#{project.id}-#{marker.id}"
+  def key = "outcome-#{project.id}-#{marker.id}"
 
   # First on the page, above anything this act earned: somebody whose work came
   # back should not scroll past a coin count to reach it.
   def verdict_words = marker.body.presence
 
-  # `created_at` is the whole check: `ship!` and `decide!` write the entry and
-  # then the award in one transaction, so this act's award is never older than
-  # its marker. A reship finds only the first one's award and correctly reports
-  # that this time there was nothing.
-  def award
-    return @award if defined?(@award)
+  # `created_at` is the whole check: `ship!` and `decide!` write the trail entry
+  # and then the payout in one transaction, so this act's payout is never older
+  # than its marker. A reship finds only the first one's payout and correctly
+  # reports that this time there was nothing.
+  def payout
+    return @payout if defined?(@payout)
 
-    found = Award.where(user: user, source: project, kind: @occasion[:award]).last
-    @award = found && found.created_at >= marker.created_at ? found : nil
+    found = LedgerEntry.where(user: user, source: project, kind: @occasion[:kinds]).last
+    @payout = found && found.created_at >= marker.created_at ? found : nil
   end
 
-  def coins = award&.coins.to_i
+  def coins = payout&.coins.to_i
 
   def paid? = coins.positive?
 
@@ -92,7 +92,7 @@ class Ceremony
   # stored before-and-after.
   def ranked_up? = paid? && Keep.rank_for(coins_total - coins) != rank
 
-  # `Badges.refresh!` runs inside `Award.grant!`, so anything earned by this
+  # `Badges.refresh!` runs inside `LedgerEntry.grant!`, so anything earned by this
   # act is newer than its marker.
   def badges = @badges ||= user.badges.where(created_at: marker.created_at..).to_a
 

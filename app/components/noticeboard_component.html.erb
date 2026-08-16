@@ -3,11 +3,11 @@
 
   <% if entries.any? %>
     <ul class="noticeboard__list">
-      <% entries.each do |award| %>
+      <% entries.each do |entry| %>
         <li class="noticeboard__entry">
-          <span class="noticeboard__who"><%= award.user.display_name %></span>
-          <span class="noticeboard__what"><%= sentence(award) %></span>
-          <span class="noticeboard__when"><%= time_ago_in_words(award.created_at) %> ago</span>
+          <span class="noticeboard__who"><%= entry.user.display_name %></span>
+          <span class="noticeboard__what"><%= sentence(entry) %></span>
+          <span class="noticeboard__when"><%= time_ago_in_words(entry.created_at) %> ago</span>
         </li>
       <% end %>
     </ul>

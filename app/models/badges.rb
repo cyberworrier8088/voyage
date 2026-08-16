@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Every badge, what earns it, and how rare it is meant to look. One list,
-# because the pass that awards them, the grid that draws the locked slots, the
+# because the pass that grants them, the grid that draws the locked slots, the
 # rarity styling and the copy on a locked slot all have to agree.
 #
 # `condition` is the words on a locked slot and `earned` is the code, on
@@ -18,25 +18,25 @@ module Badges
       key: "first_ship", name: "First Light",
       condition: "Ship your first submission.",
       rarity: :common, glyph: "⚑",
-      earned: ->(user) { Award.exists?(user: user, kind: :shipped) }
+      earned: ->(user) { LedgerEntry.exists?(user: user, kind: :shipped) }
     ),
     Entry.new(
       key: "first_devlog", name: "Keeping Notes",
       condition: "Get one devlog checked and counted.",
       rarity: :common, glyph: "✎",
-      earned: ->(user) { Award.exists?(user: user, kind: :devlogged) }
+      earned: ->(user) { LedgerEntry.exists?(user: user, kind: :devlogged) }
     ),
     Entry.new(
       key: "approved", name: "Signed Off",
       condition: "Have a submission approved.",
       rarity: :rare, glyph: "✔",
-      earned: ->(user) { Award.exists?(user: user, kind: :approved) }
+      earned: ->(user) { LedgerEntry.exists?(user: user, kind: :approved) }
     ),
     Entry.new(
       key: "five_ships", name: "Steady Hand",
       condition: "Ship five submissions.",
       rarity: :rare, glyph: "⚔",
-      earned: ->(user) { Award.where(user: user, kind: :shipped).count >= 5 }
+      earned: ->(user) { LedgerEntry.where(user: user, kind: :shipped).count >= 5 }
     ),
     Entry.new(
       key: "streak_30", name: "Thirty Days",

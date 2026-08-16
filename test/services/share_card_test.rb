@@ -30,7 +30,7 @@ class ShareCardTest < ActiveSupport::TestCase
   test "the digest moves when anything drawn on the card moves" do
     before = ShareCard.digest_for(@user)
 
-    Award.grant!(user: @user, kind: :onboarding_completed)
+    LedgerEntry.grant!(user: @user, kind: :onboarding_completed)
 
     assert_not_equal before, ShareCard.digest_for(@user.reload)
   end

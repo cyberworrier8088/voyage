@@ -55,7 +55,7 @@ class Devlog < ApplicationRecord
                 review_note: note.presence)
         project.events.create!(actor: reviewer, kind: :devlogged, visibility: :shared,
                                body: body.truncate(160))
-        Award.grant!(user: user, kind: :devlogged, source: self, actor: reviewer)
+        LedgerEntry.grant!(user: user, kind: :devlogged, source: self, actor: reviewer)
       end
     end
 
@@ -74,7 +74,7 @@ class Devlog < ApplicationRecord
   end
 
   # Shown greyed beside a pending devlog, never added to the total.
-  def pending_coins = Award::ACTS["devlogged"]
+  def pending_coins = LedgerEntry::COIN_VALUES["devlogged"]
 
   private
 

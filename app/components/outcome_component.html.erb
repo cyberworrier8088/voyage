@@ -2,7 +2,7 @@
   <p class="sr-only" role="status"><%= summary %></p>
 
   <div class="space-y-5">
-    <div class="ceremony__step flex items-start gap-3" data-ceremony-target="step">
+    <div class="outcome__step flex items-start gap-3" data-outcome-target="step">
       <span class="<%= crest_classes %>" aria-hidden="true"><%= glyph %></span>
       <div class="min-w-0 space-y-1">
         <h2 class="font-display text-2xl text-parchment-100"><%= headline %></h2>
@@ -16,7 +16,7 @@
     </div>
 
     <% if paid? %>
-      <div class="ceremony__step flex flex-wrap items-center gap-2" data-ceremony-target="step">
+      <div class="outcome__step flex flex-wrap items-center gap-2" data-outcome-target="step">
         <% if coins.positive? %>
           <%= render Ui::BadgeComponent.new(tone: :brass, icon: "◈") do %>
             +<span class="tally"><%= coins %></span> coins
@@ -26,7 +26,7 @@
       </div>
     <% end %>
 
-    <div class="ceremony__step space-y-1.5" data-ceremony-target="step">
+    <div class="outcome__step space-y-1.5" data-outcome-target="step">
       <div class="flex items-baseline justify-between gap-3">
         <p class="caps-label text-parchment-500">Coins</p>
         <p class="font-display text-lg text-brass-400"><%= number_with_delimiter(coins_total) %></p>
@@ -43,7 +43,7 @@
     </div>
 
     <% if reveal? %>
-      <div class="ceremony__step surface-sunken space-y-2 px-4 py-3" data-ceremony-target="step">
+      <div class="outcome__step surface-sunken space-y-2 px-4 py-3" data-outcome-target="step">
         <% if ranked_up? %>
           <p class="text-sm text-parchment-100">
             <span class="text-brass-400" aria-hidden="true">✦</span>
@@ -66,8 +66,8 @@
     <% end %>
   </div>
 
-  <div class="ceremony__skip mt-4">
+  <div class="outcome__skip mt-4">
     <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "Show it all now",
-          data: { action: "ceremony#skip" }) %>
+          data: { action: "outcome#skip" }) %>
   </div>
 <% end %>

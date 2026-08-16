@@ -25,7 +25,7 @@ class ParticipantStandingComponent < Ui::BaseComponent
 
   def coins = @coins ||= user.coins
 
-  def ships = @ships ||= Award.where(user: user, kind: :shipped).count
+  def ships = @ships ||= LedgerEntry.where(user: user, kind: :shipped).count
 
   def streak = user.streak_days
 

@@ -93,11 +93,11 @@ module Notices
     # --- Admin grants --------------------------------------------------------
 
     # An amount arriving with no explanation reads as a mistake or a favour.
-    def grant(award)
+    def grant(entry)
       Notice.deliver(
-        user: award.user, category: :grant, path: routes.coins_path,
-        text: "#{award.coins} coins were added to your standing.\n\n" \
-              "The reason given:\n>#{quote(award.reason)}"
+        user: entry.user, category: :grant, path: routes.coins_path,
+        text: "#{entry.coins} coins were added to your standing.\n\n" \
+              "The reason given:\n>#{quote(entry.reason)}"
       )
     end
 

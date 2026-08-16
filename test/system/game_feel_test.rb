@@ -99,7 +99,7 @@ class GameFeelTest < ApplicationSystemTestCase
     # It played. Asserted through the marker the controller leaves rather than
     # by catching the staged class mid-sequence, which is a race the test would
     # lose about one time in ten and never on the machine it was written on.
-    assert_selector ".ceremony[data-ceremony-played]"
+    assert_selector ".outcome[data-outcome-played]"
 
     # And it finished. `assert_no_selector` waits, which is the right kind of
     # waiting here: the sequence runs on `setTimeout` beats rather than on CSS
@@ -108,9 +108,9 @@ class GameFeelTest < ApplicationSystemTestCase
     #
     # Every beat visible and the staged class gone, so nothing is left hidden
     # behind a sequence that stopped halfway.
-    assert_no_selector ".ceremony--staged"
-    assert_no_selector ".ceremony__step--waiting", visible: :all
-    assert_selector ".ceremony .meter", visible: :all
+    assert_no_selector ".outcome--staged"
+    assert_no_selector ".outcome__step--waiting", visible: :all
+    assert_selector ".outcome .meter", visible: :all
 
     screenshot "25-ship-moment"
   end
@@ -124,11 +124,11 @@ class GameFeelTest < ApplicationSystemTestCase
     sign_in_as(@maker)
     visit project_path(project)
 
-    assert_selector ".ceremony[data-ceremony-played]"
+    assert_selector ".outcome[data-outcome-played]"
     find("body").send_keys(:escape)
 
-    assert_no_selector ".ceremony--staged"
-    assert_no_selector ".ceremony__step--waiting", visible: :all
+    assert_no_selector ".outcome--staged"
+    assert_no_selector ".outcome__step--waiting", visible: :all
   end
 
   private

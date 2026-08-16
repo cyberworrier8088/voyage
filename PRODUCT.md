@@ -97,7 +97,7 @@ same world.
 - A signed-in home screen with a sidebar onto inventory, coins and leaderboard,
   a quest board, and a hall of what everyone has been doing.
 - The progression layer: coins and rank from acts, badges, streaks, and an
-  award ledger on `/coins`.
+  ledger on `/coins`.
 
 **Intended, not yet built:** the leaderboard shows a participant their own
 records rather than ranking people, because what it would rank on and who is

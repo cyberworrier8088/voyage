@@ -19,9 +19,9 @@ module ApplicationHelper
   # never allowed to gate functionality.
   LOCKS = {
     inventory: [ "Ship something first",
-                 ->(user) { Award.exists?(user: user, kind: :shipped) } ],
+                 ->(user) { LedgerEntry.exists?(user: user, kind: :shipped) } ],
     leaderboard: [ "Get one approved",
-                   ->(user) { Award.exists?(user: user, kind: :approved) } ]
+                   ->(user) { LedgerEntry.exists?(user: user, kind: :approved) } ]
   }.freeze
 
   def lock_for(room)

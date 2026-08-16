@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Choosing which badges to show off. That is the whole controller: badges are
-# earned by a pass over the ledger and nothing here awards one.
+# earned by a pass over the ledger and nothing here grants one.
 class BadgesController < ApplicationController
   before_action :set_badge
 

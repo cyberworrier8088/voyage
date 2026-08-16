@@ -3,7 +3,7 @@
 require "test_helper"
 
 class ShipMomentTest < ActionDispatch::IntegrationTest
-  # --- The ceremony ---------------------------------------------------------
+  # --- The outcome ---------------------------------------------------------
 
   # The whole safety argument for the sequence: it is a visual arrangement laid
   # over content that is already complete. With no JavaScript at all, every
@@ -15,8 +15,8 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     get project_path(project)
 
     assert_response :success
-    assert_select ".ceremony"
-    assert_select ".ceremony__step", minimum: 3
+    assert_select ".outcome"
+    assert_select ".outcome__step", minimum: 3
     assert_select "body", text: /Shipped\./
     assert_select "body", text: /coins/
     assert_select "body", text: /First Light/, message: "the badge it earned is on the page"
@@ -37,10 +37,10 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
 
     get project_path(project)
 
-    assert_select "[data-action=?]", "ceremony#skip"
+    assert_select "[data-action=?]", "outcome#skip"
   end
 
-  # Nothing about the ceremony may be a dialog. The sidebar's rooms stopped being
+  # Nothing about the outcome may be a dialog. The sidebar's rooms stopped being
   # modals for a reason and the loudest moment on the site is not where that
   # gets undone.
   test "it is a panel on the page and not a dialog" do
@@ -53,16 +53,16 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     assert_select "[aria-modal]", count: 0
   end
 
-  test "a draft gets no ceremony, because nobody has seen it" do
+  test "a draft gets no outcome, because nobody has seen it" do
     project = create_project
     sign_in_as(project.user)
 
     get project_path(project)
 
-    assert_select ".ceremony", count: 0
+    assert_select ".outcome", count: 0
   end
 
-  # The ceremony is the only thing on this page that strikes, sparks or
+  # The outcome is the only thing on this page that strikes, sparks or
   # chimes. There used to be a second one on the status strip, firing as the
   # page arrived; it went with every other entrance.
   test "nothing else on the page fires a moment of its own" do
@@ -71,7 +71,7 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
 
     get project_path(project)
 
-    assert_select ".ceremony"
+    assert_select ".outcome"
     assert_select "[data-controller~=impact]", count: 0
   end
 
@@ -102,7 +102,7 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
 
     get project_path(project)
 
-    assert_select ".ceremony.card-warning", count: 0
+    assert_select ".outcome.card-warning", count: 0
     assert_no_match(/\b(failed|invalid|error|rejected by)\b/i, response.body)
   end
 

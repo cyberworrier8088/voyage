@@ -1839,32 +1839,32 @@
 }
 
 @layer components {
-  .ceremony__step {
+  .outcome__step {
     transition:
       opacity var(--dur-travel) var(--ease-key),
       transform var(--dur-travel) var(--ease-key);
   }
 
-  .ceremony--staged .ceremony__step--waiting {
+  .outcome--staged .outcome__step--waiting {
     visibility: hidden;
     opacity: 0;
     transform: translateY(0.4rem);
   }
 
-  .ceremony__skip {
+  .outcome__skip {
     display: none;
   }
 
-  .ceremony--staged .ceremony__skip {
+  .outcome--staged .outcome__skip {
     display: block;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ceremony__step {
+    .outcome__step {
       transition: none;
     }
 
-    .ceremony--staged .ceremony__step--waiting {
+    .outcome--staged .outcome__step--waiting {
       visibility: visible;
       opacity: 1;
       transform: none;

@@ -8,7 +8,7 @@
 # people do real things the noticeboard says so plainly, and that sentence is the
 # whole component in the state the app is actually in today.
 #
-# It reads the `Award` ledger rather than `ProjectEvent`, because the ledger is
+# It reads the `LedgerEntry` ledger rather than `ProjectEvent`, because the ledger is
 # already the record of things worth mentioning: an edit to a description is a
 # trail entry and nobody else needs to hear about it.
 class NoticeboardComponent < Ui::BaseComponent
@@ -38,10 +38,10 @@ class NoticeboardComponent < Ui::BaseComponent
   private
 
   def entries
-    @entries ||= Award.includes(:user).where(kind: PUBLIC_KINDS).newest_first.limit(LIMIT).to_a
+    @entries ||= LedgerEntry.includes(:user).where(kind: PUBLIC_KINDS).newest_first.limit(LIMIT).to_a
   end
 
-  def sentence(award) = SENTENCES.fetch(award.kind, "did something")
+  def sentence(entry) = SENTENCES.fetch(entry.kind, "did something")
 
   def wrapper_attrs = merge_attrs("card noticeboard", @options)
 end

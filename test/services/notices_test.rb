@@ -75,7 +75,7 @@ class NoticesTest < ActiveSupport::TestCase
     user = create_user
 
     sent = messages_from do
-      Award.grant!(user: user, kind: :granted, coins: 50, reason: "Ran the workshop.",
+      LedgerEntry.grant!(user: user, kind: :granted, coins: 50, reason: "Ran the workshop.",
                    actor: create_user(admin: true))
     end.find { |m| m[:category] == "grant" }
 

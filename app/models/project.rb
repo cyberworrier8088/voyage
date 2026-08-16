@@ -62,7 +62,7 @@ class Project < ApplicationRecord
   before_save { @screenshot_replaced = persisted? && attachment_changes.key?("screenshot") }
 
   after_update :record_edit
-  after_create :award_first_draft
+  after_create :grant_first_draft
 
   # --- Handing it in -----------------------------------------------------
 
@@ -83,7 +83,7 @@ class Project < ApplicationRecord
         # Paid to the owner and not `actor`: an admin shipping on somebody's
         # behalf is still their submission. A reship pays its own kind, so
         # reworking something a reviewer sent back is paid for once.
-        Award.grant!(user: user, kind: kind, source: self)
+        LedgerEntry.grant!(user: user, kind: kind, source: self)
       end
     end
 
@@ -193,7 +193,7 @@ class Project < ApplicationRecord
 
       # Only an approval pays. A rejection is paid for by the reship that
       # answers it, which is the work the verdict actually asked for.
-      Award.grant!(user: user, kind: :approved, source: self,
+      LedgerEntry.grant!(user: user, kind: :approved, source: self,
                    actor: reviewer) if verdict == :approved
     end
   end
@@ -217,8 +217,8 @@ class Project < ApplicationRecord
   # `source: nil` is what makes this once ever rather than once per project:
   # the idempotence check matches on user and kind alone. Paying per project
   # would make the number measure clicks.
-  def award_first_draft
-    Award.grant!(user: user, kind: :first_project_created)
+  def grant_first_draft
+    LedgerEntry.grant!(user: user, kind: :first_project_created)
   end
 
   def truncate_for_trail(value) = value.presence && value.to_s.truncate(160)

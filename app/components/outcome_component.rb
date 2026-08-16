@@ -13,31 +13,31 @@
 # earned comes second. The rank or the badge comes last, because it is the part
 # that is nice to have and the part that would be obscene to lead with when the
 # verdict was "sent back".
-class CeremonyComponent < Ui::BaseComponent
+class OutcomeComponent < Ui::BaseComponent
   def initialize(project:, **options)
     @project = project
     @options = options
   end
 
-  def render? = ceremony.present?
+  def render? = outcome.present?
 
   private
 
   attr_reader :project
 
-  def ceremony = @ceremony ||= Ceremony.for(project)
+  def outcome = @outcome ||= Outcome.for(project)
 
   delegate :tier, :glyph, :tone, :headline, :line, :key, :verdict_words,
            :coins, :paid?, :coins_total, :rank, :ranked_up?,
            :badges, :reveal?, :next_rank, :rung_floor, :rung_span,
-           :rung_progress, :to_go, :summary, to: :ceremony
+           :rung_progress, :to_go, :summary, to: :outcome
 
   def wrapper_attrs
-    merge_attrs("ceremony card card-corners p-5 sm:p-6", @options.merge(
+    merge_attrs("outcome card card-corners p-5 sm:p-6", @options.merge(
       data: {
-        controller: "ceremony",
-        ceremony_tier_value: tier,
-        ceremony_once_value: key
+        controller: "outcome",
+        outcome_tier_value: tier,
+        outcome_once_value: key
       }
     ))
   end
@@ -45,7 +45,7 @@ class CeremonyComponent < Ui::BaseComponent
   # A rejection's card is not `card-warning`. Ember on its own is the colour
   # this app uses for locked and for taken-down, and wrapping "your work came
   # back" in it says the submission is broken rather than unfinished. The tone
-  # is carried by one badge and one glyph, with the earned award in verdant
+  # is carried by one badge and one glyph, with the earned coins in verdant
   # right beside it.
   def crest_classes
     base = "flex h-10 w-10 shrink-0 items-center justify-center chip text-lg"

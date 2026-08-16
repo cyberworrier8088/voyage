@@ -14,10 +14,10 @@ import { reducedMotion } from "settings"
 // revealed that was not already rendered, and nothing is rendered that only
 // this file knows.
 //
-//   <div data-controller="ceremony"
-//        data-ceremony-tier-value="2"
-//        data-ceremony-once-value="ceremony-12-88">
-//     <div data-ceremony-target="step">…</div>
+//   <div data-controller="outcome"
+//        data-outcome-tier-value="2"
+//        data-outcome-once-value="outcome-12-88">
+//     <div data-outcome-target="step">…</div>
 //
 // The order of the beats is the template's, not this file's. A sequence that
 // decided its own order would have to know what the beats mean.
@@ -26,16 +26,16 @@ export default class extends Controller {
   // The one class this controller owns. Held here rather than as a Stimulus
   // `classes` value because the CSS that hides a waiting step is written
   // against this exact name and there is nothing for a call site to configure.
-  static STAGED = "ceremony--staged"
+  static STAGED = "outcome--staged"
   static values = {
     // 0 lands in silence. A rejection is staged like everything else and
-    // punctuated like nothing: no freeze, no shards, no chime. See Ceremony.
+    // punctuated like nothing: no freeze, no shards, no chime. See Outcome.
     tier: { type: Number, default: 0 },
     once: String
   }
 
   // One beat is `--dur-travel`. The token and not a number picked here: the
-  // whole app crosses a distance in 260ms, and a ceremony that ran on its own
+  // whole app crosses a distance in 260ms, and a outcome that ran on its own
   // clock would be the one thing on the site moving at a different speed.
   static BEAT = 260
 
@@ -56,9 +56,9 @@ export default class extends Controller {
     // motion was honoured or whether the test simply arrived late. Left in
     // place rather than cleared, because the question it answers is asked at
     // the end.
-    this.element.dataset.ceremonyPlayed = ""
+    this.element.dataset.outcomePlayed = ""
     this.element.classList.add(this.constructor.STAGED)
-    this.stepTargets.forEach((step) => step.classList.add("ceremony__step--waiting"))
+    this.stepTargets.forEach((step) => step.classList.add("outcome__step--waiting"))
 
     // A frame first, so the browser lays the hidden state out before the first
     // step comes back. Otherwise beat one has nothing to animate from.
@@ -86,7 +86,7 @@ export default class extends Controller {
 
     // One beat after the last one, the sequence is over: the staged class comes
     // off, the skip key goes away with it, and Esc stops meaning anything on
-    // this panel. A ceremony that never admits it has finished leaves a page
+    // this panel. A outcome that never admits it has finished leaves a page
     // where the escape key is quietly bound to nothing for the rest of the
     // visit.
     this.timers.push(
@@ -95,7 +95,7 @@ export default class extends Controller {
   }
 
   reveal(step, last) {
-    step.classList.remove("ceremony__step--waiting")
+    step.classList.remove("outcome__step--waiting")
 
     // The last beat is the one that was worth waiting for, so it gets its own
     // punctuation rather than borrowing the opening's. Only when there was
@@ -148,7 +148,7 @@ export default class extends Controller {
   // you were approved plays it again and hitting reload does not.
 
   get key() {
-    return this.hasOnceValue ? `keep:ceremony:${this.onceValue}` : null
+    return this.hasOnceValue ? `keep:outcome:${this.onceValue}` : null
   }
 
   get spent() {

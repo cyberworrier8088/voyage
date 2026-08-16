@@ -58,7 +58,7 @@ class AirtableSyncJobTest < ActiveSupport::TestCase
     stub_airtable(users_url, { records: [] })
     AirtableSyncJob.perform_now
 
-    Award.grant!(user: user, kind: :shipped)
+    LedgerEntry.grant!(user: user, kind: :shipped)
 
     assert_equal 1, AirtableSyncJob.perform_now
   end

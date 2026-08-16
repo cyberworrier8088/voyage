@@ -8,7 +8,7 @@ class User < ApplicationRecord
   # or an audit trail without anybody deciding to.
   has_many :projects, dependent: :restrict_with_error
   has_many :hackatime_links, through: :projects
-  has_many :awards, dependent: :restrict_with_error
+  has_many :ledger_entries, dependent: :restrict_with_error
   has_many :devlogs, dependent: :restrict_with_error
   has_many :badges, dependent: :restrict_with_error
   # Disposable: a cache of what Hackatime already knows.
@@ -207,7 +207,7 @@ class User < ApplicationRecord
 
     return unless onboarded?
 
-    # No award here: onboarding is only finished once the walkthrough has been
+    # No entry here: onboarding is only finished once the walkthrough has been
     # through, and ToursController writes it.
     # Off the request cycle because choosing a username well means asking Slack.
     AssignUsernameJob.perform_later(user_id: id)
@@ -219,7 +219,7 @@ class User < ApplicationRecord
   # Derived from the ledger on the spot rather than kept in a column: two
   # sources of truth is how a display drifts from an audit trail.
 
-  def coins = Award.coins_for(self)
+  def coins = LedgerEntry.coins_for(self)
 
   def rank = Keep.rank_for(coins)
 

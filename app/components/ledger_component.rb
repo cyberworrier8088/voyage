@@ -9,10 +9,10 @@
 #
 # Same rendering shape as Ui::TimelineComponent, and for the same reason: one
 # row per entry, one path through the template, no per-kind branches.
-class AwardLedgerComponent < Ui::BaseComponent
+class LedgerComponent < Ui::BaseComponent
   # Glyph, tone and the sentence the row reads as. Dingbats to match the
   # timeline and the sidebar keys.
-  ENTRY = {
+  STYLE = {
     "onboarding_completed" => { glyph: "✦", tone: :brass, text: "Finished onboarding" },
     "first_project_created" => { glyph: "✎", tone: :arcane, text: "Started your first submission" },
     "shipped" => { glyph: "⚑", tone: :brass, text: "Shipped" },
@@ -24,8 +24,8 @@ class AwardLedgerComponent < Ui::BaseComponent
 
   FALLBACK = { glyph: "·", tone: :neutral, text: "Something happened" }.freeze
 
-  def initialize(awards:, empty_message: "Nothing has been earned yet.")
-    @awards = awards
+  def initialize(entries:, empty_message: "Nothing has been earned yet.")
+    @entries = entries
     @empty_message = empty_message
   end
 
@@ -33,23 +33,23 @@ class AwardLedgerComponent < Ui::BaseComponent
 
   attr_reader :empty_message
 
-  def awards = @loaded ||= @awards.to_a
+  def entries = @loaded ||= @entries.to_a
 
-  def entry(award) = ENTRY.fetch(award.kind, FALLBACK)
+  def style(entry) = STYLE.fetch(entry.kind, FALLBACK)
 
   # A grant's reason is the substance of the row rather than a note about it,
   # because the participant is being told a person decided this, so it replaces the
   # generic sentence rather than sitting under it.
-  def headline(award)
-    return award.reason if award.granted? && award.reason.present?
+  def headline(entry)
+    return entry.reason if entry.granted? && entry.reason.present?
 
-    entry(award)[:text]
+    style(entry)[:text]
   end
 
-  def source_label(award)
-    return unless award.source.is_a?(Project)
+  def source_label(entry)
+    return unless entry.source.is_a?(Project)
 
-    award.source.title
+    entry.source.title
   end
 
   def glyph_classes(tone)

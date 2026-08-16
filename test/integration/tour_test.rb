@@ -10,21 +10,21 @@ class TourTest < ActionDispatch::IntegrationTest
   end
 
   # The walk is the last part of onboarding, so finishing it is what pays the
-  # onboarding award. Skipping counts: what is being paid for is having been
+  # onboarding entry. Skipping counts: what is being paid for is having been
   # shown round once, not sitting through every card.
-  test "finishing the walk pays the onboarding award" do
-    assert_equal 0, Award.where(user: @user, kind: :onboarding_completed).count
+  test "finishing the walk pays the onboarding entry" do
+    assert_equal 0, LedgerEntry.where(user: @user, kind: :onboarding_completed).count
 
     post tour_path
 
-    award = Award.where(user: @user, kind: :onboarding_completed).sole
+    entry = LedgerEntry.where(user: @user, kind: :onboarding_completed).sole
 
-    assert_equal Award::ACTS.fetch("onboarding_completed"), award.coins
+    assert_equal LedgerEntry::COIN_VALUES.fetch("onboarding_completed"), entry.coins
 
     # And never twice, however many times the page says it is done.
     post tour_path
 
-    assert_equal 1, Award.where(user: @user, kind: :onboarding_completed).count
+    assert_equal 1, LedgerEntry.where(user: @user, kind: :onboarding_completed).count
   end
 
   test "the tutorial quest is on the board, and ticks when the walk ends" do

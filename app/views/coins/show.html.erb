@@ -8,7 +8,7 @@
     <%= render Ui::PanelComponent.new(tone: :sunken,
           title: "What moved these",
           subtitle: "Newest first. Coins only ever go up.") do %>
-      <%= render AwardLedgerComponent.new(awards: @awards,
+      <%= render LedgerComponent.new(entries: @ledger_entries,
             empty_message: "Nothing yet. Ship something and this fills up.") %>
     <% end %>
   </div>

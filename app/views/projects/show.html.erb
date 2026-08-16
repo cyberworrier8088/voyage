@@ -20,7 +20,7 @@
   <% end %>
 <% end %>
 
-<%= render CeremonyComponent.new(project: @project, class: "mb-6") %>
+<%= render OutcomeComponent.new(project: @project, class: "mb-6") %>
 
 <div class="project-status mb-6 flex flex-wrap items-center gap-3">
   <%= status_badge(@project) %>
@@ -58,7 +58,7 @@
       <% end %>
     <% end %>
 
-    <%= render NextActComponent.new(project: @project, locked: submissions_locked?) %>
+    <%= render ProjectNextStepComponent.new(project: @project, locked: submissions_locked?) %>
 
     <%= render Ui::PanelComponent.new(title: "Proof of work",
           subtitle: "Counting from #{short_date(current_user.counting_start_on)}") do |panel| %>

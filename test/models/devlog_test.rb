@@ -16,7 +16,7 @@ class DevlogTest < ActiveSupport::TestCase
     @user.reload
   end
 
-  def write_devlog(body: "Wired the ledger up to the award table and fixed the off-by-one.")
+  def write_devlog(body: "Wired the ledger up to the coins page and fixed the off-by-one.")
     Devlog.create(project: @project, body: body)
   end
 
@@ -56,7 +56,7 @@ class DevlogTest < ActiveSupport::TestCase
     devlog = write_devlog
     devlog.approve!(reviewer: @reviewer)
 
-    assert_equal Award::ACTS["devlogged"], Award.find_by(source: devlog).coins
+    assert_equal LedgerEntry::COIN_VALUES["devlogged"], LedgerEntry.find_by(source: devlog).coins
   end
 
   test "the interval is a setting and not a constant" do
@@ -89,13 +89,13 @@ class DevlogTest < ActiveSupport::TestCase
 
     assert devlog.pending?
     assert_equal before, @user.reload.coins, "nothing is paid while it waits"
-    assert_equal Award::ACTS["devlogged"], devlog.pending_coins
+    assert_equal LedgerEntry::COIN_VALUES["devlogged"], devlog.pending_coins
 
     devlog.approve!(reviewer: @reviewer, note: "Real work.")
 
     assert devlog.reload.approved?
     assert_equal @reviewer, devlog.reviewer
-    assert_equal before + Award::ACTS["devlogged"], @user.reload.coins
+    assert_equal before + LedgerEntry::COIN_VALUES["devlogged"], @user.reload.coins
   end
 
   test "a rejected devlog pays nothing and takes nothing back" do
@@ -105,7 +105,7 @@ class DevlogTest < ActiveSupport::TestCase
 
     assert devlog.reject!(reviewer: @reviewer, note: "This is the submission, not a devlog.")
     assert_equal before, @user.reload.coins
-    assert_not Award.exists?(kind: :devlogged)
+    assert_not LedgerEntry.exists?(kind: :devlogged)
   end
 
   test "a devlog cannot be decided twice" do
@@ -115,7 +115,7 @@ class DevlogTest < ActiveSupport::TestCase
 
     assert_not devlog.reject!(reviewer: @reviewer, note: "Changed my mind.")
     assert devlog.reload.approved?
-    assert_equal 1, Award.where(kind: :devlogged).count
+    assert_equal 1, LedgerEntry.where(kind: :devlogged).count
   end
 
   test "an approved devlog lands in the submission's trail" do

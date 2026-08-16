@@ -3,7 +3,7 @@
 # One thing somebody earned. Appended, never altered. Three rules the rest of
 # the progression layer is built on:
 #
-#   Standing only goes up. There is no negative award; a mistake is corrected
+#   Standing only goes up. There is no negative entry; a mistake is corrected
 #   by a new row explaining it. Everything downstream assumes a monotonic total.
 #
 #   Effort is paid, not only outcome. `reshipped` pays for taking a rejected
@@ -12,7 +12,7 @@
 #
 #   Nothing is driven by tracked seconds. Paying for hours would turn the
 #   evidence a reviewer judges on into currency.
-class Award < ApplicationRecord
+class LedgerEntry < ApplicationRecord
   belongs_to :user
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :actor, class_name: "User", optional: true
@@ -31,7 +31,7 @@ class Award < ApplicationRecord
   }, validate: true
 
   # kind => coins.
-  ACTS = {
+  COIN_VALUES = {
     "onboarding_completed" => 10,
     "first_project_created" => 10,
     "shipped" => 25,
@@ -50,7 +50,7 @@ class Award < ApplicationRecord
   # nothing and nobody is shown them, so they are kept off the coins page as
   # well as out of the noticeboard. Empty today: every internal quest so far
   # rides on an act that was already in the ledger. Anything added here needs a
-  # `0` in ACTS and a grant site at the moment the act happens.
+  # `0` in COIN_VALUES and a grant site at the moment the act happens.
   INTERNAL_KINDS = [].freeze
 
   # Acts that mark a day as one somebody showed up for. `approved` and
@@ -74,19 +74,19 @@ class Award < ApplicationRecord
 
   # --- Writing one -------------------------------------------------------
 
-  # The only way an award is created. Returns nil when this exact thing has
+  # The only way an entry is created. Returns nil when this exact thing has
   # already been paid for, which is what makes every call site safe to run
   # twice: the check queries the same columns the unique index covers, so
   # nothing has to remember to set a flag.
   def self.grant!(user:, kind:, source: nil, actor: nil, reason: nil, coins: nil, once: nil)
-    coins_for = ACTS.fetch(kind.to_s)
+    coins_for = COIN_VALUES.fetch(kind.to_s)
     once = !REPEATABLE.include?(kind.to_s) if once.nil?
 
     return nil if once && paid?(user: user, kind: kind, source: source)
 
     mark_the_day(user, kind)
 
-    award = create!(
+    entry = create!(
       user: user, kind: kind, source: source, actor: actor, reason: reason,
       # A caller may name a larger number, never a negative one: the
       # validation refuses it, so no total can go down.
@@ -98,9 +98,9 @@ class Award < ApplicationRecord
 
     # The only kind that happens while the participant is not looking at a page
     # about it, so the only one that notifies from here.
-    Notices.grant(award) if award.granted?
+    Notices.grant(entry) if entry.granted?
 
-    award
+    entry
   end
 
   # Recounted here rather than in a job: this is already a write path, and the

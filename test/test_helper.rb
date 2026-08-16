@@ -75,8 +75,8 @@ module ActiveSupport
     # itself wants a plain `create_user`.
     def create_veteran(**attrs)
       user = create_user(**attrs)
-      Award.grant!(user: user, kind: :shipped)
-      Award.grant!(user: user, kind: :approved)
+      LedgerEntry.grant!(user: user, kind: :shipped)
+      LedgerEntry.grant!(user: user, kind: :approved)
       user
     end
 

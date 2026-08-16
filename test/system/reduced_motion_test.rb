@@ -73,16 +73,16 @@ class ReducedMotionTest < ApplicationSystemTestCase
     sign_in_as(@maker)
     visit project_path(project)
 
-    assert_selector ".ceremony"
-    assert_no_selector "[data-ceremony-played]", visible: :all
-    assert_no_selector ".ceremony--staged"
-    assert_no_selector ".ceremony__step--waiting", visible: :all
+    assert_selector ".outcome"
+    assert_no_selector "[data-outcome-played]", visible: :all
+    assert_no_selector ".outcome--staged"
+    assert_no_selector ".outcome__step--waiting", visible: :all
 
     # The words all arrived, including the beat a sequence would have shown
     # last. Nothing here is behind an animation that was never allowed to run.
     assert_text "Shipped."
     assert_text "coins"
-    assert_selector ".ceremony__step", count: 4
+    assert_selector ".outcome__step", count: 4
 
     screenshot "26-ship-moment-still"
   end

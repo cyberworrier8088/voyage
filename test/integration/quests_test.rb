@@ -59,7 +59,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
     get overview_path
     assert_select ".sidebar a[href=?]", inventory_path, count: 0
 
-    Award.grant!(user: @user, kind: :shipped)
+    LedgerEntry.grant!(user: @user, kind: :shipped)
     get overview_path
 
     assert_select ".sidebar a[href=?]", inventory_path
@@ -128,7 +128,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_equal 0, ship.done
     assert_not ship.complete?
 
-    Award.grant!(user: @user, kind: :shipped)
+    LedgerEntry.grant!(user: @user, kind: :shipped)
 
     assert Quests::Standing.new(Quests.find("ship_one"), @user).complete?
   end
@@ -136,7 +136,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
   # A task asking for three of something does not get more finished when you
   # have done five, and a bar past its own end reads as a bug.
   test "progress is capped at what the task asked for" do
-    3.times { |i| Award.grant!(user: @user, kind: :shipped, source: create_project(user: @user)) }
+    3.times { |i| LedgerEntry.grant!(user: @user, kind: :shipped, source: create_project(user: @user)) }
 
     standing = Quests::Standing.new(Quests.find("ship_one"), @user)
 
@@ -171,7 +171,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
   end
 
   test "an internal quest is never drawn even once it is finished" do
-    Award.grant!(user: @user, kind: :approved, source: create_project(user: @user))
+    LedgerEntry.grant!(user: @user, kind: :approved, source: create_project(user: @user))
 
     get overview_path
 
@@ -187,8 +187,8 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
     # Making it, shipping it and the approval all pay. The quest watching that
     # approval does not add anything on top of them.
-    expected = was + Award::ACTS.fetch("first_project_created") +
-               Award::ACTS.fetch("shipped") + Award::ACTS.fetch("approved")
+    expected = was + LedgerEntry::COIN_VALUES.fetch("first_project_created") +
+               LedgerEntry::COIN_VALUES.fetch("shipped") + LedgerEntry::COIN_VALUES.fetch("approved")
 
     assert_equal expected, @user.reload.coins
   end
@@ -222,9 +222,9 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
     assert_nil Quests.completed_at(@user, task)
 
-    award = Award.grant!(user: @user, kind: :shipped)
+    entry = LedgerEntry.grant!(user: @user, kind: :shipped)
 
-    assert_equal award.created_at, Quests.completed_at(@user, task)
+    assert_equal entry.created_at, Quests.completed_at(@user, task)
   end
 
   # Repeats of something the export already reports are left out of it: shipping
@@ -373,7 +373,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
   test "the noticeboard shows real acts by real people once there are some" do
     other = create_user(name: "Iselda")
-    Award.grant!(user: other, kind: :shipped)
+    LedgerEntry.grant!(user: other, kind: :shipped)
 
     get overview_path
 
@@ -388,7 +388,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
   # public feed it invites everybody else to work out why they did not get one.
   test "admin grants stay off the noticeboard" do
     other = create_user(name: "Iselda")
-    Award.grant!(user: other, kind: :granted, coins: 50, actor: create_user(admin: true),
+    LedgerEntry.grant!(user: other, kind: :granted, coins: 50, actor: create_user(admin: true),
                  reason: "Ran the workshop.")
 
     get overview_path
@@ -401,7 +401,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
   # happened, and a feed of amounts is a leaderboard nobody agreed to.
   test "the noticeboard reports acts without reporting amounts" do
     other = create_user(name: "Iselda")
-    Award.grant!(user: other, kind: :approved)
+    LedgerEntry.grant!(user: other, kind: :approved)
 
     get overview_path
 

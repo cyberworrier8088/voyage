@@ -15,8 +15,8 @@ class OverviewTest < ApplicationSystemTestCase
     @maker = create_user(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER")
     # Inventory and Leaderboard are locked until an act opens them. These tests
     # are about where a key *goes*, so they need the keys to be doors.
-    Award.grant!(user: @maker, kind: :shipped)
-    Award.grant!(user: @maker, kind: :approved)
+    LedgerEntry.grant!(user: @maker, kind: :shipped)
+    LedgerEntry.grant!(user: @maker, kind: :approved)
   end
 
   test "signing in lands on the map rather than back on the gate" do

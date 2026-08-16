@@ -45,8 +45,8 @@ class MobileTest < ApplicationSystemTestCase
     # them, and a locked key is a span, which is correct and is not what this
     # file is about: these tests measure where furniture lands on a 390px
     # screen, so they want the sidebar at its widest and busiest.
-    Award.grant!(user: @maker, kind: :shipped)
-    Award.grant!(user: @maker, kind: :approved)
+    LedgerEntry.grant!(user: @maker, kind: :shipped)
+    LedgerEntry.grant!(user: @maker, kind: :approved)
   end
 
   test "the phone really is a phone" do

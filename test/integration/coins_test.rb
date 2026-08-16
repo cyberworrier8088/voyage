@@ -29,7 +29,7 @@ class CoinsTest < ActionDispatch::IntegrationTest
 
   test "the next rank and the distance to it are both shown" do
     user = create_user
-    Award.grant!(user: user, kind: :granted, coins: 40, reason: "Helped at the workshop.")
+    LedgerEntry.grant!(user: user, kind: :granted, coins: 40, reason: "Helped at the workshop.")
     sign_in_as(user)
 
     get coins_path
@@ -43,7 +43,7 @@ class CoinsTest < ActionDispatch::IntegrationTest
   # sentence at the end of the track.
   test "the top of the track is drawn as a state, not a full bar" do
     user = create_user
-    Award.grant!(user: user, kind: :granted, coins: 1_000, reason: "A whole season of it.")
+    LedgerEntry.grant!(user: user, kind: :granted, coins: 1_000, reason: "A whole season of it.")
     sign_in_as(user)
 
     get coins_path

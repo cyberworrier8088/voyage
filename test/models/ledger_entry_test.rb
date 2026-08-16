@@ -2,35 +2,35 @@
 
 require "test_helper"
 
-class AwardTest < ActiveSupport::TestCase
+class LedgerEntryTest < ActiveSupport::TestCase
   # --- The rules the rest of the progression layer rests on ----------------
 
-  test "an award cannot be edited once it is written" do
-    award = Award.grant!(user: create_user, kind: :onboarding_completed)
+  test "an entry cannot be edited once it is written" do
+    entry = LedgerEntry.grant!(user: create_user, kind: :onboarding_completed)
 
-    assert_raises(ActiveRecord::ReadOnlyRecord) { award.update!(coins: 9_999) }
+    assert_raises(ActiveRecord::ReadOnlyRecord) { entry.update!(coins: 9_999) }
   end
 
   test "standing cannot be taken away" do
-    award = Award.new(user: create_user, kind: :granted, coins: -10, reason: "Oops.")
+    entry = LedgerEntry.new(user: create_user, kind: :granted, coins: -10, reason: "Oops.")
 
-    assert_not award.valid?
-    assert_includes award.errors[:coins].join, "greater than or equal to 0"
+    assert_not entry.valid?
+    assert_includes entry.errors[:coins].join, "greater than or equal to 0"
   end
 
   test "a grant has to say why" do
     user = create_user
 
-    assert_not Award.new(user: user, kind: :granted, coins: 50).valid?
-    assert Award.new(user: user, kind: :granted, coins: 50, reason: "Ran the workshop.").valid?
+    assert_not LedgerEntry.new(user: user, kind: :granted, coins: 50).valid?
+    assert LedgerEntry.new(user: user, kind: :granted, coins: 50, reason: "Ran the workshop.").valid?
   end
 
   test "an admin can grant the same person twice" do
     user = create_user
     admin = create_user(admin: true)
 
-    Award.grant!(user: user, kind: :granted, actor: admin, coins: 20, reason: "Helped.")
-    Award.grant!(user: user, kind: :granted, actor: admin, coins: 20, reason: "Helped again.")
+    LedgerEntry.grant!(user: user, kind: :granted, actor: admin, coins: 20, reason: "Helped.")
+    LedgerEntry.grant!(user: user, kind: :granted, actor: admin, coins: 20, reason: "Helped again.")
 
     assert_equal 40, user.coins
   end
@@ -38,9 +38,9 @@ class AwardTest < ActiveSupport::TestCase
   test "the same act is only ever paid for once" do
     user = create_user
 
-    assert_not_nil Award.grant!(user: user, kind: :onboarding_completed)
-    assert_nil Award.grant!(user: user, kind: :onboarding_completed)
-    assert_equal 1, Award.where(user: user).count
+    assert_not_nil LedgerEntry.grant!(user: user, kind: :onboarding_completed)
+    assert_nil LedgerEntry.grant!(user: user, kind: :onboarding_completed)
+    assert_equal 1, LedgerEntry.where(user: user).count
   end
 
   test "the same act on two different submissions is paid for twice" do
@@ -48,14 +48,14 @@ class AwardTest < ActiveSupport::TestCase
     first = create_shipped_project(user: user)
     second = create_shipped_project(user: user)
 
-    assert Award.paid?(user: user, kind: :shipped, source: first)
-    assert Award.paid?(user: user, kind: :shipped, source: second)
+    assert LedgerEntry.paid?(user: user, kind: :shipped, source: first)
+    assert LedgerEntry.paid?(user: user, kind: :shipped, source: second)
   end
 
   # --- What the acts actually pay ------------------------------------------
 
   # Onboarding ends with the walkthrough, so the form's last step pays nothing
-  # on its own. ToursController writes the award; see tour_test.
+  # on its own. ToursController writes the entry; see tour_test.
   test "finishing the onboarding form pays nothing until the walk is done" do
     user = create_newcomer
 
@@ -64,9 +64,9 @@ class AwardTest < ActiveSupport::TestCase
     assert user.onboarded?
     assert_equal 0, user.coins
 
-    Award.grant!(user: user, kind: :onboarding_completed)
+    LedgerEntry.grant!(user: user, kind: :onboarding_completed)
 
-    assert_equal Award::ACTS["onboarding_completed"], user.reload.coins
+    assert_equal LedgerEntry::COIN_VALUES["onboarding_completed"], user.reload.coins
     assert_equal "Stranger", user.rank
   end
 
@@ -75,7 +75,7 @@ class AwardTest < ActiveSupport::TestCase
     create_project(user: user)
     create_project(user: user)
 
-    assert_equal 1, Award.where(user: user, kind: :first_project_created).count
+    assert_equal 1, LedgerEntry.where(user: user, kind: :first_project_created).count
   end
 
   test "shipping pays the owner, even when an admin ships for them" do
@@ -83,9 +83,9 @@ class AwardTest < ActiveSupport::TestCase
     project = create_project(user: user)
     project.ship!(actor: create_user(admin: true))
 
-    award = Award.find_by(user: user, kind: :shipped)
+    entry = LedgerEntry.find_by(user: user, kind: :shipped)
 
-    assert_equal project, award.source
+    assert_equal project, entry.source
   end
 
   test "a reship does not pay a second time" do
@@ -93,7 +93,7 @@ class AwardTest < ActiveSupport::TestCase
     project.reject!(reviewer: create_reviewer, reason: "Needs a demo.")
     project.reload.ship!(actor: project.user)
 
-    assert_equal 1, Award.where(user: project.user, kind: :shipped).count
+    assert_equal 1, LedgerEntry.where(user: project.user, kind: :shipped).count
   end
 
   # A rejection pays nothing by itself. The work it asks for is the reship,
@@ -103,22 +103,22 @@ class AwardTest < ActiveSupport::TestCase
     reviewer = create_reviewer
 
     project.reject!(reviewer: reviewer, reason: "Needs a demo.")
-    assert_not Award.exists?(user: project.user, kind: :reshipped)
+    assert_not LedgerEntry.exists?(user: project.user, kind: :reshipped)
 
     project.update!(status: :draft)
     project.ship!(actor: project.user)
-    award = Award.find_by(user: project.user, kind: :reshipped)
+    entry = LedgerEntry.find_by(user: project.user, kind: :reshipped)
 
-    assert_not_nil award, "shipping again after a verdict has to pay"
-    assert_equal Award::ACTS["reshipped"], award.coins
+    assert_not_nil entry, "shipping again after a verdict has to pay"
+    assert_equal LedgerEntry::COIN_VALUES["reshipped"], entry.coins
   end
 
   test "approval pays more than anything else an act can" do
     project = create_shipped_project
     project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
 
-    assert Award.paid?(user: project.user, kind: :approved, source: project)
-    assert_equal Award::ACTS.values.max, Award::ACTS["approved"]
+    assert LedgerEntry.paid?(user: project.user, kind: :approved, source: project)
+    assert_equal LedgerEntry::COIN_VALUES.values.max, LedgerEntry::COIN_VALUES["approved"]
   end
 
   # Talking is not an act. Replying to a reviewer used to pay, which paid for
@@ -129,7 +129,7 @@ class AwardTest < ActiveSupport::TestCase
     project.comment!(actor: create_reviewer, body: "Looking.", internal: false)
     project.comment!(actor: project.user, body: "Psst.", internal: true)
 
-    assert_equal 0, project.user.awards.where.not(kind: %i[first_project_created shipped]).count
+    assert_equal 0, project.user.ledger_entries.where.not(kind: %i[first_project_created shipped]).count
   end
 
   # --- Standing ------------------------------------------------------------
@@ -139,10 +139,10 @@ class AwardTest < ActiveSupport::TestCase
     project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
     user = project.user.reload
 
-    expected = %w[first_project_created shipped approved].sum { |kind| Award::ACTS[kind] }
+    expected = %w[first_project_created shipped approved].sum { |kind| LedgerEntry::COIN_VALUES[kind] }
 
     assert_equal expected, user.coins
-    assert_equal Award.where(user: user).sum(:coins), user.coins
+    assert_equal LedgerEntry.where(user: user).sum(:coins), user.coins
   end
 
   test "rank climbs with standing and stops at the top" do
@@ -166,14 +166,14 @@ class AwardTest < ActiveSupport::TestCase
     end
   end
 
-  test "every kind of award has a rate" do
-    assert_equal Award.kinds.keys.sort, Award::ACTS.keys.sort
+  test "every kind of entry has a rate" do
+    assert_equal LedgerEntry.kinds.keys.sort, LedgerEntry::COIN_VALUES.keys.sort
   end
 
   # A ledger a cascade can erase is not a ledger.
-  test "a user with awards cannot be destroyed" do
+  test "a user with ledger_entries cannot be destroyed" do
     user = create_user
-    Award.grant!(user: user, kind: :onboarding_completed)
+    LedgerEntry.grant!(user: user, kind: :onboarding_completed)
 
     assert_not user.destroy
     assert User.exists?(user.id)

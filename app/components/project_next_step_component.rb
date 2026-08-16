@@ -11,7 +11,7 @@
 # One and not a menu. The paradox of choice ends more sessions than difficulty
 # does, and three equally-weighted suggestions is a decision to make rather
 # than a thing to do.
-class NextActComponent < Ui::BaseComponent
+class ProjectNextStepComponent < Ui::BaseComponent
   def initialize(project:, locked: false, **options)
     @project = project
     @locked = locked
