@@ -50,6 +50,38 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "U123", user.slack_id
   end
 
+  # Two claims that only arrive on a registration granting `birthdate` and
+  # `address`. Neither is ever rendered outside the admin area; they exist so
+  # the Airtable export can report Birthday and Country.
+
+  test "reads the birthday and country claims when they arrive" do
+    user = User.from_omniauth(auth_hash(birthdate: "2009-03-04",
+                                        address: { "country" => "GB", "locality" => "Leeds" }))
+
+    assert_equal Date.new(2009, 3, 4), user.birthday
+    assert_equal "GB", user.country
+  end
+
+  test "reads an address that arrives as JSON in a string" do
+    user = User.from_omniauth(auth_hash(address: '{"country":"US"}'))
+
+    assert_equal "US", user.country
+  end
+
+  # A bad date must not be the reason somebody cannot sign in.
+  test "an unparseable birthday leaves the column alone rather than raising" do
+    user = User.from_omniauth(auth_hash(birthdate: "sometime in March"))
+
+    assert_nil user.birthday
+  end
+
+  test "an address in a shape nothing recognises leaves the country alone" do
+    User.from_omniauth(auth_hash(address: { "country" => "GB" }))
+    user = User.from_omniauth(auth_hash(address: "12 Somewhere Street"))
+
+    assert_equal "GB", user.country
+  end
+
   test "raises when the provider sends no uid" do
     assert_raises(ArgumentError) { User.from_omniauth(auth_hash(uid: nil)) }
   end
@@ -159,6 +191,40 @@ class UserTest < ActiveSupport::TestCase
 
     assert_equal Date.new(2026, 7, 15), user.counting_start_on
     assert_not user.inherits_start_date?
+  end
+
+  # --- The guild ----------------------------------------------------------
+
+  test "everybody is dealt a guild at creation, whatever else is set" do
+    user = create_user
+
+    assert_includes Onboarding::GUILD_NAMES, user.guild
+  end
+
+  # A guild you can leave by refreshing is not a guild.
+  test "a guild is never re-rolled" do
+    user = create_user
+    dealt = user.guild
+
+    user.update!(character_name: "Bramric")
+    user.save!
+
+    assert_equal dealt, user.reload.guild
+  end
+
+  test "all four come up over enough deals" do
+    dealt = 200.times.map { create_user.guild }.uniq
+
+    assert_equal Onboarding::GUILD_NAMES.sort, dealt.sort
+  end
+
+  # Nobody types this, so the only way a wrong one arrives is a bug, and a bug
+  # must not be able to write one.
+  test "a guild that is not one of the four is refused" do
+    user = create_user
+
+    assert_not user.update(guild: "Dragon")
+    assert_includes Onboarding::GUILD_NAMES, user.reload.guild
   end
 
   private

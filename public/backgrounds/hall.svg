@@ -2,7 +2,7 @@
   <!-- Placeholder backdrop. Flat shapes, drawn wide (16:9) because it is
        painted across the whole viewport behind the dialogue box and cropped by
        `object-fit: cover`. Nothing important sits in the bottom third: the text
-       box covers it. Replace the file, keep the name — Onboarding.background_url
+       box covers it. Replace the file and keep the name. Onboarding.background_url
        keys off it. -->
   <defs>
     <linearGradient id="hall-air" x1="0" y1="0" x2="0" y2="1">

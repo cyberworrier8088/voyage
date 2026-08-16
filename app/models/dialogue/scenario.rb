@@ -5,7 +5,7 @@ module Dialogue
   # anybody says.
   #
   # Immutable, and cached in production, so `starring` hands back a copy rather
-  # than editing the cast in place — otherwise one signed-in participant's face
+  # than editing the cast in place. Otherwise one signed-in participant's face
   # would end up on everybody's stage.
   class Scenario
     attr_reader :key
@@ -24,7 +24,7 @@ module Dialogue
     #
     # This is how a script written once is played by whoever turned up. Blank
     # values are dropped, so a half-made character keeps the file's defaults
-    # rather than getting a nameless plate.
+    # rather than getting a nameless card.
     def starring(**overrides)
       recast = overrides.transform_values { |attrs| attrs.compact_blank.symbolize_keys }
 
@@ -39,7 +39,7 @@ module Dialogue
 
     def scene(name) = Scene.new(self, name, Dialogue.fetch(@data[:scenes], name, "scene"))
 
-    # A line that belongs to no scene — a recap, an aside, an interjection the
+    # A line that belongs to no scene: a recap, an aside, an interjection the
     # app decides on rather than the script.
     def beat(name, **bindings) = Line.new(self, Dialogue.fetch(@data[:beats], name, "beat"), bindings)
 

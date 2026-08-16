@@ -4,15 +4,7 @@
       description: "Admin edits bypass the submission lock.") %>
 
 <%= form_with model: @project, url: admin_project_path(@project), method: :patch, class: "space-y-6" do |f| %>
-  <% if @project.errors.any? %>
-    <%= render Ui::PanelComponent.new(tone: :warning) do %>
-      <ul class="list-disc space-y-1 pl-5 text-sm text-ember-300">
-        <% @project.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    <% end %>
-  <% end %>
+  <%= render Ui::ErrorsComponent.new(@project) %>
 
   <%= render Ui::PanelComponent.new(title: "The work") do %>
     <div class="space-y-5">

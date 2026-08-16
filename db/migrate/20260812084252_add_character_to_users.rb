@@ -5,7 +5,7 @@
 #
 # Additive only: every column is nullable or defaulted, so an account that
 # existed before this migration is valid the moment it lands. Those accounts
-# are backfilled to the last step rather than the first — someone who has been
+# are backfilled to the last step rather than the first. Someone who has been
 # using the app for a week should not be handed a character sheet on their next
 # page load.
 class AddCharacterToUsers < ActiveRecord::Migration[8.1]

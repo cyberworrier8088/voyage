@@ -1,0 +1,92 @@
+# frozen_string_literal: true
+
+module Ui
+  # Steps are addressed by CSS selector rather than by a `data-tour` attribute
+  # planted in six components, so the whole tour reads in one file. The
+  # controller drops a step whose target is not on the page.
+  class TourComponent < BaseComponent
+    # Step keys: `target` a CSS selector (nil centres the card), `title`,
+    # `body`, `place` ("bottom", "left", "right"; flips if there is no room),
+    # `hold` removes Skip, Next and Escape so the only way on is to do the
+    # thing, `require` is a list of field selectors that must be filled before
+    # Next comes back, with `hint` as the line that says so, and `open` lets
+    # clicks and scrolls through to the target underneath.
+    HOME_STEPS = [
+      { target: nil, title: "Welcome to #{Keep::NAME}!", place: "center",
+        body: "This is a program and role-playing game (RPG) where you can earn cool " \
+              "prizes for building cool things." },
+      { target: ".quests__task--first", title: "That's one done", place: "left",
+        body: "You've completed your first quest! Finish a quest, and you earn coins " \
+              "(our currency!)." },
+      { target: ".quests", title: "Your quests", place: "left",
+        body: "Earn coins to spend on cool IRL prizes by completing more!" },
+      { target: ".sidebar", title: "Getting around", place: "right",
+        body: "Your projects, inventory and the leaderboard live here. Some unlock once " \
+              "you've shipped something." },
+      { target: ".noticeboard", title: "What everyone's up to", place: "left",
+        body: "See what everyone else is building here." },
+      { target: ".account", title: "Your profile", place: "left",
+        body: "This is public by default! Send the link to anyone you want to show your work to." },
+      { target: ".menu-bar", title: "Settings and updates", place: "left",
+        body: "News, help and your settings are in these three buttons." },
+      { target: ".next-step", title: "Ever unsure what to do?", place: "bottom",
+        body: "Check here! It'll always tell you what's next for you." }
+    ].freeze
+
+    # For somebody who reached /home without making anything: held, so the
+    # only way on is to press the quest.
+    FIRST_QUEST_STEP = {
+      target: ".quests__task--lit", title: "Your first quest", place: "left", hold: true,
+      body: "Complete your first quest by starting your first project."
+    }.freeze
+
+    # The first leg, on the new submission form.
+    FORM_STEPS = [
+      { target: ".the-work", title: "Name it", place: "bottom",
+        require: [ "#project_title", "#project_description" ],
+        hint: "Create your first project.",
+        body: "A name and a short description is enough to start - it doesn't need to be final!" },
+      { target: ".proof-of-work", title: "What is Hackatime?", place: "left",
+        body: "Hackatime is an editor plugin that tracks how long you spend coding. Your hours " \
+              "show up here on their own." },
+      { target: ".hackatime-connect", title: "Connect Hackatime", place: "left", hold: true,
+        body: "Click here to connect your Hackatime account to Voyage." },
+      # Swaps with the step above once Hackatime connects; see
+      # `tour_controller.js#rebuild`.
+      { target: ".hackatime-list", title: "Pick your Hackatime projects", place: "left", open: true,
+        body: "Once you start coding, your projects will appear in this list!" },
+      { target: ".project-submit", title: "You're done!", place: "left", hold: true,
+        body: "Press Create to make your first project." }
+    ].freeze
+
+    # The middle leg, on the project's own page, ending on the way back home.
+    SHOW_STEPS = [
+      { target: ".project-status", title: "Your project's page", place: "bottom",
+        body: "Come back here any time to edit it. Nobody else can see it yet!" },
+      { target: ".project-ship", title: "Ship it when it's built", place: "bottom",
+        body: "Not yet! Press this once you've built it and a reviewer will take a look." },
+      { target: ".sidebar__home", title: "One more thing", place: "right", hold: true,
+        body: "Click here to go home." }
+    ].freeze
+
+    def self.home_steps(user)
+      return HOME_STEPS if user.projects.exists?
+
+      HOME_STEPS.map { |step| step[:target] == ".quests__task--first" ? FIRST_QUEST_STEP : step }
+    end
+
+    def initialize(user:, steps: nil, force: false)
+      @user = user
+      @steps = steps || self.class.home_steps(user)
+      @force = force
+    end
+
+    # `force` is the Settings panel asking for it again. It deliberately does
+    # not clear `tour_seen_at`, which would re-pin the starter quests.
+    def render? = @force || @user.tour_seen_at.nil?
+
+    private
+
+    def payload = @steps.to_json
+  end
+end

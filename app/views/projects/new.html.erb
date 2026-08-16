@@ -1,8 +1,71 @@
-<% content_for :title, "New submission" %>
+<% content_for :title, @first ? "Your first project" : "New submission" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Lay it before the court",
-      title: "New submission",
-      description: "Title, description, one screenshot, and the Hackatime projects behind it.") %>
+      eyebrow: @first ? "Your first quest" : "New submission",
+      title: @first ? "Your first project" : "New submission",
+      description: @first ? "A name and a sentence is enough to start." :
+                            "Title, description, a screenshot, and your Hackatime projects.") %>
 
-<%= render "form", project: @project, available_hackatime_projects: @available_hackatime_projects %>
+<% if @gate %>
+  <div class="gate" role="dialog" aria-modal="true" aria-labelledby="idea-gate-title">
+    <div class="card card-corners gate__panel">
+      <% if @idea == "no" %>
+        <p class="caps-label text-parchment-500">Then build this</p>
+        <h2 id="idea-gate-title" class="mt-2 font-display text-2xl text-brass-400">
+          A personal website
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-parchment-300">
+          A page about you and the things you make. It is useful to have, and you
+          can keep adding to it forever.
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-parchment-300">
+          <%= link_to "This guide", "https://tribute.athena.hackclub.com",
+                class: "text-brass-400 underline", target: "_blank", rel: "noopener" %>
+          walks you through it. We have filled the title in for you.
+        </p>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Got it, let's start",
+                href: new_project_path(idea: "no", ack: "1")) %>
+          <%= render Ui::ButtonComponent.new(:ghost, size: :lg, label: "Actually, I have an idea",
+                href: new_project_path(idea: "yes")) %>
+        </div>
+      <% else %>
+        <p class="caps-label text-parchment-500">Before you start</p>
+        <h2 id="idea-gate-title" class="mt-2 font-display text-2xl text-brass-400">
+          Do you know what you want to build?
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-parchment-300">
+          Either answer is fine. If you are stuck, we have a suggestion.
+        </p>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Yes, I know what I'm making",
+                href: new_project_path(idea: "yes")) %>
+          <%= render Ui::ButtonComponent.new(:secondary, size: :lg, label: "Not yet",
+                href: new_project_path(idea: "no")) %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if @first && @idea == "no" %>
+  <div class="mb-6">
+    <%= render Ui::PanelComponent.new(tone: :sunken) do %>
+      <p class="font-display text-lg text-brass-400">Build a personal website.</p>
+      <p class="mt-2 text-sm leading-relaxed text-parchment-300">
+        <%= link_to "This guide", "https://tribute.athena.hackclub.com",
+              class: "text-brass-400 underline", target: "_blank", rel: "noopener" %>
+        walks you through it. Change the title to whatever you like.
+      </p>
+    <% end %>
+  </div>
+<% end %>
+
+<%= render "form", project: @project, first: @first,
+      available_hackatime_projects: @available_hackatime_projects %>
+
+<% if @ready %>
+  <%= render Ui::TourComponent.new(user: current_user, steps: Ui::TourComponent::FORM_STEPS) %>
+<% end %>

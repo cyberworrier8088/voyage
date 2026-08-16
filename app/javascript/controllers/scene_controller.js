@@ -4,20 +4,20 @@ import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
 // The visual-novel stage. Types one line of dialogue at a time, advances on a
 // click anywhere on the scene, swaps the backdrop when a line asks for one,
 // offers you something to say back where the scene has answers to pick from,
-// and opens the prompt — the form, or the door out — once the talking is done.
+// and opens the prompt (the form, or the door out) once the talking is done.
 //
 // Everything below is an enhancement of a page that already works. The server
 // renders every line at once, each labelled with who said it, and the prompt
 // open underneath; the first thing `connect` does is add `scene--js`, which is
 // what hides the labels and folds the lines down to one. With this file missing
 // or broken you get the whole scene as a single read, which is slower and
-// perfectly usable — never a blank stage with a dead click target.
+// perfectly usable, and never a blank stage with a dead click target.
 export default class extends Controller {
   static targets = ["line", "lines", "speaker", "caret", "modal", "backdrop", "box", "choice", "choices"]
   // `open` skips the talking: set when you have answered this step before, so a
   // failed submit or a roll of the dice does not replay four lines you have
   // already read. `you` and `npc` are the two nameplates, for the beats this
-  // file writes itself — picking an answer puts your line and his reply in the
+  // file writes itself: picking an answer puts your line and his reply in the
   // box, and the server rendered neither.
   static values = { open: Boolean, you: String, npc: String }
 
@@ -84,8 +84,8 @@ export default class extends Controller {
     if (event?.type === "keydown") event.preventDefault()
 
     // The first click lands the line, the second moves on. Every text box in
-    // every game does this, and doing it the other way — skipping a line the
-    // reader has only seen half of — is the one thing a typing effect can do
+    // every game does this, and doing it the other way, skipping a line the
+    // reader has only seen half of, is the one thing a typing effect can do
     // that is genuinely worse than no typing effect.
     if (this.typing) return this.settle()
 
@@ -106,7 +106,7 @@ export default class extends Controller {
   }
 
   // Answering. Your line goes in the box, his reply behind it, and the part of
-  // the form the answer just filled in is filled in — you can still change it
+  // the form the answer just filled in is filled in. You can still change it
   // in the panel, which is why this is allowed to be a convenience.
   pick(event) {
     event.stopPropagation()
@@ -160,7 +160,7 @@ export default class extends Controller {
   }
 
   // Builds a beat the server never rendered and appends it, so everything
-  // downstream — the index, the nameplate, the sides — keeps working on it
+  // downstream (the index, the nameplate, the sides) keeps working on it
   // exactly as it does on the written ones.
   write({ side, speaker, text }) {
     const line = document.createElement("div")
@@ -277,7 +277,7 @@ export default class extends Controller {
   // The backdrop is the last one any beat up to here asked for, not the one
   // this beat asks for: a scene that moves to the workbench stays at the
   // workbench for the three lines said there, and jumping straight to the last
-  // line — which is what `open` does — lands in the right room.
+  // line, which is what `open` does, lands in the right room.
   repaintBackdrop() {
     if (!this.hasBackdropTarget) return
 

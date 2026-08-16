@@ -33,8 +33,8 @@ scenes:
         text: And you.
     choices:
       - say: I brought {{ thing }}.
-        field: user_calling
-        value: Artificer
+        field: user_character_class
+        value: Wizard
         reply: So you did.
       - say: Nothing to say.
 

@@ -1,25 +1,6 @@
 @import "tailwindcss";
 
-/* ===========================================================================
-   Design tokens
-   ---------------------------------------------------------------------------
-   This block is the whole visual identity. Every component reads from these
-   names and nothing else hardcodes a hex value, so a redesign is an edit to
-   this file rather than a sweep through the views.
-
-   Layout is after hackclub/rpg: a left rail of keys, a vignetted content column.
-   The palette is the supplied one: a near-black slate ground, plum timber,
-   crimson and salmon warmth, sand gilding, sage-slate for anything cool:
-
-     #000000  #1f232e  #5f737b  #a2b3b2  #431837
-     #a53551  #e18f89  #e1c0a9  #e8e3e3
-
-   Every ramp below is anchored on one of those nine. Deliberately saturated:
-   a washed-out beige look is a failure state here, not a fallback.
-   =========================================================================== */
-
 @theme {
-  /* --- Ground: black up through the palette's slate navy ----------------- */
   --color-night-950: #000000;
   --color-night-900: #14171e;
   --color-night-800: #1f232e;
@@ -28,113 +9,51 @@
   --color-night-500: #5f737b;
   --color-night-400: #7c8f93;
 
-  /* --- Brass: the primary accent. Gilding, borders, headings.
-         Sand rather than gold, so it never fights the crimson. ----------- */
   --color-brass-400: #eed6c3;
   --color-brass-500: #e1c0a9;
   --color-brass-600: #bf9a80;
   --color-brass-700: #866a55;
 
-  /* --- Timber: signage. Only `sign-plate` and the banner use these ------- */
   --color-timber-600: #5c2249;
   --color-timber-700: #431837;
   --color-timber-800: #2e1026;
   --color-timber-900: #1a0915;
 
-  /* --- Verdant: growth, success, "shipped". The one hue the source palette
-         does not carry, so it is pulled toward the sage in #a2b3b2 rather
-         than being a pure green that would sit outside the set. Green enough
-         to read as success next to a neutral pill, though. A sage that close
-         to slate made "Eligible" and "Not linked" look identical. -------- */
   --color-verdant-300: #a3d6ae;
   --color-verdant-500: #4c8f60;
   --color-verdant-700: #274c33;
 
-  /* --- Ember: danger, locks, destructive actions ------------------------- */
   --color-ember-300: #e18f89;
   --color-ember-500: #a53551;
   --color-ember-700: #601c30;
 
-  /* --- Arcane: secondary accent, links, informational -------------------- */
   --color-arcane-300: #a2b3b2;
   --color-arcane-500: #5f737b;
   --color-arcane-700: #3a474d;
 
-  /* --- Parchment: text on the dark ground -------------------------------- */
   --color-parchment-100: #e8e3e3;
   --color-parchment-300: #bcc4c4;
   --color-parchment-500: #8a9495;
 
-  /* --- Vellum: the map and the letter laid on it ------------------------
-     Warm on purpose, and the only warm light tones in the kit. Parchment-*
-     above is the cool grey the dark pages read text in; this is actual paper,
-     seen in daylight, and the two are not interchangeable. */
   --color-vellum-100: #efe3ca;
   --color-vellum-300: #d9c6a2;
   --color-vellum-500: #c8b189;
   --color-ink-900: #2a1d14;
 
-  /* --- Type -------------------------------------------------------------
-     There is no sans-serif anywhere in this design. `--font-sans` is
-     overridden to the serif stack on purpose: Tailwind ships a sans default,
-     and leaving it in place means one stray `font-sans` utility could
-     reintroduce one. Display, body and mono are the only three voices.
-
-     GreenGoth is display-only, because blackletter is unreadable at body sizes, and
-     the file is not committed (see app/assets/fonts/README.md), so the
-     fallback stack has to look intentional on its own.
-
-     `--font-hand` is a fourth voice, deliberately scoped: it is for text that
-     is meant to read as written by a character in the world, not by the site.
-     Anything else should still be display, serif or mono. */
   --font-display: "GreenGoth", "Cinzel Decorative", "Cinzel", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-serif: "Domine", "Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   --font-sans: "Domine", "Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   --font-hand: "Caveat", "Segoe Script", "Bradley Hand", "Brush Script MT", cursive;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
-  /* Preflight sets `html { font-family: var(--default-font-family, <a system
-     sans>) }`. Naming it here is what removes that last sans-serif. */
   --default-font-family: "Domine", "Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
 
-  /* --- Depth ------------------------------------------------------------ */
   --shadow-glow: 0 0 0 1px rgb(225 192 169 / 0.16), 0 18px 45px -22px rgb(0 0 0 / 0.9);
   --shadow-lift: 0 22px 55px -28px rgb(0 0 0 / 0.95);
 
   --radius-panel: 0.5rem;
 
-  /* The one tracking value the design actually has an opinion about: the
-     small-caps label sat above a value, a column, a field. Uppercase serif
-     closes up badly, so every one of those labels was opening it by hand —
-     and drifting, 0.12em here and 0.16em there, for no reason anyone chose.
-     Named once so `.caps-label` and the two in-world speaker names in the
-     scene both spell the same number. */
   --tracking-caps: 0.14em;
 }
-
-/* ===========================================================================
-   Fonts
-   `font-display: swap` plus a real fallback stack means a missing GreenGoth
-   file degrades to a serif rather than to invisible text.
-   =========================================================================== */
-
-/* ===========================================================================
-   The faces
-   ---------------------------------------------------------------------------
-   All three are served from this origin. They used to come through an
-   `@import url("https://fonts.googleapis.com/...")` at the top of this file,
-   which was wrong twice over: it broke the "no external asset hosts" rule this
-   project states in both README and PRODUCT, and an `@import` is the slowest
-   possible way to ask for a font — the browser cannot even discover the URL
-   until it has fetched and parsed this stylesheet, so the request is a second
-   round trip stacked behind a render-blocking one.
-
-   Domine and Caveat are both OFL, which is what makes self-hosting legal as
-   well as sensible. Both are variable across 400-700, so one file covers every
-   weight the design uses rather than four static cuts. Split latin / latin-ext
-   the way Google's own CSS splits them and gated by `unicode-range`, so the
-   26 KB of accented glyphs is only fetched by a page that actually shows one —
-   which in practice means a display name with an accent in it.
-   =========================================================================== */
 
 @font-face {
   font-family: "Domine";
@@ -158,9 +77,6 @@
                  U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* The one hand on the site. It exists for the letter pinned to the map and
-   nothing else, which is why it is not preloaded: that letter is a screen
-   below the fold on the only page that has it. */
 @font-face {
   font-family: "Caveat";
   src: url("caveat-latin.woff2") format("woff2");
@@ -183,9 +99,6 @@
                  U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Not committed — see app/assets/fonts/README.md. The stack falls back to a
-   serif when it is absent, so this rule pointing at nothing is a supported
-   state rather than a broken one. */
 @font-face {
   font-family: "GreenGoth";
   src: url("greengoth.woff2") format("woff2"),
@@ -194,10 +107,6 @@
   font-style: normal;
   font-display: swap;
 }
-
-/* ===========================================================================
-   Base
-   =========================================================================== */
 
 @layer base {
   html {
@@ -208,31 +117,11 @@
     background-color: var(--color-night-950);
     color: var(--color-parchment-100);
     font-family: var(--font-serif);
-    /* Two soft light sources, crimson low-left and slate high-right, so the
-       page reads as lit rather than as a flat dark rectangle. The ground is
-       true black, so these are the only thing keeping it from looking dead. */
     background-image:
       radial-gradient(ellipse 80% 55% at 12% 105%, rgb(165 53 81 / 0.30), transparent 64%),
       radial-gradient(ellipse 70% 50% at 88% -10%, rgb(95 115 123 / 0.26), transparent 64%);
     background-attachment: fixed;
     min-height: 100dvh;
-  }
-
-  /* The lane the rail runs in. Reserved on <body> rather than on the content
-     column, so that a full-bleed page — the front gate, the overworld, the
-     onboarding stage — cannot forget to leave room and end up with its heading
-     underneath the keys. The rail itself is `fixed` and does not occupy this;
-     it just never has to fight anything for it.
-
-     Conditional on the rail actually being there, because on the front gate
-     and mid-onboarding it is not: there is nowhere to go from either. An
-     unconditional gutter would be an empty 5rem strip down the side of the one
-     page in the app that is meant to run edge to edge. `:has` is load-bearing
-     rather than a flourish, and it is safe to lean on — `allow_browser
-     versions: :modern` in ApplicationController already refuses every browser
-     that lacks it. */
-  body:has(.rail) {
-    padding-left: var(--rail-lane);
   }
 
   h1, h2, h3 {
@@ -250,28 +139,17 @@
     outline-offset: 2px;
   }
 
-  /* Turbo's default is a hard blue, the only off-palette pixel in the app,
-     and it shows on every navigation. */
   .turbo-progress-bar {
     background-color: var(--color-brass-500);
   }
 }
 
-/* ===========================================================================
-   Utilities
-   Named, reusable surface treatments. Components compose these instead of
-   restating long gradient/border strings.
-   =========================================================================== */
-
-/* A slot cut into a panel, for lists of things, and anything that should read
-   as recessed rather than raised. Square-edged like the rest of the kit. */
 @utility surface-sunken {
   background-color: color-mix(in oklab, var(--color-night-950) 70%, transparent);
   border: 2px solid color-mix(in oklab, var(--color-night-400) 40%, transparent);
   box-shadow: inset 2px 2px 0 0 rgb(0 0 0 / 0.5);
 }
 
-/* A hairline rule that fades out at both ends, like an inked divider. */
 @utility rule-fade {
   height: 1px;
   background: linear-gradient(
@@ -282,96 +160,31 @@
   );
 }
 
-/* Gilded display text for the wordmark and page titles. */
-@utility text-gilded {
-  background-image: linear-gradient(
-    180deg,
-    var(--color-brass-400) 0%,
-    var(--color-brass-500) 55%,
-    var(--color-brass-700) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* rpg's signature: an inner shadow that darkens the edges of a surface, so
-   lit things sit in a pool of light rather than on a flat field. */
-/* Sized for a full content column: heavy at the edges, clear in the middle.
-   An inset shadow paints above the background and below the content, so this
-   never dims the text. */
 @utility vignette {
   box-shadow: inset 0 0 160px 8px rgb(0 0 0 / 0.55);
 }
 
-/* A timber plate, as used for the banner headings. */
-@utility sign-plate {
+@utility sign-card {
   background-color: var(--color-timber-700);
   border: 2px solid var(--color-timber-900);
   box-shadow: inset 0 0 10px 3px rgb(0 0 0 / 0.35);
 }
 
-/* Everything below is in the components layer on purpose. Tailwind orders
-   its layers theme < base < components < utilities, and an *unlayered* rule
-   beats all of them, so leaving `.plate { position: relative }` outside a
-   layer silently defeated every `absolute` utility put on a plate. Inside
-   `components`, utilities win, which is the whole contract the views rely
-   on. */
 @layer components {
-  /* ===========================================================================
-     The hearth: the front gate's fire.
-     ---------------------------------------------------------------------------
-     Four stacked layers under one centrepiece: a breathing glow, the ASCII
-     flames, a scrim that punches a dark hole in the middle so the wordmark and
-     its one button stay the only thing worth looking at, and the sparks the
-     pointer throws off.
-
-     The flames carry no colour of their own. The gradient below is clipped to
-     the glyphs, so a character is coloured by how high up the flame it sits,
-     which is why `hearth_controller.js` only ever writes plain text.
-     =========================================================================== */
-
   .hearth {
     position: relative;
     isolation: isolate;
     overflow: hidden;
     display: grid;
-    /* Centred down the page, hard against the left edge across it. The block
-       is the only thing on this screen, so it does not need the middle to be
-       read; put it where the eye starts and let the painting have the rest. */
     place-items: center start;
-    /* Taller than the screen by exactly the overhang, and padded by the same
-       amount so the wordmark still centres in the first viewport. The extra
-       height hangs *below* the fold, which is the whole point: the front gate
-       stays dark to its bottom edge and the fire carries on down over the top of
-       the map. Slide the map up above the fold instead and its bright vellum
-       ends up behind the flame's densest row, which reads as a solid block.
-       `z-index` is what puts the fire over the map: the marchlands comes later
-       in the document and would otherwise paint on top of it. */
     --overhang: 16vh;
     min-height: calc(100dvh + var(--overhang));
     padding-bottom: var(--overhang);
     z-index: 1;
 
-    /* Every opaque layer in here has to stop being opaque across exactly this
-       band, or the seam onto the map shows as a hard edge somewhere. It is one
-       ramp, declared once, and inherited by the layers that use it. (The glow
-       cannot: it hangs below the section, so its own box is the wrong ruler and
-       it measures the same two lines in absolute vh instead.) */
     --hearth-fade: linear-gradient(to bottom, #000 calc(100% - var(--overhang)), transparent);
   }
 
-  /* The painting the fire burns against, in place of the flat black this page
-     used to be. Held down hard, and not out of timidity: the artwork is pale
-     pink and the flame's own gradient runs to near-white at its base, so at
-     anything close to full brightness the two cancel out and the fire simply
-     is not there. Desaturating before dimming is deliberate too, because dimming a
-     saturated pink on its own turns it muddy brown.
-
-     Both layers are spent across the overhang along with the fire. They are
-     opaque, and the map is directly underneath them, so left alone they cover its
-     top edge and the seam that took four attempts to get right is a hard line
-     again. */
   .hearth__scene,
   .hearth__dim {
     position: absolute;
@@ -386,39 +199,12 @@
   }
 
   .hearth__scene img {
-    /* Plain `cover`: the whole painting, scaled to fill and cropped only by what
-       the viewport's aspect cannot fit. Worth knowing that this leaves the
-       artwork's own "hack club Voyage" wordmark and NYX cartouche in frame,
-       across the middle, where they land behind the logo. Cropping past them
-       means scaling the image up and anchoring it to its bottom edge instead.
-       A light hand: enough to pull the pink back off full saturation and seat
-       the art in the palette, not enough to read as a dimmed photograph. What
-       the fire needs is darkness *underneath it*, which is the dimmer's ramp
-       and the scrim below, not an even wash over the whole painting. */
     width: 100%;
     height: 100%;
     object-fit: cover;
     filter: saturate(0.72) brightness(0.86);
   }
 
-  /* The darkest colour in the kit, ramped in from nothing.
-     It used to be a flat 60% wash across the whole section, which is a blunt
-     instrument: the fire only needs something to burn against down where the
-     flames actually are, and holding the entire painting down to buy that
-     throws away the top two-thirds of the artwork for no gain.
-     So it starts fully transparent, stays that way across the sky, and only
-     comes on around the height the tallest tongues reach. By the base it is
-     doing the work the flat wash used to. The scrim carries it the rest of the
-     way down.
-
-     Stops in `vh`, not percentages, for the same reason the glow's are: this
-     box is the section, which is 116vh, so a percentage here is measured
-     against a bottom edge that is 16vh below the fold and most of the ramp
-     lands on screen nobody is looking at. `vh` reads against the fold instead,
-     which is where the fire is. They are placed against the controller's
-     `reach` (0.55, so the flame's colour is spent by about 45vh). Move that
-     and this wants moving with it. Past 100vh it holds, and the shared
-     `--hearth-fade` mask is what ends it over the map. */
   .hearth__dim {
     background-image: linear-gradient(
       to bottom,
@@ -430,44 +216,21 @@
     );
   }
 
-  /* The wordmark. Capped in rem rather than set to a viewport width so it does
-     not grow to absurd sizes on a wide monitor, and capped again against the
-     viewport so it always keeps a gutter on a phone. Its own dark brush strokes
-     are what seat it on the painting, which is why nothing here darkens the page
-     behind it. */
   .hearth__wordmark {
-    /* Capped against the panel it sits in rather than against the viewport:
-       the panel already keeps the gutter, so `100%` is the phone case and the
-       rem cap is the wide-monitor one. Shared with the rules below it, which
-       have to end exactly where the artwork does. */
     width: var(--hearth-mark-width);
     height: auto;
-    /* The artwork already has soft edges, so it needs a shadow to sit on the
-       painting rather than float above it. `drop-shadow` and not `box-shadow`:
-       the logo is transparent outside the brush strokes, and box-shadow would
-       trace the rectangle instead of the mark. */
     filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.55));
   }
 
-  /* The block the whole page is built around: wordmark, rule, one control.
-     Sized so the copy keeps a comfortable measure instead of running the width
-     of a monitor, and gutter-padded on a scale that opens up as there is room
-     for it to. */
   .hearth__panel {
     position: relative;
     z-index: 10;
     width: min(44rem, 100%);
     padding-inline: clamp(1.5rem, 6vw, 5rem);
     text-align: left;
-    /* One number for the wordmark and the rules that close it off. */
     --hearth-mark-width: min(42rem, 100%);
   }
 
-  /* The double rule under the wordmark. Not `rule-fade`: that one is for rules
-     that divide a panel, where the ends have nothing to land on and are better
-     off dissolving. This one is ruled *under* something, so it runs the
-     artwork's own width and holds its weight all the way to both ends. Fading
-     tips read as a smudge under the middle of the mark rather than as a line. */
   .hearth__rules {
     width: var(--hearth-mark-width);
     margin-top: 1rem;
@@ -480,10 +243,6 @@
     background-color: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
   }
 
-  /* The motto. Wide-tracked and small rather than large: the wordmark is the
-     only voice on this screen that gets to be loud, and three words in title
-     size would argue with it. Shadowed because it sits on a pale stretch of
-     the painting, where brass on its own has nothing to hold it up. */
   .hearth__motto {
     margin-top: 0.9rem;
     font-family: var(--font-display);
@@ -494,17 +253,10 @@
     text-shadow: 0 2px 10px rgb(0 0 0 / 0.75);
   }
 
-  /* The email that rides the sign-in handshake. It grows to fill whatever the
-     button leaves and then, on a narrow screen, wraps onto its own line and
-     takes the full width, which is why the basis is small and the min-width
-     is what actually holds it open. */
   .hearth__email {
     flex: 1 1 12rem;
     min-width: 12rem;
     border: 2px solid rgb(124 143 147 / 0.6);
-    /* Nearly opaque, unlike the sunken inputs on the panelled pages: this one
-       is over a painting and a moving fire, and a translucent box would have
-       flame flickering behind the text being typed into it. */
     background-color: rgb(0 0 0 / 0.72);
     padding: 0.7rem 0.85rem;
     font-size: 0.95rem;
@@ -517,11 +269,8 @@
 
   .hearth__email:focus {
     border-color: var(--color-brass-500);
-    outline: none;
   }
 
-  /* Both text layers share one character grid, so their metrics must match
-     exactly: the controller measures a cell once and drives both from it. */
   .hearth__flames,
   .hearth__sparks {
     position: absolute;
@@ -530,10 +279,8 @@
     overflow: hidden;
     white-space: pre;
     user-select: none;
-    /* The section owns the pointer; these are painted on top of it. */
     pointer-events: none;
     font-family: var(--font-mono);
-    /* Small on purpose: more cells means finer tongues rather than a skyline. */
     font-size: clamp(8px, 0.8vw, 12px);
     line-height: 1.05;
     letter-spacing: 0.04em;
@@ -541,11 +288,6 @@
 
   .hearth__flames {
     z-index: 0;
-    /* Stops are placed against the controller's `reach`. The flame climbs a
-       little over half the way up, so the ramp has to be spent by then or the
-       top of the fire renders as dark maroon noise. Every stop below is
-       `reach` × its own fraction, so raising or lowering the flame is a
-       proportional edit to all six rather than a fresh guess at each. */
     background-image: linear-gradient(
       to top,
       var(--color-parchment-100) 0%,
@@ -558,56 +300,29 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    /* Full strength down to the fold, then spent across the overhang. The base
-       of the flame is its densest row, so left alone it would lie across the map
-       as a solid slab and stop dead in a straight line. Thinned out like this it
-       reads as fire burning down into the marchlands. */
     -webkit-mask-image: var(--hearth-fade);
     mask-image: var(--hearth-fade);
   }
 
-  /* Sparks sit above every other layer in here, so one still reads once it has
-     drifted up out of the fire. They carry their own colour rather than borrowing
-     the flame gradient, which runs out halfway up, so a spark using it would vanish
-     the moment it cleared the flames. */
   .hearth__sparks {
     z-index: 2;
     color: var(--color-brass-400);
     text-shadow: 0 0 9px rgb(225 143 137 / 0.8);
   }
 
-  /* The heat haze the flames sit in. Without this the fire reads as flat text. */
   .hearth__glow {
     position: absolute;
     inset-inline: -10%;
-    /* Anchored in vh, not percentages, so the numbers read against the two lines
-       that matter: the fold at 100vh and the section's own bottom edge at
-       116vh. Both lobes are brightest at their bottom, which hangs below the
-       section, so `overflow: hidden` cuts them off mid-strength and draws a warm
-       band across the top of the map. The mask is what ends the glow instead:
-       full strength down to the fold, spent by the time the section is. */
     top: 52vh;
     bottom: -21vh;
     z-index: 0;
-    /* Two lobes: a tight sand-hot bloom sitting on the base of the fire, and a
-       wide crimson wash above it. One alone reads as a coloured rectangle. */
     background:
       radial-gradient(ellipse 42% 34% at 50% 104%, rgb(225 192 169 / 0.36), transparent 68%),
       radial-gradient(ellipse at 50% 100%, rgb(225 143 137 / 0.34), rgb(165 53 81 / 0.26) 40%, transparent 72%);
     -webkit-mask-image: linear-gradient(to bottom, #000 48vh, transparent 64vh);
     mask-image: linear-gradient(to bottom, #000 48vh, transparent 64vh);
     filter: blur(26px);
-    /* Opacity only, and that is a performance decision rather than a taste one.
-       This element is viewport-wide, it runs forever, and it is blurred: under
-       a `transform` the browser has to re-run that 26px blur every frame,
-       because the surface it is blurring keeps changing size. Opacity does not
-       touch the blurred surface at all — it is composited, so the blur
-       rasterises once and the fire breathes for free. The `scaleY(1.07)` that
-       used to ride along was the expensive half and the half nobody could see
-       under 26px of blur. */
     animation: hearth-breathe 5.5s ease-in-out infinite;
-    /* Promoted on purpose: this is the one element in the app that animates
-       continuously, so it is the one place the hint is not speculative. */
     will-change: opacity;
   }
 
@@ -616,34 +331,17 @@
     50%      { opacity: 1; }
   }
 
-  /* The dark bed the fire lies on, and the only reason the ASCII reads against a
-     painting at all.
-
-     It is an underlay in both senses: it paints *below* the flames (it comes
-     first in the document, and everything in here shares z-index 0, so document
-     order is the stack), and it is shaped to the fire rather than to the middle
-     of the screen. The earlier version was a dark ellipse centred at 45%, sitting over
-     the flames and directly behind the wordmark, so it dimmed the one part of
-     the painting worth looking at and did nothing at all for the fire.
-
-     Masked with the rest: at full strength it is nearly black at its bottom edge,
-     which is 16vh below the fold and on top of the map. */
   .hearth__scrim {
     position: absolute;
     inset: 0;
     z-index: 0;
     background:
-      /* The bed. Strongest along the bottom edge where the flame is densest, and
-         spent a little above the height the tallest tongues reach. Carry it
-         higher and it reads as a dark band with a horizon. */
       linear-gradient(to top,
         rgb(0 0 0 / 0.72) 0%,
         rgb(0 0 0 / 0.6) 20%,
         rgb(0 0 0 / 0.34) 46%,
         rgb(0 0 0 / 0.12) 66%,
         transparent 78%),
-      /* Deepest under the middle of the fire, so the corners of the painting keep
-         some life in them instead of the whole base going flat black. */
       radial-gradient(ellipse 62% 44% at 50% 100%, rgb(0 0 0 / 0.36), transparent 72%);
     -webkit-mask-image: var(--hearth-fade);
     mask-image: var(--hearth-fade);
@@ -653,67 +351,32 @@
     .hearth__glow { animation: none; }
   }
 
-  /* ===========================================================================
-     Gamified chrome
-     ---------------------------------------------------------------------------
-     After Last Meadow: everything is a cut-out piece of kit rather than a web
-     card. Boxes have their corners chamfered off, titles sit on a plaque with a
-     sloped end, and buttons are physical things that move when you press them.
-     Last Meadow is ink on white and its plaque is the darkest thing on screen;
-     we are the inverse, so ours is the brightest: a brass plate.
-
-     The chamfer is a clip-path, which means a normal CSS `border` would be cut
-     through and leave the diagonals bare. So a plate paints its edge as its own
-     background and lays the fill on a pseudo-element inset by the edge width,
-     with `clip-path: inherit` so the fill takes the same shape. Everything
-     between the two is the border.
-     =========================================================================== */
-
   :root {
     --notch-sm: 5px;
     --notch-md: 11px;
 
-    /* --- Motion -----------------------------------------------------------
-       Three durations and one curve, and nothing in the app is allowed a
-       fourth. A kit where every component picked its own timing reads as
-       several kits: the press answers in 100ms here and 150ms there, and the
-       whole thing stops feeling like one machine.
+    --halo-map:
+      0 1px 2px rgb(0 0 0 / 0.9),
+      0 -1px 2px rgb(0 0 0 / 0.9),
+      1px 0 2px rgb(0 0 0 / 0.9),
+      -1px 0 2px rgb(0 0 0 / 0.9);
 
-       They are named for what the motion *means*, not for how long it takes,
-       so choosing one is a question about the interaction rather than a guess
-       at a number. `tap` is the app answering a press and has to feel
-       instant. `swap` is one state becoming another. `travel` is something
-       crossing distance, and is the only one slow enough to watch.
-
-       The curve leaves fast and lands soft, which is what makes a key feel
-       like it has weight rather than like it is fading. */
     --ease-key: cubic-bezier(0.2, 0, 0, 1);
     --dur-tap: 100ms;
     --dur-swap: 160ms;
     --dur-travel: 260ms;
-    /* The gap between one item in a set arriving and the next. Small on
-       purpose: a menu that deals itself out is a game, and a menu that takes
-       a second and a half to do it is a loading screen. */
-    --dur-stagger: 45ms;
   }
 
-  .plate {
+  .card {
     --notch: var(--notch-md);
-    --plate-edge: color-mix(in oklab, var(--color-brass-500) 42%, transparent);
-    --plate-fill: color-mix(in oklab, var(--color-night-900) 92%, transparent);
-    /* Named, because `key-lift` below raises it: how far a plate sits off the
-       page is what makes picking it up read as picking it up. */
-    --plate-drop: 0 12px 16px rgb(0 0 0 / 0.55);
+    --card-edge: color-mix(in oklab, var(--color-brass-500) 42%, transparent);
+    --card-fill: color-mix(in oklab, var(--color-night-900) 92%, transparent);
+    --card-drop: 0 12px 16px rgb(0 0 0 / 0.55);
 
     position: relative;
-    /* The fill and the rivets ride on z-index: -1, which has to stay inside the
-       plate rather than sinking behind whatever is under it. */
     isolation: isolate;
-    background-color: var(--plate-edge);
-    /* A box-shadow would be clipped away with the corners, so depth has to come
-       from a filter, which follows the chamfered silhouette instead of the
-       rectangle, and is the only reason the cut corners read as cut. */
-    filter: drop-shadow(var(--plate-drop));
+    background-color: var(--card-edge);
+    filter: drop-shadow(var(--card-drop));
     clip-path: polygon(
       0 var(--notch),
       var(--notch) 0,
@@ -726,37 +389,33 @@
     );
   }
 
-  .plate::before {
+  .card::before {
     content: "";
     position: absolute;
     inset: 2px;
     z-index: -1;
-    background-color: var(--plate-fill);
-    /* Percentages resolve against this box, not the parent's, so inheriting the
-       polygon gives the same chamfer one step smaller. */
+    background-color: var(--card-fill);
     clip-path: inherit;
   }
 
-  .plate-sunken {
+  .card-sunken {
     --notch: var(--notch-sm);
-    --plate-edge: color-mix(in oklab, var(--color-night-400) 45%, transparent);
-    --plate-fill: color-mix(in oklab, var(--color-night-950) 75%, transparent);
+    --card-edge: color-mix(in oklab, var(--color-night-400) 45%, transparent);
+    --card-fill: color-mix(in oklab, var(--color-night-950) 75%, transparent);
     filter: none;
   }
 
-  .plate-warning {
-    --plate-edge: color-mix(in oklab, var(--color-ember-500) 65%, transparent);
-    --plate-fill: color-mix(in oklab, var(--color-ember-700) 22%, var(--color-night-900));
+  .card-warning {
+    --card-edge: color-mix(in oklab, var(--color-ember-500) 65%, transparent);
+    --card-fill: color-mix(in oklab, var(--color-ember-700) 22%, var(--color-night-900));
   }
 
-  .plate-success {
-    --plate-edge: color-mix(in oklab, var(--color-verdant-500) 60%, transparent);
-    --plate-fill: color-mix(in oklab, var(--color-verdant-700) 22%, var(--color-night-900));
+  .card-success {
+    --card-edge: color-mix(in oklab, var(--color-verdant-500) 60%, transparent);
+    --card-fill: color-mix(in oklab, var(--color-verdant-700) 22%, var(--color-night-900));
   }
 
-  /* Four corner studs, as though the plate were pinned down. Decorative only,
-     and cheap: one pseudo-element with the same 1px image drawn four times. */
-  .rivets::after {
+  .card-corners::after {
     content: "";
     position: absolute;
     inset: 7px;
@@ -773,15 +432,10 @@
     background-position: 0 0, 100% 0, 0 100%, 100% 100%;
   }
 
-  /* The strip along the bottom of a card, where Last Meadow keeps its counts. */
-  .plate-strip {
+  .card-strip {
     border-top: 2px solid color-mix(in oklab, var(--color-brass-500) 32%, transparent);
     background-color: rgb(0 0 0 / 0.45);
   }
-
-  /* --- Plaques ------------------------------------------------------------
-     A title is a nameplate with one squared end and one sloped, so it reads as
-     a physical label rather than as a line of text. */
 
   .banner,
   .banner-quiet {
@@ -807,7 +461,6 @@
     color: var(--color-night-950);
   }
 
-  /* Quieter, for panel headings. A page can only have one loudest thing on it. */
   .banner-quiet {
     background-color: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
     color: var(--color-brass-400);
@@ -822,16 +475,6 @@
     background-color: var(--color-night-950);
   }
 
-  /* --- Small caps ---------------------------------------------------------
-     The label above a value: a field's name, a column head, a stat's caption,
-     a term in a definition list. Sixteen of them across the app, each written
-     out as the same four utilities and each free to drift, which they had.
-
-     Colour is deliberately *not* in here. It is the one part that genuinely
-     varies by ground — muted on a panel, lighter on a scene, ember when the
-     rail is telling you the app is in development — so it stays a
-     utility on the element and this class stays the type style. */
-
   .caps-label {
     font-size: 0.75rem;
     font-weight: 600;
@@ -839,23 +482,14 @@
     text-transform: uppercase;
   }
 
-  /* --- Keys ---------------------------------------------------------------
-     Buttons are objects. A hard offset shadow gives them height, an inner rule
-     gives them the drawn-twice look Last Meadow's boxes have, and pressing one
-     drops it onto the page instead of fading its colour. */
-
-  .btn-key {
+  .btn {
     position: relative;
     border-radius: 0;
-    /* The offset shadow is the key's height and belongs to every button; the
-       second slot is left open so a variant can hang a glow off it without
-       losing the height. `:hover` here outranks Tailwind's `hover:shadow-*`, so
-       a variant that set the whole property instead would silently do nothing. */
     box-shadow: 3px 3px 0 0 var(--color-night-950), var(--key-glow, 0 0 #0000);
     transition: transform var(--dur-tap) var(--ease-key), box-shadow var(--dur-tap) var(--ease-key);
   }
 
-  .btn-key::after {
+  .btn::after {
     content: "";
     position: absolute;
     inset: 3px;
@@ -864,20 +498,11 @@
     opacity: 0.3;
   }
 
-  /* Reach, not size. The glyph key draws at 40px and the small key at about 28,
-     and both are under the 44px a thumb actually needs — but growing them would
-     make the corner chrome heavy and the inline buttons shouty, which is the
-     opposite of what those two sizes are for. So the drawn key stays exactly
-     where it is and an invisible box reaches out to meet the finger.
+  .tap-target {
+    position: relative;
+  }
 
-     `::before` because `::after` is already the inner rule above. Centred and
-     `min-`sized rather than `inset: -2px`, so it can never end up *smaller*
-     than the key it belongs to at some size added later. The glyph keys sit on
-     a `gap-2`: two neighbours each claim 2px of those 8, so they meet in the
-     middle and no key ever steals a click meant for the one beside it.
-
-     WCAG 2.5.5 Target Size Enhanced (AAA); 2.5.8 (AA) was already met. */
-  .key-reach::before {
+  .tap-target::before {
     content: "";
     position: absolute;
     top: 50%;
@@ -889,52 +514,28 @@
     transform: translate(-50%, -50%);
   }
 
-  .btn-key:hover:not(:disabled) {
+  .btn:hover:not(:disabled) {
     transform: translate(-1px, -1px);
     box-shadow: 4px 4px 0 0 var(--color-night-950), var(--key-glow-hover, var(--key-glow, 0 0 #0000));
   }
 
-  /* Travel equal to the shadow, so the key lands exactly where the shadow was. */
-  .btn-key:active:not(:disabled) {
+  .btn:active:not(:disabled) {
     transform: translate(3px, 3px);
     box-shadow: 0 0 0 0 var(--color-night-950), var(--key-glow, 0 0 #0000);
   }
 
-  .btn-key:disabled {
+  .btn:disabled {
     box-shadow: none;
   }
 
-  /* Chips and inputs go square to match. A rounded pill next to a chamfered
-     plate is the one thing that makes the whole set look accidental. */
   .chip {
     border-radius: 0;
     border-width: 2px;
     box-shadow: 2px 2px 0 0 rgb(0 0 0 / 0.5);
   }
 
-  /* --- Picking a thing up -------------------------------------------------
-     `btn-key` above is for a button, which is pressed and released in place.
-     This is for everything else you can point at and choose: a card in a
-     grid, a row in a table, a key in the rail. The object lifts off the
-     page while it is the one under consideration and drops back when it is
-     taken, which is the same contract a button has and the reason the two
-     read as the same kit.
-
-     `:focus-visible` sits alongside `:hover` in every rule here, and that is
-     the whole point of the class existing. A card that only lifts under a
-     pointer tells a keyboard the app has nothing selected — the outline says
-     where focus is, and the lift says the thing under it is live. Wired
-     separately in two components they would have drifted; wired here they
-     cannot.
-
-     `key-flat` is the same clock and the same both-inputs-answer contract with
-     the travel left out, for a row in a dense scrolling list where two pixels
-     of movement is not weight but jitter: the row you are reading twitches
-     every time the cursor crosses it. The caller brings the `hover:` and
-     `focus-within:` colours; what the class owns is that both are spelled and
-     that they land on the kit's clock. */
-  .key-lift,
-  .key-flat {
+  .lift,
+  .no-lift {
     transition:
       transform var(--dur-tap) var(--ease-key),
       filter var(--dur-tap) var(--ease-key),
@@ -943,161 +544,267 @@
       color var(--dur-swap) var(--ease-key);
   }
 
-  .key-lift:hover,
-  .key-lift:focus-visible,
-  /* For a row whose clickable part is a link inside it: the row is what
-     lifts, so it has to answer to focus landing anywhere within. */
-  .key-lift:focus-within {
-    /* Up and very slightly left, the way a card tilts toward you when it is
-       lifted rather than simply rising. */
+  .lift:hover,
+  .lift:focus-visible,
+  .lift:focus-within {
     transform: translate(-1px, -2px);
-    --plate-drop: 0 18px 22px rgb(0 0 0 / 0.62);
-    --plate-edge: var(--color-brass-500);
+    --card-drop: 0 18px 22px rgb(0 0 0 / 0.62);
+    --card-edge: var(--color-brass-500);
   }
 
-  /* Taken. Lands past where it started, so the click has a bottom to it. */
-  .key-lift:active {
+  .lift:active {
     transform: translate(0, 1px);
-    --plate-drop: 0 6px 10px rgb(0 0 0 / 0.5);
+    --card-drop: 0 6px 10px rgb(0 0 0 / 0.5);
   }
 
-  /* Focus on a plate, which cannot use the outline everything else uses.
-     `clip-path` clips an element's *entire* rendering, outline included, so
-     the chamfer that makes a card look like a card was quietly eating the one
-     mark that says where the keyboard is. It is not dimmed or thinned — it is
-     not painted at all, and there is no way to tell from a screenshot of a
-     page nobody has tabbed through.
-
-     So the ring goes inside the clip instead of around it: the plate's own
-     edge, brightened and widened from two pixels to four by pushing the fill
-     inward. Same silhouette, unmistakably lit, and impossible to clip away
-     because it *is* the plate. */
-  .plate.key-lift:focus-visible {
-    --plate-edge: var(--color-brass-400);
+  .card.lift:focus-visible {
+    --card-edge: var(--color-brass-400);
     outline: none;
   }
 
-  .plate.key-lift:focus-visible::before {
+  .card.lift:focus-visible::before {
     inset: 4px;
   }
 
-
-  /* --- Arriving -----------------------------------------------------------
-     A game screen deals itself out. Nothing here is a page transition — the
-     curtain further down owns those — this is the contents of a screen
-     admitting they were not already there.
-
-     `backwards` fill is what makes a delayed item start hidden rather than
-     flashing at full opacity and then dropping back to nothing to wait its
-     turn. */
-  .reveal {
-    animation: reveal-in var(--dur-travel) var(--ease-key) backwards;
-    animation-delay: calc(var(--reveal-index, 0) * var(--dur-stagger));
-  }
-
-  /* A set of siblings, dealt in order, without any of them having to be told
-     their own index. Capped at eight: past that the last card is waiting the
-     better part of a second for no gain, and a grid of forty submissions
-     would take a full minute to finish arriving. Everything after the eighth
-     comes in with it. */
-  .reveal-set > * {
-    animation: reveal-in var(--dur-travel) var(--ease-key) backwards;
-    animation-delay: calc(8 * var(--dur-stagger));
-  }
-
-  .reveal-set > *:nth-child(1) { animation-delay: 0ms; }
-  .reveal-set > *:nth-child(2) { animation-delay: calc(1 * var(--dur-stagger)); }
-  .reveal-set > *:nth-child(3) { animation-delay: calc(2 * var(--dur-stagger)); }
-  .reveal-set > *:nth-child(4) { animation-delay: calc(3 * var(--dur-stagger)); }
-  .reveal-set > *:nth-child(5) { animation-delay: calc(4 * var(--dur-stagger)); }
-  .reveal-set > *:nth-child(6) { animation-delay: calc(5 * var(--dur-stagger)); }
-  .reveal-set > *:nth-child(7) { animation-delay: calc(6 * var(--dur-stagger)); }
-  .reveal-set > *:nth-child(8) { animation-delay: calc(7 * var(--dur-stagger)); }
-
-  @keyframes reveal-in {
-    from { opacity: 0; transform: translateY(9px); }
-    to   { opacity: 1; transform: none; }
-  }
-
-  /* A number that is going to change under its own steam. Tabular figures, so
-     a counter running up does not shuffle the digits either side of it about
-     while it climbs, and the label under it never moves. */
   .tally {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Motion is the enhancement; the state it signals is not. Everything that
-     comes back off is a transform or an entrance — hover and focus still
-     recolour, the outline still lands, and a set still arrives, all at once
-     and already in place. */
-  @media (prefers-reduced-motion: reduce) {
-    .btn-key { transition: none; }
-    .btn-key:hover:not(:disabled) { transform: none; }
-
-    .key-lift,
-    .key-flat { transition: none; }
-
-    .key-lift:hover,
-    .key-lift:focus-visible,
-    .key-lift:focus-within,
-    .key-lift:active { transform: none; }
-
-    .reveal,
-    .reveal-set > * { animation: none; }
+  .hitstop {
+    animation: hitstop var(--dur-tap) step-end;
   }
 
-  /* --- The rail -----------------------------------------------------------
-     One column of glyph keys floating down the left edge of every page. Where
-     you can go, and nothing else: what the app has to say about itself is in
-     the corner (see `.menu-bar` below) and who you are is on the floor (see
-     `.account`). Three pieces, three corners, one job each.
+  @keyframes hitstop {
+    from { transform: scale(0.985); }
+    to   { transform: none; }
+  }
 
-     The rail replaced the signpost, which was an 18rem sidebar of timber
-     plates — a real column in the layout, which meant that below `lg` it had
-     to turn into an off-canvas drawer behind a ☰, with a scrim, a controller,
-     and one breakpoint spelled once here and again in JavaScript.
+  .shake {
+    animation: shake calc(var(--dur-swap) * 2) var(--ease-key);
+  }
 
-     Nothing here has a breakpoint that changes the *shape* of anything. The
-     rail is the same object at 320px as at 2560px; only the type gets smaller.
-     That is what being 5rem wide buys — a column that narrow never needed to
-     get out of the way, so there is nothing to fold, open, seal or restore.
+  .shake--hard {
+    animation-name: shake-hard;
+  }
 
-     Above the toast stack, so an open panel covers a notification rather than
-     being half-hidden behind one. */
+  @keyframes shake {
+    0%   { transform: none; }
+    20%  { transform: translate3d(-3px, 1px, 0) rotate(-0.3deg); }
+    45%  { transform: translate3d(2px, -1px, 0) rotate(0.25deg); }
+    70%  { transform: translate3d(-1px, 0, 0) rotate(-0.1deg); }
+    100% { transform: none; }
+  }
 
-  /* The lane the body reserves for it, and the numbers that follow from it.
-     Declared once here because three different rules have to agree: the rail's
-     own width, how far it floats off the edge, and the gutter under every
-     page. The lane is derived rather than typed, so retuning either of the
-     first two cannot leave the page's gutter behind. */
+  @keyframes shake-hard {
+    0%   { transform: none; }
+    15%  { transform: translate3d(-6px, 2px, 0) rotate(-0.6deg); }
+    35%  { transform: translate3d(5px, -2px, 0) rotate(0.5deg); }
+    55%  { transform: translate3d(-4px, 1px, 0) rotate(-0.35deg); }
+    75%  { transform: translate3d(2px, -1px, 0) rotate(0.2deg); }
+    100% { transform: none; }
+  }
+
+  .spark-field {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .shard {
+    position: fixed;
+    width: 7px;
+    height: 7px;
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
+    background: var(--shard-tone);
+    animation: shard-fly 620ms var(--ease-key) forwards;
+    will-change: transform, opacity;
+  }
+
+  .shard--brass { --shard-tone: var(--color-brass-500); }
+  .shard--verdant { --shard-tone: var(--color-verdant-500); }
+
+  @keyframes shard-fly {
+    from {
+      opacity: 1;
+      transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform:
+        translate3d(calc(-50% + var(--shard-x)), calc(-50% + var(--shard-y)), 0)
+        rotate(var(--shard-spin))
+        scale(0.4);
+    }
+  }
+
+  .meter {
+    --meter-fill: 0;
+    --meter-tone: var(--color-verdant-500);
+    --meter-step: 10%;
+
+    position: relative;
+    overflow: hidden;
+    height: 0.75rem;
+    background-color: color-mix(in oklab, var(--color-night-950) 80%, transparent);
+    border: 2px solid color-mix(in oklab, var(--color-night-400) 45%, transparent);
+    clip-path: polygon(
+      0 var(--notch-sm),
+      var(--notch-sm) 0,
+      calc(100% - var(--notch-sm)) 0,
+      100% var(--notch-sm),
+      100% calc(100% - var(--notch-sm)),
+      calc(100% - var(--notch-sm)) 100%,
+      var(--notch-sm) 100%,
+      0 calc(100% - var(--notch-sm))
+    );
+  }
+
+  .meter__fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background-color: var(--meter-tone);
+    transform: scaleX(var(--meter-fill));
+    transform-origin: left center;
+  }
+
+  .meter::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(var(--meter-step) - 2px),
+      rgb(0 0 0 / 0.55) calc(var(--meter-step) - 2px),
+      rgb(0 0 0 / 0.55) var(--meter-step)
+    );
+  }
+
+  .meter--brass { --meter-tone: var(--color-brass-500); }
+  .meter--verdant { --meter-tone: var(--color-verdant-500); }
+  .meter--arcane { --meter-tone: var(--color-arcane-500); }
+  .meter--ember { --meter-tone: var(--color-ember-500); }
+
+  .slot {
+    --slot-edge: color-mix(in oklab, var(--color-night-400) 50%, transparent);
+    --slot-fill: color-mix(in oklab, var(--color-night-900) 88%, transparent);
+    --slot-glow: transparent;
+    --slot-ink: var(--color-parchment-300);
+    --notch: var(--notch-sm);
+
+    position: relative;
+    isolation: isolate;
+    background-color: var(--slot-edge);
+    filter: drop-shadow(0 0 10px var(--slot-glow));
+    clip-path: polygon(
+      0 var(--notch),
+      var(--notch) 0,
+      calc(100% - var(--notch)) 0,
+      100% var(--notch),
+      100% calc(100% - var(--notch)),
+      calc(100% - var(--notch)) 100%,
+      var(--notch) 100%,
+      0 calc(100% - var(--notch))
+    );
+  }
+
+  .slot::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    background-color: var(--slot-fill);
+    clip-path: inherit;
+  }
+
+  .slot--common {
+    --slot-edge: color-mix(in oklab, var(--color-brass-500) 45%, transparent);
+    --slot-ink: var(--color-brass-400);
+  }
+
+  .slot--rare {
+    --slot-edge: var(--color-arcane-500);
+    --slot-fill: color-mix(in oklab, var(--color-arcane-700) 30%, var(--color-night-900));
+    --slot-glow: color-mix(in oklab, var(--color-arcane-500) 40%, transparent);
+    --slot-ink: var(--color-arcane-300);
+    --notch: var(--notch-md);
+  }
+
+  .slot--legendary {
+    --slot-edge: var(--color-brass-400);
+    --slot-fill: color-mix(in oklab, var(--color-brass-700) 34%, var(--color-night-950));
+    --slot-glow: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
+    --slot-ink: var(--color-brass-400);
+    --notch: var(--notch-md);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-brass-400) 45%, transparent);
+  }
+
+  .slot--locked {
+    --slot-edge: color-mix(in oklab, var(--color-ember-500) 45%, transparent);
+    --slot-fill: color-mix(in oklab, var(--color-night-950) 92%, transparent);
+    --slot-ink: color-mix(in oklab, var(--color-ember-300) 70%, transparent);
+  }
+
+  .slot--locked::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.22;
+    clip-path: inherit;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 6px,
+      var(--color-ember-500) 6px 7px
+    );
+  }
+
+  .slot__glyph { color: var(--slot-ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .btn:hover:not(:disabled) { transform: none; }
+
+    .lift,
+    .no-lift { transition: none; }
+
+    .lift:hover,
+    .lift:focus-visible,
+    .lift:focus-within,
+    .lift:active { transform: none; }
+
+    .hitstop,
+    .shake,
+    .shard { animation: none; }
+
+    .shard { opacity: 0; }
+  }
+
   :root {
-    --rail-key: 3.75rem;
-    --rail-name: 0.4rem;
-    --rail-float: 0.6rem;
-    --rail-lane: calc(var(--rail-key) + var(--rail-float) * 2);
+    --sidebar-key: 3.75rem;
+    --sidebar-name: 0.4rem;
+    --sidebar-float: 0.6rem;
+    --sidebar-lane: calc(var(--sidebar-key) + var(--sidebar-float) * 2);
   }
 
   @media (width >= 40rem) {
     :root {
-      --rail-key: 5rem;
-      --rail-name: 0.5rem;
-      --rail-float: 1rem;
+      --sidebar-key: 5rem;
+      --sidebar-name: 0.5rem;
+      --sidebar-float: 1rem;
     }
   }
 
-  /* Full height and fixed, but it takes no clicks. The strip is a lane the
-     body has already emptied for it, and on the front gate the parts of the
-     screen with nothing in them throw sparks off the fire — a 100dvh element
-     laid down the side would swallow them. Only the keys take the pointer.
-
-     `display: contents` on the wrapper above this, and no transform anywhere
-     between here and <body>, is what keeps everything under it `fixed` rather
-     than silently becoming absolute against this element. */
-  .rail-root {
+  .sidebar-root {
     display: contents;
   }
 
-  .rail {
+  .sidebar {
     position: fixed;
     inset-block: 0;
     left: 0;
@@ -1107,38 +814,32 @@
     pointer-events: none;
   }
 
-  /* Its own scroll, and only when it needs one: an admin on a short laptop has
-     eight keys in this column, and navigation you cannot reach is navigation on
-     the wrong screen.
+  @media (width < 74rem) {
+    body:has(.sidebar) .page-column {
+      padding-left: var(--sidebar-lane);
+    }
+  }
 
-     The padding is what holds the keys off the edge of the screen rather than
-     against it — the rail is meant to read as hovering over the page, not
-     bolted to its frame — and it is the same number on both sides, so the
-     float is symmetrical and `--rail-lane` is just the key plus twice it. */
-  .rail__stack {
+  .sidebar__stack {
     pointer-events: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.35rem;
     max-height: 100dvh;
-    padding: var(--rail-float);
+    padding: var(--sidebar-float);
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
   }
 
-  .rail__group {
+  .sidebar__group {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
   }
 
-  /* Between the wordmark and the destinations under it. The wordmark is the
-     app's name and the way home in one key, not a sixth place to go, and
-     without the line the column reads as one undifferentiated run of glyphs
-     with the odd one out at the top. */
-  .rail__rule {
+  .sidebar__rule {
     width: 60%;
     height: 1px;
     margin: 0.25rem 0;
@@ -1146,67 +847,92 @@
       color-mix(in oklab, var(--color-brass-600) 55%, transparent), transparent);
   }
 
-  .rail__key {
-    /* The small chamfer: the medium one is cut for a card, and on something
-       this size it eats the corners rather than notching them. */
+  .sidebar__link {
     --notch: var(--notch-sm);
 
     position: relative;
     display: grid;
     place-items: center;
     gap: 0.2rem;
-    /* Sized off the longest caption the rail can hold — "Leaderboard" and
-       "Submissions", both eleven characters — and checked at that width rather
-       than estimated. A plate is chamfered with `clip-path`, which clips
-       everything the element paints, so a caption that overruns its key is not
-       a caption hanging over the edge: it is a caption with its end cut off. */
-    width: var(--rail-key);
+    width: var(--sidebar-key);
     padding: 0.55rem 0.25rem 0.5rem;
     text-align: center;
     color: var(--color-brass-400);
   }
 
-  /* Where you already are, lit rather than in shadow — the same distinction
-     the signpost's plates drew, carried over so nobody has to learn a second
-     way of reading "this one". */
-  .rail__key--here {
-    --plate-fill: color-mix(in oklab, var(--color-brass-500) 22%, var(--color-night-900));
-    --plate-edge: var(--color-brass-500);
+  .sidebar__link--here {
+    --card-fill: color-mix(in oklab, var(--color-brass-500) 22%, var(--color-night-900));
+    --card-edge: var(--color-brass-500);
   }
 
-  .rail__glyph {
+  .sidebar__glyph {
     font-size: 1.35rem;
     line-height: 1;
   }
 
-  /* Real text inside the key, always on — not a tooltip, and not a label that
-     slides out beside it. A caption that only appears under a pointer is
-     information a touch screen never gets, and it is also the key's accessible
-     name, so what a screen reader announces is the string everybody else is
-     reading. It shrinks on a phone rather than disappearing. */
-  .rail__name {
-    font-size: var(--rail-name);
+  .sidebar__link--art {
+    padding: 0.3rem 0.25rem 0.45rem;
+  }
+
+  .sidebar__link--art .sidebar__name {
+    text-shadow: var(--halo-map);
+  }
+
+  .sidebar__art {
+    width: calc(var(--sidebar-key) * 1.25);
+    height: calc(var(--sidebar-key) * 1.25);
+    object-fit: contain;
+    filter: brightness(0.82) saturate(0.92) drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
+    transition: filter var(--dur-tap) var(--ease-key);
+  }
+
+  .sidebar__link--art:hover .sidebar__art,
+  .sidebar__link--art:focus-visible .sidebar__art {
+    filter: brightness(1) saturate(1) drop-shadow(0 3px 5px rgb(0 0 0 / 0.6));
+  }
+
+  .sidebar__link--art.sidebar__link--here .sidebar__art {
+    filter: brightness(1.06) saturate(1.05)
+      drop-shadow(0 0 7px color-mix(in oklab, var(--color-brass-400) 60%, transparent))
+      drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
+  }
+
+  .sidebar__link--art.sidebar__link--here .sidebar__name {
+    color: var(--color-brass-400);
+  }
+
+  .sidebar__name {
+    font-size: var(--sidebar-name);
     line-height: 1.2;
     letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--color-parchment-300);
   }
 
+  .sidebar__link--locked {
+    opacity: 0.55;
+    cursor: default;
+  }
 
-  /* --- The corner ---------------------------------------------------------
-     Patch notes, how it works, settings. Three glyph keys top right, and the
-     panels they open hanging under them.
+  .sidebar__link--locked:hover {
+    transform: none;
+  }
 
-     Not in the rail, because none of them is a place to go — the rail answers
-     "where can I go", these are the app talking about itself, and a column
-     that mixes the two is a column you have to read rather than scan. Top
-     right is where they were before the rail existed and where they are again:
-     the far corner from the way in, out of the reading path, reachable from
-     every page.
+  .sidebar__link--locked .sidebar__glyph {
+    color: var(--color-night-400);
+  }
 
-     Anchored to this bar rather than to the viewport, which is what lets the
-     panels be `absolute`: nothing between here and <body> carries a transform,
-     so this fixed element is their containing block. */
+  .sidebar__lock {
+    display: block;
+    max-width: 100%;
+    margin-top: 0.2rem;
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--color-parchment-500);
+  }
+
   .menu-bar {
     position: fixed;
     top: 1rem;
@@ -1216,26 +942,18 @@
     gap: 0.5rem;
   }
 
-  /* How far down the page the bar reaches: its inset plus a key. Declared so
-     the things that have to duck under it can say so in terms of the bar
-     rather than in a number that stops being true the moment a key changes
-     size. On a desk this matters to nothing — the content column is centred
-     and the corner is empty margin — but a phone has no margin, and without
-     it the ! key lands on the page's own title. */
   :root {
     --corner-drop: 3.5rem;
   }
 
-  /* --- The account --------------------------------------------------------
-     Bottom right: who the session belongs to, and the way out. A pill with the
-     name in it rather than another glyph key, because the name is the point —
-     a ◈ in a corner does not answer "am I still signed in as who I think I
-     am", which is the only question this control exists for. */
   .account {
     position: fixed;
     bottom: 1rem;
     right: 1rem;
     z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .account__pill {
@@ -1249,15 +967,21 @@
     color: var(--color-brass-400);
   }
 
-  .account__glyph {
-    font-size: 1rem;
-    line-height: 1;
+  .account__pill--waiting {
+    opacity: 0.7;
+    cursor: default;
   }
 
-  /* Clamped, because a display name is user-supplied and the pill is the one
-     thing in the app sized by something a stranger typed. A plate is chamfered
-     with `clip-path`, which clips rather than wraps, so an unclamped name does
-     not overflow the pill — it gets its end sliced off at an angle. */
+  .account__portrait {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--color-brass-600) 60%, transparent);
+    background: var(--color-night-900);
+    object-fit: cover;
+  }
+
   .account__name {
     max-width: 9rem;
     overflow: hidden;
@@ -1268,17 +992,9 @@
     color: var(--color-parchment-100);
   }
 
-  /* --- The panels ---------------------------------------------------------
-     Under the key that opened them, right-aligned with the corner they hang
-     off. Every panel in the app is one of these, whichever corner it belongs
-     to, and they are all mutually exclusive — one controller owns the lot (see
-     menu_controller.js), so the position is the only thing that differs. */
   .menu-panel {
     position: absolute;
     z-index: 41;
-    /* Wide enough to read, never wider than the screen it is pinned to the
-       edge of. On a 360px phone the clamp is doing real work rather than
-       being a formality. */
     width: min(21rem, calc(100vw - 2rem));
     max-height: calc(100dvh - 5.5rem);
     overflow-y: auto;
@@ -1286,21 +1002,8 @@
     animation: menu-panel-in var(--dur-swap) var(--ease-key);
   }
 
-  /* Down from the bar it hangs off. */
   @keyframes menu-panel-in {
     from { opacity: 0; transform: translateY(-6px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  /* The account's panel opens upward instead: its control sits on the floor of
-     the screen, and a panel hung below it would open off the page. So it also
-     arrives from below, because a panel that rises should not slide down. */
-  .menu-panel--up {
-    animation-name: menu-panel-up;
-  }
-
-  @keyframes menu-panel-up {
-    from { opacity: 0; transform: translateY(6px); }
     to   { opacity: 1; transform: translateY(0); }
   }
 
@@ -1308,12 +1011,7 @@
     .menu-panel { animation: none; }
   }
 
-  /* The unread mark on the notice key. It is a sibling of the key rather than
-     a child of it, hung off this wrapper, for two reasons: the key's own press
-     travel would otherwise drag it around, and a plate is chamfered with
-     `clip-path`, which clips its children — a dot at -4px inside one is a dot
-     nobody ever sees. */
-  .key-slot {
+  .sidebar__slot {
     position: relative;
     display: flex;
   }
@@ -1334,18 +1032,6 @@
     50%      { opacity: 0.35; }
   }
 
-  /* --- Notifications ------------------------------------------------------
-     Flash messages in the top-right corner. Fixed, because a flash is an
-     interruption and not part of the document. Rendered inline it shoved the
-     page down and moved whatever the reader was already looking at.
-
-     Below the three glyph keys rather than beside them: this is their corner
-     first, and a toast landing on top of the settings key would cover the
-     control while telling you what it did. The width stops at the rail's lane
-     for the same reason on the other side — on a phone a toast is most of the
-     screen wide, and `100vw - 2rem` would put its left edge under the keys.
-     The stack passes the pointer through so the empty width beside a short
-     toast is not a dead strip laid over the page; each toast takes it back. */
   .toast-stack {
     position: fixed;
     top: 4.25rem;
@@ -1354,7 +1040,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    width: min(24rem, calc(100vw - var(--rail-lane) - 2rem));
+    width: min(24rem, calc(100vw - var(--sidebar-lane) - 2rem));
     pointer-events: none;
   }
 
@@ -1368,21 +1054,10 @@
     pointer-events: auto;
     position: relative;
     isolation: isolate;
-    /* Opaque, unlike the inline banner this replaces. A translucent tint read
-       fine over a padded column; over the map or the fire the page shows
-       straight through it.
-
-       The tone's colour cannot go here: it arrives as a `bg-*` utility, and
-       utilities outrank this layer, so it would replace the opaque base rather
-       than sit on it. So the tone hands over a `--toast-tint` instead and the
-       pseudo-element below lays it over the top. */
     background-color: var(--color-night-800);
     box-shadow: 3px 3px 0 0 var(--color-night-950);
-    animation: toast-in var(--dur-swap) var(--ease-key);
   }
 
-  /* Negative z-index paints above the element's own background but below its
-     text, which is exactly the sandwich wanted: night, then tint, then words. */
   .toast::before {
     content: "";
     position: absolute;
@@ -1392,11 +1067,6 @@
     opacity: 0.22;
   }
 
-  @keyframes toast-in {
-    from { opacity: 0; transform: translateX(12px); }
-    to   { opacity: 1; transform: none; }
-  }
-
   .toast__dismiss {
     flex: none;
     margin-top: -0.125rem;
@@ -1404,8 +1074,6 @@
     font-size: 0.875rem;
     line-height: 1.25rem;
     cursor: pointer;
-    /* Inherits the tone's colour, dimmed, so a dismiss never competes with the
-       message it sits beside. */
     opacity: 0.6;
     transition: opacity var(--dur-swap) var(--ease-key);
   }
@@ -1414,40 +1082,17 @@
     opacity: 1;
   }
 
-  /* =========================================================================
-     The overview: the same map, as a home screen
-     -------------------------------------------------------------------------
-     What you land on once you are signed in: the map, and a greeting in the
-     top corner. It used to own a rail of keys down its right-hand edge and the
-     dialog they opened; both are the layout's now, so the things you carry are
-     reachable from every page rather than only from here.
-
-     The map itself borrows `.marchlands__map` outright rather than restating
-     it — same picture, same sepia, one place to change it.
-     ========================================================================= */
-
   .overview {
     position: relative;
     isolation: isolate;
-    /* Nothing leaves this box sideways: the map is wider than any screen it
-       lands on and `.overview__map` crops it here. */
     overflow: hidden;
     display: grid;
     align-content: start;
-    /* A screen, at every width. If the map is what this screen is, it gets a
-       screen — a 400px strip of it with dead black underneath was the worst of
-       both. */
     min-height: 100dvh;
     padding: clamp(1rem, 3vw, 2.5rem);
   }
 
-  /* Two jobs, where the one under the front gate has one: seat the map on a
-     black page, and put enough dark in the top corner that the greeting is
-     readable over whatever the map happens to have underneath it. */
   .overview__scrim {
-    /* The dark the greeting is read against, kept as its own layer because it
-       is the one part of the scrim whose shape has to change with the screen.
-       Wide, it is a wash in the corner the greeting sits in. */
     --overview-wash: radial-gradient(ellipse 62% 58% at 6% 10%, rgb(20 9 21 / 0.94), transparent 72%);
 
     position: absolute;
@@ -1455,20 +1100,17 @@
     z-index: 1;
     background:
       var(--overview-wash),
-      /* There used to be a band of dark down the right edge here, ground for
-         the three keys this page kept on that side. They are in the rail now,
-         which runs outside this box entirely — the body reserves its lane — so
-         the band was shading a strip of map with nothing on it. */
       radial-gradient(ellipse 78% 78% at 50% 50%, transparent 44%, rgb(20 9 21 / 0.7) 100%),
       linear-gradient(to bottom, transparent 68%, rgb(0 0 0 / 0.6));
 
-    /* Narrow, that corner is a small ellipse in a tall box and the map's
-       bright middle comes up underneath the copy. Same job, done as a band
-       across the top instead. */
     @media (width < 64rem) {
       --overview-wash: linear-gradient(to bottom,
         rgb(20 9 21 / 0.95) 0%, rgb(20 9 21 / 0.74) 30%, transparent 56%);
     }
+  }
+
+  .map-legible {
+    text-shadow: var(--halo-map);
   }
 
   .overview__hail {
@@ -1477,19 +1119,233 @@
     max-width: min(24rem, 100%);
   }
 
-  /* The map runs edge to edge, so the greeting starts at the top of the screen
-     — and on a phone that is the same top the three keys are pinned to. Wide,
-     the greeting is a 24rem column on the left and the keys are in the far
-     corner, so they never meet. */
+  body:has(.sidebar) .overview__hail {
+    margin-left: var(--sidebar-lane);
+  }
+
   @media (width < 40rem) {
     .overview__hail {
       margin-top: var(--corner-drop);
     }
   }
 
-  /* =========================================================================
-     The marchlands: the map screen below the front gate
-     ========================================================================= */
+  .overview {
+    grid-template-columns: 1fr;
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  @media (width >= 64rem) {
+    .overview {
+      height: 100dvh;
+      grid-template-columns: minmax(0, 24rem) 1fr minmax(0, 22rem);
+      grid-template-rows: minmax(0, 1fr);
+      align-content: stretch;
+    }
+
+    .overview__boards {
+      grid-column: 3;
+      grid-row: 1;
+      min-height: 0;
+      overflow: clip;
+    }
+
+    .quests,
+    .noticeboard {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .quests { flex: 0 1 auto; }
+    .noticeboard { flex: 1 1 auto; }
+
+    .quests__list,
+    .noticeboard__list {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
+  .overview__boards {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: var(--corner-drop);
+    margin-bottom: var(--corner-drop);
+  }
+
+  .quests {
+    padding: 1rem 1.125rem 1.125rem;
+  }
+
+  .quests__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .quests__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .quests__task {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .quests__task--done {
+    --card-edge: color-mix(in oklab, var(--color-verdant-500) 55%, transparent);
+  }
+
+  .quests__task--lit {
+    --card-edge: color-mix(in oklab, var(--color-brass-500) 65%, transparent);
+  }
+
+  .quests__task--lit:hover {
+    --card-edge: var(--color-brass-400);
+  }
+
+  .quests__glyph {
+    flex: none;
+    width: 1.5rem;
+    font-size: 1.125rem;
+    line-height: 1.4;
+    color: var(--color-brass-500);
+    text-align: center;
+  }
+
+  .quests__task--done .quests__glyph {
+    color: var(--color-verdant-300);
+  }
+
+  .quests__body {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .quests__name {
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    color: var(--color-parchment-100);
+  }
+
+  .quests__line {
+    margin-top: 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-parchment-500);
+  }
+
+  .quests__meter {
+    margin-top: 0.5rem;
+  }
+
+  .quests__foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.375rem;
+    font-size: 0.6875rem;
+    color: var(--color-parchment-500);
+  }
+
+  .end-date {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--color-parchment-300);
+  }
+
+  .end-date__glyph {
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--color-brass-600);
+  }
+
+  .end-date__readout {
+    font-size: 0.875rem;
+    color: var(--color-parchment-100);
+  }
+
+  .end-date__date {
+    font-size: 0.6875rem;
+    color: var(--color-parchment-500);
+  }
+
+  .end-date--near .end-date__glyph {
+    color: var(--color-brass-400);
+  }
+
+  .end-date--close .end-date__glyph,
+  .end-date--close .end-date__readout {
+    color: var(--color-ember-300);
+  }
+
+  .next-step {
+    padding-top: 0.875rem;
+    border-top: 1px solid color-mix(in oklab, var(--color-brass-500) 26%, transparent);
+  }
+
+  .next-step__body {
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--color-parchment-300);
+  }
+
+  .next-step__action {
+    margin-top: 0.875rem;
+  }
+
+  .noticeboard {
+    padding: 1rem 1.125rem 1.125rem;
+  }
+
+  .noticeboard__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .noticeboard__entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-parchment-500);
+  }
+
+  .noticeboard__who {
+    color: var(--color-parchment-100);
+  }
+
+  .noticeboard__what {
+    color: var(--color-parchment-300);
+  }
+
+  .noticeboard__when {
+    margin-left: auto;
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  .noticeboard__empty {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--color-parchment-500);
+  }
 
   .marchlands {
     position: relative;
@@ -1498,20 +1354,11 @@
     display: grid;
     place-items: center;
     min-height: 100dvh;
-    /* Slid up under the hearth's overhang so its top edge lands exactly on the
-       fold, and padded back by the same amount so the letter still centres in
-       its own screen. */
     margin-top: -16vh;
     padding-top: 16vh;
     z-index: 0;
   }
 
-  /* The map is the whole background and is meant to stay legible, so nothing
-     above it is allowed to be opaque edge to edge. The letter is a patch, not
-     a cover.
-     Opaque all the way to its top edge. An earlier version faded it in over
-     the seam and the ramp read as a washed-out band across the top of the
-     map: the fire hanging over it does that job better and without the haze. */
   .marchlands__map,
   .overview__map {
     position: absolute;
@@ -1520,18 +1367,9 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    /* The file asks for sepia itself (`data-filter` on its root) but hangs the
-       filter off the outermost <svg>, where a browser ignores it, so as an
-       <img> it arrives in full political-atlas green and purple. Applied here
-       instead, and for the same reason the hero is desaturated before it is
-       dimmed: the page is brass on ink, and an unfiltered map is the one thing
-       on it wearing a different palette. */
     filter: sepia(0.72) saturate(0.85) brightness(0.82) contrast(1.05);
   }
 
-  /* Just enough darkness at the rim to seat the map on a black page and to
-     stop the parchment glowing against a bright sea. The top is left alone,
-     the map's own fade owns that edge. */
   .marchlands__scrim {
     position: absolute;
     inset: 0;
@@ -1541,10 +1379,6 @@
       linear-gradient(to bottom, transparent 70%, rgb(0 0 0 / 0.6));
   }
 
-  /* A torn sheet laid on the map at an angle. The tear is a clip-path with
-     deliberately uneven vertices. A straight-edged rectangle reads as a
-     browser element sitting on top of a picture, which is exactly what it
-     must not read as. */
   .parchment {
     position: relative;
     z-index: 2;
@@ -1552,8 +1386,6 @@
     padding: 3rem 2.75rem 2.5rem;
     transform: rotate(-3.5deg);
     color: var(--color-ink-900);
-    /* Off-centre where there is room for it, so the letter does not land on
-       top of the one thing on the map worth reading: the Keep itself. */
     @media (width >= 64rem) {
       transform: translateX(-18%) rotate(-3.5deg);
     }
@@ -1571,8 +1403,6 @@
     );
   }
 
-  /* The fold. One creased line down the sheet, which is what sells "this was
-     carried here" more than any amount of texture. */
   .parchment::after {
     content: "";
     position: absolute;
@@ -1589,15 +1419,6 @@
     .notice-dot { animation: none; }
   }
 
-  /* ===========================================================================
-     The ability point-buy.
-     ---------------------------------------------------------------------------
-     Two states written by points_controller.js. The count is a number in brass
-     until it means something else: ember while the pool is overspent, verdant
-     the moment it hits nothing left. Colour is the second signal — the number
-     itself is the first, and `role=status` speaks it either way.
-     =========================================================================== */
-
   [data-points-target="remaining"] {
     color: var(--color-brass-400);
   }
@@ -1610,9 +1431,6 @@
     color: var(--color-verdant-300);
   }
 
-  /* The +/- keys are the control. Leaving the browser's own spinner in as well
-     puts two different ways to change one number side by side, and the native
-     one is four pixels tall. */
   [data-points-target="input"] {
     appearance: textfield;
 
@@ -1623,37 +1441,10 @@
     }
   }
 
-  /* ===========================================================================
-     The scene: the visual-novel stage the way in is played on.
-     ---------------------------------------------------------------------------
-     A backdrop filling the viewport, the two speakers standing on it, a text
-     box across the bottom that you click to advance, and the panel the scene
-     asks its questions in.
-
-     Painting and layout are separated. The backdrop, the scrim and the sprites
-     are absolute — they are the painting, and the sprite has to be able to
-     stand in front of the text box, which is the thing that makes this read as
-     a game rather than a page with a picture at the top. Everything you read is
-     a column in normal flow: the tally, then the panel taking whatever height
-     is left, then the box. The gaps between the three are real gaps, so nothing
-     ever lands on top of anything else at any window size.
-
-     Every rule here is an enhancement of a page that is already readable. With
-     `scene_controller.js` dead there is no `.scene--js`, so the per-line
-     speaker labels stay, all the lines stay, and the prompt stays open. The
-     stage still stands; you just read the whole conversation at once.
-     =========================================================================== */
-
   .scene {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    /* Exactly the window, not merely at least it. The onboarding layout drops
-       the footer for the same reason: a stage with a page scrollbar down the
-       side of it is a screenshot of a game rather than a game. Fixing the
-       height is also what makes the column below divide honestly — left as a
-       minimum, a tall form grows the stage and pushes the text box off the
-       bottom of the screen instead of scrolling inside its own panel. */
     height: 100dvh;
     display: flex;
     flex-direction: column;
@@ -1668,14 +1459,9 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    /* Backdrops are placeholders and will be replaced by art that has no idea
-       what aspect ratio it will be shown at. Cropping the edges is always
-       better than letterboxing them. */
     object-position: center;
   }
 
-  /* Dark at the bottom, where the words are, and dark at the top, where the
-     tally is. The middle is left alone so the backdrop is still a picture. */
   .scene__scrim {
     position: absolute;
     z-index: 0;
@@ -1688,12 +1474,6 @@
         rgb(0 0 0 / 0.85) 100%);
   }
 
-  /* The three in the column are ordered here rather than in the template. The
-     template keeps the reading order the conversation actually has — he talks,
-     then you answer — while the stage wants the panel above the words he said,
-     between the tally and the box. The only thing that reads the DOM order is a
-     screen reader, and for one of those the line before the form is the right
-     way round. */
   .scene__hud {
     order: 1;
     position: relative;
@@ -1706,13 +1486,6 @@
   .scene__sprite {
     position: absolute;
     bottom: 0;
-    /* Standing in a room, not floating in one: everything but the speaker sits
-       back into the dark, and the change is slow enough to read as a light
-       coming up rather than a class being toggled.
-       `transform` as well as light, because two portraits that differ only in
-       brightness read as one picture with a dimmer on it — the lean is what
-       makes the switch land as somebody taking their turn. Both properties are
-       the compositor's, so a change of speaker costs no layout. */
     transform: translateY(0) scale(1);
     transition:
       opacity var(--dur-travel) var(--ease-key),
@@ -1720,10 +1493,6 @@
       transform var(--dur-travel) var(--ease-key);
   }
 
-  /* Both speakers are the same object: a framed square bust standing clear of
-     the text box, his on the left and yours on the right. One rule for the
-     geometry, because the two of them being drawn to the same size is the whole
-     point. Off until there is room for them — the panel lands there otherwise. */
   .scene__sprite--npc,
   .scene__sprite--you {
     display: none;
@@ -1734,8 +1503,6 @@
     object-fit: cover;
   }
 
-  /* Aldren, on the near side. Brass where you are arcane: the frames say which
-     half of the conversation you are looking at before the nameplate does. */
   .scene__sprite--npc {
     z-index: 3;
     left: clamp(1rem, 6vw, 6rem);
@@ -1759,31 +1526,22 @@
     order: 3;
     position: relative;
     z-index: 2;
-    /* Last in the column and pushed to the floor, so a scene with nothing to
-       fill in still puts its words where every other scene puts them. */
     margin-top: auto;
     --notch: var(--notch-md);
-    --plate-edge: color-mix(in oklab, var(--color-brass-500) 52%, transparent);
-    --plate-fill: rgb(6 8 12 / 0.93);
+    --card-edge: color-mix(in oklab, var(--color-brass-500) 52%, transparent);
+    --card-fill: rgb(6 8 12 / 0.93);
     padding: 1rem 1.25rem 1.75rem;
   }
 
-  /* Where the room gets wide enough for two faces in it. Both at once, or the
-     scene spends a breakpoint with one speaker present and the other implied.
-     No left padding on the box any more: they stand above it now rather than
-     in front of it, so the words start at the edge like any other line. */
   @media (width >= 48rem) {
     .scene__sprite--npc,
     .scene__sprite--you { display: block; }
   }
 
   .scene[data-side="you"] .scene__box {
-    --plate-edge: color-mix(in oklab, var(--color-arcane-300) 42%, transparent);
+    --card-edge: color-mix(in oklab, var(--color-arcane-300) 42%, transparent);
   }
 
-  /* The nameplate. Hidden until the controller is alive, because it says who is
-     talking *now*, and without JavaScript everybody is talking at once — the
-     per-line labels are the honest answer then. */
   .scene__plate {
     display: none;
     margin-bottom: 0.6rem;
@@ -1810,10 +1568,6 @@
     color: var(--color-arcane-300);
   }
 
-  /* Held open at roughly the height of the longest beat, so the box does not
-     jump a centimetre taller every time a line runs to two rows. Scaled to the
-     window, because on a short one every reserved pixel down here is a pixel
-     the panel above does not get. */
   .scene--js .scene__lines {
     min-height: clamp(3rem, 9dvh, 5.5rem);
   }
@@ -1847,9 +1601,6 @@
     text-wrap: pretty;
   }
 
-  /* The blinking ▶ that every text box in the genre puts in the corner while it
-     waits on you. `steps(2)` so it snaps rather than fades — a smooth pulse
-     reads as a loading spinner. */
   .scene__caret {
     position: absolute;
     right: 1.25rem;
@@ -1864,14 +1615,6 @@
     to { opacity: 1; }
   }
 
-  /* The panel the scene asks its questions in. It is not laid over the scene:
-     it takes the room between the tally and the text box and centres itself in
-     it, so the line that asked the question stays readable underneath while you
-     answer it, and neither of its neighbours is ever covered.
-
-     `min-height: 0` because a flex child will not shrink below its content by
-     default, and without it a long form pushes the text box off the bottom of
-     the window instead of scrolling inside the panel. */
   .scene__modal {
     order: 2;
     position: relative;
@@ -1881,8 +1624,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    /* Clicks on the empty air beside the panel are clicks on the scene. Only
-       the panel itself takes the pointer. */
     pointer-events: none;
   }
 
@@ -1890,29 +1631,14 @@
     pointer-events: auto;
     width: min(42rem, 100%);
     max-height: 100%;
-    /* A tall form on a short laptop scrolls inside its own panel; the stage
-       behind it never moves. */
     overflow-y: auto;
     overscroll-behavior: contain;
-    /* The chamfer cuts the corners off, so the padding has to keep the content
-       out of the cut as well as off the edge. */
     padding: clamp(1.5rem, 3.5vw, 2.5rem);
-    --plate-fill: rgb(6 8 12 / 0.96);
+    --card-fill: rgb(6 8 12 / 0.96);
   }
 
-  /* What you can say back, standing in the same slot the panel uses and on
-     your side of the room. Down the right rather than centred, because the
-     answers are yours and the stage already says which side that is.
-
-     Hidden outright without the controller: picking a line is flavour, the
-     form in the panel is the answer that counts, and a menu whose buttons do
-     nothing is worse than no menu. */
   .scene__choices {
     order: 2;
-    /* Stacked, like every other child of the stage. Left static it would lay
-       out in the right place and then paint *under* the scrim, which is
-       `position: absolute` — positioned boxes paint above unpositioned ones
-       whatever the source order says. */
     position: relative;
     z-index: 4;
     flex: 1 1 auto;
@@ -1958,18 +1684,12 @@
       color var(--dur-swap) var(--ease-key);
   }
 
-  /* The pointer that a text box's answer list has always had. On the element
-     rather than in the markup, because it is punctuation for a state, not
-     something anybody should have to read out. */
   .choice::before {
     content: "▸";
     margin-right: 0.6rem;
     color: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
   }
 
-  /* `:focus` and not only `:focus-visible`: the arrow keys move focus around
-     this menu and focus is the cursor, so it has to show whether the browser
-     thinks the move was keyboard-ish or not. */
   .choice:hover,
   .choice:focus {
     border-color: var(--color-brass-500);
@@ -1982,15 +1702,12 @@
     color: var(--color-brass-400);
   }
 
-  /* Clicking anywhere is the control, so the whole stage says so. */
   .scene--js .scene__box {
     cursor: pointer;
   }
 
-  /* The caret is gone while a line arrives, so the plate's rim warms instead —
-     the one hint that the next click lands the line rather than moving past it. */
   .scene[data-typing] .scene__box {
-    --plate-edge: color-mix(in oklab, var(--color-brass-500) 82%, transparent);
+    --card-edge: color-mix(in oklab, var(--color-brass-500) 82%, transparent);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -2004,21 +1721,11 @@
   }
 }
 
-/* =============================================================================
-   The curtain: the wipe between pages, and the loading screen behind it.
-
-   Driven by one class on `<html>`, because `<body>` is what Turbo replaces on a
-   visit and the animation has to survive that — see curtain_controller.js.
-   Nothing here is visible until that class lands, so a browser with the
-   controller dead sees none of it.
-   ============================================================================= */
 @layer components {
   .curtain {
     position: fixed;
     z-index: 100;
     inset: 0;
-    /* Inert by default, in every sense: no clicks, nothing to read, and the
-       loading card already faded out so it has somewhere to fade in from. */
     pointer-events: none;
     visibility: hidden;
     transition: visibility 0s linear 320ms;
@@ -2036,9 +1743,6 @@
     right: 0;
     height: 51%;
     background-color: var(--color-night-900);
-    /* Slower out than in: the wipe closing is the app answering a click and
-       should feel immediate, and the wipe opening is the new page arriving and
-       should feel like a reveal. */
     transition: transform 300ms cubic-bezier(0.33, 0, 0.2, 1);
     will-change: transform;
   }
@@ -2058,8 +1762,6 @@
     transition-duration: 200ms;
   }
 
-  /* The loading screen proper: only on screen once the wait has run long enough
-     for the controller to add `--slow`. */
   .curtain__card {
     position: absolute;
     inset: 0;
@@ -2090,9 +1792,6 @@
     color: var(--color-parchment-300);
   }
 
-  /* An indeterminate bar, because the app has no idea how long the road is.
-     It sweeps rather than fills: a bar that fills to 90% and waits is a lie
-     with a progress indicator on it. */
   .curtain__bar {
     position: relative;
     overflow: hidden;
@@ -2119,8 +1818,6 @@
     to { transform: translateX(360%); }
   }
 
-  /* No motion, but not nothing: a page that takes eight seconds still owes the
-     reader a "yes, it heard you", so the card stays and the movement goes. */
   @media (prefers-reduced-motion: reduce) {
     .curtain__half,
     .curtain__card,
@@ -2132,13 +1829,96 @@
   }
 }
 
-/* rpg underlines links with a wavy rule on hover. */
-
 @utility link-wavy {
   text-decoration-line: none;
   &:hover {
     text-decoration-line: underline;
     text-decoration-style: wavy;
     text-underline-offset: 4px;
+  }
+}
+
+@layer components {
+  .outcome__step {
+    transition:
+      opacity var(--dur-travel) var(--ease-key),
+      transform var(--dur-travel) var(--ease-key);
+  }
+
+  .outcome--staged .outcome__step--waiting {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+
+  .outcome__skip {
+    display: none;
+  }
+
+  .outcome--staged .outcome__skip {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .outcome__step {
+      transition: none;
+    }
+
+    .outcome--staged .outcome__step--waiting {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer components {
+  .tour {
+    --tour-dark: rgb(0 0 0 / 0.72);
+  }
+
+  .tour__shade {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+  }
+
+  .tour--whole .tour__shade {
+    background: var(--tour-dark);
+  }
+
+  .tour--open .tour__shade {
+    pointer-events: none;
+  }
+
+  .tour__ring {
+    position: fixed;
+    z-index: 51;
+    border: 2px solid var(--color-brass-500);
+    box-shadow: 0 0 0 100vmax var(--tour-dark);
+    pointer-events: none;
+  }
+
+  .tour__card {
+    position: fixed;
+    z-index: 52;
+    width: min(20rem, calc(100vw - 2rem));
+    padding: 1rem;
+  }
+
+  .gate {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background: rgb(0 0 0 / 0.82);
+    overflow-y: auto;
+  }
+
+  .gate__panel {
+    width: min(34rem, 100%);
+    padding: 2rem;
   }
 }

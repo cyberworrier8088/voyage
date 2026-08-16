@@ -29,7 +29,7 @@ export default class extends Controller {
     // listener on a body about to be replaced is one nobody is left to call.
     document.addEventListener("turbo:visit", this.close)
     document.addEventListener("turbo:submit-start", this.close)
-    // Every way a page can arrive — a form answered with a 422 renders in place
+    // Every way a page can arrive. A form answered with a 422 renders in place
     // and never loads. Not `turbo:submit-end`, which fires on the way *into*
     // the redirect a successful submit ends with: opening there would part the
     // curtain for the one frame between the response and the visit it starts.

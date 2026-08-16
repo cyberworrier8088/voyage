@@ -1,0 +1,22 @@
+<%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_taken",
+      roll: false, recap: false, open: true } do |scene| %>
+  <% scene.with_prompt do %>
+    <h1 class="mb-3 font-display text-2xl leading-tight text-parchment-100">
+      One thing first
+    </h1>
+    <p class="mb-6 text-sm leading-relaxed text-parchment-300">
+      A quest is a promise to somebody, so Aldren needs to know who he is
+      promising. Hack Club Auth is how you sign in, and it is how the prizes
+      find you at the end. Your name and your class are already saved.
+    </p>
+
+    <%= form_with **provider_form_options("hack_club"), class: "space-y-3" do |form| %>
+      <%= form.label :login_hint, "Your email",
+            class: "caps-label block text-parchment-500" %>
+      <%= form.email_field :login_hint, required: true, autocomplete: "email",
+            placeholder: "you@example.com", class: "hearth__email" %>
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
+            label: "Take the quest") %>
+    <% end %>
+  <% end %>
+<% end %>

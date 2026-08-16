@@ -31,7 +31,17 @@ module Admin
     end
 
     def update
-      if @user.update(user_params)
+      permitted = user_params
+      # Through `rename!` rather than a plain assignment, so a forced rename
+      # keeps the old address resolving exactly like a voluntary one. A public
+      # page belonging to a minor has to be fixable without a console, and
+      # breaking every link that has already been shared is not a fix.
+      name = permitted.delete(:username)
+      renaming = name.present? && Usernames.normalize(name) != @user.username
+
+      @user.assign_attributes(permitted)
+
+      if renaming ? @user.rename!(name) : @user.save
         redirect_to admin_user_path(@user), notice: "User updated."
       else
         render :edit, status: :unprocessable_content
@@ -49,7 +59,7 @@ module Admin
     def user_params
       permitted = params.expect(user: [ :name, :email, :slack_id, :verification_status,
                                         :ysws_eligible, :role, :hackatime_start_on,
-                                        :hackatime_user_id ])
+                                        :hackatime_user_id, :username, :profile_public ])
 
       # `key?` and not just `blank?`: a PATCH that never mentions the start
       # date must leave it alone. Blanking it on every partial update would

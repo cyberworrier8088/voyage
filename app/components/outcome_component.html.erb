@@ -1,0 +1,73 @@
+<%= tag.div(**wrapper_attrs) do %>
+  <p class="sr-only" role="status"><%= summary %></p>
+
+  <div class="space-y-5">
+    <div class="outcome__step flex items-start gap-3" data-outcome-target="step">
+      <span class="<%= crest_classes %>" aria-hidden="true"><%= glyph %></span>
+      <div class="min-w-0 space-y-1">
+        <h2 class="font-display text-2xl text-parchment-100"><%= headline %></h2>
+        <p class="text-sm text-parchment-300"><%= line %></p>
+        <% if verdict_words %>
+          <blockquote class="surface-sunken mt-3 whitespace-pre-line px-4 py-3 text-sm leading-relaxed text-parchment-300">
+            <%= verdict_words %>
+          </blockquote>
+        <% end %>
+      </div>
+    </div>
+
+    <% if paid? %>
+      <div class="outcome__step flex flex-wrap items-center gap-2" data-outcome-target="step">
+        <% if coins.positive? %>
+          <%= render Ui::BadgeComponent.new(tone: :brass, icon: "◈") do %>
+            +<span class="tally"><%= coins %></span> coins
+          <% end %>
+        <% end %>
+        <span class="text-xs text-parchment-500">Kept, whatever happens next.</span>
+      </div>
+    <% end %>
+
+    <div class="outcome__step space-y-1.5" data-outcome-target="step">
+      <div class="flex items-baseline justify-between gap-3">
+        <p class="caps-label text-parchment-500">Coins</p>
+        <p class="font-display text-lg text-brass-400"><%= number_with_delimiter(coins_total) %></p>
+      </div>
+      <%= render Ui::MeterComponent.new(value: rung_progress, max: rung_span, tone: :brass,
+            label: meter_label) %>
+      <p class="text-xs text-parchment-500">
+        <% if next_rank %>
+          <%= rank %>, <%= number_with_delimiter(to_go) %> to <%= next_rank.last %>.
+        <% else %>
+          <%= rank %>, and the top of the track.
+        <% end %>
+      </p>
+    </div>
+
+    <% if reveal? %>
+      <div class="outcome__step surface-sunken space-y-2 px-4 py-3" data-outcome-target="step">
+        <% if ranked_up? %>
+          <p class="text-sm text-parchment-100">
+            <span class="text-brass-400" aria-hidden="true">✦</span>
+            You are <span class="text-brass-400"><%= rank %></span> now.
+          </p>
+        <% end %>
+        <% if badges.any? %>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm text-parchment-300"><%= "New badge".pluralize(badges.size) %>:</span>
+            <% badges.each do |badge| %>
+              <%= render Ui::BadgeComponent.new(badge.name, tone: :verdant, icon: badge.glyph,
+                    title: badge.condition) %>
+            <% end %>
+          </div>
+          <p class="text-xs text-parchment-500">
+            <%= link_to "Pin it on your shelf", inventory_path, class: "text-brass-400 link-wavy" %>.
+          </p>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="outcome__skip mt-4">
+    <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "Show it all now",
+          data: { action: "outcome#skip" }) %>
+  </div>
+<% end %>

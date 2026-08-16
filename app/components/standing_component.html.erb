@@ -1,0 +1,34 @@
+<%= tag.div(**wrapper_attrs) do %>
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="caps-label text-parchment-500">Rank</p>
+      <p class="mt-1 font-display text-3xl leading-none text-brass-400"><%= rank %></p>
+    </div>
+
+    <div class="text-right">
+      <p class="caps-label text-parchment-500">Coins</p>
+      <p class="tally mt-1 font-display text-3xl leading-none text-brass-400"><%= number_with_delimiter(coins) %></p>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <% if next_name %>
+      <div class="flex items-baseline justify-between gap-3">
+        <p class="text-sm text-parchment-500">
+          Next: <span class="text-parchment-100"><%= next_name %></span>
+        </p>
+        <p class="tally text-sm text-parchment-500">
+          <%= number_with_delimiter(to_go) %> to go
+        </p>
+      </div>
+
+      <%= render Ui::MeterComponent.new(value: rung_progress, max: rung_span, tone: :brass,
+            label: "Progress to #{next_name}", class: "mt-2") %>
+    <% else %>
+      <p class="text-sm text-parchment-500">
+        <span class="text-brass-400">Top of the track.</span>
+        There is no rank above this one.
+      </p>
+    <% end %>
+  </div>
+<% end %>

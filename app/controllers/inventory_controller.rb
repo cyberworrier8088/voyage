@@ -1,9 +1,13 @@
 # frozen_string_literal: true
 
-# What the adventurer is carrying. Nothing yet: the rail on the overview needs
-# somewhere real to point, and a key that opens onto an honest "not yet" is
-# better than one that does nothing when pressed.
+# What the adventurer is carrying: the badge grid, locked slots and all.
 class InventoryController < ApplicationController
   def show
+    # The catalogue is the grid, not the rows. Every badge that exists gets a
+    # tile whether or not it has been earned. A grid that only shows what you
+    # have is a grid that cannot tell you what is left.
+    @held = current_user.badges.index_by(&:key)
+    @entries = Badges::CATALOGUE
+    @pinned = current_user.badges.pinned
   end
 end

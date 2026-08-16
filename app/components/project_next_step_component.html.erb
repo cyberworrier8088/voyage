@@ -1,0 +1,7 @@
+<%= render Ui::PanelComponent.new(title: act[:title], **@options) do |panel| %>
+  <p class="text-sm text-parchment-300"><%= act[:body] %></p>
+
+  <% panel.with_footer do %>
+    <%= render Ui::ButtonComponent.new(act[:variant], href: act[:href], label: act[:label]) %>
+  <% end %>
+<% end %>

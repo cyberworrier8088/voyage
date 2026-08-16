@@ -4,11 +4,22 @@
 //
 // Every switch defaults to on: the point of the place is that it feels like a
 // game, so going quiet is something you ask for.
+//
+// Sound is the one exception, and it is not a close call. See DEFAULT_OFF.
 export const SETTINGS = {
   hearth: "keep:hearth",
   typing: "keep:typing",
-  transitions: "keep:transitions"
+  transitions: "keep:transitions",
+  sound: "keep:sound"
 }
+
+// A page that makes noise nobody asked for is the oldest bad manner on the web.
+// Motion a visitor did not ask for is at worst distracting and is governed by a
+// system preference they have already had the chance to set; audio has no such
+// preference, arrives in a room with other people in it, and cannot be taken
+// back once it has played. So this one starts silent and stays silent until it
+// is switched on by hand.
+const DEFAULT_OFF = new Set([ SETTINGS.sound ])
 
 export const SETTINGS_CHANGED = "keep:settings-changed"
 
@@ -34,10 +45,15 @@ export function write(key, value) {
 // because of an OS setting lies about what it will do when that setting changes
 // back.
 export function chosen(key) {
-  return read(key) !== "off"
+  const stored = read(key)
+  // Never chosen either way: whatever this key's default is. Stored, and the
+  // stored answer wins, including when it disagrees with the default.
+  if (stored === null) return !DEFAULT_OFF.has(key)
+
+  return stored !== "off"
 }
 
-// What a controller acts on. The system preference wins outright — a switch can
+// What a controller acts on. The system preference wins outright: a switch can
 // take motion away on top of it, never force it on.
 export function enabled(key) {
   return !reducedMotion() && chosen(key)

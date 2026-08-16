@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_12_084252) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -39,6 +39,67 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_12_084252) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "activity_days", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.date "on", null: false
+    t.integer "seconds", default: 0, null: false
+    t.integer "source", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id", "on"], name: "index_activity_days_on_user_id_and_on", unique: true
+    t.index ["user_id"], name: "index_activity_days_on_user_id"
+  end
+
+  create_table "admin_actions", force: :cascade do |t|
+    t.string "action", null: false
+    t.integer "actor_id", null: false
+    t.datetime "created_at", null: false
+    t.json "details"
+    t.integer "target_id", null: false
+    t.string "target_type", null: false
+    t.index ["actor_id", "created_at"], name: "index_admin_actions_on_actor_id_and_created_at"
+    t.index ["actor_id"], name: "index_admin_actions_on_actor_id"
+    t.index ["target_type", "target_id", "created_at"], name: "index_admin_actions_on_target_and_time"
+    t.index ["target_type", "target_id"], name: "index_admin_actions_on_target"
+  end
+
+  create_table "badges", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "key", null: false
+    t.datetime "pinned_at"
+    t.integer "user_id", null: false
+    t.index ["user_id", "key"], name: "index_badges_on_user_id_and_key", unique: true
+    t.index ["user_id", "pinned_at"], name: "index_badges_on_user_id_and_pinned_at"
+    t.index ["user_id"], name: "index_badges_on_user_id"
+  end
+
+  create_table "devlogs", force: :cascade do |t|
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.integer "project_id", null: false
+    t.text "review_note"
+    t.datetime "reviewed_at"
+    t.integer "reviewer_id"
+    t.integer "seconds_at", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["project_id"], name: "index_devlogs_on_project_id"
+    t.index ["reviewer_id"], name: "index_devlogs_on_reviewer_id"
+    t.index ["status", "created_at"], name: "index_devlogs_on_status_and_created_at"
+    t.index ["user_id", "created_at"], name: "index_devlogs_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_devlogs_on_user_id"
+  end
+
+  create_table "former_usernames", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.string "username", null: false
+    t.index ["user_id"], name: "index_former_usernames_on_user_id"
+    t.index ["username"], name: "index_former_usernames_on_username", unique: true
+  end
+
   create_table "hackatime_links", force: :cascade do |t|
     t.datetime "counted_at"
     t.integer "counted_seconds", default: 0, null: false
@@ -48,6 +109,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_12_084252) do
     t.datetime "updated_at", null: false
     t.index ["project_id", "hackatime_project_name"], name: "index_hackatime_links_on_project_and_name", unique: true
     t.index ["project_id"], name: "index_hackatime_links_on_project_id"
+  end
+
+  create_table "ledger_entries", force: :cascade do |t|
+    t.integer "actor_id"
+    t.integer "coins", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.integer "kind", null: false
+    t.text "reason"
+    t.integer "source_id"
+    t.string "source_type"
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["actor_id"], name: "index_ledger_entries_on_actor_id"
+    t.index ["source_type", "source_id"], name: "index_awards_on_source"
+    t.index ["user_id", "created_at"], name: "index_ledger_entries_on_user_id_and_created_at"
+    t.index ["user_id", "kind", "source_type", "source_id"], name: "index_awards_on_user_kind_and_source"
+    t.index ["user_id"], name: "index_ledger_entries_on_user_id"
   end
 
   create_table "project_events", force: :cascade do |t|
@@ -65,6 +143,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_12_084252) do
 
   create_table "projects", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.datetime "deleted_at"
     t.string "demo_url"
     t.text "description", null: false
     t.string "repo_url"
@@ -73,6 +152,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_12_084252) do
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.index ["deleted_at", "status"], name: "index_projects_on_deleted_at_and_status"
     t.index ["status", "shipped_at"], name: "index_projects_on_status_and_shipped_at"
     t.index ["user_id", "created_at"], name: "index_projects_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_projects_on_user_id"
@@ -81,21 +161,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_12_084252) do
   create_table "settings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.date "default_hackatime_start_on"
+    t.integer "devlog_interval_seconds", default: 25200, null: false
     t.string "locked_message"
     t.text "patch_notes"
     t.datetime "patch_notes_published_at"
+    t.date "program_ends_on"
     t.integer "singleton", default: 0, null: false
+    t.integer "streak_threshold_seconds", default: 900, null: false
     t.boolean "submissions_locked", default: false, null: false
     t.datetime "updated_at", null: false
     t.index ["singleton"], name: "index_settings_on_singleton", unique: true
   end
 
   create_table "users", force: :cascade do |t|
-    t.string "calling"
+    t.string "airtable_digest"
+    t.datetime "airtable_synced_at"
+    t.string "avatar_url"
+    t.date "birthday"
+    t.string "character_class"
     t.string "character_name"
-    t.integer "craft"
+    t.string "country"
     t.datetime "created_at", null: false
     t.string "email"
+    t.string "guild"
     t.text "hackatime_access_token"
     t.text "hackatime_refresh_token"
     t.date "hackatime_start_on"
@@ -103,28 +191,46 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_12_084252) do
     t.string "hackatime_user_id"
     t.string "hackatime_username"
     t.string "hca_id", null: false
-    t.string "kin"
-    t.integer "might"
+    t.integer "longest_streak_days", default: 0, null: false
+    t.json "muted_notices", default: [], null: false
     t.string "name"
     t.integer "onboarding_step", default: 0, null: false
     t.string "portrait"
+    t.boolean "profile_public", default: true, null: false
     t.integer "role", default: 0, null: false
+    t.string "share_card_digest"
+    t.datetime "slack_checked_at"
+    t.boolean "slack_dms", default: true, null: false
     t.string "slack_id"
-    t.integer "spirit"
+    t.datetime "streak_computed_at"
+    t.integer "streak_days", default: 0, null: false
+    t.integer "streak_freezes", default: 0, null: false
+    t.string "time_zone"
+    t.datetime "tour_seen_at"
     t.datetime "updated_at", null: false
+    t.string "username"
     t.string "verification_status"
-    t.integer "wits"
     t.boolean "ysws_eligible", default: false, null: false
     t.index ["email"], name: "index_users_on_email"
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true
     t.index ["onboarding_step"], name: "index_users_on_onboarding_step"
     t.index ["role"], name: "index_users_on_role"
     t.index ["slack_id"], name: "index_users_on_slack_id"
+    t.index ["username"], name: "index_users_on_username", unique: true
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "activity_days", "users"
+  add_foreign_key "admin_actions", "users", column: "actor_id"
+  add_foreign_key "badges", "users"
+  add_foreign_key "devlogs", "projects"
+  add_foreign_key "devlogs", "users"
+  add_foreign_key "devlogs", "users", column: "reviewer_id"
+  add_foreign_key "former_usernames", "users"
   add_foreign_key "hackatime_links", "projects"
+  add_foreign_key "ledger_entries", "users"
+  add_foreign_key "ledger_entries", "users", column: "actor_id"
   add_foreign_key "project_events", "projects"
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"

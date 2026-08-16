@@ -15,7 +15,7 @@ end
 #
 # It has to be asked at launch: `prefers-reduced-motion` comes from an OS
 # setting Firefox reads through this pref, and there is no way to flip it from
-# inside a running page — which is the whole reason it is a driver and not a
+# inside a running page, which is the whole reason it is a driver and not a
 # `setup` block. Its own name, because Capybara pools sessions by driver name
 # and a second `driven_by :selenium` would hand back the first browser.
 Capybara.register_driver :headless_firefox_still do |app|
@@ -51,9 +51,9 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Saves a screenshot into tmp/screenshots/, once the screen has stopped
   # moving.
   #
-  # The waiting is the point. Panels, cards and stat plates deal themselves in
+  # The waiting is the point. Panels, cards and stat cards deal themselves in
   # when a screen arrives, so a shot taken the instant an assertion passes
-  # catches half the page at 40% opacity and nine pixels low — which is not
+  # catches half the page at 40% opacity and nine pixels low, which is not
   # what anybody looking through tmp/screenshots/ is trying to find out. It is
   # also non-deterministic, so the same commit produces a different picture
   # depending on how busy the machine was.

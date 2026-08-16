@@ -1,8 +1,5 @@
 <% content_for :title, "Answer the letter" %>
 
-<%# Step one. Everything Aldren says here — and the four things you can say
-    back — is in config/scenes/onboarding.yml under `character`; what is left
-    on this page is the answer he is waiting for. %>
 <%= render layout: "shell", locals: { step: "character", scene: "character" } do |scene| %>
 
   <% scene.with_prompt do %>
@@ -10,50 +7,24 @@
       Who am I talking to?
     </h1>
 
-    <%= form_with model: current_user, url: onboarding_path(step: "character"), method: :patch,
+    <%= form_with model: way_in.record, scope: :user,
+          url: onboarding_path(step: "character"), method: :patch,
           class: "space-y-6" do |f| %>
 
       <div class="space-y-5">
         <%= render Ui::FieldComponent.new(form: f, name: :character_name, label: "Name",
               placeholder: "Bramwyn", maxlength: 40,
-              hint: "What the keep will call you. Nothing to do with your real name.") %>
+              hint: "What everyone here will call you. Not your real name.") %>
 
-        <div class="grid gap-5 sm:grid-cols-2">
-          <%= render Ui::FieldComponent.new(form: f, name: :kin, as: :select,
-                choices: Onboarding::KINS.map { |name, blurb| [ "#{name} — #{blurb}", name ] },
-                include_blank: "Choose your kin") %>
-          <%= render Ui::FieldComponent.new(form: f, name: :calling, as: :select,
-                choices: Onboarding::CALLINGS.map { |name, blurb| [ "#{name} — #{blurb}", name ] },
-                include_blank: "Choose your calling") %>
-        </div>
+        <%= render Ui::FieldComponent.new(form: f, name: :character_class, as: :select,
+              label: "Class",
+              choices: Onboarding::CLASSES.map { |name, blurb| [ "#{name} — #{blurb}", name ] },
+              include_blank: "Choose your class",
+              hint: "Just for fun. All four work the same.") %>
       </div>
 
-      <%# Radios rather than a select, because the whole point is seeing them.
-          The input itself is off-screen rather than `display: none`, so it
-          stays keyboard-reachable and the ring below shows the focus. %>
-      <fieldset>
-        <legend class="mb-2 caps-label text-parchment-300">
-          And your face
-          <span class="ml-1 normal-case tracking-normal text-parchment-500">
-            — placeholder art for now, real portraits are coming
-          </span>
-        </legend>
-        <div class="grid grid-cols-3 gap-3 sm:grid-cols-6">
-          <% Onboarding::PORTRAITS.each do |key| %>
-            <label class="group cursor-pointer">
-              <%= f.radio_button :portrait, key, class: "peer sr-only" %>
-              <%= image_tag Onboarding.portrait_url(key), alt: "Portrait: #{key}",
-                    class: "w-full border-2 border-night-400/60 transition " \
-                           "peer-checked:border-brass-500 peer-focus-visible:ring-2 " \
-                           "peer-focus-visible:ring-brass-500/50 group-hover:border-brass-600/60" %>
-              <span class="mt-1 block text-center text-xs text-parchment-500"><%= key.capitalize %></span>
-            </label>
-          <% end %>
-        </div>
-      </fieldset>
-
       <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
-            label: "Next: what you are good at") %>
+            label: "Next: the quest") %>
     <% end %>
   <% end %>
 <% end %>

@@ -1,12 +1,5 @@
-<%# A collectible card: chamfered, studded at the corners, with its counts on
-    a strip along the bottom the way Last Meadow keeps its class totals.
-
-    `key-lift` is the same physicality a button has, and it is a shared class
-    rather than the hand-rolled hover this used to carry: the card lifted under
-    a pointer, and did nothing at all under a keyboard, which told anybody
-    tabbing through a grid that the app had lost track of them. %>
 <%= link_to(href || project_path(project),
-      class: "group plate rivets key-lift block overflow-hidden") do %>
+      class: "group card card-corners lift block overflow-hidden") do %>
   <div class="mx-[2px] mt-[2px] aspect-[16/9] overflow-hidden bg-night-950">
     <% if screenshot_ready? %>
       <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
@@ -31,9 +24,10 @@
     <p class="mt-2 line-clamp-2 text-sm text-parchment-500"><%= project.description %></p>
   </div>
 
-  <%# Where it stands, then its two counts. Terse labels, and allowed to wrap:
-      three badges is one more than a narrow card can hold on one line. %>
-  <div class="plate-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-1.5 px-4 py-2.5">
+  <div class="card-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-1.5 px-4 py-2.5">
+    <% if project.deleted? %>
+      <%= render Ui::BadgeComponent.new("Taken down", tone: :ember, icon: "⊘") %>
+    <% end %>
     <%= helpers.status_badge(project) %>
     <%= render Ui::BadgeComponent.new("#{hours}h", tone: hours.positive? ? :verdant : :neutral, icon: "⌛") %>
     <%= render Ui::BadgeComponent.new("#{link_count} linked", tone: :arcane, icon: "⛓",

@@ -1,0 +1,139 @@
+<%# `.sidebar-root` is `display: contents`. Never give it a box or a transform.
+    Everything under it is `position: fixed`, and a transformed ancestor would
+    become their containing block and silently make them absolute instead. %>
+<div class="sidebar-root" data-controller="menu"
+     data-menu-notes-stamp-value="<%= notes_stamp %>">
+  <% if current_user && links.any? %>
+    <div class="sidebar">
+      <div class="sidebar__stack">
+        <%= link_to overview_path, class: "#{link_classes} sidebar__home" do %>
+          <span class="sidebar__glyph" aria-hidden="true">⚜</span>
+          <span class="sidebar__name"><%= Keep::NAME %></span>
+        <% end %>
+
+        <div class="sidebar__rule" aria-hidden="true"></div>
+
+        <nav class="sidebar__group" aria-label="Main">
+          <% open_links.each do |link| %>
+            <%= render_link(link) %>
+          <% end %>
+        </nav>
+
+        <% if gated_links.any? %>
+          <div class="sidebar__rule" aria-hidden="true"></div>
+
+          <nav class="sidebar__group" aria-label="Staff">
+            <% gated_links.each do |link| %>
+              <%= render_link(link) %>
+            <% end %>
+          </nav>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="menu-bar">
+    <% PANELS.each do |panel, glyph, label| %>
+      <div class="sidebar__slot">
+        <%= corner_button(label: glyph, panel: panel, aria_label: label) %>
+        <% if panel == "notes" %>
+          <span class="notice-dot" data-menu-target="dot" aria-hidden="true" hidden></span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= panel "notes", "Patch notes" do %>
+      <% if patch_notes? %>
+        <div class="max-h-64 overflow-y-auto text-sm leading-relaxed text-parchment-300">
+          <%= simple_format settings.patch_notes, class: "mb-2 last:mb-0" %>
+        </div>
+        <% if settings.patch_notes_published_at %>
+          <p class="mt-3 text-xs text-parchment-500">
+            <%= l settings.patch_notes_published_at.to_date, format: :long %>
+          </p>
+        <% end %>
+      <% else %>
+        <p class="text-sm leading-relaxed text-parchment-500">
+          Nothing to report yet. This is where word of what changed will arrive.
+        </p>
+      <% end %>
+    <% end %>
+
+    <%= panel "help", "How it works" do %>
+      <ol class="space-y-3">
+        <% Keep::STEPS.each_with_index do |(step, blurb), index| %>
+          <li>
+            <p class="font-display text-base text-parchment-100"><%= index + 1 %>. <%= step %></p>
+            <p class="mt-0.5 text-xs leading-relaxed text-parchment-500"><%= blurb %></p>
+          </li>
+        <% end %>
+      </ol>
+    <% end %>
+
+    <%= panel "settings", "Settings" do %>
+      <div class="space-y-3">
+        <% SWITCHES.each do |key, label, hint, default_on| %>
+          <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
+            <%= check_box_tag key, "1", default_on,
+                  class: Ui::FieldComponent::CHECKBOX_CLASSES,
+                  data: { menu_target: "switch", menu_setting_param: key,
+                          action: "menu#toggleSetting" } %>
+            <span>
+              <%= label %>
+              <span class="mt-0.5 block text-xs text-parchment-500"><%= hint %></span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+
+      <p class="mt-3 border-t border-night-400/40 pt-3 text-xs leading-relaxed text-parchment-500">
+        The first three are off regardless if your system asks for reduced
+        motion. Sound is only ever on if you turn it on here.
+      </p>
+
+      <% if current_user %>
+        <div class="mt-4 space-y-2 border-t border-night-400/40 pt-4">
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: helpers.profile_settings_path,
+                label: "Your page", full_width: true) %>
+
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
+                href: helpers.overview_path(tour: 1),
+                label: "Show me round again", full_width: true) %>
+        </div>
+      <% end %>
+
+      <% if dev? %>
+        <div class="mt-4 border-t border-night-400/40 pt-4">
+          <p class="mb-2 caps-label text-ember-300">Development</p>
+          <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Reset the database",
+                href: helpers.dev_reset_path, method: :post,
+                form: { data: { turbo_confirm: "Wipe every row and run the seeds again? " \
+                                               "Everything you have made here goes." } }) %>
+          <p class="mt-2 text-xs leading-relaxed text-parchment-500">
+            Clears every table, purges the uploads and re-runs <code>db/seeds.rb</code>.
+            Signs you out, and your account will not survive it.
+          </p>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if current_user %>
+    <div class="account">
+      <% if named? %>
+        <%= link_to account_href, class: "account__pill card lift",
+              aria: { label: account_aria } do %>
+          <%= account_face %>
+        <% end %>
+      <% else %>
+        <span class="account__pill account__pill--waiting card"
+              title="Your page is being set up." aria-label="<%= account_aria %>">
+          <%= account_face %>
+        </span>
+      <% end %>
+
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: helpers.sign_out_path,
+            method: :delete, label: "Sign out") %>
+    </div>
+  <% end %>
+</div>

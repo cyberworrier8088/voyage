@@ -5,7 +5,7 @@ module Ui
   # page from the layout and inert until Turbo starts a visit; with JavaScript
   # off it never becomes visible at all.
   #
-  # See curtain_controller.js — this is only the markup it animates.
+  # See curtain_controller.js. This is only the markup it animates.
   class CurtainComponent < BaseComponent
     # What the loading screen says while it waits. Only ever seen on a slow
     # page, which makes it the rarest copy in the app.

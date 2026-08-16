@@ -10,7 +10,7 @@ require "application_system_test_case"
 # reach the thing the screen is for.
 #
 # Sideways is the one that matters. A page that scrolls horizontally on a phone
-# is not a page with a small bug in it — every vertical swipe drifts, the fixed
+# is not a page with a small bug in it. Every vertical swipe drifts, the fixed
 # furniture in the corner sits over the wrong part of the page, and the reader
 # spends the whole visit fighting the viewport. It is also the failure a
 # desktop screenshot can never show you, which is why it is asserted rather
@@ -33,12 +33,20 @@ class MobileTest < ApplicationSystemTestCase
     @admin = create_user(admin: true, name: "Quirrel", email: "quirrel@example.com",
                          slack_id: "U0GATEKEEPER", verification_status: "verified",
                          ysws_eligible: true)
-    @maker = create_user(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER")
+    @maker = create_user(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER",
+                         username: "cornifer")
 
     @project = create_project(user: @maker, title: "Wayward Compass",
                               description: "A pocket cartographer that redraws the map as you walk it.",
                               hackatime_names: %w[wayward-compass])
     @project.hackatime_links.first.update!(counted_seconds: 41_400, counted_at: Time.current)
+
+    # Every sidebar key a real link. Two of them are locked until an act opens
+    # them, and a locked key is a span, which is correct and is not what this
+    # file is about: these tests measure where furniture lands on a 390px
+    # screen, so they want the sidebar at its widest and busiest.
+    LedgerEntry.grant!(user: @maker, kind: :shipped)
+    LedgerEntry.grant!(user: @maker, kind: :approved)
   end
 
   test "the phone really is a phone" do
@@ -71,17 +79,20 @@ class MobileTest < ApplicationSystemTestCase
     sign_in_as(@maker)
     pick_up_the_phone
 
-    # The same address, now the overworld. The rail is furniture pinned over
+    # The same address, now the home page. The sidebar is furniture pinned over
     # the map rather than laid out in the flow, which is exactly the kind of
     # thing that is fine on a desk and hanging off the side of a phone.
     on_phone(overview_path) do
       assert_selector ".overview h1", text: "The Marchlands"
       assert_holds_its_width "the overview"
-      assert_reachable "Your submissions"
+      # The one act the map is offering. Cornifer has a draft, so it is that
+      # draft, and the point of the assertion is that whatever it is, it is a
+      # real target a thumb can hit rather than a line of prose.
+      assert_reachable "Finish Wayward Compass"
       # As written, not as rendered: `assert_reachable` matches with XPath,
-      # which reads the DOM, where the small-caps the rail is set in has not
+      # which reads the DOM, where the small-caps the sidebar is set in has not
       # happened yet.
-      [ "Inventory", "Skills", "Leaderboard" ].each { |key| assert_reachable key }
+      [ "Inventory", "Coins", "Leaderboard" ].each { |key| assert_reachable key }
     end
     screenshot "m10-overview"
 
@@ -89,7 +100,7 @@ class MobileTest < ApplicationSystemTestCase
       assert_selector "h1", text: "Submissions"
       assert_holds_its_width "the submissions list"
       assert_reachable "New submission"
-      # The rail runs down the edge of the viewport on every page and the three
+      # The sidebar runs down the edge of the viewport on every page and the three
       # panel keys sit in the far corner. On a desk both are in empty margin;
       # on a phone there is no margin, so this is where either of them would
       # land on top of the page's own furniture.
@@ -123,7 +134,7 @@ class MobileTest < ApplicationSystemTestCase
 
     on_phone(admin_root_path) do
       assert_selector "h1", text: "Overview"
-      # Four stat plates and two columns of panels: the densest thing in the
+      # Four stat cards and two columns of panels: the densest thing in the
       # app, and the first place a fixed width would show.
       assert_holds_its_width "the admin overview"
     end
@@ -132,7 +143,7 @@ class MobileTest < ApplicationSystemTestCase
     on_phone(admin_users_path) do
       assert_selector "h1", text: "Users"
       # The one that has to be got right rather than avoided. A table cannot be
-      # made narrow, so it scrolls inside its own box and the page does not —
+      # made narrow, so it scrolls inside its own box and the page does not,
       # which is only true if the box is really there, and this is the assertion
       # that says so.
       assert_holds_its_width "the user table"
@@ -160,7 +171,7 @@ class MobileTest < ApplicationSystemTestCase
       assert_holds_its_width "the stage"
 
       # No room for two portraits beside a text box at this width, so there are
-      # none — and the conversation is unharmed, which is the whole point of
+      # none, and the conversation is unharmed, which is the whole point of
       # them being scenery rather than content.
       assert_no_selector ".scene__sprite--npc", visible: true
       assert_text "You came. Good"
@@ -184,11 +195,11 @@ class MobileTest < ApplicationSystemTestCase
     screenshot "m09-onboarding-answers"
   end
 
-  # The rail's whole bargain, and the reason the signpost is gone. There is no
+  # The sidebar's whole bargain, and the reason the signpost is gone. There is no
   # drawer, no ☰, no breakpoint that changes the shape of anything: the column
   # a phone gets is the column a desk gets with smaller captions. So the thing
   # to prove on a 390px screen is that nothing had to be hidden to fit.
-  test "the rail is the same rail on a phone, with nothing folded away" do
+  test "the sidebar is the same sidebar on a phone, with nothing folded away" do
     sign_in_as(@maker)
     pick_up_the_phone
 
@@ -196,38 +207,42 @@ class MobileTest < ApplicationSystemTestCase
       # Every destination on screen, on arrival, without opening anything. The
       # signpost could not do this: it took the first 370px of an 844px phone,
       # so it had to be shut, which meant a controller, a scrim and a ☰.
-      %w[Submissions Inventory Skills Leaderboard].each do |name|
-        assert_selector ".rail .rail__name", text: /#{name}/i, visible: true
+      %w[Submissions Inventory Coins Leaderboard].each do |name|
+        assert_selector ".sidebar .sidebar__name", text: /#{name}/i, visible: true
       end
-      assert_holds_its_width "the overview beside the rail"
+      assert_holds_its_width "the overview beside the sidebar"
 
-      # And the page is beside the rail rather than under it. The body reserves
-      # the lane, so this is the assertion that the reservation is real.
+      # The map is meant to run under the keys. Nothing reserves a lane any
+      # more, so that the world passes beneath the sidebar rather than starting
+      # beside it. The greeting is the part that still has to clear them, and
+      # a 390px screen is where it is closest to not doing so.
       assert_clear_of_the_rail find(".overview h1"), "the greeting"
       assert_within_the_viewport find(".overview h1"), "the greeting"
     end
-    screenshot "m11-rail"
+    screenshot "m11-sidebar"
 
-    # Sign-out moved into the account panel when the sidebar that used to hold
-    # it went, and the panel opens upward off a pill on the floor of the
-    # screen. A panel that opened off the bottom would be sign-out nobody on a
-    # phone can reach, so it is checked here rather than only on a desk.
+    # Signing out lives in the settings panel, which hangs off the top right and
+    # opens downward. The pill on the floor of the screen is a link to the
+    # public page now, and both have to be reachable with one thumb on a 390px
+    # screen rather than only on a desk.
     on_phone(overview_path) do
-      find(".account button[data-panel='account']").click
+      assert_selector ".account a[href='/u/#{@maker.username}'] img.account__portrait"
 
-      panel = find("[data-panel='account'][role=dialog]", visible: true)
-      assert_within_the_viewport panel, "the account panel"
-      assert_over_the_rail panel, "the account panel"
-      assert_selector "[data-panel='account'] button", text: "Sign out", visible: true
-      assert_holds_its_width "the account panel open"
+      find(".menu-bar button[aria-label='Settings']").click
+
+      panel = find("[data-panel='settings'][role=dialog]", visible: true)
+      assert_within_the_viewport panel, "the settings panel"
+      assert_over_the_rail panel, "the settings panel"
+      assert_selector ".account button", text: "Sign out", visible: true
+      assert_holds_its_width "the settings panel open"
     end
     screenshot "m12-account"
   end
 
   private
 
-  # Nothing the page draws may start inside the rail's lane. Measured off the
-  # rail's own right edge rather than a number copied out of the stylesheet, so
+  # Nothing the page draws may start inside the sidebar's lane. Measured off the
+  # sidebar's own right edge rather than a number copied out of the stylesheet, so
   # this still means something after the lane is retuned.
   #
   # After the element has stopped moving, because a panel arrives on a 6px
@@ -238,17 +253,17 @@ class MobileTest < ApplicationSystemTestCase
   def assert_clear_of_the_rail(element, what)
     settle(element)
 
-    lane = page.evaluate_script("document.querySelector('.rail__stack').getBoundingClientRect().right")
+    lane = page.evaluate_script("document.querySelector('.sidebar__stack').getBoundingClientRect().right")
     left = page.evaluate_script("arguments[0].getBoundingClientRect().left", element)
 
     assert_operator left, :>=, lane,
-      "#{what} starts at #{left.round}px, inside the rail's lane, which ends at #{lane.round}px"
+      "#{what} starts at #{left.round}px, inside the sidebar's lane, which ends at #{lane.round}px"
   end
 
   # A panel 21rem wide, pinned to the right edge of a 390px phone, reaches back
-  # across the rail's lane — and that is fine. It is a menu, and a menu is
+  # across the sidebar's lane, and that is fine. It is a menu, and a menu is
   # allowed to cover the furniture for as long as it is open. What is not fine
-  # is covering it from underneath: the rail and the corners share one z-index
+  # is covering it from underneath: the sidebar and the corners share one z-index
   # band, so the only thing keeping the panel's left half touchable is DOM
   # order. Asserted by asking the browser what it would actually hand a tap,
   # rather than by reading z-indexes back out of the stylesheet.
@@ -262,7 +277,7 @@ class MobileTest < ApplicationSystemTestCase
       })(arguments[0])
     JS
 
-    assert on_top, "#{what} is painted under the rail, so its left edge cannot be touched"
+    assert on_top, "#{what} is painted under the sidebar, so its left edge cannot be touched"
   end
 
   # Resolves once every animation on the element has finished. `getAnimations`
@@ -277,7 +292,7 @@ class MobileTest < ApplicationSystemTestCase
 
   # The phone itself.
   #
-  # Headless Firefox will not make a window narrower than 500px — not by
+  # Headless Firefox will not make a window narrower than 500px. Not by
   # `resize_to` and not by `--width` at launch, and it declines silently in
   # both cases, which is worse than declining loudly: a test written against
   # either passes while quietly measuring a tablet. There is no Chrome on this
@@ -361,16 +376,16 @@ class MobileTest < ApplicationSystemTestCase
     assert_control find_button_or_link(label), label.inspect
   end
 
-  # The same, for a key in the rail. Found by its caption, which is real text
-  # in the key rather than an `aria-label` on it — and matched case-insensitively
+  # The same, for a key in the sidebar. Found by its caption, which is real text
+  # in the key rather than an `aria-label` on it, and matched case-insensitively
   # because CSS sets it in small caps, and what a browser reports as an
   # element's text is what it renders.
   def assert_reachable_key(name)
-    assert_control find(".rail__key", text: /#{name}/i, match: :first), name.inspect
+    assert_control find(".sidebar__link", text: /#{name}/i, match: :first), name.inspect
   end
 
-  # And for the three in the top-right corner, which carry no caption at all —
-  # they are glyphs, so the label they are found by is the `aria-label`, which
+  # And for the three in the top-right corner, which carry no caption at all.
+  # They are glyphs, so the label they are found by is the `aria-label`, which
   # is the same string this is asserting is reachable.
   def assert_reachable_corner_key(label)
     assert_control find(".menu-bar button[aria-label='#{label}']"), label.inspect

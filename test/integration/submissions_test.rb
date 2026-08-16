@@ -4,7 +4,11 @@ require "test_helper"
 
 class SubmissionsTest < ActionDispatch::IntegrationTest
   test "a user submits a project end to end" do
-    sign_in_as(create_user)
+    user = create_user
+    # Not their first: a first project is walked through and ends up on the
+    # map instead of its own page. That path is `first_project_test.rb`.
+    create_project(user: user)
+    sign_in_as(user)
 
     assert_difference "Project.count", 1 do
       post projects_path, params: {
@@ -54,7 +58,7 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
 
   # A nested <form> is not nesting. The parser drops the inner start tag and
   # closes the *outer* form at the inner `</form>`, so every control after that
-  # point belongs to no form at all — and both of the buttons that were nested
+  # point belongs to no form at all, and both of the buttons that were nested
   # here sat above the Submit button. The result was that anyone who had not
   # already connected Hackatime could fill in the whole submission form and
   # find that the Submit button did nothing, silently, with no error anywhere.
@@ -100,7 +104,7 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     user = create_user
     project = create_project(user: user)
     sign_in_as(user)
-    Setting.lock!("The gates are sealed.")
+    Setting.lock!("The gates are locked.")
 
     assert_no_difference "Project.count" do
       post projects_path, params: {

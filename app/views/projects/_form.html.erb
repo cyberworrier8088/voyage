@@ -1,55 +1,48 @@
-<%# Shared by new and edit so the two can never drift. %>
-<%= form_with model: project, class: "space-y-6" do |f| %>
-  <% if project.errors.any? %>
-    <%= render Ui::PanelComponent.new(tone: :warning) do %>
-      <p class="mb-2 text-sm font-semibold text-ember-300">
-        <%= pluralize(project.errors.count, "problem") %> stopped this from saving:
-      </p>
-      <ul class="list-disc space-y-1 pl-5 text-sm text-ember-300">
-        <% project.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    <% end %>
-  <% end %>
+<% first = local_assigns.fetch(:first, false) %>
 
-  <%# The same four fields the way in asks for, and the same partial: a
-      participant's first submission and their tenth describe the work through
-      one piece of markup. %>
-  <%= render Ui::PanelComponent.new(title: "The work") do %>
+<%= form_with model: project, class: "space-y-6",
+      data: project.persisted? ? {} : { controller: "draft-keeper",
+                                        draft_keeper_key_value: "voyage:new-project" } do |f| %>
+  <%= render Ui::ErrorsComponent.new(project, heading: true) %>
+
+  <%= render Ui::PanelComponent.new(title: "The work", class: "the-work") do %>
     <%= render "projects/work_fields", f: f %>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Screenshot",
-        subtitle: "One image: PNG, JPEG, GIF, WebP or AVIF, up to 10MB.") do %>
-    <%# `persisted?` and not just `attached?`: after a failed create the upload
-        is attached in memory but has no blob record yet, and asking such an
-        attachment for a URL raises. %>
-    <% if project.screenshot.attachment&.persisted? %>
-      <div class="mb-4 overflow-hidden border-2 border-night-400/50">
-        <%= image_tag project.screenshot, alt: "Current screenshot", class: "max-h-64 w-full object-cover" %>
-      </div>
-      <p class="mb-2 text-xs text-parchment-500">Choosing a new file replaces this one.</p>
-    <% end %>
+  <% unless first %>
+    <%= render Ui::PanelComponent.new(title: "Screenshot",
+          subtitle: "One image: PNG, JPEG, GIF, WebP or AVIF, up to 10MB.") do %>
+      <% if project.screenshot.attachment&.persisted? %>
+        <div class="mb-4 overflow-hidden border-2 border-night-400/50">
+          <%= image_tag project.screenshot, alt: "Current screenshot", class: "max-h-64 w-full object-cover" %>
+        </div>
+        <p class="mb-2 text-xs text-parchment-500">Choosing a new file replaces this one.</p>
+      <% end %>
 
-    <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field,
-          label: "Image file", accept: Project::SCREENSHOT_TYPES.join(","),
-          class: "file:mr-3 file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
-                 "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
+      <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field,
+            label: "Image file", accept: Project::SCREENSHOT_TYPES.join(","),
+            class: "file:mr-3 file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
+                   "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
+    <% end %>
   <% end %>
 
   <%= render Ui::PanelComponent.new(title: "Proof of work",
-        subtitle: "Link the Hackatime projects this work was logged under.") do %>
-    <%= render HackatimePickerComponent.new(
-          available: available_hackatime_projects,
-          selected: project.hackatime_links.reject(&:marked_for_destruction?).map(&:hackatime_project_name),
-          connected: current_user.hackatime_connected?,
-          start_on: current_user.counting_start_on) %>
+        subtitle: first ? "Optional. You can link this later." :
+                          "Link the Hackatime projects you built this in.",
+        class: "proof-of-work") do %>
+    <div data-controller="hackatime-watch"
+         data-hackatime-watch-status-url-value="<%= hackatime_status_path %>"
+         data-hackatime-watch-picker-url-value="<%= hackatime_picker_path %>">
+      <%= render "projects/hackatime_picker",
+            available: available_hackatime_projects,
+            selected: project.hackatime_links.reject(&:marked_for_destruction?)
+                             .map(&:hackatime_project_name) %>
+    </div>
   <% end %>
 
-  <div class="flex flex-wrap items-center gap-3">
+  <div class="project-submit flex flex-wrap items-center gap-3">
     <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit) do %>
-      <%= project.persisted? ? "Save changes" : "Submit" %>
+      <%= project.persisted? ? "Save changes" : "Create" %>
     <% end %>
     <%= render Ui::ButtonComponent.new(:ghost,
           href: project.persisted? ? project_path(project) : projects_path, label: "Cancel") %>
@@ -63,16 +56,16 @@
   </div>
 <% end %>
 
-<%# Both of these are separate POSTs that belong to buttons sitting in the
-    middle of the form above, and a form cannot contain another form: the
-    parser closes the outer one at the inner `</form>` and everything after it,
-    the Submit button included, stops belonging to any form at all. That is not
-    a theoretical tidiness point — it is why nobody without Hackatime already
-    connected could submit anything. So the forms live out here and their
-    buttons point at them by id. %>
+<%# Out here, with their buttons pointing at them by id: nested inside the
+    form above, the parser would close the outer form at the inner `</form>`
+    and the Submit button would stop belonging to any form at all. %>
 <% unless current_user.hackatime_connected? %>
-  <%= form_with(**provider_form_options("hackatime"),
-                id: HackatimePickerComponent::CONNECT_FORM_ID) { } %>
+  <%# `html:` and not a bare `target:`: form_with keeps a fixed list of keys
+      and quietly drops anything else, so the attribute has to be handed over
+      as markup rather than as an option. %>
+  <%= form_with(**provider_form_options("hackatime"), html: { target: "_blank" },
+                id: HackatimePickerComponent::CONNECT_FORM_ID) do %>
+  <% end %>
 <% end %>
 
 <% if project.persisted? %>

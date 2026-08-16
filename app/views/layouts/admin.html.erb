@@ -13,11 +13,9 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <%# Same design system, one extra brass hairline at the top so it is never
-      ambiguous whether you are looking at the admin panel. %>
   <body class="antialiased">
-    <%= render Ui::RailComponent.new(current_user: current_user, settings: settings,
-          keys: admin_rail_keys) %>
+    <%= render Ui::SidebarComponent.new(current_user: current_user, settings: settings,
+          links: admin_sidebar_links) %>
 
     <div class="vignette flex min-h-dvh min-w-0 flex-col">
       <div class="h-0.5 w-full bg-gradient-to-r from-brass-700 via-brass-400 to-brass-700"></div>
@@ -30,7 +28,7 @@
       <footer class="mx-auto mt-auto w-full max-w-6xl px-4 pb-10 sm:px-8">
         <div class="rule-fade mb-4"></div>
         <p class="text-xs text-parchment-500">
-          <%= link_to "Back to the hall", overview_path, class: "text-brass-600 link-wavy hover:text-brass-400" %>
+          <%= link_to "Back to home", overview_path, class: "text-brass-600 link-wavy hover:text-brass-400" %>
         </p>
       </footer>
     </div>

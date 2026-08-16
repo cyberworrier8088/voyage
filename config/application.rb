@@ -20,6 +20,17 @@ module V2
     # is available.
     config.autoload_lib(ignore: %w[assets tasks omniauth])
 
+    # Before `ActionDispatch::Static`, so it reaches the files in `public/` and
+    # not only the rendered pages. The map is 793KB of SVG that gzips to 265KB,
+    # and it is the first thing on the home page: shipping it uncompressed is
+    # half a megabyte spent on a phone for nothing.
+    #
+    # Thruster would do this in front of Puma, but nothing in this repo starts
+    # it (no Dockerfile, no production Procfile) so the app cannot assume it
+    # is there. Deflater honours `Accept-Encoding` and skips what is already
+    # encoded, so it stays correct if a proxy is added later.
+    config.middleware.insert_before ActionDispatch::Static, Rack::Deflater
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

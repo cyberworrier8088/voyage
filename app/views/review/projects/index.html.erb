@@ -4,7 +4,7 @@
       eyebrow: "Review", title: "The queue",
       description: "Longest wait first. Open one, read the trail, then decide.") %>
 
-<div class="reveal-set grid gap-4 sm:grid-cols-3">
+<div class="grid gap-4 sm:grid-cols-3">
   <%= render Ui::StatComponent.new(label: "Waiting", value: @queue.size) %>
   <%= render Ui::StatComponent.new(label: "Sent back", value: @returned.size,
         hint: "with the participant") %>
@@ -16,7 +16,7 @@
       padded: @queue.empty?) do %>
   <% if @queue.empty? %>
     <%= render Ui::EmptyStateComponent.new(title: "Nothing is waiting",
-          description: "Every submission that has been handed in has been dealt with.") %>
+          description: "Every submission that has been shipped has been dealt with.") %>
   <% else %>
     <%= render "review/projects/table", projects: @queue, waiting: true %>
   <% end %>

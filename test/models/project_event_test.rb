@@ -15,7 +15,7 @@ class ProjectEventTest < ActiveSupport::TestCase
     assert project.shipped_at.present?
   end
 
-  test "a second hand-in is a reship, and says so" do
+  test "a second ship is a reship, and says so" do
     project = create_shipped_project
     project.reject!(reviewer: create_reviewer, reason: "Not yet.")
     project.ship!(actor: project.user)

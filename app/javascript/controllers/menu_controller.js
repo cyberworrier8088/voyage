@@ -1,17 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 import { SETTINGS, chosen, choose, read, write } from "settings"
 
-// Every panel the app opens over a page: the three glyph keys in the top-right
+// Every panel the app opens over a page: the three glyph buttons in the top-right
 // corner, and the account pill in the bottom-right one.
 //
-// One controller for all of them rather than one per key, because they are
+// One controller for all of them rather than one per button, because they are
 // mutually exclusive: opening the notices has to close the settings, and the
 // account has to close both. That is only cheap if a single object knows about
-// every one of them — which is also why they are all rendered by
-// Ui::RailComponent despite standing in different corners. Two components would
+// every one of them, which is also why they are all rendered by
+// Ui::SidebarComponent despite standing in different corners. Two components would
 // be two controllers that cannot see each other.
 export default class extends Controller {
-  static targets = ["panel", "key", "dot", "switch"]
+  static targets = ["panel", "button", "dot", "switch"]
   static values = {
     // When the notes were last published. Compared against what this browser
     // has already seen to decide whether the bell wears a dot.
@@ -54,17 +54,17 @@ export default class extends Controller {
       panel.hidden = panel.dataset.panel !== name
     })
 
-    this.keyTargets.forEach((key) => {
-      key.setAttribute("aria-expanded", String(key.dataset.panel === name))
+    this.buttonTargets.forEach((button) => {
+      button.setAttribute("aria-expanded", String(button.dataset.panel === name))
     })
   }
 
   onKeydown = (event) => {
     if (event.key !== "Escape" || !this.open) return
-    const key = this.keyTargets.find((candidate) => candidate.dataset.panel === this.open)
+    const button = this.buttonTargets.find((candidate) => candidate.dataset.panel === this.open)
     this.close()
     // Escape should not strand focus inside a panel that no longer exists.
-    key?.focus()
+    button?.focus()
   }
 
   onDocumentClick = (event) => {
@@ -86,12 +86,12 @@ export default class extends Controller {
     this.dotTarget.hidden = !this.notesUnread
   }
 
-  // A dot on a key is easy to miss, and notes nobody reads are notes
+  // A dot on a button is easy to miss, and notes nobody reads are notes
   // nobody wrote. So the first page load after they are published opens the
-  // panel itself, which is also why it is a small panel under the key rather
+  // panel itself, which is also why it is a small panel under the button rather
   // than a modal: it says its piece without standing in the doorway.
   //
-  // Marked seen on the way in, not on the way out. Every Turbo navigation
+  // Marked seen on onboarding, not on the way out. Every Turbo navigation
   // reconnects this controller, so notes still unread after being shown would
   // reopen the panel on every page the visitor touched.
   announceNotes() {

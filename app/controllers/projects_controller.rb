@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class ProjectsController < ApplicationController
+  include HackatimeProjects
+
   before_action :set_project, only: %i[show edit update destroy refresh ship]
   before_action :block_when_locked, only: %i[new create edit update destroy ship]
   before_action :require_owner_editable!, only: %i[edit update destroy]
@@ -10,25 +12,45 @@ class ProjectsController < ApplicationController
     @available_hackatime_projects = available_hackatime_projects
   end
 
+  # The middle leg of the walkthrough is for the project somebody has just
+  # made, so the count is one rather than none: by now it is saved.
   def show
+    @tour = current_user.tour_seen_at.nil? && current_user.projects.count == 1
   end
 
   def new
-    @project = current_user.projects.new
+    @project = current_user.projects.new(title: suggested_title)
     @project.hackatime_links.build
+    @first = first_project?
+    @idea = idea_answer
+    @ready = ready_to_start?
+    @gate = @first && !@ready
     @available_hackatime_projects = available_hackatime_projects
   end
 
   def create
     @project = current_user.projects.new(project_params)
+    first = first_project?
 
-    if @project.save
+    # `:the_work` judges a first project on the title and description alone.
+    # `ship!` saves in the default context, so nothing reaches a reviewer
+    # without a screenshot.
+    if @project.save(context: first ? :the_work : nil)
       Hackatime::Refresher.call(@project) if current_user.hackatime_connected?
-      # A new submission is a draft. Nothing reaches a reviewer until its owner
-      # says it is ready, so the wording here has to make the second step
-      # obvious rather than implying the work is done.
-      redirect_to @project, notice: "Draft saved. Ship it when it is ready for review."
+      # A first one lands on the project page with the middle leg of the
+      # walkthrough waiting on it; see `Ui::TourComponent::SHOW_STEPS`.
+      if first
+        redirect_to @project,
+                    notice: "Saved. It is yours now. Build it, and ship it here when it is finished."
+      else
+        redirect_to @project, notice: "Draft saved. Ship it when it is ready for review."
+      end
     else
+      @first = first
+      # Past the gate by definition: asking again would throw the answer away.
+      @idea = idea_answer || "yes"
+      @ready = first
+      @gate = false
       @available_hackatime_projects = available_hackatime_projects
       render :new, status: :unprocessable_content
     end
@@ -53,8 +75,6 @@ class ProjectsController < ApplicationController
     redirect_to projects_path, notice: "Submission withdrawn.", status: :see_other
   end
 
-  # Handing in, and handing in again after a rejection. The model decides
-  # whether that is allowed and writes the trail entry; this only has to say so.
   def ship
     if @project.ship!(actor: current_user)
       redirect_to @project, notice: "Shipped. A reviewer will take it from here."
@@ -62,14 +82,16 @@ class ProjectsController < ApplicationController
       redirect_to @project, alert: "That submission is already with the reviewers."
     end
   rescue ActiveRecord::RecordInvalid => e
-    # Most likely a submission that no longer passes its own validations, e.g.
-    # the round closed between the page rendering and the button being pressed.
+    # Most likely the round closing between the render and the button press.
     redirect_to @project, alert: e.record.errors.full_messages.to_sentence
   end
 
-  # Pull fresh Hackatime numbers on demand. Never called during a render.
+  # Never called during a render.
   def refresh
     result = Hackatime::Refresher.call(@project)
+    # Same trip: same API, and this is the one moment somebody has already
+    # accepted a wait. Bounded days per run, so the cost does not grow.
+    Streaks::Backfill.call(current_user) if result.ok?
 
     if result.ok?
       redirect_to @project, notice: "Hackatime time refreshed."
@@ -80,15 +102,26 @@ class ProjectsController < ApplicationController
 
   private
 
-  # No exemption from the gate, deliberately. The way in used to hand the
-  # participant out to `new` and `create` mid-flow, which meant this controller
-  # carried two of onboarding's rules — which actions to let through, and when
-  # to advance the step. The last step asks for the work on its own stage now
-  # and makes the draft itself, so both of those rules went back where they
-  # belong and nothing here knows the flow exists.
+  # `exists?` and not `none?`: both `new` and `create` have already built an
+  # unsaved project on the association by the time they ask, and that unsaved
+  # record counts towards `none?` while it does not exist in the database.
+  def first_project? = !current_user.projects.exists?
 
-  # Scoping through `current_user` is the whole authorization story here: a
-  # project belonging to someone else is simply not found.
+  def idea_answer = params[:idea].presence_in(%w[yes no])
+
+  # Past the gate: they know what they are building, or they have read the
+  # suggestion. Only ever true on a first project.
+  def ready_to_start?
+    return false unless first_project?
+
+    idea_answer == "yes" || (idea_answer == "no" && params[:ack].present?)
+  end
+
+  # Typed in rather than described. The field is still editable.
+  def suggested_title = idea_answer == "no" ? "Personal website" : nil
+
+  # Scoping through `current_user` is the whole authorization story: somebody
+  # else's project is simply not found.
   def set_project
     @project = current_user.projects.find(params[:id])
   end
@@ -101,9 +134,8 @@ class ProjectsController < ApplicationController
     end
   end
 
-  # The form submits a flat list of checked names. Translate that into
-  # nested-attributes: keep the links that survived (so cached seconds are not
-  # thrown away), destroy the ones that were unchecked, build the new ones.
+  # The form submits a flat list of checked names. Surviving links are kept by
+  # id rather than rebuilt, so their cached seconds are not thrown away.
   def hackatime_links_attributes_for(names)
     existing = @project&.persisted? ? @project.hackatime_links.index_by(&:hackatime_project_name) : {}
 
@@ -120,23 +152,9 @@ class ProjectsController < ApplicationController
     kept + removed
   end
 
-  # Names the user can choose from, straight off Hackatime. Returns [] rather
-  # than raising when Hackatime is unreachable. The form still works, it just
-  # falls back to free text.
-  def available_hackatime_projects
-    return [] unless current_user.hackatime_connected?
-
-    Hackatime::Client.new(current_user.hackatime_access_token)
-                     .projects(start_date: current_user.counting_start_on)
-  rescue Hackatime::Client::Error => e
-    Rails.logger.warn("Could not list Hackatime projects: #{e.message}")
-    []
-  end
-
-  # An approved submission is the record of what was approved. Its owner
-  # changing it afterwards would leave the reviewer's justification describing
-  # something that no longer exists. Admins can still correct one, and that
-  # correction lands in the trail.
+  # An approved submission is the record of what was approved: editing it
+  # would leave the reviewer's justification describing something else. Admins
+  # can still correct one, and that lands in the trail.
   def require_owner_editable!
     return if @project.owner_editable?
 

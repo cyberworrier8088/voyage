@@ -34,7 +34,7 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
     assert_selector ".scene__line[data-side=npc] .scene__line-body strong", text: "Bramwyn"
     assert_selector ".scene__line[data-side=you][data-background='/backgrounds/workbench.svg']"
     assert_selector ".scene__choices .choice[data-say='I brought a lantern.']", visible: :all
-    assert_selector ".choice[data-field=user_calling][data-value=Artificer]", visible: :all
+    assert_selector ".choice[data-field=user_character_class][data-value=Wizard]", visible: :all
   end
 
   # The whole scene, open, before a line of JavaScript runs: the controller is

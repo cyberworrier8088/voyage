@@ -1,0 +1,12 @@
+<%# locals: (checked:, hint: nil) %>
+<%= hidden_field_tag :profile_public, "0", id: nil %>
+<label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
+  <%= check_box_tag :profile_public, "1", checked,
+        class: "#{Ui::FieldComponent::CHECKBOX_CLASSES} mt-0.5" %>
+  <span>
+    Make my profile publicly visible
+    <% if hint %>
+      <span class="mt-1 block text-xs leading-relaxed text-parchment-500"><%= hint %></span>
+    <% end %>
+  </span>
+</label>

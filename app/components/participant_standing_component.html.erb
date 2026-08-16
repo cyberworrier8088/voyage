@@ -1,0 +1,27 @@
+<%= tag.div(**wrapper_attrs) do %>
+  <div class="flex flex-wrap items-center gap-1.5">
+    <%= render Ui::BadgeComponent.new(user.rank, tone: :brass, icon: "✦") %>
+    <%= render Ui::BadgeComponent.new("#{number_with_delimiter(coins)} coins", tone: :brass, icon: "◈") %>
+    <%= render Ui::BadgeComponent.new(pluralize(ships, "ship"), tone: ships.positive? ? :verdant : :neutral,
+          icon: "⚑") %>
+    <% if streak.positive? %>
+      <%= render Ui::BadgeComponent.new("#{pluralize(streak, 'day')} running", tone: :verdant, icon: "☀") %>
+    <% end %>
+  </div>
+
+  <% if first_timer? %>
+    <p class="text-xs text-parchment-500">
+      <span class="text-brass-400">First time through.</span>
+      Whatever the verdict, say what to do next.
+    </p>
+  <% end %>
+
+  <% if pinned.any? %>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <% pinned.each do |badge| %>
+        <%= render Ui::BadgeComponent.new(badge.name, tone: :arcane, icon: badge.glyph,
+              title: badge.condition) %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

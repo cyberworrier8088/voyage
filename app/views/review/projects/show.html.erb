@@ -4,9 +4,6 @@
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:ghost, href: review_root_path, label: "Back to the queue") %>
   <% end %>
-  <%# Admins can correct a submission, and any correction lands in the trail
-      below with their name on it. Reviewers cannot: their job is to judge what
-      was handed in, not to fix it first. %>
   <% if admin? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, href: edit_admin_project_path(@project),
@@ -28,20 +25,9 @@
       </span>
     </div>
 
-    <%= render Ui::PanelComponent.new(padded: false) do %>
-      <% if @project.screenshot_viewable? %>
-        <%= image_tag @project.screenshot, alt: "Screenshot of #{@project.title}", class: "w-full object-cover" %>
-      <% end %>
-    <% end %>
+    <%= render "projects/screenshot", project: @project %>
+    <%= render "projects/description", project: @project %>
 
-    <%= render Ui::PanelComponent.new(title: "Description") do %>
-      <div class="whitespace-pre-line text-sm leading-relaxed text-parchment-300"><%= @project.description %></div>
-    <% end %>
-
-    <%# The improvement over every review panel that came before this one: the
-        whole life of the submission in one list, internal notes included, so a
-        second reviewer inherits the first one's reasoning instead of guessing
-        at it. %>
     <%= render Ui::PanelComponent.new(title: "Paper trail",
           subtitle: "Everything that has happened to this submission, oldest first.") do |panel| %>
       <%= render Ui::TimelineComponent.new(events: @events,
@@ -56,29 +42,19 @@
       <%= render "review/projects/decision_form", project: @project, decision: @decision %>
     <% else %>
       <%= render Ui::PanelComponent.new(title: "Already decided", tone: :sunken) do %>
-        <%# Reached two ways: by opening a decided submission, and by pressing a
-            verdict button on one that was decided a second earlier by somebody
-            else. The second reviewer has to be told their click did nothing,
-            and told it here, because the form they used is gone. %>
-        <% if @decision&.errors&.[](:base)&.any? %>
-          <div class="plate plate-warning mb-4 px-4 py-3">
-            <ul class="space-y-1 text-sm text-ember-300">
-              <% @decision.errors[:base].each do |message| %>
-                <li><%= message %></li>
-              <% end %>
-            </ul>
-          </div>
+        <% if @decision %>
+          <%= render Ui::ErrorsComponent.new(@decision, base_only: true, class: "mb-4") %>
         <% end %>
 
         <p class="text-sm text-parchment-300">
           <% if @project.approved? %>
-            This submission has been approved, and that is the end of the line for it.
-            The decision and the case for it are in the trail above.
+            Approved, and that is the end of the line. The decision and the case
+            for it are in the trail above.
           <% elsif @project.rejected? %>
-            This submission has been sent back. It returns to the queue as soon as the
-            participant ships it again, and this same trail comes with it.
+            Sent back. It returns to the queue as soon as the participant ships
+            again, and this trail comes with it.
           <% else %>
-            This submission has not been shipped, so there is nothing to decide yet.
+            Not shipped yet, so there is nothing to decide.
           <% end %>
           You can still add to the trail.
         </p>
@@ -101,43 +77,21 @@
         <% list.with_row(label: "Verification", value: @project.user.verification_status) %>
         <% list.with_row(label: "Counting from", value: short_date(@project.user.counting_start_on)) %>
       <% end %>
+
+      <div class="rule-fade my-4"></div>
+      <%= render ParticipantStandingComponent.new(user: @project.user) %>
     <% end %>
 
     <%= render Ui::PanelComponent.new(title: "Hours claimed",
           subtitle: "Hackatime, scoped to #{short_date(@project.user.counting_start_on)}") do %>
-      <p class="mb-4 font-display text-4xl text-brass-400"><%= @project.counted_hours %>h</p>
-
-      <% if @project.hackatime_links.any? %>
-        <ul class="space-y-2">
-          <% @project.hackatime_links.each do |link| %>
-            <li class="surface-sunken flex items-center justify-between gap-3 px-3 py-2">
-              <div class="min-w-0">
-                <p class="truncate text-sm text-parchment-100"><%= link.hackatime_project_name %></p>
-                <p class="text-xs text-parchment-500">
-                  <%= link.never_counted? ? "never refreshed" : "as of #{time_ago_in_words(link.counted_at)} ago" %>
-                </p>
-              </div>
-              <%= render Ui::BadgeComponent.new("#{link.counted_hours}h",
-                    tone: link.never_counted? ? :neutral : :verdant) %>
-            </li>
-          <% end %>
-        </ul>
-      <% else %>
-        <p class="text-sm text-parchment-500">No Hackatime projects linked, so nothing backs the hours.</p>
-      <% end %>
+      <%= render "projects/hackatime_hours", project: @project,
+            empty: "No Hackatime projects linked, so nothing backs the hours." %>
     <% end %>
 
     <%= render Ui::PanelComponent.new(title: "Evidence") do %>
-      <%= render Ui::DefinitionListComponent.new do |list| %>
-        <% list.with_row(label: "Repository") do %>
-          <%= render Ui::ExternalLinkComponent.new(@project.repo_url) %>
-        <% end %>
-        <% list.with_row(label: "Demo") do %>
-          <%= render Ui::ExternalLinkComponent.new(@project.demo_url) %>
-        <% end %>
-        <% list.with_row(label: "Created", value: short_date(@project.created_at)) %>
-        <% list.with_row(label: "Last shipped", value: short_date(@project.shipped_at)) %>
-      <% end %>
+      <%= render "projects/evidence", project: @project,
+            dates: [ [ "Created", @project.created_at ],
+                     [ "Last shipped", @project.shipped_at ] ] %>
     <% end %>
   </div>
 </div>

@@ -1,0 +1,7 @@
+<%# locals: (project:) %>
+<%= render Ui::PanelComponent.new(padded: false) do %>
+  <% if project.screenshot_viewable? %>
+    <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
+          class: "w-full object-cover" %>
+  <% end %>
+<% end %>

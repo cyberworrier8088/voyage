@@ -32,19 +32,17 @@ makers = [
 ].map do |attrs|
   User.find_or_initialize_by(hca_id: "ident!seed-#{attrs[:email].split('@').first}").tap do |user|
     user.assign_attributes(attrs.merge(verification_status: "verified", ysws_eligible: true))
-    # Established participants: through the way in, character built. Rolled
+    # Established participants: through onboarding, character built. Rolled
     # only on first insert, so re-running the seeds does not reshuffle
     # everyone's character sheet.
     if user.new_record?
-      user.assign_attributes(Onboarding.random_character
-        .merge(Onboarding.random_abilities)
-        .merge(onboarding_step: :done))
+      user.assign_attributes(Onboarding.random_character.merge(onboarding_step: :done))
     end
     user.save!
   end
 end
 
-# One account left standing at the door, so the way in can be looked at in
+# One account left standing at the door, so onboarding can be looked at in
 # development without signing up a new identity every time.
 User.find_or_initialize_by(hca_id: "ident!seed-newcomer").tap do |user|
   user.assign_attributes(name: "Newcomer", email: "newcomer@example.com",
@@ -115,7 +113,7 @@ if compass && compass.events.none?
                    body: "Commit history looks thin for 11 hours. Asking about it before I decide.")
   compass.reject!(reviewer: elderbug,
                   reason: "The demo link 404s for me, and the README does not say how to run it. " \
-                          "Fix those two and ship it again — the map redraw itself looks great.")
+                          "Fix those two and ship it again. The map redraw itself looks great.")
 
   # A super admin tidying the record. `Current.actor` is what puts their name
   # on the resulting entry, exactly as it does for a real request.
@@ -129,7 +127,7 @@ if compass && compass.events.none?
   compass.comment!(actor: iselda, internal: true,
                    body: "Demo works now. Ran it on Firefox and Chrome, both fine.")
   compass.comment!(actor: elderbug, internal: false,
-                   body: "Thanks for the quick turnaround — checking the hours now.")
+                   body: "Thanks for the quick turnaround. Checking the hours now.")
   compass.approve!(reviewer: iselda,
                    message: "Approved. The incremental redraw is genuinely clever work.",
                    justification: "A pocket map tool, confirmed working on Firefox and Chrome. " \

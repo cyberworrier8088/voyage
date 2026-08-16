@@ -50,20 +50,38 @@ module ActiveSupport
         email: "maker-#{SecureRandom.hex(3)}@example.com",
         name: "Maker",
         role: admin ? :admin : :participant,
-        onboarding_step: :done
+        onboarding_step: :done,
+        # Been here before, so /home does not open with the walkthrough over
+        # it. A test about the walkthrough clears this, and `create_newcomer`
+        # does not have it in the first place.
+        tour_seen_at: Time.current
       }.merge(attrs))
     end
 
-    # Fresh out of the Hack Club Auth callback: no character, no abilities, no
+    # Fresh out of the Hack Club Auth callback: no character, no
     # submissions, and gated out of the rest of the app until they have some.
     def create_newcomer(**attrs)
-      create_user(onboarding_step: :character, **attrs)
+      create_user(onboarding_step: :character, tour_seen_at: nil, **attrs)
     end
 
     def create_reviewer(**attrs) = create_user(role: :reviewer, **attrs)
 
-    # A submission in the reviewers' queue: created, then handed in the way its
-    # owner would hand it in, so its paper trail starts with a real ship entry
+    # Somebody far enough along that every key in the sidebar is a door.
+    #
+    # Two of the three side rooms are locked until an act opens them (see
+    # `ApplicationHelper::LOCKS`), so a test about where the sidebar *goes* has to
+    # say which side of that it is standing on. Anything asserting on a link to
+    # /inventory or /leaderboard wants this; anything asserting on the lock
+    # itself wants a plain `create_user`.
+    def create_veteran(**attrs)
+      user = create_user(**attrs)
+      LedgerEntry.grant!(user: user, kind: :shipped)
+      LedgerEntry.grant!(user: user, kind: :approved)
+      user
+    end
+
+    # A submission in the reviewers' queue: created, then shipped the way its
+    # owner would ship it, so its paper trail starts with a real ship entry
     # rather than a status set behind the model's back.
     def create_shipped_project(user: nil, actor: nil, **attrs)
       project = create_project(user: user, **attrs)
@@ -110,6 +128,54 @@ module ActiveSupport
         .with(query: query)
         .to_return(status: 200, body: { total_seconds: total_seconds }.to_json,
                    headers: { "Content-Type" => "application/json" })
+    end
+
+    def slack_url(method) = "#{Rails.application.config.slack.base_url}/#{method}"
+
+    # Slack answers 200 with `ok: false` for failures, so the status is a
+    # separate argument from the outcome and defaults to 200 even for a refusal.
+    # The envelope can be written inline as keywords (`ok: false, error: "..."`)
+    # or passed as a hash when `status:` is also in play.
+    def stub_slack(method, body = nil, status: 200, headers: {}, **envelope)
+      stub_request(:any, slack_url(method))
+        .with(query: hash_including({}))
+        .to_return(status: status, body: (body || envelope).to_json,
+                   headers: { "Content-Type" => "application/json" }.merge(headers))
+    end
+
+    def airtable_url(path) = "#{Rails.application.config.airtable.base_url}#{path}"
+
+    def airtable_records_url(table = "Users")
+      airtable_url("/v0/#{Rails.application.config.airtable.base_id}/#{table}")
+    end
+
+    # Airtable answers with a real status code, so unlike `stub_slack` a refusal
+    # here is a refusing status and not a 200 carrying bad news.
+    def stub_airtable(url, body = {}, status: 200, headers: {})
+      stub_request(:any, url)
+        .to_return(status: status, body: body.to_json,
+                   headers: { "Content-Type" => "application/json" }.merge(headers))
+    end
+
+    # A token and a base for the length of the block, the same shape as
+    # `with_slack_token` and for the same reason.
+    def with_airtable(pat: "pat-test", base_id: "appTest")
+      was = [ Rails.application.config.airtable.pat, Rails.application.config.airtable.base_id ]
+      Rails.application.config.airtable.pat = pat
+      Rails.application.config.airtable.base_id = base_id
+      yield
+    ensure
+      Rails.application.config.airtable.pat, Rails.application.config.airtable.base_id = was
+    end
+
+    # A token for the length of the block. `Client.new` reads the config at
+    # call time, so this is enough to make the whole path live in a test.
+    def with_slack_token(token = "xoxb-test")
+      was = Rails.application.config.slack.token
+      Rails.application.config.slack.token = token
+      yield
+    ensure
+      Rails.application.config.slack.token = was
     end
   end
 end

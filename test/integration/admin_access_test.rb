@@ -17,6 +17,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
       [ :get, edit_admin_project_path(project) ],
       [ :patch, admin_project_path(project), { project: { title: "Hacked" } } ],
       [ :delete, admin_project_path(project) ],
+      [ :post, restore_admin_project_path(project) ],
       [ :patch, admin_settings_path, { setting: { default_hackatime_start_on: "2026-01-01" } } ],
       [ :post, lock_admin_settings_path ],
       [ :post, unlock_admin_settings_path ]
@@ -64,6 +65,56 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     get admin_projects_path
 
     assert_response :success
+  end
+
+  # The delete key posts to `destroy` because that is the verb REST has for it.
+  # What it must not do is destroy anything.
+  test "the admin delete key takes a submission down without removing it" do
+    admin = create_user(admin: true)
+    project = create_project
+    sign_in_as(admin)
+
+    assert_no_difference "Project.including_deleted.count" do
+      delete admin_project_path(project)
+    end
+
+    assert_redirected_to admin_projects_path
+    assert project.reload.deleted?
+
+    # Still listed for an admin, and gone for its owner.
+    get admin_projects_path
+    assert_response :success
+    assert_select "a[href=?]", admin_project_path(project)
+
+    sign_in_as(project.user)
+    get project_path(project)
+    assert_response :not_found
+  end
+
+  test "an admin can put a taken-down submission back" do
+    admin = create_user(admin: true)
+    project = create_project
+    project.delete_by!(actor: admin)
+    sign_in_as(admin)
+
+    post restore_admin_project_path(project)
+
+    assert_redirected_to admin_project_path(project)
+    assert_not project.reload.deleted?
+  end
+
+  # Refused at the model, so this is really asking whether the controller says
+  # which rule refused rather than reporting a generic failure.
+  test "an approved submission survives the delete key" do
+    admin = create_user(admin: true)
+    project = create_shipped_project
+    project.approve!(reviewer: admin, message: "Good.", justification: nil)
+    sign_in_as(admin)
+
+    delete admin_project_path(project)
+
+    assert_not project.reload.deleted?
+    assert_match(/approved submission cannot be deleted/i, flash[:alert])
   end
 
   test "a non-admin cannot see or edit another user's submission" do

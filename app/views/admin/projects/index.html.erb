@@ -2,7 +2,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Admin", title: "Submissions",
-      description: "Every submission in the hall.") %>
+      description: "Every submission anybody has shipped.") %>
 
 <%= render Ui::PanelComponent.new(class: "mb-6") do %>
   <%= form_with url: admin_projects_path, method: :get, class: "flex flex-wrap items-end gap-3" do %>
@@ -17,7 +17,7 @@
 <% end %>
 
 <% if @projects.any? %>
-  <div class="reveal-set grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
     <% @projects.each do |project| %>
       <%= render ProjectCardComponent.new(project: project, href: admin_project_path(project), show_owner: true) %>
     <% end %>

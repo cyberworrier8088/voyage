@@ -17,11 +17,20 @@
     </div>
   <% end %>
 
+  <%= render Ui::PanelComponent.new(title: "Public page",
+        subtitle: "The one page in this app a stranger can read. " \
+                  "Renaming keeps the old address pointing here.") do %>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <%= render Ui::FieldComponent.new(form: f, name: :username, label: "Name in the address",
+            hint: @user.username.present? ? "Now at /u/#{@user.username}." : "No page yet.") %>
+      <%= render Ui::FieldComponent.new(form: f, name: :profile_public, as: :check_box,
+            label: "Readable by anybody",
+            hint: "Off makes the address a 404, the same answer a name nobody has ever used gets.") %>
+    </div>
+  <% end %>
+
   <%= render Ui::PanelComponent.new(title: "Standing") do %>
     <div class="space-y-4">
-      <%# Only a super admin may appoint. For anyone else the select is not
-          rendered at all and the current role is stated instead, so the form
-          never offers a control that the controller is going to ignore. %>
       <% if current_user.can_assign_roles? %>
         <div class="max-w-sm">
           <%= render Ui::FieldComponent.new(form: f, name: :role, as: :select,

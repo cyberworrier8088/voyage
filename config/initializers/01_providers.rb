@@ -25,3 +25,67 @@ Rails.application.config.hackatime.client_id = ENV["HACKATIME_CLIENT_ID"].presen
 Rails.application.config.hackatime.client_secret = ENV["HACKATIME_CLIENT_SECRET"].presence
 Rails.application.config.hackatime.base_url =
   ENV.fetch("HACKATIME_URL", "https://hackatime.hackclub.com").chomp("/")
+
+# --- Slack (bot, outbound only) -------------------------------------------
+#
+# Three endpoints and no inbound half: no slash commands, no Events API, no
+# public webhook, and therefore no request signature to verify. See
+# Slack::Client.
+#
+# Credentials first and ENV second. The token is a workspace-wide secret and
+# belongs in the encrypted file; the ENV name exists so a host that injects
+# secrets as environment variables does not have to hold the master key too.
+Rails.application.config.slack = ActiveSupport::OrderedOptions.new
+Rails.application.config.slack.base_url =
+  ENV.fetch("SLACK_API_URL", "https://slack.com/api").chomp("/")
+#
+# Never in the test environment, whatever is lying around in `.env` or in the
+# credentials file. Half the suite asserts what happens when there is no bot,
+# and those tests passing or failing must not depend on whether the person
+# running them happens to have a working token on their machine.
+Rails.application.config.slack.token =
+  unless Rails.env.test?
+    Rails.application.credentials.dig(:slack, :bot_token).presence ||
+      ENV["SLACK_BOT_TOKEN"].presence
+  end
+
+# --- Airtable (export, outbound only) -------------------------------------
+#
+# One personal access token doing two jobs: writing records, and creating the
+# tables it writes into (`bin/rails airtable:setup`). Same credentials-first
+# order and the same never-in-test rule as Slack, for the same reason.
+Rails.application.config.airtable = ActiveSupport::OrderedOptions.new
+Rails.application.config.airtable.base_url =
+  ENV.fetch("AIRTABLE_API_URL", "https://api.airtable.com").chomp("/")
+Rails.application.config.airtable.base_id = ENV["AIRTABLE_BASE_ID"].presence
+Rails.application.config.airtable.users_table = ENV.fetch("AIRTABLE_USERS_TABLE", "Users")
+Rails.application.config.airtable.transactions_table =
+  ENV.fetch("AIRTABLE_TRANSACTIONS_TABLE", "Transactions")
+# The one place the programme name lives. Milestone columns are named
+# "<prefix> - voyageSomething" so a base shared between programmes can tell
+# whose checkpoint is whose.
+Rails.application.config.airtable.field_prefix = ENV.fetch("AIRTABLE_FIELD_PREFIX", "Loops")
+Rails.application.config.airtable.pat =
+  unless Rails.env.test?
+    Rails.application.credentials.dig(:airtable, :pat).presence || ENV["AIRTABLE_PAT"].presence
+  end
+
+# Fail closed, loudly. A missing token is otherwise a silent no-op: every DM
+# in the program stops and nothing anywhere says so, because a notification
+# that cannot be sent is deliberately never an error a participant sees.
+#
+# The escape hatch is explicit rather than implicit. Running production without
+# the bot is a legitimate choice, but it has to be a choice somebody made in
+# writing, not the state a forgotten secret leaves behind.
+if Rails.env.production? && Rails.application.config.slack.token.blank? &&
+   ENV["SLACK_DISABLED"].blank?
+  raise <<~MESSAGE
+    No Slack bot token.
+
+    Set credentials `slack.bot_token` (bin/rails credentials:edit) or the
+    SLACK_BOT_TOKEN environment variable.
+
+    To run without the bot on purpose, set SLACK_DISABLED=1. Every DM will be
+    skipped and logged, and Slack handles will not be sourced.
+  MESSAGE
+end

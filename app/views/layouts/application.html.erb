@@ -7,27 +7,24 @@
     <meta name="description" content="<%= Keep::TAGLINE %>">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+
     <%= yield :head %>
+
+    <% if content_for?(:open_graph) %>
+      <%= yield :open_graph %>
+    <% else %>
+      <%= render "shared/open_graph", title: Keep::NAME, description: Keep::TAGLINE,
+            url: request.original_url %>
+    <% end %>
 
     <link rel="icon" href="/icon.png" type="image/png">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <%# The rail is `fixed` and the body reserves its lane in CSS, so there is no
-      layout to arrange around it: every page is simply the width it is, minus
-      that lane. It used to be a flex row with a sticky sidebar as the first
-      child, which is why `lg:flex` was here. %>
   <body class="antialiased">
-    <%# min-h-dvh + mt-auto: the column always fills the viewport, so a short
-        page never leaves a bare strip beside the full-height rail. %>
     <div class="vignette flex min-h-dvh min-w-0 flex-col">
-      <%# The extra top and bottom room below `sm` is for the furniture pinned
-          to the two right-hand corners. On a desk the content column is
-          centred and the corners are empty margin; on a phone there is no
-          margin, so without this the page's own title opens underneath the !
-          key and the last card on the page sits under the account pill. %>
-      <main class="<%= full_bleed? ? "w-full" : "mx-auto w-full max-w-5xl px-4 pb-24 pt-20 sm:px-8 sm:py-10" %>">
+      <main class="<%= full_bleed? ? "w-full" : "page-column mx-auto w-full max-w-5xl px-4 pb-24 pt-20 sm:px-8 sm:py-10" %>">
         <%= yield %>
       </main>
 
@@ -39,23 +36,10 @@
       <% end %>
     </div>
 
-    <%# Both of these are pinned to an edge of the viewport, so they go last and
-        at body level. Nested inside the column above they would be at the mercy
-        of its stacking and overflow. The rail is on every page on purpose,
-        including the front gate: whatever a visitor learned to reach for on the
-        way in is still in the same place once they are signed in. Signed out it
-        is three keys and no destinations, because there are none yet.
-
-        `rail_links?` is how a page opts out of the destinations without losing
-        the keys — the onboarding flow does, since its links go places you
-        cannot use until it is finished. %>
-    <%= render Ui::RailComponent.new(current_user: current_user, settings: settings,
-          keys: rail_links? ? rail_keys : []) %>
+    <%= render Ui::SidebarComponent.new(current_user: current_user, settings: settings,
+          links: sidebar_links? ? sidebar_links : []) %>
     <%= render Ui::FlashComponent.new(flash) %>
 
-    <%# Last of all, and over everything: the wipe between pages closes on top
-        of the keys and the notifications too, or a page change would leave the
-        corner of the old page hanging in front of the new one. %>
     <%= render Ui::CurtainComponent.new %>
   </body>
 </html>

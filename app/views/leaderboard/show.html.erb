@@ -1,8 +1,23 @@
 <% content_for :title, "Leaderboard — #{Keep::NAME}" %>
 
 <%= render Ui::HudComponent.new(title: "Leaderboard",
-      subtitle: "Who is ahead") do %>
-  <%= render Ui::EmptyStateComponent.new(glyph: "♛",
-        title: "No standings yet",
-        description: "The board goes up once there is something to rank.") %>
+      subtitle: "Your own records, and the boards when they go up") do %>
+  <div class="space-y-6">
+    <%= render Ui::PanelComponent.new(title: "Your own records",
+          subtitle: "Only ever compared against yourself.") do %>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <% @records.each do |label, value| %>
+          <%= render Ui::StatComponent.new(label: label, value: number_with_delimiter(value),
+                tone: value.positive? ? :brass : :neutral) %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= render Ui::PanelComponent.new(tone: :sunken, padded: false) do %>
+      <%= render Ui::EmptyStateComponent.new(glyph: "♛",
+            title: "The boards are not up yet",
+            description: "What they measure, and who they include, has not been " \
+                         "settled. Nothing goes on a board until it has.") %>
+    <% end %>
+  </div>
 <% end %>

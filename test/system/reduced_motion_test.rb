@@ -31,12 +31,7 @@ class ReducedMotionTest < ApplicationSystemTestCase
     assert page.evaluate_script("window.matchMedia('(prefers-reduced-motion: reduce)').matches"),
            "this browser was not launched preferring reduced motion"
 
-    # Gone rather than merely quicker. A page that still fades itself in over a
-    # quarter of a second has not honoured the request, it has negotiated.
-    assert_equal "none", computed(find(".reveal", match: :first), "animationName"),
-                 "panels still deal themselves in"
-
-    card = find(".plate.key-lift", match: :first)
+    card = find(".card.lift", match: :first)
     assert_equal "none", computed(card, "transitionProperty"),
                  "the kit is still transitioning"
 
@@ -50,27 +45,46 @@ class ReducedMotionTest < ApplicationSystemTestCase
     screenshot "24-reduced-motion"
   end
 
-  # The tally is a number changing forty times a second. That is motion whether
-  # or not anything travels across the screen, so the controller declines to run
-  # and leaves the figure the server rendered exactly where it was.
-  #
-  # Asserted without settling first, on purpose: under reduced motion the number
-  # is never anything but final, so it is already right on the first look. The
-  # same assertion after a wait would pass even if the count had run.
+  # Nothing counts up anywhere in the app now, under this preference or any
+  # other. Kept as a test because the stat card is where a count-up would be
+  # reintroduced first, and asserted without settling because the number is
+  # supposed to be final in the first paint.
   test "a stat is the number, without the count" do
     admin = create_user(admin: true, name: "Quirrel", email: "quirrel@example.com",
                         slack_id: "U0GATEKEEPER")
     sign_in_as(admin)
     visit admin_root_path
 
-    # The count never started. A number that was never animated and one that
-    # has finished animating are the same DOM, so the controller says which it
-    # is while it runs, and this is the assertion that could not be written
-    # without it.
-    assert_selector "[data-controller=tally]", minimum: 1
-    assert_no_selector "[data-tally-counting]", visible: :all
+    assert_selector ".tally", minimum: 1
+    assert_selector ".tally", text: User.count.to_s
+  end
 
-    assert_selector "[data-controller=tally]", text: User.count.to_s
+  # The ship moment is the loudest thing on the site and the easiest to get
+  # wrong here: a panel that deals itself out over a second is motion whether
+  # or not anything slides, and the failure mode of half-honouring the request
+  # is somebody never seeing the beats that were still queued.
+  #
+  # So the sequence does not run at all, which is a different thing from
+  # running silently: every beat is on screen at once, and the marker the
+  # controller leaves when it stages is absent.
+  test "the ship moment does not play, and nothing is missing because of it" do
+    project = @maker.projects.first
+    project.ship!(actor: @maker)
+    sign_in_as(@maker)
+    visit project_path(project)
+
+    assert_selector ".outcome"
+    assert_no_selector "[data-outcome-played]", visible: :all
+    assert_no_selector ".outcome--staged"
+    assert_no_selector ".outcome__step--waiting", visible: :all
+
+    # The words all arrived, including the beat a sequence would have shown
+    # last. Nothing here is behind an animation that was never allowed to run.
+    assert_text "Shipped."
+    assert_text "coins"
+    assert_selector ".outcome__step", count: 4
+
+    screenshot "26-ship-moment-still"
   end
 
   private

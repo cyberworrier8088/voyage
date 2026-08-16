@@ -33,7 +33,7 @@ class Setting < ApplicationRecord
   end
 
   def default_locked_message
-    locked_message.presence || "Submissions are sealed for now. Check back when the gates reopen."
+    locked_message.presence || "Submissions are closed for now. Check back when the next round opens."
   end
 
   def patch_notes? = patch_notes.present?

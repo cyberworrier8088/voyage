@@ -141,7 +141,7 @@ export default class extends Controller {
   }
 
   // The system preference wins outright and the in-page switch can only take
-  // motion away on top of it — both of which are settings.js's rule rather than
+  // motion away on top of it, both of which are settings.js's rule rather than
   // this file's, which is exactly why it is asked rather than reimplemented.
   get animated() {
     return enabled(SETTINGS.hearth)

@@ -2,7 +2,7 @@
 
 module Review
   # Approving and rejecting. One action for both, because they are one form with
-  # one submit path and differ only in what they are required to say — and that
+  # one submit path and differ only in what they are required to say, and that
   # difference belongs to ReviewDecision, which can report it back attached to
   # the field that is missing.
   class DecisionsController < BaseController

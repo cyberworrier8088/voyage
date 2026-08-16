@@ -2,9 +2,9 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Admin", title: "Overview",
-      description: "Everyone in the hall, everything they have shipped.") %>
+      description: "Everyone signed up, and everything they have shipped.") %>
 
-<div class="reveal-set mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
   <%= render Ui::StatComponent.new(label: "Users", value: @user_count,
         hint: "#{@admin_count} #{'admin'.pluralize(@admin_count)}") %>
   <%= render Ui::StatComponent.new(label: "Submissions", value: @project_count, tone: :arcane) %>
@@ -33,7 +33,7 @@
           <%= label_tag :locked_message, "Message shown while locked (optional)",
                 class: "mb-1.5 block caps-label text-parchment-500" %>
           <%= text_field_tag :locked_message, nil,
-                placeholder: "The gates are sealed until the next round.",
+                placeholder: "Submissions are closed until the next round.",
                 class: Ui::FieldComponent::INPUT_CLASSES %>
         </div>
         <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Lock submissions") %>
@@ -53,6 +53,10 @@
       <%= render Ui::FieldComponent.new(form: f, name: :default_hackatime_start_on, as: :date_field,
             label: "Default start date",
             hint: "Applies to every user without their own override. Blank means all time counts.") %>
+      <%= render Ui::FieldComponent.new(form: f, name: :program_ends_on, as: :date_field,
+            label: "Round closes",
+            hint: "Shown on the map as remaining time, in each participant's own timezone. " \
+                  "Blank hides it entirely, which is the state to leave it in until the date is real.") %>
       <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Save") %>
     <% end %>
 
@@ -70,9 +74,9 @@
     <%= render Ui::FieldComponent.new(form: f, name: :patch_notes, as: :text_area, rows: 6,
           label: "What changed",
           placeholder: "hey everyone, we just opened the gates for round two…",
-          hint: "Saving new text opens the notice panel once for everyone on their next " \
-                "page load, and puts the dot back on the key. Leave blank and the key " \
-                "stays where it is, saying there is nothing to report.") %>
+          hint: "Saving new text opens the panel once for everyone on their next page " \
+                "load and puts the dot back on the key. Leave it blank and the key " \
+                "says there is nothing to report.") %>
     <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Publish notes") %>
   <% end %>
 
@@ -90,13 +94,13 @@
   <% end %>
 
   <% if @recent_projects.any? %>
-    <div class="reveal-set grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       <% @recent_projects.each do |project| %>
         <%= render ProjectCardComponent.new(project: project, href: admin_project_path(project), show_owner: true) %>
       <% end %>
     </div>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(title: "No submissions yet",
-          description: "The hall is quiet.") %>
+          description: "Nobody has shipped anything yet.") %>
   <% end %>
 <% end %>

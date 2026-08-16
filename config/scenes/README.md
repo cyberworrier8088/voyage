@@ -40,7 +40,7 @@ scenes:
 ```
 
 `beats` (single lines the app reaches for on its own) and `fragments` (sentences
-it picks between) are both optional — see `onboarding.yml`.
+it picks between) are both optional. See `onboarding.yml`.
 
 ## 2. Play it
 

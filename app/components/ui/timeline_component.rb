@@ -6,7 +6,7 @@ module Ui
   # One component for both audiences. The participant's page hands it only the
   # shared entries and the review panel hands it everything, so the decision
   # about who may read what is made once, in the controller, by choosing the
-  # collection — never here by hiding a rendered row. A component that filters
+  # collection, never here by hiding a rendered row. A component that filters
   # for privacy is one careless `else` away from leaking.
   #
   #   render Ui::TimelineComponent.new(events: @project.shared_events)
@@ -22,7 +22,9 @@ module Ui
       "rejected" => { glyph: "✖", tone: :ember, verb: "sent this back" },
       "approved" => { glyph: "✔", tone: :verdant, verb: "approved this" },
       "justified" => { glyph: "⚖", tone: :arcane, verb: "recorded the case for the decision" },
-      "edited" => { glyph: "±", tone: :neutral, verb: "changed" }
+      "edited" => { glyph: "±", tone: :neutral, verb: "changed" },
+      "deleted" => { glyph: "⊘", tone: :ember, verb: "took this down" },
+      "restored" => { glyph: "↺", tone: :verdant, verb: "put this back" }
     }.freeze
 
     FALLBACK = { glyph: "·", tone: :neutral, verb: "did something" }.freeze
