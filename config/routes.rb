@@ -58,6 +58,9 @@ Rails.application.routes.draw do
 
   # The walkthrough marking itself finished. The tour is drawn by the page.
   resource :tour, only: :create
+  # The quest board on its own, so the walkthrough can redraw it after paying
+  # for itself. Not a page anybody visits: it answers into a turbo frame.
+  resource :quest_board, only: :show, controller: "quests"
 
   # No index and no show: a badge has no page of its own, only a tile to pin.
   resources :badges, only: [] do

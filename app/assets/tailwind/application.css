@@ -1177,6 +1177,14 @@
     margin-bottom: var(--corner-drop);
   }
 
+  /* The board answers into a frame so the walkthrough can redraw it once it
+     has paid for itself. The frame is not meant to be in the layout: without
+     this it becomes the flex item and `.quests` stops being one, which costs
+     the board its height on the home screen. */
+  .overview__boards > turbo-frame {
+    display: contents;
+  }
+
   .quests {
     padding: 1rem 1.125rem 1.125rem;
   }

@@ -1,33 +1,35 @@
-<%= tag.div(**wrapper_attrs) do %>
-  <div class="quests__head">
-    <h2 class="font-display text-lg text-brass-400">Quests</h2>
-    <p class="caps-label text-parchment-500"><%= finished %>/<%= board.length %></p>
-  </div>
+<%= tag.turbo_frame(id: FRAME_ID) do %>
+  <%= tag.div(**wrapper_attrs) do %>
+    <div class="quests__head">
+      <h2 class="font-display text-lg text-brass-400">Quests</h2>
+      <p class="caps-label text-parchment-500"><%= finished %>/<%= board.length %></p>
+    </div>
 
-  <ul class="quests__list">
-    <% board.each do |task| %>
-      <li>
-        <%= tag.send(task.door? ? :a : :div, **card_attrs(task)) do %>
-          <span class="quests__glyph" aria-hidden="true"><%= task.glyph %></span>
+    <ul class="quests__list">
+      <% board.each do |task| %>
+        <li>
+          <%= tag.send(task.door? ? :a : :div, **card_attrs(task)) do %>
+            <span class="quests__glyph" aria-hidden="true"><%= task.glyph %></span>
 
-          <span class="quests__body">
-            <span class="quests__name block"><%= task.name %></span>
-            <span class="quests__line block"><%= task.line %></span>
+            <span class="quests__body">
+              <span class="quests__name block"><%= task.name %></span>
+              <span class="quests__line block"><%= task.line %></span>
 
-            <%= render Ui::MeterComponent.new(value: task.counted, max: task.target,
-                  tone: tone(task), label: task.name, class: "quests__meter") %>
+              <%= render Ui::MeterComponent.new(value: task.counted, max: task.target,
+                    tone: tone(task), label: task.name, class: "quests__meter") %>
 
-            <span class="quests__foot">
-              <% if task.complete? %>
-                <span class="text-verdant-300">Done.</span>
-              <% else %>
-                <span><%= task.counted %> of <%= task.target %>.</span>
-              <% end %>
-              <span class="text-brass-400">◈ <%= number_with_delimiter(task.coins) %></span>
+              <span class="quests__foot">
+                <% if task.complete? %>
+                  <span class="text-verdant-300">Done.</span>
+                <% else %>
+                  <span><%= task.counted %> of <%= task.target %>.</span>
+                <% end %>
+                <span class="text-brass-400">◈ <%= number_with_delimiter(task.coins) %></span>
+              </span>
             </span>
-          </span>
-        <% end %>
-      </li>
-    <% end %>
-  </ul>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
 <% end %>

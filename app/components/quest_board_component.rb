@@ -11,6 +11,10 @@
 # number this app has already decided and can honour. It never says what the
 # coins are for.
 class QuestBoardComponent < Ui::BaseComponent
+  # The board draws itself inside a frame so the walkthrough can replace it
+  # with a fresh one the moment it finishes. See tour_controller.js.
+  FRAME_ID = "quest_board"
+
   def initialize(user:, **options)
     @user = user
     @options = options

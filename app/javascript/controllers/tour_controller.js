@@ -12,7 +12,7 @@ const clamp = (value, size, extent) => Math.max(EDGE, Math.min(value, extent - s
 // and exists only to swallow clicks meant for the page behind.
 export default class extends Controller {
   static targets = ["ring", "card", "title", "body", "count", "back", "next", "skip", "hint"]
-  static values = { steps: Array, seenUrl: String }
+  static values = { steps: Array, seenUrl: String, boardUrl: String }
 
   // Room between the ring and the thing it rings, and between the card and
   // everything else.
@@ -218,6 +218,19 @@ export default class extends Controller {
       method: "POST",
       headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content },
       credentials: "same-origin"
-    }).catch(() => {})
+    })
+      .then(() => this.redrawBoard())
+      .catch(() => {})
+  }
+
+  // Being shown round is what pays for the "Complete the tutorial" quest, and
+  // the board behind this overlay was drawn before that entry existed, so the
+  // card it is sitting on still reads 0 of 1. Asking for the board again is
+  // cheaper than reloading the page, and the walkthroughs on the submission
+  // pages find no frame here and leave a half-written form alone.
+  redrawBoard() {
+    const frame = document.getElementById("quest_board")
+
+    if (frame && this.hasBoardUrlValue) frame.src = this.boardUrlValue
   }
 }
