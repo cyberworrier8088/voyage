@@ -22,6 +22,14 @@ module Airtable
       assert_equal Schema::TRANSACTION_KEY, Schema::TRANSACTION_FIELDS.first[:name]
     end
 
+    test "the identity columns the sync writes all have a column" do
+      names = Schema.user_fields.map { |field| field[:name] }
+
+      [ "User ID", "Email", "Slack ID", "Country", "Birthday" ].each do |name|
+        assert_includes names, name
+      end
+    end
+
     test "milestone columns are datetimes" do
       Schema.quest_fields.each { |field| assert_equal "dateTime", field[:type] }
     end
