@@ -1,9 +1,7 @@
-<%# `aria-hidden`: scenery over a navigation the browser already announces. %>
 <div class="curtain" data-controller="curtain" aria-hidden="true">
   <div class="curtain__half curtain__half--top"></div>
   <div class="curtain__half curtain__half--bottom"></div>
 
-  <%# The controller shows this only once the wait has earned it. %>
   <div class="curtain__card">
     <%= image_tag Keep::LOGO_URL, alt: "", aria: { hidden: true }, class: "curtain__sigil" %>
     <p class="curtain__errand"><%= errand %></p>

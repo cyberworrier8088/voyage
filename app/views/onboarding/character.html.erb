@@ -7,9 +7,6 @@
       Who am I talking to?
     </h1>
 
-    <%# The record is the signed-in user, or an unsaved one carrying whatever a
-        visitor has said so far. `scope:` because an unsaved User would
-        otherwise name its fields `new_user[...]`. %>
     <%= form_with model: way_in.record, scope: :user,
           url: onboarding_path(step: "character"), method: :patch,
           class: "space-y-6" do |f| %>
@@ -25,10 +22,6 @@
               include_blank: "Choose your class",
               hint: "Just for fun. All four work the same.") %>
       </div>
-
-      <%# No face to pick. It is the Slack profile picture, fetched by the bot
-          (see FetchAvatarJob), and a silhouette until that lands or for
-          somebody the workspace has never heard of. %>
 
       <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
             label: "Next: the quest") %>

@@ -13,8 +13,6 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <%# Same design system, one extra brass hairline at the top so it is never
-      ambiguous whether you are looking at the admin panel. %>
   <body class="antialiased">
     <%= render Ui::RailComponent.new(current_user: current_user, settings: settings,
           keys: admin_rail_keys) %>

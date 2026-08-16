@@ -1,24 +1,19 @@
 # frozen_string_literal: true
 
 module Ui
-  # One labelled form control, including its hint and its error text.
+  # One labelled form control, with its hint and its error text.
   #
-  #   render Ui::FieldComponent.new(form: f, name: :title)
   #   render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6)
-  #   render Ui::FieldComponent.new(form: f, name: :admin, as: :check_box)
   #
   # Input styling lives here and only here, so every text box, date picker and
   # checkbox in the app changes together.
   class FieldComponent < BaseComponent
-    # Square, thick-edged and sunk into the page: a slot you drop something
-    # into rather than a rounded web input. The same treatment as
-    # `surface-sunken`, hand-rolled rather than composed because a field wants a
-    # stronger edge than a list does, but the same shadow, so the two agree.
+    # The same shadow as `surface-sunken`, hand-rolled because a field wants a
+    # stronger edge than a list does.
     #
     # No `focus:outline-none`: it was killing the app's own brass ring on every
-    # text box in the app, and a border recolour on its own is a thinner signal
-    # than every other control here gives. The ring and the brass border now
-    # land together.
+    # text box, and a border recolour alone is a thinner signal than every
+    # other control here gives.
     INPUT_CLASSES = <<~CLASSES.squish
       block w-full border-2 border-night-400/60 bg-night-950/70 px-3 py-2
       text-sm text-parchment-100 placeholder:text-parchment-500/60
@@ -33,10 +28,9 @@ module Ui
 
     ERROR_CLASSES = "border-ember-500 focus:border-ember-500 focus:ring-ember-500/30"
 
-    # `required: true` marks the label with an asterisk and puts the attribute
-    # on the control. The model is still what judges an answer; this is so
-    # nobody has to submit the form to find out which two boxes are not
-    # optional.
+    # `required: true` marks the label and puts the attribute on the control.
+    # The model still judges the answer; this is so nobody has to submit the
+    # form to find out which boxes are not optional.
     def initialize(form:, name:, as: :text_field, label: nil, hint: nil, required: false,
                    **input_options)
       @form = form
@@ -56,9 +50,8 @@ module Ui
 
     def label_text = @label || name.to_s.humanize
 
-    # A form with nothing behind it (`form_with url:` and a bare scope) has no
-    # errors to report, and its builder's object is `false` rather than nil, so
-    # safe navigation alone does not cover it.
+    # A form with nothing behind it has a builder object of `false` rather than
+    # nil, so safe navigation alone does not cover it.
     def errors
       return [] unless form.object.respond_to?(:errors)
 
@@ -67,13 +60,10 @@ module Ui
 
     def errors? = errors.any?
 
-    # Checkboxes need the label beside the box, not above it, and different
-    # enough in layout to be worth branching in the template.
     def checkbox? = as == :check_box
 
-    # `select` is the one helper whose signature does not fit the pattern: it
-    # takes its choices positionally and splits the rest into two separate
-    # hashes. Pass them as `choices:` and this sorts it out.
+    # `select` takes its choices positionally and splits the rest into two
+    # hashes, so they are passed as `choices:` and unpacked below.
     def select? = as == :select
 
     def input

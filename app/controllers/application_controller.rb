@@ -12,20 +12,15 @@ class ApplicationController < ActionController::Base
 
   private
 
-  # Whether the rail offers anywhere to go on this page. The keys that open a
-  # panel are on every page regardless; this is only about the destinations,
-  # and the one page that says no is the onboarding flow, whose links all point
-  # at rooms you cannot use until it is finished. Controllers opt out by
-  # overriding this.
+  # Only about the rail's destinations: the keys that open a panel are on every
+  # page regardless. Controllers opt out by overriding this.
   def rail_links? = true
 
-  # Whether the page draws its own edges. Normal pages sit in a centred,
-  # padded column; a full-bleed one gets the raw viewport.
+  # A full-bleed page gets the raw viewport instead of the padded column.
   def full_bleed? = false
 
-  # The colophon along the bottom. Dropped only by pages that own the whole
-  # window, where anything after the content is a scrollbar rather than a
-  # footer.
+  # Dropped only by pages that own the whole window, where anything after the
+  # content is a scrollbar rather than a footer.
   def footer? = true
 
   def current_user
@@ -40,10 +35,8 @@ class ApplicationController < ActionController::Base
 
   def can_review? = current_user&.can_review?
 
-  # Names whoever is signed in for the duration of the request, so a paper
-  # trail entry written from a model callback knows who to credit. Set after
-  # authentication, and only ever read by the trail; nothing is authorized off
-  # it.
+  # So a trail entry written from a model callback knows who to credit. Read
+  # only by the trail; nothing is authorized off it.
   def set_current_actor = Current.actor = current_user
 
   def settings = @settings ||= Setting.current
@@ -58,14 +51,10 @@ class ApplicationController < ActionController::Base
     redirect_to root_path, alert: "Sign in to continue."
   end
 
-  # Nobody gets the run of the app with half a character sheet. One gate rather
-  # than a check in each controller, so a page added later is covered by
-  # default and has to opt out on purpose.
-  #
-  # Controllers opt out by overriding `onboarding_exempt?`. Three do: the
-  # onboarding flow itself (or this loops), sessions (you must be able to sign
-  # out of a flow you are stuck in), and submissions during the last step, which
-  # *is* the last step.
+  # One gate rather than a check in each controller, so a page added later is
+  # covered by default and has to opt out with `onboarding_exempt?`. Three do:
+  # the onboarding flow (or this loops), sessions (you must be able to sign out
+  # of a flow you are stuck in), and the Hackatime handshake.
   def require_onboarding!
     return unless signed_in?
     return if current_user.onboarded? || onboarding_exempt?
@@ -75,16 +64,15 @@ class ApplicationController < ActionController::Base
 
   def onboarding_exempt? = false
 
-  # Every admin action funnels through here. Non-admins get 404, not 403, because the
-  # existence of a record is itself information they have no claim to.
+  # 404 and not 403: the existence of a record is itself information a
+  # non-admin has no claim to.
   def require_admin!
     return if admin?
 
     raise ActionController::RoutingError, "Not Found"
   end
 
-  # Same reasoning as `require_admin!`: someone who cannot review has no way to
-  # learn that a given submission exists, so this is a 404 rather than a 403.
+  # 404 for the same reason as `require_admin!`.
   def require_reviewer!
     return if can_review?
 

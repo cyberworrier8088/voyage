@@ -21,9 +21,6 @@
       <% end %>
     <% end %>
 
-    <%# Shown and not editable. The address is handed out once and is the only
-        string here a stranger types into an address bar, so changing it breaks
-        every link somebody has already shared. Staff can force one. %>
     <%= render Ui::PanelComponent.new(tone: :sunken, title: "Address") do %>
       <% if current_user.username.present? %>
         <p class="break-all font-display text-lg text-brass-400">

@@ -1,26 +1,17 @@
 # frozen_string_literal: true
 
 module Slack
-  # The three Slack Web API calls this app makes, and nothing else.
+  # The three Slack Web API calls this app makes, and nothing else:
+  # `users.lookupByEmail`, `users.info` and `chat.postMessage`.
   #
-  #   users.lookupByEmail   email  -> Slack id
-  #   users.info            id     -> handle and timezone
-  #   chat.postMessage      id     -> a DM
-  #
-  # Outbound only. There is no slash command, no Events API and no inbound
-  # endpoint, so there is no request signature to verify and no public webhook
-  # on the threat surface. Adding one later is a decision, not a default.
-  #
-  # Three calls is thin enough for Faraday directly rather than a gem, and it
-  # is the same shape as Hackatime::Client, so there is one HTTP idiom in the
-  # app rather than two.
+  # Outbound only. No slash command, no Events API and no inbound endpoint, so
+  # there is no request signature to verify and no public webhook on the threat
+  # surface. Adding one later is a decision, not a default.
   class Client
     class Error < StandardError; end
 
-    # The workspace answered, and the answer was no. Carries Slack's own error
-    # string, because the difference between `users_not_found` and
-    # `invalid_auth` is the difference between "this participant is not in the
-    # workspace" and "the whole bot is broken".
+    # Carries Slack's own error string: `users_not_found` and `invalid_auth`
+    # are the difference between one missing participant and a broken bot.
     class Refused < Error
       attr_reader :code
 
@@ -41,16 +32,13 @@ module Slack
 
     class NotConfigured < Error; end
 
-    # Slack errors that mean "this person, this time" rather than "the bot".
-    # Every one of them is a participant we simply cannot reach: not in the
-    # workspace, deactivated, or a bot account. None is worth a retry and none
-    # is worth an exception a participant could ever see.
+    # Errors that mean "this person" rather than "the bot". None is worth a
+    # retry, and none should ever surface to a participant.
     UNREACHABLE = %w[
       users_not_found user_not_found user_not_visible account_inactive
       channel_not_found cannot_dm_bot is_bot not_in_channel
     ].freeze
 
-    # Slack's own default when it rate limits without saying for how long.
     DEFAULT_RETRY_AFTER = 30
 
     def self.configured? = Rails.application.config.slack.token.present?
@@ -62,10 +50,8 @@ module Slack
       @base_url = base_url || Rails.application.config.slack.base_url
     end
 
-    # The Slack id for an email address, or nil when that address is not in the
-    # workspace. Nil rather than an exception: somebody signing up with a
-    # personal address they do not use in Slack is an ordinary Tuesday, not a
-    # fault.
+    # Nil rather than an exception: somebody signing up with an address they do
+    # not use in Slack is ordinary, not a fault.
     def lookup_by_email(email)
       return nil if email.blank?
 
@@ -76,12 +62,11 @@ module Slack
       nil
     end
 
-    # The profile, for the handle and the timezone. `users.info` carrying `tz`
-    # is the reason this call is worth making at all: it settles the streak's
-    # local-day boundary from the workspace rather than guessing from a
-    # browser.
-    # Biggest to smallest. Slack always sends the whole set or none of it, but
-    # the fallbacks cost nothing and a missing key must not be an exception.
+    # `users.info` carrying `tz` is why this call is worth making: it settles
+    # the streak's local-day boundary rather than guessing from a browser.
+    #
+    # Biggest to smallest, and every size is optional: an account that never set
+    # a picture has none, and the caller falls back to the silhouette.
     AVATAR_SIZES = %w[image_512 image_192 image_72 image_48].freeze
 
     Profile = Data.define(:id, :handle, :time_zone, :avatar_url)
@@ -91,15 +76,10 @@ module Slack
 
       Profile.new(
         id: user["id"],
-        # `name` is the old-style handle and is always present. `display_name`
-        # is what somebody chose to be called and is very often blank, so it
-        # cannot be the only source.
+        # `display_name` is what somebody chose and is very often blank, so
+        # `name`, the old-style handle, is the fallback.
         handle: user.dig("profile", "display_name").presence || user["name"].presence,
         time_zone: user["tz"].presence,
-        # Largest first. Slack serves several sizes and the card draws at 176
-        # square, so 512 is the smallest one that is not upscaled. Every size
-        # is optional: a workspace account that never set a picture has none,
-        # and the caller falls back to the silhouette.
         avatar_url: AVATAR_SIZES.filter_map { |key| user.dig("profile", key).presence }.first
       )
     rescue Refused => e
@@ -108,18 +88,15 @@ module Slack
       nil
     end
 
-    # One DM. `channel` takes a user id directly and Slack opens the
-    # conversation itself, so there is no `conversations.open` round trip.
-    #
-    # `text` is the fallback and the notification preview, so it is never
-    # empty even when blocks carry the real layout. A DM that pushes to a phone
-    # as "This content can't be displayed" is worse than no DM.
+    # `channel` takes a user id directly, so there is no `conversations.open`
+    # round trip. `text` is the notification preview and is never empty, even
+    # when blocks carry the layout: a push reading "This content can't be
+    # displayed" is worse than no DM.
     def post_message(channel:, text:, blocks: nil)
       body = { channel: channel, text: text }
       body[:blocks] = blocks if blocks.present?
-      # The bot never wants a preview card for its own deep links: the message
-      # already says what the link is, and an unfurl doubles the height of
-      # every notification in the program.
+      # No preview cards for our own deep links: an unfurl doubles the height
+      # of every notification in the program.
       body[:unfurl_links] = false
       body[:unfurl_media] = false
 
@@ -132,8 +109,8 @@ module Slack
       response = verb == :get ? connection.get(method, params) : connection.post(method, params)
       body = response.body
 
-      # Slack answers 429 with a body that is not the ok/error envelope, so the
-      # status has to be checked before the envelope is trusted.
+      # 429 comes back without the ok/error envelope, so the status is checked
+      # before the body is trusted.
       raise RateLimited, retry_after(response) if response.status == 429
 
       unless body.is_a?(Hash)
@@ -141,7 +118,7 @@ module Slack
       end
 
       # Slack answers 200 with `ok: false` for everything from a missing user
-      # to a revoked token. The HTTP status is not the result.
+      # to a revoked token.
       raise Refused.new(body["error"], method) unless body["ok"]
 
       body
@@ -159,9 +136,8 @@ module Slack
       @connection ||= Faraday.new(url: @base_url) do |f|
         f.request :json
         f.response :json
-        # No `raise_error`, unlike Hackatime::Client. Slack puts the outcome in
-        # the body and uses 200 for failures, so raising on status would catch
-        # only the rate limit and miss every real error.
+        # No `raise_error`: Slack uses 200 for failures, so raising on status
+        # would catch the rate limit and miss every real error.
         f.headers["Authorization"] = "Bearer #{@token}"
         f.headers["Accept"] = "application/json"
         f.options.timeout = 10

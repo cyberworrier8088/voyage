@@ -10,9 +10,6 @@
   </h3>
 
   <% if held? %>
-    <%# Rarity is said as well as drawn. The drawing is what makes it a flex;
-        the word is what makes it legible to somebody reading at a second
-        language's pace. %>
     <p class="caps-label mt-1.5 slot__glyph"><%= rarity_label %></p>
 
     <% if pinnable? %>
@@ -28,7 +25,6 @@
       <%= render Ui::BadgeComponent.new("Pinned", tone: :brass, icon: "✦", class: "mt-3") %>
     <% end %>
   <% else %>
-    <%# The condition, in the words the catalogue uses, on the slot itself. %>
     <p class="mt-2 text-xs leading-relaxed text-parchment-500"><%= entry.condition %></p>
   <% end %>
 <% end %>

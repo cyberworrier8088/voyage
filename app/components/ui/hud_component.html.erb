@@ -1,5 +1,3 @@
-<%# The shared header plus one way back inside the page itself: a page whose
-    only exit is the app's own furniture reads as having none. %>
 <%= render Ui::PageHeaderComponent.new(title: title, description: subtitle) do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm,

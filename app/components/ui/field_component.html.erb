@@ -12,9 +12,6 @@
   <div>
     <%= form.label name, class: "mb-1.5 block caps-label text-parchment-500" do %>
       <%= label_text %>
-      <%# Ember, because that is the colour every other "you have to deal with
-          this" in the app is drawn in. The word is there for a screen reader,
-          which reads an asterisk as nothing at all. %>
       <% if required? %>
         <span class="text-ember-300" aria-hidden="true">*</span>
         <span class="sr-only">(required)</span>

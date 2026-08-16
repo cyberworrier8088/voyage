@@ -1,5 +1,3 @@
-<%# `key-lift` rather than a hand-rolled hover: it answers to focus too, so a
-    card still lifts for anybody tabbing through the grid. %>
 <%= link_to(href || project_path(project),
       class: "group plate rivets key-lift block overflow-hidden") do %>
   <div class="mx-[2px] mt-[2px] aspect-[16/9] overflow-hidden bg-night-950">
@@ -26,11 +24,7 @@
     <p class="mt-2 line-clamp-2 text-sm text-parchment-500"><%= project.description %></p>
   </div>
 
-  <%# Allowed to wrap: three badges is one more than a narrow card holds. %>
   <div class="plate-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-1.5 px-4 py-2.5">
-    <%# First badge on the strip, because a card that has been taken down is
-        that before it is anything else. Only ever reachable in the admin grid:
-        nowhere else can load a deleted submission at all. %>
     <% if project.deleted? %>
       <%= render Ui::BadgeComponent.new("Taken down", tone: :ember, icon: "⊘") %>
     <% end %>

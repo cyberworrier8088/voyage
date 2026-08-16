@@ -1,15 +1,8 @@
 # frozen_string_literal: true
 
 module Ui
-  # The visual-novel stage: a backdrop, the person talking standing in front of
-  # it, a text box across the bottom that you click to advance, and a panel that
-  # slides in over the scene when the scene wants something from you.
-  #
-  # It knows nothing about any particular conversation. Hand it a
-  # `Dialogue::Scene` and it plays it; hand it lines one at a time and it plays
-  # those instead.
-  #
-  #   script = Dialogue.scenario("onboarding")
+  # The visual-novel stage. Hand it a `Dialogue::Scene` and it plays it, or
+  # hand it lines one at a time.
   #
   #   render Ui::SceneComponent.new(background_url: script.background_url("hall"),
   #                                 npc: script.character(:aldren),
@@ -18,28 +11,20 @@ module Ui
   #     stage.with_prompt { render "form" }
   #   end
   #
-  # Everything here works with the controller dead. Without JavaScript every
-  # line is on the page at once, each one labelled with who said it, and the
-  # prompt is open underneath: a slower read of the same scene, never a dead
-  # end. `scene_controller.js` is what turns that into one line at a time.
+  # Everything works with the controller dead: without JavaScript every line is
+  # on the page at once, labelled with who said it, and the prompt is open
+  # underneath. `scene_controller.js` turns that into one line at a time.
   class SceneComponent < BaseComponent
     renders_many :lines, "LineComponent"
-    # What the scene is asking for: a form, or the door out. Optional, because a beat
-    # can be pure talk.
     renders_one :prompt
-    # Whatever the server refused, above the form, and the dice below it. The
-    # shell writes both; the step writes the prompt. Separate slots because the
-    # dice have to land *outside* the step's `<form>`.
+    # Separate slots because the dice have to land *outside* the step's form.
     renders_one :alert
     renders_one :aside
     renders_one :hud
-    # What you can say back, when the scene wants an answer in words rather
-    # than in a form. Shown after the last line, in place of the panel.
     renders_many :choices, "ChoiceComponent"
 
-    # One beat of dialogue. `side` decides who is lit; `background` swaps the
-    # backdrop as the scene reaches this line, which is how the last step shows
-    # three places without three pages.
+    # `side` decides who is lit; `background` swaps the backdrop as the scene
+    # reaches this line, which is how one step shows three places.
     class LineComponent < BaseComponent
       attr_reader :speaker, :side, :background_url
 
@@ -53,18 +38,15 @@ module Ui
         tag.div(class: "scene__line", hidden: false, data: {
           scene_target: "line", speaker: speaker, side: side, background: background_url
         }.compact) do
-          # How a no-JavaScript reader knows who is talking. With the
-          # controller alive the nameplate says it and this is hidden.
+          # For a no-JavaScript reader; hidden once the nameplate exists.
           tag.span(speaker, class: "scene__line-speaker") + tag.div(content, class: "scene__line-body")
         end
       end
     end
 
-    # One thing you can say back. `reply` is what he says to it, and
-    # `field`/`value` fill in the part of the form it just answered.
-    #
-    # Flavour only, because the form underneath decides what is saved, which is why
-    # these can simply vanish without JavaScript.
+    # `reply` is what he says back, and `field`/`value` fill in the part of the
+    # form it answered. Flavour only: the form decides what is saved, which is
+    # why these can simply vanish without JavaScript.
     class ChoiceComponent < BaseComponent
       def initialize(say:, reply: nil, field: nil, value: nil)
         @say = say
@@ -81,19 +63,15 @@ module Ui
       end
     end
 
-    # The two `Dialogue::Character`s on the stage. Their names are handed to
-    # the controller too, for the beats the browser writes itself.
     def initialize(background_url:, npc:, you:, open: false, **options)
       @background_url = background_url
       @npc = npc
       @you = you
-      # Skip the talking: you have been on this step before.
       @open = open
       @options = options
     end
 
-    # Pours a scripted scene onto the stage. Called for its effect on the
-    # slots, so it belongs inside the render block with the rest of them.
+    # Called for its effect on the slots, so it belongs inside the render block.
     def play(scene, **bindings)
       scene.lines(**bindings).each do |line|
         with_line(speaker: line.speaker.name, side: line.side,
@@ -120,8 +98,6 @@ module Ui
 
     def first_speaker = lines.first&.speaker
 
-    # No panel at all rather than an empty chamfered box floating over the
-    # scene: a beat with nothing to fill in is pure talk.
     def panel? = prompt? || alert? || aside?
   end
 end

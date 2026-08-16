@@ -3,14 +3,9 @@
     become their containing block and silently make them absolute instead. %>
 <div class="rail-root" data-controller="menu"
      data-menu-notes-stamp-value="<%= notes_stamp %>">
-  <%# Full-height but it must not eat clicks. The page shows through it, and
-      on the front gate the empty screen throws sparks. Only the keys take the
-      pointer. Absent entirely when there is nowhere to go. %>
   <% if current_user && keys.any? %>
     <div class="rail">
       <div class="rail__stack">
-        <%# The wordmark and the way home in one key, first because it is the
-            one that undoes a wrong turn. %>
         <%= link_to overview_path, class: "#{key_classes} rail__home" do %>
           <span class="rail__glyph" aria-hidden="true">⚜</span>
           <span class="rail__name"><%= Keep::NAME %></span>
@@ -24,8 +19,6 @@
           <% end %>
         </nav>
 
-        <%# A second named landmark rather than only a rule: a decorative div
-            says nothing to a screen reader. %>
         <% if gated_keys.any? %>
           <div class="rail__rule" aria-hidden="true"></div>
 
@@ -39,15 +32,11 @@
     </div>
   <% end %>
 
-  <%# All three are drawn whether or not there is anything behind them: a bar
-      that gains and loses a key on server state teaches the corner twice. %>
   <div class="menu-bar">
     <% PANELS.each do |panel, glyph, label| %>
       <div class="key-slot">
         <%= corner_key(label: glyph, panel: panel, aria_label: label) %>
         <% if panel == "notes" %>
-          <%# A sibling of the key, never a child: a plate is chamfered with
-              `clip-path`, which would clip the dot away. %>
           <span class="notice-dot" data-menu-target="dot" aria-hidden="true" hidden></span>
         <% end %>
       </div>
@@ -82,8 +71,6 @@
     <% end %>
 
     <%= panel "settings", "Settings" do %>
-      <%# Each switch writes one key and shouts once; whichever controller owns
-          that flourish listens. Nothing here knows what a fire is. %>
       <div class="space-y-3">
         <% SWITCHES.each do |key, label, hint, default_on| %>
           <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
@@ -99,36 +86,22 @@
         <% end %>
       </div>
 
-      <%# Sound is named apart from the rest on purpose: reduced motion is a
-          statement about movement, and switching sound on is a more specific
-          thing to have said than that. Overriding it here would make the
-          switch a lie. %>
       <p class="mt-3 border-t border-night-400/40 pt-3 text-xs leading-relaxed text-parchment-500">
         The first three are off regardless if your system asks for reduced
         motion. Sound is only ever on if you turn it on here.
       </p>
 
-      <%# Here rather than on the profile page, because this panel is on every
-          screen and needs no username to be reachable, which that page does.
-          Sign out is not here: it sits next to the name it signs you out of. %>
       <% if current_user %>
         <div class="mt-4 space-y-2 border-t border-night-400/40 pt-4">
-          <%# The only way to the visibility switch. It is not on the profile
-              page, because it hides the profile page. %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: helpers.profile_settings_path,
                 label: "Your page", full_width: true) %>
 
-          <%# The walk round the map, again. It does not clear the column that
-              says it has been seen: only this leg replays, and the two the
-              walk starts with are about making a first project. %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
                 href: helpers.overview_path(tour: 1),
                 label: "Show me round again", full_width: true) %>
         </div>
       <% end %>
 
-      <%# Last in the panel, so the one irreversible control in the app is not
-          the first thing under the cursor. %>
       <% if dev? %>
         <div class="mt-4 border-t border-night-400/40 pt-4">
           <p class="mb-2 caps-label text-ember-300">Development</p>
@@ -145,16 +118,8 @@
     <% end %>
   </div>
 
-  <%# The portrait and the name the site knows you by, a link to the page that
-      carries both, and the way out beside it. Sign out is here rather than
-      buried in the settings panel because this is the corner that answers "who
-      am I signed in as", and the answer to that is where you go to change it. %>
   <% if current_user %>
     <div class="account">
-      <%# A link only when there is a page to link to. Without a username the
-          pill used to point at the map, which from the map is a click that
-          does nothing, and a control that answers a click with nothing reads
-          as broken rather than as not-yet. %>
       <% if named? %>
         <%= link_to account_href, class: "account__pill plate key-lift",
               aria: { label: account_aria } do %>

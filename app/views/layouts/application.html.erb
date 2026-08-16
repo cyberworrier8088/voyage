@@ -10,11 +10,6 @@
 
     <%= yield :head %>
 
-    <%# The share card. A page with something specific to say fills
-        `:open_graph`; everything else gets the program's own, which says
-        nothing about whoever happens to be signed in. Every route but the
-        public profile needs a session, so an unfurler following a link to one
-        is looking at the front gate and should be told about the front gate. %>
     <% if content_for?(:open_graph) %>
       <%= yield :open_graph %>
     <% else %>
@@ -27,12 +22,8 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <%# The rail floats over the page rather than beside it. `page-column` is the
-      one thing that still knows it exists. See `.page-column` in the CSS. %>
   <body class="antialiased">
     <div class="vignette flex min-h-dvh min-w-0 flex-col">
-      <%# The extra room below `sm` keeps the page's first and last lines clear
-          of the corner furniture, which has no margin to sit in on a phone. %>
       <main class="<%= full_bleed? ? "w-full" : "page-column mx-auto w-full max-w-5xl px-4 pb-24 pt-20 sm:px-8 sm:py-10" %>">
         <%= yield %>
       </main>
@@ -45,14 +36,10 @@
       <% end %>
     </div>
 
-    <%# Body level, not inside the column: these are pinned to the viewport and
-        would otherwise answer to the column's stacking and overflow.
-        `rail_links?` drops the destinations while keeping the corner keys. %>
     <%= render Ui::RailComponent.new(current_user: current_user, settings: settings,
           keys: rail_links? ? rail_keys : []) %>
     <%= render Ui::FlashComponent.new(flash) %>
 
-    <%# Last, so the wipe between pages closes over the keys and flashes too. %>
     <%= render Ui::CurtainComponent.new %>
   </body>
 </html>

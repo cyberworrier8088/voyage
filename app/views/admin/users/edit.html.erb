@@ -31,9 +31,6 @@
 
   <%= render Ui::PanelComponent.new(title: "Standing") do %>
     <div class="space-y-4">
-      <%# Only a super admin may appoint. For anyone else the select is not
-          rendered at all and the current role is stated instead, so the form
-          never offers a control that the controller is going to ignore. %>
       <% if current_user.can_assign_roles? %>
         <div class="max-w-sm">
           <%= render Ui::FieldComponent.new(form: f, name: :role, as: :select,

@@ -1,38 +1,25 @@
 # frozen_string_literal: true
 
-# One DM, sent off the request cycle.
-#
-# The same rule the app already applies to Hackatime: a page render never waits
-# on somebody else's API. Enqueueing is a write this app controls; sending is a
-# network call it does not.
-#
-# Everything here fails quietly. A notification that could not be sent is a log
-# line, never an error a participant sees, because the participant did nothing
-# wrong and there is nothing for them to do about it.
+# One DM, sent off the request cycle: a page render never waits on somebody
+# else's API. Everything here fails quietly, because a notification that could
+# not be sent is nothing the participant can do anything about.
 class SlackDmJob < ApplicationJob
   queue_as :default
 
-  # A timeout, a 500, a blip. Worth a few tries on a widening gap and then not
-  # worth any more: a badge notification landing forty minutes late is already
-  # furniture.
+  # Worth a few tries and then not: a badge notification landing forty minutes
+  # late is already furniture.
   retry_on Slack::Client::Error, attempts: 4, wait: :polynomially_longer do |job, error|
     Rails.logger.warn("[slack] gave up on #{job.arguments.first[:category]}: #{error.message}")
   end
 
-  # How many times a rate-limited DM is worth re-queueing before it is dropped.
   RATE_LIMIT_ATTEMPTS = 5
 
-  # Slack said to wait, and it said for how long, so the wait is exactly that
-  # rather than a guess at it.
+  # Slack says how long to wait, so the wait is exactly that. By hand rather
+  # than `retry_on ..., wait: ->{}`, because ActiveJob calls that lambda with
+  # the execution count alone and the exception is not in scope.
   #
-  # By hand rather than through `retry_on ..., wait: ->{}`, because ActiveJob
-  # calls that lambda with the execution count and nothing else: the exception
-  # carrying Slack's number is not in scope there, so the option cannot honour
-  # it. `retry_job` can.
-  #
-  # Declared *after* the handler above even though it is the more specific of
-  # the two. Rails searches rescue handlers bottom to top, so a handler
-  # registered before its own superclass never runs.
+  # Declared *after* the handler above despite being more specific: Rails
+  # searches rescue handlers bottom to top.
   rescue_from Slack::Client::RateLimited do |error|
     if executions >= RATE_LIMIT_ATTEMPTS
       Rails.logger.warn("[slack] still rate limited after #{executions} tries, " \
@@ -42,23 +29,19 @@ class SlackDmJob < ApplicationJob
     end
   end
 
-  # No token at all. Retrying cannot fix a missing secret, and in production
-  # this state cannot be reached without somebody having set SLACK_DISABLED on
-  # purpose (see config/initializers/01_providers.rb).
+  # Retrying cannot fix a missing secret.
   discard_on Slack::Client::NotConfigured do |job, _error|
     Rails.logger.info("[slack] not configured, skipped #{job.arguments.first[:category]}")
   end
 
-  # The account went away between enqueue and run.
   discard_on ActiveJob::DeserializationError, ActiveRecord::RecordNotFound
 
   def perform(user_id:, category:, text:, path:)
     user = User.find_by(id: user_id)
     return if user.blank?
 
-    # Checked again here, not only before enqueue. A participant who turns
-    # notifications off while a job is queued has said something more recent
-    # than the queue knows.
+    # Checked again: somebody who muted a category while this sat in the queue
+    # has said something more recent than the queue knows.
     return unless Notice.wanted?(user, category)
 
     channel = Slack::Directory.slack_id_for(user)
@@ -69,9 +52,8 @@ class SlackDmJob < ApplicationJob
 
     Slack::Client.new.post_message(channel: channel, text: body(text, path))
   rescue Slack::Client::Refused => e
-    # The workspace answered and said no. `users_not_found`, `cannot_dm_bot`
-    # and friends are about this one person and will not come right on a
-    # retry, so they die here rather than in `retry_on`.
+    # About this one person and not fixable by a retry, so it dies here rather
+    # than in `retry_on`.
     raise unless Slack::Client::UNREACHABLE.include?(e.code)
 
     Rails.logger.info("[slack] unreachable (#{e.code}), skipped #{category} for #{user_id}")
@@ -79,13 +61,11 @@ class SlackDmJob < ApplicationJob
 
   private
 
-  # The link is part of the sentence rather than a bare URL on its own line,
-  # so the DM reads as writing and the tap target says where it goes.
   def body(text, path)
     "#{text}\n<#{absolute(path)}|Open it in #{Keep::NAME}>"
   end
 
-  # Absolute, always. A relative path in a Slack message is text.
+  # A relative path in a Slack message is text, not a link.
   def absolute(path)
     return path if path.start_with?("http://", "https://")
 

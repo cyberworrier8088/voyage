@@ -1,31 +1,22 @@
 # frozen_string_literal: true
 
-# What the bot actually says, and when.
+# What the bot says, and when. Every method composes one DM and hands it to
+# `Notice.deliver`, which is the only thing that enqueues. Three rules:
 #
-# Every method here composes one DM and hands it to `Notice.deliver`, which is
-# the only thing that enqueues. Three rules hold across all of them:
+#   Nothing in a DM that is not already on a page. If a sentence here is the
+#   only copy of something, the page is missing it.
 #
-#   Nothing in a DM that is not already on a page. A notification is a pointer
-#   to something the participant can go and read, never the only place a fact
-#   exists. If a sentence here is the only copy of something, the page is
-#   missing it.
-#
-#   One decision, one DM. A ship that crosses a rank and earns two badges is
-#   one message. Four notifications for one act is how somebody mutes the bot.
+#   One decision, one DM. Four notifications for one act is how somebody mutes
+#   the bot.
 #
 #   Guilt lives in the streak messages and nowhere else, and even there it is
-#   one flavour line that the information does not depend on. See `streak_*`.
+#   one flavour line the information does not depend on.
 module Notices
-  # Paths, on a plain module. `Rails.application.routes.url_helpers` is built to
-  # be mixed into a class (it expects the rest of ActionDispatch::Routing::UrlFor
-  # alongside it), so it is held here as the object it also is and called
-  # through. Paths only: the absolute host is SlackDmJob's business.
+  # `url_helpers` is built to be mixed into a class, so on a plain module it is
+  # called through instead. Paths only: the host is SlackDmJob's business.
   def self.routes = Rails.application.routes.url_helpers
 
-  # What standing looked like before something happened, so the something can
-  # say what it changed.
-  #
-  # Badges are compared by key rather than by count: two earned at once and one
+  # Badges are compared by key rather than count: two earned at once and one
   # earned twice are different sentences, and a count cannot tell them apart.
   Standing = Data.define(:rank, :badge_keys) do
     def self.take(user)
@@ -34,14 +25,10 @@ module Notices
   end
 
   class << self
-    # Wraps whatever act might move somebody's standing and returns the lines
-    # describing what moved. Callers with a message of their own append these;
-    # callers without one use `alone:` to let the standing send for itself.
-    #
-    #   lines = Notices.standing_change(user) { project.approve!(...) }
-    #
-    # The block's value is discarded on purpose. This is about the user, and
-    # the caller already has whatever the block returned.
+    # Wraps an act that might move standing and returns the lines describing
+    # what moved. Callers with a message of their own append these; callers
+    # without one pass `alone:` to let the standing send for itself. The
+    # block's value is discarded: the caller already has it.
     def standing_change(user, alone: false)
       before = Standing.take(user)
       yield
@@ -54,9 +41,8 @@ module Notices
 
     # --- Welcome -------------------------------------------------------------
 
-    # Once, on the way out of onboarding rather than on account creation: at
-    # sign-up there is no character, no sheet and nothing to look at, so a DM
-    # sent then points at a form somebody is already looking at.
+    # On the way out of onboarding rather than at sign-up, when a DM would
+    # point at the form somebody is already filling in.
     def welcome(user)
       Notice.deliver(
         user: user, category: :welcome, path: routes.overview_path,
@@ -68,9 +54,8 @@ module Notices
 
     # --- Reviews -------------------------------------------------------------
 
-    # The reviewer's own words, verbatim and in full. A truncated rejection
-    # reason is the one thing here that would send somebody back to the site
-    # angry before they had read it.
+    # The reviewer's words verbatim and in full: a truncated rejection reason
+    # sends somebody back to the site angry before they have read it.
     def verdict(project, verdict:, reason:, extra: [])
       approved = verdict.to_sym == :approved
 
@@ -107,9 +92,7 @@ module Notices
 
     # --- Admin grants --------------------------------------------------------
 
-    # The reason is the substance, not a note about it. An amount arriving with
-    # no explanation reads as a mistake or a favour, which is exactly what an
-    # admin grant must not look like.
+    # An amount arriving with no explanation reads as a mistake or a favour.
     def grant(award)
       Notice.deliver(
         user: award.user, category: :grant, path: routes.coins_path,
@@ -120,14 +103,10 @@ module Notices
 
     # --- Streaks -------------------------------------------------------------
     #
-    # The only two messages in the program allowed any guilt, and the register
-    # is theatrical and in-world: Aldren is disappointed, the site is not.
-    #
-    # The real constraint here is language rather than taste. Irony is the first
-    # thing lost across a language barrier, and a second-language reader takes a
-    # joke literally and simply feels told off. So the joke is one line, the
-    # sentence carrying the information is plain, and the message still works
-    # for somebody who reads only the plain one.
+    # The only two messages allowed any guilt, and it is in-world: Aldren is
+    # disappointed, the site is not. Irony is the first thing lost across a
+    # language barrier, so the joke is one line and the sentence carrying the
+    # information is plain enough to work on its own.
 
     def streak_at_risk(user)
       Notice.deliver(
@@ -150,16 +129,13 @@ module Notices
 
     private
 
-    # A DM about standing on its own, for the acts that have no message of
-    # their own carrying them: shipping earns a badge, and shipping itself is
-    # something the participant just did on a page they are looking at.
+    # For acts with no message of their own carrying them.
     def deliver_standing(user, lines)
       Notice.deliver(user: user, category: :standing, path: routes.inventory_path,
                      text: lines.join("\n"))
     end
 
-    # The sentences describing what a snapshot moved past. Empty when nothing
-    # did, which is the normal case and the reason every caller checks.
+    # Empty when nothing moved, which is the normal case.
     def standing_lines(user, before)
       lines = []
 
@@ -175,8 +151,8 @@ module Notices
       lines
     end
 
-    # Slack's blockquote is per line, so a reviewer's paragraph break would
-    # drop out of the quote and read as the bot's own words.
+    # Slack's blockquote is per line, so a paragraph break would drop out of
+    # the quote and read as the bot's own words.
     def quote(text) = text.to_s.strip.gsub("\n", "\n>")
   end
 end

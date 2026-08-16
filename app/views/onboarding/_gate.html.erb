@@ -1,9 +1,3 @@
-<%# The yes, and the one thing it turns out to need. Last rather than first: a
-    stranger has now heard what this is and said they want it, which is the
-    only point at which "make an account" is a small ask.
-
-    Everything they have said so far is in the session, not the database, and
-    `Onboarding::WayIn.apply` writes it onto whatever account comes back. %>
 <%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_taken",
       roll: false, recap: false, open: true } do |scene| %>
   <% scene.with_prompt do %>
@@ -16,8 +10,6 @@
       find you at the end. Your name and your class are already saved.
     </p>
 
-    <%# The email is never stored: it rides the handshake as `login_hint` so
-        the provider opens with it already filled in. %>
     <%= form_with **provider_form_options("hack_club"), class: "space-y-3" do |form| %>
       <%= form.label :login_hint, "Your email",
             class: "caps-label block text-parchment-500" %>

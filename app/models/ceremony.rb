@@ -1,26 +1,13 @@
 # frozen_string_literal: true
 
-# What just happened to a submission, and what it earned.
-#
-# Not an Active Record model, and nothing here is stored. It reads the trail and
-# the ledger that are already written and works out whether the page being
-# rendered is somebody arriving at news, which is the only question the
-# ceremony needs answered. Kept out of the component so that the decision
-# "there is a moment here" is testable on its own, and so the two places that
-# need to know (the ceremony and the status strip, which must not both throw a
-# party) ask the same object.
-#
-# The three occasions and nothing else. A draft has no ceremony because nobody
-# has seen it; an edit has no ceremony because editing is not an event in
-# somebody's program, it is Tuesday.
+# What just happened to a submission, and what it earned. Nothing here is
+# stored: it reads the trail and the ledger and works out whether this render
+# is somebody arriving at news. Kept out of the component so the ceremony and
+# the status strip, which must not both throw a party, ask the same object.
 class Ceremony
-  # `award` is the ledger kind this act pays, `tier` how loudly it lands.
-  #
-  # Tier 0 for a rejection is the whole design of that path: no freeze, no
-  # shake, no chime. A rejection is a step and not an error, and a screen that
-  # detonates when your work comes back is a screen that reads as a punishment.
-  # It still gets the full staged reveal, because the thing being revealed is
-  # that the coming back already counted for something.
+  # `award` is the ledger kind this act pays, `tier` how loudly it lands. Tier
+  # 0 for a rejection is deliberate: no freeze, no shake, no chime. It still
+  # gets the staged reveal, because what is revealed is that it counted.
   OCCASIONS = {
     "submitted" => {
       award: "shipped", tier: 2, glyph: "⚑", tone: :brass,
@@ -39,9 +26,7 @@ class Ceremony
     }
   }.freeze
 
-  # Which trail entry marks the occasion. A reship is its own entry, which is
-  # what lets the fourth hand-in of the same submission be its own moment
-  # rather than a repeat of the first.
+  # A reship is its own entry, so the fourth hand-in is its own moment.
   MARKERS = {
     "submitted" => %w[shipped reshipped],
     "approved" => %w[approved],
@@ -74,25 +59,18 @@ class Ceremony
 
   def user = project.user
 
-  # Once per tab, keyed on the *entry* and not on the status: two rejections of
-  # the same submission are two pieces of news, and keying on "rejected" would
-  # make the second one furniture the moment it arrived.
+  # Keyed on the entry and not the status: two rejections are two pieces of
+  # news, and keying on "rejected" would make the second one furniture.
   def key = "ceremony-#{project.id}-#{marker.id}"
 
-  # What the reviewer actually wrote. First on the page, above anything this
-  # act earned: somebody whose work came back is here to read that and nothing
-  # else, and making them scroll past a coin count to reach it would be the
-  # single most tone-deaf thing on the site.
+  # First on the page, above anything this act earned: somebody whose work came
+  # back should not scroll past a coin count to reach it.
   def verdict_words = marker.body.presence
 
-  # The ledger row this act paid, or nil.
-  #
-  # `created_at` is the whole check. Both `ship!` and `decide!` write the trail
-  # entry and then the award inside one transaction, so an award belonging to
-  # this act is never older than the entry marking it. A reship, or a second
-  # rejection, finds only the award the *first* one paid and correctly reports
-  # that this time there was nothing. Those acts pay once, and saying otherwise
-  # would be inventing a number.
+  # `created_at` is the whole check: `ship!` and `decide!` write the entry and
+  # then the award in one transaction, so this act's award is never older than
+  # its marker. A reship finds only the first one's award and correctly reports
+  # that this time there was nothing.
   def award
     return @award if defined?(@award)
 
@@ -110,24 +88,20 @@ class Ceremony
 
   def rank = Keep.rank_for(coins_total)
 
-  # Good faith rather than a stored before-and-after: this asks what the rank
-  # would have been without what this act paid. Nothing else is usually moving
-  # in the same second, and the sentence it produces ("you are a Knight now")
-  # is either true or absent.
+  # What the rank would have been without what this act paid, rather than a
+  # stored before-and-after.
   def ranked_up? = paid? && Keep.rank_for(coins_total - coins) != rank
 
-  # Badges are written by `Badges.refresh!` from inside `Award.grant!`, so
-  # anything earned by this act is newer than the entry marking it.
+  # `Badges.refresh!` runs inside `Award.grant!`, so anything earned by this
+  # act is newer than its marker.
   def badges = @badges ||= user.badges.where(created_at: marker.created_at..).to_a
 
   def reveal? = ranked_up? || badges.any?
 
   # --- The coin meter ------------------------------------------------------
   #
-  # Across the current rung, the same way StandingComponent measures it, so the
-  # bar that fills here and the bar on the coins page are the same bar at the
-  # same position. Two different pictures of one number is how somebody stops
-  # trusting either.
+  # Measured across the current rung exactly as StandingComponent does it, so
+  # this bar and the one on the coins page agree.
 
   def next_rank = @next_rank ||= Keep.next_rank_for(coins_total)
 
@@ -141,10 +115,8 @@ class Ceremony
 
   def to_go = next_rank ? next_rank.first - coins_total : 0
 
-  # One sentence carrying the whole outcome, for the live region. Everything
-  # the staged reveal shows in five beats, said once and in order, because the
-  # reveal is a visual arrangement and nobody should have to sit through an
-  # arrangement to be told what happened.
+  # The whole outcome in one sentence, for the live region: nobody should have
+  # to sit through a five-beat animation to be told what happened.
   def summary
     parts = [ "#{headline} #{line}" ]
     parts << "This earned #{coins} coins." if paid?

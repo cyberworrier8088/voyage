@@ -7,9 +7,6 @@
   <ul class="charter__list">
     <% board.each do |task| %>
       <li>
-        <%# A card that leads somewhere is a link and not a div with a click on
-            it: the keyboard, the middle button and the status bar all come
-            free, and none of them can be bolted back on afterwards. %>
         <%= tag.send(task.door? ? :a : :div, **card_attrs(task)) do %>
           <span class="charter__glyph" aria-hidden="true"><%= task.glyph %></span>
 

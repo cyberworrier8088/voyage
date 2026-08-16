@@ -1,11 +1,4 @@
 <%# locals: (checked:, hint: nil) %>
-<%# The one switch a participant has over their public page, spelled once.
-    It is offered in two places (on the way in, and at /profile), and three
-    spellings of one switch is three switches as far as anybody reading is
-    concerned.
-
-    The hidden field is what makes "off" reach the server at all: an unticked
-    box submits nothing. %>
 <%= hidden_field_tag :profile_public, "0", id: nil %>
 <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
   <%= check_box_tag :profile_public, "1", checked,

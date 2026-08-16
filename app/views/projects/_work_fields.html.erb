@@ -1,10 +1,5 @@
 <%# locals: (f:) %>
-<%# Exactly `Project::TRAILED_FIELDS`, which is no coincidence. Shared with
-    the onboarding brief, which asks for these four and nothing else. %>
 <div class="space-y-5">
-  <%# The two the walkthrough insists on, and the two worth keeping across the
-      Hackatime handshake. `draft_keeper` is only mounted on a new submission,
-      so these are inert on the edit form. %>
   <%= render Ui::FieldComponent.new(form: f, name: :title, required: true,
         placeholder: "What did you build?", maxlength: 120,
         data: { draft_keeper_target: "field" }) %>

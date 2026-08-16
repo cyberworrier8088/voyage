@@ -2,36 +2,20 @@
 
 # Bounces a browser onto the one origin this app is registered under.
 #
-# This exists because of a specific, silent failure. `redirect_uri` is pinned
-# to `APP_URL` (it has to be, since the provider matches it exactly against
-# the redirect URI registered for the client) but nothing stopped you *browsing*
-# the app on a different origin. Open `http://127.0.0.1:3000`, press sign in,
-# and:
+# `redirect_uri` is pinned to `APP_URL`, but nothing stopped you *browsing* the
+# app on a different origin. Sign in from `http://127.0.0.1:3000` and the state
+# cookie is minted under `127.0.0.1`, while the provider returns to
+# `localhost:3000`, a different cookie jar. The callback arrives with no stored
+# state and dies as `csrf_detected`, which reads like a broken provider rather
+# than a wrong host.
 #
-#   1. the request phase mints `omniauth.state` into a session cookie, which
-#      the browser files under the host `127.0.0.1`;
-#   2. the provider sends the visitor back to `localhost:3000`, because that is
-#      the registered redirect URI;
-#   3. `localhost` is a different cookie jar, so the callback arrives with no
-#      session, no stored state, and dies as `csrf_detected`.
-#
-# The two are the same machine and the same server, which is exactly why this
-# is so hard to see: nothing in the log says "wrong host", it says "Invalid
-# 'state' parameter", which reads like a CSRF attack or a broken provider.
-#
-# Rather than detect the mismatch at the callback, when it is already too late,
-# make it impossible to be on the wrong origin in the first place. A GET to any
-# other host is redirected to the same path on `APP_URL` before OmniAuth's
-# middleware ever runs, so the session cookie is minted on the host the
-# provider will return to.
-#
-# Unsafe methods are deliberately *not* redirected: there is nothing sensible
-# to do with a POST body across a cookie-jar boundary, and once GETs are
-# canonical there is no page on the wrong origin left to post from.
+# So a GET to any other host is redirected before OmniAuth's middleware runs,
+# and the cookie is minted on the host the provider will return to. Unsafe
+# methods are deliberately not redirected: there is nothing sensible to do with
+# a POST body across a cookie-jar boundary.
 class CanonicalHost
-  # The health check answers to whatever the load balancer dials it on, which
-  # is frequently an IP. Bouncing it would turn a working deploy into a failing
-  # one for no gain.
+  # The load balancer dials the health check on whatever address it likes,
+  # often an IP. Bouncing it would fail a working deploy.
   SKIP_PATHS = [ "/up" ].freeze
 
   def initialize(app, canonical_url)

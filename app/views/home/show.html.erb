@@ -1,7 +1,5 @@
 <% content_for :title, "#{Keep::NAME} — #{Keep::TAGLINE}" %>
 
-<%# A game's main menu: one screen, one control. Everything but the centre
-    block is atmosphere and hidden from assistive tech. %>
 <section class="hearth" data-controller="hearth">
   <div class="hearth__scene" aria-hidden="true">
     <%= image_tag Keep.hero_url, alt: "",
@@ -11,15 +9,11 @@
   </div>
   <div class="hearth__dim" aria-hidden="true"></div>
   <div class="hearth__glow" aria-hidden="true"></div>
-  <%# Before the flames on purpose: this is the bed the fire lies on, not a
-      veil over it. Reordering these two puts the fire out. %>
   <div class="hearth__scrim" aria-hidden="true"></div>
   <pre class="hearth__flames" data-hearth-target="canvas" aria-hidden="true"></pre>
   <pre class="hearth__sparks" data-hearth-target="sparks" aria-hidden="true"></pre>
 
   <div class="hearth__panel">
-    <%# The wordmark is artwork but still the page's heading, so the alt text
-        has to carry what the artwork says. %>
     <h1>
       <%= image_tag Keep::LOGO_URL, alt: "hack club Voyage", class: "hearth__wordmark",
             width: 1344, height: 576, fetchpriority: "high" %>
@@ -32,10 +26,6 @@
 
     <p class="hearth__motto"><%= Keep::TAGLINE %></p>
 
-    <%# The door opens on the conversation, not on a sign-in. Nobody has been
-        told what this is yet, and an account is a strange thing to ask for
-        first; Aldren asks for one at the end of the way in, once there is a
-        quest to attach it to. Somebody who already has one says so below. %>
     <div class="mt-10">
       <%= render Ui::ButtonComponent.new(:beacon, size: :lg, label: "☞ enter ☜",
             href: signed_in? ? overview_path : onboarding_path(step: Onboarding::FIRST_STEP)) %>
@@ -56,9 +46,6 @@
 
 </section>
 
-<%# No "scroll down" affordance: this section is pulled up so its top edge
-    lands on the fold and the hearth burns down across it. The overlap is spelt
-    in CSS as `--overhang`, and both sides have to agree. %>
 <section class="marchlands" id="marchlands">
   <%= image_tag Keep::MAP_URL, alt: "", aria: { hidden: true },
         loading: "lazy", decoding: "async", class: "marchlands__map",

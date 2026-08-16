@@ -1,6 +1,3 @@
-<%# One row per submission, shared by all three lists on the queue page.
-    `waiting` swaps the last column: a queued submission is judged on how long
-    it has been sitting there, a decided one on when it was decided. %>
 <div class="overflow-x-auto">
   <table class="w-full min-w-160 text-left">
     <thead class="caps-label text-parchment-500">
@@ -12,8 +9,6 @@
         <th class="px-5 py-3"></th>
       </tr>
     </thead>
-    <%# `key-lift` on the row, not the link inside it: the row is the unit a
-        reviewer picks, and `:focus-within` lights it when tab lands. %>
     <tbody class="divide-y divide-night-400/20">
       <% projects.each do |project| %>
         <tr class="key-lift hover:bg-night-700/40 focus-within:bg-night-700/40">

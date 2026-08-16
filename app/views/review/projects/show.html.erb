@@ -4,8 +4,6 @@
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:ghost, href: review_root_path, label: "Back to the queue") %>
   <% end %>
-  <%# Admins only: a reviewer's job is to judge what was handed in, not to fix
-      it first. Any correction lands in the trail below. %>
   <% if admin? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, href: edit_admin_project_path(@project),
@@ -30,8 +28,6 @@
     <%= render "projects/screenshot", project: @project %>
     <%= render "projects/description", project: @project %>
 
-    <%# Internal notes included, so a second reviewer inherits the first
-        one's reasoning instead of guessing at it. %>
     <%= render Ui::PanelComponent.new(title: "Paper trail",
           subtitle: "Everything that has happened to this submission, oldest first.") do |panel| %>
       <%= render Ui::TimelineComponent.new(events: @events,
@@ -46,9 +42,6 @@
       <%= render "review/projects/decision_form", project: @project, decision: @decision %>
     <% else %>
       <%= render Ui::PanelComponent.new(title: "Already decided", tone: :sunken) do %>
-        <%# Also reached by pressing a verdict on a submission somebody else
-            decided a second earlier: the form they used is gone, so the news
-            that their click did nothing has to land here. %>
         <% if @decision %>
           <%= render Ui::ErrorsComponent.new(@decision, base_only: true, class: "mb-4") %>
         <% end %>
@@ -85,9 +78,6 @@
         <% list.with_row(label: "Counting from", value: short_date(@project.user.counting_start_on)) %>
       <% end %>
 
-      <%# How far along they are, for tone. Beside the verdict controls rather
-          than above the work: the submission is what is being judged, and a
-          standing readout over the top of it invites judging the person. %>
       <div class="rule-fade my-4"></div>
       <%= render ParticipantStandingComponent.new(user: @project.user) %>
     <% end %>

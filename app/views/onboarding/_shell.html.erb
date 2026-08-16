@@ -1,11 +1,3 @@
-<%# The stage every onboarding step is played on. `scene` names a scene in
-    config/scenes/onboarding.yml; `bindings` are the values its lines want;
-    `recap:` false skips the previous answer; `roll:` false drops the dice;
-    `open:` forces the panel open past the talking.
-
-    `local_assigns` and not `defined?(roll)`: the parser marks `roll` as a local
-    the moment it sees the assignment, so `roll = defined?(roll) ? roll : true`
-    reads its own half-built self and lands on nil every time. %>
 <% roll = local_assigns.fetch(:roll, true) %>
 <% script_scene = script.scene(scene) %>
 <% you = way_in.record %>
@@ -21,7 +13,6 @@
             answer_line(you, step).present?) do |stage| %>
 
   <% stage.with_hud do %>
-    <%# Tally marks rather than a bar: two steps is few enough to show. %>
     <ol class="flex items-center gap-2 border border-brass-500/30 bg-black/55 px-4 py-2"
         aria-label="Progress">
       <% Onboarding::STEPS.each_with_index do |key, index| %>
@@ -51,8 +42,6 @@
     <% end %>
   <% end %>
 
-  <%# A sibling of the step's form, never a child: nested forms are invalid and
-      this submit would carry the step's half-filled values along with it. %>
   <% if roll %>
     <% stage.with_aside do %>
       <div class="flex flex-wrap items-center gap-3 border-t-2 border-night-400/40 pt-5">

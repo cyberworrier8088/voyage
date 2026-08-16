@@ -1,10 +1,4 @@
 <%# locals: (project:, empty:) %>
-<%# The hours claimed and what backs them, for the participant, the reviewer
-    and the admin alike. Only the sentence for "nothing linked" differs, since
-    what to do about it depends on which of the three is reading.
-
-    The freshness line is here for all three: on the participant's page it sits
-    next to the Refresh key, which is the thing it tells you whether to press. %>
 <p class="tally mb-4 font-display text-4xl text-brass-400"><%= project.counted_hours %>h</p>
 
 <% if project.hackatime_links.any? %>

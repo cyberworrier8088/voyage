@@ -1,6 +1,3 @@
-<%# Adding to the trail without deciding anything, in any state including
-    after a verdict. Defaults to internal: the wrong default the other way
-    shows a participant working-out never meant for them. %>
 <%= form_with url: review_project_comments_path(project), scope: :project_event,
       class: "space-y-3" do |f| %>
   <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 3,

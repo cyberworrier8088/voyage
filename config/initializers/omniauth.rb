@@ -4,62 +4,27 @@ require Rails.root.join("lib/omniauth/strategies/hackatime")
 require Rails.root.join("lib/canonical_host")
 
 # Scopes we ask Hack Club Auth for. Get this wrong and *nobody* signs in:
-# Doorkeeper refuses the entire authorization request with `invalid_scope`
-# ("The requested scope is invalid, unknown, or malformed") rather than granting
-# what it can, so there is no partial success and no degradation to fall back on.
+# Doorkeeper refuses the whole authorization request with `invalid_scope`
+# rather than granting what it can, so there is no partial success to fall
+# back on. Never add a scope here before registering it.
 #
-# Two separate questions get tangled here, and answering only the first is how
-# this app ended up with users who have no name.
-#
-# **Which scopes may we send?** Doorkeeper validates the request against the
-# *application's own* registered scope list, falling back to the server-wide
-# default only when the application has none. So neither the docs (what a
-# community app is *allowed* to register for) nor `scopes_supported` in the
-# discovery document (the server-wide default) describes this client. Only the
-# registration does. Probe it. The token endpoint's `client_credentials` grant
-# validates scopes immediately, and a bogus scope is the control:
-#
-#   400 `invalid_scope`  refused           422  accepted, grant failed later
-#
-# Measured against the live client id, 12 Aug 2026: `openid`, `email`, `name`,
+# Doorkeeper validates against the *application's own* registered scope list,
+# so neither the docs nor `scopes_supported` in the discovery document
+# describes this client. Probe it with the token endpoint's
+# `client_credentials` grant: 400 `invalid_scope` means refused, 422 means
+# accepted. Measured 12 Aug 2026: `openid`, `email`, `name`,
 # `verification_status`, `phone`, `birthdate` and `address` are accepted;
 # `profile` and `slack_id` are refused. RESEARCH.md §2 has the script.
 #
-# **Which scope carries the claim we want?** This is the part that was missed.
-# The provider's OIDC claim table (`hackclub/auth`,
-# `config/initializers/doorkeeper_openid_connect.rb`) binds every claim to a
-# scope, and it reads:
-#
-#   normal_claim(:name, scope: :profile) { ... }
-#
-# There is no claim bound to `scope: :name` at all. `name` is real, and it is a
-# scope of the *REST API* (`GET /api/v1/me`, see `app/models/oauth_scope.rb`).
-# Over OIDC it is accepted, granted, and returns nothing. So `name` is not in
-# the list below despite being registered: asking for it puts "See your name" on
-# the consent screen and then hands us nothing, which is worse than not asking.
-#
-# `email` and `email_verified` bind to `scope: :email`, which is registered as
-# of 12 Aug 2026 and is why it is asked for here. `email` is its own scope:
-# `profile` carries `name`, `given_name`, `family_name`, `nickname` and
-# `updated_at`, and no address, so the two are ticked separately.
-#
-# **Names still need one more tick.** `profile` is inside
-# `OAuthScope::COMMUNITY_ALLOWED`, so this app is entitled to it, but the
-# registration does not have it yet and the probe still answers 400. Tick it at
-# https://auth.hackclub.com/developer_apps, then set
-# `HACKCLUB_SCOPES="openid profile email verification_status"` and restart.
-# Adding `profile` here *before* registering for it does not get you the name;
-# it takes sign-in down for everybody, because Doorkeeper refuses the entire
-# authorization request with `invalid_scope` rather than granting what it can.
-# There is no partial success to degrade from.
-#
-# `slack_id` is the same shape and the same fix, and nothing reads it yet.
-# `User.from_omniauth` reads every claim with `raw.key?`, so a claim that never
-# arrives leaves its column alone rather than breaking sign-in.
+# Registered is not the same as useful. The provider binds `name` to
+# `scope: :profile`, and nothing at all to `scope: :name`, so asking for `name`
+# over OIDC puts "See your name" on the consent screen and returns nothing.
+# To get names: tick `profile` at https://auth.hackclub.com/developer_apps,
+# then set `HACKCLUB_SCOPES="openid profile email verification_status"` and
+# restart. `slack_id` is the same shape, and nothing reads it yet.
 #
 # `phone`, `birthdate` and `address` are accepted and deliberately not asked
-# for: nothing in the app reads them, and a date of birth we have no use for is
-# not free just because it is on offer.
+# for: nothing reads them, and data we have no use for is not free.
 HACK_CLUB_OIDC_SCOPES =
   ENV.fetch("HACKCLUB_SCOPES", "openid email verification_status").split.map(&:to_sym).freeze
 
@@ -67,27 +32,21 @@ hca = Rails.application.config.hack_club_auth
 hackatime = Rails.application.config.hackatime
 app_url = Rails.application.config.app_url
 
-# Before OmniAuth, on purpose: this has to have moved the browser onto the
-# registered origin *before* the request phase mints a state cookie. See
-# lib/canonical_host.rb for the failure it prevents. It is the one that took
-# sign-in down, and it announces itself as `csrf_detected`, which sends you
-# looking at CSRF configuration instead of at the address bar.
+# Before OmniAuth, on purpose: the browser has to be on the registered origin
+# *before* the request phase mints a state cookie, or sign-in fails as
+# `csrf_detected`, which sends you looking at CSRF config instead of the
+# address bar. See lib/canonical_host.rb.
 #
-# Development by default, because that is where two names for the same machine
-# (`localhost` and `127.0.0.1`) are a live hazard. Off in test, where the host
-# is `www.example.com` and there is no provider to satisfy. Opt in elsewhere
-# with `CANONICAL_HOST_REDIRECT=true`, and only once you have checked that a
-# proxy in front of the app forwards the host it was dialled on. If it does
-# not, this loops.
+# Opt in elsewhere with `CANONICAL_HOST_REDIRECT=true`, and only once a proxy
+# in front of the app forwards the host it was dialled on. If it does not, this
+# loops.
 if Rails.env.development? || ENV["CANONICAL_HOST_REDIRECT"] == "true"
   Rails.application.config.middleware.use CanonicalHost, app_url
 end
 
 Rails.application.config.middleware.use OmniAuth::Builder do
-  # Authorization code flow. thirdrail's snippet uses the implicit
-  # (`response_type: :id_token`) flow, but the live discovery document
-  # advertises only `"response_types_supported": ["code"]`, so code flow is
-  # what the provider actually supports.
+  # Code flow, not implicit: the live discovery document advertises only
+  # `"response_types_supported": ["code"]`.
   provider :openid_connect,
            name: :hack_club,
            issuer: hca.base_url,
@@ -119,15 +78,10 @@ OmniAuth.config.request_validation_phase = OmniAuth::AuthenticityTokenProtection
 
 OmniAuth.config.logger = Rails.logger
 
-# Editing this file has no effect on a running server: initializers run once at
-# boot, and Rails' reloader watches `app/` and `lib/`, not `config/initializers`.
-# That has already cost hours here. You change the scope list, the editor shows
-# the new one, and the provider keeps refusing the old one, which looks exactly
-# like the new list being wrong.
-#
-# So in development, every request phase says what *this process* is actually
-# sending, and how old the process is. If the log disagrees with the file, the
-# answer is a restart and not another scope.
+# Editing this file has no effect on a running server: the reloader watches
+# `app/` and `lib/`, not `config/initializers`. So in development every request
+# phase logs what *this process* is sending. If the log disagrees with the
+# file, the answer is a restart and not another scope.
 if Rails.env.development?
   booted_at = Time.current
 
@@ -143,9 +97,8 @@ if Rails.env.development?
   end
 end
 
-# Never render a provider's raw error text to the user; route through our own
-# failure action instead. Resolved lazily so this initializer does not force
-# the controller to load before eager loading.
+# Never render a provider's raw error text. Resolved lazily so this
+# initializer does not force the controller to load before eager loading.
 OmniAuth.config.on_failure = ->(env) { SessionsController.action(:failure).call(env) }
 
 # Without this, OmniAuth re-raises in dev/test and we never exercise the real

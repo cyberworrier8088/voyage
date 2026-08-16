@@ -6,16 +6,6 @@
       description: @first ? "A name and a sentence is enough to start." :
                             "Title, description, a screenshot, and your Hackatime projects.") %>
 
-<%# Somebody who has never done this before is far more likely to be stuck on
-    "what do I make" than on the form, so it is asked first and on its own,
-    across the whole window, before the form behind it is worth reading. The
-    walkthrough does not start until it is answered.
-
-    Two faces, both of them the same overlay: the question, and then the
-    suggestion for somebody who said no. The suggestion is a screen of its own
-    rather than a panel above the form, because it is an answer to what they
-    just said and it is worth reading before anything else on the page. It is
-    only past when they say they have read it. %>
 <% if @gate %>
   <div class="gate" role="dialog" aria-modal="true" aria-labelledby="idea-gate-title">
     <div class="plate rivets gate__panel">
@@ -60,8 +50,6 @@
   </div>
 <% end %>
 
-<%# The same suggestion, kept on the page behind the gate, so the link and the
-    reason for the title in the box are still there once the overlay is gone. %>
 <% if @first && @idea == "no" %>
   <div class="mb-6">
     <%= render Ui::PanelComponent.new(tone: :sunken) do %>
@@ -78,8 +66,6 @@
 <%= render "form", project: @project, first: @first,
       available_hackatime_projects: @available_hackatime_projects %>
 
-<%# The first leg of the walkthrough. Only on a first project, and only once
-    the gate above is done with, so the two are never on screen together. %>
 <% if @ready %>
   <%= render Ui::TourComponent.new(user: current_user, steps: Ui::TourComponent::FORM_STEPS) %>
 <% end %>

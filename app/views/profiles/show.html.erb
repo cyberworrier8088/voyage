@@ -15,8 +15,6 @@
       title: @user.character_name,
       description: "#{@user.rank}, with #{pluralize(@user.coins, 'coin')} earned.") do |header| %>
   <% header.with_action do %>
-    <%# Where a stranger goes next. The only call to action on the page, and it
-        is about them rather than about the person whose page this is. %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
           label: signed_in? ? "← Home" : "What is #{Keep::NAME}?",
           href: signed_in? ? overview_path : root_path) %>
@@ -53,9 +51,6 @@
 
   <% end %>
 
-  <%# Only what is pinned. The full grid says what is *missing* as much as what
-      is held, which is a checklist for the person it belongs to and nobody
-      else's business. %>
   <% if @pinned.any? %>
     <%= render Ui::PanelComponent.new(tone: :sunken, title: "On display") do %>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -66,10 +61,6 @@
     <% end %>
   <% end %>
 
-  <%# The one line the owner gets on their own page, and only when it is off:
-      otherwise this looks like a live page to the person least able to check.
-      The switch itself is at /profile, because a control that hides the page
-      it is drawn on cannot be on that page. %>
   <% if @owner && !@user.profile_visible? %>
     <%= render Ui::PanelComponent.new(tone: :sunken) do %>
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -82,12 +73,6 @@
     <% end %>
   <% end %>
 
-  <%# The card this page hands to a chat client, shown rather than described,
-      because the point of it is what it looks like. Everything here works
-      without JavaScript except the two copy buttons, which cannot.
-      Not drawn for a hidden page: the card route is a 404 for it too, so the
-      preview would be a broken image and the copy buttons would copy a link
-      that answers nothing. %>
   <% if @user.profile_visible? %>
     <%= render Ui::PanelComponent.new(tone: :sunken, title: "Share this",
           subtitle: "The picture below is what a link to this page turns into.") do %>
@@ -104,7 +89,6 @@
                 data: { action: "share#copyLink" }) %>
           <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Copy card",
                 data: { action: "share#copyCard" }) %>
-          <%# A plain link, so it still saves the file with scripting off. %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Save the card",
                 href: profile_card_path(@user.username, download: 1),
                 download: "#{@user.username}-#{Keep::NAME.parameterize}.png") %>
@@ -123,9 +107,6 @@
     <% if @projects.any? %>
       <div class="grid gap-4 sm:grid-cols-2">
         <% @projects.each do |project| %>
-          <%# Not a link, unlike the same tile inside the app: every page it
-              could point at needs a session, so a stranger clicking it would
-              land on the front gate wondering what they did wrong. %>
           <article class="plate rivets block overflow-hidden">
             <div class="mx-[2px] mt-[2px] aspect-[16/9] overflow-hidden bg-night-950">
               <% if project.screenshot_viewable? %>

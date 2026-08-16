@@ -3,22 +3,16 @@
 module Streaks
   # Fills a participant's activity days from Hackatime, then recounts.
   #
-  # Hackatime has no daily-breakdown endpoint (`/hours` answers one window at
-  # a time) so a day costs a request. That is the whole design problem here,
-  # and the answer is that a past day never changes: once a day has a reading
-  # it is never fetched again, so the expensive run is the first one and every
-  # run after it costs two or three calls.
-  #
-  # The first run is still capped rather than firing a request per day since
-  # the program started. It walks backwards from today, so the days that decide
-  # the current streak land first and the history behind them fills in over the
-  # next few refreshes. A participant sees the right number immediately and
-  # their record climbs quietly afterwards, which is the right way round.
+  # `/hours` answers one window at a time, so a day costs a request. A past day
+  # never changes, so a day with a reading is never fetched again and only the
+  # first run is expensive. That run is capped and walks backwards from today,
+  # so the days deciding the current streak land first and the history fills in
+  # over the next few refreshes.
   #
   # Never called from a render. This talks to the network.
   class Backfill
-    # Roughly a fortnight per run. Enough that an ordinary refresh finishes the
-    # job, small enough that a first connect does not sit on the API.
+    # Enough that an ordinary refresh finishes the job, small enough that a
+    # first connect does not sit on the API.
     DEFAULT_LIMIT = 14
 
     Result = Data.define(:ok, :error, :days_fetched, :streak_days) do
@@ -44,9 +38,8 @@ module Streaks
       @user.disconnect_hackatime!
       failure(e.message)
     rescue Hackatime::Client::Error => e
-      # Whatever landed before the failure is kept and recounted: a partial
-      # history is a better answer than none, and the next run picks up where
-      # this one stopped.
+      # A partial history beats none, and the next run picks up where this
+      # one stopped.
       Recount.call(@user)
       failure(e.message)
     end
@@ -58,13 +51,12 @@ module Streaks
       fetched = 0
 
       dates_to_check.each do |date|
-        # Today is refetched every time. It is the only day still moving.
+        # The only day still moving, so it is refetched every time.
         next if known.include?(date) && date != @user.today
         break if fetched >= @limit
 
         seconds = client.total_seconds(start_date: date, end_date: date)
-        # Recorded even at zero, so a quiet day is answered once rather than
-        # asked about on every refresh forever.
+        # Recorded even at zero, so a quiet day is asked about once.
         ActivityDay.record!(user: @user, on: date, seconds: seconds, source: :tracked)
         fetched += 1
       end
@@ -72,8 +64,7 @@ module Streaks
       fetched
     end
 
-    # Newest first, and never before the day their time started counting:
-    # reaching further back would count days nobody agreed to count.
+    # Never before the day their time started counting.
     def dates_to_check
       start_on = @user.counting_start_on || @user.created_at.to_date
       today = @user.today

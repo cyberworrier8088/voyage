@@ -3,9 +3,6 @@
 <%= render Ui::HudComponent.new(title: "Leaderboard",
       subtitle: "Your own records, and the boards when they go up") do %>
   <div class="space-y-6">
-    <%# A ranking of nobody against anybody, which is why this half is real and
-        the other half is not. These are your numbers measured against your own
-        previous numbers, so nothing here depends on a metric being chosen. %>
     <%= render Ui::PanelComponent.new(title: "Your own records",
           subtitle: "Only ever compared against yourself.") do %>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -16,12 +13,6 @@
       </div>
     <% end %>
 
-    <%# Deliberately empty. Building a placeholder ladder would put a fabricated
-        ranking on the page, which is the same error as inventing a reward, and
-        the metric and the eligibility rules are genuinely not decided. When
-        they are, the goal is several small boards (this week's shippers,
-        first-timers, personal bests) rather than one global ranking that tells
-        almost everybody they are losing. %>
     <%= render Ui::PanelComponent.new(tone: :sunken, padded: false) do %>
       <%= render Ui::EmptyStateComponent.new(glyph: "♛",
             title: "The boards are not up yet",

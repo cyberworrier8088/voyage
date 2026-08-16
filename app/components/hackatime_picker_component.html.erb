@@ -8,15 +8,6 @@
       <p class="text-sm text-parchment-500">
         Connect Hackatime to show the hours you spent on this.
       </p>
-      <%# Submits a form declared beside the submission form. Nesting one
-          here would silently break the outer one. See projects/_form. %>
-      <%# `.hackatime-connect` is what the walkthrough holds on. See
-          `Ui::TourComponent::FORM_STEPS`.
-
-          The form it submits carries `target="_blank"`, so the handshake
-          happens in a tab of its own and this page, with a half-written
-          submission on it, stays exactly where it is. `hackatime-watch` is
-          what notices it worked. %>
       <%= render Ui::ButtonComponent.new(:arcane, size: :sm, type: :submit,
             label: "Connect Hackatime", class: "hackatime-connect",
             form_id: HackatimePickerComponent::CONNECT_FORM_ID,
@@ -28,9 +19,6 @@
     <p class="mb-2 text-xs text-parchment-500"><%= window_note %></p>
 
     <% if any? || orphaned.any? %>
-      <%# `.hackatime-list` is the walkthrough's landmark for the step that asks
-          them to tick a couple. That step marks itself `open`, because a list
-          you cannot scroll is worse than a list you cannot see. %>
       <div class="hackatime-list surface-sunken max-h-72 space-y-1 overflow-y-auto p-2">
         <% available.each do |ht| %>
           <label class="key-flat flex cursor-pointer items-center gap-3 px-2 py-2
@@ -62,7 +50,5 @@
     <% end %>
   <% end %>
 
-  <%# Always present so unticking every box actually clears the links, rather
-      than the parameter vanishing and the server keeping the old set. %>
   <%= hidden_field_tag HackatimePickerComponent::FIELD_NAME, "", id: nil %>
 </div>

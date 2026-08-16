@@ -20,7 +20,6 @@
           <% end %>
         </div>
 
-        <%# What it was worth. Brass, the same as every other coin figure. %>
         <div class="flex shrink-0 items-center gap-1.5">
           <% if award.coins.positive? %>
             <%= render Ui::BadgeComponent.new("+#{award.coins}", tone: :brass, icon: "◈",

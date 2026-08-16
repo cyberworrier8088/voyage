@@ -7,9 +7,6 @@
         <div class="min-w-0">
           <p class="<%= name_classes(state) %>">
             <%= stage[:name] %>
-            <%# The state is a word and not only a colour: a trail whose whole
-                meaning is which circle is green is a trail nobody using a
-                screen reader can read. %>
             <% if state == :current %>
               <span class="text-verdant-300">— now</span>
             <% elsif state == :done && stage[:key] == :shipped && shipped_on %>

@@ -1,14 +1,11 @@
 # frozen_string_literal: true
 
 module Hackatime
-  # Thin wrapper over the Hackatime REST API, scoped to one user's access
-  # token. Endpoints and parameter names are documented in RESEARCH.md §3.
+  # The Hackatime REST API, scoped to one user's token. Endpoints and
+  # parameter names are in RESEARCH.md §3.
   #
-  # Every method here is date-window aware. Hackatime's project list reports
-  # lifetime totals by default, and lifetime totals are exactly what a YSWS
-  # program must not pay out on, so `start_date` is threaded through
-  # everywhere and the result is labelled with whether the window could be
-  # confirmed.
+  # Every method is date-window aware: the project list reports lifetime totals
+  # by default, which is exactly what a YSWS program must not pay out on.
   class Client
     class Error < StandardError; end
     class Unauthorized < Error; end
@@ -28,12 +25,9 @@ module Hackatime
       get("/api/v1/authenticated/me")
     end
 
-    # Projects, scoped to `start_date` when one is given.
-    #
-    # The public docs do not state whether this endpoint honours `start_date`
-    # (RESEARCH.md flags this as the one unverified contract). We send it
-    # anyway and cross-check the result against /hours, which definitely does
-    # honour it; see `#windowed`.
+    # The docs do not say whether this endpoint honours `start_date`
+    # (RESEARCH.md flags it as the one unverified contract), so it is sent
+    # anyway and cross-checked against /hours in `#windowed`.
     def projects(start_date: nil, include_archived: false)
       params = { include_archived: include_archived }
       params[:start_date] = start_date.to_date.iso8601 if start_date.present?
@@ -50,8 +44,7 @@ module Hackatime
       end
     end
 
-    # Account-wide seconds in a window. This endpoint's `start_date`/`end_date`
-    # params are documented, so its answer is trustworthy.
+    # This endpoint's window params are documented, so its answer is trusted.
     def total_seconds(start_date: nil, end_date: nil)
       params = {}
       params[:start_date] = start_date.to_date.iso8601 if start_date.present?
@@ -60,13 +53,9 @@ module Hackatime
       get("/api/v1/authenticated/hours", params).with_indifferent_access[:total_seconds].to_i
     end
 
-    # Projects plus the corroborating account-wide total, so a caller can see
-    # whether the per-project numbers actually respected the window.
-    #
-    # If the sum of per-project seconds materially exceeds the account-wide
-    # windowed total, the project endpoint ignored `start_date` and we are
-    # looking at lifetime numbers. `consistent` false means "show these as
-    # unverified". It does not mean "hide them".
+    # If the per-project seconds materially exceed the account-wide windowed
+    # total, the project endpoint ignored `start_date` and these are lifetime
+    # numbers. `consistent` false means show them as unverified, not hide them.
     def windowed(start_date: nil)
       projects = projects(start_date: start_date)
       account_total = total_seconds(start_date: start_date)
@@ -82,8 +71,7 @@ module Hackatime
 
     private
 
-    # The API has used both a bare array and a { projects: [...] } envelope
-    # across versions. Accept either rather than breaking on a reshape.
+    # The API has used both a bare array and a { projects: [...] } envelope.
     def extract_projects(body)
       case body
       when Array then body

@@ -7,8 +7,6 @@
 
     <div class="text-right">
       <p class="caps-label text-parchment-500">Coins</p>
-      <%# Coins are brass everywhere in this app, and the tally runs the number
-          up rather than printing it: a total that climbs reads as earned. %>
       <p class="tally mt-1 font-display text-3xl leading-none text-brass-400"><%= number_with_delimiter(coins) %></p>
     </div>
   </div>
@@ -27,8 +25,6 @@
       <%= render Ui::MeterComponent.new(value: rung_progress, max: rung_span, tone: :brass,
             label: "Progress to #{next_name}", class: "mt-2") %>
     <% else %>
-      <%# The top of the track, drawn as its own state. A full bar sitting there
-          forever would read as a thing still in progress. %>
       <p class="text-sm text-parchment-500">
         <span class="text-brass-400">Top of the track.</span>
         There is no rank above this one.

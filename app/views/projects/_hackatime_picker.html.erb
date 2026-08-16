@@ -1,7 +1,4 @@
 <%# locals: (available:, selected:) %>
-<%# In a frame so the page that asked for the handshake can swap the connect
-    button for the list without a reload. The form around it is half written
-    by then, and reloading to show one list would throw it away. %>
 <%= turbo_frame_tag "hackatime_picker", data: { hackatime_watch_target: "frame" } do %>
   <%= render HackatimePickerComponent.new(
         available: available,

@@ -1,32 +1,21 @@
 # frozen_string_literal: true
 
-# One thing somebody earned. Appended, never altered.
+# One thing somebody earned. Appended, never altered. Three rules the rest of
+# the progression layer is built on:
 #
-# The rules that make the rest of the progression layer safe all live here:
+#   Standing only goes up. There is no negative award; a mistake is corrected
+#   by a new row explaining it. Everything downstream assumes a monotonic total.
 #
-#   Standing only goes up. There is no negative award, and a mistake is
-#   corrected by explaining it in a new row rather than by taking a number
-#   back. Everything downstream (the celebration, the rank, the badge) is
-#   built on a total being monotonic, and a total that can drop is one that
-#   cannot safely be celebrated at all.
+#   Effort is paid, not only outcome. `revised` is granted when a rejection is
+#   recorded, so the page carrying the bad news carries something earned.
 #
-#   Effort is paid, not only outcome. `revised` exists so that being sent back
-#   is a step forward with something to show for it rather than the moment
-#   somebody leaves. It is granted when the rejection is recorded, so it is
-#   already on the page that carries the bad news.
-#
-#   Nothing here is driven by tracked seconds. Hours are the evidence a
-#   reviewer judges a submission on; paying for them would turn that evidence
-#   into currency and would pay the slow participant more than the fast one for
-#   the same finished work.
+#   Nothing is driven by tracked seconds. Paying for hours would turn the
+#   evidence a reviewer judges on into currency.
 class Award < ApplicationRecord
   belongs_to :user
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :actor, class_name: "User", optional: true
 
-  # What was done. What each one pays is in ACTS below, not here, so the
-  # mapping can be read as a single table rather than reconstructed from a
-  # scattering of constants.
   enum :kind, {
     enlisted: 0,     # finished the way in
     drafted: 1,      # first submission started
@@ -53,46 +42,33 @@ class Award < ApplicationRecord
     "granted" => 0
   }.freeze
 
-  # The one kind that is never deduplicated: an admin handing out the same
-  # amount to the same person twice is two decisions, not one repeated request,
-  # and the second must not be silently swallowed.
+  # Never deduplicated: an admin paying the same person twice is two decisions,
+  # not one repeated request.
   REPEATABLE = %w[granted].freeze
 
-  # Acts the participant performed themselves, which therefore mark the day as
-  # one they showed up for. Shipping from a phone must not break a run, and
-  # neither must a day spent writing rather than coding.
-  #
-  # `approved` and `revised` are absent on purpose: those land on the
-  # *reviewer's* clock, and crediting somebody a day for being reviewed would
-  # keep a streak alive on a day they did nothing. `granted` too: an admin
-  # deciding you deserved something is not you turning up.
+  # Acts that mark a day as one somebody showed up for. `approved`, `revised`
+  # and `granted` are absent on purpose: those land on somebody else's clock,
+  # and would keep a streak alive on a day the participant did nothing.
   QUALIFYING = %w[enlisted drafted shipped devlogged answered].freeze
 
   validates :coins, numericality: { greater_than_or_equal_to: 0, only_integer: true }
-  # An admin handing out a number without saying why is the one case where the
-  # reason is the substance rather than a note about it: the participant is
-  # shown this sentence, and "someone decided you deserved 50 coins" with no
-  # further explanation reads as a mistake or a favour.
+  # The participant is shown this sentence, and a number with no explanation
+  # reads as a mistake or a favour.
   validates :reason, presence: true, if: :granted?
   validates :reason, length: { maximum: 500 }, allow_blank: true
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
   scope :oldest_first, -> { order(:created_at, :id) }
 
-  # Immutable once written, exactly like ProjectEvent. Correcting the record
-  # means adding to it.
+  # Immutable once written. Correcting the record means adding to it.
   def readonly? = persisted?
 
   # --- Writing one -------------------------------------------------------
 
-  # The only way an award is created. Returns the row, or nil when this exact
-  # thing has already been paid for.
-  #
-  # `once:` is what makes every call site safe to run twice. A ship that is
-  # retried, a page that is refreshed and a background job that runs again all
-  # arrive here, and the check is a query against the same columns the unique
-  # index covers rather than a flag on the source, so nothing has to remember
-  # to set one.
+  # The only way an award is created. Returns nil when this exact thing has
+  # already been paid for, which is what makes every call site safe to run
+  # twice: the check queries the same columns the unique index covers, so
+  # nothing has to remember to set a flag.
   def self.grant!(user:, kind:, source: nil, actor: nil, reason: nil, coins: nil, once: nil)
     coins_for = ACTS.fetch(kind.to_s)
     once = !REPEATABLE.include?(kind.to_s) if once.nil?
@@ -103,32 +79,23 @@ class Award < ApplicationRecord
 
     award = create!(
       user: user, kind: kind, source: source, actor: actor, reason: reason,
-      # Only ever added. A caller may name a larger number than the table's,
-      # never a negative one. The validation refuses it, so there is no path
-      # by which a total goes down.
+      # A caller may name a larger number, never a negative one: the
+      # validation refuses it, so no total can go down.
       coins: coins || coins_for
     )
 
-    # After the row exists, not before: every condition in the catalogue is a
-    # question about the ledger, and asking it a moment early answers about the
-    # world without this award in it.
+    # After the row exists: badge conditions are questions about the ledger.
     Badges.refresh!(user)
 
-    # An admin grant is the one kind with no page of its own that the
-    # participant was already looking at when it happened. Every other kind is
-    # something they just did, or something a review path is already DMing
-    # about, so this is the only one that notifies from here.
+    # The only kind that happens while the participant is not looking at a page
+    # about it, so the only one that notifies from here.
     Notices.grant(award) if award.granted?
 
     award
   end
 
-  # An act qualifies the day it happened on, and moves the streak with it.
-  #
-  # Recounting here rather than in a job because this is a write path (a ship,
-  # a devlog, a reply) and the rule the streak has to keep is that a *render*
-  # never computes it. It is a handful of queries against one indexed column,
-  # on a request that was already writing.
+  # Recounted here rather than in a job: this is already a write path, and the
+  # rule is that a *render* never computes a streak.
   def self.mark_the_day(user, kind)
     return unless QUALIFYING.include?(kind.to_s)
 

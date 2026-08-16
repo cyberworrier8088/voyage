@@ -1,14 +1,11 @@
 <% content_for :title, "Home — #{Keep::NAME}" %>
 
 <div class="overview">
-  <%# Decorative, and eager: it is the first thing on the page. %>
   <%= image_tag Keep::MAP_URL, alt: "", aria: { hidden: true },
         class: "overview__map", fetchpriority: "high",
         width: Keep::MAP_WIDTH, height: Keep::MAP_HEIGHT %>
   <div class="overview__scrim" aria-hidden="true"></div>
 
-  <%# `map-legible` because everything in here is painted straight onto the
-      parchment rather than onto a plate. %>
   <div class="overview__hail map-legible">
     <h1 class="banner font-display text-2xl sm:text-3xl">The Marchlands</h1>
     <p class="mt-3 max-w-xs text-sm leading-relaxed text-parchment-300">
@@ -19,8 +16,6 @@
     <%= render HorizonComponent.new(ends_on: settings.program_ends_on,
           today: current_user.today, class: "mt-4") %>
 
-    <%# The one act, directly under the greeting, because this is the corner
-        the eye is already in. %>
     <%= render NextStepComponent.new(user: current_user, locked: @locked,
           class: "mt-5") %>
   </div>
@@ -31,9 +26,4 @@
   </div>
 </div>
 
-<%# Last, and only the first time: it points at the things above and at the
-    rail, so everything it names has to exist before it draws. %>
-<%# `?tour=1` is the Settings panel's "Show me round again". Only this leg
-    replays: the other two are about making a first project, and by now there
-    is one. %>
 <%= render Ui::TourComponent.new(user: current_user, force: params[:tour].present?) %>

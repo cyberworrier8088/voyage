@@ -1,11 +1,6 @@
-<%# Two buttons on one form rather than a mode switch, so nothing here needs
-    JavaScript to know which fields matter. ReviewDecision decides that. %>
-<%# No subtitle: the two field hints already carry the rule, at the point where
-    it applies. %>
 <%= render Ui::PanelComponent.new(title: "Your verdict") do %>
   <%= form_with model: decision, url: review_project_decision_path(project),
         scope: :review_decision, class: "space-y-5" do |f| %>
-    <%# Base errors only: FieldComponent renders the rest under its field. %>
     <%= render Ui::ErrorsComponent.new(decision, base_only: true) %>
 
     <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 5,
@@ -19,8 +14,6 @@
           hint: "Reviewers and admins only. Required to approve.",
           placeholder: "Why this deserves the hours claimed.") %>
 
-    <%# From the Horizons reviewers' guide, in the form rather than in a doc
-        nobody opens while they are actually reviewing. %>
     <details class="surface-sunken px-4 py-3">
       <summary class="cursor-pointer caps-label text-parchment-500">
         What a justification should cover
@@ -39,7 +32,6 @@
     </details>
 
     <div class="flex flex-wrap items-center gap-3">
-      <%# The value of the pressed button is the verdict. %>
       <%= render Ui::ButtonComponent.new(:primary, type: :submit, size: :lg, label: "✔ Approve",
             name: "review_decision[verdict]", value: "approve") %>
       <%= render Ui::ButtonComponent.new(:danger, type: :submit, size: :lg, label: "✖ Send back",

@@ -1,20 +1,10 @@
-<%# Shared by new and edit so the two can never drift. `first` is the one
-    difference: on somebody's first project the screenshot panel is left out,
-    because a picture of a project that does not exist yet is a wall rather
-    than a field. Nothing is lost; the edit form has it waiting. %>
 <% first = local_assigns.fetch(:first, false) %>
 
-<%# The draft keeper is a new submission's business only: connecting Hackatime
-    is a round trip to another site, and it is asked for while a half-written
-    first project is on screen. An edit form has a saved record behind it and
-    nothing to lose. %>
 <%= form_with model: project, class: "space-y-6",
       data: project.persisted? ? {} : { controller: "draft-keeper",
                                         draft_keeper_key_value: "voyage:new-project" } do |f| %>
   <%= render Ui::ErrorsComponent.new(project, heading: true) %>
 
-  <%# `.the-work`, `.proof-of-work` and `.project-submit` are landmarks for the
-      walkthrough rather than style hooks. See `Ui::TourComponent::FORM_STEPS`. %>
   <%= render Ui::PanelComponent.new(title: "The work", class: "the-work") do %>
     <%= render "projects/work_fields", f: f %>
   <% end %>
@@ -22,9 +12,6 @@
   <% unless first %>
     <%= render Ui::PanelComponent.new(title: "Screenshot",
           subtitle: "One image: PNG, JPEG, GIF, WebP or AVIF, up to 10MB.") do %>
-      <%# `persisted?` and not just `attached?`: after a failed create the upload
-          is attached in memory but has no blob record yet, and asking such an
-          attachment for a URL raises. %>
       <% if project.screenshot.attachment&.persisted? %>
         <div class="mb-4 overflow-hidden border-2 border-night-400/50">
           <%= image_tag project.screenshot, alt: "Current screenshot", class: "max-h-64 w-full object-cover" %>
@@ -43,8 +30,6 @@
         subtitle: first ? "Optional. You can link this later." :
                           "Link the Hackatime projects you built this in.",
         class: "proof-of-work") do %>
-    <%# The watcher sits outside the frame so it survives the swap. It only
-        does anything once the connect button has been pressed. %>
     <div data-controller="hackatime-watch"
          data-hackatime-watch-status-url-value="<%= hackatime_status_path %>"
          data-hackatime-watch-picker-url-value="<%= hackatime_picker_path %>">
@@ -75,12 +60,6 @@
     form above, the parser would close the outer form at the inner `</form>`
     and the Submit button would stop belonging to any form at all. %>
 <% unless current_user.hackatime_connected? %>
-  <%# `target="_blank"`: the handshake is three redirects through another site,
-      and it is asked for with a half-written submission on screen. It happens
-      in a tab of its own, this page stays put, and `hackatime-watch` polls
-      until the answer comes back and then swaps the picker in. No `origin`,
-      because the tab that lands on the callback is not the tab anybody is
-      looking at; it goes to the submissions list and can be closed. %>
   <%# `html:` and not a bare `target:`: form_with keeps a fixed list of keys
       and quietly drops anything else, so the attribute has to be handed over
       as markup rather than as an option. %>

@@ -1,9 +1,5 @@
 <% content_for :title, "Take the quest" %>
 
-<%# One step with three faces, in the order somebody meets them: the offer, the
-    sign-in it turns out to need, and the yes. `say=nervous` is the second of
-    the two answers to the offer, and a plain link rather than a write: nothing
-    about being unsure is worth recording. %>
 <% if !way_in.accepted? %>
   <%= render "offer", wavering: params[:say] == "nervous" %>
 <% elsif !signed_in? %>

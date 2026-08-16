@@ -1,14 +1,11 @@
 <% if events.empty? %>
   <p class="text-sm text-parchment-500"><%= empty_message %></p>
 <% else %>
-  <%# The rail is drawn per item rather than as one absolute line, so it
-      cannot end up the wrong length when an entry wraps. %>
   <ol class="space-y-0">
     <% events.each_with_index do |event, index| %>
       <li class="flex gap-3">
         <div class="flex flex-col items-center">
           <span class="<%= glyph_classes(entry(event)[:tone]) %>" aria-hidden="true"><%= entry(event)[:glyph] %></span>
-          <%# No rail below the last entry: the trail stops where the story does. %>
           <% unless index == events.size - 1 %>
             <span class="w-0.5 flex-1 bg-night-400/40" aria-hidden="true"></span>
           <% end %>
@@ -18,7 +15,6 @@
           <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
             <span class="font-medium text-parchment-100"><%= actor_name(event) %></span>
             <span class="text-parchment-300"><%= headline(event) %></span>
-            <%# Exact stamp in the title, for when something is disputed. %>
             <time datetime="<%= event.created_at.iso8601 %>"
                   title="<%= l event.created_at, format: :long %>"
                   class="text-xs text-parchment-500"><%= time_ago_in_words(event.created_at) %> ago</time>
@@ -28,7 +24,6 @@
           </p>
 
           <% if event.body.present? %>
-            <%# Quoted, so feedback reads as the reviewer's words. %>
             <blockquote class="surface-sunken mt-2 whitespace-pre-line border-l-2 border-brass-700/60 px-3 py-2
                                text-sm leading-relaxed text-parchment-300"><%= event.body %></blockquote>
           <% end %>
@@ -39,8 +34,6 @@
                 <div>
                   <dt class="caps-label text-parchment-500"><%= field_label(field) %></dt>
                   <dd class="mt-0.5 space-y-0.5">
-                    <%# Two lines rather than an arrow: either value can be a
-                        whole paragraph. %>
                     <p class="text-ember-300/80 line-through"><%= change["from"].presence || "(blank)" %></p>
                     <p class="text-parchment-100"><%= change["to"].presence || "(blank)" %></p>
                   </dd>
