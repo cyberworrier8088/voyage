@@ -606,7 +606,11 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     OmniAuth.config.mock_auth[:hackatime] = hackatime_auth_hash(uid: "77", token: "ht_live")
     get "/auth/hackatime/callback"
 
-    assert_redirected_to projects_path
+    # The tab this lands in is not the one they were working in, so it says so
+    # and stops rather than loading a second copy of the app.
+    assert_response :success
+    assert_select "h3", text: "Hackatime connected"
+    assert_select ".sidebar a", count: 0
     user.reload
 
     assert_equal "77", user.hackatime_user_id
