@@ -8,10 +8,11 @@ class ToursController < ApplicationController
   def create
     if current_user.tour_seen_at.nil?
       current_user.update!(tour_seen_at: Time.current)
-      # The quest on the board that this closes. Written here rather than from
-      # the last card, so skipping counts too: sitting through it is not the
-      # thing being paid for, being shown round once is.
-      Award.grant!(user: current_user, kind: :toured)
+      # Onboarding is not finished until somebody has been shown round, so the
+      # award for finishing it is written here rather than at the last step of
+      # the form. Skipping counts: being shown round once is the act, not
+      # sitting through it.
+      Award.grant!(user: current_user, kind: :onboarding_completed)
     end
 
     head :no_content

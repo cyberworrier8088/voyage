@@ -50,17 +50,20 @@ class CeremonyTest < ActiveSupport::TestCase
     assert_predicate ceremony, :paid?
   end
 
-  test "a rejection reports the revising award, because it was really granted" do
+  test "a rejection pays nothing and says so" do
     ceremony = Ceremony.for(rejected_project)
 
-    assert_equal Award::ACTS["revised"], ceremony.coins
-    assert_predicate ceremony, :paid?
+    assert_equal 0, ceremony.coins
+    assert_not_predicate ceremony, :paid?
   end
 
-  # `shipped` and `revised` are once-per-project. A page that said "+25 coins"
-  # on every reship would be inventing a number that is not in the ledger.
-  test "a reship pays nothing and says so" do
+  # `reshipped` is once per project, so the third ship of the same submission
+  # pays nothing and the page must not invent a number that is not in the
+  # ledger.
+  test "a second reship pays nothing and says so" do
     project = rejected_project
+    project.ship!(actor: project.user)
+    project.update!(status: :rejected)
     project.ship!(actor: project.user)
 
     ceremony = Ceremony.for(project.reload)

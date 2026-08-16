@@ -170,7 +170,8 @@ class User < ApplicationRecord
 
     return unless onboarded?
 
-    Award.grant!(user: self, kind: :enlisted)
+    # No award here: onboarding is only finished once the walkthrough has been
+    # through, and ToursController writes it.
     # Off the request cycle because choosing a username well means asking Slack.
     AssignUsernameJob.perform_later(user_id: id)
     Notices.welcome(self)

@@ -27,15 +27,9 @@ module Quests
       done: ->(user) { Award.where(user: user, kind: :devlogged).count }
     ),
     Task.new(
-      key: "answer_two", name: "Reply to a reviewer",
-      line: "Answer a reviewer on two of your projects.",
-      glyph: "✉", coins: Award::ACTS.fetch("answered") * 2, target: 2,
-      done: ->(user) { Award.where(user: user, kind: :answered).count }
-    ),
-    Task.new(
       key: "draft_two", name: "Start a second project",
       line: "Have two projects on the go at once.",
-      glyph: "☰", coins: Award::ACTS.fetch("drafted"), target: 2,
+      glyph: "☰", coins: Award::ACTS.fetch("first_project_created"), target: 2,
       done: ->(user) { user.projects.count }
     ),
     Task.new(
@@ -47,8 +41,8 @@ module Quests
     Task.new(
       key: "revise_one", name: "Fix one and send it back",
       line: "Rework a project that was sent back, then ship it again.",
-      glyph: "⟲", coins: Award::ACTS.fetch("revised"), target: 1,
-      done: ->(user) { Award.where(user: user, kind: :revised).count }
+      glyph: "⟲", coins: Award::ACTS.fetch("reshipped"), target: 1,
+      done: ->(user) { Award.where(user: user, kind: :reshipped).count }
     )
   ].freeze
 
@@ -56,17 +50,17 @@ module Quests
   FIRST_PROJECT = Task.new(
     key: "first_project", name: "Make your first project",
     line: "Start it with a name and a sentence. Everything else can come later.",
-    glyph: "✦", coins: Award::ACTS.fetch("drafted"), target: 1,
+    glyph: "✦", coins: Award::ACTS.fetch("first_project_created"), target: 1,
     done: ->(user) { user.projects.count }, route: :new_project_path
   )
 
-  # The other one-off. Only the last step of the walkthrough writes a `toured`
-  # award, so this cannot be finished by accident or twice.
+  # The other one-off. Finishing the walkthrough is what finishes onboarding,
+  # so this quest and that award are the same act.
   COMPLETE_TUTORIAL = Task.new(
     key: "complete_tutorial", name: "Complete the tutorial",
     line: "Let Aldren walk you round the app. It takes a minute, and it pays.",
-    glyph: "◈", coins: Award::ACTS.fetch("toured"), target: 1,
-    done: ->(user) { Award.where(user: user, kind: :toured).count }
+    glyph: "◈", coins: Award::ACTS.fetch("onboarding_completed"), target: 1,
+    done: ->(user) { Award.where(user: user, kind: :onboarding_completed).count }
   )
 
   BY_KEY = CATALOGUE.index_by(&:key)

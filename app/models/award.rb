@@ -6,8 +6,9 @@
 #   Standing only goes up. There is no negative award; a mistake is corrected
 #   by a new row explaining it. Everything downstream assumes a monotonic total.
 #
-#   Effort is paid, not only outcome. `revised` is granted when a rejection is
-#   recorded, so the page carrying the bad news carries something earned.
+#   Effort is paid, not only outcome. `reshipped` pays for taking a rejected
+#   submission back up and sending it in again, which is the work a verdict
+#   asks for.
 #
 #   Nothing is driven by tracked seconds. Paying for hours would turn the
 #   evidence a reviewer judges on into currency.
@@ -16,28 +17,27 @@ class Award < ApplicationRecord
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :actor, class_name: "User", optional: true
 
+  # The integers are the stored values, so the gaps are the kinds that used to
+  # be here: 6 was a reply to a reviewer, 8 was finishing the walkthrough
+  # before that became the same act as finishing onboarding.
   enum :kind, {
-    enlisted: 0,     # finished onboarding
-    drafted: 1,      # first submission started
-    shipped: 2,      # shipped for review
-    revised: 3,      # sent back, and credited for the work already done
-    approved: 4,     # a reviewer said yes
-    devlogged: 5,    # a devlog was validated
-    answered: 6,     # replied to a reviewer
-    granted: 7,      # an admin decided this was worth something
-    toured: 8        # took the walk round the app
+    onboarding_completed: 0,   # finished onboarding, which ends with the walkthrough
+    first_project_created: 1,  # started their first submission
+    shipped: 2,                # shipped for review
+    reshipped: 3,              # shipped again after a verdict
+    approved: 4,               # a reviewer said yes
+    devlogged: 5,              # a devlog was validated
+    granted: 7                 # an admin decided this was worth something
   }, validate: true
 
   # kind => coins.
   ACTS = {
-    "enlisted" => 10,
-    "drafted" => 10,
+    "onboarding_completed" => 10,
+    "first_project_created" => 10,
     "shipped" => 25,
-    "revised" => 15,
+    "reshipped" => 15,
     "approved" => 40,
     "devlogged" => 12,
-    "answered" => 8,
-    "toured" => 10,
     # The admin names the number on this one, so the table has none to give.
     "granted" => 0
   }.freeze
@@ -46,10 +46,10 @@ class Award < ApplicationRecord
   # not one repeated request.
   REPEATABLE = %w[granted].freeze
 
-  # Acts that mark a day as one somebody showed up for. `approved`, `revised`
-  # and `granted` are absent on purpose: those land on somebody else's clock,
-  # and would keep a streak alive on a day the participant did nothing.
-  QUALIFYING = %w[enlisted drafted shipped devlogged answered].freeze
+  # Acts that mark a day as one somebody showed up for. `approved` and
+  # `granted` are absent on purpose: those land on somebody else's clock, and
+  # would keep a streak alive on a day the participant did nothing.
+  QUALIFYING = %w[onboarding_completed first_project_created shipped reshipped devlogged].freeze
 
   validates :coins, numericality: { greater_than_or_equal_to: 0, only_integer: true }
   # The participant is shown this sentence, and a number with no explanation

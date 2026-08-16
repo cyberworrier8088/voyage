@@ -13,13 +13,12 @@ class AwardLedgerComponent < Ui::BaseComponent
   # Glyph, tone and the sentence the row reads as. Dingbats to match the
   # timeline and the sidebar keys.
   ENTRY = {
-    "enlisted" => { glyph: "✦", tone: :brass, text: "Finished onboarding" },
-    "drafted" => { glyph: "✎", tone: :arcane, text: "Started your first submission" },
+    "onboarding_completed" => { glyph: "✦", tone: :brass, text: "Finished onboarding" },
+    "first_project_created" => { glyph: "✎", tone: :arcane, text: "Started your first submission" },
     "shipped" => { glyph: "⚑", tone: :brass, text: "Shipped" },
-    "revised" => { glyph: "↺", tone: :verdant, text: "Took a submission back to work on" },
+    "reshipped" => { glyph: "↺", tone: :verdant, text: "Reworked a submission and shipped it again" },
     "approved" => { glyph: "✔", tone: :verdant, text: "A reviewer approved your work" },
     "devlogged" => { glyph: "✎", tone: :arcane, text: "A devlog was checked and counted" },
-    "answered" => { glyph: "✉", tone: :arcane, text: "Answered a reviewer" },
     "granted" => { glyph: "✚", tone: :brass, text: "Granted" }
   }.freeze
 

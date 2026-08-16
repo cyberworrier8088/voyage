@@ -81,9 +81,9 @@ class Project < ApplicationRecord
         update!(status: :submitted, shipped_at: Time.current)
         events.create!(actor: actor, kind: kind, visibility: :shared)
         # Paid to the owner and not `actor`: an admin shipping on somebody's
-        # behalf is still their submission. Once per project, so a reship after
-        # a rejection does not pay again; `revised` already covered that.
-        Award.grant!(user: user, kind: :shipped, source: self)
+        # behalf is still their submission. A reship pays its own kind, so
+        # reworking something a reviewer sent back is paid for once.
+        Award.grant!(user: user, kind: kind, source: self)
       end
     end
 
@@ -109,11 +109,6 @@ class Project < ApplicationRecord
   def comment!(actor:, body:, internal:)
     event = events.create!(actor: actor, kind: :commented, body: body,
                            visibility: internal ? :internal : :shared)
-
-    # Once per submission and not per comment: per comment would pay for typing.
-    if actor == user && !internal
-      Award.grant!(user: user, kind: :answered, source: self)
-    end
 
     event
   end
@@ -196,10 +191,10 @@ class Project < ApplicationRecord
       events.create!(actor: reviewer, kind: :justified, body: justification,
                      visibility: :internal) if justification.present?
 
-      # Both verdicts pay: a rejection is when somebody is most likely to
-      # leave, and the page carrying it should carry something earned too.
-      Award.grant!(user: user, kind: verdict == :approved ? :approved : :revised,
-                   source: self, actor: reviewer)
+      # Only an approval pays. A rejection is paid for by the reship that
+      # answers it, which is the work the verdict actually asked for.
+      Award.grant!(user: user, kind: :approved, source: self,
+                   actor: reviewer) if verdict == :approved
     end
   end
 
@@ -223,7 +218,7 @@ class Project < ApplicationRecord
   # the idempotence check matches on user and kind alone. Paying per project
   # would make the number measure clicks.
   def award_first_draft
-    Award.grant!(user: user, kind: :drafted)
+    Award.grant!(user: user, kind: :first_project_created)
   end
 
   def truncate_for_trail(value) = value.presence && value.to_s.truncate(160)

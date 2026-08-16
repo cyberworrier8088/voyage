@@ -29,7 +29,7 @@ class ShareCardDeliveryTest < ActionDispatch::IntegrationTest
     get profile_card_path("bramric")
     before = @user.reload.share_card.blob.id
 
-    Award.grant!(user: @user, kind: :enlisted)
+    Award.grant!(user: @user, kind: :onboarding_completed)
     get profile_card_path("bramric")
 
     assert_not_equal before, @user.reload.share_card.blob.id
@@ -101,7 +101,7 @@ class ShareCardDeliveryTest < ActionDispatch::IntegrationTest
     get profile_path("bramric")
     before = css_select("meta[property='og:image']").first["content"]
 
-    Award.grant!(user: @user, kind: :enlisted)
+    Award.grant!(user: @user, kind: :onboarding_completed)
     get profile_path("bramric")
 
     assert_not_equal before, css_select("meta[property='og:image']").first["content"]

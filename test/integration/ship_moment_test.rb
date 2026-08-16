@@ -77,7 +77,7 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
 
   # --- The rejection path ---------------------------------------------------
 
-  test "a rejection shows the reason, what it earned, and the way back" do
+  test "a rejection shows the reason and the way back" do
     project = create_shipped_project
     project.reject!(reviewer: create_reviewer, reason: "The demo link 404s.")
     sign_in_as(project.user)
@@ -87,9 +87,8 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "body", text: /Sent back\./
     assert_select "body", text: /The demo link 404s\./
-    # The award is the point: "nothing you did counted" is not true, and the
-    # page carrying the bad news is where the true version belongs.
-    assert_select "body", text: /#{Award::ACTS['revised']} coins/
+    # Nothing is paid here. The coins are on the reship, which is the work the
+    # verdict asked for.
     assert_select "a[href=?]", edit_project_path(project)
   end
 

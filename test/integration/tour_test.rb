@@ -9,28 +9,29 @@ class TourTest < ActionDispatch::IntegrationTest
     sign_in_as(@user)
   end
 
-  # The quest the walk itself closes. Skipping counts: what is being paid for
-  # is having been shown round once, not sitting through every card.
-  test "finishing the walk pays the tutorial quest" do
-    assert_equal 0, Award.where(user: @user, kind: :toured).count
+  # The walk is the last part of onboarding, so finishing it is what pays the
+  # onboarding award. Skipping counts: what is being paid for is having been
+  # shown round once, not sitting through every card.
+  test "finishing the walk pays the onboarding award" do
+    assert_equal 0, Award.where(user: @user, kind: :onboarding_completed).count
 
     post tour_path
 
-    award = Award.where(user: @user, kind: :toured).sole
+    award = Award.where(user: @user, kind: :onboarding_completed).sole
 
-    assert_equal Award::ACTS.fetch("toured"), award.coins
+    assert_equal Award::ACTS.fetch("onboarding_completed"), award.coins
 
     # And never twice, however many times the page says it is done.
     post tour_path
 
-    assert_equal 1, Award.where(user: @user, kind: :toured).count
+    assert_equal 1, Award.where(user: @user, kind: :onboarding_completed).count
   end
 
   test "the tutorial quest is on the board, and ticks when the walk ends" do
     get overview_path
 
     assert_select ".quests__name", text: "Complete the tutorial"
-    assert_select ".quests__task--done", count: 0
+    assert_select ".quests__task--done .quests__name", text: "Complete the tutorial", count: 0
 
     post tour_path
     get overview_path

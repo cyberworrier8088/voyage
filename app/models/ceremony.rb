@@ -10,17 +10,17 @@ class Ceremony
   # gets the staged reveal, because what is revealed is that it counted.
   OCCASIONS = {
     "submitted" => {
-      award: "shipped", tier: 2, glyph: "⚑", tone: :brass,
+      award: %w[shipped reshipped], tier: 2, glyph: "⚑", tone: :brass,
       headline: "Shipped.",
       line: "It is out of your hands and into the queue."
     },
     "approved" => {
-      award: "approved", tier: 3, glyph: "✔", tone: :verdant,
+      award: %w[approved], tier: 3, glyph: "✔", tone: :verdant,
       headline: "Approved.",
       line: "A reviewer read the whole thing and signed it off."
     },
     "rejected" => {
-      award: "revised", tier: 0, glyph: "↺", tone: :ember,
+      award: [], tier: 0, glyph: "↺", tone: :ember,
       headline: "Sent back.",
       line: "A reviewer has asked for changes. This is a step in the process, not the end of it."
     }
@@ -74,7 +74,7 @@ class Ceremony
   def award
     return @award if defined?(@award)
 
-    found = Award.find_by(user: user, source: project, kind: @occasion[:award])
+    found = Award.where(user: user, source: project, kind: @occasion[:award]).last
     @award = found && found.created_at >= marker.created_at ? found : nil
   end
 

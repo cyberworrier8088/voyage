@@ -6,7 +6,7 @@ class AwardTest < ActiveSupport::TestCase
   # --- The rules the rest of the progression layer rests on ----------------
 
   test "an award cannot be edited once it is written" do
-    award = Award.grant!(user: create_user, kind: :enlisted)
+    award = Award.grant!(user: create_user, kind: :onboarding_completed)
 
     assert_raises(ActiveRecord::ReadOnlyRecord) { award.update!(coins: 9_999) }
   end
@@ -38,8 +38,8 @@ class AwardTest < ActiveSupport::TestCase
   test "the same act is only ever paid for once" do
     user = create_user
 
-    assert_not_nil Award.grant!(user: user, kind: :enlisted)
-    assert_nil Award.grant!(user: user, kind: :enlisted)
+    assert_not_nil Award.grant!(user: user, kind: :onboarding_completed)
+    assert_nil Award.grant!(user: user, kind: :onboarding_completed)
     assert_equal 1, Award.where(user: user).count
   end
 
@@ -54,13 +54,19 @@ class AwardTest < ActiveSupport::TestCase
 
   # --- What the acts actually pay ------------------------------------------
 
-  test "finishing onboarding is the first thing that pays" do
+  # Onboarding ends with the walkthrough, so the form's last step pays nothing
+  # on its own. ToursController writes the award; see tour_test.
+  test "finishing the onboarding form pays nothing until the walk is done" do
     user = create_newcomer
 
     3.times { user.advance_onboarding! }
 
     assert user.onboarded?
-    assert_equal Award::ACTS["enlisted"], user.coins
+    assert_equal 0, user.coins
+
+    Award.grant!(user: user, kind: :onboarding_completed)
+
+    assert_equal Award::ACTS["onboarding_completed"], user.reload.coins
     assert_equal "Stranger", user.rank
   end
 
@@ -69,7 +75,7 @@ class AwardTest < ActiveSupport::TestCase
     create_project(user: user)
     create_project(user: user)
 
-    assert_equal 1, Award.where(user: user, kind: :drafted).count
+    assert_equal 1, Award.where(user: user, kind: :first_project_created).count
   end
 
   test "shipping pays the owner, even when an admin ships for them" do
@@ -90,18 +96,21 @@ class AwardTest < ActiveSupport::TestCase
     assert_equal 1, Award.where(user: project.user, kind: :shipped).count
   end
 
-  # The one that matters most: the page carrying the bad news has to carry
-  # something earned too, or a rejection is purely a loss.
-  test "being sent back still pays" do
+  # A rejection pays nothing by itself. The work it asks for is the reship,
+  # and that is what carries the coins.
+  test "a rejection pays nothing, and the reship that answers it pays" do
     project = create_shipped_project
     reviewer = create_reviewer
 
     project.reject!(reviewer: reviewer, reason: "Needs a demo.")
-    award = Award.find_by(user: project.user, kind: :revised)
+    assert_not Award.exists?(user: project.user, kind: :reshipped)
 
-    assert_not_nil award, "a rejection must leave the participant with something"
-    assert_equal reviewer, award.actor
-    assert_equal Award::ACTS["revised"], award.coins
+    project.update!(status: :draft)
+    project.ship!(actor: project.user)
+    award = Award.find_by(user: project.user, kind: :reshipped)
+
+    assert_not_nil award, "shipping again after a verdict has to pay"
+    assert_equal Award::ACTS["reshipped"], award.coins
   end
 
   test "approval pays more than anything else an act can" do
@@ -112,26 +121,15 @@ class AwardTest < ActiveSupport::TestCase
     assert_equal Award::ACTS.values.max, Award::ACTS["approved"]
   end
 
-  test "answering a reviewer pays once per submission" do
+  # Talking is not an act. Replying to a reviewer used to pay, which paid for
+  # typing rather than for work.
+  test "commenting pays nobody, whoever writes it" do
     project = create_shipped_project
     project.comment!(actor: project.user, body: "Fixed it.", internal: false)
-    project.comment!(actor: project.user, body: "And this.", internal: false)
-
-    assert_equal 1, Award.where(user: project.user, kind: :answered).count
-  end
-
-  test "a reviewer's own comment pays nobody" do
-    project = create_shipped_project
     project.comment!(actor: create_reviewer, body: "Looking.", internal: false)
-
-    assert_not Award.exists?(kind: :answered)
-  end
-
-  test "an internal note pays nobody" do
-    project = create_shipped_project
     project.comment!(actor: project.user, body: "Psst.", internal: true)
 
-    assert_not Award.exists?(kind: :answered)
+    assert_equal 0, project.user.awards.where.not(kind: %i[first_project_created shipped]).count
   end
 
   # --- Standing ------------------------------------------------------------
@@ -141,7 +139,7 @@ class AwardTest < ActiveSupport::TestCase
     project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
     user = project.user.reload
 
-    expected = %w[drafted shipped approved].sum { |kind| Award::ACTS[kind] }
+    expected = %w[first_project_created shipped approved].sum { |kind| Award::ACTS[kind] }
 
     assert_equal expected, user.coins
     assert_equal Award.where(user: user).sum(:coins), user.coins
@@ -175,7 +173,7 @@ class AwardTest < ActiveSupport::TestCase
   # A ledger a cascade can erase is not a ledger.
   test "a user with awards cannot be destroyed" do
     user = create_user
-    Award.grant!(user: user, kind: :enlisted)
+    Award.grant!(user: user, kind: :onboarding_completed)
 
     assert_not user.destroy
     assert User.exists?(user.id)

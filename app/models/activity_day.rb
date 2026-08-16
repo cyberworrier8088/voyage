@@ -5,7 +5,7 @@ class ActivityDay < ApplicationRecord
   belongs_to :user
 
   #   tracked  Hackatime says they were working
-  #   act      they shipped, wrote a devlog, or answered a reviewer. Shipping
+  #   act      they shipped, reshipped, or wrote a devlog. Shipping
   #            from a phone must not break a run.
   #   frozen   a freeze was spent to cover a day they missed
   # Prefixed, and load-bearing: unprefixed, `frozen: 2` would define

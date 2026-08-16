@@ -18,7 +18,7 @@ class NoticeboardComponent < Ui::BaseComponent
   # `granted` is absent: an admin's decision is between them and the person
   # they gave it to, and putting it on a public feed invites everybody else to
   # work out why they did not get one.
-  PUBLIC_KINDS = %w[shipped approved devlogged revised enlisted].freeze
+  PUBLIC_KINDS = %w[shipped reshipped approved devlogged onboarding_completed].freeze
 
   # Said from the outside, in the third person, and without a number. The
   # amount somebody earned is on their own sheet; the noticeboard is about what
@@ -27,8 +27,8 @@ class NoticeboardComponent < Ui::BaseComponent
     "shipped" => "shipped something",
     "approved" => "had a submission approved",
     "devlogged" => "wrote a devlog that counted",
-    "revised" => "took a submission back up",
-    "enlisted" => "joined"
+    "reshipped" => "sent a submission back in",
+    "onboarding_completed" => "joined"
   }.freeze
 
   def initialize(**options)
