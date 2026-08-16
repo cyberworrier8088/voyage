@@ -18,6 +18,7 @@ module Airtable
     USER_ATTRIBUTES = [
       { name: USER_KEY, type: "singleLineText" },
       { name: "Email", type: "email" },
+      { name: "Slack ID", type: "singleLineText" },
       { name: "Country", type: "singleLineText" },
       { name: "Birthday", type: "date", options: { dateFormat: { name: "iso" } } }
     ].freeze

@@ -6,13 +6,31 @@ module Airtable
   class UserRowTest < ActiveSupport::TestCase
     test "carries the identity fields under plain names" do
       user = create_user(email: "maker@example.com", country: "GB",
-                         birthday: Date.new(2009, 3, 4))
+                         birthday: Date.new(2009, 3, 4), slack_id: "U123ABC")
       row = UserRow.for(user)
 
       assert_equal user.id.to_s, row["User ID"]
       assert_equal "maker@example.com", row["Email"]
+      assert_equal "U123ABC", row["Slack ID"]
       assert_equal "GB", row["Country"]
       assert_equal "2009-03-04", row["Birthday"]
+    end
+
+    # Nobody is dropped from the export for not being in the workspace.
+    test "an account with no Slack id still gets the column, empty" do
+      row = UserRow.for(create_user(slack_id: nil))
+
+      assert_includes row.keys, "Slack ID"
+      assert_nil row["Slack ID"]
+    end
+
+    test "storing a Slack id moves the digest, so the sweep re-pushes the row" do
+      user = create_user(slack_id: nil)
+      was = UserRow.digest_for(user)
+
+      user.update!(slack_id: "U123ABC")
+
+      assert_not_equal was, UserRow.digest_for(user)
     end
 
     test "a milestone is empty until it is reached" do
@@ -56,7 +74,7 @@ module Airtable
       prefixed, plain = row.keys.partition { |name| name.start_with?("#{Schema.prefix} - ") }
 
       assert_equal Quests.synced.length, prefixed.length
-      assert_equal [ "User ID", "Email", "Country", "Birthday" ], plain
+      assert_equal [ "User ID", "Email", "Slack ID", "Country", "Birthday" ], plain
     end
 
     test "the digest moves when the row does and holds still when it does not" do

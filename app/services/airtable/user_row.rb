@@ -7,7 +7,7 @@ module Airtable
     # Bumped whenever the shape of a row changes. Part of the digest, so adding
     # a field or renaming the prefix re-pushes everybody rather than leaving
     # half the base on the old shape.
-    VERSION = 1
+    VERSION = 2
 
     def initialize(user)
       @user = user
@@ -33,6 +33,7 @@ module Airtable
       {
         Schema::USER_KEY => user.id.to_s,
         "Email" => user.email,
+        "Slack ID" => user.slack_id,
         "Country" => user.country,
         "Birthday" => user.birthday&.iso8601
       }
