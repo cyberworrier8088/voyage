@@ -2,7 +2,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Admin", title: "Submissions",
-      description: "Every submission in the hall.") %>
+      description: "Every submission anybody has handed in.") %>
 
 <%= render Ui::PanelComponent.new(class: "mb-6") do %>
   <%= form_with url: admin_projects_path, method: :get, class: "flex flex-wrap items-end gap-3" do %>

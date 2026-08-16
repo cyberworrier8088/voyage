@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# What the adventurer is carrying: the badge grid, sealed slots and all.
+# What the adventurer is carrying: the badge grid, locked slots and all.
 class InventoryController < ApplicationController
   def show
     # The catalogue is the grid, not the rows. Every badge that exists gets a

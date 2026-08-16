@@ -1,32 +1,32 @@
 # frozen_string_literal: true
 
 module Ui
-  # The rail, the menu bar and the account pill: everything drawn over a page
+  # The sidebar, the menu bar and the account pill: everything drawn over a page
   # rather than in it. One component because it is one Stimulus scope, so
   # `menu_controller.js` can close one panel when another opens.
-  class RailComponent < BaseComponent
-    # `gated` marks the staff keys, drawn below a rule. `art` is a painted item
+  class SidebarComponent < BaseComponent
+    # `gated` marks the staff links, drawn below a rule. `art` is a painted item
     # standing in for the glyph, which stays required as the fallback so a 404
-    # does not leave a hole. `seal` is the act that opens a locked key, as a
-    # sentence; a locked key is still drawn, so the rail never grows under you.
-    class Key < Data.define(:label, :glyph, :href, :active, :gated, :art, :seal)
-      def initialize(label:, glyph:, href:, active: false, gated: false, art: nil, seal: nil) = super
+    # does not leave a hole. `lock` is the act that opens a locked link, as a
+    # sentence; a locked link is still drawn, so the sidebar never grows under you.
+    class Link < Data.define(:label, :glyph, :href, :active, :gated, :art, :lock)
+      def initialize(label:, glyph:, href:, active: false, gated: false, art: nil, lock: nil) = super
 
-      def sealed? = seal.present?
+      def locked? = lock.present?
     end
 
-    def initialize(current_user:, settings:, keys: [])
+    def initialize(current_user:, settings:, links: [])
       @current_user = current_user
       @settings = settings
-      @keys = keys
+      @links = links
     end
 
     private
 
-    attr_reader :current_user, :settings, :keys
+    attr_reader :current_user, :settings, :links
 
-    def open_keys = keys.reject(&:gated)
-    def gated_keys = keys.select(&:gated)
+    def open_links = links.reject(&:gated)
+    def gated_links = links.select(&:gated)
 
     def patch_notes? = settings.patch_notes?
 
@@ -61,7 +61,7 @@ module Ui
       [ "hearth", "Animate the hearth",
         "Off leaves the fire on the home page but stops it moving.", true ],
       [ "typing", "Type out dialogue",
-        "Off puts each line of the way in on screen whole.", true ],
+        "Off puts each line of onboarding on screen whole.", true ],
       [ "transitions", "Screen transitions",
         "Off drops the wipe and the loading screen between pages.", true ],
       # The one switch that starts off. See DEFAULT_OFF in settings.js.
@@ -78,55 +78,55 @@ module Ui
     # `label` is the dialog's accessible name and its visible heading, which is
     # the point of the method: they were two strings kept in step by hand.
     def panel(name, label, &block)
-      tag.div(class: "plate menu-panel absolute right-0 top-[3.25rem] p-5",
+      tag.div(class: "card menu-panel absolute right-0 top-[3.25rem] p-5",
               role: "dialog", aria: { label: label },
               data: { menu_target: "panel", panel: name }, hidden: true) do
         tag.p(label, class: "mb-3 font-display text-lg text-brass-400") + capture(&block)
       end
     end
 
-    # A key with art has no plate under it, so it also gets the ordinary focus
-    # outline back: `.plate.key-lift:focus-visible` kills the outline because
+    # A link with art has no card under it, so it also gets the ordinary focus
+    # outline back: `.card.lift:focus-visible` kills the outline because
     # `clip-path` would clip it away, and there is no clip path here.
-    def key_classes(active = false, art: nil)
-      base = art.present? ? "rail__key rail__key--art key-lift" : "rail__key plate key-lift"
-      active ? "#{base} rail__key--here" : base
+    def link_classes(active = false, art: nil)
+      base = art.present? ? "sidebar__link sidebar__link--art lift" : "sidebar__link card lift"
+      active ? "#{base} sidebar__link--here" : base
     end
 
-    def render_key(key)
-      return render_sealed_key(key) if key.sealed?
+    def render_link(link)
+      return render_locked_link(link) if link.locked?
 
-      link_to key.href, class: key_classes(key.active, art: key.art),
-                        aria: { current: key.active ? "page" : nil } do
-        key_mark(key) + tag.span(key.label, class: "rail__name")
+      link_to link.href, class: link_classes(link.active, art: link.art),
+                        aria: { current: link.active ? "page" : nil } do
+        link_mark(link) + tag.span(link.label, class: "sidebar__name")
       end
     end
 
     # A span and not a disabled link: nowhere to go, so nothing in the tab
     # order. The act that opens it is the accessible name and the tooltip. No
     # art either: a greyed-out painting reads as a broken image.
-    def render_sealed_key(key)
-      tag.span(class: "#{key_classes} rail__key--sealed",
-               title: key.seal, aria: { label: "#{key.label}. #{key.seal}" }) do
-        tag.span("✧", class: "rail__glyph", aria: { hidden: true }) +
-          tag.span(key.label, class: "rail__name") +
-          tag.span(key.seal, class: "rail__seal")
+    def render_locked_link(link)
+      tag.span(class: "#{link_classes} sidebar__link--locked",
+               title: link.lock, aria: { label: "#{link.label}. #{link.lock}" }) do
+        tag.span("✧", class: "sidebar__glyph", aria: { hidden: true }) +
+          tag.span(link.label, class: "sidebar__name") +
+          tag.span(link.lock, class: "sidebar__lock")
       end
     end
 
-    # Hidden from screen readers: the caption is already the key's name. The
+    # Hidden from screen readers: the caption is already the link's name. The
     # art is addressed from the root because it lives in `public/` rather than
     # the pipeline, so Propshaft would not find a bare logical path.
-    def key_mark(key)
-      return tag.span(key.glyph, class: "rail__glyph", aria: { hidden: true }) if key.art.blank?
+    def link_mark(link)
+      return tag.span(link.glyph, class: "sidebar__glyph", aria: { hidden: true }) if link.art.blank?
 
-      image_tag key.art, class: "rail__art", alt: "", aria: { hidden: true }
+      image_tag link.art, class: "sidebar__art", alt: "", aria: { hidden: true }
     end
 
-    def corner_key(label:, panel:, aria_label:)
+    def corner_button(label:, panel:, aria_label:)
       render ButtonComponent.new(:secondary, size: :icon, label: label,
         aria: { label: aria_label, expanded: false, haspopup: "dialog" },
-        data: { menu_target: "key", panel: panel,
+        data: { menu_target: "button", panel: panel,
                 action: "menu#toggle", menu_panel_param: panel })
     end
   end

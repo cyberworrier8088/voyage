@@ -17,7 +17,7 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # The gap between finishing the way in and AssignUsernameJob landing a name.
+  # The gap between finishing onboarding and AssignUsernameJob landing a name.
   # A link to the map would have been a click that visibly does nothing.
   test "the corner pill is not a link while there is no name to link to" do
     unnamed = create_user(username: nil, character_name: "Cornifer")

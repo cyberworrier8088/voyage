@@ -80,7 +80,7 @@ same world.
   portrait. The scenes run for a signed-out visitor too, held in the session,
   and a Hack Club account is asked for at the end, once the quest has been
   offered and accepted.
-- A one-time walkthrough in three legs. The way in hands somebody straight to
+- A one-time walkthrough in three legs. Onboarding hands somebody straight to
   `/projects/new`, where a full-window question asks whether they know what to
   build and the walk takes them through the form. Submitting lands on the
   project's own page, which is where the walk explains what shipping is. From
@@ -94,7 +94,7 @@ same world.
   users, submissions, and program settings.
 - Program settings as a singleton: submission lock, default start date, patch
   notes, and a locked-message.
-- A signed-in home screen with a rail onto inventory, coins and leaderboard,
+- A signed-in home screen with a sidebar onto inventory, coins and leaderboard,
   a quest board, and a hall of what everyone has been doing.
 - The progression layer: coins and rank from acts, badges, streaks, and an
   award ledger on `/coins`.
@@ -126,7 +126,7 @@ do not arrive from the provider leave their columns null and nothing breaks.
   (`Keep::`); renaming the site is a change to that file, not a grep.
 - The world is fixed: **Aldren, Lord of the Marchlands**, whose letter is the
   premise. Fantasy/RPG register throughout: submissions, a court, a keep, a
-  rail of glyph keys.
+  sidebar of glyph keys.
 - Voice: in-world but never twee, and never at the cost of clarity. An empty
   state says what will land there and admits nothing has. Error and status copy
   says the true thing first.
@@ -164,7 +164,7 @@ or sponsor. Nothing may claim a past round happened.
 4. **A phone is the first screen, not the fallback.** The primary user is a
    teenager who found this in a chat app.
 5. **Reviewers are users too.** Throughput and fairness on the queue matter as
-   much as wonder on the way in, and the two are allowed to look different.
+   much as wonder on onboarding, and the two are allowed to look different.
 
 ## Accessibility & Inclusion
 

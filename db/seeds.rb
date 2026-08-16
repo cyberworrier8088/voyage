@@ -32,7 +32,7 @@ makers = [
 ].map do |attrs|
   User.find_or_initialize_by(hca_id: "ident!seed-#{attrs[:email].split('@').first}").tap do |user|
     user.assign_attributes(attrs.merge(verification_status: "verified", ysws_eligible: true))
-    # Established participants: through the way in, character built. Rolled
+    # Established participants: through onboarding, character built. Rolled
     # only on first insert, so re-running the seeds does not reshuffle
     # everyone's character sheet.
     if user.new_record?
@@ -42,7 +42,7 @@ makers = [
   end
 end
 
-# One account left standing at the door, so the way in can be looked at in
+# One account left standing at the door, so onboarding can be looked at in
 # development without signing up a new identity every time.
 User.find_or_initialize_by(hca_id: "ident!seed-newcomer").tap do |user|
   user.assign_attributes(name: "Newcomer", email: "newcomer@example.com",

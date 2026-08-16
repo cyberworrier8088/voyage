@@ -53,7 +53,7 @@ module Usernames
     reserved.include?(name) || routed.include?(name)
   end
 
-  # Folded down on the way in, so the unique index is the whole uniqueness
+  # Folded down on onboarding, so the unique index is the whole uniqueness
   # rule and /u/Aldren and /u/aldren are one page.
   def self.normalize(name) = name.to_s.strip.downcase.presence
 

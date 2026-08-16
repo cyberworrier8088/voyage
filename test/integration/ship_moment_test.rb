@@ -40,7 +40,7 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     assert_select "[data-action=?]", "ceremony#skip"
   end
 
-  # Nothing about the ceremony may be a dialog. The rail's rooms stopped being
+  # Nothing about the ceremony may be a dialog. The sidebar's rooms stopped being
   # modals for a reason and the loudest moment on the site is not where that
   # gets undone.
   test "it is a panel on the page and not a dialog" do
@@ -93,7 +93,7 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", edit_project_path(project)
   end
 
-  # A rejection is a step, not an error. `plate-warning` is what this app puts
+  # A rejection is a step, not an error. `card-warning` is what this app puts
   # round a locked round and a validation failure, and wrapping "your work came
   # back" in it says the submission is broken.
   test "a rejection is not dressed as an error" do
@@ -103,7 +103,7 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
 
     get project_path(project)
 
-    assert_select ".ceremony.plate-warning", count: 0
+    assert_select ".ceremony.card-warning", count: 0
     assert_no_match(/\b(failed|invalid|error|rejected by)\b/i, response.body)
   end
 

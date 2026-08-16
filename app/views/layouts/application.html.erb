@@ -36,8 +36,8 @@
       <% end %>
     </div>
 
-    <%= render Ui::RailComponent.new(current_user: current_user, settings: settings,
-          keys: rail_links? ? rail_keys : []) %>
+    <%= render Ui::SidebarComponent.new(current_user: current_user, settings: settings,
+          links: sidebar_links? ? sidebar_links : []) %>
     <%= render Ui::FlashComponent.new(flash) %>
 
     <%= render Ui::CurtainComponent.new %>

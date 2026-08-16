@@ -13,11 +13,11 @@ module Ui
     renders_one :footer
 
     TONES = {
-      default: "plate rivets",
-      sunken: "plate plate-sunken",
+      default: "card card-corners",
+      sunken: "card card-sunken",
       # For the "submissions are locked" and error states.
-      warning: "plate plate-warning rivets",
-      success: "plate plate-success rivets"
+      warning: "card card-warning card-corners",
+      success: "card card-success card-corners"
     }.freeze
 
     def initialize(title: nil, subtitle: nil, tone: :default, padded: true, **options)

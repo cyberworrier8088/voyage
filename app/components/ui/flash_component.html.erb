@@ -4,7 +4,7 @@
     <div class="toast <%= tone[:classes] %>" data-controller="toast">
       <span class="mt-px text-base leading-none" aria-hidden="true"><%= tone[:icon] %></span>
       <span class="flex-1"><%= message %></span>
-      <button type="button" class="toast__dismiss key-reach" data-action="toast#dismiss"
+      <button type="button" class="toast__dismiss tap-target" data-action="toast#dismiss"
               aria-label="Dismiss notification">✕</button>
     </div>
   <% end %>

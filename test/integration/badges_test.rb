@@ -44,7 +44,7 @@ class BadgesTest < ActionDispatch::IntegrationTest
 
   test "every badge in the catalogue has a condition written in words" do
     Badges::CATALOGUE.each do |entry|
-      assert entry.condition.present?, "#{entry.key} has no condition on its seal"
+      assert entry.condition.present?, "#{entry.key} has no condition on its locked slot"
       assert_includes Badges::RARITIES, entry.rarity
       assert entry.glyph.present?
     end
@@ -52,7 +52,7 @@ class BadgesTest < ActionDispatch::IntegrationTest
 
   # --- The grid ------------------------------------------------------------
 
-  test "the grid shows every badge, sealed ones included, with what opens them" do
+  test "the grid shows every badge, locked ones included, with what opens them" do
     sign_in_as(create_shipped_project.user)
 
     get inventory_path
@@ -63,20 +63,20 @@ class BadgesTest < ActionDispatch::IntegrationTest
       assert_select "h3", text: entry.name
     end
 
-    # Held, so its rarity shows. Sealed, so its condition does.
+    # Held, so its rarity shows. Locked, so its condition does.
     assert_select ".slot--common", minimum: 1
-    assert_select ".slot--sealed", minimum: 1
+    assert_select ".slot--locked", minimum: 1
     assert_select "body", text: /Ship five submissions/
   end
 
   # Hiding what has not been earned is obstruction, and a rarity on a slot you
   # do not hold turns the grid into a ranking of what you are missing.
-  test "a sealed slot shows its condition and not its rarity" do
+  test "a locked slot shows its condition and not its rarity" do
     sign_in_as(create_user)
 
     get inventory_path
 
-    assert_select ".slot--sealed", count: Badges::CATALOGUE.size
+    assert_select ".slot--locked", count: Badges::CATALOGUE.size
     assert_select ".slot--legendary", count: 0
     assert_select "body", text: /Keep a streak going for thirty days/
   end

@@ -51,7 +51,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Saves a screenshot into tmp/screenshots/, once the screen has stopped
   # moving.
   #
-  # The waiting is the point. Panels, cards and stat plates deal themselves in
+  # The waiting is the point. Panels, cards and stat cards deal themselves in
   # when a screen arrives, so a shot taken the instant an assertion passes
   # catches half the page at 40% opacity and nine pixels low, which is not
   # what anybody looking through tmp/screenshots/ is trying to find out. It is

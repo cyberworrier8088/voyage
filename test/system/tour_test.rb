@@ -35,11 +35,11 @@ class TourTest < ApplicationSystemTestCase
     click_on "Next"
     click_on "Next"
 
-    # Held: the only thing on the screen that answers a click is the rail.
+    # Held: the only thing on the screen that answers a click is the sidebar.
     assert_no_selector ".tour__card button", text: "Skip"
     assert_no_selector ".tour__card button", text: "Next"
 
-    find(".rail__home").click
+    find(".sidebar__home").click
 
     assert_selector ".overview h1", text: "The Marchlands"
     assert_selector ".tour__card", text: first_step[:title]

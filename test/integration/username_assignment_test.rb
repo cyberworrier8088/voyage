@@ -5,7 +5,7 @@ require "test_helper"
 class UsernameAssignmentTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
-  test "finishing the way in books a name off the request cycle" do
+  test "finishing onboarding books a name off the request cycle" do
     user = create_newcomer(onboarding_step: :first_project, character_name: "Bramric")
 
     assert_enqueued_with(job: AssignUsernameJob, args: [ { user_id: user.id } ]) do
@@ -40,7 +40,7 @@ class UsernameAssignmentTest < ActionDispatch::IntegrationTest
   end
 
   # Public by default is only honest if the box was in front of them.
-  test "the last screen of the way in offers the page and its opt-out" do
+  test "the last screen of onboarding offers the page and its opt-out" do
     user = create_newcomer(onboarding_step: :first_project, character_name: "Bramric")
     sign_in_as(user)
     post accept_onboarding_path(step: "first_project")
@@ -51,7 +51,7 @@ class UsernameAssignmentTest < ActionDispatch::IntegrationTest
     assert_select "input[type=hidden][name=profile_public][value='0']"
   end
 
-  test "unticking it on the way in means no page" do
+  test "unticking it on onboarding means no page" do
     user = create_newcomer(onboarding_step: :first_project, character_name: "Bramric")
     sign_in_as(user)
     post accept_onboarding_path(step: "first_project")

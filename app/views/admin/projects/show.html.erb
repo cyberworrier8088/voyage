@@ -21,7 +21,7 @@
 <% end %>
 
 <% if @project.deleted? %>
-  <div class="plate plate-warning mb-6 px-4 py-3">
+  <div class="card card-warning mb-6 px-4 py-3">
     <p class="text-sm text-parchment-100">
       Taken down <%= time_ago_in_words(@project.deleted_at) %> ago. The
       participant cannot see or edit it. Nothing has been erased.

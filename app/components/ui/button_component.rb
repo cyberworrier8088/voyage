@@ -10,7 +10,7 @@ module Ui
   #   render Ui::ButtonComponent.new(:danger, type: :submit, form_id: "withdraw")
   class ButtonComponent < BaseComponent
     VARIANTS = {
-      # Glows hang off `--key-glow` rather than `shadow-*`: `.btn-key` owns
+      # Glows hang off `--key-glow` rather than `shadow-*`: `.btn` owns
       # box-shadow outright, and overwriting it would flatten the key.
       primary: "bg-gradient-to-b from-brass-400 to-brass-600 text-night-950 border-brass-700 " \
                "hover:from-brass-400 hover:to-brass-500 " \
@@ -32,14 +32,14 @@ module Ui
 
     # Public because things that are not buttons have had to borrow the look,
     # and restating it is how two of them drift.
-    BASE_CLASSES = "btn-key inline-flex items-center justify-center border-2 font-medium tracking-wide " \
+    BASE_CLASSES = "btn inline-flex items-center justify-center border-2 font-medium tracking-wide " \
                    "cursor-pointer select-none"
 
-    # `key-reach` on the two that draw under 44px: it hangs an invisible 44px
+    # `tap-target` on the two that draw under 44px: it hangs an invisible 44px
     # target off a key without changing its drawn size.
     SIZES = {
-      icon: "key-reach h-10 w-10 p-0 text-lg",
-      sm: "key-reach px-3 py-1.5 text-xs gap-1.5",
+      icon: "tap-target h-10 w-10 p-0 text-lg",
+      sm: "tap-target px-3 py-1.5 text-xs gap-1.5",
       md: "px-4 py-2 text-sm gap-2",
       lg: "px-6 py-3 text-base gap-2.5"
     }.freeze

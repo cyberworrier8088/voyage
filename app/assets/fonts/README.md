@@ -75,7 +75,7 @@ Google's own CSS for these families; if you re-subset the fonts yourself,
 re-copy the ranges to match or glyphs will silently fall back.
 
 There is no sans-serif anywhere in this design. The stack falls back through
-Iowan Old Style → Charter → Palatino → Georgia, every step a serif, so a
+Iowan Old Style → Quests → Palatino → Georgia, every step a serif, so a
 blocked or failed font request degrades to another serif rather than to a
 system sans.
 

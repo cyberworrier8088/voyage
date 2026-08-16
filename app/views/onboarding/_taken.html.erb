@@ -11,7 +11,7 @@
 
     <%= form_with url: finish_onboarding_path(step: Onboarding::LAST_STEP), method: :post,
           class: "space-y-4" do %>
-      <div class="plate plate-sunken px-4 py-3">
+      <div class="card card-sunken px-4 py-3">
         <%= render "shared/profile_public_field", checked: true,
               hint: "Change this any time under Your page, in settings." %>
       </div>

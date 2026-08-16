@@ -9,7 +9,7 @@
   <img class="scene__sprite scene__sprite--npc" src="<%= npc.portrait %>" alt="<%= npc.alt %>">
   <img class="scene__sprite scene__sprite--you" src="<%= you.portrait %>" alt="<%= you.alt %>">
 
-  <div class="scene__box plate" data-scene-target="box" tabindex="0" role="button"
+  <div class="scene__box card" data-scene-target="box" tabindex="0" role="button"
        aria-label="Continue"
        data-action="keydown.enter->scene#advance keydown.space->scene#advance">
     <div class="scene__plate">
@@ -31,7 +31,7 @@
 
   <% if panel? %>
     <div class="scene__modal" data-scene-target="modal">
-      <div class="scene__modal-inner plate rivets">
+      <div class="scene__modal-inner card card-corners">
         <% if alert? %><div class="mb-5"><%= alert %></div><% end %>
         <%= prompt %>
         <% if aside? %><div class="mt-6"><%= aside %></div><% end %>

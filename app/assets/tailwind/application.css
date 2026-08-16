@@ -164,7 +164,7 @@
   box-shadow: inset 0 0 160px 8px rgb(0 0 0 / 0.55);
 }
 
-@utility sign-plate {
+@utility sign-card {
   background-color: var(--color-timber-700);
   border: 2px solid var(--color-timber-900);
   box-shadow: inset 0 0 10px 3px rgb(0 0 0 / 0.35);
@@ -367,16 +367,16 @@
     --dur-travel: 260ms;
   }
 
-  .plate {
+  .card {
     --notch: var(--notch-md);
-    --plate-edge: color-mix(in oklab, var(--color-brass-500) 42%, transparent);
-    --plate-fill: color-mix(in oklab, var(--color-night-900) 92%, transparent);
-    --plate-drop: 0 12px 16px rgb(0 0 0 / 0.55);
+    --card-edge: color-mix(in oklab, var(--color-brass-500) 42%, transparent);
+    --card-fill: color-mix(in oklab, var(--color-night-900) 92%, transparent);
+    --card-drop: 0 12px 16px rgb(0 0 0 / 0.55);
 
     position: relative;
     isolation: isolate;
-    background-color: var(--plate-edge);
-    filter: drop-shadow(var(--plate-drop));
+    background-color: var(--card-edge);
+    filter: drop-shadow(var(--card-drop));
     clip-path: polygon(
       0 var(--notch),
       var(--notch) 0,
@@ -389,33 +389,33 @@
     );
   }
 
-  .plate::before {
+  .card::before {
     content: "";
     position: absolute;
     inset: 2px;
     z-index: -1;
-    background-color: var(--plate-fill);
+    background-color: var(--card-fill);
     clip-path: inherit;
   }
 
-  .plate-sunken {
+  .card-sunken {
     --notch: var(--notch-sm);
-    --plate-edge: color-mix(in oklab, var(--color-night-400) 45%, transparent);
-    --plate-fill: color-mix(in oklab, var(--color-night-950) 75%, transparent);
+    --card-edge: color-mix(in oklab, var(--color-night-400) 45%, transparent);
+    --card-fill: color-mix(in oklab, var(--color-night-950) 75%, transparent);
     filter: none;
   }
 
-  .plate-warning {
-    --plate-edge: color-mix(in oklab, var(--color-ember-500) 65%, transparent);
-    --plate-fill: color-mix(in oklab, var(--color-ember-700) 22%, var(--color-night-900));
+  .card-warning {
+    --card-edge: color-mix(in oklab, var(--color-ember-500) 65%, transparent);
+    --card-fill: color-mix(in oklab, var(--color-ember-700) 22%, var(--color-night-900));
   }
 
-  .plate-success {
-    --plate-edge: color-mix(in oklab, var(--color-verdant-500) 60%, transparent);
-    --plate-fill: color-mix(in oklab, var(--color-verdant-700) 22%, var(--color-night-900));
+  .card-success {
+    --card-edge: color-mix(in oklab, var(--color-verdant-500) 60%, transparent);
+    --card-fill: color-mix(in oklab, var(--color-verdant-700) 22%, var(--color-night-900));
   }
 
-  .rivets::after {
+  .card-corners::after {
     content: "";
     position: absolute;
     inset: 7px;
@@ -432,7 +432,7 @@
     background-position: 0 0, 100% 0, 0 100%, 100% 100%;
   }
 
-  .plate-strip {
+  .card-strip {
     border-top: 2px solid color-mix(in oklab, var(--color-brass-500) 32%, transparent);
     background-color: rgb(0 0 0 / 0.45);
   }
@@ -482,14 +482,14 @@
     text-transform: uppercase;
   }
 
-  .btn-key {
+  .btn {
     position: relative;
     border-radius: 0;
     box-shadow: 3px 3px 0 0 var(--color-night-950), var(--key-glow, 0 0 #0000);
     transition: transform var(--dur-tap) var(--ease-key), box-shadow var(--dur-tap) var(--ease-key);
   }
 
-  .btn-key::after {
+  .btn::after {
     content: "";
     position: absolute;
     inset: 3px;
@@ -498,11 +498,11 @@
     opacity: 0.3;
   }
 
-  .key-reach {
+  .tap-target {
     position: relative;
   }
 
-  .key-reach::before {
+  .tap-target::before {
     content: "";
     position: absolute;
     top: 50%;
@@ -514,17 +514,17 @@
     transform: translate(-50%, -50%);
   }
 
-  .btn-key:hover:not(:disabled) {
+  .btn:hover:not(:disabled) {
     transform: translate(-1px, -1px);
     box-shadow: 4px 4px 0 0 var(--color-night-950), var(--key-glow-hover, var(--key-glow, 0 0 #0000));
   }
 
-  .btn-key:active:not(:disabled) {
+  .btn:active:not(:disabled) {
     transform: translate(3px, 3px);
     box-shadow: 0 0 0 0 var(--color-night-950), var(--key-glow, 0 0 #0000);
   }
 
-  .btn-key:disabled {
+  .btn:disabled {
     box-shadow: none;
   }
 
@@ -534,8 +534,8 @@
     box-shadow: 2px 2px 0 0 rgb(0 0 0 / 0.5);
   }
 
-  .key-lift,
-  .key-flat {
+  .lift,
+  .no-lift {
     transition:
       transform var(--dur-tap) var(--ease-key),
       filter var(--dur-tap) var(--ease-key),
@@ -544,25 +544,25 @@
       color var(--dur-swap) var(--ease-key);
   }
 
-  .key-lift:hover,
-  .key-lift:focus-visible,
-  .key-lift:focus-within {
+  .lift:hover,
+  .lift:focus-visible,
+  .lift:focus-within {
     transform: translate(-1px, -2px);
-    --plate-drop: 0 18px 22px rgb(0 0 0 / 0.62);
-    --plate-edge: var(--color-brass-500);
+    --card-drop: 0 18px 22px rgb(0 0 0 / 0.62);
+    --card-edge: var(--color-brass-500);
   }
 
-  .key-lift:active {
+  .lift:active {
     transform: translate(0, 1px);
-    --plate-drop: 0 6px 10px rgb(0 0 0 / 0.5);
+    --card-drop: 0 6px 10px rgb(0 0 0 / 0.5);
   }
 
-  .plate.key-lift:focus-visible {
-    --plate-edge: var(--color-brass-400);
+  .card.lift:focus-visible {
+    --card-edge: var(--color-brass-400);
     outline: none;
   }
 
-  .plate.key-lift:focus-visible::before {
+  .card.lift:focus-visible::before {
     inset: 4px;
   }
 
@@ -743,13 +743,13 @@
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-brass-400) 45%, transparent);
   }
 
-  .slot--sealed {
+  .slot--locked {
     --slot-edge: color-mix(in oklab, var(--color-ember-500) 45%, transparent);
     --slot-fill: color-mix(in oklab, var(--color-night-950) 92%, transparent);
     --slot-ink: color-mix(in oklab, var(--color-ember-300) 70%, transparent);
   }
 
-  .slot--sealed::after {
+  .slot--locked::after {
     content: "";
     position: absolute;
     inset: 2px;
@@ -767,16 +767,16 @@
   .slot__glyph { color: var(--slot-ink); }
 
   @media (prefers-reduced-motion: reduce) {
-    .btn-key { transition: none; }
-    .btn-key:hover:not(:disabled) { transform: none; }
+    .btn { transition: none; }
+    .btn:hover:not(:disabled) { transform: none; }
 
-    .key-lift,
-    .key-flat { transition: none; }
+    .lift,
+    .no-lift { transition: none; }
 
-    .key-lift:hover,
-    .key-lift:focus-visible,
-    .key-lift:focus-within,
-    .key-lift:active { transform: none; }
+    .lift:hover,
+    .lift:focus-visible,
+    .lift:focus-within,
+    .lift:active { transform: none; }
 
     .hitstop,
     .shake,
@@ -786,25 +786,25 @@
   }
 
   :root {
-    --rail-key: 3.75rem;
-    --rail-name: 0.4rem;
-    --rail-float: 0.6rem;
-    --rail-lane: calc(var(--rail-key) + var(--rail-float) * 2);
+    --sidebar-key: 3.75rem;
+    --sidebar-name: 0.4rem;
+    --sidebar-float: 0.6rem;
+    --sidebar-lane: calc(var(--sidebar-key) + var(--sidebar-float) * 2);
   }
 
   @media (width >= 40rem) {
     :root {
-      --rail-key: 5rem;
-      --rail-name: 0.5rem;
-      --rail-float: 1rem;
+      --sidebar-key: 5rem;
+      --sidebar-name: 0.5rem;
+      --sidebar-float: 1rem;
     }
   }
 
-  .rail-root {
+  .sidebar-root {
     display: contents;
   }
 
-  .rail {
+  .sidebar {
     position: fixed;
     inset-block: 0;
     left: 0;
@@ -815,31 +815,31 @@
   }
 
   @media (width < 74rem) {
-    body:has(.rail) .page-column {
-      padding-left: var(--rail-lane);
+    body:has(.sidebar) .page-column {
+      padding-left: var(--sidebar-lane);
     }
   }
 
-  .rail__stack {
+  .sidebar__stack {
     pointer-events: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.35rem;
     max-height: 100dvh;
-    padding: var(--rail-float);
+    padding: var(--sidebar-float);
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
   }
 
-  .rail__group {
+  .sidebar__group {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
   }
 
-  .rail__rule {
+  .sidebar__rule {
     width: 60%;
     height: 1px;
     margin: 0.25rem 0;
@@ -847,82 +847,82 @@
       color-mix(in oklab, var(--color-brass-600) 55%, transparent), transparent);
   }
 
-  .rail__key {
+  .sidebar__link {
     --notch: var(--notch-sm);
 
     position: relative;
     display: grid;
     place-items: center;
     gap: 0.2rem;
-    width: var(--rail-key);
+    width: var(--sidebar-key);
     padding: 0.55rem 0.25rem 0.5rem;
     text-align: center;
     color: var(--color-brass-400);
   }
 
-  .rail__key--here {
-    --plate-fill: color-mix(in oklab, var(--color-brass-500) 22%, var(--color-night-900));
-    --plate-edge: var(--color-brass-500);
+  .sidebar__link--here {
+    --card-fill: color-mix(in oklab, var(--color-brass-500) 22%, var(--color-night-900));
+    --card-edge: var(--color-brass-500);
   }
 
-  .rail__glyph {
+  .sidebar__glyph {
     font-size: 1.35rem;
     line-height: 1;
   }
 
-  .rail__key--art {
+  .sidebar__link--art {
     padding: 0.3rem 0.25rem 0.45rem;
   }
 
-  .rail__key--art .rail__name {
+  .sidebar__link--art .sidebar__name {
     text-shadow: var(--halo-map);
   }
 
-  .rail__art {
-    width: calc(var(--rail-key) * 1.25);
-    height: calc(var(--rail-key) * 1.25);
+  .sidebar__art {
+    width: calc(var(--sidebar-key) * 1.25);
+    height: calc(var(--sidebar-key) * 1.25);
     object-fit: contain;
     filter: brightness(0.82) saturate(0.92) drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
     transition: filter var(--dur-tap) var(--ease-key);
   }
 
-  .rail__key--art:hover .rail__art,
-  .rail__key--art:focus-visible .rail__art {
+  .sidebar__link--art:hover .sidebar__art,
+  .sidebar__link--art:focus-visible .sidebar__art {
     filter: brightness(1) saturate(1) drop-shadow(0 3px 5px rgb(0 0 0 / 0.6));
   }
 
-  .rail__key--art.rail__key--here .rail__art {
+  .sidebar__link--art.sidebar__link--here .sidebar__art {
     filter: brightness(1.06) saturate(1.05)
       drop-shadow(0 0 7px color-mix(in oklab, var(--color-brass-400) 60%, transparent))
       drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
   }
 
-  .rail__key--art.rail__key--here .rail__name {
+  .sidebar__link--art.sidebar__link--here .sidebar__name {
     color: var(--color-brass-400);
   }
 
-  .rail__name {
-    font-size: var(--rail-name);
+  .sidebar__name {
+    font-size: var(--sidebar-name);
     line-height: 1.2;
     letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--color-parchment-300);
   }
 
-  .rail__key--sealed {
+  .sidebar__link--locked {
     opacity: 0.55;
     cursor: default;
   }
 
-  .rail__key--sealed:hover {
+  .sidebar__link--locked:hover {
     transform: none;
   }
 
-  .rail__key--sealed .rail__glyph {
+  .sidebar__link--locked .sidebar__glyph {
     color: var(--color-night-400);
   }
 
-  .rail__seal {
+  .sidebar__lock {
     display: block;
     max-width: 100%;
     margin-top: 0.2rem;
@@ -1011,7 +1011,7 @@
     .menu-panel { animation: none; }
   }
 
-  .key-slot {
+  .sidebar__slot {
     position: relative;
     display: flex;
   }
@@ -1040,7 +1040,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    width: min(24rem, calc(100vw - var(--rail-lane) - 2rem));
+    width: min(24rem, calc(100vw - var(--sidebar-lane) - 2rem));
     pointer-events: none;
   }
 
@@ -1119,8 +1119,8 @@
     max-width: min(24rem, 100%);
   }
 
-  body:has(.rail) .overview__hail {
-    margin-left: var(--rail-lane);
+  body:has(.sidebar) .overview__hail {
+    margin-left: var(--sidebar-lane);
   }
 
   @media (width < 40rem) {
@@ -1149,18 +1149,18 @@
       overflow: clip;
     }
 
-    .charter,
-    .hall {
+    .quests,
+    .noticeboard {
       display: flex;
       flex-direction: column;
       min-height: 0;
     }
 
-    .charter { flex: 0 1 auto; }
-    .hall { flex: 1 1 auto; }
+    .quests { flex: 0 1 auto; }
+    .noticeboard { flex: 1 1 auto; }
 
-    .charter__list,
-    .hall__list {
+    .quests__list,
+    .noticeboard__list {
       min-height: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
@@ -1177,11 +1177,11 @@
     margin-bottom: var(--corner-drop);
   }
 
-  .charter {
+  .quests {
     padding: 1rem 1.125rem 1.125rem;
   }
 
-  .charter__head {
+  .quests__head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -1189,31 +1189,31 @@
     margin-bottom: 0.75rem;
   }
 
-  .charter__list {
+  .quests__list {
     display: flex;
     flex-direction: column;
     gap: 0.625rem;
   }
 
-  .charter__task {
+  .quests__task {
     display: flex;
     gap: 0.75rem;
     padding: 0.75rem;
   }
 
-  .charter__task--done {
-    --plate-edge: color-mix(in oklab, var(--color-verdant-500) 55%, transparent);
+  .quests__task--done {
+    --card-edge: color-mix(in oklab, var(--color-verdant-500) 55%, transparent);
   }
 
-  .charter__task--lit {
-    --plate-edge: color-mix(in oklab, var(--color-brass-500) 65%, transparent);
+  .quests__task--lit {
+    --card-edge: color-mix(in oklab, var(--color-brass-500) 65%, transparent);
   }
 
-  .charter__task--lit:hover {
-    --plate-edge: var(--color-brass-400);
+  .quests__task--lit:hover {
+    --card-edge: var(--color-brass-400);
   }
 
-  .charter__glyph {
+  .quests__glyph {
     flex: none;
     width: 1.5rem;
     font-size: 1.125rem;
@@ -1222,33 +1222,33 @@
     text-align: center;
   }
 
-  .charter__task--done .charter__glyph {
+  .quests__task--done .quests__glyph {
     color: var(--color-verdant-300);
   }
 
-  .charter__body {
+  .quests__body {
     min-width: 0;
     flex: 1;
   }
 
-  .charter__name {
+  .quests__name {
     font-family: var(--font-display);
     font-size: 0.9375rem;
     color: var(--color-parchment-100);
   }
 
-  .charter__line {
+  .quests__line {
     margin-top: 0.125rem;
     font-size: 0.75rem;
     line-height: 1.5;
     color: var(--color-parchment-500);
   }
 
-  .charter__meter {
+  .quests__meter {
     margin-top: 0.5rem;
   }
 
-  .charter__foot {
+  .quests__foot {
     display: flex;
     justify-content: space-between;
     gap: 0.5rem;
@@ -1257,35 +1257,35 @@
     color: var(--color-parchment-500);
   }
 
-  .horizon {
+  .end-date {
     display: flex;
     align-items: center;
     gap: 0.625rem;
     color: var(--color-parchment-300);
   }
 
-  .horizon__glyph {
+  .end-date__glyph {
     font-size: 1.25rem;
     line-height: 1;
     color: var(--color-brass-600);
   }
 
-  .horizon__readout {
+  .end-date__readout {
     font-size: 0.875rem;
     color: var(--color-parchment-100);
   }
 
-  .horizon__date {
+  .end-date__date {
     font-size: 0.6875rem;
     color: var(--color-parchment-500);
   }
 
-  .horizon--near .horizon__glyph {
+  .end-date--near .end-date__glyph {
     color: var(--color-brass-400);
   }
 
-  .horizon--close .horizon__glyph,
-  .horizon--close .horizon__readout {
+  .end-date--close .end-date__glyph,
+  .end-date--close .end-date__readout {
     color: var(--color-ember-300);
   }
 
@@ -1305,18 +1305,18 @@
     margin-top: 0.875rem;
   }
 
-  .hall {
+  .noticeboard {
     padding: 1rem 1.125rem 1.125rem;
   }
 
-  .hall__list {
+  .noticeboard__list {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     margin-top: 0.75rem;
   }
 
-  .hall__entry {
+  .noticeboard__entry {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -1326,21 +1326,21 @@
     color: var(--color-parchment-500);
   }
 
-  .hall__who {
+  .noticeboard__who {
     color: var(--color-parchment-100);
   }
 
-  .hall__what {
+  .noticeboard__what {
     color: var(--color-parchment-300);
   }
 
-  .hall__when {
+  .noticeboard__when {
     margin-left: auto;
     font-size: 0.6875rem;
     white-space: nowrap;
   }
 
-  .hall__empty {
+  .noticeboard__empty {
     margin-top: 0.5rem;
     font-size: 0.75rem;
     line-height: 1.6;
@@ -1528,8 +1528,8 @@
     z-index: 2;
     margin-top: auto;
     --notch: var(--notch-md);
-    --plate-edge: color-mix(in oklab, var(--color-brass-500) 52%, transparent);
-    --plate-fill: rgb(6 8 12 / 0.93);
+    --card-edge: color-mix(in oklab, var(--color-brass-500) 52%, transparent);
+    --card-fill: rgb(6 8 12 / 0.93);
     padding: 1rem 1.25rem 1.75rem;
   }
 
@@ -1539,7 +1539,7 @@
   }
 
   .scene[data-side="you"] .scene__box {
-    --plate-edge: color-mix(in oklab, var(--color-arcane-300) 42%, transparent);
+    --card-edge: color-mix(in oklab, var(--color-arcane-300) 42%, transparent);
   }
 
   .scene__plate {
@@ -1634,7 +1634,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: clamp(1.5rem, 3.5vw, 2.5rem);
-    --plate-fill: rgb(6 8 12 / 0.96);
+    --card-fill: rgb(6 8 12 / 0.96);
   }
 
   .scene__choices {
@@ -1707,7 +1707,7 @@
   }
 
   .scene[data-typing] .scene__box {
-    --plate-edge: color-mix(in oklab, var(--color-brass-500) 82%, transparent);
+    --card-edge: color-mix(in oklab, var(--color-brass-500) 82%, transparent);
   }
 
   @media (prefers-reduced-motion: reduce) {

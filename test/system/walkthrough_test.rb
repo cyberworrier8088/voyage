@@ -50,7 +50,7 @@ class WalkthroughTest < ApplicationSystemTestCase
 
     sign_in_as(@maker)
 
-    # Signing in lands on the overworld, not on the filing cabinet: coming back
+    # Signing in lands on the home page, not on the filing cabinet: coming back
     # to a game puts you on the map.
     assert_selector "h1", text: "The Marchlands"
     # The keys came in with the visitor, and the sign-in notice arrives as a
@@ -65,7 +65,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     find(".toast button[aria-label='Dismiss notification']").click
     assert_no_selector ".toast"
 
-    # And the cabinet is one step from the map, off the rail.
+    # And the cabinet is one step from the map, off the sidebar.
     click_through "Submissions", to: "Submissions"
     screenshot "02b-submissions"
 
@@ -186,7 +186,7 @@ class WalkthroughTest < ApplicationSystemTestCase
   # This exists for the two things only a browser can answer: that the
   # placeholder portraits actually paint, and that a newcomer can get from the
   # callback to their first submission without ever being told what to do.
-  test "walks a newcomer through the way in" do
+  test "walks a newcomer through onboarding" do
     newcomer = create_newcomer(name: nil, email: "newcomer@example.com")
 
     sign_in_as(newcomer)
@@ -285,7 +285,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_not_equal backdrop, find(".scene__bg")[:src],
                      "the scene should have moved rooms by the end of the brief"
     assert_selector "h1", text: "Your first quest"
-    # Nothing is built on the way in: the offer is the whole of this step.
+    # Nothing is built on onboarding: the offer is the whole of this step.
     assert_no_selector "input[type=file]"
     assert_no_field "Title"
     screenshot "20-onboarding-quest"
@@ -299,7 +299,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "20b-onboarding-wavering"
 
     assert_equal "Bramwyn", newcomer.reload.character_name
-    assert_not newcomer.onboarded?, "the way in should not end before the door"
+    assert_not newcomer.onboarded?, "onboarding should not end before the door"
 
     click_until("I'll take it") { has_no_button?("I'll take it", wait: 3) }
     play_to_text "walk you round the marchlands"
@@ -307,10 +307,10 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_selector "h1", text: "The quest is yours"
     screenshot "20c-onboarding-taken"
 
-    # The way in now hands straight to the form, and the map is what the first
+    # Onboarding now hands straight to the form, and the map is what the first
     # project pays for.
     click_through "Let's go", to: "Your first project"
-    assert newcomer.reload.onboarded?, "the closing click should finish the way in"
+    assert newcomer.reload.onboarded?, "the closing click should finish onboarding"
 
     # And the rest of the app opens up, which it did not a moment ago.
     visit projects_path
@@ -319,15 +319,15 @@ class WalkthroughTest < ApplicationSystemTestCase
   end
 
   # Where the notice lives is the submissions list and the front gate. Sign-in
-  # lands on the overworld now, which does not carry it, so this walks to it
+  # lands on the home page now, which does not carry it, so this walks to it
   # rather than asserting on arrival, which is what it used to be able to do.
   test "shows the locked state to participants" do
-    Setting.lock!("The gates are sealed until the next round.")
+    Setting.lock!("The gates are locked until the next round.")
 
     sign_in_as(@maker)
     visit projects_path
 
-    assert_text "The gates are sealed"
+    assert_text "The gates are locked"
     screenshot "09-locked"
   end
 
@@ -349,7 +349,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_selector "h1", text: to
   end
 
-  # The same guard again, for the way in, where the landmark has to be the URL.
+  # The same guard again, for onboarding, where the landmark has to be the URL.
   # A step opens on a line you have already read and its heading is inside a
   # panel that will not open until Aldren has finished talking, so there is no
   # text on the far side of the click worth waiting for.

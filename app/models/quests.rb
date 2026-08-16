@@ -4,7 +4,7 @@
 #
 # Everything here counts *acts*, never durations: paying for time would put
 # tracked seconds back in the middle of the progression layer.
-module Charter
+module Quests
   # `done` takes a user and returns how many they have. `route` is a route
   # helper name, for the few cards that are a door rather than a description.
   Task = Data.define(:key, :name, :line, :glyph, :coins, :target, :done, :route) do

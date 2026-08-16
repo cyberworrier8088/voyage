@@ -1,23 +1,23 @@
 <%= tag.div(**wrapper_attrs) do %>
-  <div class="charter__head">
+  <div class="quests__head">
     <h2 class="font-display text-lg text-brass-400">Quests</h2>
     <p class="caps-label text-parchment-500"><%= finished %>/<%= board.length %></p>
   </div>
 
-  <ul class="charter__list">
+  <ul class="quests__list">
     <% board.each do |task| %>
       <li>
         <%= tag.send(task.door? ? :a : :div, **card_attrs(task)) do %>
-          <span class="charter__glyph" aria-hidden="true"><%= task.glyph %></span>
+          <span class="quests__glyph" aria-hidden="true"><%= task.glyph %></span>
 
-          <span class="charter__body">
-            <span class="charter__name block"><%= task.name %></span>
-            <span class="charter__line block"><%= task.line %></span>
+          <span class="quests__body">
+            <span class="quests__name block"><%= task.name %></span>
+            <span class="quests__line block"><%= task.line %></span>
 
             <%= render Ui::MeterComponent.new(value: task.counted, max: task.target,
-                  tone: tone(task), label: task.name, class: "charter__meter") %>
+                  tone: tone(task), label: task.name, class: "quests__meter") %>
 
-            <span class="charter__foot">
+            <span class="quests__foot">
               <% if task.complete? %>
                 <span class="text-verdant-300">Done.</span>
               <% else %>

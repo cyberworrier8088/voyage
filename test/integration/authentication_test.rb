@@ -54,7 +54,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
                     "BOOTSTRAP_ADMIN_EMAILS has nothing to match without it"
   end
 
-  # Until a name claim arrives, the character a participant builds on the way in
+  # Until a name claim arrives, the character a participant builds on onboarding
   # is the only name we have for them, so it has to win.
   test "display name prefers the character over the empty provider claims" do
     user = create_user(name: nil, email: nil, character_name: "Bramwyn")
@@ -97,10 +97,10 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # address already filled in. Rename the field and that silently stops
   # happening: the handshake still works, it just asks for the email twice.
   #
-  # It is asked for at the end of the way in rather than at the front door, on
+  # It is asked for at the end of onboarding rather than at the front door, on
   # the screen that follows taking the quest: the conversation with Aldren runs
   # signed out, and an account is what a promise to somebody needs.
-  test "the last screen of the way in collects an email and hands it to the provider as a login hint" do
+  test "the last screen of onboarding collects an email and hands it to the provider as a login hint" do
     patch onboarding_path(step: "character"),
           params: { user: { character_name: "Bramwyn", character_class: "Wizard" } }
     post accept_onboarding_path(step: "first_project")
@@ -115,7 +115,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
   # And the front door opens on the conversation, with a way past it for
   # somebody who has already had it.
-  test "the gate leads into the way in, and offers sign-in to anybody who has been here" do
+  test "the gate leads into onboarding, and offers sign-in to anybody who has been here" do
     get root_path
 
     assert_select "a[href=?]", onboarding_path(step: Onboarding::FIRST_STEP)
@@ -139,7 +139,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
                   auth_request_path(provider: "hackatime"), "false"
   end
 
-  # The keys are furniture a visitor meets on the way in, so they have to still
+  # The keys are furniture a visitor meets on onboarding, so they have to still
   # be in the same corner once that visitor is signed in. These three carry no
   # caption (that is the trade for standing in a row rather than a column) so
   # the name is an `aria-label`, and it is the only name they have.
@@ -162,7 +162,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     sign_in_as(create_user)
     get projects_path
 
-    Ui::RailComponent::SWITCHES.each do |key, label, _, default_on|
+    Ui::SidebarComponent::SWITCHES.each do |key, label, _, default_on|
       # `message:` and not a trailing string: assert_select reads a bare String
       # after the substitutions as the text the element must have, so a helpful
       # failure message becomes a second assertion that always fails.
@@ -184,7 +184,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # the loop above, so removing the default from SWITCHES fails here loudly
   # instead of quietly making the app audible.
   test "sound starts off, and it is the only one that does" do
-    off = Ui::RailComponent::SWITCHES.reject { |_, _, _, default_on| default_on }
+    off = Ui::SidebarComponent::SWITCHES.reject { |_, _, _, default_on| default_on }
 
     assert_equal [ "sound" ], off.map(&:first)
   end
@@ -310,37 +310,37 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "div[role=dialog][aria-label=?]", "Patch notes", text: /Nothing to report/
     # No stamp, so nothing for the browser to compare against: no dot, and the
     # panel does not open itself.
-    assert_select ".rail-root[data-menu-notes-stamp-value=?]", ""
+    assert_select ".sidebar-root[data-menu-notes-stamp-value=?]", ""
 
     Setting.current.update!(patch_notes: "The gates open Friday.")
     get root_path
 
     assert_select "div[role=dialog][aria-label=?]", "Patch notes", text: /gates open Friday/
-    assert_select ".rail-root[data-menu-notes-stamp-value=?]",
+    assert_select ".sidebar-root[data-menu-notes-stamp-value=?]",
                   Setting.current.patch_notes_published_at.to_i.to_s
   end
 
-  # The rail is not drawn on the gate at all, and the lane the body reserves
-  # for it goes with it, because `body:has(.rail)` is what reserves it. A gate
+  # The sidebar is not drawn on the gate at all, and the lane the body reserves
+  # for it goes with it, because `body:has(.sidebar)` is what reserves it. A gate
   # that runs edge to edge cannot have an empty 5rem strip down one side of it.
   # What stays is the corner: the app can still explain itself to somebody who
   # has not signed in.
-  test "the front gate has no rail, and the corner regardless" do
+  test "the front gate has no sidebar, and the corner regardless" do
     get root_path
 
-    assert_select ".rail", count: 0
+    assert_select ".sidebar", count: 0
     assert_select ".menu-bar button", count: 3
   end
 
   # Signed out there is nowhere to go anyway. Signed in there is, and the gate
   # still does not offer it: a main menu has one control on it, and the whole
-  # overworld hanging down the side of the pitch is not that. `rail_links?`,
+  # home page hanging down the side of the pitch is not that. `sidebar_links?`,
   # the same lever the onboarding flow pulls.
-  test "the front gate has no rail signed in either" do
+  test "the front gate has no sidebar signed in either" do
     sign_in_as(create_user)
     get root_path
 
-    assert_select ".rail", count: 0
+    assert_select ".sidebar", count: 0
     assert_select ".menu-bar button", count: 3
     # The account is not a destination, so it is not what went away, and the
     # way out rides along with it.
@@ -348,24 +348,24 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select ".account form[action=?]", sign_out_path
   end
 
-  # And once there is somewhere to go, the rail carries it. No drawer, no
+  # And once there is somewhere to go, the sidebar carries it. No drawer, no
   # breakpoint, no second rendering behind a ☰: it is `fixed` and the body
   # reserves its lane, so what a phone gets is what a desk gets with smaller
   # captions. That is the whole reason the signpost is gone.
-  test "every signed-in page carries the destinations in the same rail" do
-    # A veteran, because two of the four keys are sealed until an act opens
-    # them and a sealed key is a span rather than a link. What this asserts is
-    # the shape of an opened rail; the sealed shape has its own test.
+  test "every signed-in page carries the destinations in the same sidebar" do
+    # A veteran, because two of the four keys are locked until an act opens
+    # them and a locked key is a span rather than a link. What this asserts is
+    # the shape of an opened sidebar; the locked shape has its own test.
     sign_in_as(create_veteran)
     get projects_path
 
-    assert_select ".rail nav[aria-label=?]", "Main" do
-      assert_select "a .rail__name", text: "Submissions"
-      assert_select "a .rail__name", text: "Inventory"
+    assert_select ".sidebar nav[aria-label=?]", "Main" do
+      assert_select "a .sidebar__name", text: "Submissions"
+      assert_select "a .sidebar__name", text: "Inventory"
     end
-    # The way back to the overworld at the head of the rail, and signing out
+    # The way back to the home page at the head of the sidebar, and signing out
     # beside the name in the bottom corner.
-    assert_select ".rail a[href=?]", overview_path
+    assert_select ".sidebar a[href=?]", overview_path
     assert_select ".account form[action=?] input[name=_method][value=?]", sign_out_path, "delete"
   end
 
@@ -373,37 +373,37 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # as "art where there is art, glyph where there is not" rather than as three
   # img tags, because the half that would break silently is the fallback: a key
   # with neither is a key with a caption and a hole above it.
-  test "the rail draws art for the destinations that have it and glyphs for the rest" do
+  test "the sidebar draws art for the destinations that have it and glyphs for the rest" do
     sign_in_as(create_veteran)
     get projects_path
 
-    assert_select ".rail__key img.rail__art[src=?]", "/submissions.webp"
-    assert_select ".rail__key img.rail__art[src=?]", "/inventory.webp"
-    assert_select ".rail__key img.rail__art[src=?]", "/leaderboard.webp"
+    assert_select ".sidebar__link img.sidebar__art[src=?]", "/submissions.webp"
+    assert_select ".sidebar__link img.sidebar__art[src=?]", "/inventory.webp"
+    assert_select ".sidebar__link img.sidebar__art[src=?]", "/leaderboard.webp"
 
     # Decorative: the caption beside it is already the link's accessible name,
     # so art that announced itself would read every destination out twice.
-    assert_select "img.rail__art[alt=?]", ""
+    assert_select "img.sidebar__art[alt=?]", ""
 
     # And Coins, which has no art drawn for it, is not left blank.
-    assert_select ".rail__key", text: /Coins/ do
-      assert_select ".rail__glyph", text: "◈"
+    assert_select ".sidebar__link", text: /Coins/ do
+      assert_select ".sidebar__glyph", text: "◈"
     end
   end
 
   # The item is the key, not a picture sitting on one: an art key carries no
-  # plate at all. Worth an assertion of its own because the failure is silent.
-  # A stray `plate` reads as a slightly heavier key rather than as broken, and
-  # it also takes the focus ring with it, since `.plate.key-lift:focus-visible`
-  # trades the outline for a lit plate edge that an art key does not have.
-  test "an art key is the art, with no plate under it" do
+  # card at all. Worth an assertion of its own because the failure is silent.
+  # A stray `card` reads as a slightly heavier key rather than as broken, and
+  # it also takes the focus ring with it, since `.card.lift:focus-visible`
+  # trades the outline for a lit card edge that an art key does not have.
+  test "an art key is the art, with no card under it" do
     sign_in_as(create_veteran)
     get projects_path
 
-    assert_select ".rail__key--art", 3
-    assert_select ".rail__key--art.plate", count: 0
+    assert_select ".sidebar__link--art", 3
+    assert_select ".sidebar__link--art.card", count: 0
     # The glyph keys keep theirs: the wordmark and Skills.
-    assert_select ".rail__key.plate", 2
+    assert_select ".sidebar__link.card", 2
   end
 
   # A room you are in because of what your account is does not belong in the
@@ -412,15 +412,15 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # says it to whoever cannot. Asserted as two named navs rather than as the
   # presence of a decorative div, because the div is the half that does not
   # matter.
-  test "the rail keeps the role-locked destinations behind a line of their own" do
+  test "the sidebar keeps the role-locked destinations behind a line of their own" do
     sign_in_as(create_user(role: :admin))
     get projects_path
 
-    assert_select ".rail nav[aria-label=?]", "Main" do
+    assert_select ".sidebar nav[aria-label=?]", "Main" do
       assert_select "a[href=?]", projects_path
       assert_select "a[href=?]", admin_root_path, count: 0
     end
-    assert_select ".rail nav[aria-label=?]", "Staff" do
+    assert_select ".sidebar nav[aria-label=?]", "Staff" do
       assert_select "a[href=?]", admin_root_path
       assert_select "a[href=?]", review_root_path
     end
@@ -429,31 +429,31 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # And a participant has nothing on the far side of it, so there is no line
   # and no second landmark. An empty group with a rule over it would be the
   # app pointing at a door it will not name.
-  test "a participant's rail is one group with no line in it" do
+  test "a participant's sidebar is one group with no line in it" do
     sign_in_as(create_user)
     get projects_path
 
-    assert_select ".rail nav[aria-label=?]", "Main"
-    assert_select ".rail nav[aria-label=?]", "Staff", count: 0
-    assert_select ".rail .rail__rule", count: 1
+    assert_select ".sidebar nav[aria-label=?]", "Main"
+    assert_select ".sidebar nav[aria-label=?]", "Staff", count: 0
+    assert_select ".sidebar .sidebar__rule", count: 1
   end
 
   # The onboarding flow opts out of the destinations (they all point at rooms
-  # you cannot use until it is finished) so it has no rail either. Settings
+  # you cannot use until it is finished) so it has no sidebar either. Settings
   # and the way out are not part of the flow and should not be hostage to it,
-  # and neither of those was ever in the rail.
-  test "the way in drops the rail but keeps the corners" do
+  # and neither of those was ever in the sidebar.
+  test "onboarding drops the sidebar but keeps the corners" do
     sign_in_as(create_user(onboarding_step: 0))
     get onboarding_path(Onboarding::FIRST_STEP)
 
-    assert_select ".rail", count: 0
+    assert_select ".sidebar", count: 0
     assert_select ".menu-bar button[aria-label=?]", "Settings"
     assert_select ".account form[action=?]", sign_out_path
   end
 
   # A brand new account has nothing to show on a submissions list, so it lands
-  # in the way in rather than on an empty page with no obvious next move.
-  test "signing in creates a user and starts them on the way in" do
+  # in onboarding rather than on an empty page with no obvious next move.
+  test "signing in creates a user and starts them on onboarding" do
     OmniAuth.config.mock_auth[:hack_club] = hack_club_auth_hash(
       uid: "ident!newcomer", email: "new@example.com", name: "Newcomer", slack_id: "U9"
     )
@@ -473,7 +473,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  # The overworld, not the submissions list. Coming back to a game puts you on
+  # The home page, not the submissions list. Coming back to a game puts you on
   # the map; the filing cabinet is somewhere you walk to from there.
   test "signing in an established participant lands on the overview" do
     user = create_user(hca_id: "ident!established")
@@ -560,21 +560,21 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "input[name=?]", "login_hint", count: 0
   end
 
-  # The overworld used to own a rail of its own, down the right-hand edge of
+  # The home page used to own a sidebar of its own, down the right-hand edge of
   # the map, holding the three things you are carrying, and a dialog it opened
-  # them into. Both are gone: the rail is the layout's, on the left with
+  # them into. Both are gone: the sidebar is the layout's, on the left with
   # everything else, and the three are pages you navigate to. What is left is
   # the map and the greeting, which is all this page ever actually was.
-  test "the overworld no longer carries furniture of its own" do
+  test "the home page no longer carries furniture of its own" do
     sign_in_as(create_veteran)
     get overview_path
 
-    assert_select ".overview .rail", count: 0
+    assert_select ".overview .sidebar", count: 0
     assert_select ".overview [data-controller~=menu]", count: 0
     assert_select "dialog", count: 0
     # But the keys it used to hold are still one press away, from here and
     # from everywhere else.
-    assert_select ".rail a[href=?]", inventory_path
+    assert_select ".sidebar a[href=?]", inventory_path
   end
 
   test "connecting Hackatime stores the token against the signed-in user" do

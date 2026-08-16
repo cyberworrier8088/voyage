@@ -39,8 +39,8 @@ module PublicProfiles
   def redirect_to_current_name(_user) = raise(NotImplementedError)
 
   # Somebody signed in who follows a link here is still inside the app and
-  # keeps the rail. Gated on `onboarded?` rather than the session alone,
-  # because half the destinations are sealed against progress an account
-  # part-way through the way in has not got.
-  def rail_links? = signed_in? && current_user.onboarded?
+  # keeps the sidebar. Gated on `onboarded?` rather than the session alone,
+  # because half the destinations are locked against progress an account
+  # part-way through onboarding has not got.
+  def sidebar_links? = signed_in? && current_user.onboarded?
 end

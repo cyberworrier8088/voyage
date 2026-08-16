@@ -21,7 +21,7 @@
     <% if any? || orphaned.any? %>
       <div class="hackatime-list surface-sunken max-h-72 space-y-1 overflow-y-auto p-2">
         <% available.each do |ht| %>
-          <label class="key-flat flex cursor-pointer items-center gap-3 px-2 py-2
+          <label class="no-lift flex cursor-pointer items-center gap-3 px-2 py-2
                         hover:bg-night-700/50 focus-within:bg-night-700/50">
             <%= check_box_tag HackatimePickerComponent::FIELD_NAME, ht.name, checked?(ht.name),
                   id: "ht_#{ht.name.parameterize}",
@@ -33,7 +33,7 @@
         <% end %>
 
         <% orphaned.each do |name| %>
-          <label class="key-flat flex cursor-pointer items-center gap-3 px-2 py-2
+          <label class="no-lift flex cursor-pointer items-center gap-3 px-2 py-2
                         hover:bg-night-700/50 focus-within:bg-night-700/50">
             <%= check_box_tag HackatimePickerComponent::FIELD_NAME, name, true,
                   id: "ht_orphan_#{name.parameterize}",

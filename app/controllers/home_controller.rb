@@ -5,7 +5,7 @@
 # `show` is the front gate at `/`: a game's main menu, one wordmark and one
 # button, with the email question on the way through.
 #
-# `overview` is the overworld at `/home`: the map, and a rail of keys onto the
+# `overview` is the home page at `/home`: the map, and a sidebar of keys onto the
 # things you are carrying. It is where a save file lands.
 class HomeController < ApplicationController
   skip_before_action :require_authentication!, only: :show
@@ -13,7 +13,7 @@ class HomeController < ApplicationController
   # The gate is the same screen either way. A session does not get bounced off
   # it: the letter and the fire are the program's pitch, and somebody already
   # signed in is allowed to come back and look at them. All that changes is the
-  # one control, where the sign-in form becomes a door onto the overworld.
+  # one control, where the sign-in form becomes a door onto the home page.
   def show
   end
 
@@ -30,11 +30,11 @@ class HomeController < ApplicationController
   def gate? = action_name == "show"
 
   # The gate is a main menu, and a main menu has one control on it. Signed out
-  # the rail is empty anyway; signed in it would hang the whole overworld down
+  # the sidebar is empty anyway; signed in it would hang the whole home page down
   # the side of the pitch, which is the one screen that should not offer
   # anywhere to go but through. The corner keys stay, because those are the app
   # talking about itself, not places to go.
-  def rail_links? = !gate?
+  def sidebar_links? = !gate?
 
   # Both of them run edge to edge and set their own height.
   def full_bleed? = true

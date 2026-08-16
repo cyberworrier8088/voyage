@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The second half of the way in. Aldren hands over one quest, the board lights
+# The second half of onboarding. Aldren hands over one quest, the board lights
 # it, the walkthrough will not let go of it, and pressing it lands here. So the
 # form somebody meets on their first project is a different form from the one
 # they meet on their fourth, and this is where that difference is pinned down.

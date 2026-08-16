@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Dialogue
-  # Somebody who can talk: a name for the plate, a face for the stage, and the
+  # Somebody who can talk: a name for the card, a face for the stage, and the
   # side they stand on.
   class Character
     SIDES = %w[npc you].freeze

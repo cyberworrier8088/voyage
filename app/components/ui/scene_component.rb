@@ -4,7 +4,7 @@ module Ui
   # The visual-novel stage. Hand it a `Dialogue::Scene` and it plays it, or
   # hand it lines one at a time.
   #
-  #   render Ui::SceneComponent.new(background_url: script.background_url("hall"),
+  #   render Ui::SceneComponent.new(background_url: script.background_url("noticeboard"),
   #                                 npc: script.character(:aldren),
   #                                 you: script.character(:you)) do |stage|
   #     stage.play script.scene("character")

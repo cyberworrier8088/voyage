@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The way in: two steps, played as a scene.
+# Onboarding: two steps, played as a scene.
 #
 # It runs signed out, because asking for an account before anybody has said
 # what this is loses most people at the door. `Onboarding::WayIn` holds a
@@ -17,9 +17,9 @@ class OnboardingController < ApplicationController
 
   def onboarding_exempt? = true
 
-  # The rail's destinations all point at places you cannot go yet. Its corner
+  # The sidebar's destinations all point at places you cannot go yet. Its corner
   # keys stay: settings and the way out are not part of the flow.
-  def rail_links? = false
+  def sidebar_links? = false
 
   # Played on a stage the size of the window: the padded column would frame it,
   # and the footer would hang a scrollbar off a scene one screen tall.

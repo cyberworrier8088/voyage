@@ -22,7 +22,7 @@ module V2
 
     # Before `ActionDispatch::Static`, so it reaches the files in `public/` and
     # not only the rendered pages. The map is 793KB of SVG that gzips to 265KB,
-    # and it is the first thing on the overworld: shipping it uncompressed is
+    # and it is the first thing on the home page: shipping it uncompressed is
     # half a megabyte spent on a phone for nothing.
     #
     # Thruster would do this in front of Puma, but nothing in this repo starts

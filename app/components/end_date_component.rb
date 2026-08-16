@@ -11,7 +11,7 @@
 # threat, and the thing being asked of somebody here is to finish a project,
 # which nobody does faster for being frightened. So: a season, a number of
 # days, and a tone that only sharpens at the very end.
-class HorizonComponent < Ui::BaseComponent
+class EndDateComponent < Ui::BaseComponent
   # Under this many days the readout goes warm. Two weeks, because that is
   # about when "later" stops being true.
   NEAR_DAYS = 14
@@ -39,10 +39,10 @@ class HorizonComponent < Ui::BaseComponent
   def near? = days_left <= NEAR_DAYS
 
   def tone_class
-    return "horizon--close" if close?
-    return "horizon--near" if near?
+    return "end-date--close" if close?
+    return "end-date--near" if near?
 
-    "horizon--far"
+    "end date--far"
   end
 
   # Weeks while there are enough of them to be worth rounding to, days after
@@ -54,5 +54,5 @@ class HorizonComponent < Ui::BaseComponent
     pluralize((days_left / 7.0).round, "week")
   end
 
-  def wrapper_attrs = merge_attrs([ "horizon", tone_class ], @options)
+  def wrapper_attrs = merge_attrs([ "end date", tone_class ], @options)
 end

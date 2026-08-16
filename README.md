@@ -100,7 +100,7 @@ Setting  (singleton: submission lock, program-wide start date, patch notes)
   `Hackatime::Refresher`, and never fetched during a page render, so a slow
   Hackatime cannot take a page down.
 
-### The way in
+### Onboarding
 
 Two steps between the front gate and the rest of the app, held by
 `require_onboarding!` in `ApplicationController` and a single integer column on
@@ -203,11 +203,11 @@ rather than replaying four lines you have read.
    the public-profile switch and the button into the keep. A refresh never loses
    the yes, and a stranger's yes is exactly what triggers the sign-in.
 
-Nothing is built during the way in. The first project is made on
+Nothing is built during onboarding. The first project is made on
 `/projects/new` like every one after it, so the form has one owner, and the
 walkthrough is what carries somebody from the last scene to it.
 
-The walk runs in three legs, form first. Finishing the way in redirects to
+The walk runs in three legs, form first. Finishing onboarding redirects to
 `/projects/new`, where `.gate` covers the window with one question, "do you
 know what you want to build", and nothing behind it is reachable until it is
 answered. Somebody who says no is offered a personal website and the guide at
@@ -224,8 +224,8 @@ form posts an `origin` so Hackatime comes back to the form rather than to
 `/projects`.
 
 Submitting lands on the project's own page, where `SHOW_STEPS` says what the
-page is, points at Ship it and says not yet, and then holds on `.rail__home`:
-the only way on is to go home. `Charter` still pins **Make your first project**
+page is, points at Ship it and says not yet, and then holds on `.sidebar__home`:
+the only way on is to go home. `Quests` still pins **Make your first project**
 to the top of the board there, now ticked, because `pin_first_project?` holds
 it there until the walkthrough is over. `HOME_STEPS` opens on that
 finished card as a payoff, walks the boards and the corners, and ends on
@@ -328,7 +328,7 @@ happens after a round closes.
 ### Patch notes
 
 `Setting#patch_notes` is free text an admin publishes from the dashboard. The
-notice key in the rail, on every page, shows it, with a dot until the reader
+notice key in the sidebar, on every page, shows it, with a dot until the reader
 opens it, which is why `patch_notes_published_at` is stamped on a `before_save`
 guarded by `patch_notes_changed?`. Stamping it on every save would relight the
 dot for everyone each time an admin touched an unrelated setting. The browser
@@ -492,14 +492,14 @@ viewport is, so keep the interesting parts away from the edges.
 
 ---
 
-## The rail
+## The sidebar
 
 One column of glyph keys floating down the left edge of every page you can
-navigate from, rendered from the layout by `Ui::RailComponent`. It answers one
+navigate from, rendered from the layout by `Ui::SidebarComponent`. It answers one
 question, "where can I go", and nothing else: what the app has to say about
 itself is in [the corner](#the-corners), and who you are is in the opposite one.
 
-It replaced the signpost, an 18rem sidebar of timber plates. That was a real
+It replaced the signpost, an 18rem sidebar of timber cards. That was a real
 column in the layout, which meant that below `64rem` it had to become an
 off-canvas drawer behind a ☰: a `<details open>`, a scrim, a controller, an
 `inert` seal over the rest of the body, a `turbo:before-cache` handler to stop
@@ -508,34 +508,34 @@ stylesheet and again in JavaScript. A column narrow enough to float never needed
 to get out of the way, so none of that survives; `signpost_controller.js` is
 gone entirely.
 
-- **No breakpoint changes the shape of anything.** The rail on a phone is the
-  rail on a desk with smaller captions. `--rail-key`, `--rail-name` and
-  `--rail-float` are the only things that move, and `--rail-lane` is derived
+- **No breakpoint changes the shape of anything.** The sidebar on a phone is the
+  sidebar on a desk with smaller captions. `--sidebar-key`, `--sidebar-name` and
+  `--sidebar-float` are the only things that move, and `--sidebar-lane` is derived
   from the last two rather than typed, so retuning either cannot leave the
   page's gutter behind. A system test on a 390px screen asserts every
   destination is on screen on arrival with nothing opened.
-- **It floats rather than sits against the frame.** `--rail-float` is the
-  padding on `.rail__stack`, the same on both sides, which is why the lane is
+- **It floats rather than sits against the frame.** `--sidebar-float` is the
+  padding on `.sidebar__stack`, the same on both sides, which is why the lane is
   just the key plus twice it.
-- **The body reserves the lane, and only when there is a rail to reserve it
-  for.** `body:has(.rail) { padding-left: var(--rail-lane) }`, so a full-bleed
+- **The body reserves the lane, and only when there is a sidebar to reserve it
+  for.** `body:has(.sidebar) { padding-left: var(--sidebar-lane) }`, so a full-bleed
   page cannot forget to leave room and end up with its heading under the keys.
-  The front gate, which has no destinations and so draws no rail, does not
+  The front gate, which has no destinations and so draws no sidebar, does not
   get an empty 5rem strip down one side of a screen meant to run edge to edge.
   `:has` is load-bearing here rather than a flourish, and safe to lean on:
   `allow_browser versions: :modern` already refuses every browser without it. A
-  system test measures the page's left edge against the rail's own right edge
+  system test measures the page's left edge against the sidebar's own right edge
   rather than against a number copied out of the CSS.
-- **The rail itself passes the pointer through** (`pointer-events: none`, with
+- **The sidebar itself passes the pointer through** (`pointer-events: none`, with
   the keys taking it back). A 100dvh strip laid down the side would otherwise
   swallow the clicks that throw sparks off the fire on the gate.
 - **Every key carries its name as real text**, always on, at every width. Not a
   tooltip and not a label that slides out beside it: a caption that only appears
   under a pointer is information a touch screen never gets. It is also the key's
   accessible name, so what a screen reader announces is the string everyone else
-  is reading. That is why no key in the rail carries an `aria-label`, and why
+  is reading. That is why no key in the sidebar carries an `aria-label`, and why
   the tests assert the caption rather than a second name for the same thing.
-- **The keys are `.rail__key plate`**, chamfered with `clip-path`, which clips
+- **The keys are `.sidebar__link card`**, chamfered with `clip-path`, which clips
   everything the element paints. So a caption wider than its key is not a
   caption hanging over the edge, it is one with its end cut off, and nothing in
   the DOM says so. A system test measures every caption against its key.
@@ -544,22 +544,22 @@ gone entirely.
   rooms everybody shares, and `Key#gated` is what marks them. The rule says so
   to whoever can see it; a second `<nav>` landmark named *Staff* is what says it
   to whoever cannot, which is why the tests assert the two named landmarks and
-  not the presence of a decorative div. Inside the admin area the rail swaps its
+  not the presence of a decorative div. Inside the admin area the sidebar swaps its
   destinations for that area's own and draws no rule, because in there is
   nothing on the far side of one.
-- **Signed out, and mid-onboarding, there is no rail at all.** Onboarding opts
-  out through `rail_links?`: its links all point at rooms you cannot use until
+- **Signed out, and mid-onboarding, there is no sidebar at all.** Onboarding opts
+  out through `sidebar_links?`: its links all point at rooms you cannot use until
   it is finished. Settings and the way out are not part of the flow and are not
-  hostage to it. Neither was ever in the rail.
+  hostage to it. Neither was ever in the sidebar.
 
 ## The overview
 
 What you land on once you are signed in: the map full-bleed and a greeting in
-the corner. It used to own a rail of its own down the right-hand edge, plus a
-dialog that rail opened; both are gone.
+the corner. It used to own a sidebar of its own down the right-hand edge, plus a
+dialog that sidebar opened; both are gone.
 
 Inventory, coins and the leaderboard are real routes (`/inventory`, `/coins`,
-`/leaderboard`), reachable from the rail on every page. Inventory is the badge
+`/leaderboard`), reachable from the sidebar on every page. Inventory is the badge
 grid, coins is the rank, the coin total and the award ledger, and the
 leaderboard shows your own records only: it is deliberately not wired to a
 ranking of people, because the moment it ranks people it needs an answer for
@@ -570,8 +570,8 @@ through a Turbo frame aimed at those same addresses, with a **⤢ Fullscreen**
 link that turned the panel into the page. It worked, and it is gone on purpose.
 A room you can be *in* has a URL you can send somebody, a back button that
 means what it says, and one rendering instead of two that had to be stopped
-from disagreeing. The rail can also mark which one you are in, which the dialog
-could never do, because it opened over the map without the rail ever moving.
+from disagreeing. The sidebar can also mark which one you are in, which the dialog
+could never do, because it opened over the map without the sidebar ever moving.
 `Ui::HudComponent` is what is left: the shape those three pages share, a
 `Ui::PageHeaderComponent` (the only thing in the app that renders an `<h1>`)
 plus a **← The Marchlands** link, because a page whose only exit is the app's
@@ -589,20 +589,20 @@ becomes a band across the top instead.
 
 Three things are pinned over every page, rendered from the layout rather than
 from any view, and at body level so no page's stacking or overflow can trap
-them. All three live in one `Ui::RailComponent` render, not because they are
+them. All three live in one `Ui::SidebarComponent` render, not because they are
 one piece of furniture, but because `menu_controller.js` has to own every panel
 from a single Stimulus scope. Split across two components they would be two
 controllers that cannot see each other, and the account panel would open over a
 settings panel left standing behind it.
 
 - **Top right: `!`, `?`, `⚙`.** Patch notes, how it works, settings. These are
-  not destinations. The rail answers "where can I go"; these are the app
+  not destinations. The sidebar answers "where can I go"; these are the app
   talking about itself, and a column mixing the two is a column you have to
-  read rather than scan. Glyph only, so unlike a rail key their name is an
+  read rather than scan. Glyph only, so unlike a sidebar key their name is an
   `aria-label`: a caption under a key in a column costs nothing, and three
   captions across a corner would be a toolbar sitting where every page's first
-  line of content starts. `.plate` clips its children, so the unread dot on the
-  notice key is a *sibling* hung off `.key-slot`, not a child.
+  line of content starts. `.card` clips its children, so the unread dot on the
+  notice key is a *sibling* hung off `.sidebar__slot`, not a child.
 - **Bottom right: the account.** A pill with the display name in it rather than
   a fourth glyph, because the name is the entire point: a ◈ in a corner does
   not answer "am I still signed in as who I think I am". Its panel opens
@@ -650,10 +650,10 @@ Everything visual lives in two places:
 
 - **`app/assets/tailwind/application.css`**: the whole palette, type stack,
   shadows and radii as `@theme` tokens, plus the gamified chrome the whole kit
-  is built from: `plate` (a chamfered panel, with `rivets`, `plate-sunken`,
-  `plate-warning`, `plate-success` and `plate-strip`), `banner` /
-  `banner-quiet` (nameplates), `btn-key` (a button you can press), `chip`,
-  `caps-label` (the small-caps label above a value), `key-reach` (an invisible
+  is built from: `card` (a chamfered panel, with `card-corners`, `card-sunken`,
+  `card-warning`, `card-success` and `card-strip`), `banner` /
+  `banner-quiet` (nameplates), `btn` (a button you can press), `chip`,
+  `caps-label` (the small-caps label above a value), `tap-target` (an invisible
   44px touch target on a key that draws smaller), `rule-fade` and
   `text-gilded`.
 
@@ -674,21 +674,21 @@ Everything visual lives in two places:
   number is now `--tracking-caps`, spelled once and shared with the in-world
   speaker names in a scene. Colour stays a utility on the element: it is the
   one part that genuinely varies by ground (muted on a panel, lighter on a
-  scene, ember when the rail says the app is in development), so the
+  scene, ember when the sidebar says the app is in development), so the
   class carries the type style and nothing else.
 
   The chamfer is a `clip-path`, which cuts through a normal CSS `border` and
-  leaves the diagonals bare, so a plate paints its edge as its own background
+  leaves the diagonals bare, so a card paints its edge as its own background
   and lays the fill on a pseudo-element inset by the edge width. Same reason
   depth comes from `filter: drop-shadow` rather than `box-shadow`: a shadow
   would be clipped away with the corners.
 - **`app/components/ui/`**: the component set: `ButtonComponent`,
   `PanelComponent`, `FieldComponent`, `BadgeComponent`, `FlashComponent`,
   `EmptyStateComponent`, `PageHeaderComponent`, `StatComponent`,
-  `RailComponent`, `DefinitionListComponent`, `HudComponent`.
+  `SidebarComponent`, `DefinitionListComponent`, `HudComponent`.
 
 On top of that sits the motion layer: four duration tokens and one easing
-curve, `key-lift` / `key-flat` (a card, row or sign you can press, answering
+curve, `lift` / `no-lift` (a card, row or sign you can press, answering
 the keyboard as well as the pointer), `reveal` / `reveal-set` (a screen dealing
 itself in) and `tally` (a number that counts up to itself). What each of those
 borrows from a game, where it landed and what it is not allowed to cost is

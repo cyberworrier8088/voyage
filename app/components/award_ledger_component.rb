@@ -11,9 +11,9 @@
 # row per entry, one path through the template, no per-kind branches.
 class AwardLedgerComponent < Ui::BaseComponent
   # Glyph, tone and the sentence the row reads as. Dingbats to match the
-  # timeline and the rail keys.
+  # timeline and the sidebar keys.
   ENTRY = {
-    "enlisted" => { glyph: "✦", tone: :brass, text: "Finished the way in" },
+    "enlisted" => { glyph: "✦", tone: :brass, text: "Finished onboarding" },
     "drafted" => { glyph: "✎", tone: :arcane, text: "Started your first submission" },
     "shipped" => { glyph: "⚑", tone: :brass, text: "Shipped" },
     "revised" => { glyph: "↺", tone: :verdant, text: "Took a submission back to work on" },

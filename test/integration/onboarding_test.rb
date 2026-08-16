@@ -15,7 +15,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   # --- The gate ----------------------------------------------------------
 
-  test "a newcomer is held at the way in wherever they try to go" do
+  test "a newcomer is held at onboarding wherever they try to go" do
     [ projects_path, new_project_path, root_path ].each do |path|
       get path
 
@@ -57,7 +57,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   # --- The scene -----------------------------------------------------------
   #
-  # The way in is played rather than filled in: a backdrop, Aldren standing on
+  # Onboarding is played rather than filled in: a backdrop, Aldren standing on
   # it, his lines one at a time in the box along the bottom, and the form in a
   # panel over the top of it when he wants an answer. These pin the framing
   # rather than the copy. The words will be rewritten, but if a step stops
@@ -322,9 +322,9 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert @newcomer.reload.onboarding_first_project?
   end
 
-  # Nothing is built on the way in. The first project is made in the app, on
+  # Nothing is built on onboarding. The first project is made in the app, on
   # the board, with the same form every project after it uses.
-  test "the way in asks for no project at all" do
+  test "onboarding asks for no project at all" do
     @newcomer.update!(onboarding_step: :first_project)
 
     assert_no_difference "Project.count" do
@@ -353,7 +353,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", accept_onboarding_path(step: "first_project"), count: 0
   end
 
-  test "the closing click is what finishes the way in" do
+  test "the closing click is what finishes onboarding" do
     @newcomer.update!(onboarding_step: :first_project)
     post accept_onboarding_path(step: "first_project")
 
@@ -379,7 +379,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert @newcomer.reload.onboarding_first_project?
   end
 
-  # The gate has no openings in it: the way in builds nothing, so the
+  # The gate has no openings in it: onboarding builds nothing, so the
   # submissions controller stays shut until it is done.
   test "the last step does not open the rest of the app" do
     @newcomer.update!(onboarding_step: :first_project)

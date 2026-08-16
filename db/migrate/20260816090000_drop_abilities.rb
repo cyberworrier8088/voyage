@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Skill points are gone. Nobody is asked to spend a pool on the way in, nothing
+# Skill points are gone. Nobody is asked to spend a pool on onboarding, nothing
 # grants a point, and no page draws one, so the columns behind all of that go
 # with the feature rather than lingering as four integers nobody reads.
 #

@@ -7,7 +7,7 @@
 # person who finds out is an organiser at 2am, not whoever can deploy.
 class AddProgressionSettings < ActiveRecord::Migration[8.1]
   def change
-    # The horizon. Nullable, and every surface that reads it has to render
+    # The end date. Nullable, and every surface that reads it has to render
     # cleanly when it is nil: an end date nobody has decided is not the same as
     # a program that has already ended, and a countdown to a date we invented
     # is the same error as inventing a reward.

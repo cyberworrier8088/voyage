@@ -24,7 +24,7 @@ module Dialogue
     #
     # This is how a script written once is played by whoever turned up. Blank
     # values are dropped, so a half-made character keeps the file's defaults
-    # rather than getting a nameless plate.
+    # rather than getting a nameless card.
     def starring(**overrides)
       recast = overrides.transform_values { |attrs| attrs.compact_blank.symbolize_keys }
 

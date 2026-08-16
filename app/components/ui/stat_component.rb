@@ -12,7 +12,7 @@ module Ui
     end
 
     def call
-      tag.div(**merge_attrs("plate rivets px-5 py-4", @options)) do
+      tag.div(**merge_attrs("card card-corners px-5 py-4", @options)) do
         safe_join([
           tag.p(@label, class: "caps-label text-parchment-500"),
           # `tally` is tabular figures, so a row of stats keeps its labels in

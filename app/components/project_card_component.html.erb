@@ -1,5 +1,5 @@
 <%= link_to(href || project_path(project),
-      class: "group plate rivets key-lift block overflow-hidden") do %>
+      class: "group card card-corners lift block overflow-hidden") do %>
   <div class="mx-[2px] mt-[2px] aspect-[16/9] overflow-hidden bg-night-950">
     <% if screenshot_ready? %>
       <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
@@ -24,7 +24,7 @@
     <p class="mt-2 line-clamp-2 text-sm text-parchment-500"><%= project.description %></p>
   </div>
 
-  <div class="plate-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-1.5 px-4 py-2.5">
+  <div class="card-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-1.5 px-4 py-2.5">
     <% if project.deleted? %>
       <%= render Ui::BadgeComponent.new("Taken down", tone: :ember, icon: "⊘") %>
     <% end %>

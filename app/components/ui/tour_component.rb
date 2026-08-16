@@ -15,15 +15,15 @@ module Ui
       { target: nil, title: "Welcome to #{Keep::NAME}!", place: "center",
         body: "This is a program and role-playing game (RPG) where you can earn cool " \
               "prizes for building cool things." },
-      { target: ".charter__task--first", title: "That's one done", place: "left",
+      { target: ".quests__task--first", title: "That's one done", place: "left",
         body: "You've completed your first quest! Finish a quest, and you earn coins " \
               "(our currency!)." },
-      { target: ".charter", title: "Your quests", place: "left",
+      { target: ".quests", title: "Your quests", place: "left",
         body: "Earn coins to spend on cool IRL prizes by completing more!" },
-      { target: ".rail", title: "Getting around", place: "right",
+      { target: ".sidebar", title: "Getting around", place: "right",
         body: "Your projects, inventory and the leaderboard live here. Some unlock once " \
               "you've shipped something." },
-      { target: ".hall", title: "What everyone's up to", place: "left",
+      { target: ".noticeboard", title: "What everyone's up to", place: "left",
         body: "See what everyone else is building here." },
       { target: ".account", title: "Your profile", place: "left",
         body: "This is public by default! Send the link to anyone you want to show your work to." },
@@ -36,7 +36,7 @@ module Ui
     # For somebody who reached /home without making anything: held, so the
     # only way on is to press the quest.
     FIRST_QUEST_STEP = {
-      target: ".charter__task--lit", title: "Your first quest", place: "left", hold: true,
+      target: ".quests__task--lit", title: "Your first quest", place: "left", hold: true,
       body: "Complete your first quest by starting your first project."
     }.freeze
 
@@ -65,14 +65,14 @@ module Ui
         body: "Come back here any time to edit it. Nobody else can see it yet!" },
       { target: ".project-ship", title: "Ship it when it's built", place: "bottom",
         body: "Not yet! Press this once you've built it and a reviewer will take a look." },
-      { target: ".rail__home", title: "One more thing", place: "right", hold: true,
+      { target: ".sidebar__home", title: "One more thing", place: "right", hold: true,
         body: "Click here to go home." }
     ].freeze
 
     def self.home_steps(user)
       return HOME_STEPS if user.projects.exists?
 
-      HOME_STEPS.map { |step| step[:target] == ".charter__task--first" ? FIRST_QUEST_STEP : step }
+      HOME_STEPS.map { |step| step[:target] == ".quests__task--first" ? FIRST_QUEST_STEP : step }
     end
 
     def initialize(user:, steps: nil, force: false)

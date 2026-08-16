@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The way in's half of the script: which scenario is playing, who is in it, and
+# Onboarding's half of the script: which scenario is playing, who is in it, and
 # which of the sentences the file offers applies to the person reading.
 #
 # No copy lives here. Every string comes out of `config/scenes/onboarding.yml`;

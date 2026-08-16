@@ -24,16 +24,16 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
 
   # A profile is a public page, but somebody signed in who follows a link to
   # one is still inside the app and must not lose the way back to it.
-  test "a signed-in visitor keeps the rail, and a stranger never had one" do
+  test "a signed-in visitor keeps the sidebar, and a stranger never had one" do
     get profile_path("bramric")
 
-    assert_select ".rail__key", count: 0
+    assert_select ".sidebar__link", count: 0
 
     sign_in_as(create_user)
     get profile_path("bramric")
 
-    assert_select "a.rail__key[href=?]", coins_path
-    assert_select "a.rail__key[href=?]", projects_path
+    assert_select "a.sidebar__link[href=?]", coins_path
+    assert_select "a.sidebar__link[href=?]", projects_path
   end
 
   # These are minors. Nothing that identifies the person behind the character

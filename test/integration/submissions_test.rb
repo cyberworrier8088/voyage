@@ -104,7 +104,7 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     user = create_user
     project = create_project(user: user)
     sign_in_as(user)
-    Setting.lock!("The gates are sealed.")
+    Setting.lock!("The gates are locked.")
 
     assert_no_difference "Project.count" do
       post projects_path, params: {

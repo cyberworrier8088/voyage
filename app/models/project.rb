@@ -47,7 +47,7 @@ class Project < ApplicationRecord
   validates :repo_url, :demo_url, allow_blank: true,
             format: { with: %r{\Ahttps?://[^\s]+\z}i,
                       message: "must be a single http:// or https:// URL" }
-  # Required everywhere except the way in, where there is nothing to photograph
+  # Required everywhere except onboarding, where there is nothing to photograph
   # yet. `ship!` saves in the default context, so a reviewer still never sees a
   # submission without an image.
   validates :screenshot, presence: true, unless: :the_work_only?

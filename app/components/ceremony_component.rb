@@ -33,7 +33,7 @@ class CeremonyComponent < Ui::BaseComponent
            :rung_progress, :to_go, :summary, to: :ceremony
 
   def wrapper_attrs
-    merge_attrs("ceremony plate rivets p-5 sm:p-6", @options.merge(
+    merge_attrs("ceremony card card-corners p-5 sm:p-6", @options.merge(
       data: {
         controller: "ceremony",
         ceremony_tier_value: tier,
@@ -42,8 +42,8 @@ class CeremonyComponent < Ui::BaseComponent
     ))
   end
 
-  # A rejection's plate is not `plate-warning`. Ember on its own is the colour
-  # this app uses for sealed and for taken-down, and wrapping "your work came
+  # A rejection's card is not `card-warning`. Ember on its own is the colour
+  # this app uses for locked and for taken-down, and wrapping "your work came
   # back" in it says the submission is broken rather than unfinished. The tone
   # is carried by one badge and one glyph, with the earned award in verdant
   # right beside it.

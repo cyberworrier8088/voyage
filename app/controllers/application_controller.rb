@@ -8,13 +8,13 @@ class ApplicationController < ActionController::Base
   before_action :set_current_actor
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
-                :submissions_locked?, :rail_links?, :full_bleed?, :footer?
+                :submissions_locked?, :sidebar_links?, :full_bleed?, :footer?
 
   private
 
-  # Only about the rail's destinations: the keys that open a panel are on every
+  # Only about the sidebar's destinations: the keys that open a panel are on every
   # page regardless. Controllers opt out by overriding this.
-  def rail_links? = true
+  def sidebar_links? = true
 
   # A full-bleed page gets the raw viewport instead of the padded column.
   def full_bleed? = false

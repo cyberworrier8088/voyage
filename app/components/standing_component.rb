@@ -45,6 +45,6 @@ class StandingComponent < Ui::BaseComponent
   def rung_progress = next_threshold ? coins - rung_floor : 1
 
   def wrapper_attrs
-    merge_attrs("plate rivets p-5 sm:p-6", @options)
+    merge_attrs("card card-corners p-5 sm:p-6", @options)
   end
 end

@@ -2,37 +2,37 @@
 
 require "test_helper"
 
-# The four things Phase 5 hung on the map: the sealed rail keys, the charter
-# board, the horizon and the one act to do next.
+# The four things Phase 5 hung on the map: the locked sidebar keys, the quests
+# board, the end date and the one act to do next.
 #
 # The through-line in all of them is that the map has to be worth arriving at
 # on day nine, and that none of it is allowed to lie. So most of what is
 # asserted here is what the app *does not* say: no deadline until somebody sets
 # one, no fabricated activity, no promise about what any of it is worth.
-class CharterTest < ActionDispatch::IntegrationTest
+class QuestsTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user(name: "Cornifer")
     sign_in_as(@user)
   end
 
-  # --- The rail's seals ---------------------------------------------------
+  # --- The sidebar's locks ---------------------------------------------------
 
   # A newcomer has shipped nothing, so two of the three side rooms have nothing
   # in them. They are still drawn, in the same place and at the same size: a
-  # rail that grows a key later teaches the corner twice, and a room you cannot
+  # sidebar that grows a key later teaches the corner twice, and a room you cannot
   # see is a room nobody works towards.
-  test "a sealed key is drawn, is not a link, and says what opens it" do
+  test "a locked key is drawn, is not a link, and says what opens it" do
     get overview_path
 
-    assert_select ".rail__key--sealed", 2
-    assert_select ".rail a[href=?]", inventory_path, count: 0
-    assert_select ".rail a[href=?]", leaderboard_path, count: 0
+    assert_select ".sidebar__link--locked", 2
+    assert_select ".sidebar a[href=?]", inventory_path, count: 0
+    assert_select ".sidebar a[href=?]", leaderboard_path, count: 0
 
-    assert_select ".rail__key--sealed", text: /Inventory/ do
-      assert_select ".rail__seal", text: "Ship something first"
+    assert_select ".sidebar__link--locked", text: /Inventory/ do
+      assert_select ".sidebar__lock", text: "Ship something first"
     end
-    assert_select ".rail__key--sealed", text: /Leaderboard/ do
-      assert_select ".rail__seal", text: "Get one approved"
+    assert_select ".sidebar__link--locked", text: /Leaderboard/ do
+      assert_select ".sidebar__lock", text: "Get one approved"
     end
   end
 
@@ -42,60 +42,60 @@ class CharterTest < ActionDispatch::IntegrationTest
   test "the act that opens a key is announced, not only shown" do
     get overview_path
 
-    assert_select ".rail__key--sealed[aria-label=?]", "Inventory. Ship something first"
+    assert_select ".sidebar__link--locked[aria-label=?]", "Inventory. Ship something first"
   end
 
   # Submissions is the room where the acts that open the others happen, and
-  # Coins is the sheet somebody has just finished building. Sealing either
-  # would be sealing a door with something behind it.
-  test "submissions and coins are never sealed" do
+  # Coins is the sheet somebody has just finished building. Locking either
+  # would be locking a door with something behind it.
+  test "submissions and coins are never locked" do
     get overview_path
 
-    assert_select ".rail nav a[href=?]", projects_path
-    assert_select ".rail nav a[href=?]", coins_path
+    assert_select ".sidebar nav a[href=?]", projects_path
+    assert_select ".sidebar nav a[href=?]", coins_path
   end
 
   test "shipping opens the key it said it would" do
     get overview_path
-    assert_select ".rail a[href=?]", inventory_path, count: 0
+    assert_select ".sidebar a[href=?]", inventory_path, count: 0
 
     Award.grant!(user: @user, kind: :shipped)
     get overview_path
 
-    assert_select ".rail a[href=?]", inventory_path
-    assert_select ".rail__key--sealed", text: /Inventory/, count: 0
+    assert_select ".sidebar a[href=?]", inventory_path
+    assert_select ".sidebar__link--locked", text: /Inventory/, count: 0
   end
 
-  # The seal is a mark on a checklist, not a lock on a door. Progression is
+  # The lock is a mark on a checklist, not a closed door. Progression is
   # never allowed to gate functionality, so the route stays open and somebody
   # who types the address gets the page.
-  test "a sealed key does not gate the page behind it" do
+  test "a locked key does not gate the page behind it" do
     get inventory_path
 
     assert_response :success
   end
 
-  # --- The charter board --------------------------------------------------
+  # --- The quests board --------------------------------------------------
 
   test "the board offers a handful of acts, each with what it pays" do
     get overview_path
 
-    assert_select ".charter"
-    assert_select ".charter__task", Charter::ON_THE_BOARD
+    assert_select ".quests"
+    assert_select ".quests__task", Quests::ON_THE_BOARD
     # A meter per task, drawn server-side with its real value, so the bar is
     # right before any JavaScript runs.
-    assert_select ".charter__task [role=meter]", Charter::ON_THE_BOARD
+    assert_select ".quests__task [role=meter]", Quests::ON_THE_BOARD
   end
 
-  # The quest Aldren hands over by name at the end of the way in. It has to be
+  # The quest Aldren hands over by name at the end of onboarding. It has to be
   # on the board when they arrive, first, lit, and a real link: the last step of
   # the walkthrough points at it and will not let go until it is pressed.
   test "somebody with nothing built is handed the first project, lit and first" do
     get overview_path
 
-    assert_select ".charter__task--lit", 1
-    assert_select ".charter__list li:first-child .charter__task--lit[href=?]", new_project_path do
-      assert_select ".charter__name", text: "Make your first project"
+    assert_select ".quests__task--lit", 1
+    assert_select ".quests__list li:first-child .quests__task--lit[href=?]", new_project_path do
+      assert_select ".quests__name", text: "Make your first project"
     end
   end
 
@@ -104,33 +104,33 @@ class CharterTest < ActionDispatch::IntegrationTest
 
     get overview_path
 
-    assert_select ".charter__task--lit", count: 0
-    assert_select ".charter__name", text: "Make your first project", count: 0
+    assert_select ".quests__task--lit", count: 0
+    assert_select ".quests__name", text: "Make your first project", count: 0
   end
 
   # Deterministic from the week and the account. Two loads in the same session
   # must not reshuffle the board under somebody halfway through one of them.
   test "the same week gives the same board" do
     get overview_path
-    first = css_select(".charter__name").map(&:text)
+    first = css_select(".quests__name").map(&:text)
 
     get overview_path
 
-    assert_equal first, css_select(".charter__name").map(&:text)
-    assert_equal Charter::ON_THE_BOARD, first.length
+    assert_equal first, css_select(".quests__name").map(&:text)
+    assert_equal Quests::ON_THE_BOARD, first.length
   end
 
   test "a task counts real acts and marks itself done" do
-    board = Charter.board(@user)
+    board = Quests.board(@user)
     ship = board.find { |task| task.key == "ship_one" } ||
-           Charter::Standing.new(Charter.find("ship_one"), @user)
+           Quests::Standing.new(Quests.find("ship_one"), @user)
 
     assert_equal 0, ship.done
     assert_not ship.complete?
 
     Award.grant!(user: @user, kind: :shipped)
 
-    assert Charter::Standing.new(Charter.find("ship_one"), @user).complete?
+    assert Quests::Standing.new(Quests.find("ship_one"), @user).complete?
   end
 
   # A task asking for three of something does not get more finished when you
@@ -138,7 +138,7 @@ class CharterTest < ActionDispatch::IntegrationTest
   test "progress is capped at what the task asked for" do
     3.times { |i| Award.grant!(user: @user, kind: :shipped, source: create_project(user: @user)) }
 
-    standing = Charter::Standing.new(Charter.find("ship_one"), @user)
+    standing = Quests::Standing.new(Quests.find("ship_one"), @user)
 
     assert_equal 3, standing.done
     assert_equal 1, standing.counted
@@ -150,24 +150,24 @@ class CharterTest < ActionDispatch::IntegrationTest
   test "the board never says what the coins are for" do
     get overview_path
 
-    assert_select ".charter" do |charter|
-      text = charter.first.text
+    assert_select ".quests" do |quests|
+      text = quests.first.text
       %w[prize reward shop buy spend redeem].each do |word|
-        assert_no_match(/#{word}/i, text, "the charter board implied a reward with #{word.inspect}")
+        assert_no_match(/#{word}/i, text, "the quests board implied a reward with #{word.inspect}")
       end
     end
   end
 
-  # --- The horizon --------------------------------------------------------
+  # --- The end date --------------------------------------------------------
 
   # The state the app actually ships in, and therefore the one written first.
   # Nobody has decided when a round closes, so no surface announces one.
-  test "no end date means no horizon at all" do
+  test "no end date means no end date at all" do
     assert_nil Setting.current.program_ends_on
 
     get overview_path
 
-    assert_select ".horizon", count: 0
+    assert_select ".end-date", count: 0
   end
 
   test "an end date renders as remaining time and the date itself" do
@@ -175,8 +175,8 @@ class CharterTest < ActionDispatch::IntegrationTest
 
     get overview_path
 
-    assert_select ".horizon__readout", text: /3 weeks left/
-    assert_select ".horizon__date", text: /The round closes/
+    assert_select ".end-date__readout", text: /3 weeks left/
+    assert_select ".end-date__date", text: /The round closes/
   end
 
   # Days rather than weeks once the number is small enough that a week is a
@@ -186,7 +186,7 @@ class CharterTest < ActionDispatch::IntegrationTest
 
     get overview_path
 
-    assert_select ".horizon--close .horizon__readout", text: /2 days left/
+    assert_select ".end-date--close .end-date__readout", text: /2 days left/
   end
 
   # "0 days left" on a round that closed last month is worse than silence, and
@@ -196,19 +196,19 @@ class CharterTest < ActionDispatch::IntegrationTest
 
     get overview_path
 
-    assert_select ".horizon", count: 0
+    assert_select ".end-date", count: 0
   end
 
   # The boundary is the participant's own day, not the server's. Two people
   # looking at the same round from different timezones should not disagree
   # about how much of it is left by a day.
-  test "the horizon counts from the participant's own day" do
+  test "the end date counts from the participant's own day" do
     @user.update!(time_zone: "Pacific/Auckland")
     Setting.current.update!(program_ends_on: @user.today + 5)
 
     get overview_path
 
-    assert_select ".horizon__readout", text: /5 days left/
+    assert_select ".end-date__readout", text: /5 days left/
   end
 
   # --- Do this next -------------------------------------------------------
@@ -276,54 +276,54 @@ class CharterTest < ActionDispatch::IntegrationTest
     assert_select ".next-step a", 1
   end
 
-  # --- The hall -----------------------------------------------------------
+  # --- The noticeboard -----------------------------------------------------------
 
   # The one component with a real temptation attached. An empty program has no
   # activity, and the answer is to say so, not to seed some.
-  test "an empty program says the hall is quiet rather than inventing anybody" do
+  test "an empty program says the noticeboard is quiet rather than inventing anybody" do
     get overview_path
 
-    assert_select ".hall__empty", text: /Quiet so far/
-    assert_select ".hall__entry", count: 0
+    assert_select ".noticeboard__empty", text: /Quiet so far/
+    assert_select ".noticeboard__entry", count: 0
   end
 
-  test "the hall shows real acts by real people once there are some" do
+  test "the noticeboard shows real acts by real people once there are some" do
     other = create_user(name: "Iselda")
     Award.grant!(user: other, kind: :shipped)
 
     get overview_path
 
-    assert_select ".hall__entry" do
-      assert_select ".hall__who", text: "Iselda"
-      assert_select ".hall__what", text: "handed something in"
+    assert_select ".noticeboard__entry" do
+      assert_select ".noticeboard__who", text: "Iselda"
+      assert_select ".noticeboard__what", text: "handed something in"
     end
-    assert_select ".hall__empty", count: 0
+    assert_select ".noticeboard__empty", count: 0
   end
 
   # An admin's decision is between them and the person they gave it to. On a
   # public feed it invites everybody else to work out why they did not get one.
-  test "admin grants stay off the hall" do
+  test "admin grants stay off the noticeboard" do
     other = create_user(name: "Iselda")
     Award.grant!(user: other, kind: :granted, coins: 50, actor: create_user(admin: true),
                  reason: "Ran the workshop.")
 
     get overview_path
 
-    assert_select ".hall__entry", count: 0
-    assert_select ".hall__empty"
+    assert_select ".noticeboard__entry", count: 0
+    assert_select ".noticeboard__empty"
   end
 
-  # What somebody earned is on their own sheet. The hall is about what
+  # What somebody earned is on their own sheet. The noticeboard is about what
   # happened, and a feed of amounts is a leaderboard nobody agreed to.
-  test "the hall reports acts without reporting amounts" do
+  test "the noticeboard reports acts without reporting amounts" do
     other = create_user(name: "Iselda")
     Award.grant!(user: other, kind: :approved)
 
     get overview_path
 
-    assert_select ".hall" do |hall|
-      assert_no_match(/\d+\s*coins/i, hall.first.text)
-      assert_no_match(/◈/, hall.first.text)
+    assert_select ".noticeboard" do |board|
+      assert_no_match(/\d+\s*coins/i, board.first.text)
+      assert_no_match(/◈/, board.first.text)
     end
   end
 end

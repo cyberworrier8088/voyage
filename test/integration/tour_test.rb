@@ -29,13 +29,13 @@ class TourTest < ActionDispatch::IntegrationTest
   test "the tutorial quest is on the board, and ticks when the walk ends" do
     get overview_path
 
-    assert_select ".charter__name", text: "Complete the tutorial"
-    assert_select ".charter__task--done", count: 0
+    assert_select ".quests__name", text: "Complete the tutorial"
+    assert_select ".quests__task--done", count: 0
 
     post tour_path
     get overview_path
 
-    assert_select ".charter__task--done .charter__name", text: "Complete the tutorial"
+    assert_select ".quests__task--done .quests__name", text: "Complete the tutorial"
   end
 
   # Settings offers the walk again. Only this leg replays, and it does not
@@ -75,9 +75,9 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller='tour']", count: 0
   end
 
-  # The one arrival that matters: the last click of the way in lands on the
+  # The one arrival that matters: the last click of onboarding lands on the
   # form for the quest he just offered, with the walkthrough over it.
-  test "finishing the way in lands on the first project, being walked through" do
+  test "finishing onboarding lands on the first project, being walked through" do
     newcomer = create_newcomer(name: "Quirrel", email: "quirrel@example.com",
                                onboarding_step: :first_project)
     sign_in_as(newcomer)
@@ -113,7 +113,7 @@ class TourTest < ActionDispatch::IntegrationTest
     steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
     held = steps.select { |step| step["hold"] }
 
-    assert_equal [ ".charter__task--lit" ], held.map { |step| step["target"] }
+    assert_equal [ ".quests__task--lit" ], held.map { |step| step["target"] }
     steps.filter_map { |step| step["target"] }.each { |target| assert_select target }
   end
 
@@ -126,13 +126,13 @@ class TourTest < ActionDispatch::IntegrationTest
 
     steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
 
-    assert_equal ".charter__task--first", steps[1]["target"]
+    assert_equal ".quests__task--first", steps[1]["target"]
     assert steps.none? { |step| step["hold"] }, "the walk round the map held somebody up"
     assert_equal ".next-step", steps.last["target"]
   end
 
-  # The rail and the corners are in the layout, so a step pointing at one of
-  # them is only true while the rail has its links. It does not on the way in.
+  # The sidebar and the corners are in the layout, so a step pointing at one of
+  # them is only true while the sidebar has its links. It does not on onboarding.
   test "the walkthrough stays off the onboarding flow" do
     newcomer = create_newcomer(name: "Quirrel", email: "quirrel@example.com")
     sign_in_as(newcomer)

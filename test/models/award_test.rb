@@ -54,7 +54,7 @@ class AwardTest < ActiveSupport::TestCase
 
   # --- What the acts actually pay ------------------------------------------
 
-  test "finishing the way in is the first thing that pays" do
+  test "finishing onboarding is the first thing that pays" do
     user = create_newcomer
 
     3.times { user.advance_onboarding! }

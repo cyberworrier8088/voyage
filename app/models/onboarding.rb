@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The character sheet's vocabulary and the order of the way in, in one place
+# The character sheet's vocabulary and the order of onboarding, in one place
 # because the form, the validation and the randomiser all have to agree. Two of
 # the three drifting is a Roll button that makes a character the form refuses.
 module Onboarding

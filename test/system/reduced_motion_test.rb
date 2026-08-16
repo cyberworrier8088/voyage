@@ -31,7 +31,7 @@ class ReducedMotionTest < ApplicationSystemTestCase
     assert page.evaluate_script("window.matchMedia('(prefers-reduced-motion: reduce)').matches"),
            "this browser was not launched preferring reduced motion"
 
-    card = find(".plate.key-lift", match: :first)
+    card = find(".card.lift", match: :first)
     assert_equal "none", computed(card, "transitionProperty"),
                  "the kit is still transitioning"
 
@@ -46,7 +46,7 @@ class ReducedMotionTest < ApplicationSystemTestCase
   end
 
   # Nothing counts up anywhere in the app now, under this preference or any
-  # other. Kept as a test because the stat plate is where a count-up would be
+  # other. Kept as a test because the stat card is where a count-up would be
   # reintroduced first, and asserted without settling because the number is
   # supposed to be final in the first paint.
   test "a stat is the number, without the count" do

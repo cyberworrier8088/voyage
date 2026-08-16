@@ -1,4 +1,4 @@
-# The way in, as a script.
+# Onboarding, as a script.
 #
 # Everything a scene is made of lives in a file like this one: who is in it,
 # where it is played, what is said, and what you can say back. Nothing here is
@@ -21,7 +21,7 @@
 #
 # `{{ name }}` is filled in from the bindings the caller passes, escaped. Markup
 # is allowed and rendered as written: this file is source, not user input.
-title: The way in
+title: Onboarding
 
 cast:
   aldren:

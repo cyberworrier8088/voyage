@@ -4,7 +4,7 @@ module Ui
   # Why a form did not save, in one box, spelled the same way everywhere.
   #
   # There were five hand-rolled copies of this list: two in the submission
-  # forms, one in the way in, and two in the review screens, with three
+  # forms, one in onboarding, and two in the review screens, with three
   # different boxes around them. An error box that looks different depending on
   # which screen you are on reads as a different kind of problem.
   #
@@ -24,7 +24,7 @@ module Ui
     def render? = messages.any?
 
     def call
-      tag.div(**merge_attrs("plate plate-warning px-4 py-3", @options)) do
+      tag.div(**merge_attrs("card card-warning px-4 py-3", @options)) do
         safe_join([ heading, list ].compact)
       end
     end

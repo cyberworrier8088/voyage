@@ -29,14 +29,14 @@ class GameFeelTest < ApplicationSystemTestCase
     sign_in_as(@maker)
     visit projects_path
 
-    card = find(".plate.key-lift", match: :first)
+    card = find(".card.lift", match: :first)
     assert_equal "2px", ring_width(card), "a resting card is already wearing a focus ring"
 
     focus(card)
 
     assert_equal "4px", ring_width(card),
                  "the focus ring on a chamfered card is not being painted"
-    # The ring is the plate's own edge, so it has to be lit as well as widened:
+    # The ring is the card's own edge, so it has to be lit as well as widened:
     # four pixels in the resting colour is not a focus mark.
     assert_equal token("--color-brass-400"), edge_colour(card),
                  "the focus ring is the right width but not lit"
@@ -57,7 +57,7 @@ class GameFeelTest < ApplicationSystemTestCase
                  "these answer a pointer and not a keyboard: #{unpaired.join(" | ")}"
   end
 
-  # The stat plates print the server's number and do not move. Nothing counts
+  # The stat cards print the server's number and do not move. Nothing counts
   # up any more, so what is left to guard is the typography: tabular figures
   # keep the label under a four-digit number in the same place as the label
   # under a two-digit one.
@@ -197,7 +197,7 @@ class GameFeelTest < ApplicationSystemTestCase
     page.evaluate_script("getComputedStyle(arguments[0])[arguments[1]]", element, property)
   end
 
-  # The plate's fill is inset by the width of its edge, so how far in the fill
+  # The card's fill is inset by the width of its edge, so how far in the fill
   # sits is how wide the edge is drawn.
   def ring_width(element)
     page.evaluate_script("getComputedStyle(arguments[0], '::before').insetBlockStart", element)
@@ -205,7 +205,7 @@ class GameFeelTest < ApplicationSystemTestCase
 
   def edge_colour(element)
     page.evaluate_script(
-      "getComputedStyle(arguments[0]).getPropertyValue('--plate-edge').trim()", element
+      "getComputedStyle(arguments[0]).getPropertyValue('--card-edge').trim()", element
     )
   end
 

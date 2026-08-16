@@ -15,7 +15,7 @@
 import { reducedMotion } from "settings"
 
 // Shards, not circles. Nothing in this app is round, and one pill in a set of
-// chamfered plates is what makes the whole set look accidental. A ring of
+// chamfered cards is what makes the whole set look accidental. A ring of
 // dots would do the same thing to a burst. The cut corner is in the CSS.
 const SHARD = "shard"
 const FIELD = "spark-field"
@@ -36,7 +36,7 @@ const BUDGET = 48
 let live = 0
 
 // The field is fixed to the viewport and lives on `<body>`, never inside the
-// element it is thrown from. A plate is chamfered with `clip-path`, which
+// element it is thrown from. A card is chamfered with `clip-path`, which
 // clips *everything* the element paints, so a shard emitted inside a card
 // would not be a shard that flies a short way. It would be one that is
 // invisible the moment it crosses the card's own edge. Same trap as the focus

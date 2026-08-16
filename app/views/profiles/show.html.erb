@@ -107,7 +107,7 @@
     <% if @projects.any? %>
       <div class="grid gap-4 sm:grid-cols-2">
         <% @projects.each do |project| %>
-          <article class="plate rivets block overflow-hidden">
+          <article class="card card-corners block overflow-hidden">
             <div class="mx-[2px] mt-[2px] aspect-[16/9] overflow-hidden bg-night-950">
               <% if project.screenshot_viewable? %>
                 <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
@@ -123,7 +123,7 @@
               <p class="mt-2 line-clamp-2 text-sm text-parchment-500"><%= project.description %></p>
             </div>
 
-            <div class="plate-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-1.5 px-4 py-2.5">
+            <div class="card-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-1.5 px-4 py-2.5">
               <%= render Ui::BadgeComponent.new("Approved", tone: :verdant, icon: "✓") %>
               <%= render Ui::BadgeComponent.new("#{project.counted_hours}h", tone: :verdant, icon: "⌛") %>
             </div>

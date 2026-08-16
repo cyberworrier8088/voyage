@@ -7,7 +7,7 @@ import { Controller } from "@hotwired/stimulus"
 // walkthrough asks for it while a half-written first project is on screen. A
 // form that comes back empty from a button the app told them to press is the
 // app losing their work, so the fields are stashed on the way out and put back
-// on the way in.
+// on onboarding.
 //
 // sessionStorage and not localStorage: this is one tab's unfinished business,
 // and it should not still be there tomorrow in another window.

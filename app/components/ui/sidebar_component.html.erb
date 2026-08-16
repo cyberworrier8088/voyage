@@ -1,30 +1,30 @@
-<%# `.rail-root` is `display: contents`. Never give it a box or a transform.
+<%# `.sidebar-root` is `display: contents`. Never give it a box or a transform.
     Everything under it is `position: fixed`, and a transformed ancestor would
     become their containing block and silently make them absolute instead. %>
-<div class="rail-root" data-controller="menu"
+<div class="sidebar-root" data-controller="menu"
      data-menu-notes-stamp-value="<%= notes_stamp %>">
-  <% if current_user && keys.any? %>
-    <div class="rail">
-      <div class="rail__stack">
-        <%= link_to overview_path, class: "#{key_classes} rail__home" do %>
-          <span class="rail__glyph" aria-hidden="true">⚜</span>
-          <span class="rail__name"><%= Keep::NAME %></span>
+  <% if current_user && links.any? %>
+    <div class="sidebar">
+      <div class="sidebar__stack">
+        <%= link_to overview_path, class: "#{link_classes} sidebar__home" do %>
+          <span class="sidebar__glyph" aria-hidden="true">⚜</span>
+          <span class="sidebar__name"><%= Keep::NAME %></span>
         <% end %>
 
-        <div class="rail__rule" aria-hidden="true"></div>
+        <div class="sidebar__rule" aria-hidden="true"></div>
 
-        <nav class="rail__group" aria-label="Main">
-          <% open_keys.each do |key| %>
-            <%= render_key(key) %>
+        <nav class="sidebar__group" aria-label="Main">
+          <% open_links.each do |link| %>
+            <%= render_link(link) %>
           <% end %>
         </nav>
 
-        <% if gated_keys.any? %>
-          <div class="rail__rule" aria-hidden="true"></div>
+        <% if gated_links.any? %>
+          <div class="sidebar__rule" aria-hidden="true"></div>
 
-          <nav class="rail__group" aria-label="Staff">
-            <% gated_keys.each do |key| %>
-              <%= render_key(key) %>
+          <nav class="sidebar__group" aria-label="Staff">
+            <% gated_links.each do |link| %>
+              <%= render_link(link) %>
             <% end %>
           </nav>
         <% end %>
@@ -34,8 +34,8 @@
 
   <div class="menu-bar">
     <% PANELS.each do |panel, glyph, label| %>
-      <div class="key-slot">
-        <%= corner_key(label: glyph, panel: panel, aria_label: label) %>
+      <div class="sidebar__slot">
+        <%= corner_button(label: glyph, panel: panel, aria_label: label) %>
         <% if panel == "notes" %>
           <span class="notice-dot" data-menu-target="dot" aria-hidden="true" hidden></span>
         <% end %>
@@ -121,12 +121,12 @@
   <% if current_user %>
     <div class="account">
       <% if named? %>
-        <%= link_to account_href, class: "account__pill plate key-lift",
+        <%= link_to account_href, class: "account__pill card lift",
               aria: { label: account_aria } do %>
           <%= account_face %>
         <% end %>
       <% else %>
-        <span class="account__pill account__pill--waiting plate"
+        <span class="account__pill account__pill--waiting card"
               title="Your page is being set up." aria-label="<%= account_aria %>">
           <%= account_face %>
         </span>

@@ -11,7 +11,7 @@
     </thead>
     <tbody class="divide-y divide-night-400/20">
       <% projects.each do |project| %>
-        <tr class="key-lift hover:bg-night-700/40 focus-within:bg-night-700/40">
+        <tr class="lift hover:bg-night-700/40 focus-within:bg-night-700/40">
           <td class="px-5 py-3">
             <%= link_to project.title, review_project_path(project),
                   class: "font-medium text-parchment-100 hover:text-brass-400" %>

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Onboarding
-  # Whoever is walking through the way in, with or without an account.
+  # Whoever is walking through onboarding, with or without an account.
   #
   # Nothing a visitor says reaches the database: answers sit in the encrypted
   # session cookie until they take the quest and sign in, and `apply` writes

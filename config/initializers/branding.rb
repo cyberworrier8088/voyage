@@ -37,7 +37,7 @@ module Keep
   # carries no information, which is the only thing a rank is for.
   #
   # Thresholds are deliberately uneven: the first three are close together so
-  # the way in has three real moments, and the last two take a season.
+  # onboarding has three real moments, and the last two take a season.
   RANKS = [
     [ 0, "Stranger" ],
     [ 30, "Squire" ],

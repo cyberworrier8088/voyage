@@ -13,7 +13,7 @@
       winter is not here yet.
     </p>
 
-    <%= render HorizonComponent.new(ends_on: settings.program_ends_on,
+    <%= render EndDateComponent.new(ends_on: settings.program_ends_on,
           today: current_user.today, class: "mt-4") %>
 
     <%= render NextStepComponent.new(user: current_user, locked: @locked,
@@ -21,8 +21,8 @@
   </div>
 
   <div class="overview__boards">
-    <%= render CharterBoardComponent.new(user: current_user) %>
-    <%= render LivingHallComponent.new %>
+    <%= render QuestBoardComponent.new(user: current_user) %>
+    <%= render NoticeboardComponent.new %>
   </div>
 </div>
 

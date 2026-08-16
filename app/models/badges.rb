@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 # Every badge, what earns it, and how rare it is meant to look. One list,
-# because the pass that awards them, the grid that draws the sealed slots, the
-# rarity styling and the copy on the seal all have to agree.
+# because the pass that awards them, the grid that draws the locked slots, the
+# rarity styling and the copy on a locked slot all have to agree.
 #
-# `condition` is the words on a sealed slot and `earned` is the code, on
+# `condition` is the words on a locked slot and `earned` is the code, on
 # adjacent lines so drift is visible rather than discoverable.
 module Badges
   # A real visual axis and not a label: see BadgeSlotComponent, where each tier
-  # gets a different plate, glow and weight of frame.
+  # gets a different card, glow and weight of frame.
   RARITIES = %i[common rare legendary].freeze
 
   Entry = Data.define(:key, :name, :condition, :rarity, :glyph, :earned)

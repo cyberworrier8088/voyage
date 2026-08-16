@@ -2,7 +2,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Admin", title: "Overview",
-      description: "Everyone in the hall, everything they have shipped.") %>
+      description: "Everyone signed up, and everything they have shipped.") %>
 
 <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
   <%= render Ui::StatComponent.new(label: "Users", value: @user_count,
@@ -101,6 +101,6 @@
     </div>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(title: "No submissions yet",
-          description: "The hall is quiet.") %>
+          description: "Nobody has handed anything in yet.") %>
   <% end %>
 <% end %>

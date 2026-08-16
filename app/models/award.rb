@@ -17,7 +17,7 @@ class Award < ApplicationRecord
   belongs_to :actor, class_name: "User", optional: true
 
   enum :kind, {
-    enlisted: 0,     # finished the way in
+    enlisted: 0,     # finished onboarding
     drafted: 1,      # first submission started
     shipped: 2,      # handed in
     revised: 3,      # sent back, and credited for the work already done

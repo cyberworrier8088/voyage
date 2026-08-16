@@ -1,65 +1,65 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
-  Key = Ui::RailComponent::Key
+  Link = Ui::SidebarComponent::Link
 
-  # The keys with art drawn. The rest fall back to their glyphs.
+  # The links with art drawn. The rest fall back to their glyphs.
   ART = {
     submissions: "/submissions.webp",
     inventory: "/inventory.webp",
     leaderboard: "/leaderboard.webp"
   }.freeze
 
-  # The words on a seal and the condition behind it, next to each other so they
+  # The words on a lock and the condition behind it, next to each other so they
   # cannot drift. Acts, never rank: "ship something" is a thing to go and do,
   # and a number is not.
   #
-  # A seal is a mark on a checklist and never an authorization: the routes stay
+  # A lock is a mark on a checklist and never an authorization: the routes stay
   # open, and somebody who types /inventory gets the inventory. Progression is
   # never allowed to gate functionality.
-  SEALS = {
+  LOCKS = {
     inventory: [ "Ship something first",
                  ->(user) { Award.exists?(user: user, kind: :shipped) } ],
     leaderboard: [ "Get one approved",
                    ->(user) { Award.exists?(user: user, kind: :approved) } ]
   }.freeze
 
-  def seal_for(room)
-    words, unlocked = SEALS.fetch(room)
+  def lock_for(room)
+    words, unlocked = LOCKS.fetch(room)
     words unless unlocked.call(current_user)
   end
 
-  def rail_keys
+  def sidebar_links
     return [] unless signed_in?
 
-    keys = [
-      Key.new(label: "Submissions", glyph: "✉", art: ART[:submissions], href: projects_path,
+    links = [
+      Link.new(label: "Submissions", glyph: "✉", art: ART[:submissions], href: projects_path,
               active: controller_name == "projects" && !admin_area?),
-      Key.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
-              active: controller_name == "inventory", seal: seal_for(:inventory)),
-      Key.new(label: "Coins", glyph: "◈", href: coins_path,
+      Link.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
+              active: controller_name == "inventory", lock: lock_for(:inventory)),
+      Link.new(label: "Coins", glyph: "◈", href: coins_path,
               active: controller_name == "coins"),
-      Key.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
-              active: controller_name == "leaderboard", seal: seal_for(:leaderboard))
+      Link.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
+              active: controller_name == "leaderboard", lock: lock_for(:leaderboard))
     ]
     # `gated:` draws the rule: rooms you are only in because of your role.
-    keys << Key.new(label: "Review", glyph: "⚖", href: review_root_path,
+    links << Link.new(label: "Review", glyph: "⚖", href: review_root_path,
                     active: review_area?, gated: true) if can_review?
-    keys << Key.new(label: "Admin", glyph: "♜", href: admin_root_path, gated: true) if admin?
-    keys
+    links << Link.new(label: "Admin", glyph: "♜", href: admin_root_path, gated: true) if admin?
+    links
   end
 
-  # Nothing is `gated:` here: with every key gated there is nothing on the
+  # Nothing is `gated:` here: with every link gated there is nothing on the
   # other side of the rule to separate them from.
-  def admin_rail_keys
+  def admin_sidebar_links
     [
-      Key.new(label: "Overview", glyph: "♜", href: admin_root_path,
+      Link.new(label: "Overview", glyph: "♜", href: admin_root_path,
               active: controller_name == "dashboard"),
-      Key.new(label: "Users", glyph: "☗", href: admin_users_path,
+      Link.new(label: "Users", glyph: "☗", href: admin_users_path,
               active: controller_name == "users"),
-      Key.new(label: "Submissions", glyph: "✉", art: ART[:submissions], href: admin_projects_path,
+      Link.new(label: "Submissions", glyph: "✉", art: ART[:submissions], href: admin_projects_path,
               active: controller_name == "projects" && admin_area?),
-      Key.new(label: "Review", glyph: "⚖", href: review_root_path, active: review_area?)
+      Link.new(label: "Review", glyph: "⚖", href: review_root_path, active: review_area?)
     ]
   end
 

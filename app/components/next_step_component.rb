@@ -4,7 +4,7 @@
 # single submission.
 #
 # NextActComponent answers the same question on a submission's own page, where
-# the subject is obvious. This is the overworld's version: somebody has just
+# the subject is obvious. This is the home page's version: somebody has just
 # arrived on the map with several submissions in several states and no
 # particular one in mind, and the map has to pick.
 #

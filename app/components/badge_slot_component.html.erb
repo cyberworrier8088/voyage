@@ -16,7 +16,7 @@
       <div class="mt-3">
         <%= button_to(pinned? ? helpers.unpin_badge_path(badge) : helpers.pin_badge_path(badge),
               method: pinned? ? :delete : :post,
-              class: "btn-key key-reach px-3 py-1 text-xs",
+              class: "btn tap-target px-3 py-1 text-xs",
               form: { data: { turbo: true } }) do %>
           <%= pinned? ? "Unpin" : "Pin" %>
         <% end %>

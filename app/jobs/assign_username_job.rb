@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The name a public profile answers on, chosen for somebody who has just
-# finished the way in.
+# finished onboarding.
 #
 # A job because the good answer is a Slack call: `Usernames.suggest_for` asks
 # the bot for the handle this participant already goes by in the place the

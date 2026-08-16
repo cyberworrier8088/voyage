@@ -21,7 +21,7 @@ class SessionsController < ApplicationController
     return failure if auth.blank?
 
     # Read before `sign_in`, never after: signing in calls `reset_session`,
-    # which takes both of these down with it. The way in is the conversation
+    # which takes both of these down with it. Onboarding is the conversation
     # somebody had with Aldren before they had an account; it is carried across
     # the handshake by hand and written onto the account that comes back.
     destination = session[:return_to]
