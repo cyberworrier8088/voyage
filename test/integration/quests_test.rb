@@ -158,6 +158,86 @@ class QuestsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # --- Internal quests -----------------------------------------------------
+  #
+  # A checkpoint for the people running the round. It is reported to Airtable
+  # and nowhere else, so it must never reach a board, a card or a coin.
+
+  test "an internal quest is never on the board" do
+    internal = Quests::INTERNAL.map(&:key)
+
+    assert internal.any?
+    assert_empty Quests.board(@user).map(&:key) & internal
+  end
+
+  test "an internal quest is never drawn even once it is finished" do
+    Award.grant!(user: @user, kind: :approved, source: create_project(user: @user))
+
+    get overview_path
+
+    Quests::INTERNAL.each do |task|
+      assert_select ".quests__name", text: task.name, count: 0
+    end
+  end
+
+  test "an internal quest pays nothing of its own" do
+    was = @user.coins
+    project = create_shipped_project(user: @user)
+    project.approve!(reviewer: create_reviewer, message: "Good.", justification: "Fine.")
+
+    # Making it, shipping it and the approval all pay. The quest watching that
+    # approval does not add anything on top of them.
+    expected = was + Award::ACTS.fetch("first_project_created") +
+               Award::ACTS.fetch("shipped") + Award::ACTS.fetch("approved")
+
+    assert_equal expected, @user.reload.coins
+  end
+
+  test "an internal quest carries no coins to offer" do
+    Quests::INTERNAL.each { |task| assert_equal 0, task.coins }
+  end
+
+  test "the rotation is drawn from the public catalogue alone" do
+    assert_empty Quests::CATALOGUE.select(&:internal?)
+  end
+
+  # --- The export ----------------------------------------------------------
+
+  test "every synced quest has a unique Airtable name starting with voyage" do
+    names = Quests.synced.map(&:airtable_field)
+
+    assert_equal names.uniq, names
+    names.each { |name| assert name.start_with?("voyage"), "#{name} does not start with voyage" }
+  end
+
+  test "the export covers the public quests and the internal ones alike" do
+    keys = Quests.synced.map(&:key)
+
+    assert_includes keys, "complete_tutorial"
+    assert_includes keys, "first_approval"
+  end
+
+  test "a quest reports when it was finished and nothing before then" do
+    task = Quests.find("ship_one")
+
+    assert_nil Quests.completed_at(@user, task)
+
+    award = Award.grant!(user: @user, kind: :shipped)
+
+    assert_equal award.created_at, Quests.completed_at(@user, task)
+  end
+
+  test "a quest wanting three is unfinished at two" do
+    task = Quests.find("ship_three")
+    2.times { create_shipped_project(user: @user) }
+
+    assert_nil Quests.completed_at(@user, task)
+
+    create_shipped_project(user: @user)
+
+    assert_not_nil Quests.completed_at(@user, task)
+  end
+
   # --- The end date --------------------------------------------------------
 
   # The state the app actually ships in, and therefore the one written first.

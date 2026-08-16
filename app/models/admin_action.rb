@@ -18,8 +18,12 @@ class AdminAction < ApplicationRecord
   # both are things an admin may have to change on somebody else's account. A
   # forced rename is exactly the kind of edit the person it happened to should
   # be able to see a record of.
+  # `birthday` and `country` are here for the same reason as the rest: they are
+  # what the Airtable export reports, so a hand correction to either should
+  # leave a record of who made it.
   USER_FIELDS = %w[role hackatime_start_on hackatime_user_id verification_status
-                   ysws_eligible slack_id username profile_public].freeze
+                   ysws_eligible slack_id username profile_public
+                   birthday country].freeze
 
   validates :action, presence: true
 

@@ -93,6 +93,12 @@ class User < ApplicationRecord
     user.verification_status = raw["verification_status"] if raw.key?("verification_status")
     user.ysws_eligible = ActiveModel::Type::Boolean.new.cast(raw["ysws_eligible"]) || false if raw.key?("ysws_eligible")
 
+    # Same rule, and neither is ever rendered outside the admin area: these are
+    # minors, and a page carrying a birthday is a different object from one
+    # carrying a character.
+    user.birthday = birthday_from(raw["birthdate"]) if raw["birthdate"].present?
+    user.country = country_from(raw["address"]).presence || user.country if raw["address"].present?
+
     # The bootstrap list mints super admins, not admins: the first account
     # through the door has to be able to appoint the second.
     user.role = :super_admin if user.new_record? && bootstrap_admin?(user)
@@ -100,6 +106,37 @@ class User < ApplicationRecord
     user.save!
     user
   end
+
+  # OIDC says `birthdate` is an ISO 8601 date, so it is read as one. `Date.parse`
+  # would take "sometime in March" and hand back the first of the month, which is
+  # a wrong answer where nothing is the right one. Anything else leaves the column
+  # alone rather than raising inside the sign-in callback, where the cost of a bad
+  # date is somebody not being able to get in at all.
+  def self.birthday_from(value)
+    Date.iso8601(value.to_s)
+  rescue Date::Error, TypeError
+    nil
+  end
+  private_class_method :birthday_from
+
+  # The OIDC `address` claim is an object with named members, one of which is
+  # `country`. Providers vary on whether it arrives as a hash, as JSON in a
+  # string, or as a single formatted line, so only the first two are read and
+  # anything else is left as nothing.
+  def self.country_from(value)
+    address = value.is_a?(String) ? parsed_json(value) : value
+    return nil unless address.is_a?(Hash)
+
+    (address["country"] || address[:country]).presence
+  end
+  private_class_method :country_from
+
+  def self.parsed_json(value)
+    JSON.parse(value)
+  rescue JSON::ParserError
+    nil
+  end
+  private_class_method :parsed_json
 
   # Escape hatch: the first admin cannot be promoted through the admin panel,
   # because reaching it requires already being an admin.

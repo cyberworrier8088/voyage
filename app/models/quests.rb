@@ -4,13 +4,39 @@
 #
 # Everything here counts *acts*, never durations: paying for time would put
 # tracked seconds back in the middle of the progression layer.
+#
+# A quest is either public or internal. A public one is drawn on the board and
+# pays what its `coins` says. An internal one is a checkpoint for the people
+# running the round: it is never drawn, never pays, and exists so the Airtable
+# export can say when somebody reached it.
 module Quests
-  # `done` takes a user and returns how many they have. `route` is a route
-  # helper name, for the few cards that are a door rather than a description.
-  Task = Data.define(:key, :name, :line, :glyph, :coins, :target, :done, :route) do
-    def initialize(route: nil, **) = super
+  # `done` takes a user and returns how many they have. `at` takes a user and
+  # returns when they finished, or nil. `route` is a route helper name, for the
+  # few cards that are a door rather than a description. `airtable_field` is the
+  # column this quest writes in the export.
+  Task = Data.define(:key, :name, :line, :glyph, :coins, :target, :done, :at,
+                     :route, :internal, :airtable_field) do
+    def initialize(route: nil, internal: false, airtable_field: nil, at: nil, **) = super
 
     def door? = route.present?
+
+    def internal? = internal
+
+    def synced? = airtable_field.present?
+  end
+
+  # The created_at of the entry that finished the job, so a quest wanting three
+  # ships reports the third one and not the first.
+  def self.nth_award_at(kind, target)
+    lambda do |user|
+      Award.where(user: user, kind: kind).order(:created_at, :id)
+           .offset(target - 1).limit(1).pick(:created_at)
+    end
+  end
+
+  # Same shape for the quests counting records rather than ledger entries.
+  def self.nth_project_at(target)
+    ->(user) { user.projects.order(:created_at, :id).offset(target - 1).limit(1).pick(:created_at) }
   end
 
   CATALOGUE = [
@@ -18,31 +44,41 @@ module Quests
       key: "ship_one", name: "Ship something",
       line: "Ship a project so a reviewer can look at it.",
       glyph: "⚑", coins: Award::ACTS.fetch("shipped"), target: 1,
-      done: ->(user) { Award.where(user: user, kind: :shipped).count }
+      airtable_field: "voyageShippedFirstProject",
+      done: ->(user) { Award.where(user: user, kind: :shipped).count },
+      at: nth_award_at(:shipped, 1)
     ),
     Task.new(
       key: "devlog_one", name: "Write a devlog",
       line: "Post one devlog and get it counted.",
       glyph: "✎", coins: Award::ACTS.fetch("devlogged"), target: 1,
-      done: ->(user) { Award.where(user: user, kind: :devlogged).count }
+      airtable_field: "voyageWroteDevlog",
+      done: ->(user) { Award.where(user: user, kind: :devlogged).count },
+      at: nth_award_at(:devlogged, 1)
     ),
     Task.new(
       key: "draft_two", name: "Start a second project",
       line: "Have two projects on the go at once.",
       glyph: "☰", coins: Award::ACTS.fetch("first_project_created"), target: 2,
-      done: ->(user) { user.projects.count }
+      airtable_field: "voyageStartedSecondProject",
+      done: ->(user) { user.projects.count },
+      at: nth_project_at(2)
     ),
     Task.new(
       key: "ship_three", name: "Ship three projects",
       line: "Ship three of them before the round closes.",
       glyph: "⚔", coins: Award::ACTS.fetch("shipped") * 3, target: 3,
-      done: ->(user) { Award.where(user: user, kind: :shipped).count }
+      airtable_field: "voyageShippedThree",
+      done: ->(user) { Award.where(user: user, kind: :shipped).count },
+      at: nth_award_at(:shipped, 3)
     ),
     Task.new(
       key: "revise_one", name: "Fix one and send it back",
       line: "Rework a project that was sent back, then ship it again.",
       glyph: "⟲", coins: Award::ACTS.fetch("reshipped"), target: 1,
-      done: ->(user) { Award.where(user: user, kind: :reshipped).count }
+      airtable_field: "voyageReshipped",
+      done: ->(user) { Award.where(user: user, kind: :reshipped).count },
+      at: nth_award_at(:reshipped, 1)
     )
   ].freeze
 
@@ -51,7 +87,9 @@ module Quests
     key: "first_project", name: "Make your first project",
     line: "Start it with a name and a sentence. Everything else can come later.",
     glyph: "✦", coins: Award::ACTS.fetch("first_project_created"), target: 1,
-    done: ->(user) { user.projects.count }, route: :new_project_path
+    airtable_field: "voyageFirstProject",
+    done: ->(user) { user.projects.count },
+    at: nth_project_at(1), route: :new_project_path
   )
 
   # The other one-off. Finishing the walkthrough is what finishes onboarding,
@@ -60,10 +98,28 @@ module Quests
     key: "complete_tutorial", name: "Complete the tutorial",
     line: "Let Aldren walk you round the app. It takes a minute, and it pays.",
     glyph: "◈", coins: Award::ACTS.fetch("onboarding_completed"), target: 1,
-    done: ->(user) { Award.where(user: user, kind: :onboarding_completed).count }
+    airtable_field: "voyageOnboardingCompleted",
+    done: ->(user) { Award.where(user: user, kind: :onboarding_completed).count },
+    at: nth_award_at(:onboarding_completed, 1)
   )
 
+  # Checkpoints, not quests anybody is shown. Kept out of CATALOGUE because
+  # `rotation` divides by its length: mixing these in would reshuffle every
+  # existing board. `coins: 0` because an internal quest pays nothing; where one
+  # of these has a number next to it, the number was paid by the act itself.
+  INTERNAL = [
+    Task.new(
+      key: "first_approval", name: "First approval",
+      line: "A reviewer signed off their first submission.",
+      glyph: "✔", coins: 0, target: 1, internal: true,
+      airtable_field: "voyageFirstApproval",
+      done: ->(user) { Award.where(user: user, kind: :approved).count },
+      at: nth_award_at(:approved, 1)
+    )
+  ].freeze
+
   BY_KEY = CATALOGUE.index_by(&:key)
+                    .merge(INTERNAL.index_by(&:key))
                     .merge(FIRST_PROJECT.key => FIRST_PROJECT,
                            COMPLETE_TUTORIAL.key => COMPLETE_TUTORIAL).freeze
 
@@ -88,6 +144,14 @@ module Quests
   end
 
   def self.find(key) = BY_KEY[key.to_s]
+
+  # Every quest the export has a column for, internal and public alike, in a
+  # stable order so the Airtable schema does not churn.
+  def self.synced = BY_KEY.values.select(&:synced?).sort_by(&:airtable_field)
+
+  # Nil until it is finished, so a half-done quest writes an empty cell rather
+  # than a date that means nothing.
+  def self.completed_at(user, task) = task.at&.call(user)
 
   def self.pin_first_project?(user) = user.projects.none? || user.tour_seen_at.nil?
   private_class_method :pin_first_project?

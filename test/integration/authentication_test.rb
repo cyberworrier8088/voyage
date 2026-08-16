@@ -26,9 +26,13 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     # so it only adds "See your name" to the consent screen and returns nothing.
     assert_not_includes HACK_CLUB_OIDC_SCOPES, :name
 
-    # Accepted, and still not ours to ask for when nothing in the app reads them.
-    [ :phone, :birthdate, :address ].each do |unused|
-      assert_not_includes HACK_CLUB_OIDC_SCOPES, unused
+    # Accepted, and still not in the default. `birthdate` and `address` are read
+    # now (the Airtable export reports Birthday and Country), but a deployment
+    # asks for them through HACKCLUB_SCOPES on a registration that grants them.
+    # Putting them here would ask on every installation, including the ones where
+    # that takes sign-in down. `phone` nothing reads at all.
+    [ :phone, :birthdate, :address ].each do |absent|
+      assert_not_includes HACK_CLUB_OIDC_SCOPES, absent
     end
   end
 

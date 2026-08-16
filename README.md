@@ -334,6 +334,29 @@ guarded by `patch_notes_changed?`. Stamping it on every save would relight the
 dot for everyone each time an admin touched an unrelated setting. The browser
 remembers what it has read in `localStorage`; nothing is stored server-side.
 
+### The Airtable export
+
+The people running a round work out of Airtable, so `AirtableSyncJob` keeps a
+copy of who is taking part and when each of them reached a checkpoint. It is a
+copy: nothing is ever read back, and this database stays the truth.
+
+A quest is either public or internal. A public one is on the board and pays what
+it says. An internal one is a checkpoint for the organisers: never drawn, never
+paid, and in the export only. They are separate arrays in `Quests` because the
+rotation divides by `CATALOGUE.length`, so mixing them would reshuffle every
+board that already exists.
+
+`bin/rails airtable:setup` creates the tables using the same token that writes
+the rows, and adds a column when a quest is added. It never renames, retypes or
+deletes anything: the base is shared with people outside this app.
+
+Country and birthday come from the `address` and `birthdate` claims and are
+never rendered outside the admin area. The default scope list does not ask for
+them, so a deployment that wants them asks through `HACKCLUB_SCOPES` on a
+registration that grants them, and everywhere else the columns stay null.
+
+[docs/airtable.md](docs/airtable.md) has the field names and the cadence.
+
 ---
 
 ## The front gate

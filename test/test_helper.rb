@@ -143,6 +143,31 @@ module ActiveSupport
                    headers: { "Content-Type" => "application/json" }.merge(headers))
     end
 
+    def airtable_url(path) = "#{Rails.application.config.airtable.base_url}#{path}"
+
+    def airtable_records_url(table = "Users")
+      airtable_url("/v0/#{Rails.application.config.airtable.base_id}/#{table}")
+    end
+
+    # Airtable answers with a real status code, so unlike `stub_slack` a refusal
+    # here is a refusing status and not a 200 carrying bad news.
+    def stub_airtable(url, body = {}, status: 200, headers: {})
+      stub_request(:any, url)
+        .to_return(status: status, body: body.to_json,
+                   headers: { "Content-Type" => "application/json" }.merge(headers))
+    end
+
+    # A token and a base for the length of the block, the same shape as
+    # `with_slack_token` and for the same reason.
+    def with_airtable(pat: "pat-test", base_id: "appTest")
+      was = [ Rails.application.config.airtable.pat, Rails.application.config.airtable.base_id ]
+      Rails.application.config.airtable.pat = pat
+      Rails.application.config.airtable.base_id = base_id
+      yield
+    ensure
+      Rails.application.config.airtable.pat, Rails.application.config.airtable.base_id = was
+    end
+
     # A token for the length of the block. `Client.new` reads the config at
     # call time, so this is enough to make the whole path live in a test.
     def with_slack_token(token = "xoxb-test")

@@ -13,6 +13,6 @@ class CoinsController < ApplicationController
   LEDGER_LIMIT = 12
 
   def show
-    @awards = current_user.awards.newest_first.limit(LEDGER_LIMIT).includes(:source)
+    @awards = current_user.awards.readable.newest_first.limit(LEDGER_LIMIT).includes(:source)
   end
 end

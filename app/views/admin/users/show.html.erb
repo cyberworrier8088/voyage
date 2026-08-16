@@ -18,6 +18,8 @@
         <% list.with_row(label: "Slack ID", value: @user.slack_id, mono: true) %>
         <% list.with_row(label: "Hack Club Auth ID", value: @user.hca_id, mono: true) %>
         <% list.with_row(label: "Verification", value: @user.verification_status) %>
+        <% list.with_row(label: "Country", value: @user.country) %>
+        <% list.with_row(label: "Birthday", value: short_date(@user.birthday)) %>
         <% list.with_row(label: "YSWS eligible") do %>
           <%= render Ui::BadgeComponent.new(@user.ysws_eligible? ? "Yes" : "No",
                 tone: @user.ysws_eligible? ? :verdant : :neutral) %>

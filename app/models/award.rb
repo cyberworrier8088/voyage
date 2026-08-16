@@ -46,6 +46,13 @@ class Award < ApplicationRecord
   # not one repeated request.
   REPEATABLE = %w[granted].freeze
 
+  # Kinds written only so an internal quest has a timestamp to report. They pay
+  # nothing and nobody is shown them, so they are kept off the coins page as
+  # well as out of the noticeboard. Empty today: every internal quest so far
+  # rides on an act that was already in the ledger. Anything added here needs a
+  # `0` in ACTS and a grant site at the moment the act happens.
+  INTERNAL_KINDS = [].freeze
+
   # Acts that mark a day as one somebody showed up for. `approved` and
   # `granted` are absent on purpose: those land on somebody else's clock, and
   # would keep a streak alive on a day the participant did nothing.
@@ -58,6 +65,8 @@ class Award < ApplicationRecord
   validates :reason, length: { maximum: 500 }, allow_blank: true
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+  # What a participant is shown of their own ledger.
+  scope :readable, -> { where.not(kind: INTERNAL_KINDS) }
   scope :oldest_first, -> { order(:created_at, :id) }
 
   # Immutable once written. Correcting the record means adding to it.
