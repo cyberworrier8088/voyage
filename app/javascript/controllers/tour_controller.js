@@ -25,11 +25,21 @@ export default class extends Controller {
     if (this.steps.length === 0) return this.finish()
 
     this.index = 0
+    // What `draw` last wrote the card's words for. `draw` also runs on every
+    // scroll and resize, where the step has not changed and the text must not
+    // be rewritten: rewriting it moves the keyboard and, on a page the reader
+    // is scrolling, would re-announce the same step on every frame of it.
+    this.said = null
     this.element.hidden = false
     this.draw()
 
-    addEventListener("resize", this.draw)
-    addEventListener("scroll", this.draw, true)
+    // Coalesced onto a frame, and passive. `draw` measures the target, writes
+    // the ring, then measures the card again to place it: a read, a write and
+    // a read, which is a forced reflow the browser has to resolve on the spot.
+    // Once per scroll event that is two layouts per event while a finger is
+    // moving; once per frame it is two layouts per frame, which is the floor.
+    addEventListener("resize", this.schedule)
+    addEventListener("scroll", this.schedule, { capture: true, passive: true })
     document.addEventListener("keydown", this.onKeydown)
     // On the page rather than on the fields themselves: `input` bubbles, and a
     // listener per required field would have to be rewired on every step.
@@ -41,8 +51,9 @@ export default class extends Controller {
   }
 
   disconnect() {
-    removeEventListener("resize", this.draw)
-    removeEventListener("scroll", this.draw, true)
+    cancelAnimationFrame(this.frame)
+    removeEventListener("resize", this.schedule)
+    removeEventListener("scroll", this.schedule, { capture: true })
     document.removeEventListener("keydown", this.onKeydown)
     document.removeEventListener("input", this.syncNext)
     document.removeEventListener("tour:changed", this.rebuild)
@@ -71,6 +82,10 @@ export default class extends Controller {
 
     const found = this.steps.findIndex((step) => step.target === here)
     this.index = found >= 0 ? found : Math.min(this.index, this.steps.length - 1)
+    // The number can land on itself while the step under it is a different
+    // one, which is the whole reason for rebuilding, so the words are always
+    // rewritten here rather than trusted to have not changed.
+    this.said = null
     this.draw()
   }
 
@@ -133,6 +148,19 @@ export default class extends Controller {
 
   // --- Drawing -----------------------------------------------------------
 
+  // One redraw per frame however many events asked for it. Everything that
+  // moves the page — scroll, resize — comes through here; everything that
+  // changes the step calls `draw` directly, because a step change should land
+  // on the frame it happened rather than the one after it.
+  schedule = () => {
+    if (this.frame) return
+
+    this.frame = requestAnimationFrame(() => {
+      this.frame = null
+      this.draw()
+    })
+  }
+
   draw = () => {
     const step = this.steps[this.index]
     const { PAD } = this.constructor
@@ -158,18 +186,33 @@ export default class extends Controller {
       })
     }
 
-    this.titleTarget.textContent = step.title
-    this.bodyTarget.textContent = step.body
-    this.countTarget.textContent = `${this.index + 1} of ${this.steps.length}`
+    this.say(step)
     this.backTarget.hidden = this.index === 0
     this.nextTarget.textContent = this.index + 1 === this.steps.length ? "Done" : "Next"
     this.nextTarget.hidden = this.held
     this.skipTarget.hidden = this.held
-    this.hintTarget.textContent = step.hint || ""
     this.element.classList.toggle("tour--open", this.open)
     this.syncNext()
 
     this.place(step.place, box)
+  }
+
+  // The words of a step, written once when the step becomes the one being
+  // stood on. The card takes the keyboard with them: it is a dialog with a
+  // name, so landing on it reads the step out, and Skip, Back and Next are the
+  // next things under the hand. Held steps are the exception — what they want
+  // pressed is on the page behind, and pulling focus off it every time that
+  // page scrolls would be taking the keyboard away from the task.
+  say(step) {
+    if (this.said === this.index) return
+    this.said = this.index
+
+    this.titleTarget.textContent = step.title
+    this.bodyTarget.textContent = step.body
+    this.countTarget.textContent = `${this.index + 1} of ${this.steps.length}`
+    this.hintTarget.textContent = step.hint || ""
+
+    if (!this.held) this.cardTarget.focus({ preventScroll: true })
   }
 
   offscreen(node) {

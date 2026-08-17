@@ -1,7 +1,15 @@
 <%# locals: (project:) %>
+<%# The blob's own dimensions when Active Storage has analysed it, so the
+    browser reserves the right box before the bytes land. Without them a
+    screenshot of unknown height lands at the top of the page and shoves
+    everything under it down, which on a submission page is the title, the
+    hours and the verdict. `screenshot_box` is nil until the analyse job has
+    run, and an image with no dimensions is what we had before. %>
 <%= render Ui::PanelComponent.new(padded: false) do %>
   <% if project.screenshot_viewable? %>
+    <% box = project.screenshot_box %>
     <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
-          class: "w-full object-cover" %>
+          width: box&.first, height: box&.last,
+          class: "block h-auto w-full" %>
   <% end %>
 <% end %>

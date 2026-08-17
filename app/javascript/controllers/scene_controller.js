@@ -13,7 +13,8 @@ import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
 // or broken you get the whole scene as a single read, which is slower and
 // perfectly usable, and never a blank stage with a dead click target.
 export default class extends Controller {
-  static targets = ["line", "lines", "speaker", "caret", "modal", "backdrop", "box", "choice", "choices"]
+  static targets = ["line", "lines", "speaker", "caret", "modal", "backdrop", "box", "choice",
+                    "choices", "crier"]
   // `open` skips the talking: set when you have answered this step before, so a
   // failed submit or a roll of the dice does not replay four lines you have
   // already read. `you` and `npc` are the two nameplates, for the beats this
@@ -59,6 +60,8 @@ export default class extends Controller {
     // with a line bitten off mid-word, most of its dialogue hidden and no
     // controller left to unhide it, and last time's answer still in the middle
     // of it. Everything below puts the page back the way the server sent it.
+    // Nothing is announced on the way out: the page is leaving.
+    this.typingLine = null
     this.settle()
 
     this.element.classList.remove("scene--js")
@@ -78,10 +81,6 @@ export default class extends Controller {
     // form and the other is a menu, and neither is a request for the next line.
     if (event?.target?.closest?.("[data-scene-target='modal'], [data-scene-target='choices']")) return
     if (this.finished) return
-
-    // Space scrolls the page by default, and a text box that jumps when you
-    // press the obvious key is worse than no keyboard support at all.
-    if (event?.type === "keydown") event.preventDefault()
 
     // The first click lands the line, the second moves on. Every text box in
     // every game does this, and doing it the other way, skipping a line the
@@ -196,7 +195,20 @@ export default class extends Controller {
 
     if (this.hasSpeakerTarget) this.speakerTarget.textContent = line.dataset.speaker || ""
     this.repaintBackdrop()
-    if (type) this.type(line)
+    // A line that is not being typed is already whole on screen, so it is said
+    // now. One that is gets said by `settle`, the moment it finishes arriving.
+    if (!(type && this.type(line))) this.cry(line)
+  }
+
+  // The line as one announcement, with who said it, because the nameplate that
+  // carries that on screen is not in the reading order of the box.
+  cry(line) {
+    if (!this.hasCrierTarget) return
+
+    const body = line.querySelector(".scene__line-body")?.textContent?.trim()
+    if (!body) return
+
+    this.crierTarget.textContent = [ line.dataset.speaker, body ].filter(Boolean).join(": ")
   }
 
   // --- Typing ---------------------------------------------------------------
@@ -225,8 +237,10 @@ export default class extends Controller {
     // that is not what the click does, so it waits.
     if (this.hasCaretTarget) this.caretTarget.hidden = true
 
+    this.typingLine = line
     this.typedAt = null
     this.frame = requestAnimationFrame(this.tick)
+    return true
   }
 
   // Driven off the clock rather than off a per-frame character count, so the
@@ -260,6 +274,14 @@ export default class extends Controller {
     this.typed = []
     this.typing = false
     delete this.element.dataset.typing
+    // Said here rather than when the line went up, because a polite region read
+    // out at the same moment the typewriter starts is a reader running ahead of
+    // the stage: they are told the line, then watch it arrive. Landing it early
+    // by clicking gets it early too, which is the same bargain the eye gets.
+    if (this.typingLine) {
+      this.cry(this.typingLine)
+      this.typingLine = null
+    }
 
     // Not while the answers are up and not once the talking is over: in both of
     // those the click has already stopped meaning "next line".
@@ -293,7 +315,6 @@ export default class extends Controller {
     this.settle()
     this.finished = true
     if (this.hasCaretTarget) this.caretTarget.hidden = true
-    if (this.hasBoxTarget) this.boxTarget.removeAttribute("role")
     if (this.hasChoicesTarget) this.choicesTarget.hidden = true
     if (!this.hasModalTarget) return
 

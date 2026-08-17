@@ -16,7 +16,7 @@ module Ui
     # other control here gives.
     INPUT_CLASSES = <<~CLASSES.squish
       block w-full border-2 border-night-400/60 bg-night-950/70 px-3 py-2
-      text-sm text-parchment-100 placeholder:text-parchment-500/60
+      text-sm text-parchment-100 placeholder:text-parchment-500
       shadow-[inset_2px_2px_0_0_rgb(0_0_0/0.5)]
       transition-colors focus:border-brass-500
     CLASSES
@@ -72,7 +72,8 @@ module Ui
       options[:required] = true if required?
       klass = checkbox? ? CHECKBOX_CLASSES : class_names(INPUT_CLASSES, (ERROR_CLASSES if errors?))
       options[:class] = class_names(klass, options[:class])
-      options[:aria] = { invalid: true, describedby: error_id }.merge(options[:aria] || {}) if errors?
+      options[:aria] = { invalid: (true if errors?), describedby: described_by }
+        .compact.merge(options[:aria] || {})
 
       if select?
         select_options = { include_blank: options.delete(:include_blank) }.compact
@@ -83,5 +84,16 @@ module Ui
     end
 
     def error_id = "#{form.object_name}_#{name}_error"
+
+    def hint_id = "#{form.object_name}_#{name}_hint"
+
+    # The hint was drawn next to the box and pointed at by nothing, so the one
+    # reader who cannot see that it is next to the box never got it. The error
+    # comes first because when a field has both, what went wrong outranks what
+    # was being asked for.
+    def described_by
+      ids = [ (error_id if errors?), (hint_id if hint.present?) ].compact
+      ids.any? ? ids.join(" ") : nil
+    end
   end
 end

@@ -7,7 +7,8 @@
                             "Title, description, a screenshot, and your Hackatime projects.") %>
 
 <% if @gate %>
-  <div class="gate" role="dialog" aria-modal="true" aria-labelledby="idea-gate-title">
+  <div class="gate" role="dialog" aria-modal="true" aria-labelledby="idea-gate-title"
+       data-controller="modal">
     <div class="card card-corners gate__panel">
       <% if @idea == "no" %>
         <p class="caps-label text-parchment-500">Then build this</p>
