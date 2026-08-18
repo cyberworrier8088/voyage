@@ -271,7 +271,11 @@
     flex: 1 1 12rem;
     min-width: 12rem;
     border: 2px solid rgb(124 143 147 / 0.6);
-    background-color: rgb(0 0 0 / 0.72);
+    /* Dark enough that the placeholder clears AA against the brightest thing
+       the hero art can put behind it. At 0.72 the fire read through and the
+       placeholder measured 3.4:1 over a lit frame; the contrast of a control
+       cannot be a function of what the artwork is doing behind it. */
+    background-color: rgb(0 0 0 / 0.88);
     padding: 0.7rem 0.85rem;
     font-size: 1.0625rem;
     color: var(--color-parchment-100);
@@ -279,7 +283,7 @@
     transition: border-color var(--dur-swap) var(--ease-key);
   }
 
-  .hearth__email::placeholder { color: rgb(138 148 149 / 0.7); }
+  .hearth__email::placeholder { color: var(--color-parchment-500); }
 
   .hearth__email:focus {
     border-color: var(--color-brass-500);
@@ -801,7 +805,7 @@
 
   :root {
     --sidebar-key: 3.75rem;
-    --sidebar-name: 0.4375rem;
+    --sidebar-name: 0.6875rem;
     --sidebar-float: 0.6rem;
     --sidebar-lane: calc(var(--sidebar-key) + var(--sidebar-float) * 2);
   }
@@ -809,7 +813,7 @@
   @media (width >= 40rem) {
     :root {
       --sidebar-key: 5rem;
-      --sidebar-name: 0.5625rem;
+      --sidebar-name: 0.75rem;
       --sidebar-float: 1rem;
     }
   }
@@ -917,13 +921,25 @@
 
   .sidebar__name {
     font-size: var(--sidebar-name);
-    line-height: 1.2;
-    /* Loose enough to read as small caps, tight enough that the longest of
-       them still fits inside the key it is written on. A key is chamfered with
-       clip-path, so a caption that overhangs is cut off rather than spilling.
-       Widened tracking is what tiny caps need and this caption is no longer
-       tiny, so the size went up and this came down to pay for it. */
+    line-height: 1.25;
+    /* The size used to be whatever made "Submissions" fit on one line inside
+       the key, which worked out at 7px on a phone: a caption sized by its box
+       rather than by anyone reading it, on the primary navigation of an app
+       whose first screen is a phone. The size is now a legible floor and the
+       box gives way instead — the caption wraps, and breaks inside a word
+       where a word is longer than the key, because a key is chamfered with
+       clip-path and anything that overhangs is cut off rather than spilling. */
     letter-spacing: 0.04em;
+    hyphens: auto;
+    /* `anywhere` rather than `break-word`: a grid item's automatic minimum
+       width is its min-content width, and only `anywhere` counts the break
+       opportunities it opens towards that figure. With `break-word` the
+       caption is floored at the width of the longest unbroken word — which on
+       "Submissions" is wider than the key — and never wraps at all. `hyphens`
+       still gets first refusal, so it breaks at a syllable where it can and
+       mid-word only where it must. */
+    overflow-wrap: anywhere;
+    max-width: 100%;
     text-transform: uppercase;
     color: var(--color-parchment-300);
   }
@@ -1947,5 +1963,20 @@
   .gate__panel {
     width: min(34rem, 100%);
     padding: 2rem;
+  }
+}
+
+/* Deliberately outside every layer, which is the only place this rule can win.
+   The one piece of movement in this app written in utilities rather than in
+   the kit is the screenshot that pushes in when a submission card is hovered,
+   and the kit's own reduced-motion block cannot reach it: that block lives in
+   `@layer components`, Tailwind's utilities are a later layer, and a later
+   layer beats an earlier one whatever the selectors say. Unlayered beats them
+   both. The card itself is covered by the `.lift` guard; this is the picture
+   inside it, which is the thing that actually moves. */
+@media (prefers-reduced-motion: reduce) {
+  .card__art {
+    transition: none;
+    transform: none;
   }
 }

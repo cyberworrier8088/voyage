@@ -9,17 +9,29 @@
   <img class="scene__sprite scene__sprite--npc" src="<%= npc.portrait %>" alt="<%= npc.alt %>">
   <img class="scene__sprite scene__sprite--you" src="<%= you.portrait %>" alt="<%= you.alt %>">
 
-  <div class="scene__box card" data-scene-target="box" tabindex="0" role="button"
-       aria-label="Continue"
-       data-action="keydown.enter->scene#advance keydown.space->scene#advance">
+  <%# The box is not a control. It used to be `role="button"` labelled
+      "Continue" with the dialogue inside it, which meant a screen reader
+      announced the whole scene as the two words "Continue, button" and the
+      script itself went unread. The way on is the caret, which is now a real
+      button; a click anywhere on the stage still advances, because the root
+      carries `click->scene#advance` and a press on the caret bubbles to it. %>
+  <div class="scene__box card" data-scene-target="box">
     <div class="scene__plate">
       <span class="scene__name" data-scene-target="speaker"><%= first_speaker %></span>
     </div>
 
-    <div class="scene__lines" aria-live="polite" data-scene-target="lines"><%= safe_join(lines) %></div>
+    <div class="scene__lines" data-scene-target="lines"><%= safe_join(lines) %></div>
 
-    <span class="scene__caret" data-scene-target="caret" aria-hidden="true">▶</span>
+    <button type="button" class="scene__caret tap-target" data-scene-target="caret"
+            aria-label="Continue">▶</button>
   </div>
+
+  <%# The line, whole, the moment it starts arriving. `.scene__lines` used to
+      carry `aria-live` itself, and the typewriter rewrites those text nodes
+      sixty-two times a second: a polite region asked to announce the same
+      sentence sixty times, a letter longer each time. Said once here instead,
+      so a reader gets the line at once while the stage types it out. %>
+  <p class="sr-only" role="status" data-scene-target="crier"></p>
 
   <% if choices.any? %>
     <div class="scene__choices" data-scene-target="choices" hidden>

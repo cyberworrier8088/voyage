@@ -4,8 +4,9 @@
     <% if screenshot_ready? %>
       <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
             loading: "lazy",
-            class: "h-full w-full object-cover transition-transform duration-[--dur-travel] " \
-                   "group-hover:scale-[1.03] group-focus-visible:scale-[1.03]" %>
+            class: "card__art h-full w-full object-cover transition-transform " \
+                   "duration-[--dur-travel] group-hover:scale-[1.03] " \
+                   "group-focus-visible:scale-[1.03]" %>
     <% else %>
       <div class="flex h-full items-center justify-center text-3xl text-night-400" aria-hidden="true">⚔</div>
     <% end %>
