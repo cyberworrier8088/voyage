@@ -3,8 +3,6 @@
     the dropdown, where they read as part of the same sentence, and post here. %>
 <%= form_with model: decision, url: review_project_decision_path(project),
       scope: :review_decision, id: "review_decision_form", class: "space-y-4" do |f| %>
-  <%= render Ui::ErrorsComponent.new(decision, base_only: true) %>
-
   <%# Set by the dropdown above. Rendered with whichever verdict the dropdown
       starts on, so a submit without JavaScript still carries one. %>
   <%= f.hidden_field :verdict, value: (%w[approve reject].include?(verdict) ? verdict : "reject"),

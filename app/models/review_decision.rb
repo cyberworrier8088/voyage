@@ -52,11 +52,17 @@ class ReviewDecision
   # toggle still gets the reduction.
   def ai_reduced? = @ai_reduced.nil? || ActiveModel::Type::Boolean.new.cast(@ai_reduced)
 
-  # The round this decision would write. Built once and reused, so the numbers
+  # The box works in tenths of an hour, so the figure it shows is a rounded
+  # version of the seconds behind it and can round up past them. A number
+  # inside that rounding is the window itself rather than an overshoot, and
+  # approving the pre-filled figure has to be allowed to work.
+  ROUNDING_SLACK_SECONDS = 180
+
+  # The ship this decision would write. Built once and reused, so the numbers
   # the validations read are the numbers that get saved.
   def hour_review
     @hour_review ||= project.next_hour_review(reviewer: reviewer, ai_reduced: ai_reduced?).tap do |review|
-      review.approved_seconds = typed_seconds || review.computed_seconds
+      review.approved_seconds = typed_seconds(review.window_seconds) || review.computed_seconds
       review.justification = hours_justification.presence
     end
   end
@@ -96,11 +102,13 @@ class ReviewDecision
 
   private
 
-  # Nil when the box was left alone, so the pre-filled figure stands.
-  def typed_seconds
+  # Nil when the box was left alone, so the pre-filled figure stands. Snapped
+  # back to the window when it only passed it by the rounding in the box.
+  def typed_seconds(window)
     return nil if approved_hours.blank?
 
-    (approved_hours.to_f * 3600).round
+    seconds = (approved_hours.to_f * 3600).round
+    seconds > window && (seconds - window) <= ROUNDING_SLACK_SECONDS ? window : seconds
   end
 
   def hours_must_be_within_the_window
@@ -109,7 +117,7 @@ class ReviewDecision
 
     if approved_hours.to_s !~ /\A\d+(\.\d+)?\z/
       errors.add(:approved_hours, "has to be a number of hours")
-    elsif typed_seconds > hour_review.window_seconds
+    elsif hour_review.approved_seconds > hour_review.window_seconds
       errors.add(:approved_hours,
                  "is more than the #{hour_review.window_hours}h tracked since the last review")
     end

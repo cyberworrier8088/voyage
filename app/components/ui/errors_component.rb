@@ -9,7 +9,7 @@ module Ui
   # which screen you are on reads as a different kind of problem.
   #
   #   render Ui::ErrorsComponent.new(project, heading: true)
-  #   render Ui::ErrorsComponent.new(decision, base_only: true)
+  #   render Ui::ErrorsComponent.new(devlog, base_only: true)
   class ErrorsComponent < BaseComponent
     # `base_only` for forms whose fields draw their own messages underneath
     # themselves (Ui::FieldComponent does), where repeating them up here says

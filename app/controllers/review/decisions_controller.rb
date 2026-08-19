@@ -16,7 +16,10 @@ module Review
         redirect_to review_project_path(project), notice: notice_for(@decision)
       else
         # Straight back to the panel with the half-written text still in the
-        # boxes and the reason it was refused above them.
+        # boxes. The reason goes in the flash: the hours box lives inside a
+        # pane the dropdown can hide, and an error nobody can see is worse
+        # than no error at all.
+        flash.now[:alert] = @decision.errors.full_messages.to_sentence
         @project = project
         @events = project.events.includes(:actor)
         # Back on the verdict they were writing, not on the comment box.

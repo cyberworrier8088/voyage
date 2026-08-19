@@ -251,6 +251,25 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_select "[role=tabpanel][data-ship='2']:not([hidden])"
   end
 
+  # The box shows tenths of an hour, so the figure it offers is rounded up from
+  # the seconds behind it. Approving what the panel typed in has to work.
+  test "the pre-filled hours are approved even when they round past the window" do
+    # 31.0833h tracked, which the panel writes as 31.1h.
+    @project.hackatime_links.first.update!(counted_seconds: 111_900, ai_seconds: 0)
+
+    approve(approved_hours: "31.1")
+
+    assert_redirected_to review_project_path(@project)
+    assert_equal 111_900, last_review.approved_seconds
+  end
+
+  test "hours past the window are refused in the flash" do
+    approve(approved_hours: "40", hours_justification: "Generous.")
+
+    assert_response :unprocessable_content
+    assert_select ".toast", text: /more than the 12.0h tracked since the last review/
+  end
+
   # A reviewer opening an old tab is asking what the numbers were then, not now.
   test "a past ship keeps the hours it was decided on" do
     approve(approved_hours: "10.0")
