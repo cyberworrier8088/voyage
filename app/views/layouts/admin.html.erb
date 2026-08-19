@@ -21,6 +21,17 @@
       <div class="h-0.5 w-full bg-gradient-to-r from-brass-700 via-brass-400 to-brass-700"></div>
 
       <main class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8">
+        <%# In the layout rather than on each page: the sidebar has one key for
+            the whole panel, so every page under it needs the way back and none
+            of them should have to remember it. %>
+        <% unless current_page?(admin_root_path) %>
+          <p class="mb-4">
+            <%= link_to admin_root_path, class: "text-xs text-parchment-500 hover:text-brass-400" do %>
+              ← Back to the admin panel
+            <% end %>
+          </p>
+        <% end %>
+
         <%= render Ui::FlashComponent.new(flash) %>
         <%= yield %>
       </main>

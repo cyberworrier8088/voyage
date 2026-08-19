@@ -109,6 +109,7 @@ Rails.application.routes.draw do
     resources :error_reports, only: [ :index, :destroy ] do
       collection { delete :destroy_all }
     end
+    get "config", to: "config#show"
   end
 
   # A destructive route that only refuses at runtime is one bad conditional

@@ -12,9 +12,6 @@
       <span class="flex items-center gap-2 font-display text-lg text-brass-400">
         <span aria-hidden="true"><%= door[:glyph] %></span><%= door[:label] %>
       </span>
-      <span class="mt-1 block text-xs leading-relaxed text-parchment-500">
-        <%= door[:description] %>
-      </span>
     <% end %>
   <% end %>
 </div>
@@ -26,15 +23,26 @@
 <% end %>
 
 <% if admin? %>
-<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <%= render Ui::StatComponent.new(label: "Users", value: @user_count,
-        hint: "#{@admin_count} #{'admin'.pluralize(@admin_count)}") %>
-  <%= render Ui::StatComponent.new(label: "Submissions", value: @project_count, tone: :arcane) %>
-  <%= render Ui::StatComponent.new(label: "Hackatime linked", value: @connected_count,
-        hint: "of #{@user_count} users", tone: :verdant) %>
-  <%= render Ui::StatComponent.new(label: "Counted hours", value: hours(@counted_seconds),
-        hint: "cached, refresh per submission") %>
-</div>
+<%# One strip rather than four stat cards: the queue's counts are drawn as
+    cards, and two rows of the same card a click apart read as the same
+    numbers. These are the programme's totals and never change with a
+    verdict. %>
+<%= render Ui::PanelComponent.new(title: "The programme so far", class: "mb-6") do %>
+  <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+    <% [ [ "Users", @user_count, "#{@admin_count} #{'admin'.pluralize(@admin_count)}" ],
+         [ "Projects", @project_count, nil ],
+         [ "Hackatime linked", @connected_count, "of #{@user_count} users" ],
+         [ "Counted hours", hours(@counted_seconds), "cached, refresh per project" ] ].each do |label, value, hint| %>
+      <div class="flex items-baseline gap-2">
+        <dt class="caps-label text-parchment-500"><%= label %></dt>
+        <dd class="tally font-display text-xl leading-none text-parchment-100"><%= value %></dd>
+        <% if hint %>
+          <dd class="text-xs text-parchment-500"><%= hint %></dd>
+        <% end %>
+      </div>
+    <% end %>
+  </dl>
+<% end %>
 
 <% if @error_count.positive? %>
   <div class="mb-6">
@@ -50,80 +58,7 @@
   </div>
 <% end %>
 
-<div class="grid gap-6 lg:grid-cols-2">
-  <%= render Ui::PanelComponent.new(
-        title: "Submission gate",
-        subtitle: submissions_locked? ? "Locked. Participants cannot create or edit." : "Open.",
-        tone: submissions_locked? ? :warning : :success) do %>
-
-    <% if submissions_locked? %>
-      <p class="mb-4 text-sm text-parchment-300">
-        Participants currently see: <em class="text-ember-300"><%= settings.default_locked_message %></em>
-      </p>
-      <%= render Ui::ButtonComponent.new(:primary, href: unlock_admin_settings_path, method: :post) do %>
-        Unlock submissions
-      <% end %>
-    <% else %>
-      <%= form_with url: lock_admin_settings_path, method: :post, class: "space-y-4" do %>
-        <div>
-          <%= label_tag :locked_message, "Message shown while locked (optional)",
-                class: "mb-1.5 block caps-label text-parchment-500" %>
-          <%= text_field_tag :locked_message, nil,
-                placeholder: "Submissions are closed until the next round.",
-                class: Ui::FieldComponent::INPUT_CLASSES %>
-        </div>
-        <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Lock submissions") %>
-      <% end %>
-    <% end %>
-
-    <p class="mt-4 text-xs text-parchment-500">
-      Locking blocks participants at the model layer, not just in the UI. Admins can still edit.
-    </p>
-  <% end %>
-
-  <%= render Ui::PanelComponent.new(
-        title: "Counting window",
-        subtitle: "Program-wide default start date for Hackatime time.") do %>
-    <%= form_with model: settings, url: admin_settings_path, method: :patch,
-          scope: :setting, class: "space-y-4" do |f| %>
-      <%= render Ui::FieldComponent.new(form: f, name: :default_hackatime_start_on, as: :date_field,
-            label: "Default start date",
-            hint: "Applies to every user without their own override. Blank means all time counts.") %>
-      <%= render Ui::FieldComponent.new(form: f, name: :program_ends_on, as: :date_field,
-            label: "Round closes",
-            hint: "Shown on the map as remaining time, in each participant's own timezone. " \
-                  "Blank hides it entirely, which is the state to leave it in until the date is real.") %>
-      <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Save") %>
-    <% end %>
-
-    <p class="mt-4 text-xs text-parchment-500">
-      Override it for one person from their user page.
-    </p>
-  <% end %>
-</div>
-
-<%= render Ui::PanelComponent.new(
-      title: "Patch notes", class: "mt-6",
-      subtitle: "Shown behind the ! key in the corner, on every page.") do %>
-  <%= form_with model: settings, url: admin_settings_path, method: :patch,
-        scope: :setting, class: "space-y-4" do |f| %>
-    <%= render Ui::FieldComponent.new(form: f, name: :patch_notes, as: :text_area, rows: 6,
-          label: "What changed",
-          placeholder: "hey everyone, we just opened the gates for round two…",
-          hint: "Saving new text opens the panel once for everyone on their next page " \
-                "load and puts the dot back on the key. Leave it blank and the key " \
-                "says there is nothing to report.") %>
-    <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Publish notes") %>
-  <% end %>
-
-  <% if settings.patch_notes_published_at %>
-    <p class="mt-4 text-xs text-parchment-500">
-      Last published <%= l settings.patch_notes_published_at, format: :long %>.
-    </p>
-  <% end %>
-<% end %>
-
-<%= render Ui::PanelComponent.new(title: "Latest submissions", class: "mt-6",
+<%= render Ui::PanelComponent.new(title: "Latest projects", class: "mt-6",
       padded: @recent_projects.empty?) do |panel| %>
   <% panel.with_action do %>
     <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: admin_projects_path, label: "See all") %>
@@ -136,7 +71,7 @@
       <% end %>
     </div>
   <% else %>
-    <%= render Ui::EmptyStateComponent.new(title: "No submissions yet",
+    <%= render Ui::EmptyStateComponent.new(title: "No projects yet",
           description: "Nobody has shipped anything yet.") %>
   <% end %>
 <% end %>

@@ -8,6 +8,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
   def admin_requests(user, project)
     [
       [ :get, admin_root_path ],
+      [ :get, admin_config_path ],
       [ :get, admin_users_path ],
       [ :get, admin_user_path(user) ],
       [ :get, edit_admin_user_path(user) ],
@@ -268,5 +269,39 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     inside = css_select(".sidebar nav a").map { |a| a["href"] }
 
     assert_equal outside, inside
+  end
+
+  test "every page in the panel carries the way back, and the overview does not" do
+    project = create_shipped_project
+    sign_in_as create_user(admin: true)
+
+    [ admin_users_path, admin_projects_path, admin_project_path(project),
+      admin_error_reports_path, review_root_path, review_project_path(project) ].each do |path|
+      get path
+      assert_select "a[href=?]", admin_root_path, text: /Back to the admin panel/,
+                    message: "no way back from #{path}"
+    end
+
+    get admin_root_path
+    assert_select "main a[href=?]", admin_root_path, count: 0
+  end
+
+  test "the settings live on the config page and save back to it" do
+    sign_in_as create_user(admin: true)
+
+    get admin_config_path
+    assert_response :success
+    assert_select "form[action=?]", admin_settings_path
+    assert_select "form[action=?]", lock_admin_settings_path
+    assert_select "body", text: /Submissions open/
+    assert_select "body", text: /Hackatime period/
+    assert_select "body", text: /Patch notes/
+
+    patch admin_settings_path, params: { setting: { patch_notes: "Round two is live." } }
+    assert_redirected_to admin_config_path
+
+    # And off the overview, which is figures rather than forms.
+    get admin_root_path
+    assert_select "form[action=?]", admin_settings_path, count: 0
   end
 end

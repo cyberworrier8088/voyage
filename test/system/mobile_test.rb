@@ -104,7 +104,7 @@ class MobileTest < ApplicationSystemTestCase
       # panel keys sit in the far corner. On a desk both are in empty margin;
       # on a phone there is no margin, so this is where either of them would
       # land on top of the page's own furniture.
-      assert_reachable_key "Submissions"
+      assert_reachable_key "Projects"
       assert_reachable_corner_key "Settings"
     end
     screenshot "m02-submissions"
@@ -207,7 +207,7 @@ class MobileTest < ApplicationSystemTestCase
       # Every destination on screen, on arrival, without opening anything. The
       # signpost could not do this: it took the first 370px of an 844px phone,
       # so it had to be shut, which meant a controller, a scrim and a ☰.
-      %w[Submissions Inventory Coins Leaderboard].each do |name|
+      %w[Projects Inventory Coins Leaderboard].each do |name|
         assert_selector ".sidebar .sidebar__name", text: /#{name}/i, visible: true
       end
       assert_holds_its_width "the overview beside the sidebar"

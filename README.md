@@ -28,7 +28,7 @@ Four of them, on `User#role`, each a superset of the one before it:
 | Role | Can |
 |---|---|
 | `participant` | ship their own submissions. The default. |
-| `reviewer` | that, plus the review panel at `/review`. Nothing in `/admin`. |
+| `reviewer` | that, plus the review panel at `/review`, reached through `/admin`. Nothing else in `/admin`. |
 | `admin` | that, plus the whole admin area: users, settings, editing any submission. |
 | `super_admin` | that, plus handing out roles. |
 
@@ -632,9 +632,13 @@ gone entirely.
   the queue.
 - **The sidebar is the same list of places on every page, admin included.** The
   admin layout renders `sidebar_links`, not a set of its own. Users, projects,
-  review and errors are doors on `/admin` (`admin_doors`, filtered by role),
-  drawn in the page rather than in the column, so nothing under the reader
-  moves when they cross into the staff half of the app.
+  review, errors and config are doors on `/admin` (`admin_doors`, filtered by
+  role), drawn in the page rather than in the column, so nothing under the
+  reader moves when they cross into the staff half of the app. Every page under
+  the panel carries "Back to the admin panel", drawn once in the layout.
+  `/admin/config` holds the three programme-wide settings — whether submissions
+  are open, the Hackatime period, and the patch notes — off the overview,
+  because they are things an admin changes rather than things an admin reads.
 - **Signed out, and mid-onboarding, there is no sidebar at all.** Onboarding opts
   out through `sidebar_links?`: its links all point at rooms you cannot use until
   it is finished. Settings and the way out are not part of the flow and are not

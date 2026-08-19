@@ -66,7 +66,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_no_selector ".toast"
 
     # And the cabinet is one step from the map, off the sidebar.
-    click_through "Submissions", to: "Submissions"
+    click_through "Projects", to: "Submissions"
     screenshot "02b-submissions"
 
     click_through "New submission", to: "New submission"
@@ -152,12 +152,18 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_text "shipped this"
     assert_text "sent this back"
     assert_text "shipped this again"
+    # The oldest two are behind the fold, and the first internal note is one of
+    # them.
+    find("summary", text: /show previous/i).click
     assert_text "Commit history looks thin"
     assert_text "wayward-compass.example.com/play"
     screenshot "13-review-submission"
 
     # Approving without the internal justification is refused, and refused
     # with the half-written note still in the box.
+    # The dropdown starts on Comment, so the verdict has to be picked before
+    # there is a decision form on screen at all.
+    select "Approval", from: "review_kind"
     fill_in "review_decision[message]", with: "Approved. The incremental redraw is clever work."
     click_on "✔ Approve"
     assert_text "internal case for approving"
