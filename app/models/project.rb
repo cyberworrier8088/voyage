@@ -9,6 +9,7 @@ class Project < ApplicationRecord
   has_many :hour_reviews, dependent: :destroy
   has_many :events, -> { oldest_first }, class_name: "ProjectEvent", dependent: :destroy,
            inverse_of: :project
+  has_many :devlogs, -> { oldest_first }, dependent: :destroy, inverse_of: :project
   has_one_attached :screenshot
 
   accepts_nested_attributes_for :hackatime_links, allow_destroy: true
@@ -308,6 +309,25 @@ class Project < ApplicationRecord
   # Internal notes are the reviewers' workings and stay theirs.
   def shared_events = events.shared.includes(:actor)
 
+  # --- Devlogs -----------------------------------------------------------
+  #
+  # Optional from end to end. None of these hold a verdict up except
+  # `devlogs_awaiting_review`, and that one only asks a reviewer to answer what
+  # the participant already wrote.
+
+  # An approved submission is the record of what was approved, and a devlog
+  # added afterwards would be a note on a closed book.
+  def devloggable? = !approved? && !deleted?
+
+  # The round under review: everything written since the ship that put this in
+  # the queue. Before the first ship that is simply everything.
+  def devlogs_since_ship
+    shipped_at.present? ? devlogs.where(created_at: shipped_at..) : devlogs
+  end
+
+  # What a reviewer still owes an answer on before they can decide this.
+  def devlogs_awaiting_review = devlogs_since_ship.pending
+
   def owner_editable? = !approved? && !deleted?
 
   # --- Taking one down ---------------------------------------------------
@@ -452,6 +472,11 @@ class Project < ApplicationRecord
 
       self.bypass_submission_lock = true
       update!(released_at: Time.current)
+      # Every devlog a reviewer counted is paid here and not when they counted
+      # it: a devlog is paid for work on a submission that got through, so the
+      # submission getting through is the moment. Idempotent on the devlog, so
+      # one that was already paid by a late approval is not paid twice.
+      devlogs.approved.each(&:pay!)
       LedgerEntry.grant!(user: user, kind: :approved, source: self)
     end
 

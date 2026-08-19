@@ -5,6 +5,10 @@
 # The one place tracked time touches standing, and it touches it as a *gate*
 # and never as a rate: hours decide when the next slot opens, never what the
 # slot is worth. Ten hours and seven hours pay the same.
+#
+# Optional throughout. Nothing about a submission's own review depends on
+# whether anybody wrote one, and a submission with no devlogs at all is
+# approved and paid exactly as it would have been.
 class Devlog < ApplicationRecord
   belongs_to :project
   belongs_to :user
@@ -13,18 +17,28 @@ class Devlog < ApplicationRecord
   BODY_MAX = 2_000
   BODY_MIN = 40
 
+  # The second gate, and the one that is about the submission rather than the
+  # writer: three hours of tracked work on it before there is anything worth
+  # writing up. A constant and not a setting, because it is the floor of what
+  # "started" means rather than a dial anybody tunes per round.
+  PROJECT_MINIMUM_SECONDS = 3.hours.to_i
+
   # `approved` is the only state that pays.
   enum :status, { pending: 0, approved: 1, rejected: 2 }, validate: true, default: :pending
 
   validates :body, presence: true, length: { minimum: BODY_MIN, maximum: BODY_MAX }
   validate :must_be_the_project_owner
-  validate :must_have_waited, on: :create
+  validate :the_slot_must_be_open, on: :create
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+  scope :oldest_first, -> { order(:created_at, :id) }
   scope :awaiting_review, -> { pending.order(:created_at) }
 
   before_validation :inherit_user, on: :create
   before_validation :stamp_seconds, on: :create
+  # Written when it is posted rather than when it is judged, so the history on
+  # the submission's own page says a devlog went in even while it is waiting.
+  after_create :record_event
 
   # --- The rate limit ------------------------------------------------------
 
@@ -42,24 +56,57 @@ class Devlog < ApplicationRecord
     [ interval_seconds - seconds_since_last(user), 0 ].max
   end
 
+  # Everything standing between a submission and its next devlog, in the words
+  # the page uses to ask for it. Nil when the slot is open, so one method
+  # answers both "may I?" and "why not?" and the form cannot drift from the
+  # validation that refuses it.
+  def self.gate(project)
+    return "This submission is closed, so there is nothing left to devlog." unless project.devloggable?
+
+    short = PROJECT_MINIMUM_SECONDS - project.counted_seconds
+    if short.positive?
+      return "The first devlog opens once this submission has #{spell(PROJECT_MINIMUM_SECONDS)} " \
+             "of tracked time on it, which is #{spell(short)} away."
+    end
+
+    wait = seconds_remaining(project.user)
+    return "The next devlog opens after another #{spell(wait)} of tracked time." if wait.positive?
+
+    nil
+  end
+
+  def self.open_for?(project) = gate(project).nil?
+
+  # Rounded up: an hour and one minute short is two hours away as far as
+  # somebody reading it is concerned, and rounding down promises a slot that is
+  # not there yet.
+  def self.spell(seconds)
+    hours = (seconds / 3600.0).ceil
+    "#{hours} #{'hour'.pluralize(hours)}"
+  end
+
   # --- The lane ------------------------------------------------------------
 
-  # Approval is the only state that pays, so there is never a number to take
-  # back: a pending amount is only ever shown greyed.
+  # Approving one is a reviewer saying it counts; it is not the payment. The
+  # coins land when the submission as a whole is approved, so a devlog cannot
+  # be a way to be paid for a submission that never passes review.
+  #
+  # The exception is a devlog decided *after* its submission was already paid
+  # out, which happens whenever a reviewer works through a leftover: there is
+  # no later moment to wait for, so it pays here.
   def approve!(reviewer:, note: nil)
     return false unless pending?
 
+    entry = nil
     extra = Notices.standing_change(user) do
       transaction do
         update!(status: :approved, reviewer: reviewer, reviewed_at: Time.current,
                 review_note: note.presence)
-        project.events.create!(actor: reviewer, kind: :devlogged, visibility: :shared,
-                               body: body.truncate(160))
-        LedgerEntry.grant!(user: user, kind: :devlogged, source: self, actor: reviewer)
+        entry = pay!(actor: reviewer) if project.reward_released?
       end
     end
 
-    Notices.devlog(self, approved: true, note: note, extra: extra)
+    Notices.devlog(self, approved: true, note: note, paid: entry.present?, extra: extra)
     true
   end
 
@@ -73,7 +120,19 @@ class Devlog < ApplicationRecord
     true
   end
 
-  # Shown greyed beside a pending devlog, never added to the total.
+  # The payment, from whichever side arrives last: this one when the submission
+  # was already released, Project#grant_release! when it is the submission that
+  # finishes. Idempotent on `source`, so both calling is one entry.
+  def pay!(actor: nil)
+    return nil unless approved?
+
+    LedgerEntry.grant!(user: user, kind: :devlogged, source: self, actor: actor || reviewer)
+  end
+
+  def paid? = LedgerEntry.exists?(kind: :devlogged, source: self)
+
+  # Shown greyed beside a devlog that has not been paid, never added to the
+  # total.
   def pending_coins = LedgerEntry::COIN_VALUES["devlogged"]
 
   private
@@ -88,6 +147,13 @@ class Devlog < ApplicationRecord
     self.seconds_at = user&.counted_seconds.to_i
   end
 
+  # The writer is the actor: this entry is the participant's act, and the
+  # reviewer's answer to it is the devlog's own status.
+  def record_event
+    project.events.create!(actor: user, kind: :devlogged, visibility: :shared,
+                           body: body.truncate(160))
+  end
+
   def must_be_the_project_owner
     return if project.blank? || user.blank?
 
@@ -95,12 +161,12 @@ class Devlog < ApplicationRecord
   end
 
   # On the record and not just the form: a gate that only exists in a
-  # controller is a gate with a door beside it.
-  def must_have_waited
-    return if user.blank?
-    return if self.class.eligible?(user)
+  # controller is a gate with nothing behind it.
+  def the_slot_must_be_open
+    return if project.blank? || user.blank?
+    return if project.user_id != user_id
 
-    hours = (self.class.seconds_remaining(user) / 3600.0).ceil
-    errors.add(:base, "The next devlog opens after about #{hours} more #{'hour'.pluralize(hours)} of tracked time.")
+    reason = self.class.gate(project)
+    errors.add(:base, reason) if reason
   end
 end

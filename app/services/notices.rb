@@ -101,9 +101,16 @@ module Notices
 
     # --- Devlogs -------------------------------------------------------------
 
-    def devlog(devlog, approved:, note: nil, extra: [])
-      lead = if approved
-        "Your devlog on #{devlog.project.title.inspect} was counted."
+    # `paid:` is the difference between the two moments an approved devlog can
+    # arrive at: paid now because the submission was already approved, or
+    # counted and waiting on the submission's own verdict. Saying which one it
+    # is here is the only place the participant would find out.
+    def devlog(devlog, approved:, note: nil, paid: false, extra: [])
+      lead = if approved && paid
+        "Your devlog on #{devlog.project.title.inspect} was counted, and the coins are yours."
+      elsif approved
+        "Your devlog on #{devlog.project.title.inspect} was counted. Its coins land " \
+        "with the submission, once a reviewer has approved that too."
       else
         "Your devlog on #{devlog.project.title.inspect} was not counted. " \
         "Nothing was taken away, and the next one can go in as soon as you have the hours."

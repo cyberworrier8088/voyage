@@ -211,7 +211,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_200000) do
   create_table "settings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.date "default_hackatime_start_on"
-    t.integer "devlog_interval_seconds", default: 25200, null: false
+    t.integer "devlog_interval_seconds", default: 28800, null: false
     t.string "locked_message"
     t.text "patch_notes"
     t.datetime "patch_notes_published_at"
@@ -233,6 +233,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_200000) do
     t.string "character_name"
     t.string "country"
     t.datetime "created_at", null: false
+    t.datetime "devlog_tour_seen_at"
     t.string "email"
     t.string "guild"
     t.text "hackatime_access_token"
