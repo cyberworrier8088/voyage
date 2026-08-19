@@ -31,7 +31,11 @@
 
 <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
   <div class="space-y-6">
-    <%= render "projects/screenshot", project: @project %>
+    <% if @project.screenshot_viewable? %>
+      <%= render Ui::PanelComponent.new(padded: false) do %>
+        <%= render "projects/screenshot", project: @project %>
+      <% end %>
+    <% end %>
     <%= render "projects/description", project: @project %>
   </div>
 

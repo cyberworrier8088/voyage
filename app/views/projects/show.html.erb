@@ -44,56 +44,72 @@
   <% end %>
 </div>
 
-<div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-  <div class="space-y-6">
-    <%= render "projects/screenshot", project: @project %>
+<%# One column, full width. The next step goes on top, because it is the one
+    thing to read first, and the submission panel underneath runs the whole
+    width rather than leaving a rail of empty ground beside it. %>
+<div class="space-y-6">
+  <%= render ProjectNextStepComponent.new(project: @project, locked: submissions_locked?) %>
 
-    <%# One panel for the submission itself: what it is, the time behind it and
-        the two links a reviewer opens. They were three panels reading as three
-        subjects when they are three halves of the same answer to "what is
-        this". %>
-    <%= render Ui::PanelComponent.new(title: "The submission",
-          class: "project-summary") do |panel| %>
-      <% panel.with_action do %>
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-              href: refresh_project_path(@project), method: :post, label: "Refresh") %>
+  <%# One panel for the submission itself: the screenshot, what it is, the time
+      behind it and the two links a reviewer opens. They were four panels
+      reading as four subjects when they are four parts of the same answer to
+      "what is this".
+
+      Side by side from `md` up, because at full width a description set across
+      the whole page is a line nobody finishes. The image keeps a third of it
+      and bleeds into the corner of the panel: the negative margins cancel the
+      body padding on the two edges it touches, and the gap between the columns
+      is what stops the text meeting it. %>
+  <%= render Ui::PanelComponent.new(title: "The submission",
+        class: "project-summary") do |panel| %>
+    <% panel.with_action do %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+            href: refresh_project_path(@project), method: :post, label: "Refresh") %>
+    <% end %>
+
+    <div class="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-8">
+      <% if @project.screenshot_viewable? %>
+        <div class="-mx-5 -mt-5 sm:-mx-6 sm:-mt-6 md:mr-0">
+          <%= render "projects/screenshot", project: @project %>
+        </div>
       <% end %>
 
-      <div class="whitespace-pre-line text-sm leading-relaxed text-parchment-300">
-        <%= @project.description %>
-      </div>
+      <div class="<%= "md:col-span-2" unless @project.screenshot_viewable? %>">
+        <div class="whitespace-pre-line text-sm leading-relaxed text-parchment-300">
+          <%= @project.description %>
+        </div>
 
-      <div class="mt-6 border-t border-night-400/40 pt-4">
-        <p class="caps-label text-parchment-500">
-          Time tracked, counting from <%= short_date(current_user.counting_start_on) %>
-        </p>
-        <div class="mt-3">
-          <%= render "projects/hackatime_hours", project: @project,
-                empty: "No Hackatime projects linked yet." %>
+        <div class="mt-6 border-t border-night-400/40 pt-4">
+          <%# The date only when there is one. `short_date` answers with a dash
+              when the setting is unset, and "counting from —" is a label with a
+              hole in it. %>
+          <p class="caps-label text-parchment-500">
+            Time tracked<%= ", counting from #{short_date(current_user.counting_start_on)}" if current_user.counting_start_on.present? %>
+          </p>
+          <div class="mt-3">
+            <%= render "projects/hackatime_hours", project: @project,
+                  empty: "No Hackatime projects linked yet." %>
+          </div>
+        </div>
+
+        <div class="mt-6 border-t border-night-400/40 pt-4">
+          <p class="caps-label mb-3 text-parchment-500">Links</p>
+          <%= render "projects/evidence", project: @project,
+                dates: [ [ "Submitted", @project.created_at ] ] %>
         </div>
       </div>
+    </div>
+  <% end %>
 
-      <div class="mt-6 border-t border-night-400/40 pt-4">
-        <p class="caps-label mb-3 text-parchment-500">Links</p>
-        <%= render "projects/evidence", project: @project,
-              dates: [ [ "Submitted", @project.created_at ] ] %>
-      </div>
+  <%= render "projects/devlogs", project: @project, devlog: @devlog %>
+
+  <% if @project.shared_events.any? %>
+    <%= render Ui::PanelComponent.new(title: "History",
+          subtitle: "Your ships and devlogs, and what reviewers have said.") do %>
+      <%= render Ui::TimelineComponent.new(events: @project.shared_events,
+            empty_message: "Nothing here yet.") %>
     <% end %>
-
-    <%= render "projects/devlogs", project: @project, devlog: @devlog %>
-
-    <% if @project.shared_events.any? %>
-      <%= render Ui::PanelComponent.new(title: "History",
-            subtitle: "Your ships and devlogs, and what reviewers have said.") do %>
-        <%= render Ui::TimelineComponent.new(events: @project.shared_events,
-              empty_message: "Nothing here yet.") %>
-      <% end %>
-    <% end %>
-  </div>
-
-  <div class="space-y-6">
-    <%= render ProjectNextStepComponent.new(project: @project, locked: submissions_locked?) %>
-  </div>
+  <% end %>
 </div>
 
 <% if @tour %>
