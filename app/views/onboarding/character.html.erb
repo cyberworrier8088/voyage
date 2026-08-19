@@ -18,7 +18,7 @@
 
         <%= render Ui::FieldComponent.new(form: f, name: :character_class, as: :select,
               label: "Class",
-              choices: Onboarding::CLASSES.map { |name, blurb| [ "#{name} — #{blurb}", name ] },
+              choices: Onboarding::CLASSES.map { |name, blurb| [ "#{name}: #{blurb}", name ] },
               include_blank: "Choose your class",
               hint: "Just for fun. All four work the same.") %>
       </div>

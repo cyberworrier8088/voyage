@@ -154,7 +154,7 @@ module Notices
       Notice.deliver(
         user: user, category: :streak, path: routes.overview_path,
         text: "Aldren notes that the forges have been cold today.\n\n" \
-              "Your run is at #{user.streak_days} #{'day'.pluralize(user.streak_days)}. " \
+              "Your streak is at #{user.streak_days} #{'day'.pluralize(user.streak_days)}. " \
               "Any tracked work today keeps it going."
       )
     end
@@ -163,7 +163,7 @@ module Notices
       Notice.deliver(
         user: user, category: :streak, path: routes.overview_path,
         text: "Aldren has crossed a day off the wall.\n\n" \
-              "Your run of #{was} #{'day'.pluralize(was)} has ended. " \
+              "Your streak of #{was} #{'day'.pluralize(was)} has ended. " \
               "Nothing you earned during it was taken back, and the next one starts " \
               "the next day you put work in."
       )

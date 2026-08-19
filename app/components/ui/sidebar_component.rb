@@ -49,7 +49,7 @@ module Ui
       ])
     end
 
-    # The two numbers worth carrying on every page. Neither is a link: the run
+    # The two numbers worth carrying on every page. Neither is a link: the streak
     # has no page of its own, and coins are earned everywhere rather than in one
     # room, so a click would have to guess where to go. What they do have is a
     # sentence each, because a bare number beside a name teaches nobody what it
@@ -60,7 +60,7 @@ module Ui
 
     def streak_hint
       minutes = (settings.streak_threshold_seconds / 60.0).round
-      "#{helpers.pluralize(streak, 'day')} running. A day counts once you have " \
+      "#{helpers.pluralize(streak, 'day')} streak. A day counts once you have " \
         "tracked #{helpers.pluralize(minutes, 'minute')}, measured in your own time zone, " \
         "so today being empty is fine until it ends. #{freeze_hint}"
     end
@@ -68,10 +68,10 @@ module Ui
     # Said in what a freeze does rather than what it is called: somebody reading
     # a tooltip for the first time has no idea a freeze covers a missed day.
     def freeze_hint
-      return "You have no freezes left, so the next missed day breaks the run." if freezes.zero?
+      return "You have no freezes left, so the next missed day breaks the streak." if freezes.zero?
 
       "You have #{helpers.pluralize(freezes, 'freeze')} in hand, and each one covers " \
-        "a missed day without breaking the run."
+        "a missed day without breaking the streak."
     end
 
     # What they are for, and nothing about where: no shop exists yet, so naming

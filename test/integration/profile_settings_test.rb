@@ -34,14 +34,14 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
   test "each tally in the pill says what it is, on hover and on a tap" do
     get overview_path
 
-    assert_select ".account__streak[title*=?]", "running"
+    assert_select ".account__streak[title*=?]", "streak"
     assert_select ".account__streak[title*=?]", "freeze"
     assert_select ".account__coins[title*=?]", "spend"
     assert_select ".account__streak a", count: 0
     assert_select ".account__coins a", count: 0
 
     assert_select ".account__streak[popovertarget=?]", "account-note-streak"
-    assert_select "#account-note-streak[popover]", text: /running/
+    assert_select "#account-note-streak[popover]", text: /streak/
     assert_select ".account__coins[popovertarget=?]", "account-note-coins"
     assert_select "#account-note-coins[popover]", text: /spend/
   end
