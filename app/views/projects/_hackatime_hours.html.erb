@@ -1,24 +1,37 @@
-<%# locals: (project:, empty:, tally_class: "mb-4 text-4xl") %>
+<%# locals: (project:, empty:, tally_class: "mb-4 text-4xl", shown: 4) %>
 <%# `tally_class` is the size of the figure and the room under it. The
     submission page runs this beside the links rather than above them and wants
-    it smaller; the admin panel reads it on its own and does not. %>
+    it smaller; the admin panel reads it on its own and does not.
+
+    `shown` is how many of the linked projects stand open. Somebody who tracks
+    everything they do can have twenty of them, and twenty rows is a panel that
+    scrolls for no reason: the hours are the answer, and the list is the working
+    out. The rest fold into a <details>, so they are still in the response, still
+    findable by the browser's own search, and still reachable from the keyboard.
+    Biggest first, because the one carrying the hours is the one worth seeing. %>
 <p class="tally font-display text-brass-400 <%= tally_class %>"><%= project.counted_hours %>h</p>
 
-<% if project.hackatime_links.any? %>
-  <ul class="space-y-2">
-    <% project.hackatime_links.each do |link| %>
-      <li class="surface-sunken flex items-center justify-between gap-3 px-3 py-2">
-        <div class="min-w-0">
-          <p class="truncate text-sm text-parchment-100"><%= link.hackatime_project_name %></p>
-          <p class="text-xs text-parchment-500">
-            <%= link.never_counted? ? "never refreshed" : "as of #{time_ago_in_words(link.counted_at)} ago" %>
-          </p>
-        </div>
-        <%= render Ui::BadgeComponent.new("#{link.counted_hours}h",
-              tone: link.never_counted? ? :neutral : :verdant) %>
-      </li>
+<% links = project.hackatime_links.sort_by { |link| -link.counted_seconds.to_i } %>
+<% if links.any? %>
+  <ul class="hackatime-hours__open space-y-2">
+    <% links.first(shown).each do |link| %>
+      <%= render "projects/hackatime_link", link: link %>
     <% end %>
   </ul>
+
+  <% rest = links.drop(shown) %>
+  <% if rest.any? %>
+    <details class="mt-2">
+      <summary class="cursor-pointer caps-label text-parchment-500 hover:text-brass-400 focus-visible:text-brass-400">
+        Show <%= rest.size %> more
+      </summary>
+      <ul class="hackatime-hours__more mt-2 space-y-2">
+        <% rest.each do |link| %>
+          <%= render "projects/hackatime_link", link: link %>
+        <% end %>
+      </ul>
+    </details>
+  <% end %>
 <% else %>
   <p class="text-sm text-parchment-500"><%= empty %></p>
 <% end %>
