@@ -55,8 +55,12 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[href=?]", review_root_path
     assert_select "a[href=?]", admin_users_path, count: 0
-    # And none of the programme's figures, which are not theirs to read.
+    # And none of the programme's figures, which are not theirs to read, nor a
+    # line telling them what they are missing.
     assert_select "body", text: /Hackatime linked/, count: 0
+    assert_select "body", text: /admin's/, count: 0
+    # One door, and it is the queue.
+    assert_select "main .card[href]", count: 1
 
     get admin_users_path
     assert_response :not_found
