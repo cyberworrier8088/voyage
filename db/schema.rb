@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_19_022911) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -146,6 +146,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
     t.datetime "deleted_at"
     t.string "demo_url"
     t.text "description", null: false
+    t.datetime "flagged_at"
     t.string "repo_url"
     t.datetime "shipped_at"
     t.integer "status", default: 0, null: false
@@ -153,6 +154,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["deleted_at", "status"], name: "index_projects_on_deleted_at_and_status"
+    t.index ["status", "flagged_at"], name: "index_projects_on_status_and_flagged_at"
     t.index ["status", "shipped_at"], name: "index_projects_on_status_and_shipped_at"
     t.index ["user_id", "created_at"], name: "index_projects_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_projects_on_user_id"

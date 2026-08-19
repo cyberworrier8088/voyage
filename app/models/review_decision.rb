@@ -33,6 +33,7 @@ class ReviewDecision
   }, if: :approving?
 
   validate :project_must_be_open
+  validate :flagged_is_an_admins_to_decide
   validate :reviewer_must_be_a_reviewer
   validate :reviewer_must_not_own_it
 
@@ -62,6 +63,15 @@ class ReviewDecision
     return if project&.decidable?
 
     errors.add(:base, "Only a submission waiting for review can be decided.")
+  end
+
+  # A flag is a request for a second pair of eyes, and it is not answered by
+  # the next reviewer down the list pressing approve anyway.
+  def flagged_is_an_admins_to_decide
+    return unless project&.flagged?
+    return if reviewer&.admin?
+
+    errors.add(:base, "This submission has been flagged for an admin, so only an admin can decide it.")
   end
 
   def reviewer_must_be_a_reviewer

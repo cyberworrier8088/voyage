@@ -26,7 +26,8 @@ class ProjectEvent < ApplicationRecord
     deleted: 7,      # taken down by an admin, with the reason as the body
     restored: 8,     # put back
     devlogged: 9,    # a devlog was validated, with its opening as the body
-    flagged: 10      # escalated to an admin, with the concern as the body
+    flagged: 10,     # escalated to an admin, with the concern as the body
+    unflagged: 11    # put back in the standard queue by an admin
   }, validate: true
 
   # `public` is a Ruby keyword and `public?` would collide with Object#public,

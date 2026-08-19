@@ -16,6 +16,9 @@
   <div class="space-y-4">
     <div class="flex flex-wrap items-center gap-2">
       <%= status_badge(@project) %>
+      <% if @project.flagged? %>
+        <%= render Ui::BadgeComponent.new("Flagged for an admin", tone: :ember) %>
+      <% end %>
       <span class="text-xs text-parchment-500">
         <% if @project.shipped_at %>
           shipped <%= time_ago_in_words(@project.shipped_at) %> ago
@@ -35,20 +38,22 @@
       </div>
 
       <% panel.with_footer do %>
-        <% unless @project.decidable? %>
+        <% unless @project.decidable_by?(current_user) %>
           <%# A verdict that arrived after someone else's did. The dropdown has
               no decision pane to put this in, so it stands above the form. %>
           <%= render Ui::ErrorsComponent.new(@decision, base_only: true, class: "mb-4") %>
 
           <p class="mb-4 text-xs text-parchment-500">
-            <% if @project.approved? %>
+            <% if @project.flagged? %>
+              Flagged for an admin, so it is out of the queue and an admin decides it.
+            <% elsif @project.approved? %>
               Approved, and that is the end of the line.
             <% elsif @project.rejected? %>
               Sent back. It returns to the queue as soon as the participant ships again.
             <% else %>
               Not shipped yet, so there is nothing to decide.
             <% end %>
-            You can still comment on it or flag it.
+            You can still comment on it.
           </p>
         <% end %>
 

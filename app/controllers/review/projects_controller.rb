@@ -10,6 +10,10 @@ module Review
     # others are the record.
     def index
       @queue = scope.awaiting_review
+      # Out of the standard queue and into this one. Every reviewer sees it, so
+      # nobody wonders where a submission they flagged went, but only an admin
+      # can decide anything in it.
+      @flagged = scope.submitted.flagged
       @returned = scope.rejected.order(updated_at: :desc)
       @approved = scope.approved.order(updated_at: :desc).limit(50)
     end

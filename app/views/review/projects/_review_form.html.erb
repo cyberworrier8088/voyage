@@ -6,10 +6,12 @@
     one path and differ only in the verdict they carry and the button that
     sends them. Two panes would be the same three fields twice, and with them
     the same element ids twice. %>
-<% panes = %w[comment decision flag]
+<% decidable = project.decidable_by?(current_user)
    kinds = [ [ "Comment", "comment" ] ]
-   kinds += [ [ "Rejection", "reject" ], [ "Approval", "approve" ] ] if project.decidable?
-   kinds << [ "Flag for admin", "flag" ]
+   kinds += [ [ "Rejection", "reject" ], [ "Approval", "approve" ] ] if decidable
+   kinds << [ "Flag for admin", "flag" ] unless project.flagged?
+   kinds << [ "Return to the queue", "unflag" ] if project.flagged? && admin?
+   panes = %w[comment decision flag unflag]
    active_pane = %w[approve reject].include?(active_kind) ? "decision" : active_kind %>
 
 <div class="space-y-4" data-controller="review-form">
@@ -22,7 +24,9 @@
   </div>
 
   <% panes.each do |pane| %>
-    <% next if pane == "decision" && !project.decidable? %>
+    <% next if pane == "decision" && !decidable %>
+    <% next if pane == "flag" && project.flagged? %>
+    <% next if pane == "unflag" && !(project.flagged? && admin?) %>
 
     <div data-review-form-target="pane" data-kind="<%= pane %>" <%= "hidden" unless pane == active_pane %>>
       <% case pane %>
@@ -33,6 +37,8 @@
               verdict: active_kind %>
       <% when "flag" %>
         <%= render "review/projects/flag_form", project: project %>
+      <% when "unflag" %>
+        <%= render "review/projects/unflag_form", project: project %>
       <% end %>
     </div>
   <% end %>

@@ -4,12 +4,22 @@
       eyebrow: "Review", title: "The queue",
       description: "Longest wait first. Open one, read the trail, then decide.") %>
 
-<div class="grid gap-4 sm:grid-cols-3">
+<div class="grid gap-4 sm:grid-cols-4">
   <%= render Ui::StatComponent.new(label: "Waiting", value: @queue.size) %>
+  <%= render Ui::StatComponent.new(label: "Flagged", value: @flagged.size,
+        hint: "for an admin") %>
   <%= render Ui::StatComponent.new(label: "Sent back", value: @returned.size,
         hint: "with the participant") %>
   <%= render Ui::StatComponent.new(label: "Approved", value: @approved.size) %>
 </div>
+
+<% if @flagged.any? %>
+  <%= render Ui::PanelComponent.new(title: "Flagged for an admin", class: "mt-6",
+        subtitle: admin? ? "Yours to decide. Nobody else can." :
+                           "Out of the queue below. Only an admin can decide these.") do %>
+    <%= render "review/projects/table", projects: @flagged, waiting: false %>
+  <% end %>
+<% end %>
 
 <%= render Ui::PanelComponent.new(title: "Waiting for a reviewer", class: "mt-6",
       subtitle: "Ordered by how long they have been waiting.",

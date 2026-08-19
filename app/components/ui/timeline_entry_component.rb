@@ -19,6 +19,7 @@ module Ui
       "approved" => { glyph: "✔", tone: :verdant, verb: "approved this" },
       "justified" => { glyph: "⚖", tone: :arcane, verb: "recorded the case for the decision" },
       "flagged" => { glyph: "⚠", tone: :ember, verb: "flagged this for an admin" },
+      "unflagged" => { glyph: "↩", tone: :neutral, verb: "put this back in the queue" },
       "edited" => { glyph: "±", tone: :neutral, verb: "changed" },
       "deleted" => { glyph: "⊘", tone: :ember, verb: "took this down" },
       "restored" => { glyph: "↺", tone: :verdant, verb: "put this back" }

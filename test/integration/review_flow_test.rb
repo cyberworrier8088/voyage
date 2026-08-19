@@ -14,7 +14,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
       [ :get, review_projects_path ],
       [ :get, review_project_path(project) ],
       [ :post, review_project_comments_path(project), { project_event: { body: "Let me in" } } ],
-      [ :post, review_project_flags_path(project), { project_event: { body: "Let me in" } } ],
+      [ :post, review_project_flag_path(project), { project_event: { body: "Let me in" } } ],
       [ :post, review_project_decision_path(project),
         { review_decision: { verdict: "approve", message: "Mine now", justification: "Because" } } ]
     ]
@@ -172,7 +172,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     project = create_shipped_project
     sign_in_as create_reviewer
 
-    post review_project_flags_path(project), params: {
+    post review_project_flag_path(project), params: {
       project_event: { body: "The commit history looks generated." }
     }
 
@@ -180,15 +180,81 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     event = project.events.reload.last
     assert event.flagged?
     assert event.internal?
-    # Flagging is not a verdict: it stays in the queue.
+    # Flagging is not a verdict: the status does not move.
     assert project.reload.submitted?
+    assert project.flagged?
+  end
+
+  test "a flagged submission leaves the standard queue for the admins' list" do
+    flagged = create_shipped_project(title: "Under suspicion")
+    waiting = create_shipped_project(title: "Ordinary")
+    flagged.flag!(actor: create_reviewer, body: "Padded commits.")
+
+    sign_in_as create_reviewer
+    get review_root_path
+
+    assert_equal [ waiting ], Project.awaiting_review.to_a
+    assert_select "section", text: /Flagged for an admin.*Under suspicion/m
+  end
+
+  test "only an admin can decide a flagged submission" do
+    project = create_shipped_project
+    reviewer = create_reviewer
+    project.flag!(actor: reviewer, body: "Needs a second look.")
+
+    sign_in_as reviewer
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "approve", message: "Fine by me.", justification: "Looks ok." }
+    }
+
+    assert_response :unprocessable_content
+    assert_match "only an admin can decide it", response.body
+    assert project.reload.submitted?
+  end
+
+  test "an admin decides a flagged submission and the flag comes with it" do
+    project = create_shipped_project
+    project.flag!(actor: create_reviewer, body: "Needs a second look.")
+
+    sign_in_as create_user(admin: true)
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "approve", message: "Checked.", justification: "Commits check out." }
+    }
+
+    assert project.reload.approved?
+  end
+
+  test "an admin can put a flagged submission back in the queue" do
+    project = create_shipped_project
+    project.flag!(actor: create_reviewer, body: "Needs a second look.")
+
+    sign_in_as create_user(admin: true)
+    delete review_project_flag_path(project), params: {
+      project_event: { body: "Checked the commits myself." }
+    }
+
+    assert_not project.reload.flagged?
+    assert project.events.reload.last.unflagged?
+    assert_includes Project.awaiting_review, project
+  end
+
+  test "a reviewer cannot unflag what they flagged" do
+    project = create_shipped_project
+    reviewer = create_reviewer
+    project.flag!(actor: reviewer, body: "Needs a second look.")
+
+    sign_in_as reviewer
+    delete review_project_flag_path(project)
+
+    assert_response :not_found
+    assert project.reload.flagged?
   end
 
   test "a flag needs a reason" do
     project = create_shipped_project
     sign_in_as create_reviewer
 
-    post review_project_flags_path(project), params: { project_event: { body: "" } }
+    post review_project_flag_path(project), params: { project_event: { body: "" } }
 
     assert_equal 1, project.events.reload.count
   end

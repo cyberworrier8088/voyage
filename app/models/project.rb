@@ -32,7 +32,12 @@ class Project < ApplicationRecord
   scope :deleted, -> { including_deleted.where.not(deleted_at: nil) }
 
   # `shipped_at` and not `created_at`, so a reship goes to the back of the line.
-  scope :awaiting_review, -> { submitted.order(:shipped_at) }
+  # Flagged submissions are out of it: they are an admin's to deal with, and
+  # leaving them in the standard queue means two reviewers reading the same
+  # thing and neither of them able to finish it.
+  scope :awaiting_review, -> { submitted.unflagged.order(:shipped_at) }
+  scope :flagged, -> { where.not(flagged_at: nil).order(:flagged_at) }
+  scope :unflagged, -> { where(flagged_at: nil) }
   scope :reviewed, -> { where(status: [ :approved, :rejected ]) }
 
   # `status` and `shipped_at` are absent on purpose: they move through the
@@ -104,6 +109,50 @@ class Project < ApplicationRecord
   # The reason is not optional: work never goes back unexplained.
   def reject!(reviewer:, reason:)
     decide!(:rejected, reviewer: reviewer, body: reason)
+  end
+
+  # --- Escalating it -----------------------------------------------------
+
+  def flagged? = flagged_at.present?
+
+  # Only an admin decides a flagged submission. Everything else a reviewer can
+  # do to it — commenting, reading — is unchanged.
+  def decidable_by?(user) = decidable? && (!flagged? || !!user&.admin?)
+
+  # Not a verdict: the status does not move and the participant is told
+  # nothing. It changes which queue the submission sits in and who may finish
+  # it, and the reason is internal because the audience is the admin.
+  def flag!(actor:, body:)
+    # Built off ProjectEvent and not `events.new`: a new record on a loaded
+    # association is autosaved by the `update!` below, and the event is
+    # readonly the moment it is persisted.
+    event = ProjectEvent.new(project: self, actor: actor, kind: :flagged,
+                             visibility: :internal, body: body)
+    return false unless event.valid?
+
+    transaction do
+      # Reviewing carries on after a round closes, so the lock does not apply.
+      self.bypass_submission_lock = true
+      update!(flagged_at: Time.current)
+      event.save!
+    end
+
+    true
+  end
+
+  # Back into the standard queue, with the admin's word on why in the record.
+  def unflag!(actor:, body:)
+    event = ProjectEvent.new(project: self, actor: actor, kind: :unflagged,
+                             visibility: :internal, body: body)
+    return false unless event.valid?
+
+    transaction do
+      self.bypass_submission_lock = true
+      update!(flagged_at: nil)
+      event.save!
+    end
+
+    true
   end
 
   def comment!(actor:, body:, internal:)
