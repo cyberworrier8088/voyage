@@ -1,8 +1,16 @@
 # frozen_string_literal: true
 
 module Admin
+  # The one page in this namespace a reviewer can open: it is the way into the
+  # review queue, so it cannot be admin-only. Everything on it that is an
+  # admin's is drawn only for an admin.
   class DashboardController < BaseController
+    skip_before_action :require_admin!
+    before_action :require_reviewer!
+
     def show
+      return unless admin?
+
       @user_count = User.count
       @admin_count = User.admins.count
       @project_count = Project.count

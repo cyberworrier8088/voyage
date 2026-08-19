@@ -382,7 +382,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get projects_path
 
     assert_select ".sidebar nav[aria-label=?]", "Main" do
-      assert_select "a .sidebar__name", text: "Submissions"
+      assert_select "a .sidebar__name", text: "Projects"
       assert_select "a .sidebar__name", text: "Inventory"
     end
     # The way back to the home page at the head of the sidebar, and signing out
@@ -444,7 +444,9 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
     assert_select ".sidebar nav[aria-label=?]", "Staff" do
       assert_select "a[href=?]", admin_root_path
-      assert_select "a[href=?]", review_root_path
+      # Review is a door on the overview, not a second key: the sidebar is the
+      # same list of places whichever half of the app you are in.
+      assert_select "a[href=?]", review_root_path, count: 0
     end
   end
 

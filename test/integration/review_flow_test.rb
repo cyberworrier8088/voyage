@@ -46,13 +46,20 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
 
   # A reviewer is not an admin. This is the whole reason the panel is its own
   # namespace, so it is worth a test of its own rather than trusting the layout.
-  test "a reviewer still cannot reach the admin panel" do
+  test "a reviewer gets the overview as a way in, and nothing else in the panel" do
     sign_in_as create_reviewer
 
+    # The overview is how they reach the queue, so it opens — with the review
+    # door on it and none of the admin ones.
     get admin_root_path
-    assert_response :not_found
+    assert_response :success
+    assert_select "a[href=?]", review_root_path
+    assert_select "a[href=?]", admin_users_path, count: 0
 
     get admin_users_path
+    assert_response :not_found
+
+    get admin_error_reports_path
     assert_response :not_found
   end
 

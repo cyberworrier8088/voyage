@@ -623,14 +623,18 @@ gone entirely.
   everything the element paints. So a caption wider than its key is not a
   caption hanging over the edge, it is one with its end cut off, and nothing in
   the DOM says so. A system test measures every caption against its key.
-- **Role-locked destinations sit below a rule of their own.** The review queue
-  and the admin area are rooms you are in because of what your account is, not
-  rooms everybody shares, and `Key#gated` is what marks them. The rule says so
-  to whoever can see it; a second `<nav>` landmark named *Staff* is what says it
-  to whoever cannot, which is why the tests assert the two named landmarks and
-  not the presence of a decorative div. Inside the admin area the sidebar swaps its
-  destinations for that area's own and draws no rule, because in there is
-  nothing on the far side of one.
+- **The one role-locked destination sits below a rule of its own.** Admin is a
+  room you are in because of what your account is, not one everybody shares, and
+  `Key#gated` is what marks it. The rule says so to whoever can see it; a second
+  `<nav>` landmark named *Staff* is what says it to whoever cannot, which is why
+  the tests assert the two named landmarks and not the presence of a decorative
+  div. Anyone who can review sees the key, because `/admin` is how they reach
+  the queue.
+- **The sidebar is the same list of places on every page, admin included.** The
+  admin layout renders `sidebar_links`, not a set of its own. Users, projects,
+  review and errors are doors on `/admin` (`admin_doors`, filtered by role),
+  drawn in the page rather than in the column, so nothing under the reader
+  moves when they cross into the staff half of the app.
 - **Signed out, and mid-onboarding, there is no sidebar at all.** Onboarding opts
   out through `sidebar_links?`: its links all point at rooms you cannot use until
   it is finished. Settings and the way out are not part of the flow and are not

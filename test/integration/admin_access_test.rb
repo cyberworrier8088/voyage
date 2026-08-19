@@ -244,4 +244,29 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input[value=?]", "wayward-compass"
   end
+
+  # --- The way in ------------------------------------------------------------
+
+  test "the overview carries a door to every staff page an admin can open" do
+    sign_in_as create_user(admin: true)
+
+    get admin_root_path
+
+    assert_response :success
+    [ admin_users_path, admin_projects_path, admin_error_reports_path, review_root_path ].each do |path|
+      assert_select "a[href=?]", path
+    end
+  end
+
+  test "the sidebar is the same column inside the admin area as outside it" do
+    sign_in_as create_user(admin: true)
+
+    get overview_path
+    outside = css_select(".sidebar nav a").map { |a| a["href"] }
+
+    get admin_root_path
+    inside = css_select(".sidebar nav a").map { |a| a["href"] }
+
+    assert_equal outside, inside
+  end
 end

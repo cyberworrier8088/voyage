@@ -33,7 +33,7 @@ module ApplicationHelper
     return [] unless signed_in?
 
     links = [
-      Link.new(label: "Submissions", glyph: "✉", art: ART[:submissions], href: projects_path,
+      Link.new(label: "Projects", glyph: "✉", art: ART[:submissions], href: projects_path,
               active: controller_name == "projects" && !admin_area?),
       Link.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
               active: controller_name == "inventory", lock: lock_for(:inventory)),
@@ -42,26 +42,29 @@ module ApplicationHelper
       Link.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
               active: controller_name == "leaderboard", lock: lock_for(:leaderboard))
     ]
-    # `gated:` draws the rule: rooms you are only in because of your role.
-    links << Link.new(label: "Review", glyph: "⚖", href: review_root_path,
-                    active: review_area?, gated: true) if can_review?
-    links << Link.new(label: "Admin", glyph: "♜", href: admin_root_path, gated: true) if admin?
+    # `gated:` draws the rule: the one room you are only in because of your
+    # role. Everything staff-only is behind it rather than beside it, so the
+    # sidebar is the same list of places on every page.
+    links << Link.new(label: "Admin", glyph: "♜", href: admin_root_path,
+                    active: admin_area? || review_area?, gated: true) if can_review?
     links
   end
 
-  # Nothing is `gated:` here: with every link gated there is nothing on the
-  # other side of the rule to separate them from.
-  def admin_sidebar_links
-    [
-      Link.new(label: "Overview", glyph: "♜", href: admin_root_path,
-              active: controller_name == "dashboard"),
-      Link.new(label: "Users", glyph: "☗", href: admin_users_path,
-              active: controller_name == "users"),
-      Link.new(label: "Submissions", glyph: "✉", art: ART[:submissions], href: admin_projects_path,
-              active: controller_name == "projects" && admin_area?),
-      Link.new(label: "Review", glyph: "⚖", href: review_root_path, active: review_area?),
-      Link.new(label: "Errors", glyph: "⚠", href: admin_error_reports_path,
-              active: controller_name == "error_reports")
+  # The doors on /admin, filtered to the ones this role can open. The overview
+  # itself is not among them: it is the page they are on.
+  def admin_doors
+    doors = []
+    doors << { label: "Review", glyph: "⚖", href: review_root_path,
+               description: "The queue, and the verdicts." } if can_review?
+    return doors unless admin?
+
+    doors + [
+      { label: "Users", glyph: "☗", href: admin_users_path,
+        description: "Everyone signed up, and what they are allowed to do." },
+      { label: "Projects", glyph: "✉", href: admin_projects_path,
+        description: "Every submission, editable." },
+      { label: "Errors", glyph: "⚠", href: admin_error_reports_path,
+        description: "Jobs and integrations that failed." }
     ]
   end
 
