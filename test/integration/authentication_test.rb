@@ -40,11 +40,19 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Deliberately not asserted: that the *configured* list still carries every
-  # claim the app reads. A deployment can drop `email` or `verification_status`
-  # from HACKCLUB_SCOPES, and the columns behind them go null rather than
-  # anything breaking, which is the documented behaviour for a claim that does
-  # not arrive. A test here would be asserting on somebody's `.env`.
+  # HACKCLUB_SCOPES adds to the default and cannot subtract from it, so this
+  # holds whatever is in somebody's `.env`. It is asserted because losing
+  # `email` this way is silent: sign-in still succeeds, and the account it
+  # writes has a null email, so it is not an admin however
+  # BOOTSTRAP_ADMIN_EMAILS is set, has no Email in the Airtable export, and
+  # cannot be looked up in Slack.
+  test "the configured scopes always carry the default ones" do
+    assert_equal [], HACK_CLUB_OIDC_DEFAULT_SCOPES.map(&:to_sym) - HACK_CLUB_OIDC_SCOPES
+  end
+
+  test "a scope is asked for once however often it is listed" do
+    assert_equal HACK_CLUB_OIDC_SCOPES.uniq, HACK_CLUB_OIDC_SCOPES
+  end
 
   # The consequence of the above, written down where it will be noticed. The
   # provider binds the `name` claim to the `profile` scope
@@ -598,7 +606,11 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     OmniAuth.config.mock_auth[:hackatime] = hackatime_auth_hash(uid: "77", token: "ht_live")
     get "/auth/hackatime/callback"
 
-    assert_redirected_to projects_path
+    # The tab this lands in is not the one they were working in, so it says so
+    # and stops rather than loading a second copy of the app.
+    assert_response :success
+    assert_select "h3", text: "Hackatime connected"
+    assert_select ".sidebar a", count: 0
     user.reload
 
     assert_equal "77", user.hackatime_user_id

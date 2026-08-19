@@ -4,7 +4,7 @@
     <div class="min-w-0">
       <%= form.label name, label_text, class: "block cursor-pointer text-sm font-medium text-parchment-100" %>
       <% if hint.present? %>
-        <p class="mt-0.5 text-xs text-parchment-500"><%= hint %></p>
+        <p id="<%= hint_id %>" class="mt-0.5 text-xs text-parchment-500"><%= hint %></p>
       <% end %>
     </div>
   </div>
@@ -19,7 +19,7 @@
     <% end %>
     <%= input %>
     <% if hint.present? %>
-      <p class="mt-1.5 text-xs text-parchment-500"><%= hint %></p>
+      <p id="<%= hint_id %>" class="mt-1.5 text-xs text-parchment-500"><%= hint %></p>
     <% end %>
   </div>
 <% end %>

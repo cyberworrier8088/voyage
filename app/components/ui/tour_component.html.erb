@@ -1,11 +1,17 @@
 <div class="tour" data-controller="tour" hidden
      data-tour-steps-value="<%= payload %>"
-     data-tour-seen-url-value="<%= helpers.tour_path %>">
+     data-tour-seen-url-value="<%= helpers.tour_path %>"
+     data-tour-board-url-value="<%= helpers.quest_board_path %>">
   <div class="tour__shade"></div>
   <div class="tour__ring" data-tour-target="ring" aria-hidden="true"></div>
 
-  <div class="card tour__card" data-tour-target="card"
-       role="dialog" aria-modal="true" aria-labelledby="tour-title">
+  <%# Not `aria-modal`. The walk holds on steps whose way forward is pressing
+      something on the page behind it, so telling a screen reader that nothing
+      outside this card exists would hide the very control the step is asking
+      for. It is a dialog that points at the page, not one that covers it.
+      `tabindex="-1"` so each step can hand it the keyboard and be read out. %>
+  <div class="card tour__card" data-tour-target="card" tabindex="-1"
+       role="dialog" aria-labelledby="tour-title">
     <p class="caps-label text-parchment-500" data-tour-target="count"></p>
     <p class="mt-1 font-display text-lg text-brass-400"
        id="tour-title" data-tour-target="title"></p>

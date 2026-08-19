@@ -10,9 +10,15 @@ class HackatimeConnectionsController < ApplicationController
   # connecting would silently do nothing.
   def onboarding_exempt? = true
 
+  # The handshake is opened in a second tab, so this action is answering in a
+  # tab the participant did not choose to be in, next to the one holding their
+  # half-written submission. Rendering the app here would leave them with two
+  # copies of it and no clue which to go back to, so the tab says it is done
+  # and stops. The tab they came from swaps the picker in by itself: that is
+  # what hackatime_watch_controller.js polls #status for.
   def create
     auth = request.env["omniauth.auth"]
-    return redirect_to(projects_path, alert: "Could not connect Hackatime.") if auth.blank?
+    return render(:create, status: :bad_request) if auth.blank?
 
     credentials = auth[:credentials] || {}
     info = auth[:info] || {}
@@ -25,10 +31,11 @@ class HackatimeConnectionsController < ApplicationController
       hackatime_username: info[:github_username].presence
     )
 
-    redirect_to came_from, notice: "Hackatime connected."
+    @connected = true
+    render :create
   rescue ActiveRecord::RecordInvalid => e
     Rails.logger.error("Hackatime connect failed: #{e.message}")
-    redirect_to came_from, alert: "Could not connect Hackatime."
+    render :create, status: :unprocessable_entity
   end
 
   # Polled by the form that opened the handshake in another tab. One boolean,
@@ -51,11 +58,7 @@ class HackatimeConnectionsController < ApplicationController
 
   private
 
-  # A single leading slash and nothing else: an origin is a string from the
-  # wire, and one starting `//host` is an open redirect wearing a relative path.
-  def came_from
-    origin = request.env["omniauth.origin"].to_s
-
-    origin.match?(%r{\A/(?!/)}) ? origin : projects_path
-  end
+  # Nothing to steer to from a tab that is about to be closed.
+  def sidebar_links? = false
+  def footer? = false
 end

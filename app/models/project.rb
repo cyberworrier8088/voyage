@@ -160,6 +160,18 @@ class Project < ApplicationRecord
   # is attached in memory with no blob row, and asking for a URL raises.
   def screenshot_viewable? = screenshot.attachment&.persisted? || false
 
+  # `[width, height]` for a screenshot Active Storage has already looked at, so
+  # a page can reserve the space before the image arrives instead of jumping
+  # when it does. Nil until the analyse job has run, and nil for a blob it
+  # could not read, which is why both numbers are checked rather than assumed
+  # to arrive together.
+  def screenshot_box
+    return nil unless screenshot_viewable?
+
+    box = screenshot.blob.metadata.values_at("width", "height")
+    box.all? { |side| side.to_i.positive? } ? box : nil
+  end
+
   # Single-use: cleared after the save, so no long-lived object carries the
   # bypass into a later write.
   attr_accessor :bypass_submission_lock

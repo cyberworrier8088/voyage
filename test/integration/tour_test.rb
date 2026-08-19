@@ -39,6 +39,18 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_select ".quests__task--done .quests__name", text: "Complete the tutorial"
   end
 
+  # What the walk asks for instead of reloading the page under itself, so the
+  # frame it answers into has to be in the reply as well as the board.
+  test "the board answers on its own, in the frame the home screen holds it in" do
+    post tour_path
+    get quest_board_path
+
+    assert_response :success
+    assert_select "turbo-frame##{QuestBoardComponent::FRAME_ID} .quests__task--done .quests__name",
+                  text: "Complete the tutorial"
+    assert_select "body", count: 0
+  end
+
   # Settings offers the walk again. Only this leg replays, and it does not
   # clear the column: putting "make your first project" back on the board of
   # somebody with four projects would be a lie.

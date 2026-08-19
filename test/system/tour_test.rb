@@ -86,5 +86,9 @@ class TourTest < ApplicationSystemTestCase
 
     assert_no_selector ".tour"
     assert_not_nil @maker.reload.tour_seen_at
+
+    # The walk is what paid for the tutorial quest, so the card behind it ticks
+    # without waiting for the next page load.
+    assert_selector ".quests__task--done", text: "Complete the tutorial"
   end
 end
