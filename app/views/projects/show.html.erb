@@ -46,9 +46,11 @@
     to read first, and the submission panel underneath runs the whole width
     rather than leaving a rail of empty ground beside it. %>
 <div class="space-y-6">
-  <%# The verdict card carries the next act inside it. Without a verdict there
-      is nothing for it to sit under, so the act draws its own panel. %>
-  <% if @outcome %>
+  <%# The verdict card carries the next act inside it. It is worth drawing for
+      an arrival, and afterwards only if the reviewer left words of their own.
+      With neither there is nothing for the act to sit under, so it draws its
+      own panel and keeps the heading that names it. %>
+  <% if @outcome && (@celebrate || @outcome.verdict_words.present?) %>
     <%= render OutcomeComponent.new(project: @project, celebrate: @celebrate,
           locked: submissions_locked?) %>
   <% else %>

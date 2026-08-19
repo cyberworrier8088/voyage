@@ -35,11 +35,39 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
 
     get project_path(project)
 
-    assert_select ".outcome", message: "the verdict stays"
-    assert_select "body", text: /Shipped\./
-    assert_select ".outcome .tally", count: 0, message: "the coins do not"
+    assert_select ".outcome .tally", count: 0, message: "the coins are spent news"
     assert_select ".outcome__skip", count: 0, message: "and there is nothing left to skip"
-    assert_select "a[href=?]", new_project_path, message: "the next act stays with it"
+    assert_select "a[href=?]", new_project_path, message: "the next act stays"
+  end
+
+  # The strip at the top of the page already carries the status and what to do
+  # about it, so the card does not say it a second time on the way past.
+  test "the verdict headline is on the arrival and not after it" do
+    project = create_shipped_project
+    project.reject!(reviewer: create_reviewer, reason: "The demo link opens a 404.")
+    sign_in_as(project.user)
+
+    get project_path(project)
+
+    assert_select ".outcome h2", text: "Rejected."
+
+    get project_path(project)
+
+    assert_select ".outcome h2", count: 0, message: "the headline goes"
+    assert_select "body", text: /The demo link opens a 404\./,
+                  message: "the reviewer's own words stay"
+  end
+
+  # Nothing left to say means no card: the act keeps the heading that names it.
+  test "a waiting submission falls back to the plain next act" do
+    project = create_shipped_project
+    sign_in_as(project.user)
+    get project_path(project)
+
+    get project_path(project)
+
+    assert_select ".outcome", count: 0
+    assert_select "body", text: /What to do next/
   end
 
   # A second piece of news on the same submission is news again.
