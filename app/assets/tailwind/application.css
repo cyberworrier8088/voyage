@@ -1039,6 +1039,27 @@
     color: var(--color-parchment-100);
   }
 
+  /* Sign out, as the last part of the pill. Divided off the tallies the same
+     way they are divided off the name, and small enough that it reads as an
+     exit rather than an action the page wants. */
+  .account__out-form {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .account__out {
+    padding-left: 0.6rem;
+    border-left: 1px solid color-mix(in srgb, var(--color-brass-600) 40%, transparent);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: var(--color-parchment-500);
+    cursor: pointer;
+  }
+
+  .account__out:hover {
+    color: var(--color-brass-400);
+  }
+
   /* --- Devlogs ---------------------------------------------------------
      Markdown written by a participant and read by a reviewer, so the styling
      is deliberately small: enough that a heading and a list read as one, not

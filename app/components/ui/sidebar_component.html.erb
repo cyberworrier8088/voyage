@@ -129,7 +129,7 @@
   <% if current_user %>
     <div class="account">
       <%# The pill is a box with three parts, and only the first is a link: the
-          run and the coins have no page to lead to, and a click that lands
+          streak and the coins have no page to lead to, and a click that lands
           somewhere unrelated because the whole pill was one target is worse
           than no click at all. %>
       <div class="account__pill card">
@@ -147,10 +147,12 @@
 
         <%= streak_tally %>
         <%= coin_tally %>
-      </div>
 
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: helpers.sign_out_path,
-            method: :delete, label: "Sign out") %>
+        <%# Small text in the pill rather than a button beside it: signing out
+            is rare, and it was the loudest control on every page. %>
+        <%= helpers.button_to "Sign out", helpers.sign_out_path, method: :delete,
+              class: "account__out", form_class: "account__out-form" %>
+      </div>
     </div>
   <% end %>
 </div>
