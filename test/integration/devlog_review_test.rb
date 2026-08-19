@@ -19,6 +19,20 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     }
   end
 
+  test "a devlog says how much tracked time it covers" do
+    project = create_shipped_project
+    first = create_devlog(project)
+    second = create_devlog(project)
+
+    assert_equal first.seconds_at, first.covered_seconds
+    assert_equal second.seconds_at - first.seconds_at, second.covered_seconds
+
+    sign_in_as create_reviewer
+    get review_project_path(project)
+
+    assert_select "p", text: /Covers #{second.covered_hours}h of tracked time/
+  end
+
   test "the panel counts what is waiting and offers both answers" do
     get review_project_path(@project)
 

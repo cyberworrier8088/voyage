@@ -263,6 +263,17 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_equal 111_900, last_review.approved_seconds
   end
 
+  # 1.94h tracked shows as 1.9h, and typing 1.9 back is not an adjustment.
+  test "the pre-filled hours need no justification when they round down" do
+    @project.hackatime_links.first.update!(counted_seconds: 6_979, ai_seconds: 0)
+
+    approve(approved_hours: "1.9")
+
+    assert_redirected_to review_project_path(@project)
+    assert_equal 6_979, last_review.approved_seconds
+    assert_not last_review.adjusted?
+  end
+
   test "hours past the window are refused in the flash" do
     approve(approved_hours: "40", hours_justification: "Generous.")
 

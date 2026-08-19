@@ -126,9 +126,6 @@
       <p class="flex flex-wrap items-center gap-2">
         <%= status_badge(project) %>
         <%= fraud_review_badge(project) %>
-        <% if project.integrity_trust_score %>
-          <span class="text-xs text-parchment-500">trust <%= project.integrity_trust_score %>/10</span>
-        <% end %>
       </p>
 
       <%# Four lines of it, and the whole thing for a reviewer who asks. %>
@@ -198,9 +195,8 @@
     </div>
   </div>
 
-  <%# Every submission this person has made, not just this one: what they have
-      handed in, what review has been through, and what they were paid hours
-      for. %>
+  <%# Every ship on this submission added up: what stands on it now, what
+      review has been through, and what it has been given. %>
   <div class="space-y-2 p-4 text-sm" role="tabpanel" data-ship="overall"
        data-tabs-target="panel" hidden>
     <p class="caps-label text-parchment-500">Across every ship</p>
@@ -208,15 +204,15 @@
     <dl class="space-y-1">
       <div class="flex items-baseline justify-between gap-4">
         <dt class="text-xs text-parchment-500">Tracked</dt>
-        <dd class="tally text-parchment-100"><%= project.user.counted_hours %>h</dd>
+        <dd class="tally text-parchment-100"><%= project.tracked_hours %>h</dd>
       </div>
       <div class="flex items-baseline justify-between gap-4">
         <dt class="text-xs text-parchment-500">Reviewed</dt>
-        <dd class="tally text-parchment-100"><%= project.user.reviewed_hours %>h</dd>
+        <dd class="tally text-parchment-100"><%= project.reviewed_window_hours %>h</dd>
       </div>
       <div class="flex items-baseline justify-between gap-4">
         <dt class="text-xs text-parchment-500">Approved</dt>
-        <dd class="tally text-brass-400"><%= project.user.approved_hours %>h</dd>
+        <dd class="tally text-brass-400"><%= project.approved_hours %>h</dd>
       </div>
     </dl>
   </div>

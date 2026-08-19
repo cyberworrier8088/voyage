@@ -3,6 +3,12 @@
   The written half of a devlog, the same on the participant's page and in the
   review panel. Markdown, filtered as it is parsed; see MarkdownText.
 %>
+<%# The stretch of tracked time it is written about, which is what a reviewer
+    is weighing the words against. %>
+<p class="mt-2 text-xs text-parchment-500">
+  Covers <%= devlog.covered_hours %>h of tracked time
+</p>
+
 <div class="devlog-body mt-2"><%= MarkdownText.render(devlog.body) %></div>
 
 <% if devlog.media_viewable? %>

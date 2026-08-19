@@ -75,6 +75,8 @@ class Devlog < ApplicationRecord
                       .find { |entry| entry.details&.dig("devlog_id") == id }
   end
 
+  def covered_hours = (covered_seconds / 3600.0).round(1)
+
   def self.seconds_since_last(user)
     user.counted_seconds - (where(user: user).maximum(:seconds_at) || 0)
   end
@@ -207,8 +209,13 @@ class Devlog < ApplicationRecord
 
   # At write time, so a devlog written today cannot be cheapened by hours
   # logged tomorrow.
+  # Both stamped at the moment it is written: the writer's running total, and
+  # the stretch of it this devlog is about. Stored rather than worked out at
+  # render time, because a page of devlogs would otherwise be a query each and
+  # because a later devlog must not change what an earlier one covered.
   def stamp_seconds
     self.seconds_at = user&.counted_seconds.to_i
+    self.covered_seconds = [ seconds_at - self.class.where(user_id: user_id).maximum(:seconds_at).to_i, 0 ].max
   end
 
   # The writer is the actor: this entry is the participant's act, and the

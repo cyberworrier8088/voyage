@@ -176,8 +176,11 @@ module ApplicationHelper
     "failed" => [ "Fraud review: failed", :ember ]
   }.freeze
 
+  # The trust score rides in the pill once Joe has given one, so the result and
+  # how strongly it was held read as one thing.
   def fraud_review_badge(project)
     label, tone = FRAUD_BADGES.fetch(project.integrity_status, [ "Fraud review", :neutral ])
+    label = "#{label} (#{project.integrity_trust_score}/10)" if project.integrity_trust_score
     render Ui::BadgeComponent.new(label, tone: tone)
   end
 

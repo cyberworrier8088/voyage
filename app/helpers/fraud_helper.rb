@@ -35,12 +35,12 @@ module FraudHelper
   # The submission's own page on Joe. Nil until Joe has taken it, which is also
   # the honest answer while the integration is switched off.
   #
-  # JOE.md documents the API and not the dashboard, so the path here is the
-  # obvious one and not a documented one. If it is wrong, it is wrong in one
-  # place.
+  # Joe files a project under the programme that sent it, so the path carries
+  # the same event id every API call does.
   def joe_project_url(project)
     return nil if project.fraud_project_id.blank?
 
-    "#{Rails.application.config.fraud.base_url}/projects/#{project.fraud_project_id}"
+    fraud = Rails.application.config.fraud
+    "#{fraud.base_url}/ysws/#{fraud.event_id}/projects/#{project.fraud_project_id}"
   end
 end

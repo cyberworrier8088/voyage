@@ -217,9 +217,17 @@ class Project < ApplicationRecord
   def reviewed_seconds = hour_reviews.maximum(:tracked_seconds).to_i
   def reviewed_ai_seconds = hour_reviews.maximum(:ai_seconds).to_i
 
-  # Everything every round has approved, which is what the programme owes.
+  # Everything every ship has approved, which is what the programme owes.
   def approved_seconds = hour_reviews.sum(:approved_seconds)
   def approved_hours = (approved_seconds / 3600.0).round(1)
+
+  # Every window every ship was decided on, added up. Summed in Ruby because a
+  # window is the difference between two of a review's columns rather than a
+  # column of its own.
+  def reviewed_window_seconds = hour_reviews.sum(&:window_seconds)
+  def reviewed_window_hours = (reviewed_window_seconds / 3600.0).round(1)
+
+  def tracked_hours = (tracked_seconds / 3600.0).round(1)
 
   def last_hour_review = hour_reviews.newest_first.first
 

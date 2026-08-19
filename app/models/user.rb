@@ -8,7 +8,6 @@ class User < ApplicationRecord
   # or an audit trail without anybody deciding to.
   has_many :projects, dependent: :restrict_with_error
   has_many :hackatime_links, through: :projects
-  has_many :hour_reviews, through: :projects
   has_many :ledger_entries, dependent: :restrict_with_error
   has_many :devlogs, dependent: :restrict_with_error
   has_many :badges, dependent: :restrict_with_error
@@ -266,18 +265,6 @@ class User < ApplicationRecord
   def counted_seconds = HackatimeLink.where(project: projects).sum(:counted_seconds)
 
   def counted_hours = (counted_seconds / 3600.0).round(1)
-
-  # Everything review has ever looked at for this person, across every
-  # submission: the hours each ship was decided on, and the hours it was given.
-  # Summed in Ruby because a review's window is the difference between two of
-  # its columns rather than a column of its own.
-  def reviewed_seconds = hour_reviews.sum(&:window_seconds)
-
-  def reviewed_hours = (reviewed_seconds / 3600.0).round(1)
-
-  def approved_seconds = hour_reviews.sum(:approved_seconds)
-
-  def approved_hours = (approved_seconds / 3600.0).round(1)
 
   def streak? = streak_days.positive?
 

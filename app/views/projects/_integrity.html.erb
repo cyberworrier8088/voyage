@@ -25,6 +25,8 @@
   <% list.with_row(label: "Coins", value: project.reward_released? ? "Paid out" : "Held") %>
 <% end %>
 
-<% if project.integrity_reason.present? %>
+<%# Joe's own words are for the admin page. The review sidebar has the result
+    in the pill and nothing to do with the sentence behind it. %>
+<% if verdict && project.integrity_reason.present? %>
   <p class="mt-3 text-xs leading-relaxed text-parchment-300"><%= project.integrity_reason %></p>
 <% end %>
