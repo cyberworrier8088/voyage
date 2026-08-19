@@ -9,7 +9,7 @@ class DevlogsController < ApplicationController
   before_action :set_project
 
   def create
-    @devlog = @project.devlogs.new(body: params.dig(:devlog, :body))
+    @devlog = @project.devlogs.new(devlog_params)
 
     if @devlog.save
       redirect_to @project, notice: "Devlog posted. A reviewer reads it with the submission."
@@ -18,11 +18,14 @@ class DevlogsController < ApplicationController
       # devlog can be two thousand characters, and losing that to a flash
       # message is losing the work.
       @tour = false
+      @devlog_tour = false
       render "projects/show", status: :unprocessable_content
     end
   end
 
   private
+
+  def devlog_params = params.require(:devlog).permit(:body, :link, :media)
 
   # Scoping through `current_user` is the whole authorization story, the same as
   # everywhere else a participant touches their own submission.

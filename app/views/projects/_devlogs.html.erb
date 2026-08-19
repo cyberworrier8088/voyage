@@ -25,13 +25,33 @@
     <% if gate.present? %>
       <p class="devlog-gate text-sm text-parchment-500"><%= gate %></p>
     <% else %>
-      <%= form_with model: devlog, url: project_devlogs_path(project), class: "space-y-3" do |f| %>
+      <%= form_with model: devlog, url: project_devlogs_path(project), class: "space-y-3",
+                     data: { controller: "markdown-toolbar" } do |f| %>
         <%= render Ui::ErrorsComponent.new(devlog, base_only: true) %>
 
-        <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 4,
+        <%= render "projects/markdown_bar" %>
+
+        <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 6,
               label: "Write a devlog",
-              hint: "At least #{Devlog::BODY_MIN} characters. A reviewer reads it with the submission.",
-              placeholder: "What you built since the last one, and what fought back.") %>
+              hint: "Markdown. At least #{Devlog::BODY_MIN} characters. " \
+                    "A reviewer reads it with the submission.",
+              placeholder: "What you built since the last one, and what fought back.",
+              data: { markdown_toolbar_target: "field" }) %>
+
+        <%# Both optional, and both are ways of showing rather than telling.
+            The file is the one worth having: a screen recording says more than
+            a paragraph, and a link can rot before a reviewer opens it. %>
+        <%= render Ui::FieldComponent.new(form: f, name: :media, as: :file_field,
+              label: "Image or video",
+              hint: "Optional. PNG, JPEG, GIF, WebP, AVIF, MP4, WebM or MOV, " \
+                    "up to #{Devlog::MEDIA_MAX_BYTES / 1.megabyte}MB.",
+              accept: Devlog::MEDIA_TYPES.join(","),
+              class: "file:mr-3 file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
+                     "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
+
+        <%= render Ui::FieldComponent.new(form: f, name: :link, as: :url_field,
+              label: "Link", hint: "Optional. Somewhere to see it running.",
+              placeholder: "https://") %>
 
         <div class="flex justify-end">
           <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "✎ Post devlog",

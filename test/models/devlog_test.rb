@@ -211,4 +211,45 @@ class DevlogTest < ActiveSupport::TestCase
 
     assert_equal [ first ], Devlog.awaiting_review.to_a
   end
+
+  # --- What comes with the words -------------------------------------------
+
+  def upload(name, type) = Rack::Test::UploadedFile.new(file_fixture(name), type)
+
+  test "an image or a video can come with it" do
+    log_seconds(8.hours.to_i)
+    devlog = Devlog.new(project: @project, body: "A" * 60)
+    devlog.media.attach(upload("clip.mp4", "video/mp4"))
+
+    assert devlog.save
+    assert devlog.reload.media_video?
+  end
+
+  test "anything that is not an image or a video is refused" do
+    log_seconds(8.hours.to_i)
+    devlog = Devlog.new(project: @project, body: "A" * 60)
+    devlog.media.attach(upload("not_an_image.txt", "text/plain"))
+
+    assert_not devlog.valid?
+    assert_match(/image .* or a video/, devlog.errors[:media].first)
+  end
+
+  test "a file over fifty megabytes is refused" do
+    log_seconds(8.hours.to_i)
+    devlog = Devlog.new(project: @project, body: "A" * 60)
+    devlog.media.attach(upload("screenshot.png", "image/png"))
+    devlog.media.blob.byte_size = Devlog::MEDIA_MAX_BYTES + 1
+
+    assert_not devlog.valid?
+    assert_match(/smaller than 50MB/, devlog.errors[:media].first)
+  end
+
+  test "a link has to be one http URL" do
+    log_seconds(8.hours.to_i)
+
+    assert Devlog.new(project: @project, body: "A" * 60, link: "https://a.example/x").valid?
+    assert_not Devlog.new(project: @project, body: "A" * 60,
+                          link: "https://ok.example\njavascript:alert(1)").valid?
+    assert_not Devlog.new(project: @project, body: "A" * 60, link: "alert(1)").valid?
+  end
 end

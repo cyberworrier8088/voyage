@@ -1027,6 +1027,102 @@
     color: var(--color-parchment-100);
   }
 
+  /* --- Devlogs ---------------------------------------------------------
+     Markdown written by a participant and read by a reviewer, so the styling
+     is deliberately small: enough that a heading and a list read as one, not
+     so much that a devlog can shout over the page it sits on. */
+  .devlog-body {
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: var(--color-parchment-100);
+  }
+
+  .devlog-body > * + * { margin-top: 0.65rem; }
+
+  .devlog-body h1,
+  .devlog-body h2,
+  .devlog-body h3 {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--color-brass-400);
+  }
+
+  .devlog-body a {
+    color: var(--color-brass-400);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+
+  .devlog-body ul,
+  .devlog-body ol {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .devlog-body ol { list-style: decimal; }
+
+  .devlog-body li + li { margin-top: 0.25rem; }
+
+  .devlog-body blockquote {
+    padding: 0.15rem 0.75rem;
+    border-left: 2px solid color-mix(in srgb, var(--color-brass-700) 60%, transparent);
+    color: var(--color-parchment-300);
+  }
+
+  .devlog-body code {
+    padding: 0.05rem 0.3rem;
+    background: rgb(0 0 0 / 0.35);
+    font-size: 0.8125rem;
+  }
+
+  .devlog-body pre {
+    overflow-x: auto;
+    padding: 0.6rem 0.75rem;
+    background: rgb(0 0 0 / 0.35);
+  }
+
+  .devlog-body pre code { padding: 0; background: none; }
+
+  .devlog-body table { width: 100%; }
+
+  .devlog-body th,
+  .devlog-body td {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--color-night-400) 50%, transparent);
+    text-align: left;
+  }
+
+  .devlog-media img,
+  .devlog-media video {
+    border: 2px solid color-mix(in srgb, var(--color-night-400) 50%, transparent);
+  }
+
+  /* The bar of markdown buttons over the writing box. */
+  .markdown-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .markdown-bar__key {
+    display: flex;
+    min-width: 2rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.5rem;
+    border: 2px solid color-mix(in srgb, var(--color-night-400) 60%, transparent);
+    background: rgb(0 0 0 / 0.35);
+    font-size: 0.8125rem;
+    color: var(--color-parchment-300);
+    cursor: pointer;
+    transition: color 120ms, border-color 120ms;
+  }
+
+  .markdown-bar__key:hover {
+    border-color: var(--color-brass-600);
+    color: var(--color-brass-400);
+  }
+
   .account__coins {
     display: flex;
     flex-shrink: 0;

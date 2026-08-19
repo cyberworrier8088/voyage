@@ -17,6 +17,16 @@ class Devlog < ApplicationRecord
   BODY_MAX = 2_000
   BODY_MIN = 40
 
+  # One image or one video, and the ceiling is generous because the thing worth
+  # showing is often a screen recording. Anything a browser will not play back
+  # on its own is refused at the door rather than stored and then discovered to
+  # be unwatchable by the reviewer who opens it.
+  MEDIA_TYPES = %w[
+    image/png image/jpeg image/gif image/webp image/avif
+    video/mp4 video/webm video/quicktime
+  ].freeze
+  MEDIA_MAX_BYTES = 50.megabytes
+
   # The second gate, and the one that is about the submission rather than the
   # writer: three hours of tracked work on it before there is anything worth
   # writing up. A constant and not a setting, because it is the floor of what
@@ -26,7 +36,15 @@ class Devlog < ApplicationRecord
   # `approved` is the only state that pays.
   enum :status, { pending: 0, approved: 1, rejected: 2 }, validate: true, default: :pending
 
+  has_one_attached :media
+
   validates :body, presence: true, length: { minimum: BODY_MIN, maximum: BODY_MAX }
+  # Anchored at both ends for the same reason Project's links are: a newline is
+  # otherwise enough to hide a second scheme behind a first one that looks fine.
+  validates :link, allow_blank: true, length: { maximum: 2_000 },
+            format: { with: %r{\Ahttps?://[^\s]+\z}i,
+                      message: "must be a single http:// or https:// URL" }
+  validate :media_must_be_an_image_or_a_video
   validate :must_be_the_project_owner
   validate :the_slot_must_be_open, on: :create
 
@@ -131,6 +149,12 @@ class Devlog < ApplicationRecord
 
   def paid? = LedgerEntry.exists?(kind: :devlogged, source: self)
 
+  # Attached and saved, rather than attached and about to be: a form that came
+  # back with errors is holding a file that has no blob behind it yet.
+  def media_viewable? = media.attachment&.persisted? || false
+
+  def media_video? = media_viewable? && media.blob.content_type.start_with?("video/")
+
   # Shown greyed beside a devlog that has not been paid, never added to the
   # total.
   def pending_coins = LedgerEntry::COIN_VALUES["devlogged"]
@@ -152,6 +176,18 @@ class Devlog < ApplicationRecord
   def record_event
     project.events.create!(actor: user, kind: :devlogged, visibility: :shared,
                            body: body.truncate(160))
+  end
+
+  def media_must_be_an_image_or_a_video
+    return unless media.attached?
+
+    unless media.blob.content_type.in?(MEDIA_TYPES)
+      errors.add(:media, "must be an image (PNG, JPEG, GIF, WebP, AVIF) or a video (MP4, WebM, MOV)")
+    end
+
+    if media.blob.byte_size.to_i > MEDIA_MAX_BYTES
+      errors.add(:media, "must be smaller than #{MEDIA_MAX_BYTES / 1.megabyte}MB")
+    end
   end
 
   def must_be_the_project_owner

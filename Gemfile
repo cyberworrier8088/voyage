@@ -48,6 +48,11 @@ gem "omniauth-rails_csrf_protection"
 # Talking to the Hackatime REST API.
 gem "faraday"
 
+# Devlogs are written in markdown. Rendered with HTML filtered out rather than
+# sanitised after the fact, so nothing a participant types can reach a reviewer
+# as markup.
+gem "redcarpet", "~> 3.6"
+
 # Local secrets live in .env, never in the repo.
 gem "dotenv-rails", groups: [ :development, :test ]
 
