@@ -99,6 +99,14 @@ module Ui
     # and nothing has to parse anything.
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze
 
+    # Walks that record themselves the moment they are on screen rather than
+    # when somebody presses Done. The walkthrough cannot: it holds on steps
+    # whose way forward is a page change, and a walk marked seen on arrival
+    # would be a walk that never survives its own first step. This one points
+    # at one panel and holds on nothing, so being shown it is the whole of it,
+    # and navigating away is a person who has read it, not one who has lost it.
+    MARK_ON_OPEN = %i[devlog].freeze
+
     # A step whose target is not on the page is a step the walk drops, so the
     # second one is chosen by what the page is actually offering.
     def self.show_steps(project)
@@ -129,5 +137,7 @@ module Ui
     def payload = @steps.to_json
 
     def seen_url = helpers.tour_path(key: @key)
+
+    def mark_on_open? = MARK_ON_OPEN.include?(@key)
   end
 end

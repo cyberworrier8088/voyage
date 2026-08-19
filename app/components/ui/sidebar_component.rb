@@ -66,6 +66,8 @@ module Ui
       end
     end
 
+    def latest_project = @latest_project ||= current_user.projects.newest_first.first
+
     def dev? = Rails.env.development?
 
     def notes_stamp = settings.patch_notes_published_at&.to_i

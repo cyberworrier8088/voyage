@@ -93,6 +93,6 @@
 <%# Never both at once: the first walk ends on the way home, and this one is
     what greets them when the next step sends them back. %>
 <% elsif @devlog_tour %>
-  <%= render Ui::TourComponent.new(user: current_user, key: :devlog,
+  <%= render Ui::TourComponent.new(user: current_user, key: :devlog, force: @devlog_replay,
         steps: Ui::TourComponent::DEVLOG_STEPS) %>
 <% end %>

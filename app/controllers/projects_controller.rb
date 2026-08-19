@@ -22,13 +22,17 @@ class ProjectsController < ApplicationController
   # made, so the count is one rather than none: by now it is saved.
   def show
     @tour = current_user.tour_seen_at.nil? && current_user.projects.count == 1
+    # Settings asking for the devlog walk again, on whichever submission the
+    # link was built for.
+    @devlog_replay = params[:tour] == "devlog"
     # The empty form the devlog panel renders. Built here rather than in the
     # partial so DevlogsController can render this page back with a rejected
     # one in its place, text and errors intact.
     @devlog = @project.devlogs.new
     # The second walk, and only once the first is behind them: two overlays on
     # one page is nobody's idea of a welcome.
-    @devlog_tour = current_user.tour_seen_at.present? && current_user.devlog_tour_seen_at.nil?
+    @devlog_tour = @devlog_replay ||
+                   (current_user.tour_seen_at.present? && current_user.devlog_tour_seen_at.nil?)
   end
 
   def new

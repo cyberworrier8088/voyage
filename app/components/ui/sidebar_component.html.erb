@@ -99,6 +99,14 @@
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
                 href: helpers.overview_path(tour: 1),
                 label: "Show me round again", full_width: true) %>
+
+          <%# The devlog walk lives on a submission's page, so it needs one to
+              play on. Newest, because that is the one being worked on. %>
+          <% if latest_project %>
+            <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
+                  href: helpers.project_path(latest_project, tour: "devlog"),
+                  label: "Explain devlogs again", full_width: true) %>
+          <% end %>
         </div>
       <% end %>
 

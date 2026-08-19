@@ -12,7 +12,7 @@ const clamp = (value, size, extent) => Math.max(EDGE, Math.min(value, extent - s
 // and exists only to swallow clicks meant for the page behind.
 export default class extends Controller {
   static targets = ["ring", "card", "title", "body", "count", "back", "next", "skip", "hint"]
-  static values = { steps: Array, seenUrl: String, boardUrl: String }
+  static values = { steps: Array, seenUrl: String, boardUrl: String, seenOnOpen: Boolean }
 
   // Room between the ring and the thing it rings, and between the card and
   // everything else.
@@ -48,6 +48,11 @@ export default class extends Controller {
     // Connecting Hackatime is the one that does it: the button the walk is
     // holding on goes, and the list it wants next arrives in its place.
     document.addEventListener("tour:changed", this.rebuild)
+
+    // A walk that counts as read the moment it is on screen. Without this it
+    // is only recorded by `finish`, so leaving the page part way through means
+    // being shown it all over again on the next visit.
+    if (this.seenOnOpenValue) this.markSeen()
   }
 
   disconnect() {
@@ -256,14 +261,18 @@ export default class extends Controller {
   // a POST failed is a locked screen.
   finish() {
     this.element.remove()
+    this.markSeen().then(() => this.redrawBoard())
+  }
 
-    fetch(this.seenUrlValue, {
+  // A POST rather than a write on the page's own GET, so a link prefetch
+  // cannot spend somebody's walk before they have seen it. Recording it twice
+  // is free: the controller no-ops once the column is set.
+  markSeen() {
+    return fetch(this.seenUrlValue, {
       method: "POST",
       headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content },
       credentials: "same-origin"
-    })
-      .then(() => this.redrawBoard())
-      .catch(() => {})
+    }).catch(() => {})
   }
 
   // Being shown round is what pays for the "Complete the tutorial" quest, and
