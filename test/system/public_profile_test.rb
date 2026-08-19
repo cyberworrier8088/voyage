@@ -35,7 +35,7 @@ class PublicProfileSystemTest < ApplicationSystemTestCase
   test "the save button is a plain link, so it works with scripting off" do
     visit profile_path("bramric")
 
-    link = find("a", text: "Save the card")
+    link = find("a", text: "Save card")
 
     assert_equal profile_card_path("bramric", download: 1), URI(link[:href]).request_uri
     assert_equal "bramric-voyage.png", link[:download]

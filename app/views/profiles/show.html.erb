@@ -77,6 +77,12 @@
         </p>
       <% end %>
     <% end %>
+
+    <%# In the wide column rather than under the whole page. The rail is nearly
+        always the taller of the two, and a page that ends with one column of
+        cards beside a column of nothing looks broken however few submissions
+        somebody has. %>
+    <%= render "profiles/notes", user: @user, comments: @comments %>
   </div>
 
   <%# The rail: who they are in numbers, and the things only the owner acts on. %>
@@ -163,7 +169,7 @@
                   data: { action: "share#copyLink" }) %>
             <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Copy card",
                   data: { action: "share#copyCard" }) %>
-            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Save the card",
+            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Save card",
                   href: profile_card_path(@user.username, download: 1),
                   download: "#{@user.username}-#{Keep::NAME.parameterize}.png") %>
 
@@ -177,5 +183,3 @@
     <% end %>
   </div>
 </div>
-
-<%= render "profiles/notes", user: @user, comments: @comments %>

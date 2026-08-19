@@ -1,7 +1,7 @@
 <%# locals: (user:, comments:) %>
 <%# The bottom of the page, full width under both columns. Signed in you can
     write; a stranger reads, which is the same rule the rest of the page keeps. %>
-<div id="notes" class="mt-6">
+<div id="notes">
   <%= render Ui::PanelComponent.new(title: "Notes",
         subtitle: "What people have left on this page.") do %>
     <% if signed_in? && current_user.onboarded? %>
