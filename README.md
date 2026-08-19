@@ -93,8 +93,8 @@ Setting  (singleton: submission lock, program-wide start date, patch notes)
   actually verified. `users.aged_out` is the override that exists instead. It is
   Voyage's own flag, for somebody who turns 19 mid-round: `User#can_start_projects?`
   goes false, `Project` refuses a new record on create, and `ProjectsController`
-  turns them away from `new` and `create`. Everything else stays open —
-  editing, shipping, and spending what they earned — because the work was
+  turns them away from `new` and `create`. Everything else stays open:
+  editing, shipping, and spending what they earned, because the work was
   started while they were eligible.
 - **Hackatime** is a separate, optional OAuth handshake layered on an existing
   session. It never creates or identifies a user.
@@ -419,8 +419,8 @@ before a reviewer types anything:
   not for 30: the earlier round's 15h deduction is permanent, and a reship
   cannot quietly undo it.
 
-The box arrives pre-filled with the answer. Moving it — by typing a different
-number, or by switching the AI reduction off — requires one line saying why,
+The box arrives pre-filled with the answer. Moving it, by typing a different
+number or by switching the AI reduction off, requires one line saying why,
 which is refused at the form (`ReviewDecision`) and again at the record
 (`HourReview`), and lands in the review history as an internal `hours` entry
 alongside the verdict.
@@ -433,7 +433,7 @@ review, built by `Airtable::YswsRow` in five bracketed blocks: what was handed
 in, how the hours got to the number they are, the ship review, the integrity
 check, and links back to the submission and to its review. The two stages are
 separate blocks because the row carries both and a reader has to be able to
-tell which one a line came from — and the second is called the integrity check
+tell which one a line came from. The second is called the integrity check
 there, as it is everywhere a participant or an organiser can read. "Fraud
 review" is the name it has inside this codebase and nowhere else.
 The reviewer's line about the hours sits between a `[REVIEWER REASONING]` line
@@ -453,7 +453,7 @@ is optional, unlike an approval's.
 at `/admin/error_reports` and in a panel on the overview: an export that never
 reached Airtable, a submission that never reached Joe. `ApplicationJob` records
 anything a job raises and re-raises it, and `YswsExportJob` records again when
-its five goes are used up — `retry_on` with a block does not re-raise, so
+its five goes are used up, because `retry_on` with a block does not re-raise, so
 without that a lost export would be silent.
 
 Rows are deduplicated on a fingerprint of the source and the message with the
@@ -501,8 +501,8 @@ Four things worth knowing before changing them.
 **The webhook is the only route a stranger can reach, and it pays out.** An
 outcome of `approved` on `POST /webhooks/fraud/outcome` runs
 `Project#record_integrity!` into `#release_reward!`, which grants coins. It is
-guarded by a token, which is `FRAUD_WEBHOOK_TOKEN` or, unset, the fraud API key
-— Joe is configured with a URL and nothing else, so the secret it already has is
+guarded by a token, which is `FRAUD_WEBHOOK_TOKEN` or, unset, the fraud API key.
+Joe is configured with a URL and nothing else, so the secret it already has is
 the secret it sends back. **Production refuses to boot without one.** To run
 without the webhook on purpose, set `FRAUD_WEBHOOK_DISABLED=1`, which closes the
 route rather than opening it. With no token and no flag, development leaves the
@@ -516,7 +516,7 @@ skip the path.
 
 **Production only answers to its own host.** `config.hosts` is the host from
 `APP_URL` plus anything in `APP_HOSTS`. Rails installs no default list in
-production, and the `Host` it is sent goes into every absolute URL it builds —
+production, and the `Host` it is sent goes into every absolute URL it builds:
 the unfurl tags, the links in DMs, the OAuth callbacks. `/up` is excluded,
 because a health check is dialled by IP.
 
@@ -759,8 +759,8 @@ gone entirely.
   role), drawn in the page rather than in the column, so nothing under the
   reader moves when they cross into the staff half of the app. Every page under
   the panel carries "Back to the admin panel", drawn once in the layout.
-  `/admin/config` holds the three programme-wide settings — whether submissions
-  are open, the Hackatime period, and the patch notes — off the overview,
+  `/admin/config` holds the three programme-wide settings (whether submissions
+  are open, the Hackatime period, and the patch notes) off the overview,
   because they are things an admin changes rather than things an admin reads.
 - **Signed out, and mid-onboarding, there is no sidebar at all.** Onboarding opts
   out through `sidebar_links?`: its links all point at rooms you cannot use until
