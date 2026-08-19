@@ -244,6 +244,14 @@ finished card as a payoff, walks the boards and the corners, and ends on
 `/home` without a project instead gets `FIRST_QUEST_STEP`, the old held step
 that points at the lit quest and will not let go until it is pressed.
 
+`DEVLOG_STEPS` is a second, shorter walk, on a submission's own page and only
+once the first one is behind them: the next step on the home page sends them
+back to the submission, and the walk explains devlogs when they get there. Each
+walk has a column of its own on `users` rather than a set of keys in one row
+(`TourComponent::SEEN_COLUMNS`), and `POST /tour?key=devlog` is what marks it
+seen. Only the first walk pays: being shown round once is what finishes
+onboarding, and the rest are explanations.
+
 "⚄ Roll the bones" fills a step in server-side, through the same `Onboarding`
 methods the form validates against, so the dice cannot invent a character the
 form would refuse. A property test rolls twenty of each and asserts they all
@@ -308,6 +316,7 @@ trail is the feature rather than a log:
 | `rejected` / `approved` | a reviewer, via `decide!` | everyone |
 | `justified` | a reviewer, alongside an approval | reviewers and admins |
 | `edited` | anyone whose save changed a trailed field | reviewers and admins |
+| `devlogged` | the participant, when they post a devlog | everyone |
 
 Four things are worth knowing about it:
 
@@ -344,6 +353,51 @@ they have been given what they need.
 Reviewing is deliberately exempt from the submission lock. `decide!` sets
 `bypass_submission_lock` and `ship!` does not, because reviewing is exactly what
 happens after a round closes.
+
+### Devlogs
+
+A devlog is a few lines on what somebody has built since the last one, posted on
+their own submission's page and worth coins if a reviewer counts it. Optional
+from end to end: a submission with none is approved and paid exactly as it would
+have been, and the panel says so before it says anything else.
+
+Two gates, both measured in tracked time, and `Devlog.gate` is the only place
+either is written down. It returns nil when the slot is open and the sentence to
+show when it is not, so the form and the validation that would refuse it cannot
+drift apart:
+
+- three hours tracked on the submission before its first devlog
+  (`Devlog::PROJECT_MINIMUM_SECONDS`)
+- eight hours of the writer's tracked time since their previous devlog anywhere
+  (`Setting#devlog_interval_seconds`, so a round can move it)
+
+Hours are a gate and never a rate. Seventy hours and eight hours pay the same;
+more of them only ever opens the next slot sooner. `seconds_at` is stamped when
+the devlog is written, so one written today cannot be cheapened by hours logged
+tomorrow.
+
+**Approving one is not paying it.** `Devlog#approve!` records the reviewer's
+answer, and `Project#grant_release!` pays every approved devlog under a
+submission at the moment the submission's own reward is released. A devlog is
+paid for work on a submission that got through, so the submission getting
+through is the moment. The exception is a devlog answered *after* that release,
+which has no later moment to wait for and is paid on the spot; both paths go
+through `Devlog#pay!`, which is idempotent on the devlog, so one that has been
+paid is never paid twice.
+
+**A reviewer answers every devlog in the round before they can decide the
+submission.** `Project#devlogs_this_round` is everything written since the last
+verdict, and `ReviewDecision` refuses a verdict of either kind while any of them
+is pending. The round is anchored on the verdict and not on `shipped_at`,
+because a devlog written the day before a reship came in first and is still work
+this round has to answer for. A rejection needs a reason, the same as a
+submission's.
+
+The devlog itself writes a shared `devlogged` event when it is posted rather
+than when it is answered, so the history on a submission's page shows a devlog
+while it is still waiting. On the review panel, `TimelineComponent`'s
+`filterable:` tick narrows that history to the ships and the devlogs, which is
+the work rather than the paperwork about it.
 
 ### The hours a submission is approved for
 
