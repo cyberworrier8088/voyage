@@ -156,6 +156,10 @@ class WalkthroughTest < ApplicationSystemTestCase
     # them.
     find("summary", text: /show previous/i).click
     assert_text "Commit history looks thin"
+    # The edit that added the demo link is paperwork, so it is behind the tick
+    # rather than in the way of reading the ships.
+    assert_no_text "wayward-compass.example.com/play"
+    uncheck "Hide non-ship events"
     assert_text "wayward-compass.example.com/play"
     screenshot "13-review-submission"
 

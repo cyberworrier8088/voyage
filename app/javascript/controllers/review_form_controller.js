@@ -13,7 +13,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = [
     "kind", "pane", "verdict", "button", "hours", "hoursFields",
-    "hoursInput", "aiToggle", "justification"
+    "hoursInput", "aiToggle", "justification", "internal"
   ]
   // What the platform worked out on its own: the tracked hours with AI-coded
   // time counted at a third. Anything else is the reviewer adjusting it.
@@ -46,18 +46,20 @@ export default class extends Controller {
       element.hidden = element.dataset.kind !== pane
     })
 
+    // Both ticks beside the dropdown belong to one pane each, so they follow
+    // the pane whichever way the dropdown moves. The hours are disabled as
+    // well as hidden: a hidden control still takes part in the browser's own
+    // validation, so a number out of range on the approval side would refuse
+    // to send a rejection while pointing at a box nobody can see.
+    this.internalTargets.forEach((element) => { element.hidden = kind !== "comment" })
+    this.hoursTargets.forEach((element) => { element.hidden = kind !== "approve" })
+    this.hoursFieldsTargets.forEach((element) => { element.disabled = kind !== "approve" })
+
     if (!decision) return
 
     if (this.hasVerdictTarget) this.verdictTarget.value = kind
     this.buttonTargets.forEach((element) => {
       element.hidden = element.dataset.verdict !== kind
     })
-    // Hours belong to an approval only, and the fieldset is disabled as well
-    // as hidden: a hidden control still takes part in the browser's own
-    // validation, so a number left out of range on the approval side would
-    // refuse to submit a rejection while pointing at a box nobody can see. A
-    // disabled fieldset is not sent either, which is what a rejection wants.
-    this.hoursTargets.forEach((element) => { element.hidden = kind !== "approve" })
-    this.hoursFieldsTargets.forEach((element) => { element.disabled = kind !== "approve" })
   }
 }

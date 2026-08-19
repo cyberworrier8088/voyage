@@ -1,20 +1,28 @@
-<%# locals: (project:) %>
+<%# locals: (project:, verdict: true) %>
+<%# `verdict: false` where the result and the trust score are already on the
+    page, so they are not printed twice. %>
 <%= render Ui::DefinitionListComponent.new do |list| %>
-  <% list.with_row(label: "Result") do %>
-    <% case project.integrity_status.to_sym %>
-    <% when :passed %>
-      <%= render Ui::BadgeComponent.new("Passed", tone: :verdant) %>
-    <% when :failed %>
-      <%= render Ui::BadgeComponent.new("Not passed", tone: :ember) %>
-    <% when :pending %>
-      <%= render Ui::BadgeComponent.new("Pending", tone: :arcane) %>
-    <% else %>
-      <%= render Ui::BadgeComponent.new("Not sent", tone: :neutral) %>
+  <% if verdict %>
+    <% list.with_row(label: "Fraud result") do %>
+      <% case project.integrity_status.to_sym %>
+      <% when :passed %>
+        <%= render Ui::BadgeComponent.new("Passed", tone: :verdant) %>
+      <% when :failed %>
+        <%= render Ui::BadgeComponent.new("Not passed", tone: :ember) %>
+      <% when :pending %>
+        <%= render Ui::BadgeComponent.new("Pending", tone: :arcane) %>
+      <% else %>
+        <%= render Ui::BadgeComponent.new("Not sent", tone: :neutral) %>
+      <% end %>
     <% end %>
+    <% list.with_row(label: "Trust score", value: project.integrity_trust_score&.then { |s| "#{s} / 10" }) %>
   <% end %>
-  <% list.with_row(label: "Trust score", value: project.integrity_trust_score&.then { |s| "#{s} / 10" }) %>
-  <% list.with_row(label: "Checked", value: short_date(project.integrity_checked_at)) %>
-  <% list.with_row(label: "Reward", value: project.reward_released? ? "Released" : "Held") %>
+  <%# Nothing for a check that has not run: an empty row reads as a missing
+      answer rather than a check nobody has made yet. %>
+  <% if project.integrity_checked_at %>
+    <% list.with_row(label: "Checked", value: short_date(project.integrity_checked_at)) %>
+  <% end %>
+  <% list.with_row(label: "Coins", value: project.reward_released? ? "Paid out" : "Held") %>
 <% end %>
 
 <% if project.integrity_reason.present? %>

@@ -1,79 +1,169 @@
 <%# locals: (project:, review:) %>
-<%# The rail beside a round of devlogs: the screenshot, what the submission
-    claims to be, the hours behind it, the fraud result and the places to go and
-    check. Pinned, so it is still there at the bottom of a long round.
+<%# The sidebar beside the devlogs: what was shipped, what backs it, and who
+    shipped it, in that order and under headings that say which is which.
+    Pinned, so it is still there at the bottom of a long list.
 
-    Written to fit one screen. Small type, pairs on one line rather than a
-    labelled row each, no dividers between things that are already apart, and
-    the long lists, the hours project by project, the fraud rows, the dates and
-    the standing, folded away rather than dropped. %>
-<%= render Ui::PanelComponent.new(padded: false, class: "review-evidence") do %>
-  <div class="space-y-3 p-4 text-sm">
-    <% if project.screenshot_viewable? %>
-      <% box = project.screenshot_box %>
-      <%= link_to url_for(project.screenshot), target: "_blank", rel: "noopener",
-            class: "block", title: "Open the screenshot full size" do %>
-        <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
-              width: box&.first, height: box&.last,
-              class: "block h-24 w-full border border-night-400/60 object-cover object-top" %>
+    A tab per ship when there has been more than one, because the question a
+    reviewer asks on a reship is what the last one was told. %>
+<% ships = project.ship_history
+   current = ships.last %>
+<%= render Ui::PanelComponent.new(padded: false, class: "review-evidence",
+      data: { controller: "tabs" }) do %>
+  <% if ships.size > 1 %>
+    <div class="review-tabs" role="tablist" aria-label="Ships">
+      <% ships.each do |ship| %>
+        <%# Tinted by what came of it, so the shape of a submission's history
+            reads before any of it is opened. %>
+        <button type="button" role="tab" data-ship="<%= ship.number %>"
+                class="review-tabs__tab review-tabs__tab--<%= ship_tone(ship) %>
+                       <%= "is-current" if ship == current %>"
+                aria-selected="<%= ship == current %>"
+                data-tabs-target="tab" data-action="tabs#select">
+          Ship <%= ship.number %>
+        </button>
       <% end %>
-    <% end %>
+    </div>
+  <% end %>
 
-    <div class="max-h-24 overflow-y-auto whitespace-pre-line text-xs leading-relaxed text-parchment-300">
-      <%= project.description %>
+  <%# An earlier ship, in the same order as the one being decided and with the
+      parts that are still true: the hours it was reviewed on, the split behind
+      them, the places to check, and who decided it. The project-by-project
+      breakdown is not here because Hackatime only reports today's totals, so
+      the numbers per project are the current ones, not that ship's. %>
+  <% ships.each do |ship| %>
+    <% next if ship == current %>
+    <div class="space-y-4 p-4 text-sm" role="tabpanel" data-ship="<%= ship.number %>"
+         data-tabs-target="panel" hidden>
+      <%= render "projects/quick_links", project: project %>
+
+      <div class="space-y-2">
+        <p class="caps-label text-parchment-500">Ship <%= ship.number %></p>
+
+        <p class="flex flex-wrap items-center gap-2">
+          <% if ship.decided? %>
+            <%= render Ui::BadgeComponent.new(ship.approved? ? "Approved" : "Rejected",
+                  tone: ship.approved? ? :verdant : :ember) %>
+          <% else %>
+            <%= render Ui::BadgeComponent.new("Never decided", tone: :arcane) %>
+          <% end %>
+          <span class="text-xs text-parchment-500">
+            shipped <%= short_date(ship.shipped_at) %>
+          </span>
+        </p>
+
+        <% if ship.review %>
+          <p class="flex flex-wrap items-baseline gap-x-2">
+            <span class="tally font-display text-2xl text-brass-400"><%= ship.review.window_hours %>h</span>
+            <span class="text-xs text-parchment-500">tracked when it was reviewed</span>
+          </p>
+          <p class="text-xs text-parchment-500">
+            AI coding
+            <span class="text-parchment-100">
+              <%= ship.review.window_ai_hours %>h · <%= (ship.review.ai_share * 100).round %>%
+            </span>
+            of it. Approved for
+            <span class="text-parchment-100"><%= ship.review.approved_hours %>h</span>.
+          </p>
+          <% if ship.review.justification.present? %>
+            <p class="text-xs leading-relaxed text-parchment-300"><%= ship.review.justification %></p>
+          <% end %>
+        <% elsif ship.decided? %>
+          <p class="text-xs text-parchment-500">No hours were approved for this one.</p>
+        <% end %>
+      </div>
+
+      <div class="space-y-2">
+        <p class="caps-label text-parchment-500">Who decided it</p>
+        <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-parchment-500">
+          <% if ship.reviewer %>
+            <%= user_link(ship.reviewer, class: "text-sm") %>
+            <span><%= short_date(ship.decided_at) %></span>
+          <% else %>
+            <span>Nobody yet.</span>
+          <% end %>
+        </p>
+        <% if ship.message.present? %>
+          <p class="whitespace-pre-line text-xs leading-relaxed text-parchment-300">
+            <%= ship.message %>
+          </p>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="space-y-4 p-4 text-sm" role="tabpanel"
+       data-ship="<%= current&.number %>" data-tabs-target="panel">
+    <div class="space-y-3">
+      <% if project.screenshot_viewable? %>
+        <% box = project.screenshot_box %>
+        <%= link_to url_for(project.screenshot), target: "_blank", rel: "noopener",
+              class: "block", title: "Open the screenshot full size" do %>
+          <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
+                width: box&.first, height: box&.last,
+                class: "block h-24 w-full border border-night-400/60 object-cover object-top" %>
+        <% end %>
+      <% end %>
+
+      <%# Four lines of it, and the whole thing for a reviewer who asks. %>
+      <details class="review-blurb">
+        <summary class="review-blurb__summary">
+          <span class="review-blurb__text whitespace-pre-line text-xs leading-relaxed text-parchment-300">
+            <%= project.description %>
+          </span>
+        </summary>
+      </details>
+
+      <%= render "projects/quick_links", project: project %>
     </div>
 
-    <%= render "projects/quick_links", project: project %>
+    <div class="space-y-2">
+      <p class="caps-label text-parchment-500">This ship</p>
 
-    <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-parchment-500">
-      <%= user_link(project.user, class: "text-sm") %>
-      <% if project.user.verification_status.present? %>
-        <span><%= project.user.verification_status %></span>
-      <% end %>
-      <% if admin? %>
-        <%= link_to "Admin ↗", admin_user_path(project.user),
-              class: "text-brass-400 hover:text-brass-500" %>
-      <% end %>
-    </p>
-
-    <p class="flex flex-wrap items-baseline gap-x-2">
-      <% if project.hackatime_links.any? %>
-        <span class="tally font-display text-2xl text-brass-400"><%= review.window_hours %>h</span>
+      <p class="flex flex-wrap items-center gap-2">
+        <%= status_badge(project) %>
+        <%= fraud_review_badge(project) %>
+        <% if project.integrity_trust_score %>
+          <span class="text-xs text-parchment-500">trust <%= project.integrity_trust_score %>/10</span>
+        <% end %>
         <span class="text-xs text-parchment-500">
-          this round<% if review.window_ai_seconds.positive? %>,
-          <%= review.window_ai_hours %>h AI<% end %>
+          shipped <%= short_date(project.shipped_at) || "never" %>
         </span>
-      <% else %>
-        <span class="text-xs text-parchment-500">No Hackatime linked, so nothing backs the hours.</span>
-      <% end %>
-    </p>
+      </p>
 
-    <p class="flex flex-wrap items-center gap-2">
-      <%= fraud_review_badge(project) %>
-      <% if project.integrity_trust_score %>
-        <span class="text-xs text-parchment-500">trust <%= project.integrity_trust_score %>/10</span>
-      <% end %>
-      <span class="text-xs text-parchment-500">
-        shipped <%= short_date(project.shipped_at) || "never" %>
-      </span>
-    </p>
-
-    <details class="text-xs">
-      <summary class="cursor-pointer caps-label text-parchment-500 hover:text-brass-400">
-        Everything else
-      </summary>
-      <div class="mt-3 space-y-4">
+      <p class="flex flex-wrap items-baseline gap-x-2">
         <% if project.hackatime_links.any? %>
-          <%= render HoursBreakdownComponent.new(project: project, review: review) %>
+          <span class="tally font-display text-2xl text-brass-400"><%= review.window_hours %>h</span>
+          <span class="text-xs text-parchment-500">tracked since the last verdict</span>
+        <% else %>
+          <span class="text-xs text-parchment-500">No Hackatime linked, so nothing backs the hours.</span>
         <% end %>
-        <%= render "projects/integrity", project: project %>
-        <%= render Ui::DefinitionListComponent.new do |list| %>
-          <% list.with_row(label: "Slack ID", value: project.user.slack_id, mono: true) %>
-          <% list.with_row(label: "Counting from", value: short_date(project.user.counting_start_on)) %>
-          <% list.with_row(label: "Created", value: short_date(project.created_at)) %>
+      </p>
+
+      <% if project.hackatime_links.any? %>
+        <%= render HoursBreakdownComponent.new(project: project, review: review) %>
+      <% end %>
+
+      <%= render "projects/integrity", project: project, verdict: false %>
+    </div>
+
+    <div class="space-y-2">
+      <p class="caps-label text-parchment-500">Who shipped it</p>
+
+      <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-parchment-500">
+        <%= user_link(project.user, class: "text-sm") %>
+        <% if project.user.verification_status.present? %>
+          <span><%= project.user.verification_status %></span>
         <% end %>
-        <%= render ParticipantStandingComponent.new(user: project.user) %>
-      </div>
-    </details>
+        <% if project.user.slack_id.present? %>
+          <span class="font-mono">(<%= project.user.slack_id %>)</span>
+        <% end %>
+        <% if admin? %>
+          <%= link_to "Admin ↗", admin_user_path(project.user),
+                class: "text-brass-400 hover:text-brass-500" %>
+        <% end %>
+      </p>
+
+      <%= render ParticipantStandingComponent.new(user: project.user) %>
+    </div>
   </div>
 <% end %>

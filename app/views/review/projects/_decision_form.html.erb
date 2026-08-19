@@ -10,32 +10,17 @@
   <%= f.hidden_field :verdict, value: (%w[approve reject].include?(verdict) ? verdict : "reject"),
         data: { review_form_target: "verdict" } %>
 
-  <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 4,
-        label: "To the participant",
+  <%# Two rows: most verdicts are a line, and the box is still draggable for
+      the ones that are not. %>
+  <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 2,
+        label: "User comment",
         hint: "They read this word for word. Required either way.",
         placeholder: "What you looked at, and what you concluded.") %>
 
-  <%= render Ui::FieldComponent.new(form: f, name: :justification, as: :text_area, rows: 4,
+  <%= render Ui::FieldComponent.new(form: f, name: :justification, as: :text_area, rows: 3,
         label: "Internal note",
         hint: "Reviewers and admins only. Required to approve, optional to send back.",
         placeholder: "Why this deserves the hours claimed.") %>
-
-  <details class="surface-sunken px-4 py-3">
-    <summary class="cursor-pointer caps-label text-parchment-500">
-      What an internal note should cover
-    </summary>
-    <ul class="mt-3 space-y-1.5 text-xs leading-relaxed text-parchment-300">
-      <li>What was built, and which platforms you confirmed it working on.</li>
-      <li>What evidence you examined: repo, commits, demo, README.</li>
-      <li>Whether the commit history is consistent with the hours claimed.</li>
-      <li>Any hours you would discount, and why.</li>
-      <li>If it is unusually good, what makes it unusually good.</li>
-    </ul>
-    <p class="mt-3 text-xs text-parchment-500">
-      Be thorough above eight hours. A one-line note on a forty-hour submission
-      is not a note.
-    </p>
-  </details>
 
   <div class="flex justify-end gap-3">
     <div data-review-form-target="button" data-verdict="reject" <%= "hidden" if verdict == "approve" %>>

@@ -6,17 +6,13 @@
 # reasons that both live here:
 #
 #   * time Hackatime attributes to AI coding counts for a third of itself, and
-#   * a round only ever covers the hours tracked since the previous round, so a
-#     reship is never paid again for hours an earlier round already settled.
+#   * a ship only ever covers the hours tracked since the previous one, so a
+#     reship is never paid again for hours an earlier ship already settled.
 #
 # Both are worked out before the reviewer sees the form, and the box below is
 # pre-filled with the answer. Moving it is allowed and takes one line saying
 # why, which is kept in the review history.
 class HoursBreakdownComponent < Ui::BaseComponent
-  # Kept beside the rule it explains, and shown to the reviewer verbatim.
-  AI_NOTE = "Hackatime's AI-coding time counts for a third of itself. " \
-            "The figure below already has that taken off."
-
   def initialize(project:, review: nil, **options)
     @project = project
     @review = review
@@ -27,7 +23,7 @@ class HoursBreakdownComponent < Ui::BaseComponent
 
   attr_reader :project
 
-  # The round the reviewer is about to decide, pre-filled.
+  # The ship the reviewer is about to decide, pre-filled.
   def review = @review ||= project.next_hour_review
 
   def links = @links ||= project.hackatime_links.to_a
@@ -64,5 +60,5 @@ class HoursBreakdownComponent < Ui::BaseComponent
 
   def percent(share) = (share * 100).round
 
-  def wrapper_attrs = merge_attrs("space-y-4", @options)
+  def wrapper_attrs = merge_attrs("space-y-2", @options)
 end

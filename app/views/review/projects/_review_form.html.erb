@@ -28,7 +28,7 @@
       browser validates no box nobody can see. %>
   <div class="flex flex-wrap items-end gap-3">
     <div class="min-w-[14rem] flex-1">
-      <%= label_tag :review_kind, "What are you leaving?",
+      <%= label_tag :review_kind, "Decision",
             class: "mb-1.5 block caps-label text-parchment-500" %>
       <%= select_tag :review_kind, options_for_select(kinds, active_kind),
             class: Ui::FieldComponent::INPUT_CLASSES,
@@ -48,6 +48,17 @@
         </div>
       <% end %>
     <% end %>
+
+    <%# The comment's own tick, beside the dropdown that chooses a comment. No
+        line under it: "Internal" is the whole of what it says. %>
+    <label class="flex cursor-pointer items-center gap-2 pb-2.5 text-sm text-parchment-100"
+           data-review-form-target="internal" <%= "hidden" unless active_kind == "comment" %>
+           title="Unticked, the comment is forwarded to the participant.">
+      <%= hidden_field_tag "project_event[internal]", "0", id: nil, form: "review_comment_form" %>
+      <%= check_box_tag "project_event[internal]", "1", true, form: "review_comment_form",
+            class: Ui::FieldComponent::CHECKBOX_CLASSES %>
+      Internal
+    </label>
   </div>
 
   <% if decidable %>

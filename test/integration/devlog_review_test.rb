@@ -23,11 +23,12 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     get review_project_path(@project)
 
     assert_response :success
-    assert_select ".review-reviews", text: /1 devlog in this round is waiting/
+    assert_select ".review-reviews", text: /1 devlog in this ship is waiting/
     assert_select ".devlog-answer button[value=approve]"
     assert_select ".devlog-answer button[value=reject]"
-    # And the tick that hides everything but the ships and the devlogs.
-    assert_select "[data-controller=timeline-filter] [data-timeline-filter-target=toggle]"
+    # And the tick that hides the paperwork, on when the page arrives.
+    assert_select "[data-controller=timeline-filter] input[checked][data-timeline-filter-target=toggle]"
+    assert_select "label", text: /Hide non-ship events/
     assert_select "li[data-kind=devlogged]"
   end
 
@@ -176,7 +177,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
 
   # The panel draws every devlog on the page, so the cost of drawing it must not
   # be the number of devlogs on it.
-  test "the last answer can be taken back and answered again" do
+  test "the last answer can be undone and answered again" do
     patch review_project_devlog_path(@project, @devlog),
           params: { verdict: "approve", devlog: { review_note: "Real work." } }
     assert @devlog.reload.approved?
@@ -193,7 +194,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     assert_nil @devlog.review_note
   end
 
-  test "only the last answer can be taken back" do
+  test "only the last answer can be undone" do
     second = create_devlog(@project)
     [ @devlog, second ].each do |devlog|
       patch review_project_devlog_path(@project, devlog),
@@ -202,7 +203,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
 
     delete undo_review_project_devlog_path(@project, @devlog)
 
-    assert_equal "That answer can no longer be taken back.", flash[:alert]
+    assert_equal "That answer can no longer be undone.", flash[:alert]
     assert @devlog.reload.approved?
     # And the button is not offered on it either.
     get review_project_path(@project)
@@ -210,7 +211,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", undo_review_project_devlog_path(@project, second)
   end
 
-  test "an answer cannot be taken back once the submission has been decided" do
+  test "an answer cannot be undone once the submission has been decided" do
     patch review_project_devlog_path(@project, @devlog),
           params: { verdict: "approve", devlog: { review_note: "Real work." } }
     decide
@@ -218,7 +219,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
 
     delete undo_review_project_devlog_path(@project, @devlog)
 
-    assert_equal "That answer can no longer be taken back.", flash[:alert]
+    assert_equal "That answer can no longer be undone.", flash[:alert]
     assert @devlog.reload.approved?
   end
 
@@ -238,5 +239,17 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     counter = ->(*, payload) { count += 1 unless payload[:name].in?(%w[SCHEMA TRANSACTION]) }
     ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
     count
+  end
+
+  test "the filter keeps the verdicts and the reviewer comments, not the paperwork" do
+    get review_project_path(@project)
+
+    kept = Ui::TimelineComponent::KEPT_KINDS
+
+    assert_includes kept, "approved"
+    assert_includes kept, "rejected"
+    assert_includes kept, "commented"
+    assert_not_includes kept, "edited"
+    assert_select "[data-timeline-filter-keep-value=?]", kept.to_json
   end
 end

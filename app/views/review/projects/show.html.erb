@@ -1,4 +1,4 @@
-<% content_for :title, "Review — #{@project.title}" %>
+<% content_for :title, "Review · #{@project.title}" %>
 
 <%= render Ui::PageHeaderComponent.new(eyebrow: "Review", title: @project.title) do |header| %>
   <% header.with_action do %>
@@ -6,39 +6,32 @@
   <% end %>
   <% if admin? %>
     <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:secondary, href: edit_admin_project_path(@project),
-            label: "Edit as admin") %>
+      <%= render Ui::ButtonComponent.new(:secondary, href: admin_project_path(@project),
+            label: "Open in admin") %>
     <% end %>
   <% end %>
 <% end %>
 
-<%# The devlogs on the left and the evidence in a rail on the right, pinned so
-  it stays beside them however far down the round a reviewer has read. The
-  rail is second in the markup and first on a phone, which has no rail: the
-  columns stack, and the screenshot belongs above the devlogs rather than
-  under them. %>
+<%# The devlogs on the left and the evidence in a sidebar on the right, pinned
+  so it stays beside them however far down the list a reviewer has read. The
+  sidebar is second in the markup and first on a phone, where there are no
+  columns: they stack, and the screenshot belongs above the devlogs rather
+  than under them. %>
 <div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,21rem)]">
   <div class="order-2 space-y-4 lg:order-1">
-    <div class="flex flex-wrap items-center gap-2">
-      <%= status_badge(@project) %>
-      <%= fraud_review_badge(@project) %>
-      <% if @project.flagged? %>
+    <% if @project.flagged? %>
+      <%# The only badge left on this side: the status and the fraud result are
+          both in the sidebar. %>
+      <div class="flex flex-wrap items-center gap-2">
         <%= render Ui::BadgeComponent.new("Flagged for an admin", tone: :ember) %>
-      <% end %>
-      <span class="text-xs text-parchment-500">
-        <% if @project.shipped_at %>
-          shipped <%= time_ago_in_words(@project.shipped_at) %> ago
-        <% else %>
-          not yet shipped
-        <% end %>
-      </span>
-    </div>
+      </div>
+    <% end %>
 
     <%= render Ui::PanelComponent.new(title: "Reviews", subtitle: devlog_wait(@project),
           class: "review-reviews") do |panel| %>
       <%# No cap and no scroll pane: the devlogs are answered on their own rows
           in here now, and a box that scrolls inside a page that scrolls is a
-          reviewer losing their place halfway down a round. %>
+          reviewer losing their place halfway down the list. %>
       <%= render Ui::TimelineComponent.new(events: @events, recent: 5, filterable: true,
             reviewable: true,
             empty_message: "Nothing yet. This submission has not even been shipped.") %>

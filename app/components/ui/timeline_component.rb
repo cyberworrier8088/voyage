@@ -17,14 +17,15 @@ module Ui
   # page for Ctrl+F and for a reader who opens it; it is only the default
   # height of the panel that changes.
   class TimelineComponent < BaseComponent
-    # The kinds the filter keeps: a ship is the work being handed in and a
-    # devlog is the work being described, and between them they are the whole
-    # story of what somebody did. Everything else is the panel's own paperwork.
-    KEPT_KINDS = %w[shipped reshipped devlogged].freeze
+    # The kinds the filter keeps: the ships, the devlogs, the verdict on the
+    # submission and what a reviewer said about it. What it hides is the
+    # paperwork around those, the edits, the flags and the internal reasoning.
+    KEPT_KINDS = %w[shipped reshipped devlogged approved rejected commented].freeze
 
-    # `filterable:` adds the reviewer's "ships and devlogs only" tick. Off by
-    # default: it is a tool for reading a long internal history, and there is
-    # nothing on a participant's own timeline it would usefully hide.
+    # `filterable:` adds the reviewer's "Hide non-ship events" tick. On by
+    # default, because a long internal history is mostly paperwork and a
+    # reviewer opens the page to read the work. Not offered on a participant's
+    # own timeline, where there is nothing it would usefully hide.
     #
     # `reviewable:` puts the answer to a devlog on the devlog's own row. A
     # devlog panel of its own was the same writing twice on one screen, once to
@@ -61,7 +62,7 @@ module Ui
     #
     # The id lives inside the entry's JSON, so `includes` on the events cannot
     # reach it and each row would otherwise fetch its own devlog, then its
-    # reviewer, then its file. A round with twenty devlogs in it was sixty
+    # reviewer, then its file. A ship with twenty devlogs in it was sixty
     # queries to draw one panel.
     def devlogs
       @devlogs ||= begin

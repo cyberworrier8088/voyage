@@ -1060,6 +1060,80 @@
     color: var(--color-brass-400);
   }
 
+  /* The submission's own description in the review sidebar. Four lines of it
+     by default, the rest one click away: a long one used to push the hours and
+     the fraud result off the screen. The clamp is on the span rather than the
+     summary so the "Show more" caption is never clipped with the text. */
+  .review-blurb__summary {
+    display: block;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .review-blurb__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .review-blurb:not([open]) .review-blurb__text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+  }
+
+  .review-blurb__summary::after {
+    content: "Show more";
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--color-brass-400);
+  }
+
+  .review-blurb[open] .review-blurb__summary::after {
+    content: "Show less";
+  }
+
+  /* One tab per ship, above the sidebar's own panel. Flat and small: this is
+     a way back to what an earlier reviewer said, not a headline. */
+  .review-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.5rem 0.5rem 0;
+  }
+
+  .review-tabs__tab {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-parchment-500);
+    cursor: pointer;
+  }
+
+  .review-tabs__tab:hover {
+    color: var(--color-brass-400);
+  }
+
+  .review-tabs__tab.is-current {
+    color: var(--color-parchment-100);
+    border-bottom: 1px solid currentcolor;
+  }
+
+  /* Faint, because this is the shape of the history and not an alarm. */
+  .review-tabs__tab--approved {
+    background: color-mix(in srgb, var(--color-verdant-300) 12%, transparent);
+  }
+
+  .review-tabs__tab--rejected {
+    background: color-mix(in srgb, var(--color-ember-300) 12%, transparent);
+  }
+
+  .review-tabs__tab--waiting {
+    background: color-mix(in srgb, var(--color-brass-400) 12%, transparent);
+  }
+
   /* --- Devlogs ---------------------------------------------------------
      Markdown written by a participant and read by a reviewer, so the styling
      is deliberately small: enough that a heading and a list read as one, not
@@ -2173,17 +2247,17 @@
   }
 }
 
-/* The rail beside a round of devlogs: it stays put while the devlogs move, so
-   the screenshot and the hours are still there at the bottom of a long round.
-   Capped at the height of the screen and scrolling inside itself, because a
-   rail taller than the window cannot be pinned to anything.
+/* The sidebar beside a round of devlogs: it stays put while the devlogs move,
+   so the screenshot and the hours are still there at the bottom of a long
+   round. Capped at the height of the screen and scrolling inside itself,
+   because a sidebar taller than the window cannot be pinned to anything.
 
    In `utilities` rather than `components`, for the same reason the sidebar
    lane is: the panel carries Tailwind's `overflow-hidden`, and a utility beats
    a component rule whatever its specificity.
 
    Desktop only. Below the two-column breakpoint the columns stack and there is
-   no rail to pin. */
+   no sidebar to pin. */
 @layer utilities {
   @media (width >= 64rem) {
     .review-evidence {

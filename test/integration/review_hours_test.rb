@@ -24,12 +24,16 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
 
   def last_review = @project.hour_reviews.newest_first.first
 
-  test "the panel shows the AI split and the rule behind it" do
+  test "the panel shows the AI split and leaves what it counts for to the verdict" do
     get review_project_path(@project)
 
     assert_response :success
     assert_select "body", text: /AI coding/
-    assert_select "body", text: /counts for a third of itself/
+    assert_select "body", text: /3.0h · 25%/
+    # The hours in the sidebar are what Hackatime tracked, with nothing taken
+    # off: the reduction is the reviewer's to make in the box below.
+    assert_select ".review-evidence", text: /12.0h/
+    assert_select "body", text: /counts for a third of itself/, count: 0
   end
 
   test "the box arrives pre-filled with the reduced figure" do
@@ -164,10 +168,10 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_select ".review-evidence" do
       assert_select "img[alt=?]", "Screenshot of #{@project.title}"
       assert_select "a[href=?]", @project.repo_url
-      assert_select "p", text: /this round/
-      assert_select "details summary", text: "Everything else"
+      assert_select "p", text: "This ship"
+      assert_select "p", text: "Who shipped it"
     end
-    # And nothing is left standing in a rail beside it.
+    # And no separate panel for it is left beside the box.
     assert_select "h2", text: "Hours claimed", count: 0
   end
 
@@ -199,5 +203,57 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     # The figure the form starts on, so the page can tell an adjustment from
     # the number it was handed.
     assert_select "[data-controller='review-form'][data-review-form-default-hours-value]"
+  end
+
+  test "the sidebar names the person, their status and their Slack id on one line" do
+    @project.user.update!(slack_id: "U0DEADBEEF", verification_status: "verified")
+
+    get review_project_path(@project)
+
+    assert_select ".review-evidence p", html: /verified.*\(U0DEADBEEF\)/m
+    # And the dates nobody reads are gone with the list they were in.
+    assert_select ".review-evidence", text: /Counting from|Created/, count: 0
+  end
+
+  test "the fraud result is stated once, not again inside the details" do
+    @project.update!(integrity_status: "pending", integrity_trust_score: 7)
+
+    get review_project_path(@project)
+
+    assert_select ".review-evidence", text: /Fraud review: pending/
+    assert_select ".review-evidence", text: /Fraud result/, count: 0
+    assert_select ".review-evidence", text: /Trust score/, count: 0
+  end
+
+  test "the internal tick sits beside the dropdown and posts with the comment form" do
+    get review_project_path(@project)
+
+    assert_select "input[type=checkbox][name=?][form=?]", "project_event[internal]",
+                  "review_comment_form"
+    assert_select "form#review_comment_form"
+    # The line explaining it is gone: the word is the explanation.
+    assert_select "span", text: /forwarded to the participant/, count: 0
+  end
+
+  test "a reship gets a tab per ship, with the hours and the verdict on each" do
+    @project.reject!(reviewer: @reviewer, reason: "The demo 404s.")
+    @project.ship!(actor: @project.user)
+
+    get review_project_path(@project)
+
+    assert_select ".review-tabs__tab", count: 2
+    assert_select "[role=tabpanel][data-ship='1']" do
+      assert_select "span", text: "Rejected"
+      assert_select "p", text: /The demo 404s./
+    end
+    # The one being decided is the one open.
+    assert_select "[role=tabpanel][data-ship='2']:not([hidden])"
+  end
+
+  test "a first ship needs no tabs" do
+    get review_project_path(@project)
+
+    assert_select ".review-tabs", count: 0
+    assert_select "[role=tabpanel]", count: 1
   end
 end

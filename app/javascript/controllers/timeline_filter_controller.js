@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Narrows a submission's history to the ships and the devlogs.
+// Narrows a submission's history to the ships, the devlogs and the verdicts.
 //
 // Client side on purpose: the entries are already on the page, and a reviewer
 // skimming a long history for what the participant actually did should not be
@@ -11,6 +11,12 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["entry", "toggle"]
   static values = { keep: Array }
+
+  // The tick is on when the page arrives, so the first filter runs here rather
+  // than waiting for somebody to touch it.
+  connect() {
+    this.filter()
+  }
 
   filter() {
     const only = this.toggleTarget.checked

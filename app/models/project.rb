@@ -109,6 +109,39 @@ class Project < ApplicationRecord
 
   def shipped_before? = events.where(kind: [ :shipped, :reshipped ]).exists?
 
+  # One entry per time this was handed in, oldest first, each with whatever was
+  # decided about it.
+  #
+  # Built from the history rather than stored, because the history is already
+  # the record: a ship is a `shipped` or `reshipped` entry, and it ends at the
+  # first verdict after it. The hours ride on the verdict entry, which carries
+  # the id of the `HourReview` the approval saved.
+  Ship = Data.define(:number, :shipped_at, :verdict, :decided_at, :reviewer, :message, :review) do
+    def decided? = verdict.present?
+    def approved? = verdict.to_s == "approved"
+  end
+
+  def ship_history
+    reviews = hour_reviews.index_by(&:id)
+    ships = []
+
+    events.reorder(:created_at, :id).each do |event|
+      case event.kind.to_sym
+      when :shipped, :reshipped
+        ships << { number: ships.size + 1, shipped_at: event.created_at, verdict: nil,
+                   decided_at: nil, reviewer: nil, message: nil, review: nil }
+      when :approved, :rejected
+        current = ships.last
+        next if current.nil? || current[:verdict].present?
+
+        current.merge!(verdict: event.kind, decided_at: event.created_at, reviewer: event.actor,
+                       message: event.body, review: reviews[event.details&.dig("hour_review_id")])
+      end
+    end
+
+    ships.map { |attrs| Ship.new(**attrs) }
+  end
+
   def ship!(actor:)
     return false unless shippable?
 
@@ -460,7 +493,7 @@ class Project < ApplicationRecord
   end
 
   def hours_entry_body(review)
-    lines = [ "Approved for #{review.approved_hours}h of #{review.window_hours}h tracked this round." ]
+    lines = [ "Approved for #{review.approved_hours}h of #{review.window_hours}h tracked this ship." ]
 
     if review.window_ai_seconds.positive?
       lines << if review.ai_reduced

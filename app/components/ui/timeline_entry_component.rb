@@ -116,7 +116,7 @@ module Ui
       reader.present? && reader.can_review?
     end
 
-    # Drawn beside the verdict it takes back, on the same line, rather than
+    # Drawn beside the verdict it undoes, on the same line, rather than
     # under it: it is one word about that verdict.
     def undo_button
       return nil unless undoable?

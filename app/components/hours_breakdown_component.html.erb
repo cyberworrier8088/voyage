@@ -1,60 +1,49 @@
 <%= tag.div(**wrapper_attrs, data: { controller: "hours-filter" }) do %>
-  <div>
-    <p class="tally font-display text-4xl text-brass-400"><%= review.window_hours %>h</p>
+  <%# No headline number: the sidebar states the hours up for review directly
+      above this, and saying it twice was the biggest thing in the panel. %>
+  <% if reshipped? %>
     <p class="text-xs text-parchment-500">
-      up for review this round<% if reshipped? %>, of <%= total_hours %>h tracked
-      (<%= hours(project.reviewed_seconds) %>h was settled by an earlier round)<% end %>
-    </p>
-  </div>
-
-  <% if split_known? %>
-    <div class="surface-sunken px-3 py-2.5">
-      <div class="flex items-baseline justify-between gap-3">
-        <span class="caps-label text-parchment-500">AI coding</span>
-        <span class="text-sm text-parchment-100"
-              data-hours-filter-target="aiSummary">
-          <%= total_ai_hours %>h · <%= total_share %>%
-        </span>
-      </div>
-      <p class="mt-2 text-xs leading-relaxed text-parchment-500"><%= AI_NOTE %></p>
-    </div>
-  <% else %>
-    <p class="text-xs text-parchment-500">
-      Hackatime has not reported an activity split for these projects, so none of
-      the time is being treated as AI coding.
+      <%= total_hours %>h tracked in total, <%= hours(project.reviewed_seconds) %>h
+      settled by an earlier ship.
     </p>
   <% end %>
 
+  <p class="text-xs leading-relaxed text-parchment-500">
+    <% if split_known? %>
+      AI coding
+      <span class="text-parchment-100" data-hours-filter-target="aiSummary">
+        <%= total_ai_hours %>h · <%= total_share %>%
+      </span>
+      of the tracked time.
+    <% else %>
+      Hackatime reported no activity split, so none of the time counts as AI coding.
+    <% end %>
+  </p>
+
   <% if links.any? %>
     <% if filterable? %>
-      <label class="block">
-        <span class="caps-label mb-1 block text-parchment-500">Narrow to one project</span>
-        <select class="<%= Ui::FieldComponent::INPUT_CLASSES %>" data-hours-filter-target="select"
-                data-action="hours-filter#filter">
-          <option value="">All <%= links.size %> projects</option>
-          <% rows.each do |row| %>
-            <option value="<%= row[:name] %>"><%= row[:name] %></option>
-          <% end %>
-        </select>
-      </label>
+      <select class="<%= Ui::FieldComponent::INPUT_CLASSES %> text-xs"
+              aria-label="Narrow to one project"
+              data-hours-filter-target="select" data-action="hours-filter#filter">
+        <option value="">All <%= links.size %> projects</option>
+        <% rows.each do |row| %>
+          <option value="<%= row[:name] %>"><%= row[:name] %></option>
+        <% end %>
+      </select>
     <% end %>
 
-    <ul class="space-y-2">
+    <%# One line per project. The name, then its hours and how much of them
+        Hackatime called AI coding. %>
+    <ul class="space-y-1">
       <% rows.each do |row| %>
-        <li class="surface-sunken flex items-center justify-between gap-3 px-3 py-2"
+        <li class="flex items-baseline justify-between gap-2 text-xs"
             data-hours-filter-target="row" data-name="<%= row[:name] %>"
             data-seconds="<%= row[:seconds] %>" data-ai-seconds="<%= row[:ai_seconds] %>">
-          <div class="min-w-0">
-            <p class="truncate text-sm text-parchment-100"><%= row[:name] %></p>
-            <p class="text-xs text-parchment-500">
-              <% if row[:known] %>
-                <%= row[:ai_hours] %>h AI coding · <%= row[:share] %>%
-              <% else %>
-                no activity split reported
-              <% end %>
-            </p>
-          </div>
-          <%= render Ui::BadgeComponent.new("#{row[:hours]}h", tone: :verdant) %>
+          <span class="truncate text-parchment-100"><%= row[:name] %></span>
+          <span class="shrink-0 text-parchment-500">
+            <span class="tally text-parchment-100"><%= row[:hours] %>h</span><% if row[:known] %>
+              · <%= row[:ai_hours] %>h AI<% end %>
+          </span>
         </li>
       <% end %>
     </ul>

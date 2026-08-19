@@ -16,7 +16,8 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
     # Drafting and shipping is 35 coins, which is already past the first rung.
     assert_select "body", text: /Squire/
     assert_select "body", text: /1 ship/
-    assert_select "body", text: /First Light/, message: "a pinned badge follows them here"
+    # Their badges do not: what they pinned says nothing about this submission.
+    assert_select "body", text: /First Light/, count: 0
   end
 
   # The whole value of the panel: a first submission and a twelfth deserve

@@ -131,9 +131,9 @@ module ApplicationHelper
   # in here.
   def devlog_wait(project)
     waiting = project.devlogs_awaiting_review.count
-    return "Everything written this round has been answered." if waiting.zero?
+    return "Everything written this ship has been answered." if waiting.zero?
 
-    "#{waiting} #{'devlog'.pluralize(waiting)} in this round #{waiting == 1 ? 'is' : 'are'} " \
+    "#{waiting} #{'devlog'.pluralize(waiting)} in this ship #{waiting == 1 ? 'is' : 'are'} " \
       "waiting. A submission cannot be decided until all of them are answered."
   end
 
@@ -179,6 +179,14 @@ module ApplicationHelper
   def fraud_review_badge(project)
     label, tone = FRAUD_BADGES.fetch(project.integrity_status, [ "Fraud review", :neutral ])
     render Ui::BadgeComponent.new(label, tone: tone)
+  end
+
+  # Green for approved, red for sent back, amber while it waits. Used to tint
+  # the ship tabs in the review sidebar.
+  def ship_tone(ship)
+    return "waiting" unless ship.decided?
+
+    ship.approved? ? "approved" : "rejected"
   end
 
   def waiting_for(project)
