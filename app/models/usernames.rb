@@ -27,11 +27,14 @@ module Usernames
     hackclub hack-club voyage keep aldren reviewer reviewers
   ].freeze
 
+  # `coins` is here rather than in the routed set because the page it named
+  # has gone: the standing lives on a person's own page now, and /u/coins
+  # would still read as a site page to anybody who followed an old link.
   SITE = %w[
-    about account accounts api assets auth billing blog contact dashboard
-    docs edit faq feed home images legal login logout new news privacy
-    profile profiles search settings signin signout signup static status
-    terms u user users
+    about account accounts api assets auth billing blog coins contact
+    dashboard docs edit faq feed home images legal login logout new news
+    privacy profile profiles search settings signin signout signup static
+    status terms u user users
   ].freeze
 
   # Every first path segment the router answers on, computed rather than

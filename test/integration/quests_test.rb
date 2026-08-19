@@ -45,14 +45,12 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_select ".sidebar__link--locked[aria-label=?]", "Inventory. Ship something first"
   end
 
-  # Submissions is the room where the acts that open the others happen, and
-  # Coins is the sheet somebody has just finished building. Locking either
-  # would be locking a door with something behind it.
-  test "submissions and coins are never locked" do
+  # Submissions is the room where the acts that open the others happen, so
+  # locking it would be locking the one link with something behind it.
+  test "submissions is never locked" do
     get overview_path
 
     assert_select ".sidebar nav a[href=?]", projects_path
-    assert_select ".sidebar nav a[href=?]", coins_path
   end
 
   test "shipping opens the key it said it would" do

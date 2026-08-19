@@ -32,7 +32,7 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     sign_in_as(create_user)
     get profile_path("bramric")
 
-    assert_select "a.sidebar__link[href=?]", coins_path
+    assert_select "a.sidebar__link[href=?]", overview_path
     assert_select "a.sidebar__link[href=?]", projects_path
   end
 

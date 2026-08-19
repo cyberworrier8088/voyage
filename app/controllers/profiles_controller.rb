@@ -42,9 +42,19 @@ class ProfilesController < ApplicationController
     redirect_to profile_path(user.username), status: :moved_permanently
   end
 
+  # Long enough to answer "what moved this recently", short enough that the
+  # page is not a second timeline.
+  LEDGER_LIMIT = 12
+
   def render_profile(user)
     @user = user
     @owner = user == current_user
+    # The standing and what moved it, for the owner and nobody else. It used to
+    # be a page of its own at /coins, which was a room holding one card and a
+    # list about the person whose page this already is. A stranger gets neither:
+    # the total is on the page for everybody, the trail behind it is not.
+    @ledger_entries = user.ledger_entries.readable.newest_first
+                          .limit(LEDGER_LIMIT).includes(:source) if @owner
     @pinned = user.badges.pinned
     # Approved work only: a public list of pending submissions is a public list
     # of things that might be rejected.

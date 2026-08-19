@@ -129,9 +129,15 @@ module Notices
     # --- Admin grants --------------------------------------------------------
 
     # An amount arriving with no explanation reads as a mistake or a favour.
+    # The standing and the trail behind it live on the person's own page now,
+    # so that is where the link goes. Nobody without a name is granted coins by
+    # hand, but the overview is the fallback rather than a broken path.
     def grant(entry)
+      path = entry.user.username.presence&.then { |name| routes.profile_path(name) } ||
+             routes.overview_path
+
       Notice.deliver(
-        user: entry.user, category: :grant, path: routes.coins_path,
+        user: entry.user, category: :grant, path: path,
         text: "#{entry.coins} coins were added to your standing.\n\n" \
               "The reason given:\n>#{quote(entry.reason)}"
       )

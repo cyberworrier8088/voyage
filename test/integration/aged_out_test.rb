@@ -6,7 +6,7 @@ require "test_helper"
 # they spend what they earned, and they start nothing new.
 class AgedOutTest < ActionDispatch::IntegrationTest
   setup do
-    @user = create_user(aged_out: true)
+    @user = create_user(aged_out: true, username: "bramric", character_name: "Bram")
     sign_in_as @user
   end
 
@@ -44,7 +44,7 @@ class AgedOutTest < ActionDispatch::IntegrationTest
   test "their coins are still theirs to spend" do
     LedgerEntry.grant!(user: @user, kind: :shipped)
 
-    get coins_path
+    get profile_path(@user.username)
     assert_response :success
 
     get inventory_path

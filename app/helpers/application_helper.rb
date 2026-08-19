@@ -61,8 +61,6 @@ module ApplicationHelper
               active: controller_name == "projects" && !admin_area? && !review_area?),
       Link.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
               active: controller_name == "inventory", lock: lock_for(:inventory)),
-      Link.new(label: "Coins", glyph: "◈", href: coins_path,
-              active: controller_name == "coins"),
       Link.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
               active: controller_name == "leaderboard", lock: lock_for(:leaderboard))
     ]

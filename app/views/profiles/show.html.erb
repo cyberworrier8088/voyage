@@ -51,6 +51,18 @@
 
   <% end %>
 
+  <% if @owner %>
+    <%# Yours and nobody else's: the total is public, the trail that explains
+        it is not. %>
+    <%= render StandingComponent.new(user: @user) %>
+
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "What moved these",
+          subtitle: "Newest first. Coins only ever go up.") do %>
+      <%= render LedgerComponent.new(entries: @ledger_entries,
+            empty_message: "Nothing yet. Ship something and this fills up.") %>
+    <% end %>
+  <% end %>
+
   <% if @pinned.any? %>
     <%= render Ui::PanelComponent.new(tone: :sunken, title: "On display") do %>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">

@@ -71,9 +71,10 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
   # is what they buy or what one costs, because nobody has decided that.
   test "no progression surface implies a shop or a price" do
     user = create_shipped_project.user
+    user.update!(username: "bramric", character_name: "Bram")
     sign_in_as(user)
 
-    [ coins_path, inventory_path, leaderboard_path ].each do |path|
+    [ profile_path(user.username), inventory_path, leaderboard_path ].each do |path|
       get path
 
       assert_response :success
@@ -83,9 +84,10 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
   end
 
   test "no progression surface promises a prize" do
-    sign_in_as(create_user)
+    user = create_user(username: "bramric", character_name: "Bram")
+    sign_in_as(user)
 
-    [ coins_path, inventory_path, leaderboard_path ].each do |path|
+    [ profile_path(user.username), inventory_path, leaderboard_path ].each do |path|
       get path
 
       assert_no_match(/\bprize|reward\b/i, response.body, "#{path} promises something undecided")

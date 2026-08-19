@@ -16,7 +16,7 @@ require "test_helper"
 # reachable from anywhere; the assertions live here because this is still the
 # screen they belong to.
 class OverviewTest < ActionDispatch::IntegrationTest
-  DESTINATIONS = %w[Inventory Coins Leaderboard].freeze
+  DESTINATIONS = %w[Inventory Leaderboard].freeze
 
   setup do
     # Far enough in that every key is a door. Two of the three side rooms are
@@ -35,10 +35,10 @@ class OverviewTest < ActionDispatch::IntegrationTest
     assert_select ".overview__hail", text: /Cornifer/
   end
 
-  test "the sidebar opens onto the three, by name and by address" do
+  test "the sidebar opens onto the side rooms, by name and by address" do
     get overview_path
 
-    DESTINATIONS.zip([ inventory_path, coins_path, leaderboard_path ]).each do |name, path|
+    DESTINATIONS.zip([ inventory_path, leaderboard_path ]).each do |name, path|
       assert_select ".sidebar nav a[href=?]", path do
         # The name is real text in the key rather than an `aria-label` on it,
         # so the string a screen reader announces is the string everyone else
@@ -59,7 +59,7 @@ class OverviewTest < ActionDispatch::IntegrationTest
   end
 
   test "each destination stands on its own as a page" do
-    [ inventory_path, coins_path, leaderboard_path ].zip(DESTINATIONS).each do |path, name|
+    [ inventory_path, leaderboard_path ].zip(DESTINATIONS).each do |path, name|
       get path
 
       assert_response :success
@@ -78,7 +78,7 @@ class OverviewTest < ActionDispatch::IntegrationTest
   test "the overview and the three are behind the sign-in gate like everything else" do
     delete sign_out_path
 
-    [ overview_path, inventory_path, coins_path, leaderboard_path ].each do |path|
+    [ overview_path, inventory_path, leaderboard_path ].each do |path|
       get path
 
       assert_redirected_to root_path

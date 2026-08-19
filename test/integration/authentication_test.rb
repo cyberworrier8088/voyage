@@ -407,9 +407,9 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     # so art that announced itself would read every destination out twice.
     assert_select "img.sidebar__art[alt=?]", ""
 
-    # And Coins, which has no art drawn for it, is not left blank.
-    assert_select ".sidebar__link", text: /Coins/ do
-      assert_select ".sidebar__glyph", text: "◈"
+    # And the wordmark, which has no art drawn for it, is not left blank.
+    assert_select ".sidebar__home" do
+      assert_select ".sidebar__glyph", text: "⚜"
     end
   end
 
@@ -424,8 +424,8 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_select ".sidebar__link--art", 3
     assert_select ".sidebar__link--art.card", count: 0
-    # The glyph keys keep theirs: the wordmark and Skills.
-    assert_select ".sidebar__link.card", 2
+    # The one glyph key left keeps its card: the wordmark.
+    assert_select ".sidebar__link.card", 1
   end
 
   # A room you are in because of what your account is does not belong in the

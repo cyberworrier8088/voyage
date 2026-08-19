@@ -53,7 +53,6 @@ Rails.application.routes.draw do
   resource :profile_settings, only: [ :show, :update ], path: "profile"
 
   resource :inventory, only: :show, controller: "inventory"
-  resource :coins, only: :show, controller: "coins"
   resource :leaderboard, only: :show, controller: "leaderboard"
 
   # The walkthrough marking itself finished. The tour is drawn by the page.
