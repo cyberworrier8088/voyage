@@ -20,7 +20,7 @@ class ProfileCommentsController < ApplicationController
                          alert: comment.errors.full_messages.to_sentence
     end
 
-    redirect_to profile_path(@page.username, anchor: "notes")
+    redirect_to profile_path(@page.username, anchor: "comments")
   end
 
   def destroy
@@ -31,7 +31,7 @@ class ProfileCommentsController < ApplicationController
 
     name = comment.user.username
     comment.destroy!
-    redirect_to profile_path(name, anchor: "notes")
+    redirect_to profile_path(name, anchor: "comments")
   end
 
   private

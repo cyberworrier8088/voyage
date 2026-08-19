@@ -26,21 +26,20 @@
 <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
   <%# The wide column: what they wrote, then what they built. %>
   <div class="space-y-6">
-    <% if @user.bio.present? %>
-      <%= render Ui::PanelComponent.new(title: "About") do %>
+    <%= render Ui::PanelComponent.new(title: "About") do |panel| %>
+      <% if @user.bio.present? %>
         <div class="whitespace-pre-line text-sm leading-relaxed text-parchment-300">
           <%= @user.bio %>
         </div>
-      <% end %>
-    <% elsif @owner %>
-      <%= render Ui::PanelComponent.new(title: "About") do |panel| %>
+      <% else %>
         <p class="text-sm text-parchment-500">
-          Nothing here yet. Whatever you write goes on the page anybody who
-          opens your link reads first.
+          This user hasn't filled out their bio yet!
         </p>
-        <% panel.with_footer do %>
-          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Write something",
-                href: profile_settings_path) %>
+        <% if @owner %>
+          <% panel.with_footer do %>
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Write something",
+                  href: profile_settings_path) %>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>
@@ -82,7 +81,7 @@
         always the taller of the two, and a page that ends with one column of
         cards beside a column of nothing looks broken however few submissions
         somebody has. %>
-    <%= render "profiles/notes", user: @user, comments: @comments %>
+    <%= render "profiles/comments", user: @user, comments: @comments %>
   </div>
 
   <%# The rail: who they are in numbers, and the things only the owner acts on. %>
@@ -97,7 +96,28 @@
               class: "h-16 w-16 shrink-0 rounded-full border border-night-400/60 bg-night-900 object-cover" %>
         <div class="min-w-0">
           <p class="font-display text-xl leading-tight text-parchment-100"><%= @user.character_name %></p>
-          <p class="mt-0.5 truncate text-sm text-parchment-500">@<%= @user.username %></p>
+          <%# The handle, their Slack, and the way to hand this page to somebody
+              else, on one line: three small things that were three panels. %>
+          <p class="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-sm text-parchment-500">
+            <span class="truncate">@<%= @user.username %></span>
+            <% if (slack = slack_profile_url(@user)) %>
+              <%= link_to "Slack ↗", slack, target: "_blank", rel: "noopener",
+                    class: "text-xs text-brass-400 hover:text-brass-500" %>
+            <% end %>
+            <% if @user.profile_visible? %>
+              <a href="#share" class="text-xs text-brass-400 hover:text-brass-500">Share ↓</a>
+            <% end %>
+          </p>
+
+          <% if @pinned.any? %>
+            <ul class="mt-2 flex flex-wrap gap-1.5">
+              <% @pinned.each do |badge| %>
+                <li title="<%= badge.entry.name %>"
+                    class="chip flex h-6 w-6 items-center justify-center bg-night-800/70 text-xs"
+                    aria-label="<%= badge.entry.name %>"><%= badge.entry.glyph %></li>
+              <% end %>
+            </ul>
+          <% end %>
         </div>
       </div>
 
@@ -119,16 +139,6 @@
           <dd class="text-sm text-parchment-100"><%= short_date(@user.created_at.to_date) %></dd>
         </div>
       </dl>
-    <% end %>
-
-    <% if @pinned.any? %>
-      <%= render Ui::PanelComponent.new(tone: :sunken, title: "On display") do %>
-        <div class="grid grid-cols-2 gap-3">
-          <% @pinned.each do |badge| %>
-            <%= render BadgeSlotComponent.new(entry: badge.entry, badge: badge, pinnable: false) %>
-          <% end %>
-        </div>
-      <% end %>
     <% end %>
 
     <% if @owner %>
@@ -154,7 +164,7 @@
     <% end %>
 
     <% if @user.profile_visible? %>
-      <%= render Ui::PanelComponent.new(tone: :sunken, title: "Share this",
+      <%= render Ui::PanelComponent.new(tone: :sunken, title: "Share this", id: "share",
             subtitle: "The picture below is what a link to this page turns into.") do %>
         <div data-controller="share"
              data-share-url-value="<%= profile_url(@user.username) %>"

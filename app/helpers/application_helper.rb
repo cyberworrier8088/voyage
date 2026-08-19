@@ -95,6 +95,29 @@ module ApplicationHelper
 
   ROLE_TONES = { reviewer: :arcane, admin: :brass, super_admin: :ember }.freeze
 
+  # A person's name, linked to their page wherever they have one.
+  #
+  # Names appear all over the app, on timelines, on submissions, on the review
+  # panel, and every one of them is somebody a reader may want to look up. A
+  # page that is switched off or never named answers 404, so those names stay
+  # plain text rather than becoming a link that goes nowhere.
+  def user_link(user, **options)
+    return "A departed hand" if user.blank?
+    return user.display_name unless user.profile_visible?
+
+    options[:class] = class_names("text-brass-400 hover:text-brass-500", options[:class])
+    link_to user.display_name, profile_path(user.username), **options
+  end
+
+  # Their Slack, for anybody who wants to say something to them somewhere the
+  # page cannot. Nil without a Slack id, which a seeded or imported account can
+  # be missing, so the link is never drawn pointing at nobody.
+  def slack_profile_url(user)
+    return nil if user&.slack_id.blank?
+
+    "https://hackclub.slack.com/team/#{user.slack_id}"
+  end
+
   # Nothing for a participant: a badge on every row would say nothing.
   def role_badge(user)
     return if user.nil? || user.role_participant?

@@ -39,10 +39,7 @@ module Ui
 
     def account_label = named? ? "@#{current_user.username}" : current_user.display_name
 
-    def account_aria
-      who = named? ? "Your page, @#{current_user.username}" : "Signed in as #{current_user.display_name}"
-      "#{who}."
-    end
+    def account_aria = named? ? "Your page, @#{current_user.username}." : "#{current_user.display_name}."
 
     def account_face
       safe_join([

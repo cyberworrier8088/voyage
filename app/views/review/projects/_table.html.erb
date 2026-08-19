@@ -18,7 +18,7 @@
             <p class="text-xs text-parchment-500"><%= pluralize(project.hackatime_links.size, "linked project") %></p>
           </td>
           <td class="px-5 py-3">
-            <p class="text-sm text-parchment-300"><%= project.user.display_name %></p>
+            <p class="text-sm text-parchment-300"><%= user_link(project.user) %></p>
             <p class="text-xs text-parchment-500"><%= project.user.email.presence || "no email" %></p>
           </td>
           <td class="px-5 py-3 text-sm text-parchment-300"><%= project.counted_hours %>h</td>

@@ -187,7 +187,7 @@ class MobileTest < ApplicationSystemTestCase
       assert_selector "h1", text: "Cornifer"
       assert_holds_its_width "a profile"
       assert_clear_of_the_sidebar "a profile"
-      assert_selector "#notes"
+      assert_selector "#comments"
     end
     screenshot "m12-profile"
 

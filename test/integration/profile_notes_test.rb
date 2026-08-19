@@ -61,15 +61,15 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
     reset!
     get profile_path("bramric")
 
-    assert_select "#notes", text: /Good work\./
-    assert_select "#notes", text: /Cornifer/
+    assert_select "#comments", text: /Good work\./
+    assert_select "#comments", text: /Cornifer/
   end
 
   test "a stranger is offered no way to write one" do
     get profile_path("bramric")
 
-    assert_select "#notes textarea", count: 0
-    assert_select "#notes", text: /Nothing yet/
+    assert_select "#comments textarea", count: 0
+    assert_select "#comments", text: /Nothing yet/
   end
 
   test "a hidden page takes no notes at all" do
