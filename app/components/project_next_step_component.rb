@@ -46,7 +46,11 @@ class ProjectNextStepComponent < Ui::BaseComponent
     }
   end
 
+  # Somebody who aged out cannot start another, so the offer is what they can
+  # still do: spend what this one earned.
   def another
+    return spend unless project.user.can_start_projects?
+
     {
       title: "What to do next",
       body: project.approved? ? "This one is done. Start another." :
@@ -54,6 +58,17 @@ class ProjectNextStepComponent < Ui::BaseComponent
       label: "Start another submission",
       href: helpers.new_project_path,
       variant: project.approved? ? :primary : :secondary
+    }
+  end
+
+  def spend
+    {
+      title: "What to do next",
+      body: "You have aged out of the program, so there is nothing new to start. " \
+            "What you earned is still yours to spend.",
+      label: "Your inventory",
+      href: helpers.inventory_path,
+      variant: :secondary
     }
   end
 end

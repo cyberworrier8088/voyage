@@ -72,6 +72,7 @@ class Project < ApplicationRecord
 
   validate :screenshot_must_be_an_image
   validate :submissions_must_be_unlocked
+  validate :owner_must_not_have_aged_out, on: :create
 
   scope :newest_first, -> { order(created_at: :desc) }
 
@@ -500,6 +501,15 @@ class Project < ApplicationRecord
     if screenshot.blob.byte_size.to_i > SCREENSHOT_MAX_BYTES
       errors.add(:screenshot, "must be smaller than #{SCREENSHOT_MAX_BYTES / 1.megabyte}MB")
     end
+  end
+
+  # On the record for the same reason as the lock below, and on create only:
+  # somebody who aged out mid-round finishes and ships what they already had.
+  def owner_must_not_have_aged_out
+    return if user.nil? || user.can_start_projects?
+
+    errors.add(:base, "Your account has aged out of the program, so you cannot start " \
+                      "anything new. What you already have, you can still finish and ship.")
   end
 
   # Enforced on the record, not just in the controller, so nothing can write

@@ -172,6 +172,13 @@ class User < ApplicationRecord
   # compromised admin account is the whole program.
   def can_assign_roles? = super_admin?
 
+  # Somebody who turned 19 during the round. They can still ship what they
+  # already had and still spend what they earned; the only thing taken away is
+  # starting something new. Set by an admin on Voyage's side and nowhere else:
+  # `verification_status` is the identity vault's answer and is never edited
+  # here.
+  def can_start_projects? = !aged_out?
+
   def role_label = role.humanize
 
   # Character name first: without the `profile` scope it is often the only name

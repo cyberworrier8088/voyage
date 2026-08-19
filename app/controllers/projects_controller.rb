@@ -3,8 +3,14 @@
 class ProjectsController < ApplicationController
   include HackatimeProjects
 
+  AGED_OUT_MESSAGE = "You have aged out of the program, so you cannot start anything new. " \
+                     "What you already have, you can still finish, ship and spend."
+
   before_action :set_project, only: %i[show edit update destroy refresh ship]
   before_action :block_when_locked, only: %i[new create edit update destroy ship]
+  # Not on `ship`, `edit` or `update`: what they already have is still theirs to
+  # finish.
+  before_action :block_when_aged_out, only: %i[new create]
   before_action :require_owner_editable!, only: %i[edit update destroy]
 
   def index
@@ -147,5 +153,11 @@ class ProjectsController < ApplicationController
     return unless submissions_locked?
 
     redirect_to projects_path, alert: settings.default_locked_message
+  end
+
+  def block_when_aged_out
+    return if current_user.can_start_projects?
+
+    redirect_to projects_path, alert: AGED_OUT_MESSAGE
   end
 end

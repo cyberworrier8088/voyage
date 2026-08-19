@@ -10,10 +10,10 @@
 <%# The way into every other staff page. The sidebar is the same everywhere, so
     this grid is the navigation for this half of the app. %>
 <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <% admin_doors.each do |door| %>
-    <%= link_to door[:href], class: "card lift block px-5 py-4" do %>
+  <% admin_links.each do |link| %>
+    <%= link_to link[:href], class: "card lift block px-5 py-4" do %>
       <span class="flex items-center gap-2 font-display text-lg text-brass-400">
-        <span aria-hidden="true"><%= door[:glyph] %></span><%= door[:label] %>
+        <span aria-hidden="true"><%= link[:glyph] %></span><%= link[:label] %>
       </span>
     <% end %>
   <% end %>

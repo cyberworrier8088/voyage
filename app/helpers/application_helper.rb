@@ -53,15 +53,16 @@ module ApplicationHelper
     links
   end
 
-  # The doors on /admin, filtered to the ones this role can open. Names only:
-  # a caption under "Users" saying it is the users is a caption nobody reads.
-  # The overview itself is not among them: it is the page they are on.
-  def admin_doors
-    doors = []
-    doors << { label: "Review", glyph: "⚖", href: review_root_path } if can_review?
-    return doors unless admin?
+  # The links to the other staff pages, drawn on /admin and filtered to the
+  # ones this role can open. Names only: a caption under "Users" saying it is
+  # the users is a caption nobody reads. The overview itself is not in the list
+  # — it is the page they are on.
+  def admin_links
+    links = []
+    links << { label: "Review", glyph: "⚖", href: review_root_path } if can_review?
+    return links unless admin?
 
-    doors + [
+    links + [
       { label: "Users", glyph: "☗", href: admin_users_path },
       { label: "Projects", glyph: "✉", href: admin_projects_path },
       { label: "Errors", glyph: "⚠", href: admin_error_reports_path },

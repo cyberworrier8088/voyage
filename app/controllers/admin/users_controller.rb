@@ -57,7 +57,12 @@ module Admin
     # decision. Blank clears the override so the user falls back to the
     # program-wide default.
     def user_params
-      permitted = params.expect(user: [ :name, :email, :slack_id, :verification_status,
+      # `verification_status` is deliberately absent: it is the identity vault's
+      # answer about a real person's age and documents, and an admin editing it
+      # here would be overwriting the only record of what was actually checked.
+      # `aged_out` is the override that exists instead, and it belongs to
+      # Voyage rather than to the vault.
+      permitted = params.expect(user: [ :name, :email, :slack_id, :aged_out,
                                         :ysws_eligible, :role, :hackatime_start_on,
                                         :hackatime_user_id, :username, :profile_public ])
 

@@ -85,6 +85,15 @@ Setting  (singleton: submission lock, program-wide start date, patch notes)
   Do not add a scope to make a missing field appear. Read RESEARCH.md §2,
   which has the one-liner that measures what the app is actually allowed. Claims
   that do not arrive leave their columns null and nothing breaks.
+- **`verification_status` is read-only in this app.** It is what Hack Club Auth
+  says was checked about a real person, and there is no field for it on the
+  admin form: an admin typing over it would destroy the only record of what was
+  actually verified. `users.aged_out` is the override that exists instead. It is
+  Voyage's own flag, for somebody who turns 19 mid-round: `User#can_start_projects?`
+  goes false, `Project` refuses a new record on create, and `ProjectsController`
+  turns them away from `new` and `create`. Everything else stays open —
+  editing, shipping, and spending what they earned — because the work was
+  started while they were eligible.
 - **Hackatime** is a separate, optional OAuth handshake layered on an existing
   session. It never creates or identifies a user.
 - **Every button that starts a handshake** goes through
@@ -632,7 +641,7 @@ gone entirely.
   the queue.
 - **The sidebar is the same list of places on every page, admin included.** The
   admin layout renders `sidebar_links`, not a set of its own. Users, projects,
-  review, errors and config are doors on `/admin` (`admin_doors`, filtered by
+  review, errors and config are links on `/admin` (`admin_links`, filtered by
   role), drawn in the page rather than in the column, so nothing under the
   reader moves when they cross into the staff half of the app. Every page under
   the panel carries "Back to the admin panel", drawn once in the layout.

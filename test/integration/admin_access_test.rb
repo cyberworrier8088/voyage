@@ -248,7 +248,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
 
   # --- The way in ------------------------------------------------------------
 
-  test "the overview carries a door to every staff page an admin can open" do
+  test "the overview links to every staff page an admin can open" do
     sign_in_as create_user(admin: true)
 
     get admin_root_path
@@ -303,5 +303,33 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     # And off the overview, which is figures rather than forms.
     get admin_root_path
     assert_select "form[action=?]", admin_settings_path, count: 0
+  end
+
+  # --- What an admin may and may not set -------------------------------------
+
+  test "an admin cannot edit a verification status, even by posting one" do
+    user = create_user(verification_status: "verified")
+    sign_in_as create_user(admin: true)
+
+    get edit_admin_user_path(user)
+    assert_select "input[name=?]", "user[verification_status]", count: 0
+    assert_select "select[name=?]", "user[verification_status]", count: 0
+
+    patch admin_user_path(user), params: { user: { verification_status: "rejected" } }
+
+    assert_equal "verified", user.reload.verification_status
+  end
+
+  test "an admin can age somebody out, and it is written down" do
+    user = create_user
+    admin = create_user(admin: true)
+    sign_in_as admin
+
+    patch admin_user_path(user), params: { user: { aged_out: "1" } }
+
+    assert user.reload.aged_out?
+    entry = AdminAction.newest_first.first
+    assert_equal admin, entry.actor
+    assert_includes entry.details.keys, "aged_out"
   end
 end

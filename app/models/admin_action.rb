@@ -22,7 +22,7 @@ class AdminAction < ApplicationRecord
   # what the Airtable export reports, so a hand correction to either should
   # leave a record of who made it.
   USER_FIELDS = %w[role hackatime_start_on hackatime_user_id verification_status
-                   ysws_eligible slack_id username profile_public
+                   ysws_eligible aged_out slack_id username profile_public
                    birthday country].freeze
 
   validates :action, presence: true

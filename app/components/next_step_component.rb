@@ -31,6 +31,7 @@ class NextStepComponent < Ui::BaseComponent
 
     @act ||= rejected_project&.then { |p| rework(p) } ||
              draft_project&.then { |p| finish(p) } ||
+             aged_out_wait ||
              first_submission ||
              waiting ||
              another
@@ -90,6 +91,22 @@ class NextStepComponent < Ui::BaseComponent
       label: "Start another submission",
       href: helpers.new_project_path,
       variant: :primary
+    }
+  end
+
+  # Everything above this line is work already in hand, which somebody who aged
+  # out is still welcome to finish. Everything below it starts something new,
+  # which they cannot, so the offer stops here and says so instead of pointing
+  # at a button that will turn them away.
+  def aged_out_wait
+    return nil if user.can_start_projects?
+
+    {
+      body: "You have aged out of the program, so there is nothing new to start. " \
+            "What you earned is still yours to spend.",
+      label: "Your inventory",
+      href: helpers.inventory_path,
+      variant: :secondary
     }
   end
 

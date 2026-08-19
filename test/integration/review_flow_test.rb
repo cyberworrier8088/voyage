@@ -59,7 +59,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     # line telling them what they are missing.
     assert_select "body", text: /Hackatime linked/, count: 0
     assert_select "body", text: /admin's/, count: 0
-    # One door, and it is the queue.
+    # One link, and it is the queue.
     assert_select "main .card[href]", count: 1
 
     get admin_users_path
