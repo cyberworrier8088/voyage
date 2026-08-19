@@ -38,10 +38,15 @@ module Ui
     #
     # `reviewable:` puts the answer to a devlog on the devlog's own row, for the
     # review panel and nowhere else.
-    def initialize(event:, connected: true, reviewable: false)
+    #
+    # `devlogs:` is the timeline's own id-keyed load of them, so a row does not
+    # fetch its own. Nil means fetch it, which is what a row rendered outside a
+    # timeline does.
+    def initialize(event:, connected: true, reviewable: false, devlogs: nil)
       @event = event
       @connected = connected
       @reviewable = reviewable
+      @devlogs = devlogs
     end
 
     private
@@ -74,8 +79,10 @@ module Ui
     # only the opening, and is what a devlog that has since gone falls back to.
     def devlog
       return nil unless event.devlogged?
+      return @devlog if defined?(@devlog)
 
-      @devlog ||= Devlog.find_by(id: event.details&.dig("devlog_id"))
+      id = event.details&.dig("devlog_id")
+      @devlog = @devlogs ? @devlogs[id] : Devlog.find_by(id: id)
     end
 
     # What an approval was approved for. The round is on the entry rather than

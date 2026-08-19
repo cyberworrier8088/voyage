@@ -57,6 +57,20 @@ module Ui
     # always a relation that has not been loaded yet.
     def events = @loaded ||= @events.to_a
 
+    # Every devlog on the timeline in one query, handed to the rows.
+    #
+    # The id lives inside the entry's JSON, so `includes` on the events cannot
+    # reach it and each row would otherwise fetch its own devlog, then its
+    # reviewer, then its file. A round with twenty devlogs in it was sixty
+    # queries to draw one panel.
+    def devlogs
+      @devlogs ||= begin
+        ids = events.filter_map { |event| event.details&.dig("devlog_id") if event.devlogged? }
+        Devlog.where(id: ids).includes(:project, :reviewer, media_attachment: :blob)
+               .index_by(&:id)
+      end
+    end
+
     def folded? = @recent.present? && events.size > @recent
 
     def older_events = folded? ? events[0...-@recent] : []

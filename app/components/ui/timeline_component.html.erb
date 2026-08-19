@@ -22,7 +22,8 @@
             </summary>
             <ol class="mt-4 space-y-0">
               <% older_events.each do |event| %>
-                <%= render Ui::TimelineEntryComponent.new(event: event, reviewable: reviewable?) %>
+                <%= render Ui::TimelineEntryComponent.new(event: event, reviewable: reviewable?,
+                      devlogs: devlogs) %>
               <% end %>
             </ol>
           </details>
@@ -31,7 +32,7 @@
 
       <% recent_events.each_with_index do |event, index| %>
         <%= render Ui::TimelineEntryComponent.new(event: event, reviewable: reviewable?,
-              connected: index != recent_events.size - 1) %>
+              devlogs: devlogs, connected: index != recent_events.size - 1) %>
       <% end %>
     </ol>
   <% end %>

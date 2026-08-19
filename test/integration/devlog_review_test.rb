@@ -171,4 +171,24 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     assert_equal "A devlog goes back with a reason, so the writer knows what was wrong.", flash[:alert]
     assert @devlog.reload.pending?
   end
+
+  # The panel draws every devlog on the page, so the cost of drawing it must not
+  # be the number of devlogs on it.
+  test "the panel loads its devlogs in one query however many there are" do
+    get review_project_path(@project)
+    one = count_queries { get review_project_path(@project) }
+
+    4.times { create_devlog(@project) }
+    five = count_queries { get review_project_path(@project) }
+
+    assert_operator five - one, :<=, 2,
+                    "four more devlogs cost #{five - one} more queries"
+  end
+
+  def count_queries(&block)
+    count = 0
+    counter = ->(*, payload) { count += 1 unless payload[:name].in?(%w[SCHEMA TRANSACTION]) }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
+    count
+  end
 end
