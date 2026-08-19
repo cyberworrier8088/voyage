@@ -157,6 +157,27 @@ class Devlog < ApplicationRecord
     true
   end
 
+  # Undoing an answer, for the reviewer who pressed the wrong key. Only the
+  # last one answered on this submission, so a reviewer can take back what they
+  # just did and not go back through a round rewriting history, and never one
+  # that has already been paid.
+  def unreview!
+    return false unless undoable?
+
+    update!(status: :pending, reviewer: nil, reviewed_at: nil, review_note: nil)
+  end
+
+  def undoable? = !pending? && !paid? && latest_answer? && project.decidable?
+
+  # The most recently answered devlog on this submission. Ordered by when it
+  # was answered rather than when it was written: a reviewer working down a
+  # round can answer them in any order. `reorder` because the association is
+  # already sorted oldest first, and an appended order would sort inside that.
+  def latest_answer?
+    project.devlogs.where.not(status: :pending)
+           .reorder(reviewed_at: :desc, id: :desc).first&.id == id
+  end
+
   # The payment, from whichever side arrives last: this one when the submission
   # was already released, Project#grant_release! when it is the submission that
   # finishes. Idempotent on `source`, so both calling is one entry.

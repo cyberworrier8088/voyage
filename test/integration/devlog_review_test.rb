@@ -174,6 +174,52 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
 
   # The panel draws every devlog on the page, so the cost of drawing it must not
   # be the number of devlogs on it.
+  test "the last answer can be taken back and answered again" do
+    patch review_project_devlog_path(@project, @devlog),
+          params: { verdict: "approve", devlog: { review_note: "Real work." } }
+    assert @devlog.reload.approved?
+
+    get review_project_path(@project)
+    assert_select "form[action=?]", undo_review_project_devlog_path(@project, @devlog)
+
+    delete undo_review_project_devlog_path(@project, @devlog)
+
+    assert_redirected_to review_project_path(@project)
+    @devlog.reload
+    assert @devlog.pending?
+    assert_nil @devlog.reviewer
+    assert_nil @devlog.review_note
+  end
+
+  test "only the last answer can be taken back" do
+    second = create_devlog(@project)
+    [ @devlog, second ].each do |devlog|
+      patch review_project_devlog_path(@project, devlog),
+            params: { verdict: "approve", devlog: { review_note: "Real work." } }
+    end
+
+    delete undo_review_project_devlog_path(@project, @devlog)
+
+    assert_equal "That answer can no longer be taken back.", flash[:alert]
+    assert @devlog.reload.approved?
+    # And the button is not offered on it either.
+    get review_project_path(@project)
+    assert_select "form[action=?]", undo_review_project_devlog_path(@project, @devlog), count: 0
+    assert_select "form[action=?]", undo_review_project_devlog_path(@project, second)
+  end
+
+  test "an answer cannot be taken back once the submission has been decided" do
+    patch review_project_devlog_path(@project, @devlog),
+          params: { verdict: "approve", devlog: { review_note: "Real work." } }
+    decide
+    assert @project.reload.approved?
+
+    delete undo_review_project_devlog_path(@project, @devlog)
+
+    assert_equal "That answer can no longer be taken back.", flash[:alert]
+    assert @devlog.reload.approved?
+  end
+
   test "the panel loads its devlogs in one query however many there are" do
     get review_project_path(@project)
     one = count_queries { get review_project_path(@project) }

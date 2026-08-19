@@ -24,6 +24,16 @@ module Review
       approving? ? approve_it : reject_it
     end
 
+    # Back to unanswered, so the reviewer can answer it again. Only the last
+    # devlog answered on this submission and only while it is undecided, both
+    # of which Devlog#undoable? judges.
+    def undo
+      return refuse("That answer can no longer be taken back.") unless @devlog.undoable?
+
+      @devlog.unreview!
+      done("Answer taken back. The devlog is waiting again.")
+    end
+
     private
 
     def set_devlog

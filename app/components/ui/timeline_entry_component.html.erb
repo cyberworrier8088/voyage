@@ -33,6 +33,11 @@
           <%= render "review/projects/devlog_answer", devlog: devlog %>
         <% else %>
           <%= render "projects/devlog_verdict", devlog: devlog %>
+          <% if undoable? %>
+            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, method: :delete,
+                  href: helpers.undo_review_project_devlog_path(devlog.project, devlog),
+                  label: "↩ Undo", class: "mt-2") %>
+          <% end %>
         <% end %>
       </div>
     <% elsif event.body.present? %>

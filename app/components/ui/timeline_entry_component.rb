@@ -106,6 +106,15 @@ module Ui
       devlog.user_id != reader.id || reader.can_review_own_work?
     end
 
+    # The way back from a mistaken key. Only in the review panel, and only on
+    # the last devlog answered on this submission: see Devlog#undoable?.
+    def undoable?
+      return false unless @reviewable && devlog&.undoable?
+
+      reader = helpers.current_user
+      reader.present? && reader.can_review?
+    end
+
     # The pill beside "wrote a devlog". Only in the review panel: a
     # participant's own history says "Waiting on a reviewer" underneath in
     # words, which is the sentence somebody waiting wants rather than a chip.

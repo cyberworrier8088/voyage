@@ -102,7 +102,11 @@ Rails.application.routes.draw do
       # One action for both answers, for the same reason the verdict on a
       # submission is one: they are one form differing only in what they have
       # to say.
-      resources :devlogs, only: [ :update ]
+      # `undo` takes back the most recent answer, for the reviewer who pressed
+      # the wrong key. Devlog#undoable? decides when it is allowed.
+      resources :devlogs, only: [ :update ] do
+        member { delete :undo }
+      end
     end
   end
 
