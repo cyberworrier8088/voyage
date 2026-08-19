@@ -74,6 +74,15 @@ module Ui
       @devlog ||= Devlog.find_by(id: event.details&.dig("devlog_id"))
     end
 
+    # What an approval was approved for. The round is on the entry rather than
+    # looked up by time, so a reship approved twice in a day says the right
+    # number on each of them.
+    def hour_review
+      return nil unless event.approved?
+
+      @hour_review ||= HourReview.find_by(id: event.details&.dig("hour_review_id"))
+    end
+
     def diff_rows
       details = event.details.presence || {}
       details.sort_by { |field, _| FIELD_ORDER.index(field) || FIELD_ORDER.size }

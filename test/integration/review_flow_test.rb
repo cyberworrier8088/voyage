@@ -379,7 +379,9 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     }
 
     assert project.reload.approved?
-    assert_equal %w[shipped approved justified hours], project.events.oldest_first.pluck(:kind)
+    # The round is written before the verdict entry that names it: an event
+    # cannot be edited once it is saved.
+    assert_equal %w[shipped hours approved justified], project.events.oldest_first.pluck(:kind)
   end
 
   test "a reviewer cannot decide their own submission" do

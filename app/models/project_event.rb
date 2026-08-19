@@ -38,6 +38,10 @@ class ProjectEvent < ApplicationRecord
 
   # Entries a participant may see. Everything else exists for reviewers.
   scope :shared, -> { where(visibility: :shared) }
+
+  # The id the row carries on the page, so a link from a DM lands on the entry
+  # it is about rather than at the top of a long history.
+  def anchor = "event-#{id}"
   scope :oldest_first, -> { order(:created_at, :id) }
 
   # A decision has to say something, and a comment with no text is a

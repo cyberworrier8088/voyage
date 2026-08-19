@@ -62,6 +62,14 @@ class Devlog < ApplicationRecord
 
   # Read from the cache the refresher fills, never from the network, so a
   # render cannot block on Hackatime.
+  # The entry this devlog was written into, which is what a DM about it links
+  # to. Found through `details` rather than a column, because the trail is
+  # append-only and the entry is written after the devlog it names.
+  def event
+    @event ||= project.events.shared.where(kind: :devlogged)
+                      .find { |entry| entry.details&.dig("devlog_id") == id }
+  end
+
   def self.seconds_since_last(user)
     user.counted_seconds - (where(user: user).maximum(:seconds_at) || 0)
   end

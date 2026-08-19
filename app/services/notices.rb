@@ -56,7 +56,7 @@ module Notices
 
     # The reviewer's words verbatim and in full: a truncated rejection reason
     # sends somebody back to the site angry before they have read it.
-    def verdict(project, verdict:, reason:, extra: [])
+    def verdict(project, verdict:, reason:, extra: [], anchor: nil)
       approved = verdict.to_sym == :approved
 
       lead = if approved
@@ -70,7 +70,8 @@ module Notices
       end
 
       Notice.deliver(
-        user: project.user, category: :verdict, path: routes.project_path(project),
+        user: project.user, category: :verdict,
+        path: routes.project_path(project, anchor: anchor),
         text: [ lead, reason.presence&.then { |r| "The reviewer wrote:\n>#{quote(r)}" }, *extra ]
               .compact.join("\n\n")
       )
@@ -106,6 +107,7 @@ module Notices
     # counted and waiting on the submission's own verdict. Saying which one it
     # is here is the only place the participant would find out.
     def devlog(devlog, approved:, note: nil, paid: false, extra: [])
+      anchor = devlog.event&.anchor
       lead = if approved && paid
         "Your devlog on #{devlog.project.title.inspect} was approved, and the coins are yours."
       elsif approved
@@ -117,7 +119,8 @@ module Notices
       end
 
       Notice.deliver(
-        user: devlog.user, category: :devlog, path: routes.project_path(devlog.project),
+        user: devlog.user, category: :devlog,
+        path: routes.project_path(devlog.project, anchor: anchor),
         text: [ lead, note.presence&.then { |n| "The reviewer wrote:\n>#{quote(n)}" }, *extra ]
               .compact.join("\n\n")
       )

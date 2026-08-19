@@ -402,7 +402,10 @@ class Project < ApplicationRecord
     extra = Notices.standing_change(user) do
       record_decision(verdict, reviewer, body, justification, hours)
     end
-    Notices.verdict(self, verdict: verdict, reason: body, extra: extra)
+    # The entry the DM points at, so somebody arriving from Slack lands on the
+    # reviewer's words in the history rather than at the top of the page.
+    entry = events.shared.where(kind: verdict).last
+    Notices.verdict(self, verdict: verdict, reason: body, extra: extra, anchor: entry&.anchor)
   end
 
   def record_decision(verdict, reviewer, body, justification, hours = nil)
@@ -416,16 +419,21 @@ class Project < ApplicationRecord
       # `ship!` does not set this, so nobody can ship past the deadline.
       self.bypass_submission_lock = true
       update!(status: verdict)
-      events.create!(actor: reviewer, kind: verdict, body: body, visibility: :shared)
-      # A second entry rather than a field on the first, so nothing has to
-      # decide at render time which half of a row a reader may see.
-      events.create!(actor: reviewer, kind: :justified, body: justification,
-                     visibility: :internal) if justification.present?
 
       # The hours are part of the approval and not a separate act, so they are
       # written under the same lock. Nothing is recorded for a rejection: no
       # hours were approved, and the next round starts from the same place.
-      record_hours(hours, reviewer) if verdict == :approved && hours.present?
+      # Written before the verdict entry rather than after it, because the
+      # entry names the round it approved and an event cannot be edited once
+      # it is saved.
+      review = record_hours(hours, reviewer) if verdict == :approved && hours.present?
+
+      events.create!(actor: reviewer, kind: verdict, body: body, visibility: :shared,
+                     details: review ? { "hour_review_id" => review.id } : nil)
+      # A second entry rather than a field on the first, so nothing has to
+      # decide at render time which half of a row a reader may see.
+      events.create!(actor: reviewer, kind: :justified, body: justification,
+                     visibility: :internal) if justification.present?
     end
 
     # Outside the transaction and after it: an approval only pays once the
@@ -448,6 +456,7 @@ class Project < ApplicationRecord
 
     events.create!(actor: reviewer, kind: :hours, visibility: :internal,
                    body: hours_entry_body(review))
+    review
   end
 
   def hours_entry_body(review)
