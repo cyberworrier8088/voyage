@@ -9,7 +9,7 @@
 
   <div class="min-w-0 flex-1 <%= connected? ? "pb-5" : "pb-0" %>">
     <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
-      <span class="font-medium text-parchment-100"><%= actor_name %></span>
+      <span class="text-parchment-100"><%= actor_name %></span>
       <span class="text-parchment-300"><%= headline %></span>
       <time datetime="<%= event.created_at.iso8601 %>"
             title="<%= l event.created_at, format: :long %>"
@@ -32,12 +32,7 @@
         <% if answerable? %>
           <%= render "review/projects/devlog_answer", devlog: devlog %>
         <% else %>
-          <%= render "projects/devlog_verdict", devlog: devlog %>
-          <% if undoable? %>
-            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, method: :delete,
-                  href: helpers.undo_review_project_devlog_path(devlog.project, devlog),
-                  label: "↩ Undo", class: "mt-2") %>
-          <% end %>
+          <%= render "projects/devlog_verdict", devlog: devlog, undo: undo_button %>
         <% end %>
       </div>
     <% elsif event.body.present? %>

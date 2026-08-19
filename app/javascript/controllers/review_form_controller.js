@@ -11,10 +11,30 @@ import { Controller } from "@hotwired/stimulus"
 // Approving and rejecting share one pane and differ only in the hidden verdict
 // and the submit button, both of which this sets.
 export default class extends Controller {
-  static targets = ["kind", "pane", "verdict", "button", "hours", "hoursFields"]
+  static targets = [
+    "kind", "pane", "verdict", "button", "hours", "hoursFields",
+    "hoursInput", "aiToggle", "justification"
+  ]
+  // What the platform worked out on its own: the tracked hours with AI-coded
+  // time counted at a third. Anything else is the reviewer adjusting it.
+  static values = { defaultHours: Number }
 
   connect() {
     this.show()
+    this.hoursMoved()
+  }
+
+  // The one line explaining an adjustment appears when there is an adjustment
+  // to explain, and not before. Unticking the AI reduction counts as one: it
+  // changes the number just as typing over it does.
+  hoursMoved() {
+    if (!this.hasJustificationTarget) return
+
+    const typed = this.hasHoursInputTarget ? Number(this.hoursInputTarget.value) : NaN
+    const moved = Number.isFinite(typed) && typed !== this.defaultHoursValue
+    const full = this.hasAiToggleTarget && !this.aiToggleTarget.checked
+
+    this.justificationTarget.hidden = !(moved || full)
   }
 
   show() {

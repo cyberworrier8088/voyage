@@ -12,8 +12,13 @@
   <% end %>
 <% end %>
 
-<div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-  <div class="space-y-4">
+<%# The devlogs on the left and the evidence in a rail on the right, pinned so
+  it stays beside them however far down the round a reviewer has read. The
+  rail is second in the markup and first on a phone, which has no rail: the
+  columns stack, and the screenshot belongs above the devlogs rather than
+  under them. %>
+<div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,21rem)]">
+  <div class="order-2 space-y-4 lg:order-1">
     <div class="flex flex-wrap items-center gap-2">
       <%= status_badge(@project) %>
       <%= fraud_review_badge(@project) %>
@@ -28,8 +33,6 @@
         <% end %>
       </span>
     </div>
-
-    <%= render "review/projects/summary", project: @project %>
 
     <%= render Ui::PanelComponent.new(title: "Reviews", subtitle: devlog_wait(@project),
           class: "review-reviews") do |panel| %>
@@ -66,47 +69,7 @@
     <% end %>
   </div>
 
-  <div class="space-y-4">
-    <%= render Ui::PanelComponent.new(title: "Participant") do %>
-      <%= render Ui::DefinitionListComponent.new do |list| %>
-        <% list.with_row(label: "Name") do %>
-          <% if admin? %>
-            <%= link_to @project.user.display_name, admin_user_path(@project.user),
-                  class: "text-brass-400 hover:text-brass-500" %>
-          <% else %>
-            <%= @project.user.display_name %>
-          <% end %>
-        <% end %>
-        <% list.with_row(label: "Slack ID", value: @project.user.slack_id, mono: true) %>
-        <% list.with_row(label: "Verification", value: @project.user.verification_status) %>
-        <% list.with_row(label: "Counting from", value: short_date(@project.user.counting_start_on)) %>
-      <% end %>
-
-      <div class="rule-fade my-4"></div>
-      <%= render ParticipantStandingComponent.new(user: @project.user) %>
-    <% end %>
-
-    <%= render Ui::PanelComponent.new(title: "Hours claimed",
-          subtitle: "Hackatime, scoped to #{short_date(@project.user.counting_start_on)}") do %>
-      <% if @project.hackatime_links.any? %>
-        <%= render HoursBreakdownComponent.new(project: @project, review: @decision.hour_review) %>
-      <% else %>
-        <p class="text-sm text-parchment-500">
-          No Hackatime projects linked, so nothing backs the hours.
-        </p>
-      <% end %>
-    <% end %>
-
-    <%= render Ui::PanelComponent.new(title: "Fraud review") do %>
-      <%= render "projects/integrity", project: @project %>
-    <% end %>
-
-    <%= render Ui::PanelComponent.new(title: "Evidence") do %>
-      <%= render "projects/quick_links", project: @project %>
-      <div class="rule-fade my-4"></div>
-      <%= render "projects/evidence", project: @project,
-            dates: [ [ "Created", @project.created_at ],
-                     [ "Last shipped", @project.shipped_at ] ] %>
-    <% end %>
+  <div class="order-1 lg:order-2">
+    <%= render "review/projects/summary", project: @project, review: @decision.hour_review %>
   </div>
 </div>

@@ -72,7 +72,8 @@ module Ui
     # A deleted account still leaves its decisions behind, and an entry with no
     # actor at all is the system's. Neither is allowed to render as blank: an
     # unattributed line in an audit trail reads as the participant's doing.
-    def actor_name = event.actor&.display_name || "A departed hand"
+    # Linked to their page wherever they have one, which user_link decides.
+    def actor_name = helpers.user_link(event.actor, class: "font-medium")
 
     # A devlog's row renders the devlog itself: the writing as markdown, the
     # file, the link and whichever verdict it has now. The body on the row is
@@ -113,6 +114,16 @@ module Ui
 
       reader = helpers.current_user
       reader.present? && reader.can_review?
+    end
+
+    # Drawn beside the verdict it takes back, on the same line, rather than
+    # under it: it is one word about that verdict.
+    def undo_button
+      return nil unless undoable?
+
+      render Ui::ButtonComponent.new(:ghost, size: :sm, method: :delete,
+                                     href: helpers.undo_review_project_devlog_path(devlog.project, devlog),
+                                     label: "↩ Undo")
     end
 
     # The pill beside "wrote a devlog". Only in the review panel: a

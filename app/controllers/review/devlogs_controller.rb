@@ -64,8 +64,15 @@ module Review
       done("Rejected, with your reason attached.")
     end
 
-    def done(message) = redirect_to review_project_path(@project), notice: message
+    # Back to the devlog's own row rather than the top of the page. A reviewer
+    # working down a round of twenty answers one and is put back where they
+    # were, not at the heading above all of them.
+    def done(message) = redirect_to back_to_the_row, notice: message
 
-    def refuse(message) = redirect_to review_project_path(@project), alert: message
+    def refuse(message) = redirect_to back_to_the_row, alert: message
+
+    def back_to_the_row
+      review_project_path(@project, anchor: @devlog&.event&.anchor)
+    end
   end
 end

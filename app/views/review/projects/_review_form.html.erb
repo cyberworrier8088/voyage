@@ -14,14 +14,64 @@
    panes = %w[comment decision flag unflag]
    active_pane = %w[approve reject].include?(active_kind) ? "decision" : active_kind %>
 
-<div class="space-y-4" data-controller="review-form">
-  <div>
-    <%= label_tag :review_kind, "What are you leaving?",
-          class: "mb-1.5 block caps-label text-parchment-500" %>
-    <%= select_tag :review_kind, options_for_select(kinds, active_kind),
-          class: Ui::FieldComponent::INPUT_CLASSES,
-          data: { review_form_target: "kind", action: "change->review-form#show" } %>
+<% review = decision.hour_review if decidable %>
+<div class="space-y-4" data-controller="review-form"
+     <%= tag.attributes(data: { review_form_default_hours_value: review.computed_hours }) if decidable %>>
+  <%# The hours sit beside the dropdown rather than in a box of their own
+      further down: they are the other half of the same sentence, "I am
+      approving this, for this many hours", and a fieldset around two controls
+      was a border for the sake of a border.
+
+      They belong to the decision form below and stand outside it, which the
+      `form` attribute allows. Hidden and disabled together whenever the
+      verdict is not an approval, so a rejection sends no hours and the
+      browser validates no box nobody can see. %>
+  <div class="flex flex-wrap items-end gap-3">
+    <div class="min-w-[14rem] flex-1">
+      <%= label_tag :review_kind, "What are you leaving?",
+            class: "mb-1.5 block caps-label text-parchment-500" %>
+      <%= select_tag :review_kind, options_for_select(kinds, active_kind),
+            class: Ui::FieldComponent::INPUT_CLASSES,
+            data: { review_form_target: "kind", action: "change->review-form#show" } %>
+    </div>
+
+    <% if decidable %>
+      <%= fields model: decision, scope: :review_decision do |hf| %>
+        <div class="w-36" data-review-form-target="hours"
+             <%= "hidden" unless active_kind == "approve" %>>
+          <%= render Ui::FieldComponent.new(form: hf, name: :approved_hours, as: :number_field,
+                step: 0.1, min: 0, max: review.window_hours, label: "Hours",
+                value: (decision.approved_hours.presence || review.computed_hours),
+                html_form: "review_decision_form", disabled: active_kind != "approve",
+                data: { review_form_target: "hoursFields hoursInput",
+                        action: "input->review-form#hoursMoved" }) %>
+        </div>
+      <% end %>
+    <% end %>
   </div>
+
+  <% if decidable %>
+    <%= fields model: decision, scope: :review_decision do |hf| %>
+      <div class="space-y-4" data-review-form-target="hours"
+           <%= "hidden" unless active_kind == "approve" %>>
+        <%= render Ui::FieldComponent.new(form: hf, name: :ai_reduced, as: :check_box,
+              checked: decision.ai_reduced?, label: "Count AI-coded time at a third",
+              html_form: "review_decision_form", disabled: active_kind != "approve",
+              data: { review_form_target: "hoursFields aiToggle",
+                      action: "change->review-form#hoursMoved" }) %>
+
+        <%# Only once the number has actually moved off what the platform
+            worked out. Nothing to explain until then. %>
+        <div data-review-form-target="justification" hidden>
+          <%= render Ui::FieldComponent.new(form: hf, name: :hours_justification,
+                label: "Hour adjustment justification",
+                html_form: "review_decision_form", disabled: active_kind != "approve",
+                data: { review_form_target: "hoursFields" },
+                placeholder: "One line. Kept in the review history.") %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
 
   <% panes.each do |pane| %>
     <% next if pane == "decision" && !decidable %>

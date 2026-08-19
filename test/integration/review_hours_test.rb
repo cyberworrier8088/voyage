@@ -154,6 +154,50 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_select "[data-review-form-target='hours'][hidden]"
     # Disabled too, so nothing in it is sent with a rejection and nothing in it
     # can block the browser from sending one.
-    assert_select "fieldset[disabled] input[name='review_decision[approved_hours]']"
+    assert_select "input[disabled][name='review_decision[approved_hours]']"
+    assert_select "input[disabled][name='review_decision[ai_reduced]']"
+  end
+
+  test "one box carries the screenshot, the hours, the fraud check and the links" do
+    get review_project_path(@project)
+
+    assert_select ".review-evidence" do
+      assert_select "img[alt=?]", "Screenshot of #{@project.title}"
+      assert_select "a[href=?]", @project.repo_url
+      assert_select "p", text: /this round/
+      assert_select "details summary", text: "Everything else"
+    end
+    # And nothing is left standing in a rail beside it.
+    assert_select "h2", text: "Hours claimed", count: 0
+  end
+
+  test "every name on the page leads to that person's page" do
+    @project.user.update!(character_name: "Cornifer", username: "cornifer", profile_public: true)
+
+    get review_project_path(@project)
+
+    assert_select ".review-evidence a[href=?]", profile_path("cornifer")
+    assert_select ".timeline-entry a[href=?]", profile_path("cornifer")
+  end
+
+  test "the hours sit beside the dropdown and post with the decision form" do
+    get review_project_path(@project)
+
+    # Outside the form they belong to, so they can stand next to the dropdown
+    # that chooses the verdict.
+    assert_select "form#review_decision_form"
+    assert_select "input[name='review_decision[approved_hours]'][form='review_decision_form']"
+    assert_select "input[name='review_decision[ai_reduced]'][form='review_decision_form']"
+  end
+
+  test "the line explaining an adjustment is named and waits until there is one" do
+    get review_project_path(@project)
+
+    assert_select "label[for='review_decision_hours_justification']",
+                  text: "Hour adjustment justification"
+    assert_select "[data-review-form-target='justification'][hidden]"
+    # The figure the form starts on, so the page can tell an adjustment from
+    # the number it was handed.
+    assert_select "[data-controller='review-form'][data-review-form-default-hours-value]"
   end
 end

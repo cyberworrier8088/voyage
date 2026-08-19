@@ -31,9 +31,13 @@ module Ui
     # `required: true` marks the label and puts the attribute on the control.
     # The model still judges the answer; this is so nobody has to submit the
     # form to find out which boxes are not optional.
+    # `html_form:` is the id of the <form> a control outside it belongs to, for
+    # the rare field that has to be drawn somewhere other than inside its own
+    # form. `form:` is already taken by the builder, hence the second name.
     def initialize(form:, name:, as: :text_field, label: nil, hint: nil, required: false,
-                   **input_options)
+                   html_form: nil, **input_options)
       @form = form
+      @html_form = html_form
       @name = name
       @as = as
       @label = label
@@ -68,6 +72,7 @@ module Ui
 
     def input
       options = @input_options.dup
+      options[:form] = @html_form if @html_form.present?
       choices = options.delete(:choices)
       options[:required] = true if required?
       klass = checkbox? ? CHECKBOX_CLASSES : class_names(INPUT_CLASSES, (ERROR_CLASSES if errors?))

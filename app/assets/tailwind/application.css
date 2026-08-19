@@ -2151,3 +2151,25 @@
     }
   }
 }
+
+/* The rail beside a round of devlogs: it stays put while the devlogs move, so
+   the screenshot and the hours are still there at the bottom of a long round.
+   Capped at the height of the screen and scrolling inside itself, because a
+   rail taller than the window cannot be pinned to anything.
+
+   In `utilities` rather than `components`, for the same reason the sidebar
+   lane is: the panel carries Tailwind's `overflow-hidden`, and a utility beats
+   a component rule whatever its specificity.
+
+   Desktop only. Below the two-column breakpoint the columns stack and there is
+   no rail to pin. */
+@layer utilities {
+  @media (width >= 64rem) {
+    .review-evidence {
+      position: sticky;
+      top: 1rem;
+      max-height: calc(100vh - 2rem);
+      overflow-y: auto;
+    }
+  }
+}

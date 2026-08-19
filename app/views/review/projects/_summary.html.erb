@@ -1,27 +1,79 @@
-<%# locals: (project:) %>
-<%# The screenshot and the description side by side rather than stacked. On the
-    participant's own page the screenshot is the point and gets the full width;
-    here it is one piece of evidence among several, and a reviewer needs the
-    whole submission on one screen more than they need a large picture. Both
-    halves are capped and scroll on their own, so neither a tall screenshot nor
-    a long description can push the review form off the bottom. %>
-<%= render Ui::PanelComponent.new do %>
-  <div class="grid gap-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+<%# locals: (project:, review:) %>
+<%# The rail beside a round of devlogs: the screenshot, what the submission
+    claims to be, the hours behind it, the fraud result and the places to go and
+    check. Pinned, so it is still there at the bottom of a long round.
+
+    Written to fit one screen. Small type, pairs on one line rather than a
+    labelled row each, no dividers between things that are already apart, and
+    the long lists, the hours project by project, the fraud rows, the dates and
+    the standing, folded away rather than dropped. %>
+<%= render Ui::PanelComponent.new(padded: false, class: "review-evidence") do %>
+  <div class="space-y-3 p-4 text-sm">
     <% if project.screenshot_viewable? %>
       <% box = project.screenshot_box %>
       <%= link_to url_for(project.screenshot), target: "_blank", rel: "noopener",
-            class: "block self-start", title: "Open the screenshot full size" do %>
+            class: "block", title: "Open the screenshot full size" do %>
         <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
               width: box&.first, height: box&.last,
-              class: "block h-36 w-full border-2 border-night-400/60 object-cover object-top" %>
+              class: "block h-24 w-full border border-night-400/60 object-cover object-top" %>
       <% end %>
     <% end %>
 
-    <div class="min-w-0">
-      <h2 class="caps-label mb-1.5 text-parchment-500">Description</h2>
-      <div class="max-h-36 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-parchment-300">
-        <%= project.description %>
-      </div>
+    <div class="max-h-24 overflow-y-auto whitespace-pre-line text-xs leading-relaxed text-parchment-300">
+      <%= project.description %>
     </div>
+
+    <%= render "projects/quick_links", project: project %>
+
+    <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-parchment-500">
+      <%= user_link(project.user, class: "text-sm") %>
+      <% if project.user.verification_status.present? %>
+        <span><%= project.user.verification_status %></span>
+      <% end %>
+      <% if admin? %>
+        <%= link_to "Admin ↗", admin_user_path(project.user),
+              class: "text-brass-400 hover:text-brass-500" %>
+      <% end %>
+    </p>
+
+    <p class="flex flex-wrap items-baseline gap-x-2">
+      <% if project.hackatime_links.any? %>
+        <span class="tally font-display text-2xl text-brass-400"><%= review.window_hours %>h</span>
+        <span class="text-xs text-parchment-500">
+          this round<% if review.window_ai_seconds.positive? %>,
+          <%= review.window_ai_hours %>h AI<% end %>
+        </span>
+      <% else %>
+        <span class="text-xs text-parchment-500">No Hackatime linked, so nothing backs the hours.</span>
+      <% end %>
+    </p>
+
+    <p class="flex flex-wrap items-center gap-2">
+      <%= fraud_review_badge(project) %>
+      <% if project.integrity_trust_score %>
+        <span class="text-xs text-parchment-500">trust <%= project.integrity_trust_score %>/10</span>
+      <% end %>
+      <span class="text-xs text-parchment-500">
+        shipped <%= short_date(project.shipped_at) || "never" %>
+      </span>
+    </p>
+
+    <details class="text-xs">
+      <summary class="cursor-pointer caps-label text-parchment-500 hover:text-brass-400">
+        Everything else
+      </summary>
+      <div class="mt-3 space-y-4">
+        <% if project.hackatime_links.any? %>
+          <%= render HoursBreakdownComponent.new(project: project, review: review) %>
+        <% end %>
+        <%= render "projects/integrity", project: project %>
+        <%= render Ui::DefinitionListComponent.new do |list| %>
+          <% list.with_row(label: "Slack ID", value: project.user.slack_id, mono: true) %>
+          <% list.with_row(label: "Counting from", value: short_date(project.user.counting_start_on)) %>
+          <% list.with_row(label: "Created", value: short_date(project.created_at)) %>
+        <% end %>
+        <%= render ParticipantStandingComponent.new(user: project.user) %>
+      </div>
+    </details>
   </div>
 <% end %>

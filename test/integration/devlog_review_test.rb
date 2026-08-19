@@ -37,7 +37,9 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
             params: { verdict: "approve", devlog: { review_note: "Real work." } }
     end
 
-    assert_redirected_to review_project_path(@project)
+    # Back to the devlog's own row, so a reviewer working down a round is not
+    # thrown to the top of the page every time they answer one.
+    assert_redirected_to review_project_path(@project, anchor: @devlog.event.anchor)
     assert @devlog.reload.approved?
     assert_equal @reviewer, @devlog.reviewer
     assert_equal "Real work.", @devlog.review_note
@@ -184,7 +186,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
 
     delete undo_review_project_devlog_path(@project, @devlog)
 
-    assert_redirected_to review_project_path(@project)
+    assert_redirected_to review_project_path(@project, anchor: @devlog.event.anchor)
     @devlog.reload
     assert @devlog.pending?
     assert_nil @devlog.reviewer

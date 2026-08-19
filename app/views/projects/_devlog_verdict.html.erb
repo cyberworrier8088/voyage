@@ -1,4 +1,4 @@
-<%# locals: (devlog:) %>
+<%# locals: (devlog:, undo: nil) %>
 <%#
   What a reviewer has said about one devlog, and what it is worth. The
   participant reads this in their history; the review panel has its own row
@@ -18,22 +18,20 @@
       audit trail with nobody's name on it reads as the system's doing. %>
   <% if devlog.reviewed_at.present? %>
     <span class="text-xs text-parchment-500">
-      by <%= devlog.reviewer&.display_name || "a departed hand" %>,
+      by <%= user_link(devlog.reviewer) %>,
       <%= time_ago_in_words(devlog.reviewed_at) %> ago
     </span>
   <% end %>
 
-  <%# Greyed until it is paid, and never a number in the total until then. A
-      devlog's coins land with the submission's own approval. %>
-  <% if devlog.approved? %>
-    <span class="text-xs <%= devlog.paid? ? "text-brass-400" : "text-parchment-500" %>">
-      <% if devlog.paid? %>
-        <%= devlog.pending_coins %> coins paid
-      <% else %>
-        <%= devlog.pending_coins %> coins when the submission is approved
-      <% end %>
-    </span>
+  <%# Only once they are actually paid. What an approved devlog will be worth
+      when the submission is approved is a promise, and a promise on every row
+      of a long round is a paragraph of them. %>
+  <% if devlog.paid? %>
+    <span class="text-xs text-brass-400"><%= devlog.pending_coins %> coins paid</span>
   <% end %>
+
+  <%# On the same line as the verdict it takes back. %>
+  <%= undo if undo %>
 </div>
 
 <% if devlog.review_note.present? %>
