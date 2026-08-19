@@ -14,6 +14,7 @@
       <%# Tinted by what came of it, so the shape of a submission's history
           reads before any of it is opened. %>
       <button type="button" role="tab" data-ship="<%= ship.number %>"
+              id="ship-tab-<%= ship.number %>" aria-controls="ship-panel-<%= ship.number %>"
               class="review-tabs__tab review-tabs__tab--<%= ship_tone(ship) %>
                      <%= "is-current" if ship == current %>"
               aria-selected="<%= ship == current %>"
@@ -22,6 +23,7 @@
       </button>
     <% end %>
     <button type="button" role="tab" data-ship="overall"
+            id="ship-tab-overall" aria-controls="ship-panel-overall"
             class="review-tabs__tab" aria-selected="false"
             data-tabs-target="tab" data-action="tabs#select">
       Overall
@@ -36,6 +38,7 @@
   <% ships.each do |ship| %>
     <% next if ship == current %>
     <div class="space-y-4 p-4 text-sm" role="tabpanel" data-ship="<%= ship.number %>"
+         id="ship-panel-<%= ship.number %>" aria-labelledby="ship-tab-<%= ship.number %>"
          data-tabs-target="panel" hidden>
       <%= render "projects/quick_links", project: project,
             from: ship.window_start, to: ship.window_end %>
@@ -114,6 +117,7 @@
   <% end %>
 
   <div class="space-y-4 p-4 text-sm" role="tabpanel"
+       id="ship-panel-<%= current&.number %>" aria-labelledby="ship-tab-<%= current&.number %>"
        data-ship="<%= current&.number %>" data-tabs-target="panel">
     <div class="space-y-3">
       <% if project.screenshot_viewable? %>
@@ -201,6 +205,7 @@
   <%# Every ship on this submission added up: what stands on it now, what
       review has been through, and what it has been given. %>
   <div class="space-y-2 p-4 text-sm" role="tabpanel" data-ship="overall"
+       id="ship-panel-overall" aria-labelledby="ship-tab-overall"
        data-tabs-target="panel" hidden>
     <p class="caps-label text-parchment-500">Across every ship</p>
 

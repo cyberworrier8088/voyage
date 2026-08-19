@@ -97,7 +97,7 @@ module Airtable
 
     def hours
       block("HOURS", [
-        "Tracked: #{review.window_hours}h this round, #{review.tracked_hours}h in total",
+        "Tracked: #{review.window_hours}h this ship, #{review.tracked_hours}h in total",
         deflation_line,
         adjustment_line,
         # Last, so the block reads as the arithmetic that arrived at it rather
@@ -141,7 +141,7 @@ module Airtable
     # said was AI-written, what it was counted as, and what that left. "3.0h
     # came off" on its own never said what it came off, or from what.
     def deflation_line
-      return "AI deflation: none, no AI coding tracked this round" if review.window_ai_seconds.zero?
+      return "AI deflation: none, no AI coding tracked this ship" if review.window_ai_seconds.zero?
 
       unless review.ai_reduced
         return "AI deflation: none, the reviewer switched the reduction off and " \

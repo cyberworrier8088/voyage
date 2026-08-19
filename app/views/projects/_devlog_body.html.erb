@@ -4,9 +4,11 @@
   review panel. Markdown, filtered as it is parsed; see MarkdownText.
 %>
 <%# The stretch of tracked time it is written about, which is what a reviewer
-    is weighing the words against. %>
+    is weighing the words against. Named for where it starts, because the count
+    runs from the writer's last devlog and not from this submission. %>
 <p class="mt-2 text-xs text-parchment-500">
-  Covers <%= devlog.covered_hours %>h of tracked time
+  Covers <%= devlog.covered_hours %>h tracked since
+  <%= devlog.covered_seconds == devlog.seconds_at ? "they started" : "their last devlog" %>
 </p>
 
 <div class="devlog-body mt-2"><%= MarkdownText.render(devlog.body) %></div>

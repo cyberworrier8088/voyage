@@ -30,7 +30,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     sign_in_as create_reviewer
     get review_project_path(project)
 
-    assert_select "p", text: /Covers #{second.covered_hours}h of tracked time/
+    assert_select "p", text: /Covers #{second.covered_hours}h tracked since their last devlog/
   end
 
   test "the panel counts what is waiting and offers both answers" do

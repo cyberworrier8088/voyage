@@ -122,7 +122,7 @@ class ReviewDecision
       errors.add(:approved_hours, "has to be a number of hours")
     elsif hour_review.approved_seconds > hour_review.window_seconds
       errors.add(:approved_hours,
-                 "is more than the #{hour_review.window_hours}h tracked since the last review")
+                 "is more than the #{hour_review.window_hours}h tracked since the last ship")
     end
   end
 

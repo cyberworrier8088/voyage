@@ -278,7 +278,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     approve(approved_hours: "40", hours_justification: "Generous.")
 
     assert_response :unprocessable_content
-    assert_select ".toast", text: /more than the 12.0h tracked since the last review/
+    assert_select ".toast", text: /more than the 12.0h tracked since the last ship/
   end
 
   # A reviewer opening an old tab is asking what the numbers were then, not now.

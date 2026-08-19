@@ -408,8 +408,10 @@ it counts *for*, one row per approval round, and two rules do most of the work
 before a reviewer types anything:
 
 - **AI-coded time counts for a third of itself.** Hackatime splits time by
-  activity category, and `Hackatime::Refresher` caches the `ai_coding` slice on
-  each `hackatime_links` row beside the total. `HourReview::AI_SHARE` is the
+  activity category, and `Hackatime::Refresher` caches the `ai coding` slice on
+  each `hackatime_links` row beside the total. Hackatime spells that category
+  with a space and answers zero for a name it does not know, so the name lives
+  in `HackatimeLink::AI_CATEGORIES` and nowhere else. `HourReview::AI_SHARE` is the
   fraction, in one place, and the review panel says so in as many words above
   the box. A reviewer can switch the reduction off for a round.
 - **A round only ever covers the hours tracked since the round before it.**

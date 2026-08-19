@@ -207,15 +207,18 @@ class Devlog < ApplicationRecord
     self.user ||= project&.user
   end
 
-  # At write time, so a devlog written today cannot be cheapened by hours
-  # logged tomorrow.
-  # Both stamped at the moment it is written: the writer's running total, and
-  # the stretch of it this devlog is about. Stored rather than worked out at
-  # render time, because a page of devlogs would otherwise be a query each and
-  # because a later devlog must not change what an earlier one covered.
+  # Both stamped at write time, so a devlog written today cannot be cheapened
+  # by hours logged tomorrow and a later devlog cannot change what an earlier
+  # one covered: the writer's running total, and the stretch of it since their
+  # last devlog. Stored rather than worked out at render time, because a page
+  # of devlogs would otherwise cost a query each.
+  #
+  # Counted across everything the writer tracks and not only this submission,
+  # because the slot it opened is counted that way too.
   def stamp_seconds
     self.seconds_at = user&.counted_seconds.to_i
-    self.covered_seconds = [ seconds_at - self.class.where(user_id: user_id).maximum(:seconds_at).to_i, 0 ].max
+    previous = self.class.where(user_id: user_id).maximum(:seconds_at).to_i
+    self.covered_seconds = [ seconds_at - previous, 0 ].max
   end
 
   # The writer is the actor: this entry is the participant's act, and the
