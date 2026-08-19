@@ -10,9 +10,8 @@ module Airtable
   class YswsRow
     # The programme's field names, not ours. Grouped here because they are the
     # one thing in this file that a change to their base breaks.
-    HOURS_FIELD = "Override - Hours"
-    JUSTIFICATION_FIELD = "Override - Hours Justification"
-    REVIEW_FIELD = "Review"
+    HOURS_FIELD = "Optional - Override Hours Spent"
+    JUSTIFICATION_FIELD = "Optional - Override Hours Spent Justification"
 
     def self.for(review) = new(review).fields
 
@@ -22,54 +21,123 @@ module Airtable
       @user = review.project.user
     end
 
+    # Two fields, both written on every row. Airtable calls them optional; this
+    # programme does not, so a round where nobody moved the number says so in
+    # as many words rather than leaving the cell empty and looking like a row
+    # somebody forgot to finish.
     def fields
       {
         HOURS_FIELD => review.approved_hours,
-        JUSTIFICATION_FIELD => review.justification.presence,
-        REVIEW_FIELD => template
-      }.compact
+        JUSTIFICATION_FIELD => justification
+      }
     end
 
-    # Everything a later reader needs to reconstruct the decision without this
-    # database in front of them: who decided, on what, how the hours got to the
-    # number they are, and where to go to see the rest.
-    def template
-      lines.compact.join("\n")
+    # The whole decision, in the order it was made: what was handed in, what
+    # the hours came to and why, then what the reviewer said about it, then
+    # where to go to check any of it.
+    def justification
+      [ submission, hours, ship_review, integrity_check, references ].join("\n\n")
     end
 
     private
 
     attr_reader :review, :project, :user
 
-    def lines
-      [
+    def submission
+      block("SUBMISSION", [
         "Submitted: #{stamp(project.shipped_at)}",
         "Reship: #{project.shipped_before? ? "yes" : "no"}",
         previous_line,
-        "Reviewer: #{reviewer_name}",
-        "Reviewer Slack ID: #{review.reviewer&.slack_id || "none"}",
-        "Submitter: #{user.display_name}",
-        "Submitter Slack ID: #{user.slack_id || "none"}",
-        "Hackatime projects: #{hackatime_names}",
-        "Hours tracked: #{review.window_hours}h this round, #{review.tracked_hours}h in total",
-        "Hours approved: #{review.approved_hours}h",
-        deflation_line,
-        adjustment_line,
-        "Integrity check: #{integrity_line}",
-        "Integrity checked: #{stamp(project.integrity_checked_at)}",
-        "Integrity reviewer: #{project.integrity_reason.presence || "Joe"}",
-        "Project: #{url(routes.project_path(project))}",
-        "Review (admin only): #{url(routes.review_project_path(project))}",
-        "",
-        review_words
-      ]
+        "Submitter: #{named(user.display_name, user.slack_id)}",
+        "Hackatime projects: #{hackatime_names}"
+      ])
     end
 
-    # The reviewer's own words to the participant, which is the part of this a
-    # human actually reads.
-    def review_words
-      approval = project.events.where(kind: :approved).order(:created_at).last
-      approval&.body.presence
+    def hours
+      block("HOURS", [
+        "Tracked: #{review.window_hours}h this round, #{review.tracked_hours}h in total",
+        deflation_line,
+        adjustment_line,
+        # Last, so the block reads as the arithmetic that arrived at it rather
+        # than as an answer with its working underneath.
+        "Approved: #{review.approved_hours}h",
+        *reviewer_text("REVIEWER REASONING", review.justification)
+      ])
+    end
+
+    # The half a person did. Named for the stage rather than called "review",
+    # because the row carries two of them and a reader has to be able to tell
+    # which one a line belongs to.
+    def ship_review
+      block("SHIP REVIEW", [
+        "Decided: #{stamp(approval&.created_at)}",
+        "Reviewer: #{named(reviewer_name, review.reviewer&.slack_id)}"
+      ])
+    end
+
+    # The half Joe did. Called the integrity check here and everywhere else a
+    # participant or a programme organiser can read: "fraud review" is what it
+    # is called inside this codebase and nowhere outside it.
+    def integrity_check
+      block("INTEGRITY CHECK", [
+        "Outcome: #{integrity_line}",
+        "Completed: #{stamp(project.integrity_checked_at)}",
+        "Check ID: #{project.fraud_project_id.presence || "none"}",
+        "Checked by: Joe",
+        integrity_reason_line
+      ])
+    end
+
+    def references
+      block("LINKS", [
+        "Project: #{url(routes.project_path(project))}",
+        "Review (admin only): #{url(routes.review_project_path(project))}"
+      ])
+    end
+
+    # Both halves of the AI rule, in the order they happened: what Hackatime
+    # said was AI-written, what it was counted as, and what that left. "3.0h
+    # came off" on its own never said what it came off, or from what.
+    def deflation_line
+      return "AI deflation: none, no AI coding tracked this round" if review.window_ai_seconds.zero?
+
+      unless review.ai_reduced
+        return "AI deflation: none, the reviewer switched the reduction off and " \
+               "#{review.window_ai_hours}h of AI coding counted in full"
+      end
+
+      kept = (review.window_ai_seconds - review.ai_deduction_seconds) / 3600.0
+
+      "AI deflation: #{review.window_ai_hours}h tracked as AI coding reduced to " \
+      "#{kept.round(1)}h, leaving #{review.computed_hours}h of the " \
+      "#{review.window_hours}h tracked"
+    end
+
+    # Only ever about what the reviewer did on top of the rule. The AI
+    # reduction is the platform's doing and is reported above, so a round where
+    # the reviewer took the computed figure says so rather than reading as an
+    # adjustment nobody made.
+    def adjustment_line
+      unless review.adjusted?
+        return "Reviewer adjustment: none, approved for the full " \
+               "#{review.computed_hours}h reviewed"
+      end
+
+      "Reviewer adjustment: #{review.approved_hours}h of #{review.computed_hours}h reviewed " \
+      "approved (#{format("%+.1f", review.manual_adjustment_seconds / 3600.0)}h)"
+    end
+
+    def integrity_reason_line
+      return nil if project.integrity_reason.blank?
+
+      "Note: #{project.integrity_reason}"
+    end
+
+    # The approval itself, which is where the timestamp of the decision comes
+    # from. What the reviewer said to the participant stays in Voyage: it is
+    # written to them, and the link at the bottom is how it is read.
+    def approval
+      @approval ||= project.events.where(kind: :approved).order(:created_at).last
     end
 
     def previous_line
@@ -80,22 +148,29 @@ module Airtable
       "Previous round: #{earlier.airtable_record_id} (#{earlier.approved_hours}h approved)"
     end
 
-    def deflation_line
-      return "AI deflation: none" if review.window_ai_seconds.zero?
-      unless review.ai_reduced
-        return "AI deflation: switched off by the reviewer, " \
-               "#{review.window_ai_hours}h of AI coding counted in full"
-      end
-
-      "AI deflation: #{review.ai_deduction_hours}h off, " \
-      "#{review.window_ai_hours}h of AI coding counted at a third"
+    def hackatime_names
+      names = project.hackatime_links.map(&:hackatime_project_name)
+      names.any? ? names.join(", ") : "none linked"
     end
 
-    def adjustment_line
-      return nil unless review.adjusted?
+    def reviewer_name = review.reviewer&.display_name || "unattributed"
 
-      "Reviewer adjustment: #{format("%+.1f", review.manual_adjustment_seconds / 3600.0)}h " \
-      "from the computed #{review.computed_hours}h — #{review.justification}"
+    # The Slack id in brackets after the name: it is how anybody chases either
+    # of them, and it is not worth a line of its own.
+    def named(name, slack_id) = "#{name} (#{slack_id.presence || "no Slack ID"})"
+
+    # Bracketed, so a heading cannot be mistaken for something somebody typed.
+    def block(heading, lines)
+      [ "[#{heading}]", *lines.compact ].join("\n")
+    end
+
+    # Opened and closed, so several paragraphs read as one answer and the
+    # generated lines after them are plainly not part of it. The heading names
+    # what is inside, so nothing has to explain the convention up front.
+    def reviewer_text(heading, text)
+      return [ "[#{heading}] nothing written" ] if text.blank?
+
+      [ "", "[#{heading}]", text.to_s.strip, "[END #{heading}]" ]
     end
 
     def integrity_line
@@ -105,13 +180,6 @@ module Airtable
         ("trust score #{project.integrity_trust_score}" if project.integrity_trust_score) ]
         .compact.join(", ")
     end
-
-    def hackatime_names
-      names = project.hackatime_links.map(&:hackatime_project_name)
-      names.any? ? names.join(", ") : "none linked"
-    end
-
-    def reviewer_name = review.reviewer&.display_name || "unattributed"
 
     def stamp(time) = time ? time.utc.iso8601 : "unknown"
 

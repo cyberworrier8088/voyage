@@ -351,11 +351,20 @@ alongside the verdict.
 
 Once a submission has passed **both** stages of review, `Project#export_hours!`
 enqueues `YswsExportJob`, which writes the round to the programme's YSWS
-submission base: the approved hours in `Override - Hours`, the reviewer's line
-in `Override - Hours Justification`, and everything else — dates, Slack ids,
-Hackatime project names, deflations and their reasoning, the integrity outcome,
-and links back to the submission and to its review — in a `Review` template
-built by `Airtable::YswsRow`. One record per round, and a reship's record names
+submission base. Two fields: the approved hours in `Optional - Override Hours
+Spent`, and `Optional - Override Hours Spent Justification` carrying the whole
+review, built by `Airtable::YswsRow` in five bracketed blocks: what was handed
+in, how the hours got to the number they are, the ship review, the integrity
+check, and links back to the submission and to its review. The two stages are
+separate blocks because the row carries both and a reader has to be able to
+tell which one a line came from — and the second is called the integrity check
+there, as it is everywhere a participant or an organiser can read. "Fraud
+review" is the name it has inside this codebase and nowhere else.
+The reviewer's line about the hours sits between a `[REVIEWER REASONING]` line
+and a matching `[END REVIEWER REASONING]` line rather than being marked line by
+line, because an answer can run to several paragraphs. What the reviewer wrote
+*to the participant* is not exported: it is written to them, and the link at the
+bottom of the row is how anybody else reads it. One record per round, and a reship's record names
 the record before it, so the base reads as a history rather than a state.
 
 ### Patch notes

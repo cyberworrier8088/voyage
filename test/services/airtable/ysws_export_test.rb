@@ -39,12 +39,17 @@ module Airtable
 
       assert_requested :post, ysws_url do |request|
         fields = JSON.parse(request.body).dig("records", 0, "fields")
-        fields["Override - Hours"] == 8.0 &&
-          fields["Override - Hours Justification"] == "Two hours are unaccounted for." &&
-          fields["Review"].include?("Reviewer Slack ID: UR1") &&
-          fields["Review"].include?("Submitter Slack ID: U9") &&
-          fields["Review"].include?("Hackatime projects: alpha") &&
-          fields["Review"].include?("AI deflation: 2.0h off")
+        justification = fields["Optional - Override Hours Spent Justification"]
+
+        fields["Optional - Override Hours Spent"] == 8.0 &&
+          justification.include?("[REVIEWER REASONING]\nTwo hours are unaccounted for." \
+                                 "\n[END REVIEWER REASONING]") &&
+          justification.include?("Reviewer: #{@reviewer.display_name} (UR1)") &&
+          justification.include?("Submitter: #{@project.user.display_name} (U9)") &&
+          justification.include?("Hackatime projects: alpha") &&
+          justification.include?("[SHIP REVIEW]") &&
+          justification.include?("AI deflation: 3.0h tracked as AI coding reduced to 1.0h") &&
+          justification.include?("Reviewer adjustment: 8.0h of 10.0h reviewed approved (-2.0h)")
       end
       assert_equal "rec1", review.reload.airtable_record_id
       assert review.exported?
@@ -57,9 +62,11 @@ module Airtable
       with_ysws { YswsExport.call(review) }
 
       assert_requested :post, ysws_url do |request|
-        template = JSON.parse(request.body).dig("records", 0, "fields", "Review")
+        template = JSON.parse(request.body)
+                       .dig("records", 0, "fields", "Optional - Override Hours Spent Justification")
         template.include?("/projects/#{@project.id}") &&
-          template.include?("/review/projects/#{@project.id}")
+          template.include?("/review/projects/#{@project.id}") &&
+          template.match?(/Decided: \d{4}-\d\d-\d\dT/)
       end
     end
 
@@ -75,8 +82,50 @@ module Airtable
       with_ysws { YswsExport.call(second) }
 
       assert_requested :post, ysws_url do |request|
-        JSON.parse(request.body).dig("records", 0, "fields", "Review")
+        JSON.parse(request.body)
+            .dig("records", 0, "fields", "Optional - Override Hours Spent Justification")
             .include?("Previous round: recOld")
+      end
+    end
+
+    test "an unadjusted round says so and carries nothing the reviewer did not write" do
+      review = approve!
+      stub_airtable(ysws_url, { "records" => [ { "id" => "rec1" } ] })
+
+      with_ysws { YswsExport.call(review) }
+
+      assert_requested :post, ysws_url do |request|
+        justification = JSON.parse(request.body)
+                            .dig("records", 0, "fields",
+                                 "Optional - Override Hours Spent Justification")
+
+        justification.include?("Reviewer adjustment: none, approved for the full 10.0h") &&
+          justification.include?("[REVIEWER REASONING] nothing written") &&
+          justification.exclude?("Nice work.")
+      end
+    end
+
+    test "the integrity check is a block of its own, named as the participant sees it" do
+      @project.update_columns(fraud_project_id: "joe-7",
+                              integrity_status: Project.integrity_statuses[:passed],
+                              integrity_trust_score: 91,
+                              integrity_reason: "Time tracking is consistent.",
+                              integrity_checked_at: Time.utc(2026, 8, 19, 10))
+      review = approve!
+      stub_airtable(ysws_url, { "records" => [ { "id" => "rec1" } ] })
+
+      with_ysws { YswsExport.call(review) }
+
+      assert_requested :post, ysws_url do |request|
+        justification = JSON.parse(request.body)
+                            .dig("records", 0, "fields",
+                                 "Optional - Override Hours Spent Justification")
+
+        justification.include?("[INTEGRITY CHECK]\nOutcome: passed, trust score 91") &&
+          justification.include?("Completed: 2026-08-19T10:00:00Z") &&
+          justification.include?("Check ID: joe-7") &&
+          justification.include?("Note: Time tracking is consistent.") &&
+          justification.exclude?("fraud")
       end
     end
 
