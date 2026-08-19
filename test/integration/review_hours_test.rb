@@ -168,7 +168,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_select ".review-evidence" do
       assert_select "img[alt=?]", "Screenshot of #{@project.title}"
       assert_select "a[href=?]", @project.repo_url
-      assert_select "span", text: "This ship"
+      assert_select "dt", text: "This ship"
       assert_select "p", text: "Who shipped it"
     end
     # And no separate panel for it is left beside the box.

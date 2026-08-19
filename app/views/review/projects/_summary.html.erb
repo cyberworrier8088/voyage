@@ -108,6 +108,14 @@
         <% end %>
       <% end %>
 
+      <p class="flex flex-wrap items-center gap-2">
+        <%= status_badge(project) %>
+        <%= fraud_review_badge(project) %>
+        <% if project.integrity_trust_score %>
+          <span class="text-xs text-parchment-500">trust <%= project.integrity_trust_score %>/10</span>
+        <% end %>
+      </p>
+
       <%# Four lines of it, and the whole thing for a reviewer who asks. %>
       <details class="review-blurb">
         <summary class="review-blurb__summary">
@@ -122,31 +130,28 @@
     </div>
 
     <div class="space-y-2">
-      <p class="flex flex-wrap items-baseline gap-x-2">
-        <span class="caps-label text-parchment-500">This ship</span>
-        <span class="text-xs text-parchment-500">
-          shipped <%= short_date(project.shipped_at) || "never" %>
-        </span>
-      </p>
-
-      <p class="flex flex-wrap items-center gap-2">
-        <%= status_badge(project) %>
-        <%= fraud_review_badge(project) %>
-        <% if project.integrity_trust_score %>
-          <span class="text-xs text-parchment-500">trust <%= project.integrity_trust_score %>/10</span>
-        <% end %>
-      </p>
-
-      <p class="flex flex-wrap items-baseline gap-x-2">
+      <%# The same two columns as the Overall tab, so the ship's numbers and the
+          participant's read the same way. %>
+      <dl class="space-y-1">
+        <div class="flex items-baseline justify-between gap-4">
+          <dt class="text-xs text-parchment-500">Shipped</dt>
+          <dd class="text-parchment-100"><%= short_date(project.shipped_at) || "never" %></dd>
+        </div>
         <% if project.hackatime_links.any? %>
-          <span class="tally font-display text-2xl text-brass-400"><%= review.window_hours %>h</span>
-          <span class="text-xs text-parchment-500">
-            (this ship; <%= review.tracked_hours %>h total)
-          </span>
-        <% else %>
-          <span class="text-xs text-parchment-500">No Hackatime linked, so nothing backs the hours.</span>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-xs text-parchment-500">This ship</dt>
+            <dd class="tally text-brass-400"><%= review.window_hours %>h</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-xs text-parchment-500">Tracked</dt>
+            <dd class="tally text-parchment-100"><%= review.tracked_hours %>h</dd>
+          </div>
         <% end %>
-      </p>
+      </dl>
+
+      <% unless project.hackatime_links.any? %>
+        <p class="text-xs text-parchment-500">No Hackatime linked, so nothing backs the hours.</p>
+      <% end %>
 
       <% if project.hackatime_links.any? %>
         <%= render HoursBreakdownComponent.new(project: project, review: review) %>
