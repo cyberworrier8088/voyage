@@ -13,6 +13,27 @@ module Airtable
     HOURS_FIELD = "Optional - Override Hours Spent"
     JUSTIFICATION_FIELD = "Optional - Override Hours Spent Justification"
 
+    # The rest of the row the programme posts a prize from: what was built,
+    # and who to send it to. Named exactly as the base names them, because a
+    # field this app spells differently is a field Airtable drops.
+    SUBMISSION_FIELDS = {
+      "Code URL" => :repo_url,
+      "Playable URL" => :demo_url,
+      "Description" => :description
+    }.freeze
+
+    PARTICIPANT_FIELDS = {
+      "First Name" => :postal_first_name,
+      "Last Name" => :postal_last_name,
+      "Email" => :email,
+      "Address (Line 1)" => :address_line_1,
+      "Address (Line 2)" => :address_line_2,
+      "City" => :city,
+      "State / Province" => :state,
+      "Zip / Postal Code" => :postal_code,
+      "Country" => :country
+    }.freeze
+
     def self.for(review) = new(review).fields
 
     def initialize(review)
@@ -29,7 +50,28 @@ module Airtable
       {
         HOURS_FIELD => review.approved_hours,
         JUSTIFICATION_FIELD => justification
-      }
+      }.merge(submission_fields).merge(participant_fields).merge(screenshot_field).compact
+    end
+
+    # Blank cells are dropped rather than written: an address the identity
+    # vault never sent is missing, and writing "" over a cell somebody filled
+    # in by hand would lose it.
+    def submission_fields
+      SUBMISSION_FIELDS.transform_values { |attribute| project.public_send(attribute).presence }
+    end
+
+    def participant_fields
+      PARTICIPANT_FIELDS.transform_values { |attribute| user.public_send(attribute).presence }
+        .merge("Birthday" => user.birthday&.iso8601)
+    end
+
+    # Airtable takes an attachment as a list of URLs it fetches for itself, so
+    # the screenshot has to be reachable from outside. Nothing is sent when
+    # there is no screenshot or no host to address it by.
+    def screenshot_field
+      return {} unless project.screenshot.attached? && Rails.application.config.app_url.present?
+
+      { "Screenshot" => [ { url: url(routes.rails_blob_path(project.screenshot, only_path: true)) } ] }
     end
 
     # The whole decision, in the order it was made: what was handed in, what

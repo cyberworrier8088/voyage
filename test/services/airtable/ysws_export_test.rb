@@ -30,6 +30,46 @@ module Airtable
       @project.reload.hour_reviews.newest_first.first
     end
 
+    # The base posts a prize from this row, so what was built and where to send
+    # it have to be on it.
+    test "the row carries the submission and the address to post to" do
+      @project.user.update!(name: "Hollow Knight", email: "knight@hallownest.example",
+                            first_name: "Hollow", last_name: "Knight",
+                            address_line_1: "1 Dirtmouth Way", address_line_2: "Above the well",
+                            city: "Dirtmouth", state: "Hallownest", postal_code: "9000",
+                            country: "AU", birthday: Date.new(2008, 2, 11))
+      review = approve!
+
+      fields = YswsRow.for(review)
+
+      assert_equal @project.repo_url, fields["Code URL"]
+      assert_equal @project.demo_url, fields["Playable URL"]
+      assert_equal @project.description, fields["Description"]
+      assert_equal "Hollow", fields["First Name"]
+      assert_equal "Knight", fields["Last Name"]
+      assert_equal "knight@hallownest.example", fields["Email"]
+      assert_equal "1 Dirtmouth Way", fields["Address (Line 1)"]
+      assert_equal "Above the well", fields["Address (Line 2)"]
+      assert_equal "Dirtmouth", fields["City"]
+      assert_equal "Hallownest", fields["State / Province"]
+      assert_equal "9000", fields["Zip / Postal Code"]
+      assert_equal "AU", fields["Country"]
+      assert_equal "2008-02-11", fields["Birthday"]
+      assert_match %r{/rails/active_storage/}, fields["Screenshot"].first[:url]
+    end
+
+    # A cell nobody has an answer for is left alone rather than blanked.
+    test "the row leaves out what the identity vault never sent" do
+      @project.user.update!(name: "Hornet", first_name: nil, last_name: nil, address_line_1: nil,
+                            city: nil, state: nil, postal_code: nil, country: nil, birthday: nil)
+
+      fields = YswsRow.for(approve!)
+
+      assert_equal "Hornet", fields["First Name"]
+      assert_not fields.key?("Address (Line 1)")
+      assert_not fields.key?("Birthday")
+    end
+
     test "an approved round is written with its hours and the reviewer's line" do
       review = approve!
       review.update!(approved_seconds: 8 * 3600, justification: "Two hours are unaccounted for.")

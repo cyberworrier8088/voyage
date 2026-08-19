@@ -109,7 +109,26 @@ class User < ApplicationRecord
     # minors, and a page carrying a birthday is a different object from one
     # carrying a character.
     user.birthday = birthday_from(raw["birthdate"]) if raw["birthdate"].present?
-    user.country = country_from(raw["address"]).presence || user.country if raw["address"].present?
+
+    # The name as it is spelled on a parcel, which is not the character name
+    # and not always the display name either.
+    user.first_name = auth.dig(:info, :first_name).presence || raw["given_name"].presence ||
+                      user.first_name
+    user.last_name = auth.dig(:info, :last_name).presence || raw["family_name"].presence ||
+                     user.last_name
+
+    # The whole address and not only its country: the programme's base posts
+    # prizes from it. Each part keeps its old value when the claim does not
+    # carry it, for the same reason as the three above.
+    address = address_from(raw["address"])
+    if address.present?
+      user.address_line_1 = address[:line_1] || user.address_line_1
+      user.address_line_2 = address[:line_2] || user.address_line_2
+      user.city = address[:city] || user.city
+      user.state = address[:state] || user.state
+      user.postal_code = address[:postal_code] || user.postal_code
+      user.country = address[:country] || user.country
+    end
 
     # The bootstrap list mints super admins, not admins: the first account
     # through the door has to be able to appoint the second.
@@ -131,17 +150,26 @@ class User < ApplicationRecord
   end
   private_class_method :birthday_from
 
-  # The OIDC `address` claim is an object with named members, one of which is
-  # `country`. Providers vary on whether it arrives as a hash, as JSON in a
-  # string, or as a single formatted line, so only the first two are read and
+  # The OIDC `address` claim is an object with named members. Providers vary on
+  # whether it arrives as a hash or as JSON in a string, so both are read and
   # anything else is left as nothing.
-  def self.country_from(value)
+  #
+  # `street_address` is one member holding the whole street, newline-separated
+  # where there are two lines of it, which is how a base with two address
+  # fields gets them.
+  def self.address_from(value)
     address = value.is_a?(String) ? parsed_json(value) : value
     return nil unless address.is_a?(Hash)
 
-    (address["country"] || address[:country]).presence
+    address = address.with_indifferent_access
+    lines = address[:street_address].to_s.split("\n").map(&:strip).reject(&:blank?)
+
+    { line_1: lines.first.presence, line_2: lines[1..]&.join(", ").presence,
+      city: address[:locality].presence, state: address[:region].presence,
+      postal_code: address[:postal_code].presence, country: address[:country].presence }
+      .compact
   end
-  private_class_method :country_from
+  private_class_method :address_from
 
   def self.parsed_json(value)
     JSON.parse(value)
@@ -203,6 +231,13 @@ class User < ApplicationRecord
   # Character name first: without the `profile` scope it is often the only name
   # we have. See HACK_CLUB_OIDC_SCOPES.
   def display_name = character_name.presence || name.presence || email.presence || hca_id
+
+  # The legal name, split. Falls back to the halves of `name`, because a base
+  # that posts a prize needs two fields and the identity vault does not always
+  # send them separately.
+  def postal_first_name = first_name.presence || name.to_s.split.first
+
+  def postal_last_name = last_name.presence || name.to_s.split[1..]&.join(" ").presence
 
   # --- Onboarding --------------------------------------------------------
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_20_013114) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_20_013725) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -238,6 +238,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_20_013114) do
   end
 
   create_table "users", force: :cascade do |t|
+    t.string "address_line_1"
+    t.string "address_line_2"
     t.boolean "aged_out", default: false, null: false
     t.string "airtable_digest"
     t.datetime "airtable_synced_at"
@@ -246,10 +248,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_20_013114) do
     t.date "birthday"
     t.string "character_class"
     t.string "character_name"
+    t.string "city"
     t.string "country"
     t.datetime "created_at", null: false
     t.datetime "devlog_tour_seen_at"
     t.string "email"
+    t.string "first_name"
     t.string "guild"
     t.text "hackatime_access_token"
     t.text "hackatime_refresh_token"
@@ -258,17 +262,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_20_013114) do
     t.string "hackatime_user_id"
     t.string "hackatime_username"
     t.string "hca_id", null: false
+    t.string "last_name"
     t.integer "longest_streak_days", default: 0, null: false
     t.json "muted_notices", default: [], null: false
     t.string "name"
     t.integer "onboarding_step", default: 0, null: false
     t.string "portrait"
+    t.string "postal_code"
     t.boolean "profile_public", default: true, null: false
     t.integer "role", default: 0, null: false
     t.string "share_card_digest"
     t.datetime "slack_checked_at"
     t.boolean "slack_dms", default: true, null: false
     t.string "slack_id"
+    t.string "state"
     t.datetime "streak_computed_at"
     t.integer "streak_days", default: 0, null: false
     t.integer "streak_freezes", default: 0, null: false

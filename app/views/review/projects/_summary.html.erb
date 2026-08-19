@@ -55,25 +55,30 @@
           </span>
         </p>
 
-        <% if (past = ship.review) %>
-          <%# The same table as the ship being decided, filled with what was
-              true when this one was: how much time stood on the submission,
-              how much of it this ship covered, and how much it was given. %>
-          <dl class="space-y-1">
-            <div class="flex items-baseline justify-between gap-4">
-              <dt class="text-xs text-parchment-500">Tracked</dt>
-              <dd class="tally text-parchment-100"><%= past.tracked_hours %>h</dd>
-            </div>
-            <div class="flex items-baseline justify-between gap-4">
-              <dt class="text-xs text-parchment-500">Reviewed</dt>
-              <dd class="tally text-parchment-100"><%= past.window_hours %>h</dd>
-            </div>
-            <div class="flex items-baseline justify-between gap-4">
-              <dt class="text-xs text-parchment-500">Approved</dt>
-              <dd class="tally text-brass-400"><%= past.approved_hours %>h</dd>
-            </div>
-          </dl>
+        <%# The same table as the ship being decided, filled with what was true
+            when this one was. A ship nobody approved hours for keeps the rows
+            and says so in them, so every tab reads the same way. %>
+        <% past = ship.review %>
+        <dl class="space-y-1">
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-xs text-parchment-500">Tracked</dt>
+            <dd class="tally text-parchment-100">
+              <%= past ? "#{past.tracked_hours}h" : "not recorded" %>
+            </dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-xs text-parchment-500">Reviewed</dt>
+            <dd class="tally text-parchment-100">
+              <%= past ? "#{past.window_hours}h" : "not recorded" %>
+            </dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-xs text-parchment-500">Approved</dt>
+            <dd class="tally text-brass-400"><%= past ? past.approved_hours : 0 %>h</dd>
+          </div>
+        </dl>
 
+        <% if past %>
           <div class="space-y-1 border-t border-night-400/40 pt-2">
             <p class="text-xs leading-relaxed text-parchment-500">
               AI coding
@@ -86,8 +91,6 @@
               <p class="text-xs leading-relaxed text-parchment-300"><%= past.justification %></p>
             <% end %>
           </div>
-        <% elsif ship.decided? %>
-          <p class="text-xs text-parchment-500">No hours were approved for this one.</p>
         <% end %>
       </div>
 
