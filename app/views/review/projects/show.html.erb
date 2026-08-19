@@ -16,6 +16,7 @@
   <div class="space-y-4">
     <div class="flex flex-wrap items-center gap-2">
       <%= status_badge(@project) %>
+      <%= fraud_review_badge(@project) %>
       <% if @project.flagged? %>
         <%= render Ui::BadgeComponent.new("Flagged for an admin", tone: :ember) %>
       <% end %>
@@ -94,8 +95,7 @@
       <% end %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Integrity check",
-          subtitle: "The other half of the verdict. Nothing is paid until both pass.") do %>
+    <%= render Ui::PanelComponent.new(title: "Fraud review") do %>
       <%= render "projects/integrity", project: @project %>
     <% end %>
 

@@ -10,20 +10,19 @@
 
   <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 4,
         label: "To the participant",
-        hint: "They read this word for word on their own submission page. Required " \
-              "either way: the reason if you send it back, the word they get if you approve.",
+        hint: "They read this word for word. Required either way.",
         placeholder: "What you looked at, and what you concluded.") %>
 
   <%= render Ui::FieldComponent.new(form: f, name: :justification, as: :text_area, rows: 4,
         label: "Internal note",
-        hint: "Reviewers and admins only. Required to approve.",
+        hint: "Reviewers and admins only. Required to approve, optional to send back.",
         placeholder: "Why this deserves the hours claimed.") %>
 
-  <%# Only read on an approval. Left visible on the rejection side too, because
-      hiding it would mean the reviewer who switches verdict finds the numbers
-      they already checked have gone. %>
-  <%= render "review/projects/hours_fields", project: project, f: f,
-        review: decision.hour_review %>
+  <%# A rejection approves no hours, so the box goes away with the verdict. %>
+  <div data-review-form-target="hours" <%= "hidden" unless verdict == "approve" %>>
+    <%= render "review/projects/hours_fields", project: project, f: f,
+          review: decision.hour_review %>
+  </div>
 
   <details class="surface-sunken px-4 py-3">
     <summary class="cursor-pointer caps-label text-parchment-500">

@@ -130,4 +130,27 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_equal 45.0, @project.reload.approved_hours
     assert_equal [ 30.0, 15.0 ], @project.hour_reviews.order(:created_at).map(&:approved_hours)
   end
+
+  test "a rejection needs no internal note, approves no hours and exports nothing" do
+    post review_project_decision_path(@project), params: {
+      review_decision: { verdict: "reject", message: "The demo link is dead." }
+    }
+
+    assert_redirected_to review_project_path(@project)
+    assert @project.reload.rejected?
+    assert_empty @project.hour_reviews
+    assert_no_enqueued_jobs only: YswsExportJob
+  end
+
+  test "the fraud review status sits next to the submission status" do
+    get review_project_path(@project)
+
+    assert_select "body", text: /Fraud review: not sent/
+  end
+
+  test "the hours box is hidden until the verdict is an approval" do
+    get review_project_path(@project)
+
+    assert_select "[data-review-form-target='hours'][hidden]"
+  end
 end

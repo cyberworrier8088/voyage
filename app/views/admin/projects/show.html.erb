@@ -61,8 +61,7 @@
             dates: [ [ "Submitted", @project.created_at ] ] %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Integrity check",
-          subtitle: "Joe, on the time tracked against this submission.") do %>
+    <%= render Ui::PanelComponent.new(title: "Fraud review") do %>
       <%= render "projects/integrity", project: @project %>
     <% end %>
   </div>

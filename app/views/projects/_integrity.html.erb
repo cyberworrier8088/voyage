@@ -7,7 +7,7 @@
     <% when :failed %>
       <%= render Ui::BadgeComponent.new("Not passed", tone: :ember) %>
     <% when :pending %>
-      <%= render Ui::BadgeComponent.new("With Joe", tone: :arcane) %>
+      <%= render Ui::BadgeComponent.new("Pending", tone: :arcane) %>
     <% else %>
       <%= render Ui::BadgeComponent.new("Not sent", tone: :neutral) %>
     <% end %>

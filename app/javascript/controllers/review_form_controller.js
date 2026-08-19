@@ -11,7 +11,7 @@ import { Controller } from "@hotwired/stimulus"
 // Approving and rejecting share one pane and differ only in the hidden verdict
 // and the submit button, both of which this sets.
 export default class extends Controller {
-  static targets = ["kind", "pane", "verdict", "button"]
+  static targets = ["kind", "pane", "verdict", "button", "hours"]
 
   connect() {
     this.show()
@@ -31,6 +31,10 @@ export default class extends Controller {
     if (this.hasVerdictTarget) this.verdictTarget.value = kind
     this.buttonTargets.forEach((element) => {
       element.hidden = element.dataset.verdict !== kind
+    })
+    // Hours belong to an approval only.
+    this.hoursTargets.forEach((element) => {
+      element.hidden = kind !== "approve"
     })
   }
 }

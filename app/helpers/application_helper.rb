@@ -106,6 +106,20 @@ module ApplicationHelper
     render Ui::BadgeComponent.new(label, tone: tone)
   end
 
+  # Internal pages only: outside the review side this is called the integrity
+  # check.
+  FRAUD_BADGES = {
+    "unchecked" => [ "Fraud review: not sent", :neutral ],
+    "pending" => [ "Fraud review: pending", :arcane ],
+    "passed" => [ "Fraud review: passed", :verdant ],
+    "failed" => [ "Fraud review: failed", :ember ]
+  }.freeze
+
+  def fraud_review_badge(project)
+    label, tone = FRAUD_BADGES.fetch(project.integrity_status, [ "Fraud review", :neutral ])
+    render Ui::BadgeComponent.new(label, tone: tone)
+  end
+
   def waiting_for(project)
     project.shipped_at.present? ? time_ago_in_words(project.shipped_at) : "—"
   end

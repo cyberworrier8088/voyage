@@ -367,6 +367,10 @@ line, because an answer can run to several paragraphs. What the reviewer wrote
 bottom of the row is how anybody else reads it. One record per round, and a reship's record names
 the record before it, so the base reads as a history rather than a state.
 
+A rejection approves no hours, so the hours box disappears with the verdict,
+nothing is written to `hour_reviews`, and nothing is exported. Its internal note
+is optional, unlike an approval's.
+
 ### Errors
 
 `ErrorReport` is the short list of failures an admin has to do something about,
