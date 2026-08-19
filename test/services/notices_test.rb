@@ -32,7 +32,7 @@ class NoticesTest < ActiveSupport::TestCase
       project.reject!(reviewer: create_reviewer, reason: reason)
     end.find { |m| m[:category] == "verdict" }
 
-    assert_includes sent[:text], "came back with notes"
+    assert_includes sent[:text], "was rejected"
     assert_includes sent[:text], "Send the running thing."
     assert_equal "/projects/#{project.id}", sent[:path]
   end

@@ -12,7 +12,7 @@
 # order that flatters the site. The reviewer's words come first. What the act
 # earned comes second. The rank or the badge comes last, because it is the part
 # that is nice to have and the part that would be obscene to lead with when the
-# verdict was "sent back".
+# verdict was "rejected".
 class OutcomeComponent < Ui::BaseComponent
   def initialize(project:, **options)
     @project = project

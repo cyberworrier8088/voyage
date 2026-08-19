@@ -87,7 +87,7 @@ end
 #
 # The review panel is only interesting once something has been through it, so
 # one submission gets the full round trip: shipped, argued over internally,
-# sent back, fixed, shipped again, and approved. Built through the real model
+# rejected, fixed, shipped again, and approved. Built through the real model
 # methods rather than by inserting rows, so a broken `decide!` fails the seed
 # rather than being papered over by handmade data.
 #

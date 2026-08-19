@@ -21,7 +21,7 @@ class Outcome
     },
     "rejected" => {
       kinds: [], tier: 0, glyph: "↺", tone: :ember,
-      headline: "Sent back.",
+      headline: "Rejected.",
       line: "A reviewer has asked for changes. This is a step in the process, not the end of it."
     }
   }.freeze

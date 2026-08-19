@@ -85,7 +85,7 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     get project_path(project)
 
     assert_response :success
-    assert_select "body", text: /Sent back\./
+    assert_select "body", text: /Rejected\./
     assert_select "body", text: /The demo link 404s\./
     # Nothing is paid here. The coins are on the reship, which is the work the
     # verdict asked for.

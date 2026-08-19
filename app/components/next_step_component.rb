@@ -24,7 +24,7 @@ class NextStepComponent < Ui::BaseComponent
 
   # Ordered by what is most nearly finished, so the act on offer is the one
   # closest to being done rather than the one that starts the most work.
-  # Sent back first: that is somebody's work sitting stalled, and it is the
+  # Rejected first: that is somebody's work sitting stalled, and it is the
   # state most likely to end their participation if nothing points at it.
   def act
     return @act ||= locked_wait if @locked
@@ -45,7 +45,7 @@ class NextStepComponent < Ui::BaseComponent
 
   def rework(project)
     {
-      body: "#{project.title} came back with a note. Fix it, then ship it again.",
+      body: "#{project.title} was rejected. Fix what the reviewer asked for, then ship it again.",
       label: "Open #{project.title}",
       href: helpers.project_path(project),
       variant: :primary

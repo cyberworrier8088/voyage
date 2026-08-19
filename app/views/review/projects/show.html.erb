@@ -52,7 +52,7 @@
             <% elsif @project.approved? %>
               Approved, and that is the end of the line.
             <% elsif @project.rejected? %>
-              Sent back. It returns to the queue as soon as the participant ships again.
+              Rejected. It returns to the queue as soon as the participant ships again.
             <% else %>
               Not shipped yet, so there is nothing to decide.
             <% end %>

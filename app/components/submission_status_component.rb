@@ -115,7 +115,7 @@ class SubmissionStatusComponent < Ui::BaseComponent
     if project.approved?
       { name: "Project review", state: :passed, detail: "A reviewer approved the work." }
     elsif project.rejected?
-      { name: "Project review", state: :failed, detail: "A reviewer sent it back with notes." }
+      { name: "Project review", state: :failed, detail: "A reviewer rejected it, with notes." }
     else
       { name: "Project review", state: :waiting, detail: "A reviewer has not read it yet." }
     end

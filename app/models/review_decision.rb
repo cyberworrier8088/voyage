@@ -8,7 +8,7 @@
 # text still in the boxes. Project#approve! and #reject! are the mechanism and
 # assume they have been given what they need.
 #
-# The one rule worth stating twice: nothing is ever sent back without a reason,
+# The one rule worth stating twice: nothing is ever rejected without a reason,
 # and nothing is ever approved without an internal justification. Those are the
 # two failures a review panel cannot be allowed to make easy.
 class ReviewDecision

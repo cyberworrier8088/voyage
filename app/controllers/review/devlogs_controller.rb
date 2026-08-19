@@ -18,7 +18,7 @@ module Review
       end
       return refuse("That devlog has already been answered.") unless @devlog.pending?
 
-      approving? ? count_it : send_it_back
+      approving? ? approve_it : reject_it
     end
 
     private
@@ -32,18 +32,18 @@ module Review
 
     def note = params.dig(:devlog, :review_note)
 
-    def count_it
+    def approve_it
       @devlog.approve!(reviewer: current_user, note: note)
-      done("Counted. Its coins land when the submission is approved.")
+      done("Approved. Its coins land when the submission is approved.")
     end
 
     # The reason is not optional, for the same reason a rejected submission's is
     # not: the participant reads this and nothing else explains it.
-    def send_it_back
+    def reject_it
       return refuse("A devlog goes back with a reason, so the writer knows what was wrong.") if note.blank?
 
       @devlog.reject!(reviewer: current_user, note: note)
-      done("Sent back with your reason attached.")
+      done("Rejected, with your reason attached.")
     end
 
     def done(message) = redirect_to review_project_path(@project), notice: message

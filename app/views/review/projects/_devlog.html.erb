@@ -3,9 +3,9 @@
   <div class="flex flex-wrap items-center gap-2">
     <% case devlog.status %>
     <% when "approved" %>
-      <%= render Ui::BadgeComponent.new("Counted", tone: :verdant) %>
+      <%= render Ui::BadgeComponent.new("Approved", tone: :verdant) %>
     <% when "rejected" %>
-      <%= render Ui::BadgeComponent.new("Not counted", tone: :ember) %>
+      <%= render Ui::BadgeComponent.new("Rejected", tone: :ember) %>
     <% else %>
       <%= render Ui::BadgeComponent.new("Waiting on you", tone: :brass) %>
     <% end %>
@@ -43,9 +43,9 @@
             placeholder: "What was wrong with it, or what was good about it.") %>
 
       <div class="flex flex-wrap justify-end gap-2">
-        <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "✖ Send back",
+        <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "✖ Reject",
               name: "verdict", value: "reject") %>
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "✔ Count it",
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "✔ Approve",
               name: "verdict", value: "approve") %>
       </div>
     <% end %>

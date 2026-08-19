@@ -19,7 +19,7 @@ class ProjectEvent < ApplicationRecord
     shipped: 0,      # shipped for the first time
     reshipped: 1,    # shipped again, after a rejection or an edit
     commented: 2,    # a reviewer or an admin said something
-    rejected: 3,     # sent back, with the reason as the body
+    rejected: 3,     # rejected, with the reason as the body
     approved: 4,     # accepted, with the word to the participant as the body
     justified: 5,    # the internal case for a decision
     edited: 6,       # fields changed, with the diff in `details`

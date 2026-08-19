@@ -49,7 +49,7 @@
 
   <div class="flex justify-end gap-3">
     <div data-review-form-target="button" data-verdict="reject" <%= "hidden" if verdict == "approve" %>>
-      <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "✖ Send back") %>
+      <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "✖ Reject") %>
     </div>
     <div data-review-form-target="button" data-verdict="approve" <%= "hidden" unless verdict == "approve" %>>
       <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "✔ Approve") %>

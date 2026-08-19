@@ -22,7 +22,7 @@ module Badges
     ),
     Entry.new(
       key: "first_devlog", name: "Keeping Notes",
-      condition: "Get one devlog checked and counted.",
+      condition: "Get one devlog approved.",
       rarity: :common, glyph: "✎",
       earned: ->(user) { LedgerEntry.exists?(user: user, kind: :devlogged) }
     ),

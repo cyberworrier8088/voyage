@@ -150,7 +150,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     click_through "Wayward Compass", to: "Wayward Compass"
     # The whole trail, in order, internal notes included: this is the reviewers' room.
     assert_text "shipped this"
-    assert_text "sent this back"
+    assert_text "rejected this"
     assert_text "shipped this again"
     # The oldest two are behind the fold, and the first internal note is one of
     # them.

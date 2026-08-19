@@ -37,7 +37,7 @@ module Review
       if decision.approving?
         "Approved. The participant can read your note."
       else
-        "Sent back with your reason attached."
+        "Rejected, with your reason attached."
       end
     end
   end

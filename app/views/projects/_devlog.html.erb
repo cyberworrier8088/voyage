@@ -3,9 +3,9 @@
   <div class="flex flex-wrap items-center gap-2">
     <% case devlog.status %>
     <% when "approved" %>
-      <%= render Ui::BadgeComponent.new("Counted", tone: :verdant) %>
+      <%= render Ui::BadgeComponent.new("Approved", tone: :verdant) %>
     <% when "rejected" %>
-      <%= render Ui::BadgeComponent.new("Not counted", tone: :ember) %>
+      <%= render Ui::BadgeComponent.new("Rejected", tone: :ember) %>
     <% else %>
       <%= render Ui::BadgeComponent.new("Waiting on a reviewer", tone: :neutral) %>
     <% end %>

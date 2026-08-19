@@ -89,9 +89,9 @@ module Ui
       { target: ".project-devlogs", title: "One every eight hours", place: "left",
         body: "A devlog opens after three tracked hours on a submission, and the next one " \
               "after another eight. More hours never pay more, only sooner." },
-      { target: ".project-devlogs", title: "Counted with the submission", place: "left",
+      { target: ".project-devlogs", title: "Paid with the submission", place: "left",
         body: "The coins land when a reviewer approves the whole submission. Nothing is ever " \
-              "taken away for one that does not count." }
+              "taken away for one that is rejected." }
     ].freeze
 
     # Which timestamp on the user says this walk has been seen. One column per

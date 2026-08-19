@@ -5,7 +5,7 @@
   turns an eight-hour rate limit into eight hours of guilt.
 %>
 <%= render Ui::PanelComponent.new(title: "Devlogs",
-      subtitle: "Optional. Every one a reviewer counts is worth " \
+      subtitle: "Optional. Every one a reviewer approves is worth " \
                 "#{LedgerEntry::COIN_VALUES['devlogged']} coins, paid when the submission is approved.",
       class: "project-devlogs", id: "devlogs") do |panel| %>
   <% if project.devlogs.any? %>

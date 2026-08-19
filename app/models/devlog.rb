@@ -87,7 +87,7 @@ class Devlog < ApplicationRecord
 
   # --- The lane ------------------------------------------------------------
 
-  # Approving one is a reviewer saying it counts; it is not the payment. The
+  # Approving one is a reviewer saying it stands; it is not the payment. The
   # coins land when the submission as a whole is approved, so a devlog cannot
   # be a way to be paid for a submission that never passes review.
   #

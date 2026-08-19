@@ -54,7 +54,7 @@ module Quests
     ),
     Task.new(
       key: "devlog_one", name: "Write a devlog",
-      line: "Post one devlog and get it counted.",
+      line: "Post one devlog and get it approved.",
       glyph: "✎", coins: LedgerEntry::COIN_VALUES.fetch("devlogged"), target: 1,
       airtable_field: "voyageWroteDevlog",
       done: ->(user) { LedgerEntry.where(user: user, kind: :devlogged).count },
@@ -74,7 +74,7 @@ module Quests
     ),
     Task.new(
       key: "revise_one", name: "Fix one and send it back",
-      line: "Rework a project that was sent back, then ship it again.",
+      line: "Rework a project that was rejected, then ship it again.",
       glyph: "⟲", coins: LedgerEntry::COIN_VALUES.fetch("reshipped"), target: 1,
       airtable_field: "voyageReshipped",
       done: ->(user) { LedgerEntry.where(user: user, kind: :reshipped).count },

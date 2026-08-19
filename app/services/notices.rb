@@ -65,7 +65,7 @@ module Notices
           (held ? " The integrity check on the time tracked has not finished, " \
                   "so nothing is paid out yet. You will hear when it has." : "")
       else
-        "Your submission #{project.title.inspect} came back with notes. " \
+        "Your submission #{project.title.inspect} was rejected. " \
         "It is not finished with, it is back in your hands."
       end
 
@@ -107,12 +107,12 @@ module Notices
     # is here is the only place the participant would find out.
     def devlog(devlog, approved:, note: nil, paid: false, extra: [])
       lead = if approved && paid
-        "Your devlog on #{devlog.project.title.inspect} was counted, and the coins are yours."
+        "Your devlog on #{devlog.project.title.inspect} was approved, and the coins are yours."
       elsif approved
-        "Your devlog on #{devlog.project.title.inspect} was counted. Its coins land " \
+        "Your devlog on #{devlog.project.title.inspect} was approved. Its coins land " \
         "with the submission, once a reviewer has approved that too."
       else
-        "Your devlog on #{devlog.project.title.inspect} was not counted. " \
+        "Your devlog on #{devlog.project.title.inspect} was rejected. " \
         "Nothing was taken away, and the next one can go in as soon as you have the hours."
       end
 

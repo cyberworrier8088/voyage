@@ -122,7 +122,7 @@ class Project < ApplicationRecord
         events.create!(actor: actor, kind: kind, visibility: :shared)
         # Paid to the owner and not `actor`: an admin shipping on somebody's
         # behalf is still their submission. A reship pays its own kind, so
-        # reworking something a reviewer sent back is paid for once.
+        # reworking something a reviewer rejected is paid for once.
         LedgerEntry.grant!(user: user, kind: kind, source: self)
       end
     end

@@ -306,7 +306,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
   # The state most likely to end somebody's participation, so it wins over
   # every other suggestion the map could make.
-  test "work that came back outranks everything else on offer" do
+  test "work that was rejected outranks everything else on offer" do
     project = create_shipped_project(user: @user, title: "Wayward Compass")
     project.reject!(reviewer: create_reviewer, reason: "The demo link 404s.")
     create_project(user: @user, title: "Lumafly Lantern")

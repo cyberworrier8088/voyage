@@ -49,7 +49,7 @@ class ProjectNextStepComponent < Ui::BaseComponent
     {
       title: "What to do next",
       body: "A devlog is open on this one. Optional, and worth " \
-            "#{LedgerEntry::COIN_VALUES['devlogged']} coins if a reviewer counts it.",
+            "#{LedgerEntry::COIN_VALUES['devlogged']} coins if a reviewer approves it.",
       label: "Write a devlog",
       href: "#devlogs",
       variant: :secondary

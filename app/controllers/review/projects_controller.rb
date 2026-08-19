@@ -5,7 +5,7 @@ module Review
     before_action :set_project, only: :show
 
     # Three lists rather than one filtered table: what is waiting, what has been
-    # sent back and not yet reshipped, and what is done. A reviewer opening this
+    # rejected and not yet reshipped, and what is done. A reviewer opening this
     # page is nearly always here for the first one, so it comes first and the
     # others are the record.
     def index

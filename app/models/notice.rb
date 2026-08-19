@@ -17,7 +17,7 @@ module Notice
     ),
     Category.new(
       key: "verdict", name: "Reviews",
-      hint: "When a submission is approved or sent back."
+      hint: "When a submission is approved or rejected."
     ),
     Category.new(
       key: "devlog", name: "Devlogs",

@@ -15,7 +15,7 @@ module Ui
       "shipped" => { glyph: "⚑", tone: :brass, verb: "shipped this" },
       "reshipped" => { glyph: "⚑", tone: :brass, verb: "shipped this again" },
       "commented" => { glyph: "✎", tone: :arcane, verb: "commented" },
-      "rejected" => { glyph: "✖", tone: :ember, verb: "sent this back" },
+      "rejected" => { glyph: "✖", tone: :ember, verb: "rejected this" },
       "approved" => { glyph: "✔", tone: :verdant, verb: "approved this" },
       "justified" => { glyph: "⚖", tone: :arcane, verb: "recorded the case for the decision" },
       "flagged" => { glyph: "⚠", tone: :ember, verb: "flagged this for an admin" },

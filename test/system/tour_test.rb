@@ -75,6 +75,28 @@ class TourTest < ApplicationSystemTestCase
     assert_no_selector ".tour"
   end
 
+  # The second walk, on a submission's own page. Its own column, so finishing
+  # the home walk does not silence it and finishing it does not re-pin the
+  # starter quests.
+  test "the devlog walk plays once and no more" do
+    @maker.update!(tour_seen_at: 1.day.ago, devlog_tour_seen_at: nil)
+    project = @maker.projects.first
+
+    visit project_path(project)
+
+    assert_selector ".tour__card", text: Ui::TourComponent::DEVLOG_STEPS.first[:title]
+
+    (Ui::TourComponent::DEVLOG_STEPS.size - 1).times { click_on "Next" }
+    click_on "Done"
+
+    assert_no_selector ".tour"
+    assert_not_nil @maker.reload.devlog_tour_seen_at
+
+    visit project_path(project)
+
+    assert_no_selector ".tour"
+  end
+
   test "the last step ends it" do
     visit overview_path
 

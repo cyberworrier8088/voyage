@@ -119,11 +119,13 @@ module ApplicationHelper
       data: { turbo: false } }
   end
 
-  # "Sent back" rather than "rejected": the work is in their hands again.
+  # "Rejected" and not a softer word for it. A euphemism on the badge and
+  # "rejected" in the notification is two names for one act, and the participant
+  # is the one who has to work out they are the same thing.
   STATUS_BADGES = {
     "draft" => [ "Draft", :neutral ],
     "submitted" => [ "In review", :brass ],
-    "rejected" => [ "Sent back", :ember ],
+    "rejected" => [ "Rejected", :ember ],
     "approved" => [ "Approved", :verdant ]
   }.freeze
 
