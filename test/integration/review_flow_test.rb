@@ -471,4 +471,44 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
 
     assert project.reload.draft?
   end
+
+  # --- Getting from one panel to the other ---------------------------------
+
+  test "a reviewer reading their own submission can open it in the review panel" do
+    project = create_shipped_project(user: create_reviewer)
+    sign_in_as project.user
+
+    get project_path(project)
+
+    assert_select "a[href=?]", review_project_path(project), text: "Open in review"
+  end
+
+  test "a participant is offered no link into the review panel" do
+    project = create_shipped_project
+    sign_in_as project.user
+
+    get project_path(project)
+
+    assert_select "a[href=?]", review_project_path(project), count: 0
+  end
+
+  test "a draft has no link into the review panel, because it is not there yet" do
+    project = create_project(user: create_reviewer)
+    sign_in_as project.user
+
+    get project_path(project)
+
+    assert_select "a[href=?]", review_project_path(project), count: 0
+  end
+
+  test "the admin record and the review page link to each other" do
+    project = create_shipped_project
+    sign_in_as create_user(admin: true)
+
+    get admin_project_path(project)
+    assert_select "a[href=?]", review_project_path(project), text: "Open in review"
+
+    get review_project_path(project)
+    assert_select "a[href=?]", admin_project_path(project), text: "Open in admin"
+  end
 end

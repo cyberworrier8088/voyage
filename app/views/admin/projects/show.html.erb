@@ -5,6 +5,15 @@
     <%= render Ui::ButtonComponent.new(:primary, href: edit_admin_project_path(@project), label: "Edit") %>
   <% end %>
 
+  <%# The submission as a reviewer reads it: the devlogs, the evidence and the
+      answer form. Drafts never reach that panel. %>
+  <% unless @project.draft? %>
+    <% header.with_action do %>
+      <%= render Ui::ButtonComponent.new(:secondary, href: review_project_path(@project),
+            label: "Open in review") %>
+    <% end %>
+  <% end %>
+
   <% if @project.deleted? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, href: restore_admin_project_path(@project),
