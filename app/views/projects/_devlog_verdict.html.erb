@@ -1,0 +1,33 @@
+<%# locals: (devlog:) %>
+<%#
+  What a reviewer has said about one devlog, and what it is worth. The
+  participant reads this in their history; the review panel has its own row
+  with the answer form on it.
+%>
+<div class="devlog-verdict mt-3 flex flex-wrap items-center gap-2">
+  <% case devlog.status %>
+  <% when "approved" %>
+    <%= render Ui::BadgeComponent.new("Approved", tone: :verdant) %>
+  <% when "rejected" %>
+    <%= render Ui::BadgeComponent.new("Rejected", tone: :ember) %>
+  <% else %>
+    <%= render Ui::BadgeComponent.new("Waiting on a reviewer", tone: :neutral) %>
+  <% end %>
+
+  <%# Greyed until it is paid, and never a number in the total until then. A
+      devlog's coins land with the submission's own approval. %>
+  <% if devlog.approved? %>
+    <span class="text-xs <%= devlog.paid? ? "text-brass-400" : "text-parchment-500" %>">
+      <% if devlog.paid? %>
+        <%= devlog.pending_coins %> coins paid
+      <% else %>
+        <%= devlog.pending_coins %> coins when the submission is approved
+      <% end %>
+    </span>
+  <% end %>
+</div>
+
+<% if devlog.review_note.present? %>
+  <blockquote class="mt-2 whitespace-pre-line border-l-2 border-brass-700/60 px-3 py-1
+                     text-sm leading-relaxed text-parchment-300"><%= devlog.review_note %></blockquote>
+<% end %>

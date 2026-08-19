@@ -135,17 +135,6 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
 
   # --- The wait, made legible -----------------------------------------------
 
-  test "a waiting submission says where it is and what happens next" do
-    project = create_shipped_project
-    sign_in_as(project.user)
-
-    get project_path(project)
-
-    assert_select "body", text: /Where it stands/
-    assert_select "body", text: /With a reviewer/
-    assert_select "body", text: /reads it and writes back either way/
-  end
-
   # No service-level promise exists, so nothing may imply one until the
   # measurement supports it.
   test "with nothing decided yet it quotes no wait at all" do
@@ -155,22 +144,6 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     get project_path(project)
 
     assert_no_match(/have been decided about/, response.body)
-  end
-
-  test "with enough decided it quotes the measured wait as history" do
-    Reviews::Pace::MINIMUM.times do
-      other = create_shipped_project
-      other.reject!(reviewer: create_reviewer, reason: "Not yet.")
-      other.update_column(:shipped_at, other.events.where(kind: :rejected).last.created_at - 2.hours)
-    end
-
-    project = create_shipped_project
-    sign_in_as(project.user)
-
-    get project_path(project)
-
-    assert_select "body", text: /were decided about 2 hours after shipping/
-    assert_select "body", text: /not a promise/
   end
 
   # "Don't say what arrives at the end". Nobody has decided this submission's

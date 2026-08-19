@@ -40,10 +40,12 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
     assert_redirected_to project_path(@project)
     follow_redirect!
 
-    assert_select ".project-devlogs", text: /Waiting on a reviewer/
-    assert_select ".project-devlogs", text: /off-by-one/
-    # And in the history, written when it was posted rather than when it is
-    # judged.
+    # In the history rather than back in the panel: the panel is where a devlog
+    # is written, the history is where it is read.
+    assert_select ".project-devlogs", text: /off-by-one/, count: 0
+    assert_select ".timeline-entry", text: /off-by-one/
+    assert_select ".devlog-verdict", text: /Waiting on a reviewer/
+    # Written when it was posted rather than when it is judged.
     assert @project.events.reload.last.devlogged?
   end
 

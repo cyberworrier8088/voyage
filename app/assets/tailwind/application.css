@@ -1039,13 +1039,20 @@
 
   .devlog-body > * + * { margin-top: 0.65rem; }
 
+  /* Tailwind's reset takes the size and the weight off every heading, so a
+     rendered `##` needs both back or it reads as an ordinary line. */
   .devlog-body h1,
   .devlog-body h2,
   .devlog-body h3 {
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: 1.05rem;
+    font-weight: 600;
     color: var(--color-brass-400);
   }
+
+  .devlog-body strong { font-weight: 700; }
+
+  .devlog-body em { font-style: italic; }
 
   .devlog-body a {
     color: var(--color-brass-400);

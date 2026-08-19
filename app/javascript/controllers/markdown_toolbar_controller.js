@@ -74,7 +74,10 @@ export default class extends Controller {
 
     field.setSelectionRange(start, stop)
     this.write(written)
-    field.setSelectionRange(start, start + written.length)
+    // Caret at the end of what was marked rather than a selection over it: a
+    // selection is what the next keystroke replaces, so leaving the line
+    // highlighted meant typing after pressing Heading wiped the heading.
+    field.setSelectionRange(start + written.length, start + written.length)
   }
 
   // A link is the one that wants two holes filled, so it goes in whole and

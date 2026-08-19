@@ -15,6 +15,7 @@ module Ui
       "shipped" => { glyph: "⚑", tone: :brass, verb: "shipped this" },
       "reshipped" => { glyph: "⚑", tone: :brass, verb: "shipped this again" },
       "commented" => { glyph: "✎", tone: :arcane, verb: "commented" },
+      "devlogged" => { glyph: "✎", tone: :brass, verb: "wrote a devlog" },
       "rejected" => { glyph: "✖", tone: :ember, verb: "rejected this" },
       "approved" => { glyph: "✔", tone: :verdant, verb: "approved this" },
       "justified" => { glyph: "⚖", tone: :arcane, verb: "recorded the case for the decision" },
@@ -63,6 +64,15 @@ module Ui
     # actor at all is the system's. Neither is allowed to render as blank: an
     # unattributed line in an audit trail reads as the participant's doing.
     def actor_name = event.actor&.display_name || "A departed hand"
+
+    # A devlog's row renders the devlog itself: the writing as markdown, the
+    # file, the link and whichever verdict it has now. The body on the row is
+    # only the opening, and is what a devlog that has since gone falls back to.
+    def devlog
+      return nil unless event.devlogged?
+
+      @devlog ||= Devlog.find_by(id: event.details&.dig("devlog_id"))
+    end
 
     def diff_rows
       details = event.details.presence || {}

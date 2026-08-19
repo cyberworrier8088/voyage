@@ -186,13 +186,4 @@ class IntegrityCheckTest < ActionDispatch::IntegrationTest
 
     assert_response :too_many_requests
   end
-
-  test "a participant sees both stages on their submission" do
-    sign_in_as @user
-    get project_path(@project)
-
-    assert_response :success
-    assert_select "body", text: /Integrity check/
-    assert_select "body", text: /time tracked against a submission is legitimate/
-  end
 end

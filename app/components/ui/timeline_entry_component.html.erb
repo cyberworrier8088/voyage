@@ -1,4 +1,4 @@
-<li class="flex gap-3" data-timeline-filter-target="entry" data-kind="<%= event.kind %>">
+<li class="timeline-entry flex gap-3" data-timeline-filter-target="entry" data-kind="<%= event.kind %>">
   <div class="flex flex-col items-center">
     <span class="<%= glyph_classes %>" aria-hidden="true"><%= entry[:glyph] %></span>
     <% if connected? %>
@@ -18,7 +18,12 @@
       <% end %>
     </p>
 
-    <% if event.body.present? %>
+    <% if devlog %>
+      <div class="surface-sunken mt-2 px-3 py-2">
+        <%= render "projects/devlog_body", devlog: devlog %>
+        <%= render "projects/devlog_verdict", devlog: devlog %>
+      </div>
+    <% elsif event.body.present? %>
       <blockquote class="surface-sunken mt-2 whitespace-pre-line border-l-2 border-brass-700/60 px-3 py-2
                          text-sm leading-relaxed text-parchment-300"><%= event.body %></blockquote>
     <% end %>

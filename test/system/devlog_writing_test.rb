@@ -39,6 +39,19 @@ class DevlogWritingTest < ApplicationSystemTestCase
     assert_equal "What I built", box.value, "pressing it again takes it back off"
   end
 
+  # The caret is left after the marked line rather than over it. Selecting the
+  # line meant the next keystroke replaced the heading somebody had just asked
+  # for.
+  test "typing after a heading keeps the heading" do
+    visit project_path(@project)
+
+    box.fill_in with: "What I built"
+    click_on "Heading"
+    box.send_keys(" today")
+
+    assert_equal "## What I built today", box.value
+  end
+
   test "a link goes in with the address left to fill" do
     visit project_path(@project)
 

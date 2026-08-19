@@ -173,9 +173,13 @@ class Devlog < ApplicationRecord
 
   # The writer is the actor: this entry is the participant's act, and the
   # reviewer's answer to it is the devlog's own status.
+  # `details` carries the id so the history can render the devlog itself,
+  # markdown, file and verdict included, rather than a flattened copy of what
+  # it said when it was written. The opening stays on the row as the fallback
+  # for a devlog that has since gone.
   def record_event
     project.events.create!(actor: user, kind: :devlogged, visibility: :shared,
-                           body: body.truncate(160))
+                           body: body.truncate(160), details: { "devlog_id" => id })
   end
 
   def media_must_be_an_image_or_a_video

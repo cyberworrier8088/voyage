@@ -47,13 +47,44 @@
 <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
   <div class="space-y-6">
     <%= render "projects/screenshot", project: @project %>
-    <%= render "projects/description", project: @project %>
+
+    <%# One panel for the submission itself: what it is, the time behind it and
+        the two links a reviewer opens. They were three panels reading as three
+        subjects when they are three halves of the same answer to "what is
+        this". %>
+    <%= render Ui::PanelComponent.new(title: "The submission",
+          class: "project-summary") do |panel| %>
+      <% panel.with_action do %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+              href: refresh_project_path(@project), method: :post, label: "Refresh") %>
+      <% end %>
+
+      <div class="whitespace-pre-line text-sm leading-relaxed text-parchment-300">
+        <%= @project.description %>
+      </div>
+
+      <div class="mt-6 border-t border-night-400/40 pt-4">
+        <p class="caps-label text-parchment-500">
+          Time tracked, counting from <%= short_date(current_user.counting_start_on) %>
+        </p>
+        <div class="mt-3">
+          <%= render "projects/hackatime_hours", project: @project,
+                empty: "No Hackatime projects linked yet." %>
+        </div>
+      </div>
+
+      <div class="mt-6 border-t border-night-400/40 pt-4">
+        <p class="caps-label mb-3 text-parchment-500">Links</p>
+        <%= render "projects/evidence", project: @project,
+              dates: [ [ "Submitted", @project.created_at ] ] %>
+      </div>
+    <% end %>
 
     <%= render "projects/devlogs", project: @project, devlog: @devlog %>
 
-    <% unless @project.draft? %>
+    <% if @project.shared_events.any? %>
       <%= render Ui::PanelComponent.new(title: "History",
-            subtitle: "Your ships, and what reviewers have said.") do %>
+            subtitle: "Your ships and devlogs, and what reviewers have said.") do %>
         <%= render Ui::TimelineComponent.new(events: @project.shared_events,
               empty_message: "Nothing here yet.") %>
       <% end %>
@@ -61,29 +92,7 @@
   </div>
 
   <div class="space-y-6">
-    <% unless @project.draft? %>
-      <%= render Ui::PanelComponent.new(title: "Where it stands") do %>
-        <%= render SubmissionStatusComponent.new(project: @project) %>
-      <% end %>
-    <% end %>
-
     <%= render ProjectNextStepComponent.new(project: @project, locked: submissions_locked?) %>
-
-    <%= render Ui::PanelComponent.new(title: "Proof of work",
-          subtitle: "Counting from #{short_date(current_user.counting_start_on)}") do |panel| %>
-      <% panel.with_action do %>
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-              href: refresh_project_path(@project), method: :post, label: "Refresh") %>
-      <% end %>
-
-      <%= render "projects/hackatime_hours", project: @project,
-            empty: "No Hackatime projects linked yet." %>
-    <% end %>
-
-    <%= render Ui::PanelComponent.new(title: "Links") do %>
-      <%= render "projects/evidence", project: @project,
-            dates: [ [ "Submitted", @project.created_at ] ] %>
-    <% end %>
   </div>
 </div>
 
