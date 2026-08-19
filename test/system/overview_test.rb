@@ -37,7 +37,7 @@ class OverviewTest < ApplicationSystemTestCase
     sign_in_as(@maker)
     visit overview_path
 
-    open_the_rail("Inventory")
+    open_the_sidebar("Inventory")
 
     assert_current_path inventory_path
     assert_selector "h1", text: "Inventory"
@@ -88,7 +88,7 @@ class OverviewTest < ApplicationSystemTestCase
   # Case-insensitive because the caption is set in small caps by CSS, and what
   # a browser reports as an element's text is what it *renders*, so the key
   # saying "Inventory" in the template answers to "INVENTORY" here.
-  def open_the_rail(name)
+  def open_the_sidebar(name)
     find(".sidebar__link", text: /#{name}/i).click
   end
 end

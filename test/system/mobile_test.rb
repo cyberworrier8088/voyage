@@ -255,7 +255,7 @@ class MobileTest < ApplicationSystemTestCase
       # more, so that the world passes beneath the sidebar rather than starting
       # beside it. The greeting is the part that still has to clear them, and
       # a 390px screen is where it is closest to not doing so.
-      assert_clear_of_the_rail find(".overview h1"), "the greeting"
+      assert_clear_of_the_sidebar_keys find(".overview h1"), "the greeting"
       assert_within_the_viewport find(".overview h1"), "the greeting"
     end
     screenshot "m11-sidebar"
@@ -271,7 +271,7 @@ class MobileTest < ApplicationSystemTestCase
 
       panel = find("[data-panel='settings'][role=dialog]", visible: true)
       assert_within_the_viewport panel, "the settings panel"
-      assert_over_the_rail panel, "the settings panel"
+      assert_over_the_sidebar_keys panel, "the settings panel"
       assert_selector ".account button", text: "Sign out", visible: true
       assert_holds_its_width "the settings panel open"
     end
@@ -289,7 +289,7 @@ class MobileTest < ApplicationSystemTestCase
   # rather than where it is going to sit. Waiting on the element's own
   # animations rather than sleeping, so this neither flakes nor costs anything
   # once nothing is animating.
-  def assert_clear_of_the_rail(element, what)
+  def assert_clear_of_the_sidebar_keys(element, what)
     settle(element)
 
     lane = page.evaluate_script("document.querySelector('.sidebar__stack').getBoundingClientRect().right")
@@ -306,7 +306,7 @@ class MobileTest < ApplicationSystemTestCase
   # band, so the only thing keeping the panel's left half touchable is DOM
   # order. Asserted by asking the browser what it would actually hand a tap,
   # rather than by reading z-indexes back out of the stylesheet.
-  def assert_over_the_rail(element, what)
+  def assert_over_the_sidebar_keys(element, what)
     settle(element)
 
     on_top = page.evaluate_script(<<~JS, element)

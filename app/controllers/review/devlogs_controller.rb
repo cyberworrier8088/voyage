@@ -28,10 +28,10 @@ module Review
     # devlog answered on this submission and only while it is undecided, both
     # of which Devlog#undoable? judges.
     def undo
-      return refuse("That answer can no longer be taken back.") unless @devlog.undoable?
+      return refuse("That answer can no longer be undone.") unless @devlog.undoable?
 
       @devlog.unreview!
-      done("Answer taken back. The devlog is waiting again.")
+      done("Answer undone. The devlog is waiting again.")
     end
 
     private
