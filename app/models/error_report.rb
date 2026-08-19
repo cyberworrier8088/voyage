@@ -27,10 +27,13 @@ class ErrorReport < ApplicationRecord
     return nil if text.blank?
 
     row = find_or_initialize_by(fingerprint: fingerprint_for(source, text))
-    row.assign_attributes(
-      source: source.to_s, message: text.truncate(1_000), subject: subject,
-      details: backtrace(error), last_seen_at: Time.current, dismissed_at: nil
-    )
+    row.assign_attributes(source: source.to_s, message: text.truncate(1_000),
+                          last_seen_at: Time.current, dismissed_at: nil)
+    # Only written when this call has them. The same failure recorded a second
+    # time without a record or without a backtrace should not empty the row
+    # that had one.
+    row.subject = subject if subject
+    row.details = backtrace(error) || row.details
     row.first_seen_at ||= Time.current
     row.occurrences = row.persisted? ? row.occurrences + 1 : 1
     row.save!

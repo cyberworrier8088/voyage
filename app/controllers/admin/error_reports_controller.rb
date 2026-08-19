@@ -5,8 +5,11 @@ module Admin
   # them once they have: put them away. Dismissing is not deleting — the row
   # comes back if the same failure happens again.
   class ErrorReportsController < BaseController
+    PAGE = 100
+
     def index
-      @reports = ErrorReport.open.newest_first.limit(100)
+      @open_count = ErrorReport.open.count
+      @reports = ErrorReport.open.newest_first.limit(PAGE)
       @dismissed = ErrorReport.where.not(dismissed_at: nil).newest_first.limit(20)
     end
 

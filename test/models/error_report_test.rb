@@ -3,8 +3,9 @@
 require "test_helper"
 
 class ErrorReportTest < ActiveSupport::TestCase
+  # Raised rather than built, so it comes back with a backtrace on it.
   def boom(message = "Airtable said no")
-    Airtable::Client::Error.new(message)
+    raise Airtable::Client::Error, message
   rescue StandardError => e
     e
   end
@@ -52,5 +53,18 @@ class ErrorReportTest < ActiveSupport::TestCase
   test "nothing to say is nothing recorded" do
     assert_nil ErrorReport.record(source: "YswsExportJob", message: " ")
     assert_equal 0, ErrorReport.count
+  end
+
+  test "a second sighting without a record or a backtrace keeps the first one's" do
+    project = create_shipped_project
+    ErrorReport.record(source: "Fraud::Submitter", error: boom, subject: project)
+
+    ErrorReport.record(source: "Fraud::Submitter",
+                       message: "Airtable::Client::Error: Airtable said no")
+
+    report = ErrorReport.sole
+    assert_equal project, report.subject
+    assert report.details.present?
+    assert_equal 2, report.occurrences
   end
 end

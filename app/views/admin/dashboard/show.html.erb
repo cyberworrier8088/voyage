@@ -1,8 +1,11 @@
 <% content_for :title, "Overview" %>
 
+<%# A reviewer is here for the way into the queue and nothing else, so the line
+    under the title should not promise them the programme's figures. %>
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Admin", title: "Overview",
-      description: "Everyone signed up, and everything they have shipped.") %>
+      description: admin? ? "Everyone signed up, and everything they have shipped." :
+                            "The way into the review queue.") %>
 
 <%# The way into every other staff page. The sidebar is the same everywhere, so
     this grid is the navigation for this half of the app. %>
@@ -15,12 +18,6 @@
     <% end %>
   <% end %>
 </div>
-
-<% unless admin? %>
-  <p class="text-sm text-parchment-500">
-    The rest of this page is an admin's.
-  </p>
-<% end %>
 
 <% if admin? %>
 <%# One strip rather than four stat cards: the queue's counts are drawn as
@@ -75,4 +72,6 @@
           description: "Nobody has shipped anything yet.") %>
   <% end %>
 <% end %>
+<% else %>
+  <p class="text-sm text-parchment-500">Everything else in here is an admin's.</p>
 <% end %>

@@ -1,8 +1,9 @@
-<%# locals: (project:, f:, review:) %>
+<%# locals: (project:, f:, review:, disabled: false) %>
 <%# The hours half of an approval. The box arrives pre-filled with the window
     since the last review, AI-coded time counted at a third. Moving the number
     or the toggle asks for one line, kept in the review history. %>
-<fieldset class="surface-sunken space-y-4 px-4 py-3">
+<fieldset class="surface-sunken space-y-4 px-4 py-3" <%= "disabled" if disabled %>
+          data-review-form-target="hoursFields">
   <legend class="caps-label text-parchment-500">Hours to approve</legend>
 
   <p class="text-xs leading-relaxed text-parchment-300">

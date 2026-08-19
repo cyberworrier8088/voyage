@@ -12,7 +12,8 @@
   <% end %>
 <% end %>
 
-<%= render Ui::PanelComponent.new(title: "Open") do %>
+<%= render Ui::PanelComponent.new(title: "Open",
+      subtitle: (("the newest #{@reports.size} of #{@open_count}" if @open_count > @reports.size))) do %>
   <% if @reports.any? %>
     <%= render "admin/error_reports/list", reports: @reports, dismissable: true %>
   <% else %>

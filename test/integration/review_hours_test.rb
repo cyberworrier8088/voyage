@@ -148,9 +148,12 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /Fraud review: not sent/
   end
 
-  test "the hours box is hidden until the verdict is an approval" do
+  test "the hours box is hidden and switched off until the verdict is an approval" do
     get review_project_path(@project)
 
     assert_select "[data-review-form-target='hours'][hidden]"
+    # Disabled too, so nothing in it is sent with a rejection and nothing in it
+    # can block the browser from sending one.
+    assert_select "fieldset[disabled] input[name='review_decision[approved_hours]']"
   end
 end

@@ -33,8 +33,11 @@ module ApplicationHelper
     return [] unless signed_in?
 
     links = [
+      # Not on the staff side of the app: Review::ProjectsController and
+      # Admin::ProjectsController are both "projects" too, and they are behind
+      # the Admin key rather than this one.
       Link.new(label: "Projects", glyph: "✉", art: ART[:submissions], href: projects_path,
-              active: controller_name == "projects" && !admin_area?),
+              active: controller_name == "projects" && !admin_area? && !review_area?),
       Link.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
               active: controller_name == "inventory", lock: lock_for(:inventory)),
       Link.new(label: "Coins", glyph: "◈", href: coins_path,

@@ -450,6 +450,18 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # Both halves of the app have a "projects" controller, so the participant key
+  # would light up next to Admin on a review page if it went by name alone.
+  test "the participant key is not lit while the reader is in the review panel" do
+    project = create_shipped_project
+    sign_in_as(create_reviewer)
+
+    get review_project_path(project)
+
+    assert_select ".sidebar a[href=?][aria-current]", projects_path, count: 0
+    assert_select ".sidebar a[href=?][aria-current=?]", admin_root_path, "page"
+  end
+
   # And a participant has nothing on the far side of it, so there is no line
   # and no second landmark. An empty group with a rule over it would be the
   # app pointing at a door it will not name.

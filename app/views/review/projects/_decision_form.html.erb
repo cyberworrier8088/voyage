@@ -18,10 +18,16 @@
         hint: "Reviewers and admins only. Required to approve, optional to send back.",
         placeholder: "Why this deserves the hours claimed.") %>
 
-  <%# A rejection approves no hours, so the box goes away with the verdict. %>
+  <%# A rejection approves no hours, so the box goes away with the verdict. The
+      fieldset is disabled as well as hidden, in the markup and again in the
+      controller: a hidden control still takes part in the browser's own
+      validation, and a number left out of range on the approval side would
+      otherwise refuse to submit a rejection while pointing at a box nobody can
+      see. A disabled fieldset is not sent either, which is what a rejection
+      wants. %>
   <div data-review-form-target="hours" <%= "hidden" unless verdict == "approve" %>>
     <%= render "review/projects/hours_fields", project: project, f: f,
-          review: decision.hour_review %>
+          review: decision.hour_review, disabled: verdict != "approve" %>
   </div>
 
   <details class="surface-sunken px-4 py-3">
