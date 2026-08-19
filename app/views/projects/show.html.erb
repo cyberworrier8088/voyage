@@ -49,6 +49,8 @@
     <%= render "projects/screenshot", project: @project %>
     <%= render "projects/description", project: @project %>
 
+    <%= render "projects/devlogs", project: @project, devlog: @devlog %>
+
     <% unless @project.draft? %>
       <%= render Ui::PanelComponent.new(title: "History",
             subtitle: "Your ships, and what reviewers have said.") do %>
@@ -88,4 +90,9 @@
 <% if @tour %>
   <%= render Ui::TourComponent.new(user: current_user,
         steps: Ui::TourComponent.show_steps(@project)) %>
+<%# Never both at once: the first walk ends on the way home, and this one is
+    what greets them when the next step sends them back. %>
+<% elsif @devlog_tour %>
+  <%= render Ui::TourComponent.new(user: current_user, key: :devlog,
+        steps: Ui::TourComponent::DEVLOG_STEPS) %>
 <% end %>

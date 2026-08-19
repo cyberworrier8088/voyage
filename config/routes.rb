@@ -75,6 +75,10 @@ Rails.application.routes.draw do
       post :refresh
       post :ship
     end
+    # Posting one only. A devlog is a note somebody wrote at a moment, so there
+    # is nothing to edit and nothing to take back: the reviewer's answer to it
+    # is the only thing that changes after it lands.
+    resources :devlogs, only: [ :create ]
   end
 
   # Joe's outcome webhook. The token is optional in the path because Joe sends a
@@ -92,6 +96,10 @@ Rails.application.routes.draw do
       resources :comments, only: [ :create ]
       resource :flag, only: [ :create, :destroy ]
       resource :decision, only: [ :create ]
+      # One action for both answers, for the same reason the verdict on a
+      # submission is one: they are one form differing only in what they have
+      # to say.
+      resources :devlogs, only: [ :update ]
     end
   end
 

@@ -78,6 +78,27 @@ module Ui
         body: "Click here to go home." }
     ].freeze
 
+    # The second walk, on a submission's own page, once the first one is done.
+    # Every step says "optional" in one form or another: the feature is worth
+    # coins and costs nothing to ignore, and somebody who reads this as a
+    # requirement has been told the opposite of the rule.
+    DEVLOG_STEPS = [
+      { target: ".project-devlogs", title: "Devlogs", place: "left",
+        body: "Optional, and worth coins. Write a few lines on what you have built, and a " \
+              "reviewer reads it with the submission." },
+      { target: ".project-devlogs", title: "One every eight hours", place: "left",
+        body: "A devlog opens after three tracked hours on a submission, and the next one " \
+              "after another eight. More hours never pay more, only sooner." },
+      { target: ".project-devlogs", title: "Counted with the submission", place: "left",
+        body: "The coins land when a reviewer approves the whole submission. Nothing is ever " \
+              "taken away for one that does not count." }
+    ].freeze
+
+    # Which timestamp on the user says this walk has been seen. One column per
+    # walk rather than a set of keys in one: a walk is added by adding a column,
+    # and nothing has to parse anything.
+    SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze
+
     # A step whose target is not on the page is a step the walk drops, so the
     # second one is chosen by what the page is actually offering.
     def self.show_steps(project)
@@ -92,18 +113,21 @@ module Ui
       HOME_STEPS.map { |step| step[:target] == ".quests__task--first" ? FIRST_QUEST_STEP : step }
     end
 
-    def initialize(user:, steps: nil, force: false)
+    def initialize(user:, steps: nil, force: false, key: :walkthrough)
       @user = user
+      @key = SEEN_COLUMNS.key?(key) ? key : :walkthrough
       @steps = steps || self.class.home_steps(user)
       @force = force
     end
 
     # `force` is the Settings panel asking for it again. It deliberately does
-    # not clear `tour_seen_at`, which would re-pin the starter quests.
-    def render? = @force || @user.tour_seen_at.nil?
+    # not clear the timestamp, which would re-pin the starter quests.
+    def render? = @force || @user.public_send(SEEN_COLUMNS.fetch(@key)).nil?
 
     private
 
     def payload = @steps.to_json
+
+    def seen_url = helpers.tour_path(key: @key)
   end
 end

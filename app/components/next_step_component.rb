@@ -52,9 +52,18 @@ class NextStepComponent < Ui::BaseComponent
     }
   end
 
+  # The devlog line is on the draft card rather than a card of its own: the act
+  # is on the submission's page either way, so this is the same button with one
+  # more reason to press it.
   def finish(project)
+    body = if Devlog.open_for?(project)
+      "#{project.title} is still a draft, and a devlog is open on it. Ship it when it is ready."
+    else
+      "#{project.title} is still a draft. Ship it when it is ready."
+    end
+
     {
-      body: "#{project.title} is still a draft. Ship it when it is ready.",
+      body: body,
       label: "Finish #{project.title}",
       href: helpers.project_path(project),
       variant: :primary

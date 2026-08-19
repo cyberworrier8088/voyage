@@ -31,10 +31,29 @@ class ProjectNextStepComponent < Ui::BaseComponent
     return nil if @locked
 
     case project.status
-    when "draft" then add_links if project.missing_to_ship.any?
+    when "draft" then project.missing_to_ship.any? ? add_links : devlog
     when "rejected" then rework
-    when "submitted", "approved" then another
+    # Nothing to do while a reviewer has it is true of the submission and not of
+    # the work, so an open devlog slot is offered ahead of starting another.
+    when "submitted" then devlog || another
+    when "approved" then another
     end
+  end
+
+  # Nil when the slot is shut, which is most of the time: an act somebody cannot
+  # take is worse than no card at all. Optional is said out loud, because a card
+  # headed "what to do next" reads as an instruction otherwise.
+  def devlog
+    return nil unless Devlog.open_for?(project)
+
+    {
+      title: "What to do next",
+      body: "A devlog is open on this one. Optional, and worth " \
+            "#{LedgerEntry::COIN_VALUES['devlogged']} coins if a reviewer counts it.",
+      label: "Write a devlog",
+      href: "#devlogs",
+      variant: :secondary
+    }
   end
 
   # A draft that can ship needs nothing said here: the ship button at the top of
