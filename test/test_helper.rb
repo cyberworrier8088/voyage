@@ -20,6 +20,11 @@ module ActiveSupport
       Setting.delete_all
       ActiveStorage::Current.url_options = { host: "example.com" }
 
+      # Rate limit counters are keyed by IP, and every test comes from the same
+      # one, so without this the fiftieth sign-in of the suite is throttled by
+      # the forty-nine before it.
+      Rails.application.config.rate_limit_store.clear
+
       # A quiet Hackatime by default, so a test that merely happens to render
       # a page for a connected user does not have to care. Later stubs win in
       # WebMock, so a test that needs specific data just registers its own.
@@ -186,14 +191,15 @@ module ActiveSupport
     # A key, and optionally a webhook token, for the length of the block. The
     # config is blank in test by default, so nothing reaches Joe unless a test
     # asks for it.
-    def with_fraud(api_key: "joe-key", webhook_token: nil)
+    def with_fraud(api_key: "joe-key", webhook_token: nil, webhook_disabled: false)
       config = Rails.application.config.fraud
-      was = [ config.api_key, config.webhook_token ]
+      was = [ config.api_key, config.webhook_token, config.webhook_disabled ]
       config.api_key = api_key
       config.webhook_token = webhook_token
+      config.webhook_disabled = webhook_disabled
       yield
     ensure
-      config.api_key, config.webhook_token = was
+      config.api_key, config.webhook_token, config.webhook_disabled = was
     end
 
     # A token and a base for the length of the block, the same shape as

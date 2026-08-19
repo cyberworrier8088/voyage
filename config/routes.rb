@@ -77,13 +77,15 @@ Rails.application.routes.draw do
     end
   end
 
+  # Joe's outcome webhook. The token is optional in the path because Joe sends a
+  # URL and nothing else, and WebhookTokenInPath lifts it into a header before
+  # the path is logged. The segment stays in the route so the path helper still
+  # builds the URL Joe is configured with.
+  post "webhooks/fraud/outcome(/:token)", to: "webhooks/fraud#outcome", as: :fraud_webhook
+
   # Its own namespace rather than a corner of /admin: a reviewer is not an
   # admin, and hanging it off /admin would mean every gate there growing an
   # exception.
-  # Joe's outcome webhook. The token is in the path rather than a header
-  # because Joe sends a URL and nothing else; see Webhooks::FraudController.
-  post "webhooks/fraud/outcome(/:token)", to: "webhooks/fraud#outcome", as: :fraud_webhook
-
   namespace :review do
     root "projects#index"
     resources :projects, only: [ :index, :show ] do

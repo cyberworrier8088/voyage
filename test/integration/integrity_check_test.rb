@@ -30,11 +30,12 @@ class IntegrityCheckTest < ActionDispatch::IntegrationTest
     LedgerEntry.exists?(user: project.user, kind: :approved, source: project)
   end
 
-  def post_outcome(status: "approved", token: nil, **extra)
+  def post_outcome(status: "approved", token: nil, header: nil, **extra)
     post fraud_webhook_path(token),
          params: { event: "outcome.set", projectId: "joe-1",
                    outcome: { status: status, trustScore: 88,
                               reason: "Looks fine.", reviewedAt: "2026-08-19T10:00:00Z" }.merge(extra) },
+         headers: header ? { "X-Webhook-Token" => header } : {},
          as: :json
   end
 
@@ -140,6 +141,50 @@ class IntegrityCheckTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert @project.reload.integrity_passed?
     end
+  end
+
+  test "the webhook accepts the token in a header" do
+    with_fraud(webhook_token: "s3cret") do
+      post_outcome(header: "s3cret")
+
+      assert_response :success
+      assert @project.reload.integrity_passed?
+    end
+  end
+
+  # What WebhookTokenInPath is for: by the time anything can log the path, the
+  # secret is not in it. See test/lib/webhook_token_in_path_test.rb.
+  test "a token sent in the path is out of the path by the time the app sees it" do
+    with_fraud(webhook_token: "s3cret") do
+      post_outcome(token: "s3cret")
+
+      assert_response :success
+      assert_equal "/webhooks/fraud/outcome", request.path
+      assert_not_includes request.filtered_path, "s3cret"
+    end
+  end
+
+  test "the webhook refuses everything when the deployment says it is off" do
+    with_fraud(webhook_token: "s3cret", webhook_disabled: true) do
+      post_outcome(token: "s3cret")
+
+      assert_response :unauthorized
+      assert @project.reload.integrity_pending?
+    end
+  end
+
+  test "a malformed timestamp is a missing one rather than a 500" do
+    post_outcome(reviewedAt: "sometime on tuesday")
+
+    assert_response :success
+    assert @project.reload.integrity_passed?
+    assert @project.integrity_checked_at
+  end
+
+  test "the webhook stops answering a flood" do
+    301.times { post_outcome(status: "rejected") }
+
+    assert_response :too_many_requests
   end
 
   test "a participant sees both stages on their submission" do
