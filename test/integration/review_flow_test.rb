@@ -53,7 +53,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
   test "a reviewer gets the overview as a way in, and nothing else in the panel" do
     sign_in_as create_reviewer
 
-    # The overview is how they reach the queue, so it opens — with the review
+    # The overview is how they reach the queue, so it opens, with the review
     # door on it and none of the admin ones.
     get admin_root_path
     assert_response :success

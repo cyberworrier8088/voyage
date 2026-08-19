@@ -86,7 +86,7 @@ Rails.application.config.airtable.pat =
 # `webhook_token` guards the one inbound route. Joe signs nothing, so the
 # secret is in the URL Joe is configured to call, and the endpoint refuses
 # anything without it. Unset means the route is open, which is only tolerable
-# in development — see the production guard at the bottom of this file.
+# in development. See the production guard at the bottom of this file.
 Rails.application.config.fraud = ActiveSupport::OrderedOptions.new
 Rails.application.config.fraud.base_url =
   ENV.fetch("FRAUD_API_URL", "https://joe.fraud.hackclub.com").chomp("/")

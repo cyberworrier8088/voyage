@@ -926,7 +926,7 @@
        the key, which worked out at 7px on a phone: a caption sized by its box
        rather than by anyone reading it, on the primary navigation of an app
        whose first screen is a phone. The size is now a legible floor and the
-       box gives way instead — the caption wraps, and breaks inside a word
+       box gives way instead: the caption wraps, and breaks inside a word
        where a word is longer than the key, because a key is chamfered with
        clip-path and anything that overhangs is cut off rather than spilling. */
     letter-spacing: 0.04em;
@@ -934,8 +934,8 @@
     /* `anywhere` rather than `break-word`: a grid item's automatic minimum
        width is its min-content width, and only `anywhere` counts the break
        opportunities it opens towards that figure. With `break-word` the
-       caption is floored at the width of the longest unbroken word — which on
-       "Submissions" is wider than the key — and never wraps at all. `hyphens`
+       caption is floored at the width of the longest unbroken word, which on
+       "Submissions" is wider than the key, and never wraps at all. `hyphens`
        still gets first refusal, so it breaks at a syllable where it can and
        mid-word only where it must. */
     overflow-wrap: anywhere;

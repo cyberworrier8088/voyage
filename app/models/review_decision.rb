@@ -84,7 +84,7 @@ class ReviewDecision
   rescue ActiveRecord::RecordInvalid => e
     # Usually a lost race: someone else decided this between the page rendering
     # and the form arriving, which Project#decide! checks under a lock. Not
-    # always, though — the round it writes has rules of its own — so the record
+    # always, though. The round it writes has rules of its own, so the record
     # is asked before the race is blamed.
     errors.add(:base, if project.reload.decidable?
       e.record.errors.full_messages.to_sentence.presence || "That could not be saved."
@@ -115,8 +115,8 @@ class ReviewDecision
     end
   end
 
-  # Every way the number can move — the box, the toggle, or both — asks for the
-  # same one line, because the log has to say why in every case.
+  # Every way the number can move, whether the box, the toggle or both, asks
+  # for the same one line, because the log has to say why in every case.
   def moved_hours_must_be_justified
     return if project.blank?
     return if hour_review.approved_seconds == default_seconds

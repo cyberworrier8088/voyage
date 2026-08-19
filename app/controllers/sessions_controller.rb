@@ -6,7 +6,7 @@ class SessionsController < ApplicationController
 
   # The callback is the one action here that writes: it finds or creates the
   # account behind whatever the provider just said. Generous, because a shared
-  # network — a club, a school, a hackathon venue — is one IP with a room full
+  # network (a club, a school, a hackathon venue) is one IP with a room full
   # of people behind it, and 60 a minute is more sign-ins than a room does.
   # A page with words on it rather than a bare 429: whoever is reading this is a
   # person who was trying to get in.

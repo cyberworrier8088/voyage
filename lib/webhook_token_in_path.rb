@@ -6,7 +6,7 @@
 # Joe is configured with a URL and nothing else, so the token it sends is a
 # path segment: `POST /webhooks/fraud/outcome/<token>`. Rails filters the query
 # string out of the log line but never the path, so every callback would
-# otherwise write the token — which is the fraud API key — into stdout and into
+# otherwise write the token, which is the fraud API key, into stdout and into
 # any proxy's access log in plain text.
 #
 # Inserted before `Rails::Rack::Logger`, which is the whole point: by the time

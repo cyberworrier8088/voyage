@@ -2,8 +2,8 @@
 
 require "test_helper"
 
-# The two stages a submission has to pass — a reviewer's verdict and Joe's
-# integrity check — and the reward that only moves once both are in.
+# The two stages a submission has to pass, a reviewer's verdict and Joe's
+# integrity check, and the reward that only moves once both are in.
 class IntegrityCheckTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 

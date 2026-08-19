@@ -3,7 +3,7 @@
 class ApplicationJob < ActiveJob::Base
   # Anything a job did not handle itself, on its way out. Declared here and so
   # searched last: a `retry_on` or `discard_on` in a subclass is registered
-  # later and wins, which is what should happen — this is the net under the
+  # later and wins, which is what should happen. This is the net under the
   # jobs that have no opinion, not a replacement for the ones that do.
   #
   # Re-raised, so the queue still sees a failed job and nothing here changes

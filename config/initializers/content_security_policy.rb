@@ -22,7 +22,7 @@
 #     concession in here. It is not a choice: a nonce cannot be attached to an
 #     attribute, `style-src` covers attributes as well as elements, and Turbo
 #     sets one on its progress bar. Without it Firefox blocks that write and
-#     anything else in the app that positions an element from JavaScript — the
+#     anything else in the app that positions an element from JavaScript: the
 #     ship sequence and the stage both stop halfway. A style attribute cannot
 #     run script, and `style_src` still holds the line on `<style>` elements
 #     and stylesheets, which is where an injection would want to go.
@@ -30,7 +30,7 @@
 # `object_src :none` and `base_uri :self` are the two that turn a stray
 # injection into a dead end rather than a script. `frame_ancestors :self` rather
 # than `:none`: cross-origin framing is the one that matters, and clickjacking
-# by a page that is already this app is not a threat — while test/system/
+# by a page that is already this app is not a threat, while test/system/
 # mobile_test.rb renders every screen inside an iframe of this same app, which
 # is how a browser that will not go below 500px wide is made to be a phone.
 Rails.application.configure do

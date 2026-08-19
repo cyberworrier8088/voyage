@@ -84,8 +84,8 @@ Rails.application.configure do
   # builds: the unfurl tags, the Slack DMs, the OAuth callbacks.
   #
   # APP_URL is required in production (config/initializers/01_providers.rb), so
-  # there is always one. Extra names a deployment answers on — an apex
-  # alongside a www, a hostname behind a proxy — go in APP_HOSTS as a
+  # there is always one. Extra names a deployment answers on (an apex
+  # alongside a www, a hostname behind a proxy) go in APP_HOSTS as a
   # comma-separated list.
   config.hosts = [
     URI.parse(ENV.fetch("APP_URL", "")).host,

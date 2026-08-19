@@ -7,7 +7,7 @@ import { Controller } from "@hotwired/stimulus"
 // this element exists. Making that promise without keeping it is worse than not
 // making it: a screen reader hides the page, the keyboard does not, and Tab
 // walks somebody out of the dialog into a form their reader has been told is
-// not there. This controller keeps the promise on both sides — `inert` for the
+// not there. This controller keeps the promise on both sides: `inert` for the
 // pointer and the reader, a wrap on Tab for the keyboard.
 //
 // The walkthrough is deliberately *not* one of these. It asks you to press

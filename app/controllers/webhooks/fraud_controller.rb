@@ -9,7 +9,7 @@ module Webhooks
   # which WebhookTokenInPath moves into `X-Webhook-Token` before anything logs
   # it; either place is read here.
   #
-  # Delivery is fire-and-forget on Joe's side — no retries — so this answers
+  # Delivery is fire-and-forget on Joe's side, with no retries, so this answers
   # 200 to anything it has understood, including a payload for a project this
   # app has never heard of. A non-2xx would not bring the message back.
   class FraudController < ActionController::Base

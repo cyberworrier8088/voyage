@@ -3,8 +3,8 @@
 # Something that failed where nobody was watching.
 #
 # Not a replacement for the log: this is the short list of failures an admin
-# has to do something about — an export that never reached Airtable, a
-# submission that never reached Joe — surfaced where an admin already looks
+# has to do something about (an export that never reached Airtable, a
+# submission that never reached Joe) surfaced where an admin already looks
 # rather than in a file on the server.
 #
 # Rows are deduplicated on a fingerprint of the source and the message, so an

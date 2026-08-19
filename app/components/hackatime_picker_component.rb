@@ -17,7 +17,7 @@ class HackatimePickerComponent < Ui::BaseComponent
   CONNECT_FORM_ID = "hackatime_connect"
 
   # `connectable:` is false when the person looking at the form is not the
-  # person whose Hackatime account it is — an admin editing somebody else's
+  # person whose Hackatime account it is, such as an admin editing somebody else's
   # submission. Offering them the handshake there would connect the admin's
   # own account to somebody else's page.
   def initialize(available:, selected: [], connected: true, start_on: nil, connectable: true)

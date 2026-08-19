@@ -4,8 +4,8 @@ module Review
   # Escalating a submission to an admin, and an admin sending it back down.
   #
   # Not a decision: the status does not move and the participant is told
-  # nothing. What changes is the queue it sits in — flagged submissions leave
-  # the standard one for the admins' list — and who is allowed to finish it.
+  # nothing. What changes is the queue it sits in, since flagged submissions
+  # leave the standard one for the admins' list, and who is allowed to finish it.
   class FlagsController < BaseController
     before_action :set_project
     before_action :require_admin!, only: :destroy

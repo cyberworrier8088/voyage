@@ -2,7 +2,7 @@
 
 module Admin
   # The failures nobody was watching, and the one thing an admin can do about
-  # them once they have: put them away. Dismissing is not deleting — the row
+  # them once they have: put them away. Dismissing is not deleting. The row
   # comes back if the same failure happens again.
   class ErrorReportsController < BaseController
     PAGE = 100

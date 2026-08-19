@@ -23,7 +23,7 @@ class Project < ApplicationRecord
   # Nothing is paid until both have answered, which is why this is a column on
   # the submission rather than something the review panel holds.
   #
-  # `unchecked` is the state of everything that never went to Joe at all — a
+  # `unchecked` is the state of everything that never went to Joe at all: a
   # draft, or any submission shipped while the integration is switched off. It
   # does not hold a reward back, because a check nobody is running is not a
   # check somebody failed.
@@ -169,7 +169,7 @@ class Project < ApplicationRecord
 
   # The high-water marks of what review has already covered. A round only ever
   # looks at the hours above these, so a reship cannot be paid twice for time
-  # an earlier round already approved — or re-approved for time an earlier
+  # an earlier round already approved, or re-approved for time an earlier
   # round deliberately took off.
   def reviewed_seconds = hour_reviews.maximum(:tracked_seconds).to_i
   def reviewed_ai_seconds = hour_reviews.maximum(:ai_seconds).to_i
@@ -260,7 +260,7 @@ class Project < ApplicationRecord
   def flagged? = flagged_at.present?
 
   # Only an admin decides a flagged submission. Everything else a reviewer can
-  # do to it — commenting, reading — is unchanged.
+  # do to it, commenting and reading, is unchanged.
   def decidable_by?(user) = decidable? && (!flagged? || !!user&.admin?)
 
   # Not a verdict: the status does not move and the participant is told

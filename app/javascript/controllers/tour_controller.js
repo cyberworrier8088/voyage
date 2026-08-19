@@ -154,7 +154,7 @@ export default class extends Controller {
   // --- Drawing -----------------------------------------------------------
 
   // One redraw per frame however many events asked for it. Everything that
-  // moves the page — scroll, resize — comes through here; everything that
+  // moves the page, scroll and resize alike, comes through here; everything that
   // changes the step calls `draw` directly, because a step change should land
   // on the frame it happened rather than the one after it.
   schedule = () => {
@@ -205,7 +205,7 @@ export default class extends Controller {
   // The words of a step, written once when the step becomes the one being
   // stood on. The card takes the keyboard with them: it is a dialog with a
   // name, so landing on it reads the step out, and Skip, Back and Next are the
-  // next things under the hand. Held steps are the exception — what they want
+  // next things under the hand. Held steps are the exception, because what they want
   // pressed is on the page behind, and pulling focus off it every time that
   // page scrolls would be taking the keyboard away from the task.
   say(step) {
