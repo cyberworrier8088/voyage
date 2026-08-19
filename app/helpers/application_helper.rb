@@ -102,6 +102,18 @@ module ApplicationHelper
     render Ui::BadgeComponent.new(user.role_label, tone: ROLE_TONES.fetch(user.role.to_sym, :neutral))
   end
 
+  # What the Reviews panel says under its heading. The count of unanswered
+  # devlogs is the one number standing between a reviewer and a verdict, and it
+  # was the subtitle of the devlog panel before the answers moved onto the rows
+  # in here.
+  def devlog_wait(project)
+    waiting = project.devlogs_awaiting_review.count
+    return "Everything written this round has been answered." if waiting.zero?
+
+    "#{waiting} #{'devlog'.pluralize(waiting)} in this round #{waiting == 1 ? 'is' : 'are'} " \
+      "waiting. A submission cannot be decided until all of them are answered."
+  end
+
   # `method: :post` because OmniAuth is configured POST-only, and
   # `turbo: false` because the request phase answers with a cross-origin 302
   # that Turbo swallows, leaving a button that appears to do nothing.

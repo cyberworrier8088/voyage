@@ -31,14 +31,14 @@
 
     <%= render "review/projects/summary", project: @project %>
 
-    <%= render "review/projects/devlogs", project: @project %>
-
-    <%= render Ui::PanelComponent.new(title: "Reviews",
-          subtitle: "The five most recent updates. Everything older is behind the fold.") do |panel| %>
-      <div class="max-h-96 overflow-y-auto">
-        <%= render Ui::TimelineComponent.new(events: @events, recent: 5, filterable: true,
-              empty_message: "Nothing yet. This submission has not even been shipped.") %>
-      </div>
+    <%= render Ui::PanelComponent.new(title: "Reviews", subtitle: devlog_wait(@project),
+          class: "review-reviews") do |panel| %>
+      <%# No cap and no scroll pane: the devlogs are answered on their own rows
+          in here now, and a box that scrolls inside a page that scrolls is a
+          reviewer losing their place halfway down a round. %>
+      <%= render Ui::TimelineComponent.new(events: @events, recent: 5, filterable: true,
+            reviewable: true,
+            empty_message: "Nothing yet. This submission has not even been shipped.") %>
 
       <% panel.with_footer do %>
         <% unless @project.decidable_by?(current_user) %>

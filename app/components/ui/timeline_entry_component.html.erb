@@ -17,12 +17,23 @@
       <% if event.internal? %>
         <%= render Ui::BadgeComponent.new("Internal", tone: :arcane) %>
       <% end %>
+      <% if unanswered? %>
+        <%= render Ui::BadgeComponent.new("Unreviewed", tone: :brass) %>
+      <% end %>
     </p>
 
     <% if devlog %>
       <div class="surface-sunken mt-2 px-3 py-2">
         <%= render "projects/devlog_body", devlog: devlog %>
-        <%= render "projects/devlog_verdict", devlog: devlog %>
+
+        <%# The answer sits under the writing it answers, as one line and two
+            keys. Most devlogs need no words at all, and a full text box for
+            each of six of them was a screen of empty boxes. %>
+        <% if answerable? %>
+          <%= render "review/projects/devlog_answer", devlog: devlog %>
+        <% else %>
+          <%= render "projects/devlog_verdict", devlog: devlog %>
+        <% end %>
       </div>
     <% elsif event.body.present? %>
       <blockquote class="surface-sunken mt-2 whitespace-pre-line border-l-2 border-brass-700/60 px-3 py-2

@@ -16,6 +16,10 @@ class Devlog < ApplicationRecord
 
   BODY_MAX = 2_000
   BODY_MIN = 40
+  # A reviewer's note is a sentence or two, and the participant reads it inside
+  # a row on their own timeline. The form caps it too, but the form is not the
+  # thing that has to hold.
+  NOTE_MAX = 500
 
   # One image or one video, and the ceiling is generous because the thing worth
   # showing is often a screen recording. Anything a browser will not play back
@@ -44,6 +48,7 @@ class Devlog < ApplicationRecord
   validates :link, allow_blank: true, length: { maximum: 2_000 },
             format: { with: %r{\Ahttps?://[^\s]+\z}i,
                       message: "must be a single http:// or https:// URL" }
+  validates :review_note, allow_blank: true, length: { maximum: NOTE_MAX }
   validate :media_must_be_an_image_or_a_video
   validate :must_be_the_project_owner
   validate :the_slot_must_be_open, on: :create
@@ -120,6 +125,12 @@ class Devlog < ApplicationRecord
   # The exception is a devlog decided *after* its submission was already paid
   # out, which happens whenever a reviewer works through a leftover: there is
   # no later moment to wait for, so it pays here.
+  #
+  # Silent unless it paid. A reviewer works through the devlogs on a submission
+  # before deciding the submission itself, so a message for each one is a run of
+  # notifications about a verdict nobody has reached, sometimes ending in a
+  # rejection. The one exception is the leftover above: the coins landed, so
+  # there is something to say and no later moment to say it in.
   def approve!(reviewer:, note: nil)
     return false unless pending?
 
@@ -132,7 +143,7 @@ class Devlog < ApplicationRecord
       end
     end
 
-    Notices.devlog(self, approved: true, note: note, paid: entry.present?, extra: extra)
+    Notices.devlog(self, approved: true, note: note, paid: true, extra: extra) if entry.present?
     true
   end
 

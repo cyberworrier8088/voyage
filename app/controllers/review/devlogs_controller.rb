@@ -17,6 +17,9 @@ module Review
         return refuse("You cannot review your own devlog.")
       end
       return refuse("That devlog has already been answered.") unless @devlog.pending?
+      if note.to_s.length > Devlog::NOTE_MAX
+        return refuse("A note on a devlog stops at #{Devlog::NOTE_MAX} characters.")
+      end
 
       approving? ? approve_it : reject_it
     end
@@ -30,7 +33,12 @@ module Review
 
     def approving? = params[:verdict] == "approve"
 
-    def note = params.dig(:devlog, :review_note)
+    # Read defensively rather than with `dig`: `?devlog=whatever` would
+    # otherwise dig into a String and answer with a 500 instead of a refusal.
+    def note
+      wrapper = params[:devlog]
+      wrapper.is_a?(ActionController::Parameters) ? wrapper[:review_note] : nil
+    end
 
     def approve_it
       @devlog.approve!(reviewer: current_user, note: note)

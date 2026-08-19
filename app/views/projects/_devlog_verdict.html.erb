@@ -14,6 +14,15 @@
     <%= render Ui::BadgeComponent.new("Waiting on a reviewer", tone: :neutral) %>
   <% end %>
 
+  <%# Always named, never inferred from the note being there: an answer in an
+      audit trail with nobody's name on it reads as the system's doing. %>
+  <% if devlog.reviewed_at.present? %>
+    <span class="text-xs text-parchment-500">
+      by <%= devlog.reviewer&.display_name || "a departed hand" %>,
+      <%= time_ago_in_words(devlog.reviewed_at) %> ago
+    </span>
+  <% end %>
+
   <%# Greyed until it is paid, and never a number in the total until then. A
       devlog's coins land with the submission's own approval. %>
   <% if devlog.approved? %>

@@ -23,7 +23,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     get review_project_path(@project)
 
     assert_response :success
-    assert_select ".review-devlogs", text: /1 devlog in this round is waiting/
+    assert_select ".review-reviews", text: /1 devlog in this round is waiting/
     assert_select ".devlog-answer button[value=approve]"
     assert_select ".devlog-answer button[value=reject]"
     # And the tick that hides everything but the ships and the devlogs.
@@ -128,5 +128,47 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
 
     assert_equal "That devlog has already been answered.", flash[:alert]
     assert @devlog.reload.approved?
+  end
+
+  test "a rejection keeps every answer already written on the devlogs" do
+    patch review_project_devlog_path(@project, @devlog),
+          params: { verdict: "approve", devlog: { review_note: "Real work." } }
+
+    post review_project_decision_path(@project),
+         params: { review_decision: { verdict: "reject", message: "Not this round." } }
+
+    assert @project.reload.rejected?
+    @devlog.reload
+
+    assert @devlog.approved?
+    assert_equal "Real work.", @devlog.review_note
+    assert_equal @reviewer, @devlog.reviewer
+
+    sign_in_as(@project.user)
+    get project_path(@project)
+
+    assert_select "body", text: /by #{@reviewer.display_name}/
+  end
+
+  test "counting a devlog says nothing to the writer" do
+    assert_no_enqueued_jobs only: SlackDmJob do
+      patch review_project_devlog_path(@project, @devlog), params: { verdict: "approve" }
+    end
+  end
+
+  test "a note longer than the cap is refused rather than saved" do
+    patch review_project_devlog_path(@project, @devlog),
+          params: { verdict: "approve", devlog: { review_note: "a" * 501 } }
+
+    assert_equal "A note on a devlog stops at 500 characters.", flash[:alert]
+    assert @devlog.reload.pending?
+  end
+
+  test "a devlog param that is not a hash is refused rather than raising" do
+    patch review_project_devlog_path(@project, @devlog),
+          params: { verdict: "reject", devlog: "nonsense" }
+
+    assert_equal "A devlog goes back with a reason, so the writer knows what was wrong.", flash[:alert]
+    assert @devlog.reload.pending?
   end
 end

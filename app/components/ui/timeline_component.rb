@@ -25,12 +25,17 @@ module Ui
     # `filterable:` adds the reviewer's "ships and devlogs only" tick. Off by
     # default: it is a tool for reading a long internal history, and there is
     # nothing on a participant's own timeline it would usefully hide.
+    #
+    # `reviewable:` puts the answer to a devlog on the devlog's own row. A
+    # devlog panel of its own was the same writing twice on one screen, once to
+    # read and once to answer, so the answer moved to where the reading is.
     def initialize(events:, empty_message: "Nothing has happened yet.", recent: nil,
-                   filterable: false)
+                   filterable: false, reviewable: false)
       @events = events
       @empty_message = empty_message
       @recent = recent
       @filterable = filterable
+      @reviewable = reviewable
     end
 
     private
@@ -38,6 +43,8 @@ module Ui
     attr_reader :empty_message
 
     def filterable? = @filterable
+
+    def reviewable? = @reviewable
 
     def wrapper_attrs
       return {} unless filterable?

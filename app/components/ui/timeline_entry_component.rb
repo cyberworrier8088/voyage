@@ -35,9 +35,13 @@ module Ui
 
     # `connected:` draws the line down to the next entry. False on the last one,
     # which has nothing under it to reach.
-    def initialize(event:, connected: true)
+    #
+    # `reviewable:` puts the answer to a devlog on the devlog's own row, for the
+    # review panel and nowhere else.
+    def initialize(event:, connected: true, reviewable: false)
       @event = event
       @connected = connected
+      @reviewable = reviewable
     end
 
     private
@@ -82,6 +86,23 @@ module Ui
 
       @hour_review ||= HourReview.find_by(id: event.details&.dig("hour_review_id"))
     end
+
+    # An answer belongs on the row when the row is a devlog nobody has answered,
+    # this is the panel that answers them, and the person reading it is not the
+    # person who wrote it.
+    def answerable?
+      return false unless @reviewable && devlog&.pending?
+
+      reader = helpers.current_user
+      return false if reader.blank? || !reader.can_review?
+
+      devlog.user_id != reader.id || reader.can_review_own_work?
+    end
+
+    # The pill beside "wrote a devlog". Only in the review panel: a
+    # participant's own history says "Waiting on a reviewer" underneath in
+    # words, which is the sentence somebody waiting wants rather than a chip.
+    def unanswered? = @reviewable && devlog&.pending?
 
     def diff_rows
       details = event.details.presence || {}
