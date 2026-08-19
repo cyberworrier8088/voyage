@@ -1002,9 +1002,22 @@
     color: var(--color-brass-400);
   }
 
-  .account__pill--waiting {
+  /* The only part of the pill that goes anywhere. Its own hover, because the
+     card around it no longer lights up as one target. */
+  .account__who {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .account__who--waiting {
     opacity: 0.7;
     cursor: default;
+  }
+
+  .account__who:hover .account__name {
+    color: var(--color-brass-400);
   }
 
   .account__portrait {
@@ -1130,6 +1143,10 @@
     color: var(--color-brass-400);
   }
 
+  /* Both tallies read the same and sit in the same rule, so the run does not
+     look like a different kind of thing from the coins beside it. `help` and
+     not `default`: the pointer is the only hint that a tooltip is there. */
+  .account__streak,
   .account__coins {
     display: flex;
     flex-shrink: 0;
@@ -1139,10 +1156,15 @@
     border-left: 1px solid color-mix(in srgb, var(--color-brass-600) 40%, transparent);
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
+    cursor: help;
     color: var(--color-brass-400);
   }
 
-  .account__coin-glyph {
+  .account__streak {
+    color: var(--color-verdant-300);
+  }
+
+  .account__glyph {
     font-size: 0.75rem;
     line-height: 1;
   }

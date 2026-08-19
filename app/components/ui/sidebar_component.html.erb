@@ -128,17 +128,26 @@
 
   <% if current_user %>
     <div class="account">
-      <% if named? %>
-        <%= link_to account_href, class: "account__pill card lift",
-              aria: { label: account_aria } do %>
-          <%= account_face %>
+      <%# The pill is a box with three parts, and only the first is a link: the
+          run and the coins have no page to lead to, and a click that lands
+          somewhere unrelated because the whole pill was one target is worse
+          than no click at all. %>
+      <div class="account__pill card">
+        <% if named? %>
+          <%= link_to account_href, class: "account__who lift",
+                aria: { label: account_aria } do %>
+            <%= account_face %>
+          <% end %>
+        <% else %>
+          <span class="account__who account__who--waiting"
+                title="Your page is being set up." aria-label="<%= account_aria %>">
+            <%= account_face %>
+          </span>
         <% end %>
-      <% else %>
-        <span class="account__pill account__pill--waiting card"
-              title="Your page is being set up." aria-label="<%= account_aria %>">
-          <%= account_face %>
-        </span>
-      <% end %>
+
+        <%= streak_tally %>
+        <%= coin_tally %>
+      </div>
 
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: helpers.sign_out_path,
             method: :delete, label: "Sign out") %>

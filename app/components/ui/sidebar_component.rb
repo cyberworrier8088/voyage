@@ -41,30 +41,63 @@ module Ui
 
     def account_aria
       who = named? ? "Your page, @#{current_user.username}" : "Signed in as #{current_user.display_name}"
-      "#{who}. #{helpers.pluralize(coins, 'coin')}."
+      "#{who}."
     end
 
     def account_face
       safe_join([
         image_tag(current_user.portrait_url, class: "account__portrait", alt: "",
                   aria: { hidden: true }),
-        tag.span(account_label, class: "account__name"),
-        coin_tally
+        tag.span(account_label, class: "account__name")
       ])
     end
 
-    # The one number worth carrying on every page: it is what the whole
-    # progression layer is denominated in, and it was previously two clicks away
-    # on /coins. Read from the ledger like everywhere else rather than from a
-    # column, so it cannot drift from the trail it is summed from.
-    def coins = @coins ||= current_user.coins
+    # The two numbers worth carrying on every page. Neither is a link: the run
+    # has no page of its own, and coins are earned everywhere rather than in one
+    # room, so a click would have to guess where to go. What they do have is a
+    # sentence each, because a bare number beside a name teaches nobody what it
+    # counts or what breaks it.
+    def streak = @streak ||= current_user.streak_days
+
+    def freezes = @freezes ||= current_user.streak_freezes
+
+    def streak_hint
+      minutes = (settings.streak_threshold_seconds / 60.0).round
+      "#{helpers.pluralize(streak, 'day')} running. A day counts once you have " \
+        "tracked #{helpers.pluralize(minutes, 'minute')}, measured in your own time zone, " \
+        "so today being empty is fine until it ends. #{freeze_hint}"
+    end
+
+    # Said in what a freeze does rather than what it is called: somebody reading
+    # a tooltip for the first time has no idea a freeze covers a missed day.
+    def freeze_hint
+      return "You have no freezes left, so the next missed day breaks the run." if freezes.zero?
+
+      "You have #{helpers.pluralize(freezes, 'freeze')} in hand, and each one covers " \
+        "a missed day without breaking the run."
+    end
+
+    # What they are for, and nothing about where: no shop exists yet, so naming
+    # a place to spend them would be inventing one.
+    def coins_hint
+      "#{helpers.pluralize(coins, 'coin')} earned. They are yours to spend."
+    end
+
+    def streak_tally
+      tag.span(class: "account__streak", title: streak_hint, aria: { label: streak_hint }) do
+        safe_join([ tag.span("☀", class: "account__glyph", aria: { hidden: true }),
+                    number_with_delimiter(streak) ], " ")
+      end
+    end
 
     def coin_tally
-      tag.span(class: "account__coins", aria: { hidden: true }) do
-        safe_join([ tag.span("◈", class: "account__coin-glyph"),
+      tag.span(class: "account__coins", title: coins_hint, aria: { label: coins_hint }) do
+        safe_join([ tag.span("◈", class: "account__glyph", aria: { hidden: true }),
                     number_with_delimiter(coins) ], " ")
       end
     end
+
+    def coins = @coins ||= current_user.coins
 
     def latest_project = @latest_project ||= current_user.projects.newest_first.first
 

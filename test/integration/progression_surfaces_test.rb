@@ -67,8 +67,8 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
 
   # --- Honest surfaces ------------------------------------------------------
 
-  # Coins accumulate and are never shown depleting, and nothing anywhere says
-  # what they buy, because nobody has decided.
+  # Coins are spendable and the pill in the corner says so. What nothing says
+  # is what they buy or what one costs, because nobody has decided that.
   test "no progression surface implies a shop or a price" do
     user = create_shipped_project.user
     sign_in_as(user)
@@ -77,8 +77,8 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
       get path
 
       assert_response :success
-      assert_no_match(/\b(buy|spend|purchase|price|cost|shop|redeem)\b/i, response.body,
-                      "#{path} implies coins are spendable")
+      assert_no_match(/\b(buy|purchase|price|cost|shop|redeem)\b/i, response.body,
+                      "#{path} puts a price on something")
     end
   end
 

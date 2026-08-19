@@ -25,8 +25,19 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     get overview_path
 
     assert_select ".account__coins", text: /#{@user.coins}/
-    assert_select ".account__pill[aria-label=?]",
-                  "Your page, @bramric. #{@user.coins} coins."
+    assert_select ".account__who[aria-label=?]", "Your page, @bramric."
+  end
+
+  # A number with no unit beside a name teaches nobody what it counts, and
+  # neither tally has a page to click through to.
+  test "each tally in the pill says what it is on hover" do
+    get overview_path
+
+    assert_select ".account__streak[title*=?]", "running"
+    assert_select ".account__streak[title*=?]", "freeze"
+    assert_select ".account__coins[title*=?]", "spend"
+    assert_select ".account__streak a", count: 0
+    assert_select ".account__coins a", count: 0
   end
 
   # The gap between finishing onboarding and AssignUsernameJob landing a name.
@@ -38,7 +49,7 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     get overview_path
 
     assert_select ".account a", count: 0
-    assert_select "span.account__pill--waiting" do
+    assert_select "span.account__who--waiting" do
       assert_select ".account__name", text: unnamed.display_name
       assert_select "img.account__portrait"
     end
