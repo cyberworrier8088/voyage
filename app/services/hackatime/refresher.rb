@@ -61,6 +61,9 @@ module Hackatime
       seconds = client.category_seconds(@user.hackatime_user_id,
                                         projects: [ link.hackatime_project_name ],
                                         start_date: @user.counting_start_on)
+      # Nil is "Hackatime did not say", which has to stay unknown rather than
+      # be written down as no AI time at all.
+      return if seconds.nil?
 
       link.update!(ai_seconds: HackatimeLink.ai_seconds_from(seconds), ai_counted_at: Time.current)
     rescue Client::Error => e

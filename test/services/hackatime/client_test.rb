@@ -90,6 +90,42 @@ module Hackatime
       assert_raises(Client::Error) { @client.me }
     end
 
+    # --- The AI split --------------------------------------------------------
+
+    test "asks for the category split rather than a bare total" do
+      stub = stub_request(:get, hackatime_url("/api/v1/users/10/stats"))
+             .with(query: { "features" => "categories", "filter_by_project" => "alpha",
+                            "start_date" => "2026-06-01" })
+             .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                        body: { data: { categories: [ { name: "ai_coding", total_seconds: 900 } ] } }.to_json)
+
+      assert_equal({ "ai_coding" => 900 },
+                   @client.category_seconds(10, projects: [ "alpha" ],
+                                                start_date: Date.new(2026, 6, 1)))
+      assert_requested stub
+    end
+
+    # The live endpoint answers `{"total_seconds": n}` and nothing else when it
+    # is asked for a total, and read as a split that answer is zero AI time on
+    # every project there is.
+    test "an answer with no categories in it is unknown, not zero" do
+      stub_request(:get, hackatime_url("/api/v1/users/10/stats"))
+        .with(query: hash_including({}))
+        .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                   body: { data: { total_seconds: 7200 } }.to_json)
+
+      assert_nil @client.category_seconds(10, projects: [ "alpha" ])
+    end
+
+    test "an empty category list is a split of none" do
+      stub_request(:get, hackatime_url("/api/v1/users/10/stats"))
+        .with(query: hash_including({}))
+        .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                   body: { data: { categories: [] } }.to_json)
+
+      assert_equal({}, @client.category_seconds(10, projects: [ "alpha" ]))
+    end
+
     test "refuses to build without a token" do
       assert_raises(Client::Unauthorized) { Client.new(nil) }
     end

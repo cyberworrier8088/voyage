@@ -57,12 +57,16 @@ module Hackatime
     # to named projects. `ai_coding` is the one this app cares about: time
     # Hackatime attributes to an AI assistant rather than to typing.
     #
-    # A hash of category name => seconds. Categories the account has no time in
-    # are simply absent, so a missing key is zero and not unknown.
+    # A hash of category name => seconds, or nil when the answer carried no
+    # split at all. Nil and an empty hash are different answers: no categories
+    # key means Hackatime did not say, and an empty one means it said none.
+    #
+    # `total_seconds` is deliberately not sent. With it the endpoint answers
+    # `{"total_seconds": n}` and nothing else, which read as a split of zero.
     def category_seconds(account, projects: [], start_date: nil)
       raise Error, "no Hackatime account id" if account.blank?
 
-      params = { total_seconds: true }
+      params = { features: "categories" }
       params[:filter_by_project] = Array(projects).join(",") if projects.present?
       params[:start_date] = start_date.to_date.iso8601 if start_date.present?
 
@@ -89,11 +93,13 @@ module Hackatime
 
     # The stats endpoint wraps its answer in `data` and names the list
     # `categories`, and has shipped both `total_seconds` and `seconds` on the
-    # rows. Anything it does not recognise reads as no categories rather than
-    # as an error: an unknown split must not take the review page down.
+    # rows. An answer with no categories key at all is nil rather than empty:
+    # the deployment either does not report the split or does not report it for
+    # this account, and calling that zero AI time is a claim nobody made.
     def extract_categories(body)
       body = body.with_indifferent_access if body.is_a?(Hash)
       rows = body.is_a?(Hash) ? (body.dig(:data, :categories) || body[:categories]) : nil
+      return nil if rows.nil?
 
       Array(rows).each_with_object({}) do |row, out|
         row = row.with_indifferent_access

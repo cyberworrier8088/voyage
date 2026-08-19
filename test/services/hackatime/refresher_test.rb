@@ -124,5 +124,22 @@ module Hackatime
       assert_not result.ok?
       assert_match(/not connected/i, result.error)
     end
+
+    test "a stats answer with no split in it leaves the AI seconds unknown" do
+      user = connected_user
+      project = create_project(user: user, hackatime_names: %w[alpha])
+      stub_hackatime_projects([ { name: "alpha", total_seconds: 3600 } ])
+      stub_hackatime_hours(3600)
+      # What the live endpoint answers when it has no categories for the
+      # account: a total and nothing else.
+      stub_request(:get, %r{/api/v1/users/[^/]+/stats})
+        .with(query: hash_including({}))
+        .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                   body: { data: { total_seconds: 3600 } }.to_json)
+
+      assert Refresher.call(project).ok?
+      assert_nil project.hackatime_links.sole.ai_seconds
+      assert_not project.hackatime_links.sole.ai_split_known?
+    end
   end
 end
