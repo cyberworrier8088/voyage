@@ -154,7 +154,9 @@
       <% end %>
 
       <% if project.hackatime_links.any? %>
-        <%= render HoursBreakdownComponent.new(project: project, review: review) %>
+        <div class="border-t border-night-400/40 pt-2">
+          <%= render HoursBreakdownComponent.new(project: project, review: review) %>
+        </div>
       <% end %>
 
       <%= render "projects/integrity", project: project, verdict: false %>
