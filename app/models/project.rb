@@ -319,14 +319,19 @@ class Project < ApplicationRecord
   # added afterwards would be a note on a closed book.
   def devloggable? = !approved? && !deleted?
 
-  # The round under review: everything written since the ship that put this in
-  # the queue. Before the first ship that is simply everything.
-  def devlogs_since_ship
-    shipped_at.present? ? devlogs.where(created_at: shipped_at..) : devlogs
+  # The round under review: everything written since the last verdict, which is
+  # everything no reviewer has been asked about yet. Anchored on the verdict and
+  # not on `shipped_at`, because a devlog written the day before a reship came
+  # in first and is still work this round has to answer for.
+  def devlogs_this_round
+    since = last_decided_at
+    since.present? ? devlogs.where(created_at: since..) : devlogs
   end
 
   # What a reviewer still owes an answer on before they can decide this.
-  def devlogs_awaiting_review = devlogs_since_ship.pending
+  def devlogs_awaiting_review = devlogs_this_round.pending
+
+  def last_decided_at = events.where(kind: [ :approved, :rejected ]).maximum(:created_at)
 
   def owner_editable? = !approved? && !deleted?
 

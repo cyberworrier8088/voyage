@@ -1,0 +1,120 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# The reviewer's half of devlogs: answering each one, the verdict that waits for
+# those answers, and the tick that narrows a long history to what was built.
+class DevlogReviewTest < ActionDispatch::IntegrationTest
+  setup do
+    @project = create_shipped_project(hackatime_names: %w[thing])
+    @devlog = create_devlog(@project)
+    @reviewer = create_reviewer
+    sign_in_as(@reviewer)
+  end
+
+  def decide(verdict: "approve", **attrs)
+    post review_project_decision_path(@project), params: {
+      review_decision: { verdict: verdict, message: "Read it.", justification: "It is real.",
+                         **attrs }
+    }
+  end
+
+  test "the panel counts what is waiting and offers both answers" do
+    get review_project_path(@project)
+
+    assert_response :success
+    assert_select ".review-devlogs", text: /1 devlog in this round is waiting/
+    assert_select ".devlog-answer button[value=approve]"
+    assert_select ".devlog-answer button[value=reject]"
+    # And the tick that hides everything but the ships and the devlogs.
+    assert_select "[data-controller=timeline-filter] [data-timeline-filter-target=toggle]"
+    assert_select "li[data-kind=devlogged]"
+  end
+
+  test "counting a devlog pays nothing until the submission is approved" do
+    assert_no_difference "LedgerEntry.where(kind: :devlogged).count" do
+      patch review_project_devlog_path(@project, @devlog),
+            params: { verdict: "approve", devlog: { review_note: "Real work." } }
+    end
+
+    assert_redirected_to review_project_path(@project)
+    assert @devlog.reload.approved?
+    assert_equal @reviewer, @devlog.reviewer
+    assert_equal "Real work.", @devlog.review_note
+
+    assert_difference "LedgerEntry.where(kind: :devlogged).count", 1 do
+      decide
+    end
+
+    assert @project.reload.approved?
+  end
+
+  test "a devlog goes back only with a reason" do
+    patch review_project_devlog_path(@project, @devlog), params: { verdict: "reject" }
+
+    assert_equal "A devlog goes back with a reason, so the writer knows what was wrong.", flash[:alert]
+    assert @devlog.reload.pending?
+
+    patch review_project_devlog_path(@project, @devlog),
+          params: { verdict: "reject", devlog: { review_note: "This is the submission, not a devlog." } }
+
+    assert @devlog.reload.rejected?
+  end
+
+  test "a submission cannot be decided while one of its devlogs is unanswered" do
+    decide
+
+    assert_response :unprocessable_content
+    assert_select "body", text: /1 devlog written since the last ship is still waiting/
+    assert @project.reload.submitted?
+
+    patch review_project_devlog_path(@project, @devlog), params: { verdict: "approve" }
+    decide
+
+    assert @project.reload.approved?
+  end
+
+  # Sending it back is a verdict too, and it waits on the same answers.
+  test "a rejection waits on the devlogs as well" do
+    post review_project_decision_path(@project),
+         params: { review_decision: { verdict: "reject", message: "Not yet." } }
+
+    assert_response :unprocessable_content
+    assert @project.reload.submitted?
+  end
+
+  test "an earlier round's devlogs do not hold up this one" do
+    @devlog.approve!(reviewer: @reviewer)
+    @project.reject!(reviewer: @reviewer, reason: "Send it back once more.")
+    stale = create_devlog(@project)
+    @project.reload.ship!(actor: @project.user)
+
+    assert_equal [ stale ], @project.devlogs_this_round.to_a
+
+    patch review_project_devlog_path(@project, stale), params: { verdict: "approve" }
+    decide
+
+    assert @project.reload.approved?
+    # Both of them, paid at the one moment the submission was released.
+    assert_equal 2, LedgerEntry.where(kind: :devlogged).count
+  end
+
+  test "a reviewer cannot answer a devlog on their own submission" do
+    mine = create_shipped_project(user: @reviewer, hackatime_names: %w[mine])
+    devlog = create_devlog(mine)
+
+    patch review_project_devlog_path(mine, devlog), params: { verdict: "approve" }
+
+    assert_equal "You cannot review your own devlog.", flash[:alert]
+    assert devlog.reload.pending?
+  end
+
+  test "a devlog cannot be answered twice" do
+    patch review_project_devlog_path(@project, @devlog), params: { verdict: "approve" }
+    patch review_project_devlog_path(@project, @devlog),
+          params: { verdict: "reject", devlog: { review_note: "Changed my mind." } }
+
+    assert_equal "That devlog has already been answered.", flash[:alert]
+    assert @devlog.reload.approved?
+  end
+end

@@ -1,25 +1,38 @@
 <% if events.empty? %>
   <p class="text-sm text-parchment-500"><%= empty_message %></p>
 <% else %>
-  <ol class="space-y-0">
-    <% if folded? %>
-      <li>
-        <details class="mb-5">
-          <summary class="cursor-pointer caps-label text-parchment-500 hover:text-brass-400">
-            Show previous (<%= older_events.size %>)
-          </summary>
-          <ol class="mt-4 space-y-0">
-            <% older_events.each do |event| %>
-              <%= render Ui::TimelineEntryComponent.new(event: event) %>
-            <% end %>
-          </ol>
-        </details>
-      </li>
+  <%= tag.div(**wrapper_attrs) do %>
+    <% if filterable? %>
+      <%# The reviewer's own view of a long history. Client side on purpose: the
+          entries are already on the page, and a reviewer skimming for the ships
+          should not wait on a request to hide an edit. %>
+      <label class="mb-4 flex cursor-pointer items-center gap-2 text-xs text-parchment-300">
+        <input type="checkbox" class="<%= Ui::FieldComponent::CHECKBOX_CLASSES %>"
+               data-timeline-filter-target="toggle" data-action="timeline-filter#filter">
+        Ships and devlogs only
+      </label>
     <% end %>
 
-    <% recent_events.each_with_index do |event, index| %>
-      <%= render Ui::TimelineEntryComponent.new(event: event,
-            connected: index != recent_events.size - 1) %>
-    <% end %>
-  </ol>
+    <ol class="space-y-0">
+      <% if folded? %>
+        <li>
+          <details class="mb-5">
+            <summary class="cursor-pointer caps-label text-parchment-500 hover:text-brass-400">
+              Show previous (<%= older_events.size %>)
+            </summary>
+            <ol class="mt-4 space-y-0">
+              <% older_events.each do |event| %>
+                <%= render Ui::TimelineEntryComponent.new(event: event) %>
+              <% end %>
+            </ol>
+          </details>
+        </li>
+      <% end %>
+
+      <% recent_events.each_with_index do |event, index| %>
+        <%= render Ui::TimelineEntryComponent.new(event: event,
+              connected: index != recent_events.size - 1) %>
+      <% end %>
+    </ol>
+  <% end %>
 <% end %>

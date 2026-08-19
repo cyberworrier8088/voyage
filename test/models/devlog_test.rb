@@ -187,16 +187,19 @@ class DevlogTest < ActiveSupport::TestCase
     assert_equal @user, event.actor
   end
 
-  test "the round under review is everything written since the last ship" do
+  # Anchored on the verdict and not on the ship: a devlog written before a
+  # reship is still work nobody has answered for.
+  test "the round under review is everything written since the last verdict" do
     log_seconds(8.hours.to_i)
-    old = write_devlog
+    answered = write_devlog
+    answered.approve!(reviewer: @reviewer)
     @project.update!(status: :submitted, shipped_at: Time.current)
+    @project.reject!(reviewer: @reviewer, reason: "Not yet.")
     log_seconds(16.hours.to_i)
     fresh = write_devlog
 
-    assert_equal [ fresh ], @project.devlogs_since_ship.to_a
+    assert_equal [ fresh ], @project.devlogs_this_round.to_a
     assert_equal [ fresh ], @project.devlogs_awaiting_review.to_a
-    assert old.reload.pending?, "an older round's devlog is still pending, just not this round's"
   end
 
   test "the lane is oldest first" do

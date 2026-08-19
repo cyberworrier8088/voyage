@@ -31,10 +31,12 @@
 
     <%= render "review/projects/summary", project: @project %>
 
+    <%= render "review/projects/devlogs", project: @project %>
+
     <%= render Ui::PanelComponent.new(title: "Reviews",
           subtitle: "The five most recent updates. Everything older is behind the fold.") do |panel| %>
       <div class="max-h-96 overflow-y-auto">
-        <%= render Ui::TimelineComponent.new(events: @events, recent: 5,
+        <%= render Ui::TimelineComponent.new(events: @events, recent: 5, filterable: true,
               empty_message: "Nothing yet. This submission has not even been shipped.") %>
       </div>
 

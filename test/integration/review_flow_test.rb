@@ -16,7 +16,9 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
       [ :post, review_project_comments_path(project), { project_event: { body: "Let me in" } } ],
       [ :post, review_project_flag_path(project), { project_event: { body: "Let me in" } } ],
       [ :post, review_project_decision_path(project),
-        { review_decision: { verdict: "approve", message: "Mine now", justification: "Because" } } ]
+        { review_decision: { verdict: "approve", message: "Mine now", justification: "Because" } } ],
+      [ :patch, review_project_devlog_path(project, create_devlog(project)),
+        { verdict: "approve" } ]
     ]
   end
 
@@ -30,7 +32,9 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     end
 
     assert project.reload.submitted?
-    assert_equal 1, project.events.count
+    # The ship, and the devlog the enumeration needed. Nothing a reviewer does.
+    assert_equal %w[shipped devlogged], project.events.map(&:kind)
+    assert project.devlogs.sole.pending?
   end
 
   test "every review route bounces a signed-out visitor to the front gate" do

@@ -41,6 +41,7 @@ class ReviewDecision
   validate :moved_hours_must_be_justified, if: :approving?
 
   validate :project_must_be_open
+  validate :devlogs_must_be_answered
   validate :flagged_is_an_admins_to_decide
   validate :reviewer_must_be_a_reviewer
   validate :reviewer_must_not_own_it
@@ -128,6 +129,21 @@ class ReviewDecision
     return if project&.decidable?
 
     errors.add(:base, "Only a submission waiting for review can be decided.")
+  end
+
+  # Every devlog written since the ship under review gets an answer before the
+  # submission does. They are optional to write and not optional to read: an
+  # approved submission pays its devlogs out, so a verdict recorded over a
+  # pending one is a payment nobody decided.
+  def devlogs_must_be_answered
+    return if project.blank?
+
+    waiting = project.devlogs_awaiting_review.count
+    return if waiting.zero?
+
+    errors.add(:base, "#{waiting} #{'devlog'.pluralize(waiting)} written since the last ship " \
+                      "#{waiting == 1 ? 'is' : 'are'} still waiting on an answer. Count them or " \
+                      "send them back first.")
   end
 
   # A flag is a request for a second pair of eyes, and it is not answered by

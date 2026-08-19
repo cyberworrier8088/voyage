@@ -1,0 +1,53 @@
+<%# locals: (project:, devlog:) %>
+<li class="surface-sunken px-4 py-3">
+  <div class="flex flex-wrap items-center gap-2">
+    <% case devlog.status %>
+    <% when "approved" %>
+      <%= render Ui::BadgeComponent.new("Counted", tone: :verdant) %>
+    <% when "rejected" %>
+      <%= render Ui::BadgeComponent.new("Not counted", tone: :ember) %>
+    <% else %>
+      <%= render Ui::BadgeComponent.new("Waiting on you", tone: :brass) %>
+    <% end %>
+
+    <time datetime="<%= devlog.created_at.iso8601 %>"
+          title="<%= l devlog.created_at, format: :long %>"
+          class="text-xs text-parchment-500"><%= time_ago_in_words(devlog.created_at) %> ago</time>
+
+    <span class="text-xs text-parchment-500">
+      <%= (devlog.seconds_at / 3600.0).round(1) %>h tracked at the time
+    </span>
+
+    <% if devlog.reviewed_at.present? %>
+      <span class="text-xs text-parchment-500">
+        by <%= devlog.reviewer&.display_name || "a departed hand" %>
+      </span>
+    <% end %>
+  </div>
+
+  <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-parchment-100"><%= devlog.body %></p>
+
+  <% if devlog.review_note.present? %>
+    <blockquote class="mt-2 whitespace-pre-line border-l-2 border-brass-700/60 px-3 py-1
+                       text-sm leading-relaxed text-parchment-300"><%= devlog.review_note %></blockquote>
+  <% end %>
+
+  <%# The two answers are one form. `verdict` is on the buttons, so which one
+      was pressed is what the controller reads rather than a hidden field
+      somebody has to keep in step. %>
+  <% if devlog.pending? && devlog.user_id != current_user.id %>
+    <%= form_with url: review_project_devlog_path(project, devlog), method: :patch,
+          scope: :devlog, class: "mt-3 space-y-2 devlog-answer" do |f| %>
+      <%= render Ui::FieldComponent.new(form: f, name: :review_note, as: :text_area, rows: 2,
+            label: "Note", hint: "Required to send one back. The writer reads it either way.",
+            placeholder: "What was wrong with it, or what was good about it.") %>
+
+      <div class="flex flex-wrap justify-end gap-2">
+        <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "✖ Send back",
+              name: "verdict", value: "reject") %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "✔ Count it",
+              name: "verdict", value: "approve") %>
+      </div>
+    <% end %>
+  <% end %>
+</li>

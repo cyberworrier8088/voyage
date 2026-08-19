@@ -6,7 +6,7 @@ require "test_helper"
 # that decides whether the box is there, and what happens to what they type.
 class DevlogWritingTest < ActionDispatch::IntegrationTest
   setup do
-    @user = create_user(tour_seen_at: 1.day.ago, devlog_tour_seen_at: 1.day.ago)
+    @user = create_user
     @project = create_project(user: @user, hackatime_names: %w[thing])
     sign_in_as(@user)
   end

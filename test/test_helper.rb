@@ -60,7 +60,10 @@ module ActiveSupport
         # Been here before, so /home does not open with the walkthrough over
         # it. A test about the walkthrough clears this, and `create_newcomer`
         # does not have it in the first place.
-        tour_seen_at: Time.current
+        tour_seen_at: Time.current,
+        # The same, for the second walk: a submission's page does not open with
+        # the devlog explanation over it unless a test asks for it.
+        devlog_tour_seen_at: Time.current
       }.merge(attrs))
     end
 
@@ -93,6 +96,21 @@ module ActiveSupport
       project = create_project(user: user, **attrs)
       project.ship!(actor: actor || project.user)
       project.reload
+    end
+
+    # A devlog, with enough tracked time on the submission to open the slot it
+    # needs. The gate is about hours, and every test that wants a devlog wants
+    # one that got past it rather than one written by hand around it.
+    def create_devlog(project, body: "Wired the ledger up to the coins page and fixed the streak count.",
+                      **attrs)
+      link = project.hackatime_links.first ||
+             project.hackatime_links.create!(hackatime_project_name: "thing")
+      wanted = Devlog::PROJECT_MINIMUM_SECONDS +
+               (Devlog.interval_seconds * (project.devlogs.count + 1))
+      link.update!(counted_seconds: [ link.counted_seconds, wanted ].max)
+      project.reload
+      project.user.reload
+      Devlog.create!(project: project, body: body, **attrs)
     end
 
     def create_project(user: nil, hackatime_names: [], **attrs)

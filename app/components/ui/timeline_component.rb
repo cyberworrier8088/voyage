@@ -17,15 +17,34 @@ module Ui
   # page for Ctrl+F and for a reader who opens it; it is only the default
   # height of the panel that changes.
   class TimelineComponent < BaseComponent
-    def initialize(events:, empty_message: "Nothing has happened yet.", recent: nil)
+    # The kinds the filter keeps: a ship is the work being handed in and a
+    # devlog is the work being described, and between them they are the whole
+    # story of what somebody did. Everything else is the panel's own paperwork.
+    KEPT_KINDS = %w[shipped reshipped devlogged].freeze
+
+    # `filterable:` adds the reviewer's "ships and devlogs only" tick. Off by
+    # default: it is a tool for reading a long internal history, and there is
+    # nothing on a participant's own timeline it would usefully hide.
+    def initialize(events:, empty_message: "Nothing has happened yet.", recent: nil,
+                   filterable: false)
       @events = events
       @empty_message = empty_message
       @recent = recent
+      @filterable = filterable
     end
 
     private
 
     attr_reader :empty_message
+
+    def filterable? = @filterable
+
+    def wrapper_attrs
+      return {} unless filterable?
+
+      { data: { controller: "timeline-filter",
+                timeline_filter_keep_value: KEPT_KINDS.to_json } }
+    end
 
     # Materialised once: the template walks it more than twice and it is nearly
     # always a relation that has not been loaded yet.
