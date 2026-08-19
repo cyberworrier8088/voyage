@@ -1,0 +1,67 @@
+<%# locals: (user:, comments:) %>
+<%# The bottom of the page, full width under both columns. Signed in you can
+    write; a stranger reads, which is the same rule the rest of the page keeps. %>
+<div id="notes" class="mt-6">
+  <%= render Ui::PanelComponent.new(title: "Notes",
+        subtitle: "What people have left on this page.") do %>
+    <% if signed_in? && current_user.onboarded? %>
+      <%= form_with url: profile_comments_path(username: user.username), method: :post,
+            class: "mb-6" do %>
+        <label class="sr-only" for="note_body">Leave a note</label>
+        <%= text_area_tag :body, nil, id: "note_body", rows: 2, maxlength: 500,
+              placeholder: "Say something nice!",
+              class: Ui::FieldComponent::INPUT_CLASSES %>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-parchment-500">
+            Signed as <%= current_user.character_name %>. 500 characters.
+          </p>
+          <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Leave it", type: :submit) %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if comments.any? %>
+      <ol class="space-y-4">
+        <% comments.each do |comment| %>
+          <li class="flex gap-3">
+            <%= image_tag comment.author.portrait_url, alt: "", loading: "lazy",
+                  class: "h-8 w-8 shrink-0 rounded-full border border-night-400/60 bg-night-900 object-cover" %>
+
+            <div class="min-w-0 flex-1">
+              <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+                <% if comment.author.profile_visible? %>
+                  <%= link_to comment.author.character_name, profile_path(comment.author.username),
+                        class: "text-parchment-100 hover:text-brass-400" %>
+                <% else %>
+                  <span class="text-parchment-100"><%= comment.author.character_name %></span>
+                <% end %>
+                <time datetime="<%= comment.created_at.iso8601 %>"
+                      class="text-xs text-parchment-500"><%= time_ago_in_words(comment.created_at) %> ago</time>
+              </p>
+
+              <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-parchment-300">
+                <%= comment.body %>
+              </p>
+            </div>
+
+            <% if comment.removable_by?(current_user) %>
+              <%# `self-start` and its own box: the form is `display: contents`,
+                  so without one the button stretches to the height of the note
+                  beside it. %>
+              <div class="shrink-0 self-start">
+                <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Remove",
+                      href: profile_comment_path(comment, username: user.username), method: :delete,
+                      form: { data: { turbo_confirm: "Take this note off the page?" } }) %>
+              </div>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    <% else %>
+      <p class="text-sm text-parchment-500">
+        Nothing yet. Be the first.
+      </p>
+    <% end %>
+  <% end %>
+</div>

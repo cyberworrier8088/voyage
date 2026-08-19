@@ -3,6 +3,29 @@
 <%= render Ui::HudComponent.new(title: "Your page",
       subtitle: "Who can see it, where it lives, and where the hours come from") do %>
   <div class="mx-auto max-w-xl space-y-6">
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "What your page says",
+          subtitle: "One line under your name, and the longer piece below it.") do %>
+      <%= form_with model: current_user, url: profile_settings_path, method: :patch do |f| %>
+        <%# The visibility switch posts to the same action, so its value has to
+            ride along or saving words would quietly hide the page. %>
+        <%= hidden_field_tag :profile_public, current_user.profile_public? ? "1" : "0" %>
+
+        <div class="space-y-4">
+          <%= render Ui::FieldComponent.new(form: f, name: :tagline, label: "Tagline",
+                maxlength: 120, placeholder: "Building things that were not there before.",
+                hint: "120 characters. It sits under your name.") %>
+
+          <%= render Ui::FieldComponent.new(form: f, name: :bio, as: :text_area, rows: 8,
+                label: "About you", maxlength: 2000,
+                hint: "2000 characters. Anybody who opens your page can read it.") %>
+        </div>
+
+        <div class="mt-4">
+          <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Save", type: :submit) %>
+        </div>
+      <% end %>
+    <% end %>
+
     <%= render Ui::PanelComponent.new(tone: :sunken, title: "Visibility") do %>
       <%= form_with url: profile_settings_path, method: :patch do %>
         <%= render "shared/profile_public_field", checked: current_user.profile_public? %>

@@ -41,6 +41,10 @@ Rails.application.routes.draw do
   get "/u/:username", to: "profiles#show", as: :profile,
       constraints: { username: Usernames::SEGMENT }
 
+  # Writing on somebody's page and taking one back off it. Both are behind the
+  # ordinary sign-in gate, so a stranger reads the page and nothing else.
+  resources :profile_comments, only: %i[create destroy], path: "u/:username/notes"
+
   # `format: false` keeps the `.png` a literal part of the path: some unfurlers
   # decide whether a URL is an image by the extension, and Rails would
   # otherwise eat it as a format.

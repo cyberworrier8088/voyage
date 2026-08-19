@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_19_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_20_000100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -169,6 +169,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_230000) do
     t.index ["user_id"], name: "index_ledger_entries_on_user_id"
   end
 
+  create_table "profile_comments", force: :cascade do |t|
+    t.integer "author_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["author_id"], name: "index_profile_comments_on_author_id"
+    t.index ["user_id", "created_at"], name: "index_profile_comments_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_profile_comments_on_user_id"
+  end
+
   create_table "project_events", force: :cascade do |t|
     t.integer "actor_id"
     t.text "body"
@@ -230,6 +241,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_230000) do
     t.string "airtable_digest"
     t.datetime "airtable_synced_at"
     t.string "avatar_url"
+    t.text "bio"
     t.date "birthday"
     t.string "character_class"
     t.string "character_name"
@@ -259,6 +271,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_230000) do
     t.datetime "streak_computed_at"
     t.integer "streak_days", default: 0, null: false
     t.integer "streak_freezes", default: 0, null: false
+    t.string "tagline"
     t.string "time_zone"
     t.datetime "tour_seen_at"
     t.datetime "updated_at", null: false
@@ -287,6 +300,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_230000) do
   add_foreign_key "hour_reviews", "users", column: "reviewer_id"
   add_foreign_key "ledger_entries", "users"
   add_foreign_key "ledger_entries", "users", column: "actor_id"
+  add_foreign_key "profile_comments", "users"
+  add_foreign_key "profile_comments", "users", column: "author_id"
   add_foreign_key "project_events", "projects"
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"

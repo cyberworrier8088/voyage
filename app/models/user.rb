@@ -19,6 +19,14 @@ class User < ApplicationRecord
 
   has_many :former_usernames, dependent: :restrict_with_error
 
+  # Notes on this person's page, and notes this person left on other pages.
+  # Both destroy rather than restrict: a note is somebody's passing sentence,
+  # not a record the programme has to keep, and an account that goes should not
+  # leave its words behind on a stranger's page.
+  has_many :profile_comments, dependent: :destroy
+  has_many :authored_profile_comments, class_name: "ProfileComment", foreign_key: :author_id,
+           dependent: :destroy, inverse_of: :author
+
   # Derived art, rebuildable from the row, so replacing it purges the old blob.
   has_one_attached :share_card
 
@@ -66,6 +74,10 @@ class User < ApplicationRecord
   # Not `on:` anything: a guild is never typed by anybody, so a wrong one is a
   # bug, and a bug should not be able to write one on any path.
   validates :guild, inclusion: { in: Onboarding::GUILD_NAMES }, allow_nil: true
+  # The one line under the name and the longer piece below it, both capped so
+  # a page cannot be turned into a wall of text nobody can scroll past.
+  validates :tagline, length: { maximum: 120 }
+  validates :bio, length: { maximum: 2000 }
 
   # Dealt at creation so no row is ever without one. Never re-rolled.
   before_create { self.guild ||= Onboarding.random_guild }

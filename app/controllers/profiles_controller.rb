@@ -62,5 +62,8 @@ class ProfilesController < ApplicationController
     # In the URL rather than a header, so a chat client that cached the old
     # card by URL fetches the new one.
     @card_digest = ShareCard.digest_for(user)
+    # Everybody's, not just the owner's: a note left on a page is written to be
+    # read by whoever opens it.
+    @comments = user.profile_comments.newest_first.includes(:author)
   end
 end

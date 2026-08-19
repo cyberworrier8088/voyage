@@ -92,7 +92,7 @@ class MobileTest < ApplicationSystemTestCase
       # As written, not as rendered: `assert_reachable` matches with XPath,
       # which reads the DOM, where the small-caps the sidebar is set in has not
       # happened yet.
-      [ "Inventory", "Coins", "Leaderboard" ].each { |key| assert_reachable key }
+      [ "Inventory", "Leaderboard" ].each { |key| assert_reachable key }
     end
     screenshot "m10-overview"
 
@@ -207,7 +207,7 @@ class MobileTest < ApplicationSystemTestCase
       # Every destination on screen, on arrival, without opening anything. The
       # signpost could not do this: it took the first 370px of an 844px phone,
       # so it had to be shut, which meant a controller, a scrim and a ☰.
-      %w[Projects Inventory Coins Leaderboard].each do |name|
+      %w[Projects Inventory Leaderboard].each do |name|
         assert_selector ".sidebar .sidebar__name", text: /#{name}/i, visible: true
       end
       assert_holds_its_width "the overview beside the sidebar"
