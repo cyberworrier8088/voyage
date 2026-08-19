@@ -55,22 +55,37 @@
           </span>
         </p>
 
-        <% if ship.review %>
-          <p class="flex flex-wrap items-baseline gap-x-2">
-            <span class="tally font-display text-2xl text-brass-400"><%= ship.review.window_hours %>h</span>
-            <span class="text-xs text-parchment-500">tracked when it was reviewed</span>
-          </p>
-          <p class="text-xs text-parchment-500">
-            AI coding
-            <span class="text-parchment-100">
-              <%= ship.review.window_ai_hours %>h · <%= (ship.review.ai_share * 100).round %>%
-            </span>
-            of it. Approved for
-            <span class="text-parchment-100"><%= ship.review.approved_hours %>h</span>.
-          </p>
-          <% if ship.review.justification.present? %>
-            <p class="text-xs leading-relaxed text-parchment-300"><%= ship.review.justification %></p>
-          <% end %>
+        <% if (past = ship.review) %>
+          <%# The same table as the ship being decided, filled with what was
+              true when this one was: how much time stood on the submission,
+              how much of it this ship covered, and how much it was given. %>
+          <dl class="space-y-1">
+            <div class="flex items-baseline justify-between gap-4">
+              <dt class="text-xs text-parchment-500">Tracked</dt>
+              <dd class="tally text-parchment-100"><%= past.tracked_hours %>h</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-4">
+              <dt class="text-xs text-parchment-500">Reviewed</dt>
+              <dd class="tally text-parchment-100"><%= past.window_hours %>h</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-4">
+              <dt class="text-xs text-parchment-500">Approved</dt>
+              <dd class="tally text-brass-400"><%= past.approved_hours %>h</dd>
+            </div>
+          </dl>
+
+          <div class="space-y-1 border-t border-night-400/40 pt-2">
+            <p class="text-xs leading-relaxed text-parchment-500">
+              AI coding
+              <span class="text-parchment-100">
+                <%= past.window_ai_hours %>h · <%= (past.ai_share * 100).round %>%
+              </span>
+              of the reviewed time<%= ", counted at a third" if past.ai_reduced %>.
+            </p>
+            <% if past.justification.present? %>
+              <p class="text-xs leading-relaxed text-parchment-300"><%= past.justification %></p>
+            <% end %>
+          </div>
         <% elsif ship.decided? %>
           <p class="text-xs text-parchment-500">No hours were approved for this one.</p>
         <% end %>

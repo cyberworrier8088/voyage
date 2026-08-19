@@ -251,6 +251,24 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_select "[role=tabpanel][data-ship='2']:not([hidden])"
   end
 
+  # A reviewer opening an old tab is asking what the numbers were then, not now.
+  test "a past ship keeps the hours it was decided on" do
+    approve(approved_hours: "10.0")
+    @project.reload.update!(status: :draft)
+    @project.hackatime_links.first.update!(counted_seconds: 20 * 3600)
+    @project.ship!(actor: @project.user)
+
+    get review_project_path(@project)
+
+    assert_select "[role=tabpanel][data-ship='1']" do
+      assert_select "dt", text: "Tracked"
+      assert_select "dd", text: "12.0h"
+      assert_select "dt", text: "Reviewed"
+      assert_select "dt", text: "Approved"
+      assert_select "dd", text: "10.0h"
+    end
+  end
+
   test "a first ship is the ship tab and the overall one" do
     get review_project_path(@project)
 
