@@ -9,21 +9,24 @@
    current = ships.last %>
 <%= render Ui::PanelComponent.new(padded: false, class: "review-evidence",
       data: { controller: "tabs" }) do %>
-  <% if ships.size > 1 %>
-    <div class="review-tabs" role="tablist" aria-label="Ships">
-      <% ships.each do |ship| %>
-        <%# Tinted by what came of it, so the shape of a submission's history
-            reads before any of it is opened. %>
-        <button type="button" role="tab" data-ship="<%= ship.number %>"
-                class="review-tabs__tab review-tabs__tab--<%= ship_tone(ship) %>
-                       <%= "is-current" if ship == current %>"
-                aria-selected="<%= ship == current %>"
-                data-tabs-target="tab" data-action="tabs#select">
-          Ship <%= ship.number %>
-        </button>
-      <% end %>
-    </div>
-  <% end %>
+  <div class="review-tabs" role="tablist" aria-label="Ships">
+    <% ships.each do |ship| %>
+      <%# Tinted by what came of it, so the shape of a submission's history
+          reads before any of it is opened. %>
+      <button type="button" role="tab" data-ship="<%= ship.number %>"
+              class="review-tabs__tab review-tabs__tab--<%= ship_tone(ship) %>
+                     <%= "is-current" if ship == current %>"
+              aria-selected="<%= ship == current %>"
+              data-tabs-target="tab" data-action="tabs#select">
+        Ship <%= ship.number %>
+      </button>
+    <% end %>
+    <button type="button" role="tab" data-ship="overall"
+            class="review-tabs__tab" aria-selected="false"
+            data-tabs-target="tab" data-action="tabs#select">
+      Overall
+    </button>
+  </div>
 
   <%# An earlier ship, in the same order as the one being decided and with the
       parts that are still true: the hours it was reviewed on, the split behind
@@ -171,5 +174,28 @@
 
       <%= render ParticipantStandingComponent.new(user: project.user) %>
     </div>
+  </div>
+
+  <%# Every submission this person has made, not just this one: what they have
+      handed in, what review has been through, and what they were paid hours
+      for. %>
+  <div class="space-y-2 p-4 text-sm" role="tabpanel" data-ship="overall"
+       data-tabs-target="panel" hidden>
+    <p class="caps-label text-parchment-500">Across every ship</p>
+
+    <dl class="space-y-1">
+      <div class="flex items-baseline justify-between gap-4">
+        <dt class="text-xs text-parchment-500">Tracked</dt>
+        <dd class="tally text-parchment-100"><%= project.user.counted_hours %>h</dd>
+      </div>
+      <div class="flex items-baseline justify-between gap-4">
+        <dt class="text-xs text-parchment-500">Reviewed</dt>
+        <dd class="tally text-parchment-100"><%= project.user.reviewed_hours %>h</dd>
+      </div>
+      <div class="flex items-baseline justify-between gap-4">
+        <dt class="text-xs text-parchment-500">Approved</dt>
+        <dd class="tally text-brass-400"><%= project.user.approved_hours %>h</dd>
+      </div>
+    </dl>
   </div>
 <% end %>

@@ -149,7 +149,7 @@ module Hackatime
       stub_hackatime_hours(3600)
       stub = stub_request(:get, %r{/api/v1/users/[^/]+/stats})
              .with(query: hash_including("total_seconds" => "true",
-                                         "filter_by_category" => "ai_coding,ai",
+                                         "filter_by_category" => "ai coding",
                                          "filter_by_project" => "alpha"))
              .to_return(status: 200, headers: { "Content-Type" => "application/json" },
                         body: { total_seconds: 1200 }.to_json)

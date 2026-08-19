@@ -94,13 +94,13 @@ module Hackatime
 
     test "asks for a total filtered to the AI categories" do
       stub = stub_request(:get, hackatime_url("/api/v1/users/10/stats"))
-             .with(query: { "total_seconds" => "true", "filter_by_category" => "ai_coding,ai",
+             .with(query: { "total_seconds" => "true", "filter_by_category" => "ai coding",
                             "filter_by_project" => "alpha", "start_date" => "2026-06-01" })
              .to_return(status: 200, headers: { "Content-Type" => "application/json" },
                         body: { total_seconds: 900 }.to_json)
 
       assert_equal 900,
-                   @client.category_seconds(10, categories: %w[ai_coding ai], projects: [ "alpha" ],
+                   @client.category_seconds(10, categories: [ "ai coding" ], projects: [ "alpha" ],
                                                 start_date: Date.new(2026, 6, 1))
       assert_requested stub
     end
@@ -111,7 +111,7 @@ module Hackatime
         .to_return(status: 200, headers: { "Content-Type" => "application/json" },
                    body: { data: { total_seconds: 1800 } }.to_json)
 
-      assert_equal 1800, @client.category_seconds(10, categories: %w[ai_coding])
+      assert_equal 1800, @client.category_seconds(10, categories: [ "ai coding" ])
     end
 
     # An answer with no total in it is Hackatime declining to say, which must
@@ -122,7 +122,7 @@ module Hackatime
         .to_return(status: 200, headers: { "Content-Type" => "application/json" },
                    body: { data: {} }.to_json)
 
-      assert_nil @client.category_seconds(10, categories: %w[ai_coding], projects: [ "alpha" ])
+      assert_nil @client.category_seconds(10, categories: [ "ai coding" ], projects: [ "alpha" ])
     end
 
     test "refuses to ask without a category to filter by" do

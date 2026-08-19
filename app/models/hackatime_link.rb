@@ -20,10 +20,11 @@ class HackatimeLink < ApplicationRecord
     where(counted_at: nil).or(where(counted_at: ...older_than))
   }
 
-  # Hackatime has named the category `ai_coding` and, on older builds, `ai`.
-  # Both are asked for at once, and the endpoint answers a union, so a link
-  # counts the same seconds whichever name its deployment uses.
-  AI_CATEGORIES = %w[ai_coding ai].freeze
+  # Hackatime names this category with a space in it, and answers 0 for a name
+  # it does not know, so `ai_coding` reads as an honest zero rather than as the
+  # miss it is. Confirmed against the live endpoint and against how Horizons
+  # asks for it.
+  AI_CATEGORIES = [ "ai coding" ].freeze
 
   def counted_hours = (counted_seconds / 3600.0).round(1)
 

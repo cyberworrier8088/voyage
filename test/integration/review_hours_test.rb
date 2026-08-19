@@ -241,7 +241,8 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
 
     get review_project_path(@project)
 
-    assert_select ".review-tabs__tab", count: 2
+    # Two ships and the standing total beside them.
+    assert_select ".review-tabs__tab", count: 3
     assert_select "[role=tabpanel][data-ship='1']" do
       assert_select "span", text: "Rejected"
       assert_select "p", text: /The demo 404s./
@@ -250,10 +251,12 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_select "[role=tabpanel][data-ship='2']:not([hidden])"
   end
 
-  test "a first ship needs no tabs" do
+  test "a first ship is the ship tab and the overall one" do
     get review_project_path(@project)
 
-    assert_select ".review-tabs", count: 0
-    assert_select "[role=tabpanel]", count: 1
+    assert_select ".review-tabs__tab", count: 2
+    assert_select "[role=tabpanel][data-ship='overall'][hidden]" do
+      assert_select "dt", text: "Approved"
+    end
   end
 end
