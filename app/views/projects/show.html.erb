@@ -87,23 +87,28 @@
           <%= @project.description %>
         </div>
 
-        <div class="mt-6 border-t border-night-400/40 pt-4">
-          <%# The date only when there is one. `short_date` answers with a dash
-              when the setting is unset, and "counting from —" is a label with a
-              hole in it. %>
-          <p class="caps-label text-parchment-500">
-            Time tracked<%= ", counting from #{short_date(current_user.counting_start_on)}" if current_user.counting_start_on.present? %>
-          </p>
-          <div class="mt-3">
-            <%= render "projects/hackatime_hours", project: @project,
-                  empty: "No Hackatime projects linked yet." %>
+        <%# The hours and the links side by side from `lg` up. Stacked they were
+            two short blocks making the panel twice as tall as either of them
+            needed. %>
+        <div class="mt-5 grid gap-x-8 gap-y-5 border-t border-night-400/40 pt-4 lg:grid-cols-2">
+          <div>
+            <%# The date only when there is one. `short_date` answers with a
+                dash when the setting is unset, and "counting from —" is a
+                label with a hole in it. %>
+            <p class="caps-label text-parchment-500">
+              Time tracked<%= ", counting from #{short_date(current_user.counting_start_on)}" if current_user.counting_start_on.present? %>
+            </p>
+            <div class="mt-2">
+              <%= render "projects/hackatime_hours", project: @project,
+                    empty: "No Hackatime projects linked yet.", tally_class: "mb-3 text-3xl" %>
+            </div>
           </div>
-        </div>
 
-        <div class="mt-6 border-t border-night-400/40 pt-4">
-          <p class="caps-label mb-3 text-parchment-500">Links</p>
-          <%= render "projects/evidence", project: @project,
-                dates: [ [ "Submitted", @project.created_at ] ] %>
+          <div>
+            <p class="caps-label mb-1 text-parchment-500">Links</p>
+            <%= render "projects/evidence", project: @project,
+                  dates: [ [ "Submitted", @project.created_at ] ] %>
+          </div>
         </div>
       </div>
     </div>

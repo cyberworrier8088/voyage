@@ -1,5 +1,8 @@
-<%# locals: (project:, empty:) %>
-<p class="tally mb-4 font-display text-4xl text-brass-400"><%= project.counted_hours %>h</p>
+<%# locals: (project:, empty:, tally_class: "mb-4 text-4xl") %>
+<%# `tally_class` is the size of the figure and the room under it. The
+    submission page runs this beside the links rather than above them and wants
+    it smaller; the admin panel reads it on its own and does not. %>
+<p class="tally font-display text-brass-400 <%= tally_class %>"><%= project.counted_hours %>h</p>
 
 <% if project.hackatime_links.any? %>
   <ul class="space-y-2">
