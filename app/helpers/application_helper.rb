@@ -29,6 +29,27 @@ module ApplicationHelper
     words unless unlocked.call(current_user)
   end
 
+  # The page column, in one place, because there are two layouts and they were
+  # drifting apart.
+  #
+  # `page-column` is the class the sidebar lane hangs off: below 74rem the
+  # sidebar is fixed over the left edge of the window, and the stylesheet pads
+  # this element out of its way. The admin layout did not have the class or the
+  # same padding, so every panel page sat closer to the edges than the rest of
+  # the app and slid under the keys on any window narrower than a desk.
+  #
+  # Only the width differs, and it differs on purpose: the panel is tables.
+  def page_column_classes(width: "max-w-5xl")
+    "page-column mx-auto w-full #{width} px-4 pb-24 pt-20 sm:px-8 sm:py-10"
+  end
+
+  # The same column for the strip under it. No top padding: it sits against
+  # whatever the page ended with, and `mt-auto` is what holds it to the bottom
+  # of a short page.
+  def page_footer_classes(width: "max-w-5xl")
+    "page-column mx-auto mt-auto w-full #{width} px-4 pb-24 sm:px-8 sm:pb-10"
+  end
+
   def sidebar_links
     return [] unless signed_in?
 

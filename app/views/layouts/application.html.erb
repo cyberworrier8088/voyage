@@ -24,12 +24,12 @@
 
   <body class="antialiased">
     <div class="vignette flex min-h-dvh min-w-0 flex-col">
-      <main class="<%= full_bleed? ? "w-full" : "page-column mx-auto w-full max-w-5xl px-4 pb-24 pt-20 sm:px-8 sm:py-10" %>">
+      <main class="<%= full_bleed? ? "w-full" : page_column_classes %>">
         <%= yield %>
       </main>
 
       <% if footer? %>
-        <footer class="mx-auto mt-auto w-full max-w-5xl px-4 pb-24 sm:px-8 sm:pb-10">
+        <footer class="<%= page_footer_classes %>">
           <div class="rule-fade mb-4"></div>
           <p class="text-xs text-parchment-500"><%= Keep::NAME %> — <%= Keep::TAGLINE %></p>
         </footer>

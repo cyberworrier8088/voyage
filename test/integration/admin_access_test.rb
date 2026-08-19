@@ -332,4 +332,25 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_equal admin, entry.actor
     assert_includes entry.details.keys, "aged_out"
   end
+
+  # Both layouts take their column from the same helper, so this is what says
+  # they still do. `page-column` is the part that matters: it is what the
+  # stylesheet pads out of the fixed sidebar's way below 74rem, and the panel
+  # spent a while without it, sitting under the keys.
+  test "the panel sits in the same page column as the rest of the app" do
+    sign_in_as create_user(admin: true)
+
+    # A page with an ordinary column, not the full-bleed overview.
+    get projects_path
+    outside = column_classes
+
+    get admin_root_path
+    inside = column_classes
+
+    assert_includes inside, "page-column"
+    # Only the width differs, and it differs on purpose: the panel is tables.
+    assert_equal outside.grep_v(/\Amax-w-/), inside.grep_v(/\Amax-w-/)
+  end
+
+  def column_classes = css_select("main").sole["class"].split.sort
 end
