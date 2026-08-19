@@ -1,12 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The three buttons under a public profile: copy the link, copy the card as an
-// image, save the card.
-//
-// Every one of them has a working answer without JavaScript except "copy",
-// which cannot exist without it; the download is an ordinary <a download> and
-// the link itself is on screen as text, so this controller only ever upgrades
-// what is already there.
+// The Share button on a public profile: it copies the page's card as an image
+// and says so underneath.
 //
 // The clipboard is the fiddly one. Two rules decide the shape of `copyCard`:
 //
@@ -18,12 +13,14 @@ import { Controller } from "@hotwired/stimulus"
 //   2. Firefox has no `ClipboardItem` for images at all. There is nothing to
 //      feature-detect our way around, so the button falls back to copying the
 //      link, which is the thing somebody wanting to share this actually needs.
+//      copyLink is the fallback and is still callable on its own.
 export default class extends Controller {
   static targets = ["status"]
   static values = { url: String, card: String }
 
   copyLink() {
-    this.#write(navigator.clipboard.writeText(this.urlValue), "Link copied", this.urlValue)
+    this.#write(navigator.clipboard.writeText(this.urlValue), "Link copied to your clipboard",
+                this.urlValue)
   }
 
   copyCard() {
@@ -35,7 +32,7 @@ export default class extends Controller {
     const png = fetch(this.cardValue).then((response) => response.blob())
     this.#write(
       navigator.clipboard.write([new ClipboardItem({ "image/png": png })]),
-      "Card copied",
+      "Card copied to your clipboard",
       this.urlValue
     )
   }
