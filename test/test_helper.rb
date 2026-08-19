@@ -25,6 +25,7 @@ module ActiveSupport
       # WebMock, so a test that needs specific data just registers its own.
       stub_hackatime_projects([])
       stub_hackatime_hours(0)
+      stub_hackatime_categories({})
     end
 
     teardown do
@@ -130,6 +131,19 @@ module ActiveSupport
                    headers: { "Content-Type" => "application/json" })
     end
 
+    # The activity split behind the AI-coding hours. Takes category name =>
+    # seconds, and answers for every account and project unless a later stub
+    # narrows it.
+    def stub_hackatime_categories(categories, account: nil)
+      path = %r{/api/v1/users/#{account || '[^/]+'}/stats}
+      rows = categories.map { |name, seconds| { name: name.to_s, total_seconds: seconds } }
+
+      stub_request(:get, %r{\A#{Regexp.escape(Rails.application.config.hackatime.base_url)}#{path}})
+        .with(query: hash_including({}))
+        .to_return(status: 200, body: { data: { categories: rows } }.to_json,
+                   headers: { "Content-Type" => "application/json" })
+    end
+
     def slack_url(method) = "#{Rails.application.config.slack.base_url}/#{method}"
 
     # Slack answers 200 with `ok: false` for failures, so the status is a
@@ -155,6 +169,31 @@ module ActiveSupport
       stub_request(:any, url)
         .to_return(status: status, body: body.to_json,
                    headers: { "Content-Type" => "application/json" }.merge(headers))
+    end
+
+    def fraud_url(path) = "#{Rails.application.config.fraud.base_url}#{path}"
+
+    def fraud_projects_url(event_id = Rails.application.config.fraud.event_id)
+      fraud_url("/api/v1/ysws/events/#{event_id}/projects")
+    end
+
+    def stub_fraud_create(body = { "id" => "joe-1", "status" => "pending" }, status: 201)
+      stub_request(:post, fraud_projects_url)
+        .to_return(status: status, body: body.to_json,
+                   headers: { "Content-Type" => "application/json" })
+    end
+
+    # A key, and optionally a webhook token, for the length of the block. The
+    # config is blank in test by default, so nothing reaches Joe unless a test
+    # asks for it.
+    def with_fraud(api_key: "joe-key", webhook_token: nil)
+      config = Rails.application.config.fraud
+      was = [ config.api_key, config.webhook_token ]
+      config.api_key = api_key
+      config.webhook_token = webhook_token
+      yield
+    ensure
+      config.api_key, config.webhook_token = was
     end
 
     # A token and a base for the length of the block, the same shape as

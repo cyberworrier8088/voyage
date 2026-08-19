@@ -1,0 +1,133 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# The hours half of a verdict: what the panel shows, what it approves for, and
+# what it insists on before it lets a reviewer move the number.
+class ReviewHoursTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
+  setup do
+    @project = create_shipped_project
+    @project.hackatime_links.create!(hackatime_project_name: "alpha",
+                                     counted_seconds: 12 * 3600, ai_seconds: 3 * 3600)
+    @reviewer = create_reviewer
+    sign_in_as @reviewer
+  end
+
+  def approve(**hours)
+    post review_project_decision_path(@project), params: {
+      review_decision: { verdict: "approve", message: "Approved.",
+                         justification: "Commits check out." }.merge(hours)
+    }
+  end
+
+  def last_review = @project.hour_reviews.newest_first.first
+
+  test "the panel shows the AI split and the rule behind it" do
+    get review_project_path(@project)
+
+    assert_response :success
+    assert_select "body", text: /AI coding/
+    assert_select "body", text: /counts for a third of itself/
+  end
+
+  test "the box arrives pre-filled with the reduced figure" do
+    get review_project_path(@project)
+
+    # 12h tracked, 3h of it AI, so 9h typed plus 1h of the AI time.
+    assert_select "input[name='review_decision[approved_hours]'][value='10.0']"
+  end
+
+  test "the filter appears only once there is more than one project" do
+    get review_project_path(@project)
+
+    assert_select "select[data-hours-filter-target='select']", count: 0
+
+    @project.hackatime_links.create!(hackatime_project_name: "beta", counted_seconds: 3600)
+    get review_project_path(@project)
+
+    assert_select "select[data-hours-filter-target='select'] option", count: 3
+  end
+
+  test "approving takes the reduced figure without anyone typing anything" do
+    approve
+
+    assert_equal 10.0, last_review.approved_hours
+    assert_equal 3.0, last_review.window_ai_hours
+    assert last_review.ai_reduced
+  end
+
+  test "the hours and the reasoning land in the review history" do
+    approve
+
+    entry = @project.events.where(kind: :hours).sole
+
+    assert_equal "internal", entry.visibility
+    assert_equal @reviewer, entry.actor
+    assert_match(/Approved for 10.0h of 12.0h/, entry.body)
+    assert_match(/counted at a third/, entry.body)
+  end
+
+  test "moving the hours without a line saying why is refused" do
+    approve(approved_hours: "4")
+
+    assert_response :unprocessable_content
+    assert_not @project.reload.approved?
+    assert_select "body", text: /needed when the approved hours are changed/
+  end
+
+  test "moving the hours with a line saying why is kept" do
+    approve(approved_hours: "4", hours_justification: "Six hours is the same file open.")
+
+    assert @project.reload.approved?
+    assert_equal 4.0, last_review.approved_hours
+    assert last_review.adjusted?
+    assert_match(/Adjusted from 10.0h: Six hours/, @project.events.where(kind: :hours).sole.body)
+  end
+
+  test "switching the reduction off counts the AI hours in full and needs a line" do
+    approve(ai_reduced: "0")
+
+    assert_response :unprocessable_content
+
+    approve(ai_reduced: "0", approved_hours: "12",
+            hours_justification: "Pair-programmed, the AI time is real work.")
+
+    assert_equal 12.0, last_review.approved_hours
+    assert_not last_review.ai_reduced
+  end
+
+  test "shipping recounts the hours so a reviewer reads them as at hand-in" do
+    project = create_project(user: create_user)
+
+    assert_enqueued_with job: HackatimeRefreshJob do
+      project.ship!(actor: project.user)
+    end
+  end
+
+  test "hours beyond what was tracked are refused" do
+    approve(approved_hours: "40", hours_justification: "Generous.")
+
+    assert_response :unprocessable_content
+    assert_select "body", text: /more than the 12.0h tracked/
+  end
+
+  test "a reship is only reviewed for the hours nobody has reviewed yet" do
+    @project.hackatime_links.sole.update!(counted_seconds: 45 * 3600, ai_seconds: 0)
+    approve(approved_hours: "30", hours_justification: "15h is not in the commits.")
+
+    @project.reload.update!(status: :rejected)
+    @project.hackatime_links.sole.update!(counted_seconds: 60 * 3600)
+    @project.reload.ship!(actor: @project.user)
+
+    get review_project_path(@project)
+
+    assert_select "input[name='review_decision[approved_hours]'][value='15.0']"
+
+    approve
+
+    assert_equal 45.0, @project.reload.approved_hours
+    assert_equal [ 30.0, 15.0 ], @project.hour_reviews.order(:created_at).map(&:approved_hours)
+  end
+end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_19_022911) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_19_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -101,6 +101,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_022911) do
   end
 
   create_table "hackatime_links", force: :cascade do |t|
+    t.datetime "ai_counted_at"
+    t.integer "ai_seconds"
     t.datetime "counted_at"
     t.integer "counted_seconds", default: 0, null: false
     t.datetime "created_at", null: false
@@ -109,6 +111,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_022911) do
     t.datetime "updated_at", null: false
     t.index ["project_id", "hackatime_project_name"], name: "index_hackatime_links_on_project_and_name", unique: true
     t.index ["project_id"], name: "index_hackatime_links_on_project_id"
+  end
+
+  create_table "hour_reviews", force: :cascade do |t|
+    t.boolean "ai_reduced", default: true, null: false
+    t.integer "ai_seconds", default: 0, null: false
+    t.string "airtable_record_id"
+    t.integer "approved_seconds", default: 0, null: false
+    t.integer "computed_seconds", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "exported_at"
+    t.text "justification"
+    t.integer "previous_ai_seconds", default: 0, null: false
+    t.integer "previous_tracked_seconds", default: 0, null: false
+    t.integer "project_id", null: false
+    t.integer "reviewer_id"
+    t.integer "tracked_seconds", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "created_at"], name: "index_hour_reviews_on_project_id_and_created_at"
+    t.index ["project_id"], name: "index_hour_reviews_on_project_id"
+    t.index ["reviewer_id"], name: "index_hour_reviews_on_reviewer_id"
   end
 
   create_table "ledger_entries", force: :cascade do |t|
@@ -147,6 +169,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_022911) do
     t.string "demo_url"
     t.text "description", null: false
     t.datetime "flagged_at"
+    t.string "fraud_project_id"
+    t.datetime "integrity_checked_at"
+    t.text "integrity_reason"
+    t.integer "integrity_status", default: 0, null: false
+    t.integer "integrity_trust_score"
+    t.datetime "released_at"
     t.string "repo_url"
     t.datetime "shipped_at"
     t.integer "status", default: 0, null: false
@@ -154,6 +182,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_022911) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["deleted_at", "status"], name: "index_projects_on_deleted_at_and_status"
+    t.index ["fraud_project_id"], name: "index_projects_on_fraud_project_id", unique: true
+    t.index ["integrity_status"], name: "index_projects_on_integrity_status"
     t.index ["status", "flagged_at"], name: "index_projects_on_status_and_flagged_at"
     t.index ["status", "shipped_at"], name: "index_projects_on_status_and_shipped_at"
     t.index ["user_id", "created_at"], name: "index_projects_on_user_id_and_created_at"
@@ -231,6 +261,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_022911) do
   add_foreign_key "devlogs", "users", column: "reviewer_id"
   add_foreign_key "former_usernames", "users"
   add_foreign_key "hackatime_links", "projects"
+  add_foreign_key "hour_reviews", "projects"
+  add_foreign_key "hour_reviews", "users", column: "reviewer_id"
   add_foreign_key "ledger_entries", "users"
   add_foreign_key "ledger_entries", "users", column: "actor_id"
   add_foreign_key "project_events", "projects"

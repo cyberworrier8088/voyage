@@ -63,6 +63,17 @@ module Airtable
             typecast: true)
     end
 
+    # A row per call rather than an upsert on a key: the YSWS base keeps one
+    # record per approval round, so a reship writes a new row beside the one
+    # before it rather than overwriting it.
+    def create(table:, fields:)
+      raise NotConfigured, "no Airtable base id" if @base_id.blank?
+
+      response = post("/v0/#{@base_id}/#{ERB::Util.url_encode(table)}",
+                      records: [ { fields: fields } ], typecast: true)
+      response.dig("records", 0, "id")
+    end
+
     # --- Schema ------------------------------------------------------------
 
     # Every base the token can see. Only used when nothing has told us which

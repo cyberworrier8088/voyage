@@ -362,7 +362,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     }
 
     assert project.reload.approved?
-    assert_equal %w[shipped approved justified], project.events.oldest_first.pluck(:kind)
+    assert_equal %w[shipped approved justified hours], project.events.oldest_first.pluck(:kind)
   end
 
   test "a reviewer cannot decide their own submission" do

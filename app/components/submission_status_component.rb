@@ -18,6 +18,13 @@ class SubmissionStatusComponent < Ui::BaseComponent
       detail: "A reviewer reads it and writes back either way." }
   ].freeze
 
+  # The two answers a submission needs, and what each is called to the person
+  # who shipped it. They run at the same time rather than one after the other,
+  # so they are their own list under the trail: a linear stage would say the
+  # reviewer is waiting on the integrity check, and neither waits on the other.
+  INTEGRITY_NOTE = "We check that the time tracked against a submission is " \
+                   "legitimate before anything is paid out."
+
   def initialize(project:, pace: nil, **options)
     @project = project
     @pace = pace
@@ -85,6 +92,66 @@ class SubmissionStatusComponent < Ui::BaseComponent
 
     "Recent submissions were decided #{helpers.distance_of_time_in_words(pace.typical_seconds)} " \
       "after shipping. That is what has happened, not a promise."
+  end
+
+  # Nil for a submission that never went to Joe, because a check nobody is
+  # running is not one to show as waiting forever.
+  def integrity_check
+    return nil if project.integrity_unchecked?
+
+    case project.integrity_status.to_sym
+    when :passed
+      { name: "Integrity check", state: :passed, detail: "Passed.", note: INTEGRITY_NOTE }
+    when :failed
+      { name: "Integrity check", state: :failed,
+        detail: "Not passed. Somebody is taking a closer look before anything else happens.",
+        note: INTEGRITY_NOTE }
+    else
+      { name: "Integrity check", state: :waiting, detail: "Being checked now.", note: INTEGRITY_NOTE }
+    end
+  end
+
+  def review_check
+    if project.approved?
+      { name: "Project review", state: :passed, detail: "A reviewer approved the work." }
+    elsif project.rejected?
+      { name: "Project review", state: :failed, detail: "A reviewer sent it back with notes." }
+    else
+      { name: "Project review", state: :waiting, detail: "A reviewer has not read it yet." }
+    end
+  end
+
+  def checks = [ integrity_check, review_check ].compact
+
+  # Both have to pass before the ledger moves, so a submission approved by a
+  # reviewer and still with Joe says so rather than looking paid.
+  def release_line
+    return nil if project.reward_released?
+    return nil unless project.approved? || project.integrity_passed?
+
+    if project.integrity_failed?
+      "Approved by a reviewer, but held until the integrity check is settled."
+    else
+      "Rewards arrive once both stages have passed."
+    end
+  end
+
+  def check_classes(state)
+    base = "flex h-7 w-7 shrink-0 items-center justify-center chip text-sm"
+
+    case state
+    when :passed then "#{base} bg-verdant-700/30 text-verdant-300 border-verdant-500/45"
+    when :failed then "#{base} bg-ember-700/30 text-ember-300 border-ember-500/45"
+    else "#{base} bg-night-800/70 text-parchment-500 border-night-400/40"
+    end
+  end
+
+  def check_glyph(state)
+    case state
+    when :passed then "✔"
+    when :failed then "✖"
+    else "…"
+    end
   end
 
   def wrapper_attrs = merge_attrs("space-y-4", @options)

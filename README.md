@@ -325,6 +325,39 @@ Reviewing is deliberately exempt from the submission lock. `decide!` sets
 `bypass_submission_lock` and `ship!` does not, because reviewing is exactly what
 happens after a round closes.
 
+### The hours a submission is approved for
+
+A verdict decides whether the work counts. `HourReview` decides how many hours
+it counts *for*, one row per approval round, and two rules do most of the work
+before a reviewer types anything:
+
+- **AI-coded time counts for a third of itself.** Hackatime splits time by
+  activity category, and `Hackatime::Refresher` caches the `ai_coding` slice on
+  each `hackatime_links` row beside the total. `HourReview::AI_SHARE` is the
+  fraction, in one place, and the review panel says so in as many words above
+  the box. A reviewer can switch the reduction off for a round.
+- **A round only ever covers the hours tracked since the round before it.**
+  `tracked_seconds` and `ai_seconds` on each row are cumulative high-water
+  marks, and the window is the difference. A project that tracked 45h and was
+  approved for 30h, then came back at 60h, is reviewed for the 15 new hours and
+  not for 30: the earlier round's 15h deduction is permanent, and a reship
+  cannot quietly undo it.
+
+The box arrives pre-filled with the answer. Moving it — by typing a different
+number, or by switching the AI reduction off — requires one line saying why,
+which is refused at the form (`ReviewDecision`) and again at the record
+(`HourReview`), and lands in the review history as an internal `hours` entry
+alongside the verdict.
+
+Once a submission has passed **both** stages of review, `Project#export_hours!`
+enqueues `YswsExportJob`, which writes the round to the programme's YSWS
+submission base: the approved hours in `Override - Hours`, the reviewer's line
+in `Override - Hours Justification`, and everything else — dates, Slack ids,
+Hackatime project names, deflations and their reasoning, the integrity outcome,
+and links back to the submission and to its review — in a `Review` template
+built by `Airtable::YswsRow`. One record per round, and a reship's record names
+the record before it, so the base reads as a history rather than a state.
+
 ### Patch notes
 
 `Setting#patch_notes` is free text an admin publishes from the dashboard. The

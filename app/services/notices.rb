@@ -60,7 +60,10 @@ module Notices
       approved = verdict.to_sym == :approved
 
       lead = if approved
-        "Your submission #{project.title.inspect} was approved."
+        held = project.integrity_blocking?
+        "Your submission #{project.title.inspect} was approved." +
+          (held ? " The integrity check on the time tracked has not finished, " \
+                  "so nothing is paid out yet. You will hear when it has." : "")
       else
         "Your submission #{project.title.inspect} came back with notes. " \
         "It is not finished with, it is back in your hands."
@@ -70,6 +73,29 @@ module Notices
         user: project.user, category: :verdict, path: routes.project_path(project),
         text: [ lead, reason.presence&.then { |r| "The reviewer wrote:\n>#{quote(r)}" }, *extra ]
               .compact.join("\n\n")
+      )
+    end
+
+    # The first half of a verdict landing on its own. Only sent when the
+    # reward is still held, because when both halves are in, `released` says
+    # so and two DMs about one submission is one too many.
+    def integrity_passed(project)
+      Notice.deliver(
+        user: project.user, category: :verdict, path: routes.project_path(project),
+        text: "#{project.title.inspect} passed the integrity check: the time tracked " \
+              "against it looks legitimate. A reviewer still has to read the work itself."
+      )
+    end
+
+    # Both halves are in and the coins are in the ledger. This is the only
+    # message that says anything was paid.
+    def released(project, coins: nil, extra: [])
+      lead = "#{project.title.inspect} is through both stages of review" \
+             "#{coins.to_i.positive? ? ", and #{coins} coins are yours" : ""}."
+
+      Notice.deliver(
+        user: project.user, category: :verdict, path: routes.project_path(project),
+        text: [ lead, *extra ].compact.join("\n\n")
       )
     end
 

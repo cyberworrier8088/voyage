@@ -20,7 +20,22 @@ class HackatimeLink < ApplicationRecord
     where(counted_at: nil).or(where(counted_at: ...older_than))
   }
 
+  # Hackatime has named the category `ai_coding` and, on older builds, `ai`.
+  # Both are read, and only one of them is ever present, so summing is safe.
+  AI_CATEGORIES = %w[ai_coding ai].freeze
+
+  def self.ai_seconds_from(categories)
+    categories.to_h.values_at(*AI_CATEGORIES).compact.sum
+  end
+
   def counted_hours = (counted_seconds / 3600.0).round(1)
+
+  # Null means Hackatime never said, which is not the same as no AI time.
+  def ai_split_known? = ai_seconds.present?
+
+  def ai_hours = (ai_seconds.to_i / 3600.0).round(1)
+
+  def ai_share = counted_seconds.zero? ? 0.0 : (ai_seconds.to_i.to_f / counted_seconds)
 
   def never_counted? = counted_at.nil?
 end

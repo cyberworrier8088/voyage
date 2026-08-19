@@ -64,11 +64,41 @@ Rails.application.config.airtable.transactions_table =
 # The one place the programme name lives. Milestone columns are named
 # "<prefix> - voyageSomething" so a base shared between programmes can tell
 # whose checkpoint is whose.
+# The YSWS submission base is a different base from the export above: it is the
+# programme's, not this app's, and only approved submissions reach it. The table
+# name is fixed because it is the programme's table and not ours to rename.
+Rails.application.config.airtable.ysws_base_id = ENV["AIRTABLE_YSWS_BASE_ID"].presence
+Rails.application.config.airtable.ysws_table =
+  ENV.fetch("AIRTABLE_YSWS_TABLE", "YSWS Project Submission")
 Rails.application.config.airtable.field_prefix = ENV.fetch("AIRTABLE_FIELD_PREFIX", "Loops")
 Rails.application.config.airtable.pat =
   unless Rails.env.test?
     Rails.application.credentials.dig(:airtable, :pat).presence || ENV["AIRTABLE_PAT"].presence
   end
+
+# --- Joe, the fraud review service (outbound, plus one webhook back) ------
+#
+# Public-facing this is "the integrity check": it reads the Hackatime time
+# tracked against a submission and says whether it is legitimate. Everything
+# in here is scoped to one event id, and the API key is checked against it on
+# every request, so a key for another programme fails closed.
+#
+# `webhook_token` guards the one inbound route. Joe signs nothing, so the
+# secret is in the URL Joe is configured to call, and the endpoint refuses
+# anything without it. Unset means the route is open, which is only tolerable
+# in development.
+Rails.application.config.fraud = ActiveSupport::OrderedOptions.new
+Rails.application.config.fraud.base_url =
+  ENV.fetch("FRAUD_API_URL", "https://joe.fraud.hackclub.com").chomp("/")
+Rails.application.config.fraud.event_id = ENV.fetch("FRAUD_EVENT_ID", "boot-ysws")
+Rails.application.config.fraud.api_key =
+  unless Rails.env.test?
+    Rails.application.credentials.dig(:fraud, :api_key).presence || ENV["FRAUD_API_KEY"].presence
+  end
+Rails.application.config.fraud.webhook_token = ENV["FRAUD_WEBHOOK_TOKEN"].presence
+# Where an admin is sent to read the time tracking behind a submission.
+Rails.application.config.fraud.telescreen_url =
+  ENV.fetch("TELESCREEN_URL", "https://telescreen.hackclub.com").chomp("/")
 
 # Fail closed, loudly. A missing token is otherwise a silent no-op: every DM
 # in the program stops and nothing anywhere says so, because a notification

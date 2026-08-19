@@ -28,7 +28,9 @@ module Review
     private
 
     def decision_params
-      params.expect(review_decision: [ :verdict, :message, :justification ]).to_h.symbolize_keys
+      params.expect(review_decision: [ :verdict, :message, :justification,
+                                       :approved_hours, :ai_reduced,
+                                       :hours_justification ]).to_h.symbolize_keys
     end
 
     def notice_for(decision)

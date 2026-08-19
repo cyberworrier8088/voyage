@@ -19,6 +19,34 @@
     <% end %>
   </ol>
 
+  <% if checks.any? %>
+    <div class="surface-sunken space-y-3 px-4 py-3">
+      <p class="caps-label text-parchment-500">Both have to pass</p>
+
+      <% checks.each do |check| %>
+        <div class="flex items-start gap-3">
+          <span class="<%= check_classes(check[:state]) %>" aria-hidden="true"><%= check_glyph(check[:state]) %></span>
+          <div class="min-w-0">
+            <p class="text-sm text-parchment-100">
+              <%= check[:name] %>
+              <% if check[:note] %>
+                <span class="cursor-help text-parchment-500" title="<%= check[:note] %>">
+                  <span aria-hidden="true">ⓘ</span>
+                  <span class="sr-only"><%= check[:note] %></span>
+                </span>
+              <% end %>
+            </p>
+            <p class="text-xs text-parchment-500"><%= check[:detail] %></p>
+          </div>
+        </div>
+      <% end %>
+
+      <% if release_line %>
+        <p class="text-xs text-brass-400"><%= release_line %></p>
+      <% end %>
+    </div>
+  <% end %>
+
   <% if queue_line || pace_line %>
     <div class="surface-sunken space-y-1 px-4 py-3">
       <% if queue_line %>

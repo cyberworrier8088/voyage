@@ -27,7 +27,8 @@ class ProjectEvent < ApplicationRecord
     restored: 8,     # put back
     devlogged: 9,    # a devlog was validated, with its opening as the body
     flagged: 10,     # escalated to an admin, with the concern as the body
-    unflagged: 11    # put back in the standard queue by an admin
+    unflagged: 11,   # put back in the standard queue by an admin
+    hours: 12        # the hours an approval covered, with the reasoning as the body
   }, validate: true
 
   # `public` is a Ruby keyword and `public?` would collide with Object#public,
@@ -54,5 +55,5 @@ class ProjectEvent < ApplicationRecord
 
   private
 
-  def body_required? = commented? || decision? || justified? || flagged?
+  def body_required? = commented? || decision? || justified? || flagged? || hours?
 end

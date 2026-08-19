@@ -85,11 +85,23 @@
 
     <%= render Ui::PanelComponent.new(title: "Hours claimed",
           subtitle: "Hackatime, scoped to #{short_date(@project.user.counting_start_on)}") do %>
-      <%= render "projects/hackatime_hours", project: @project,
-            empty: "No Hackatime projects linked, so nothing backs the hours." %>
+      <% if @project.hackatime_links.any? %>
+        <%= render HoursBreakdownComponent.new(project: @project, review: @decision.hour_review) %>
+      <% else %>
+        <p class="text-sm text-parchment-500">
+          No Hackatime projects linked, so nothing backs the hours.
+        </p>
+      <% end %>
+    <% end %>
+
+    <%= render Ui::PanelComponent.new(title: "Integrity check",
+          subtitle: "The other half of the verdict. Nothing is paid until both pass.") do %>
+      <%= render "projects/integrity", project: @project %>
     <% end %>
 
     <%= render Ui::PanelComponent.new(title: "Evidence") do %>
+      <%= render "projects/quick_links", project: @project %>
+      <div class="rule-fade my-4"></div>
       <%= render "projects/evidence", project: @project,
             dates: [ [ "Created", @project.created_at ],
                      [ "Last shipped", @project.shipped_at ] ] %>

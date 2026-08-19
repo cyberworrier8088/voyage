@@ -17,6 +17,11 @@ class ReviewDecision
   VERDICTS = %w[approve reject].freeze
 
   attr_accessor :project, :reviewer, :verdict, :message, :justification
+  # The hours half of the form. `approved_hours` is what is in the box,
+  # `ai_reduced` the state of the toggle, and `hours_justification` the one
+  # line that has to be there when either of them moved the number.
+  attr_accessor :approved_hours, :hours_justification
+  attr_writer :ai_reduced
 
   validates :verdict, inclusion: { in: VERDICTS, message: "must be approve or reject" }
 
@@ -32,6 +37,9 @@ class ReviewDecision
     message: "is the internal case for approving, and is required"
   }, if: :approving?
 
+  validate :hours_must_be_within_the_window, if: :approving?
+  validate :moved_hours_must_be_justified, if: :approving?
+
   validate :project_must_be_open
   validate :flagged_is_an_admins_to_decide
   validate :reviewer_must_be_a_reviewer
@@ -39,25 +47,82 @@ class ReviewDecision
 
   def approving? = verdict == "approve"
 
+  # On unless it was explicitly switched off, so a form that never rendered the
+  # toggle still gets the reduction.
+  def ai_reduced? = @ai_reduced.nil? || ActiveModel::Type::Boolean.new.cast(@ai_reduced)
+
+  # The round this decision would write. Built once and reused, so the numbers
+  # the validations read are the numbers that get saved.
+  def hour_review
+    @hour_review ||= project.next_hour_review(reviewer: reviewer, ai_reduced: ai_reduced?).tap do |review|
+      review.approved_seconds = typed_seconds || review.computed_seconds
+      review.justification = hours_justification.presence
+    end
+  end
+
+  # What the platform would have approved with nothing touched: the reduction
+  # on, and the box left as it was pre-filled. Anything else is an adjustment.
+  def default_seconds
+    @default_seconds ||= HourReview.compute(
+      window_seconds: hour_review.window_seconds,
+      window_ai_seconds: hour_review.window_ai_seconds
+    )
+  end
+
   def save
     return false unless valid?
 
     if approving?
-      project.approve!(reviewer: reviewer, message: message, justification: justification)
+      project.approve!(reviewer: reviewer, message: message, justification: justification,
+                       hours: hour_review)
     else
       project.reject!(reviewer: reviewer, reason: message)
     end
 
     true
-  rescue ActiveRecord::RecordInvalid
-    # Lost a race: someone else decided this between the page rendering and the
-    # form arriving. Project#decide! checks that under a lock, and this is what
-    # it looks like from up here.
-    errors.add(:base, "This submission has already been decided.")
+  rescue ActiveRecord::RecordInvalid => e
+    # Usually a lost race: someone else decided this between the page rendering
+    # and the form arriving, which Project#decide! checks under a lock. Not
+    # always, though — the round it writes has rules of its own — so the record
+    # is asked before the race is blamed.
+    errors.add(:base, if project.reload.decidable?
+      e.record.errors.full_messages.to_sentence.presence || "That could not be saved."
+    else
+      "This submission has already been decided."
+    end)
     false
   end
 
   private
+
+  # Nil when the box was left alone, so the pre-filled figure stands.
+  def typed_seconds
+    return nil if approved_hours.blank?
+
+    (approved_hours.to_f * 3600).round
+  end
+
+  def hours_must_be_within_the_window
+    return if project.blank?
+    return if approved_hours.blank?
+
+    if approved_hours.to_s !~ /\A\d+(\.\d+)?\z/
+      errors.add(:approved_hours, "has to be a number of hours")
+    elsif typed_seconds > hour_review.window_seconds
+      errors.add(:approved_hours,
+                 "is more than the #{hour_review.window_hours}h tracked since the last review")
+    end
+  end
+
+  # Every way the number can move — the box, the toggle, or both — asks for the
+  # same one line, because the log has to say why in every case.
+  def moved_hours_must_be_justified
+    return if project.blank?
+    return if hour_review.approved_seconds == default_seconds
+    return if hours_justification.present?
+
+    errors.add(:hours_justification, "is needed when the approved hours are changed")
+  end
 
   def project_must_be_open
     return if project&.decidable?

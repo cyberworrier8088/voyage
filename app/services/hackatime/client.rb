@@ -53,6 +53,22 @@ module Hackatime
       get("/api/v1/authenticated/hours", params).with_indifferent_access[:total_seconds].to_i
     end
 
+    # Seconds split by activity category for one account, optionally narrowed
+    # to named projects. `ai_coding` is the one this app cares about: time
+    # Hackatime attributes to an AI assistant rather than to typing.
+    #
+    # A hash of category name => seconds. Categories the account has no time in
+    # are simply absent, so a missing key is zero and not unknown.
+    def category_seconds(account, projects: [], start_date: nil)
+      raise Error, "no Hackatime account id" if account.blank?
+
+      params = { total_seconds: true }
+      params[:filter_by_project] = Array(projects).join(",") if projects.present?
+      params[:start_date] = start_date.to_date.iso8601 if start_date.present?
+
+      extract_categories(get("/api/v1/users/#{ERB::Util.url_encode(account.to_s)}/stats", params))
+    end
+
     # If the per-project seconds materially exceed the account-wide windowed
     # total, the project endpoint ignored `start_date` and these are lifetime
     # numbers. `consistent` false means show them as unverified, not hide them.
@@ -70,6 +86,23 @@ module Hackatime
     end
 
     private
+
+    # The stats endpoint wraps its answer in `data` and names the list
+    # `categories`, and has shipped both `total_seconds` and `seconds` on the
+    # rows. Anything it does not recognise reads as no categories rather than
+    # as an error: an unknown split must not take the review page down.
+    def extract_categories(body)
+      body = body.with_indifferent_access if body.is_a?(Hash)
+      rows = body.is_a?(Hash) ? (body.dig(:data, :categories) || body[:categories]) : nil
+
+      Array(rows).each_with_object({}) do |row, out|
+        row = row.with_indifferent_access
+        name = row[:name].presence || row[:key].presence
+        next if name.blank?
+
+        out[name.to_s] = (row[:total_seconds] || row[:seconds]).to_i
+      end
+    end
 
     # The API has used both a bare array and a { projects: [...] } envelope.
     def extract_projects(body)

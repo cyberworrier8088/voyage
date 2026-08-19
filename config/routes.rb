@@ -80,6 +80,10 @@ Rails.application.routes.draw do
   # Its own namespace rather than a corner of /admin: a reviewer is not an
   # admin, and hanging it off /admin would mean every gate there growing an
   # exception.
+  # Joe's outcome webhook. The token is in the path rather than a header
+  # because Joe sends a URL and nothing else; see Webhooks::FraudController.
+  post "webhooks/fraud/outcome(/:token)", to: "webhooks/fraud#outcome", as: :fraud_webhook
+
   namespace :review do
     root "projects#index"
     resources :projects, only: [ :index, :show ] do

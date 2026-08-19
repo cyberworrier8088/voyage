@@ -6,6 +6,7 @@ class Project < ApplicationRecord
 
   belongs_to :user
   has_many :hackatime_links, dependent: :destroy
+  has_many :hour_reviews, dependent: :destroy
   has_many :events, -> { oldest_first }, class_name: "ProjectEvent", dependent: :destroy,
            inverse_of: :project
   has_one_attached :screenshot
@@ -15,6 +16,18 @@ class Project < ApplicationRecord
   # `rejected` is not terminal: it is the project back in the owner's hands with
   # the reason attached, which is why one `ship!` serves every ship.
   enum :status, { draft: 0, submitted: 1, rejected: 2, approved: 3 }, validate: true
+
+  # The other half of a verdict. Joe reads the Hackatime time tracked against a
+  # submission and says whether it is legitimate; a reviewer reads the work.
+  # Nothing is paid until both have answered, which is why this is a column on
+  # the submission rather than something the review panel holds.
+  #
+  # `unchecked` is the state of everything that never went to Joe at all — a
+  # draft, or any submission shipped while the integration is switched off. It
+  # does not hold a reward back, because a check nobody is running is not a
+  # check somebody failed.
+  enum :integrity_status, { unchecked: 0, pending: 1, passed: 2, failed: 3 },
+       prefix: :integrity, validate: true
 
   # --- Taken down, never gone --------------------------------------------
   #
@@ -92,6 +105,15 @@ class Project < ApplicationRecord
       end
     end
 
+    # After the transaction, and neither is part of what shipping means: a
+    # submission that never reaches Joe is still shipped.
+    #
+    # The refresh is what makes the hours a reviewer approves the hours at hand
+    # -in. Nothing else refreshes between the participant last saving the page
+    # and a reviewer opening it, and the number is now what gets paid.
+    HackatimeRefreshJob.perform_later(id)
+    FraudSubmissionJob.perform_later(id)
+
     true
   end
 
@@ -102,13 +124,113 @@ class Project < ApplicationRecord
   def decidable? = submitted? && !deleted?
 
   # `message` is what the participant reads; `justification` is internal.
-  def approve!(reviewer:, message:, justification:)
-    decide!(:approved, reviewer: reviewer, body: message, justification: justification)
+  def approve!(reviewer:, message:, justification:, hours: nil)
+    decide!(:approved, reviewer: reviewer, body: message, justification: justification, hours: hours)
   end
 
   # The reason is not optional: work never goes back unexplained.
   def reject!(reviewer:, reason:)
     decide!(:rejected, reviewer: reviewer, body: reason)
+  end
+
+  # --- The hours it is approved for --------------------------------------
+
+  # What Hackatime says right now, across every linked project.
+  def tracked_seconds = hackatime_links.sum(&:counted_seconds)
+
+  # AI-coded seconds inside that, as far as Hackatime will say. Links it has
+  # never answered for count as zero rather than blocking the sum; whether the
+  # split is known at all is `ai_split_known?`.
+  def ai_tracked_seconds = hackatime_links.sum { |link| link.ai_seconds.to_i }
+
+  def ai_split_known? = hackatime_links.any? { |link| link.ai_seconds.present? }
+
+  # The high-water marks of what review has already covered. A round only ever
+  # looks at the hours above these, so a reship cannot be paid twice for time
+  # an earlier round already approved — or re-approved for time an earlier
+  # round deliberately took off.
+  def reviewed_seconds = hour_reviews.maximum(:tracked_seconds).to_i
+  def reviewed_ai_seconds = hour_reviews.maximum(:ai_seconds).to_i
+
+  # Everything every round has approved, which is what the programme owes.
+  def approved_seconds = hour_reviews.sum(:approved_seconds)
+  def approved_hours = (approved_seconds / 3600.0).round(1)
+
+  def last_hour_review = hour_reviews.newest_first.first
+
+  # The round a reviewer is about to fill in: the window since the last one,
+  # with the AI rule already applied and the box pre-filled with the answer.
+  # Not saved, so the review page can render it on every load.
+  def next_hour_review(reviewer: nil, ai_reduced: true)
+    # Built off HourReview and not `hour_reviews.new`: a new record on a loaded
+    # association is autosaved by any later `update!` on the project, and this
+    # one is built on every render of the review page, including the renders
+    # that end in a rejection.
+    review = HourReview.new(
+      project: self, reviewer: reviewer,
+      tracked_seconds: tracked_seconds, previous_tracked_seconds: reviewed_seconds,
+      ai_seconds: ai_tracked_seconds, previous_ai_seconds: reviewed_ai_seconds,
+      ai_reduced: ai_reduced
+    )
+    review.recompute
+    review.approved_seconds = review.computed_seconds
+    review
+  end
+
+  # --- The integrity check -----------------------------------------------
+
+  # Joe has been told about it. Only ever moves an unchecked submission, so a
+  # reship does not throw away an answer that has already come back.
+  def integrity_check_sent!(fraud_id)
+    attrs = { fraud_project_id: fraud_id.presence }.compact
+    attrs[:integrity_status] = :pending if integrity_unchecked?
+    return if attrs.empty?
+
+    update_columns(**attrs, updated_at: Time.current)
+  end
+
+  # Waiting on Joe, or turned down by it. Either way nothing is paid.
+  def integrity_blocking? = integrity_pending? || integrity_failed?
+
+  def reward_released? = released_at.present?
+
+  # The webhook's whole effect. `at` is Joe's timestamp rather than ours, so
+  # the record says when the decision was made and not when it arrived.
+  def record_integrity!(passed:, trust_score: nil, reason: nil, at: nil)
+    self.bypass_submission_lock = true
+    update!(integrity_status: passed ? :passed : :failed,
+            integrity_trust_score: trust_score,
+            integrity_reason: reason.presence,
+            integrity_checked_at: at || Time.current)
+
+    if passed
+      release_reward! || Notices.integrity_passed(self)
+    else
+      # Straight to the admins' queue rather than a rejection: a low trust
+      # score is a reason to look, and the person who looks is an admin.
+      flag_for_failed_integrity!
+    end
+  end
+
+  # Both halves have said yes and nothing has been paid yet. Called from the
+  # verdict and from the webhook, because either can be the one that finishes
+  # it. Returns false when there is nothing to release, so a caller can tell
+  # whether this was the moment.
+  #
+  # `announce: false` for the caller that is already sending a DM about the
+  # same act. One decision, one DM: an approval that pays immediately says so
+  # in the verdict message rather than in a second one behind it.
+  def release_reward!(announce: true)
+    return false unless approved? && !integrity_blocking? && !reward_released?
+
+    return grant_release!.present? unless announce
+
+    entry = nil
+    extra = Notices.standing_change(user) { entry = grant_release! }
+    return false if entry.nil?
+
+    Notices.released(self, coins: entry.coins, extra: extra)
+    true
   end
 
   # --- Escalating it -----------------------------------------------------
@@ -229,13 +351,15 @@ class Project < ApplicationRecord
 
   private
 
-  def decide!(verdict, reviewer:, body:, justification: nil)
+  def decide!(verdict, reviewer:, body:, justification: nil, hours: nil)
     # One decision, one DM: whatever the verdict moved rides along with it.
-    extra = Notices.standing_change(user) { record_decision(verdict, reviewer, body, justification) }
+    extra = Notices.standing_change(user) do
+      record_decision(verdict, reviewer, body, justification, hours)
+    end
     Notices.verdict(self, verdict: verdict, reason: body, extra: extra)
   end
 
-  def record_decision(verdict, reviewer, body, justification)
+  def record_decision(verdict, reviewer, body, justification, hours = nil)
     transaction do
       # Checked against a locked row, not in the controller: the check and the
       # write have to be one step or two reviewers both pass it.
@@ -252,11 +376,88 @@ class Project < ApplicationRecord
       events.create!(actor: reviewer, kind: :justified, body: justification,
                      visibility: :internal) if justification.present?
 
-      # Only an approval pays. A rejection is paid for by the reship that
-      # answers it, which is the work the verdict actually asked for.
-      LedgerEntry.grant!(user: user, kind: :approved, source: self,
-                   actor: reviewer) if verdict == :approved
+      # The hours are part of the approval and not a separate act, so they are
+      # written under the same lock. Nothing is recorded for a rejection: no
+      # hours were approved, and the next round starts from the same place.
+      record_hours(hours, reviewer) if verdict == :approved && hours.present?
     end
+
+    # Outside the transaction and after it: an approval only pays once the
+    # integrity check has passed too, and when it has not yet, the payment is
+    # the webhook's to make later. The verdict DM is already on its way, so
+    # this one does not send its own.
+    release_reward!(announce: false) if verdict == :approved
+  end
+
+  # The hours half of an approval: the round is saved and an internal entry
+  # records what it came to, so the number and the reasoning behind it are in
+  # the same history as everything else a reviewer did.
+  #
+  # `hours` is the unsaved HourReview the form built.
+  def record_hours(review, reviewer)
+    review.project = self
+    review.reviewer ||= reviewer
+    review.recompute if review.computed_seconds.zero?
+    review.save!
+
+    events.create!(actor: reviewer, kind: :hours, visibility: :internal,
+                   body: hours_entry_body(review))
+  end
+
+  def hours_entry_body(review)
+    lines = [ "Approved for #{review.approved_hours}h of #{review.window_hours}h tracked this round." ]
+
+    if review.window_ai_seconds.positive?
+      lines << if review.ai_reduced
+        "#{review.window_ai_hours}h of that is AI coding, counted at a third, " \
+        "so #{review.ai_deduction_hours}h came off."
+      else
+        "#{review.window_ai_hours}h of that is AI coding, counted in full: the " \
+        "reduction was switched off."
+      end
+    end
+
+    lines << "Adjusted from #{review.computed_hours}h: #{review.justification}" if review.adjusted?
+    lines.join(" ")
+  end
+
+  # The write half of a release. Nil when somebody else got there first.
+  def grant_release!
+    entry = transaction do
+      # Checked again under the lock: the verdict and the webhook can arrive at
+      # the same moment, and both of them call this.
+      lock!
+      next if reward_released?
+
+      self.bypass_submission_lock = true
+      update!(released_at: Time.current)
+      LedgerEntry.grant!(user: user, kind: :approved, source: self)
+    end
+
+    export_hours! if entry
+    entry
+  end
+
+  # The programme's own base hears about a submission when it has passed both
+  # stages and not before: an approval still waiting on the integrity check is
+  # not a submission anybody should be paying out on.
+  def export_hours!
+    review = last_hour_review
+    return if review.nil? || review.exported?
+
+    YswsExportJob.perform_later(review.id)
+  end
+
+  # No actor: Joe is not a person, and crediting the reviewer who happened to
+  # be looking would put somebody else's name on a machine's decision.
+  def flag_for_failed_integrity!
+    return if flagged?
+
+    body = [ "The integrity check did not pass.",
+             ("Trust score #{integrity_trust_score}." if integrity_trust_score),
+             integrity_reason.presence ].compact.join(" ")
+
+    flag!(actor: nil, body: body)
   end
 
   # Silent with no actor: a console fix attributed to nobody reads as the

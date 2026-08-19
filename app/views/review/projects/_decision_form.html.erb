@@ -19,6 +19,12 @@
         hint: "Reviewers and admins only. Required to approve.",
         placeholder: "Why this deserves the hours claimed.") %>
 
+  <%# Only read on an approval. Left visible on the rejection side too, because
+      hiding it would mean the reviewer who switches verdict finds the numbers
+      they already checked have gone. %>
+  <%= render "review/projects/hours_fields", project: project, f: f,
+        review: decision.hour_review %>
+
   <details class="surface-sunken px-4 py-3">
     <summary class="cursor-pointer caps-label text-parchment-500">
       What an internal note should cover
