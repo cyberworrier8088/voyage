@@ -10,6 +10,10 @@
 class ShareCardsController < ApplicationController
   include PublicProfiles
 
+  # Same enumeration guard as the profile page, and this one draws an image, so
+  # the limit is also what stops a stranger spending the app's CPU on it.
+  throttle to: 120, within: 1.minute, with: -> { head :too_many_requests }
+
   # How long a client may keep the bytes without asking again. Short, because
   # the address is stable while the card behind it is not: the ETag is what
   # actually saves the transfer, and it is exact.

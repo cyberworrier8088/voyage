@@ -17,6 +17,8 @@ bin/dev                   # http://localhost:3000
 | `HACKCLUB_AUTH_URL` | Defaults to the staging instance outside production. Set to `https://auth.hackclub.com` for the real thing. |
 | `BOOTSTRAP_ADMIN_EMAILS` | Comma-separated. These become super admins on first sign-in, *if* the provider sends an email claim, which for this app it may not. |
 | `BOOTSTRAP_ADMIN_HCA_IDS` | Same, matched on the `sub` claim (`ident!abc123`), which always arrives. Prefer this. |
+| `APP_URL` | The origin this app is reached on, scheme included. Every OAuth `redirect_uri` is built from it, and production refuses a request for any other `Host`. Required in production. |
+| `APP_HOSTS` | Comma-separated extra host names a deployment answers on, if it answers on more than one. |
 
 `.env` is gitignored. Active Record encryption keys live in Rails encrypted
 credentials. Keep `config/master.key` safe and out of the repo.
@@ -426,6 +428,53 @@ them, so a deployment that wants them asks through `HACKCLUB_SCOPES` on a
 registration that grants them, and everywhere else the columns stay null.
 
 [docs/airtable.md](docs/airtable.md) has the field names and the cadence.
+
+### Security
+
+Four things worth knowing before changing them.
+
+**The webhook is the only route a stranger can reach, and it pays out.** An
+outcome of `approved` on `POST /webhooks/fraud/outcome` runs
+`Project#record_integrity!` into `#release_reward!`, which grants coins. It is
+guarded by a token, which is `FRAUD_WEBHOOK_TOKEN` or, unset, the fraud API key
+— Joe is configured with a URL and nothing else, so the secret it already has is
+the secret it sends back. **Production refuses to boot without one.** To run
+without the webhook on purpose, set `FRAUD_WEBHOOK_DISABLED=1`, which closes the
+route rather than opening it. With no token and no flag, development leaves the
+route open so the flow can be exercised locally.
+
+The token arrives as a path segment, because that is all Joe can send.
+`lib/webhook_token_in_path.rb` lifts it into an `X-Webhook-Token` header before
+`Rails::Rack::Logger` runs, because Rails filters the query string out of the log
+line but never the path. A caller that can set headers should send the header and
+skip the path.
+
+**Production only answers to its own host.** `config.hosts` is the host from
+`APP_URL` plus anything in `APP_HOSTS`. Rails installs no default list in
+production, and the `Host` it is sent goes into every absolute URL it builds —
+the unfurl tags, the links in DMs, the OAuth callbacks. `/up` is excluded,
+because a health check is dialled by IP.
+
+**The Content-Security-Policy is enforced, with no `unsafe-inline` for script.**
+It can be, because there is no inline `<script>` and no `style=""` in any view,
+and every dependency is pinned through the importmap and vendored. The importmap
+and the module script that boots the app are nonced. Two concessions, both
+written down in `config/initializers/content_security_policy.rb`:
+`style-src-attr` allows style attributes, because a nonce cannot be attached to
+an attribute and Turbo sets one on its progress bar; and `frame-ancestors` is
+`'self'`, because the mobile suite renders every screen in an iframe of this
+same app. `CSP_REPORT_ONLY=1` watches instead of blocking, if a later dependency
+needs room.
+
+**Rate limits are ceilings on abuse, not quotas.** `Throttling#throttle` is
+`rate_limit` with the store from `config/initializers/rate_limiting.rb`, which is
+named rather than left to `Rails.cache` because the test environment's null store
+would make every limit unreachable and untestable. The limits: the webhook (300
+a minute by IP, high because Joe does not retry and a 429 is a lost outcome), the
+sign-in callback (60), the public profile and its share card (120 each, which is
+the other half of what stops a stranger enumerating names), and the two admin
+list pages (120, keyed by admin rather than by IP). The count is shared between
+Puma workers on a machine and not between machines.
 
 ---
 

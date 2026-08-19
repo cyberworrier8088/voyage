@@ -4,6 +4,15 @@ class SessionsController < ApplicationController
   skip_before_action :require_authentication!, only: %i[passthru create failure]
   skip_before_action :verify_authenticity_token, only: %i[create failure]
 
+  # The callback is the one action here that writes: it finds or creates the
+  # account behind whatever the provider just said. Generous, because a shared
+  # network — a club, a school, a hackathon venue — is one IP with a room full
+  # of people behind it, and 60 a minute is more sign-ins than a room does.
+  # A page with words on it rather than a bare 429: whoever is reading this is a
+  # person who was trying to get in.
+  throttle to: 60, within: 1.minute, only: %i[create],
+           with: -> { redirect_to root_path, alert: "Too many sign-in attempts just now. Try again in a minute." }
+
   # Signing out has to work from inside the onboarding flow. Someone who does
   # not want to build a character right now needs a way out that is not
   # clearing their cookies.

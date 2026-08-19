@@ -14,6 +14,12 @@
 class ProfilesController < ApplicationController
   include PublicProfiles
 
+  # The page is public and answers 404 for a name nobody has, which is what
+  # keeps it from telling a stranger who is in the programme. That only holds
+  # while somebody cannot ask it three thousand times a minute with a list of
+  # names, so this is the other half of that answer.
+  throttle to: 120, within: 1.minute, with: -> { head :too_many_requests }
+
   def show
     user = own_profile || public_profile
     return unless user

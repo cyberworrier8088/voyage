@@ -2,6 +2,12 @@
 
 module Admin
   class UsersController < BaseController
+    # Keyed by admin rather than by IP: the list carries every account in the
+    # programme, and a session somebody else is holding is the case this bounds.
+    # Well above what reading the page and searching it takes.
+    throttle to: 120, within: 1.minute, only: %i[index], by: -> { current_user.id },
+             with: -> { head :too_many_requests }
+
     before_action :set_user, only: %i[show edit update]
 
     def index

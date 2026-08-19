@@ -13,6 +13,8 @@ module Webhooks
   # 200 to anything it has understood, including a payload for a project this
   # app has never heard of. A non-2xx would not bring the message back.
   class FraudController < ActionController::Base
+    include Throttling
+
     # No session, no CSRF token, no onboarding gate, and no browser check: this
     # is not a browser.
     skip_forgery_protection
@@ -21,9 +23,7 @@ module Webhooks
     # by how fast the token check can run. Set high on purpose: Joe does not
     # retry, so a 429 is a lost outcome, and losing one to a burst of real
     # traffic would be worse than the brute-force it is here to blunt.
-    rate_limit to: 300, within: 1.minute,
-               store: Rails.application.config.rate_limit_store,
-               with: -> { head :too_many_requests }
+    throttle to: 300, within: 1.minute, with: -> { head :too_many_requests }
 
     before_action :require_webhook_token!
 
