@@ -96,7 +96,11 @@ module ActiveSupport
     end
 
     def create_project(user: nil, hackatime_names: [], **attrs)
-      project = Project.new({ title: "A Thing", description: "It does things." }.merge(attrs))
+      # Both links by default, because `create_shipped_project` ships and shipping
+      # needs them. A test about a submission without one passes `repo_url: ""`.
+      project = Project.new({ title: "A Thing", description: "It does things.",
+                              repo_url: "https://github.com/maker/a-thing",
+                              demo_url: "https://a-thing.example" }.merge(attrs))
       project.user = user || create_user
       project.screenshot.attach(screenshot_upload)
       hackatime_names.each { |name| project.hackatime_links.build(hackatime_project_name: name) }

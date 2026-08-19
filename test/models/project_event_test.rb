@@ -111,6 +111,7 @@ class ProjectEventTest < ActiveSupport::TestCase
   test "an edit by an admin lands in the trail with what moved" do
     project = create_shipped_project
     admin = create_user(admin: true)
+    was = project.repo_url
 
     Current.actor = admin
     project.update!(repo_url: "https://github.com/hackclub/voyage")
@@ -119,7 +120,7 @@ class ProjectEventTest < ActiveSupport::TestCase
     assert event.edited?
     assert event.internal?
     assert_equal admin, event.actor
-    assert_equal({ "from" => nil, "to" => "https://github.com/hackclub/voyage" }, event.details["repo_url"])
+    assert_equal({ "from" => was, "to" => "https://github.com/hackclub/voyage" }, event.details["repo_url"])
   ensure
     Current.actor = nil
   end

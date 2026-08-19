@@ -32,8 +32,12 @@ module Fraud
       end
     end
 
+    # Shipping requires both links, so a submission missing one is a submission
+    # from before that rule. `update_columns` is the only way such a record
+    # exists, which is exactly what it is doing here.
     test "sends the demo link as the code link when there is no repository" do
-      project = create_shipped_project(repo_url: nil, demo_url: "https://example.com/demo")
+      project = create_shipped_project(demo_url: "https://example.com/demo")
+      project.update_columns(repo_url: nil)
       stub_fraud_create
 
       with_fraud { Submitter.call(project) }
@@ -44,7 +48,8 @@ module Fraud
     end
 
     test "sends nothing when there is no link at all" do
-      project = create_shipped_project(repo_url: nil, demo_url: nil)
+      project = create_shipped_project
+      project.update_columns(repo_url: nil, demo_url: nil)
 
       with_fraud { Submitter.call(project) }
 

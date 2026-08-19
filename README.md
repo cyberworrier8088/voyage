@@ -289,6 +289,15 @@ A submission moves `draft → submitted → (rejected → submitted)* → approv
 every one after a rejection, so a rejection is not a terminal state: it is the
 work back in its owner's hands with the reason attached.
 
+A repository URL and a demo URL are both required to ship, validated in the
+`:ship` context so a draft can still be saved without them. Joe refuses a
+submission with no code link and a reviewer with no demo has nothing to open, so
+a ship missing either is a submission that cannot get through its own review.
+The rule is on the transition and not on every save, which leaves submissions
+from before it editable and payable rather than frozen by a validation they
+cannot satisfy. `Project#missing_to_ship` is what the page says instead of
+drawing the ship button.
+
 Everything that happens to a submission is a row in `project_events`, and the
 trail is the feature rather than a log:
 

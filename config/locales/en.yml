@@ -29,3 +29,11 @@
 
 en:
   hello: "Hello world"
+
+  # The two link fields are labelled this way on the form, so an error about one
+  # of them says the same words back. Without this they read as "Repo url".
+  activerecord:
+    attributes:
+      project:
+        repo_url: "Repository URL"
+        demo_url: "Demo URL"

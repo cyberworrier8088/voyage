@@ -60,14 +60,31 @@ module Ui
     ].freeze
 
     # The middle leg, on the project's own page, ending on the way back home.
+    SHIP_STEP = { target: ".project-ship", title: "Ship it when it's built", place: "bottom",
+                  body: "Not yet! Press this once you've built it and a reviewer will take a look." }.freeze
+
+    # The same beat of the walk when the ship button is not there to point at.
+    # A first project is written from its title and description, so this is the
+    # usual case rather than the exception.
+    LINKS_STEP = { target: ".project-links-wanted", title: "Two links to add", place: "bottom",
+                   body: "A reviewer needs somewhere to look. Add a repository and a demo, " \
+                         "and the ship button appears up there." }.freeze
+
     SHOW_STEPS = [
       { target: ".project-status", title: "Your project's page", place: "bottom",
         body: "Come back here any time to edit it. Nobody else can see it yet!" },
-      { target: ".project-ship", title: "Ship it when it's built", place: "bottom",
-        body: "Not yet! Press this once you've built it and a reviewer will take a look." },
+      SHIP_STEP,
       { target: ".sidebar__home", title: "One more thing", place: "right", hold: true,
         body: "Click here to go home." }
     ].freeze
+
+    # A step whose target is not on the page is a step the walk drops, so the
+    # second one is chosen by what the page is actually offering.
+    def self.show_steps(project)
+      return SHOW_STEPS if project.ready_to_ship?
+
+      SHOW_STEPS.map { |step| step == SHIP_STEP ? LINKS_STEP : step }
+    end
 
     def self.home_steps(user)
       return HOME_STEPS if user.projects.exists?

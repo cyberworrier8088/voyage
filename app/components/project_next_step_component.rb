@@ -31,9 +31,22 @@ class ProjectNextStepComponent < Ui::BaseComponent
     return nil if @locked
 
     case project.status
+    when "draft" then add_links if project.missing_to_ship.any?
     when "rejected" then rework
     when "submitted", "approved" then another
     end
+  end
+
+  # A draft that can ship needs nothing said here: the ship button at the top of
+  # the page is the act. Without both links there is no button, so this is.
+  def add_links
+    {
+      title: "What to do next",
+      body: "Add #{project.missing_to_ship.to_sentence} so a reviewer has something to open.",
+      label: "Edit this submission",
+      href: helpers.edit_project_path(project),
+      variant: :primary
+    }
   end
 
   def rework

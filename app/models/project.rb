@@ -66,9 +66,19 @@ class Project < ApplicationRecord
             format: { with: %r{\Ahttps?://[^\s]+\z}i,
                       message: "must be a single http:// or https:// URL" }
   # Required everywhere except onboarding, where there is nothing to photograph
-  # yet. `ship!` saves in the default context, so a reviewer still never sees a
-  # submission without an image.
+  # yet. `ship!` saves in the `:ship` context, which runs this too, so a reviewer
+  # still never sees a submission without an image.
   validates :screenshot, presence: true, unless: :the_work_only?
+  # Both links, and only at the moment of handing it in: a draft is somewhere to
+  # keep the work before it has either. At the point of shipping they are not
+  # optional. Joe refuses a submission with no code link, and a reviewer with no
+  # demo has nothing to open, so a ship without both is a submission that cannot
+  # get through its own review.
+  #
+  # On the transition rather than on every save, so a submission from before this
+  # rule can still be edited, reviewed and paid rather than being frozen by a
+  # validation it cannot satisfy.
+  validates :repo_url, :demo_url, presence: { message: "is needed to ship" }, on: :ship
 
   validate :screenshot_must_be_an_image
   validate :submissions_must_be_unlocked
@@ -87,6 +97,15 @@ class Project < ApplicationRecord
 
   def shippable? = (draft? || rejected?) && !deleted?
 
+  # What `ship!` would refuse, in the words the page uses to ask for it. Empty
+  # when there is nothing missing, so it doubles as the question the ship button
+  # asks before it draws itself.
+  def missing_to_ship
+    [ ("a repository URL" if repo_url.blank?), ("a demo URL" if demo_url.blank?) ].compact
+  end
+
+  def ready_to_ship? = shippable? && missing_to_ship.empty?
+
   def shipped_before? = events.where(kind: [ :shipped, :reshipped ]).exists?
 
   def ship!(actor:)
@@ -97,7 +116,8 @@ class Project < ApplicationRecord
     Notices.standing_change(user, alone: true) do
       transaction do
         kind = shipped_before? ? :reshipped : :shipped
-        update!(status: :submitted, shipped_at: Time.current)
+        assign_attributes(status: :submitted, shipped_at: Time.current)
+        save!(context: :ship)
         events.create!(actor: actor, kind: kind, visibility: :shared)
         # Paid to the owner and not `actor`: an admin shipping on somebody's
         # behalf is still their submission. A reship pays its own kind, so
