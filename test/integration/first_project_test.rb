@@ -84,7 +84,7 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     get new_project_path
 
     assert_select "#project_screenshot", count: 0
-    assert_select ".proof-of-work", text: /Optional/
+    assert_select ".time-tracked", text: /Optional/
   end
 
   test "every later form has the screenshot back" do
@@ -93,7 +93,7 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     get new_project_path
 
     assert_select "#project_screenshot"
-    assert_select ".proof-of-work", text: /Optional/, count: 0
+    assert_select ".time-tracked", text: /Optional/, count: 0
   end
 
   # Saving a first project is not shipping it. Somebody who has just been

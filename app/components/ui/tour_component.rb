@@ -46,7 +46,7 @@ module Ui
         require: [ "#project_title", "#project_description" ],
         hint: "Create your first project.",
         body: "A name and a short description is enough to start - it doesn't need to be final!" },
-      { target: ".proof-of-work", title: "What is Hackatime?", place: "left",
+      { target: ".time-tracked", title: "What is Hackatime?", place: "left",
         body: "Hackatime is an editor plugin that tracks how long you spend coding. Your hours " \
               "show up here on their own." },
       { target: ".hackatime-connect", title: "Connect Hackatime", place: "left", hold: true,
