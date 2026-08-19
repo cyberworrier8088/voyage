@@ -12,7 +12,7 @@
       scope: :devlog, class: "devlog-answer mt-2 flex flex-wrap items-center gap-2" do |f| %>
   <label class="sr-only" for="devlog_review_note_<%= devlog.id %>">Note on this devlog</label>
   <%= f.text_field :review_note, id: "devlog_review_note_#{devlog.id}", maxlength: 500,
-        placeholder: "Optional. Required to send it back.",
+        placeholder: "Optional. Needed to reject.",
         class: "#{Ui::FieldComponent::INPUT_CLASSES} min-w-0 flex-1 py-1 text-xs" %>
 
   <%= render Ui::ButtonComponent.new(:secondary, size: :icon, type: :submit, label: "✔",

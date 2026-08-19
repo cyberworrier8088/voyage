@@ -159,6 +159,45 @@ class MobileTest < ApplicationSystemTestCase
     screenshot "m07-review-queue"
   end
 
+  # The two pages a reviewer and a visitor spend the longest on, and the two the
+  # phone sweep did not cover: one submission being read devlog by devlog, and
+  # somebody's own page.
+  test "a submission under review and a profile hold their width" do
+    @maker.update!(character_name: "Cornifer", tagline: "Mapping the parts nobody walks twice.",
+                   bio: "I draw maps of places that keep moving.")
+    @project.ship!(actor: @maker)
+    create_devlog(@project)
+    ProfileComment.create!(user: @maker, author: @admin, body: "The weather shader is very good.")
+    sign_in_as(@admin)
+    pick_up_the_phone
+
+    on_phone(review_project_path(@project)) do
+      assert_selector "h1", text: "Wayward Compass"
+      assert_holds_its_width "a submission under review"
+      assert_clear_of_the_sidebar "the review page"
+      # The answer to a devlog is two keys on the row it answers, and a key you
+      # cannot hit is not an answer. Scrolled to first: they are a long way
+      # down a page of devlogs, which is where they belong.
+      assert_reachable_once_scrolled_to ".devlog-answer button[value=approve]", "the devlog tick"
+      assert_reachable_once_scrolled_to ".devlog-answer button[value=reject]", "the devlog cross"
+    end
+    screenshot "m11-review-submission"
+
+    on_phone(profile_path(@maker.username)) do
+      assert_selector "h1", text: "Cornifer"
+      assert_holds_its_width "a profile"
+      assert_clear_of_the_sidebar "a profile"
+      assert_selector "#notes"
+    end
+    screenshot "m12-profile"
+
+    # The corner pill: only the name is a link now, so the name is the target,
+    # and it has to be a target a thumb can find.
+    on_phone(overview_path) do
+      assert_control find(".account__who"), "the account pill link"
+    end
+  end
+
   test "the stage plays on a phone" do
     newcomer = create_newcomer(name: nil, email: "newcomer@example.com")
     sign_in_as(newcomer)
@@ -393,6 +432,35 @@ class MobileTest < ApplicationSystemTestCase
 
   def assert_reachable_field(label)
     assert_control find_field(label), "the #{label} field"
+  end
+
+  # The sidebar is fixed to the left edge on every page, so the column has to
+  # start after it rather than under it. The rule that reserves the lane is a
+  # plain CSS one competing with a Tailwind utility on the same element, which
+  # is a fight it has already lost once: this is the assertion that says it is
+  # still winning.
+  def assert_clear_of_the_sidebar(what)
+    gap = page.evaluate_script(<<~JS)
+      (function () {
+        const column = document.querySelector(".page-column")
+        const keys = document.querySelector(".sidebar__stack")
+        if (!column || !keys) return null
+        const text = column.firstElementChild || column
+        return text.getBoundingClientRect().left - keys.getBoundingClientRect().right
+      })()
+    JS
+
+    refute_nil gap, "#{what} has no column or no sidebar to measure"
+    assert_operator gap, :>=, 0,
+                    "#{what} starts #{gap.abs.round}px underneath the sidebar keys"
+  end
+
+  # For a control far enough down the page that the reader scrolls to it before
+  # it is a question of hitting it at all.
+  def assert_reachable_once_scrolled_to(selector, what)
+    control = find(selector)
+    page.scroll_to(control, align: :center)
+    assert_control control, what
   end
 
   def assert_control(control, what)

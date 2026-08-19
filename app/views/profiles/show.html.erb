@@ -13,7 +13,7 @@
 <%# The tagline is the description when there is one: it is the sentence the
     person chose, and the rank is already in the card below. %>
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: "#{@user.guild} · #{@user.character_class}",
+      eyebrow: [ @user.guild, @user.character_class ].compact_blank.join(" · "),
       title: @user.character_name,
       description: @user.tagline.presence || "#{@user.rank} of #{Keep::NAME}.") do |header| %>
   <% header.with_action do %>

@@ -832,12 +832,6 @@
     pointer-events: none;
   }
 
-  @media (width < 74rem) {
-    body:has(.sidebar) .page-column {
-      padding-left: var(--sidebar-lane);
-    }
-  }
-
   .sidebar__stack {
     pointer-events: auto;
     display: flex;
@@ -1007,6 +1001,11 @@
   .account__who {
     display: flex;
     align-items: center;
+    /* The full height of the pill rather than the height of the name inside
+       it. A link 24px tall inside a 40px bar is a link people miss on a phone;
+       the `tap-target` class in the markup takes the clickable area to 44px,
+       which is the minimum every other control here holds. */
+    align-self: stretch;
     gap: 0.5rem;
     min-width: 0;
   }
@@ -1158,6 +1157,20 @@
     font-variant-numeric: tabular-nums;
     cursor: help;
     color: var(--color-brass-400);
+  }
+
+  /* The sentence behind a tally. Held above the pill it belongs to rather than
+     in the middle of the screen, which is where a popover lands by default. */
+  .account__note {
+    position: fixed;
+    inset: auto 1rem 4rem auto;
+    width: min(20rem, calc(100vw - 2rem));
+    margin: 0;
+    color: var(--color-parchment-300);
+  }
+
+  .account__note::backdrop {
+    background: transparent;
   }
 
   .account__streak {
@@ -2120,5 +2133,21 @@
   .card__art {
     transition: none;
     transform: none;
+  }
+}
+
+/* The lane the fixed sidebar stands in. Wide screens have margin enough for it
+   and the column never reaches that far; under 74rem the column would run
+   straight under the keys, so it gives way by exactly the width of the lane.
+
+   In `utilities` rather than `components` on purpose: `page_column_classes`
+   puts `px-4 sm:px-8` on the same element, and a utility beats a component
+   rule whatever its specificity. Inside one layer specificity decides again,
+   and `body:has(.sidebar) .page-column` outranks `.px-4`. */
+@layer utilities {
+  @media (width < 74rem) {
+    body:has(.sidebar) .page-column {
+      padding-left: var(--sidebar-lane);
+    }
   }
 }

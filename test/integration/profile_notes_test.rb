@@ -115,4 +115,15 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert ProfileComment.exists?(comment.id)
   end
+
+  # A character with no calling recorded is a normal row, and half a pairing
+  # with a separator hanging off it reads as something failing to load.
+  test "the line above the name carries no separator when there is one word" do
+    @page.update_columns(character_class: nil)
+
+    get profile_path("bramric")
+
+    assert_response :success
+    assert_select "header p", text: /·/, count: 0
+  end
 end

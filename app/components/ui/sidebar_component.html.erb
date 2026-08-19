@@ -134,7 +134,7 @@
           than no click at all. %>
       <div class="account__pill card">
         <% if named? %>
-          <%= link_to account_href, class: "account__who lift",
+          <%= link_to account_href, class: "account__who tap-target lift",
                 aria: { label: account_aria } do %>
             <%= account_face %>
           <% end %>

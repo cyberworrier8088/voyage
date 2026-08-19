@@ -5,6 +5,6 @@
   <% end %>
 <% end %>
 
-<%= render Ui::PanelComponent.new do %>
-  <%= content %>
-<% end %>
+<%# No panel around the content. Every room draws its own, and a card holding
+    only more cards was two borders and two lots of padding around one thing. %>
+<%= content %>

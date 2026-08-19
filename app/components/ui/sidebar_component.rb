@@ -83,18 +83,29 @@ module Ui
       "#{helpers.pluralize(coins, 'coin')} earned. They are yours to spend."
     end
 
-    def streak_tally
-      tag.span(class: "account__streak", title: streak_hint, aria: { label: streak_hint }) do
-        safe_join([ tag.span("☀", class: "account__glyph", aria: { hidden: true }),
-                    number_with_delimiter(streak) ], " ")
-      end
-    end
+    def streak_tally = tally("streak", "☀", streak, streak_hint)
 
-    def coin_tally
-      tag.span(class: "account__coins", title: coins_hint, aria: { label: coins_hint }) do
-        safe_join([ tag.span("◈", class: "account__glyph", aria: { hidden: true }),
-                    number_with_delimiter(coins) ], " ")
-      end
+    def coin_tally = tally("coins", "◈", coins, coins_hint)
+
+    # A number, the sentence explaining it, and a way to read that sentence
+    # without a mouse.
+    #
+    # `title` alone was the whole explanation, and a phone has no hover to show
+    # it with, on an audience who are mostly on phones. The button opens the
+    # same words in a native popover: no controller, no listener, and the
+    # browser handles closing it on Escape or on a press outside.
+    def tally(name, glyph, count, sentence)
+      id = "account-note-#{name}"
+
+      safe_join([
+        tag.button(type: "button", class: "account__#{name} tap-target",
+                   title: sentence, aria: { label: sentence, details: id },
+                   popovertarget: id) do
+          safe_join([ tag.span(glyph, class: "account__glyph", aria: { hidden: true }),
+                      number_with_delimiter(count) ], " ")
+        end,
+        tag.div(sentence, id: id, popover: true, class: "card account__note p-4 text-sm")
+      ])
     end
 
     def coins = @coins ||= current_user.coins
