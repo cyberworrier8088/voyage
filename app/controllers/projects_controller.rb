@@ -15,7 +15,6 @@ class ProjectsController < ApplicationController
 
   def index
     @projects = current_user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: :blob)
-    @available_hackatime_projects = available_hackatime_projects
   end
 
   # The middle leg of the walkthrough is for the project somebody has just

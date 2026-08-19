@@ -14,14 +14,12 @@
 # that is nice to have and the part that would be obscene to lead with when the
 # verdict was "rejected".
 class OutcomeComponent < Ui::BaseComponent
-  # `celebrate:` is the one visit that has news on it. The verdict and the next
-  # act stay on the page for good; the coins, the meter and the reveal are the
-  # part that is worth exactly one arrival, and the controller decides which
-  # render that is.
-  def initialize(project:, celebrate: true, locked: false, **options)
+  # `celebrate:` is the one visit that has news on it. The card is drawn on
+  # that visit and on no other, so the coins, the meter and the reveal are seen
+  # once and the page settles into the status strip and the history afterwards.
+  def initialize(project:, celebrate: true, **options)
     @project = project
     @celebrate = celebrate
-    @locked = locked
     @options = options
   end
 
@@ -29,7 +27,7 @@ class OutcomeComponent < Ui::BaseComponent
 
   private
 
-  attr_reader :project, :celebrate, :locked
+  attr_reader :project, :celebrate
 
   def outcome = @outcome ||= Outcome.for(project)
 

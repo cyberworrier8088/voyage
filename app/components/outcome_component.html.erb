@@ -71,12 +71,6 @@
     <% end %>
   </div>
 
-  <%# The next act, in the same card as the verdict it follows from. Rendered
-      bare, because this card is already the box it would have drawn. %>
-  <div class="mt-5 border-t border-night-400/40 pt-4">
-    <%= render ProjectNextStepComponent.new(project: project, locked: locked, bare: true) %>
-  </div>
-
   <% if celebrate %>
     <div class="outcome__skip mt-4">
       <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "Show it all now",

@@ -3,10 +3,10 @@
 # The one thing to do next, computed from the whole account rather than from a
 # single submission.
 #
-# ProjectNextStepComponent answers the same question on a submission's own page, where
-# the subject is obvious. This is the home page's version: somebody has just
-# arrived on the map with several submissions in several states and no
-# particular one in mind, and the map has to pick.
+# A submission's own page says nothing about what to do next, because the
+# status strip and the history already say where it stands. This is the home
+# page's version: somebody has just arrived on the map with several submissions
+# in several states and no particular one in mind, and the map has to pick.
 #
 # Exactly one act, always, and it is a button. Three suggestions of equal
 # weight is a decision to make rather than a thing to do, and a paragraph with

@@ -22,8 +22,8 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /First Light/, message: "the badge it earned is on the page"
   end
 
-  # The card is two things with two lifetimes. The verdict and the act are the
-  # page; the coins are news, and news is read once.
+  # The card is news and news is read once. Afterwards the page is the
+  # submission, with the status strip and the history carrying the rest.
   test "the coins land on the first visit and not on the ones after it" do
     project = create_shipped_project
     sign_in_as(project.user)
@@ -37,7 +37,6 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
 
     assert_select ".outcome .tally", count: 0, message: "the coins are spent news"
     assert_select ".outcome__skip", count: 0, message: "and there is nothing left to skip"
-    assert_select "a[href=?]", new_project_path, message: "the next act stays"
   end
 
   # The strip at the top of the page already carries the status and what to do
@@ -58,8 +57,8 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
                   message: "the reviewer's own words stay"
   end
 
-  # Nothing left to say means no card: the act keeps the heading that names it.
-  test "a waiting submission falls back to the plain next act" do
+  # Once the news has been read the page is the submission and nothing else.
+  test "a second visit carries no card at all" do
     project = create_shipped_project
     sign_in_as(project.user)
     get project_path(project)
@@ -67,7 +66,6 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     get project_path(project)
 
     assert_select ".outcome", count: 0
-    assert_select "body", text: /What to do next/
   end
 
   # A second piece of news on the same submission is news again.
@@ -167,9 +165,12 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     assert_no_match(/\b(failed|invalid|error|rejected by)\b/i, response.body)
   end
 
-  # --- Never a dead end -----------------------------------------------------
+  # --- Nothing left over ------------------------------------------------------
 
-  test "every state of a submission offers exactly one next act" do
+  # The page used to end on a card telling somebody what to do about this
+  # submission. The status strip says where it stands and the history says what
+  # was said about it, so the card was repeating both.
+  test "no state of a submission draws a next act card" do
     user = create_user
     waiting = create_shipped_project(user: user)
     approved = create_shipped_project(user: user)
@@ -179,21 +180,9 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     [ waiting, approved.reload ].each do |project|
       get project_path(project)
 
-      # The act itself, not the panel heading: under a verdict it is drawn bare
-      # inside the outcome card and has no heading of its own.
-      assert_select "a[href=?]", new_project_path, { count: 1 },
-                    "#{project.status} dead-ends"
+      assert_select "body", text: /What to do next/, count: 0,
+                    message: "#{project.status} still instructs"
     end
-  end
-
-  test "a locked round offers nothing rather than a button that will refuse" do
-    project = create_shipped_project
-    Setting.current.update!(submissions_locked: true)
-    sign_in_as(project.user)
-
-    get project_path(project)
-
-    assert_select "body", text: /What to do next/, count: 0
   end
 
   # --- The wait, made legible -----------------------------------------------

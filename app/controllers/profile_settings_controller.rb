@@ -13,7 +13,13 @@
 # A page of its own rather than a panel on the profile, because the switch
 # hides the page it would be drawn on.
 class ProfileSettingsController < ApplicationController
+  include HackatimeProjects
+
   def show
+    # The Hackatime connection is managed here rather than on the submissions
+    # list, where it was a box above the work that most people had already
+    # dealt with once and never touched again.
+    @available_hackatime_projects = available_hackatime_projects
   end
 
   def update

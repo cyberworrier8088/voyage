@@ -47,14 +47,11 @@
     rather than leaving a rail of empty ground beside it. %>
 <div class="space-y-6">
   <%# The verdict card is the arrival and only the arrival. Afterwards the
-      strip under the title carries the status, the history at the foot of the
-      page carries the reviewer's words, and the act draws its own panel with
-      the heading that names it. %>
+      strip under the title carries the status and the history at the foot of
+      the page carries the reviewer's words, so there is nothing left for a
+      card here to say. %>
   <% if @celebrate %>
-    <%= render OutcomeComponent.new(project: @project, celebrate: @celebrate,
-          locked: submissions_locked?) %>
-  <% else %>
-    <%= render ProjectNextStepComponent.new(project: @project, locked: submissions_locked?) %>
+    <%= render OutcomeComponent.new(project: @project, celebrate: @celebrate) %>
   <% end %>
 
   <%# One panel for the submission itself: the screenshot, what it is, the time
