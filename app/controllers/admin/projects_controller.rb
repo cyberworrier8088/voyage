@@ -2,7 +2,10 @@
 
 module Admin
   class ProjectsController < BaseController
+    include HackatimeProjects
+
     before_action :set_project, only: %i[show edit update destroy restore]
+    before_action :set_available_hackatime_projects, only: %i[edit update]
 
     def index
       # The one area that sees what has been taken down. Everywhere else reads
@@ -29,6 +32,9 @@ module Admin
       @project.bypass_submission_lock = true
 
       if @project.update(project_params)
+        # The links decide what the hours are, so a changed set is worth
+        # nothing until it has been counted.
+        Hackatime::Refresher.call(@project) if @project.user.hackatime_connected?
         redirect_to admin_project_path(@project), notice: "Submission updated."
       else
         render :edit, status: :unprocessable_content
@@ -62,8 +68,18 @@ module Admin
       @project = Project.including_deleted.includes(:user, :hackatime_links).find(params[:id])
     end
 
+    # The owner's Hackatime projects, not the admin's. An admin has no reason
+    # to have logged time against somebody else's submission.
+    def set_available_hackatime_projects
+      @available_hackatime_projects = available_hackatime_projects(@project.user)
+    end
+
     def project_params
-      params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url ])
+      params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url,
+                               { hackatime_project_names: [] } ]).then do |permitted|
+        names = hackatime_names_from(permitted)
+        permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names, project: @project))
+      end
     end
   end
 end

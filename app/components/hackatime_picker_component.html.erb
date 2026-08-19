@@ -5,17 +5,27 @@
 
   <% unless connected? %>
     <div class="surface-sunken flex flex-wrap items-center justify-between gap-3 p-4">
-      <p class="text-sm text-parchment-500">
-        Connect Hackatime to show the hours you spent on this.
-      </p>
-      <%= render Ui::ButtonComponent.new(:arcane, size: :sm, type: :submit,
-            label: "Connect Hackatime", class: "hackatime-connect",
-            form_id: HackatimePickerComponent::CONNECT_FORM_ID,
-            data: { action: "hackatime-watch#start" }) %>
+      <% if connectable? %>
+        <p class="text-sm text-parchment-500">
+          Connect Hackatime to show the hours you spent on this.
+        </p>
+        <%= render Ui::ButtonComponent.new(:arcane, size: :sm, type: :submit,
+              label: "Connect Hackatime", class: "hackatime-connect",
+              form_id: HackatimePickerComponent::CONNECT_FORM_ID,
+              data: { action: "hackatime-watch#start" }) %>
+      <% else %>
+        <p class="text-sm text-parchment-500">
+          This participant has not connected Hackatime, so there is nothing to
+          tick. Any names already linked are below and can still be removed.
+        </p>
+      <% end %>
     </div>
   <% end %>
 
-  <% if connected? %>
+  <%# Not connected and not the owner's own form: the names already linked are
+      still shown, because an admin correcting a submission has to be able to
+      take one off. On the owner's own form an empty list is the honest state. %>
+  <% if connected? || (!connectable? && orphaned.any?) %>
     <p class="mb-2 text-xs text-parchment-500"><%= window_note %></p>
 
     <% if any? || orphaned.any? %>

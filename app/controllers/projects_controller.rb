@@ -129,27 +129,9 @@ class ProjectsController < ApplicationController
   def project_params
     params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url,
                              { hackatime_project_names: [] } ]).then do |permitted|
-      names = Array(permitted.delete(:hackatime_project_names)).map { |n| n.to_s.strip }.reject(&:blank?).uniq
-      permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names))
+      names = hackatime_names_from(permitted)
+      permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names, project: @project))
     end
-  end
-
-  # The form submits a flat list of checked names. Surviving links are kept by
-  # id rather than rebuilt, so their cached seconds are not thrown away.
-  def hackatime_links_attributes_for(names)
-    existing = @project&.persisted? ? @project.hackatime_links.index_by(&:hackatime_project_name) : {}
-
-    kept = names.map do |name|
-      if (link = existing[name])
-        { id: link.id, hackatime_project_name: name }
-      else
-        { hackatime_project_name: name }
-      end
-    end
-
-    removed = existing.except(*names).values.map { |link| { id: link.id, _destroy: "1" } }
-
-    kept + removed
   end
 
   # An approved submission is the record of what was approved: editing it

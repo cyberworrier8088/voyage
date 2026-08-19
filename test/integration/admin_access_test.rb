@@ -221,4 +221,27 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert other.reload.role_admin?
     assert_not other.super_admin?
   end
+
+  test "an admin can change which Hackatime projects a submission counts" do
+    project = create_shipped_project
+    project.hackatime_links.create!(hackatime_project_name: "old-name", counted_seconds: 3_600)
+    sign_in_as create_user(admin: true)
+
+    patch admin_project_path(project), params: {
+      project: { hackatime_project_names: [ "new-name" ] }
+    }
+
+    assert_redirected_to admin_project_path(project)
+    assert_equal [ "new-name" ], project.hackatime_links.reload.map(&:hackatime_project_name)
+  end
+
+  test "the admin edit page shows the links already on a submission" do
+    project = create_shipped_project
+    project.hackatime_links.create!(hackatime_project_name: "wayward-compass", counted_seconds: 60)
+    sign_in_as create_user(admin: true)
+
+    get edit_admin_project_path(project)
+    assert_response :success
+    assert_select "input[value=?]", "wayward-compass"
+  end
 end
