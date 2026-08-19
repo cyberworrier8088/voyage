@@ -1,4 +1,4 @@
-<%# locals: (project:) %>
+<%# locals: (project:, from: nil, to: nil) %>
 <%# The four places somebody checking a submission actually goes. Buttons and
     not a definition list: these are things to open, and every one of them
     lands on another site. %>
@@ -15,7 +15,7 @@
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: joe,
           label: "On Joe ↗", target: "_blank", rel: "noopener") %>
   <% end %>
-  <% if (telescreen = telescreen_url(project)) %>
+  <% if (telescreen = telescreen_url(project, from: from, to: to)) %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: telescreen,
           label: "Telescreen ↗", target: "_blank", rel: "noopener") %>
   <% end %>

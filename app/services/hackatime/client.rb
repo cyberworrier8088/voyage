@@ -53,24 +53,33 @@ module Hackatime
       get("/api/v1/authenticated/hours", params).with_indifferent_access[:total_seconds].to_i
     end
 
-    # Seconds split by activity category for one account, optionally narrowed
-    # to named projects. `ai_coding` is the one this app cares about: time
+    # Seconds one account spent in the named activity categories, narrowed to
+    # named projects. `ai_coding` is the one this app cares about: time
     # Hackatime attributes to an AI assistant rather than to typing.
     #
-    # A hash of category name => seconds, or nil when the answer carried no
-    # split at all. Nil and an empty hash are different answers: no categories
-    # key means Hackatime did not say, and an empty one means it said none.
+    # Asked for with `filter_by_category` and `total_seconds`, which is the
+    # only combination that answers with a number. The stats payload has no
+    # `categories` list on this deployment, and its per-project totals do not
+    # add up to a multi-project total, so the count is taken one project and
+    # one filter at a time rather than summed here.
     #
-    # `total_seconds` is deliberately not sent. With it the endpoint answers
-    # `{"total_seconds": n}` and nothing else, which read as a split of zero.
-    def category_seconds(account, projects: [], start_date: nil)
+    # Categories are joined with commas and answered as a union, so both
+    # spellings of the AI category cost one request rather than two.
+    #
+    # An Integer, or nil when the answer carried no total at all.
+    def category_seconds(account, categories:, projects: [], start_date: nil)
       raise Error, "no Hackatime account id" if account.blank?
+      raise Error, "no categories to filter by" if Array(categories).empty?
 
-      params = { features: "categories" }
+      params = { total_seconds: true, filter_by_category: Array(categories).join(",") }
       params[:filter_by_project] = Array(projects).join(",") if projects.present?
       params[:start_date] = start_date.to_date.iso8601 if start_date.present?
 
-      extract_categories(get("/api/v1/users/#{ERB::Util.url_encode(account.to_s)}/stats", params))
+      body = get("/api/v1/users/#{ERB::Util.url_encode(account.to_s)}/stats", params)
+      body = body.with_indifferent_access if body.is_a?(Hash)
+      total = body.is_a?(Hash) ? (body[:total_seconds] || body.dig(:data, :total_seconds)) : nil
+
+      total&.to_i
     end
 
     # If the per-project seconds materially exceed the account-wide windowed
@@ -90,25 +99,6 @@ module Hackatime
     end
 
     private
-
-    # The stats endpoint wraps its answer in `data` and names the list
-    # `categories`, and has shipped both `total_seconds` and `seconds` on the
-    # rows. An answer with no categories key at all is nil rather than empty:
-    # the deployment either does not report the split or does not report it for
-    # this account, and calling that zero AI time is a claim nobody made.
-    def extract_categories(body)
-      body = body.with_indifferent_access if body.is_a?(Hash)
-      rows = body.is_a?(Hash) ? (body.dig(:data, :categories) || body[:categories]) : nil
-      return nil if rows.nil?
-
-      Array(rows).each_with_object({}) do |row, out|
-        row = row.with_indifferent_access
-        name = row[:name].presence || row[:key].presence
-        next if name.blank?
-
-        out[name.to_s] = (row[:total_seconds] || row[:seconds]).to_i
-      end
-    end
 
     # The API has used both a bare array and a { projects: [...] } envelope.
     def extract_projects(body)

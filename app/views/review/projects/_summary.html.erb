@@ -34,7 +34,8 @@
     <% next if ship == current %>
     <div class="space-y-4 p-4 text-sm" role="tabpanel" data-ship="<%= ship.number %>"
          data-tabs-target="panel" hidden>
-      <%= render "projects/quick_links", project: project %>
+      <%= render "projects/quick_links", project: project,
+            from: ship.window_start, to: ship.window_end %>
 
       <div class="space-y-2">
         <p class="caps-label text-parchment-500">Ship <%= ship.number %></p>
@@ -113,11 +114,17 @@
         </summary>
       </details>
 
-      <%= render "projects/quick_links", project: project %>
+      <%= render "projects/quick_links", project: project,
+            from: current&.window_start, to: current&.window_end %>
     </div>
 
     <div class="space-y-2">
-      <p class="caps-label text-parchment-500">This ship</p>
+      <p class="flex flex-wrap items-baseline gap-x-2">
+        <span class="caps-label text-parchment-500">This ship</span>
+        <span class="text-xs text-parchment-500">
+          shipped <%= short_date(project.shipped_at) || "never" %>
+        </span>
+      </p>
 
       <p class="flex flex-wrap items-center gap-2">
         <%= status_badge(project) %>
@@ -125,15 +132,14 @@
         <% if project.integrity_trust_score %>
           <span class="text-xs text-parchment-500">trust <%= project.integrity_trust_score %>/10</span>
         <% end %>
-        <span class="text-xs text-parchment-500">
-          shipped <%= short_date(project.shipped_at) || "never" %>
-        </span>
       </p>
 
       <p class="flex flex-wrap items-baseline gap-x-2">
         <% if project.hackatime_links.any? %>
           <span class="tally font-display text-2xl text-brass-400"><%= review.window_hours %>h</span>
-          <span class="text-xs text-parchment-500">tracked since the last verdict</span>
+          <span class="text-xs text-parchment-500">
+            (this ship; <%= review.tracked_hours %>h total)
+          </span>
         <% else %>
           <span class="text-xs text-parchment-500">No Hackatime linked, so nothing backs the hours.</span>
         <% end %>

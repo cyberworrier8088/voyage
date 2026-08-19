@@ -21,12 +21,9 @@ class HackatimeLink < ApplicationRecord
   }
 
   # Hackatime has named the category `ai_coding` and, on older builds, `ai`.
-  # Both are read, and only one of them is ever present, so summing is safe.
+  # Both are asked for at once, and the endpoint answers a union, so a link
+  # counts the same seconds whichever name its deployment uses.
   AI_CATEGORIES = %w[ai_coding ai].freeze
-
-  def self.ai_seconds_from(categories)
-    categories.to_h.values_at(*AI_CATEGORIES).compact.sum
-  end
 
   def counted_hours = (counted_seconds / 3600.0).round(1)
 

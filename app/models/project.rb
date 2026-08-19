@@ -116,7 +116,12 @@ class Project < ApplicationRecord
   # the record: a ship is a `shipped` or `reshipped` entry, and it ends at the
   # first verdict after it. The hours ride on the verdict entry, which carries
   # the id of the `HourReview` the approval saved.
-  Ship = Data.define(:number, :shipped_at, :verdict, :decided_at, :reviewer, :message, :review) do
+  # `window_start` and `window_end` are the stretch of time the ship's hours
+  # come out of: from the verdict on the ship before it to the moment this one
+  # was handed in. They address the heartbeats a reviewer is looking at, which
+  # is what the Telescreen link is filtered by.
+  Ship = Data.define(:number, :shipped_at, :verdict, :decided_at, :reviewer, :message, :review,
+                     :window_start, :window_end) do
     def decided? = verdict.present?
     def approved? = verdict.to_s == "approved"
   end
@@ -128,8 +133,13 @@ class Project < ApplicationRecord
     events.reorder(:created_at, :id).each do |event|
       case event.kind.to_sym
       when :shipped, :reshipped
+        # The window opens where the previous one closed, and on the first ship
+        # at the date the participant's time started counting.
+        opened = ships.last&.dig(:decided_at) || ships.last&.dig(:shipped_at) ||
+                 user&.counting_start_on || created_at
         ships << { number: ships.size + 1, shipped_at: event.created_at, verdict: nil,
-                   decided_at: nil, reviewer: nil, message: nil, review: nil }
+                   decided_at: nil, reviewer: nil, message: nil, review: nil,
+                   window_start: opened, window_end: event.created_at }
       when :approved, :rejected
         current = ships.last
         next if current.nil? || current[:verdict].present?

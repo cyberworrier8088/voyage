@@ -30,7 +30,7 @@ module ActiveSupport
       # WebMock, so a test that needs specific data just registers its own.
       stub_hackatime_projects([])
       stub_hackatime_hours(0)
-      stub_hackatime_categories({})
+      stub_hackatime_ai_seconds(0)
     end
 
     teardown do
@@ -158,16 +158,15 @@ module ActiveSupport
                    headers: { "Content-Type" => "application/json" })
     end
 
-    # The activity split behind the AI-coding hours. Takes category name =>
-    # seconds, and answers for every account and project unless a later stub
-    # narrows it.
-    def stub_hackatime_categories(categories, account: nil)
+    # The AI-coding seconds behind a project's hours: the stats endpoint
+    # filtered to the AI categories, which answers a total and nothing else.
+    # Answers for every account and project unless a later stub narrows it.
+    def stub_hackatime_ai_seconds(seconds, account: nil)
       path = %r{/api/v1/users/#{account || '[^/]+'}/stats}
-      rows = categories.map { |name, seconds| { name: name.to_s, total_seconds: seconds } }
 
       stub_request(:get, %r{\A#{Regexp.escape(Rails.application.config.hackatime.base_url)}#{path}})
         .with(query: hash_including({}))
-        .to_return(status: 200, body: { data: { categories: rows } }.to_json,
+        .to_return(status: 200, body: { total_seconds: seconds }.to_json,
                    headers: { "Content-Type" => "application/json" })
     end
 
