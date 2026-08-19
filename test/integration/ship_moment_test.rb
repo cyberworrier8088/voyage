@@ -22,6 +22,39 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /First Light/, message: "the badge it earned is on the page"
   end
 
+  # The card is two things with two lifetimes. The verdict and the act are the
+  # page; the coins are news, and news is read once.
+  test "the coins land on the first visit and not on the ones after it" do
+    project = create_shipped_project
+    sign_in_as(project.user)
+
+    get project_path(project)
+
+    assert_select ".outcome .tally", message: "the coins are on the arrival"
+    assert_select ".outcome__skip"
+
+    get project_path(project)
+
+    assert_select ".outcome", message: "the verdict stays"
+    assert_select "body", text: /Shipped\./
+    assert_select ".outcome .tally", count: 0, message: "the coins do not"
+    assert_select ".outcome__skip", count: 0, message: "and there is nothing left to skip"
+    assert_select "a[href=?]", new_project_path, message: "the next act stays with it"
+  end
+
+  # A second piece of news on the same submission is news again.
+  test "a later act celebrates on its own arrival" do
+    project = create_shipped_project
+    sign_in_as(project.user)
+    get project_path(project)
+    get project_path(project)
+
+    project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
+    get project_path(project)
+
+    assert_select ".outcome .tally", message: "the approval is its own arrival"
+  end
+
   test "the outcome is in a live region as one sentence" do
     project = create_shipped_project
     sign_in_as(project.user)
@@ -118,8 +151,10 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     [ waiting, approved.reload ].each do |project|
       get project_path(project)
 
-      assert_select "body", text: /What to do next/, message: "#{project.status} dead-ends"
-      assert_select "a[href=?]", new_project_path
+      # The act itself, not the panel heading: under a verdict it is drawn bare
+      # inside the outcome card and has no heading of its own.
+      assert_select "a[href=?]", new_project_path, { count: 1 },
+                    "#{project.status} dead-ends"
     end
   end
 

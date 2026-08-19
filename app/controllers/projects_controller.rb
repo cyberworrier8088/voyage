@@ -21,6 +21,16 @@ class ProjectsController < ApplicationController
   # The middle leg of the walkthrough is for the project somebody has just
   # made, so the count is one rather than none: by now it is saved.
   def show
+    # The news, and whether this is the render that breaks it. `Outcome#key`
+    # names the act rather than the status, so a reship after an approval is a
+    # second piece of news and not the same one again. Recorded here, on the
+    # way out, because the celebration is worth one visit: a maker who opens
+    # the page a week later wants the verdict and the next act, not the coins
+    # counting up a fourth time.
+    @outcome = Outcome.for(@project)
+    @celebrate = @outcome.present? && @project.outcome_seen_key != @outcome.key
+    @project.update_column(:outcome_seen_key, @outcome.key) if @celebrate
+
     @tour = current_user.tour_seen_at.nil? && current_user.projects.count == 1
     # Settings asking for the devlog walk again, on whichever submission the
     # link was built for.

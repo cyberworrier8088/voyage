@@ -1,7 +1,14 @@
-<%= render Ui::PanelComponent.new(title: act[:title], **@options) do |panel| %>
+<% if bare %>
   <p class="text-sm text-parchment-300"><%= act[:body] %></p>
+  <div class="mt-4">
+    <%= render Ui::ButtonComponent.new(act[:variant], size: :sm, href: act[:href], label: act[:label]) %>
+  </div>
+<% else %>
+  <%= render Ui::PanelComponent.new(title: act[:title], **@options) do |panel| %>
+    <p class="text-sm text-parchment-300"><%= act[:body] %></p>
 
-  <% panel.with_footer do %>
-    <%= render Ui::ButtonComponent.new(act[:variant], href: act[:href], label: act[:label]) %>
+    <% panel.with_footer do %>
+      <%= render Ui::ButtonComponent.new(act[:variant], href: act[:href], label: act[:label]) %>
+    <% end %>
   <% end %>
 <% end %>

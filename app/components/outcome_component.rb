@@ -14,8 +14,14 @@
 # that is nice to have and the part that would be obscene to lead with when the
 # verdict was "rejected".
 class OutcomeComponent < Ui::BaseComponent
-  def initialize(project:, **options)
+  # `celebrate:` is the one visit that has news on it. The verdict and the next
+  # act stay on the page for good; the coins, the meter and the reveal are the
+  # part that is worth exactly one arrival, and the controller decides which
+  # render that is.
+  def initialize(project:, celebrate: true, locked: false, **options)
     @project = project
+    @celebrate = celebrate
+    @locked = locked
     @options = options
   end
 
@@ -23,7 +29,7 @@ class OutcomeComponent < Ui::BaseComponent
 
   private
 
-  attr_reader :project
+  attr_reader :project, :celebrate, :locked
 
   def outcome = @outcome ||= Outcome.for(project)
 
@@ -36,7 +42,7 @@ class OutcomeComponent < Ui::BaseComponent
     merge_attrs("outcome card card-corners p-5 sm:p-6", @options.merge(
       data: {
         controller: "outcome",
-        outcome_tier_value: tier,
+        outcome_tier_value: celebrate ? tier : 0,
         outcome_once_value: key
       }
     ))
@@ -48,7 +54,7 @@ class OutcomeComponent < Ui::BaseComponent
   # is carried by one badge and one glyph, with the earned coins in verdant
   # right beside it.
   def crest_classes
-    base = "flex h-10 w-10 shrink-0 items-center justify-center chip text-lg"
+    base = "flex h-8 w-8 shrink-0 items-center justify-center chip text-base"
 
     case tone
     when :verdant then "#{base} bg-verdant-700/30 text-verdant-300 border-verdant-500/45"

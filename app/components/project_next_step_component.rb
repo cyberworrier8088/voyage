@@ -12,9 +12,13 @@
 # does, and three equally-weighted suggestions is a decision to make rather
 # than a thing to do.
 class ProjectNextStepComponent < Ui::BaseComponent
-  def initialize(project:, locked: false, **options)
+  # `bare:` drops the panel around it, for the one caller that already has a
+  # card of its own: a verdict and its next act are one piece of news, and two
+  # boxes stacked is what made the page read as two.
+  def initialize(project:, locked: false, bare: false, **options)
     @project = project
     @locked = locked
+    @bare = bare
     @options = options
   end
 
@@ -22,7 +26,7 @@ class ProjectNextStepComponent < Ui::BaseComponent
 
   private
 
-  attr_reader :project
+  attr_reader :project, :bare
 
   # A locked round is the one case with genuinely nothing to offer: starting
   # another submission is not available and shipping this one is not either.
