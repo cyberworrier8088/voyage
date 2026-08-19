@@ -16,8 +16,12 @@ module Review
 
     def show
       @decision = ReviewDecision.new(project: @project, reviewer: current_user)
-      # The whole trail, internal entries included. This is the reviewers' room.
+      # The whole history, internal entries included. This is the reviewers' room.
       @events = @project.events.includes(:actor)
+      # Which form the dropdown at the bottom opens on. A comment is the one
+      # thing a reviewer can always leave, so it is the one that costs nothing
+      # to land on.
+      @active_kind = "comment"
     end
 
     private

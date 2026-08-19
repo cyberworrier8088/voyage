@@ -14,6 +14,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
       [ :get, review_projects_path ],
       [ :get, review_project_path(project) ],
       [ :post, review_project_comments_path(project), { project_event: { body: "Let me in" } } ],
+      [ :post, review_project_flags_path(project), { project_event: { body: "Let me in" } } ],
       [ :post, review_project_decision_path(project),
         { review_decision: { verdict: "approve", message: "Mine now", justification: "Because" } } ]
     ]
@@ -144,6 +145,64 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_match "github.com/hackclub/voyage", response.body
   end
 
+  test "only the five most recent updates are on screen, the rest behind a fold" do
+    project = create_shipped_project
+    reviewer = create_reviewer
+    6.times { |n| project.comment!(actor: reviewer, body: "Note #{n}", internal: true) }
+
+    sign_in_as reviewer
+    get review_project_path(project)
+
+    # Seven entries: the ship and six comments, so two are folded away.
+    assert_select "summary", text: /Show previous \(2\)/
+    assert_select "details ol > li", count: 2
+  end
+
+  test "a short history has no fold at all" do
+    project = create_shipped_project
+    sign_in_as create_reviewer
+
+    get review_project_path(project)
+    assert_select "summary", text: /Show previous/, count: 0
+  end
+
+  # --- Flagging -----------------------------------------------------------
+
+  test "a reviewer can flag a submission for an admin without deciding it" do
+    project = create_shipped_project
+    sign_in_as create_reviewer
+
+    post review_project_flags_path(project), params: {
+      project_event: { body: "The commit history looks generated." }
+    }
+
+    assert_redirected_to review_project_path(project)
+    event = project.events.reload.last
+    assert event.flagged?
+    assert event.internal?
+    # Flagging is not a verdict: it stays in the queue.
+    assert project.reload.submitted?
+  end
+
+  test "a flag needs a reason" do
+    project = create_shipped_project
+    sign_in_as create_reviewer
+
+    post review_project_flags_path(project), params: { project_event: { body: "" } }
+
+    assert_equal 1, project.events.reload.count
+  end
+
+  test "a flag never reaches the participant" do
+    project = create_shipped_project
+    project.events.create!(actor: create_reviewer, kind: :flagged, visibility: :internal,
+                           body: "Second pair of eyes please.")
+
+    sign_in_as project.user
+    get project_path(project)
+    assert_no_match "Second pair of eyes please.", response.body
+  end
+
   # --- Deciding -----------------------------------------------------------
 
   test "a reviewer can leave an internal note" do
@@ -167,6 +226,20 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     }
 
     assert project.events.reload.last.shared?
+  end
+
+  test "the dropdown offers a verdict only while there is one to give" do
+    project = create_shipped_project
+    reviewer = create_reviewer
+    sign_in_as reviewer
+
+    get review_project_path(project)
+    assert_select "select#review_kind option", text: "Approval"
+
+    project.reject!(reviewer: reviewer, reason: "No.")
+    get review_project_path(project)
+    assert_select "select#review_kind option", text: "Approval", count: 0
+    assert_select "select#review_kind option", text: "Flag for admin"
   end
 
   test "sending a submission back requires a reason" do

@@ -12,8 +12,8 @@
   <% end %>
 <% end %>
 
-<div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-  <div class="space-y-6">
+<div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+  <div class="space-y-4">
     <div class="flex flex-wrap items-center gap-2">
       <%= status_badge(@project) %>
       <span class="text-xs text-parchment-500">
@@ -25,44 +25,40 @@
       </span>
     </div>
 
-    <%= render "projects/screenshot", project: @project %>
-    <%= render "projects/description", project: @project %>
+    <%= render "review/projects/summary", project: @project %>
 
-    <%= render Ui::PanelComponent.new(title: "Paper trail",
-          subtitle: "Everything that has happened to this submission, oldest first.") do |panel| %>
-      <%= render Ui::TimelineComponent.new(events: @events,
-            empty_message: "Nothing yet. This submission has not even been shipped.") %>
+    <%= render Ui::PanelComponent.new(title: "Reviews",
+          subtitle: "The five most recent updates. Everything older is behind the fold.") do |panel| %>
+      <div class="max-h-96 overflow-y-auto">
+        <%= render Ui::TimelineComponent.new(events: @events, recent: 5,
+              empty_message: "Nothing yet. This submission has not even been shipped.") %>
+      </div>
 
       <% panel.with_footer do %>
-        <%= render "review/projects/comment_form", project: @project %>
-      <% end %>
-    <% end %>
-
-    <% if @project.decidable? %>
-      <%= render "review/projects/decision_form", project: @project, decision: @decision %>
-    <% else %>
-      <%= render Ui::PanelComponent.new(title: "Already decided", tone: :sunken) do %>
-        <% if @decision %>
+        <% unless @project.decidable? %>
+          <%# A verdict that arrived after someone else's did. The dropdown has
+              no decision pane to put this in, so it stands above the form. %>
           <%= render Ui::ErrorsComponent.new(@decision, base_only: true, class: "mb-4") %>
+
+          <p class="mb-4 text-xs text-parchment-500">
+            <% if @project.approved? %>
+              Approved, and that is the end of the line.
+            <% elsif @project.rejected? %>
+              Sent back. It returns to the queue as soon as the participant ships again.
+            <% else %>
+              Not shipped yet, so there is nothing to decide.
+            <% end %>
+            You can still comment on it or flag it.
+          </p>
         <% end %>
 
-        <p class="text-sm text-parchment-300">
-          <% if @project.approved? %>
-            Approved, and that is the end of the line. The decision and the case
-            for it are in the trail above.
-          <% elsif @project.rejected? %>
-            Sent back. It returns to the queue as soon as the participant ships
-            again, and this trail comes with it.
-          <% else %>
-            Not shipped yet, so there is nothing to decide.
-          <% end %>
-          You can still add to the trail.
-        </p>
+        <%= render "review/projects/review_form", project: @project, decision: @decision,
+              active_kind: @active_kind %>
       <% end %>
     <% end %>
   </div>
 
-  <div class="space-y-6">
+  <div class="space-y-4">
     <%= render Ui::PanelComponent.new(title: "Participant") do %>
       <%= render Ui::DefinitionListComponent.new do |list| %>
         <% list.with_row(label: "Name") do %>

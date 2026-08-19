@@ -19,6 +19,8 @@ module Review
         # boxes and the reason it was refused above them.
         @project = project
         @events = project.events.includes(:actor)
+        # Back on the verdict they were writing, not on the comment box.
+        @active_kind = @decision.approving? ? "approve" : "reject"
         render "review/projects/show", status: :unprocessable_content
       end
     end

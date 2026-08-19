@@ -2,8 +2,8 @@
 
 module Review
   # Comments on a submission, at any point in its life. A reviewer can leave one
-  # before deciding, after deciding, or on someone else's decision. The trail is
-  # a conversation, not a form that closes.
+  # before deciding, after deciding, or on someone else's decision. The review
+  # history is a conversation, not a form that closes.
   #
   # Two audiences, one control: `internal` decides whether the participant ever
   # sees it. That checkbox is the sharpest edge in this panel, so the form

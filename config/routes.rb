@@ -84,6 +84,7 @@ Rails.application.routes.draw do
     root "projects#index"
     resources :projects, only: [ :index, :show ] do
       resources :comments, only: [ :create ]
+      resources :flags, only: [ :create ]
       resource :decision, only: [ :create ]
     end
   end

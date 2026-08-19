@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# One entry in a submission's paper trail.
+# One entry in a submission's review history.
 #
 # Every kind of entry is one row with the same shape (who, when, what kind,
 # optionally what they said) so the timeline has a single rendering path
@@ -25,7 +25,8 @@ class ProjectEvent < ApplicationRecord
     edited: 6,       # fields changed, with the diff in `details`
     deleted: 7,      # taken down by an admin, with the reason as the body
     restored: 8,     # put back
-    devlogged: 9     # a devlog was validated, with its opening as the body
+    devlogged: 9,    # a devlog was validated, with its opening as the body
+    flagged: 10      # escalated to an admin, with the concern as the body
   }, validate: true
 
   # `public` is a Ruby keyword and `public?` would collide with Object#public,
@@ -52,5 +53,5 @@ class ProjectEvent < ApplicationRecord
 
   private
 
-  def body_required? = commented? || decision? || justified?
+  def body_required? = commented? || decision? || justified? || flagged?
 end

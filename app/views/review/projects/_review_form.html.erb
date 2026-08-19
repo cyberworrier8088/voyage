@@ -1,0 +1,39 @@
+<%# locals: (project:, decision:, active_kind:) %>
+<%# The one control at the bottom of the Reviews panel: a reviewer says what
+    they are leaving, and the form for it appears under the dropdown.
+
+    Approving and rejecting share a pane, because they are one form posting to
+    one path and differ only in the verdict they carry and the button that
+    sends them. Two panes would be the same three fields twice, and with them
+    the same element ids twice. %>
+<% panes = %w[comment decision flag]
+   kinds = [ [ "Comment", "comment" ] ]
+   kinds += [ [ "Rejection", "reject" ], [ "Approval", "approve" ] ] if project.decidable?
+   kinds << [ "Flag for admin", "flag" ]
+   active_pane = %w[approve reject].include?(active_kind) ? "decision" : active_kind %>
+
+<div class="space-y-4" data-controller="review-form">
+  <div>
+    <%= label_tag :review_kind, "What are you leaving?",
+          class: "mb-1.5 block caps-label text-parchment-500" %>
+    <%= select_tag :review_kind, options_for_select(kinds, active_kind),
+          class: Ui::FieldComponent::INPUT_CLASSES,
+          data: { review_form_target: "kind", action: "change->review-form#show" } %>
+  </div>
+
+  <% panes.each do |pane| %>
+    <% next if pane == "decision" && !project.decidable? %>
+
+    <div data-review-form-target="pane" data-kind="<%= pane %>" <%= "hidden" unless pane == active_pane %>>
+      <% case pane %>
+      <% when "comment" %>
+        <%= render "review/projects/comment_form", project: project %>
+      <% when "decision" %>
+        <%= render "review/projects/decision_form", project: project, decision: decision,
+              verdict: active_kind %>
+      <% when "flag" %>
+        <%= render "review/projects/flag_form", project: project %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,27 @@
+<%# locals: (project:) %>
+<%# The screenshot and the description side by side rather than stacked. On the
+    participant's own page the screenshot is the point and gets the full width;
+    here it is one piece of evidence among several, and a reviewer needs the
+    whole submission on one screen more than they need a large picture. Both
+    halves are capped and scroll on their own, so neither a tall screenshot nor
+    a long description can push the review form off the bottom. %>
+<%= render Ui::PanelComponent.new do %>
+  <div class="grid gap-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+    <% if project.screenshot_viewable? %>
+      <% box = project.screenshot_box %>
+      <%= link_to url_for(project.screenshot), target: "_blank", rel: "noopener",
+            class: "block self-start", title: "Open the screenshot full size" do %>
+        <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
+              width: box&.first, height: box&.last,
+              class: "block h-36 w-full border-2 border-night-400/60 object-cover object-top" %>
+      <% end %>
+    <% end %>
+
+    <div class="min-w-0">
+      <h2 class="caps-label mb-1.5 text-parchment-500">Description</h2>
+      <div class="max-h-36 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-parchment-300">
+        <%= project.description %>
+      </div>
+    </div>
+  </div>
+<% end %>

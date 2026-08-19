@@ -1,7 +1,8 @@
+<%# locals: (project:) %>
 <%= form_with url: review_project_comments_path(project), scope: :project_event,
       class: "space-y-3" do |f| %>
   <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 3,
-        label: "Add to the trail",
+        label: "Comment",
         placeholder: "What you found, what you are waiting on, what the next reviewer should know.") %>
 
   <div class="flex flex-wrap items-center justify-between gap-3">
@@ -15,6 +16,6 @@
       </span>
     </label>
 
-    <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Add note") %>
+    <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Add comment") %>
   </div>
 <% end %>

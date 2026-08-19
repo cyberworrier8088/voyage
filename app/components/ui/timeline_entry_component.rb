@@ -1,0 +1,78 @@
+# frozen_string_literal: true
+
+module Ui
+  # One row of Ui::TimelineComponent.
+  #
+  # Split out because the timeline draws its entries in two places: the recent
+  # ones, and the older ones inside the "Show previous" fold. One component
+  # rather than the same markup twice, so a change to an entry cannot land in
+  # only half of them.
+  class TimelineEntryComponent < BaseComponent
+    # Glyph, tone and the verb the entry reads as. Dingbats rather than emoji,
+    # to match the glyph keys and the buttons: this app's icon set is one the
+    # 1990s would recognise.
+    ENTRY = {
+      "shipped" => { glyph: "⚑", tone: :brass, verb: "shipped this" },
+      "reshipped" => { glyph: "⚑", tone: :brass, verb: "shipped this again" },
+      "commented" => { glyph: "✎", tone: :arcane, verb: "commented" },
+      "rejected" => { glyph: "✖", tone: :ember, verb: "sent this back" },
+      "approved" => { glyph: "✔", tone: :verdant, verb: "approved this" },
+      "justified" => { glyph: "⚖", tone: :arcane, verb: "recorded the case for the decision" },
+      "flagged" => { glyph: "⚠", tone: :ember, verb: "flagged this for an admin" },
+      "edited" => { glyph: "±", tone: :neutral, verb: "changed" },
+      "deleted" => { glyph: "⊘", tone: :ember, verb: "took this down" },
+      "restored" => { glyph: "↺", tone: :verdant, verb: "put this back" }
+    }.freeze
+
+    FALLBACK = { glyph: "·", tone: :neutral, verb: "did something" }.freeze
+
+    # An edit's fields, in the order they appear on the form rather than
+    # whatever order the diff came out of the database in.
+    FIELD_ORDER = %w[title description repo_url demo_url screenshot].freeze
+
+    # `connected:` draws the line down to the next entry. False on the last one,
+    # which has nothing under it to reach.
+    def initialize(event:, connected: true)
+      @event = event
+      @connected = connected
+    end
+
+    private
+
+    attr_reader :event
+
+    def connected? = @connected
+
+    def entry = ENTRY.fetch(event.kind, FALLBACK)
+
+    def glyph_classes
+      base = "flex h-7 w-7 shrink-0 items-center justify-center chip text-sm"
+
+      case entry[:tone]
+      when :brass   then "#{base} bg-brass-700/25 text-brass-400 border-brass-600/50"
+      when :verdant then "#{base} bg-verdant-700/30 text-verdant-300 border-verdant-500/45"
+      when :ember   then "#{base} bg-ember-700/30 text-ember-300 border-ember-500/45"
+      when :arcane  then "#{base} bg-arcane-700/30 text-arcane-300 border-arcane-500/45"
+      else "#{base} bg-night-700/70 text-parchment-300 border-night-400/50"
+      end
+    end
+
+    # A deleted account still leaves its decisions behind, and an entry with no
+    # actor at all is the system's. Neither is allowed to render as blank: an
+    # unattributed line in an audit trail reads as the participant's doing.
+    def actor_name = event.actor&.display_name || "A departed hand"
+
+    def diff_rows
+      details = event.details.presence || {}
+      details.sort_by { |field, _| FIELD_ORDER.index(field) || FIELD_ORDER.size }
+    end
+
+    def field_label(field) = field.humanize.sub(/\burl\b/i, "URL")
+
+    def headline
+      return entry[:verb] unless event.edited?
+
+      "changed #{diff_rows.map { |field, _| field_label(field).downcase }.to_sentence}"
+    end
+  end
+end
