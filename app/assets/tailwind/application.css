@@ -1027,6 +1027,23 @@
     color: var(--color-parchment-100);
   }
 
+  .account__coins {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    padding-left: 0.6rem;
+    border-left: 1px solid color-mix(in srgb, var(--color-brass-600) 40%, transparent);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-brass-400);
+  }
+
+  .account__coin-glyph {
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
   .menu-panel {
     position: absolute;
     z-index: 41;

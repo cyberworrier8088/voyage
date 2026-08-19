@@ -17,6 +17,18 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # The count is what the whole progression layer is denominated in, so it is
+  # read off the ledger on every page rather than cached on the user.
+  test "the corner pill carries the coin count" do
+    LedgerEntry.grant!(user: @user, kind: :shipped)
+
+    get overview_path
+
+    assert_select ".account__coins", text: /#{@user.coins}/
+    assert_select ".account__pill[aria-label=?]",
+                  "Your page, @bramric. #{@user.coins} coins."
+  end
+
   # The gap between finishing onboarding and AssignUsernameJob landing a name.
   # A link to the map would have been a click that visibly does nothing.
   test "the corner pill is not a link while there is no name to link to" do

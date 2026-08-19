@@ -40,13 +40,30 @@ module Ui
     def account_label = named? ? "@#{current_user.username}" : current_user.display_name
 
     def account_aria
-      named? ? "Your page, @#{current_user.username}" : "Signed in as #{current_user.display_name}"
+      who = named? ? "Your page, @#{current_user.username}" : "Signed in as #{current_user.display_name}"
+      "#{who}. #{helpers.pluralize(coins, 'coin')}."
     end
 
     def account_face
-      image_tag(current_user.portrait_url, class: "account__portrait", alt: "",
-                aria: { hidden: true }) +
-        tag.span(account_label, class: "account__name")
+      safe_join([
+        image_tag(current_user.portrait_url, class: "account__portrait", alt: "",
+                  aria: { hidden: true }),
+        tag.span(account_label, class: "account__name"),
+        coin_tally
+      ])
+    end
+
+    # The one number worth carrying on every page: it is what the whole
+    # progression layer is denominated in, and it was previously two clicks away
+    # on /coins. Read from the ledger like everywhere else rather than from a
+    # column, so it cannot drift from the trail it is summed from.
+    def coins = @coins ||= current_user.coins
+
+    def coin_tally
+      tag.span(class: "account__coins", aria: { hidden: true }) do
+        safe_join([ tag.span("◈", class: "account__coin-glyph"),
+                    number_with_delimiter(coins) ], " ")
+      end
     end
 
     def dev? = Rails.env.development?
