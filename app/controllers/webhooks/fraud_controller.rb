@@ -49,8 +49,9 @@ module Webhooks
 
     def parse_time(value) = value.present? ? Time.zone.parse(value.to_s) : nil
 
-    # An unset token leaves the route open, which is only ever right in
-    # development. Production sets it, and Joe's webhook URL carries it.
+    # The token is the fraud API key unless FRAUD_WEBHOOK_TOKEN overrides it,
+    # so an app configured to call Joe is already configured to be called back.
+    # With neither set the route is open, which is only right in development.
     def require_webhook_token!
       expected = Rails.application.config.fraud.webhook_token
       return if expected.blank?

@@ -95,7 +95,10 @@ Rails.application.config.fraud.api_key =
   unless Rails.env.test?
     Rails.application.credentials.dig(:fraud, :api_key).presence || ENV["FRAUD_API_KEY"].presence
   end
-Rails.application.config.fraud.webhook_token = ENV["FRAUD_WEBHOOK_TOKEN"].presence
+# Joe signs the webhook with the same key the app calls it with, so the token
+# defaults to the API key and FRAUD_WEBHOOK_TOKEN only exists to override it.
+Rails.application.config.fraud.webhook_token =
+  ENV["FRAUD_WEBHOOK_TOKEN"].presence || Rails.application.config.fraud.api_key
 # Where an admin is sent to read the time tracking behind a submission.
 Rails.application.config.fraud.telescreen_url =
   ENV.fetch("TELESCREEN_URL", "https://telescreen.hackclub.com").chomp("/")

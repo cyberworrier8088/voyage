@@ -14,6 +14,20 @@
         hint: "cached, refresh per submission") %>
 </div>
 
+<% if @error_count.positive? %>
+  <div class="mb-6">
+    <%= render Ui::PanelComponent.new(
+          title: "Errors", tone: :warning,
+          subtitle: "#{@error_count} open. Newest first.") do %>
+      <%= render "admin/error_reports/list", reports: @errors, dismissable: false %>
+      <p class="mt-4">
+        <%= link_to "All errors", admin_error_reports_path,
+              class: "text-sm text-brass-400 hover:text-brass-500" %>
+      </p>
+    <% end %>
+  </div>
+<% end %>
+
 <div class="grid gap-6 lg:grid-cols-2">
   <%= render Ui::PanelComponent.new(
         title: "Submission gate",

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_19_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_19_160000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -89,6 +89,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_19_120000) do
     t.index ["status", "created_at"], name: "index_devlogs_on_status_and_created_at"
     t.index ["user_id", "created_at"], name: "index_devlogs_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_devlogs_on_user_id"
+  end
+
+  create_table "error_reports", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "details"
+    t.datetime "dismissed_at"
+    t.string "fingerprint", null: false
+    t.datetime "first_seen_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.text "message", null: false
+    t.integer "occurrences", default: 1, null: false
+    t.string "source", null: false
+    t.integer "subject_id"
+    t.string "subject_type"
+    t.datetime "updated_at", null: false
+    t.index ["dismissed_at", "last_seen_at"], name: "index_error_reports_on_dismissed_at_and_last_seen_at"
+    t.index ["fingerprint"], name: "index_error_reports_on_fingerprint", unique: true
+    t.index ["subject_type", "subject_id"], name: "index_error_reports_on_subject"
   end
 
   create_table "former_usernames", force: :cascade do |t|

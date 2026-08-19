@@ -105,6 +105,10 @@ Rails.application.routes.draw do
     resources :projects, only: [ :index, :show, :edit, :update, :destroy ] do
       member { post :restore }
     end
+    # `destroy` puts one away rather than deleting it. See ErrorReport.
+    resources :error_reports, only: [ :index, :destroy ] do
+      collection { delete :destroy_all }
+    end
   end
 
   # A destructive route that only refuses at runtime is one bad conditional

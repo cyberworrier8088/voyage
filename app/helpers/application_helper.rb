@@ -59,7 +59,9 @@ module ApplicationHelper
               active: controller_name == "users"),
       Link.new(label: "Submissions", glyph: "✉", art: ART[:submissions], href: admin_projects_path,
               active: controller_name == "projects" && admin_area?),
-      Link.new(label: "Review", glyph: "⚖", href: review_root_path, active: review_area?)
+      Link.new(label: "Review", glyph: "⚖", href: review_root_path, active: review_area?),
+      Link.new(label: "Errors", glyph: "⚠", href: admin_error_reports_path,
+              active: controller_name == "error_reports")
     ]
   end
 

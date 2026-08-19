@@ -10,7 +10,17 @@ class YswsExportJob < ApplicationJob
   queue_as :default
 
   discard_on ActiveRecord::RecordNotFound
-  retry_on Airtable::Client::Error, wait: :polynomially_longer, attempts: 5
+
+  # Five goes at it, then a row on the admin dashboard: an export that gives up
+  # quietly is a submission the programme's base never hears about, and nobody
+  # would find out from the participant's side because nothing they see depends
+  # on it.
+  retry_on Airtable::Client::Error, wait: :polynomially_longer, attempts: 5 do |job, error|
+    ErrorReport.record(
+      source: job.class.name, error: error,
+      subject: HourReview.find_by(id: job.arguments.first)
+    )
+  end
 
   def perform(hour_review_id)
     Airtable::YswsExport.call(HourReview.find(hour_review_id))

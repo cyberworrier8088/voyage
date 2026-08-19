@@ -367,6 +367,21 @@ line, because an answer can run to several paragraphs. What the reviewer wrote
 bottom of the row is how anybody else reads it. One record per round, and a reship's record names
 the record before it, so the base reads as a history rather than a state.
 
+### Errors
+
+`ErrorReport` is the short list of failures an admin has to do something about,
+at `/admin/error_reports` and in a panel on the overview: an export that never
+reached Airtable, a submission that never reached Joe. `ApplicationJob` records
+anything a job raises and re-raises it, and `YswsExportJob` records again when
+its five goes are used up — `retry_on` with a block does not re-raise, so
+without that a lost export would be silent.
+
+Rows are deduplicated on a fingerprint of the source and the message with the
+digits blanked out, so one broken integration is one row with a count rather
+than a page of the same line. Dismissing sets `dismissed_at`; the same failure
+happening again clears it, because a recurrence is not something anybody dealt
+with.
+
 ### Patch notes
 
 `Setting#patch_notes` is free text an admin publishes from the dashboard. The

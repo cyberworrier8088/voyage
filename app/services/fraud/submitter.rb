@@ -38,6 +38,10 @@ module Fraud
       # button, and a submission with no integrity check is one an admin can
       # chase, which is better than a failed ship.
       Rails.logger.warn("[fraud] could not send project #{project.id}: #{e.message}")
+      # On the dashboard as well as in the log: a submission that never reached
+      # Joe waits forever for a check nobody is running, and the only sign of
+      # it otherwise is a reward that never lands.
+      ErrorReport.record(source: "Fraud::Submitter", error: e, subject: project)
       nil
     end
 
