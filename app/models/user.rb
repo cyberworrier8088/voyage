@@ -172,6 +172,13 @@ class User < ApplicationRecord
   # compromised admin account is the whole program.
   def can_assign_roles? = super_admin?
 
+  # Reviewing your own work is not review, and the rule holds for reviewers and
+  # admins alike. A super admin is the exception because somebody has to be able
+  # to finish a submission nobody else can reach, and on a small programme that
+  # is sometimes their own. It costs nothing in the record: the verdict names
+  # them as the reviewer either way, so a self-approval is visible as one.
+  def can_review_own_work? = super_admin?
+
   # Somebody who turned 19 during the round. They can still ship what they
   # already had and still spend what they earned; the only thing taken away is
   # starting something new. Set by an admin on Voyage's side and nowhere else:

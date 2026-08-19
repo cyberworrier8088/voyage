@@ -13,7 +13,7 @@ module Review
     before_action :set_devlog
 
     def update
-      if @devlog.user_id == current_user.id
+      if @devlog.user_id == current_user.id && !current_user.can_review_own_work?
         return refuse("You cannot review your own devlog.")
       end
       return refuse("That devlog has already been answered.") unless @devlog.pending?

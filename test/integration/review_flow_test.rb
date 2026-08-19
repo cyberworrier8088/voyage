@@ -396,6 +396,22 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert project.reload.submitted?
   end
 
+  # Somebody has to be able to finish a submission nobody else can reach, and on
+  # a small programme that is sometimes their own. The trail names them as the
+  # reviewer, so it is visible as a self-approval rather than hidden by one.
+  test "a super admin can decide their own submission" do
+    boss = create_user(role: :super_admin)
+    project = create_shipped_project(user: boss)
+    sign_in_as boss
+
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "approve", message: "Mine is great.", justification: "By me." }
+    }
+
+    assert project.reload.approved?
+    assert_equal boss, project.events.find_by(kind: :approved).actor
+  end
+
   test "the second reviewer to press a button is told why nothing happened" do
     project = create_shipped_project
     project.reject!(reviewer: create_reviewer, reason: "No.")

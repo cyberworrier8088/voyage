@@ -35,7 +35,7 @@
   <%# The two answers are one form. `verdict` is on the buttons, so which one
       was pressed is what the controller reads rather than a hidden field
       somebody has to keep in step. %>
-  <% if devlog.pending? && devlog.user_id != current_user.id %>
+  <% if devlog.pending? && (devlog.user_id != current_user.id || current_user.can_review_own_work?) %>
     <%= form_with url: review_project_devlog_path(project, devlog), method: :patch,
           scope: :devlog, class: "mt-3 space-y-2 devlog-answer" do |f| %>
       <%= render Ui::FieldComponent.new(form: f, name: :review_note, as: :text_area, rows: 2,

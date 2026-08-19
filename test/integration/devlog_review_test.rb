@@ -109,6 +109,18 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     assert devlog.reload.pending?
   end
 
+  test "a super admin can answer a devlog on their own submission" do
+    boss = create_user(role: :super_admin)
+    sign_in_as boss
+    mine = create_shipped_project(user: boss, hackatime_names: %w[mine])
+    devlog = create_devlog(mine)
+
+    patch review_project_devlog_path(mine, devlog), params: { verdict: "approve" }
+
+    assert devlog.reload.approved?
+    assert_equal boss, devlog.reviewer
+  end
+
   test "a devlog cannot be answered twice" do
     patch review_project_devlog_path(@project, @devlog), params: { verdict: "approve" }
     patch review_project_devlog_path(@project, @devlog),

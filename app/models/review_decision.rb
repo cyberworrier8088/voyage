@@ -161,12 +161,13 @@ class ReviewDecision
     errors.add(:base, "You are not a reviewer.")
   end
 
-  # Reviewing your own work is not review. Admins are not exempt: the point is
-  # the record, and a self-approval in the trail is worth nothing to whoever
-  # reads it later.
+  # Reviewing your own work is not review. Reviewers and admins are both held to
+  # it; a super admin is not, because somebody has to be able to finish a
+  # submission nobody else can reach. See User#can_review_own_work?.
   def reviewer_must_not_own_it
     return unless project && reviewer
     return unless project.user_id == reviewer.id
+    return if reviewer.can_review_own_work?
 
     errors.add(:base, "You cannot review your own submission.")
   end

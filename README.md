@@ -345,7 +345,9 @@ Four things are worth knowing about it:
 What a verdict must *say* lives in `ReviewDecision`, an ActiveModel form
 object, not in the controller: a rejection requires a reason, an approval
 requires both a note to the participant and an internal justification, and
-nobody reviews their own work. Those rules have to come back attached to the
+nobody reviews their own work, super admins excepted
+(`User#can_review_own_work?`) because somebody has to be able to finish a
+submission nobody else can reach. Those rules have to come back attached to the
 field that is missing with the half-written text still in the box, which is
 what a form object is for. `approve!`/`reject!` are the mechanism and assume
 they have been given what they need.
