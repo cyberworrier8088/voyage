@@ -20,9 +20,10 @@ module Admin
                          .includes(:user, :hackatime_links, screenshot_attachment: :blob)
 
       if params[:q].present?
-        term = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.strip)}%"
-        @projects = @projects.joins(:user)
-                             .where("projects.title LIKE :t OR users.email LIKE :t OR users.name LIKE :t", t: term)
+        @projects = @projects.joins(:user).where(
+          "projects.title ILIKE :t OR users.email ILIKE :t OR users.name ILIKE :t",
+          t: search_term(params[:q])
+        )
       end
     end
 

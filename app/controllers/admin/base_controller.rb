@@ -7,5 +7,11 @@ module Admin
   class BaseController < ApplicationController
     before_action :require_admin!
     layout "admin"
+
+    private
+
+    # ILIKE rather than LIKE: an admin searching for "ada" expects to find
+    # "Ada", and PostgreSQL's LIKE is case-sensitive.
+    def search_term(query) = "%#{ActiveRecord::Base.sanitize_sql_like(query.to_s.strip)}%"
   end
 end

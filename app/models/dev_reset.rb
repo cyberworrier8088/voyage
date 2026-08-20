@@ -42,13 +42,10 @@ module DevReset
 
   def self.tables = connection.tables - PROTECTED_TABLES
 
-  # SQLite keeps its autoincrement counters in a side table, so without this
-  # the reseeded rows carry on from whatever id the wiped ones reached.
+  # Without this the reseeded rows carry on from whatever id the wiped ones
+  # reached: PostgreSQL keeps one sequence per table, and emptying the table
+  # does not touch it.
   def self.reset_autoincrement
-    return unless connection.select_value(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'sqlite_sequence'"
-    )
-
-    connection.delete("DELETE FROM sqlite_sequence")
+    tables.each { |table| connection.reset_pk_sequence!(table) }
   end
 end

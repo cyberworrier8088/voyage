@@ -21,10 +21,10 @@ module Admin
       @users = @users.where.not(hackatime_access_token: nil) if params[:filter] == "connected"
 
       if params[:q].present?
-        term = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.strip)}%"
         @users = @users.where(
-          "users.email LIKE :t OR users.name LIKE :t OR users.slack_id LIKE :t OR users.hca_id LIKE :t",
-          t: term
+          "users.email ILIKE :t OR users.name ILIKE :t OR " \
+          "users.slack_id ILIKE :t OR users.hca_id ILIKE :t",
+          t: search_term(params[:q])
         )
       end
     end
