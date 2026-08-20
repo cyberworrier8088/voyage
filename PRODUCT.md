@@ -141,7 +141,8 @@ do not arrive from the provider leave their columns null and nothing breaks.
   Hack Club Auth's real scope behaviour measured against the live provider
   rather than its docs (§2, §2a), Hackatime's API and the start-date rule (§3).
   This is primary evidence and should be cited rather than re-derived.
-- **README.md**: the architecture and the reasoning behind it.
+- **docs/design-notes.md**: the architecture and the reasoning behind it.
+- **README.md**: setup, environment variables, and the production checklist.
 - **docs/game-feel.md**: the interface techniques and where each one landed.
 - A test suite that asserts the load-bearing invisible things: reduced motion
   honoured, the focus ring painted, nothing pointer-only, no horizontal
