@@ -7,7 +7,7 @@
       Who am I talking to?
     </h1>
 
-    <%= form_with model: way_in.record, scope: :user,
+    <%= form_with model: applicant.record, scope: :user,
           url: onboarding_path(step: "character"), method: :patch,
           class: "space-y-6" do |f| %>
 

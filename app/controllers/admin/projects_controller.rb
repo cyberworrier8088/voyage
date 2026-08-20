@@ -47,7 +47,7 @@ module Admin
       end
     end
 
-    # Named `destroy` because it is the route the table's delete key posts to
+    # Named `destroy` because it is the route the table's delete button posts to
     # and REST has one verb for this. What it does is take the submission down
     # and keep it: see Project#delete_by!.
     def destroy

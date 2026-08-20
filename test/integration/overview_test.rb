@@ -2,11 +2,11 @@
 
 require "test_helper"
 
-# The signed-in home screen and the three side rooms the sidebar leads to.
+# The signed-in home screen and the three pages the sidebar leads to.
 #
 # Those three used to open in a <dialog> over the map, loaded through a Turbo
 # frame aimed at their real addresses, with a fullscreen control that was a
-# link to the same place. They are plain pages now: a room you can be *in* has
+# link to the same place. They are plain pages now: a page you can be *on* has
 # a URL to send somebody, a back button that means what it says, and one
 # rendering rather than two that had to be kept from disagreeing. What is left
 # to defend is that the sidebar points at the real addresses and the pages stand
@@ -35,12 +35,12 @@ class OverviewTest < ActionDispatch::IntegrationTest
     assert_select ".overview__hail", text: /Cornifer/
   end
 
-  test "the sidebar opens onto the side rooms, by name and by address" do
+  test "the sidebar opens the three pages, by name and by address" do
     get overview_path
 
     DESTINATIONS.zip([ inventory_path, leaderboard_path ]).each do |name, path|
       assert_select ".sidebar nav a[href=?]", path do
-        # The name is real text in the key rather than an `aria-label` on it,
+        # The name is real text in the link rather than an `aria-label` on it,
         # so the string a screen reader announces is the string everyone else
         # is reading. Assert it as text and the two cannot drift apart.
         assert_select ".sidebar__name", text: name
@@ -65,11 +65,11 @@ class OverviewTest < ActionDispatch::IntegrationTest
       assert_response :success
       # An `h1`, through the same page header every other page in the app uses.
       assert_select "h1", text: /#{name}/
-      # And one way back inside the page itself. The sidebar carries a key to the
+      # And one way back inside the page itself. The sidebar carries a link to the
       # home page too, but a page whose only exit is the app's furniture is a
       # page that reads as a dead end to anyone who arrived by deep link.
       assert_select "main a[href=?]", overview_path
-      # And the sidebar says which room you are in, which is the thing the dialog
+      # And the sidebar says which page you are on, which is the thing the dialog
       # could never do: it opened over the map without the sidebar ever moving.
       assert_select ".sidebar a[href=?][aria-current=?]", path, "page"
     end

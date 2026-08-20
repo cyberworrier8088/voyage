@@ -24,8 +24,8 @@ module ApplicationHelper
                    ->(user) { LedgerEntry.exists?(user: user, kind: :approved) } ]
   }.freeze
 
-  def lock_for(room)
-    words, unlocked = LOCKS.fetch(room)
+  def lock_for(page)
+    words, unlocked = LOCKS.fetch(page)
     words unless unlocked.call(current_user)
   end
 
@@ -36,7 +36,7 @@ module ApplicationHelper
   # sidebar is fixed over the left edge of the window, and the stylesheet pads
   # this element out of its way. The admin layout did not have the class or the
   # same padding, so every panel page sat closer to the edges than the rest of
-  # the app and slid under the keys on any window narrower than a desk.
+  # the app and slid under the sidebar links on any window narrower than a desk.
   #
   # Only the width differs, and it differs on purpose: the panel is tables.
   def page_column_classes(width: "max-w-5xl")
@@ -56,7 +56,7 @@ module ApplicationHelper
     links = [
       # Not on the staff side of the app: Review::ProjectsController and
       # Admin::ProjectsController are both "projects" too, and they are behind
-      # the Admin key rather than this one.
+      # the Admin link rather than this one.
       Link.new(label: "Projects", glyph: "✉", art: ART[:submissions], href: projects_path,
               active: controller_name == "projects" && !admin_area? && !review_area?),
       Link.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
@@ -64,7 +64,7 @@ module ApplicationHelper
       Link.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
               active: controller_name == "leaderboard", lock: lock_for(:leaderboard))
     ]
-    # `gated:` draws the rule: the one room you are only in because of your
+    # `gated:` draws the rule: the one page you can only open because of your
     # role. Everything staff-only is behind it rather than beside it, so the
     # sidebar is the same list of places on every page.
     links << Link.new(label: "Admin", glyph: "♜", href: admin_root_path,

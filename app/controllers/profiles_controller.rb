@@ -50,7 +50,7 @@ class ProfilesController < ApplicationController
     @user = user
     @owner = user == current_user
     # The standing and what moved it, for the owner and nobody else. It used to
-    # be a page of its own at /coins, which was a room holding one card and a
+    # be a page of its own at /coins, which held one card and a
     # list about the person whose page this already is. A stranger gets neither:
     # the total is on the page for everybody, the trail behind it is not.
     @ledger_entries = user.ledger_entries.readable.newest_first

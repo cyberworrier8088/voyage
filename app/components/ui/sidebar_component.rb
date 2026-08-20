@@ -50,8 +50,8 @@ module Ui
     end
 
     # The two numbers worth carrying on every page. Neither is a link: the streak
-    # has no page of its own, and coins are earned everywhere rather than in one
-    # room, so a click would have to guess where to go. What they do have is a
+    # has no page of its own, and coins are earned everywhere rather than on one
+    # page, so a click would have to guess where to go. What they do have is a
     # sentence each, because a bare number beside a name teaches nobody what it
     # counts or what breaks it.
     def streak = @streak ||= current_user.streak_days

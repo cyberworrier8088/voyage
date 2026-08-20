@@ -118,17 +118,17 @@ Two steps between the front gate and the rest of the app, held by
 the user. There is no wizard object and no state machine gem.
 
 It starts before there is an account. "☞ enter ☜" on the front gate opens the
-first scene for a complete stranger, and `Onboarding::WayIn` holds their answers
+first scene for a complete stranger, and `Onboarding::Applicant` holds their answers
 in the encrypted session until there is a row to write them to. Nothing about a
 visitor touches the database until they have a Hack Club account, and the ask
 for one comes at the very end, after Aldren has offered the quest and they have
 said yes: an account is what a prize needs somewhere to go, so it is asked for
-at the moment it means something rather than on the first screen. `WayIn` hands out a
+at the moment it means something rather than on the first screen. `Applicant` hands out a
 real `User`, saved or unsaved, so the scene, the form and the validations all
-work against one object; `WayIn#save` drops errors on the attributes a visitor
+work against one object; `Applicant#save` drops errors on the attributes a visitor
 has no way to fill in yet. `sign_in` calls `reset_session`, so
 `SessionsController#create` reads the bag before signing in and writes it back
-afterwards, then `WayIn.apply` folds it into the new row.
+afterwards, then `Applicant.apply` folds it into the new row.
 
 It is played rather than filled in, and none of it is written in Ruby. Each step
 is a visual-novel scene. `Ui::SceneComponent` draws a backdrop over the whole
@@ -467,7 +467,7 @@ with.
 ### Patch notes
 
 `Setting#patch_notes` is free text an admin publishes from the dashboard. The
-notice key in the sidebar, on every page, shows it, with a dot until the reader
+notice button in the sidebar, on every page, shows it, with a dot until the reader
 opens it, which is why `patch_notes_published_at` is stamped on a `before_save`
 guarded by `patch_notes_changed?`. Stamping it on every save would relight the
 dot for everyone each time an admin touched an unrelated setting. The browser
@@ -703,7 +703,7 @@ viewport is, so keep the interesting parts away from the edges.
 
 ## The sidebar
 
-One column of glyph keys floating down the left edge of every page you can
+One column of glyph links floating down the left edge of every page you can
 navigate from, rendered from the layout by `Ui::SidebarComponent`. It answers one
 question, "where can I go", and nothing else: what the app has to say about
 itself is in [the corner](#the-corners), and who you are is in the opposite one.
@@ -718,17 +718,17 @@ to get out of the way, so none of that survives; `signpost_controller.js` is
 gone entirely.
 
 - **No breakpoint changes the shape of anything.** The sidebar on a phone is the
-  sidebar on a desk with smaller captions. `--sidebar-key`, `--sidebar-name` and
+  sidebar on a desk with smaller captions. `--sidebar-link`, `--sidebar-name` and
   `--sidebar-float` are the only things that move, and `--sidebar-lane` is derived
   from the last two rather than typed, so retuning either cannot leave the
   page's gutter behind. A system test on a 390px screen asserts every
   destination is on screen on arrival with nothing opened.
 - **It floats rather than sits against the frame.** `--sidebar-float` is the
   padding on `.sidebar__stack`, the same on both sides, which is why the lane is
-  just the key plus twice it.
+  just the link plus twice it.
 - **The body reserves the lane, and only when there is a sidebar to reserve it
   for.** `body:has(.sidebar) { padding-left: var(--sidebar-lane) }`, so a full-bleed
-  page cannot forget to leave room and end up with its heading under the keys.
+  page cannot forget to leave space and end up with its heading under the sidebar links.
   The front gate, which has no destinations and so draws no sidebar, does not
   get an empty 5rem strip down one side of a screen meant to run edge to edge.
   `:has` is load-bearing here rather than a flourish, and safe to lean on:
@@ -736,24 +736,24 @@ gone entirely.
   system test measures the page's left edge against the sidebar's own right edge
   rather than against a number copied out of the CSS.
 - **The sidebar itself passes the pointer through** (`pointer-events: none`, with
-  the keys taking it back). A 100dvh strip laid down the side would otherwise
+  the links taking it back). A 100dvh strip laid down the side would otherwise
   swallow the clicks that throw sparks off the fire on the gate.
-- **Every key carries its name as real text**, always on, at every width. Not a
+- **Every link carries its name as real text**, always on, at every width. Not a
   tooltip and not a label that slides out beside it: a caption that only appears
-  under a pointer is information a touch screen never gets. It is also the key's
+  under a pointer is information a touch screen never gets. It is also the link's
   accessible name, so what a screen reader announces is the string everyone else
-  is reading. That is why no key in the sidebar carries an `aria-label`, and why
+  is reading. That is why no link in the sidebar carries an `aria-label`, and why
   the tests assert the caption rather than a second name for the same thing.
-- **The keys are `.sidebar__link card`**, chamfered with `clip-path`, which clips
-  everything the element paints. So a caption wider than its key is not a
+- **The links are `.sidebar__link card`**, chamfered with `clip-path`, which clips
+  everything the element paints. So a caption wider than its link is not a
   caption hanging over the edge, it is one with its end cut off, and nothing in
-  the DOM says so. A system test measures every caption against its key.
+  the DOM says so. A system test measures every caption against its link.
 - **The one role-locked destination sits below a rule of its own.** Admin is a
-  room you are in because of what your account is, not one everybody shares, and
+  page you can open because of what your account is, not one everybody shares, and
   `Key#gated` is what marks it. The rule says so to whoever can see it; a second
   `<nav>` landmark named *Staff* is what says it to whoever cannot, which is why
   the tests assert the two named landmarks and not the presence of a decorative
-  div. Anyone who can review sees the key, because `/admin` is how they reach
+  div. Anyone who can review sees the link, because `/admin` is how they reach
   the queue.
 - **The sidebar is the same list of places on every page, admin included.** The
   admin layout renders `sidebar_links`, not a set of its own. Users, projects,
@@ -785,7 +785,7 @@ what it ranks on and who is allowed to appear on it, and neither is settled.
 They used to open in a `<dialog>` over whichever page you were on, loaded
 through a Turbo frame aimed at those same addresses, with a **⤢ Fullscreen**
 link that turned the panel into the page. It worked, and it is gone on purpose.
-A room you can be *in* has a URL you can send somebody, a back button that
+A page you can be *on* has a URL you can send somebody, a back button that
 means what it says, and one rendering instead of two that had to be stopped
 from disagreeing. The sidebar can also mark which one you are in, which the dialog
 could never do, because it opened over the map without the sidebar ever moving.
@@ -815,11 +815,11 @@ settings panel left standing behind it.
 - **Top right: `!`, `?`, `⚙`.** Patch notes, how it works, settings. These are
   not destinations. The sidebar answers "where can I go"; these are the app
   talking about itself, and a column mixing the two is a column you have to
-  read rather than scan. Glyph only, so unlike a sidebar key their name is an
+  read rather than scan. Glyph only, so unlike a sidebar link their name is an
   `aria-label`: a caption under a key in a column costs nothing, and three
   captions across a corner would be a toolbar sitting where every page's first
   line of content starts. `.card` clips its children, so the unread dot on the
-  notice key is a *sibling* hung off `.sidebar__slot`, not a child.
+  notice button is a *sibling* hung off `.sidebar__slot`, not a child.
 - **Bottom right: the account.** A pill with the display name in it rather than
   a fourth glyph, because the name is the entire point: a ◈ in a corner does
   not answer "am I still signed in as who I think I am". Its panel opens

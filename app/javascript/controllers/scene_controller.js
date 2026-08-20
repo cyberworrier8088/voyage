@@ -299,7 +299,7 @@ export default class extends Controller {
   // The backdrop is the last one any beat up to here asked for, not the one
   // this beat asks for: a scene that moves to the workbench stays at the
   // workbench for the three lines said there, and jumping straight to the last
-  // line, which is what `open` does, lands in the right room.
+  // line, which is what `open` does, lands on the right backdrop.
   repaintBackdrop() {
     if (!this.hasBackdropTarget) return
 

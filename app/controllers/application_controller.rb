@@ -14,7 +14,7 @@ class ApplicationController < ActionController::Base
 
   private
 
-  # Only about the sidebar's destinations: the keys that open a panel are on every
+  # Only about the sidebar's destinations: the links that open a panel are on every
   # page regardless. Controllers opt out by overriding this.
   def sidebar_links? = true
 

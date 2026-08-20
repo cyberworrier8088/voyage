@@ -27,7 +27,7 @@
         <%= render "projects/devlog_body", devlog: devlog %>
 
         <%# The answer sits under the writing it answers, as one line and two
-            keys. Most devlogs need no words at all, and a full text box for
+            buttons. Most devlogs need no words at all, and a full text box for
             each of six of them was a screen of empty boxes. %>
         <% if answerable? %>
           <%= render "review/projects/devlog_answer", devlog: devlog %>

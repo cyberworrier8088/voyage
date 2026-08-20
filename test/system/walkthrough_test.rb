@@ -53,7 +53,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     # Signing in lands on the home page, not on the filing cabinet: coming back
     # to a game puts you on the map.
     assert_selector "h1", text: "The Marchlands"
-    # The keys came in with the visitor, and the sign-in notice arrives as a
+    # The sidebar links came in with the visitor, and the sign-in notice arrives as a
     # toast in the corner rather than as a band pushed into the page.
     assert_selector ".menu-bar button[data-panel='settings']"
     assert_selector ".toast", text: "Welcome"
@@ -111,7 +111,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     find(".menu-bar button[data-panel='notes']").click
     assert_selector "[role=dialog][aria-label='Patch notes']", text: "Round two is open"
 
-    # Opening another key has to put the first one away, because they share the
+    # Opening another panel has to put the first one away, because they share the
     # one position under the corner they hang off.
     find(".menu-bar button[data-panel='settings']").click
     assert_no_selector "[role=dialog][aria-label='Patch notes']", visible: true
@@ -148,7 +148,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "12-review-queue"
 
     click_through "Wayward Compass", to: "Wayward Compass"
-    # The whole trail, in order, internal notes included: this is the reviewers' room.
+    # The whole history, in order, internal notes included: this page is reviewers only.
     assert_text "shipped this"
     assert_text "rejected this"
     assert_text "shipped this again"

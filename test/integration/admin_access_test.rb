@@ -68,9 +68,9 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  # The delete key posts to `destroy` because that is the verb REST has for it.
+  # The delete button posts to `destroy` because that is the verb REST has for it.
   # What it must not do is destroy anything.
-  test "the admin delete key takes a submission down without removing it" do
+  test "the admin delete button takes a submission down without removing it" do
     admin = create_user(admin: true)
     project = create_project
     sign_in_as(admin)
@@ -106,7 +106,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
 
   # Refused at the model, so this is really asking whether the controller says
   # which rule refused rather than reporting a generic failure.
-  test "an approved submission survives the delete key" do
+  test "an approved submission survives the delete button" do
     admin = create_user(admin: true)
     project = create_shipped_project
     project.approve!(reviewer: admin, message: "Good.", justification: nil)
@@ -336,7 +336,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
   # Both layouts take their column from the same helper, so this is what says
   # they still do. `page-column` is the part that matters: it is what the
   # stylesheet pads out of the fixed sidebar's way below 74rem, and the panel
-  # spent a while without it, sitting under the keys.
+  # spent a while without it, sitting under the sidebar links.
   test "the panel sits in the same page column as the rest of the app" do
     sign_in_as create_user(admin: true)
 

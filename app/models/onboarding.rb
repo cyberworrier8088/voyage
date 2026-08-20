@@ -13,7 +13,7 @@ module Onboarding
     [ "Monk", "Practises the dull part until it stops being dull." ]
   ].freeze
 
-  # Dealt rather than chosen, so it is a room you are put in rather than
+  # Dealt rather than chosen, so it is something you are given rather than
   # another form field. One word each, so a name always fits beside it.
   GUILDS = [
     [ "Ember", "Keeps the forge lit." ],

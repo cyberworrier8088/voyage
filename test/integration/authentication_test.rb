@@ -161,11 +161,11 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
                   auth_request_path(provider: "hackatime"), "false"
   end
 
-  # The keys are furniture a visitor meets on onboarding, so they have to still
+  # The sidebar links are furniture a visitor meets on onboarding, so they have to still
   # be in the same corner once that visitor is signed in. These three carry no
   # caption (that is the trade for standing in a row rather than a column) so
   # the name is an `aria-label`, and it is the only name they have.
-  test "the glyph keys follow the visitor onto every signed-in page" do
+  test "the glyph links follow the visitor onto every signed-in page" do
     sign_in_as(create_user)
     get projects_path
 
@@ -201,7 +201,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   end
 
   # Sound is the only switch that starts off, and the reason is not taste: a
-  # page that makes a noise nobody asked for arrives in a room with other
+  # page that makes a noise nobody asked for arrives in a shared space with other
   # people in it and cannot be taken back. Asserted by name rather than left to
   # the loop above, so removing the default from SWITCHES fails here loudly
   # instead of quietly making the app audible.
@@ -222,12 +222,12 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # The reset key wipes the database. It belongs to a developer looking at a
+  # The reset button wipes the database. It belongs to a developer looking at a
   # local copy and nobody else, so its absence everywhere else is the thing
   # worth pinning: the route is not drawn outside development, and a settings
   # panel that offered the button would raise on the missing path helper rather
   # than render a dead one.
-  test "the reset key is nowhere to be found outside development" do
+  test "the reset button is nowhere to be found outside development" do
     assert_not Rails.application.routes.url_helpers.respond_to?(:dev_reset_path),
                "the reset route is drawn in #{Rails.env}"
 
@@ -257,7 +257,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get root_path
 
     # A game menu has one button and no sales copy. The three steps moved
-    # behind the ? key; nothing on the page restates them.
+    # behind the ? button; nothing on the page restates them.
     assert_select "section.hearth h1 img.hearth__wordmark"
     assert_select ".menu-bar button[aria-label=?]", "Settings"
     assert_select ".menu-bar button[aria-label=?]", "How it works"
@@ -325,7 +325,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "section#marchlands article.parchment", text: /monsters came down/
   end
 
-  test "the notice key is always in the corner, and says so when there is nothing" do
+  test "the notice button is always in the corner, and says so when there is nothing" do
     get root_path
 
     assert_select ".menu-bar button[aria-label=?]", "Patch notes"
@@ -375,8 +375,8 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # reserves its lane, so what a phone gets is what a desk gets with smaller
   # captions. That is the whole reason the signpost is gone.
   test "every signed-in page carries the destinations in the same sidebar" do
-    # A veteran, because two of the four keys are locked until an act opens
-    # them and a locked key is a span rather than a link. What this asserts is
+    # A veteran, because two of the four links are locked until an act opens
+    # them and a locked link is a span rather than a link. What this asserts is
     # the shape of an opened sidebar; the locked shape has its own test.
     sign_in_as(create_veteran)
     get projects_path
@@ -393,8 +393,8 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
   # Three of the destinations have a painted item instead of a glyph. Asserted
   # as "art where there is art, glyph where there is not" rather than as three
-  # img tags, because the half that would break silently is the fallback: a key
-  # with neither is a key with a caption and a hole above it.
+  # img tags, because the half that would break silently is the fallback: a link
+  # with neither is a link with a caption and a hole above it.
   test "the sidebar draws art for the destinations that have it and glyphs for the rest" do
     sign_in_as(create_veteran)
     get projects_path
@@ -413,23 +413,23 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # The item is the key, not a picture sitting on one: an art key carries no
+  # The item is the link, not a picture sitting on one: an art link carries no
   # card at all. Worth an assertion of its own because the failure is silent.
-  # A stray `card` reads as a slightly heavier key rather than as broken, and
+  # A stray `card` reads as a slightly heavier link rather than as broken, and
   # it also takes the focus ring with it, since `.card.lift:focus-visible`
-  # trades the outline for a lit card edge that an art key does not have.
-  test "an art key is the art, with no card under it" do
+  # trades the outline for a lit card edge that an art link does not have.
+  test "an art link is the art, with no card under it" do
     sign_in_as(create_veteran)
     get projects_path
 
     assert_select ".sidebar__link--art", 3
     assert_select ".sidebar__link--art.card", count: 0
-    # The one glyph key left keeps its card: the wordmark.
+    # The one glyph link left keeps its card: the wordmark.
     assert_select ".sidebar__link.card", 1
   end
 
-  # A room you are in because of what your account is does not belong in the
-  # same run of keys as the ones everybody has. The rule across the column says
+  # A page you can open because of what your account is does not belong in the
+  # same run of links as the ones everybody has. The rule across the column says
   # so to whoever can see it; the second landmark, with its own name, is what
   # says it to whoever cannot. Asserted as two named navs rather than as the
   # presence of a decorative div, because the div is the half that does not
@@ -450,9 +450,9 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Both halves of the app have a "projects" controller, so the participant key
+  # Both halves of the app have a "projects" controller, so the participant link
   # would light up next to Admin on a review page if it went by name alone.
-  test "the participant key is not lit while the reader is in the review panel" do
+  test "the participant link is not lit while the reader is in the review panel" do
     project = create_shipped_project
     sign_in_as(create_reviewer)
 
@@ -608,7 +608,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select ".overview .sidebar", count: 0
     assert_select ".overview [data-controller~=menu]", count: 0
     assert_select "dialog", count: 0
-    # But the keys it used to hold are still one press away, from here and
+    # But the links it used to hold are still one press away, from here and
     # from everywhere else.
     assert_select ".sidebar a[href=?]", inventory_path
   end

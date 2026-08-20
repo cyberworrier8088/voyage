@@ -34,11 +34,11 @@ class SessionsController < ApplicationController
     # somebody had with Aldren before they had an account; it is carried across
     # the handshake by hand and written onto the account that comes back.
     destination = session[:return_to]
-    way_in = session[Onboarding::WayIn::KEY]
+    applicant = session[Onboarding::Applicant::KEY]
     user = User.from_omniauth(auth)
     sign_in(user)
-    session[Onboarding::WayIn::KEY] = way_in if way_in.present?
-    Onboarding::WayIn.apply(session, user)
+    session[Onboarding::Applicant::KEY] = applicant if applicant.present?
+    Onboarding::Applicant.apply(session, user)
 
     redirect_to(destination || after_sign_in_path(user),
                 notice: "Welcome, #{user.display_name}.")

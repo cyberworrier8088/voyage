@@ -503,7 +503,7 @@
   .btn {
     position: relative;
     border-radius: 0;
-    box-shadow: 3px 3px 0 0 var(--color-night-950), var(--key-glow, 0 0 #0000);
+    box-shadow: 3px 3px 0 0 var(--color-night-950), var(--btn-glow, 0 0 #0000);
     transition: transform var(--dur-tap) var(--ease-key), box-shadow var(--dur-tap) var(--ease-key);
   }
 
@@ -534,12 +534,12 @@
 
   .btn:hover:not(:disabled) {
     transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 0 var(--color-night-950), var(--key-glow-hover, var(--key-glow, 0 0 #0000));
+    box-shadow: 4px 4px 0 0 var(--color-night-950), var(--btn-glow-hover, var(--btn-glow, 0 0 #0000));
   }
 
   .btn:active:not(:disabled) {
     transform: translate(3px, 3px);
-    box-shadow: 0 0 0 0 var(--color-night-950), var(--key-glow, 0 0 #0000);
+    box-shadow: 0 0 0 0 var(--color-night-950), var(--btn-glow, 0 0 #0000);
   }
 
   .btn:disabled {
@@ -804,15 +804,15 @@
   }
 
   :root {
-    --sidebar-key: 3.75rem;
+    --sidebar-link: 3.75rem;
     --sidebar-name: 0.6875rem;
     --sidebar-float: 0.6rem;
-    --sidebar-lane: calc(var(--sidebar-key) + var(--sidebar-float) * 2);
+    --sidebar-lane: calc(var(--sidebar-link) + var(--sidebar-float) * 2);
   }
 
   @media (width >= 40rem) {
     :root {
-      --sidebar-key: 5rem;
+      --sidebar-link: 5rem;
       --sidebar-name: 0.75rem;
       --sidebar-float: 1rem;
     }
@@ -866,7 +866,7 @@
     display: grid;
     place-items: center;
     gap: 0.2rem;
-    width: var(--sidebar-key);
+    width: var(--sidebar-link);
     padding: 0.55rem 0.25rem 0.5rem;
     text-align: center;
     color: var(--color-brass-400);
@@ -891,8 +891,8 @@
   }
 
   .sidebar__art {
-    width: calc(var(--sidebar-key) * 1.25);
-    height: calc(var(--sidebar-key) * 1.25);
+    width: calc(var(--sidebar-link) * 1.25);
+    height: calc(var(--sidebar-link) * 1.25);
     object-fit: contain;
     filter: brightness(0.82) saturate(0.92) drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
     transition: filter var(--dur-tap) var(--ease-key);

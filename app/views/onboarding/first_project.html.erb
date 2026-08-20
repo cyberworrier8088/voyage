@@ -1,6 +1,6 @@
 <% content_for :title, "Take the quest" %>
 
-<% if !way_in.accepted? %>
+<% if !applicant.accepted? %>
   <%= render "offer", wavering: params[:say] == "nervous" %>
 <% elsif !signed_in? %>
   <%= render "gate" %>

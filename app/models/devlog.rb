@@ -159,7 +159,7 @@ class Devlog < ApplicationRecord
     true
   end
 
-  # Undoing an answer, for the reviewer who pressed the wrong key. Only the
+  # Undoing an answer, for the reviewer who pressed the wrong button. Only the
   # last one answered on this submission, so a reviewer can undo what they just
   # did and not go back through a round rewriting history, and never one
   # that has already been paid.

@@ -107,7 +107,7 @@ module Ui
       devlog.user_id != reader.id || reader.can_review_own_work?
     end
 
-    # The way back from a mistaken key. Only in the review panel, and only on
+    # The way back from a mistaken answer. Only in the review panel, and only on
     # the last devlog answered on this submission: see Devlog#undoable?.
     def undoable?
       return false unless @reviewable && devlog&.undoable?

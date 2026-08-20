@@ -11,7 +11,7 @@
 # row per entry, one path through the template, no per-kind branches.
 class LedgerComponent < Ui::BaseComponent
   # Glyph, tone and the sentence the row reads as. Dingbats to match the
-  # timeline and the sidebar keys.
+  # timeline and the sidebar links.
   STYLE = {
     "onboarding_completed" => { glyph: "✦", tone: :brass, text: "Finished onboarding" },
     "first_project_created" => { glyph: "✎", tone: :arcane, text: "Started your first submission" },

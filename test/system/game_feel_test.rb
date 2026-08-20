@@ -115,7 +115,7 @@ class GameFeelTest < ApplicationSystemTestCase
     screenshot "25-ship-moment"
   end
 
-  # Esc, a click, and the key that says so all do the same thing, and the thing
+  # Esc, a click, and the button that says so all do the same thing, and the thing
   # they do is show the rest. Somebody who does not want to watch a sequence
   # must never be watching it to find out what happened.
   test "the ship moment can be cut short" do
