@@ -8,6 +8,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
   def admin_requests(user, project)
     [
       [ :get, admin_root_path ],
+      [ :get, admin_config_path ],
       [ :get, admin_users_path ],
       [ :get, admin_user_path(user) ],
       [ :get, edit_admin_user_path(user) ],
@@ -67,9 +68,9 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  # The delete key posts to `destroy` because that is the verb REST has for it.
+  # The delete button posts to `destroy` because that is the verb REST has for it.
   # What it must not do is destroy anything.
-  test "the admin delete key takes a submission down without removing it" do
+  test "the admin delete button takes a submission down without removing it" do
     admin = create_user(admin: true)
     project = create_project
     sign_in_as(admin)
@@ -105,7 +106,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
 
   # Refused at the model, so this is really asking whether the controller says
   # which rule refused rather than reporting a generic failure.
-  test "an approved submission survives the delete key" do
+  test "an approved submission survives the delete button" do
     admin = create_user(admin: true)
     project = create_shipped_project
     project.approve!(reviewer: admin, message: "Good.", justification: nil)
@@ -221,4 +222,135 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert other.reload.role_admin?
     assert_not other.super_admin?
   end
+
+  test "an admin can change which Hackatime projects a submission counts" do
+    project = create_shipped_project
+    project.hackatime_links.create!(hackatime_project_name: "old-name", counted_seconds: 3_600)
+    sign_in_as create_user(admin: true)
+
+    patch admin_project_path(project), params: {
+      project: { hackatime_project_names: [ "new-name" ] }
+    }
+
+    assert_redirected_to admin_project_path(project)
+    assert_equal [ "new-name" ], project.hackatime_links.reload.map(&:hackatime_project_name)
+  end
+
+  test "the admin edit page shows the links already on a submission" do
+    project = create_shipped_project
+    project.hackatime_links.create!(hackatime_project_name: "wayward-compass", counted_seconds: 60)
+    sign_in_as create_user(admin: true)
+
+    get edit_admin_project_path(project)
+    assert_response :success
+    assert_select "input[value=?]", "wayward-compass"
+  end
+
+  # --- The way in ------------------------------------------------------------
+
+  test "the overview links to every staff page an admin can open" do
+    sign_in_as create_user(admin: true)
+
+    get admin_root_path
+
+    assert_response :success
+    [ admin_users_path, admin_projects_path, admin_error_reports_path, review_root_path ].each do |path|
+      assert_select "a[href=?]", path
+    end
+  end
+
+  test "the sidebar is the same column inside the admin area as outside it" do
+    sign_in_as create_user(admin: true)
+
+    get overview_path
+    outside = css_select(".sidebar nav a").map { |a| a["href"] }
+
+    get admin_root_path
+    inside = css_select(".sidebar nav a").map { |a| a["href"] }
+
+    assert_equal outside, inside
+  end
+
+  test "every page in the panel carries the way back, and the overview does not" do
+    project = create_shipped_project
+    sign_in_as create_user(admin: true)
+
+    [ admin_users_path, admin_projects_path, admin_project_path(project),
+      admin_error_reports_path, review_root_path, review_project_path(project) ].each do |path|
+      get path
+      assert_select "a[href=?]", admin_root_path, text: /Back to the admin panel/,
+                    message: "no way back from #{path}"
+    end
+
+    get admin_root_path
+    assert_select "main a[href=?]", admin_root_path, count: 0
+  end
+
+  test "the settings live on the config page and save back to it" do
+    sign_in_as create_user(admin: true)
+
+    get admin_config_path
+    assert_response :success
+    assert_select "form[action=?]", admin_settings_path
+    assert_select "form[action=?]", lock_admin_settings_path
+    assert_select "body", text: /Submissions open/
+    assert_select "body", text: /Hackatime period/
+    assert_select "body", text: /Patch notes/
+
+    patch admin_settings_path, params: { setting: { patch_notes: "Round two is live." } }
+    assert_redirected_to admin_config_path
+
+    # And off the overview, which is figures rather than forms.
+    get admin_root_path
+    assert_select "form[action=?]", admin_settings_path, count: 0
+  end
+
+  # --- What an admin may and may not set -------------------------------------
+
+  test "an admin cannot edit a verification status, even by posting one" do
+    user = create_user(verification_status: "verified")
+    sign_in_as create_user(admin: true)
+
+    get edit_admin_user_path(user)
+    assert_select "input[name=?]", "user[verification_status]", count: 0
+    assert_select "select[name=?]", "user[verification_status]", count: 0
+
+    patch admin_user_path(user), params: { user: { verification_status: "rejected" } }
+
+    assert_equal "verified", user.reload.verification_status
+  end
+
+  test "an admin can age somebody out, and it is written down" do
+    user = create_user
+    admin = create_user(admin: true)
+    sign_in_as admin
+
+    patch admin_user_path(user), params: { user: { aged_out: "1" } }
+
+    assert user.reload.aged_out?
+    entry = AdminAction.newest_first.first
+    assert_equal admin, entry.actor
+    assert_includes entry.details.keys, "aged_out"
+  end
+
+  # Both layouts take their column from the same helper, so this is what says
+  # they still do. `page-column` is the part that matters: it is what the
+  # stylesheet pads out of the fixed sidebar's way below 74rem, and the panel
+  # spent a while without it, sitting under the sidebar links.
+  test "the panel sits in the same page column as the rest of the app" do
+    sign_in_as create_user(admin: true)
+
+    # A page with an ordinary column, not the full-bleed overview.
+    get projects_path
+    outside = column_classes
+
+    get admin_root_path
+    inside = column_classes
+
+    assert_includes inside, "page-column"
+    # Only the width differs, and it differs on purpose: the panel is tables.
+    assert_equal outside.grep_v(/\Amax-w-/), inside.grep_v(/\Amax-w-/)
+  end
+
+  def column_classes = css_select("main").sole["class"].split.sort
 end

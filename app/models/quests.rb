@@ -12,7 +12,7 @@
 module Quests
   # `done` takes a user and returns how many they have. `at` takes a user and
   # returns when they finished, or nil. `route` is a route helper name, for the
-  # few cards that are a door rather than a description. `airtable_field` is the
+  # few cards that link somewhere rather than only describing something. `airtable_field` is the
   # column this quest writes in the export, and only the quests worth reporting
   # as checkpoints have one: a repeat of something already reported, like
   # shipping a third project when the first is already a column, is not a
@@ -21,7 +21,7 @@ module Quests
                      :route, :internal, :airtable_field) do
     def initialize(route: nil, internal: false, airtable_field: nil, at: nil, **) = super
 
-    def door? = route.present?
+    def link? = route.present?
 
     def internal? = internal
 
@@ -54,7 +54,7 @@ module Quests
     ),
     Task.new(
       key: "devlog_one", name: "Write a devlog",
-      line: "Post one devlog and get it counted.",
+      line: "Post one devlog and get it approved.",
       glyph: "✎", coins: LedgerEntry::COIN_VALUES.fetch("devlogged"), target: 1,
       airtable_field: "voyageWroteDevlog",
       done: ->(user) { LedgerEntry.where(user: user, kind: :devlogged).count },
@@ -74,7 +74,7 @@ module Quests
     ),
     Task.new(
       key: "revise_one", name: "Fix one and send it back",
-      line: "Rework a project that was sent back, then ship it again.",
+      line: "Rework a project that was rejected, then ship it again.",
       glyph: "⟲", coins: LedgerEntry::COIN_VALUES.fetch("reshipped"), target: 1,
       airtable_field: "voyageReshipped",
       done: ->(user) { LedgerEntry.where(user: user, kind: :reshipped).count },
@@ -190,7 +190,7 @@ module Quests
     def coins = task.coins
     def target = task.target
     def route = task.route
-    def door? = task.door?
+    def link? = task.link?
     def first? = task.key == FIRST_PROJECT.key
     def tutorial? = task.key == COMPLETE_TUTORIAL.key
 

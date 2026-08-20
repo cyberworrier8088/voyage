@@ -4,7 +4,7 @@ import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
 // The visual-novel stage. Types one line of dialogue at a time, advances on a
 // click anywhere on the scene, swaps the backdrop when a line asks for one,
 // offers you something to say back where the scene has answers to pick from,
-// and opens the prompt (the form, or the door out) once the talking is done.
+// and opens the prompt (the form, or the link out) once the talking is done.
 //
 // Everything below is an enhancement of a page that already works. The server
 // renders every line at once, each labelled with who said it, and the prompt
@@ -299,7 +299,7 @@ export default class extends Controller {
   // The backdrop is the last one any beat up to here asked for, not the one
   // this beat asks for: a scene that moves to the workbench stays at the
   // workbench for the three lines said there, and jumping straight to the last
-  // line, which is what `open` does, lands in the right room.
+  // line, which is what `open` does, lands on the right backdrop.
   repaintBackdrop() {
     if (!this.hasBackdropTarget) return
 

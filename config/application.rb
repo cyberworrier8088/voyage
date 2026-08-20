@@ -1,6 +1,7 @@
 require_relative "boot"
 
 require "rails/all"
+require_relative "../lib/webhook_token_in_path"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -30,6 +31,11 @@ module V2
     # is there. Deflater honours `Accept-Encoding` and skips what is already
     # encoded, so it stays correct if a proxy is added later.
     config.middleware.insert_before ActionDispatch::Static, Rack::Deflater
+
+    # Before the logger, not merely before the router: the middleware exists to
+    # take a secret out of the path, and it has only done that if it runs before
+    # the line that would have printed it. See lib/webhook_token_in_path.rb.
+    config.middleware.insert_before Rails::Rack::Logger, WebhookTokenInPath
 
     # Configuration for the application, engines, and railties goes here.
     #

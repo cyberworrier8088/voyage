@@ -31,6 +31,7 @@ module Hackatime
       @project.hackatime_links.each do |link|
         match = by_name[link.hackatime_project_name.downcase]
         link.update!(counted_seconds: match&.total_seconds.to_i, counted_at: Time.current)
+        refresh_ai_split(link)
       end
 
       Result.new(ok: true, error: nil, consistent: data[:consistent],
@@ -45,6 +46,30 @@ module Hackatime
     end
 
     private
+
+    # The AI-coding share, one call per linked project so the review panel can
+    # be filtered down to one of them.
+    #
+    # Its own rescue: the category split is extra, and an endpoint that is
+    # unreachable or does not know this account must not cost the caller the
+    # hours themselves. A link nobody could get a split for keeps whatever it
+    # had, and `ai_seconds` stays null on one that never had any, which reads
+    # as unknown rather than as none.
+    def refresh_ai_split(link)
+      return if @user.hackatime_user_id.blank?
+
+      seconds = client.category_seconds(@user.hackatime_user_id,
+                                        categories: HackatimeLink::AI_CATEGORIES,
+                                        projects: [ link.hackatime_project_name ],
+                                        start_date: @user.counting_start_on)
+      # Nil is "Hackatime did not say", which has to stay unknown rather than
+      # be written down as no AI time at all.
+      return if seconds.nil?
+
+      link.update!(ai_seconds: seconds, ai_counted_at: Time.current)
+    rescue Client::Error => e
+      Rails.logger.info("[hackatime] no category split for #{link.hackatime_project_name}: #{e.message}")
+    end
 
     def client = @client ||= Client.new(@user.hackatime_access_token)
 

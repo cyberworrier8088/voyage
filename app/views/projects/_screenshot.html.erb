@@ -4,12 +4,14 @@
     screenshot of unknown height lands at the top of the page and shoves
     everything under it down, which on a submission page is the title, the
     hours and the verdict. `screenshot_box` is nil until the analyse job has
-    run, and an image with no dimensions is what we had before. %>
-<%= render Ui::PanelComponent.new(padded: false) do %>
-  <% if project.screenshot_viewable? %>
-    <% box = project.screenshot_box %>
-    <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
-          width: box&.first, height: box&.last,
-          class: "block h-auto w-full" %>
-  <% end %>
+    run, and an image with no dimensions is what we had before.
+
+    The image alone, with no panel around it: the submission page bleeds it to
+    the edge of the panel it shares with everything else, and the admin page
+    gives it one of its own. %>
+<% if project.screenshot_viewable? %>
+  <% box = project.screenshot_box %>
+  <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
+        width: box&.first, height: box&.last,
+        class: "block h-auto w-full md:h-full md:object-cover md:object-top" %>
 <% end %>

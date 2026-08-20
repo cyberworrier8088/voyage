@@ -31,7 +31,7 @@ class OutcomeTest < ActiveSupport::TestCase
   test "a rejection lands in silence" do
     outcome = Outcome.for(rejected_project)
 
-    assert_equal "Sent back.", outcome.headline
+    assert_equal "Rejected.", outcome.headline
     assert_equal 0, outcome.tier
   end
 

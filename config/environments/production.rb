@@ -78,12 +78,22 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
+  # Only the host this deployment is reached on. Rails installs a default list
+  # in development and test and none here, so without this production answers
+  # to any `Host` and hands whatever it was sent to every absolute URL it
+  # builds: the unfurl tags, the Slack DMs, the OAuth callbacks.
   #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # APP_URL is required in production (config/initializers/01_providers.rb), so
+  # there is always one. Extra names a deployment answers on (an apex
+  # alongside a www, a hostname behind a proxy) go in APP_HOSTS as a
+  # comma-separated list.
+  config.hosts = [
+    URI.parse(ENV.fetch("APP_URL", "")).host,
+    *ENV.fetch("APP_HOSTS", "").split(",").map(&:strip)
+  ].compact_blank
+
+  # The health check is dialled by IP, or by a name the container knows itself
+  # by, and either way it is not the host in APP_URL. Refusing it would make a
+  # load balancer conclude the app is down.
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end

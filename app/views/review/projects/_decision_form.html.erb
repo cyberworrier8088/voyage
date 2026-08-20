@@ -1,42 +1,31 @@
-<%= render Ui::PanelComponent.new(title: "Your verdict") do %>
-  <%= form_with model: decision, url: review_project_decision_path(project),
-        scope: :review_decision, class: "space-y-5" do |f| %>
-    <%= render Ui::ErrorsComponent.new(decision, base_only: true) %>
+<%# locals: (project:, decision:, verdict:) %>
+<%# The id is how the hours controls above reach this form: they sit beside
+    the dropdown, where they read as part of the same sentence, and post here. %>
+<%= form_with model: decision, url: review_project_decision_path(project),
+      scope: :review_decision, id: "review_decision_form", class: "space-y-4" do |f| %>
+  <%# Set by the dropdown above. Rendered with whichever verdict the dropdown
+      starts on, so a submit without JavaScript still carries one. %>
+  <%= f.hidden_field :verdict, value: (%w[approve reject].include?(verdict) ? verdict : "reject"),
+        data: { review_form_target: "verdict" } %>
 
-    <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 5,
-          label: "To the participant",
-          hint: "They read this word for word on their own submission page. Required " \
-                "either way: the reason if you send it back, the word they get if you approve.",
-          placeholder: "What you looked at, and what you concluded.") %>
+  <%# Two rows: most verdicts are a line, and the box is still draggable for
+      the ones that are not. %>
+  <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 2,
+        label: "User comment",
+        hint: "They read this word for word. Required either way.",
+        placeholder: "What you looked at, and what you concluded.") %>
 
-    <%= render Ui::FieldComponent.new(form: f, name: :justification, as: :text_area, rows: 6,
-          label: "Internal justification",
-          hint: "Reviewers and admins only. Required to approve.",
-          placeholder: "Why this deserves the hours claimed.") %>
+  <%= render Ui::FieldComponent.new(form: f, name: :justification, as: :text_area, rows: 3,
+        label: "Internal note",
+        hint: "Reviewers and admins only. Required to approve, optional to send back.",
+        placeholder: "Why this deserves the hours claimed.") %>
 
-    <details class="surface-sunken px-4 py-3">
-      <summary class="cursor-pointer caps-label text-parchment-500">
-        What a justification should cover
-      </summary>
-      <ul class="mt-3 space-y-1.5 text-xs leading-relaxed text-parchment-300">
-        <li>What was built, and which platforms you confirmed it working on.</li>
-        <li>What evidence you examined: repo, commits, demo, README.</li>
-        <li>Whether the commit history is consistent with the hours claimed.</li>
-        <li>Any hours you would discount, and why.</li>
-        <li>If it is unusually good, what makes it unusually good.</li>
-      </ul>
-      <p class="mt-3 text-xs text-parchment-500">
-        Be thorough above eight hours. A one-line justification on a forty-hour
-        submission is not a justification.
-      </p>
-    </details>
-
-    <div class="flex flex-wrap items-center gap-3">
-      <%= render Ui::ButtonComponent.new(:primary, type: :submit, size: :lg, label: "✔ Approve",
-            name: "review_decision[verdict]", value: "approve") %>
-      <%= render Ui::ButtonComponent.new(:danger, type: :submit, size: :lg, label: "✖ Send back",
-            name: "review_decision[verdict]", value: "reject") %>
-      <p class="text-xs text-parchment-500">Either way, this goes into the trail with your name on it.</p>
+  <div class="flex justify-end gap-3">
+    <div data-review-form-target="button" data-verdict="reject" <%= "hidden" if verdict == "approve" %>>
+      <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "✖ Reject") %>
     </div>
-  <% end %>
+    <div data-review-form-target="button" data-verdict="approve" <%= "hidden" unless verdict == "approve" %>>
+      <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "✔ Approve") %>
+    </div>
+  </div>
 <% end %>

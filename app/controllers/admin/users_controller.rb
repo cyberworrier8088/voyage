@@ -2,6 +2,12 @@
 
 module Admin
   class UsersController < BaseController
+    # Keyed by admin rather than by IP: the list carries every account in the
+    # programme, and a session somebody else is holding is the case this bounds.
+    # Well above what reading the page and searching it takes.
+    throttle to: 120, within: 1.minute, only: %i[index], by: -> { current_user.id },
+             with: -> { head :too_many_requests }
+
     before_action :set_user, only: %i[show edit update]
 
     def index
@@ -57,7 +63,12 @@ module Admin
     # decision. Blank clears the override so the user falls back to the
     # program-wide default.
     def user_params
-      permitted = params.expect(user: [ :name, :email, :slack_id, :verification_status,
+      # `verification_status` is deliberately absent: it is the identity vault's
+      # answer about a real person's age and documents, and an admin editing it
+      # here would be overwriting the only record of what was actually checked.
+      # `aged_out` is the override that exists instead, and it belongs to
+      # Voyage rather than to the vault.
+      permitted = params.expect(user: [ :name, :email, :slack_id, :aged_out,
                                         :ysws_eligible, :role, :hackatime_start_on,
                                         :hackatime_user_id, :username, :profile_public ])
 

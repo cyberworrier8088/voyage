@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Dev
-  # The reset key in the settings panel. Only exists in development: the route
+  # The reset button in the settings panel. Only exists in development: the route
   # is drawn inside a `Rails.env.development?` guard, so in any other
   # environment this class is unreachable rather than merely refused.
   class DatabaseController < ApplicationController

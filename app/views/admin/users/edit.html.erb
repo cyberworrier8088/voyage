@@ -13,7 +13,21 @@
       <%= render Ui::FieldComponent.new(form: f, name: :name) %>
       <%= render Ui::FieldComponent.new(form: f, name: :email) %>
       <%= render Ui::FieldComponent.new(form: f, name: :slack_id, label: "Slack ID") %>
-      <%= render Ui::FieldComponent.new(form: f, name: :verification_status) %>
+    </div>
+
+    <%# Read-only, and not for want of a text field: this is what the identity
+        vault says it checked about a real person, and an admin typing over it
+        would leave no record of what was actually verified. The override that
+        does exist is `aged_out`, under Standing. %>
+    <div class="mt-5">
+      <%= render Ui::DefinitionListComponent.new do |list| %>
+        <% list.with_row(label: "Verification") do %>
+          <%= @user.verification_status.presence || "—" %>
+          <span class="ml-2 text-xs text-parchment-500">
+            From Hack Club Auth. Not editable here.
+          </span>
+        <% end %>
+      <% end %>
     </div>
   <% end %>
 
@@ -51,6 +65,13 @@
       <%= render Ui::FieldComponent.new(form: f, name: :ysws_eligible, as: :check_box,
             label: "YSWS eligible",
             hint: "Normally set from the verification_status claim at sign-in.") %>
+
+      <%= render Ui::FieldComponent.new(form: f, name: :aged_out, as: :check_box,
+            label: "Aged out",
+            hint: "For somebody who turned 19 during the round. They can still finish and " \
+                  "ship what they already had, and still spend what they earned. They " \
+                  "cannot start anything new. Voyage's own flag: it changes nothing about " \
+                  "their verification.") %>
     </div>
   <% end %>
 

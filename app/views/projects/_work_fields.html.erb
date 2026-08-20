@@ -11,9 +11,11 @@
         data: { draft_keeper_target: "field" }) %>
 
   <div class="grid gap-5 sm:grid-cols-2">
+    <%# Not `required`: a draft is allowed to be missing them, and shipping is
+        not. See Project#missing_to_ship. %>
     <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository URL",
-          placeholder: "https://github.com/you/thing") %>
+          placeholder: "https://github.com/you/thing", hint: "Needed to ship.") %>
     <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo URL",
-          placeholder: "https://your-thing.example") %>
+          placeholder: "https://your-thing.example", hint: "Needed to ship.") %>
   </div>
 </div>

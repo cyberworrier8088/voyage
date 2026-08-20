@@ -1,0 +1,227 @@
+<%# locals: (project:, review:) %>
+<%# The sidebar beside the devlogs: what was shipped, what backs it, and who
+    shipped it, in that order and under headings that say which is which.
+    Pinned, so it is still there at the bottom of a long list.
+
+    A tab per ship when there has been more than one, because the question a
+    reviewer asks on a reship is what the last one was told. %>
+<% ships = project.ship_history
+   current = ships.last %>
+<%= render Ui::PanelComponent.new(padded: false, class: "review-evidence",
+      data: { controller: "tabs" }) do %>
+  <div class="review-tabs" role="tablist" aria-label="Ships">
+    <% ships.each do |ship| %>
+      <%# Tinted by what came of it, so the shape of a submission's history
+          reads before any of it is opened. %>
+      <button type="button" role="tab" data-ship="<%= ship.number %>"
+              id="ship-tab-<%= ship.number %>" aria-controls="ship-panel-<%= ship.number %>"
+              class="review-tabs__tab review-tabs__tab--<%= ship_tone(ship) %>
+                     <%= "is-current" if ship == current %>"
+              aria-selected="<%= ship == current %>"
+              data-tabs-target="tab" data-action="tabs#select">
+        Ship <%= ship.number %>
+      </button>
+    <% end %>
+    <button type="button" role="tab" data-ship="overall"
+            id="ship-tab-overall" aria-controls="ship-panel-overall"
+            class="review-tabs__tab" aria-selected="false"
+            data-tabs-target="tab" data-action="tabs#select">
+      Overall
+    </button>
+  </div>
+
+  <%# An earlier ship, in the same order as the one being decided and with the
+      parts that are still true: the hours it was reviewed on, the split behind
+      them, the places to check, and who decided it. The project-by-project
+      breakdown is not here because Hackatime only reports today's totals, so
+      the numbers per project are the current ones, not that ship's. %>
+  <% ships.each do |ship| %>
+    <% next if ship == current %>
+    <div class="space-y-4 p-4 text-sm" role="tabpanel" data-ship="<%= ship.number %>"
+         id="ship-panel-<%= ship.number %>" aria-labelledby="ship-tab-<%= ship.number %>"
+         data-tabs-target="panel" hidden>
+      <%= render "projects/quick_links", project: project,
+            from: ship.window_start, to: ship.window_end %>
+
+      <div class="space-y-2">
+        <p class="caps-label text-parchment-500">Ship <%= ship.number %></p>
+
+        <p class="flex flex-wrap items-center gap-2">
+          <% if ship.decided? %>
+            <%= render Ui::BadgeComponent.new(ship.approved? ? "Approved" : "Rejected",
+                  tone: ship.approved? ? :verdant : :ember) %>
+          <% else %>
+            <%= render Ui::BadgeComponent.new("Never decided", tone: :arcane) %>
+          <% end %>
+          <span class="text-xs text-parchment-500">
+            shipped <%= short_date(ship.shipped_at) %>
+          </span>
+        </p>
+
+        <%# The same table as the ship being decided, filled with what was true
+            when this one was. A ship nobody approved hours for keeps the rows
+            and says so in them, so every tab reads the same way. %>
+        <% past = ship.review %>
+        <dl class="space-y-1">
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-xs text-parchment-500">Tracked</dt>
+            <dd class="tally text-parchment-100">
+              <%= past ? "#{past.tracked_hours}h" : "not recorded" %>
+            </dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-xs text-parchment-500">Reviewed</dt>
+            <dd class="tally text-parchment-100">
+              <%= past ? "#{past.window_hours}h" : "not recorded" %>
+            </dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-xs text-parchment-500">Approved</dt>
+            <dd class="tally text-brass-400"><%= past ? past.approved_hours : 0 %>h</dd>
+          </div>
+        </dl>
+
+        <% if past %>
+          <div class="space-y-1 border-t border-night-400/40 pt-2">
+            <p class="text-xs leading-relaxed text-parchment-500">
+              AI coding
+              <span class="text-parchment-100">
+                <%= past.window_ai_hours %>h · <%= (past.ai_share * 100).round %>%
+              </span>
+              of the reviewed time<%= ", counted at a third" if past.ai_reduced %>.
+            </p>
+            <% if past.justification.present? %>
+              <p class="text-xs leading-relaxed text-parchment-300"><%= past.justification %></p>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="space-y-2">
+        <p class="caps-label text-parchment-500">Who decided it</p>
+        <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-parchment-500">
+          <% if ship.reviewer %>
+            <%= user_link(ship.reviewer, class: "text-sm") %>
+            <span><%= short_date(ship.decided_at) %></span>
+          <% else %>
+            <span>Nobody yet.</span>
+          <% end %>
+        </p>
+        <% if ship.message.present? %>
+          <p class="whitespace-pre-line text-xs leading-relaxed text-parchment-300">
+            <%= ship.message %>
+          </p>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="space-y-4 p-4 text-sm" role="tabpanel"
+       id="ship-panel-<%= current&.number %>" aria-labelledby="ship-tab-<%= current&.number %>"
+       data-ship="<%= current&.number %>" data-tabs-target="panel">
+    <div class="space-y-3">
+      <% if project.screenshot_viewable? %>
+        <% box = project.screenshot_box %>
+        <%= link_to url_for(project.screenshot), target: "_blank", rel: "noopener",
+              class: "block", title: "Open the screenshot full size" do %>
+          <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
+                width: box&.first, height: box&.last,
+                class: "block h-24 w-full border border-night-400/60 object-cover object-top" %>
+        <% end %>
+      <% end %>
+
+      <p class="flex flex-wrap items-center gap-2">
+        <%= status_badge(project) %>
+        <%= fraud_review_badge(project) %>
+      </p>
+
+      <%# Four lines of it, and the whole thing for a reviewer who asks. %>
+      <details class="review-blurb">
+        <summary class="review-blurb__summary">
+          <span class="review-blurb__text whitespace-pre-line text-xs leading-relaxed text-parchment-300">
+            <%= project.description %>
+          </span>
+        </summary>
+      </details>
+
+      <%= render "projects/quick_links", project: project,
+            from: current&.window_start, to: current&.window_end %>
+    </div>
+
+    <div class="space-y-2">
+      <%# The same two columns as the Overall tab, so the ship's numbers and the
+          participant's read the same way. %>
+      <dl class="space-y-1">
+        <div class="flex items-baseline justify-between gap-4">
+          <dt class="text-xs text-parchment-500">Shipped</dt>
+          <dd class="text-parchment-100"><%= short_date(project.shipped_at) || "never" %></dd>
+        </div>
+        <% if project.hackatime_links.any? %>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-xs text-parchment-500">This ship</dt>
+            <dd class="tally text-brass-400"><%= review.window_hours %>h</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-xs text-parchment-500">Tracked</dt>
+            <dd class="tally text-parchment-100"><%= review.tracked_hours %>h</dd>
+          </div>
+        <% end %>
+      </dl>
+
+      <% unless project.hackatime_links.any? %>
+        <p class="text-xs text-parchment-500">No Hackatime linked, so nothing backs the hours.</p>
+      <% end %>
+
+      <% if project.hackatime_links.any? %>
+        <div class="border-t border-night-400/40 pt-2">
+          <%= render HoursBreakdownComponent.new(project: project, review: review) %>
+        </div>
+      <% end %>
+
+      <%= render "projects/integrity", project: project, verdict: false %>
+    </div>
+
+    <div class="space-y-2">
+      <p class="caps-label text-parchment-500">Who shipped it</p>
+
+      <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-parchment-500">
+        <%= user_link(project.user, class: "text-sm") %>
+        <% if project.user.verification_status.present? %>
+          <span><%= project.user.verification_status %></span>
+        <% end %>
+        <% if project.user.slack_id.present? %>
+          <span class="font-mono">(<%= project.user.slack_id %>)</span>
+        <% end %>
+        <% if admin? %>
+          <%= link_to "Admin ↗", admin_user_path(project.user),
+                class: "text-brass-400 hover:text-brass-500" %>
+        <% end %>
+      </p>
+
+      <%= render ParticipantStandingComponent.new(user: project.user) %>
+    </div>
+  </div>
+
+  <%# Every ship on this submission added up: what stands on it now, what
+      review has been through, and what it has been given. %>
+  <div class="space-y-2 p-4 text-sm" role="tabpanel" data-ship="overall"
+       id="ship-panel-overall" aria-labelledby="ship-tab-overall"
+       data-tabs-target="panel" hidden>
+    <p class="caps-label text-parchment-500">Across every ship</p>
+
+    <dl class="space-y-1">
+      <div class="flex items-baseline justify-between gap-4">
+        <dt class="text-xs text-parchment-500">Tracked</dt>
+        <dd class="tally text-parchment-100"><%= project.tracked_hours %>h</dd>
+      </div>
+      <div class="flex items-baseline justify-between gap-4">
+        <dt class="text-xs text-parchment-500">Reviewed</dt>
+        <dd class="tally text-parchment-100"><%= project.reviewed_window_hours %>h</dd>
+      </div>
+      <div class="flex items-baseline justify-between gap-4">
+        <dt class="text-xs text-parchment-500">Approved</dt>
+        <dd class="tally text-brass-400"><%= project.approved_hours %>h</dd>
+      </div>
+    </dl>
+  </div>
+<% end %>

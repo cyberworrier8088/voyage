@@ -89,7 +89,7 @@ export default class extends Controller {
   // A dot on a button is easy to miss, and notes nobody reads are notes
   // nobody wrote. So the first page load after they are published opens the
   // panel itself, which is also why it is a small panel under the button rather
-  // than a modal: it says its piece without standing in the doorway.
+  // than a modal: it says its piece without blocking the page.
   //
   // Marked seen on onboarding, not on the way out. Every Turbo navigation
   // reconnects this controller, so notes still unread after being shown would

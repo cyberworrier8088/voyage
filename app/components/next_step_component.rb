@@ -3,10 +3,10 @@
 # The one thing to do next, computed from the whole account rather than from a
 # single submission.
 #
-# ProjectNextStepComponent answers the same question on a submission's own page, where
-# the subject is obvious. This is the home page's version: somebody has just
-# arrived on the map with several submissions in several states and no
-# particular one in mind, and the map has to pick.
+# A submission's own page says nothing about what to do next, because the
+# status strip and the history already say where it stands. This is the home
+# page's version: somebody has just arrived on the map with several submissions
+# in several states and no particular one in mind, and the map has to pick.
 #
 # Exactly one act, always, and it is a button. Three suggestions of equal
 # weight is a decision to make rather than a thing to do, and a paragraph with
@@ -24,13 +24,14 @@ class NextStepComponent < Ui::BaseComponent
 
   # Ordered by what is most nearly finished, so the act on offer is the one
   # closest to being done rather than the one that starts the most work.
-  # Sent back first: that is somebody's work sitting stalled, and it is the
+  # Rejected first: that is somebody's work sitting stalled, and it is the
   # state most likely to end their participation if nothing points at it.
   def act
     return @act ||= locked_wait if @locked
 
     @act ||= rejected_project&.then { |p| rework(p) } ||
              draft_project&.then { |p| finish(p) } ||
+             aged_out_wait ||
              first_submission ||
              waiting ||
              another
@@ -44,16 +45,25 @@ class NextStepComponent < Ui::BaseComponent
 
   def rework(project)
     {
-      body: "#{project.title} came back with a note. Fix it, then ship it again.",
+      body: "#{project.title} was rejected. Fix what the reviewer asked for, then ship it again.",
       label: "Open #{project.title}",
       href: helpers.project_path(project),
       variant: :primary
     }
   end
 
+  # The devlog line is on the draft card rather than a card of its own: the act
+  # is on the submission's page either way, so this is the same button with one
+  # more reason to press it.
   def finish(project)
+    body = if Devlog.open_for?(project)
+      "#{project.title} is still a draft, and a devlog is open on it. Ship it when it is ready."
+    else
+      "#{project.title} is still a draft. Ship it when it is ready."
+    end
+
     {
-      body: "#{project.title} is still a draft. Ship it when it is ready.",
+      body: body,
       label: "Finish #{project.title}",
       href: helpers.project_path(project),
       variant: :primary
@@ -90,6 +100,22 @@ class NextStepComponent < Ui::BaseComponent
       label: "Start another submission",
       href: helpers.new_project_path,
       variant: :primary
+    }
+  end
+
+  # Everything above this line is work already in hand, which somebody who aged
+  # out is still welcome to finish. Everything below it starts something new,
+  # which they cannot, so the offer stops here and says so instead of pointing
+  # at a button that will turn them away.
+  def aged_out_wait
+    return nil if user.can_start_projects?
+
+    {
+      body: "You have aged out of the program, so there is nothing new to start. " \
+            "What you earned is still yours to spend.",
+      label: "Your inventory",
+      href: helpers.inventory_path,
+      variant: :secondary
     }
   end
 

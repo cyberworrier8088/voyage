@@ -45,6 +45,48 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /must be an image/
   end
 
+  # A reviewer with no demo has nothing to open, and Joe refuses a submission
+  # with no code link, so both are asked for at the moment of handing it in
+  # rather than at the moment of writing it down.
+  test "a draft missing a link cannot be shipped" do
+    user = create_user
+    project = create_project(user: user, demo_url: "")
+    sign_in_as(user)
+
+    post ship_project_path(project)
+
+    assert project.reload.draft?
+    assert_nil project.shipped_at
+    assert_match(/demo url is needed to ship/i, flash[:alert])
+  end
+
+  test "the page asks for the missing link instead of offering to ship" do
+    user = create_user
+    project = create_project(user: user, repo_url: "")
+    sign_in_as(user)
+
+    get project_path(project)
+
+    assert_response :success
+    assert_select ".project-ship", count: 0
+    assert_select "body", text: /Needs a repository URL before it can ship/
+    # And the one thing to do about it, rather than a dead end.
+    assert_select "a[href=?]", edit_project_path(project)
+  end
+
+  test "a draft with both links ships" do
+    user = create_user
+    project = create_project(user: user)
+    sign_in_as(user)
+
+    get project_path(project)
+    assert_select ".project-ship"
+
+    post ship_project_path(project)
+
+    assert project.reload.submitted?
+  end
+
   test "the pages a signed-in user needs all render" do
     user = create_user
     project = create_project(user: user, hackatime_names: %w[alpha])

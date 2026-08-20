@@ -53,6 +53,35 @@ module Hackatime
       get("/api/v1/authenticated/hours", params).with_indifferent_access[:total_seconds].to_i
     end
 
+    # Seconds one account spent in the named activity categories, narrowed to
+    # named projects. `ai_coding` is the one this app cares about: time
+    # Hackatime attributes to an AI assistant rather than to typing.
+    #
+    # Asked for with `filter_by_category` and `total_seconds`, which is the
+    # only combination that answers with a number. The stats payload has no
+    # `categories` list on this deployment, and its per-project totals do not
+    # add up to a multi-project total, so the count is taken one project and
+    # one filter at a time rather than summed here.
+    #
+    # Categories are joined with commas and answered as a union, so both
+    # spellings of the AI category cost one request rather than two.
+    #
+    # An Integer, or nil when the answer carried no total at all.
+    def category_seconds(account, categories:, projects: [], start_date: nil)
+      raise Error, "no Hackatime account id" if account.blank?
+      raise Error, "no categories to filter by" if Array(categories).empty?
+
+      params = { total_seconds: true, filter_by_category: Array(categories).join(",") }
+      params[:filter_by_project] = Array(projects).join(",") if projects.present?
+      params[:start_date] = start_date.to_date.iso8601 if start_date.present?
+
+      body = get("/api/v1/users/#{ERB::Util.url_encode(account.to_s)}/stats", params)
+      body = body.with_indifferent_access if body.is_a?(Hash)
+      total = body.is_a?(Hash) ? (body[:total_seconds] || body.dig(:data, :total_seconds)) : nil
+
+      total&.to_i
+    end
+
     # If the per-project seconds materially exceed the account-wide windowed
     # total, the project endpoint ignored `start_date` and these are lifetime
     # numbers. `consistent` false means show them as unverified, not hide them.

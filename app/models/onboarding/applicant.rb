@@ -7,8 +7,8 @@ module Onboarding
   # session cookie until they take the quest and sign in, and `apply` writes
   # them onto the account that comes back. Either way this hands out a `User`,
   # saved or unsaved, so neither path gets its own rules.
-  class WayIn
-    KEY = "way_in"
+  class Applicant
+    KEY = "onboarding_answers"
 
     # The guild and the face are dealt here rather than at sign-up, so a sheet
     # cannot change between the screen that showed it and the account that

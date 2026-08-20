@@ -39,15 +39,75 @@ module Ui
 
     def account_label = named? ? "@#{current_user.username}" : current_user.display_name
 
-    def account_aria
-      named? ? "Your page, @#{current_user.username}" : "Signed in as #{current_user.display_name}"
-    end
+    def account_aria = named? ? "Your page, @#{current_user.username}." : "#{current_user.display_name}."
 
     def account_face
-      image_tag(current_user.portrait_url, class: "account__portrait", alt: "",
-                aria: { hidden: true }) +
+      safe_join([
+        image_tag(current_user.portrait_url, class: "account__portrait", alt: "",
+                  aria: { hidden: true }),
         tag.span(account_label, class: "account__name")
+      ])
     end
+
+    # The two numbers worth carrying on every page. Neither is a link: the streak
+    # has no page of its own, and coins are earned everywhere rather than on one
+    # page, so a click would have to guess where to go. What they do have is a
+    # sentence each, because a bare number beside a name teaches nobody what it
+    # counts or what breaks it.
+    def streak = @streak ||= current_user.streak_days
+
+    def freezes = @freezes ||= current_user.streak_freezes
+
+    def streak_hint
+      minutes = (settings.streak_threshold_seconds / 60.0).round
+      "#{helpers.pluralize(streak, 'day')} streak. A day counts once you have " \
+        "tracked #{helpers.pluralize(minutes, 'minute')}, measured in your own time zone, " \
+        "so today being empty is fine until it ends. #{freeze_hint}"
+    end
+
+    # Said in what a freeze does rather than what it is called: somebody reading
+    # a tooltip for the first time has no idea a freeze covers a missed day.
+    def freeze_hint
+      return "You have no freezes left, so the next missed day breaks the streak." if freezes.zero?
+
+      "You have #{helpers.pluralize(freezes, 'freeze')} in hand, and each one covers " \
+        "a missed day without breaking the streak."
+    end
+
+    # What they are for, and nothing about where: no shop exists yet, so naming
+    # a place to spend them would be inventing one.
+    def coins_hint
+      "#{helpers.pluralize(coins, 'coin')} earned. They are yours to spend."
+    end
+
+    def streak_tally = tally("streak", "☀", streak, streak_hint)
+
+    def coin_tally = tally("coins", "◈", coins, coins_hint)
+
+    # A number, the sentence explaining it, and a way to read that sentence
+    # without a mouse.
+    #
+    # `title` alone was the whole explanation, and a phone has no hover to show
+    # it with, on an audience who are mostly on phones. The button opens the
+    # same words in a native popover: no controller, no listener, and the
+    # browser handles closing it on Escape or on a press outside.
+    def tally(name, glyph, count, sentence)
+      id = "account-note-#{name}"
+
+      safe_join([
+        tag.button(type: "button", class: "account__#{name} tap-target",
+                   title: sentence, aria: { label: sentence, details: id },
+                   popovertarget: id) do
+          safe_join([ tag.span(glyph, class: "account__glyph", aria: { hidden: true }),
+                      number_with_delimiter(count) ], " ")
+        end,
+        tag.div(sentence, id: id, popover: true, class: "card account__note p-4 text-sm")
+      ])
+    end
+
+    def coins = @coins ||= current_user.coins
+
+    def latest_project = @latest_project ||= current_user.projects.newest_first.first
 
     def dev? = Rails.env.development?
 

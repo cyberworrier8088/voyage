@@ -1,0 +1,29 @@
+<%#
+  The bar over a markdown box. Every button writes markdown into the field
+  rather than styling anything, so what you see in the box is what gets posted.
+  `type: "button"` on all of them: they are inside a form, and a button with no
+  type submits it.
+%>
+<div class="markdown-bar" role="group" aria-label="Markdown">
+  <% [
+       { label: "B", title: "Bold", action: "inline", params: { prefix: "**" },
+         class: "font-bold" },
+       { label: "I", title: "Italic", action: "inline", params: { prefix: "_" },
+         class: "italic" },
+       { label: "S", title: "Strikethrough", action: "inline", params: { prefix: "~~" },
+         class: "line-through" },
+       { label: "H", title: "Heading", action: "block", params: { prefix: "## " },
+         class: "font-display" },
+       { label: "❝", title: "Quote", action: "block", params: { prefix: "> " } },
+       { label: "•", title: "List", action: "block", params: { prefix: "- " } },
+       { label: "‹›", title: "Code", action: "inline", params: { prefix: "`" } },
+       { label: "🔗", title: "Link", action: "link", params: {} }
+     ].each do |button| %>
+    <button type="button" class="markdown-bar__key <%= button[:class] %>"
+            title="<%= button[:title] %>" aria-label="<%= button[:title] %>"
+            data-action="markdown-toolbar#<%= button[:action] %>"
+            <% button[:params].each do |key, value| %>
+              data-markdown-toolbar-<%= key.to_s.dasherize %>-param="<%= value %>"
+            <% end %>><%= button[:label] %></button>
+  <% end %>
+</div>

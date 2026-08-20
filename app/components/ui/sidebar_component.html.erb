@@ -99,6 +99,14 @@
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
                 href: helpers.overview_path(tour: 1),
                 label: "Show me round again", full_width: true) %>
+
+          <%# The devlog walk lives on a submission's page, so it needs one to
+              play on. Newest, because that is the one being worked on. %>
+          <% if latest_project %>
+            <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
+                  href: helpers.project_path(latest_project, tour: "devlog"),
+                  label: "Explain devlogs again", full_width: true) %>
+          <% end %>
         </div>
       <% end %>
 
@@ -120,20 +128,31 @@
 
   <% if current_user %>
     <div class="account">
-      <% if named? %>
-        <%= link_to account_href, class: "account__pill card lift",
-              aria: { label: account_aria } do %>
-          <%= account_face %>
+      <%# The pill is a box with three parts, and only the first is a link: the
+          streak and the coins have no page to lead to, and a click that lands
+          somewhere unrelated because the whole pill was one target is worse
+          than no click at all. %>
+      <div class="account__pill card">
+        <% if named? %>
+          <%= link_to account_href, class: "account__who tap-target lift",
+                aria: { label: account_aria } do %>
+            <%= account_face %>
+          <% end %>
+        <% else %>
+          <span class="account__who account__who--waiting"
+                title="Your page is being set up." aria-label="<%= account_aria %>">
+            <%= account_face %>
+          </span>
         <% end %>
-      <% else %>
-        <span class="account__pill account__pill--waiting card"
-              title="Your page is being set up." aria-label="<%= account_aria %>">
-          <%= account_face %>
-        </span>
-      <% end %>
 
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: helpers.sign_out_path,
-            method: :delete, label: "Sign out") %>
+        <%= streak_tally %>
+        <%= coin_tally %>
+
+        <%# Small text in the pill rather than a button beside it: signing out
+            is rare, and it was the loudest control on every page. %>
+        <%= helpers.button_to "Sign out", helpers.sign_out_path, method: :delete,
+              class: "account__out", form_class: "account__out-form" %>
+      </div>
     </div>
   <% end %>
 </div>

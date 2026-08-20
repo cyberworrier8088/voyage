@@ -3,7 +3,7 @@
 # Onboarding: two steps, played as a scene.
 #
 # It runs signed out, because asking for an account before anybody has said
-# what this is loses most people at the door. `Onboarding::WayIn` holds a
+# what this is loses most people before they start. `Onboarding::Applicant` holds a
 # visitor's answers until there is a row to write them to. For somebody signed
 # in the step is one integer column that `require_onboarding!` reads.
 class OnboardingController < ApplicationController
@@ -13,12 +13,12 @@ class OnboardingController < ApplicationController
   before_action :require_current_step!, only: %i[show finish]
   before_action :require_account!, only: :finish
 
-  helper_method :way_in
+  helper_method :applicant
 
   def onboarding_exempt? = true
 
   # The sidebar's destinations all point at places you cannot go yet. Its corner
-  # keys stay: settings and the way out are not part of the flow.
+  # links stay: settings and sign-out are not part of the flow.
   def sidebar_links? = false
 
   # Played on a stage the size of the window: the padded column would frame it,
@@ -31,11 +31,11 @@ class OnboardingController < ApplicationController
   end
 
   def update
-    way_in.assign(step_params)
+    applicant.assign(step_params)
 
-    if way_in.save(@step)
-      way_in.advance!
-      redirect_to onboarding_path(way_in.step)
+    if applicant.save(@step)
+      applicant.advance!
+      redirect_to onboarding_path(applicant.step)
     else
       render @step, status: :unprocessable_content
     end
@@ -46,7 +46,7 @@ class OnboardingController < ApplicationController
   def roll
     return redirect_to onboarding_path(@step) unless Onboarding::ROLLABLE_STEPS.include?(@step)
 
-    way_in.roll!
+    applicant.roll!
     redirect_to onboarding_path(@step)
   end
 
@@ -54,18 +54,18 @@ class OnboardingController < ApplicationController
   # A stranger may say yes but cannot finish, so saying it is what puts the
   # sign-in in front of them, with the answer held in the session meanwhile.
   def accept
-    way_in.accept!
+    applicant.accept!
     redirect_to onboarding_path(@step)
   end
 
   def finish
-    return redirect_to onboarding_path(@step) unless way_in.accepted?
+    return redirect_to onboarding_path(@step) unless applicant.accepted?
 
     # Public by default is only honest if the switch was in front of them, so
     # it is answered on the last screen rather than discovered later.
     current_user.update!(profile_public: ActiveModel::Type::Boolean.new.cast(params[:profile_public]) || false)
     current_user.advance_onboarding!
-    Onboarding::WayIn.clear(session)
+    Onboarding::Applicant.clear(session)
     # Straight at the quest rather than the map: the map comes after the
     # project exists, and opens by pointing at it, ticked.
     redirect_to new_project_path, notice: "Quest taken. Let's start it."
@@ -73,7 +73,7 @@ class OnboardingController < ApplicationController
 
   private
 
-  def way_in = @way_in ||= Onboarding::WayIn.new(session, current_user)
+  def applicant = @applicant ||= Onboarding::Applicant.new(session, current_user)
 
   def set_step
     @step = params[:step].to_s
@@ -82,9 +82,9 @@ class OnboardingController < ApplicationController
 
   # A step you have walked past is a bookmark, not an error.
   def require_current_step!
-    return if @step == way_in.step
+    return if @step == applicant.step
 
-    redirect_to onboarding_path(way_in.step)
+    redirect_to onboarding_path(applicant.step)
   end
 
   # The one wall, and it is at the end: everything before this is readable by

@@ -78,6 +78,21 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     end
   end
 
+  # Capybara waits on the page; this waits on the database for the same reason.
+  # A block that returns nil is retried until it does not, or until the same
+  # timeout Capybara would have used.
+  def eventually(timeout: Capybara.default_max_wait_time)
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout
+
+    loop do
+      value = yield
+      return value if value
+      return nil if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+      sleep 0.05
+    end
+  end
+
   private
 
   def still?

@@ -26,10 +26,10 @@
     <% end %>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Proof of work",
+  <%= render Ui::PanelComponent.new(title: "Time tracked",
         subtitle: first ? "Optional. You can link this later." :
                           "Link the Hackatime projects you built this in.",
-        class: "proof-of-work") do %>
+        class: "time-tracked") do %>
     <div data-controller="hackatime-watch"
          data-hackatime-watch-status-url-value="<%= hackatime_status_path %>"
          data-hackatime-watch-picker-url-value="<%= hackatime_picker_path %>">

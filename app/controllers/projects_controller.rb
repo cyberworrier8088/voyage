@@ -3,19 +3,45 @@
 class ProjectsController < ApplicationController
   include HackatimeProjects
 
+  AGED_OUT_MESSAGE = "You have aged out of the program, so you cannot start anything new. " \
+                     "What you already have, you can still finish, ship and spend."
+
   before_action :set_project, only: %i[show edit update destroy refresh ship]
   before_action :block_when_locked, only: %i[new create edit update destroy ship]
+  # Not on `ship`, `edit` or `update`: what they already have is still theirs to
+  # finish.
+  before_action :block_when_aged_out, only: %i[new create]
   before_action :require_owner_editable!, only: %i[edit update destroy]
 
   def index
     @projects = current_user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: :blob)
-    @available_hackatime_projects = available_hackatime_projects
   end
 
   # The middle leg of the walkthrough is for the project somebody has just
   # made, so the count is one rather than none: by now it is saved.
   def show
+    # The news, and whether this is the render that breaks it. `Outcome#key`
+    # names the act rather than the status, so a reship after an approval is a
+    # second piece of news and not the same one again. Recorded here, on the
+    # way out, because the celebration is worth one visit: a maker who opens
+    # the page a week later wants the verdict and the next act, not the coins
+    # counting up a fourth time.
+    @outcome = Outcome.for(@project)
+    @celebrate = @outcome.present? && @project.outcome_seen_key != @outcome.key
+    @project.update_column(:outcome_seen_key, @outcome.key) if @celebrate
+
     @tour = current_user.tour_seen_at.nil? && current_user.projects.count == 1
+    # Settings asking for the devlog walk again, on whichever submission the
+    # link was built for.
+    @devlog_replay = params[:tour] == "devlog"
+    # The empty form the devlog panel renders. Built here rather than in the
+    # partial so DevlogsController can render this page back with a rejected
+    # one in its place, text and errors intact.
+    @devlog = @project.devlogs.new
+    # The second walk, and only once the first is behind them: two overlays on
+    # one page is nobody's idea of a welcome.
+    @devlog_tour = @devlog_replay ||
+                   (current_user.tour_seen_at.present? && current_user.devlog_tour_seen_at.nil?)
   end
 
   def new
@@ -129,27 +155,9 @@ class ProjectsController < ApplicationController
   def project_params
     params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url,
                              { hackatime_project_names: [] } ]).then do |permitted|
-      names = Array(permitted.delete(:hackatime_project_names)).map { |n| n.to_s.strip }.reject(&:blank?).uniq
-      permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names))
+      names = hackatime_names_from(permitted)
+      permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names, project: @project))
     end
-  end
-
-  # The form submits a flat list of checked names. Surviving links are kept by
-  # id rather than rebuilt, so their cached seconds are not thrown away.
-  def hackatime_links_attributes_for(names)
-    existing = @project&.persisted? ? @project.hackatime_links.index_by(&:hackatime_project_name) : {}
-
-    kept = names.map do |name|
-      if (link = existing[name])
-        { id: link.id, hackatime_project_name: name }
-      else
-        { hackatime_project_name: name }
-      end
-    end
-
-    removed = existing.except(*names).values.map { |link| { id: link.id, _destroy: "1" } }
-
-    kept + removed
   end
 
   # An approved submission is the record of what was approved: editing it
@@ -165,5 +173,11 @@ class ProjectsController < ApplicationController
     return unless submissions_locked?
 
     redirect_to projects_path, alert: settings.default_locked_message
+  end
+
+  def block_when_aged_out
+    return if current_user.can_start_projects?
+
+    redirect_to projects_path, alert: AGED_OUT_MESSAGE
   end
 end

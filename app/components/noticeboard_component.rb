@@ -26,7 +26,7 @@ class NoticeboardComponent < Ui::BaseComponent
   SENTENCES = {
     "shipped" => "shipped something",
     "approved" => "had a submission approved",
-    "devlogged" => "wrote a devlog that counted",
+    "devlogged" => "had a devlog approved",
     "reshipped" => "sent a submission back in",
     "onboarding_completed" => "joined"
   }.freeze

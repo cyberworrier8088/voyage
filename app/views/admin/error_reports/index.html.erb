@@ -1,0 +1,31 @@
+<% content_for :title, "Errors" %>
+
+<%= render Ui::PageHeaderComponent.new(
+      eyebrow: "Admin", title: "Errors",
+      description: "Jobs and integrations that failed. The same failure twice is one row " \
+                   "with a count on it.") do |header| %>
+  <% if @reports.any? %>
+    <% header.with_action do %>
+      <%= render Ui::ButtonComponent.new(:secondary, href: destroy_all_admin_error_reports_path,
+            method: :delete, label: "Dismiss all") %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<%= render Ui::PanelComponent.new(title: "Open",
+      subtitle: (("the newest #{@reports.size} of #{@open_count}" if @open_count > @reports.size))) do %>
+  <% if @reports.any? %>
+    <%= render "admin/error_reports/list", reports: @reports, dismissable: true %>
+  <% else %>
+    <p class="text-sm text-parchment-500">Nothing has failed.</p>
+  <% end %>
+<% end %>
+
+<% if @dismissed.any? %>
+  <div class="mt-6">
+    <%= render Ui::PanelComponent.new(title: "Dismissed",
+          subtitle: "Kept, so a failure that comes back is recognisable.") do %>
+      <%= render "admin/error_reports/list", reports: @dismissed, dismissable: false %>
+    <% end %>
+  </div>
+<% end %>

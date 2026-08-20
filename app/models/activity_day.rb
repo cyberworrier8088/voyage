@@ -6,7 +6,7 @@ class ActivityDay < ApplicationRecord
 
   #   tracked  Hackatime says they were working
   #   act      they shipped, reshipped, or wrote a devlog. Shipping
-  #            from a phone must not break a run.
+  #            from a phone must not break a streak.
   #   frozen   a freeze was spent to cover a day they missed
   # Prefixed, and load-bearing: unprefixed, `frozen: 2` would define
   # `ActivityDay#frozen?` on top of `Object#frozen?`, and the override would be

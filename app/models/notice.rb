@@ -17,7 +17,7 @@ module Notice
     ),
     Category.new(
       key: "verdict", name: "Reviews",
-      hint: "When a submission is approved or sent back."
+      hint: "When a submission is approved or rejected."
     ),
     Category.new(
       key: "devlog", name: "Devlogs",
@@ -33,7 +33,7 @@ module Notice
     ),
     Category.new(
       key: "streak", name: "Streaks",
-      hint: "When a run is about to end, and when it has."
+      hint: "When a streak is about to end, and when it has."
     )
   ].freeze
 

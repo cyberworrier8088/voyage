@@ -41,6 +41,10 @@ Rails.application.routes.draw do
   get "/u/:username", to: "profiles#show", as: :profile,
       constraints: { username: Usernames::SEGMENT }
 
+  # Writing on somebody's page and taking one back off it. Both are behind the
+  # ordinary sign-in gate, so a stranger reads the page and nothing else.
+  resources :profile_comments, only: %i[create destroy], path: "u/:username/notes"
+
   # `format: false` keeps the `.png` a literal part of the path: some unfurlers
   # decide whether a URL is an image by the extension, and Rails would
   # otherwise eat it as a format.
@@ -53,7 +57,6 @@ Rails.application.routes.draw do
   resource :profile_settings, only: [ :show, :update ], path: "profile"
 
   resource :inventory, only: :show, controller: "inventory"
-  resource :coins, only: :show, controller: "coins"
   resource :leaderboard, only: :show, controller: "leaderboard"
 
   # The walkthrough marking itself finished. The tour is drawn by the page.
@@ -75,7 +78,17 @@ Rails.application.routes.draw do
       post :refresh
       post :ship
     end
+    # Posting one only. A devlog is a note somebody wrote at a moment, so there
+    # is nothing to edit and nothing to take back: the reviewer's answer to it
+    # is the only thing that changes after it lands.
+    resources :devlogs, only: [ :create ]
   end
+
+  # Joe's outcome webhook. The token is optional in the path because Joe sends a
+  # URL and nothing else, and WebhookTokenInPath lifts it into a header before
+  # the path is logged. The segment stays in the route so the path helper still
+  # builds the URL Joe is configured with.
+  post "webhooks/fraud/outcome(/:token)", to: "webhooks/fraud#outcome", as: :fraud_webhook
 
   # Its own namespace rather than a corner of /admin: a reviewer is not an
   # admin, and hanging it off /admin would mean every gate there growing an
@@ -84,7 +97,16 @@ Rails.application.routes.draw do
     root "projects#index"
     resources :projects, only: [ :index, :show ] do
       resources :comments, only: [ :create ]
+      resource :flag, only: [ :create, :destroy ]
       resource :decision, only: [ :create ]
+      # One action for both answers, for the same reason the verdict on a
+      # submission is one: they are one form differing only in what they have
+      # to say.
+      # `undo` takes back the most recent answer, for the reviewer who pressed
+      # the wrong key. Devlog#undoable? decides when it is allowed.
+      resources :devlogs, only: [ :update ] do
+        member { delete :undo }
+      end
     end
   end
 
@@ -100,6 +122,11 @@ Rails.application.routes.draw do
     resources :projects, only: [ :index, :show, :edit, :update, :destroy ] do
       member { post :restore }
     end
+    # `destroy` puts one away rather than deleting it. See ErrorReport.
+    resources :error_reports, only: [ :index, :destroy ] do
+      collection { delete :destroy_all }
+    end
+    get "config", to: "config#show"
   end
 
   # A destructive route that only refuses at runtime is one bad conditional

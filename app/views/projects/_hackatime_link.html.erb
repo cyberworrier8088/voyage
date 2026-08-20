@@ -1,0 +1,11 @@
+<%# locals: (link:) %>
+<li class="surface-sunken flex items-center justify-between gap-3 px-3 py-2">
+  <div class="min-w-0">
+    <p class="truncate text-sm text-parchment-100"><%= link.hackatime_project_name %></p>
+    <p class="text-xs text-parchment-500">
+      <%= link.never_counted? ? "never refreshed" : "as of #{time_ago_in_words(link.counted_at)} ago" %>
+    </p>
+  </div>
+  <%= render Ui::BadgeComponent.new("#{link.counted_hours}h",
+        tone: link.never_counted? ? :neutral : :verdant) %>
+</li>

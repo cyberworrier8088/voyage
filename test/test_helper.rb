@@ -20,11 +20,17 @@ module ActiveSupport
       Setting.delete_all
       ActiveStorage::Current.url_options = { host: "example.com" }
 
+      # Rate limit counters are keyed by IP, and every test comes from the same
+      # one, so without this the fiftieth sign-in of the suite is throttled by
+      # the forty-nine before it.
+      Rails.application.config.rate_limit_store.clear
+
       # A quiet Hackatime by default, so a test that merely happens to render
       # a page for a connected user does not have to care. Later stubs win in
       # WebMock, so a test that needs specific data just registers its own.
       stub_hackatime_projects([])
       stub_hackatime_hours(0)
+      stub_hackatime_ai_seconds(0)
     end
 
     teardown do
@@ -40,7 +46,7 @@ module ActiveSupport
     # callers only care about the one bit, and reads better than spelling the
     # role out at every call site that just needs someone with the run of the
     # place.
-    # An established participant: through the door, character built, free to
+    # An established participant: signed in, character built, free to
     # use the app. That is what almost every test means by "a user", and it is
     # what the database mostly holds. A brand new account is the special case,
     # so it gets its own builder rather than a flag here.
@@ -54,7 +60,10 @@ module ActiveSupport
         # Been here before, so /home does not open with the walkthrough over
         # it. A test about the walkthrough clears this, and `create_newcomer`
         # does not have it in the first place.
-        tour_seen_at: Time.current
+        tour_seen_at: Time.current,
+        # The same, for the second walk: a submission's page does not open with
+        # the devlog explanation over it unless a test asks for it.
+        devlog_tour_seen_at: Time.current
       }.merge(attrs))
     end
 
@@ -66,11 +75,11 @@ module ActiveSupport
 
     def create_reviewer(**attrs) = create_user(role: :reviewer, **attrs)
 
-    # Somebody far enough along that every key in the sidebar is a door.
+    # Somebody far enough along that every sidebar link is unlocked.
     #
-    # Two of the three side rooms are locked until an act opens them (see
-    # `ApplicationHelper::LOCKS`), so a test about where the sidebar *goes* has to
-    # say which side of that it is standing on. Anything asserting on a link to
+    # Two of the three are locked until an act unlocks them (see
+    # `ApplicationHelper::LOCKS`), so a test about where the sidebar *goes* has
+    # to say which side of that lock it is on. Anything asserting on a link to
     # /inventory or /leaderboard wants this; anything asserting on the lock
     # itself wants a plain `create_user`.
     def create_veteran(**attrs)
@@ -89,8 +98,27 @@ module ActiveSupport
       project.reload
     end
 
+    # A devlog, with enough tracked time on the submission to open the slot it
+    # needs. The gate is about hours, and every test that wants a devlog wants
+    # one that got past it rather than one written by hand around it.
+    def create_devlog(project, body: "Wired the ledger up to the coins page and fixed the streak count.",
+                      **attrs)
+      link = project.hackatime_links.first ||
+             project.hackatime_links.create!(hackatime_project_name: "thing")
+      wanted = Devlog::PROJECT_MINIMUM_SECONDS +
+               (Devlog.interval_seconds * (project.devlogs.count + 1))
+      link.update!(counted_seconds: [ link.counted_seconds, wanted ].max)
+      project.reload
+      project.user.reload
+      Devlog.create!(project: project, body: body, **attrs)
+    end
+
     def create_project(user: nil, hackatime_names: [], **attrs)
-      project = Project.new({ title: "A Thing", description: "It does things." }.merge(attrs))
+      # Both links by default, because `create_shipped_project` ships and shipping
+      # needs them. A test about a submission without one passes `repo_url: ""`.
+      project = Project.new({ title: "A Thing", description: "It does things.",
+                              repo_url: "https://github.com/maker/a-thing",
+                              demo_url: "https://a-thing.example" }.merge(attrs))
       project.user = user || create_user
       project.screenshot.attach(screenshot_upload)
       hackatime_names.each { |name| project.hackatime_links.build(hackatime_project_name: name) }
@@ -130,6 +158,18 @@ module ActiveSupport
                    headers: { "Content-Type" => "application/json" })
     end
 
+    # The AI-coding seconds behind a project's hours: the stats endpoint
+    # filtered to the AI categories, which answers a total and nothing else.
+    # Answers for every account and project unless a later stub narrows it.
+    def stub_hackatime_ai_seconds(seconds, account: nil)
+      path = %r{/api/v1/users/#{account || '[^/]+'}/stats}
+
+      stub_request(:get, %r{\A#{Regexp.escape(Rails.application.config.hackatime.base_url)}#{path}})
+        .with(query: hash_including({}))
+        .to_return(status: 200, body: { total_seconds: seconds }.to_json,
+                   headers: { "Content-Type" => "application/json" })
+    end
+
     def slack_url(method) = "#{Rails.application.config.slack.base_url}/#{method}"
 
     # Slack answers 200 with `ok: false` for failures, so the status is a
@@ -155,6 +195,32 @@ module ActiveSupport
       stub_request(:any, url)
         .to_return(status: status, body: body.to_json,
                    headers: { "Content-Type" => "application/json" }.merge(headers))
+    end
+
+    def fraud_url(path) = "#{Rails.application.config.fraud.base_url}#{path}"
+
+    def fraud_projects_url(event_id = Rails.application.config.fraud.event_id)
+      fraud_url("/api/v1/ysws/events/#{event_id}/projects")
+    end
+
+    def stub_fraud_create(body = { "id" => "joe-1", "status" => "pending" }, status: 201)
+      stub_request(:post, fraud_projects_url)
+        .to_return(status: status, body: body.to_json,
+                   headers: { "Content-Type" => "application/json" })
+    end
+
+    # A key, and optionally a webhook token, for the length of the block. The
+    # config is blank in test by default, so nothing reaches Joe unless a test
+    # asks for it.
+    def with_fraud(api_key: "joe-key", webhook_token: nil, webhook_disabled: false)
+      config = Rails.application.config.fraud
+      was = [ config.api_key, config.webhook_token, config.webhook_disabled ]
+      config.api_key = api_key
+      config.webhook_token = webhook_token
+      config.webhook_disabled = webhook_disabled
+      yield
+    ensure
+      config.api_key, config.webhook_token, config.webhook_disabled = was
     end
 
     # A token and a base for the length of the block, the same shape as

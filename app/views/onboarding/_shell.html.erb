@@ -1,6 +1,6 @@
 <% roll = local_assigns.fetch(:roll, true) %>
 <% script_scene = script.scene(scene) %>
-<% you = way_in.record %>
+<% you = applicant.record %>
 <% said = last_answer(you, before: step) if local_assigns.fetch(:recap, true) %>
 
 <%= render Ui::SceneComponent.new(

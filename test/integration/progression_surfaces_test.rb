@@ -16,7 +16,8 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
     # Drafting and shipping is 35 coins, which is already past the first rung.
     assert_select "body", text: /Squire/
     assert_select "body", text: /1 ship/
-    assert_select "body", text: /First Light/, message: "a pinned badge follows them here"
+    # Their badges do not: what they pinned says nothing about this submission.
+    assert_select "body", text: /First Light/, count: 0
   end
 
   # The whole value of the panel: a first submission and a twelfth deserve
@@ -67,25 +68,27 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
 
   # --- Honest surfaces ------------------------------------------------------
 
-  # Coins accumulate and are never shown depleting, and nothing anywhere says
-  # what they buy, because nobody has decided.
+  # Coins are spendable and the pill in the corner says so. What nothing says
+  # is what they buy or what one costs, because nobody has decided that.
   test "no progression surface implies a shop or a price" do
     user = create_shipped_project.user
+    user.update!(username: "bramric", character_name: "Bram")
     sign_in_as(user)
 
-    [ coins_path, inventory_path, leaderboard_path ].each do |path|
+    [ profile_path(user.username), inventory_path, leaderboard_path ].each do |path|
       get path
 
       assert_response :success
-      assert_no_match(/\b(buy|spend|purchase|price|cost|shop|redeem)\b/i, response.body,
-                      "#{path} implies coins are spendable")
+      assert_no_match(/\b(buy|purchase|price|cost|shop|redeem)\b/i, response.body,
+                      "#{path} puts a price on something")
     end
   end
 
   test "no progression surface promises a prize" do
-    sign_in_as(create_user)
+    user = create_user(username: "bramric", character_name: "Bram")
+    sign_in_as(user)
 
-    [ coins_path, inventory_path, leaderboard_path ].each do |path|
+    [ profile_path(user.username), inventory_path, leaderboard_path ].each do |path|
       get path
 
       assert_no_match(/\bprize|reward\b/i, response.body, "#{path} promises something undecided")

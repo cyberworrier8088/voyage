@@ -2,7 +2,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Submission", title: @project.title) do |header| %>
-  <% if @project.shippable? && !submissions_locked? %>
+  <% if @project.ready_to_ship? && !submissions_locked? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,
             label: @project.shipped_before? ? "⚑ Ship it again" : "⚑ Ship it",
@@ -15,12 +15,17 @@
       <%= render Ui::ButtonComponent.new(:secondary, href: edit_project_path(@project), label: "Edit") %>
     <% end %>
   <% end %>
+  <%# Drafts are not in the review panel at all, so the link would 404. %>
+  <% if can_review? && !@project.draft? %>
+    <% header.with_action do %>
+      <%= render Ui::ButtonComponent.new(:secondary, href: review_project_path(@project),
+            label: "Open in review") %>
+    <% end %>
+  <% end %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:ghost, href: projects_path, label: "All submissions") %>
   <% end %>
 <% end %>
-
-<%= render OutcomeComponent.new(project: @project, class: "mb-6") %>
 
 <div class="project-status mb-6 flex flex-wrap items-center gap-3">
   <%= status_badge(@project) %>
@@ -35,49 +40,107 @@
       Approved. Nothing more to do.
     <% end %>
   </p>
+  <%# Where the ship button would be if it could be pressed. See
+      Project#missing_to_ship. %>
+  <% if @project.shippable? && @project.missing_to_ship.any? %>
+    <p class="project-links-wanted text-sm text-ember-300">
+      Needs <%= @project.missing_to_ship.to_sentence %> before it can ship.
+    </p>
+  <% end %>
 </div>
 
-<div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-  <div class="space-y-6">
-    <%= render "projects/screenshot", project: @project %>
-    <%= render "projects/description", project: @project %>
+<%# One column, full width. The news goes on top, because it is the one thing
+    to read first, and the submission panel underneath runs the whole width
+    rather than leaving a column of empty ground beside it. %>
+<div class="space-y-6">
+  <%# The verdict card is the arrival and only the arrival. Afterwards the
+      strip under the title carries the status and the history at the foot of
+      the page carries the reviewer's words, so there is nothing left for a
+      card here to say. %>
+  <% if @celebrate %>
+    <%= render OutcomeComponent.new(project: @project, celebrate: @celebrate) %>
+  <% end %>
 
-    <% unless @project.draft? %>
-      <%= render Ui::PanelComponent.new(title: "History",
-            subtitle: "Your ships, and what reviewers have said.") do %>
-        <%= render Ui::TimelineComponent.new(events: @project.shared_events,
-              empty_message: "Nothing here yet.") %>
+  <%# One panel for the submission itself: the screenshot, what it is, the time
+      behind it and the two links a reviewer opens. They were four panels
+      reading as four subjects when they are four parts of the same answer to
+      "what is this".
+
+      Side by side from `md` up, because at full width a description set across
+      the whole page is a line nobody finishes. The panel drops its own padding
+      so the image can hold a third of it corner to corner, floor to ceiling,
+      and the text takes the padding back on its own side. %>
+  <%= render Ui::PanelComponent.new(title: "The submission", padded: false,
+        class: "project-summary") do |panel| %>
+    <% panel.with_action do %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+            href: refresh_project_path(@project), method: :post, label: "Refresh") %>
+    <% end %>
+
+    <div class="grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <% if @project.screenshot_viewable? %>
+        <%# A screenshot is wider than it is tall and the column beside it is
+            not, so from `md` up it fills its half of the panel and crops,
+            anchored to the top where the thing they built actually is.
+            Letting it keep its own height left a hole under it. %>
+        <div class="md:h-full">
+          <%= render "projects/screenshot", project: @project %>
+        </div>
       <% end %>
+
+      <div class="p-5 sm:p-6 <%= "md:col-span-2" unless @project.screenshot_viewable? %>">
+        <div class="whitespace-pre-line text-sm leading-relaxed text-parchment-300">
+          <%= @project.description %>
+        </div>
+
+        <%# The hours and the links side by side from `lg` up. Stacked they were
+            two short blocks making the panel twice as tall as either of them
+            needed. %>
+        <div class="mt-5 grid gap-x-8 gap-y-5 border-t border-night-400/40 pt-4 lg:grid-cols-2">
+          <div>
+            <p class="caps-label text-parchment-500">Time tracked</p>
+            <div class="mt-2">
+              <%= render "projects/hackatime_hours", project: @project,
+                    empty: "No Hackatime projects linked yet.", tally_class: "mb-3 text-3xl" %>
+            </div>
+            <%# What a reviewer has actually signed off, which is not the same
+                number: AI-coded time counts for a third, and a ship only ever
+                covers the hours since the ship before it. Absent until there
+                has been one, so nothing promises a figure. %>
+            <% if @project.approved_seconds.positive? %>
+              <p class="mt-3 border-t border-night-400/40 pt-3 text-sm text-parchment-300">
+                <span class="text-verdant-300"><%= @project.approved_hours %>h</span>
+                approved by a reviewer.
+              </p>
+            <% end %>
+          </div>
+
+          <div>
+            <%= render "projects/evidence", project: @project,
+                  dates: [ [ "Submitted", @project.created_at ] ] %>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <%= render "projects/devlogs", project: @project, devlog: @devlog %>
+
+  <% if @project.shared_events.any? %>
+    <%= render Ui::PanelComponent.new(title: "History", id: "history",
+          subtitle: "Your ships and devlogs, and what reviewers have said.") do %>
+      <%= render Ui::TimelineComponent.new(events: @project.shared_events,
+            empty_message: "Nothing here yet.") %>
     <% end %>
-  </div>
-
-  <div class="space-y-6">
-    <% unless @project.draft? %>
-      <%= render Ui::PanelComponent.new(title: "Where it stands") do %>
-        <%= render SubmissionStatusComponent.new(project: @project) %>
-      <% end %>
-    <% end %>
-
-    <%= render ProjectNextStepComponent.new(project: @project, locked: submissions_locked?) %>
-
-    <%= render Ui::PanelComponent.new(title: "Proof of work",
-          subtitle: "Counting from #{short_date(current_user.counting_start_on)}") do |panel| %>
-      <% panel.with_action do %>
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-              href: refresh_project_path(@project), method: :post, label: "Refresh") %>
-      <% end %>
-
-      <%= render "projects/hackatime_hours", project: @project,
-            empty: "No Hackatime projects linked yet." %>
-    <% end %>
-
-    <%= render Ui::PanelComponent.new(title: "Links") do %>
-      <%= render "projects/evidence", project: @project,
-            dates: [ [ "Submitted", @project.created_at ] ] %>
-    <% end %>
-  </div>
+  <% end %>
 </div>
 
 <% if @tour %>
-  <%= render Ui::TourComponent.new(user: current_user, steps: Ui::TourComponent::SHOW_STEPS) %>
+  <%= render Ui::TourComponent.new(user: current_user,
+        steps: Ui::TourComponent.show_steps(@project)) %>
+<%# Never both at once: the first walk ends on the way home, and this one is
+    what greets them when the next step sends them back. %>
+<% elsif @devlog_tour %>
+  <%= render Ui::TourComponent.new(user: current_user, key: :devlog, force: @devlog_replay,
+        steps: Ui::TourComponent::DEVLOG_STEPS) %>
 <% end %>

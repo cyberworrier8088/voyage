@@ -1,0 +1,13 @@
+<%# locals: (project:) %>
+<%= form_with url: review_project_flag_path(project), method: :delete, scope: :project_event,
+      namespace: "unflag", class: "space-y-3" do |f| %>
+  <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 3,
+        label: "Internal note",
+        hint: "Optional. Reviewers and admins only. The submission rejoins the standard " \
+              "queue and any reviewer can decide it again.",
+        placeholder: "What you checked, and why it does not need an admin.") %>
+
+  <div class="flex justify-end">
+    <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Return to the queue") %>
+  </div>
+<% end %>

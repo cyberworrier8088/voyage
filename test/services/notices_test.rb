@@ -32,9 +32,11 @@ class NoticesTest < ActiveSupport::TestCase
       project.reject!(reviewer: create_reviewer, reason: reason)
     end.find { |m| m[:category] == "verdict" }
 
-    assert_includes sent[:text], "came back with notes"
+    assert_includes sent[:text], "was rejected"
     assert_includes sent[:text], "Send the running thing."
-    assert_equal "/projects/#{project.id}", sent[:path]
+    # Straight to the entry in the history, which is where the words are.
+    entry = project.events.shared.where(kind: :rejected).last
+    assert_equal "/projects/#{project.id}##{entry.anchor}", sent[:path]
   end
 
   # Slack's blockquote is per line, so a paragraph break inside a quote would

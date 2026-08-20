@@ -503,7 +503,7 @@
   .btn {
     position: relative;
     border-radius: 0;
-    box-shadow: 3px 3px 0 0 var(--color-night-950), var(--key-glow, 0 0 #0000);
+    box-shadow: 3px 3px 0 0 var(--color-night-950), var(--btn-glow, 0 0 #0000);
     transition: transform var(--dur-tap) var(--ease-key), box-shadow var(--dur-tap) var(--ease-key);
   }
 
@@ -534,12 +534,12 @@
 
   .btn:hover:not(:disabled) {
     transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 0 var(--color-night-950), var(--key-glow-hover, var(--key-glow, 0 0 #0000));
+    box-shadow: 4px 4px 0 0 var(--color-night-950), var(--btn-glow-hover, var(--btn-glow, 0 0 #0000));
   }
 
   .btn:active:not(:disabled) {
     transform: translate(3px, 3px);
-    box-shadow: 0 0 0 0 var(--color-night-950), var(--key-glow, 0 0 #0000);
+    box-shadow: 0 0 0 0 var(--color-night-950), var(--btn-glow, 0 0 #0000);
   }
 
   .btn:disabled {
@@ -804,15 +804,15 @@
   }
 
   :root {
-    --sidebar-key: 3.75rem;
+    --sidebar-link: 3.75rem;
     --sidebar-name: 0.6875rem;
     --sidebar-float: 0.6rem;
-    --sidebar-lane: calc(var(--sidebar-key) + var(--sidebar-float) * 2);
+    --sidebar-lane: calc(var(--sidebar-link) + var(--sidebar-float) * 2);
   }
 
   @media (width >= 40rem) {
     :root {
-      --sidebar-key: 5rem;
+      --sidebar-link: 5rem;
       --sidebar-name: 0.75rem;
       --sidebar-float: 1rem;
     }
@@ -830,12 +830,6 @@
     display: flex;
     align-items: center;
     pointer-events: none;
-  }
-
-  @media (width < 74rem) {
-    body:has(.sidebar) .page-column {
-      padding-left: var(--sidebar-lane);
-    }
   }
 
   .sidebar__stack {
@@ -872,7 +866,7 @@
     display: grid;
     place-items: center;
     gap: 0.2rem;
-    width: var(--sidebar-key);
+    width: var(--sidebar-link);
     padding: 0.55rem 0.25rem 0.5rem;
     text-align: center;
     color: var(--color-brass-400);
@@ -897,8 +891,8 @@
   }
 
   .sidebar__art {
-    width: calc(var(--sidebar-key) * 1.25);
-    height: calc(var(--sidebar-key) * 1.25);
+    width: calc(var(--sidebar-link) * 1.25);
+    height: calc(var(--sidebar-link) * 1.25);
     object-fit: contain;
     filter: brightness(0.82) saturate(0.92) drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
     transition: filter var(--dur-tap) var(--ease-key);
@@ -926,7 +920,7 @@
        the key, which worked out at 7px on a phone: a caption sized by its box
        rather than by anyone reading it, on the primary navigation of an app
        whose first screen is a phone. The size is now a legible floor and the
-       box gives way instead — the caption wraps, and breaks inside a word
+       box gives way instead: the caption wraps, and breaks inside a word
        where a word is longer than the key, because a key is chamfered with
        clip-path and anything that overhangs is cut off rather than spilling. */
     letter-spacing: 0.04em;
@@ -934,8 +928,8 @@
     /* `anywhere` rather than `break-word`: a grid item's automatic minimum
        width is its min-content width, and only `anywhere` counts the break
        opportunities it opens towards that figure. With `break-word` the
-       caption is floored at the width of the longest unbroken word — which on
-       "Submissions" is wider than the key — and never wraps at all. `hyphens`
+       caption is floored at the width of the longest unbroken word, which on
+       "Submissions" is wider than the key, and never wraps at all. `hyphens`
        still gets first refusal, so it breaks at a syllable where it can and
        mid-word only where it must. */
     overflow-wrap: anywhere;
@@ -1002,9 +996,27 @@
     color: var(--color-brass-400);
   }
 
-  .account__pill--waiting {
+  /* The only part of the pill that goes anywhere. Its own hover, because the
+     card around it no longer lights up as one target. */
+  .account__who {
+    display: flex;
+    align-items: center;
+    /* The full height of the pill rather than the height of the name inside
+       it. A link 24px tall inside a 40px bar is a link people miss on a phone;
+       the `tap-target` class in the markup takes the clickable area to 44px,
+       which is the minimum every other control here holds. */
+    align-self: stretch;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .account__who--waiting {
     opacity: 0.7;
     cursor: default;
+  }
+
+  .account__who:hover .account__name {
+    color: var(--color-brass-400);
   }
 
   .account__portrait {
@@ -1025,6 +1037,244 @@
     font-size: 0.875rem;
     letter-spacing: 0.02em;
     color: var(--color-parchment-100);
+  }
+
+  /* Sign out, as the last part of the pill. Divided off the tallies the same
+     way they are divided off the name, and small enough that it reads as an
+     exit rather than an action the page wants. */
+  .account__out-form {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .account__out {
+    padding-left: 0.6rem;
+    border-left: 1px solid color-mix(in srgb, var(--color-brass-600) 40%, transparent);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: var(--color-parchment-500);
+    cursor: pointer;
+  }
+
+  .account__out:hover {
+    color: var(--color-brass-400);
+  }
+
+  /* The submission's own description in the review sidebar. Four lines of it
+     by default, the rest one click away: a long one used to push the hours and
+     the fraud result off the screen. The clamp is on the span rather than the
+     summary so the "Show more" caption is never clipped with the text. */
+  .review-blurb__summary {
+    display: block;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .review-blurb__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .review-blurb:not([open]) .review-blurb__text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+  }
+
+  .review-blurb__summary::after {
+    content: "Show more";
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--color-brass-400);
+  }
+
+  .review-blurb[open] .review-blurb__summary::after {
+    content: "Show less";
+  }
+
+  /* One tab per ship, above the sidebar's own panel. Flat and small: this is
+     a way back to what an earlier reviewer said, not a headline. */
+  .review-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.5rem 0.5rem 0;
+  }
+
+  .review-tabs__tab {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-parchment-500);
+    cursor: pointer;
+  }
+
+  .review-tabs__tab:hover {
+    color: var(--color-brass-400);
+  }
+
+  .review-tabs__tab.is-current {
+    color: var(--color-parchment-100);
+    border-bottom: 1px solid currentcolor;
+  }
+
+  /* Faint, because this is the shape of the history and not an alarm. */
+  .review-tabs__tab--approved {
+    background: color-mix(in srgb, var(--color-verdant-300) 12%, transparent);
+  }
+
+  .review-tabs__tab--rejected {
+    background: color-mix(in srgb, var(--color-ember-300) 12%, transparent);
+  }
+
+  .review-tabs__tab--waiting {
+    background: color-mix(in srgb, var(--color-brass-400) 12%, transparent);
+  }
+
+  /* --- Devlogs ---------------------------------------------------------
+     Markdown written by a participant and read by a reviewer, so the styling
+     is deliberately small: enough that a heading and a list read as one, not
+     so much that a devlog can shout over the page it sits on. */
+  .devlog-body {
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: var(--color-parchment-100);
+  }
+
+  .devlog-body > * + * { margin-top: 0.65rem; }
+
+  /* Tailwind's reset takes the size and the weight off every heading, so a
+     rendered `##` needs both back or it reads as an ordinary line. */
+  .devlog-body h1,
+  .devlog-body h2,
+  .devlog-body h3 {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-brass-400);
+  }
+
+  .devlog-body strong { font-weight: 700; }
+
+  .devlog-body em { font-style: italic; }
+
+  .devlog-body a {
+    color: var(--color-brass-400);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+
+  .devlog-body ul,
+  .devlog-body ol {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .devlog-body ol { list-style: decimal; }
+
+  .devlog-body li + li { margin-top: 0.25rem; }
+
+  .devlog-body blockquote {
+    padding: 0.15rem 0.75rem;
+    border-left: 2px solid color-mix(in srgb, var(--color-brass-700) 60%, transparent);
+    color: var(--color-parchment-300);
+  }
+
+  .devlog-body code {
+    padding: 0.05rem 0.3rem;
+    background: rgb(0 0 0 / 0.35);
+    font-size: 0.8125rem;
+  }
+
+  .devlog-body pre {
+    overflow-x: auto;
+    padding: 0.6rem 0.75rem;
+    background: rgb(0 0 0 / 0.35);
+  }
+
+  .devlog-body pre code { padding: 0; background: none; }
+
+  .devlog-body table { width: 100%; }
+
+  .devlog-body th,
+  .devlog-body td {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--color-night-400) 50%, transparent);
+    text-align: left;
+  }
+
+  .devlog-media img,
+  .devlog-media video {
+    border: 2px solid color-mix(in srgb, var(--color-night-400) 50%, transparent);
+  }
+
+  /* The bar of markdown buttons over the writing box. */
+  .markdown-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .markdown-bar__key {
+    display: flex;
+    min-width: 2rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.5rem;
+    border: 2px solid color-mix(in srgb, var(--color-night-400) 60%, transparent);
+    background: rgb(0 0 0 / 0.35);
+    font-size: 0.8125rem;
+    color: var(--color-parchment-300);
+    cursor: pointer;
+    transition: color 120ms, border-color 120ms;
+  }
+
+  .markdown-bar__key:hover {
+    border-color: var(--color-brass-600);
+    color: var(--color-brass-400);
+  }
+
+  /* Both tallies read the same and sit in the same rule, so the run does not
+     look like a different kind of thing from the coins beside it. `help` and
+     not `default`: the pointer is the only hint that a tooltip is there. */
+  .account__streak,
+  .account__coins {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    padding-left: 0.6rem;
+    border-left: 1px solid color-mix(in srgb, var(--color-brass-600) 40%, transparent);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    cursor: help;
+    color: var(--color-brass-400);
+  }
+
+  /* The sentence behind a tally. Held above the pill it belongs to rather than
+     in the middle of the screen, which is where a popover lands by default. */
+  .account__note {
+    position: fixed;
+    inset: auto 1rem 4rem auto;
+    width: min(20rem, calc(100vw - 2rem));
+    margin: 0;
+    color: var(--color-parchment-300);
+  }
+
+  .account__note::backdrop {
+    background: transparent;
+  }
+
+  .account__streak {
+    color: var(--color-verdant-300);
+  }
+
+  .account__glyph {
+    font-size: 0.75rem;
+    line-height: 1;
   }
 
   .menu-panel {
@@ -1978,5 +2228,43 @@
   .card__art {
     transition: none;
     transform: none;
+  }
+}
+
+/* The lane the fixed sidebar stands in. Wide screens have margin enough for it
+   and the column never reaches that far; under 74rem the column would run
+   straight under the keys, so it gives way by exactly the width of the lane.
+
+   In `utilities` rather than `components` on purpose: `page_column_classes`
+   puts `px-4 sm:px-8` on the same element, and a utility beats a component
+   rule whatever its specificity. Inside one layer specificity decides again,
+   and `body:has(.sidebar) .page-column` outranks `.px-4`. */
+@layer utilities {
+  @media (width < 74rem) {
+    body:has(.sidebar) .page-column {
+      padding-left: var(--sidebar-lane);
+    }
+  }
+}
+
+/* The sidebar beside a round of devlogs: it stays put while the devlogs move,
+   so the screenshot and the hours are still there at the bottom of a long
+   round. Capped at the height of the screen and scrolling inside itself,
+   because a sidebar taller than the window cannot be pinned to anything.
+
+   In `utilities` rather than `components`, for the same reason the sidebar
+   lane is: the panel carries Tailwind's `overflow-hidden`, and a utility beats
+   a component rule whatever its specificity.
+
+   Desktop only. Below the two-column breakpoint the columns stack and there is
+   no sidebar to pin. */
+@layer utilities {
+  @media (width >= 64rem) {
+    .review-evidence {
+      position: sticky;
+      top: 1rem;
+      max-height: calc(100vh - 2rem);
+      overflow-y: auto;
+    }
   }
 }

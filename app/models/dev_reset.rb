@@ -24,8 +24,14 @@ module DevReset
     ActiveStorage::Attachment.find_each(&:purge)
     ActiveStorage::Blob.find_each(&:purge)
 
+    # Foreign keys off for the length of the wipe: `connection.tables` comes
+    # back in the order the tables were created, which is not an order the
+    # constraints allow them to be emptied in, and a table added later moves
+    # the problem around rather than fixing it.
     connection.transaction do
-      tables.each { |table| connection.delete("DELETE FROM #{connection.quote_table_name(table)}") }
+      connection.disable_referential_integrity do
+        tables.each { |table| connection.delete("DELETE FROM #{connection.quote_table_name(table)}") }
+      end
       reset_autoincrement
     end
 

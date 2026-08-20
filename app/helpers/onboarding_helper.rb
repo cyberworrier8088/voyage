@@ -7,10 +7,10 @@
 # what is here is the deciding, which has rules behind it and belongs in Ruby.
 module OnboardingHelper
   # Cast for this request: the file's stranger becomes whoever turned up, the
-  # moment they say who they are. `way_in.record` and not `current_user`,
+  # moment they say who they are. `applicant.record` and not `current_user`,
   # because the scene plays for somebody who has not signed in yet and their
   # answers are in the session rather than in a row.
-  def script = @script ||= Onboarding.script(way_in.record)
+  def script = @script ||= Onboarding.script(applicant.record)
 
   # The answer to the step just behind this one, replayed as its opening beat.
   #

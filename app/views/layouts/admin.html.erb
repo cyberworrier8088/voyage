@@ -15,17 +15,28 @@
 
   <body class="antialiased">
     <%= render Ui::SidebarComponent.new(current_user: current_user, settings: settings,
-          links: admin_sidebar_links) %>
+          links: sidebar_links) %>
 
     <div class="vignette flex min-h-dvh min-w-0 flex-col">
       <div class="h-0.5 w-full bg-gradient-to-r from-brass-700 via-brass-400 to-brass-700"></div>
 
-      <main class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8">
+      <main class="<%= page_column_classes(width: "max-w-6xl") %>">
+        <%# In the layout rather than on each page: the sidebar has one link for
+            the whole panel, so every page under it needs the way back and none
+            of them should have to remember it. %>
+        <% unless current_page?(admin_root_path) %>
+          <p class="mb-4">
+            <%= link_to admin_root_path, class: "text-xs text-parchment-500 hover:text-brass-400" do %>
+              ← Back to the admin panel
+            <% end %>
+          </p>
+        <% end %>
+
         <%= render Ui::FlashComponent.new(flash) %>
         <%= yield %>
       </main>
 
-      <footer class="mx-auto mt-auto w-full max-w-6xl px-4 pb-10 sm:px-8">
+      <footer class="<%= page_footer_classes(width: "max-w-6xl") %>">
         <div class="rule-fade mb-4"></div>
         <p class="text-xs text-parchment-500">
           <%= link_to "Back to home", overview_path, class: "text-brass-600 link-wavy hover:text-brass-400" %>

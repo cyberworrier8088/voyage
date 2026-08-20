@@ -22,6 +22,65 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /First Light/, message: "the badge it earned is on the page"
   end
 
+  # The card is news and news is read once. Afterwards the page is the
+  # submission, with the status strip and the history carrying the rest.
+  test "the coins land on the first visit and not on the ones after it" do
+    project = create_shipped_project
+    sign_in_as(project.user)
+
+    get project_path(project)
+
+    assert_select ".outcome .tally", message: "the coins are on the arrival"
+    assert_select ".outcome__skip"
+
+    get project_path(project)
+
+    assert_select ".outcome .tally", count: 0, message: "the coins are spent news"
+    assert_select ".outcome__skip", count: 0, message: "and there is nothing left to skip"
+  end
+
+  # The strip at the top of the page already carries the status and what to do
+  # about it, so the card does not say it a second time on the way past.
+  test "the verdict headline is on the arrival and not after it" do
+    project = create_shipped_project
+    project.reject!(reviewer: create_reviewer, reason: "The demo link opens a 404.")
+    sign_in_as(project.user)
+
+    get project_path(project)
+
+    assert_select ".outcome h2", text: "Rejected."
+
+    get project_path(project)
+
+    assert_select ".outcome h2", count: 0, message: "the headline goes"
+    assert_select "body", text: /The demo link opens a 404\./,
+                  message: "the reviewer's own words stay"
+  end
+
+  # Once the news has been read the page is the submission and nothing else.
+  test "a second visit carries no card at all" do
+    project = create_shipped_project
+    sign_in_as(project.user)
+    get project_path(project)
+
+    get project_path(project)
+
+    assert_select ".outcome", count: 0
+  end
+
+  # A second piece of news on the same submission is news again.
+  test "a later act celebrates on its own arrival" do
+    project = create_shipped_project
+    sign_in_as(project.user)
+    get project_path(project)
+    get project_path(project)
+
+    project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
+    get project_path(project)
+
+    assert_select ".outcome .tally", message: "the approval is its own arrival"
+  end
+
   test "the outcome is in a live region as one sentence" do
     project = create_shipped_project
     sign_in_as(project.user)
@@ -85,7 +144,7 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     get project_path(project)
 
     assert_response :success
-    assert_select "body", text: /Sent back\./
+    assert_select "body", text: /Rejected\./
     assert_select "body", text: /The demo link 404s\./
     # Nothing is paid here. The coins are on the reship, which is the work the
     # verdict asked for.
@@ -106,9 +165,12 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     assert_no_match(/\b(failed|invalid|error|rejected by)\b/i, response.body)
   end
 
-  # --- Never a dead end -----------------------------------------------------
+  # --- Nothing left over ------------------------------------------------------
 
-  test "every state of a submission offers exactly one next act" do
+  # The page used to end on a card telling somebody what to do about this
+  # submission. The status strip says where it stands and the history says what
+  # was said about it, so the card was repeating both.
+  test "no state of a submission draws a next act card" do
     user = create_user
     waiting = create_shipped_project(user: user)
     approved = create_shipped_project(user: user)
@@ -118,33 +180,12 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     [ waiting, approved.reload ].each do |project|
       get project_path(project)
 
-      assert_select "body", text: /What to do next/, message: "#{project.status} dead-ends"
-      assert_select "a[href=?]", new_project_path
+      assert_select "body", text: /What to do next/, count: 0,
+                    message: "#{project.status} still instructs"
     end
   end
 
-  test "a locked round offers nothing rather than a button that will refuse" do
-    project = create_shipped_project
-    Setting.current.update!(submissions_locked: true)
-    sign_in_as(project.user)
-
-    get project_path(project)
-
-    assert_select "body", text: /What to do next/, count: 0
-  end
-
   # --- The wait, made legible -----------------------------------------------
-
-  test "a waiting submission says where it is and what happens next" do
-    project = create_shipped_project
-    sign_in_as(project.user)
-
-    get project_path(project)
-
-    assert_select "body", text: /Where it stands/
-    assert_select "body", text: /With a reviewer/
-    assert_select "body", text: /reads it and writes back either way/
-  end
 
   # No service-level promise exists, so nothing may imply one until the
   # measurement supports it.
@@ -155,22 +196,6 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     get project_path(project)
 
     assert_no_match(/have been decided about/, response.body)
-  end
-
-  test "with enough decided it quotes the measured wait as history" do
-    Reviews::Pace::MINIMUM.times do
-      other = create_shipped_project
-      other.reject!(reviewer: create_reviewer, reason: "Not yet.")
-      other.update_column(:shipped_at, other.events.where(kind: :rejected).last.created_at - 2.hours)
-    end
-
-    project = create_shipped_project
-    sign_in_as(project.user)
-
-    get project_path(project)
-
-    assert_select "body", text: /were decided about 2 hours after shipping/
-    assert_select "body", text: /not a promise/
   end
 
   # "Don't say what arrives at the end". Nobody has decided this submission's

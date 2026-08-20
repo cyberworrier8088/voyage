@@ -1,0 +1,53 @@
+<%# locals: (project:, devlog:) %>
+<%#
+  Optional, and the panel says so before it says anything else: somebody who
+  never writes one loses nothing, and a panel that reads like a requirement
+  turns an eight-hour rate limit into eight hours of guilt.
+
+  Somewhere to write, and not somewhere to read: a posted devlog lives in the
+  history below, in order with the ships and the verdicts, which is where
+  anybody reading the submission back would look for it.
+%>
+<%= render Ui::PanelComponent.new(title: "Devlogs",
+      subtitle: "Optional. Every one a reviewer approves is worth " \
+                "#{LedgerEntry::COIN_VALUES['devlogged']} coins, paid when the submission is approved.",
+      class: "project-devlogs", id: "devlogs") do %>
+  <% gate = Devlog.gate(project) %>
+  <% if gate.present? %>
+    <p class="devlog-gate text-sm text-parchment-500"><%= gate %></p>
+  <% else %>
+    <%= form_with model: devlog, url: project_devlogs_path(project), class: "space-y-3",
+                  data: { controller: "markdown-toolbar" } do |f| %>
+      <%= render Ui::ErrorsComponent.new(devlog, base_only: true) %>
+
+      <%= render "projects/markdown_bar" %>
+
+      <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 6,
+            label: "Write a devlog",
+            hint: "Markdown. At least #{Devlog::BODY_MIN} characters. " \
+                  "A reviewer reads it with the submission.",
+            placeholder: "What you built since the last one, and what fought back.",
+            data: { markdown_toolbar_target: "field" }) %>
+
+      <%# Both optional, and both are ways of showing rather than telling. The
+          file is the one worth having: a screen recording says more than a
+          paragraph, and a link can rot before a reviewer opens it. %>
+      <%= render Ui::FieldComponent.new(form: f, name: :media, as: :file_field,
+            label: "Image or video",
+            hint: "Optional. PNG, JPEG, GIF, WebP, AVIF, MP4, WebM or MOV, " \
+                  "up to #{Devlog::MEDIA_MAX_BYTES / 1.megabyte}MB.",
+            accept: Devlog::MEDIA_TYPES.join(","),
+            class: "file:mr-3 file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
+                   "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
+
+      <%= render Ui::FieldComponent.new(form: f, name: :link, as: :url_field,
+            label: "Link", hint: "Optional. Somewhere to see it running.",
+            placeholder: "https://") %>
+
+      <div class="flex justify-end">
+        <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "✎ Post devlog",
+              class: "devlog-post") %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

@@ -17,6 +17,8 @@ bin/dev                   # http://localhost:3000
 | `HACKCLUB_AUTH_URL` | Defaults to the staging instance outside production. Set to `https://auth.hackclub.com` for the real thing. |
 | `BOOTSTRAP_ADMIN_EMAILS` | Comma-separated. These become super admins on first sign-in, *if* the provider sends an email claim, which for this app it may not. |
 | `BOOTSTRAP_ADMIN_HCA_IDS` | Same, matched on the `sub` claim (`ident!abc123`), which always arrives. Prefer this. |
+| `APP_URL` | The origin this app is reached on, scheme included. Every OAuth `redirect_uri` is built from it, and production refuses a request for any other `Host`. Required in production. |
+| `APP_HOSTS` | Comma-separated extra host names a deployment answers on, if it answers on more than one. |
 
 `.env` is gitignored. Active Record encryption keys live in Rails encrypted
 credentials. Keep `config/master.key` safe and out of the repo.
@@ -28,7 +30,7 @@ Four of them, on `User#role`, each a superset of the one before it:
 | Role | Can |
 |---|---|
 | `participant` | ship their own submissions. The default. |
-| `reviewer` | that, plus the review panel at `/review`. Nothing in `/admin`. |
+| `reviewer` | that, plus the review panel at `/review`, reached through `/admin`. Nothing else in `/admin`. |
 | `admin` | that, plus the whole admin area: users, settings, editing any submission. |
 | `super_admin` | that, plus handing out roles. |
 
@@ -85,6 +87,15 @@ Setting  (singleton: submission lock, program-wide start date, patch notes)
   Do not add a scope to make a missing field appear. Read RESEARCH.md §2,
   which has the one-liner that measures what the app is actually allowed. Claims
   that do not arrive leave their columns null and nothing breaks.
+- **`verification_status` is read-only in this app.** It is what Hack Club Auth
+  says was checked about a real person, and there is no field for it on the
+  admin form: an admin typing over it would destroy the only record of what was
+  actually verified. `users.aged_out` is the override that exists instead. It is
+  Voyage's own flag, for somebody who turns 19 mid-round: `User#can_start_projects?`
+  goes false, `Project` refuses a new record on create, and `ProjectsController`
+  turns them away from `new` and `create`. Everything else stays open:
+  editing, shipping, and spending what they earned, because the work was
+  started while they were eligible.
 - **Hackatime** is a separate, optional OAuth handshake layered on an existing
   session. It never creates or identifies a user.
 - **Every button that starts a handshake** goes through
@@ -107,17 +118,17 @@ Two steps between the front gate and the rest of the app, held by
 the user. There is no wizard object and no state machine gem.
 
 It starts before there is an account. "☞ enter ☜" on the front gate opens the
-first scene for a complete stranger, and `Onboarding::WayIn` holds their answers
+first scene for a complete stranger, and `Onboarding::Applicant` holds their answers
 in the encrypted session until there is a row to write them to. Nothing about a
 visitor touches the database until they have a Hack Club account, and the ask
 for one comes at the very end, after Aldren has offered the quest and they have
 said yes: an account is what a prize needs somewhere to go, so it is asked for
-at the moment it means something rather than at the door. `WayIn` hands out a
+at the moment it means something rather than on the first screen. `Applicant` hands out a
 real `User`, saved or unsaved, so the scene, the form and the validations all
-work against one object; `WayIn#save` drops errors on the attributes a visitor
+work against one object; `Applicant#save` drops errors on the attributes a visitor
 has no way to fill in yet. `sign_in` calls `reset_session`, so
 `SessionsController#create` reads the bag before signing in and writes it back
-afterwards, then `WayIn.apply` folds it into the new row.
+afterwards, then `Applicant.apply` folds it into the new row.
 
 It is played rather than filled in, and none of it is written in Ruby. Each step
 is a visual-novel scene. `Ui::SceneComponent` draws a backdrop over the whole
@@ -233,6 +244,14 @@ finished card as a payoff, walks the boards and the corners, and ends on
 `/home` without a project instead gets `FIRST_QUEST_STEP`, the old held step
 that points at the lit quest and will not let go until it is pressed.
 
+`DEVLOG_STEPS` is a second, shorter walk, on a submission's own page and only
+once the first one is behind them: the next step on the home page sends them
+back to the submission, and the walk explains devlogs when they get there. Each
+walk has a column of its own on `users` rather than a set of keys in one row
+(`TourComponent::SEEN_COLUMNS`), and `POST /tour?key=devlog` is what marks it
+seen. Only the first walk pays: being shown round once is what finishes
+onboarding, and the rest are explanations.
+
 "⚄ Roll the bones" fills a step in server-side, through the same `Onboarding`
 methods the form validates against, so the dice cannot invent a character the
 form would refuse. A property test rolls twenty of each and asserts they all
@@ -278,6 +297,15 @@ A submission moves `draft → submitted → (rejected → submitted)* → approv
 every one after a rejection, so a rejection is not a terminal state: it is the
 work back in its owner's hands with the reason attached.
 
+A repository URL and a demo URL are both required to ship, validated in the
+`:ship` context so a draft can still be saved without them. Joe refuses a
+submission with no code link and a reviewer with no demo has nothing to open, so
+a ship missing either is a submission that cannot get through its own review.
+The rule is on the transition and not on every save, which leaves submissions
+from before it editable and payable rather than frozen by a validation they
+cannot satisfy. `Project#missing_to_ship` is what the page says instead of
+drawing the ship button.
+
 Everything that happens to a submission is a row in `project_events`, and the
 trail is the feature rather than a log:
 
@@ -288,6 +316,7 @@ trail is the feature rather than a log:
 | `rejected` / `approved` | a reviewer, via `decide!` | everyone |
 | `justified` | a reviewer, alongside an approval | reviewers and admins |
 | `edited` | anyone whose save changed a trailed field | reviewers and admins |
+| `devlogged` | the participant, when they post a devlog | everyone |
 
 Four things are worth knowing about it:
 
@@ -316,7 +345,9 @@ Four things are worth knowing about it:
 What a verdict must *say* lives in `ReviewDecision`, an ActiveModel form
 object, not in the controller: a rejection requires a reason, an approval
 requires both a note to the participant and an internal justification, and
-nobody reviews their own work. Those rules have to come back attached to the
+nobody reviews their own work, super admins excepted
+(`User#can_review_own_work?`) because somebody has to be able to finish a
+submission nobody else can reach. Those rules have to come back attached to the
 field that is missing with the half-written text still in the box, which is
 what a form object is for. `approve!`/`reject!` are the mechanism and assume
 they have been given what they need.
@@ -325,10 +356,118 @@ Reviewing is deliberately exempt from the submission lock. `decide!` sets
 `bypass_submission_lock` and `ship!` does not, because reviewing is exactly what
 happens after a round closes.
 
+### Devlogs
+
+A devlog is a few lines on what somebody has built since the last one, posted on
+their own submission's page and worth coins if a reviewer counts it. Optional
+from end to end: a submission with none is approved and paid exactly as it would
+have been, and the panel says so before it says anything else.
+
+Two gates, both measured in tracked time, and `Devlog.gate` is the only place
+either is written down. It returns nil when the slot is open and the sentence to
+show when it is not, so the form and the validation that would refuse it cannot
+drift apart:
+
+- three hours tracked on the submission before its first devlog
+  (`Devlog::PROJECT_MINIMUM_SECONDS`)
+- eight hours of the writer's tracked time since their previous devlog anywhere
+  (`Setting#devlog_interval_seconds`, so a round can move it)
+
+Hours are a gate and never a rate. Seventy hours and eight hours pay the same;
+more of them only ever opens the next slot sooner. `seconds_at` is stamped when
+the devlog is written, so one written today cannot be cheapened by hours logged
+tomorrow.
+
+**Approving one is not paying it.** `Devlog#approve!` records the reviewer's
+answer, and `Project#grant_release!` pays every approved devlog under a
+submission at the moment the submission's own reward is released. A devlog is
+paid for work on a submission that got through, so the submission getting
+through is the moment. The exception is a devlog answered *after* that release,
+which has no later moment to wait for and is paid on the spot; both paths go
+through `Devlog#pay!`, which is idempotent on the devlog, so one that has been
+paid is never paid twice.
+
+**A reviewer answers every devlog in the round before they can decide the
+submission.** `Project#devlogs_this_round` is everything written since the last
+verdict, and `ReviewDecision` refuses a verdict of either kind while any of them
+is pending. The round is anchored on the verdict and not on `shipped_at`,
+because a devlog written the day before a reship came in first and is still work
+this round has to answer for. A rejection needs a reason, the same as a
+submission's.
+
+The devlog itself writes a shared `devlogged` event when it is posted rather
+than when it is answered, so the history on a submission's page shows a devlog
+while it is still waiting. On the review panel, `TimelineComponent`'s
+`filterable:` tick narrows that history to the ships and the devlogs, which is
+the work rather than the paperwork about it.
+
+### The hours a submission is approved for
+
+A verdict decides whether the work counts. `HourReview` decides how many hours
+it counts *for*, one row per approval round, and two rules do most of the work
+before a reviewer types anything:
+
+- **AI-coded time counts for a third of itself.** Hackatime splits time by
+  activity category, and `Hackatime::Refresher` caches the `ai coding` slice on
+  each `hackatime_links` row beside the total. Hackatime spells that category
+  with a space and answers zero for a name it does not know, so the name lives
+  in `HackatimeLink::AI_CATEGORIES` and nowhere else. `HourReview::AI_SHARE` is the
+  fraction, in one place, and the review panel says so in as many words above
+  the box. A reviewer can switch the reduction off for a round.
+- **A round only ever covers the hours tracked since the round before it.**
+  `tracked_seconds` and `ai_seconds` on each row are cumulative high-water
+  marks, and the window is the difference. A project that tracked 45h and was
+  approved for 30h, then came back at 60h, is reviewed for the 15 new hours and
+  not for 30: the earlier round's 15h deduction is permanent, and a reship
+  cannot quietly undo it.
+
+The box arrives pre-filled with the answer. Moving it, by typing a different
+number or by switching the AI reduction off, requires one line saying why,
+which is refused at the form (`ReviewDecision`) and again at the record
+(`HourReview`), and lands in the review history as an internal `hours` entry
+alongside the verdict.
+
+Once a submission has passed **both** stages of review, `Project#export_hours!`
+enqueues `YswsExportJob`, which writes the round to the programme's YSWS
+submission base. Two fields: the approved hours in `Optional - Override Hours
+Spent`, and `Optional - Override Hours Spent Justification` carrying the whole
+review, built by `Airtable::YswsRow` in five bracketed blocks: what was handed
+in, how the hours got to the number they are, the ship review, the integrity
+check, and links back to the submission and to its review. The two stages are
+separate blocks because the row carries both and a reader has to be able to
+tell which one a line came from. The second is called the integrity check
+there, as it is everywhere a participant or an organiser can read. "Fraud
+review" is the name it has inside this codebase and nowhere else.
+The reviewer's line about the hours sits between a `[REVIEWER REASONING]` line
+and a matching `[END REVIEWER REASONING]` line rather than being marked line by
+line, because an answer can run to several paragraphs. What the reviewer wrote
+*to the participant* is not exported: it is written to them, and the link at the
+bottom of the row is how anybody else reads it. One record per round, and a reship's record names
+the record before it, so the base reads as a history rather than a state.
+
+A rejection approves no hours, so the hours box disappears with the verdict,
+nothing is written to `hour_reviews`, and nothing is exported. Its internal note
+is optional, unlike an approval's.
+
+### Errors
+
+`ErrorReport` is the short list of failures an admin has to do something about,
+at `/admin/error_reports` and in a panel on the overview: an export that never
+reached Airtable, a submission that never reached Joe. `ApplicationJob` records
+anything a job raises and re-raises it, and `YswsExportJob` records again when
+its five goes are used up, because `retry_on` with a block does not re-raise, so
+without that a lost export would be silent.
+
+Rows are deduplicated on a fingerprint of the source and the message with the
+digits blanked out, so one broken integration is one row with a count rather
+than a page of the same line. Dismissing sets `dismissed_at`; the same failure
+happening again clears it, because a recurrence is not something anybody dealt
+with.
+
 ### Patch notes
 
 `Setting#patch_notes` is free text an admin publishes from the dashboard. The
-notice key in the sidebar, on every page, shows it, with a dot until the reader
+notice button in the sidebar, on every page, shows it, with a dot until the reader
 opens it, which is why `patch_notes_published_at` is stamped on a `before_save`
 guarded by `patch_notes_changed?`. Stamping it on every save would relight the
 dot for everyone each time an admin touched an unrelated setting. The browser
@@ -357,6 +496,53 @@ registration that grants them, and everywhere else the columns stay null.
 
 [docs/airtable.md](docs/airtable.md) has the field names and the cadence.
 
+### Security
+
+Four things worth knowing before changing them.
+
+**The webhook is the only route a stranger can reach, and it pays out.** An
+outcome of `approved` on `POST /webhooks/fraud/outcome` runs
+`Project#record_integrity!` into `#release_reward!`, which grants coins. It is
+guarded by a token, which is `FRAUD_WEBHOOK_TOKEN` or, unset, the fraud API key.
+Joe is configured with a URL and nothing else, so the secret it already has is
+the secret it sends back. **Production refuses to boot without one.** To run
+without the webhook on purpose, set `FRAUD_WEBHOOK_DISABLED=1`, which closes the
+route rather than opening it. With no token and no flag, development leaves the
+route open so the flow can be exercised locally.
+
+The token arrives as a path segment, because that is all Joe can send.
+`lib/webhook_token_in_path.rb` lifts it into an `X-Webhook-Token` header before
+`Rails::Rack::Logger` runs, because Rails filters the query string out of the log
+line but never the path. A caller that can set headers should send the header and
+skip the path.
+
+**Production only answers to its own host.** `config.hosts` is the host from
+`APP_URL` plus anything in `APP_HOSTS`. Rails installs no default list in
+production, and the `Host` it is sent goes into every absolute URL it builds:
+the unfurl tags, the links in DMs, the OAuth callbacks. `/up` is excluded,
+because a health check is dialled by IP.
+
+**The Content-Security-Policy is enforced, with no `unsafe-inline` for script.**
+It can be, because there is no inline `<script>` and no `style=""` in any view,
+and every dependency is pinned through the importmap and vendored. The importmap
+and the module script that boots the app are nonced. Two concessions, both
+written down in `config/initializers/content_security_policy.rb`:
+`style-src-attr` allows style attributes, because a nonce cannot be attached to
+an attribute and Turbo sets one on its progress bar; and `frame-ancestors` is
+`'self'`, because the mobile suite renders every screen in an iframe of this
+same app. `CSP_REPORT_ONLY=1` watches instead of blocking, if a later dependency
+needs room.
+
+**Rate limits are ceilings on abuse, not quotas.** `Throttling#throttle` is
+`rate_limit` with the store from `config/initializers/rate_limiting.rb`, which is
+named rather than left to `Rails.cache` because the test environment's null store
+would make every limit unreachable and untestable. The limits: the webhook (300
+a minute by IP, high because Joe does not retry and a 429 is a lost outcome), the
+sign-in callback (60), the public profile and its share card (120 each, which is
+the other half of what stops a stranger enumerating names), and the two admin
+list pages (120, keyed by admin rather than by IP). The count is shared between
+Puma workers on a machine and not between machines.
+
 ---
 
 ## The front gate
@@ -368,8 +554,8 @@ Two screens, an address each: the gate is `/`, [the overview](#the-overview) is
 `/home`. A session does not get bounced off the gate. The fire and the lord's
 letter are the pitch, and somebody already signed in is allowed to come back and
 look at them, the way a main menu is still there after you have a save file.
-What a session changes is the one control: the email question becomes a door
-onto `/home`, because there is nothing left to ask.
+What a session changes is the one control: the email question becomes a link
+to `/home`, because there is nothing left to ask.
 
 Signing in goes straight to `/home` rather than through the gate, though. That
 is the fallback destination only, so a visitor bounced off a deep link still
@@ -395,8 +581,8 @@ would trace the rectangle instead of the mark.
 
 ### The one control
 
-Signed out, it is an email field and a button. Signed in, it is a plain door
-onto the submissions, because there is nothing left to ask and the form would
+Signed out, it is an email field and a button. Signed in, it is a plain link
+to the submissions, because there is nothing left to ask and the form would
 exist to be ignored.
 
 **The email is never stored.** Its whole job is to reach the provider: the field
@@ -517,7 +703,7 @@ viewport is, so keep the interesting parts away from the edges.
 
 ## The sidebar
 
-One column of glyph keys floating down the left edge of every page you can
+One column of glyph links floating down the left edge of every page you can
 navigate from, rendered from the layout by `Ui::SidebarComponent`. It answers one
 question, "where can I go", and nothing else: what the app has to say about
 itself is in [the corner](#the-corners), and who you are is in the opposite one.
@@ -532,17 +718,17 @@ to get out of the way, so none of that survives; `signpost_controller.js` is
 gone entirely.
 
 - **No breakpoint changes the shape of anything.** The sidebar on a phone is the
-  sidebar on a desk with smaller captions. `--sidebar-key`, `--sidebar-name` and
+  sidebar on a desk with smaller captions. `--sidebar-link`, `--sidebar-name` and
   `--sidebar-float` are the only things that move, and `--sidebar-lane` is derived
   from the last two rather than typed, so retuning either cannot leave the
   page's gutter behind. A system test on a 390px screen asserts every
   destination is on screen on arrival with nothing opened.
 - **It floats rather than sits against the frame.** `--sidebar-float` is the
   padding on `.sidebar__stack`, the same on both sides, which is why the lane is
-  just the key plus twice it.
+  just the link plus twice it.
 - **The body reserves the lane, and only when there is a sidebar to reserve it
   for.** `body:has(.sidebar) { padding-left: var(--sidebar-lane) }`, so a full-bleed
-  page cannot forget to leave room and end up with its heading under the keys.
+  page cannot forget to leave space and end up with its heading under the sidebar links.
   The front gate, which has no destinations and so draws no sidebar, does not
   get an empty 5rem strip down one side of a screen meant to run edge to edge.
   `:has` is load-bearing here rather than a flourish, and safe to lean on:
@@ -550,26 +736,34 @@ gone entirely.
   system test measures the page's left edge against the sidebar's own right edge
   rather than against a number copied out of the CSS.
 - **The sidebar itself passes the pointer through** (`pointer-events: none`, with
-  the keys taking it back). A 100dvh strip laid down the side would otherwise
+  the links taking it back). A 100dvh strip laid down the side would otherwise
   swallow the clicks that throw sparks off the fire on the gate.
-- **Every key carries its name as real text**, always on, at every width. Not a
+- **Every link carries its name as real text**, always on, at every width. Not a
   tooltip and not a label that slides out beside it: a caption that only appears
-  under a pointer is information a touch screen never gets. It is also the key's
+  under a pointer is information a touch screen never gets. It is also the link's
   accessible name, so what a screen reader announces is the string everyone else
-  is reading. That is why no key in the sidebar carries an `aria-label`, and why
+  is reading. That is why no link in the sidebar carries an `aria-label`, and why
   the tests assert the caption rather than a second name for the same thing.
-- **The keys are `.sidebar__link card`**, chamfered with `clip-path`, which clips
-  everything the element paints. So a caption wider than its key is not a
+- **The links are `.sidebar__link card`**, chamfered with `clip-path`, which clips
+  everything the element paints. So a caption wider than its link is not a
   caption hanging over the edge, it is one with its end cut off, and nothing in
-  the DOM says so. A system test measures every caption against its key.
-- **Role-locked destinations sit below a rule of their own.** The review queue
-  and the admin area are rooms you are in because of what your account is, not
-  rooms everybody shares, and `Key#gated` is what marks them. The rule says so
-  to whoever can see it; a second `<nav>` landmark named *Staff* is what says it
-  to whoever cannot, which is why the tests assert the two named landmarks and
-  not the presence of a decorative div. Inside the admin area the sidebar swaps its
-  destinations for that area's own and draws no rule, because in there is
-  nothing on the far side of one.
+  the DOM says so. A system test measures every caption against its link.
+- **The one role-locked destination sits below a rule of its own.** Admin is a
+  page you can open because of what your account is, not one everybody shares, and
+  `Key#gated` is what marks it. The rule says so to whoever can see it; a second
+  `<nav>` landmark named *Staff* is what says it to whoever cannot, which is why
+  the tests assert the two named landmarks and not the presence of a decorative
+  div. Anyone who can review sees the link, because `/admin` is how they reach
+  the queue.
+- **The sidebar is the same list of places on every page, admin included.** The
+  admin layout renders `sidebar_links`, not a set of its own. Users, projects,
+  review, errors and config are links on `/admin` (`admin_links`, filtered by
+  role), drawn in the page rather than in the column, so nothing under the
+  reader moves when they cross into the staff half of the app. Every page under
+  the panel carries "Back to the admin panel", drawn once in the layout.
+  `/admin/config` holds the three programme-wide settings (whether submissions
+  are open, the Hackatime period, and the patch notes) off the overview,
+  because they are things an admin changes rather than things an admin reads.
 - **Signed out, and mid-onboarding, there is no sidebar at all.** Onboarding opts
   out through `sidebar_links?`: its links all point at rooms you cannot use until
   it is finished. Settings and the way out are not part of the flow and are not
@@ -591,7 +785,7 @@ what it ranks on and who is allowed to appear on it, and neither is settled.
 They used to open in a `<dialog>` over whichever page you were on, loaded
 through a Turbo frame aimed at those same addresses, with a **⤢ Fullscreen**
 link that turned the panel into the page. It worked, and it is gone on purpose.
-A room you can be *in* has a URL you can send somebody, a back button that
+A page you can be *on* has a URL you can send somebody, a back button that
 means what it says, and one rendering instead of two that had to be stopped
 from disagreeing. The sidebar can also mark which one you are in, which the dialog
 could never do, because it opened over the map without the sidebar ever moving.
@@ -621,11 +815,11 @@ settings panel left standing behind it.
 - **Top right: `!`, `?`, `⚙`.** Patch notes, how it works, settings. These are
   not destinations. The sidebar answers "where can I go"; these are the app
   talking about itself, and a column mixing the two is a column you have to
-  read rather than scan. Glyph only, so unlike a sidebar key their name is an
+  read rather than scan. Glyph only, so unlike a sidebar link their name is an
   `aria-label`: a caption under a key in a column costs nothing, and three
   captions across a corner would be a toolbar sitting where every page's first
   line of content starts. `.card` clips its children, so the unread dot on the
-  notice key is a *sibling* hung off `.sidebar__slot`, not a child.
+  notice button is a *sibling* hung off `.sidebar__slot`, not a child.
 - **Bottom right: the account.** A pill with the display name in it rather than
   a fourth glyph, because the name is the entire point: a ◈ in a corner does
   not answer "am I still signed in as who I think I am". Its panel opens

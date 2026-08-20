@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The four things Phase 5 hung on the map: the locked sidebar keys, the quests
+# The four things Phase 5 hung on the map: the locked sidebar links, the quests
 # board, the end date and the one act to do next.
 #
 # The through-line in all of them is that the map has to be worth arriving at
@@ -17,11 +17,11 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
   # --- The sidebar's locks ---------------------------------------------------
 
-  # A newcomer has shipped nothing, so two of the three side rooms have nothing
+  # A newcomer has shipped nothing, so two of the three pages have nothing
   # in them. They are still drawn, in the same place and at the same size: a
-  # sidebar that grows a key later teaches the corner twice, and a room you cannot
-  # see is a room nobody works towards.
-  test "a locked key is drawn, is not a link, and says what opens it" do
+  # sidebar that grows a link later teaches the corner twice, and a page you
+  # cannot see is a page nobody works towards.
+  test "a locked link is drawn, is not a link, and says what opens it" do
     get overview_path
 
     assert_select ".sidebar__link--locked", 2
@@ -36,26 +36,24 @@ class QuestsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # The act is real text in the key and it is also the accessible name, for the
+  # The act is real text in the link and it is also the accessible name, for the
   # same reason the caption is on an open key: a condition that only shows up
   # under a pointer is a condition a phone never gets.
-  test "the act that opens a key is announced, not only shown" do
+  test "the act that opens a link is announced, not only shown" do
     get overview_path
 
     assert_select ".sidebar__link--locked[aria-label=?]", "Inventory. Ship something first"
   end
 
-  # Submissions is the room where the acts that open the others happen, and
-  # Coins is the sheet somebody has just finished building. Locking either
-  # would be locking a door with something behind it.
-  test "submissions and coins are never locked" do
+  # Submissions is the page where the acts that open the others happen, so
+  # locking it would be locking the one link with something behind it.
+  test "submissions is never locked" do
     get overview_path
 
     assert_select ".sidebar nav a[href=?]", projects_path
-    assert_select ".sidebar nav a[href=?]", coins_path
   end
 
-  test "shipping opens the key it said it would" do
+  test "shipping opens the link it said it would" do
     get overview_path
     assert_select ".sidebar a[href=?]", inventory_path, count: 0
 
@@ -66,10 +64,10 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_select ".sidebar__link--locked", text: /Inventory/, count: 0
   end
 
-  # The lock is a mark on a checklist, not a closed door. Progression is
+  # The lock is a mark on a checklist, not a blocked page. Progression is
   # never allowed to gate functionality, so the route stays open and somebody
   # who types the address gets the page.
-  test "a locked key does not gate the page behind it" do
+  test "a locked link does not gate the page behind it" do
     get inventory_path
 
     assert_response :success
@@ -306,7 +304,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
   # The state most likely to end somebody's participation, so it wins over
   # every other suggestion the map could make.
-  test "work that came back outranks everything else on offer" do
+  test "work that was rejected outranks everything else on offer" do
     project = create_shipped_project(user: @user, title: "Wayward Compass")
     project.reject!(reviewer: create_reviewer, reason: "The demo link 404s.")
     create_project(user: @user, title: "Lumafly Lantern")

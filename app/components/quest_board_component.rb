@@ -50,10 +50,10 @@ class QuestBoardComponent < Ui::BaseComponent
     classes = [ "card card-sunken quests__task" ]
     classes << "quests__task--done" if task.complete?
     classes << "quests__task--first" if task.first?
-    classes << "quests__task--lit" if task.door? && !task.complete?
+    classes << "quests__task--lit" if task.link? && !task.complete?
 
     attrs = { class: classes.join(" ") }
-    attrs[:href] = helpers.public_send(task.route) if task.door?
+    attrs[:href] = helpers.public_send(task.route) if task.link?
     attrs
   end
 

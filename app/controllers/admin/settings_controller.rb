@@ -16,9 +16,9 @@ module Admin
         # log full of no-ops is a log nobody reads.
         changes = AdminAction.diff(setting, SETTING_FIELDS)
         log(setting, "settings.updated", changes) if changes.any?
-        redirect_to admin_root_path, notice: "Settings saved."
+        redirect_to admin_config_path, notice: "Settings saved."
       else
-        redirect_to admin_root_path, alert: "Could not save settings."
+        redirect_to admin_config_path, alert: "Could not save settings."
       end
     end
 
@@ -27,13 +27,13 @@ module Admin
     def lock
       Setting.lock!(params[:locked_message])
       log(Setting.current, "settings.locked")
-      redirect_to admin_root_path, notice: "Submissions locked."
+      redirect_to admin_config_path, notice: "Submissions locked."
     end
 
     def unlock
       Setting.unlock!
       log(Setting.current, "settings.unlocked")
-      redirect_to admin_root_path, notice: "Submissions unlocked."
+      redirect_to admin_config_path, notice: "Submissions unlocked."
     end
 
     private

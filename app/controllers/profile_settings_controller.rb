@@ -13,11 +13,18 @@
 # A page of its own rather than a panel on the profile, because the switch
 # hides the page it would be drawn on.
 class ProfileSettingsController < ApplicationController
+  include HackatimeProjects
+
   def show
+    # The Hackatime connection is managed here rather than on the submissions
+    # list, where it was a box above the work that most people had already
+    # dealt with once and never touched again.
+    @available_hackatime_projects = available_hackatime_projects
   end
 
   def update
     current_user.profile_public = public_switch
+    current_user.assign_attributes(words_params)
 
     unless current_user.save
       return redirect_to profile_settings_path,
@@ -29,6 +36,13 @@ class ProfileSettingsController < ApplicationController
   end
 
   private
+
+  # The two pieces of writing on the page. Nothing else about the character is
+  # editable here: the name, the guild and the class were dealt at onboarding
+  # and are what a stranger recognises the page by.
+  def words_params
+    params.fetch(:user, {}).permit(:tagline, :bio)
+  end
 
   # An unchecked checkbox submits nothing, so the hidden field beside it is
   # what makes "off" reach the server at all.

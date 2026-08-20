@@ -17,6 +17,35 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # The count is what the whole progression layer is denominated in, so it is
+  # read off the ledger on every page rather than cached on the user.
+  test "the corner pill carries the coin count" do
+    LedgerEntry.grant!(user: @user, kind: :shipped)
+
+    get overview_path
+
+    assert_select ".account__coins", text: /#{@user.coins}/
+    assert_select ".account__who[aria-label=?]", "Your page, @bramric."
+  end
+
+  # A number with no unit beside a name teaches nobody what it counts, and
+  # neither tally has a page to click through to. Hover is not the only way to
+  # read the sentence: a phone has no hover, and a phone is the first screen.
+  test "each tally in the pill says what it is, on hover and on a tap" do
+    get overview_path
+
+    assert_select ".account__streak[title*=?]", "streak"
+    assert_select ".account__streak[title*=?]", "freeze"
+    assert_select ".account__coins[title*=?]", "spend"
+    assert_select ".account__streak a", count: 0
+    assert_select ".account__coins a", count: 0
+
+    assert_select ".account__streak[popovertarget=?]", "account-note-streak"
+    assert_select "#account-note-streak[popover]", text: /streak/
+    assert_select ".account__coins[popovertarget=?]", "account-note-coins"
+    assert_select "#account-note-coins[popover]", text: /spend/
+  end
+
   # The gap between finishing onboarding and AssignUsernameJob landing a name.
   # A link to the map would have been a click that visibly does nothing.
   test "the corner pill is not a link while there is no name to link to" do
@@ -26,7 +55,7 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     get overview_path
 
     assert_select ".account a", count: 0
-    assert_select "span.account__pill--waiting" do
+    assert_select "span.account__who--waiting" do
       assert_select ".account__name", text: unnamed.display_name
       assert_select "img.account__portrait"
     end

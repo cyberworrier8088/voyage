@@ -15,30 +15,33 @@ class PublicProfileSystemTest < ApplicationSystemTestCase
                          name: "Real Name", email: "real@example.com")
   end
 
-  test "a stranger reads the page and the card on it actually loads" do
+  test "a stranger reads the page and the card behind it actually loads" do
     visit profile_path("bramric")
 
     assert_selector "h1", text: "Bramric"
     assert_no_text "Real Name"
 
-    card = find("img[alt='The share card for Bramric']")
-    # It is `loading="lazy"` and below the fold, so nothing has fetched it yet.
-    scroll_to(card)
+    screenshot "40-public-profile"
+
+    # The card is no longer drawn on the page, so `og:image` is the only claim
+    # left that a URL returns a picture. Fetch it the way a crawler would.
+    card_url = find("meta[property='og:image']", visible: false)[:content]
+    visit card_url
 
     # `naturalWidth` is zero for an image that has not loaded, so this is both
     # "it arrived" and "it is the size the tags say it is".
-    assert_equal [ ShareCard::WIDTH, ShareCard::HEIGHT ], drawn_size(card)
-
-    screenshot "40-public-profile"
+    assert_equal [ ShareCard::WIDTH, ShareCard::HEIGHT ], drawn_size(find("img"))
   end
 
-  test "the save button is a plain link, so it works with scripting off" do
+  test "the share button knows which card to copy" do
     visit profile_path("bramric")
 
-    link = find("a", text: "Save the card")
+    panel = find("[data-controller='share']")
+    button = panel.find("button", text: "Share")
 
-    assert_equal profile_card_path("bramric", download: 1), URI(link[:href]).request_uri
-    assert_equal "bramric-voyage.png", link[:download]
+    assert_equal "share#copyCard", button["data-action"]
+    assert_equal profile_card_path("bramric"),
+                 URI(panel["data-share-card-value"]).path
   end
 
   private

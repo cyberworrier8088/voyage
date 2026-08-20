@@ -19,6 +19,14 @@ class User < ApplicationRecord
 
   has_many :former_usernames, dependent: :restrict_with_error
 
+  # Notes on this person's page, and notes this person left on other pages.
+  # Both destroy rather than restrict: a note is somebody's passing sentence,
+  # not a record the programme has to keep, and an account that goes should not
+  # leave its words behind on a stranger's page.
+  has_many :profile_comments, dependent: :destroy
+  has_many :authored_profile_comments, class_name: "ProfileComment", foreign_key: :author_id,
+           dependent: :destroy, inverse_of: :author
+
   # Derived art, rebuildable from the row, so replacing it purges the old blob.
   has_one_attached :share_card
 
@@ -66,6 +74,10 @@ class User < ApplicationRecord
   # Not `on:` anything: a guild is never typed by anybody, so a wrong one is a
   # bug, and a bug should not be able to write one on any path.
   validates :guild, inclusion: { in: Onboarding::GUILD_NAMES }, allow_nil: true
+  # The one line under the name and the longer piece below it, both capped so
+  # a page cannot be turned into a wall of text nobody can scroll past.
+  validates :tagline, length: { maximum: 120 }
+  validates :bio, length: { maximum: 2000 }
 
   # Dealt at creation so no row is ever without one. Never re-rolled.
   before_create { self.guild ||= Onboarding.random_guild }
@@ -97,10 +109,29 @@ class User < ApplicationRecord
     # minors, and a page carrying a birthday is a different object from one
     # carrying a character.
     user.birthday = birthday_from(raw["birthdate"]) if raw["birthdate"].present?
-    user.country = country_from(raw["address"]).presence || user.country if raw["address"].present?
+
+    # The name as it is spelled on a parcel, which is not the character name
+    # and not always the display name either.
+    user.first_name = auth.dig(:info, :first_name).presence || raw["given_name"].presence ||
+                      user.first_name
+    user.last_name = auth.dig(:info, :last_name).presence || raw["family_name"].presence ||
+                     user.last_name
+
+    # The whole address and not only its country: the programme's base posts
+    # prizes from it. Each part keeps its old value when the claim does not
+    # carry it, for the same reason as the three above.
+    address = address_from(raw["address"])
+    if address.present?
+      user.address_line_1 = address[:line_1] || user.address_line_1
+      user.address_line_2 = address[:line_2] || user.address_line_2
+      user.city = address[:city] || user.city
+      user.state = address[:state] || user.state
+      user.postal_code = address[:postal_code] || user.postal_code
+      user.country = address[:country] || user.country
+    end
 
     # The bootstrap list mints super admins, not admins: the first account
-    # through the door has to be able to appoint the second.
+    # to sign in has to be able to appoint the second.
     user.role = :super_admin if user.new_record? && bootstrap_admin?(user)
 
     user.save!
@@ -119,17 +150,26 @@ class User < ApplicationRecord
   end
   private_class_method :birthday_from
 
-  # The OIDC `address` claim is an object with named members, one of which is
-  # `country`. Providers vary on whether it arrives as a hash, as JSON in a
-  # string, or as a single formatted line, so only the first two are read and
+  # The OIDC `address` claim is an object with named members. Providers vary on
+  # whether it arrives as a hash or as JSON in a string, so both are read and
   # anything else is left as nothing.
-  def self.country_from(value)
+  #
+  # `street_address` is one member holding the whole street, newline-separated
+  # where there are two lines of it, which is how a base with two address
+  # fields gets them.
+  def self.address_from(value)
     address = value.is_a?(String) ? parsed_json(value) : value
     return nil unless address.is_a?(Hash)
 
-    (address["country"] || address[:country]).presence
+    address = address.with_indifferent_access
+    lines = address[:street_address].to_s.split("\n").map(&:strip).reject(&:blank?)
+
+    { line_1: lines.first.presence, line_2: lines[1..]&.join(", ").presence,
+      city: address[:locality].presence, state: address[:region].presence,
+      postal_code: address[:postal_code].presence, country: address[:country].presence }
+      .compact
   end
-  private_class_method :country_from
+  private_class_method :address_from
 
   def self.parsed_json(value)
     JSON.parse(value)
@@ -172,11 +212,32 @@ class User < ApplicationRecord
   # compromised admin account is the whole program.
   def can_assign_roles? = super_admin?
 
+  # Reviewing your own work is not review, and the rule holds for reviewers and
+  # admins alike. A super admin is the exception because somebody has to be able
+  # to finish a submission nobody else can reach, and on a small programme that
+  # is sometimes their own. It costs nothing in the record: the verdict names
+  # them as the reviewer either way, so a self-approval is visible as one.
+  def can_review_own_work? = super_admin?
+
+  # Somebody who turned 19 during the round. They can still ship what they
+  # already had and still spend what they earned; the only thing taken away is
+  # starting something new. Set by an admin on Voyage's side and nowhere else:
+  # `verification_status` is the identity vault's answer and is never edited
+  # here.
+  def can_start_projects? = !aged_out?
+
   def role_label = role.humanize
 
   # Character name first: without the `profile` scope it is often the only name
   # we have. See HACK_CLUB_OIDC_SCOPES.
   def display_name = character_name.presence || name.presence || email.presence || hca_id
+
+  # The legal name, split. Falls back to the halves of `name`, because a base
+  # that posts a prize needs two fields and the identity vault does not always
+  # send them separately.
+  def postal_first_name = first_name.presence || name.to_s.split.first
+
+  def postal_last_name = last_name.presence || name.to_s.split[1..]&.join(" ").presence
 
   # --- Onboarding --------------------------------------------------------
 

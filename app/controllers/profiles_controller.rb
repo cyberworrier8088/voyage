@@ -14,6 +14,12 @@
 class ProfilesController < ApplicationController
   include PublicProfiles
 
+  # The page is public and answers 404 for a name nobody has, which is what
+  # keeps it from telling a stranger who is in the programme. That only holds
+  # while somebody cannot ask it three thousand times a minute with a list of
+  # names, so this is the other half of that answer.
+  throttle to: 120, within: 1.minute, with: -> { head :too_many_requests }
+
   def show
     user = own_profile || public_profile
     return unless user
@@ -36,9 +42,19 @@ class ProfilesController < ApplicationController
     redirect_to profile_path(user.username), status: :moved_permanently
   end
 
+  # Long enough to answer "what moved this recently", short enough that the
+  # page is not a second timeline.
+  LEDGER_LIMIT = 12
+
   def render_profile(user)
     @user = user
     @owner = user == current_user
+    # The standing and what moved it, for the owner and nobody else. It used to
+    # be a page of its own at /coins, which held one card and a
+    # list about the person whose page this already is. A stranger gets neither:
+    # the total is on the page for everybody, the trail behind it is not.
+    @ledger_entries = user.ledger_entries.readable.newest_first
+                          .limit(LEDGER_LIMIT).includes(:source) if @owner
     @pinned = user.badges.pinned
     # Approved work only: a public list of pending submissions is a public list
     # of things that might be rejected.
@@ -46,5 +62,8 @@ class ProfilesController < ApplicationController
     # In the URL rather than a header, so a chat client that cached the old
     # card by URL fetches the new one.
     @card_digest = ShareCard.digest_for(user)
+    # Everybody's, not just the owner's: a note left on a page is written to be
+    # read by whoever opens it.
+    @comments = user.profile_comments.newest_first.includes(:author)
   end
 end

@@ -285,7 +285,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     # What a project is, why the hours are needed, what it pays, and then the
-    # question. Four things he says on the way to the door, each against its
+    # question. Four things he says on the way to the last step, each against its
     # own backdrop.
     assert_select ".scene__line", text: /build one project/
     assert_select ".scene__line", text: /not take your word on the hours/
@@ -315,7 +315,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".scene__line", text: /ask/i
     assert_select ".scene__line", text: /Slack/
-    # And the offer is still on the table, without a second door back to the
+    # And the offer is still on the table, without a second link back to the
     # same reassurance.
     assert_select "form[action=?]", accept_onboarding_path(step: "first_project")
     assert_select "a[href=?]", onboarding_path(step: "first_project", say: "nervous"), count: 0
@@ -394,7 +394,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   #
   # The whole conversation runs for a stranger. Asking a teenager for an
   # account before anybody has told them what this is loses most of them at the
-  # door, so the one wall is at the end: taking the quest is a promise to
+  # last step, so the one block is at the end: taking the quest is a promise to
   # somebody, and there is nobody to promise until there is an account.
 
   test "a stranger can walk in and be talked to" do

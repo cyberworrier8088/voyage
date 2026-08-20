@@ -1,0 +1,37 @@
+<%# locals: (devlog:) %>
+<%#
+  The written half of a devlog, the same on the participant's page and in the
+  review panel. Markdown, filtered as it is parsed; see MarkdownText.
+%>
+<%# The stretch of tracked time it is written about, which is what a reviewer
+    is weighing the words against. Named for where it starts, because the count
+    runs from the writer's last devlog and not from this submission. %>
+<p class="mt-2 text-xs text-parchment-500">
+  Covers <%= devlog.covered_hours %>h tracked since
+  <%= devlog.covered_seconds == devlog.seconds_at ? "they started" : "their last devlog" %>
+</p>
+
+<div class="devlog-body mt-2"><%= MarkdownText.render(devlog.body) %></div>
+
+<% if devlog.media_viewable? %>
+  <div class="devlog-media mt-3">
+    <% if devlog.media_video? %>
+      <%# `preload="metadata"` so a page of devlogs does not pull fifty megabytes
+          per video before anybody has pressed play. %>
+      <video src="<%= url_for(devlog.media) %>" controls preload="metadata"
+             class="max-h-96 w-full bg-night-950"></video>
+    <% else %>
+      <%= image_tag devlog.media, alt: "Attached to this devlog",
+            class: "max-h-96 w-full object-contain bg-night-950" %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if devlog.link.present? %>
+  <p class="mt-2 text-sm">
+    <%# rel and target match what the markdown renderer puts on a link, because
+        this is the same thing typed into a field instead of into the box. %>
+    <%= link_to devlog.link, devlog.link, class: "text-brass-400 underline break-all",
+          rel: "nofollow noopener", target: "_blank" %>
+  </p>
+<% end %>

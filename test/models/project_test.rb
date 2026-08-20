@@ -192,6 +192,25 @@ class ProjectTest < ActiveSupport::TestCase
     assert_includes Project.deleted, project
   end
 
+  # The window a ship covers is what the Telescreen link is filtered by, so a
+  # reviewer opens it on the heartbeats behind the hours and nothing else.
+  test "each ship covers the stretch from the previous verdict to being handed in" do
+    reviewer = create_user(admin: true)
+    project = create_shipped_project
+    project.user.update!(hackatime_start_on: Date.new(2026, 6, 1))
+    project.reject!(reviewer: reviewer, reason: "Needs a demo.")
+    rejected_at = project.events.where(kind: :rejected).sole.created_at
+    project.update!(status: :draft)
+    project.ship!(actor: project.user)
+
+    first, second = project.reload.ship_history
+
+    assert_equal Date.new(2026, 6, 1), first.window_start.to_date
+    assert_equal first.shipped_at, first.window_end
+    assert_equal rejected_at, second.window_start
+    assert_equal second.shipped_at, second.window_end
+  end
+
   # The whole point of the rule. Somebody was told this counted.
   test "an approved submission cannot be taken down by anybody" do
     project = create_shipped_project

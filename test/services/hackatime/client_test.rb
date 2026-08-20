@@ -90,6 +90,45 @@ module Hackatime
       assert_raises(Client::Error) { @client.me }
     end
 
+    # --- The AI split --------------------------------------------------------
+
+    test "asks for a total filtered to the AI categories" do
+      stub = stub_request(:get, hackatime_url("/api/v1/users/10/stats"))
+             .with(query: { "total_seconds" => "true", "filter_by_category" => "ai coding",
+                            "filter_by_project" => "alpha", "start_date" => "2026-06-01" })
+             .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                        body: { total_seconds: 900 }.to_json)
+
+      assert_equal 900,
+                   @client.category_seconds(10, categories: [ "ai coding" ], projects: [ "alpha" ],
+                                                start_date: Date.new(2026, 6, 1))
+      assert_requested stub
+    end
+
+    test "reads the total out of a data envelope too" do
+      stub_request(:get, hackatime_url("/api/v1/users/10/stats"))
+        .with(query: hash_including({}))
+        .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                   body: { data: { total_seconds: 1800 } }.to_json)
+
+      assert_equal 1800, @client.category_seconds(10, categories: [ "ai coding" ])
+    end
+
+    # An answer with no total in it is Hackatime declining to say, which must
+    # not be written down as no AI time at all.
+    test "an answer with no total in it is unknown, not zero" do
+      stub_request(:get, hackatime_url("/api/v1/users/10/stats"))
+        .with(query: hash_including({}))
+        .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                   body: { data: {} }.to_json)
+
+      assert_nil @client.category_seconds(10, categories: [ "ai coding" ], projects: [ "alpha" ])
+    end
+
+    test "refuses to ask without a category to filter by" do
+      assert_raises(Client::Error) { @client.category_seconds(10, categories: []) }
+    end
+
     test "refuses to build without a token" do
       assert_raises(Client::Unauthorized) { Client.new(nil) }
     end

@@ -4,6 +4,15 @@ class SessionsController < ApplicationController
   skip_before_action :require_authentication!, only: %i[passthru create failure]
   skip_before_action :verify_authenticity_token, only: %i[create failure]
 
+  # The callback is the one action here that writes: it finds or creates the
+  # account behind whatever the provider just said. Generous, because a shared
+  # network (a club, a school, a hackathon venue) is one IP with a room full
+  # of people behind it, and 60 a minute is more sign-ins than a room does.
+  # A page with words on it rather than a bare 429: whoever is reading this is a
+  # person who was trying to get in.
+  throttle to: 60, within: 1.minute, only: %i[create],
+           with: -> { redirect_to root_path, alert: "Too many sign-in attempts just now. Try again in a minute." }
+
   # Signing out has to work from inside the onboarding flow. Someone who does
   # not want to build a character right now needs a way out that is not
   # clearing their cookies.
@@ -25,11 +34,11 @@ class SessionsController < ApplicationController
     # somebody had with Aldren before they had an account; it is carried across
     # the handshake by hand and written onto the account that comes back.
     destination = session[:return_to]
-    way_in = session[Onboarding::WayIn::KEY]
+    applicant = session[Onboarding::Applicant::KEY]
     user = User.from_omniauth(auth)
     sign_in(user)
-    session[Onboarding::WayIn::KEY] = way_in if way_in.present?
-    Onboarding::WayIn.apply(session, user)
+    session[Onboarding::Applicant::KEY] = applicant if applicant.present?
+    Onboarding::Applicant.apply(session, user)
 
     redirect_to(destination || after_sign_in_path(user),
                 notice: "Welcome, #{user.display_name}.")

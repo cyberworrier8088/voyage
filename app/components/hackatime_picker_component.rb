@@ -16,11 +16,16 @@ class HackatimePickerComponent < Ui::BaseComponent
   # component has to render outside its own form. See the template.
   CONNECT_FORM_ID = "hackatime_connect"
 
-  def initialize(available:, selected: [], connected: true, start_on: nil)
+  # `connectable:` is false when the person looking at the form is not the
+  # person whose Hackatime account it is, such as an admin editing somebody else's
+  # submission. Offering them the handshake there would connect the admin's
+  # own account to somebody else's page.
+  def initialize(available:, selected: [], connected: true, start_on: nil, connectable: true)
     @available = Array(available)
     @selected = Array(selected).map(&:to_s)
     @connected = connected
     @start_on = start_on
+    @connectable = connectable
   end
 
   private
@@ -28,6 +33,8 @@ class HackatimePickerComponent < Ui::BaseComponent
   attr_reader :available, :selected, :connected, :start_on
 
   def connected? = connected
+
+  def connectable? = @connectable
 
   def any? = available.any?
 
@@ -39,7 +46,7 @@ class HackatimePickerComponent < Ui::BaseComponent
   def orphaned = selected - available.map(&:name)
 
   def window_note
-    return "Counting all logged time. No start date is set for you yet." if start_on.blank?
+    return "Counting all logged time. No start date is set yet." if start_on.blank?
 
     "Only time logged on or after #{start_on.strftime('%-d %B %Y')} counts."
   end

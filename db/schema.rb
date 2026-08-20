@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_20_013725) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -75,7 +75,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
 
   create_table "devlogs", force: :cascade do |t|
     t.text "body", null: false
+    t.integer "covered_seconds", default: 0, null: false
     t.datetime "created_at", null: false
+    t.string "link"
     t.integer "project_id", null: false
     t.text "review_note"
     t.datetime "reviewed_at"
@@ -91,6 +93,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
     t.index ["user_id"], name: "index_devlogs_on_user_id"
   end
 
+  create_table "error_reports", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "details"
+    t.datetime "dismissed_at"
+    t.string "fingerprint", null: false
+    t.datetime "first_seen_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.text "message", null: false
+    t.integer "occurrences", default: 1, null: false
+    t.string "source", null: false
+    t.integer "subject_id"
+    t.string "subject_type"
+    t.datetime "updated_at", null: false
+    t.index ["dismissed_at", "last_seen_at"], name: "index_error_reports_on_dismissed_at_and_last_seen_at"
+    t.index ["fingerprint"], name: "index_error_reports_on_fingerprint", unique: true
+    t.index ["subject_type", "subject_id"], name: "index_error_reports_on_subject"
+  end
+
   create_table "former_usernames", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -101,6 +121,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
   end
 
   create_table "hackatime_links", force: :cascade do |t|
+    t.datetime "ai_counted_at"
+    t.integer "ai_seconds"
     t.datetime "counted_at"
     t.integer "counted_seconds", default: 0, null: false
     t.datetime "created_at", null: false
@@ -109,6 +131,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
     t.datetime "updated_at", null: false
     t.index ["project_id", "hackatime_project_name"], name: "index_hackatime_links_on_project_and_name", unique: true
     t.index ["project_id"], name: "index_hackatime_links_on_project_id"
+  end
+
+  create_table "hour_reviews", force: :cascade do |t|
+    t.boolean "ai_reduced", default: true, null: false
+    t.integer "ai_seconds", default: 0, null: false
+    t.string "airtable_record_id"
+    t.integer "approved_seconds", default: 0, null: false
+    t.integer "computed_seconds", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "exported_at"
+    t.text "justification"
+    t.integer "previous_ai_seconds", default: 0, null: false
+    t.integer "previous_tracked_seconds", default: 0, null: false
+    t.integer "project_id", null: false
+    t.integer "reviewer_id"
+    t.integer "tracked_seconds", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "created_at"], name: "index_hour_reviews_on_project_id_and_created_at"
+    t.index ["project_id"], name: "index_hour_reviews_on_project_id"
+    t.index ["reviewer_id"], name: "index_hour_reviews_on_reviewer_id"
   end
 
   create_table "ledger_entries", force: :cascade do |t|
@@ -126,6 +168,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
     t.index ["user_id", "created_at"], name: "index_ledger_entries_on_user_id_and_created_at"
     t.index ["user_id", "kind", "source_type", "source_id"], name: "index_awards_on_user_kind_and_source"
     t.index ["user_id"], name: "index_ledger_entries_on_user_id"
+  end
+
+  create_table "profile_comments", force: :cascade do |t|
+    t.integer "author_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["author_id"], name: "index_profile_comments_on_author_id"
+    t.index ["user_id", "created_at"], name: "index_profile_comments_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_profile_comments_on_user_id"
   end
 
   create_table "project_events", force: :cascade do |t|
@@ -146,6 +199,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
     t.datetime "deleted_at"
     t.string "demo_url"
     t.text "description", null: false
+    t.datetime "flagged_at"
+    t.string "fraud_project_id"
+    t.datetime "integrity_checked_at"
+    t.text "integrity_reason"
+    t.integer "integrity_status", default: 0, null: false
+    t.integer "integrity_trust_score"
+    t.string "outcome_seen_key"
+    t.datetime "released_at"
     t.string "repo_url"
     t.datetime "shipped_at"
     t.integer "status", default: 0, null: false
@@ -153,6 +214,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["deleted_at", "status"], name: "index_projects_on_deleted_at_and_status"
+    t.index ["fraud_project_id"], name: "index_projects_on_fraud_project_id", unique: true
+    t.index ["integrity_status"], name: "index_projects_on_integrity_status"
+    t.index ["status", "flagged_at"], name: "index_projects_on_status_and_flagged_at"
     t.index ["status", "shipped_at"], name: "index_projects_on_status_and_shipped_at"
     t.index ["user_id", "created_at"], name: "index_projects_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_projects_on_user_id"
@@ -161,7 +225,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
   create_table "settings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.date "default_hackatime_start_on"
-    t.integer "devlog_interval_seconds", default: 25200, null: false
+    t.integer "devlog_interval_seconds", default: 28800, null: false
     t.string "locked_message"
     t.text "patch_notes"
     t.datetime "patch_notes_published_at"
@@ -174,15 +238,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
   end
 
   create_table "users", force: :cascade do |t|
+    t.string "address_line_1"
+    t.string "address_line_2"
+    t.boolean "aged_out", default: false, null: false
     t.string "airtable_digest"
     t.datetime "airtable_synced_at"
     t.string "avatar_url"
+    t.text "bio"
     t.date "birthday"
     t.string "character_class"
     t.string "character_name"
+    t.string "city"
     t.string "country"
     t.datetime "created_at", null: false
+    t.datetime "devlog_tour_seen_at"
     t.string "email"
+    t.string "first_name"
     t.string "guild"
     t.text "hackatime_access_token"
     t.text "hackatime_refresh_token"
@@ -191,20 +262,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
     t.string "hackatime_user_id"
     t.string "hackatime_username"
     t.string "hca_id", null: false
+    t.string "last_name"
     t.integer "longest_streak_days", default: 0, null: false
     t.json "muted_notices", default: [], null: false
     t.string "name"
     t.integer "onboarding_step", default: 0, null: false
     t.string "portrait"
+    t.string "postal_code"
     t.boolean "profile_public", default: true, null: false
     t.integer "role", default: 0, null: false
     t.string "share_card_digest"
     t.datetime "slack_checked_at"
     t.boolean "slack_dms", default: true, null: false
     t.string "slack_id"
+    t.string "state"
     t.datetime "streak_computed_at"
     t.integer "streak_days", default: 0, null: false
     t.integer "streak_freezes", default: 0, null: false
+    t.string "tagline"
     t.string "time_zone"
     t.datetime "tour_seen_at"
     t.datetime "updated_at", null: false
@@ -229,8 +304,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_16_140000) do
   add_foreign_key "devlogs", "users", column: "reviewer_id"
   add_foreign_key "former_usernames", "users"
   add_foreign_key "hackatime_links", "projects"
+  add_foreign_key "hour_reviews", "projects"
+  add_foreign_key "hour_reviews", "users", column: "reviewer_id"
   add_foreign_key "ledger_entries", "users"
   add_foreign_key "ledger_entries", "users", column: "actor_id"
+  add_foreign_key "profile_comments", "users"
+  add_foreign_key "profile_comments", "users", column: "author_id"
   add_foreign_key "project_events", "projects"
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"

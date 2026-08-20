@@ -53,7 +53,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     # Signing in lands on the home page, not on the filing cabinet: coming back
     # to a game puts you on the map.
     assert_selector "h1", text: "The Marchlands"
-    # The keys came in with the visitor, and the sign-in notice arrives as a
+    # The sidebar links came in with the visitor, and the sign-in notice arrives as a
     # toast in the corner rather than as a band pushed into the page.
     assert_selector ".menu-bar button[data-panel='settings']"
     assert_selector ".toast", text: "Welcome"
@@ -66,7 +66,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_no_selector ".toast"
 
     # And the cabinet is one step from the map, off the sidebar.
-    click_through "Submissions", to: "Submissions"
+    click_through "Projects", to: "Submissions"
     screenshot "02b-submissions"
 
     click_through "New submission", to: "New submission"
@@ -111,7 +111,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     find(".menu-bar button[data-panel='notes']").click
     assert_selector "[role=dialog][aria-label='Patch notes']", text: "Round two is open"
 
-    # Opening another key has to put the first one away, because they share the
+    # Opening another panel has to put the first one away, because they share the
     # one position under the corner they hang off.
     find(".menu-bar button[data-panel='settings']").click
     assert_no_selector "[role=dialog][aria-label='Patch notes']", visible: true
@@ -148,16 +148,26 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "12-review-queue"
 
     click_through "Wayward Compass", to: "Wayward Compass"
-    # The whole trail, in order, internal notes included: this is the reviewers' room.
+    # The whole history, in order, internal notes included: this page is reviewers only.
     assert_text "shipped this"
-    assert_text "sent this back"
+    assert_text "rejected this"
     assert_text "shipped this again"
+    # The oldest two are behind the fold, and the first internal note is one of
+    # them.
+    find("summary", text: /show previous/i).click
     assert_text "Commit history looks thin"
+    # The edit that added the demo link is paperwork, so it is behind the tick
+    # rather than in the way of reading the ships.
+    assert_no_text "wayward-compass.example.com/play"
+    uncheck "Hide non-ship events"
     assert_text "wayward-compass.example.com/play"
     screenshot "13-review-submission"
 
     # Approving without the internal justification is refused, and refused
     # with the half-written note still in the box.
+    # The dropdown starts on Comment, so the verdict has to be picked before
+    # there is a decision form on screen at all.
+    select "Approval", from: "review_kind"
     fill_in "review_decision[message]", with: "Approved. The incremental redraw is clever work."
     click_on "✔ Approve"
     assert_text "internal case for approving"
@@ -299,7 +309,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "20b-onboarding-wavering"
 
     assert_equal "Bramwyn", newcomer.reload.character_name
-    assert_not newcomer.onboarded?, "onboarding should not end before the door"
+    assert_not newcomer.onboarded?, "onboarding should not end before the last step"
 
     click_until("I'll take it") { has_no_button?("I'll take it", wait: 3) }
     play_to_text "walk you round the marchlands"

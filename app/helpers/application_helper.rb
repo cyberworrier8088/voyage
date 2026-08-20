@@ -24,42 +24,68 @@ module ApplicationHelper
                    ->(user) { LedgerEntry.exists?(user: user, kind: :approved) } ]
   }.freeze
 
-  def lock_for(room)
-    words, unlocked = LOCKS.fetch(room)
+  def lock_for(page)
+    words, unlocked = LOCKS.fetch(page)
     words unless unlocked.call(current_user)
+  end
+
+  # The page column, in one place, because there are two layouts and they were
+  # drifting apart.
+  #
+  # `page-column` is the class the sidebar lane hangs off: below 74rem the
+  # sidebar is fixed over the left edge of the window, and the stylesheet pads
+  # this element out of its way. The admin layout did not have the class or the
+  # same padding, so every panel page sat closer to the edges than the rest of
+  # the app and slid under the sidebar links on any window narrower than a desk.
+  #
+  # Only the width differs, and it differs on purpose: the panel is tables.
+  def page_column_classes(width: "max-w-5xl")
+    "page-column mx-auto w-full #{width} px-4 pb-24 pt-20 sm:px-8 sm:py-10"
+  end
+
+  # The same column for the strip under it. No top padding: it sits against
+  # whatever the page ended with, and `mt-auto` is what holds it to the bottom
+  # of a short page.
+  def page_footer_classes(width: "max-w-5xl")
+    "page-column mx-auto mt-auto w-full #{width} px-4 pb-24 sm:px-8 sm:pb-10"
   end
 
   def sidebar_links
     return [] unless signed_in?
 
     links = [
-      Link.new(label: "Submissions", glyph: "✉", art: ART[:submissions], href: projects_path,
-              active: controller_name == "projects" && !admin_area?),
+      # Not on the staff side of the app: Review::ProjectsController and
+      # Admin::ProjectsController are both "projects" too, and they are behind
+      # the Admin link rather than this one.
+      Link.new(label: "Projects", glyph: "✉", art: ART[:submissions], href: projects_path,
+              active: controller_name == "projects" && !admin_area? && !review_area?),
       Link.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
               active: controller_name == "inventory", lock: lock_for(:inventory)),
-      Link.new(label: "Coins", glyph: "◈", href: coins_path,
-              active: controller_name == "coins"),
       Link.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
               active: controller_name == "leaderboard", lock: lock_for(:leaderboard))
     ]
-    # `gated:` draws the rule: rooms you are only in because of your role.
-    links << Link.new(label: "Review", glyph: "⚖", href: review_root_path,
-                    active: review_area?, gated: true) if can_review?
-    links << Link.new(label: "Admin", glyph: "♜", href: admin_root_path, gated: true) if admin?
+    # `gated:` draws the rule: the one page you can only open because of your
+    # role. Everything staff-only is behind it rather than beside it, so the
+    # sidebar is the same list of places on every page.
+    links << Link.new(label: "Admin", glyph: "♜", href: admin_root_path,
+                    active: admin_area? || review_area?, gated: true) if can_review?
     links
   end
 
-  # Nothing is `gated:` here: with every link gated there is nothing on the
-  # other side of the rule to separate them from.
-  def admin_sidebar_links
-    [
-      Link.new(label: "Overview", glyph: "♜", href: admin_root_path,
-              active: controller_name == "dashboard"),
-      Link.new(label: "Users", glyph: "☗", href: admin_users_path,
-              active: controller_name == "users"),
-      Link.new(label: "Submissions", glyph: "✉", art: ART[:submissions], href: admin_projects_path,
-              active: controller_name == "projects" && admin_area?),
-      Link.new(label: "Review", glyph: "⚖", href: review_root_path, active: review_area?)
+  # The links to the other staff pages, drawn on /admin and filtered to the
+  # ones this role can open. Names only: a caption under "Users" saying it is
+  # the users is a caption nobody reads. The overview itself is not in the
+  # list, because it is the page they are on.
+  def admin_links
+    links = []
+    links << { label: "Review", glyph: "⚖", href: review_root_path } if can_review?
+    return links unless admin?
+
+    links + [
+      { label: "Users", glyph: "☗", href: admin_users_path },
+      { label: "Projects", glyph: "✉", href: admin_projects_path },
+      { label: "Errors", glyph: "⚠", href: admin_error_reports_path },
+      { label: "Config", glyph: "⚙", href: admin_config_path }
     ]
   end
 
@@ -69,11 +95,46 @@ module ApplicationHelper
 
   ROLE_TONES = { reviewer: :arcane, admin: :brass, super_admin: :ember }.freeze
 
+  # A person's name, linked to their page wherever they have one.
+  #
+  # Names appear all over the app, on timelines, on submissions, on the review
+  # panel, and every one of them is somebody a reader may want to look up. A
+  # page that is switched off or never named answers 404, so those names stay
+  # plain text rather than becoming a link that goes nowhere.
+  def user_link(user, **options)
+    return "A departed hand" if user.blank?
+    return user.display_name unless user.profile_visible?
+
+    options[:class] = class_names("text-brass-400 hover:text-brass-500", options[:class])
+    link_to user.display_name, profile_path(user.username), **options
+  end
+
+  # Their Slack, for anybody who wants to say something to them somewhere the
+  # page cannot. Nil without a Slack id, which a seeded or imported account can
+  # be missing, so the link is never drawn pointing at nobody.
+  def slack_profile_url(user)
+    return nil if user&.slack_id.blank?
+
+    "https://hackclub.slack.com/team/#{user.slack_id}"
+  end
+
   # Nothing for a participant: a badge on every row would say nothing.
   def role_badge(user)
     return if user.nil? || user.role_participant?
 
     render Ui::BadgeComponent.new(user.role_label, tone: ROLE_TONES.fetch(user.role.to_sym, :neutral))
+  end
+
+  # What the Reviews panel says under its heading. The count of unanswered
+  # devlogs is the one number standing between a reviewer and a verdict, and it
+  # was the subtitle of the devlog panel before the answers moved onto the rows
+  # in here.
+  def devlog_wait(project)
+    waiting = project.devlogs_awaiting_review.count
+    return "Everything written this ship has been answered." if waiting.zero?
+
+    "#{waiting} #{'devlog'.pluralize(waiting)} in this ship #{waiting == 1 ? 'is' : 'are'} " \
+      "waiting. A submission cannot be decided until all of them are answered."
   end
 
   # `method: :post` because OmniAuth is configured POST-only, and
@@ -91,17 +152,44 @@ module ApplicationHelper
       data: { turbo: false } }
   end
 
-  # "Sent back" rather than "rejected": the work is in their hands again.
+  # "Rejected" and not a softer word for it. A euphemism on the badge and
+  # "rejected" in the notification is two names for one act, and the participant
+  # is the one who has to work out they are the same thing.
   STATUS_BADGES = {
     "draft" => [ "Draft", :neutral ],
     "submitted" => [ "In review", :brass ],
-    "rejected" => [ "Sent back", :ember ],
+    "rejected" => [ "Rejected", :ember ],
     "approved" => [ "Approved", :verdant ]
   }.freeze
 
   def status_badge(project)
     label, tone = STATUS_BADGES.fetch(project.status, [ project.status.humanize, :neutral ])
     render Ui::BadgeComponent.new(label, tone: tone)
+  end
+
+  # Internal pages only: outside the review side this is called the integrity
+  # check.
+  FRAUD_BADGES = {
+    "unchecked" => [ "Fraud review: not sent", :neutral ],
+    "pending" => [ "Fraud review: pending", :arcane ],
+    "passed" => [ "Fraud review: passed", :verdant ],
+    "failed" => [ "Fraud review: failed", :ember ]
+  }.freeze
+
+  # The trust score rides in the pill once Joe has given one, so the result and
+  # how strongly it was held read as one thing.
+  def fraud_review_badge(project)
+    label, tone = FRAUD_BADGES.fetch(project.integrity_status, [ "Fraud review", :neutral ])
+    label = "#{label} (#{project.integrity_trust_score}/10)" if project.integrity_trust_score
+    render Ui::BadgeComponent.new(label, tone: tone)
+  end
+
+  # Green for approved, red for sent back, amber while it waits. Used to tint
+  # the ship tabs in the review sidebar.
+  def ship_tone(ship)
+    return "waiting" unless ship.decided?
+
+    ship.approved? ? "approved" : "rejected"
   end
 
   def waiting_for(project)

@@ -52,7 +52,7 @@ class UserTest < ActiveSupport::TestCase
 
   # Two claims that only arrive on a registration granting `birthdate` and
   # `address`. Neither is ever rendered outside the admin area; they exist so
-  # the Airtable export can report Birthday and Country.
+  # the Airtable export can post a prize to the right address.
 
   test "reads the birthday and country claims when they arrive" do
     user = User.from_omniauth(auth_hash(birthdate: "2009-03-04",
@@ -60,6 +60,24 @@ class UserTest < ActiveSupport::TestCase
 
     assert_equal Date.new(2009, 3, 4), user.birthday
     assert_equal "GB", user.country
+  end
+
+  test "keeps every part of the address, not only the country" do
+    user = User.from_omniauth(auth_hash(
+      given_name: "Hollow", family_name: "Knight",
+      address: { "street_address" => "1 Dirtmouth Way\nAbove the well",
+                 "locality" => "Dirtmouth", "region" => "Hallownest",
+                 "postal_code" => "9000", "country" => "AU" }
+    ))
+
+    assert_equal "Hollow", user.first_name
+    assert_equal "Knight", user.last_name
+    assert_equal "1 Dirtmouth Way", user.address_line_1
+    assert_equal "Above the well", user.address_line_2
+    assert_equal "Dirtmouth", user.city
+    assert_equal "Hallownest", user.state
+    assert_equal "9000", user.postal_code
+    assert_equal "AU", user.country
   end
 
   test "reads an address that arrives as JSON in a string" do

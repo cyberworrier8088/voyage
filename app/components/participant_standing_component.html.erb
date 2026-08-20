@@ -5,7 +5,7 @@
     <%= render Ui::BadgeComponent.new(pluralize(ships, "ship"), tone: ships.positive? ? :verdant : :neutral,
           icon: "⚑") %>
     <% if streak.positive? %>
-      <%= render Ui::BadgeComponent.new("#{pluralize(streak, 'day')} running", tone: :verdant, icon: "☀") %>
+      <%= render Ui::BadgeComponent.new("#{pluralize(streak, 'day')} streak", tone: :verdant, icon: "☀") %>
     <% end %>
   </div>
 
@@ -14,14 +14,5 @@
       <span class="text-brass-400">First time through.</span>
       Whatever the verdict, say what to do next.
     </p>
-  <% end %>
-
-  <% if pinned.any? %>
-    <div class="flex flex-wrap items-center gap-1.5">
-      <% pinned.each do |badge| %>
-        <%= render Ui::BadgeComponent.new(badge.name, tone: :arcane, icon: badge.glyph,
-              title: badge.condition) %>
-      <% end %>
-    </div>
   <% end %>
 <% end %>

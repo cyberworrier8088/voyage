@@ -41,8 +41,8 @@ class MobileTest < ApplicationSystemTestCase
                               hackatime_names: %w[wayward-compass])
     @project.hackatime_links.first.update!(counted_seconds: 41_400, counted_at: Time.current)
 
-    # Every sidebar key a real link. Two of them are locked until an act opens
-    # them, and a locked key is a span, which is correct and is not what this
+    # Every sidebar link a real link. Two of them are locked until an act opens
+    # them, and a locked link is a span, which is correct and is not what this
     # file is about: these tests measure where furniture lands on a 390px
     # screen, so they want the sidebar at its widest and busiest.
     LedgerEntry.grant!(user: @maker, kind: :shipped)
@@ -92,7 +92,7 @@ class MobileTest < ApplicationSystemTestCase
       # As written, not as rendered: `assert_reachable` matches with XPath,
       # which reads the DOM, where the small-caps the sidebar is set in has not
       # happened yet.
-      [ "Inventory", "Coins", "Leaderboard" ].each { |key| assert_reachable key }
+      [ "Inventory", "Leaderboard" ].each { |name| assert_reachable name }
     end
     screenshot "m10-overview"
 
@@ -101,10 +101,10 @@ class MobileTest < ApplicationSystemTestCase
       assert_holds_its_width "the submissions list"
       assert_reachable "New submission"
       # The sidebar runs down the edge of the viewport on every page and the three
-      # panel keys sit in the far corner. On a desk both are in empty margin;
+      # panel links sit in the far corner. On a desk both are in empty margin;
       # on a phone there is no margin, so this is where either of them would
       # land on top of the page's own furniture.
-      assert_reachable_key "Submissions"
+      assert_reachable_key "Projects"
       assert_reachable_corner_key "Settings"
     end
     screenshot "m02-submissions"
@@ -159,6 +159,45 @@ class MobileTest < ApplicationSystemTestCase
     screenshot "m07-review-queue"
   end
 
+  # The two pages a reviewer and a visitor spend the longest on, and the two the
+  # phone sweep did not cover: one submission being read devlog by devlog, and
+  # somebody's own page.
+  test "a submission under review and a profile hold their width" do
+    @maker.update!(character_name: "Cornifer", tagline: "Mapping the parts nobody walks twice.",
+                   bio: "I draw maps of places that keep moving.")
+    @project.ship!(actor: @maker)
+    create_devlog(@project)
+    ProfileComment.create!(user: @maker, author: @admin, body: "The weather shader is very good.")
+    sign_in_as(@admin)
+    pick_up_the_phone
+
+    on_phone(review_project_path(@project)) do
+      assert_selector "h1", text: "Wayward Compass"
+      assert_holds_its_width "a submission under review"
+      assert_clear_of_the_sidebar "the review page"
+      # The answer to a devlog is two buttons on the row it answers, and a button you
+      # cannot hit is not an answer. Scrolled to first: they are a long way
+      # down a page of devlogs, which is where they belong.
+      assert_reachable_once_scrolled_to ".devlog-answer button[value=approve]", "the devlog tick"
+      assert_reachable_once_scrolled_to ".devlog-answer button[value=reject]", "the devlog cross"
+    end
+    screenshot "m11-review-submission"
+
+    on_phone(profile_path(@maker.username)) do
+      assert_selector "h1", text: "Cornifer"
+      assert_holds_its_width "a profile"
+      assert_clear_of_the_sidebar "a profile"
+      assert_selector "#comments"
+    end
+    screenshot "m12-profile"
+
+    # The corner pill: only the name is a link now, so the name is the target,
+    # and it has to be a target a thumb can find.
+    on_phone(overview_path) do
+      assert_control find(".account__who"), "the account pill link"
+    end
+  end
+
   test "the stage plays on a phone" do
     newcomer = create_newcomer(name: nil, email: "newcomer@example.com")
     sign_in_as(newcomer)
@@ -207,16 +246,16 @@ class MobileTest < ApplicationSystemTestCase
       # Every destination on screen, on arrival, without opening anything. The
       # signpost could not do this: it took the first 370px of an 844px phone,
       # so it had to be shut, which meant a controller, a scrim and a ☰.
-      %w[Submissions Inventory Coins Leaderboard].each do |name|
+      %w[Projects Inventory Leaderboard].each do |name|
         assert_selector ".sidebar .sidebar__name", text: /#{name}/i, visible: true
       end
       assert_holds_its_width "the overview beside the sidebar"
 
-      # The map is meant to run under the keys. Nothing reserves a lane any
+      # The map is meant to run under the sidebar links. Nothing reserves a lane any
       # more, so that the world passes beneath the sidebar rather than starting
       # beside it. The greeting is the part that still has to clear them, and
       # a 390px screen is where it is closest to not doing so.
-      assert_clear_of_the_rail find(".overview h1"), "the greeting"
+      assert_clear_of_the_sidebar_keys find(".overview h1"), "the greeting"
       assert_within_the_viewport find(".overview h1"), "the greeting"
     end
     screenshot "m11-sidebar"
@@ -232,7 +271,7 @@ class MobileTest < ApplicationSystemTestCase
 
       panel = find("[data-panel='settings'][role=dialog]", visible: true)
       assert_within_the_viewport panel, "the settings panel"
-      assert_over_the_rail panel, "the settings panel"
+      assert_over_the_sidebar_keys panel, "the settings panel"
       assert_selector ".account button", text: "Sign out", visible: true
       assert_holds_its_width "the settings panel open"
     end
@@ -250,7 +289,7 @@ class MobileTest < ApplicationSystemTestCase
   # rather than where it is going to sit. Waiting on the element's own
   # animations rather than sleeping, so this neither flakes nor costs anything
   # once nothing is animating.
-  def assert_clear_of_the_rail(element, what)
+  def assert_clear_of_the_sidebar_keys(element, what)
     settle(element)
 
     lane = page.evaluate_script("document.querySelector('.sidebar__stack').getBoundingClientRect().right")
@@ -267,7 +306,7 @@ class MobileTest < ApplicationSystemTestCase
   # band, so the only thing keeping the panel's left half touchable is DOM
   # order. Asserted by asking the browser what it would actually hand a tap,
   # rather than by reading z-indexes back out of the stylesheet.
-  def assert_over_the_rail(element, what)
+  def assert_over_the_sidebar_keys(element, what)
     settle(element)
 
     on_top = page.evaluate_script(<<~JS, element)
@@ -370,14 +409,14 @@ class MobileTest < ApplicationSystemTestCase
     assert contained, "#{selector} does not scroll inside its own box"
   end
 
-  # On the screen, big enough to hit, and not tucked under the fixed keys in the
+  # On the screen, big enough to hit, and not tucked under the fixed sidebar links in the
   # corner. Found by its label, the way a reader finds it.
   def assert_reachable(label)
     assert_control find_button_or_link(label), label.inspect
   end
 
-  # The same, for a key in the sidebar. Found by its caption, which is real text
-  # in the key rather than an `aria-label` on it, and matched case-insensitively
+  # The same, for a link in the sidebar. Found by its caption, which is real text
+  # in the link rather than an `aria-label` on it, and matched case-insensitively
   # because CSS sets it in small caps, and what a browser reports as an
   # element's text is what it renders.
   def assert_reachable_key(name)
@@ -393,6 +432,35 @@ class MobileTest < ApplicationSystemTestCase
 
   def assert_reachable_field(label)
     assert_control find_field(label), "the #{label} field"
+  end
+
+  # The sidebar is fixed to the left edge on every page, so the column has to
+  # start after it rather than under it. The rule that reserves the lane is a
+  # plain CSS one competing with a Tailwind utility on the same element, which
+  # is a fight it has already lost once: this is the assertion that says it is
+  # still winning.
+  def assert_clear_of_the_sidebar(what)
+    gap = page.evaluate_script(<<~JS)
+      (function () {
+        const column = document.querySelector(".page-column")
+        const stack = document.querySelector(".sidebar__stack")
+        if (!column || !stack) return null
+        const text = column.firstElementChild || column
+        return text.getBoundingClientRect().left - stack.getBoundingClientRect().right
+      })()
+    JS
+
+    refute_nil gap, "#{what} has no column or no sidebar to measure"
+    assert_operator gap, :>=, 0,
+                    "#{what} starts #{gap.abs.round}px underneath the sidebar links"
+  end
+
+  # For a control far enough down the page that the reader scrolls to it before
+  # it is a question of hitting it at all.
+  def assert_reachable_once_scrolled_to(selector, what)
+    control = find(selector)
+    page.scroll_to(control, align: :center)
+    assert_control control, what
   end
 
   def assert_control(control, what)

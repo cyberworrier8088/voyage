@@ -56,35 +56,71 @@ module Notices
 
     # The reviewer's words verbatim and in full: a truncated rejection reason
     # sends somebody back to the site angry before they have read it.
-    def verdict(project, verdict:, reason:, extra: [])
+    def verdict(project, verdict:, reason:, extra: [], anchor: nil)
       approved = verdict.to_sym == :approved
 
       lead = if approved
-        "Your submission #{project.title.inspect} was approved."
+        held = project.integrity_blocking?
+        "Your submission #{project.title.inspect} was approved." +
+          (held ? " The integrity check on the time tracked has not finished, " \
+                  "so nothing is paid out yet. You will hear when it has." : "")
       else
-        "Your submission #{project.title.inspect} came back with notes. " \
+        "Your submission #{project.title.inspect} was rejected. " \
         "It is not finished with, it is back in your hands."
       end
 
       Notice.deliver(
-        user: project.user, category: :verdict, path: routes.project_path(project),
+        user: project.user, category: :verdict,
+        path: routes.project_path(project, anchor: anchor),
         text: [ lead, reason.presence&.then { |r| "The reviewer wrote:\n>#{quote(r)}" }, *extra ]
               .compact.join("\n\n")
       )
     end
 
+    # The first half of a verdict landing on its own. Only sent when the
+    # reward is still held, because when both halves are in, `released` says
+    # so and two DMs about one submission is one too many.
+    def integrity_passed(project)
+      Notice.deliver(
+        user: project.user, category: :verdict, path: routes.project_path(project),
+        text: "#{project.title.inspect} passed the integrity check: the time tracked " \
+              "against it looks legitimate. A reviewer still has to read the work itself."
+      )
+    end
+
+    # Both halves are in and the coins are in the ledger. This is the only
+    # message that says anything was paid.
+    def released(project, coins: nil, extra: [])
+      lead = "#{project.title.inspect} is through both stages of review" \
+             "#{coins.to_i.positive? ? ", and #{coins} coins are yours" : ""}."
+
+      Notice.deliver(
+        user: project.user, category: :verdict, path: routes.project_path(project),
+        text: [ lead, *extra ].compact.join("\n\n")
+      )
+    end
+
     # --- Devlogs -------------------------------------------------------------
 
-    def devlog(devlog, approved:, note: nil, extra: [])
-      lead = if approved
-        "Your devlog on #{devlog.project.title.inspect} was counted."
+    # `paid:` is the difference between the two moments an approved devlog can
+    # arrive at: paid now because the submission was already approved, or
+    # counted and waiting on the submission's own verdict. Saying which one it
+    # is here is the only place the participant would find out.
+    def devlog(devlog, approved:, note: nil, paid: false, extra: [])
+      anchor = devlog.event&.anchor
+      lead = if approved && paid
+        "Your devlog on #{devlog.project.title.inspect} was approved, and the coins are yours."
+      elsif approved
+        "Your devlog on #{devlog.project.title.inspect} was approved. Its coins land " \
+        "with the submission, once a reviewer has approved that too."
       else
-        "Your devlog on #{devlog.project.title.inspect} was not counted. " \
+        "Your devlog on #{devlog.project.title.inspect} was rejected. " \
         "Nothing was taken away, and the next one can go in as soon as you have the hours."
       end
 
       Notice.deliver(
-        user: devlog.user, category: :devlog, path: routes.project_path(devlog.project),
+        user: devlog.user, category: :devlog,
+        path: routes.project_path(devlog.project, anchor: anchor),
         text: [ lead, note.presence&.then { |n| "The reviewer wrote:\n>#{quote(n)}" }, *extra ]
               .compact.join("\n\n")
       )
@@ -93,9 +129,15 @@ module Notices
     # --- Admin grants --------------------------------------------------------
 
     # An amount arriving with no explanation reads as a mistake or a favour.
+    # The standing and the trail behind it live on the person's own page now,
+    # so that is where the link goes. Nobody without a name is granted coins by
+    # hand, but the overview is the fallback rather than a broken path.
     def grant(entry)
+      path = entry.user.username.presence&.then { |name| routes.profile_path(name) } ||
+             routes.overview_path
+
       Notice.deliver(
-        user: entry.user, category: :grant, path: routes.coins_path,
+        user: entry.user, category: :grant, path: path,
         text: "#{entry.coins} coins were added to your standing.\n\n" \
               "The reason given:\n>#{quote(entry.reason)}"
       )
@@ -112,7 +154,7 @@ module Notices
       Notice.deliver(
         user: user, category: :streak, path: routes.overview_path,
         text: "Aldren notes that the forges have been cold today.\n\n" \
-              "Your run is at #{user.streak_days} #{'day'.pluralize(user.streak_days)}. " \
+              "Your streak is at #{user.streak_days} #{'day'.pluralize(user.streak_days)}. " \
               "Any tracked work today keeps it going."
       )
     end
@@ -121,7 +163,7 @@ module Notices
       Notice.deliver(
         user: user, category: :streak, path: routes.overview_path,
         text: "Aldren has crossed a day off the wall.\n\n" \
-              "Your run of #{was} #{'day'.pluralize(was)} has ended. " \
+              "Your streak of #{was} #{'day'.pluralize(was)} has ended. " \
               "Nothing you earned during it was taken back, and the next one starts " \
               "the next day you put work in."
       )

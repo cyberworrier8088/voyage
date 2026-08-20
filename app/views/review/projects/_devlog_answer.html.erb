@@ -1,0 +1,24 @@
+<%# locals: (devlog:) %>
+<%#
+  One line and two buttons, on the devlog's own row. `verdict` rides on the
+  buttons rather than in a hidden field, so which button was pressed is what the
+  controller reads and there is nothing to keep in step.
+
+  A note is optional to approve and required to send one back, which is the
+  same rule the controller enforces: an approval needs no words, and a
+  rejection the writer cannot act on is not a rejection.
+%>
+<%= form_with url: review_project_devlog_path(devlog.project, devlog), method: :patch,
+      scope: :devlog, class: "devlog-answer mt-2 flex flex-wrap items-center gap-2" do |f| %>
+  <label class="sr-only" for="devlog_review_note_<%= devlog.id %>">Note on this devlog</label>
+  <%= f.text_field :review_note, id: "devlog_review_note_#{devlog.id}", maxlength: 500,
+        placeholder: "Optional. Needed to reject.",
+        class: "#{Ui::FieldComponent::INPUT_CLASSES} min-w-0 flex-1 py-1 text-xs" %>
+
+  <%= render Ui::ButtonComponent.new(:secondary, size: :icon, type: :submit, label: "✔",
+        name: "verdict", value: "approve", aria: { label: "Count this devlog" },
+        title: "Count this devlog") %>
+  <%= render Ui::ButtonComponent.new(:danger, size: :icon, type: :submit, label: "✖",
+        name: "verdict", value: "reject", aria: { label: "Send this devlog back" },
+        title: "Send this devlog back") %>
+<% end %>

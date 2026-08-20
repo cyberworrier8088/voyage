@@ -12,7 +12,8 @@
 # work is what is being judged, and a standing readout over the top of it
 # invites judging the participant instead. It is also deliberately small:
 # rank, coins, ships, streak, and whatever they chose to show off. Nothing here
-# is a score to review against.
+# is a score to review against, and the badges they pinned are not here at
+# all: they say nothing about the submission.
 class ParticipantStandingComponent < Ui::BaseComponent
   def initialize(user:, **options)
     @user = user
@@ -28,10 +29,6 @@ class ParticipantStandingComponent < Ui::BaseComponent
   def ships = @ships ||= LedgerEntry.where(user: user, kind: :shipped).count
 
   def streak = user.streak_days
-
-  # What they picked, not what they have most of. The choice is the point: it
-  # is the one thing on this panel the participant wrote themselves.
-  def pinned = @pinned ||= user.badges.pinned.to_a
 
   def first_timer? = ships <= 1
 
