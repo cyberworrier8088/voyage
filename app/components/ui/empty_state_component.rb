@@ -6,19 +6,14 @@ module Ui
   class EmptyStateComponent < BaseComponent
     renders_one :action
 
-    def initialize(title:, description: nil, glyph: "✦", **options)
+    def initialize(title:, description: nil, glyph: "✦")
       @title = title
       @description = description
       @glyph = glyph
-      @options = options
     end
 
     private
 
     attr_reader :title, :description, :glyph
-
-    def wrapper_attrs
-      merge_attrs("flex flex-col items-center justify-center px-6 py-14 text-center", @options)
-    end
   end
 end

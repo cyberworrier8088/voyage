@@ -63,12 +63,11 @@ module Ui
       end
     end
 
-    def initialize(background_url:, npc:, you:, open: false, **options)
+    def initialize(background_url:, npc:, you:, open: false)
       @background_url = background_url
       @npc = npc
       @you = you
       @open = open
-      @options = options
     end
 
     # Called for its effect on the slots, so it belongs inside the render block.
@@ -89,11 +88,10 @@ module Ui
     attr_reader :background_url, :npc, :you, :open
 
     def wrapper_attrs
-      merge_attrs("scene", @options.merge(
+      { class: "scene",
         data: { controller: "scene", scene_open_value: open,
                 scene_you_value: you.name, scene_npc_value: npc.name,
-                action: "click->scene#advance" }
-      ))
+                action: "click->scene#advance" } }
     end
 
     def first_speaker = lines.first&.speaker

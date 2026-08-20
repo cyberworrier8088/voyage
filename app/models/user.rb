@@ -301,8 +301,6 @@ class User < ApplicationRecord
 
   def counted_hours = (counted_seconds / 3600.0).round(1)
 
-  def streak? = streak_days.positive?
-
   # --- Hackatime ---------------------------------------------------------
 
   # An expired token counts as disconnected, so the UI prompts a reconnect
@@ -327,8 +325,6 @@ class User < ApplicationRecord
   # Normalised so an unknown key from a stale form cannot sit in the column
   # silencing nothing.
   def muted_notices = super.to_a.map(&:to_s) & Notice::KEYS
-
-  def muted?(category) = muted_notices.include?(category.to_s)
 
   # Takes the categories still *on*, which is what a checkbox form submits. The
   # column stores the inverse, so a category added later starts switched on for
@@ -358,9 +354,6 @@ class User < ApplicationRecord
 
     true
   end
-
-  # Asks Slack, so this is a network call and belongs nowhere near a render.
-  def suggested_username = Usernames.suggest_for(self)
 
   # `share_card_digest` is everything the drawing reads, hashed, so an unfurler
   # hitting this repeatedly costs a string compare. The lock is for the cold

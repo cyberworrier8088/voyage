@@ -22,7 +22,7 @@ module Fraud
       return skip("no code or demo link to send") if code_link.blank?
       return skip("no way to identify the submitter") if submitter.blank?
 
-      created = Client.new.create_project(
+      id = Client.new.create_project(
         name: project.title,
         code_link: code_link,
         demo_link: project.demo_url.presence,
@@ -31,8 +31,8 @@ module Fraud
         organizer_platform_id: self.class.platform_id(project)
       )
 
-      project.integrity_check_sent!(created.id)
-      created
+      project.integrity_check_sent!(id)
+      id
     rescue Client::Error => e
       # Never fatal to the ship: the participant has already pressed the
       # button, and a submission with no integrity check is one an admin can

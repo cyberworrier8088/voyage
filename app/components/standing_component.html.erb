@@ -1,4 +1,4 @@
-<%= tag.div(**wrapper_attrs) do %>
+<%= tag.div(class: "card card-corners p-5 sm:p-6") do %>
   <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
       <p class="caps-label text-parchment-500">Rank</p>
@@ -18,11 +18,11 @@
           Next: <span class="text-parchment-100"><%= next_name %></span>
         </p>
         <p class="tally text-sm text-parchment-500">
-          <%= number_with_delimiter(to_go) %> to go
+          <%= number_with_delimiter(rung.to_go) %> to go
         </p>
       </div>
 
-      <%= render Ui::MeterComponent.new(value: rung_progress, max: rung_span, tone: :brass,
+      <%= render Ui::MeterComponent.new(value: rung.progress, max: rung.span, tone: :brass,
             label: "Progress to #{next_name}", class: "mt-2") %>
     <% else %>
       <p class="text-sm text-parchment-500">

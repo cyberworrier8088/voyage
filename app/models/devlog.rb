@@ -83,8 +83,6 @@ class Devlog < ApplicationRecord
 
   def self.interval_seconds = Setting.current.devlog_interval_seconds
 
-  def self.eligible?(user) = seconds_since_last(user) >= interval_seconds
-
   def self.seconds_remaining(user)
     [ interval_seconds - seconds_since_last(user), 0 ].max
   end

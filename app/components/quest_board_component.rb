@@ -15,9 +15,8 @@ class QuestBoardComponent < Ui::BaseComponent
   # with a fresh one the moment it finishes. See tour_controller.js.
   FRAME_ID = "quest_board"
 
-  def initialize(user:, **options)
+  def initialize(user:)
     @user = user
-    @options = options
   end
 
   # Absent rather than empty when the catalogue rotates to nothing. There is no
@@ -56,6 +55,4 @@ class QuestBoardComponent < Ui::BaseComponent
     attrs[:href] = helpers.public_send(task.route) if task.link?
     attrs
   end
-
-  def wrapper_attrs = merge_attrs("card quests", @options)
 end

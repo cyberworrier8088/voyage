@@ -22,12 +22,6 @@ module Fraud
       end
     end
 
-    Created = Data.define(:id, :status, :existed) do
-      # 200 means Joe already had this submission under the same
-      # organizerPlatformId. Not an error: a reship is the same project.
-      def existed? = existed
-    end
-
     def self.configured? = Rails.application.config.fraud.api_key.present?
 
     def initialize(api_key: nil, event_id: nil, base_url: nil)
@@ -53,12 +47,8 @@ module Fraud
         organizerPlatformId: organizer_platform_id
       }.compact
 
-      response = call(:post, "#{event_path}/projects", body)
-      Created.new(id: response.body["id"], status: response.body["status"],
-                  existed: response.status == 200)
+      call(:post, "#{event_path}/projects", body).body["id"]
     end
-
-    def projects = call(:get, "#{event_path}/projects").body["projects"]
 
     private
 

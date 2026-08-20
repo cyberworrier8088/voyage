@@ -1,4 +1,4 @@
-<%= tag.div(**wrapper_attrs, data: { controller: "hours-filter" }) do %>
+<%= tag.div(class: "space-y-2", data: { controller: "hours-filter" }) do %>
   <%# No headline number: the sidebar states the hours up for review directly
       above this, and saying it twice was the biggest thing in the panel. %>
   <% if reshipped? %>

@@ -35,11 +35,11 @@
           <p class="caps-label text-parchment-500">Coins</p>
           <p class="font-display text-lg text-brass-400"><%= number_with_delimiter(coins_total) %></p>
         </div>
-        <%= render Ui::MeterComponent.new(value: rung_progress, max: rung_span, tone: :brass,
+        <%= render Ui::MeterComponent.new(value: rung.progress, max: rung.span, tone: :brass,
               label: meter_label) %>
         <p class="text-xs text-parchment-500">
-          <% if next_rank %>
-            <%= rank %>, <%= number_with_delimiter(to_go) %> to <%= next_rank.last %>.
+          <% if rung.next_rank %>
+            <%= rank %>, <%= number_with_delimiter(rung.to_go) %> to <%= rung.next_rank.last %>.
           <% else %>
             <%= rank %>, and the top of the track.
           <% end %>

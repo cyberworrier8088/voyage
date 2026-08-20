@@ -19,10 +19,9 @@ class EndDateComponent < Ui::BaseComponent
   # And under this it is genuinely urgent and allowed to say so.
   CLOSE_DAYS = 3
 
-  def initialize(ends_on:, today:, **options)
+  def initialize(ends_on:, today:)
     @ends_on = ends_on&.to_date
     @today = today.to_date
-    @options = options
   end
 
   # The whole component vanishes when nothing is set, and also once the date
@@ -42,7 +41,7 @@ class EndDateComponent < Ui::BaseComponent
     return "end-date--close" if close?
     return "end-date--near" if near?
 
-    "end date--far"
+    "end-date--far"
   end
 
   # Weeks while there are enough of them to be worth rounding to, days after
@@ -54,5 +53,5 @@ class EndDateComponent < Ui::BaseComponent
     pluralize((days_left / 7.0).round, "week")
   end
 
-  def wrapper_attrs = merge_attrs([ "end date", tone_class ], @options)
+  def wrapper_class = class_names("end-date mt-4", tone_class)
 end

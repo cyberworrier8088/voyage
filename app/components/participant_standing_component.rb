@@ -15,9 +15,8 @@
 # is a score to review against, and the badges they pinned are not here at
 # all: they say nothing about the submission.
 class ParticipantStandingComponent < Ui::BaseComponent
-  def initialize(user:, **options)
+  def initialize(user:)
     @user = user
-    @options = options
   end
 
   private
@@ -31,6 +30,4 @@ class ParticipantStandingComponent < Ui::BaseComponent
   def streak = user.streak_days
 
   def first_timer? = ships <= 1
-
-  def wrapper_attrs = merge_attrs("space-y-3", @options)
 end

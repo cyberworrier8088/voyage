@@ -14,7 +14,7 @@
     </p>
 
     <%= render EndDateComponent.new(ends_on: settings.program_ends_on,
-          today: current_user.today, class: "mt-4") %>
+          today: current_user.today) %>
 
     <%= render NextStepComponent.new(user: current_user, locked: @locked,
           class: "mt-5") %>
