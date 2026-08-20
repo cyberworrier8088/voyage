@@ -119,7 +119,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # address already filled in. Rename the field and that silently stops
   # happening: the handshake still works, it just asks for the email twice.
   #
-  # It is asked for at the end of onboarding rather than at the front door, on
+  # It is asked for at the end of onboarding rather than on the first screen, on
   # the screen that follows taking the quest: the conversation with Aldren runs
   # signed out, and an account is what a promise to somebody needs.
   test "the last screen of onboarding collects an email and hands it to the provider as a login hint" do
@@ -135,7 +135,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "label[for=?]", "login_hint"
   end
 
-  # And the front door opens on the conversation, with a way past it for
+  # And the first screen opens on the conversation, with a way past it for
   # somebody who has already had it.
   test "the gate leads into onboarding, and offers sign-in to anybody who has been here" do
     get root_path
@@ -444,8 +444,8 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
     assert_select ".sidebar nav[aria-label=?]", "Staff" do
       assert_select "a[href=?]", admin_root_path
-      # Review is a door on the overview, not a second key: the sidebar is the
-      # same list of places whichever half of the app you are in.
+      # Review is a card on the overview, not a second sidebar link: the sidebar is
+      # the same list of places whichever half of the app you are in.
       assert_select "a[href=?]", review_root_path, count: 0
     end
   end
@@ -464,7 +464,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
   # And a participant has nothing on the far side of it, so there is no line
   # and no second landmark. An empty group with a rule over it would be the
-  # app pointing at a door it will not name.
+  # app pointing at a page it will not name.
   test "a participant's sidebar is one group with no line in it" do
     sign_in_as(create_user)
     get projects_path
@@ -583,8 +583,8 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
   # Two screens, two addresses, and the gate stays the gate for everybody. What
   # a session changes is the one control on it: no point asking for an email
-  # from somebody who is already in, so the form becomes a door onto `/home`.
-  test "the gate's one control becomes a door once you are signed in" do
+  # from somebody who is already in, so the form becomes a link to `/home`.
+  test "the gate's one control becomes a link once you are signed in" do
     sign_in_as(create_user)
     get root_path
 

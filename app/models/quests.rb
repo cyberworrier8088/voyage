@@ -12,7 +12,7 @@
 module Quests
   # `done` takes a user and returns how many they have. `at` takes a user and
   # returns when they finished, or nil. `route` is a route helper name, for the
-  # few cards that are a door rather than a description. `airtable_field` is the
+  # few cards that link somewhere rather than only describing something. `airtable_field` is the
   # column this quest writes in the export, and only the quests worth reporting
   # as checkpoints have one: a repeat of something already reported, like
   # shipping a third project when the first is already a column, is not a
@@ -21,7 +21,7 @@ module Quests
                      :route, :internal, :airtable_field) do
     def initialize(route: nil, internal: false, airtable_field: nil, at: nil, **) = super
 
-    def door? = route.present?
+    def link? = route.present?
 
     def internal? = internal
 
@@ -190,7 +190,7 @@ module Quests
     def coins = task.coins
     def target = task.target
     def route = task.route
-    def door? = task.door?
+    def link? = task.link?
     def first? = task.key == FIRST_PROJECT.key
     def tutorial? = task.key == COMPLETE_TUTORIAL.key
 

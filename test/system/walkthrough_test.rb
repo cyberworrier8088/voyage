@@ -309,7 +309,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "20b-onboarding-wavering"
 
     assert_equal "Bramwyn", newcomer.reload.character_name
-    assert_not newcomer.onboarded?, "onboarding should not end before the door"
+    assert_not newcomer.onboarded?, "onboarding should not end before the last step"
 
     click_until("I'll take it") { has_no_button?("I'll take it", wait: 3) }
     play_to_text "walk you round the marchlands"

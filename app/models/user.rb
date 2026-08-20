@@ -131,7 +131,7 @@ class User < ApplicationRecord
     end
 
     # The bootstrap list mints super admins, not admins: the first account
-    # through the door has to be able to appoint the second.
+    # to sign in has to be able to appoint the second.
     user.role = :super_admin if user.new_record? && bootstrap_admin?(user)
 
     user.save!

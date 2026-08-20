@@ -46,7 +46,7 @@ module ActiveSupport
     # callers only care about the one bit, and reads better than spelling the
     # role out at every call site that just needs someone with the run of the
     # place.
-    # An established participant: through the door, character built, free to
+    # An established participant: signed in, character built, free to
     # use the app. That is what almost every test means by "a user", and it is
     # what the database mostly holds. A brand new account is the special case,
     # so it gets its own builder rather than a flag here.

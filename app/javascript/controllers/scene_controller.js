@@ -4,7 +4,7 @@ import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
 // The visual-novel stage. Types one line of dialogue at a time, advances on a
 // click anywhere on the scene, swaps the backdrop when a line asks for one,
 // offers you something to say back where the scene has answers to pick from,
-// and opens the prompt (the form, or the door out) once the talking is done.
+// and opens the prompt (the form, or the link out) once the talking is done.
 //
 // Everything below is an enhancement of a page that already works. The server
 // renders every line at once, each labelled with who said it, and the prompt

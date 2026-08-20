@@ -64,7 +64,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_select ".sidebar__link--locked", text: /Inventory/, count: 0
   end
 
-  # The lock is a mark on a checklist, not a closed door. Progression is
+  # The lock is a mark on a checklist, not a blocked page. Progression is
   # never allowed to gate functionality, so the route stays open and somebody
   # who types the address gets the page.
   test "a locked key does not gate the page behind it" do

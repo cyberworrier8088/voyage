@@ -52,7 +52,7 @@ class UserTest < ActiveSupport::TestCase
 
   # Two claims that only arrive on a registration granting `birthdate` and
   # `address`. Neither is ever rendered outside the admin area; they exist so
-  # the Airtable export can post a prize to the right door.
+  # the Airtable export can post a prize to the right address.
 
   test "reads the birthday and country claims when they arrive" do
     user = User.from_omniauth(auth_hash(birthdate: "2009-03-04",

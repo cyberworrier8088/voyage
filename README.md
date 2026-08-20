@@ -123,7 +123,7 @@ in the encrypted session until there is a row to write them to. Nothing about a
 visitor touches the database until they have a Hack Club account, and the ask
 for one comes at the very end, after Aldren has offered the quest and they have
 said yes: an account is what a prize needs somewhere to go, so it is asked for
-at the moment it means something rather than at the door. `WayIn` hands out a
+at the moment it means something rather than on the first screen. `WayIn` hands out a
 real `User`, saved or unsaved, so the scene, the form and the validations all
 work against one object; `WayIn#save` drops errors on the attributes a visitor
 has no way to fill in yet. `sign_in` calls `reset_session`, so
@@ -554,8 +554,8 @@ Two screens, an address each: the gate is `/`, [the overview](#the-overview) is
 `/home`. A session does not get bounced off the gate. The fire and the lord's
 letter are the pitch, and somebody already signed in is allowed to come back and
 look at them, the way a main menu is still there after you have a save file.
-What a session changes is the one control: the email question becomes a door
-onto `/home`, because there is nothing left to ask.
+What a session changes is the one control: the email question becomes a link
+to `/home`, because there is nothing left to ask.
 
 Signing in goes straight to `/home` rather than through the gate, though. That
 is the fallback destination only, so a visitor bounced off a deep link still
@@ -581,8 +581,8 @@ would trace the rectangle instead of the mark.
 
 ### The one control
 
-Signed out, it is an email field and a button. Signed in, it is a plain door
-onto the submissions, because there is nothing left to ask and the form would
+Signed out, it is an email field and a button. Signed in, it is a plain link
+to the submissions, because there is nothing left to ask and the form would
 exist to be ignored.
 
 **The email is never stored.** Its whole job is to reach the provider: the field

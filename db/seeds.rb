@@ -42,7 +42,7 @@ makers = [
   end
 end
 
-# One account left standing at the door, so onboarding can be looked at in
+# One account left at the start of onboarding, so it can be looked at in
 # development without signing up a new identity every time.
 User.find_or_initialize_by(hca_id: "ident!seed-newcomer").tap do |user|
   user.assign_attributes(name: "Newcomer", email: "newcomer@example.com",

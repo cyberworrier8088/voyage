@@ -19,7 +19,7 @@ class OverviewTest < ActionDispatch::IntegrationTest
   DESTINATIONS = %w[Inventory Leaderboard].freeze
 
   setup do
-    # Far enough in that every key is a door. Two of the three side rooms are
+    # Far enough in that every sidebar link is live. Two of the three are
     # locked until an act opens them, and these tests are about where the sidebar
     # goes once it is open. The locking itself is tested below.
     @user = create_veteran(name: "Cornifer")

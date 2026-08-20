@@ -14,7 +14,7 @@ class OverviewTest < ApplicationSystemTestCase
     Setting.current.update!(default_hackatime_start_on: Date.new(2026, 6, 1))
     @maker = create_user(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER")
     # Inventory and Leaderboard are locked until an act opens them. These tests
-    # are about where a key *goes*, so they need the keys to be doors.
+    # are about where a sidebar link *goes*, so the links have to be live.
     LedgerEntry.grant!(user: @maker, kind: :shipped)
     LedgerEntry.grant!(user: @maker, kind: :approved)
   end

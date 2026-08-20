@@ -23,7 +23,7 @@ class Devlog < ApplicationRecord
 
   # One image or one video, and the ceiling is generous because the thing worth
   # showing is often a screen recording. Anything a browser will not play back
-  # on its own is refused at the door rather than stored and then discovered to
+  # on its own is refused on upload rather than stored and then discovered to
   # be unwatchable by the reviewer who opens it.
   MEDIA_TYPES = %w[
     image/png image/jpeg image/gif image/webp image/avif

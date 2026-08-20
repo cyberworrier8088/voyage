@@ -54,7 +54,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     sign_in_as create_reviewer
 
     # The overview is how they reach the queue, so it opens, with the review
-    # door on it and none of the admin ones.
+    # review card on it and none of the admin ones.
     get admin_root_path
     assert_response :success
     assert_select "a[href=?]", review_root_path

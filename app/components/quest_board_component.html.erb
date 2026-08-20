@@ -8,7 +8,7 @@
     <ul class="quests__list">
       <% board.each do |task| %>
         <li>
-          <%= tag.send(task.door? ? :a : :div, **card_attrs(task)) do %>
+          <%= tag.send(task.link? ? :a : :div, **card_attrs(task)) do %>
             <span class="quests__glyph" aria-hidden="true"><%= task.glyph %></span>
 
             <span class="quests__body">

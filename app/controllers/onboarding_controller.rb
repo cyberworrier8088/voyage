@@ -3,7 +3,7 @@
 # Onboarding: two steps, played as a scene.
 #
 # It runs signed out, because asking for an account before anybody has said
-# what this is loses most people at the door. `Onboarding::WayIn` holds a
+# what this is loses most people before they start. `Onboarding::WayIn` holds a
 # visitor's answers until there is a row to write them to. For somebody signed
 # in the step is one integer column that `require_onboarding!` reads.
 class OnboardingController < ApplicationController

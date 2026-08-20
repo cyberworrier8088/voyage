@@ -13,7 +13,7 @@ class HomeController < ApplicationController
   # The gate is the same screen either way. A session does not get bounced off
   # it: the letter and the fire are the program's pitch, and somebody already
   # signed in is allowed to come back and look at them. All that changes is the
-  # one control, where the sign-in form becomes a door onto the home page.
+  # one control, where the sign-in form becomes a link to the home page.
   def show
   end
 
