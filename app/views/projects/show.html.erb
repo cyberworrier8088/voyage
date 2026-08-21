@@ -89,9 +89,8 @@
       <% end %>
 
       <div class="p-5 sm:p-6 <%= "md:col-span-2" unless @project.screenshot_viewable? %>">
-        <div class="whitespace-pre-line text-sm leading-relaxed text-parchment-300">
-          <%= @project.description %>
-        </div>
+        <div class="whitespace-pre-line text-sm leading-relaxed
+                    text-parchment-300"><%= @project.description %></div>
 
         <%# The hours and the links side by side from `lg` up. Stacked they were
             two short blocks making the panel twice as tall as either of them

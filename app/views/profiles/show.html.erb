@@ -30,9 +30,8 @@
   <div class="order-2 space-y-6 lg:order-1">
     <%= render Ui::PanelComponent.new(title: "About") do |panel| %>
       <% if @user.bio.present? %>
-        <div class="whitespace-pre-line text-sm leading-relaxed text-parchment-300">
-          <%= @user.bio %>
-        </div>
+        <div class="whitespace-pre-line text-sm leading-relaxed
+                    text-parchment-300"><%= @user.bio %></div>
       <% else %>
         <p class="text-sm text-parchment-500">
           This user hasn't filled out their bio yet!

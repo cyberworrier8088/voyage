@@ -120,8 +120,11 @@ class Project < ApplicationRecord
   # come out of: from the verdict on the ship before it to the moment this one
   # was handed in. They address the heartbeats a reviewer is looking at, which
   # is what the Telescreen link is filtered by.
+  # `coins` is what the ledger paid out between this ship and the next, or nil
+  # when nothing was paid at all — a submission still waiting has not been
+  # given nothing, it has not been answered.
   Ship = Data.define(:number, :shipped_at, :verdict, :decided_at, :reviewer, :message, :review,
-                     :window_start, :window_end) do
+                     :window_start, :window_end, :coins) do
     def decided? = verdict.present?
     def approved? = verdict.to_s == "approved"
   end
@@ -149,7 +152,25 @@ class Project < ApplicationRecord
       end
     end
 
-    ships.map { |attrs| Ship.new(**attrs) }
+    # Which ship a coin belongs to, read off the kind rather than the clock.
+    # Timestamps look like the obvious answer and are not: seeded and imported
+    # rows carry the moment they were written, not the moment they describe, so
+    # every entry on a backdated submission sits in the same instant.
+    #
+    # The first ship is paid `shipped` and each one after it a `reshipped`, in
+    # order. The approval pays once for the whole submission — `grant!` is
+    # idempotent on `approved` — so it and the devlogs it settled go to the
+    # first ship that was approved, wherever in the history that is.
+    entries = ledger_entries.to_a
+    reships = entries.select { |entry| entry.kind == "reshipped" }
+    settled = entries.select { |entry| %w[approved devlogged].include?(entry.kind) }
+    approval = ships.find { |attrs| attrs[:verdict].to_s == "approved" }
+
+    ships.map.with_index do |attrs, i|
+      paid = [ i.zero? ? entries.find { |entry| entry.kind == "shipped" } : reships[i - 1] ].compact
+      paid.concat(settled) if attrs.equal?(approval)
+      Ship.new(**attrs, coins: paid.any? ? paid.sum(&:coins) : nil)
+    end
   end
 
   def ship!(actor:)
@@ -266,6 +287,24 @@ class Project < ApplicationRecord
   def integrity_blocking? = integrity_pending? || integrity_failed?
 
   def reward_released? = released_at.present?
+
+  # Every coin this submission has put in the participant's ledger: shipping it,
+  # the approval, and each devlog the approval paid for. A devlog entry names
+  # the devlog as its source rather than the submission, so it is gathered
+  # separately rather than being missed. `ship_history` splits these by ship.
+  def ledger_entries
+    LedgerEntry.where(source: self)
+               .or(LedgerEntry.where(kind: :devlogged, source: devlogs))
+               .order(:created_at)
+  end
+
+  # nil rather than 0 when the ledger has nothing to say about this submission.
+  # A reader has to be able to tell "nothing has been paid yet" from "a payment
+  # was made and it came to nothing", and one number cannot carry both.
+  def paid_coins
+    paid = ledger_entries.pluck(:coins)
+    paid.sum if paid.any?
+  end
 
   # The webhook's whole effect. `at` is Joe's timestamp rather than ours, so
   # the record says when the decision was made and not when it arrived.

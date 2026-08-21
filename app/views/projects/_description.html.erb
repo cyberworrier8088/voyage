@@ -1,6 +1,5 @@
 <%# locals: (project:) %>
 <%= render Ui::PanelComponent.new(title: "Description") do %>
-  <div class="whitespace-pre-line text-sm leading-relaxed text-parchment-300">
-    <%= project.description %>
-  </div>
+  <div class="whitespace-pre-line text-sm leading-relaxed
+              text-parchment-300"><%= project.description %></div>
 <% end %>

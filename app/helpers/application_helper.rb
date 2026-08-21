@@ -196,6 +196,22 @@ module ApplicationHelper
     project.shipped_at.present? ? time_ago_in_words(project.shipped_at) : "—"
   end
 
+  # The review sidebar clamps a blurb to four lines and offers to open it. A
+  # "Show more" that opens onto nothing is worse than no affordance at all, so
+  # the toggle is only rendered when there is a fifth line to reach.
+  #
+  # The column is 21rem wide with p-4 either side, which at text-xs fits around
+  # fifty characters a line. Estimated, not measured: the alternative is asking
+  # the browser, and being one line out on a proportional font costs less than
+  # the JavaScript would. Newlines count for themselves — the blurb renders
+  # with whitespace-pre-line.
+  BLURB_CHARS_PER_LINE = 50
+  BLURB_LINES = 4
+
+  def blurb_clamps?(text, per_line: BLURB_CHARS_PER_LINE, lines: BLURB_LINES)
+    text.to_s.split("\n", -1).sum { |line| [ (line.length / per_line.to_f).ceil, 1 ].max } > lines
+  end
+
   # --- Sharing -----------------------------------------------------------
 
   # An unfurler is not on this site and cannot resolve a root-relative path.
