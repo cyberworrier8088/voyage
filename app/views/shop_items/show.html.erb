@@ -1,0 +1,108 @@
+<% content_for :title, "#{@item.name} · Shop" %>
+
+<%# The till, and the confirmation in front of the money. Nothing here spends
+    anything: the button below hands the order to the server, which checks the
+    region, the price, the stock and the balance again before it takes a coin. %>
+<div class="page-column mx-auto w-full max-w-3xl px-4 pb-24 pt-20 sm:px-8">
+  <%= link_to "← Back to the shop", shop_path(region: @region),
+        class: "caps-label text-parchment-500 hover:text-brass-400" %>
+
+  <div class="card mt-4 overflow-hidden">
+    <% if @row&.available? %>
+      <div class="grid sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+        <div class="border-b border-night-400/30 sm:border-b-0 sm:border-r">
+          <%= image_tag @item.image_url || "https://placehold.co/600x400/1c1712/d9a441/png?text=%3E",
+                alt: @item.name, class: "h-full max-h-64 w-full object-cover" %>
+        </div>
+
+        <div class="space-y-4 p-5">
+          <div>
+            <p class="caps-label text-parchment-500"><%= @item.tier.humanize %> ·
+              <%= ShopItemRegion::LABELS.fetch(@region) %></p>
+            <h1 class="mt-1 font-display text-2xl text-brass-400"><%= @item.name %></h1>
+          </div>
+
+          <% if @item.description.present? %>
+            <p class="text-sm leading-relaxed text-parchment-300"><%= @item.description %></p>
+          <% end %>
+
+          <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <% if @sale %>
+              <span class="font-display text-2xl text-verdant-300"><%= pluralize(@unit_coins, "coin") %></span>
+              <s class="text-sm text-parchment-500">
+                <%= pluralize(@row.hours * ShopItem::COINS_PER_HOUR, "coin") %></s>
+              <span class="caps-label text-verdant-300"><%= @sale.label || "Sale" %></span>
+            <% else %>
+              <span class="font-display text-2xl text-brass-400"><%= pluralize(@unit_coins, "coin") %></span>
+            <% end %>
+            <span class="text-xs text-parchment-500">
+              (<%= @row.hours %>h of tracked time<%= ", sale price" if @sale %>)
+            </span>
+          </div>
+
+          <% unless @item.active? %>
+            <p class="text-sm text-ember-300">
+              This is <%= @item.status.humanize.downcase %> right now, so it cannot be bought.
+            </p>
+          <% elsif @max_quantity.zero? %>
+            <p class="text-sm text-ember-300">Not enough coins or stock for even one.</p>
+          <% else %>
+            <%= form_with url: shop_orders_path, class: "space-y-4" do %>
+              <%= hidden_field_tag :item_id, @item.id %>
+              <%= hidden_field_tag :region, @region %>
+
+              <% @item.shop_item_options.each do |option| %>
+                <div>
+                  <label for="option_<%= option.id %>" class="caps-label text-parchment-500">
+                    <%= option.name %>
+                  </label>
+                  <%= select_tag "option_value_ids[]",
+                        options_from_collection_for_select(option.shop_option_values.where(available: true), :id, :label),
+                        id: "option_#{option.id}", include_blank: "Choose…" %>
+                </div>
+              <% end %>
+
+              <div class="flex items-center gap-3">
+                <label for="quantity" class="caps-label text-parchment-500">How many</label>
+                <%= number_field_tag :quantity, 1, min: 1, max: @max_quantity, id: "quantity",
+                      data: { controller: "till", till_unit_value: @unit_coins,
+                              till_target: "qty", action: "input->till#total" },
+                      class: Ui::FieldComponent::INPUT_CLASSES + " w-20" %>
+                <span class="text-xs text-parchment-500">
+                  up to <%= @max_quantity %> · you have <%= pluralize(current_user.spendable_coins, "coin") %> to spend
+                </span>
+              </div>
+
+              <div>
+                <label for="user_note" class="caps-label text-parchment-500">Note for the shop (optional)</label>
+                <%= text_area_tag :user_note, nil, id: "user_note", rows: 2, maxlength: 500,
+                      placeholder: "Anything Marla should know.",
+                      class: Ui::FieldComponent::INPUT_CLASSES %>
+              </div>
+
+              <div class="border-t border-night-400/30 pt-4">
+                <p class="mb-2 text-sm text-parchment-100">
+                  Total: <span class="font-display text-xl text-brass-400"
+                               data-till-target="total"><%= pluralize(@unit_coins, "coin") %></span>
+                </p>
+                <p class="mb-3 text-xs text-parchment-500">
+                  Spending does not touch your rank. Coins are for spending.
+                </p>
+                <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
+                      label: "Confirm purchase") %>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <div class="p-6">
+        <h1 class="font-display text-2xl text-brass-400"><%= @item.name %></h1>
+        <p class="mt-3 text-sm text-parchment-300">
+          It does not ship to <%= ShopItemRegion::LABELS.fetch(@region) %>.
+          <%= link_to "Try another region", shop_path, class: "text-brass-400 underline" %>.
+        </p>
+      </div>
+    <% end %>
+  </div>
+</div>

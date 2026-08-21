@@ -7,7 +7,7 @@
     reviewer asks on a reship is what the last one was told. %>
 <% ships = project.ship_history
    current = ships.last %>
-<%= render Ui::PanelComponent.new(padded: false, class: "review-evidence",
+<%= render Ui::PanelComponent.new(padded: false, scrolls: true, class: "review-evidence",
       data: { controller: "tabs" }) do %>
   <div class="review-tabs" role="tablist" aria-label="Ships">
     <% ships.each do |ship| %>

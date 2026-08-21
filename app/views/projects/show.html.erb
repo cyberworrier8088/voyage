@@ -5,7 +5,7 @@
   <% if @project.ready_to_ship? && !submissions_locked? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,
-            label: @project.shipped_before? ? "⚑ Ship it again" : "⚑ Ship it",
+            label: @project.shipped_before? ? "⚑ Submit again" : "⚑ Submit",
             class: "project-ship",
             form: { data: { turbo_confirm: "Ship this for review?" } }) %>
     <% end %>
@@ -31,20 +31,20 @@
   <%= status_badge(@project) %>
   <p class="text-sm text-parchment-500">
     <% if @project.draft? %>
-      Only you can see this. Ship it when it is ready.
+      Only you can see this. Submit it when you're ready.
     <% elsif @project.submitted? %>
       With the reviewers since <%= short_date(@project.shipped_at) %>.
     <% elsif @project.rejected? %>
-      Fix what the reviewer asked for, then ship it again.
+      Fix what the reviewer asked for, then submit it again.
     <% else %>
-      Approved. Nothing more to do.
+      Approved. You're done!
     <% end %>
   </p>
   <%# Where the ship button would be if it could be pressed. See
       Project#missing_to_ship. %>
   <% if @project.shippable? && @project.missing_to_ship.any? %>
-    <p class="project-links-wanted text-sm text-ember-300">
-      Needs <%= @project.missing_to_ship.to_sentence %> before it can ship.
+      <p class="project-links-wanted text-sm text-ember-300">
+      Needs <%= @project.missing_to_ship.to_sentence %> before you can submit.
     </p>
   <% end %>
 </div>
@@ -127,7 +127,7 @@
 
   <% if @project.shared_events.any? %>
     <%= render Ui::PanelComponent.new(title: "History", id: "history",
-          subtitle: "Your ships and devlogs, and what reviewers have said.") do %>
+          subtitle: "Your projects, updates, and reviews.") do %>
       <%= render Ui::TimelineComponent.new(events: @project.shared_events,
             empty_message: "Nothing here yet.") %>
     <% end %>

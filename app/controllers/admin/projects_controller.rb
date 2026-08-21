@@ -80,13 +80,5 @@ module Admin
     def set_available_hackatime_projects
       @available_hackatime_projects = available_hackatime_projects(@project.user)
     end
-
-    def project_params
-      params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url,
-                               { hackatime_project_names: [] } ]).then do |permitted|
-        names = hackatime_names_from(permitted)
-        permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names, project: @project))
-      end
-    end
   end
 end

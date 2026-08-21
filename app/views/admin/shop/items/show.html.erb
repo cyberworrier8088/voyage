@@ -1,0 +1,139 @@
+<% content_for :title, @item.name %>
+
+<%= render Ui::PageHeaderComponent.new(eyebrow: "Shop", title: @item.name) do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:ghost, href: admin_shop_items_path, label: "All items") %>
+  <% end %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:secondary, href: edit_admin_shop_item_path(@item),
+          label: "Edit") %>
+  <% end %>
+<% end %>
+
+<div class="page-column mx-auto w-full max-w-5xl space-y-6 px-4 pb-24 pt-4 sm:px-8">
+  <div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,21rem)]">
+    <div class="space-y-6">
+      <%= render Ui::PanelComponent.new(title: "Prices by region") do %>
+        <dl class="divide-y divide-night-400/25">
+          <% ShopItemRegion.regions.each_key do |key| %>
+            <% row = @item.region_row(key) %>
+            <div class="flex items-baseline justify-between gap-2 py-2.5">
+              <dt class="caps-label text-parchment-500"><%= ShopItemRegion::LABELS.fetch(key) %></dt>
+              <dd class="text-sm text-right">
+                <% if row.nil? %>
+                  <span class="text-parchment-500">Not offered</span>
+                <% elsif row.available? %>
+                  <span class="text-parchment-100"><%= row.hours %>h</span>
+                  <span class="text-brass-400"><%= row.hours * ShopItem::COINS_PER_HOUR %> coins</span>
+                <% else %>
+                  <span class="text-ember-300"><%= row.unavailable_reason %></span>
+                <% end %>
+              </dd>
+            </div>
+          <% end %>
+        </dl>
+      <% end %>
+
+      <%= render Ui::PanelComponent.new(title: "Sources") do %>
+        <% if @item.shop_item_sources.any? %>
+          <dl class="divide-y divide-night-400/25">
+            <% @item.shop_item_sources.order(:region).each do |source| %>
+              <div class="py-2.5">
+                <dt class="caps-label text-parchment-500"><%= source.label %></dt>
+                <dd class="text-sm">
+                  <%= link_to source.vendor, source.url, target: "_blank", rel: "noopener",
+                        class: "text-brass-400 hover:text-brass-500" %>
+                </dd>
+              </div>
+            <% end %>
+          </dl>
+        <% else %>
+          <p class="text-sm text-parchment-500">No sources recorded.</p>
+        <% end %>
+      <% end %>
+
+      <% if @orders.any? %>
+        <%= render Ui::PanelComponent.new(title: "Recent orders") do %>
+          <ul class="space-y-2 text-sm">
+            <% @orders.each do |order| %>
+              <li class="flex flex-wrap items-baseline justify-between gap-2">
+                <span><%= user_link(order.user) %> × <%= order.quantity %></span>
+                <span class="text-parchment-300"><%= render Ui::BadgeComponent.new(order.status.humanize) %></span>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="space-y-6">
+      <%= render Ui::PanelComponent.new(title: "At a glance") do %>
+        <%= render Ui::DefinitionListComponent.new do |list| %>
+          <% list.with_row(label: "Tier", value: @item.tier.humanize) %>
+          <% list.with_row(label: "Kind", value: @item.kind_label) %>
+          <% list.with_row(label: "Status", value: @item.status.humanize) %>
+          <% list.with_row(label: "Stock", value: @item.unlimited_stock? ? "Unlimited" : @item.stock) %>
+          <% list.with_row(label: "Sale", value: @item.active_sale ? "#{@item.active_sale.coins} coins" : "None") %>
+        <% end %>
+      <% end %>
+
+      <%= render Ui::PanelComponent.new(title: "Flash sale",
+            subtitle: "One price for a window. The shop honours it while it runs.") do %>
+        <% if @item.active_sale %>
+          <p class="mb-3 text-sm text-parchment-100">
+            On at <%= @item.active_sale.coins %> coins until
+            <%= short_date(@item.active_sale.ends_at) %>.
+          </p>
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+                href: end_sale_admin_shop_item_path(@item), method: :patch,
+                label: "End the sale now") %>
+        <% else %>
+          <%= form_with url: sale_admin_shop_item_path(@item), method: :post,
+                class: "space-y-3" do %>
+            <%= number_field_tag "shop_sale[coins]", nil, min: 0, required: true,
+                  placeholder: "Sale price in coins", class: Ui::FieldComponent::INPUT_CLASSES %>
+            <%= text_field_tag "shop_sale[label]", nil, placeholder: "Label (optional)",
+                  class: Ui::FieldComponent::INPUT_CLASSES %>
+            <%= datetime_local_field_tag "shop_sale[starts_at]", nil, required: true,
+                  class: Ui::FieldComponent::INPUT_CLASSES %>
+            <%= datetime_local_field_tag "shop_sale[ends_at]", nil, required: true,
+                  class: Ui::FieldComponent::INPUT_CLASSES %>
+            <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, label: "Start the sale") %>
+          <% end %>
+        <% end %>
+
+        <% if @sales.any? %>
+          <p class="mt-4 caps-label text-parchment-500">Past sales</p>
+          <ul class="mt-2 space-y-1 text-xs text-parchment-300">
+            <% @sales.where(ends_at: ...Time.current).limit(5).each do |sale| %>
+              <li><%= sale.coins %> coins · ended <%= short_date(sale.ends_at) %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      <% end %>
+
+      <%= render Ui::PanelComponent.new(title: "Fulfilment") do %>
+        <% if @item.fulfilment_instructions.present? %>
+          <p class="whitespace-pre-line text-sm leading-relaxed text-parchment-300">
+            <%= @item.fulfilment_instructions %>
+          </p>
+        <% else %>
+          <p class="text-sm text-parchment-500">Nothing written yet.</p>
+        <% end %>
+      <% end %>
+
+      <%= render Ui::PanelComponent.new(title: "Remove") do %>
+        <% if @item.shop_orders.exists? %>
+          <p class="text-sm text-parchment-500">
+            It has orders on it, so it stays. Mark it hidden instead if it must not be seen.
+          </p>
+        <% else %>
+          <%= render Ui::ButtonComponent.new(:danger, size: :sm,
+                href: admin_shop_item_path(@item), method: :delete,
+                label: "Remove from the shop",
+                data: { turbo_confirm: "Remove #{@item.name}?" }) %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

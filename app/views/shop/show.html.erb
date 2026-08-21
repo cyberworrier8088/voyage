@@ -1,0 +1,110 @@
+<% content_for :title, "Shop · #{Keep::NAME}" %>
+
+<%# One screen, like a game's shop: the book of goods across the top two
+    thirds, Marla talking across the bottom third, and the page itself never
+    scrolls. The two bands are a grid, so the split is the same whatever the
+    screen; anything too tall for its band scrolls inside the band rather than
+    off the bottom of the screen. The region dropdown re-renders the whole
+    screen, because every price and every availability on it answers to the
+    region. %>
+<div class="shop-screen">
+  <%# Grouped in Ruby off the one loaded relation: a `where` per tab would drop
+      the preloaded regions and price forty-nine items with a query each. The
+      enum reader hands back strings, which is what the tabs are keyed on. %>
+  <% shelves = @items.group_by(&:kind) %>
+
+  <div class="shop-screen__top">
+    <div class="shop-screen__bar">
+      <div>
+        <p class="caps-label text-parchment-500">The keep's shop</p>
+        <h1 class="font-display text-2xl text-brass-400">Goods for coin</h1>
+      </div>
+
+      <%= form_with url: shop_path, method: :get, class: "flex items-center gap-2" do %>
+        <label for="shop_region" class="caps-label text-parchment-500">Region</label>
+        <%= select_tag :region, options_for_select(ShopItemRegion::LABELS.invert.to_a.sort_by(&:last), @region),
+              id: "shop_region", class: Ui::FieldComponent::INPUT_CLASSES + " w-44",
+              onchange: "this.form.requestSubmit()" %>
+        <noscript><%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Go") %></noscript>
+      <% end %>
+    </div>
+
+    <%# `tabs_key_value` is which attribute pairs a tab with its panel. The
+        controller is shared with the review sidebar, which pairs on `data-ship`
+        and is what it defaults to; get this wrong and every panel hides at
+        once, which looks exactly like the tabs doing nothing. %>
+    <div class="shop-book" data-controller="tabs" data-tabs-key-value="kind">
+      <div class="shop-book__tabs" role="tablist" aria-label="What you are after">
+        <button type="button" role="tab" data-tabs-target="tab" data-kind="all"
+                aria-selected="true" data-action="tabs#select" class="shop-book__tab is-current">
+          All
+        </button>
+        <%# Only the shelves that have something on them: an empty tab is a
+            promise of goods that are not there. %>
+        <% @kinds.each do |kind| %>
+          <% next if shelves[kind].blank? %>
+          <button type="button" role="tab" data-tabs-target="tab" data-kind="<%= kind %>"
+                  aria-selected="false" data-action="tabs#select" class="shop-book__tab">
+            <%= ShopItem::KIND_LABELS.fetch(kind, kind.humanize) %>
+          </button>
+        <% end %>
+      </div>
+
+      <div class="shop-book__page card">
+        <%# The pane scrolls, not the card: a card's fill is an absolutely
+            positioned layer, and inside a scroll container that layer scrolls
+            away with the text and takes the background with it. %>
+        <div class="card-scroll">
+          <% pages = { "all" => @items }.merge(shelves) %>
+          <% pages.each do |key, items| %>
+            <div data-tabs-target="panel" data-kind="<%= key %>" <%= "hidden" unless key == "all" %>
+                 role="tabpanel"
+                 aria-label="<%= key == "all" ? "All items" : ShopItem::KIND_LABELS.fetch(key, key.humanize) %>">
+              <% if items.any? %>
+                <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                  <% items.each do |item| %>
+                    <li><%= render "shop/item_card", item: item, region: @region %></li>
+                  <% end %>
+                </ul>
+              <% else %>
+                <p class="p-4 text-sm text-parchment-500">Nothing on this shelf.</p>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <% if current_user.shop_orders.any? %>
+        <details class="shop-orders">
+          <summary class="caps-label text-parchment-500">
+            Your orders (<%= current_user.shop_orders.count %>)
+          </summary>
+          <ul class="space-y-1 text-sm">
+            <% current_user.shop_orders.newest_first.includes(:shop_item).limit(10).each do |order| %>
+              <li class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-night-400/20 pb-1">
+                <span class="text-parchment-100">
+                  <%= order.item_name %> × <%= order.quantity %>
+                  <span class="text-brass-400"><%= pluralize(order.total_coins, "coin") %></span>
+                </span>
+                <span class="flex items-center gap-2 text-xs text-parchment-500">
+                  <%= time_ago_in_words(order.created_at) %> ago
+                  <%= render Ui::BadgeComponent.new(order.status.humanize,
+                        tone: order.placed? ? :brass : (order.fulfilled? ? :verdant : :ember)) %>
+                </span>
+              </li>
+            <% end %>
+          </ul>
+        </details>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="shop-stage">
+    <%= render Ui::SceneComponent.new(
+          background_url: @script.background_url("counter"),
+          npc: @script.character(:shopkeeper),
+          you: @script.character(:you)) do |stage| %>
+      <% stage.play @script.scene("welcome"), name: current_user.display_name %>
+    <% end %>
+  </div>
+</div>

@@ -1,26 +1,35 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The sidebar's ships. One tab per time the submission was handed in, and the
-// newest is the one a reviewer is deciding, so it is the one that starts open.
+// One row of tabs over a stack of panels, both already in the page: the review
+// sidebar's ships, the shop's shelves. Nothing is fetched, because a request
+// per tab would be a request for what the page already has.
 //
-// Everything is already in the page: the older ships are a few lines each, and
-// a request per tab would be a request to say what a reviewer already fetched.
+// A tab and the panel it opens are paired by a data attribute on both, and
+// `key` is which one — `data-ship` on the review sidebar, `data-kind` in the
+// shop. It has a default so the sidebar, which was here first, says nothing.
+// Getting this wrong is silent: no panel matches, so every one of them hides
+// and the tabs look dead.
 export default class extends Controller {
   static targets = ["tab", "panel"]
+  static values = { key: { type: String, default: "ship" } }
 
   select(event) {
-    this.#show(event.currentTarget.dataset.ship)
+    this.#show(this.#name(event.currentTarget))
   }
 
   #show(name) {
     this.panelTargets.forEach((panel) => {
-      panel.hidden = panel.dataset.ship !== name
+      panel.hidden = this.#name(panel) !== name
     })
 
     this.tabTargets.forEach((tab) => {
-      const current = tab.dataset.ship === name
+      const current = this.#name(tab) === name
       tab.setAttribute("aria-selected", current)
       tab.classList.toggle("is-current", current)
     })
+  }
+
+  #name(element) {
+    return element.dataset[this.keyValue]
   }
 }

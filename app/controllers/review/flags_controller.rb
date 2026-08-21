@@ -29,7 +29,7 @@ module Review
 
     private
 
-    def set_project = @project = Project.where.not(status: :draft).find(params[:project_id])
+    def set_project = @project = Project.not_draft.find(params[:project_id])
 
     def body = params.dig(:project_event, :body)
   end

@@ -416,6 +416,28 @@
     clip-path: inherit;
   }
 
+  /* A card must never be the scroll container itself. `.card::before` paints
+     the fill as an absolutely positioned layer, and an absolutely positioned
+     child of a scroll container scrolls with the content: the fill slides out
+     from under the text and the brass edge it was covering shows through, which
+     reads as the card's background vanishing halfway down. The scrolling goes
+     on a pane inside the card instead, so the frame stays painted where it is.
+
+     `min-height: 0` because the pane is nearly always a flex child of the card,
+     and a flex child will not shrink below its content without it. */
+  .card-scroll {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* A card holding a scrolling pane is the frame, and the pane takes whatever
+     height the frame has been given. */
+  .card:has(> .card-scroll) {
+    display: flex;
+    flex-direction: column;
+  }
+
   .card-sunken {
     --notch: var(--notch-sm);
     --card-edge: color-mix(in oklab, var(--color-night-400) 45%, transparent);
@@ -1282,7 +1304,6 @@
     z-index: 41;
     width: min(21rem, calc(100vw - 2rem));
     max-height: calc(100dvh - 5.5rem);
-    overflow-y: auto;
     text-align: left;
     animation: menu-panel-in var(--dur-swap) var(--ease-key);
   }
@@ -1924,8 +1945,6 @@
     pointer-events: auto;
     width: min(42rem, 100%);
     max-height: 100%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
     padding: clamp(1.5rem, 3.5vw, 2.5rem);
     --card-fill: rgb(6 8 12 / 0.96);
   }
@@ -2264,7 +2283,266 @@
       position: sticky;
       top: 1rem;
       max-height: calc(100vh - 2rem);
-      overflow-y: auto;
     }
+  }
+}
+
+  /* --- The shop screen ----------------------------------------------------
+     One fixed screen, like the game's own shops: goods above, shopkeeper
+     docked at the bottom third, and the page itself never scrolls. The book
+     takes the space left over and scrolls inside its own page. */
+@layer components {
+  /* Two bands, always in the same proportion: the book of goods across the top
+     two thirds, Marla across the bottom third. A grid and not a flex column
+     because `2fr 1fr` is the split itself, where flex sizing would have let a
+     tall book or a long line of dialogue push the other band around. Both rows
+     are `minmax(0, …)` so their contents scroll inside them instead of growing
+     the row and pushing the far end off the screen. */
+  .shop-screen {
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 0.75rem;
+    /* The margins are the page's, not the band's, so both bands sit inside the
+       same frame. `--corner-drop` top and bottom is the room the menu buttons
+       and the account pill stand in: they are fixed to the far corners and are
+       drawn over whatever is under them, which on a screen this tall is the
+       shelf and Marla's answers. Same clearance the home screen takes. */
+    padding: calc(var(--corner-drop) + 1rem) clamp(1.5rem, 4.5vw, 4.5rem);
+    overflow: hidden;
+  }
+
+  /* The sidebar is fixed down the left edge, so the left margin has to be at
+     least the lane it stands in or the book runs under the keys. */
+  body:has(.sidebar) .shop-screen {
+    padding-left: max(clamp(1.5rem, 4.5vw, 4.5rem), calc(var(--sidebar-lane) + 1rem));
+  }
+
+  .shop-screen__top {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .shop-screen__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .shop-book {
+    --notch: var(--notch-md);
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Opened, this eats into the shelf above it rather than into Marla's band:
+     it is inside the book, and the book is what the top two thirds are. */
+  .shop-orders {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin-top: 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 2px solid color-mix(in oklab, var(--color-night-400) 35%, transparent);
+    border-radius: var(--notch-md, 0.5rem);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .shop-orders summary {
+    cursor: pointer;
+  }
+
+  .shop-orders ul {
+    margin-top: 0.5rem;
+  }
+
+  /* The stage is the bottom third of the grid, running the width of the page's
+     margins. The scene component is built for a full viewport, where the box
+     sits at the bottom and the answers stack in the space above it; there is no
+     space above it here, so inside the band it is laid out left to right
+     instead — Marla, then what she is saying, then what you can say back. Every
+     part of it that can outgrow the band scrolls inside itself, so nothing is
+     ever cut off by the bottom edge. */
+  .shop-stage {
+    min-height: 0;
+  }
+
+  .shop-stage .scene {
+    height: 100%;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 2px solid color-mix(in oklab, var(--color-brass-500) 40%, transparent);
+    border-radius: var(--notch-md, 0.5rem);
+  }
+
+  /* Marla stands in the row rather than on a floor the band does not have. You
+     are not drawn: at this height there is only room for whoever is talking,
+     and the nameplate on the box says when that is you. */
+  .shop-stage .scene__sprite {
+    display: none;
+  }
+
+  @media (width >= 48rem) {
+    .shop-stage .scene__sprite--npc {
+      display: block;
+      position: static;
+      flex: 0 0 auto;
+      align-self: center;
+      width: clamp(5rem, 8vw, 7rem);
+      bottom: auto;
+    }
+
+    .shop-stage .scene[data-side="you"] .scene__sprite--npc {
+      transform: none;
+    }
+  }
+
+  /* The box keeps its own height and scrolls the script inside it, rather than
+     scrolling as a whole: the caret is pinned to the bottom corner of the box,
+     and a box that scrolled would carry it off with the text. */
+  .shop-stage .scene__box {
+    order: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-top: 0;
+    padding: 0.6rem 2.5rem 1.1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .shop-stage .scene__lines,
+  .shop-stage .scene--js .scene__lines {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .shop-stage .scene__line-body {
+    font-size: clamp(0.9375rem, 1.2vw, 1.125rem);
+    line-height: 1.55;
+  }
+
+  .shop-stage .scene__choices {
+    order: 1;
+    flex: 0 0 min(22rem, 40%);
+    align-items: stretch;
+  }
+
+  .shop-stage .scene__choices-list {
+    width: 100%;
+    justify-content: center;
+    gap: 0.4rem;
+    overscroll-behavior: contain;
+  }
+
+  .shop-stage .choice {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  /* Too narrow for two columns: the box and the answers stack, and each one
+     scrolls in its share of the band rather than one shoving the other out. */
+  @media (width < 48rem) {
+    .shop-stage .scene {
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+    }
+
+    .shop-stage .scene__box {
+      flex: 0 1 auto;
+      /* A floor, so the answers cannot squeeze the line being said down to
+         the nameplate and a sliver of text. */
+      min-height: 5rem;
+    }
+
+    .shop-stage .scene__choices {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+  }
+
+  .shop-book__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding-left: 0.75rem;
+  }
+
+  .shop-book__tab {
+    padding: 0.45rem 1rem;
+    border: 2px solid color-mix(in oklab, var(--color-night-400) 40%, transparent);
+    border-bottom: none;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background-color: rgb(6 8 12 / 0.7);
+    font-size: 0.75rem;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-parchment-500);
+    cursor: pointer;
+  }
+
+  .shop-book__tab:hover { color: var(--color-brass-400); }
+
+  .shop-book__tab.is-current,
+  .shop-book__tab[aria-selected="true"] {
+    background-color: var(--color-night-900);
+    border-color: color-mix(in oklab, var(--color-brass-500) 52%, transparent);
+    color: var(--color-brass-400);
+  }
+
+  /* The page takes whatever height the book has been given; the shelf inside it
+     scrolls, so forty-nine tiles never push the shopkeeper off the screen. */
+  .shop-book__page {
+    padding: 1rem;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .shop-card {
+    border: 2px solid color-mix(in oklab, var(--color-night-400) 35%, transparent);
+    border-radius: var(--notch-md, 0.5rem);
+    overflow: hidden;
+    background-color: rgb(6 8 12 / 0.6);
+    transition: border-color var(--dur-fast, 120ms) ease;
+  }
+
+  .shop-card:hover {
+    border-color: color-mix(in oklab, var(--color-brass-500) 60%, transparent);
+  }
+
+  .shop-card__art {
+    position: relative;
+  }
+
+  .shop-card__flag {
+    position: absolute;
+    top: 0.4rem;
+    left: 0.4rem;
+    padding: 0.1rem 0.5rem;
+    background-color: rgb(6 8 12 / 0.85);
+    border: 1px solid color-mix(in oklab, var(--color-verdant-300) 55%, transparent);
+    border-radius: 999px;
+    font-size: 0.65rem;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-verdant-300);
+  }
+
+  .shop-card__flag--dim {
+    border-color: color-mix(in oklab, var(--color-parchment-500) 45%, transparent);
+    color: var(--color-parchment-500);
   }
 }

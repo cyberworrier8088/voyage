@@ -4,8 +4,8 @@ A Hack Club YSWS platform: participants ship projects, write devlogs against
 Hackatime time tracking, and reviewers approve hours and pay out coins.
 Rails 8, Hotwire, ViewComponent, Tailwind.
 
-- **Design notes** — [docs/design-notes.md](docs/design-notes.md)
-- **Airtable export** — [docs/airtable.md](docs/airtable.md)
+- **Design notes**: [docs/design-notes.md](docs/design-notes.md)
+- **Airtable export**: [docs/airtable.md](docs/airtable.md)
 
 ## Local development
 
@@ -14,8 +14,8 @@ PostgreSQL, the same as production. `compose.yml` runs one with the credentials
 to get a database.
 
 ```bash
-podman compose up -d   # or docker compose — postgres on :5432
-cp .env.example .env   # fill it in — see Environment
+podman compose up -d   # or docker compose (postgres on :5432)
+cp .env.example .env   # fill it in, see Environment
 bin/setup              # gems, database, then starts the server on :3000
 bin/rails db:seed      # optional demo data, in another shell
 ```
@@ -27,7 +27,7 @@ to the docker plugin and needs the socket up first:
 
 `bin/setup` ends by exec'ing `bin/dev`, which runs the server and the Tailwind
 watcher together. Pass `--skip-server` to stop before that.
-`app/assets/builds/tailwind.css` is generated, not committed — if styles look
+`app/assets/builds/tailwind.css` is generated, not committed. If styles look
 missing outside `bin/dev`, run `bin/rails tailwindcss:build`.
 
 Browse on the exact `APP_URL` origin. `localhost` and `127.0.0.1` are separate
@@ -44,11 +44,11 @@ bin/rails runner 'User.find_by(name: "You").update!(role: :super_admin)'
 ```
 
 Or put your `hca_id` (`ident!abc123`) in `BOOTSTRAP_ADMIN_HCA_IDS` and sign in
-again — the promotion happens on account *creation*, so it needs a second pass.
+again. The promotion happens on account *creation*, so it needs a second pass.
 
 ## Production
 
-PostgreSQL, reached through `DATABASE_URL` — which is the only difference from
+PostgreSQL, reached through `DATABASE_URL`, the only difference from
 development, so nothing arrives here having only ever run on another adapter.
 
 ```bash
@@ -59,7 +59,7 @@ RAILS_ENV=production bin/rails server
 
 Three things fail loudly at boot rather than silently at runtime: a missing
 `APP_URL`, a missing Slack token, and a missing fraud webhook token. Each names
-its escape hatch in the error. The last one matters most — the webhook route is
+its escape hatch in the error. The last one matters most: the webhook route is
 the only one an unauthenticated caller can reach, and an `approved` outcome on
 it releases a reward.
 
@@ -93,10 +93,10 @@ injects secrets does not also need `config/master.key`.
 
 | Variable | Default |
 |---|---|
-| `BOOTSTRAP_ADMIN_HCA_IDS` | Comma-separated `sub` claims promoted to super admin on first sign-in. Prefer this over the email list — the `sub` claim always arrives, the email claim may not. |
+| `BOOTSTRAP_ADMIN_HCA_IDS` | Comma-separated `sub` claims promoted to super admin on first sign-in. Prefer this over the email list; the `sub` claim always arrives, the email claim may not. |
 | `BOOTSTRAP_ADMIN_EMAILS` | Same, matched on email. |
 | `HACKCLUB_AUTH_URL` | `https://auth.hackclub.com` in production, the staging instance elsewhere. |
-| `HACKCLUB_SCOPES` | Extra OIDC scopes, space separated, *added* to `openid email verification_status`. Only set this after registering them — one unregistered scope makes the provider refuse every sign-in. |
+| `HACKCLUB_SCOPES` | Extra OIDC scopes, space separated, *added* to `openid email verification_status`. Only set this after registering them. One unregistered scope makes the provider refuse every sign-in. |
 | `APP_HOSTS` | Extra host names this deployment answers on. |
 | `CANONICAL_HOST_REDIRECT` | `true` in development. Only turn it on elsewhere behind a proxy that forwards the dialled host, or it loops. |
 | `AIRTABLE_PAT`, `_BASE_ID`, `_YSWS_BASE_ID` | *credentials: `airtable.pat`.* The export is skipped entirely when unset. `bin/rails airtable:setup` creates the tables. |
@@ -104,7 +104,7 @@ injects secrets does not also need `config/master.key`.
 | `FRAUD_EVENT_ID` | `boot-ysws`. Scopes every call to one programme. |
 | `FRAUD_WEBHOOK_TOKEN` | Falls back to `FRAUD_API_KEY`. Only set it to use a different secret inbound than outbound. |
 | `HACKATIME_URL`, `SLACK_API_URL`, `AIRTABLE_API_URL`, `FRAUD_API_URL`, `TELESCREEN_URL` | The real services. Override to point at a stub. |
-| `POSTGRES_HOST`, `_PORT`, `_USER`, `_PASSWORD` | `localhost`, `5432`, `voyage`, `voyage` — matching `compose.yml`. Development and test only; production uses `DATABASE_URL`. |
+| `POSTGRES_HOST`, `_PORT`, `_USER`, `_PASSWORD` | `localhost`, `5432`, `voyage`, `voyage` (matching `compose.yml`). Development and test only; production uses `DATABASE_URL`. |
 | `RAILS_MAX_THREADS`, `WEB_CONCURRENCY`, `RAILS_LOG_LEVEL`, `PORT` | `5`, Puma's default, `info`, `3000`. |
 | `CSP_REPORT_ONLY` | Unset. Set it to watch violations without blocking. |
 
@@ -122,7 +122,7 @@ Active Record encryption keys live in encrypted credentials. Keep
 | `admin` | That, plus the whole admin area: users, settings, any submission. |
 | `super_admin` | That, plus handing out roles. |
 
-Gates are asked as capabilities — `User#admin?` covers admin and super admin,
+Gates are asked as capabilities: `User#admin?` covers admin and super admin,
 `User#can_review?` covers reviewer and up. The enum is declared with
 `prefix: :role` so it does not generate an exact-match `admin?` that would lock
 super admins out.

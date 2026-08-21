@@ -1,0 +1,32 @@
+<%# locals: (item:, region:) %>
+<%# One tile on the book's page: small on purpose, everything else a click
+    away on the item's own page of the book.
+    An item that does not ship to this region is not drawn at all, which is
+    what keeps a ban from being a listing with a sad note on it. Unavailable
+    and hidden statuses are different: they stay up, marked. %>
+<% row = item.region_row(region) %>
+<% if row&.available? %>
+  <% coins = item.price_in(region) %>
+  <%= link_to shop_item_path(item, region: region), class: "shop-card block" do %>
+    <div class="shop-card__art">
+      <%= image_tag item.image_url || "https://placehold.co/600x400/1c1712/d9a441/png?text=%3E",
+            alt: "", loading: "lazy", class: "h-20 w-full object-cover" %>
+      <% if item.active_sale %>
+        <span class="shop-card__flag">Sale</span>
+      <% elsif !item.active? %>
+        <span class="shop-card__flag shop-card__flag--dim"><%= item.status.humanize %></span>
+      <% end %>
+    </div>
+    <div class="p-2">
+      <p class="truncate text-sm text-parchment-100"><%= item.name %></p>
+      <p class="text-sm text-brass-400">
+        <%= pluralize(coins, "coin") %>
+        <% if item.active_sale %>
+          <s class="text-xs text-parchment-500">
+            <%= row.hours * ShopItem::COINS_PER_HOUR %>
+          </s>
+        <% end %>
+      </p>
+    </div>
+  <% end %>
+<% end %>

@@ -3,6 +3,8 @@
 # Keyed on the OIDC `sub` claim, the only identifier the provider promises is
 # stable. Email and name can both change under us.
 class User < ApplicationRecord
+  include Hours
+
   # `restrict_with_error` throughout: nothing here is ever permanently deleted,
   # and a cascade is the one path that could erase a submission, a ledger entry
   # or an audit trail without anybody deciding to.
@@ -18,6 +20,9 @@ class User < ApplicationRecord
            dependent: :restrict_with_error, inverse_of: :actor
 
   has_many :former_usernames, dependent: :restrict_with_error
+
+  # Held coins, not earned ones: see the standing section for the difference.
+  has_many :shop_orders, dependent: :restrict_with_error
 
   # Notes on this person's page, and notes this person left on other pages.
   # Both destroy rather than restrict: a note is somebody's passing sentence,
@@ -279,8 +284,21 @@ class User < ApplicationRecord
   #
   # Derived from the ledger on the spot rather than kept in a column: two
   # sources of truth is how a display drifts from an audit trail.
+  #
+  # Two different questions live here, and they are not the same number:
+  #
+  #   `coins` is everything ever earned. It is XP: it drives the rank and it
+  #   only ever goes up, because the ledger has no negative entries.
+  #
+  #   `spendable_coins` is what the shop takes off. Spending does not touch
+  #   the ledger; it is held by open orders and released when an admin refunds
+  #   one. A refund does not un-earn anything either way.
 
   def coins = LedgerEntry.coins_for(self)
+
+  def spent_coins = shop_orders.where.not(status: :refunded).sum(:total_coins)
+
+  def spendable_coins = coins - spent_coins
 
   def rank = Keep.rank_for(coins)
 
@@ -299,7 +317,7 @@ class User < ApplicationRecord
   # applies and time on a submission that was taken down does not count.
   def counted_seconds = HackatimeLink.where(project: projects).sum(:counted_seconds)
 
-  def counted_hours = (counted_seconds / 3600.0).round(1)
+  def counted_hours = hours(counted_seconds)
 
   # --- Hackatime ---------------------------------------------------------
 

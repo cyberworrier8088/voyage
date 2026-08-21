@@ -60,18 +60,17 @@ module Ui
 
     def streak_hint
       minutes = (settings.streak_threshold_seconds / 60.0).round
-      "#{helpers.pluralize(streak, 'day')} streak. A day counts once you have " \
-        "tracked #{helpers.pluralize(minutes, 'minute')}, measured in your own time zone, " \
-        "so today being empty is fine until it ends. #{freeze_hint}"
+      "#{helpers.pluralize(streak, 'day')} streak. Track #{helpers.pluralize(minutes, 'minute')} " \
+        "in a day to keep it going. Today still counts until midnight. #{freeze_hint}"
     end
 
     # Said in what a freeze does rather than what it is called: somebody reading
     # a tooltip for the first time has no idea a freeze covers a missed day.
     def freeze_hint
-      return "You have no freezes left, so the next missed day breaks the streak." if freezes.zero?
+      return "No freezes left. The next missed day will break your streak." if freezes.zero?
 
-      "You have #{helpers.pluralize(freezes, 'freeze')} in hand, and each one covers " \
-        "a missed day without breaking the streak."
+      "You have #{helpers.pluralize(freezes, 'freeze')}. " \
+        "Each one saves your streak if you miss a day."
     end
 
     # What they are for, and nothing about where: no shop exists yet, so naming
@@ -137,11 +136,15 @@ module Ui
 
     # `label` is the dialog's accessible name and its visible heading, which is
     # the point of the method: they were two strings kept in step by hand.
+    # The heading stays put and the body scrolls under it, on a pane of its own:
+    # a card's fill is an absolutely positioned layer, so a card asked to scroll
+    # scrolls its own background out from under its text.
     def panel(name, label, &block)
       tag.div(class: "card menu-panel absolute right-0 top-[3.25rem] p-5",
               role: "dialog", aria: { label: label },
               data: { menu_target: "panel", panel: name }, hidden: true) do
-        tag.p(label, class: "mb-3 font-display text-lg text-brass-400") + capture(&block)
+        tag.p(label, class: "mb-3 font-display text-lg text-brass-400") +
+          tag.div(capture(&block), class: "card-scroll")
       end
     end
 

@@ -60,15 +60,15 @@ module Ui
     ].freeze
 
     # The middle leg, on the project's own page, ending on the way back home.
-    SHIP_STEP = { target: ".project-ship", title: "Ship it when it's built", place: "bottom",
-                  body: "Not yet! Press this once you've built it and a reviewer will take a look." }.freeze
+    SHIP_STEP = { target: ".project-ship", title: "Submit when you're ready", place: "bottom",
+                  body: "Press this once you've built your project. A reviewer will check it." }.freeze
 
     # The same beat of the walk when the ship button is not there to point at.
     # A first project is written from its title and description, so this is the
     # usual case rather than the exception.
     LINKS_STEP = { target: ".project-links-wanted", title: "Two links to add", place: "bottom",
-                   body: "A reviewer needs somewhere to look. Add a repository and a demo, " \
-                         "and the ship button appears up there." }.freeze
+                   body: "Add a GitHub link and a live demo so a reviewer can check your work. " \
+                         "Then you can submit." }.freeze
 
     SHOW_STEPS = [
       { target: ".project-status", title: "Your project's page", place: "bottom",
@@ -83,15 +83,15 @@ module Ui
     # coins and costs nothing to ignore, and somebody who reads this as a
     # requirement has been told the opposite of the rule.
     DEVLOG_STEPS = [
-      { target: ".project-devlogs", title: "Devlogs", place: "left",
-        body: "Optional, and worth coins. Write a few lines on what you have built, and a " \
-              "reviewer reads it with the submission." },
+      { target: ".project-devlogs", title: "Project updates", place: "left",
+        body: "Optional, but each approved one earns coins. " \
+              "Write a few lines about what you built." },
       { target: ".project-devlogs", title: "One every eight hours", place: "left",
-        body: "A devlog opens after three tracked hours on a submission, and the next one " \
-              "after another eight. More hours never pay more, only sooner." },
-      { target: ".project-devlogs", title: "Paid with the submission", place: "left",
-        body: "The coins land when a reviewer approves the whole submission. Nothing is ever " \
-              "taken away for one that is rejected." }
+        body: "You can post an update after 3 hours on a project, then every 8 hours. " \
+              "More hours don't earn more. They just unlock the next update sooner." },
+      { target: ".project-devlogs", title: "Paid together", place: "left",
+        body: "You get the coins when your project is approved. " \
+              "Nothing is taken away if an update is rejected." }
     ].freeze
 
     # Which timestamp on the user says this walk has been seen. One column per

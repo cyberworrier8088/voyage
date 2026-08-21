@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_20_013725) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_21_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -240,6 +240,105 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_20_013725) do
     t.index ["singleton"], name: "index_settings_on_singleton", unique: true
   end
 
+  create_table "shop_item_options", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.bigint "shop_item_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_item_id"], name: "index_shop_item_options_on_shop_item_id"
+  end
+
+  create_table "shop_item_regions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "hours", null: false
+    t.integer "region", null: false
+    t.bigint "shop_item_id", null: false
+    t.string "unavailable_reason"
+    t.datetime "updated_at", null: false
+    t.index ["shop_item_id", "region"], name: "index_shop_item_regions_on_shop_item_id_and_region", unique: true
+    t.index ["shop_item_id"], name: "index_shop_item_regions_on_shop_item_id"
+  end
+
+  create_table "shop_item_sources", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "region", null: false
+    t.bigint "shop_item_id", null: false
+    t.datetime "updated_at", null: false
+    t.string "url", null: false
+    t.string "vendor", null: false
+    t.index ["shop_item_id"], name: "index_shop_item_sources_on_shop_item_id"
+  end
+
+  create_table "shop_item_versions", force: :cascade do |t|
+    t.bigint "actor_id"
+    t.datetime "created_at", null: false
+    t.jsonb "diff", default: {}, null: false
+    t.bigint "shop_item_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_id"], name: "index_shop_item_versions_on_actor_id"
+    t.index ["shop_item_id"], name: "index_shop_item_versions_on_shop_item_id"
+  end
+
+  create_table "shop_items", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.text "fulfilment_instructions"
+    t.string "image_url"
+    t.integer "kind", default: 0, null: false
+    t.string "name", null: false
+    t.integer "status", default: 0, null: false
+    t.integer "stock"
+    t.integer "tier", default: 0, null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "shop_option_values", force: :cascade do |t|
+    t.boolean "available", default: true, null: false
+    t.datetime "created_at", null: false
+    t.string "label", null: false
+    t.integer "position", default: 0, null: false
+    t.bigint "shop_item_option_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_item_option_id"], name: "index_shop_option_values_on_shop_item_option_id"
+  end
+
+  create_table "shop_orders", force: :cascade do |t|
+    t.text "admin_note"
+    t.datetime "created_at", null: false
+    t.datetime "fulfilled_at"
+    t.bigint "fulfilled_by_id"
+    t.string "item_name", null: false
+    t.jsonb "option_values", default: [], null: false
+    t.integer "quantity", default: 1, null: false
+    t.datetime "refunded_at"
+    t.bigint "refunded_by_id"
+    t.integer "region", null: false
+    t.bigint "shop_item_id", null: false
+    t.integer "status", default: 0, null: false
+    t.integer "total_coins", null: false
+    t.integer "unit_coins", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.text "user_note"
+    t.index ["fulfilled_by_id"], name: "index_shop_orders_on_fulfilled_by_id"
+    t.index ["refunded_by_id"], name: "index_shop_orders_on_refunded_by_id"
+    t.index ["shop_item_id"], name: "index_shop_orders_on_shop_item_id"
+    t.index ["status"], name: "index_shop_orders_on_status"
+    t.index ["user_id"], name: "index_shop_orders_on_user_id"
+  end
+
+  create_table "shop_sales", force: :cascade do |t|
+    t.integer "coins", null: false
+    t.datetime "created_at", null: false
+    t.datetime "ends_at", null: false
+    t.string "label"
+    t.bigint "shop_item_id", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_item_id"], name: "index_shop_sales_on_shop_item_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "address_line_1"
     t.string "address_line_2"
@@ -316,4 +415,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_20_013725) do
   add_foreign_key "project_events", "projects"
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"
+  add_foreign_key "shop_item_options", "shop_items"
+  add_foreign_key "shop_item_regions", "shop_items"
+  add_foreign_key "shop_item_sources", "shop_items"
+  add_foreign_key "shop_item_versions", "shop_items"
+  add_foreign_key "shop_item_versions", "users", column: "actor_id"
+  add_foreign_key "shop_option_values", "shop_item_options"
+  add_foreign_key "shop_orders", "shop_items"
+  add_foreign_key "shop_orders", "users"
+  add_foreign_key "shop_orders", "users", column: "fulfilled_by_id"
+  add_foreign_key "shop_orders", "users", column: "refunded_by_id"
+  add_foreign_key "shop_sales", "shop_items"
 end

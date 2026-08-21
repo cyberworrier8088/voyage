@@ -37,7 +37,7 @@ module Review
     private
 
     def set_devlog
-      @project = Project.where.not(status: :draft).find(params[:project_id])
+      @project = Project.not_draft.find(params[:project_id])
       @devlog = @project.devlogs.find(params[:id])
     end
 

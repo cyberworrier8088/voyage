@@ -13,6 +13,7 @@
 # two failures a review panel cannot be allowed to make easy.
 class ReviewDecision
   include ActiveModel::Model
+  include Hours
 
   VERDICTS = %w[approve reject].freeze
 
@@ -112,7 +113,7 @@ class ReviewDecision
     seconds
   end
 
-  def same_tenth?(one, other) = (one / 3600.0).round(1) == (other / 3600.0).round(1)
+  def same_tenth?(one, other) = hours(one) == hours(other)
 
   def hours_must_be_within_the_window
     return if project.blank?

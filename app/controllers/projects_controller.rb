@@ -3,8 +3,8 @@
 class ProjectsController < ApplicationController
   include HackatimeProjects
 
-  AGED_OUT_MESSAGE = "You have aged out of the program, so you cannot start anything new. " \
-                     "What you already have, you can still finish, ship and spend."
+  AGED_OUT_MESSAGE = "You're over 18, so you can't start new projects. " \
+                     "You can still finish and submit what you've started, and spend your coins."
 
   before_action :set_project, only: %i[show edit update destroy refresh ship]
   before_action :block_when_locked, only: %i[new create edit update destroy ship]
@@ -115,11 +115,10 @@ class ProjectsController < ApplicationController
   # Never called during a render.
   def refresh
     result = Hackatime::Refresher.call(@project)
-    # Same trip: same API, and this is the one moment somebody has already
-    # accepted a wait. Bounded days per run, so the cost does not grow.
-    Streaks::Backfill.call(current_user) if result.ok?
-
     if result.ok?
+      # Same trip: same API, and this is the one moment somebody has already
+      # accepted a wait. Bounded days per run, so the cost does not grow.
+      Streaks::Backfill.call(current_user)
       redirect_to @project, notice: "Hackatime time refreshed."
     else
       redirect_to @project, alert: "Could not refresh: #{result.error}"
@@ -150,14 +149,6 @@ class ProjectsController < ApplicationController
   # else's project is simply not found.
   def set_project
     @project = current_user.projects.find(params[:id])
-  end
-
-  def project_params
-    params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url,
-                             { hackatime_project_names: [] } ]).then do |permitted|
-      names = hackatime_names_from(permitted)
-      permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names, project: @project))
-    end
   end
 
   # An approved submission is the record of what was approved: editing it

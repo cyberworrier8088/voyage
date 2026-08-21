@@ -10,7 +10,7 @@ module Review
   # defaults to internal and says plainly what "shared" means.
   class CommentsController < BaseController
     def create
-      project = Project.where.not(status: :draft).find(params[:project_id])
+      project = Project.not_draft.find(params[:project_id])
       body = params.dig(:project_event, :body)
       internal = ActiveModel::Type::Boolean.new.cast(params.dig(:project_event, :internal))
 

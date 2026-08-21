@@ -44,3 +44,7 @@
 
 # Fraud tooling reference, not for public history
 JOE.md
+
+# Spreadsheets stay out of the repo: the prize catalogue and its regional
+# pricing are private, and a renamed copy or a fresh export must not slip in.
+*.xlsx

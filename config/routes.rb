@@ -56,6 +56,13 @@ Rails.application.routes.draw do
   # keeps the readable helper.
   resource :profile_settings, only: [ :show, :update ], path: "profile"
 
+  # The shop. One page: the book of items above, the shopkeeper below. The
+  # item's own page is the till: it shows the price in the chosen region and
+  # asks for the confirmation before anything is spent.
+  resource :shop, only: :show, controller: "shop"
+  resources :shop_items, only: :show, path: "shop/items"
+  resources :shop_orders, only: [ :create ], path: "shop/orders"
+
   resource :inventory, only: :show, controller: "inventory"
   resource :leaderboard, only: :show, controller: "leaderboard"
 
@@ -126,6 +133,25 @@ Rails.application.routes.draw do
     resources :error_reports, only: [ :index, :destroy ] do
       collection { delete :destroy_all }
     end
+
+    # The shop's back office: the catalogue and the orders queue. Sales are
+    # created and ended from the item's own page, where they take effect.
+    namespace :shop do
+      resources :items do
+        member do
+          post :sale
+          patch :end_sale
+        end
+        resources :versions, only: :index
+      end
+      resources :orders, only: :index do
+        member do
+          post :fulfil
+          post :refund
+        end
+      end
+    end
+
     get "config", to: "config#show"
   end
 

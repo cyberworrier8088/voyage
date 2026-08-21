@@ -10,6 +10,8 @@
 # whether anybody wrote one, and a submission with no devlogs at all is
 # approved and paid exactly as it would have been.
 class Devlog < ApplicationRecord
+  include Hours
+
   belongs_to :project
   belongs_to :user
   belongs_to :reviewer, class_name: "User", optional: true
@@ -75,7 +77,7 @@ class Devlog < ApplicationRecord
                       .find { |entry| entry.details&.dig("devlog_id") == id }
   end
 
-  def covered_hours = (covered_seconds / 3600.0).round(1)
+  def covered_hours = hours(covered_seconds)
 
   def self.seconds_since_last(user)
     user.counted_seconds - (where(user: user).maximum(:seconds_at) || 0)

@@ -49,4 +49,16 @@ module HackatimeProjects
   def hackatime_names_from(permitted)
     Array(permitted.delete(:hackatime_project_names)).map { |n| n.to_s.strip }.reject(&:blank?).uniq
   end
+
+  # The submission fields both the participant's form and the admin edit form
+  # take, with the checked Hackatime names turned into nested link attributes.
+  # One copy: the two forms accept exactly the same fields and differ only in
+  # who is holding the pen.
+  def project_params
+    params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url,
+                             { hackatime_project_names: [] } ]).then do |permitted|
+      names = hackatime_names_from(permitted)
+      permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names, project: @project))
+    end
+  end
 end

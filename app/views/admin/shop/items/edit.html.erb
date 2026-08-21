@@ -1,0 +1,12 @@
+<% content_for :title, "Editing #{@item.name}" %>
+
+<%= render Ui::PageHeaderComponent.new(eyebrow: "Shop", title: "Editing #{@item.name}") do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:ghost, href: admin_shop_item_versions_path(@item),
+          label: "History") %>
+  <% end %>
+<% end %>
+
+<div class="page-column mx-auto w-full max-w-5xl px-4 pb-24 pt-4 sm:px-8">
+  <%= render "form", item: @item %>
+</div>

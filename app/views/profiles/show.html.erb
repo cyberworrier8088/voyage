@@ -73,7 +73,7 @@
         </div>
       <% else %>
         <p class="text-sm text-parchment-500">
-          Nothing through review yet. There will be.
+          No approved projects yet.
         </p>
       <% end %>
     <% end %>
@@ -161,7 +161,7 @@
       <%= render Ui::PanelComponent.new(tone: :sunken, title: "Recent gains",
             subtitle: "Newest first. Coins only ever go up.") do %>
         <%= render LedgerComponent.new(entries: @ledger_entries,
-              empty_message: "Nothing yet. Ship something and this fills up.") %>
+              empty_message: "Nothing yet. Submit a project and this will fill up.") %>
       <% end %>
     <% end %>
 

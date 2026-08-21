@@ -10,14 +10,14 @@ module Ui
     # What the loading screen says while it waits. Only ever seen on a slow
     # page, which makes it the rarest copy in the app.
     ERRANDS = [
-      "Fording the marsh…",
-      "Saddling the horses…",
+      "Loading…",
       "Counting the hours…",
-      "Consulting the map…",
-      "Waking the gatekeeper…",
-      "Feeding the fire…",
-      "Sharpening the quills…",
-      "Walking the long road…"
+      "Getting things ready…",
+      "Checking the map…",
+      "Warming up…",
+      "Almost there…",
+      "Finishing up…",
+      "Just a moment…"
     ].freeze
 
     private

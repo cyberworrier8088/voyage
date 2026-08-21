@@ -55,13 +55,12 @@ scenes:
 
       - speaker: aldren
         text: >-
-          Monsters come down from the mountains and swords do not stop them.
-          Only something <strong class="text-parchment-100">built</strong>
-          does. A real thing, made by hand, that works.
+          Something is coming and swords will not stop it. Only things people
+          <strong class="text-parchment-100">build</strong> will. Something real, made by hand.
 
       - speaker: aldren
         text: >-
-          Build one for me and I pay you in rare prizes. So. Who are you?
+          Build one for me and you will earn coins for prizes. So. Who are you?
 
     # What you can say back. Flavour with one convenience attached: an answer
     # fills in the field it has just answered, which you can still change in the
@@ -95,8 +94,8 @@ scenes:
       - speaker: aldren
         background: workbench
         text: >-
-          Your first quest, and a small one: build one project. A tool, a game,
-          a website, a physical thing with code in it. It only has to
+          Your first task is small: build one project. A tool, a game, a
+          website, anything with code. It just has to
           <strong class="text-parchment-100">work</strong>.
 
       # The reason in front of the instruction. "Connect Hackatime" is a chore;
@@ -104,15 +103,14 @@ scenes:
       - speaker: aldren
         background: hours
         text: >-
-          I will not take your word on the hours. Link your Hackatime projects
-          and they arrive on their own. The picture and the hours can wait.
+          I need to see your hours. Link Hackatime and it tracks them for you.
+          You can add the screenshot and hours later.
 
       - speaker: aldren
         background: reward
         text: >-
-          A reviewer reads it and writes back. Accepted work is paid in prizes
-          you cannot get anywhere else. Turned-down work comes back with a
-          reason.
+          A reviewer will check your work. If it is approved, you earn coins
+          for prizes. If not, you will get feedback on what to fix.
 
       # Last, because the thing most likely to stop somebody starting is the
       # fear that starting is a decision.
@@ -129,16 +127,15 @@ scenes:
     lines:
       - speaker: aldren
         text: >-
-          Nobody here had built one before their first one. That is what a
-          first one is.
+          Everyone starts with a first project. That is normal.
       - speaker: aldren
         text: >-
-          You will get stuck. When you do, ask. There are people in the Slack
-          who answer questions all day, and none of them think yours is stupid.
+          You will get stuck. When you do, ask. People in Slack answer
+          questions all day. No question is stupid.
       - speaker: aldren
         text: >-
-          Small counts. A page, a script, a toy. Take as long as you need and
-          change your mind as often as you like. So. Will you take it?
+          Small counts. A page, a script, a toy. Take your time. Change your
+          mind whenever you want. So. Will you take it?
 
   # And the offer taken. One line, because the next thing they see is the app
   # itself and the tour is what does the explaining from here.
@@ -147,8 +144,7 @@ scenes:
     lines:
       - speaker: aldren
         text: >-
-          Good. Come on, then. We will start it right now, and I will walk you
-          round the marchlands once it is written down.
+          Good. Let us get started. I will show you around once you are set up.
 
 # What has already passed between you, replayed as the opening beats of every
 # later step. Written as speech rather than as a summary table: it is a
@@ -156,5 +152,5 @@ scenes:
 beats:
   character_answered:
     speaker: you
-    text: "My name is {{ name }}. {{ character_class }}, out of {{ guild }}."
+    text: "My name is {{ name }}. I am a {{ character_class }} from {{ guild }}."
 

@@ -27,16 +27,23 @@ module Airtable
       { name: TRANSACTION_KEY, type: "singleLineText" },
       { name: USER_KEY, type: "singleLineText" },
       { name: "Item", type: "singleLineText" },
+      { name: "Quantity", type: "number", options: { precision: 0 } },
+      { name: "Region", type: "singleLineText" },
       { name: "Coins", type: "number", options: { precision: 0 } },
       { name: "Status", type: "singleSelect",
         options: { choices: [ { name: "pending" }, { name: "fulfilled" },
-                              { name: "cancelled" } ] } },
+                              { name: "refunded" }, { name: "cancelled" } ] } },
       { name: "Purchased At", type: "dateTime",
         options: { dateFormat: { name: "iso" }, timeFormat: { name: "24hour" },
                    timeZone: "utc" } },
       { name: "Fulfilled At", type: "dateTime",
         options: { dateFormat: { name: "iso" }, timeFormat: { name: "24hour" },
-                   timeZone: "utc" } }
+                   timeZone: "utc" } },
+      { name: "Refunded At", type: "dateTime",
+        options: { dateFormat: { name: "iso" }, timeFormat: { name: "24hour" },
+                   timeZone: "utc" } },
+      { name: "User Note", type: "multilineText" },
+      { name: "Admin Note", type: "multilineText" }
     ].freeze
 
     def self.prefix = Rails.application.config.airtable.field_prefix

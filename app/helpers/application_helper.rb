@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
+  include Hours
+
   Link = Ui::SidebarComponent::Link
 
   # The links with art drawn. The rest fall back to their glyphs.
@@ -18,7 +20,7 @@ module ApplicationHelper
   # open, and somebody who types /inventory gets the inventory. Progression is
   # never allowed to gate functionality.
   LOCKS = {
-    inventory: [ "Ship something first",
+    inventory: [ "Submit a project first",
                  ->(user) { LedgerEntry.exists?(user: user, kind: :shipped) } ],
     leaderboard: [ "Get one approved",
                    ->(user) { LedgerEntry.exists?(user: user, kind: :approved) } ]
@@ -59,6 +61,8 @@ module ApplicationHelper
       # the Admin link rather than this one.
       Link.new(label: "Projects", glyph: "✉", art: ART[:submissions], href: projects_path,
               active: controller_name == "projects" && !admin_area? && !review_area?),
+      Link.new(label: "Shop", glyph: "◈", href: shop_path,
+              active: controller_path == "shop"),
       Link.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
               active: controller_name == "inventory", lock: lock_for(:inventory)),
       Link.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
@@ -84,6 +88,7 @@ module ApplicationHelper
     links + [
       { label: "Users", glyph: "☗", href: admin_users_path },
       { label: "Projects", glyph: "✉", href: admin_projects_path },
+      { label: "Shop", glyph: "◈", href: admin_shop_items_path },
       { label: "Errors", glyph: "⚠", href: admin_error_reports_path },
       { label: "Config", glyph: "⚙", href: admin_config_path }
     ]
@@ -102,7 +107,7 @@ module ApplicationHelper
   # page that is switched off or never named answers 404, so those names stay
   # plain text rather than becoming a link that goes nowhere.
   def user_link(user, **options)
-    return "A departed hand" if user.blank?
+    return "Deleted user" if user.blank?
     return user.display_name unless user.profile_visible?
 
     options[:class] = class_names("text-brass-400 hover:text-brass-500", options[:class])
@@ -131,10 +136,10 @@ module ApplicationHelper
   # in here.
   def devlog_wait(project)
     waiting = project.devlogs_awaiting_review.count
-    return "Everything written this ship has been answered." if waiting.zero?
+    return "All updates have been reviewed." if waiting.zero?
 
-    "#{waiting} #{'devlog'.pluralize(waiting)} in this ship #{waiting == 1 ? 'is' : 'are'} " \
-      "waiting. A submission cannot be decided until all of them are answered."
+    "#{waiting} #{'update'.pluralize(waiting)} waiting for review. " \
+      "We can't approve this until they're all checked."
   end
 
   # `method: :post` because OmniAuth is configured POST-only, and
@@ -232,7 +237,7 @@ module ApplicationHelper
     "#{parts.first} #{parts.drop(1).to_sentence}."
   end
 
-  def hours(seconds) = "#{(seconds.to_i / 3600.0).round(1)}h"
+  def hours(seconds) = "#{super}h"
 
   def short_date(date) = date.present? ? date.to_date.strftime("%-d %b %Y") : "—"
 end

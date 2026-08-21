@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Project < ApplicationRecord
+  include Hours
+
   SCREENSHOT_TYPES = %w[image/png image/jpeg image/gif image/webp image/avif].freeze
   SCREENSHOT_MAX_BYTES = 10.megabytes
 
@@ -53,6 +55,11 @@ class Project < ApplicationRecord
   scope :flagged, -> { where.not(flagged_at: nil).order(:flagged_at) }
   scope :unflagged, -> { where(flagged_at: nil) }
   scope :reviewed, -> { where(status: [ :approved, :rejected ]) }
+
+  # Everything the review panel may see. Drafts are nobody's business but their
+  # owner's: a submission enters this panel when it is shipped, not when it is
+  # started, and a draft's id cannot be guessed into view.
+  scope :not_draft, -> { where.not(status: :draft) }
 
   # `status` and `shipped_at` are absent on purpose: they move through the
   # methods below, which write better entries.
@@ -240,15 +247,15 @@ class Project < ApplicationRecord
 
   # Everything every ship has approved, which is what the programme owes.
   def approved_seconds = hour_reviews.sum(:approved_seconds)
-  def approved_hours = (approved_seconds / 3600.0).round(1)
+  def approved_hours = hours(approved_seconds)
 
   # Every window every ship was decided on, added up. Summed in Ruby because a
   # window is the difference between two of a review's columns rather than a
   # column of its own.
   def reviewed_window_seconds = hour_reviews.sum(&:window_seconds)
-  def reviewed_window_hours = (reviewed_window_seconds / 3600.0).round(1)
+  def reviewed_window_hours = hours(reviewed_window_seconds)
 
-  def tracked_hours = (tracked_seconds / 3600.0).round(1)
+  def tracked_hours = hours(tracked_seconds)
 
   def last_hour_review = hour_reviews.newest_first.first
 
@@ -461,7 +468,7 @@ class Project < ApplicationRecord
   # never blocks on the network.
   def counted_seconds = hackatime_links.sum(:counted_seconds)
 
-  def counted_hours = (counted_seconds / 3600.0).round(1)
+  def counted_hours = hours(counted_seconds)
 
   # `attached?` alone is not safe for image_tag: after a failed save the upload
   # is attached in memory with no blob row, and asking for a URL raises.
@@ -657,8 +664,8 @@ class Project < ApplicationRecord
   def owner_must_not_have_aged_out
     return if user.nil? || user.can_start_projects?
 
-    errors.add(:base, "Your account has aged out of the program, so you cannot start " \
-                      "anything new. What you already have, you can still finish and ship.")
+    errors.add(:base, "You're over 18, so you can't start new projects. " \
+                      "You can still finish and submit what you've started.")
   end
 
   # Enforced on the record, not just in the controller, so nothing can write

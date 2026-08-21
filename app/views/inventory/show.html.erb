@@ -1,11 +1,10 @@
 <% content_for :title, "Inventory · #{Keep::NAME}" %>
 
-<%= render Ui::HudComponent.new(title: "Inventory",
-      subtitle: "Badges you have earned, and the ones you have not") do %>
+<%= render Ui::HudComponent.new(title: "Inventory") do %>
   <div class="space-y-6">
     <%= render Ui::PanelComponent.new(tone: :sunken,
           title: "On display",
-          subtitle: "Pick up to #{Badge::PIN_LIMIT}. These are what other people see.") do %>
+          subtitle: "Pick up to #{Badge::PIN_LIMIT}.") do %>
       <% if @pinned.any? %>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <% @pinned.each do |badge| %>
@@ -21,7 +20,7 @@
 
     <%= render Ui::PanelComponent.new(
           title: "Everything there is",
-          subtitle: "Locked badges say what earns them. Nothing here is hidden.") do %>
+          subtitle: "Locked badges say what earns them.") do %>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <% @entries.each do |entry| %>
           <%= render BadgeSlotComponent.new(entry: entry, badge: @held[entry.key],
