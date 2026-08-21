@@ -75,9 +75,13 @@ class OnboardingController < ApplicationController
 
   def applicant = @applicant ||= Onboarding::Applicant.new(session, current_user)
 
+  # Taken *out of* the allowlist rather than checked against it. Both are
+  # equally safe, but `render @step` two methods up renders a template named by
+  # this value, and a reader — Brakeman included — can see that a member of a
+  # frozen constant is not a path the request can steer.
   def set_step
-    @step = params[:step].to_s
-    redirect_to onboarding_path(Onboarding::FIRST_STEP) unless Onboarding::STEPS.include?(@step)
+    @step = Onboarding::STEPS.find { |step| step == params[:step].to_s }
+    redirect_to onboarding_path(Onboarding::FIRST_STEP) if @step.nil?
   end
 
   # A step you have walked past is a bookmark, not an error.
