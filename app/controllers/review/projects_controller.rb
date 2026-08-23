@@ -8,14 +8,16 @@ module Review
     # rejected and not yet reshipped, and what is done. A reviewer opening this
     # page is nearly always here for the first one, so it comes first and the
     # others are the record.
+    # Each list pages on a parameter of its own, so stepping through the
+    # rejected pile does not throw a reviewer back to the top of the queue.
     def index
-      @queue = scope.awaiting_review
+      @queue = paginate(scope.awaiting_review)
       # Out of the standard queue and into this one. Every reviewer sees it, so
       # nobody wonders where a submission they flagged went, but only an admin
       # can decide anything in it.
-      @flagged = scope.submitted.flagged
-      @returned = scope.rejected.order(updated_at: :desc)
-      @approved = scope.approved.order(updated_at: :desc).limit(50)
+      @flagged = paginate(scope.submitted.flagged, param: :flagged_page)
+      @returned = paginate(scope.rejected.order(updated_at: :desc), param: :returned_page)
+      @approved = paginate(scope.approved.order(updated_at: :desc), param: :approved_page)
     end
 
     def show

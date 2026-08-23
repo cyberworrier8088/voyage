@@ -8,8 +8,9 @@ module Admin
       before_action :set_order, only: %i[fulfil refund update]
 
       def index
-        @orders = ::ShopOrder.newest_first.includes(:user, :shop_item)
-        @orders = @orders.where(status: params[:status]) if params[:status].in?(%w[placed fulfilled refunded])
+        orders = ::ShopOrder.newest_first.includes(:user, :shop_item)
+        orders = orders.where(status: params[:status]) if params[:status].in?(%w[placed fulfilled refunded])
+        @orders = paginate(orders)
       end
 
       # The internal note. The participant never sees this one.

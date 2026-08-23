@@ -2,6 +2,7 @@
 
 class ApplicationController < ActionController::Base
   include Throttling
+  include Pagination
 
   allow_browser versions: :modern
 

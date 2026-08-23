@@ -76,3 +76,5 @@
           description: "Try a different search.") %>
   <% end %>
 <% end %>
+
+<%= render Ui::PagerComponent.new(paged: @users, noun: "user") %>

@@ -59,6 +59,7 @@
         </div>
       <% end %>
     </div>
+    <%= render Ui::PagerComponent.new(paged: @orders, noun: "order") %>
   <% else %>
     <p class="text-sm text-parchment-500">No orders here yet.</p>
   <% end %>

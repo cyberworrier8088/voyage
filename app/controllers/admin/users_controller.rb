@@ -11,22 +11,24 @@ module Admin
     before_action :set_user, only: %i[show edit update]
 
     def index
-      @users = User.left_joins(:projects)
-                   .select("users.*, COUNT(projects.id) AS projects_count")
-                   .group("users.id")
-                   .order(created_at: :desc)
+      users = User.left_joins(:projects)
+                  .select("users.*, COUNT(projects.id) AS projects_count")
+                  .group("users.id")
+                  .order(created_at: :desc)
 
-      @users = @users.merge(User.admins) if params[:filter] == "admins"
-      @users = @users.merge(User.reviewers) if params[:filter] == "reviewers"
-      @users = @users.where.not(hackatime_access_token: nil) if params[:filter] == "connected"
+      users = users.merge(User.admins) if params[:filter] == "admins"
+      users = users.merge(User.reviewers) if params[:filter] == "reviewers"
+      users = users.where.not(hackatime_access_token: nil) if params[:filter] == "connected"
 
       if params[:q].present?
-        @users = @users.where(
+        users = users.where(
           "users.email ILIKE :t OR users.name ILIKE :t OR " \
           "users.slack_id ILIKE :t OR users.hca_id ILIKE :t",
           t: search_term(params[:q])
         )
       end
+
+      @users = paginate(users, per: 50)
     end
 
     def show
