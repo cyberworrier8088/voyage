@@ -2312,6 +2312,36 @@
     overflow: hidden;
   }
 
+  /* The locked window is the design, but it only holds while there is a window
+     to lock. Zoom to 200% and the viewport halves in CSS pixels, at which point
+     two thirds of it cannot hold a shelf and the last third cannot hold Marla,
+     and `overflow: hidden` would put the difference somewhere nobody can reach.
+     Under that floor the screen gives up its height and the page scrolls, which
+     is what 1.4.4 asks for and costs nothing at the sizes it was drawn at. */
+  @media (height < 34rem) {
+    .shop-screen {
+      height: auto;
+      min-height: 100dvh;
+      grid-template-rows: auto auto;
+      overflow: visible;
+    }
+
+    /* Both bands scrolled inside themselves because the screen would not. Now
+       that the page scrolls, they should stand at their full height instead of
+       trapping a second scrollbar inside the first. */
+    .shop-screen .card-scroll,
+    .shop-orders {
+      overflow: visible;
+      max-height: none;
+    }
+
+    /* The scene is `height: 100%` of a band that no longer has a fixed height,
+       so it takes the height of what is said in it. */
+    .shop-stage .scene {
+      height: auto;
+    }
+  }
+
   /* The sidebar is fixed down the left edge, so the left margin has to be at
      least the lane it stands in or the book runs under the keys. */
   body:has(.sidebar) .shop-screen {
