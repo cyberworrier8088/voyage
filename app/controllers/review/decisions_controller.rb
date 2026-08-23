@@ -7,7 +7,7 @@ module Review
   # the field that is missing.
   class DecisionsController < BaseController
     def create
-      project = Project.not_draft.find(params[:project_id])
+      project = review_project
       @decision = ReviewDecision.new(
         project: project, reviewer: current_user, **decision_params
       )

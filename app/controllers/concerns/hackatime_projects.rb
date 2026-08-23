@@ -13,14 +13,21 @@ module HackatimeProjects
   # reads as "nothing logged yet", which is the truth often enough, and the
   # form still works because the field falls back to free text.
   #
+  # Cached briefly: this runs on every render of the submission form, retries
+  # included, and each one was a blocking round-trip. A name ticked in the last
+  # few minutes is all the freshness a checkbox list needs.
+  #
   # The token belongs to the owner of the submission, not to whoever is looking
   # at it: an admin editing somebody else's links has to see that person's
   # projects.
   def available_hackatime_projects(user = current_user)
     return [] unless user&.hackatime_connected?
 
-    Hackatime::Client.new(user.hackatime_access_token)
-                     .projects(start_date: user.counting_start_on)
+    Rails.cache.fetch("hackatime-projects/#{user.id}/#{user.counting_start_on}",
+                      expires_in: 5.minutes) do
+      Hackatime::Client.new(user.hackatime_access_token)
+                       .projects(start_date: user.counting_start_on)
+    end
   rescue Hackatime::Client::Error => e
     Rails.logger.warn("Could not list Hackatime projects: #{e.message}")
     []

@@ -9,7 +9,8 @@ class ShopItemSource < ApplicationRecord
   enum :region, ShopItemRegion.regions, validate: true
 
   validates :vendor, presence: true
-  validates :url, presence: true, format: { with: %r{\Ahttps?://[^\s]+\z}i }
+  validates :url, presence: true,
+                  format: { with: HttpUrl::FORMAT, message: HttpUrl::MESSAGE }
 
   def label = ShopItemRegion::LABELS.fetch(region)
 end

@@ -123,7 +123,12 @@ Rails.application.routes.draw do
       post :lock
       post :unlock
     end
-    resources :users, only: [ :index, :show, :edit, :update ]
+    resources :users, only: [ :index, :show, :edit, :update ] do
+      member do
+        post :suspend
+        post :unsuspend
+      end
+    end
     # `destroy` takes a submission down without removing it. See
     # Project#delete_by!.
     resources :projects, only: [ :index, :show, :edit, :update, :destroy ] do

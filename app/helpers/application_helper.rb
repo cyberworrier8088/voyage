@@ -20,15 +20,31 @@ module ApplicationHelper
   # open, and somebody who types /inventory gets the inventory. Progression is
   # never allowed to gate functionality.
   LOCKS = {
-    inventory: [ "Submit a project first",
-                 ->(user) { LedgerEntry.exists?(user: user, kind: :shipped) } ],
-    leaderboard: [ "Get one approved",
-                   ->(user) { LedgerEntry.exists?(user: user, kind: :approved) } ]
+    inventory: [ "Submit a project first", :shipped ],
+    leaderboard: [ "Get one approved", :approved ]
   }.freeze
 
+  LOCK_KINDS = LOCKS.values.map(&:last).freeze
+
+  # Both conditions answered by one query per request rather than one per link:
+  # this runs on every authenticated page through the sidebar.
   def lock_for(page)
-    words, unlocked = LOCKS.fetch(page)
-    words unless unlocked.call(current_user)
+    words, kind = LOCKS.fetch(page)
+    words unless unlocked_lock_kinds.include?(kind)
+  end
+
+  # Memoized on the controller instance, so once per request however many
+  # components ask.
+  def unlocked_lock_kinds
+    @unlocked_lock_kinds ||=
+      if signed_in?
+        # Symbols: the enum casts on `where`, but pluck hands back raw strings
+        # and `LOCKS` keys the answer by symbol.
+        LedgerEntry.where(user: current_user, kind: LOCK_KINDS).distinct.pluck(:kind)
+                   .map(&:to_sym)
+      else
+        []
+      end
   end
 
   # The page column, in one place, because there are two layouts and they were

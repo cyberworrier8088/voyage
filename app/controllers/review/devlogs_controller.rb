@@ -37,7 +37,7 @@ module Review
     private
 
     def set_devlog
-      @project = Project.not_draft.find(params[:project_id])
+      @project = review_project
       @devlog = @project.devlogs.find(params[:id])
     end
 

@@ -227,10 +227,13 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     stub_hackatime_projects([ { name: "alpha", total_seconds: 3600 }, { name: "beta", total_seconds: 60 } ])
     stub_hackatime_hours(3660)
 
-    post projects_path, params: {
-      project: { title: "Linked", description: "d", screenshot: screenshot_upload,
-                 hackatime_project_names: [ "", "alpha", "beta" ] }
-    }
+    # The refresh runs in a job now, so the hours land when it does.
+    perform_enqueued_jobs do
+      post projects_path, params: {
+        project: { title: "Linked", description: "d", screenshot: screenshot_upload,
+                   hackatime_project_names: [ "", "alpha", "beta" ] }
+      }
+    end
 
     project = Project.last
 

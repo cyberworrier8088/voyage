@@ -15,6 +15,12 @@ class HackatimeRefreshJob < ApplicationJob
     project = Project.including_deleted.find(project_id)
     return unless project.user.hackatime_connected?
 
-    Hackatime::Refresher.call(project)
+    result = Hackatime::Refresher.call(project)
+    return if result.ok?
+
+    # A silent failure here is how a reviewer ends up approving against hours
+    # from whenever the submission was last saved. Same net as Fraud::Submitter:
+    # handled failures get a report, not just a log line nobody reads.
+    ErrorReport.record(source: self.class.name, message: result.error, subject: project)
   end
 end

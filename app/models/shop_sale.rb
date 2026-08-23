@@ -5,7 +5,9 @@
 class ShopSale < ApplicationRecord
   belongs_to :shop_item
 
-  validates :coins, numericality: { greater_than_or_equal_to: 0, only_integer: true }
+  # Zero is not a sale price: a 0-coin item reads as a freebie at the till
+  # and a mispriced one everywhere else. Prices start at one.
+  validates :coins, numericality: { greater_than: 0, only_integer: true }
   validates :starts_at, :ends_at, presence: true
   validate :ends_after_it_starts
 

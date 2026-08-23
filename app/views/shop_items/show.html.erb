@@ -58,8 +58,9 @@
                   <label for="option_<%= option.id %>" class="caps-label text-parchment-500">
                     <%= option.name %>
                   </label>
+                  <%# `select` rather than `where` so the preloaded values are used. %>
                   <%= select_tag "option_value_ids[]",
-                        options_from_collection_for_select(option.shop_option_values.where(available: true), :id, :label),
+                        options_from_collection_for_select(option.shop_option_values.select(&:available?), :id, :label),
                         id: "option_#{option.id}", include_blank: "Choose…" %>
                 </div>
               <% end %>

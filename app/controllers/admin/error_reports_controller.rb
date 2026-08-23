@@ -4,7 +4,14 @@ module Admin
   # The failures nobody was watching, and the one thing an admin can do about
   # them once they have: put them away. Dismissing is not deleting. The row
   # comes back if the same failure happens again.
+  #
+  # Super admins only, and deliberately: a report carries a backtrace, the URL
+  # that produced it and the record it happened to, which is a map of the
+  # system's seams. Plain admins see that errors exist on the dashboard; the
+  # detail stays here.
   class ErrorReportsController < BaseController
+    before_action :require_super_admin!
+
     PAGE = 100
 
     def index

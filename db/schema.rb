@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_21_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_23_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -169,7 +169,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_21_110000) do
     t.index ["actor_id"], name: "index_ledger_entries_on_actor_id"
     t.index ["source_type", "source_id"], name: "index_awards_on_source"
     t.index ["user_id", "created_at"], name: "index_ledger_entries_on_user_id_and_created_at"
-    t.index ["user_id", "kind", "source_type", "source_id"], name: "index_awards_on_user_kind_and_source"
+    t.index ["user_id", "kind", "source_type", "source_id"], name: "index_awards_on_user_kind_and_source", unique: true
     t.index ["user_id"], name: "index_ledger_entries_on_user_id"
   end
 
@@ -381,6 +381,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_21_110000) do
     t.datetime "streak_computed_at"
     t.integer "streak_days", default: 0, null: false
     t.integer "streak_freezes", default: 0, null: false
+    t.datetime "suspended_at"
     t.string "tagline"
     t.string "time_zone"
     t.datetime "tour_seen_at"

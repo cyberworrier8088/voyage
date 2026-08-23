@@ -17,9 +17,18 @@ class AirtableSyncJob < ApplicationJob
   # measure anything.
   PAUSE_BETWEEN_BATCHES = 0.25
 
+  # Capped like every other retry in the app: a persistent 429 means the sweep
+  # gives up and reports rather than restarting the whole walk forever.
+  MAX_RATE_LIMIT_RETRIES = 5
+
   rescue_from Airtable::Client::RateLimited do |error|
-    Rails.logger.warn("[airtable] rate limited, retrying in #{error.retry_after}s")
-    retry_job wait: error.retry_after.seconds
+    if executions < MAX_RATE_LIMIT_RETRIES
+      Rails.logger.warn("[airtable] rate limited, retrying in #{error.retry_after}s")
+      retry_job wait: error.retry_after.seconds
+    else
+      ErrorReport.record(source: self.class.name, error: error,
+                         message: "sweep still rate limited after #{MAX_RATE_LIMIT_RETRIES} tries")
+    end
   end
 
   discard_on Airtable::Client::NotConfigured do |_job, error|

@@ -121,6 +121,22 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_match(/Wizard of Thorn/, description)
   end
 
+  test "a suspended account's page still shows, with a banner saying so" do
+    @user.update_column(:suspended_at, Time.current)
+
+    get profile_path(@user.username)
+
+    assert_response :success
+    assert_select "body", text: /has been suspended/
+  end
+
+  test "an account that was never suspended carries no banner" do
+    get profile_path(@user.username)
+
+    assert_response :success
+    assert_select "body", { text: /has been suspended/, count: 0 }
+  end
+
   test "a page inside the app falls back to the program's own card" do
     sign_in_as(@user)
     get overview_path

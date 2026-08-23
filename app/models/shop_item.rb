@@ -7,6 +7,7 @@
 # `unavailable` and `hidden` both keep the item on the shop, marked as such;
 # neither removes it. Only deletion does that, and even then the row stays.
 class ShopItem < ApplicationRecord
+  include AttachedMedia
   TIERS = { micro: 0, small: 1, mid: 2, large: 3, flagship: 4, grant: 5 }.freeze
 
   # What it is, which is not what it costs: the shop's shelves are these, and
@@ -47,20 +48,26 @@ class ShopItem < ApplicationRecord
                                 reject_if: ->(attrs) { attrs["name"].blank? }
 
   scope :listed, -> { where.not(status: :hidden) }
-  scope :with_region_data, -> { includes(:shop_item_regions, :shop_sales) }
+  # `image_attachment:` because the shelf draws a card per item, and a lazy
+  # attachment row per card was one query each on the busiest page in the shop.
+  scope :with_region_data, -> { includes(:shop_item_regions, :shop_sales, image_attachment: :blob) }
 
   validates :name, presence: true, length: { maximum: 120 }
   validates :stock, numericality: { greater_than_or_equal_to: 0, only_integer: true },
             allow_nil: true
-  validate :image_must_be_an_image
+  # No SVG: it renders scripts when served from this origin, so an uploaded
+  # one is stored XSS wearing an image extension. Raster formats only.
+  IMAGE_TYPES = %w[image/png image/jpeg image/gif image/webp image/avif].freeze
+  IMAGE_MAX_BYTES = 5.megabytes
+
+  validates_attached_media :image, types: IMAGE_TYPES, max_bytes: IMAGE_MAX_BYTES,
+                           type_message: "must be an image (PNG, JPEG, GIF, WebP or AVIF)",
+                           size_message: "must be smaller than %{mb}MB"
   validate :image_url_must_be_local
 
   def kind_label = KIND_LABELS.fetch(kind, kind.to_s.humanize)
 
   # --- Picture -----------------------------------------------------------
-
-  IMAGE_TYPES = %w[image/png image/jpeg image/gif image/webp image/avif image/svg+xml].freeze
-  IMAGE_MAX_BYTES = 5.megabytes
 
   # Shown when an item has no picture of its own. A real file, not a remote
   # placeholder service: the CSP would refuse the latter, and a broken image is
@@ -176,17 +183,5 @@ class ShopItem < ApplicationRecord
 
     errors.add(:image_url, "must be a path on this site, like /shop/pico.webp. " \
                            "Attach a picture instead to upload one.")
-  end
-
-  def image_must_be_an_image
-    return unless image.attached?
-
-    unless image.blob.content_type.in?(IMAGE_TYPES)
-      errors.add(:image, "must be an image (PNG, JPEG, GIF, WebP, AVIF or SVG)")
-    end
-
-    if image.blob.byte_size.to_i > IMAGE_MAX_BYTES
-      errors.add(:image, "must be smaller than #{IMAGE_MAX_BYTES / 1.megabyte}MB")
-    end
   end
 end

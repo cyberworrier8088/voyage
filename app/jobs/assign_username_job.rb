@@ -32,7 +32,15 @@ class AssignUsernameJob < ApplicationJob
     # Two people finishing in the same second can be handed the same suggestion:
     # `Usernames.available` asks the database and the unique index answers for
     # real. Retrying picks the next number up.
-    Rails.logger.info("[usernames] retrying suggestion for user #{user_id}: #{e.message}")
-    retry_job wait: 5.seconds if executions < MAX_TRIES
+    if executions < MAX_TRIES
+      Rails.logger.info("[usernames] retrying suggestion for user #{user_id}: #{e.message}")
+      retry_job wait: 5.seconds
+    else
+      # Out of tries: without a name there is no public page at all, and that
+      # is worth a line on the admin's error board, not only in the logs.
+      ErrorReport.record(source: self.class.name, error: e,
+                         message: "no username assigned after #{MAX_TRIES} attempts",
+                         subject: user)
+    end
   end
 end

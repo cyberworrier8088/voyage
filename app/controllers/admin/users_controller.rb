@@ -8,7 +8,7 @@ module Admin
     throttle to: 120, within: 1.minute, only: %i[index], by: -> { current_user.id },
              with: -> { head :too_many_requests }
 
-    before_action :set_user, only: %i[show edit update]
+    before_action :set_user, only: %i[show edit update suspend unsuspend]
 
     def index
       users = User.left_joins(:projects)
@@ -36,6 +36,20 @@ module Admin
     end
 
     def edit
+    end
+
+    # Suspension is a status change with a sentence, not an attribute on the
+    # form: it is recorded as its own admin action and is reversible.
+    def suspend
+      @user.suspend!
+      AdminAction.record(actor: current_user, target: @user, action: "user.suspended")
+      redirect_to admin_user_path(@user), notice: "Account suspended. Their page now says so."
+    end
+
+    def unsuspend
+      @user.unsuspend!
+      AdminAction.record(actor: current_user, target: @user, action: "user.unsuspended")
+      redirect_to admin_user_path(@user), notice: "Suspension lifted."
     end
 
     def update

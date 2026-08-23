@@ -42,12 +42,18 @@ module Ui
     # `devlogs:` and `hour_reviews:` are the timeline's own id-keyed loads of
     # them, so a row does not fetch its own. Nil means fetch it, which is what a
     # row rendered outside a timeline does.
-    def initialize(event:, connected: true, reviewable: false, devlogs: nil, hour_reviews: nil)
+    #
+    # `paid_ids:` and `latest_answered_id:` are the same idea for the payment
+    # pill and the undo button: the timeline answers both for every row at once.
+    def initialize(event:, connected: true, reviewable: false, devlogs: nil,
+                   hour_reviews: nil, paid_ids: nil, latest_answered_id: nil)
       @event = event
       @connected = connected
       @reviewable = reviewable
       @devlogs = devlogs
       @hour_reviews = hour_reviews
+      @paid_ids = paid_ids
+      @latest_answered_id = latest_answered_id
     end
 
     private
@@ -113,10 +119,21 @@ module Ui
     # The way back from a mistaken answer. Only in the review panel, and only on
     # the last devlog answered on this submission: see Devlog#undoable?.
     def undoable?
-      return false unless @reviewable && devlog&.undoable?
+      return false unless @reviewable && devlog.present? && !devlog.pending?
 
       reader = helpers.current_user
-      reader.present? && reader.can_review?
+      return false if reader.blank? || !reader.can_review?
+
+      !devlog_paid? && devlog_latest_answer? && devlog.project.decidable?
+    end
+
+    # The timeline hands down a set; a lone row asks for itself.
+    def devlog_paid?
+      @paid_ids ? @paid_ids.include?(devlog.id) : devlog.paid?
+    end
+
+    def devlog_latest_answer?
+      @latest_answered_id ? @latest_answered_id == devlog.id : devlog.latest_answer?
     end
 
     # Drawn beside the verdict it undoes, on the same line, rather than

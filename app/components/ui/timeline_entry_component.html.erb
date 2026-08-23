@@ -32,7 +32,8 @@
         <% if answerable? %>
           <%= render "review/projects/devlog_answer", devlog: devlog %>
         <% else %>
-          <%= render "projects/devlog_verdict", devlog: devlog, undo: undo_button %>
+          <%= render "projects/devlog_verdict", devlog: devlog,
+                     paid: devlog_paid?, undo: undo_button %>
         <% end %>
       </div>
     <% elsif event.body.present? %>

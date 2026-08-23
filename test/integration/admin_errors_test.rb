@@ -3,12 +3,13 @@
 require "test_helper"
 
 # The failures an admin has to do something about, on the page where they
-# already are.
+# already are. Super admins only: reports carry backtraces and the seams of
+# the system, so an ordinary admin gets bounced (see AdminAccessTest).
 class AdminErrorsTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   setup do
-    @admin = create_user(role: :admin)
+    @admin = create_user(role: :super_admin)
     sign_in_as @admin
   end
 

@@ -1,9 +1,11 @@
-<%# locals: (devlog:, undo: nil) %>
+<%# locals: (devlog:, undo: nil, paid: nil) %>
 <%#
   What a reviewer has said about one devlog, and what it is worth. The
   participant reads this in their history; the review panel has its own row
-  with the answer form on it.
+  with the answer form on it. `paid` comes pre-answered from a timeline that
+  asked once for all its rows.
 %>
+<% paid = devlog.paid? if paid.nil? %>
 <div class="devlog-verdict mt-3 flex flex-wrap items-center gap-2">
   <% case devlog.status %>
   <% when "approved" %>
@@ -26,7 +28,7 @@
   <%# Only once they are actually paid. What an approved devlog will be worth
       when the submission is approved is a promise, and a promise on every row
       of a long ship is a paragraph of them. %>
-  <% if devlog.paid? %>
+  <% if paid %>
     <span class="text-xs text-brass-400"><%= devlog.pending_coins %> coins paid</span>
   <% end %>
 

@@ -2,6 +2,7 @@
 
 class Project < ApplicationRecord
   include Hours
+  include AttachedMedia
 
   SCREENSHOT_TYPES = %w[image/png image/jpeg image/gif image/webp image/avif].freeze
   SCREENSHOT_MAX_BYTES = 10.megabytes
@@ -67,12 +68,9 @@ class Project < ApplicationRecord
 
   validates :title, presence: true, length: { maximum: 120 }
   validates :description, presence: true, length: { maximum: 5_000 }
-  # Anchored at both ends. `\A` alone would accept
-  # "https://ok.example\njavascript:alert(1)". Ruby's ^/$ and a bare \A match
-  # per line, so a newline is enough to smuggle a second scheme past it.
+  # Anchored at both ends: see HttpUrl for why the \z is load-bearing.
   validates :repo_url, :demo_url, allow_blank: true,
-            format: { with: %r{\Ahttps?://[^\s]+\z}i,
-                      message: "must be a single http:// or https:// URL" }
+            format: { with: HttpUrl::FORMAT, message: HttpUrl::MESSAGE }
   # Required everywhere except onboarding, where there is nothing to photograph
   # yet. `ship!` saves in the `:ship` context, which runs this too, so a reviewer
   # still never sees a submission without an image.
@@ -88,7 +86,10 @@ class Project < ApplicationRecord
   # validation it cannot satisfy.
   validates :repo_url, :demo_url, presence: { message: "is needed to ship" }, on: :ship
 
-  validate :screenshot_must_be_an_image
+  validates_attached_media :screenshot, types: SCREENSHOT_TYPES,
+                           max_bytes: SCREENSHOT_MAX_BYTES,
+                           type_message: "must be an image (PNG, JPEG, GIF, WebP or AVIF)",
+                           size_message: "must be smaller than %{mb}MB"
   validate :submissions_must_be_unlocked
   validate :owner_must_not_have_aged_out, on: :create
 
@@ -648,20 +649,6 @@ class Project < ApplicationRecord
 
   # The context that judges a project on the fields `_work_fields` renders.
   def the_work_only? = validation_context == :the_work
-
-  # At the model layer so a direct API call is checked too, not just the form's
-  # `accept` attribute.
-  def screenshot_must_be_an_image
-    return unless screenshot.attached?
-
-    unless screenshot.blob.content_type.in?(SCREENSHOT_TYPES)
-      errors.add(:screenshot, "must be an image (PNG, JPEG, GIF, WebP or AVIF)")
-    end
-
-    if screenshot.blob.byte_size.to_i > SCREENSHOT_MAX_BYTES
-      errors.add(:screenshot, "must be smaller than #{SCREENSHOT_MAX_BYTES / 1.megabyte}MB")
-    end
-  end
 
   # On the record for the same reason as the lock below, and on create only:
   # somebody who aged out mid-round finishes and ships what they already had.

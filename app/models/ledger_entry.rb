@@ -76,8 +76,9 @@ class LedgerEntry < ApplicationRecord
 
   # The only way an entry is created. Returns nil when this exact thing has
   # already been paid for, which is what makes every call site safe to run
-  # twice: the check queries the same columns the unique index covers, so
-  # nothing has to remember to set a flag.
+  # twice: the check queries the same columns the unique index covers, and
+  # when two writers pass the check at once the unique index settles it —
+  # the loser's insert raises and is folded back into "already paid".
   def self.grant!(user:, kind:, source: nil, actor: nil, reason: nil, coins: nil, once: nil)
     coins_for = COIN_VALUES.fetch(kind.to_s)
     once = !REPEATABLE.include?(kind.to_s) if once.nil?
@@ -86,12 +87,18 @@ class LedgerEntry < ApplicationRecord
 
     mark_the_day(user, kind)
 
-    entry = create!(
-      user: user, kind: kind, source: source, actor: actor, reason: reason,
-      # A caller may name a larger number, never a negative one: the
-      # validation refuses it, so no total can go down.
-      coins: coins || coins_for
-    )
+    entry = begin
+      create!(
+        user: user, kind: kind, source: source, actor: actor, reason: reason,
+        # A caller may name a larger number, never a negative one: the
+        # validation refuses it, so no total can go down.
+        coins: coins || coins_for
+      )
+    rescue ActiveRecord::RecordNotUnique
+      # Lost a race against a concurrent grant of the same act. The day was
+      # already marked above; that is idempotent, so nothing to unwind.
+      return nil
+    end
 
     # After the row exists: badge conditions are questions about the ledger.
     Badges.refresh!(user)

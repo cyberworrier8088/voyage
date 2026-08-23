@@ -231,6 +231,14 @@ class User < ApplicationRecord
   # here.
   def can_start_projects? = !aged_out?
 
+  # --- Suspension --------------------------------------------------------
+
+  def suspended? = suspended_at.present?
+
+  def suspend! = update_column(:suspended_at, Time.current)
+
+  def unsuspend! = update_column(:suspended_at, nil)
+
   def role_label = role.humanize
 
   # Character name first: without the `profile` scope it is often the only name
@@ -247,6 +255,15 @@ class User < ApplicationRecord
   # --- Onboarding --------------------------------------------------------
 
   def onboarded? = onboarding_done?
+
+  # The column once held a point-buy step that no longer exists in the enum.
+  # A row still carrying it (or any value the current flow does not know) goes
+  # back to the first step of the walk instead of crashing `advance_onboarding!`
+  # arithmetic or looping the step redirect against an integer it can never
+  # string-equal.
+  def walkable_onboarding_step
+    Onboarding::STEPS.include?(onboarding_step) ? onboarding_step : Onboarding::FIRST_STEP
+  end
 
   def character? = character_name.present?
 
@@ -268,7 +285,7 @@ class User < ApplicationRecord
   def advance_onboarding!
     return if onboarded?
 
-    index = Onboarding::STEPS.index(onboarding_step)
+    index = Onboarding::STEPS.index(walkable_onboarding_step)
     update_column(:onboarding_step, self.class.onboarding_steps[Onboarding::STEPS[index + 1] || "done"])
 
     return unless onboarded?
@@ -374,18 +391,23 @@ class User < ApplicationRecord
   end
 
   # `share_card_digest` is everything the drawing reads, hashed, so an unfurler
-  # hitting this repeatedly costs a string compare. The lock is for the cold
-  # case: a link posted to a busy channel arrives as a burst, and every request
-  # would otherwise shell out to ImageMagick for the same bytes.
+  # hitting this repeatedly costs a string compare.
+  #
+  # The drawing happens OUTSIDE the row lock on purpose: a subprocess that
+  # spawns fonts and canvases must not hold every other write to this user
+  # hostage, and the connection pool with it. The cost is that two requests
+  # arriving in the same instant may both draw; the second attach lands under
+  # the lock and the digest makes everything after it free either way.
   def share_card!
     wanted = ShareCard.digest_for(self)
     return share_card if share_card.attached? && share_card_digest == wanted
 
+    png = ShareCard.new(self).to_png
+
     with_lock do
       reload
-      return share_card if share_card.attached? && share_card_digest == wanted
+      next share_card if share_card.attached? && share_card_digest == wanted
 
-      png = ShareCard.new(self).to_png
       share_card.attach(io: StringIO.new(png), filename: "#{username}.png",
                         content_type: "image/png")
       update_column(:share_card_digest, wanted)

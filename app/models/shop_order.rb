@@ -54,28 +54,44 @@ class ShopOrder < ApplicationRecord
 
     unit_coins = item.price_in(region)
     total_coins = unit_coins * order.quantity
+    # A zero price is a mispriced region or sale, never a freebie: refuse the
+    # till rather than hand out coins' worth of stock for nothing.
+    if unit_coins.to_i < 1
+      order.errors.add(:base, "That item is not priced for your region right now.")
+      return order
+    end
     order.unit_coins = unit_coins
     order.total_coins = total_coins
 
     transaction do
       user.lock!
+      item.lock!
+      # Stock is judged first: "only 1 left" beats "you can't afford two".
+      # Both reads sit under their row locks, so neither check races.
+      unless item.in_stock?(order.quantity)
+        order.errors.add(:base, "Only #{item.stock} left in stock.")
+        next
+      end
       if user.spendable_coins < total_coins
         order.errors.add(:base, "That would cost #{total_coins} coins, and you have " \
                                 "#{user.spendable_coins} to spend.")
         next
       end
 
-      item.lock!
-      if item.in_stock?(order.quantity)
-        order.option_values = option_labels(item, option_value_ids)
-        order.save!
-        # The row-count guard is the stock check under concurrency: two tills
-        # cannot both take the last one.
-        item.take_from_stock!(order.quantity) or
+      # The row-count guard is the stock check under concurrency: two tills
+      # cannot both take the last one. The order only persists once the
+      # decrement has actually landed — saving first would hold the buyer's
+      # coins for a purchase that never happened.
+      item.take_from_stock!(order.quantity) or
+        begin
           order.errors.add(:base, "It just sold out under you.")
-      else
-        order.errors.add(:base, "Only #{item.stock} left in stock.")
-      end
+          # Not a validation failure: a lost race. Roll back so the buyer's
+          # coins stay spendable instead of being held by an order that
+          # never happened; the error above still reaches the page.
+          raise ActiveRecord::Rollback
+        end
+      order.option_values = option_labels(item, option_value_ids)
+      order.save!
     end
 
     order
@@ -108,5 +124,8 @@ class ShopOrder < ApplicationRecord
       update!(status: :refunded, refunded_by: actor, refunded_at: Time.current)
       shop_item.return_to_stock!(quantity)
     end
+    # `return_to_stock!` no-ops to nil on unlimited stock; a refund either
+    # happened or raised, so the answer to "did it work?" is just yes.
+    true
   end
 end

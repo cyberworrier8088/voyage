@@ -8,6 +8,7 @@ module Fraud
   # Outbound only. The decision comes back the other way as a webhook, not as
   # something this polls, so nothing here blocks on a review.
   class Client
+    include HttpJsonClient
     class Error < StandardError; end
     class NotConfigured < Error; end
 
@@ -68,14 +69,7 @@ module Fraud
     # No `raise_error`: the status is read above, so a 200 and a 201 can be
     # told apart and a refusal keeps the message that explains it.
     def connection
-      @connection ||= Faraday.new(url: @base_url) do |f|
-        f.request :json
-        f.response :json
-        f.headers["Authorization"] = "Bearer #{@api_key}"
-        f.headers["Accept"] = "application/json"
-        f.options.timeout = 10
-        f.options.open_timeout = 5
-      end
+      @connection ||= build_json_connection(url: @base_url, token: @api_key)
     end
   end
 end

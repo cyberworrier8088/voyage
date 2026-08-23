@@ -40,8 +40,9 @@ module Admin
 
       if @project.update(project_params)
         # The links decide what the hours are, so a changed set is worth
-        # nothing until it has been counted.
-        Hackatime::Refresher.call(@project) if @project.user.hackatime_connected?
+        # nothing until it has been counted — counted off the request, same as
+        # everywhere else a save happens.
+        HackatimeRefreshJob.perform_later(@project.id) if @project.user.hackatime_connected?
         redirect_to admin_project_path(@project), notice: "Submission updated."
       else
         render :edit, status: :unprocessable_content

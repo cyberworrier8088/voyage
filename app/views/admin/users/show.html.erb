@@ -33,6 +33,28 @@
           <%= role_badge(@user) || render(Ui::BadgeComponent.new("Participant", tone: :neutral)) %>
         <% end %>
         <% list.with_row(label: "First seen", value: short_date(@user.created_at)) %>
+        <% if @user.suspended? %>
+          <% list.with_row(label: "Suspended") do %>
+            <%= render Ui::BadgeComponent.new("Yes", tone: :ember) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render Ui::PanelComponent.new(title: "Status") do %>
+      <% if @user.suspended? %>
+        <p class="mb-4 text-sm text-parchment-400">
+          Suspended. Their public page carries a banner saying so.
+        </p>
+        <%= render Ui::ButtonComponent.new(:ghost, label: "Lift suspension",
+              method: :post, href: unsuspend_admin_user_path(@user)) %>
+      <% else %>
+        <p class="mb-4 text-sm text-parchment-400">
+          Suspending marks their public page as suspended. It does not touch their
+          coins, their submissions or their ability to sign in.
+        </p>
+        <%= render Ui::ButtonComponent.new(:ghost, label: "Suspend account",
+              method: :post, href: suspend_admin_user_path(@user)) %>
       <% end %>
     <% end %>
 

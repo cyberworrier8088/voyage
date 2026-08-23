@@ -45,15 +45,28 @@ module Webhooks
     # Idempotent on the project, which is what Joe asks for: the same outcome
     # twice is the second one doing nothing, and a changed outcome overwrites.
     def apply(project)
-      outcome = params.fetch(:outcome, {})
+      outcome = params.fetch(:outcome) { {} }
+      unless outcome.respond_to?(:[])
+        Rails.logger.warn("[fraud] outcome param was #{outcome.class}, ignoring")
+        return
+      end
+
       passed = outcome[:status] == "approved"
-      return if project.integrity_checked_at.present? && project.integrity_passed? == passed
+      reviewed_at = parse_time(outcome[:reviewedAt])
+
+      if project.integrity_checked_at.present?
+        # A delayed redelivery of an older payload must not flip a newer
+        # decision backwards.
+        return if reviewed_at.present? && reviewed_at < project.integrity_checked_at
+        # And the same answer twice is the second one doing nothing.
+        return if project.integrity_passed? == passed
+      end
 
       project.record_integrity!(
         passed: passed,
         trust_score: outcome[:trustScore].presence&.to_i,
         reason: outcome[:reason].presence,
-        at: parse_time(outcome[:reviewedAt])
+        at: reviewed_at
       )
     end
 

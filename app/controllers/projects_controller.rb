@@ -13,6 +13,12 @@ class ProjectsController < ApplicationController
   before_action :block_when_aged_out, only: %i[new create]
   before_action :require_owner_editable!, only: %i[edit update destroy]
 
+  # The one action that waits on Hackatime on purpose, so a click can say what
+  # happened. Bounded to a few per minute: an unthrottled fan-out here is
+  # sustained outbound traffic against Hackatime, on the app's own ticket.
+  throttle to: 6, within: 1.minute, only: :refresh,
+           with: -> { redirect_to projects_path, alert: "Easy — try again in a moment." }
+
   def index
     @projects = current_user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: :blob)
   end
@@ -62,7 +68,8 @@ class ProjectsController < ApplicationController
     # `ship!` saves in the default context, so nothing reaches a reviewer
     # without a screenshot.
     if @project.save(context: first ? :the_work : nil)
-      Hackatime::Refresher.call(@project) if current_user.hackatime_connected?
+      # Off the request: a save should not wait on Hackatime to say "Saved."
+      HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
       # A first one lands on the project page with the middle leg of the
       # walkthrough waiting on it; see `Ui::TourComponent::SHOW_STEPS`.
       if first
@@ -88,7 +95,7 @@ class ProjectsController < ApplicationController
 
   def update
     if @project.update(project_params)
-      Hackatime::Refresher.call(@project) if current_user.hackatime_connected?
+      HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
       redirect_to @project, notice: "Submission updated."
     else
       @available_hackatime_projects = available_hackatime_projects
@@ -116,10 +123,11 @@ class ProjectsController < ApplicationController
   def refresh
     result = Hackatime::Refresher.call(@project)
     if result.ok?
-      # Same trip: same API, and this is the one moment somebody has already
-      # accepted a wait. Bounded days per run, so the cost does not grow.
-      Streaks::Backfill.call(current_user)
       redirect_to @project, notice: "Hackatime time refreshed."
+      # The day-by-day backfill is up to fourteen more Hackatime calls, and
+      # nobody is watching it happen: off the request, where it belongs. The
+      # recount it ends with fixes the streak columns either way.
+      StreaksBackfillJob.perform_later(current_user.id)
     else
       redirect_to @project, alert: "Could not refresh: #{result.error}"
     end

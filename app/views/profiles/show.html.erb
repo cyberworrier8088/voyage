@@ -12,6 +12,13 @@
 
 <%# The tagline is the description when there is one: it is the sentence the
     person chose, and the rank is already in the card below. %>
+<% if @user.suspended? %>
+  <%# Above everything, including the header: the banner is the answer to
+      "why does this page look like that", asked before anything else. %>
+  <div class="mb-4 rounded-xl border border-ember-500/50 bg-ember-700/25 px-4 py-3 text-sm text-ember-300">
+    This account has been suspended by the <%= Keep::NAME %> team.
+  </div>
+<% end %>
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: [ @user.guild, @user.character_class ].compact_blank.join(" · "),
       title: @user.character_name,

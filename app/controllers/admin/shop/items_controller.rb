@@ -134,8 +134,17 @@ module Admin
           was = row.available? ? "#{row.hours}h" : row.unavailable_reason
 
           if fields[:available] == "1"
-            row.hours = fields[:hours].to_i
-            row.unavailable_reason = nil
+            hours = fields[:hours].to_i
+            if hours < 1
+              # A ticked box with no (or a nonsense) price is not an offer at
+              # zero coins. Keep the region closed and say why, so a typo can
+              # never turn into free stock or a divide-by-zero at the till.
+              row.hours = 0
+              row.unavailable_reason = "Needs a price before it can be offered"
+            else
+              row.hours = hours
+              row.unavailable_reason = nil
+            end
           else
             row.hours ||= 0
             row.unavailable_reason = fields[:reason].presence || "Not offered"

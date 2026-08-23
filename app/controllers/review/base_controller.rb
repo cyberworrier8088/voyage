@@ -11,5 +11,12 @@ module Review
   class BaseController < ApplicationController
     before_action :require_reviewer!
     layout "admin"
+
+    private
+
+    # One scoped lookup for every review endpoint: never a draft, never
+    # somebody else's by accident of a missing scope. Actions that need it
+    # assign `@project = review_project` themselves.
+    def review_project = Project.not_draft.find(params[:project_id])
   end
 end
