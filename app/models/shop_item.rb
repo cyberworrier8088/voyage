@@ -35,6 +35,12 @@ class ShopItem < ApplicationRecord
   has_many :shop_item_versions, -> { newest_first }, dependent: :delete_all,
            inverse_of: :shop_item
 
+  # The prize's picture, held the same way a submission's screenshot is. It is
+  # an attachment rather than a URL because the CSP allows images from self,
+  # data and blob and nothing else, so a picture on somebody else's host
+  # renders as a broken image however good the URL is.
+  has_one_attached :image
+
   accepts_nested_attributes_for :shop_item_sources, allow_destroy: true,
                                 reject_if: ->(attrs) { attrs["vendor"].blank? || attrs["url"].blank? }
   accepts_nested_attributes_for :shop_item_options, allow_destroy: true,
@@ -46,8 +52,32 @@ class ShopItem < ApplicationRecord
   validates :name, presence: true, length: { maximum: 120 }
   validates :stock, numericality: { greater_than_or_equal_to: 0, only_integer: true },
             allow_nil: true
+  validate :image_must_be_an_image
+  validate :image_url_must_be_local
 
   def kind_label = KIND_LABELS.fetch(kind, kind.to_s.humanize)
+
+  # --- Picture -----------------------------------------------------------
+
+  IMAGE_TYPES = %w[image/png image/jpeg image/gif image/webp image/avif image/svg+xml].freeze
+  IMAGE_MAX_BYTES = 5.megabytes
+
+  # Shown when an item has no picture of its own. A real file, not a remote
+  # placeholder service: the CSP would refuse the latter, and a broken image is
+  # a worse answer than an honest one.
+  UNPICTURED = "/shop/unpictured.svg"
+
+  # What to hand `image_tag`. The attachment wins; `image_url` is still read
+  # for the rows that carry a path into `public/`, and anything else falls back
+  # rather than rendering a picture the browser will refuse to load.
+  def picture
+    return image if image.attachment&.persisted?
+    return image_url if local_image_url?
+
+    UNPICTURED
+  end
+
+  def pictured? = image.attachment&.persisted? || local_image_url?
 
   # --- Regions -----------------------------------------------------------
 
@@ -118,4 +148,32 @@ class ShopItem < ApplicationRecord
   # which is the only place that knows what the form changed.
   def tracked_changes = saved_changes.slice(:name, :tier, :kind, :description, :image_url,
                                             :stock, :status, :fulfilment_instructions)
+
+  private
+
+  # A same-origin path like `/shop/unpictured.svg`. A scheme or a leading `//`
+  # both mean somebody else's host, which the CSP refuses.
+  def local_image_url?
+    url = image_url.to_s.strip
+    url.start_with?("/") && !url.start_with?("//")
+  end
+
+  def image_url_must_be_local
+    return if image_url.blank? || local_image_url?
+
+    errors.add(:image_url, "must be a path on this site, like /shop/pico.webp. " \
+                           "Attach a picture instead to upload one.")
+  end
+
+  def image_must_be_an_image
+    return unless image.attached?
+
+    unless image.blob.content_type.in?(IMAGE_TYPES)
+      errors.add(:image, "must be an image (PNG, JPEG, GIF, WebP, AVIF or SVG)")
+    end
+
+    if image.blob.byte_size.to_i > IMAGE_MAX_BYTES
+      errors.add(:image, "must be smaller than #{IMAGE_MAX_BYTES / 1.megabyte}MB")
+    end
+  end
 end

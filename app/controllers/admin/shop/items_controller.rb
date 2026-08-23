@@ -105,7 +105,7 @@ module Admin
       def set_item = @item = ::ShopItem.find(params[:id])
 
       def item_params
-        params.expect(shop_item: [ :name, :tier, :kind, :description, :image_url, :stock, :status,
+        params.expect(shop_item: [ :name, :tier, :kind, :description, :image, :image_url, :stock, :status,
                                    :fulfilment_instructions,
                                    { shop_item_sources_attributes: [ [ :id, :region, :vendor, :url, :_destroy ] ],
                                      shop_item_options_attributes: [

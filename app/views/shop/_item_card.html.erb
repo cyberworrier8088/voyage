@@ -9,8 +9,9 @@
   <% coins = item.price_in(region) %>
   <%= link_to shop_item_path(item, region: region), class: "shop-card block" do %>
     <div class="shop-card__art">
-      <%= image_tag item.image_url || "https://placehold.co/600x400/1c1712/d9a441/png?text=%3E",
-            alt: "", loading: "lazy", class: "h-20 w-full object-cover" %>
+      <%# Decorative: the name is the next line, so a screen reader that read
+          the picture too would say it twice. %>
+      <%= image_tag item.picture, alt: "", loading: "lazy", class: "h-20 w-full object-cover" %>
       <% if item.active_sale %>
         <span class="shop-card__flag">Sale</span>
       <% elsif !item.active? %>

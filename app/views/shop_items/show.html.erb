@@ -11,8 +11,9 @@
     <% if @row&.available? %>
       <div class="grid sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
         <div class="border-b border-night-400/30 sm:border-b-0 sm:border-r">
-          <%= image_tag @item.image_url || "https://placehold.co/600x400/1c1712/d9a441/png?text=%3E",
-                alt: @item.name, class: "h-full max-h-64 w-full object-cover" %>
+          <%= image_tag @item.picture,
+                alt: @item.pictured? ? @item.name : "No picture of #{@item.name} yet",
+                class: "h-full max-h-64 w-full object-cover" %>
         </div>
 
         <div class="space-y-4 p-5">
@@ -40,7 +41,8 @@
             </span>
           </div>
 
-          <% unless @item.active? %>
+          <%# `if !` rather than `unless`, because `unless` takes no `elsif`. %>
+          <% if !@item.active? %>
             <p class="text-sm text-ember-300">
               This is <%= @item.status.humanize.downcase %> right now, so it cannot be bought.
             </p>

@@ -20,11 +20,16 @@
         <h1 class="font-display text-2xl text-brass-400">Goods for coin</h1>
       </div>
 
-      <%= form_with url: shop_path, method: :get, class: "flex items-center gap-2" do %>
+      <%# Changing the region re-renders the screen. The submit lives in a
+          Stimulus controller rather than an `onchange` attribute: the CSP has
+          no `unsafe-inline` for scripts, so an inline handler is refused and
+          the dropdown would sit there doing nothing. %>
+      <%= form_with url: shop_path, method: :get, class: "flex items-center gap-2",
+            data: { controller: "submit-on-change" } do %>
         <label for="shop_region" class="caps-label text-parchment-500">Region</label>
         <%= select_tag :region, options_for_select(ShopItemRegion::LABELS.invert.to_a.sort_by(&:last), @region),
               id: "shop_region", class: Ui::FieldComponent::INPUT_CLASSES + " w-44",
-              onchange: "this.form.requestSubmit()" %>
+              data: { action: "change->submit-on-change#submit" } %>
         <noscript><%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Go") %></noscript>
       <% end %>
     </div>

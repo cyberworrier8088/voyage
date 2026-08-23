@@ -16,8 +16,22 @@
       </div>
       <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 3,
             hint: "What the participant reads on the item's page.") %>
-      <%= render Ui::FieldComponent.new(form: f, name: :image_url,
-            hint: "A picture of the prize. placehold.co until you have one.") %>
+      <% if item.image.attachment&.persisted? %>
+        <div class="max-w-xs overflow-hidden rounded border border-night-400/40">
+          <%= image_tag item.image, alt: "Current picture of #{item.name}",
+                class: "max-h-48 w-full object-cover" %>
+        </div>
+      <% end %>
+      <%= render Ui::FieldComponent.new(form: f, name: :image, as: :file_field,
+            label: "Picture", accept: ShopItem::IMAGE_TYPES.join(","),
+            hint: "A picture of the prize, up to 5MB. Choosing a new file replaces the one on it now.",
+            class: "file:mr-3 file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
+                   "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
+      <%# Kept for the rows that point at a file already in `public/`. Anything
+          on another host is refused: the CSP allows images from this site only,
+          so it would reach the shopper as a broken image. %>
+      <%= render Ui::FieldComponent.new(form: f, name: :image_url, label: "Or a path on this site",
+            hint: "Like /shop/pico.webp. Leave blank if you attached a picture above.") %>
       <div class="grid gap-5 sm:grid-cols-2">
         <%= render Ui::FieldComponent.new(form: f, name: :stock, as: :number, min: 0,
               hint: "Leave blank for unlimited.") %>
