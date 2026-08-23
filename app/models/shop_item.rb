@@ -104,9 +104,22 @@ class ShopItem < ApplicationRecord
 
   # One sale at a time per item; the most recently created wins if an admin
   # overlaps two.
+  # Read off the loaded association rather than through a `where`, because
+  # `with_region_data` has already preloaded the sales and a `where` on an
+  # association throws that preload away and goes back to the database once
+  # per item. The shop asks each item for this three times — once inside
+  # `price_in` and twice in the card — so on a shelf of fifty that was a few
+  # hundred queries to render one page.
+  #
+  # Memoised against the clock it was asked about, not keyed on it: the key
+  # used to be `Time.current`, a new value on every call, so the memo never
+  # once hit.
   def active_sale(at: Time.current)
-    @active_sale ||= {}
-    @active_sale[at] ||= shop_sales.where(starts_at: ..at, ends_at: at..).order(:created_at).last
+    return @active_sale if defined?(@active_sale) && @active_sale_at == at
+
+    @active_sale_at = at
+    @active_sale = shop_sales.select { |sale| sale.starts_at <= at && sale.ends_at >= at }
+                             .max_by(&:created_at)
   end
 
   # --- Stock -------------------------------------------------------------

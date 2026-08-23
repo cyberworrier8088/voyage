@@ -2511,6 +2511,24 @@
     min-height: 0;
   }
 
+  /* Shelves stack inside the one scrolling page. The gap above a shelf name is
+     the gap between shelves, so a run of them reads as a book rather than as
+     one long grid; the first needs none, because the page's padding is
+     already there. With a single shelf open the name is just its heading. */
+  .shop-shelf:not([hidden]) + .shop-shelf:not([hidden]) {
+    margin-top: 1.75rem;
+  }
+
+  .shop-shelf__name {
+    margin-bottom: 0.625rem;
+  }
+
+  /* Hidden panels are hidden, and `display: grid` on a section would otherwise
+     out-argue the attribute. */
+  .shop-shelf[hidden] {
+    display: none;
+  }
+
   .shop-card {
     border: 2px solid color-mix(in oklab, var(--color-night-400) 35%, transparent);
     border-radius: var(--notch-md, 0.5rem);

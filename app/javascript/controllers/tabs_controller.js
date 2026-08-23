@@ -11,15 +11,23 @@ import { Controller } from "@hotwired/stimulus"
 // and the tabs look dead.
 export default class extends Controller {
   static targets = ["tab", "panel"]
-  static values = { key: { type: String, default: "ship" } }
+  static values = {
+    key: { type: String, default: "ship" },
+    // The name of a tab that opens every panel at once, for a row that has an
+    // "all" alongside its shelves. Empty means there is no such tab, which is
+    // the review sidebar: a ship is one ship or another.
+    all: String
+  }
 
   select(event) {
     this.#show(this.#name(event.currentTarget))
   }
 
   #show(name) {
+    const everything = this.hasAllValue && this.allValue !== "" && name === this.allValue
+
     this.panelTargets.forEach((panel) => {
-      panel.hidden = this.#name(panel) !== name
+      panel.hidden = !everything && this.#name(panel) !== name
     })
 
     this.tabTargets.forEach((tab) => {

@@ -38,7 +38,8 @@
         controller is shared with the review sidebar, which pairs on `data-ship`
         and is what it defaults to; get this wrong and every panel hides at
         once, which looks exactly like the tabs doing nothing. %>
-    <div class="shop-book" data-controller="tabs" data-tabs-key-value="kind">
+    <div class="shop-book" data-controller="tabs" data-tabs-key-value="kind"
+         data-tabs-all-value="all">
       <div class="shop-book__tabs" role="tablist" aria-label="What you are after">
         <button type="button" role="tab" data-tabs-target="tab" data-kind="all"
                 aria-selected="true" data-action="tabs#select" class="shop-book__tab is-current">
@@ -60,32 +61,43 @@
             positioned layer, and inside a scroll container that layer scrolls
             away with the text and takes the background with it. %>
         <div class="card-scroll">
-          <% pages = { "all" => @items }.merge(shelves) %>
-          <% pages.each do |key, items| %>
-            <div data-tabs-target="panel" data-kind="<%= key %>" <%= "hidden" unless key == "all" %>
-                 role="tabpanel"
-                 aria-label="<%= key == "all" ? "All items" : ShopItem::KIND_LABELS.fetch(key, key.humanize) %>">
-              <% if items.any? %>
-                <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                  <% items.each do |item| %>
-                    <li><%= render "shop/item_card", item: item, region: @region %></li>
-                  <% end %>
-                </ul>
-              <% else %>
-                <p class="p-4 text-sm text-parchment-500">Nothing on this shelf.</p>
-              <% end %>
-            </div>
+          <%# One panel per shelf and every item in exactly one of them. "All"
+              opens all the panels rather than being a tenth panel holding a
+              second copy of everything, which is fifty more cards of DOM and
+              fifty more items to price. The shelf name stays on the panel: on
+              one shelf it is a heading, and with all of them open it is what
+              makes the book a book. %>
+          <% shelves.each do |key, items| %>
+            <section data-tabs-target="panel" data-kind="<%= key %>" role="tabpanel"
+                     aria-labelledby="shelf-<%= key %>" class="shop-shelf">
+              <h2 id="shelf-<%= key %>" class="shop-shelf__name caps-label text-parchment-500">
+                <%= ShopItem::KIND_LABELS.fetch(key, key.humanize) %>
+              </h2>
+              <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                <% items.each do |item| %>
+                  <li><%= render "shop/item_card", item: item, region: @region %></li>
+                <% end %>
+              </ul>
+            </section>
+          <% end %>
+          <% if shelves.empty? %>
+            <p class="p-4 text-sm text-parchment-500">The shop has nothing on it yet.</p>
           <% end %>
         </div>
       </div>
 
-      <% if current_user.shop_orders.any? %>
+      <%# Counted once, and the rows only fetched when there are any. The list
+          reads `item_name` and `total_coins`, which are columns on the order
+          itself — the item it came from is not loaded, because a prize renamed
+          later should not rename what somebody already bought. %>
+      <% order_count = current_user.shop_orders.count %>
+      <% if order_count.positive? %>
         <details class="shop-orders">
           <summary class="caps-label text-parchment-500">
-            Your orders (<%= current_user.shop_orders.count %>)
+            Your orders (<%= order_count %>)
           </summary>
           <ul class="space-y-1 text-sm">
-            <% current_user.shop_orders.newest_first.includes(:shop_item).limit(10).each do |order| %>
+            <% current_user.shop_orders.newest_first.limit(10).each do |order| %>
               <li class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-night-400/20 pb-1">
                 <span class="text-parchment-100">
                   <%= order.item_name %> × <%= order.quantity %>
