@@ -466,7 +466,11 @@ class Project < ApplicationRecord
 
   # Cached values only. Refreshing is Hackatime::Refresher's job, so rendering
   # never blocks on the network.
-  def counted_seconds = hackatime_links.sum(:counted_seconds)
+  #
+  # `sum(&:...)` rather than `sum(:...)`: the symbol form issues its own SQL
+  # SUM, which throws away `includes(:hackatime_links)` and costs the review
+  # queue one query per row. The column is `null: false, default: 0`.
+  def counted_seconds = hackatime_links.sum(&:counted_seconds)
 
   def counted_hours = hours(counted_seconds)
 

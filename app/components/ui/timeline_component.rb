@@ -72,6 +72,15 @@ module Ui
       end
     end
 
+    # The same trick for the round an approval approved for: the id is inside
+    # the entry's JSON, so each approved row would otherwise fetch its own.
+    def hour_reviews
+      @hour_reviews ||= begin
+        ids = events.filter_map { |event| event.details&.dig("hour_review_id") if event.approved? }
+        HourReview.where(id: ids).index_by(&:id)
+      end
+    end
+
     def folded? = @recent.present? && events.size > @recent
 
     def older_events = folded? ? events[0...-@recent] : []

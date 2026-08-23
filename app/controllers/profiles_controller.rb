@@ -59,6 +59,7 @@ class ProfilesController < ApplicationController
     # Approved work only: a public list of pending submissions is a public list
     # of things that might be rejected.
     @projects = user.projects.approved.newest_first
+                    .includes(:hackatime_links, screenshot_attachment: :blob)
     # In the URL rather than a header, so a chat client that cached the old
     # card by URL fetches the new one.
     @card_digest = ShareCard.digest_for(user)

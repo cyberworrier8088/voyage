@@ -39,14 +39,15 @@ module Ui
     # `reviewable:` puts the answer to a devlog on the devlog's own row, for the
     # review panel and nowhere else.
     #
-    # `devlogs:` is the timeline's own id-keyed load of them, so a row does not
-    # fetch its own. Nil means fetch it, which is what a row rendered outside a
-    # timeline does.
-    def initialize(event:, connected: true, reviewable: false, devlogs: nil)
+    # `devlogs:` and `hour_reviews:` are the timeline's own id-keyed loads of
+    # them, so a row does not fetch its own. Nil means fetch it, which is what a
+    # row rendered outside a timeline does.
+    def initialize(event:, connected: true, reviewable: false, devlogs: nil, hour_reviews: nil)
       @event = event
       @connected = connected
       @reviewable = reviewable
       @devlogs = devlogs
+      @hour_reviews = hour_reviews
     end
 
     private
@@ -91,8 +92,10 @@ module Ui
     # number on each of them.
     def hour_review
       return nil unless event.approved?
+      return @hour_review if defined?(@hour_review)
 
-      @hour_review ||= HourReview.find_by(id: event.details&.dig("hour_review_id"))
+      id = event.details&.dig("hour_review_id")
+      @hour_review = @hour_reviews ? @hour_reviews[id] : HourReview.find_by(id: id)
     end
 
     # An answer belongs on the row when the row is a devlog nobody has answered,
