@@ -18,14 +18,14 @@
               class="review-tabs__tab review-tabs__tab--<%= ship_tone(ship) %>
                      <%= "is-current" if ship == current %>"
               aria-selected="<%= ship == current %>"
-              data-tabs-target="tab" data-action="tabs#select">
+              data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">
         Ship <%= ship.number %>
       </button>
     <% end %>
     <button type="button" role="tab" data-ship="overall"
             id="ship-tab-overall" aria-controls="ship-panel-overall"
             class="review-tabs__tab" aria-selected="false"
-            data-tabs-target="tab" data-action="tabs#select">
+            data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">
       Overall
     </button>
   </div>

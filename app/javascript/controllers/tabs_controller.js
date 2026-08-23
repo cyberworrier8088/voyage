@@ -19,8 +19,36 @@ export default class extends Controller {
     all: String
   }
 
+  // The tabs arrive with one already marked, so the roving tabindex is set
+  // from the markup rather than assumed to start on the first.
+  connect() {
+    this.#roving()
+  }
+
   select(event) {
     this.#show(this.#name(event.currentTarget))
+  }
+
+  // Arrow keys walk the row and open what they land on, Home and End jump to
+  // the ends. Without this a row of tabs is a row of buttons: reachable, but
+  // every one of them a separate stop on the way to the panel.
+  move(event) {
+    const last = this.tabTargets.length - 1
+    const here = this.tabTargets.indexOf(event.currentTarget)
+    if (here === -1) return
+
+    const wanted = {
+      ArrowRight: here === last ? 0 : here + 1,
+      ArrowLeft: here === 0 ? last : here - 1,
+      Home: 0,
+      End: last
+    }[event.key]
+    if (wanted === undefined) return
+
+    event.preventDefault()
+    const tab = this.tabTargets[wanted]
+    this.#show(this.#name(tab))
+    tab.focus()
   }
 
   #show(name) {
@@ -34,6 +62,17 @@ export default class extends Controller {
       const current = this.#name(tab) === name
       tab.setAttribute("aria-selected", current)
       tab.classList.toggle("is-current", current)
+    })
+
+    this.#roving()
+  }
+
+  // Only the open tab is a tab stop. Tab reaches the row, the arrows move
+  // inside it, and Tab again leaves for the panel rather than walking through
+  // every shelf on the way.
+  #roving() {
+    this.tabTargets.forEach((tab) => {
+      tab.tabIndex = tab.getAttribute("aria-selected") === "true" ? 0 : -1
     })
   }
 

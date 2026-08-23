@@ -41,8 +41,12 @@
     <div class="shop-book" data-controller="tabs" data-tabs-key-value="kind"
          data-tabs-all-value="all">
       <div class="shop-book__tabs" role="tablist" aria-label="What you are after">
+        <%# All opens every shelf, so it names every panel. Only the open tab is
+            a tab stop; the arrows move along the row from there. %>
         <button type="button" role="tab" data-tabs-target="tab" data-kind="all"
-                aria-selected="true" data-action="tabs#select" class="shop-book__tab is-current">
+                id="shelf-tab-all" aria-controls="<%= shelves.keys.map { |k| "shelf-panel-#{k}" }.join(" ") %>"
+                aria-selected="true" tabindex="0"
+                data-action="tabs#select keydown->tabs#move" class="shop-book__tab is-current">
           All
         </button>
         <%# Only the shelves that have something on them: an empty tab is a
@@ -50,7 +54,9 @@
         <% @kinds.each do |kind| %>
           <% next if shelves[kind].blank? %>
           <button type="button" role="tab" data-tabs-target="tab" data-kind="<%= kind %>"
-                  aria-selected="false" data-action="tabs#select" class="shop-book__tab">
+                  id="shelf-tab-<%= kind %>" aria-controls="shelf-panel-<%= kind %>"
+                  aria-selected="false" tabindex="-1"
+                  data-action="tabs#select keydown->tabs#move" class="shop-book__tab">
             <%= ShopItem::KIND_LABELS.fetch(kind, kind.humanize) %>
           </button>
         <% end %>
@@ -69,7 +75,8 @@
               makes the book a book. %>
           <% shelves.each do |key, items| %>
             <section data-tabs-target="panel" data-kind="<%= key %>" role="tabpanel"
-                     aria-labelledby="shelf-<%= key %>" class="shop-shelf">
+                     id="shelf-panel-<%= key %>" aria-labelledby="shelf-<%= key %>"
+                     class="shop-shelf">
               <h2 id="shelf-<%= key %>" class="shop-shelf__name caps-label text-parchment-500">
                 <%= ShopItem::KIND_LABELS.fetch(key, key.humanize) %>
               </h2>
