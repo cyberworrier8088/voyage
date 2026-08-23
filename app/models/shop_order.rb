@@ -9,6 +9,12 @@
 class ShopOrder < ApplicationRecord
   enum :status, { placed: 0, fulfilled: 1, refunded: 2 }, validate: true, default: :placed
 
+  # Borrowed from the catalogue rather than restated, so the two cannot drift.
+  # Without an enum here `region` was a bare integer column, and `place` handing
+  # it the string "canada" cast it to 0: every order recorded itself as USA, and
+  # the orders page raised looking the number up in a table keyed by name.
+  enum :region, ShopItemRegion.regions, validate: true
+
   belongs_to :user
   belongs_to :shop_item
   belongs_to :fulfilled_by, class_name: "User", optional: true

@@ -144,7 +144,8 @@ Rails.application.routes.draw do
         end
         resources :versions, only: :index
       end
-      resources :orders, only: :index do
+      # `update` is the internal note on an order, which the queue saves inline.
+      resources :orders, only: %i[index update] do
         member do
           post :fulfil
           post :refund
