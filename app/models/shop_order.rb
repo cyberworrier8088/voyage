@@ -34,7 +34,8 @@ class ShopOrder < ApplicationRecord
   #
   # Returns the order — persisted when it worked, otherwise an unsaved record
   # carrying the reason in `errors`, so the page can say why in a sentence.
-  def self.place(user:, item:, region:, quantity:, option_value_ids: [], user_note: nil)
+  def self.place(user:, item:, region:, quantity:, option_value_ids: [], user_note: nil,
+                 expected_unit_coins: nil, expected_unit_gems: nil)
     region_row = item.region_row(region)
     order = new(user: user, shop_item: item, item_name: item.name, region: region,
                 quantity: quantity.to_i, status: :placed, user_note: user_note.presence)
@@ -67,6 +68,17 @@ class ShopOrder < ApplicationRecord
     # and zero here is the ordinary case rather than a special one.
     order.unit_gems = item.gem_cost
     order.total_gems = item.gem_cost * order.quantity
+
+    # The page says what it will charge, and this is where that promise is
+    # kept: a sale that ended (or an admin repricing) between the page load
+    # and the till refuses rather than silently charging the new price. The
+    # expected prices ride in from the form; a caller that does not send
+    # them (nil) has made no promise to keep.
+    if (expected_unit_coins.present? && expected_unit_coins.to_i != unit_coins) ||
+       (expected_unit_gems.present? && expected_unit_gems.to_i != order.unit_gems)
+      order.errors.add(:base, "The price changed while you were deciding: it is now "                               "#{order.each_line} each. Nothing was charged; "                               "check the new price and try again.")
+      return order
+    end
 
     transaction do
       user.lock!
@@ -129,6 +141,14 @@ class ShopOrder < ApplicationRecord
     return line if total_gems.zero?
 
     "#{line} and #{total_gems} #{'gem'.pluralize(total_gems)}"
+  end
+
+  # The same sentence per unit, for the price-change refusal at the till.
+  def each_line
+    line = "#{unit_coins} #{'coin'.pluralize(unit_coins)}"
+    return line if unit_gems.zero?
+
+    "#{line} and #{unit_gems} #{'gem'.pluralize(unit_gems)}"
   end
 
   # --- Admin actions -----------------------------------------------------

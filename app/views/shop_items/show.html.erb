@@ -133,6 +133,11 @@
                   data: { action: "submit->checkout#guard" } do %>
               <%= hidden_field_tag :item_id, @item.id %>
               <%= hidden_field_tag :region, @region %>
+              <%# The prices as this page showed them. The till compares and
+                  refuses if they moved (a sale ending mid-visit), rather
+                  than silently charging a number the buyer never saw. %>
+              <%= hidden_field_tag :expected_unit_coins, @unit_coins.to_i %>
+              <%= hidden_field_tag :expected_unit_gems, @item.gem_cost.to_i %>
 
               <% @item.shop_item_options.each do |option| %>
                 <div>
