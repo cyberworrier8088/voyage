@@ -11,6 +11,9 @@ class ShopSale < ApplicationRecord
   validates :starts_at, :ends_at, presence: true
   validate :ends_after_it_starts
 
+  # The relation form of `live?`, for the admin's "end this sale" lookup.
+  scope :live, -> (at: Time.current) { where(starts_at: ..at, ends_at: at..) }
+
   def live?(at: Time.current) = starts_at <= at && at <= ends_at
 
   private
