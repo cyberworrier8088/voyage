@@ -10,7 +10,10 @@ class OnboardingController < ApplicationController
   skip_before_action :require_authentication!
 
   before_action :set_step
-  before_action :require_current_step!, only: %i[show finish]
+  # `update` is guarded too: a stale tab re-posting an earlier step's form
+  # must not call `advance!` again and walk the account past steps it never
+  # saw. The repost lands on the step the applicant is actually on.
+  before_action :require_current_step!, only: %i[show update finish]
   before_action :require_account!, only: :finish
 
   helper_method :applicant
