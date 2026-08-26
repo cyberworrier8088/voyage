@@ -21,8 +21,12 @@ module Admin
       users = users.where.not(hackatime_access_token: nil) if params[:filter] == "connected"
 
       if params[:q].present?
+        # The list prints display_name, which prefers the character name, so
+        # the search has to cover it (and the username) or a row the admin
+        # can read is a row they cannot find.
         users = users.where(
           "users.email ILIKE :t OR users.name ILIKE :t OR " \
+          "users.character_name ILIKE :t OR users.username ILIKE :t OR " \
           "users.slack_id ILIKE :t OR users.hca_id ILIKE :t",
           t: search_term(params[:q])
         )
