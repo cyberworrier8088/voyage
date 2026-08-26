@@ -131,7 +131,7 @@ class Project < ApplicationRecord
   # was handed in. They address the heartbeats a reviewer is looking at, which
   # is what the Telescreen link is filtered by.
   # `coins` is what the ledger paid out between this ship and the next, or nil
-  # when nothing was paid at all — a submission still waiting has not been
+  # when nothing was paid at all. A submission still waiting has not been
   # given nothing, it has not been answered.
   Ship = Data.define(:number, :shipped_at, :verdict, :decided_at, :reviewer, :message, :review,
                      :window_start, :window_end, :coins) do
@@ -168,8 +168,8 @@ class Project < ApplicationRecord
     # every entry on a backdated submission sits in the same instant.
     #
     # The first ship is paid `shipped` and each one after it a `reshipped`, in
-    # order. The approval pays once for the whole submission — `grant!` is
-    # idempotent on `approved` — so it and the devlogs it settled go to the
+    # order. The approval pays once for the whole submission (`grant!` is
+    # idempotent on `approved`), so it and the devlogs it settled go to the
     # first ship that was approved, wherever in the history that is.
     entries = ledger_entries.to_a
     reships = entries.select { |entry| entry.kind == "reshipped" }

@@ -34,7 +34,7 @@ class ActivityDay < ApplicationRecord
   # The lock makes read-compute-write one step: a Hackatime refresh and a grant
   # landing together would otherwise each read the old row and the later save
   # would throw away whichever of them had more. The rescue covers the one gap
-  # a row lock cannot — two writers creating the same missing day at once — by
+  # a row lock cannot (two writers creating the same missing day at once) by
   # re-reading under lock and merging like any other day.
   def self.record!(user:, on:, seconds: 0, source: :tracked)
     transaction do

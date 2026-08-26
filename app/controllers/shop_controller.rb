@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The shop. One page: the book of items on top, the shopkeeper underneath, and
-# nothing hidden behind anything — the dialogue never covers the goods.
+# nothing hidden behind anything. The dialogue never covers the goods.
 #
 # The region is the lens over the whole page: prices, availability and the
 # detail page all read it. It rides in the URL (so a link to an item carries

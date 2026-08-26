@@ -177,8 +177,8 @@ class ShopItem < ApplicationRecord
   # Read off the loaded association rather than through a `where`, because
   # `with_region_data` has already preloaded the sales and a `where` on an
   # association throws that preload away and goes back to the database once
-  # per item. The shop asks each item for this three times — once inside
-  # `price_in` and twice in the card — so on a page of fifty that was a few
+  # per item. The shop asks each item for this three times (once inside
+  # `price_in` and twice in the card), so on a page of fifty that was a few
   # hundred queries to render one page.
   #
   # Memoised against the clock it was asked about, not keyed on it: the key

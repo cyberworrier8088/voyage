@@ -236,7 +236,7 @@ module ApplicationHelper
   # The column is 21rem wide with p-4 either side, which at text-xs fits around
   # fifty characters a line. Estimated, not measured: the alternative is asking
   # the browser, and being one line out on a proportional font costs less than
-  # the JavaScript would. Newlines count for themselves — the blurb renders
+  # the JavaScript would. Newlines count for themselves: the blurb renders
   # with whitespace-pre-line.
   BLURB_CHARS_PER_LINE = 50
   BLURB_LINES = 4

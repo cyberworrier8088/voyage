@@ -142,8 +142,8 @@
         <%= fraud_review_badge(project) %>
       </p>
 
-      <%# Four lines of it, and the whole thing for a reviewer who asks — but
-          only when there are more than four lines to ask for. %>
+      <%# Four lines of it, and the whole thing for a reviewer who asks,
+          but only when there are more than four lines to ask for. %>
       <% if blurb_clamps?(project.description) %>
         <details class="review-blurb">
           <summary class="review-blurb__summary">

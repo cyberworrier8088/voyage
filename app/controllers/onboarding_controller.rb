@@ -80,7 +80,7 @@ class OnboardingController < ApplicationController
 
   # Taken *out of* the allowlist rather than checked against it. Both are
   # equally safe, but `render @step` two methods up renders a template named by
-  # this value, and a reader — Brakeman included — can see that a member of a
+  # this value, and a reader (Brakeman included) can see that a member of a
   # frozen constant is not a path the request can steer.
   def set_step
     @step = Onboarding::STEPS.find { |step| step == params[:step].to_s }

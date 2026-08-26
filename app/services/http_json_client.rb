@@ -3,8 +3,8 @@
 # The one Faraday shape every outbound API speaks: JSON in, JSON out, a bearer
 # token, and timeouts that mean it. Each client (Slack, Airtable, Hackatime,
 # Joe) keeps its own error taxonomy and its own decision about
-# `raise_on_status` — Slack answers 200 for failures, Hackatime wants the
-# status raised so Unauthorized can be told apart — but the wiring is shared,
+# `raise_on_status` (Slack answers 200 for failures, Hackatime wants the
+# status raised so Unauthorized can be told apart), but the wiring is shared,
 # so a fix to one concern (a retry budget, instrumentation) lands everywhere.
 module HttpJsonClient
   TIMEOUT = 10

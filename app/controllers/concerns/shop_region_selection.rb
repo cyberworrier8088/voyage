@@ -4,7 +4,7 @@
 # sources, in order of authority: the URL (so a link carries its pricing), the
 # session (so coming back keeps it), then the country Hack Club Auth guessed.
 #
-# Shared by the category and the item page — they were two copies that had
+# Shared by the category and the item page: they were two copies that had
 # already drifted apart, an item deep-link missing the address hint entirely.
 module ShopRegionSelection
   extend ActiveSupport::Concern

@@ -24,7 +24,7 @@ module Streaks
     def call
       # Locked: two recounts running at once (the nightly sweep and a
       # participant's refresh, say) would each read the same days, walk them,
-      # and the last write would win — a `longest_streak_days` peak computed
+      # and the last write would win: a `longest_streak_days` peak computed
       # against a shorter history can be lost for good, because it never
       # recomputes upward. One writer at a time makes last-writer-wins safe.
       # Freeze spends are derived from the days themselves, so they self-heal.

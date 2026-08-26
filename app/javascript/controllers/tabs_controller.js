@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // per tab would be a request for what the page already has.
 //
 // A tab and the panel it opens are paired by a data attribute on both, and
-// `key` is which one — `data-ship` on the review sidebar, `data-kind` in the
+// `key` is which one: `data-ship` on the review sidebar, `data-kind` in the
 // shop. It has a default so the sidebar, which was here first, says nothing.
 // Getting this wrong is silent: no panel matches, so every one of them hides
 // and the tabs look dead.

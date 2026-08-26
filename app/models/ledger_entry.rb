@@ -91,7 +91,7 @@ class LedgerEntry < ApplicationRecord
   # The only way an entry is created. Returns nil when this exact thing has
   # already been paid for, which is what makes every call site safe to run
   # twice: the check queries the same columns the unique index covers, and
-  # when two writers pass the check at once the unique index settles it —
+  # when two writers pass the check at once the unique index settles it:
   # the loser's insert raises and is folded back into "already paid".
   def self.grant!(user:, kind:, source: nil, actor: nil, reason: nil, coins: nil, gems: nil,
                   once: nil)

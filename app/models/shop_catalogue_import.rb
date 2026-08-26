@@ -22,7 +22,7 @@ module ShopCatalogueImport
     "South America" => :south_america
   }.freeze
 
-  # "11 hrs ($64.20) [1][2]" — dollars not stored, hours converted via ShopItem.coins_for_hours
+  # "11 hrs ($64.20) [1][2]": dollars not stored, hours converted via ShopItem.coins_for_hours
   PRICED = /\A(\d+)\s*hrs?\b/i
 
   # Maps catalogue ID to shop kind (ID stable across renames)

@@ -65,7 +65,7 @@ module Fraud
 
     # Exactly one identifier, and for this event it has to be a Hackatime one:
     # Joe answers 400 "Submitter must have a Hackatime account" to anything
-    # else, which used to be a silent dead end — the submission shipped, the
+    # else, which used to be a silent dead end: the submission shipped, the
     # check never ran, and the reward sat held until an admin noticed. A user
     # with no Hackatime id is now refused here, where the reason is on the
     # record, rather than over there, where it is a 400 nobody reads.
