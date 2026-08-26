@@ -103,9 +103,16 @@ class ProjectsController < ApplicationController
     end
   end
 
+  # A withdrawal is the owner's take-down, not an erasure: the same soft
+  # delete the admin path uses, so the ledger entries that point at this
+  # submission keep a record to point at. `destroy!` here once deleted the
+  # row outright and left them dangling.
   def destroy
-    @project.destroy!
-    redirect_to projects_path, notice: "Submission withdrawn.", status: :see_other
+    if @project.delete_by!(actor: current_user, reason: "Withdrawn by the owner.")
+      redirect_to projects_path, notice: "Submission withdrawn.", status: :see_other
+    else
+      redirect_to @project, alert: "Approved submissions can't be withdrawn.", status: :see_other
+    end
   end
 
   def ship
