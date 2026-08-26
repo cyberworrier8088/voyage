@@ -88,6 +88,12 @@
 
       <% if current_user %>
         <div class="mt-4 space-y-2 border-t border-night-400/40 pt-4">
+          <%# The one standing door to the settings page: the links on the
+              public page only appear while the bio is empty or the page is
+              hidden, which left most accounts no way to click there. %>
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
+                href: helpers.profile_settings_path,
+                label: "Your page settings", full_width: true) %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
                 href: helpers.overview_path(tour: 1),
                 label: "Retrigger tutorial", full_width: true) %>
