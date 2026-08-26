@@ -25,6 +25,8 @@ module Admin
           t: search_term(params[:q])
         )
       end
+
+      @projects = paginate(@projects, per: 50)
     end
 
     def show
