@@ -110,6 +110,14 @@
               <p class="mt-3 border-t border-night-400/40 pt-3 text-sm text-parchment-300">
                 <span class="text-verdant-300"><%= @project.approved_hours %>h</span>
                 approved by a reviewer.
+                <%# An approval whose coins have not landed yet, because the
+                    integrity check is still out (or did not pass and an admin
+                    is looking). Without this line the owner sees "approved",
+                    an unchanged balance, and no third fact to reconcile them. %>
+                <% if @project.approved? && !@project.reward_released? %>
+                  <span class="text-parchment-500">The coins are still being
+                  counted out — they'll arrive once the final checks clear.</span>
+                <% end %>
               </p>
             <% end %>
           </div>
