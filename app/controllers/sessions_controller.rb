@@ -11,7 +11,7 @@ class SessionsController < ApplicationController
   # A page with words on it rather than a bare 429: whoever is reading this is a
   # person who was trying to get in.
   throttle to: 60, within: 1.minute, only: %i[create],
-           with: -> { redirect_to root_path, alert: "Too many sign-in attempts just now. Try again in a minute." }
+           with: -> { redirect_to root_path, alert: "Too many sign-in attempts. Try again in a minute." }
 
   # Signing out has to work from inside the onboarding flow. Someone who does
   # not want to build a character right now needs a way out that is not
@@ -44,7 +44,7 @@ class SessionsController < ApplicationController
                 notice: "Welcome, #{user.display_name}.")
   rescue ArgumentError, ActiveRecord::RecordInvalid => e
     Rails.logger.error("Hack Club Auth callback failed: #{e.class}: #{e.message}")
-    redirect_to root_path, alert: "We could not complete your sign-in. Please try again."
+    redirect_to root_path, alert: "Sign-in failed. Try again."
   end
 
   def destroy

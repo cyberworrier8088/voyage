@@ -22,13 +22,13 @@ module Admin
 
     def destroy
       ErrorReport.find(params[:id]).dismiss!
-      redirect_to admin_error_reports_path, notice: "Put away. It will come back if it happens again."
+      redirect_to admin_error_reports_path, notice: "Dismissed. It comes back if it happens again."
     end
 
     def destroy_all
       count = ErrorReport.open.update_all(dismissed_at: Time.current)
       redirect_to admin_error_reports_path,
-                  notice: "Put away #{count} #{'report'.pluralize(count)}."
+                  notice: "Dismissed #{count} #{'report'.pluralize(count)}."
     end
   end
 end

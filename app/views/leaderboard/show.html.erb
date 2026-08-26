@@ -10,6 +10,11 @@
                 tone: value.positive? ? :brass : :neutral) %>
         <% end %>
       </div>
+
+      <%# The two streak figures above are totals. This is the week they came
+          out of, which is the part you can still do something about today. %>
+      <%= render Ui::StreakStripComponent.new(user: current_user, label: false,
+            class: "mt-4") %>
     <% end %>
 
     <%= render Ui::PanelComponent.new(tone: :sunken, padded: false) do %>

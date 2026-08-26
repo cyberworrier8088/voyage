@@ -93,11 +93,11 @@ module ActiveSupport
 
     # Somebody far enough along that every sidebar link is unlocked.
     #
-    # Two of the three are locked until an act unlocks them (see
+    # Only the leaderboard is locked until an act unlocks it (see
     # `ApplicationHelper::LOCKS`), so a test about where the sidebar *goes* has
     # to say which side of that lock it is on. Anything asserting on a link to
-    # /inventory or /leaderboard wants this; anything asserting on the lock
-    # itself wants a plain `create_user`.
+    # /leaderboard wants this; anything asserting on the lock itself wants a
+    # plain `create_user`.
     def create_veteran(**attrs)
       user = create_user(**attrs)
       LedgerEntry.grant!(user: user, kind: :shipped)

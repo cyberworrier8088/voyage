@@ -55,7 +55,7 @@ module Admin
     def destroy
       if @project.delete_by!(actor: current_user, reason: params[:reason])
         redirect_to admin_projects_path, status: :see_other,
-                    notice: "Submission taken down. It is still here, marked deleted."
+                    notice: "Taken down. Still here, marked deleted."
       else
         # The only way to land here is an approved submission, which cannot be
         # taken down by anyone. Say which rule refused rather than "failed".

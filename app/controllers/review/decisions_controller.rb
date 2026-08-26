@@ -33,7 +33,7 @@ module Review
     def decision_params
       params.expect(review_decision: [ :verdict, :message, :justification,
                                        :approved_hours, :ai_reduced,
-                                       :hours_justification ]).to_h.symbolize_keys
+                                       :hours_justification, :high_quality ]).to_h.symbolize_keys
     end
 
     def notice_for(decision)

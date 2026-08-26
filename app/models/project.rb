@@ -19,6 +19,8 @@ class Project < ApplicationRecord
 
   # `rejected` is not terminal: it is the project back in the owner's hands with
   # the reason attached, which is why one `ship!` serves every ship.
+  attribute :high_quality, :boolean, default: false
+
   enum :status, { draft: 0, submitted: 1, rejected: 2, approved: 3 }, validate: true
 
   # The other half of a verdict. Joe reads the Hackatime time tracked against a
@@ -218,8 +220,11 @@ class Project < ApplicationRecord
   def decidable? = submitted? && !deleted?
 
   # `message` is what the participant reads; `justification` is internal.
-  def approve!(reviewer:, message:, justification:, hours: nil)
-    decide!(:approved, reviewer: reviewer, body: message, justification: justification, hours: hours)
+  # `high_quality` is the reviewer saying the work was good rather than merely
+  # finished, and it is what a gem is paid for.
+  def approve!(reviewer:, message:, justification:, hours: nil, high_quality: false)
+    decide!(:approved, reviewer: reviewer, body: message, justification: justification,
+            hours: hours, high_quality: high_quality)
   end
 
   # The reason is not optional: work never goes back unexplained.
@@ -349,7 +354,7 @@ class Project < ApplicationRecord
     extra = Notices.standing_change(user) { entry = grant_release! }
     return false if entry.nil?
 
-    Notices.released(self, coins: entry.coins, extra: extra)
+    Notices.released(self, coins: entry.coins, gems: gems_released, extra: extra)
     true
   end
 
@@ -499,10 +504,10 @@ class Project < ApplicationRecord
 
   private
 
-  def decide!(verdict, reviewer:, body:, justification: nil, hours: nil)
+  def decide!(verdict, reviewer:, body:, justification: nil, hours: nil, high_quality: false)
     # One decision, one DM: whatever the verdict moved rides along with it.
     extra = Notices.standing_change(user) do
-      record_decision(verdict, reviewer, body, justification, hours)
+      record_decision(verdict, reviewer, body, justification, hours, high_quality)
     end
     # The entry the DM points at, so somebody arriving from Slack lands on the
     # reviewer's words in the history rather than at the top of the page.
@@ -510,7 +515,7 @@ class Project < ApplicationRecord
     Notices.verdict(self, verdict: verdict, reason: body, extra: extra, anchor: entry&.anchor)
   end
 
-  def record_decision(verdict, reviewer, body, justification, hours = nil)
+  def record_decision(verdict, reviewer, body, justification, hours = nil, high_quality = false)
     transaction do
       # Checked against a locked row, not in the controller: the check and the
       # write have to be one step or two reviewers both pass it.
@@ -520,7 +525,7 @@ class Project < ApplicationRecord
       # Reviewing happens after a round closes, so verdicts skip the lock.
       # `ship!` does not set this, so nobody can ship past the deadline.
       self.bypass_submission_lock = true
-      update!(status: verdict)
+      update!(status: verdict, high_quality: verdict == :approved && !!high_quality)
 
       # The hours are part of the approval and not a separate act, so they are
       # written under the same lock. Nothing is recorded for a rejection: no
@@ -578,6 +583,13 @@ class Project < ApplicationRecord
     lines.join(" ")
   end
 
+  # The gems this submission has paid, which is one or none: the reviewer's
+  # tick. Read back off the ledger rather than assumed from `high_quality?`,
+  # so a re-release that paid nothing new says nothing new either.
+  def gems_released
+    LedgerEntry.where(user: user, kind: :high_quality, source: self).sum(:gems)
+  end
+
   # The write half of a release. Nil when somebody else got there first.
   def grant_release!
     entry = transaction do
@@ -593,7 +605,12 @@ class Project < ApplicationRecord
       # submission getting through is the moment. Idempotent on the devlog, so
       # one that was already paid by a late approval is not paid twice.
       devlogs.approved.each(&:pay!)
-      LedgerEntry.grant!(user: user, kind: :approved, source: self)
+      paid = LedgerEntry.grant!(user: user, kind: :approved, source: self)
+      # The gem rides on the same release as the coins, so a submission that
+      # never passes the integrity check never pays one either. Idempotent on
+      # the submission the same way the approval is.
+      LedgerEntry.grant!(user: user, kind: :high_quality, source: self) if high_quality?
+      paid
     end
 
     export_hours! if entry

@@ -17,6 +17,8 @@
 
     <%= render NextStepComponent.new(user: current_user, locked: @locked,
           class: "mt-5") %>
+
+    <%= render Ui::StreakStripComponent.new(user: current_user, class: "mt-5") %>
   </div>
 
   <div class="overview__boards">

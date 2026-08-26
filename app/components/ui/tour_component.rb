@@ -13,13 +13,12 @@ module Ui
     # clicks and scrolls through to the target underneath.
     HOME_STEPS = [
       { target: nil, title: "Welcome to #{Keep::NAME}!", place: "center",
-        body: "This is a program and role-playing game (RPG) where you can earn cool " \
-              "prizes for building cool things." },
+        body: "Build real things, earn coins, and spend them on prizes. " \
+              "It plays like an RPG." },
       { target: ".quests__task--first", title: "That's one done", place: "left",
-        body: "You've completed your first quest! Finish a quest, and you earn coins " \
-              "(our currency!)." },
+        body: "You've already finished your first quest. Each one pays out coins." },
       { target: ".quests", title: "Your quests", place: "left",
-        body: "Earn coins to spend on cool IRL prizes by completing more!" },
+        body: "Finish more of these to earn more coins." },
       { target: ".sidebar", title: "Getting around", place: "right",
         body: "Your projects, inventory and the leaderboard live here. Some unlock once " \
               "you've shipped something." },

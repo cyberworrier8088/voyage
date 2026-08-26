@@ -17,7 +17,7 @@ class ProjectsController < ApplicationController
   # happened. Bounded to a few per minute: an unthrottled fan-out here is
   # sustained outbound traffic against Hackatime, on the app's own ticket.
   throttle to: 6, within: 1.minute, only: :refresh,
-           with: -> { redirect_to projects_path, alert: "Easy — try again in a moment." }
+           with: -> { redirect_to projects_path, alert: "Easy now. Try again in a moment." }
 
   def index
     @projects = current_user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: :blob)
@@ -74,9 +74,9 @@ class ProjectsController < ApplicationController
       # walkthrough waiting on it; see `Ui::TourComponent::SHOW_STEPS`.
       if first
         redirect_to @project,
-                    notice: "Saved. It is yours now. Build it, and ship it here when it is finished."
+                    notice: "Saved. Build it, then ship it here when it's finished."
       else
-        redirect_to @project, notice: "Draft saved. Ship it when it is ready for review."
+        redirect_to @project, notice: "Draft saved. Ship it when it's ready."
       end
     else
       @first = first
@@ -165,7 +165,7 @@ class ProjectsController < ApplicationController
   def require_owner_editable!
     return if @project.owner_editable?
 
-    redirect_to @project, alert: "This submission has been approved and can no longer be changed."
+    redirect_to @project, alert: "Approved submissions can't be changed."
   end
 
   def block_when_locked

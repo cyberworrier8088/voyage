@@ -45,11 +45,17 @@ class QuestBoardComponent < Ui::BaseComponent
   # while it is still to do. `--lit` and `--first` are both landmarks for the
   # walkthrough as well as a colour: one is the quest to go and do, the other
   # is the same quest with a tick on it.
+  # One act short of done, on a task that takes more than one. A single-act
+  # task is never "close": not started and one to go are the same state there,
+  # and lighting up every untouched card would light up the whole board.
+  def close?(task) = task.remaining == 1 && task.target > 1
+
   def card_attrs(task)
     classes = [ "card card-sunken quests__task" ]
     classes << "quests__task--done" if task.complete?
     classes << "quests__task--first" if task.first?
     classes << "quests__task--lit" if task.link? && !task.complete?
+    classes << "quests__task--close" if close?(task)
 
     attrs = { class: classes.join(" ") }
     attrs[:href] = helpers.public_send(task.route) if task.link?

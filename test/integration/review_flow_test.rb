@@ -511,4 +511,50 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     get review_project_path(project)
     assert_select "a[href=?]", admin_project_path(project), text: "Open in admin"
   end
+
+  # --- The gem -------------------------------------------------------------
+
+  test "ticking high quality pays a gem on top of the coins" do
+    project = create_shipped_project
+    before_coins = project.user.coins
+    sign_in_as create_reviewer
+
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "approve", message: "Lovely.", justification: "Read it all.",
+                         high_quality: "1" }
+    }
+
+    assert project.reload.approved?
+    assert_predicate project, :high_quality?
+    assert_equal 1, project.user.gems
+    # The coins are unaffected: a gem is paid as well, not instead.
+    assert_equal before_coins + LedgerEntry::COIN_VALUES["approved"], project.user.coins
+  end
+
+  test "an approval without the tick pays no gems" do
+    project = create_shipped_project
+    sign_in_as create_reviewer
+
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "approve", message: "Fine.", justification: "Read it all." }
+    }
+
+    assert project.reload.approved?
+    assert_not project.high_quality?
+    assert_equal 0, project.user.gems
+  end
+
+  # A box left ticked on the way to pressing reject is not an award.
+  test "a rejection ignores the tick" do
+    project = create_shipped_project
+    sign_in_as create_reviewer
+
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "reject", message: "Not yet.", high_quality: "1" }
+    }
+
+    assert project.reload.rejected?
+    assert_not project.high_quality?
+    assert_equal 0, project.user.gems
+  end
 end

@@ -97,7 +97,7 @@ class OnboardingController < ApplicationController
     return if signed_in?
 
     session[:return_to] = onboarding_path(@step)
-    redirect_to root_path, alert: "Take the quest with a Hack Club account, so the prizes have somewhere to go."
+    redirect_to root_path, alert: "Sign in with Hack Club to take the quest. Prizes need somewhere to go."
   end
 
   def step_params

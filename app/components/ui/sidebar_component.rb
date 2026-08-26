@@ -79,9 +79,17 @@ module Ui
       "#{helpers.pluralize(coins, 'coin')} earned. They are yours to spend."
     end
 
+    def gems_hint
+      return "No gems yet." if gems.zero?
+
+      "#{helpers.pluralize(gems, 'gem')} earned."
+    end
+
     def streak_tally = tally("streak", "☀", streak, streak_hint)
 
     def coin_tally = tally("coins", "◈", coins, coins_hint)
+
+    def gem_tally = tally("gems", "◆", gems, gems_hint)
 
     # A number, the sentence explaining it, and a way to read that sentence
     # without a mouse.
@@ -90,21 +98,31 @@ module Ui
     # it with, on an audience who are mostly on phones. The button opens the
     # same words in a native popover: no controller, no listener, and the
     # browser handles closing it on Escape or on a press outside.
+    #
+    # The number itself is a target rather than bare text, because
+    # `tally_controller` counts it up from whatever this tab last saw. The
+    # `aria-label` is the sentence and carries the real figure, so the digits
+    # ticking upward are never what assistive tech is reading.
     def tally(name, glyph, count, sentence)
       id = "account-note-#{name}"
 
       safe_join([
         tag.button(type: "button", class: "account__#{name} tap-target",
                    title: sentence, aria: { label: sentence, details: id },
-                   popovertarget: id) do
+                   popovertarget: id,
+                   data: { controller: "tally", tally_key_value: name,
+                           tally_amount_value: count }) do
           safe_join([ tag.span(glyph, class: "account__glyph", aria: { hidden: true }),
-                      number_with_delimiter(count) ], " ")
+                      tag.span(number_with_delimiter(count), class: "tally",
+                               data: { tally_target: "count" }) ], " ")
         end,
         tag.div(sentence, id: id, popover: true, class: "card account__note p-4 text-sm")
       ])
     end
 
     def coins = @coins ||= current_user.coins
+
+    def gems = @gems ||= current_user.gems
 
     def latest_project = @latest_project ||= current_user.projects.newest_first.first
 

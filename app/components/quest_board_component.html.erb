@@ -21,6 +21,8 @@
               <span class="quests__foot">
                 <% if task.complete? %>
                   <span class="text-verdant-300">Done.</span>
+                <% elsif close?(task) %>
+                  <span class="text-brass-400">One to go.</span>
                 <% else %>
                   <span><%= task.counted %> of <%= task.target %>.</span>
                 <% end %>

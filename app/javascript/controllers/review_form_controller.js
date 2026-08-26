@@ -13,7 +13,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = [
     "kind", "pane", "verdict", "button", "hours", "hoursFields",
-    "hoursInput", "aiToggle", "justification", "internal"
+    "hoursInput", "aiToggle", "justification", "internal", "quality"
   ]
   // What the platform worked out on its own: the tracked hours with AI-coded
   // time counted at a third. Anything else is the reviewer adjusting it.
@@ -53,6 +53,13 @@ export default class extends Controller {
     // to send a rejection while pointing at a box nobody can see.
     this.internalTargets.forEach((element) => { element.hidden = kind !== "comment" })
     this.hoursTargets.forEach((element) => { element.hidden = kind !== "approve" })
+    // The gem tick is an approval's to make. Hidden on the way out and
+    // unticked with it, so a reviewer who ticks it, changes their mind and
+    // sends the work back does not quietly award a gem anyway.
+    this.qualityTargets.forEach((element) => {
+      element.hidden = kind !== "approve"
+      if (element.hidden) element.querySelectorAll("input").forEach((box) => { box.checked = false })
+    })
     this.hoursFieldsTargets.forEach((element) => { element.disabled = kind !== "approve" })
 
     if (!decision) return
