@@ -11,6 +11,18 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["dialog"]
 
+  // The gate ships inline so a browser without scripts can still order (a
+  // scripting media query is holding it off screen by the time we run).
+  // From here on it is a modal: hidden until Purchase, dialog semantics on,
+  // because a static section calling itself a modal would be lying to a
+  // screen reader.
+  connect() {
+    this.dialogTarget.hidden = true
+    this.dialogTarget.classList.remove("gate--inline")
+    this.dialogTarget.setAttribute("role", "dialog")
+    this.dialogTarget.setAttribute("aria-modal", "true")
+  }
+
   // Also the catch for implicit submission: Enter in the quantity field
   // submits the form, and that submit has to land in the dialog rather than
   // past it.

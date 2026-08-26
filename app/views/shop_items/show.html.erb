@@ -166,8 +166,10 @@
                   Total: <span class="font-display text-xl text-brass-400"
                                data-till-target="total"><%= total_line %></span>
                 </p>
-                <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
-                      label: "Purchase", data: { action: "checkout#open" }) %>
+                <div class="checkout-opener">
+                  <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
+                        label: "Purchase", data: { action: "checkout#open" }) %>
+                </div>
               </div>
             <% end %>
           <% end %>
@@ -190,9 +192,15 @@
       having been on screen. The checkbox is required but never read by the
       server: the browser refuses the submit without it, and a column that is
       always "1" records nothing. Outside the card (see the comment on the
-      page column), inside the form only by `form` attribute. %>
-  <div class="gate" hidden role="dialog" aria-modal="true"
-       aria-labelledby="checkout-title"
+      page column), inside the form only by `form` attribute.
+
+      Shipped inline, not hidden: without JavaScript this section is simply
+      the end of the form, terms and all, and Place order is the submit
+      (`gate--inline`; a scripting media query hides it the moment scripts
+      are on, and `checkout` swaps it into the modal on connect). The dialog
+      role arrives with the modal behavior, because a static section that
+      calls itself a modal dialog is lying to a screen reader. %>
+  <div class="gate gate--inline" aria-labelledby="checkout-title"
        data-checkout-target="dialog" data-action="keydown.esc->checkout#close">
     <div class="card card-corners gate__panel space-y-4">
       <div>

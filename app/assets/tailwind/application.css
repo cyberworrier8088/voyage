@@ -2380,6 +2380,38 @@
     display: none;
   }
 
+  /* The checkout gate as it ships: a plain section at the end of the form,
+     so a browser with no scripts still has the note, the terms and Place
+     order in front of it. The scripting query takes it off screen the
+     moment scripts run -- before Stimulus connects, so it never flashes --
+     and `checkout` removes the class and runs it as a modal from there. */
+  .gate--inline {
+    position: static;
+    display: block;
+    padding: 0;
+    background: none;
+    animation: none;
+  }
+
+  .gate--inline .gate__panel {
+    width: 100%;
+    animation: none;
+  }
+
+  @media (scripting: enabled) {
+    .gate--inline {
+      display: none;
+    }
+  }
+
+  /* The other half of the swap: Purchase only opens the dialog, so in a
+     browser that will never run it the button is a dud and comes off. */
+  @media (scripting: none) {
+    .checkout-opener {
+      display: none;
+    }
+  }
+
   .gate__panel {
     /* The largest surface in the app, so it is allowed slightly more travel
        than a corner panel. Still nowhere near the reference's 0.2-to-1.10:
