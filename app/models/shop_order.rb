@@ -23,7 +23,7 @@ class ShopOrder < ApplicationRecord
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
   validates :quantity, numericality: { greater_than_or_equal_to: 1, only_integer: true }
-  validates :unit_coins, :total_coins,
+  validates :unit_coins, :total_coins, :unit_gems, :total_gems,
             numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validates :user_note, length: { maximum: 500 }, allow_blank: true
   validates :admin_note, length: { maximum: 2_000 }, allow_blank: true
@@ -62,6 +62,11 @@ class ShopOrder < ApplicationRecord
     end
     order.unit_coins = unit_coins
     order.total_coins = total_coins
+    # Gems are the second half of a price, not an alternative to the first: an
+    # item asking for them is charged both. Nearly every item asks for none,
+    # and zero here is the ordinary case rather than a special one.
+    order.unit_gems = item.gem_cost
+    order.total_gems = item.gem_cost * order.quantity
 
     transaction do
       user.lock!
@@ -75,6 +80,15 @@ class ShopOrder < ApplicationRecord
       if user.spendable_coins < total_coins
         order.errors.add(:base, "That would cost #{total_coins} coins, and you have " \
                                 "#{user.spendable_coins} to spend.")
+        next
+      end
+      # Checked after the coins so the sentence a buyer sees names the thing
+      # they are actually short of, and under the same lock for the same
+      # reason: two tabs must not spend one gem twice.
+      if order.total_gems.positive? && user.spendable_gems < order.total_gems
+        gems = order.total_gems
+        order.errors.add(:base, "That would cost #{gems} #{'gem'.pluralize(gems)}, " \
+                                "and you have #{user.spendable_gems}.")
         next
       end
 
@@ -107,6 +121,16 @@ class ShopOrder < ApplicationRecord
   end
   private_class_method :option_labels
 
+  # What this order cost, as a sentence. One method rather than the same
+  # `if gems` written into the category, the orders list and the refund
+  # confirmation, which is three places for the gems to be forgotten.
+  def price_line
+    line = "#{total_coins} #{'coin'.pluralize(total_coins)}"
+    return line if total_gems.zero?
+
+    "#{line} and #{total_gems} #{'gem'.pluralize(total_gems)}"
+  end
+
   # --- Admin actions -----------------------------------------------------
 
   def fulfil!(actor:)
@@ -115,7 +139,9 @@ class ShopOrder < ApplicationRecord
     update!(status: :fulfilled, fulfilled_by: actor, fulfilled_at: Time.current)
   end
 
-  # Puts the coins back and puts the stock back. Idempotent by status: a
+  # Puts the coins and gems back and puts the stock back. Both currencies come
+  # back by the status alone: `spent_coins` and `spent_gems` skip a refunded
+  # order, so there is nothing to write back. Idempotent by status: a
   # double-click refunds once.
   def refund!(actor:)
     return false unless placed?

@@ -25,6 +25,12 @@
             <%= render Ui::BadgeComponent.new("+#{entry.coins}", tone: :brass, icon: "◈",
                   title: "#{entry.coins} coins") %>
           <% end %>
+          <%# A row can pay both, so this is a second badge rather than a
+              branch: the gem never hides the coins it came with. %>
+          <% if entry.gems.positive? %>
+            <%= render Ui::BadgeComponent.new("+#{entry.gems}", tone: :arcane, icon: "◆",
+                  title: pluralize(entry.gems, "gem")) %>
+          <% end %>
         </div>
       </li>
     <% end %>

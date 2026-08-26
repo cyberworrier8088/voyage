@@ -12,7 +12,7 @@
               hint: "The price band the catalogue priced it in.") %>
         <%= render Ui::FieldComponent.new(form: f, name: :kind, as: :select,
               choices: ShopItem.kinds.keys.map { |k| [ ShopItem::KIND_LABELS.fetch(k, k.humanize), k ] },
-              hint: "The shelf it sits on in the shop. A re-import sets this back.") %>
+              hint: "The category it belongs to in the shop. A re-import sets this back.") %>
       </div>
       <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 3,
             hint: "What the participant reads on the item's page.") %>
@@ -33,12 +33,21 @@
       <%= render Ui::FieldComponent.new(form: f, name: :image_url, label: "Or a path on this site",
             hint: "Like /shop/pico.webp. Leave blank if you attached a picture above.") %>
       <div class="grid gap-5 sm:grid-cols-2">
-        <%= render Ui::FieldComponent.new(form: f, name: :stock, as: :number, min: 0,
+        <%= render Ui::FieldComponent.new(form: f, name: :stock, as: :number_field, min: 0,
               hint: "Leave blank for unlimited.") %>
         <%= render Ui::FieldComponent.new(form: f, name: :status, as: :select,
               choices: ShopItem.statuses.keys.map { |s| [ s.humanize, s ] },
               hint: "Unavailable and hidden both stay on the shop, marked.") %>
       </div>
+      <%# Charged on top of the coins, never instead of them. Reviewers award
+          gems one at a time for high quality work, so anything above a handful
+          is a prize nobody will reach. %>
+      <%= render Ui::FieldComponent.new(form: f, name: :gem_cost, as: :number_field, min: 0, max: 100,
+            label: "Gems", hint: "On top of the coin price, in every region. " \
+                                 "0 for the ordinary case. A gemmed item is drawn holographic.") %>
+      <%= render Ui::FieldComponent.new(form: f, name: :featured, as: :check_box,
+            label: "Feature this item",
+            hint: "Pins it to the top of every tab it appears on, and marks the card.") %>
       <%= render Ui::FieldComponent.new(form: f, name: :fulfilment_instructions, as: :text_area,
             rows: 4, label: "Fulfilment instructions",
             hint: "For staff only: how to actually get one to the buyer.") %>
@@ -46,7 +55,7 @@
   <% end %>
 
   <%= render Ui::PanelComponent.new(title: "Regions",
-        subtitle: "Tick where it ships. The price is hours × #{ShopItem::COINS_PER_HOUR} coins.") do %>
+        subtitle: "Tick where it ships. The price is hours × #{ShopItem::COINS_PER_HOUR} coins, rounded down.") do %>
     <div class="space-y-3">
       <% ShopItemRegion.regions.each_key do |key| %>
         <% row = item.shop_item_regions.find { |r| r.region == key } %>

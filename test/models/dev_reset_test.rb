@@ -67,6 +67,24 @@ class DevResetTest < ActiveSupport::TestCase
     assert_not ActiveStorage::Blob.exists?(key: key)
   end
 
+  # The catalogue arrived from the pricing spreadsheet as a one-off import that
+  # the seeds do not repeat, so a reset that took it would take it for good.
+  test "it keeps the prize catalogue and the ids it hands out" do
+    buyer = create_user
+    LedgerEntry.grant!(user: buyer, kind: :granted, coins: 1_000, reason: "Test funds")
+    item = ShopItem.create!(name: "Pale Lurker Plush", tier: :small)
+    item.shop_item_regions.create!(region: :usa, hours: 6)
+    order = ShopOrder.place(user: buyer, item: item, region: "usa", quantity: 1)
+
+    run_reset
+
+    assert_equal item.id, ShopItem.find_by(name: "Pale Lurker Plush")&.id
+    assert_equal 1, item.shop_item_regions.count
+
+    # Only the catalogue stays: an order belongs to a user, and the users went.
+    assert_not ShopOrder.exists?(order.id)
+  end
+
   test "the schema is left where it was" do
     tables = ActiveRecord::Base.connection.tables
 

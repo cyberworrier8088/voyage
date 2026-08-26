@@ -54,6 +54,11 @@ gem "faraday"
 # as markup.
 gem "redcarpet", "~> 3.6"
 
+# Reading the prize catalogue spreadsheet. An .xlsx is a zip of XML, so this
+# plus REXML from the standard library is the whole parser; `require: false`
+# because only the catalogue import task ever loads it.
+gem "rubyzip", require: false
+
 # Local secrets live in .env, never in the repo.
 gem "dotenv-rails", groups: [ :development, :test ]
 

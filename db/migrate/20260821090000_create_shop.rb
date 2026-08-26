@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-# The shop: items priced per region in hours (coins are hours x 75), orders
+# The shop: items priced per region in hours (coins come off
+# ShopItem.coins_for_hours, so the rate lives in one place), orders
 # that hold coins until an admin fulfils or refunds them, flash sales that
 # override a price for a window, and an append-only version trail per item.
 class CreateShop < ActiveRecord::Migration[8.0]

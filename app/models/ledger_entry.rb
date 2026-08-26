@@ -27,7 +27,8 @@ class LedgerEntry < ApplicationRecord
     reshipped: 3,              # shipped again after a verdict
     approved: 4,               # a reviewer said yes
     devlogged: 5,              # a devlog was validated
-    granted: 7                 # an admin decided this was worth something
+    granted: 7,                # an admin decided this was worth something
+    high_quality: 9            # a reviewer called the work good, not just done
   }, validate: true
 
   # kind => coins.
@@ -39,7 +40,16 @@ class LedgerEntry < ApplicationRecord
     "approved" => 40,
     "devlogged" => 12,
     # The admin names the number on this one, so the table has none to give.
-    "granted" => 0
+    "granted" => 0,
+    # Paid in gems, and only in gems. Being good is not worth more hours.
+    "high_quality" => 0
+  }.freeze
+
+  # kind => gems. Coins are paid for doing the act; a gem is paid for a
+  # reviewer judging the act was good, so exactly one kind is in here and
+  # everything else falls through the default of nothing.
+  GEM_VALUES = {
+    "high_quality" => 1
   }.freeze
 
   # Never deduplicated: an admin paying the same person twice is two decisions,
@@ -56,9 +66,13 @@ class LedgerEntry < ApplicationRecord
   # Acts that mark a day as one somebody showed up for. `approved` and
   # `granted` are absent on purpose: those land on somebody else's clock, and
   # would keep a streak alive on a day the participant did nothing.
+  # `high_quality` is out for the same reason `approved` is: the reviewer
+  # chooses the day it lands on, not the participant.
   QUALIFYING = %w[onboarding_completed first_project_created shipped reshipped devlogged].freeze
 
   validates :coins, numericality: { greater_than_or_equal_to: 0, only_integer: true }
+  # Same rule as coins: no row takes anything away.
+  validates :gems, numericality: { greater_than_or_equal_to: 0, only_integer: true }
   # The participant is shown this sentence, and a number with no explanation
   # reads as a mistake or a favour.
   validates :reason, presence: true, if: :granted?
@@ -79,8 +93,10 @@ class LedgerEntry < ApplicationRecord
   # twice: the check queries the same columns the unique index covers, and
   # when two writers pass the check at once the unique index settles it —
   # the loser's insert raises and is folded back into "already paid".
-  def self.grant!(user:, kind:, source: nil, actor: nil, reason: nil, coins: nil, once: nil)
+  def self.grant!(user:, kind:, source: nil, actor: nil, reason: nil, coins: nil, gems: nil,
+                  once: nil)
     coins_for = COIN_VALUES.fetch(kind.to_s)
+    gems_for = GEM_VALUES.fetch(kind.to_s, 0)
     once = !REPEATABLE.include?(kind.to_s) if once.nil?
 
     return nil if once && paid?(user: user, kind: kind, source: source)
@@ -92,7 +108,8 @@ class LedgerEntry < ApplicationRecord
         user: user, kind: kind, source: source, actor: actor, reason: reason,
         # A caller may name a larger number, never a negative one: the
         # validation refuses it, so no total can go down.
-        coins: coins || coins_for
+        coins: coins || coins_for,
+        gems: gems || gems_for
       )
     rescue ActiveRecord::RecordNotUnique
       # Lost a race against a concurrent grant of the same act. The day was
@@ -127,4 +144,6 @@ class LedgerEntry < ApplicationRecord
   # --- Reading them ------------------------------------------------------
 
   def self.coins_for(user) = where(user: user).sum(:coins)
+
+  def self.gems_for(user) = where(user: user).sum(:gems)
 end

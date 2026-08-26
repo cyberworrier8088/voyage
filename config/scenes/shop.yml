@@ -47,7 +47,7 @@ scenes:
       - say: Can I change my mind?
         reply: >-
           After you buy, your coins are held until staff either send your order
-          or refund you. You can see the status on your orders below. Nothing
-          just disappears.
+          or refund you. Your inventory shows where every order has got to.
+          Nothing just disappears.
       - say: Just browsing.
         reply: Take your time. Just ask if you need help.

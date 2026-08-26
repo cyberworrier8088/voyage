@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # What one item costs in one region, in hours. Coins are worked out at read
-# time (hours x ShopItem::COINS_PER_HOUR) so the dial stays a constant, and a
+# time (ShopItem.coins_for_hours) so the dial stays a constant, and a
 # flash sale overrides it without touching these rows.
 class ShopItemRegion < ApplicationRecord
   # The nine columns of the catalogue. The integers are the stored values.

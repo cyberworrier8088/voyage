@@ -383,6 +383,18 @@
     --dur-tap: 100ms;
     --dur-swap: 160ms;
     --dur-travel: 260ms;
+    /* Longer than anything else in the kit, and the only thing here allowed to
+       be: a dialog covering the page is the largest move the app makes, and it
+       is the one moment where the eye has nowhere else to be. */
+    --dur-gate: 300ms;
+
+    /* How far `pop-in` travels. Every surface that opens over the page shares
+       the curve and sets its own amplitude, so a corner panel and a dialog
+       move the same way at different sizes rather than moving differently.
+       These are the quiet defaults; `.gate__panel` turns them up a little. */
+    --pop-from: 0.94;
+    --pop-near: 0.985;
+    --pop-over: 1.02;
   }
 
   .card {
@@ -1263,7 +1275,11 @@
      look like a different kind of thing from the coins beside it. `help` and
      not `default`: the pointer is the only hint that a tooltip is there. */
   .account__streak,
+  .account__gems,
   .account__coins {
+    /* Relative so `tally_controller` can hang the "+12" off the number
+       without it displacing the pill it is standing in. */
+    position: relative;
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -1294,9 +1310,112 @@
     color: var(--color-verdant-300);
   }
 
+  /* Arcane rather than brass: a gem is not a coin, and the colour is the
+     fastest way to say so on a pill where both are three characters wide. */
+  .account__gems {
+    color: var(--color-arcane-300);
+  }
+
   .account__glyph {
     font-size: 0.75rem;
     line-height: 1;
+  }
+
+  /* What you just earned, floating off the tally that now holds it. It is out
+     of flow and unhittable: it lasts under a second and must not be able to
+     eat the click meant for the tally underneath it. */
+  .tally__gain {
+    position: absolute;
+    inset: auto 0 100% auto;
+    pointer-events: none;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: currentcolor;
+    animation: tally-gain 900ms var(--ease-key) forwards;
+  }
+
+  @keyframes tally-gain {
+    from { opacity: 0; transform: translateY(4px); }
+    30%  { opacity: 1; transform: translateY(-2px); }
+    to   { opacity: 0; transform: translateY(-14px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* The controller does not raise one at all under reduced motion. This is
+       the belt to that pair of braces. */
+    .tally__gain { display: none; }
+  }
+
+  /* Seven days as a rising stair. The pips carry the state; the run of them
+     carries the week. */
+  .streak-strip {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
+  .streak-strip__pips {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.1875rem;
+    height: 1.5rem;
+  }
+
+  .streak-strip__pip {
+    --pip-tone: var(--color-night-600);
+
+    display: block;
+    width: 0.4375rem;
+    height: calc(1.5rem * var(--pip-rise));
+    background-color: var(--pip-tone);
+    /* The same clipped corner the meters and slots use, so a pip reads as
+       cut from the same metal rather than as a rounded web bar. */
+    clip-path: polygon(
+      0 var(--notch-sm),
+      var(--notch-sm) 0,
+      100% 0,
+      100% calc(100% - var(--notch-sm)),
+      calc(100% - var(--notch-sm)) 100%,
+      0 100%
+    );
+  }
+
+  .streak-strip__pip--kept { --pip-tone: var(--color-verdant-500); }
+  .streak-strip__pip--frozen { --pip-tone: var(--color-arcane-500); }
+  .streak-strip__pip--missed { --pip-tone: var(--color-night-600); }
+
+  /* Today, still open. Outlined rather than filled: an empty socket says
+     "not yet", where a grey fill would say "too late". */
+  .streak-strip__pip--open {
+    --pip-tone: transparent;
+    box-shadow: inset 0 0 0 1px var(--color-brass-700);
+  }
+
+  .streak-strip__label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    line-height: 1;
+  }
+
+  /* One curve for everything that opens over the page: it grows in, passes
+     its own size by a hair, and settles back. The stops came off a recording
+     of the reference sampled every 10ms, then had their amplitude cut to
+     about a fifth: the shape is what makes it recognisable, and the size of
+     it is what made it a toy.
+
+     `linear` on purpose. The curve is in the stops, and an easing function on
+     top would bend a measurement that is already the right shape.
+
+     Scale and not translate, so a panel grows out of the button that opened
+     it. That only reads correctly if `transform-origin` points at the button,
+     which is why every user of this sets one. */
+  @keyframes pop-in {
+    0%   { opacity: 0; transform: scale(var(--pop-from)); }
+    35%  { opacity: 1; transform: scale(var(--pop-near)); }
+    60%  {             transform: scale(var(--pop-over)); }
+    72%  {             transform: scale(var(--pop-over)); }
+    100% { opacity: 1; transform: scale(1); }
   }
 
   .menu-panel {
@@ -1305,12 +1424,29 @@
     width: min(21rem, calc(100vw - 2rem));
     max-height: calc(100dvh - 5.5rem);
     text-align: left;
-    animation: menu-panel-in var(--dur-swap) var(--ease-key);
+    animation: pop-in var(--dur-travel) linear both;
+    /* Patch notes, How it works and Settings all hang off a corner button up
+       and to the right of the panel. */
+    transform-origin: top right;
   }
 
-  @keyframes menu-panel-in {
-    from { opacity: 0; transform: translateY(-6px); }
-    to   { opacity: 1; transform: translateY(0); }
+  /* The sentence behind a tally opens from the pill at the bottom of the
+     sidebar, so it grows the other way. `:popover-open` and not the bare
+     class: the animation has to be on the shown state or it plays while the
+     element is still `display: none` and is never seen. */
+  .account__note:popover-open {
+    animation: pop-in var(--dur-travel) linear both;
+    transform-origin: bottom right;
+  }
+
+  /* `.gate__panel` is guarded down beside its own rule instead of here. Media
+     queries add no specificity, so a guard written above the rule it is meant
+     to cancel loses to it on source order and silently does nothing. */
+  @media (prefers-reduced-motion: reduce) {
+    .menu-panel,
+    .account__note:popover-open {
+      animation: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1525,6 +1661,15 @@
 
   .quests__task--lit:hover {
     --card-edge: var(--color-brass-400);
+  }
+
+  /* One act short. A glow rather than another colour: the board already uses
+     brass for "still to do" and verdant for "done", and a third colour would
+     be a third category rather than the last inch of the first one. */
+  .quests__task--close {
+    --card-edge: var(--color-brass-400);
+
+    box-shadow: 0 0 18px -6px color-mix(in oklab, var(--color-brass-500) 60%, transparent);
   }
 
   .quests__glyph {
@@ -2229,9 +2374,46 @@
     overflow-y: auto;
   }
 
+  /* `display: grid` above outranks the user-agent's `[hidden]` rule, so a
+     gate that opens on demand (the shop's checkout) says it again. */
+  .gate[hidden] {
+    display: none;
+  }
+
   .gate__panel {
+    /* The largest surface in the app, so it is allowed slightly more travel
+       than a corner panel. Still nowhere near the reference's 0.2-to-1.10:
+       that reads as a toy at this size, over a page the dialog has just
+       sealed off. */
+    --pop-from: 0.9;
+    --pop-near: 0.975;
+    --pop-over: 1.03;
+
     width: min(34rem, 100%);
     padding: 2rem;
+    animation: pop-in var(--dur-gate) linear both;
+    transform-origin: center;
+  }
+
+  /* The reference has no backdrop at all: it pops the panel straight over a
+     live page. This app cannot copy that. `modal_controller` marks everything
+     behind the dialog `inert`, and a cover that is not drawn is a promise to a
+     screen reader that the pointer can still break. So the backdrop stays and
+     fades in under the panel instead, over the stretch where the panel is
+     still small enough to see past. */
+  .gate {
+    animation: gate-in calc(var(--dur-gate) * 0.5) var(--ease-key) both;
+  }
+
+  @keyframes gate-in {
+    from { background-color: rgb(0 0 0 / 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gate,
+    .gate__panel {
+      animation: none;
+    }
   }
 }
 
@@ -2301,20 +2483,22 @@
   .shop-screen {
     height: 100dvh;
     display: grid;
-    grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
+    /* Three quarters book to one quarter Marla: the grid is the thing being
+       shopped and the dialogue only has one line on screen at a time. */
+    grid-template-rows: minmax(0, 3fr) minmax(0, 1fr);
     gap: 0.75rem;
     /* The margins are the page's, not the band's, so both bands sit inside the
        same frame. `--corner-drop` top and bottom is the room the menu buttons
        and the account pill stand in: they are fixed to the far corners and are
        drawn over whatever is under them, which on a screen this tall is the
-       shelf and Marla's answers. Same clearance the home screen takes. */
+       category and Marla's answers. Same clearance the home screen takes. */
     padding: calc(var(--corner-drop) + 1rem) clamp(1.5rem, 4.5vw, 4.5rem);
     overflow: hidden;
   }
 
   /* The locked window is the design, but it only holds while there is a window
      to lock. Zoom to 200% and the viewport halves in CSS pixels, at which point
-     two thirds of it cannot hold a shelf and the last third cannot hold Marla,
+     two thirds of it cannot hold a category and the last third cannot hold Marla,
      and `overflow: hidden` would put the difference somewhere nobody can reach.
      Under that floor the screen gives up its height and the page scrolls, which
      is what 1.4.4 asks for and costs nothing at the sizes it was drawn at. */
@@ -2326,11 +2510,10 @@
       overflow: visible;
     }
 
-    /* Both bands scrolled inside themselves because the screen would not. Now
-       that the page scrolls, they should stand at their full height instead of
-       trapping a second scrollbar inside the first. */
-    .shop-screen .card-scroll,
-    .shop-orders {
+    /* The band scrolled inside itself because the screen would not. Now that
+       the page scrolls, it should stand at its full height instead of trapping
+       a second scrollbar inside the first. */
+    .shop-screen .card-scroll {
       overflow: visible;
       max-height: none;
     }
@@ -2339,6 +2522,19 @@
        so it takes the height of what is said in it. */
     .shop-stage .scene {
       height: auto;
+    }
+  }
+
+  /* On a phone the whole screen is barely one band, and a dialogue box that
+     eats a quarter of it costs cards. Marla keeps the counter on wider
+     screens; here the book takes the window and she steps out of frame. */
+  @media (width < 40rem) {
+    .shop-stage {
+      display: none;
+    }
+
+    .shop-screen {
+      grid-template-rows: minmax(0, 1fr);
     }
   }
 
@@ -2363,34 +2559,21 @@
     gap: 0.75rem;
   }
 
+  /* The region dropdown swaps this frame rather than the screen. `contents`
+     takes the frame itself out of the layout: `.shop-screen__top` is a flex
+     column and `.shop-book` is the child that grows inside it, so a frame
+     standing between the two would be the flex child instead and the book
+     would collapse to the height of its own content. */
+  #shop_book {
+    display: contents;
+  }
+
   .shop-book {
     --notch: var(--notch-md);
     flex: 1 1 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
-  }
-
-  /* Opened, this eats into the shelf above it rather than into Marla's band:
-     it is inside the book, and the book is what the top two thirds are. */
-  .shop-orders {
-    flex: 0 1 auto;
-    min-height: 0;
-    margin-top: 0.5rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border: 2px solid color-mix(in oklab, var(--color-night-400) 35%, transparent);
-    border-radius: var(--notch-md, 0.5rem);
-    padding: 0.5rem 0.75rem;
-    font-size: 0.8125rem;
-  }
-
-  .shop-orders summary {
-    cursor: pointer;
-  }
-
-  .shop-orders ul {
-    margin-top: 0.5rem;
   }
 
   /* The stage is the bottom third of the grid, running the width of the page's
@@ -2465,7 +2648,10 @@
 
   .shop-stage .scene__choices {
     order: 1;
-    flex: 0 0 min(22rem, 40%);
+    /* Wider since the band lost a quarter of its height to the book: the
+       answers can no longer afford to wrap onto extra lines, so they take the
+       room sideways instead. */
+    flex: 0 0 min(26rem, 45%);
     align-items: stretch;
   }
 
@@ -2477,8 +2663,8 @@
   }
 
   .shop-stage .choice {
-    padding: 0.45rem 0.8rem;
-    font-size: 0.9375rem;
+    padding: 0.55rem 0.9rem;
+    font-size: 1rem;
     line-height: 1.35;
   }
 
@@ -2533,7 +2719,21 @@
     color: var(--color-brass-400);
   }
 
-  /* The page takes whatever height the book has been given; the shelf inside it
+  /* Fingers rather than pointers: a tab at its mouse size is a 31px strip,
+     and Marla's answers not much taller. Keyed on the pointer and not the
+     width, because a touch laptop is wide and still tapped. The tabs sit on
+     44px; the answers clear it with their own line-height. */
+  @media (pointer: coarse) {
+    .shop-book__tab {
+      padding-block: 0.95rem;
+    }
+
+    .shop-stage .choice {
+      padding-block: 0.7rem;
+    }
+  }
+
+  /* The page takes whatever height the book has been given; the category inside it
      scrolls, so forty-nine tiles never push the shopkeeper off the screen. */
   .shop-book__page {
     padding: 1rem;
@@ -2541,21 +2741,9 @@
     min-height: 0;
   }
 
-  /* Shelves stack inside the one scrolling page. The gap above a shelf name is
-     the gap between shelves, so a run of them reads as a book rather than as
-     one long grid; the first needs none, because the page's padding is
-     already there. With a single shelf open the name is just its heading. */
-  .shop-shelf:not([hidden]) + .shop-shelf:not([hidden]) {
-    margin-top: 1.75rem;
-  }
-
-  .shop-shelf__name {
-    margin-bottom: 0.625rem;
-  }
-
   /* Hidden panels are hidden, and `display: grid` on a section would otherwise
      out-argue the attribute. */
-  .shop-shelf[hidden] {
+  .shop-category[hidden] {
     display: none;
   }
 
@@ -2577,6 +2765,8 @@
 
   .shop-card__flag {
     position: absolute;
+    /* Above the foil layers on a gemmed card, which are z-index 2. */
+    z-index: 3;
     top: 0.4rem;
     left: 0.4rem;
     padding: 0.1rem 0.5rem;
@@ -2592,5 +2782,170 @@
   .shop-card__flag--dim {
     border-color: color-mix(in oklab, var(--color-parchment-500) 45%, transparent);
     color: var(--color-parchment-500);
+  }
+
+  /* A staff pick. Brass rather than the flag's verdant, because verdant on
+     this category already means "on sale" and two greens a card apart would read
+     as the same thing. */
+  .shop-card__flag--pick {
+    border-color: color-mix(in oklab, var(--color-brass-400) 60%, transparent);
+    color: var(--color-brass-400);
+  }
+
+  /* Nearly gone. Ember rather than the dim parchment of a status flag: a
+     short case is a reason to hurry and a hidden item is a reason to leave,
+     and the two should not wear the same colour. */
+  .shop-card__flag--few {
+    border-color: color-mix(in oklab, var(--color-ember-300) 55%, transparent);
+    color: var(--color-ember-300);
+  }
+
+  /* Costs more than the shopper holds. The art greys and the card fades, but
+     it stays a link: the item's own page says what it costs and what is
+     missing, which a locked tile could not. */
+  .shop-card--dear .shop-card__art {
+    filter: grayscale(0.65);
+    opacity: 0.75;
+  }
+
+  .shop-card--dear .shop-card__name {
+    color: var(--color-parchment-500);
+  }
+
+  /* Pinned to the top of its tab and drawn to be found there. The ring sits
+     outside the border rather than thickening it, so a featured card is the
+     same size as the ones beside it and the grid does not shift around it. */
+  .shop-card--featured {
+    border-color: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-brass-500) 35%, transparent);
+  }
+
+  .shop-card--featured:hover {
+    border-color: var(--color-brass-400);
+  }
+
+  /* --- The holofoil ----------------------------------------------------
+
+     A card that asks for gems is drawn as a holographic one, after
+     simeydotme/pokemon-cards-css: a galaxy under a rainbow sheen, both
+     blended into the art rather than laid on top of it, and both following
+     the pointer.
+
+     Four properties carry the pointer, all set by `holo_controller`:
+     `--px`/`--py` are where it is across the card and `--rx`/`--ry` how far
+     the card leans away from it. `--holo` is how far the effect has faded in,
+     so a category standing still is a category of quiet cards rather than a wall of
+     glare. They are declared here as well as written there, because the card
+     has to draw correctly before any script has run.
+
+     `isolation: isolate` is not optional: `color-dodge` with nothing to
+     contain it blends against whatever the page put behind the card. */
+  .shop-card--gemmed {
+    --px: 50%;
+    --py: 50%;
+    --rx: 0deg;
+    --ry: 0deg;
+    --holo: 0;
+    isolation: isolate;
+    border-color: color-mix(in oklab, var(--color-arcane-400) 60%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-arcane-500) 40%, transparent),
+                0 10px 26px -14px color-mix(in oklab, var(--color-arcane-400) 70%, transparent);
+    transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform var(--dur-fast, 120ms) ease-out,
+                border-color var(--dur-fast, 120ms) ease;
+  }
+
+  .shop-card--gemmed:hover {
+    border-color: var(--color-arcane-300);
+  }
+
+  .shop-card--gemmed .shop-card__art {
+    overflow: hidden;
+  }
+
+  /* The same two layers on the item's own page, where they dress the picture
+     panel instead of a whole tile. Only what they need to draw: the pointer
+     properties and the isolation that keeps `color-dodge` off the page behind
+     the card. No tilt, because leaning half of a card reads as a card that
+     broke rather than one catching a light. */
+  .shop-foil {
+    --px: 50%;
+    --py: 50%;
+    --holo: 0;
+    isolation: isolate;
+  }
+
+  .shop-card__galaxy,
+  .shop-card__sheen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    /* The card underneath is a link, and a layer that ate the click would
+       make a gemmed item the one thing on the category you cannot open. */
+    pointer-events: none;
+  }
+
+  /* The cosmos: four nebulae over two grids of stars. The grids are regular
+     and the nebulae are not, which is enough to stop the regularity reading
+     as a pattern. It drifts against the pointer, so the galaxy sits behind
+     the card rather than being painted on it. */
+  .shop-card__galaxy {
+    background-image:
+      radial-gradient(circle at 22% 28%, hsl(282 92% 62% / 0.55), transparent 55%),
+      radial-gradient(circle at 76% 66%, hsl(198 96% 56% / 0.5), transparent 55%),
+      radial-gradient(circle at 58% 18%, hsl(330 92% 62% / 0.45), transparent 50%),
+      radial-gradient(circle at 38% 82%, hsl(150 86% 56% / 0.4), transparent 55%),
+      radial-gradient(circle at 50% 50%, hsl(0 0% 100% / 0.9) 0 1px, transparent 1.6px),
+      radial-gradient(circle at 50% 50%, hsl(0 0% 100% / 0.55) 0 1px, transparent 1.4px);
+    background-size: 220% 220%, 220% 220%, 220% 220%, 220% 220%, 29px 23px, 17px 31px;
+    background-position:
+      calc(100% - var(--px) * 0.4) calc(100% - var(--py) * 0.4),
+      calc(100% - var(--px) * 0.4) calc(100% - var(--py) * 0.4),
+      calc(100% - var(--px) * 0.4) calc(100% - var(--py) * 0.4),
+      calc(100% - var(--px) * 0.4) calc(100% - var(--py) * 0.4),
+      calc(var(--px) * -0.2) calc(var(--py) * -0.2),
+      calc(var(--px) * -0.35) calc(var(--py) * -0.35);
+    background-blend-mode: screen;
+    mix-blend-mode: color-dodge;
+    filter: brightness(1.1) contrast(1.6) saturate(1.4);
+    opacity: calc(0.3 + var(--holo) * 0.45);
+    transition: opacity var(--dur-med, 220ms) ease;
+  }
+
+  /* The foil itself: a rainbow band dodged through a glare that sits wherever
+     the pointer is. The band slides the opposite way to the glare, which is
+     what makes the two read as one surface catching a light. */
+  .shop-card__sheen {
+    background-image:
+      repeating-linear-gradient(115deg,
+        hsl(0 100% 66% / 0.4) 0%, hsl(48 100% 66% / 0.4) 6%, hsl(120 100% 66% / 0.4) 12%,
+        hsl(190 100% 66% / 0.4) 18%, hsl(282 100% 72% / 0.4) 24%, hsl(0 100% 66% / 0.4) 30%),
+      radial-gradient(farthest-corner circle at var(--px) var(--py),
+        hsl(0 0% 100% / 0.8) 5%, hsl(0 0% 100% / 0.15) 32%, hsl(0 0% 0% / 0.6) 90%);
+    background-size: 300% 300%, 200% 200%;
+    background-position: calc(100% - var(--px) * 0.6) center, center;
+    background-blend-mode: color-dodge;
+    mix-blend-mode: color-dodge;
+    filter: brightness(0.9) contrast(2.4) saturate(1.6);
+    opacity: calc(0.35 + var(--holo) * 0.5);
+    transition: opacity var(--dur-med, 220ms) ease;
+  }
+
+  /* The gem half of a price, wherever one is quoted. Arcane, matching the
+     tally in the pill, so the two numbers read as the same currency. */
+  .shop-gem-price {
+    color: var(--color-arcane-300);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Motion off: the foil stays, because it is what tells you the item costs
+     gems, and only the parts that move stop. `holo_controller` never writes
+     `--holo` in this case either, so both layers sit at their resting
+     brightness. */
+  @media (prefers-reduced-motion: reduce) {
+    .shop-card--gemmed {
+      transform: none;
+      transition: border-color var(--dur-fast, 120ms) ease;
+    }
   }
 }

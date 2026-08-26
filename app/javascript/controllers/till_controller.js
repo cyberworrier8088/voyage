@@ -5,10 +5,20 @@ import { Controller } from "@hotwired/stimulus"
 // after.
 export default class extends Controller {
   static targets = ["qty", "total"]
-  static values = { unit: Number }
+  static values = { unit: Number, gems: Number }
 
   total() {
-    const coins = Math.max(1, this.qtyTarget.valueAsNumber || 1) * this.unitValue
-    this.totalTarget.textContent = `${coins.toLocaleString()} coin${coins === 1 ? "" : "s"}`
+    const many = Math.max(1, this.qtyTarget.valueAsNumber || 1)
+    const coins = many * this.unitValue
+    const parts = [`${coins.toLocaleString()} coin${coins === 1 ? "" : "s"}`]
+
+    // Only when the item asks for them, which is nearly never: "and 0 gems" on
+    // every other item in the shop teaches nobody anything.
+    const gems = many * this.gemsValue
+    if (gems > 0) parts.push(`${gems.toLocaleString()} gem${gems === 1 ? "" : "s"}`)
+
+    // Two copies of the number: one by the Purchase button, one in the
+    // confirmation dialog.
+    this.totalTargets.forEach((el) => (el.textContent = parts.join(" and ")))
   }
 }

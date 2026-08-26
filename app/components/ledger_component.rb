@@ -19,7 +19,8 @@ class LedgerComponent < Ui::BaseComponent
     "reshipped" => { glyph: "↺", tone: :verdant, text: "Reworked a submission and shipped it again" },
     "approved" => { glyph: "✔", tone: :verdant, text: "A reviewer approved your work" },
     "devlogged" => { glyph: "✎", tone: :arcane, text: "A devlog was approved" },
-    "granted" => { glyph: "✚", tone: :brass, text: "Granted" }
+    "granted" => { glyph: "✚", tone: :brass, text: "Granted" },
+    "high_quality" => { glyph: "◆", tone: :arcane, text: "A reviewer called your work high quality" }
   }.freeze
 
   FALLBACK = { glyph: "·", tone: :neutral, text: "Something happened" }.freeze

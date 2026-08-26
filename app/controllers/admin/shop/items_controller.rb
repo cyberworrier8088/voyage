@@ -8,8 +8,30 @@ module Admin
     class ItemsController < BaseController
       before_action :set_item, only: %i[show edit update destroy sale end_sale versions]
 
+      # What an admin can narrow the catalogue by, and what they can order it
+      # by. Both are whitelists read straight off these hashes, so a hand-typed
+      # `?sort=drop+table` is simply not one of the options.
+      SHOWING = {
+        "" => "Everything",
+        "featured" => "Featured",
+        "gemmed" => "Costs gems",
+        "sold_out" => "Sold out",
+        "nowhere" => "Priced nowhere"
+      }.freeze
+
+      SORTS = {
+        "category" => "Category order",
+        "name" => "Name, A to Z",
+        "cheapest" => "Cheapest first",
+        "dearest" => "Dearest first",
+        "stock" => "Least stock first",
+        "newest" => "Newest first"
+      }.freeze
+
       def index
-        @items = ::ShopItem.order(:kind, :tier, :name).with_region_data
+        @region = params[:region] if ShopItemRegion.regions.key?(params[:region])
+        @total = ::ShopItem.count
+        @items = sorted(filtered(::ShopItem.with_region_data))
       end
 
       def show
@@ -104,9 +126,54 @@ module Admin
 
       def set_item = @item = ::ShopItem.find(params[:id])
 
+      def filtered(items)
+        items = items.named_like(search_term(params[:q])) if params[:q].present?
+        items = items.where(kind: params[:kind]) if ::ShopItem.kinds.key?(params[:kind])
+        items = items.where(tier: params[:tier]) if ::ShopItem.tiers.key?(params[:tier])
+        items = items.where(status: params[:status]) if ::ShopItem.statuses.key?(params[:status])
+        items = items.sells_in(@region) if @region
+
+        case params[:show]
+        when "featured" then items.featured
+        when "gemmed" then items.gemmed
+        when "sold_out" then items.sold_out
+        when "nowhere" then items.sold_nowhere
+        else items
+        end
+      end
+
+      def sorted(items)
+        case params[:sort]
+        when "name" then items.order(:name)
+        when "newest" then items.order(created_at: :desc, id: :desc)
+        # Unlimited stock is a NULL, and it is the opposite of "running low":
+        # it belongs at the far end rather than wherever the database puts
+        # nulls by default.
+        when "stock" then items.order(Arel.sql("stock ASC NULLS LAST"), :name)
+        when "cheapest" then by_price(items, descending: false)
+        when "dearest" then by_price(items, descending: true)
+        else items.order(:kind, :tier, :name)
+        end
+      end
+
+      # Price is not a column. It is hours on a region row times a rate, with a
+      # sale allowed to override it and nine regions to choose between, so
+      # ordering it in SQL would mean teaching the database the same rules that
+      # ShopItem already knows. The catalogue is dozens of rows and every
+      # region row is preloaded by `with_region_data`, so it is sorted here.
+      #
+      # An item nobody can buy anywhere has no price to sort on, and it sits at
+      # the bottom whichever way round the list is: it is not the dearest.
+      def by_price(items, descending:)
+        items.to_a.sort_by do |item|
+          coins = item.list_price(@region)
+          [ coins.nil? ? 1 : 0, coins.nil? ? 0 : (descending ? -coins : coins), item.name ]
+        end
+      end
+
       def item_params
         params.expect(shop_item: [ :name, :tier, :kind, :description, :image, :image_url, :stock, :status,
-                                   :fulfilment_instructions,
+                                   :featured, :gem_cost, :fulfilment_instructions,
                                    { shop_item_sources_attributes: [ [ :id, :region, :vendor, :url, :_destroy ] ],
                                      shop_item_options_attributes: [
                                        [ :id, :name, :position, :_destroy,

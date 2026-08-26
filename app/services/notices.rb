@@ -90,9 +90,15 @@ module Notices
 
     # Both halves are in and the coins are in the ledger. This is the only
     # message that says anything was paid.
-    def released(project, coins: nil, extra: [])
+    def released(project, coins: nil, gems: nil, extra: [])
+      # The gem is named separately because it is not more of the same thing:
+      # a reviewer decided the work was good, and that is worth saying.
+      paid = []
+      paid << "#{coins} coins" if coins.to_i.positive?
+      paid << "#{gems} #{'gem'.pluralize(gems.to_i)} for high quality work" if gems.to_i.positive?
+
       lead = "#{project.title.inspect} is through both stages of review" \
-             "#{coins.to_i.positive? ? ", and #{coins} coins are yours" : ""}."
+             "#{paid.any? ? ", and #{paid.to_sentence} are yours" : ""}."
 
       Notice.deliver(
         user: project.user, category: :verdict, path: routes.project_path(project),
@@ -140,6 +146,19 @@ module Notices
         user: entry.user, category: :grant, path: path,
         text: "#{entry.coins} coins were added to your standing.\n\n" \
               "The reason given:\n>#{quote(entry.reason)}"
+      )
+    end
+
+    # --- The shop ------------------------------------------------------------
+
+    # The receipt, sent the moment the order exists. The order number leads
+    # because it is the one thing the buyer will be asked for if anything
+    # goes wrong, and the link goes to the inventory, which is where the
+    # order's status will move.
+    def order_placed(order)
+      Notice.deliver(
+        user: order.user, category: :shop, path: routes.inventory_path,
+        text: "Order ##{order.id} placed: #{order.quantity} × #{order.item_name} "               "for #{order.price_line}. It ships once it's fulfilled."
       )
     end
 

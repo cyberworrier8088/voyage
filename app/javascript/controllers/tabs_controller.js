@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 // One row of tabs over a stack of panels, both already in the page: the review
-// sidebar's ships, the shop's shelves. Nothing is fetched, because a request
+// sidebar's ships, the shop's categories. Nothing is fetched, because a request
 // per tab would be a request for what the page already has.
 //
 // A tab and the panel it opens are paired by a data attribute on both, and
@@ -12,11 +12,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["tab", "panel"]
   static values = {
-    key: { type: String, default: "ship" },
-    // The name of a tab that opens every panel at once, for a row that has an
-    // "all" alongside its shelves. Empty means there is no such tab, which is
-    // the review sidebar: a ship is one ship or another.
-    all: String
+    key: { type: String, default: "ship" }
   }
 
   // The tabs arrive with one already marked, so the roving tabindex is set
@@ -52,10 +48,8 @@ export default class extends Controller {
   }
 
   #show(name) {
-    const everything = this.hasAllValue && this.allValue !== "" && name === this.allValue
-
     this.panelTargets.forEach((panel) => {
-      panel.hidden = !everything && this.#name(panel) !== name
+      panel.hidden = this.#name(panel) !== name
     })
 
     this.tabTargets.forEach((tab) => {
@@ -69,7 +63,7 @@ export default class extends Controller {
 
   // Only the open tab is a tab stop. Tab reaches the row, the arrows move
   // inside it, and Tab again leaves for the panel rather than walking through
-  // every shelf on the way.
+  // every category on the way.
   #roving() {
     this.tabTargets.forEach((tab) => {
       tab.tabIndex = tab.getAttribute("aria-selected") === "true" ? 0 : -1

@@ -14,7 +14,11 @@ class ShopOrdersController < ApplicationController
 
     if order.persisted?
       ShopTransactionJob.perform_later(order.id)
-      redirect_to shop_path, notice: "Bought. #{order.item_name} ships when it is fulfilled."
+      # The DM is the receipt that survives the flash; both carry the order
+      # number, because that number is what support will ask for.
+      Notices.order_placed(order)
+      redirect_to shop_path,
+                  notice: "Order ##{order.id} placed. #{order.item_name} ships once it's fulfilled."
     else
       redirect_to shop_item_path(item, region: region),
                   alert: order.errors.full_messages.to_sentence

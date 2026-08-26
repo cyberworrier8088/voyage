@@ -24,7 +24,7 @@
                   <span class="text-parchment-500">Not offered</span>
                 <% elsif row.available? %>
                   <span class="text-parchment-100"><%= row.hours %>h</span>
-                  <span class="text-brass-400"><%= row.hours * ShopItem::COINS_PER_HOUR %> coins</span>
+                  <span class="text-brass-400"><%= ShopItem.coins_for_hours(row.hours) %> coins</span>
                 <% else %>
                   <span class="text-ember-300"><%= row.unavailable_reason %></span>
                 <% end %>
@@ -73,6 +73,9 @@
           <% list.with_row(label: "Kind", value: @item.kind_label) %>
           <% list.with_row(label: "Status", value: @item.status.humanize) %>
           <% list.with_row(label: "Stock", value: @item.unlimited_stock? ? "Unlimited" : @item.stock) %>
+          <% list.with_row(label: "Featured", value: @item.featured? ? "Yes, pinned to the top" : "No") %>
+          <% list.with_row(label: "Gems",
+                value: @item.gemmed? ? "#{pluralize(@item.gem_cost, 'gem')} on top of the coins" : "None") %>
           <% list.with_row(label: "Sale", value: @item.active_sale ? "#{@item.active_sale.coins} coins" : "None") %>
         <% end %>
       <% end %>
