@@ -114,9 +114,11 @@ module ApplicationHelper
       { label: "Fulfilment", glyph: "✈", href: fulfilment_root_path },
       { label: "Projects", glyph: "✉", href: admin_projects_path },
       { label: "Shop", glyph: "◈", href: admin_shop_items_path },
-      { label: "Errors", glyph: "⚠", href: admin_error_reports_path },
+      # The error board redirects anyone below super admin away, and a card
+      # that bounces is worse than no card.
+      ({ label: "Errors", glyph: "⚠", href: admin_error_reports_path } if current_user.super_admin?),
       { label: "Config", glyph: "⚙", href: admin_config_path }
-    ]
+    ].compact
   end
 
   def admin_area? = controller_path.start_with?("admin/")

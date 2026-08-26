@@ -46,11 +46,17 @@
     <%= render Ui::PanelComponent.new(
           title: "Errors", tone: :warning,
           subtitle: "#{@error_count} open. Newest first.") do %>
-      <%= render "admin/error_reports/list", reports: @errors, dismissable: false %>
-      <p class="mt-4">
-        <%= link_to "All errors", admin_error_reports_path,
-              class: "text-sm text-brass-400 hover:text-brass-500" %>
-      </p>
+      <% if @errors.any? %>
+        <%= render "admin/error_reports/list", reports: @errors, dismissable: false %>
+        <p class="mt-4">
+          <%= link_to "All errors", admin_error_reports_path,
+                class: "text-sm text-brass-400 hover:text-brass-500" %>
+        </p>
+      <% else %>
+        <p class="text-sm text-parchment-500">
+          Only super admins can read the reports.
+        </p>
+      <% end %>
     <% end %>
   </div>
 <% end %>
