@@ -138,7 +138,7 @@
         <% end %>
       </div>
       <p class="mt-3 text-xs text-parchment-500">
-        <%= link_to "Work the orders queue", admin_shop_orders_path,
+        <%= link_to "See all their orders in the fulfilment queue", fulfilment_root_path(user_id: @user.id),
               class: "text-brass-400 link-wavy" %> to fulfil or refund.
       </p>
     <% else %>

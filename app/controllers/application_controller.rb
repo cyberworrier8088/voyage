@@ -46,6 +46,10 @@ class ApplicationController < ActionController::Base
 
   def submissions_locked? = settings.submissions_locked?
 
+  # ILIKE rather than LIKE: someone searching for "ada" expects to find
+  # "Ada", and PostgreSQL's LIKE is case-sensitive.
+  def search_term(query) = "%#{ActiveRecord::Base.sanitize_sql_like(query.to_s.strip)}%"
+
   def require_authentication!
     return if signed_in?
 

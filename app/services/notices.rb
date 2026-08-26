@@ -165,10 +165,12 @@ module Notices
     # The placement receipt promises "it ships once it's fulfilled", so the
     # moment it is fulfilled is a moment the buyer hears about.
     def order_fulfilled(order)
+      lead = "Order ##{order.id} fulfilled: #{order.quantity} × #{order.item_name} " \
+             "is on its way."
+
       Notice.deliver(
         user: order.user, category: :shop, path: routes.inventory_path,
-        text: "Order ##{order.id} fulfilled: #{order.quantity} × #{order.item_name} " \
-              "is on its way."
+        text: [ lead, order.external_note.presence&.then { |n| quote(n) } ].compact.join("\n\n")
       )
     end
 

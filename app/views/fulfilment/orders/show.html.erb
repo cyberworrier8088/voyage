@@ -28,6 +28,9 @@
             <% if @order.fulfilled? %>
               <% list.with_row(label: "Fulfilled",
                     value: "#{time_ago_in_words(@order.fulfilled_at)} ago by #{@order.fulfilled_by&.display_name}") %>
+              <% if @order.external_note.present? %>
+                <% list.with_row(label: "Note to buyer", value: @order.external_note) %>
+              <% end %>
             <% end %>
             <% if @order.refunded? %>
               <% list.with_row(label: "Refunded",
@@ -40,13 +43,20 @@
           <% end %>
 
           <% if @order.placed? %>
-            <div class="mt-4 flex flex-wrap items-center gap-3">
-              <%= render Ui::ButtonComponent.new(:primary, size: :sm,
-                    href: fulfil_fulfilment_order_path(@order), method: :post, label: "Mark fulfilled") %>
-              <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-                    href: refund_fulfilment_order_path(@order), method: :post, label: "Refund",
-                    data: { turbo_confirm: "Refund #{@order.price_line} to #{@order.user.display_name}?" }) %>
-            </div>
+            <%= form_with model: @order, url: fulfil_fulfilment_order_path(@order), method: :post,
+                  class: "mt-4 space-y-2" do |f| %>
+              <%= f.label :external_note, "Note to the buyer (optional)",
+                    class: "caps-label text-parchment-500" %>
+              <%= f.text_area :external_note, rows: 2, maxlength: 500,
+                    placeholder: "Tracking number, or when to expect it.",
+                    class: Ui::FieldComponent::INPUT_CLASSES + " w-full" %>
+              <div class="flex flex-wrap items-center gap-3">
+                <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, label: "Mark fulfilled") %>
+                <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+                      href: refund_fulfilment_order_path(@order), method: :post, label: "Refund",
+                      data: { turbo_confirm: "Refund #{@order.price_line} to #{@order.user.display_name}?" }) %>
+              </div>
+            <% end %>
           <% end %>
         <% end %>
 

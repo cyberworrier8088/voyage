@@ -27,12 +27,13 @@ class ShopOrder < ApplicationRecord
             numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validates :user_note, length: { maximum: 500 }, allow_blank: true
   validates :admin_note, length: { maximum: 2_000 }, allow_blank: true
+  validates :external_note, length: { maximum: 500 }, allow_blank: true
 
   # The whole purchase in one locked step: the balance check and the write are
   # one transaction so two tabs cannot both spend the same coins, and the stock
   # check and decrement are one step for the same reason.
   #
-  # Returns the order — persisted when it worked, otherwise an unsaved record
+  # Returns the order: persisted when it worked, otherwise an unsaved record
   # carrying the reason in `errors`, so the page can say why in a sentence.
   def self.place(user:, item:, region:, quantity:, option_value_ids: [], user_note: nil,
                  expected_unit_coins: nil, expected_unit_gems: nil)
@@ -106,7 +107,7 @@ class ShopOrder < ApplicationRecord
 
       # The row-count guard is the stock check under concurrency: two tills
       # cannot both take the last one. The order only persists once the
-      # decrement has actually landed — saving first would hold the buyer's
+      # decrement has actually landed, since saving first would hold the buyer's
       # coins for a purchase that never happened.
       item.take_from_stock!(order.quantity) or
         begin
@@ -155,11 +156,15 @@ class ShopOrder < ApplicationRecord
 
   # Under the row lock so two staff pages acting at once settle to one
   # outcome: the second `placed?` read sees the first one's write.
-  def fulfil!(actor:)
+  # `note:` is what the buyer sees in their fulfilled notice and on their own
+  # order (a tracking number, or when to expect it). Optional, and separate
+  # from `admin_note`.
+  def fulfil!(actor:, note: nil)
     with_lock do
       return false unless placed?
 
-      update!(status: :fulfilled, fulfilled_by: actor, fulfilled_at: Time.current)
+      update!(status: :fulfilled, fulfilled_by: actor, fulfilled_at: Time.current,
+             external_note: note.presence)
     end
     true
   end

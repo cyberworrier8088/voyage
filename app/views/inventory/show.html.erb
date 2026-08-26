@@ -48,6 +48,10 @@
                   <p class="text-xs text-parchment-300">Your note: <%= order.user_note %></p>
                 <% end %>
               </div>
+
+              <% if order.external_note.present? %>
+                <p class="mt-2 text-xs text-parchment-300">Note from the shop: <%= order.external_note %></p>
+              <% end %>
             </div>
           <% end %>
         </div>
