@@ -33,8 +33,8 @@ ships something back.
 
 **This is intended to run as a real program**, with real participants and a
 real round, not a prototype or a pitch. Success is a participant finishing and
-submitting something they would otherwise have abandoned, and a reviewer being
-able to judge it fairly and quickly.
+submitting something they would otherwise have abandoned, and a reviewer
+judging it fairly and quickly.
 
 ## Positioning
 
@@ -200,7 +200,6 @@ fails. The margin is the reason `--color-night-800` is not a free choice.
 
 **Known gaps that remain:** the drawer and the HUD are the only modal surfaces
 and both now seal the page behind them, but nothing enforces that for a third
-one added later. And `greengoth.woff2` is still uncommitted, so the display
-face falls back to a serif stack. That is deliberate and documented in
-`app/assets/fonts/README.md`, but it means nobody has seen the intended
-titles.
+one added later. `greengoth.woff2` is still uncommitted, so the display face
+falls back to a serif stack, documented in `app/assets/fonts/README.md`; nobody
+has seen the intended titles yet.
