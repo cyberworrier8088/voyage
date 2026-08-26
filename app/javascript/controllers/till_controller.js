@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // the number on the button moves while you decide, rather than surprising you
 // after.
 export default class extends Controller {
-  static targets = ["qty", "total"]
+  static targets = ["qty", "total", "count"]
   static values = { unit: Number, gems: Number }
 
   total() {
@@ -20,5 +20,9 @@ export default class extends Controller {
     // Two copies of the number: one by the Purchase button, one in the
     // confirmation dialog.
     this.totalTargets.forEach((el) => (el.textContent = parts.join(" and ")))
+
+    // The quantity in the region step's shipping line, kept in step with the
+    // field rather than frozen at the value it held when the dialog opened.
+    this.countTargets.forEach((el) => (el.textContent = many.toLocaleString()))
   }
 }

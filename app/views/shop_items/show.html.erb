@@ -192,52 +192,98 @@
   </div>
 
   <% if @row&.available? && @max_quantity.positive? %>
-  <%# The last look before the money moves. The note and the terms live
-      here rather than on the page, so nothing can be ordered without both
-      having been on screen. The checkbox is required but never read by the
-      server: the browser refuses the submit without it, and a column that is
+  <%# The last look before the money moves, in three steps: the note, the
+      terms, and the region. Each step's field lives here rather than on the
+      page, so nothing can be ordered without all three having been on
+      screen. The terms checkbox is required but never read by the server:
+      the browser refuses to move past it without it, and a column that is
       always "1" records nothing. Outside the card (see the comment on the
       page column), inside the form only by `form` attribute.
 
-      Shipped inline, not hidden: without JavaScript this section is simply
-      the end of the form, terms and all, and Place order is the submit
-      (`gate--inline`; a scripting media query hides it the moment scripts
-      are on, and `checkout` swaps it into the modal on connect). The dialog
-      role arrives with the modal behavior, because a static section that
-      calls itself a modal dialog is lying to a screen reader. %>
+      Shipped inline, not hidden, and every step visible at once: without
+      JavaScript this section is simply the end of the form, all three steps
+      and all their fields, and Place order is the submit (`gate--inline`;
+      a scripting media query hides it the moment scripts are on, and
+      `checkout` swaps it into the modal and the steps into a stepper on
+      connect). The dialog role arrives with the modal behavior, because a
+      static section that calls itself a modal dialog is lying to a screen
+      reader. The Next/Back buttons do nothing without JavaScript, which is
+      fine: there is nothing for them to do when every step is already on
+      screen together. %>
   <div class="gate gate--inline" aria-labelledby="checkout-title"
        data-checkout-target="dialog" data-action="keydown.esc->checkout#close">
     <div class="card card-corners gate__panel space-y-4">
-      <div>
-        <p class="caps-label text-parchment-500">Confirm purchase</p>
-        <h2 id="checkout-title" class="mt-2 font-display text-2xl text-brass-400">
-          <%= @item.name %>
-        </h2>
-        <p class="mt-1 text-sm text-parchment-100">
-          Total: <span class="font-display text-lg text-brass-400"
-                       data-till-target="total"><%= total_line %></span>
-        </p>
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="caps-label text-parchment-500">Confirm purchase</p>
+          <h2 id="checkout-title" class="mt-2 font-display text-2xl text-brass-400">
+            <%= @item.name %>
+          </h2>
+          <p class="mt-1 text-sm text-parchment-100">
+            Total: <span class="font-display text-lg text-brass-400"
+                         data-till-target="total"><%= total_line %></span>
+          </p>
+        </div>
+        <%# The one way out of the dialog that isn't a step's own Back: a
+            corner close, same spot in every step, so leaving never competes
+            for weight with the primary action down in the step itself. %>
+        <%= render Ui::ButtonComponent.new(:ghost, size: :icon, type: :button,
+            label: "×", data: { action: "checkout#close" },
+            aria: { label: "Cancel and close" }) %>
       </div>
 
-      <div>
-        <label for="user_note" class="caps-label text-parchment-500">Note for the shop (optional)</label>
+      <div data-checkout-target="step">
+        <p class="caps-label text-parchment-500">Step 1 of 3</p>
+        <label for="user_note" class="mt-2 block caps-label text-parchment-500">
+          Order notes (optional)
+        </label>
         <%= text_area_tag :user_note, nil, id: "user_note", rows: 2, maxlength: 500,
-            placeholder: "Anything Marla should know.", form: "shop_order_form",
+            placeholder: "Anything the fulfillers should know.", form: "shop_order_form",
             class: Ui::FieldComponent::INPUT_CLASSES %>
+        <div class="mt-3 flex justify-end">
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
+              label: "Next", data: { action: "checkout#next" }) %>
+        </div>
       </div>
 
-      <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-300">
-        <%= check_box_tag :terms, "1", false, required: true, form: "shop_order_form",
-            class: "mt-0.5 shrink-0 " + Ui::FieldComponent::CHECKBOX_CLASSES %>
-        I understand there are no refunds except in exceptional
-        circumstances, and that my order may be subject to customs fees.
-      </label>
+      <div data-checkout-target="step">
+        <p class="caps-label text-parchment-500">Step 2 of 3</p>
+        <label class="mt-2 flex cursor-pointer items-start gap-3 text-sm text-parchment-300">
+          <%= check_box_tag :terms, "1", false, required: true, form: "shop_order_form",
+              class: "mt-0.5 shrink-0 " + Ui::FieldComponent::CHECKBOX_CLASSES %>
+          I understand there are no refunds except in exceptional
+          circumstances, and that my order may be subject to customs fees.
+        </label>
+        <div class="mt-3 flex items-center justify-between">
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button,
+              label: "Back", data: { action: "checkout#back" }) %>
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
+              label: "Next", data: { action: "checkout#next" }) %>
+        </div>
+      </div>
 
-      <div class="flex flex-wrap items-center gap-3">
-        <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
-            label: "Place order", form_id: "shop_order_form") %>
-        <%= render Ui::ButtonComponent.new(:ghost, size: :lg, type: :button,
-            label: "Cancel", data: { action: "checkout#close" }) %>
+      <div data-checkout-target="step">
+        <p class="caps-label text-parchment-500">Step 3 of 3</p>
+        <p class="mt-2 text-sm text-parchment-100">
+          Shipping <span data-till-target="count">1</span> ×
+          <%= @item.name %> to <%= ShopItemRegion::LABELS.fetch(@region) %>.
+          Your order will be cancelled if your region differs from this.
+        </p>
+        <label for="region_confirm" class="mt-3 block caps-label text-parchment-500">
+          Type "<%= ShopItemRegion::LABELS.fetch(@region) %>" to confirm this is your region
+        </label>
+        <%= text_field_tag :region_confirm, nil, id: "region_confirm", required: true,
+            pattern: Regexp.escape(ShopItemRegion::LABELS.fetch(@region)), autocomplete: "off",
+            form: "shop_order_form", class: Ui::FieldComponent::INPUT_CLASSES %>
+        <p class="mt-1 text-xs text-parchment-500">
+          Orders are not moved between regions once placed.
+        </p>
+        <div class="mt-3 flex items-center justify-between">
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button,
+              label: "Back", data: { action: "checkout#back" }) %>
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
+              label: "Place order", form_id: "shop_order_form") %>
+        </div>
       </div>
     </div>
   </div>
