@@ -22,6 +22,7 @@ module Admin
 
       def fulfil
         if @order.fulfil!(actor: current_user)
+          Notices.order_fulfilled(@order)
           ShopTransactionJob.perform_later(@order.id)
           redirect_to admin_shop_orders_path, notice: "Marked fulfilled."
         else
@@ -31,6 +32,7 @@ module Admin
 
       def refund
         if @order.refund!(actor: current_user)
+          Notices.order_refunded(@order)
           ShopTransactionJob.perform_later(@order.id)
           redirect_to admin_shop_orders_path, notice: "Refunded. The coins are back."
         else

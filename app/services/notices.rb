@@ -162,6 +162,24 @@ module Notices
       )
     end
 
+    # The placement receipt promises "it ships once it's fulfilled", so the
+    # moment it is fulfilled is a moment the buyer hears about.
+    def order_fulfilled(order)
+      Notice.deliver(
+        user: order.user, category: :shop, path: routes.inventory_path,
+        text: "Order ##{order.id} fulfilled: #{order.quantity} × #{order.item_name} " \
+              "is on its way."
+      )
+    end
+
+    def order_refunded(order)
+      Notice.deliver(
+        user: order.user, category: :shop, path: routes.inventory_path,
+        text: "Order ##{order.id} refunded: #{order.price_line} " \
+              "is back in your purse."
+      )
+    end
+
     # --- Streaks -------------------------------------------------------------
     #
     # The only two messages allowed any guilt, and it is in-world: Aldren is

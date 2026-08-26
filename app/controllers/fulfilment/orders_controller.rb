@@ -34,6 +34,7 @@ module Fulfilment
 
     def fulfil
       if @order.fulfil!(actor: current_user)
+        Notices.order_fulfilled(@order)
         ShopTransactionJob.perform_later(@order.id)
         redirect_to fulfilment_order_path(@order), notice: "Marked fulfilled."
       else
@@ -43,6 +44,7 @@ module Fulfilment
 
     def refund
       if @order.refund!(actor: current_user)
+        Notices.order_refunded(@order)
         ShopTransactionJob.perform_later(@order.id)
         redirect_to fulfilment_order_path(@order), notice: "Refunded. The coins are back."
       else
