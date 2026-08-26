@@ -129,9 +129,9 @@
           <% if @pinned.any? %>
             <ul class="mt-2 flex flex-wrap gap-1.5">
               <% @pinned.each do |badge| %>
-                <li title="<%= badge.entry.name %>"
+                <li title="<%= badge.name %>"
                     class="chip flex h-6 w-6 items-center justify-center bg-night-800/70 text-xs"
-                    aria-label="<%= badge.entry.name %>"><%= badge.entry.glyph %></li>
+                    aria-label="<%= badge.name %>"><%= badge.glyph %></li>
               <% end %>
             </ul>
           <% end %>
