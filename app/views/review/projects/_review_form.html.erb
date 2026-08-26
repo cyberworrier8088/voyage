@@ -12,6 +12,10 @@
    kinds << [ "Flag for admin", "flag" ] unless project.flagged?
    kinds << [ "Return to the queue", "unflag" ] if project.flagged? && admin?
    panes = %w[comment decision flag unflag]
+   # The URL can ask for a pane the dropdown does not offer (a rejection on a
+   # project this reviewer cannot decide, a flag on one already flagged); the
+   # answer is the same as picking nothing.
+   active_kind = "comment" unless kinds.any? { |_, kind| kind == active_kind }
    active_pane = %w[approve reject].include?(active_kind) ? "decision" : active_kind %>
 
 <% review = decision.hour_review if decidable %>
@@ -27,13 +31,23 @@
       verdict is not an approval, so a rejection sends no hours and the
       browser validates no box nobody can see. %>
   <div class="flex flex-wrap items-end gap-3">
-    <div class="min-w-[14rem] flex-1">
-      <%= label_tag :review_kind, "Decision",
-            class: "mb-1.5 block caps-label text-parchment-500" %>
-      <%= select_tag :review_kind, options_for_select(kinds, active_kind),
-            class: Ui::FieldComponent::INPUT_CLASSES,
-            data: { review_form_target: "kind", action: "change->review-form#show" } %>
-    </div>
+    <%# A GET form, so the dropdown still opens panes when JavaScript is off:
+        the Show button (noscript-only) reloads the page with the choice in the
+        URL and the controller renders that pane active. With JavaScript the
+        change handler swaps panes in place and the button never appears. %>
+    <%= form_with url: review_project_path(project), method: :get,
+          class: "flex min-w-[14rem] flex-1 items-end gap-3" do %>
+      <div class="flex-1">
+        <%= label_tag :review_kind, "Decision",
+              class: "mb-1.5 block caps-label text-parchment-500" %>
+        <%= select_tag :review_kind, options_for_select(kinds, active_kind),
+              class: Ui::FieldComponent::INPUT_CLASSES,
+              data: { review_form_target: "kind", action: "change->review-form#show" } %>
+      </div>
+      <noscript>
+        <%= render Ui::ButtonComponent.new(:secondary, label: "Show", type: :submit) %>
+      </noscript>
+    <% end %>
 
     <% if decidable %>
       <%= fields model: decision, scope: :review_decision do |hf| %>

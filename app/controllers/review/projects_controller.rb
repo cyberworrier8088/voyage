@@ -26,8 +26,9 @@ module Review
       @events = @project.events.includes(:actor)
       # Which form the dropdown at the bottom opens on. A comment is the one
       # thing a reviewer can always leave, so it is the one that costs nothing
-      # to land on.
-      @active_kind = "comment"
+      # to land on. With JavaScript the dropdown swaps panes in place; without
+      # it, the dropdown's little GET form lands back here with the choice.
+      @active_kind = params[:review_kind].presence_in(%w[comment approve reject flag unflag]) || "comment"
     end
 
     private
