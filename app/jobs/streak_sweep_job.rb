@@ -18,7 +18,10 @@ class StreakSweepJob < ApplicationJob
     User.where("streak_days > 0").find_each do |user|
       sweep(user)
     rescue StandardError => e
+      # On the error board rather than only in the log: a failure that repeats
+      # nightly for one user should be visible to whoever reads the board.
       Rails.logger.warn("[streaks] sweep failed for user #{user.id}: #{e.message}")
+      ErrorReport.record(source: self.class.name, error: e, subject: user)
     end
   end
 

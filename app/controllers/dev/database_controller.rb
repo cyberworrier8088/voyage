@@ -16,7 +16,7 @@ module Dev
       # The user this session points at no longer exists, and a stale
       # `session[:user_id]` would show a signed-in shell over an empty database.
       reset_session
-      redirect_to root_path, notice: "Database wiped and reseeded."
+      redirect_to root_path, notice: "Database wiped and reseeded. Prize catalogue untouched."
     end
   end
 end

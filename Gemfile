@@ -4,8 +4,9 @@ source "https://rubygems.org"
 gem "rails", "~> 8.1.3"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
-# Use sqlite3 as the database for Active Record
-gem "sqlite3", ">= 2.1"
+# PostgreSQL everywhere, so development and the test suite exercise the same
+# adapter production does. compose.yml runs one locally.
+gem "pg", "~> 1.5"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
@@ -52,6 +53,11 @@ gem "faraday"
 # sanitised after the fact, so nothing a participant types can reach a reviewer
 # as markup.
 gem "redcarpet", "~> 3.6"
+
+# Reading the prize catalogue spreadsheet. An .xlsx is a zip of XML, so this
+# plus REXML from the standard library is the whole parser; `require: false`
+# because only the catalogue import task ever loads it.
+gem "rubyzip", require: false
 
 # Local secrets live in .env, never in the repo.
 gem "dotenv-rails", groups: [ :development, :test ]

@@ -31,10 +31,6 @@ class NoticeboardComponent < Ui::BaseComponent
     "onboarding_completed" => "joined"
   }.freeze
 
-  def initialize(**options)
-    @options = options
-  end
-
   private
 
   def entries
@@ -42,6 +38,4 @@ class NoticeboardComponent < Ui::BaseComponent
   end
 
   def sentence(entry) = SENTENCES.fetch(entry.kind, "did something")
-
-  def wrapper_attrs = merge_attrs("card noticeboard", @options)
 end

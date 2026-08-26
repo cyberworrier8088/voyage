@@ -10,6 +10,9 @@
 # whether anybody wrote one, and a submission with no devlogs at all is
 # approved and paid exactly as it would have been.
 class Devlog < ApplicationRecord
+  include Hours
+  include AttachedMedia
+
   belongs_to :project
   belongs_to :user
   belongs_to :reviewer, class_name: "User", optional: true
@@ -43,13 +46,14 @@ class Devlog < ApplicationRecord
   has_one_attached :media
 
   validates :body, presence: true, length: { minimum: BODY_MIN, maximum: BODY_MAX }
-  # Anchored at both ends for the same reason Project's links are: a newline is
-  # otherwise enough to hide a second scheme behind a first one that looks fine.
+  # Anchored at both ends: see HttpUrl for why the \z is load-bearing.
   validates :link, allow_blank: true, length: { maximum: 2_000 },
-            format: { with: %r{\Ahttps?://[^\s]+\z}i,
-                      message: "must be a single http:// or https:// URL" }
+            format: { with: HttpUrl::FORMAT, message: HttpUrl::MESSAGE }
   validates :review_note, allow_blank: true, length: { maximum: NOTE_MAX }
-  validate :media_must_be_an_image_or_a_video
+  validates_attached_media :media, types: MEDIA_TYPES, max_bytes: MEDIA_MAX_BYTES,
+                           type_message: "must be an image (PNG, JPEG, GIF, WebP, AVIF) " \
+                                         "or a video (MP4, WebM, MOV)",
+                           size_message: "must be smaller than %{mb}MB"
   validate :must_be_the_project_owner
   validate :the_slot_must_be_open, on: :create
 
@@ -75,15 +79,13 @@ class Devlog < ApplicationRecord
                       .find { |entry| entry.details&.dig("devlog_id") == id }
   end
 
-  def covered_hours = (covered_seconds / 3600.0).round(1)
+  def covered_hours = hours(covered_seconds)
 
   def self.seconds_since_last(user)
     user.counted_seconds - (where(user: user).maximum(:seconds_at) || 0)
   end
 
   def self.interval_seconds = Setting.current.devlog_interval_seconds
-
-  def self.eligible?(user) = seconds_since_last(user) >= interval_seconds
 
   def self.seconds_remaining(user)
     [ interval_seconds - seconds_since_last(user), 0 ].max
@@ -191,6 +193,22 @@ class Devlog < ApplicationRecord
 
   def paid? = LedgerEntry.exists?(kind: :devlogged, source: self)
 
+  # The same answer for a whole collection in one query, keyed as a set. A
+  # timeline of twenty devlogs was twenty of the `paid?` queries above.
+  def self.paid_ids(devlog_ids)
+    return {}.to_set if devlog_ids.blank?
+
+    LedgerEntry.where(kind: :devlogged, source_type: name, source_id: devlog_ids)
+               .pluck(:source_id).to_set
+  end
+
+  # The one devlog a reviewer could still take back on this submission: see
+  # #latest_answer?. One query here stands in for one per row on a panel.
+  def self.latest_answered_id_for(project)
+    project.devlogs.where.not(status: :pending)
+           .reorder(reviewed_at: :desc, id: :desc).pick(:id)
+  end
+
   # Attached and saved, rather than attached and about to be: a form that came
   # back with errors is holding a file that has no blob behind it yet.
   def media_viewable? = media.attachment&.persisted? || false
@@ -230,18 +248,6 @@ class Devlog < ApplicationRecord
   def record_event
     project.events.create!(actor: user, kind: :devlogged, visibility: :shared,
                            body: body.truncate(160), details: { "devlog_id" => id })
-  end
-
-  def media_must_be_an_image_or_a_video
-    return unless media.attached?
-
-    unless media.blob.content_type.in?(MEDIA_TYPES)
-      errors.add(:media, "must be an image (PNG, JPEG, GIF, WebP, AVIF) or a video (MP4, WebM, MOV)")
-    end
-
-    if media.blob.byte_size.to_i > MEDIA_MAX_BYTES
-      errors.add(:media, "must be smaller than #{MEDIA_MAX_BYTES / 1.megabyte}MB")
-    end
   end
 
   def must_be_the_project_owner

@@ -10,7 +10,10 @@ class OnboardingController < ApplicationController
   skip_before_action :require_authentication!
 
   before_action :set_step
-  before_action :require_current_step!, only: %i[show finish]
+  # `update` is guarded too: a stale tab re-posting an earlier step's form
+  # must not call `advance!` again and walk the account past steps it never
+  # saw. The repost lands on the step the applicant is actually on.
+  before_action :require_current_step!, only: %i[show update finish]
   before_action :require_account!, only: :finish
 
   helper_method :applicant
@@ -75,9 +78,13 @@ class OnboardingController < ApplicationController
 
   def applicant = @applicant ||= Onboarding::Applicant.new(session, current_user)
 
+  # Taken *out of* the allowlist rather than checked against it. Both are
+  # equally safe, but `render @step` two methods up renders a template named by
+  # this value, and a reader (Brakeman included) can see that a member of a
+  # frozen constant is not a path the request can steer.
   def set_step
-    @step = params[:step].to_s
-    redirect_to onboarding_path(Onboarding::FIRST_STEP) unless Onboarding::STEPS.include?(@step)
+    @step = Onboarding::STEPS.find { |step| step == params[:step].to_s }
+    redirect_to onboarding_path(Onboarding::FIRST_STEP) if @step.nil?
   end
 
   # A step you have walked past is a bookmark, not an error.
@@ -93,7 +100,7 @@ class OnboardingController < ApplicationController
     return if signed_in?
 
     session[:return_to] = onboarding_path(@step)
-    redirect_to root_path, alert: "Take the quest with a Hack Club account, so the prizes have somewhere to go."
+    redirect_to root_path, alert: "Sign in with Hack Club to take the quest. Prizes need somewhere to go."
   end
 
   def step_params

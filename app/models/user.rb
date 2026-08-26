@@ -3,6 +3,8 @@
 # Keyed on the OIDC `sub` claim, the only identifier the provider promises is
 # stable. Email and name can both change under us.
 class User < ApplicationRecord
+  include Hours
+
   # `restrict_with_error` throughout: nothing here is ever permanently deleted,
   # and a cascade is the one path that could erase a submission, a ledger entry
   # or an audit trail without anybody deciding to.
@@ -18,6 +20,9 @@ class User < ApplicationRecord
            dependent: :restrict_with_error, inverse_of: :actor
 
   has_many :former_usernames, dependent: :restrict_with_error
+
+  # Held coins, not earned ones: see the standing section for the difference.
+  has_many :shop_orders, dependent: :restrict_with_error
 
   # Notes on this person's page, and notes this person left on other pages.
   # Both destroy rather than restrict: a note is somebody's passing sentence,
@@ -52,7 +57,7 @@ class User < ApplicationRecord
   # Prefixed so the capability predicates below keep the short names: an
   # exact-match `admin?` from the enum would quietly start excluding super
   # admins from every gate that has always meant "may open the admin area".
-  enum :role, { participant: 0, reviewer: 1, admin: 2, super_admin: 3 },
+  enum :role, { participant: 0, reviewer: 1, admin: 2, super_admin: 3, fulfiller: 4 },
        prefix: :role, validate: true, default: :participant
 
   scope :admins, -> { where(role: [ :admin, :super_admin ]) }
@@ -208,6 +213,11 @@ class User < ApplicationRecord
 
   def can_review? = role_reviewer? || admin?
 
+  # Who can work the fulfilment dashboard: the fulfiller role exists so the
+  # person posting prizes can see addresses without being handed the whole
+  # admin panel.
+  def can_fulfil? = role_fulfiller? || admin?
+
   # The one power an admin does not have: otherwise the blast radius of one
   # compromised admin account is the whole program.
   def can_assign_roles? = super_admin?
@@ -226,6 +236,14 @@ class User < ApplicationRecord
   # here.
   def can_start_projects? = !aged_out?
 
+  # --- Suspension --------------------------------------------------------
+
+  def suspended? = suspended_at.present?
+
+  def suspend! = update_column(:suspended_at, Time.current)
+
+  def unsuspend! = update_column(:suspended_at, nil)
+
   def role_label = role.humanize
 
   # Character name first: without the `profile` scope it is often the only name
@@ -242,6 +260,15 @@ class User < ApplicationRecord
   # --- Onboarding --------------------------------------------------------
 
   def onboarded? = onboarding_done?
+
+  # The column once held a point-buy step that no longer exists in the enum.
+  # A row still carrying it (or any value the current flow does not know) goes
+  # back to the first step of the walk instead of crashing `advance_onboarding!`
+  # arithmetic or looping the step redirect against an integer it can never
+  # string-equal.
+  def walkable_onboarding_step
+    Onboarding::STEPS.include?(onboarding_step) ? onboarding_step : Onboarding::FIRST_STEP
+  end
 
   def character? = character_name.present?
 
@@ -263,7 +290,7 @@ class User < ApplicationRecord
   def advance_onboarding!
     return if onboarded?
 
-    index = Onboarding::STEPS.index(onboarding_step)
+    index = Onboarding::STEPS.index(walkable_onboarding_step)
     update_column(:onboarding_step, self.class.onboarding_steps[Onboarding::STEPS[index + 1] || "done"])
 
     return unless onboarded?
@@ -279,8 +306,30 @@ class User < ApplicationRecord
   #
   # Derived from the ledger on the spot rather than kept in a column: two
   # sources of truth is how a display drifts from an audit trail.
+  #
+  # Two different questions live here, and they are not the same number:
+  #
+  #   `coins` is everything ever earned. It is XP: it drives the rank and it
+  #   only ever goes up, because the ledger has no negative entries.
+  #
+  #   `spendable_coins` is what the shop takes off. Spending does not touch
+  #   the ledger; it is held by open orders and released when an admin refunds
+  #   one. A refund does not un-earn anything either way.
 
   def coins = LedgerEntry.coins_for(self)
+
+  def spent_coins = shop_orders.where.not(status: :refunded).sum(:total_coins)
+
+  def spendable_coins = coins - spent_coins
+
+  # Gems work the same way and are counted separately: they are not XP, they
+  # buy nothing on their own, and no rank is worked out from them. A reviewer
+  # ticking "high quality" is the only thing that makes one.
+  def gems = LedgerEntry.gems_for(self)
+
+  def spent_gems = shop_orders.where.not(status: :refunded).sum(:total_gems)
+
+  def spendable_gems = gems - spent_gems
 
   def rank = Keep.rank_for(coins)
 
@@ -299,9 +348,7 @@ class User < ApplicationRecord
   # applies and time on a submission that was taken down does not count.
   def counted_seconds = HackatimeLink.where(project: projects).sum(:counted_seconds)
 
-  def counted_hours = (counted_seconds / 3600.0).round(1)
-
-  def streak? = streak_days.positive?
+  def counted_hours = hours(counted_seconds)
 
   # --- Hackatime ---------------------------------------------------------
 
@@ -327,8 +374,6 @@ class User < ApplicationRecord
   # Normalised so an unknown key from a stale form cannot sit in the column
   # silencing nothing.
   def muted_notices = super.to_a.map(&:to_s) & Notice::KEYS
-
-  def muted?(category) = muted_notices.include?(category.to_s)
 
   # Takes the categories still *on*, which is what a checkbox form submits. The
   # column stores the inverse, so a category added later starts switched on for
@@ -359,22 +404,24 @@ class User < ApplicationRecord
     true
   end
 
-  # Asks Slack, so this is a network call and belongs nowhere near a render.
-  def suggested_username = Usernames.suggest_for(self)
-
   # `share_card_digest` is everything the drawing reads, hashed, so an unfurler
-  # hitting this repeatedly costs a string compare. The lock is for the cold
-  # case: a link posted to a busy channel arrives as a burst, and every request
-  # would otherwise shell out to ImageMagick for the same bytes.
+  # hitting this repeatedly costs a string compare.
+  #
+  # The drawing happens OUTSIDE the row lock on purpose: a subprocess that
+  # spawns fonts and canvases must not hold every other write to this user
+  # hostage, and the connection pool with it. The cost is that two requests
+  # arriving in the same instant may both draw; the second attach lands under
+  # the lock and the digest makes everything after it free either way.
   def share_card!
     wanted = ShareCard.digest_for(self)
     return share_card if share_card.attached? && share_card_digest == wanted
 
+    png = ShareCard.new(self).to_png
+
     with_lock do
       reload
-      return share_card if share_card.attached? && share_card_digest == wanted
+      next share_card if share_card.attached? && share_card_digest == wanted
 
-      png = ShareCard.new(self).to_png
       share_card.attach(io: StringIO.new(png), filename: "#{username}.png",
                         content_type: "image/png")
       update_column(:share_card_digest, wanted)

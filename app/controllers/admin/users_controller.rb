@@ -8,32 +8,55 @@ module Admin
     throttle to: 120, within: 1.minute, only: %i[index], by: -> { current_user.id },
              with: -> { head :too_many_requests }
 
-    before_action :set_user, only: %i[show edit update]
+    before_action :set_user, only: %i[show edit update suspend unsuspend]
 
     def index
-      @users = User.left_joins(:projects)
-                   .select("users.*, COUNT(projects.id) AS projects_count")
-                   .group("users.id")
-                   .order(created_at: :desc)
+      users = User.left_joins(:projects)
+                  .select("users.*, COUNT(projects.id) AS projects_count")
+                  .group("users.id")
+                  .order(created_at: :desc)
 
-      @users = @users.merge(User.admins) if params[:filter] == "admins"
-      @users = @users.merge(User.reviewers) if params[:filter] == "reviewers"
-      @users = @users.where.not(hackatime_access_token: nil) if params[:filter] == "connected"
+      users = users.merge(User.admins) if params[:filter] == "admins"
+      users = users.merge(User.reviewers) if params[:filter] == "reviewers"
+      users = users.where.not(hackatime_access_token: nil) if params[:filter] == "connected"
 
       if params[:q].present?
-        term = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.strip)}%"
-        @users = @users.where(
-          "users.email LIKE :t OR users.name LIKE :t OR users.slack_id LIKE :t OR users.hca_id LIKE :t",
-          t: term
+        # The list prints display_name, which prefers the character name, so
+        # the search has to cover it (and the username) or a row the admin
+        # can read is a row they cannot find.
+        users = users.where(
+          "users.email ILIKE :t OR users.name ILIKE :t OR " \
+          "users.character_name ILIKE :t OR users.username ILIKE :t OR " \
+          "users.slack_id ILIKE :t OR users.hca_id ILIKE :t",
+          t: search_term(params[:q])
         )
       end
+
+      @users = paginate(users, per: 50)
     end
 
     def show
       @projects = @user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: :blob)
+      # Capped rather than paged: this page is a dossier, and the queue at
+      # /admin/shop/orders is where orders are actually worked.
+      @orders = @user.shop_orders.newest_first.includes(:shop_item).limit(10)
     end
 
     def edit
+    end
+
+    # Suspension is a status change with a sentence, not an attribute on the
+    # form: it is recorded as its own admin action and is reversible.
+    def suspend
+      @user.suspend!
+      AdminAction.record(actor: current_user, target: @user, action: "user.suspended")
+      redirect_to admin_user_path(@user), notice: "Account suspended. Their page now says so."
+    end
+
+    def unsuspend
+      @user.unsuspend!
+      AdminAction.record(actor: current_user, target: @user, action: "user.unsuspended")
+      redirect_to admin_user_path(@user), notice: "Suspension lifted."
     end
 
     def update

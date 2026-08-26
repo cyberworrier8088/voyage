@@ -13,6 +13,7 @@
 # two failures a review panel cannot be allowed to make easy.
 class ReviewDecision
   include ActiveModel::Model
+  include Hours
 
   VERDICTS = %w[approve reject].freeze
 
@@ -21,7 +22,7 @@ class ReviewDecision
   # `ai_reduced` the state of the toggle, and `hours_justification` the one
   # line that has to be there when either of them moved the number.
   attr_accessor :approved_hours, :hours_justification
-  attr_writer :ai_reduced
+  attr_writer :ai_reduced, :high_quality
 
   validates :verdict, inclusion: { in: VERDICTS, message: "must be approve or reject" }
 
@@ -47,6 +48,10 @@ class ReviewDecision
   validate :reviewer_must_not_own_it
 
   def approving? = verdict == "approve"
+
+  # The gem box. Off unless it was ticked, and meaningless on a rejection: a
+  # submission being sent back is not also being called good work.
+  def high_quality? = approving? && ActiveModel::Type::Boolean.new.cast(@high_quality)
 
   # On unless it was explicitly switched off, so a form that never rendered the
   # toggle still gets the reduction.
@@ -75,7 +80,7 @@ class ReviewDecision
 
     if approving?
       project.approve!(reviewer: reviewer, message: message, justification: justification,
-                       hours: hour_review)
+                       hours: hour_review, high_quality: high_quality?)
     else
       project.reject!(reviewer: reviewer, reason: message)
     end
@@ -112,7 +117,7 @@ class ReviewDecision
     seconds
   end
 
-  def same_tenth?(one, other) = (one / 3600.0).round(1) == (other / 3600.0).round(1)
+  def same_tenth?(one, other) = hours(one) == hours(other)
 
   def hours_must_be_within_the_window
     return if project.blank?

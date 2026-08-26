@@ -17,10 +17,9 @@ class OutcomeComponent < Ui::BaseComponent
   # `celebrate:` is the one visit that has news on it. The card is drawn on
   # that visit and on no other, so the coins, the meter and the reveal are seen
   # once and the page settles into the status strip and the history afterwards.
-  def initialize(project:, celebrate: true, **options)
+  def initialize(project:, celebrate: true)
     @project = project
     @celebrate = celebrate
-    @options = options
   end
 
   def render? = outcome.present?
@@ -33,17 +32,13 @@ class OutcomeComponent < Ui::BaseComponent
 
   delegate :tier, :glyph, :tone, :headline, :line, :key, :verdict_words,
            :coins, :paid?, :coins_total, :rank, :ranked_up?,
-           :badges, :reveal?, :next_rank, :rung_floor, :rung_span,
-           :rung_progress, :to_go, :summary, to: :outcome
+           :badges, :reveal?, :rung, :summary, to: :outcome
 
   def wrapper_attrs
-    merge_attrs("outcome card card-corners p-5 sm:p-6", @options.merge(
-      data: {
-        controller: "outcome",
-        outcome_tier_value: celebrate ? tier : 0,
-        outcome_once_value: key
-      }
-    ))
+    { class: "outcome card card-corners p-5 sm:p-6",
+      data: { controller: "outcome",
+              outcome_tier_value: celebrate ? tier : 0,
+              outcome_once_value: key } }
   end
 
   # A rejection's card is not `card-warning`. Ember on its own is the colour
@@ -61,5 +56,5 @@ class OutcomeComponent < Ui::BaseComponent
     end
   end
 
-  def meter_label = next_rank ? "#{coins_total} coins, #{to_go} to #{next_rank.last}" : "#{coins_total} coins"
+  def meter_label = rung.next_rank ? "#{coins_total} coins, #{rung.to_go} to #{rung.next_rank.last}" : "#{coins_total} coins"
 end

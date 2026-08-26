@@ -98,22 +98,7 @@ class Outcome
 
   def reveal? = ranked_up? || badges.any?
 
-  # --- The coin meter ------------------------------------------------------
-  #
-  # Measured across the current rung exactly as StandingComponent does it, so
-  # this bar and the one on the coins page agree.
-
-  def next_rank = @next_rank ||= Keep.next_rank_for(coins_total)
-
-  def rung_floor
-    Keep::RANKS.reverse_each.find { |threshold, _| coins_total >= threshold }&.first || 0
-  end
-
-  def rung_span = next_rank ? next_rank.first - rung_floor : 1
-
-  def rung_progress = next_rank ? coins_total - rung_floor : 1
-
-  def to_go = next_rank ? next_rank.first - coins_total : 0
+  def rung = @rung ||= Keep.rung_for(coins_total)
 
   # The whole outcome in one sentence, for the live region: nobody should have
   # to sit through a five-beat animation to be told what happened.

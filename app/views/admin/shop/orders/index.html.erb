@@ -1,0 +1,66 @@
+<% content_for :title, "Shop orders" %>
+
+<%= render Ui::PageHeaderComponent.new(eyebrow: "Shop", title: "Orders",
+      description: "Fulfilled and refunded orders stay on the list, marked.") %>
+
+<div class="page-column mx-auto w-full max-w-5xl px-4 pb-24 pt-4 sm:px-8">
+  <div class="mb-4 flex gap-2">
+    <% statuses = { "" => "All", "placed" => "Waiting", "fulfilled" => "Fulfilled", "refunded" => "Refunded" } %>
+    <% statuses.each do |key, label| %>
+      <%= link_to label, admin_shop_orders_path(status: key),
+            class: "caps-label px-3 py-1.5 border #{params[:status] == key ? 'border-brass-500 text-brass-400' : 'border-night-400/40 text-parchment-500'}" %>
+    <% end %>
+  </div>
+
+  <% if @orders.any? %>
+    <div class="space-y-3">
+      <% @orders.each do |order| %>
+        <div class="card p-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <p class="text-sm text-parchment-100">
+              <strong><%= order.item_name %></strong> × <%= order.quantity %>
+              <span class="text-brass-400"><%= order.price_line %></span>
+            </p>
+            <p class="text-xs text-parchment-500">
+              <%= user_link(order.user) %> ·
+              <%= ShopItemRegion::LABELS.fetch(order.region) %> ·
+              <%= time_ago_in_words(order.created_at) %> ago
+            </p>
+          </div>
+
+          <% if order.option_values.any? %>
+            <p class="mt-1 text-xs text-parchment-300"><%= order.option_values.join(" · ") %></p>
+          <% end %>
+
+          <div class="mt-2 flex flex-wrap items-center gap-3">
+            <%= render Ui::BadgeComponent.new(order.status.humanize,
+                  tone: order.placed? ? :brass : (order.fulfilled? ? :verdant : :ember)) %>
+            <% if order.user_note.present? %>
+              <p class="text-xs text-parchment-300">Note: <%= order.user_note %></p>
+            <% end %>
+          </div>
+
+          <% if order.placed? %>
+            <div class="mt-3 flex flex-wrap items-center gap-3">
+              <%= render Ui::ButtonComponent.new(:primary, size: :sm,
+                    href: fulfil_admin_shop_order_path(order), method: :post, label: "Fulfil") %>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+                    href: refund_admin_shop_order_path(order), method: :post, label: "Refund",
+                    data: { turbo_confirm: "Refund #{order.price_line} to #{order.user.display_name}?" }) %>
+            </div>
+          <% end %>
+
+          <%= form_with model: order, url: admin_shop_order_path(order), method: :patch,
+                class: "mt-3 flex flex-wrap items-center gap-2" do |f| %>
+            <%= f.text_field :admin_note, value: order.admin_note, maxlength: 2_000,
+                  placeholder: "Internal note…", class: Ui::FieldComponent::INPUT_CLASSES + " flex-1" %>
+            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :submit, label: "Save note") %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <%= render Ui::PagerComponent.new(paged: @orders, noun: "order") %>
+  <% else %>
+    <p class="text-sm text-parchment-500">No orders here yet.</p>
+  <% end %>
+</div>

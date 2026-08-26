@@ -22,25 +22,33 @@ module Streaks
     end
 
     def call
-      # `reload`: the caller has usually just written a day, and a cached
-      # association would count the world before the thing that triggered this.
-      days = @user.activity_days.reload.to_a
-      by_date = days.index_by(&:on)
-      qualified = days.select { |day| day.qualified?(@threshold) }.map(&:on).to_set
+      # Locked: two recounts running at once (the nightly sweep and a
+      # participant's refresh, say) would each read the same days, walk them,
+      # and the last write would win: a `longest_streak_days` peak computed
+      # against a shorter history can be lost for good, because it never
+      # recomputes upward. One writer at a time makes last-writer-wins safe.
+      # Freeze spends are derived from the days themselves, so they self-heal.
+      @user.with_lock do
+        # `reload`: the caller has usually just written a day, and a cached
+        # association would count the world before the thing that triggered this.
+        days = @user.activity_days.reload.to_a
+        by_date = days.index_by(&:on)
+        qualified = days.select { |day| day.qualified?(@threshold) }.map(&:on).to_set
 
-      available = freezes_available(days)
-      current, available = walk(by_date, qualified, available)
+        available = freezes_available(days)
+        current, available = walk(by_date, qualified, available)
 
-      @user.update_columns(
-        streak_days: current,
-        longest_streak_days: [ @user.longest_streak_days, current ].max,
-        streak_freezes: available,
-        streak_computed_at: Time.current
-      )
+        @user.update_columns(
+          streak_days: current,
+          longest_streak_days: [ @user.longest_streak_days, current ].max,
+          streak_freezes: available,
+          streak_computed_at: Time.current
+        )
 
-      Badges.refresh!(@user)
+        Badges.refresh!(@user)
 
-      current
+        current
+      end
     end
 
     private

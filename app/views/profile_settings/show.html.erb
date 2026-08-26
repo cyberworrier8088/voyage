@@ -1,10 +1,8 @@
 <% content_for :title, "Your page · #{Keep::NAME}" %>
 
-<%= render Ui::HudComponent.new(title: "Your page",
-      subtitle: "Who can see it, where it lives, and where the hours come from") do %>
+<%= render Ui::HudComponent.new(title: "Your page") do %>
   <div class="mx-auto max-w-xl space-y-6">
-    <%= render Ui::PanelComponent.new(tone: :sunken, title: "What your page says",
-          subtitle: "One line under your name, and the longer piece below it.") do %>
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "What your page says") do %>
       <%= form_with model: current_user, url: profile_settings_path, method: :patch do |f| %>
         <%# The visibility switch posts to the same action, so its value has to
             ride along or saving words would quietly hide the page. %>
@@ -12,12 +10,11 @@
 
         <div class="space-y-4">
           <%= render Ui::FieldComponent.new(form: f, name: :tagline, label: "Tagline",
-                maxlength: 120, placeholder: "Building things that were not there before.",
-                hint: "120 characters. It sits under your name.") %>
+                maxlength: 120, placeholder: "Building things that were not there before.") %>
 
           <%= render Ui::FieldComponent.new(form: f, name: :bio, as: :text_area, rows: 8,
                 label: "About you", maxlength: 2000,
-                hint: "2000 characters. Anybody who opens your page can read it.") %>
+                hint: "2000 characters.") %>
         </div>
 
         <div class="mt-4">
@@ -40,6 +37,35 @@
 
         <div class="mt-4">
           <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save visibility", type: :submit) %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Shipping",
+          subtitle: "Only staff fulfilling an order of yours see any of this.") do %>
+      <%# The postal address rides in from Hack Club Auth and is corrected
+          there, not here. The phone is the one thing Auth does not carry,
+          and couriers ask for one. %>
+      <% address = [ current_user.address_line_1, current_user.address_line_2,
+                     [ current_user.city, current_user.state, current_user.postal_code ].compact_blank.join(", "),
+                     current_user.country ].compact_blank %>
+      <p class="caps-label text-parchment-500">Prizes ship to</p>
+      <% if address.any? %>
+        <p class="mt-1 text-sm leading-relaxed text-parchment-100"><%= safe_join(address, tag.br) %></p>
+      <% else %>
+        <p class="mt-1 text-sm text-parchment-500">No address yet. It comes from your Hack Club account.</p>
+      <% end %>
+      <p class="mt-2 text-xs text-parchment-500">
+        Wrong? Fix it on your Hack Club account and sign in again.
+      </p>
+
+      <%= form_with model: current_user, url: profile_settings_path, method: :patch, class: "mt-4" do |f| %>
+        <%= hidden_field_tag :profile_public, current_user.profile_public? ? "1" : "0" %>
+        <%= render Ui::FieldComponent.new(form: f, name: :phone, label: "Phone",
+              placeholder: "+1 555 000 0000",
+              hint: "For the courier, if a prize needs one.") %>
+        <div class="mt-3">
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save phone", type: :submit) %>
         </div>
       <% end %>
     <% end %>
@@ -88,7 +114,7 @@
         </div>
       </dl>
       <p class="mt-3 text-xs text-parchment-500">
-        The counting start date is set by an admin. Time logged before it does not count.
+        Set by an admin; time logged before it does not count.
       </p>
     <% end %>
   </div>

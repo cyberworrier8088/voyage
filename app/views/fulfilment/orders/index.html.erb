@@ -1,0 +1,91 @@
+<% content_for :title, "Fulfilment · #{Keep::NAME}" %>
+
+<%= render Ui::HudComponent.new(title: "Fulfilment") do %>
+  <div class="space-y-4">
+    <div class="flex gap-2">
+      <% statuses = { "" => "All", "placed" => "Waiting", "fulfilled" => "Fulfilled", "refunded" => "Refunded" } %>
+      <% statuses.each do |key, label| %>
+        <%= link_to label, fulfilment_root_path(status: key.presence, shop_item_id: params[:shop_item_id], user_id: params[:user_id]),
+              class: "caps-label px-3 py-1.5 border #{params[:status].to_s == key ? 'border-brass-500 text-brass-400' : 'border-night-400/40 text-parchment-500'}" %>
+      <% end %>
+    </div>
+
+    <%= render Ui::PanelComponent.new do %>
+      <%= form_with url: fulfilment_root_path, method: :get, class: "flex flex-wrap items-end gap-3" do %>
+        <%= hidden_field_tag :status, params[:status] if params[:status].present? %>
+        <div class="min-w-56 flex-1">
+          <%= label_tag :q, "Search", class: "mb-1.5 block caps-label text-parchment-500" %>
+          <%= text_field_tag :q, params[:q], placeholder: "Item, buyer name, username, email or Slack ID",
+                class: Ui::FieldComponent::INPUT_CLASSES %>
+        </div>
+        <div class="min-w-48">
+          <%= label_tag :shop_item_id, "Item", class: "mb-1.5 block caps-label text-parchment-500" %>
+          <%= select_tag :shop_item_id,
+                options_for_select([ [ "Every item", "" ] ] + @shop_items.map { |i| [ i.name, i.id ] },
+                  params[:shop_item_id]),
+                class: Ui::FieldComponent::INPUT_CLASSES %>
+        </div>
+        <% if @filtered_user %>
+          <%= hidden_field_tag :user_id, @filtered_user.id %>
+          <span class="caps-label text-parchment-500">
+            Buyer: <%= @filtered_user.display_name %>
+            <%= link_to "Clear", fulfilment_root_path(status: params[:status], q: params[:q], shop_item_id: params[:shop_item_id]),
+                  class: "text-brass-400 link-wavy" %>
+          </span>
+        <% end %>
+        <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Filter") %>
+      <% end %>
+    <% end %>
+
+    <% if @orders.any? %>
+      <%= render Ui::PanelComponent.new(padded: false) do %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-night-400/30 caps-label text-parchment-500">
+              <tr>
+                <th class="px-5 py-3 font-semibold">Order</th>
+                <th class="px-5 py-3 font-semibold">Placed</th>
+                <th class="px-5 py-3 font-semibold">Item</th>
+                <th class="px-5 py-3 font-semibold">Buyer</th>
+                <th class="px-5 py-3 font-semibold">Region</th>
+                <th class="px-5 py-3 font-semibold">Quantity</th>
+                <th class="px-5 py-3 font-semibold">Cost</th>
+                <th class="px-5 py-3 font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-night-400/20">
+              <% @orders.each do |order| %>
+                <tr class="lift hover:bg-night-700/40">
+                  <td class="px-5 py-3">
+                    <%= link_to "##{order.id}", fulfilment_order_path(order),
+                          class: "font-medium text-parchment-100 hover:text-brass-400" %>
+                  </td>
+                  <td class="px-5 py-3 text-parchment-300"><%= time_ago_in_words(order.created_at) %> ago</td>
+                  <td class="px-5 py-3">
+                    <%= link_to order.item_name, fulfilment_order_path(order),
+                          class: "text-parchment-100 hover:text-brass-400" %>
+                    <% if order.option_values.any? %>
+                      <p class="text-xs text-parchment-500"><%= order.option_values.join(" · ") %></p>
+                    <% end %>
+                  </td>
+                  <td class="px-5 py-3"><%= user_link(order.user) %></td>
+                  <td class="px-5 py-3 text-parchment-300"><%= ShopItemRegion::LABELS.fetch(order.region) %></td>
+                  <td class="px-5 py-3 text-parchment-300"><%= order.quantity %></td>
+                  <td class="px-5 py-3 text-brass-400"><%= order.price_line %></td>
+                  <td class="px-5 py-3">
+                    <%= render Ui::BadgeComponent.new(order.status.humanize,
+                          tone: order.placed? ? :brass : (order.fulfilled? ? :verdant : :ember)) %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
+      <%= render Ui::PagerComponent.new(paged: @orders, noun: "order") %>
+    <% else %>
+      <%= render Ui::EmptyStateComponent.new(title: "No orders here",
+            description: "Orders land on this list the moment they are placed.") %>
+    <% end %>
+  </div>
+<% end %>

@@ -34,6 +34,10 @@ module Notice
     Category.new(
       key: "streak", name: "Streaks",
       hint: "When a streak is about to end, and when it has."
+    ),
+    Category.new(
+      key: "shop", name: "Shop orders",
+      hint: "When an order of yours is placed."
     )
   ].freeze
 

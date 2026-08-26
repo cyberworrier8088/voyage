@@ -17,23 +17,28 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
   # --- The sidebar's locks ---------------------------------------------------
 
-  # A newcomer has shipped nothing, so two of the three pages have nothing
-  # in them. They are still drawn, in the same place and at the same size: a
+  # A newcomer has had nothing approved, so the board has nothing to say to
+  # them yet. It is still drawn, in the same place and at the same size: a
   # sidebar that grows a link later teaches the corner twice, and a page you
   # cannot see is a page nobody works towards.
   test "a locked link is drawn, is not a link, and says what opens it" do
     get overview_path
 
-    assert_select ".sidebar__link--locked", 2
-    assert_select ".sidebar a[href=?]", inventory_path, count: 0
+    assert_select ".sidebar__link--locked", 1
     assert_select ".sidebar a[href=?]", leaderboard_path, count: 0
 
-    assert_select ".sidebar__link--locked", text: /Inventory/ do
-      assert_select ".sidebar__lock", text: "Ship something first"
-    end
     assert_select ".sidebar__link--locked", text: /Leaderboard/ do
       assert_select ".sidebar__lock", text: "Get one approved"
     end
+  end
+
+  # The badge grid draws every badge that exists, held or not, so it is worth
+  # opening on the first day. Nothing has to be shipped to get in.
+  test "inventory is never locked" do
+    get overview_path
+
+    assert_select ".sidebar a[href=?]", inventory_path
+    assert_select ".sidebar__link--locked", text: /Inventory/, count: 0
   end
 
   # The act is real text in the link and it is also the accessible name, for the
@@ -42,7 +47,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
   test "the act that opens a link is announced, not only shown" do
     get overview_path
 
-    assert_select ".sidebar__link--locked[aria-label=?]", "Inventory. Ship something first"
+    assert_select ".sidebar__link--locked[aria-label=?]", "Leaderboard. Get one approved"
   end
 
   # Submissions is the page where the acts that open the others happen, so
@@ -53,22 +58,22 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_select ".sidebar nav a[href=?]", projects_path
   end
 
-  test "shipping opens the link it said it would" do
+  test "an approval opens the link it said it would" do
     get overview_path
-    assert_select ".sidebar a[href=?]", inventory_path, count: 0
+    assert_select ".sidebar a[href=?]", leaderboard_path, count: 0
 
-    LedgerEntry.grant!(user: @user, kind: :shipped)
+    LedgerEntry.grant!(user: @user, kind: :approved)
     get overview_path
 
-    assert_select ".sidebar a[href=?]", inventory_path
-    assert_select ".sidebar__link--locked", text: /Inventory/, count: 0
+    assert_select ".sidebar a[href=?]", leaderboard_path
+    assert_select ".sidebar__link--locked", text: /Leaderboard/, count: 0
   end
 
   # The lock is a mark on a checklist, not a blocked page. Progression is
   # never allowed to gate functionality, so the route stays open and somebody
   # who types the address gets the page.
   test "a locked link does not gate the page behind it" do
-    get inventory_path
+    get leaderboard_path
 
     assert_response :success
   end

@@ -8,6 +8,9 @@ class InventoryController < ApplicationController
     # have is a grid that cannot tell you what is left.
     @held = current_user.badges.index_by(&:key)
     @entries = Badges::CATALOGUE
-    @pinned = current_user.badges.pinned
+    # Refunded orders stay on the list, marked, for the same reason the admin
+    # queue keeps them: the page is the buyer's record of what they spent, and
+    # a receipt that quietly disappears is worse than one that says "refunded".
+    @orders = paginate(current_user.shop_orders.newest_first.includes(:shop_item))
   end
 end

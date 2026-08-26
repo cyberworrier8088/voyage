@@ -69,7 +69,7 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".project-ship", count: 0
-    assert_select "body", text: /Needs a repository URL before it can ship/
+    assert_select "body", text: /Needs a repository URL before you can submit/
     # And the one thing to do about it, rather than a dead end.
     assert_select "a[href=?]", edit_project_path(project)
   end
@@ -227,10 +227,13 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     stub_hackatime_projects([ { name: "alpha", total_seconds: 3600 }, { name: "beta", total_seconds: 60 } ])
     stub_hackatime_hours(3660)
 
-    post projects_path, params: {
-      project: { title: "Linked", description: "d", screenshot: screenshot_upload,
-                 hackatime_project_names: [ "", "alpha", "beta" ] }
-    }
+    # The refresh runs in a job now, so the hours land when it does.
+    perform_enqueued_jobs do
+      post projects_path, params: {
+        project: { title: "Linked", description: "d", screenshot: screenshot_upload,
+                   hackatime_project_names: [ "", "alpha", "beta" ] }
+      }
+    end
 
     project = Project.last
 

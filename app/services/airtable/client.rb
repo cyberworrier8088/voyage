@@ -5,6 +5,7 @@ module Airtable
   # extending the base schema. Outbound only, and nothing here reads records
   # back, because Airtable is a copy of what this database already knows.
   class Client
+    include HttpJsonClient
     class Error < StandardError; end
 
     # Airtable answers with a real status code and a body shaped
@@ -129,26 +130,12 @@ module Airtable
       error.is_a?(Hash) ? error["type"] : error
     end
 
-    def retry_after(response)
-      header = response.headers["retry-after"]
-      return DEFAULT_RETRY_AFTER if header.blank?
-
-      header.to_i.clamp(1, 300)
-    rescue StandardError
-      DEFAULT_RETRY_AFTER
-    end
+    def retry_after(response) = super(response, default: DEFAULT_RETRY_AFTER)
 
     # No `raise_error`: the status is read above so a 429 and a 422 can be told
     # apart, and so a refusal keeps the body that explains it.
     def connection
-      @connection ||= Faraday.new(url: @base_url) do |f|
-        f.request :json
-        f.response :json
-        f.headers["Authorization"] = "Bearer #{@pat}"
-        f.headers["Accept"] = "application/json"
-        f.options.timeout = 10
-        f.options.open_timeout = 5
-      end
+      @connection ||= build_json_connection(url: @base_url, token: @pat)
     end
   end
 end

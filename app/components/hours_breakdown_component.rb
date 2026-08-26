@@ -13,10 +13,11 @@
 # pre-filled with the answer. Moving it is allowed and takes one line saying
 # why, which is kept in the review history.
 class HoursBreakdownComponent < Ui::BaseComponent
-  def initialize(project:, review: nil, **options)
+  include Hours
+
+  def initialize(project:, review: nil)
     @project = project
     @review = review
-    @options = options
   end
 
   private
@@ -56,9 +57,5 @@ class HoursBreakdownComponent < Ui::BaseComponent
 
   def reshipped? = project.reviewed_seconds.positive?
 
-  def hours(seconds) = (seconds / 3600.0).round(1)
-
   def percent(share) = (share * 100).round
-
-  def wrapper_attrs = merge_attrs("space-y-2", @options)
 end

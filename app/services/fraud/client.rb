@@ -8,6 +8,7 @@ module Fraud
   # Outbound only. The decision comes back the other way as a webhook, not as
   # something this polls, so nothing here blocks on a review.
   class Client
+    include HttpJsonClient
     class Error < StandardError; end
     class NotConfigured < Error; end
 
@@ -20,12 +21,6 @@ module Fraud
         @status = status
         super("Joe refused #{path} with #{status}: #{message}")
       end
-    end
-
-    Created = Data.define(:id, :status, :existed) do
-      # 200 means Joe already had this submission under the same
-      # organizerPlatformId. Not an error: a reship is the same project.
-      def existed? = existed
     end
 
     def self.configured? = Rails.application.config.fraud.api_key.present?
@@ -53,12 +48,8 @@ module Fraud
         organizerPlatformId: organizer_platform_id
       }.compact
 
-      response = call(:post, "#{event_path}/projects", body)
-      Created.new(id: response.body["id"], status: response.body["status"],
-                  existed: response.status == 200)
+      call(:post, "#{event_path}/projects", body).body["id"]
     end
-
-    def projects = call(:get, "#{event_path}/projects").body["projects"]
 
     private
 
@@ -78,14 +69,7 @@ module Fraud
     # No `raise_error`: the status is read above, so a 200 and a 201 can be
     # told apart and a refusal keeps the message that explains it.
     def connection
-      @connection ||= Faraday.new(url: @base_url) do |f|
-        f.request :json
-        f.response :json
-        f.headers["Authorization"] = "Bearer #{@api_key}"
-        f.headers["Accept"] = "application/json"
-        f.options.timeout = 10
-        f.options.open_timeout = 5
-      end
+      @connection ||= build_json_connection(url: @base_url, token: @api_key)
     end
   end
 end

@@ -18,9 +18,11 @@ module Admin
       @recent_projects = Project.newest_first.limit(6).includes(:user, screenshot_attachment: :blob)
       @counted_seconds = HackatimeLink.sum(:counted_seconds)
       # The top of the pile, not all of it: the panel is a pointer at the page
-      # that has the rest.
-      @errors = ErrorReport.open.newest_first.limit(5)
+      # that has the rest. The count is every admin's business; the messages
+      # (and the board behind them) are super admins' only, so plain admins
+      # see that errors exist, not what they say.
       @error_count = ErrorReport.open.count
+      @errors = current_user.super_admin? ? ErrorReport.open.newest_first.limit(5) : []
     end
   end
 end

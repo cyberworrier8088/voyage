@@ -322,7 +322,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select "section#marchlands img.marchlands__map"
-    assert_select "section#marchlands article.parchment", text: /monsters came down/
+    assert_select "section#marchlands article.parchment", text: /We need builders/
   end
 
   test "the notice button is always in the corner, and says so when there is nothing" do
@@ -424,8 +424,9 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_select ".sidebar__link--art", 3
     assert_select ".sidebar__link--art.card", count: 0
-    # The one glyph link left keeps its card: the wordmark.
-    assert_select ".sidebar__link.card", 1
+    # The glyph links keep their cards: the wordmark, and the shop link,
+    # which has no painting yet.
+    assert_select ".sidebar__link.card", 2
   end
 
   # A page you can open because of what your account is does not belong in the

@@ -20,10 +20,13 @@ module Admin
                          .includes(:user, :hackatime_links, screenshot_attachment: :blob)
 
       if params[:q].present?
-        term = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.strip)}%"
-        @projects = @projects.joins(:user)
-                             .where("projects.title LIKE :t OR users.email LIKE :t OR users.name LIKE :t", t: term)
+        @projects = @projects.joins(:user).where(
+          "projects.title ILIKE :t OR users.email ILIKE :t OR users.name ILIKE :t",
+          t: search_term(params[:q])
+        )
       end
+
+      @projects = paginate(@projects, per: 50)
     end
 
     def show
@@ -39,8 +42,9 @@ module Admin
 
       if @project.update(project_params)
         # The links decide what the hours are, so a changed set is worth
-        # nothing until it has been counted.
-        Hackatime::Refresher.call(@project) if @project.user.hackatime_connected?
+        # nothing until it has been counted, off the request, same as
+        # everywhere else a save happens.
+        HackatimeRefreshJob.perform_later(@project.id) if @project.user.hackatime_connected?
         redirect_to admin_project_path(@project), notice: "Submission updated."
       else
         render :edit, status: :unprocessable_content
@@ -53,7 +57,7 @@ module Admin
     def destroy
       if @project.delete_by!(actor: current_user, reason: params[:reason])
         redirect_to admin_projects_path, status: :see_other,
-                    notice: "Submission taken down. It is still here, marked deleted."
+                    notice: "Taken down. Still here, marked deleted."
       else
         # The only way to land here is an approved submission, which cannot be
         # taken down by anyone. Say which rule refused rather than "failed".
@@ -78,14 +82,6 @@ module Admin
     # to have logged time against somebody else's submission.
     def set_available_hackatime_projects
       @available_hackatime_projects = available_hackatime_projects(@project.user)
-    end
-
-    def project_params
-      params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url,
-                               { hackatime_project_names: [] } ]).then do |permitted|
-        names = hackatime_names_from(permitted)
-        permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names, project: @project))
-      end
     end
   end
 end

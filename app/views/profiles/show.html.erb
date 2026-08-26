@@ -12,6 +12,13 @@
 
 <%# The tagline is the description when there is one: it is the sentence the
     person chose, and the rank is already in the card below. %>
+<% if @user.suspended? %>
+  <%# Above everything, including the header: the banner is the answer to
+      "why does this page look like that", asked before anything else. %>
+  <div class="mb-4 rounded-xl border border-ember-500/50 bg-ember-700/25 px-4 py-3 text-sm text-ember-300">
+    This account has been suspended by the <%= Keep::NAME %> team.
+  </div>
+<% end %>
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: [ @user.guild, @user.character_class ].compact_blank.join(" · "),
       title: @user.character_name,
@@ -30,9 +37,8 @@
   <div class="order-2 space-y-6 lg:order-1">
     <%= render Ui::PanelComponent.new(title: "About") do |panel| %>
       <% if @user.bio.present? %>
-        <div class="whitespace-pre-line text-sm leading-relaxed text-parchment-300">
-          <%= @user.bio %>
-        </div>
+        <div class="whitespace-pre-line text-sm leading-relaxed
+                    text-parchment-300"><%= @user.bio %></div>
       <% else %>
         <p class="text-sm text-parchment-500">
           This user hasn't filled out their bio yet!
@@ -74,7 +80,7 @@
         </div>
       <% else %>
         <p class="text-sm text-parchment-500">
-          Nothing through review yet. There will be.
+          No approved projects yet.
         </p>
       <% end %>
     <% end %>
@@ -123,9 +129,9 @@
           <% if @pinned.any? %>
             <ul class="mt-2 flex flex-wrap gap-1.5">
               <% @pinned.each do |badge| %>
-                <li title="<%= badge.entry.name %>"
+                <li title="<%= badge.name %>"
                     class="chip flex h-6 w-6 items-center justify-center bg-night-800/70 text-xs"
-                    aria-label="<%= badge.entry.name %>"><%= badge.entry.glyph %></li>
+                    aria-label="<%= badge.name %>"><%= badge.glyph %></li>
               <% end %>
             </ul>
           <% end %>
@@ -162,7 +168,7 @@
       <%= render Ui::PanelComponent.new(tone: :sunken, title: "Recent gains",
             subtitle: "Newest first. Coins only ever go up.") do %>
         <%= render LedgerComponent.new(entries: @ledger_entries,
-              empty_message: "Nothing yet. Ship something and this fills up.") %>
+              empty_message: "Nothing yet. Submit a project and this will fill up.") %>
       <% end %>
     <% end %>
 

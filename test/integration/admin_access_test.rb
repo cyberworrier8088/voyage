@@ -160,6 +160,32 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /Only a super admin can change someone.s role/
   end
 
+  test "error reports answer to a super admin and not to an ordinary admin" do
+    ErrorReport.record(source: "Test", message: "something broke")
+    assert ErrorReport.open.any?
+
+    sign_in_as(create_user(admin: true))
+    get admin_error_reports_path
+    assert_response :redirect, "an ordinary admin is bounced off the error board"
+
+    sign_in_as(create_user(role: :super_admin))
+    get admin_error_reports_path
+    assert_response :success
+    assert_select "body", text: /something broke/
+  end
+
+  test "suspending a user stamps the account and lifts cleanly" do
+    user = create_user
+    sign_in_as(create_user(admin: true))
+
+    post suspend_admin_user_path(user)
+    assert user.reload.suspended?
+    follow_redirect!
+
+    post unsuspend_admin_user_path(user)
+    assert_not user.reload.suspended?
+  end
+
   test "a super admin can appoint a reviewer" do
     user = create_user
     sign_in_as(create_user(role: :super_admin))
@@ -254,9 +280,16 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     get admin_root_path
 
     assert_response :success
-    [ admin_users_path, admin_projects_path, admin_error_reports_path, review_root_path ].each do |path|
+    [ admin_users_path, admin_projects_path, review_root_path ].each do |path|
       assert_select "a[href=?]", path
     end
+    # The error board is super-admin only, and a card that bounces is worse
+    # than no card: a plain admin gets the count on the overview, not a door.
+    assert_select "a[href=?]", admin_error_reports_path, count: 0
+
+    sign_in_as create_user(role: :super_admin)
+    get admin_root_path
+    assert_select "a[href=?]", admin_error_reports_path
   end
 
   test "the sidebar is the same column inside the admin area as outside it" do
@@ -276,12 +309,19 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     sign_in_as create_user(admin: true)
 
     [ admin_users_path, admin_projects_path, admin_project_path(project),
-      admin_error_reports_path, review_root_path, review_project_path(project) ].each do |path|
+      review_root_path, review_project_path(project) ].each do |path|
       get path
       assert_select "a[href=?]", admin_root_path, text: /Back to the admin panel/,
                     message: "no way back from #{path}"
     end
 
+    # The error board answers to super admins only; it still carries the way
+    # back for whoever may read it.
+    sign_in_as create_user(role: :super_admin)
+    get admin_error_reports_path
+    assert_select "a[href=?]", admin_root_path, text: /Back to the admin panel/
+
+    sign_in_as create_user(admin: true)
     get admin_root_path
     assert_select "main a[href=?]", admin_root_path, count: 0
   end

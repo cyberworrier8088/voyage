@@ -7,6 +7,7 @@ module Hackatime
   # Every method is date-window aware: the project list reports lifetime totals
   # by default, which is exactly what a YSWS program must not pay out on.
   class Client
+    include HttpJsonClient
     class Error < StandardError; end
     class Unauthorized < Error; end
 
@@ -119,15 +120,10 @@ module Hackatime
     end
 
     def connection
-      @connection ||= Faraday.new(url: @base_url) do |f|
-        f.request :json
-        f.response :json
-        f.response :raise_error
-        f.headers["Authorization"] = "Bearer #{@access_token}"
-        f.headers["Accept"] = "application/json"
-        f.options.timeout = 10
-        f.options.open_timeout = 5
-      end
+      # `raise_on_status`: the status is raised as Faraday's own error classes,
+      # which is how Unauthorized gets told apart from an ordinary failure.
+      @connection ||= build_json_connection(url: @base_url, token: @access_token,
+                                            raise_on_status: true)
     end
   end
 end

@@ -3,8 +3,8 @@
 class ProjectsController < ApplicationController
   include HackatimeProjects
 
-  AGED_OUT_MESSAGE = "You have aged out of the program, so you cannot start anything new. " \
-                     "What you already have, you can still finish, ship and spend."
+  AGED_OUT_MESSAGE = "You're over 18, so you can't start new projects. " \
+                     "You can still finish and submit what you've started, and spend your coins."
 
   before_action :set_project, only: %i[show edit update destroy refresh ship]
   before_action :block_when_locked, only: %i[new create edit update destroy ship]
@@ -12,6 +12,12 @@ class ProjectsController < ApplicationController
   # finish.
   before_action :block_when_aged_out, only: %i[new create]
   before_action :require_owner_editable!, only: %i[edit update destroy]
+
+  # The one action that waits on Hackatime on purpose, so a click can say what
+  # happened. Bounded to a few per minute: an unthrottled fan-out here is
+  # sustained outbound traffic against Hackatime, on the app's own ticket.
+  throttle to: 6, within: 1.minute, only: :refresh,
+           with: -> { redirect_to projects_path, alert: "Easy now. Try again in a moment." }
 
   def index
     @projects = current_user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: :blob)
@@ -62,14 +68,15 @@ class ProjectsController < ApplicationController
     # `ship!` saves in the default context, so nothing reaches a reviewer
     # without a screenshot.
     if @project.save(context: first ? :the_work : nil)
-      Hackatime::Refresher.call(@project) if current_user.hackatime_connected?
+      # Off the request: a save should not wait on Hackatime to say "Saved."
+      HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
       # A first one lands on the project page with the middle leg of the
       # walkthrough waiting on it; see `Ui::TourComponent::SHOW_STEPS`.
       if first
         redirect_to @project,
-                    notice: "Saved. It is yours now. Build it, and ship it here when it is finished."
+                    notice: "Saved. Build it, then ship it here when it's finished."
       else
-        redirect_to @project, notice: "Draft saved. Ship it when it is ready for review."
+        redirect_to @project, notice: "Draft saved. Ship it when it's ready."
       end
     else
       @first = first
@@ -88,7 +95,7 @@ class ProjectsController < ApplicationController
 
   def update
     if @project.update(project_params)
-      Hackatime::Refresher.call(@project) if current_user.hackatime_connected?
+      HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
       redirect_to @project, notice: "Submission updated."
     else
       @available_hackatime_projects = available_hackatime_projects
@@ -96,9 +103,16 @@ class ProjectsController < ApplicationController
     end
   end
 
+  # A withdrawal is the owner's take-down, not an erasure: the same soft
+  # delete the admin path uses, so the ledger entries that point at this
+  # submission keep a record to point at. `destroy!` here once deleted the
+  # row outright and left them dangling.
   def destroy
-    @project.destroy!
-    redirect_to projects_path, notice: "Submission withdrawn.", status: :see_other
+    if @project.delete_by!(actor: current_user, reason: "Withdrawn by the owner.")
+      redirect_to projects_path, notice: "Submission withdrawn.", status: :see_other
+    else
+      redirect_to @project, alert: "Approved submissions can't be withdrawn.", status: :see_other
+    end
   end
 
   def ship
@@ -115,12 +129,12 @@ class ProjectsController < ApplicationController
   # Never called during a render.
   def refresh
     result = Hackatime::Refresher.call(@project)
-    # Same trip: same API, and this is the one moment somebody has already
-    # accepted a wait. Bounded days per run, so the cost does not grow.
-    Streaks::Backfill.call(current_user) if result.ok?
-
     if result.ok?
       redirect_to @project, notice: "Hackatime time refreshed."
+      # The day-by-day backfill is up to fourteen more Hackatime calls, and
+      # nobody is watching it happen: off the request, where it belongs. The
+      # recount it ends with fixes the streak columns either way.
+      StreaksBackfillJob.perform_later(current_user.id)
     else
       redirect_to @project, alert: "Could not refresh: #{result.error}"
     end
@@ -152,21 +166,13 @@ class ProjectsController < ApplicationController
     @project = current_user.projects.find(params[:id])
   end
 
-  def project_params
-    params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url,
-                             { hackatime_project_names: [] } ]).then do |permitted|
-      names = hackatime_names_from(permitted)
-      permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names, project: @project))
-    end
-  end
-
   # An approved submission is the record of what was approved: editing it
   # would leave the reviewer's justification describing something else. Admins
   # can still correct one, and that lands in the trail.
   def require_owner_editable!
     return if @project.owner_editable?
 
-    redirect_to @project, alert: "This submission has been approved and can no longer be changed."
+    redirect_to @project, alert: "Approved submissions can't be changed."
   end
 
   def block_when_locked

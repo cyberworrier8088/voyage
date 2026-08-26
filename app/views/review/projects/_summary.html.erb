@@ -7,7 +7,7 @@
     reviewer asks on a reship is what the last one was told. %>
 <% ships = project.ship_history
    current = ships.last %>
-<%= render Ui::PanelComponent.new(padded: false, class: "review-evidence",
+<%= render Ui::PanelComponent.new(padded: false, scrolls: true, class: "review-evidence",
       data: { controller: "tabs" }) do %>
   <div class="review-tabs" role="tablist" aria-label="Ships">
     <% ships.each do |ship| %>
@@ -18,14 +18,14 @@
               class="review-tabs__tab review-tabs__tab--<%= ship_tone(ship) %>
                      <%= "is-current" if ship == current %>"
               aria-selected="<%= ship == current %>"
-              data-tabs-target="tab" data-action="tabs#select">
+              data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">
         Ship <%= ship.number %>
       </button>
     <% end %>
     <button type="button" role="tab" data-ship="overall"
             id="ship-tab-overall" aria-controls="ship-panel-overall"
             class="review-tabs__tab" aria-selected="false"
-            data-tabs-target="tab" data-action="tabs#select">
+            data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">
       Overall
     </button>
   </div>
@@ -79,6 +79,14 @@
             <dt class="text-xs text-parchment-500">Approved</dt>
             <dd class="tally text-brass-400"><%= past ? past.approved_hours : 0 %>h</dd>
           </div>
+          <%# A dash when the ledger has nothing for this ship, and "0 coins"
+              when it was paid and the payment came to nothing. %>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-xs text-parchment-500">Coins</dt>
+            <dd class="tally text-brass-400">
+              <%= ship.coins ? pluralize(ship.coins, "coin") : "—" %>
+            </dd>
+          </div>
         </dl>
 
         <% if past %>
@@ -108,9 +116,8 @@
           <% end %>
         </p>
         <% if ship.message.present? %>
-          <p class="whitespace-pre-line text-xs leading-relaxed text-parchment-300">
-            <%= ship.message %>
-          </p>
+          <p class="whitespace-pre-line text-xs leading-relaxed
+                    text-parchment-300"><%= ship.message %></p>
         <% end %>
       </div>
     </div>
@@ -135,14 +142,19 @@
         <%= fraud_review_badge(project) %>
       </p>
 
-      <%# Four lines of it, and the whole thing for a reviewer who asks. %>
-      <details class="review-blurb">
-        <summary class="review-blurb__summary">
-          <span class="review-blurb__text whitespace-pre-line text-xs leading-relaxed text-parchment-300">
-            <%= project.description %>
-          </span>
-        </summary>
-      </details>
+      <%# Four lines of it, and the whole thing for a reviewer who asks,
+          but only when there are more than four lines to ask for. %>
+      <% if blurb_clamps?(project.description) %>
+        <details class="review-blurb">
+          <summary class="review-blurb__summary">
+            <span class="review-blurb__text whitespace-pre-line text-xs
+                         leading-relaxed text-parchment-300"><%= project.description %></span>
+          </summary>
+        </details>
+      <% else %>
+        <p class="whitespace-pre-line text-xs leading-relaxed
+                  text-parchment-300"><%= project.description %></p>
+      <% end %>
 
       <%= render "projects/quick_links", project: project,
             from: current&.window_start, to: current&.window_end %>
@@ -166,6 +178,14 @@
             <dd class="tally text-parchment-100"><%= review.tracked_hours %>h</dd>
           </div>
         <% end %>
+        <%# The approval lands in the last ship's window, so this is the tab a
+            paid submission shows its coins on. %>
+        <div class="flex items-baseline justify-between gap-4">
+          <dt class="text-xs text-parchment-500">Coins</dt>
+          <dd class="tally text-brass-400">
+            <%= current&.coins ? pluralize(current.coins, "coin") : "—" %>
+          </dd>
+        </div>
       </dl>
 
       <% unless project.hackatime_links.any? %>
@@ -221,6 +241,13 @@
       <div class="flex items-baseline justify-between gap-4">
         <dt class="text-xs text-parchment-500">Approved</dt>
         <dd class="tally text-brass-400"><%= project.approved_hours %>h</dd>
+      </div>
+      <% paid = project.paid_coins %>
+      <div class="flex items-baseline justify-between gap-4">
+        <dt class="text-xs text-parchment-500">Coins</dt>
+        <dd class="tally text-brass-400">
+          <%= paid ? pluralize(paid, "coin") : "—" %>
+        </dd>
       </div>
     </dl>
   </div>

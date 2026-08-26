@@ -1,4 +1,4 @@
-<%= tag.div(**wrapper_attrs) do %>
+<%= tag.div(class: "space-y-3") do %>
   <div class="flex flex-wrap items-center gap-1.5">
     <%= render Ui::BadgeComponent.new(user.rank, tone: :brass, icon: "✦") %>
     <%= render Ui::BadgeComponent.new("#{number_with_delimiter(coins)} coins", tone: :brass, icon: "◈") %>

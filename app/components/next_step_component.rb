@@ -45,7 +45,7 @@ class NextStepComponent < Ui::BaseComponent
 
   def rework(project)
     {
-      body: "#{project.title} was rejected. Fix what the reviewer asked for, then ship it again.",
+      body: "#{project.title} was rejected. Fix what the reviewer said, then submit it again.",
       label: "Open #{project.title}",
       href: helpers.project_path(project),
       variant: :primary
@@ -57,9 +57,9 @@ class NextStepComponent < Ui::BaseComponent
   # more reason to press it.
   def finish(project)
     body = if Devlog.open_for?(project)
-      "#{project.title} is still a draft, and a devlog is open on it. Ship it when it is ready."
+      "#{project.title} is still a draft. You can post an update, or submit it when you're ready."
     else
-      "#{project.title} is still a draft. Ship it when it is ready."
+      "#{project.title} is still a draft. Submit it when you're ready."
     end
 
     {
@@ -111,8 +111,8 @@ class NextStepComponent < Ui::BaseComponent
     return nil if user.can_start_projects?
 
     {
-      body: "You have aged out of the program, so there is nothing new to start. " \
-            "What you earned is still yours to spend.",
+      body: "You're over 18, so you can't start new projects. " \
+            "You can still finish what you started and spend your coins.",
       label: "Your inventory",
       href: helpers.inventory_path,
       variant: :secondary

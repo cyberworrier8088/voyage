@@ -192,7 +192,6 @@ module Quests
     def route = task.route
     def link? = task.link?
     def first? = task.key == FIRST_PROJECT.key
-    def tutorial? = task.key == COMPLETE_TUTORIAL.key
 
     # Capped: a bar past its own end reads as a bug.
     def counted = done.clamp(0, target)

@@ -68,18 +68,21 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
 
   # --- Honest surfaces ------------------------------------------------------
 
-  # Coins are spendable and the pill in the corner says so. What nothing says
-  # is what they buy or what one costs, because nobody has decided that.
+  # The shop is a page of its own now, named in the sidebar on every page,
+  # and the inventory shows orders with the prices they were bought at. What
+  # the profile and the leaderboard still never do is price anything
+  # themselves, so the check reads the page column and leaves the sidebar out.
   test "no progression surface implies a shop or a price" do
     user = create_shipped_project.user
     user.update!(username: "bramric", character_name: "Bram")
     sign_in_as(user)
 
-    [ profile_path(user.username), inventory_path, leaderboard_path ].each do |path|
+    [ profile_path(user.username), leaderboard_path ].each do |path|
       get path
 
       assert_response :success
-      assert_no_match(/\b(buy|purchase|price|cost|shop|redeem)\b/i, response.body,
+      column = css_select("main").map(&:text).join
+      assert_no_match(/\b(buy|purchase|price|cost|shop|redeem)\b/i, column,
                       "#{path} puts a price on something")
     end
   end

@@ -13,7 +13,7 @@ module Review
     def create
       if @project.flag!(actor: current_user, body: body)
         redirect_to review_project_path(@project),
-                    notice: "Flagged. It has left the queue for the admins' list."
+                    notice: "Flagged. It's on the admins' list now."
       else
         redirect_to review_project_path(@project), alert: "A flag needs a reason."
       end
@@ -29,7 +29,7 @@ module Review
 
     private
 
-    def set_project = @project = Project.where.not(status: :draft).find(params[:project_id])
+    def set_project = @project = review_project
 
     def body = params.dig(:project_event, :body)
   end

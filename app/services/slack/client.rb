@@ -8,6 +8,7 @@ module Slack
   # there is no request signature to verify and no public webhook on the threat
   # surface. Adding one later is a decision, not a default.
   class Client
+    include HttpJsonClient
     class Error < StandardError; end
 
     # Carries Slack's own error string: `users_not_found` and `invalid_auth`
@@ -126,23 +127,12 @@ module Slack
       raise Error, "Slack request to #{method} failed: #{e.message}"
     end
 
-    def retry_after(response)
-      response.headers["retry-after"].to_i.clamp(1, 300)
-    rescue StandardError
-      DEFAULT_RETRY_AFTER
-    end
+    def retry_after(response) = super(response, default: DEFAULT_RETRY_AFTER)
 
     def connection
-      @connection ||= Faraday.new(url: @base_url) do |f|
-        f.request :json
-        f.response :json
-        # No `raise_error`: Slack uses 200 for failures, so raising on status
-        # would catch the rate limit and miss every real error.
-        f.headers["Authorization"] = "Bearer #{@token}"
-        f.headers["Accept"] = "application/json"
-        f.options.timeout = 10
-        f.options.open_timeout = 5
-      end
+      @connection ||= build_json_connection(url: @base_url, token: @token)
+      # No `raise_error` above: Slack uses 200 for failures, so raising on
+      # status would catch the rate limit and miss every real error.
     end
   end
 end

@@ -1,0 +1,128 @@
+<%# locals: (item:) %>
+<%= form_with model: item, url: item.persisted? ? admin_shop_item_path(item) : admin_shop_items_path,
+      class: "space-y-6" do |f| %>
+  <%= render Ui::ErrorsComponent.new(item) %>
+
+  <%= render Ui::PanelComponent.new(title: "The item") do %>
+    <div class="space-y-5">
+      <%= render Ui::FieldComponent.new(form: f, name: :name, required: true, maxlength: 120) %>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <%= render Ui::FieldComponent.new(form: f, name: :tier, as: :select,
+              choices: ShopItem.tiers.keys.map { |t| [ t.humanize, t ] }, include_blank: "Choose a tier",
+              hint: "The price band the catalogue priced it in.") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :kind, as: :select,
+              choices: ShopItem.kinds.keys.map { |k| [ ShopItem::KIND_LABELS.fetch(k, k.humanize), k ] },
+              hint: "The category it belongs to in the shop. A re-import sets this back.") %>
+      </div>
+      <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 3,
+            hint: "What the participant reads on the item's page.") %>
+      <% if item.image.attachment&.persisted? %>
+        <div class="max-w-xs overflow-hidden rounded border border-night-400/40">
+          <%= image_tag item.image, alt: "Current picture of #{item.name}",
+                class: "max-h-48 w-full object-cover" %>
+        </div>
+      <% end %>
+      <%= render Ui::FieldComponent.new(form: f, name: :image, as: :file_field,
+            label: "Picture", accept: ShopItem::IMAGE_TYPES.join(","),
+            hint: "A picture of the prize, up to 5MB. Choosing a new file replaces the one on it now.",
+            class: "file:mr-3 file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
+                   "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
+      <%# Kept for the rows that point at a file already in `public/`. Anything
+          on another host is refused: the CSP allows images from this site only,
+          so it would reach the shopper as a broken image. %>
+      <%= render Ui::FieldComponent.new(form: f, name: :image_url, label: "Or a path on this site",
+            hint: "Like /shop/pico.webp. Leave blank if you attached a picture above.") %>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <%= render Ui::FieldComponent.new(form: f, name: :stock, as: :number_field, min: 0,
+              hint: "Leave blank for unlimited.") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :status, as: :select,
+              choices: ShopItem.statuses.keys.map { |s| [ s.humanize, s ] },
+              hint: "Unavailable and hidden both stay on the shop, marked.") %>
+      </div>
+      <%# Charged on top of the coins, never instead of them. Reviewers award
+          gems one at a time for high quality work, so anything above a handful
+          is a prize nobody will reach. %>
+      <%= render Ui::FieldComponent.new(form: f, name: :gem_cost, as: :number_field, min: 0, max: 100,
+            label: "Gems", hint: "On top of the coin price, in every region. " \
+                                 "0 for the ordinary case. A gemmed item is drawn holographic.") %>
+      <%= render Ui::FieldComponent.new(form: f, name: :featured, as: :check_box,
+            label: "Feature this item",
+            hint: "Pins it to the top of every tab it appears on, and marks the card.") %>
+      <%= render Ui::FieldComponent.new(form: f, name: :fulfilment_instructions, as: :text_area,
+            rows: 4, label: "Fulfilment instructions",
+            hint: "For staff only: how to actually get one to the buyer.") %>
+    </div>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Regions",
+        subtitle: "Tick where it ships. The price is hours × #{ShopItem::COINS_PER_HOUR} coins, rounded down.") do %>
+    <div class="space-y-3">
+      <% ShopItemRegion.regions.each_key do |key| %>
+        <% row = item.shop_item_regions.find { |r| r.region == key } %>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-night-400/20 pb-3"
+             data-region="<%= key %>">
+          <%= check_box_tag "shop_item[regions][#{key}][available]", "1", row.nil? || row.available?,
+                id: "regions_#{key}" %>
+          <label for="regions_<%= key %>" class="w-32 text-sm text-parchment-100">
+            <%= ShopItemRegion::LABELS.fetch(key) %>
+          </label>
+          <%= number_field_tag "shop_item[regions][#{key}][hours]", row&.hours || nil,
+                min: 0, class: Ui::FieldComponent::INPUT_CLASSES + " w-24" %>
+          <span class="text-xs text-parchment-500">hours</span>
+          <%= text_field_tag "shop_item[regions][#{key}][reason]", row&.unavailable_reason,
+                placeholder: "Why not (banned, no vendor…)",
+                class: Ui::FieldComponent::INPUT_CLASSES + " flex-1" %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Sources",
+        subtitle: "Where the price came from, per region. For whoever fulfils the order.") do %>
+    <div class="space-y-2">
+      <%= f.fields_for :shop_item_sources do |sf| %>
+        <div class="flex flex-wrap items-center gap-2">
+          <%= sf.select :region, ShopItemRegion::LABELS.invert.to_a, {},
+                class: Ui::FieldComponent::INPUT_CLASSES + " w-40" %>
+          <%= sf.text_field :vendor, placeholder: "Vendor",
+                class: Ui::FieldComponent::INPUT_CLASSES + " w-48" %>
+          <%= sf.text_field :url, placeholder: "https://…",
+                class: Ui::FieldComponent::INPUT_CLASSES + " flex-1" %>
+          <%= sf.label :_destroy, "Remove" %>
+          <%= sf.check_box :_destroy %>
+        </div>
+      <% end %>
+      <%# The last row is always blank, so adding a source needs no JavaScript:
+          fill it in and save. Saving with it empty drops it. %>
+    </div>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Options",
+        subtitle: "Choices the buyer makes that do not change the price, like a colour.") do %>
+    <%= f.fields_for :shop_item_options do |of| %>
+      <div class="mb-4 space-y-2 border-b border-night-400/20 pb-4">
+        <%= of.text_field :name, placeholder: "Option name (e.g. Colour)",
+              class: Ui::FieldComponent::INPUT_CLASSES + " w-64" %>
+        <%= of.fields_for :shop_option_values do |vf| %>
+          <div class="ml-6 flex items-center gap-2">
+            <%= vf.text_field :label, placeholder: "Value (e.g. Space Gray)",
+                  class: Ui::FieldComponent::INPUT_CLASSES + " w-56" %>
+            <%= vf.label :available, "Available" %>
+            <%= vf.check_box :available %>
+            <%= vf.label :_destroy, "Remove" %>
+            <%= vf.check_box :_destroy %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+    <p class="text-xs text-parchment-500">Save with one option filled in to get another blank set.</p>
+  <% end %>
+
+  <div class="flex items-center gap-3">
+    <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
+          label: item.persisted? ? "Save item" : "Add item") %>
+    <%= render Ui::ButtonComponent.new(:ghost,
+          href: item.persisted? ? admin_shop_item_path(item) : admin_shop_items_path,
+          label: "Cancel") %>
+  </div>
+<% end %>

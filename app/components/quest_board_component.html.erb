@@ -1,5 +1,5 @@
 <%= tag.turbo_frame(id: FRAME_ID) do %>
-  <%= tag.div(**wrapper_attrs) do %>
+  <%= tag.div(class: "card quests") do %>
     <div class="quests__head">
       <h2 class="font-display text-lg text-brass-400">Quests</h2>
       <p class="caps-label text-parchment-500"><%= finished %>/<%= board.length %></p>
@@ -21,6 +21,8 @@
               <span class="quests__foot">
                 <% if task.complete? %>
                   <span class="text-verdant-300">Done.</span>
+                <% elsif close?(task) %>
+                  <span class="text-brass-400">One to go.</span>
                 <% else %>
                   <span><%= task.counted %> of <%= task.target %>.</span>
                 <% end %>

@@ -56,6 +56,13 @@ Rails.application.routes.draw do
   # keeps the readable helper.
   resource :profile_settings, only: [ :show, :update ], path: "profile"
 
+  # The shop. One page: the book of items above, the shopkeeper below. The
+  # item's own page is the till: it shows the price in the chosen region and
+  # asks for the confirmation before anything is spent.
+  resource :shop, only: :show, controller: "shop"
+  resources :shop_items, only: :show, path: "shop/items"
+  resources :shop_orders, only: [ :create ], path: "shop/orders"
+
   resource :inventory, only: :show, controller: "inventory"
   resource :leaderboard, only: :show, controller: "leaderboard"
 
@@ -110,13 +117,33 @@ Rails.application.routes.draw do
     end
   end
 
+  # The fulfilment dashboard: every order, and one page per order with
+  # everything the person posting it needs. Its own namespace rather than a
+  # corner of /admin, because the fulfiller role can open this and nothing
+  # else on the staff side.
+  namespace :fulfilment do
+    root "orders#index"
+    # `update` is the internal note, same as the admin queue.
+    resources :orders, only: %i[show update] do
+      member do
+        post :fulfil
+        post :refund
+      end
+    end
+  end
+
   namespace :admin do
     root "dashboard#show"
     resource :settings, only: [ :update ] do
       post :lock
       post :unlock
     end
-    resources :users, only: [ :index, :show, :edit, :update ]
+    resources :users, only: [ :index, :show, :edit, :update ] do
+      member do
+        post :suspend
+        post :unsuspend
+      end
+    end
     # `destroy` takes a submission down without removing it. See
     # Project#delete_by!.
     resources :projects, only: [ :index, :show, :edit, :update, :destroy ] do
@@ -126,6 +153,26 @@ Rails.application.routes.draw do
     resources :error_reports, only: [ :index, :destroy ] do
       collection { delete :destroy_all }
     end
+
+    # The shop's back office: the catalogue and the orders queue. Sales are
+    # created and ended from the item's own page, where they take effect.
+    namespace :shop do
+      resources :items do
+        member do
+          post :sale
+          patch :end_sale
+        end
+        resources :versions, only: :index
+      end
+      # `update` is the internal note on an order, which the queue saves inline.
+      resources :orders, only: %i[index update] do
+        member do
+          post :fulfil
+          post :refund
+        end
+      end
+    end
+
     get "config", to: "config#show"
   end
 

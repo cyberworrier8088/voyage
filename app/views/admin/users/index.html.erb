@@ -9,7 +9,7 @@
     <div class="min-w-56 flex-1">
       <%= label_tag :q, "Search",
             class: "mb-1.5 block caps-label text-parchment-500" %>
-      <%= text_field_tag :q, params[:q], placeholder: "Name, email, Slack ID or HCA ID",
+      <%= text_field_tag :q, params[:q], placeholder: "Name, username, email, Slack ID or HCA ID",
             class: Ui::FieldComponent::INPUT_CLASSES %>
     </div>
     <div class="min-w-40">
@@ -76,3 +76,5 @@
           description: "Try a different search.") %>
   <% end %>
 <% end %>
+
+<%= render Ui::PagerComponent.new(paged: @users, noun: "user") %>

@@ -106,7 +106,7 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     assert_redirected_to Project.last
     follow_redirect!
 
-    assert_select ".flash, [role=status]", text: /ship it here when it is finished/i
+    assert_select ".flash, [role=status]", text: /ship it here when it's finished/i
     assert_select ".tour"
   end
 
@@ -129,7 +129,7 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
 
-    assert_select ".flash, [role=status]", text: /ready for review/i
+    assert_select ".flash, [role=status]", text: /ship it when it's ready/i
   end
 
   # --- The walkthrough's second leg ---------------------------------------

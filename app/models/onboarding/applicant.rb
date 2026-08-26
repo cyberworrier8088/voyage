@@ -26,7 +26,7 @@ module Onboarding
     def signed_in? = @user.present?
 
     def step
-      return @user.onboarding_step if signed_in?
+      return @user.walkable_onboarding_step if signed_in?
 
       Onboarding::STEPS.include?(bag["step"]) ? bag["step"] : Onboarding::FIRST_STEP
     end

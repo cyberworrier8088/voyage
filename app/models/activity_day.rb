@@ -30,13 +30,30 @@ class ActivityDay < ApplicationRecord
   # Idempotent, and the reason the refresher can run as often as it likes. An
   # act never downgrades a tracked day and a tracked reading never overwrites a
   # freeze that was already spent to cover it.
+  #
+  # The lock makes read-compute-write one step: a Hackatime refresh and a grant
+  # landing together would otherwise each read the old row and the later save
+  # would throw away whichever of them had more. The rescue covers the one gap
+  # a row lock cannot (two writers creating the same missing day at once) by
+  # re-reading under lock and merging like any other day.
   def self.record!(user:, on:, seconds: 0, source: :tracked)
-    day = find_or_initialize_by(user: user, on: on)
+    transaction do
+      day = user.activity_days.where(on: on).lock!.first
 
-    day.seconds = [ day.seconds.to_i, seconds.to_i ].max
-    day.source = source if day.new_record? || rank(source) > rank(day.source)
-    day.save!
-    day
+      unless day
+        begin
+          return user.activity_days.create!(on: on, seconds: seconds.to_i,
+                                            source: source)
+        rescue ActiveRecord::RecordNotUnique
+          day = user.activity_days.where(on: on).lock!.first
+        end
+      end
+
+      day.seconds = [ day.seconds.to_i, seconds.to_i ].max
+      day.source = source if rank(source) > rank(day.source)
+      day.save!
+      day
+    end
   end
 
   # Which claim on a day wins when two arrive. A freeze is the weakest: it only

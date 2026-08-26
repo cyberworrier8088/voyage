@@ -12,11 +12,10 @@
 # obstruction: a row of question marks is a wall, and the point of a locked
 # slot is that it reads as a checklist.
 class BadgeSlotComponent < Ui::BaseComponent
-  def initialize(entry:, badge: nil, pinnable: false, **options)
+  def initialize(entry:, badge: nil, pinnable: false)
     @entry = entry
     @badge = badge
     @pinnable = pinnable
-    @options = options
   end
 
   private
@@ -29,9 +28,7 @@ class BadgeSlotComponent < Ui::BaseComponent
 
   def pinnable? = @pinnable && held?
 
-  def wrapper_attrs
-    merge_attrs([ "slot", tone_class, "flex flex-col items-center p-4 text-center" ], @options)
-  end
+  def wrapper_class = class_names("slot", tone_class, "flex flex-col items-center p-4 text-center")
 
   # Rarity only shows on a badge somebody has. A locked slot is locked first:
   # showing how rare a thing you have not earned is would make the grid a

@@ -1,0 +1,291 @@
+<% content_for :title, "#{@item.name} · Shop" %>
+
+<%# The till, and the confirmation in front of the money. Nothing here spends
+    anything: the button below hands the order to the server, which checks the
+    region, the price, the stock and the balance again before it takes a coin. %>
+<%# `till` and `checkout` live up here rather than on the form: the dialog
+    has to stand outside the card, because `.card` carries a `filter` and a
+    `clip-path`, and a filtered ancestor is the containing block of anything
+    `fixed` inside it -- the dialog was drawn inside the card and cut off at
+    its notched corners. Out here it really covers the screen, and the fields
+    in it still belong to the form through their `form` attribute. %>
+<%= tag.div class: "page-column mx-auto w-full max-w-3xl px-4 pb-24 pt-20 sm:px-8",
+      data: { controller: "till checkout", till_unit_value: @unit_coins.to_i,
+              till_gems_value: @unit_gems.to_i } do %>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <%= link_to "← Back to the shop", shop_path(region: @region),
+          class: "caps-label text-parchment-500 hover:text-brass-400" %>
+    <%# The way back to the catalogue row, for the person who spotted the
+        wrong price while looking at the page a shopper sees. Above the card
+        and not in it, so it is there whether or not this region can buy the
+        item -- a wrong region row is exactly the thing worth fixing. %>
+    <% if admin? %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+            href: edit_admin_shop_item_path(@item), label: "Edit this item") %>
+    <% end %>
+  </div>
+
+  <div class="card mt-4 overflow-hidden">
+    <% if @row&.available? %>
+      <div class="grid sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+        <%# A fixed frame the picture fills rather than a picture the frame
+            follows: the catalogue's images are all shapes, and `h-full` on its
+            own left a tall one setting the height of the row and a wide one
+            leaving a band of card under it. Absolute inside a stretched grid
+            cell, so on a wide screen the picture is exactly as tall as the
+            details beside it. %>
+        <%# A gemmed item is drawn holographic here too, the same foil the
+            catalogue tile wears, so the card a shopper clicked and the page it
+            opened are recognisably the same card. It dresses the picture and
+            not the whole panel: the price and the buttons beside it are text,
+            and `color-dodge` over text is a page nobody can read. %>
+        <%= tag.div(
+              class: class_names("relative h-56 overflow-hidden border-b border-night-400/30",
+                                 "sm:h-auto sm:border-b-0 sm:border-r",
+                                 "shop-foil" => @item.gemmed?),
+              data: @item.gemmed? ? { controller: "holo",
+                                      action: "pointermove->holo#move pointerleave->holo#rest " \
+                                              "blur->holo#rest" } : {}) do %>
+          <%= image_tag @item.picture,
+                alt: @item.pictured? ? @item.name : "No picture of #{@item.name} yet",
+                class: class_names("absolute inset-0 h-full w-full",
+                                   "object-cover" => @item.pictured?,
+                                   "object-contain p-6" => !@item.pictured?) %>
+          <% if @item.gemmed? %>
+            <span class="shop-card__galaxy" aria-hidden="true"></span>
+            <span class="shop-card__sheen" aria-hidden="true"></span>
+          <% end %>
+        <% end %>
+
+        <div class="space-y-4 p-5">
+          <div>
+            <p class="caps-label text-parchment-500"><%= @item.tier.humanize %> ·
+              <%= ShopItemRegion::LABELS.fetch(@region) %></p>
+            <h1 class="mt-1 font-display text-2xl text-brass-400"><%= @item.name %></h1>
+          </div>
+
+          <% if @item.description.present? %>
+            <p class="text-sm leading-relaxed text-parchment-300"><%= @item.description %></p>
+          <% end %>
+
+          <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <% if @sale %>
+              <span class="font-display text-2xl text-verdant-300"><%= pluralize(@unit_coins, "coin") %></span>
+              <s class="text-sm text-parchment-500">
+                <%= pluralize(ShopItem.coins_for_hours(@row.hours), "coin") %></s>
+              <span class="caps-label text-verdant-300"><%= @sale.label || "Sale" %></span>
+            <% else %>
+              <span class="font-display text-2xl text-brass-400"><%= pluralize(@unit_coins, "coin") %></span>
+            <% end %>
+            <%# The gem half of the price, and it stands next to the coins
+                rather than replacing them: both are charged. %>
+            <% if @item.gemmed? %>
+              <span class="shop-gem-price font-display text-2xl">
+                + <%= pluralize(@unit_gems, "gem") %>
+              </span>
+            <% end %>
+          </div>
+
+          <% total_line = capture do %><%= pluralize(@unit_coins, "coin") %><%=
+               " and #{pluralize(@unit_gems, 'gem')}" if @item.gemmed? %><% end %>
+          <%# `if !` rather than `unless`, because `unless` takes no `elsif`. %>
+          <% if !@item.active? %>
+            <p class="text-sm text-ember-300">
+              This is <%= @item.status.humanize.downcase %> right now and can't be bought.
+            </p>
+          <% elsif @max_quantity.zero? %>
+            <%# One sentence per reason, because they are different problems and
+                a shopper can only act on one of them. All three can be true at
+                once, and then all three are said. %>
+            <% if @blockers.include?(:stock) %>
+              <p class="text-sm text-ember-300">
+                Out of stock.
+              </p>
+            <% end %>
+            <% if @blockers.include?(:coins) %>
+              <p class="text-sm text-ember-300">
+                Not enough coins: this costs <%= pluralize(@unit_coins, "coin") %> and you have
+                <%= pluralize(current_user.spendable_coins, "coin") %>.
+              </p>
+            <% end %>
+            <% if @blockers.include?(:gems) %>
+              <p class="text-sm text-ember-300">
+                Not enough gems: this costs <%= pluralize(@unit_gems, "gem") %> and you have
+                <%= pluralize(current_user.spendable_gems, "gem") %>.
+              </p>
+            <% end %>
+            <%# Nothing at zero and still nothing to sell means it has no price
+                in this region yet, which is an admin's job rather than a
+                shopper's. %>
+            <% if @blockers.empty? %>
+              <p class="text-sm text-ember-300">
+                This isn't priced for <%= ShopItemRegion::LABELS.fetch(@region) %> yet.
+              </p>
+            <% end %>
+          <% else %>
+            <%# `till` lives on the form rather than the quantity field so the
+                running total in the dialog is inside its scope too. `checkout`
+                owns the dialog: the only submit is inside it, and `guard`
+                catches Enter in the quantity field so an implicit submission
+                opens the dialog instead of slipping past it. %>
+            <%= form_with url: shop_orders_path, id: "shop_order_form",
+                  class: "space-y-4",
+                  data: { action: "submit->checkout#guard" } do %>
+              <%= hidden_field_tag :item_id, @item.id %>
+              <%= hidden_field_tag :region, @region %>
+              <%# The prices as this page showed them. The till compares and
+                  refuses if they moved (a sale ending mid-visit), rather
+                  than silently charging a number the buyer never saw. %>
+              <%= hidden_field_tag :expected_unit_coins, @unit_coins.to_i %>
+              <%= hidden_field_tag :expected_unit_gems, @item.gem_cost.to_i %>
+
+              <% @item.shop_item_options.each do |option| %>
+                <div>
+                  <label for="option_<%= option.id %>" class="caps-label text-parchment-500">
+                    <%= option.name %>
+                  </label>
+                  <%# `select` rather than `where` so the preloaded values are used. %>
+                  <%= select_tag "option_value_ids[]",
+                        options_from_collection_for_select(option.shop_option_values.select(&:available?), :id, :label),
+                        id: "option_#{option.id}", include_blank: "Choose…" %>
+                </div>
+              <% end %>
+
+              <div class="flex items-center gap-3">
+                <label for="quantity" class="caps-label text-parchment-500">Quantity</label>
+                <%= number_field_tag :quantity, 1, min: 1, max: @max_quantity, id: "quantity",
+                      data: { till_target: "qty", action: "input->till#total" },
+                      class: Ui::FieldComponent::INPUT_CLASSES + " w-20" %>
+                <span class="text-xs text-parchment-500">
+                  up to <%= @max_quantity %> · you have <%= pluralize(current_user.spendable_coins, "coin") %><%=
+                    " and #{pluralize(current_user.spendable_gems, 'gem')}" if @item.gemmed? %> to spend
+                </span>
+              </div>
+
+              <div class="border-t border-night-400/30 pt-4">
+                <%# `aria-live` here and not on the dialog's copy: both spans
+                    change together, and two polite regions saying the same
+                    total is the total said twice. This one is the span in
+                    view while the quantity is being typed. %>
+                <p class="mb-2 text-sm text-parchment-100" aria-live="polite">
+                  Total: <span class="font-display text-xl text-brass-400"
+                               data-till-target="total"><%= total_line %></span>
+                </p>
+                <div class="checkout-opener">
+                  <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
+                        label: "Purchase", data: { action: "checkout#open" }) %>
+                </div>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <div class="p-6">
+        <h1 class="font-display text-2xl text-brass-400"><%= @item.name %></h1>
+        <p class="mt-3 text-sm text-parchment-300">
+          This doesn't ship to <%= ShopItemRegion::LABELS.fetch(@region) %>.
+          <%= link_to "Try another region", shop_path, class: "text-brass-400 underline" %>.
+        </p>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @row&.available? && @max_quantity.positive? %>
+  <%# The last look before the money moves, in three steps: the note, the
+      terms, and the region. Each step's field lives here rather than on the
+      page, so nothing can be ordered without all three having been on
+      screen. The terms checkbox is required but never read by the server:
+      the browser refuses to move past it without it, and a column that is
+      always "1" records nothing. Outside the card (see the comment on the
+      page column), inside the form only by `form` attribute.
+
+      Shipped inline, not hidden, and every step visible at once: without
+      JavaScript this section is simply the end of the form, all three steps
+      and all their fields, and Place order is the submit (`gate--inline`;
+      a scripting media query hides it the moment scripts are on, and
+      `checkout` swaps it into the modal and the steps into a stepper on
+      connect). The dialog role arrives with the modal behavior, because a
+      static section that calls itself a modal dialog is lying to a screen
+      reader. The Next/Back buttons do nothing without JavaScript, which is
+      fine: there is nothing for them to do when every step is already on
+      screen together. %>
+  <div class="gate gate--inline" aria-labelledby="checkout-title"
+       data-checkout-target="dialog" data-action="keydown.esc->checkout#close">
+    <div class="card card-corners gate__panel space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="caps-label text-parchment-500">Confirm purchase</p>
+          <h2 id="checkout-title" class="mt-2 font-display text-2xl text-brass-400">
+            <%= @item.name %>
+          </h2>
+          <p class="mt-1 text-sm text-parchment-100">
+            Total: <span class="font-display text-lg text-brass-400"
+                         data-till-target="total"><%= total_line %></span>
+          </p>
+        </div>
+        <%# The one way out of the dialog that isn't a step's own Back: a
+            corner close, same spot in every step, so leaving never competes
+            for weight with the primary action down in the step itself. %>
+        <%= render Ui::ButtonComponent.new(:ghost, size: :icon, type: :button,
+            label: "×", data: { action: "checkout#close" },
+            aria: { label: "Cancel and close" }) %>
+      </div>
+
+      <div data-checkout-target="step">
+        <p class="caps-label text-parchment-500">Step 1 of 3</p>
+        <label for="user_note" class="mt-2 block caps-label text-parchment-500">
+          Order notes (optional)
+        </label>
+        <%= text_area_tag :user_note, nil, id: "user_note", rows: 2, maxlength: 500,
+            placeholder: "Anything the fulfillers should know.", form: "shop_order_form",
+            class: Ui::FieldComponent::INPUT_CLASSES %>
+        <div class="mt-3 flex justify-end">
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
+              label: "Next", data: { action: "checkout#next" }) %>
+        </div>
+      </div>
+
+      <div data-checkout-target="step">
+        <p class="caps-label text-parchment-500">Step 2 of 3</p>
+        <label class="mt-2 flex cursor-pointer items-start gap-3 text-sm text-parchment-300">
+          <%= check_box_tag :terms, "1", false, required: true, form: "shop_order_form",
+              class: "mt-0.5 shrink-0 " + Ui::FieldComponent::CHECKBOX_CLASSES %>
+          I understand there are no refunds except in exceptional
+          circumstances, and that my order may be subject to customs fees.
+        </label>
+        <div class="mt-3 flex items-center justify-between">
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button,
+              label: "Back", data: { action: "checkout#back" }) %>
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
+              label: "Next", data: { action: "checkout#next" }) %>
+        </div>
+      </div>
+
+      <div data-checkout-target="step">
+        <p class="caps-label text-parchment-500">Step 3 of 3</p>
+        <p class="mt-2 text-sm text-parchment-100">
+          Shipping <span data-till-target="count">1</span> ×
+          <%= @item.name %> to <%= ShopItemRegion::LABELS.fetch(@region) %>.
+          Your order will be cancelled if your region differs from this.
+        </p>
+        <label for="region_confirm" class="mt-3 block caps-label text-parchment-500">
+          Type "<%= ShopItemRegion::LABELS.fetch(@region) %>" to confirm this is your region
+        </label>
+        <%= text_field_tag :region_confirm, nil, id: "region_confirm", required: true,
+            pattern: Regexp.escape(ShopItemRegion::LABELS.fetch(@region)), autocomplete: "off",
+            form: "shop_order_form", class: Ui::FieldComponent::INPUT_CLASSES %>
+        <p class="mt-1 text-xs text-parchment-500">
+          Orders are not moved between regions once placed.
+        </p>
+        <div class="mt-3 flex items-center justify-between">
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button,
+              label: "Back", data: { action: "checkout#back" }) %>
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
+              label: "Place order", form_id: "shop_order_form") %>
+        </div>
+      </div>
+    </div>
+  </div>
+  <% end %>
+<% end %>

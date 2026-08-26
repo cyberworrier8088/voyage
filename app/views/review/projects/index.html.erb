@@ -5,12 +5,12 @@
       description: "Longest wait first. Open one, read the trail, then decide.") %>
 
 <div class="grid gap-4 sm:grid-cols-4">
-  <%= render Ui::StatComponent.new(label: "Waiting", value: @queue.size) %>
-  <%= render Ui::StatComponent.new(label: "Flagged", value: @flagged.size,
+  <%= render Ui::StatComponent.new(label: "Waiting", value: @queue.total) %>
+  <%= render Ui::StatComponent.new(label: "Flagged", value: @flagged.total,
         hint: "for an admin") %>
-  <%= render Ui::StatComponent.new(label: "Rejected", value: @returned.size,
+  <%= render Ui::StatComponent.new(label: "Rejected", value: @returned.total,
         hint: "with the participant") %>
-  <%= render Ui::StatComponent.new(label: "Approved", value: @approved.size) %>
+  <%= render Ui::StatComponent.new(label: "Approved", value: @approved.total) %>
 </div>
 
 <% if @flagged.any? %>
@@ -19,6 +19,7 @@
                            "Out of the queue below. Only an admin can decide these.") do %>
     <%= render "review/projects/table", projects: @flagged, waiting: false %>
   <% end %>
+  <%= render Ui::PagerComponent.new(paged: @flagged, noun: "flagged submission", label: "Flagged pages") %>
 <% end %>
 
 <%= render Ui::PanelComponent.new(title: "Waiting for a reviewer", class: "mt-6",
@@ -31,17 +32,20 @@
     <%= render "review/projects/table", projects: @queue, waiting: true %>
   <% end %>
 <% end %>
+<%= render Ui::PagerComponent.new(paged: @queue, noun: "submission", label: "Queue pages") %>
 
 <% if @returned.any? %>
   <%= render Ui::PanelComponent.new(title: "Rejected", class: "mt-6",
         subtitle: "Waiting on the participant to fix something and ship again.") do %>
     <%= render "review/projects/table", projects: @returned, waiting: false %>
   <% end %>
+  <%= render Ui::PagerComponent.new(paged: @returned, noun: "submission", label: "Rejected pages") %>
 <% end %>
 
 <% if @approved.any? %>
   <%= render Ui::PanelComponent.new(title: "Approved", class: "mt-6",
-        subtitle: "The fifty most recent.") do %>
+        subtitle: "Recently active first.") do %>
     <%= render "review/projects/table", projects: @approved, waiting: false %>
   <% end %>
+  <%= render Ui::PagerComponent.new(paged: @approved, noun: "submission", label: "Approved pages") %>
 <% end %>

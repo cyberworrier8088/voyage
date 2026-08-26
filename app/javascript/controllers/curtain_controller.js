@@ -35,6 +35,10 @@ export default class extends Controller {
     // curtain for the one frame between the response and the visit it starts.
     document.addEventListener("turbo:load", this.open)
     document.addEventListener("turbo:render", this.open)
+    // A frame that finished on its own is not a visit, so nothing closed the
+    // curtain for it. Listened for anyway: a curtain left up by anything else
+    // should come down at the first sign the page is alive again.
+    document.addEventListener("turbo:frame-load", this.open)
     document.addEventListener("turbo:fetch-request-error", this.open)
   }
 
@@ -43,13 +47,33 @@ export default class extends Controller {
     document.removeEventListener("turbo:submit-start", this.close)
     document.removeEventListener("turbo:load", this.open)
     document.removeEventListener("turbo:render", this.open)
+    document.removeEventListener("turbo:frame-load", this.open)
     document.removeEventListener("turbo:fetch-request-error", this.open)
     clearTimeout(this.slowTimer)
     clearTimeout(this.safetyTimer)
   }
 
-  close = () => {
+  // A submit aimed at a turbo-frame swaps one part of the page and never
+  // visits anywhere, so `turbo:load` and `turbo:render` do not fire and there
+  // is no arrival to open on. Wiping the whole screen to redraw a corner of it
+  // is the wrong picture besides: the shop's region dropdown redraws the book,
+  // and the curtain made that read as leaving the shop and coming back.
+  //
+  // `_top` is the exception the attribute exists for -- it means "escape the
+  // frame and visit properly" -- so it still gets a curtain.
+  static framed(event) {
+    const target = event?.target
+    if (!(target instanceof Element)) return false
+
+    const named = target.getAttribute("data-turbo-frame")
+    if (named) return named !== "_top"
+
+    return Boolean(target.closest("turbo-frame"))
+  }
+
+  close = (event) => {
     if (!enabled(SETTINGS.transitions)) return
+    if (this.constructor.framed(event)) return
     // Already closed means a redirect chaining onto a submit. One curtain, one
     // set of timers.
     if (document.documentElement.classList.contains(this.constructor.CLOSED)) return

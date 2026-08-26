@@ -97,8 +97,13 @@ export default class extends Controller {
   announceNotes() {
     if (!this.notesUnread) return
 
-    this.show("notes")
+    // Mark first, open second: a browser that cannot keep the seen stamp
+    // (storage switched off) would otherwise reopen the panel on every
+    // single page load. There, the dot alone carries the news.
     this.markNotesSeen()
+    if (this.notesUnread) return
+
+    this.show("notes")
   }
 
   markNotesSeen() {

@@ -54,7 +54,7 @@
         <% end %>
       <% else %>
         <p class="text-sm leading-relaxed text-parchment-500">
-          Nothing to report yet. This is where word of what changed will arrive.
+          Nothing to report yet. News about the program lands here.
         </p>
       <% end %>
     <% end %>
@@ -86,19 +86,17 @@
         <% end %>
       </div>
 
-      <p class="mt-3 border-t border-night-400/40 pt-3 text-xs leading-relaxed text-parchment-500">
-        The first three are off regardless if your system asks for reduced
-        motion. Sound is only ever on if you turn it on here.
-      </p>
-
       <% if current_user %>
         <div class="mt-4 space-y-2 border-t border-night-400/40 pt-4">
-          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: helpers.profile_settings_path,
-                label: "Your page", full_width: true) %>
-
+          <%# The one standing door to the settings page: the links on the
+              public page only appear while the bio is empty or the page is
+              hidden, which left most accounts no way to click there. %>
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
+                href: helpers.profile_settings_path,
+                label: "Your page settings", full_width: true) %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
                 href: helpers.overview_path(tour: 1),
-                label: "Show me round again", full_width: true) %>
+                label: "Retrigger tutorial", full_width: true) %>
 
           <%# The devlog walk lives on a submission's page, so it needs one to
               play on. Newest, because that is the one being worked on. %>
@@ -115,11 +113,13 @@
           <p class="mb-2 caps-label text-ember-300">Development</p>
           <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Reset the database",
                 href: helpers.dev_reset_path, method: :post,
-                form: { data: { turbo_confirm: "Wipe every row and run the seeds again? " \
-                                               "Everything you have made here goes." } }) %>
+                form: { data: { turbo_confirm: "Wipe the rows and run the seeds again? " \
+                                               "Everything you have made here goes, " \
+                                               "bar the prize catalogue." } }) %>
           <p class="mt-2 text-xs leading-relaxed text-parchment-500">
-            Clears every table, purges the uploads and re-runs <code>db/seeds.rb</code>.
-            Signs you out, and your account will not survive it.
+            Clears every table bar the prize catalogue, purges the uploads and
+            re-runs <code>db/seeds.rb</code>. Signs you out, and your account
+            will not survive it.
           </p>
         </div>
       <% end %>
@@ -147,6 +147,7 @@
 
         <%= streak_tally %>
         <%= coin_tally %>
+        <%= gem_tally %>
 
         <%# Small text in the pill rather than a button beside it: signing out
             is rare, and it was the loudest control on every page. %>

@@ -1,0 +1,53 @@
+# The shop, as a script.
+#
+# Same shape as the onboarding scenario: a cast, a backdrop, and what is said.
+# Marla runs the counter. She does not sell in the dialogue: the book of goods
+# above her head does that, and it never hides behind her. Her part is the
+# welcome and the gossip; the selling happens up there.
+#
+# `{{ name }}` is filled in from the bindings, escaped, the same as onboarding.
+title: The Shop
+
+cast:
+  shopkeeper:
+    name: Marla, Keeper of the Counter
+    portrait: /portraits/quill.svg
+    alt: "{{ name }} at the counter"
+    side: npc
+  you:
+    name: You
+    portrait: /portraits/unknown.svg
+    side: you
+
+backgrounds:
+  counter: /backgrounds/workbench.svg
+
+scenes:
+  welcome:
+    background: counter
+    lines:
+      - speaker: shopkeeper
+        text: >-
+          Hey {{ name }}, come in. Everything here costs coins, and you earn
+          coins by building things.
+      - speaker: shopkeeper
+        text: >-
+          Pick your region at the top. Prices change by region because shipping
+          costs are different. Click anything you like to see more.
+    choices:
+      - say: What are coins worth?
+        reply: >-
+          Whatever you built to earn them. Mostly hours spent coding. Your rank
+          stays the same when you spend coins. Only your coin balance goes down.
+      - say: Where do these come from?
+        reply: >-
+          We check vendors for each region. If something cannot ship to you, it
+          will not show up in your region. We only list what we can actually
+          send you.
+      - say: Can I change my mind?
+        reply: >-
+          After you buy, your coins are held until staff either send your order
+          or refund you. Your inventory shows where every order has got to.
+          Nothing just disappears.
+      - say: Just browsing.
+        reply: Take your time. Just ask if you need help.

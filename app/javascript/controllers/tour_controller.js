@@ -230,6 +230,14 @@ export default class extends Controller {
   // Beside the target where there is room, and clamped to the viewport where
   // there is not. A card half off the screen is worse than a card in the
   // wrong corner.
+  //
+  // The clamp alone used to be the whole story, and on a small window it put
+  // the card on top of the very thing it was pointing at: a "left" card with
+  // no room on the left was pushed back on to the panel, over the fields the
+  // step wants pressed or ticked, under a shade that swallows clicks. So now
+  // every side gets a turn, the first one that clears the target wins, and
+  // when the window is too small for any side to clear it, the side covering
+  // the least of the target does.
   place(side, box) {
     const { GAP } = this.constructor
     const card = this.cardTarget.getBoundingClientRect()
@@ -240,17 +248,51 @@ export default class extends Controller {
       return
     }
 
-    let top = box.top
-    let left = box.left
+    const attempt = (where) => {
+      let top, left
 
-    if (side === "right") left = box.right + GAP
-    else if (side === "left") left = box.left - card.width - GAP
-    else top = box.bottom + GAP
+      if (where === "right") { top = box.top; left = box.right + GAP }
+      else if (where === "left") { top = box.top; left = box.left - card.width - GAP }
+      else if (where === "top") { top = box.top - card.height - GAP; left = box.left }
+      else { top = box.bottom + GAP; left = box.left }
 
-    if (top + card.height > innerHeight) top = box.top - card.height - GAP
+      return {
+        top: clamp(top, card.height, innerHeight),
+        left: clamp(left, card.width, innerWidth)
+      }
+    }
 
-    this.cardTarget.style.top = `${clamp(top, card.height, innerHeight)}px`
-    this.cardTarget.style.left = `${clamp(left, card.width, innerWidth)}px`
+    // Does the card at this position sit on the target (gap included)?
+    const covers = (at) => at.top < box.bottom + GAP && at.top + card.height > box.top - GAP &&
+                           at.left < box.right + GAP && at.left + card.width > box.left - GAP
+
+    // How much of the target the card would sit on, for ranking the positions
+    // when none of them are clean.
+    const covered = (at) => {
+      const height = Math.min(at.top + card.height, box.bottom + GAP) -
+                     Math.max(at.top, box.top - GAP)
+      const width = Math.min(at.left + card.width, box.right + GAP) -
+                    Math.max(at.left, box.left - GAP)
+      return Math.max(0, height) * Math.max(0, width)
+    }
+
+    const set = (at) => {
+      this.cardTarget.style.top = `${at.top}px`
+      this.cardTarget.style.left = `${at.left}px`
+    }
+
+    const sides = [ ...new Set([side, "bottom", "top", "right", "left"]) ]
+    let best = null
+
+    for (const where of sides) {
+      const at = attempt(where)
+      if (!covers(at)) return set(at)
+
+      const area = covered(at)
+      if (!best || area < best.area) best = { ...at, area }
+    }
+
+    set(best)
   }
 
   // --- Leaving -----------------------------------------------------------

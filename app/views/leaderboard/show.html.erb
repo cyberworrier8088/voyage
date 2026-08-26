@@ -1,7 +1,6 @@
 <% content_for :title, "Leaderboard · #{Keep::NAME}" %>
 
-<%= render Ui::HudComponent.new(title: "Leaderboard",
-      subtitle: "Your own records, and the boards when they go up") do %>
+<%= render Ui::HudComponent.new(title: "Leaderboard") do %>
   <div class="space-y-6">
     <%= render Ui::PanelComponent.new(title: "Your own records",
           subtitle: "Only ever compared against yourself.") do %>
@@ -11,13 +10,17 @@
                 tone: value.positive? ? :brass : :neutral) %>
         <% end %>
       </div>
+
+      <%# The two streak figures above are totals. This is the week they came
+          out of, which is the part you can still do something about today. %>
+      <%= render Ui::StreakStripComponent.new(user: current_user, label: false,
+            class: "mt-4") %>
     <% end %>
 
     <%= render Ui::PanelComponent.new(tone: :sunken, padded: false) do %>
       <%= render Ui::EmptyStateComponent.new(glyph: "♛",
             title: "The boards are not up yet",
-            description: "What they measure, and who they include, has not been " \
-                         "settled. Nothing goes on a board until it has.") %>
+            description: "What they measure, and who they include, has not been settled.") %>
     <% end %>
   </div>
 <% end %>

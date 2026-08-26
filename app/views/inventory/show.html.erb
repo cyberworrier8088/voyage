@@ -1,33 +1,67 @@
 <% content_for :title, "Inventory · #{Keep::NAME}" %>
 
-<%= render Ui::HudComponent.new(title: "Inventory",
-      subtitle: "Badges you have earned, and the ones you have not") do %>
+<%= render Ui::HudComponent.new(title: "Inventory") do %>
   <div class="space-y-6">
-    <%= render Ui::PanelComponent.new(tone: :sunken,
-          title: "On display",
-          subtitle: "Pick up to #{Badge::PIN_LIMIT}. These are what other people see.") do %>
-      <% if @pinned.any? %>
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <% @pinned.each do |badge| %>
-            <%= render BadgeSlotComponent.new(entry: badge.entry, badge: badge, pinnable: true) %>
-          <% end %>
-        </div>
-      <% else %>
-        <p class="text-sm text-parchment-500">
-          Nothing pinned yet. Pin a badge below and it goes on show.
-        </p>
-      <% end %>
-    <% end %>
-
-    <%= render Ui::PanelComponent.new(
-          title: "Everything there is",
-          subtitle: "Locked badges say what earns them. Nothing here is hidden.") do %>
+    <%# Every badge that exists, held or not, in one grid. Pinning still
+        happens from the tiles here -- the pinned ones are shown on the
+        profile, which is where somebody else would look at them. %>
+    <%= render Ui::PanelComponent.new(title: "Badges") do %>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <% @entries.each do |entry| %>
           <%= render BadgeSlotComponent.new(entry: entry, badge: @held[entry.key],
                 pinnable: @held.key?(entry.key)) %>
         <% end %>
       </div>
+    <% end %>
+
+    <%# The buyer's half of the admin orders queue: what was ordered, what it
+        cost and where it got to. Read-only, because a placed order is the
+        shop's to move and the buyer has no undo. %>
+    <%= render Ui::PanelComponent.new(title: "Orders") do %>
+      <% if @orders.any? %>
+        <div class="space-y-3">
+          <% @orders.each do |order| %>
+            <div class="card card-sunken p-4">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <p class="text-sm text-parchment-100">
+                  <span class="caps-label text-parchment-500">Order #<%= order.id %></span>
+                  <strong><%= order.item_name %></strong> × <%= order.quantity %>
+                  <span class="text-brass-400"><%= order.price_line %></span>
+                </p>
+                <p class="text-xs text-parchment-500">
+                  <%= ShopItemRegion::LABELS.fetch(order.region) %> ·
+                  <%= time_ago_in_words(order.created_at) %> ago
+                </p>
+              </div>
+
+              <%# The options as they were chosen, off the order's own snapshot
+                  rather than the catalogue, so a renamed size still reads the
+                  way it read at the till. %>
+              <% if order.option_values.any? %>
+                <p class="mt-1 text-xs text-parchment-300"><%= order.option_values.join(" · ") %></p>
+              <% end %>
+
+              <div class="mt-2 flex flex-wrap items-center gap-3">
+                <%= render Ui::BadgeComponent.new(order.status.humanize,
+                      tone: order.placed? ? :brass : (order.fulfilled? ? :verdant : :ember)) %>
+                <% if order.user_note.present? %>
+                  <p class="text-xs text-parchment-300">Your note: <%= order.user_note %></p>
+                <% end %>
+              </div>
+
+              <% if order.external_note.present? %>
+                <p class="mt-2 text-xs text-parchment-300">Note from the shop: <%= order.external_note %></p>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+        <%= render Ui::PagerComponent.new(paged: @orders, noun: "order") %>
+      <% else %>
+        <p class="text-sm text-parchment-500">
+          Nothing ordered yet. <%= link_to "Browse the shop", shop_path,
+                                     class: "text-brass-400 link-wavy" %>.
+        </p>
+      <% end %>
     <% end %>
   </div>
 <% end %>

@@ -33,8 +33,8 @@ ships something back.
 
 **This is intended to run as a real program**, with real participants and a
 real round, not a prototype or a pitch. Success is a participant finishing and
-submitting something they would otherwise have abandoned, and a reviewer being
-able to judge it fairly and quickly.
+submitting something they would otherwise have abandoned, and a reviewer
+judging it fairly and quickly.
 
 ## Positioning
 
@@ -141,7 +141,8 @@ do not arrive from the provider leave their columns null and nothing breaks.
   Hack Club Auth's real scope behaviour measured against the live provider
   rather than its docs (§2, §2a), Hackatime's API and the start-date rule (§3).
   This is primary evidence and should be cited rather than re-derived.
-- **README.md**: the architecture and the reasoning behind it.
+- **docs/design-notes.md**: the architecture and the reasoning behind it.
+- **README.md**: setup, environment variables, and the production checklist.
 - **docs/game-feel.md**: the interface techniques and where each one landed.
 - A test suite that asserts the load-bearing invisible things: reduced motion
   honoured, the focus ring painted, nothing pointer-only, no horizontal
@@ -199,7 +200,6 @@ fails. The margin is the reason `--color-night-800` is not a free choice.
 
 **Known gaps that remain:** the drawer and the HUD are the only modal surfaces
 and both now seal the page behind them, but nothing enforces that for a third
-one added later. And `greengoth.woff2` is still uncommitted, so the display
-face falls back to a serif stack. That is deliberate and documented in
-`app/assets/fonts/README.md`, but it means nobody has seen the intended
-titles.
+one added later. `greengoth.woff2` is still uncommitted, so the display face
+falls back to a serif stack, documented in `app/assets/fonts/README.md`; nobody
+has seen the intended titles yet.

@@ -15,6 +15,9 @@ class Setting < ApplicationRecord
   # dot reappear each time an admin touched an unrelated setting.
   before_save :stamp_patch_notes, if: :patch_notes_changed?
 
+  # Deliberately NOT cached on Current: the row is mutable config that gates
+  # submissions, and a second process reading yesterday's instance of row
+  # "the truth" is worse than one SELECT per read.
   def self.current
     find_or_create_by!(singleton: SINGLETON)
   rescue ActiveRecord::RecordNotUnique

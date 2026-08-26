@@ -7,6 +7,8 @@
 # start date, never a lifetime total. See RESEARCH.md for how that window is
 # applied and what is unverified about it.
 class HackatimeLink < ApplicationRecord
+  include Hours
+
   belongs_to :project
 
   has_one :user, through: :project
@@ -26,12 +28,12 @@ class HackatimeLink < ApplicationRecord
   # asks for it.
   AI_CATEGORIES = [ "ai coding" ].freeze
 
-  def counted_hours = (counted_seconds / 3600.0).round(1)
+  def counted_hours = hours(counted_seconds)
 
   # Null means Hackatime never said, which is not the same as no AI time.
   def ai_split_known? = ai_seconds.present?
 
-  def ai_hours = (ai_seconds.to_i / 3600.0).round(1)
+  def ai_hours = hours(ai_seconds)
 
   def ai_share = counted_seconds.zero? ? 0.0 : (ai_seconds.to_i.to_f / counted_seconds)
 

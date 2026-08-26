@@ -20,17 +20,26 @@ module Ui
       success: "card card-success card-corners"
     }.freeze
 
-    def initialize(title: nil, subtitle: nil, tone: :default, padded: true, **options)
+    # `scrolls` puts the body on a scrolling pane and leaves the header and the
+    # footer where they are. It is the only way a panel is allowed to scroll:
+    # `.card::before` paints the fill as an absolutely positioned layer, and an
+    # absolutely positioned child of a scroll container scrolls with the
+    # content, so a card told to scroll scrolls its own background out from
+    # under its text and shows the brass edge underneath. The caller still has
+    # to give the panel a height to scroll within.
+    def initialize(title: nil, subtitle: nil, tone: :default, padded: true, scrolls: false,
+                   **options)
       @title = title
       @subtitle = subtitle
       @tone = TONES.key?(tone) ? tone : :default
       @padded = padded
+      @scrolls = scrolls
       @options = options
     end
 
     private
 
-    attr_reader :title, :subtitle, :padded
+    attr_reader :title, :subtitle, :padded, :scrolls
 
     def header? = title.present? || subtitle.present? || actions?
 
@@ -38,6 +47,8 @@ module Ui
       merge_attrs([ TONES[@tone], "overflow-hidden" ], @options)
     end
 
-    def body_classes = padded ? "p-5 sm:p-6" : ""
+    def body_classes
+      [ padded ? "p-5 sm:p-6" : nil, scrolls ? "card-scroll" : nil ].compact.join(" ")
+    end
   end
 end

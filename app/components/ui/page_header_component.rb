@@ -6,21 +6,14 @@ module Ui
   class PageHeaderComponent < BaseComponent
     renders_many :actions
 
-    def initialize(title:, eyebrow: nil, description: nil, **options)
+    def initialize(title:, eyebrow: nil, description: nil)
       @title = title
       @eyebrow = eyebrow
       @description = description
-      @options = options
     end
 
     private
 
     attr_reader :title, :eyebrow, :description
-
-    # First in, and with no delay: the title is what a screen is, so it lands
-    # while everything under it is still on its way.
-    def wrapper_attrs
-      merge_attrs("mb-8", @options)
-    end
   end
 end

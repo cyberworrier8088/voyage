@@ -20,6 +20,12 @@
         hint: "Reviewers and admins only. Required to approve, optional to send back.",
         placeholder: "Why this deserves the hours claimed.") %>
 
+  <div data-review-form-target="quality" <%= "hidden" unless verdict == "approve" %>>
+    <%= render Ui::FieldComponent.new(form: f, name: :high_quality, as: :check_box,
+          label: "High quality work",
+          hint: "Awards #{pluralize(LedgerEntry::GEM_VALUES['high_quality'], 'gem')} on top of coins.") %>
+  </div>
+
   <div class="flex justify-end gap-3">
     <div data-review-form-target="button" data-verdict="reject" <%= "hidden" if verdict == "approve" %>>
       <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "✖ Reject") %>

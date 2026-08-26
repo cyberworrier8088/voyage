@@ -1,0 +1,25 @@
+# The development and test database. Production uses a managed one reached
+# through DATABASE_URL, not this.
+#
+#   podman compose up -d      (or docker compose)
+#
+# The credentials match the defaults in config/database.yml, so nothing needs
+# setting in .env to run locally.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: voyage
+      POSTGRES_PASSWORD: voyage
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U voyage" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres:

@@ -7,7 +7,7 @@ module Review
   # the field that is missing.
   class DecisionsController < BaseController
     def create
-      project = Project.where.not(status: :draft).find(params[:project_id])
+      project = review_project
       @decision = ReviewDecision.new(
         project: project, reviewer: current_user, **decision_params
       )
@@ -33,7 +33,7 @@ module Review
     def decision_params
       params.expect(review_decision: [ :verdict, :message, :justification,
                                        :approved_hours, :ai_reduced,
-                                       :hours_justification ]).to_h.symbolize_keys
+                                       :hours_justification, :high_quality ]).to_h.symbolize_keys
     end
 
     def notice_for(decision)

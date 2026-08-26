@@ -1,0 +1,141 @@
+<% content_for :title, "Shop · #{Keep::NAME}" %>
+
+<%# One screen, like a game's shop: the book of goods across the top two
+    thirds, Marla talking across the bottom third, and the page itself never
+    scrolls. The two bands are a grid, so the split is the same whatever the
+    screen; anything too tall for its band scrolls inside the band rather than
+    off the bottom of the screen. The region dropdown re-renders the whole
+    screen, because every price and every availability on it answers to the
+    region. %>
+<div class="shop-screen">
+  <%# Grouped in Ruby off the one loaded relation: a `where` per tab would drop
+      the preloaded regions and price forty-nine items with a query each. The
+      enum reader hands back strings, which is what the tabs are keyed on. %>
+  <% categories = @items.group_by(&:kind) %>
+
+  <div class="shop-screen__top">
+    <div class="shop-screen__bar">
+      <h1 class="font-display text-2xl text-brass-400">Shop</h1>
+
+      <%# The purse, one line on the bar: every price on the page is an offer
+          against this number. It links to the inventory, where the orders it
+          paid for sit. Worked out once in the controller rather than per
+          card. %>
+      <div class="flex items-center gap-4">
+        <%= link_to inventory_path,
+              class: "font-display text-lg text-brass-400 hover:text-parchment-100",
+              aria: { label: "Your purse: #{pluralize(@coins_held, 'coin')}#{
+                " and #{pluralize(@gems_held, 'gem')}" if @gems_held.positive?}. See your orders in the inventory." } do %>
+          <%= pluralize(@coins_held, "coin") %><% if @gems_held.positive? %>
+            <span class="shop-gem-price">· <%= pluralize(@gems_held, "gem") %></span>
+          <% end %>
+        <% end %>
+
+      <%# Changing the region redraws the book alone, through the frame below.
+          The submit lives in a Stimulus controller rather than an `onchange`
+          attribute: the CSP has no `unsafe-inline` for scripts, so an inline
+          handler is refused and the dropdown would sit there doing nothing. %>
+      <%= form_with url: shop_path, method: :get, class: "flex items-center gap-2",
+            data: { controller: "submit-on-change", turbo_frame: "shop_book" } do %>
+        <label for="shop_region" class="caps-label text-parchment-500">Region</label>
+        <%= select_tag :region, options_for_select(ShopItemRegion::LABELS.invert.to_a.sort_by(&:last), @region),
+              id: "shop_region", class: Ui::FieldComponent::INPUT_CLASSES + " w-44",
+              data: { action: "change->submit-on-change#submit" } %>
+        <noscript><%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Go") %></noscript>
+      <% end %>
+      </div>
+    </div>
+
+    <%# `tabs_key_value` is which attribute pairs a tab with its panel. The
+        controller is shared with the review sidebar, which pairs on `data-ship`
+        and is what it defaults to; get this wrong and every panel hides at
+        once, which looks exactly like the tabs doing nothing. %>
+    <%# Only the book is swapped when the region changes, not the screen: a
+        full render would rebuild Marla's half too, drop the dialogue where it
+        stood and jump the scroll back to the top of the category. The frame
+        advances the URL, so the region a shopper picked is still what a copied
+        link carries. %>
+    <turbo-frame id="shop_book" data-turbo-action="advance">
+    <div class="shop-book" data-controller="tabs" data-tabs-key-value="kind">
+      <div class="shop-book__tabs" role="tablist" aria-label="What you are after">
+        <%# All is a category of its own, holding everything in price order rather
+            than opening the other categories at once: a shopper on it is asking
+            what they can afford, not what kind of thing it is. Only the open
+            tab is a tab stop; the arrows move along the row from there. %>
+        <button type="button" role="tab" data-tabs-target="tab" data-kind="all"
+                id="category-tab-all" aria-controls="category-panel-all"
+                aria-selected="true" tabindex="0"
+                data-action="tabs#select keydown->tabs#move" class="shop-book__tab is-current">
+          All
+        </button>
+        <%# Only the categories that have something on them: an empty tab is a
+            promise of goods that are not there. %>
+        <% @kinds.each do |kind| %>
+          <% next if categories[kind].blank? %>
+          <button type="button" role="tab" data-tabs-target="tab" data-kind="<%= kind %>"
+                  id="category-tab-<%= kind %>" aria-controls="category-panel-<%= kind %>"
+                  aria-selected="false" tabindex="-1"
+                  data-action="tabs#select keydown->tabs#move" class="shop-book__tab">
+            <%= ShopItem::KIND_LABELS.fetch(kind, kind.humanize) %>
+          </button>
+        <% end %>
+      </div>
+
+      <div class="shop-book__page card">
+        <%# The pane scrolls, not the card: a card's fill is an absolutely
+            positioned layer, and inside a scroll container that layer scrolls
+            away with the text and takes the background with it. %>
+        <div class="card-scroll">
+          <%# The category that opens first: everything the region can buy, cheapest
+              first, so the question "what is within reach" is answered without
+              opening a single tab. It is a second copy of every card, which is
+              why the price it sorts on is the one `price_in` already worked out
+              for the card rather than a second pass over the region rows. %>
+          <% if @by_price.any? %>
+          <%# Labelled by its own tab rather than by a heading of its own: the
+              tab above already names the category, and a heading under it says the
+              same word twice. %>
+          <section data-tabs-target="panel" data-kind="all" role="tabpanel"
+                   id="category-panel-all" aria-labelledby="category-tab-all" class="shop-category">
+            <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              <% @by_price.each do |item| %>
+                <li><%= render "shop/item_card", item: item, region: @region,
+                          coins_held: @coins_held %></li>
+              <% end %>
+            </ul>
+          </section>
+          <% end %>
+
+          <%# One panel per category and every item in exactly one of them. Hidden
+              until its tab is picked, because "All" is what is open on
+              arrival. %>
+          <% categories.each do |key, items| %>
+            <section data-tabs-target="panel" data-kind="<%= key %>" role="tabpanel" hidden
+                     id="category-panel-<%= key %>" aria-labelledby="category-tab-<%= key %>"
+                     class="shop-category">
+              <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                <% items.each do |item| %>
+                  <li><%= render "shop/item_card", item: item, region: @region,
+                            coins_held: @coins_held %></li>
+                <% end %>
+              </ul>
+            </section>
+          <% end %>
+          <% if categories.empty? %>
+            <p class="p-4 text-sm text-parchment-500">Nothing in the shop yet.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    </turbo-frame>
+  </div>
+
+  <div class="shop-stage">
+    <%= render Ui::SceneComponent.new(
+          background_url: @script.background_url("counter"),
+          npc: @script.character(:shopkeeper),
+          you: @script.character(:you)) do |stage| %>
+      <% stage.play @script.scene("welcome"), name: current_user.display_name %>
+    <% end %>
+  </div>
+</div>

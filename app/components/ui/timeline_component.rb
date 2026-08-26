@@ -72,6 +72,31 @@ module Ui
       end
     end
 
+    # The same trick for the round an approval approved for: the id is inside
+    # the entry's JSON, so each approved row would otherwise fetch its own.
+    def hour_reviews
+      @hour_reviews ||= begin
+        ids = events.filter_map { |event| event.details&.dig("hour_review_id") if event.approved? }
+        HourReview.where(id: ids).index_by(&:id)
+      end
+    end
+
+    # Which of those devlogs have been paid, in one query rather than one per
+    # row: the verdict pill asks this of every answered devlog on the panel.
+    def paid_devlog_ids
+      @paid_devlog_ids ||= Devlog.paid_ids(devlogs.keys)
+    end
+
+    # The one devlog an undo button could still belong to. Decided once for the
+    # whole timeline (every devlog here is on the same submission), where each
+    # row would otherwise re-ask the project.
+    def latest_answered_devlog_id
+      return @latest_answered_devlog_id if defined?(@latest_answered_devlog_id)
+
+      project = devlogs.values.first&.project
+      @latest_answered_devlog_id = project && Devlog.latest_answered_id_for(project)
+    end
+
     def folded? = @recent.present? && events.size > @recent
 
     def older_events = folded? ? events[0...-@recent] : []

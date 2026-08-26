@@ -12,6 +12,8 @@
 # but a number that differs from the computed one has to be justified in one
 # line and the line is kept.
 class HourReview < ApplicationRecord
+  include Hours
+
   # The share of AI-coded time that counts. Documented here and nowhere else,
   # so a change is one number in one place.
   AI_SHARE = Rational(1, 3)
@@ -90,6 +92,4 @@ class HourReview < ApplicationRecord
 
     errors.add(:approved_seconds, "is more than the #{window_hours}h tracked since the last review")
   end
-
-  def hours(seconds) = (seconds / 3600.0).round(1)
 end

@@ -8,9 +8,9 @@
   history below, in order with the ships and the verdicts, which is where
   anybody reading the submission back would look for it.
 %>
-<%= render Ui::PanelComponent.new(title: "Devlogs",
-      subtitle: "Optional. Every one a reviewer approves is worth " \
-                "#{LedgerEntry::COIN_VALUES['devlogged']} coins, paid when the submission is approved.",
+<%= render Ui::PanelComponent.new(title: "Updates",
+      subtitle: "Optional. Each approved one earns " \
+                "#{LedgerEntry::COIN_VALUES['devlogged']} coins when your project is approved.",
       class: "project-devlogs", id: "devlogs") do %>
   <% gate = Devlog.gate(project) %>
   <% if gate.present? %>
@@ -23,10 +23,9 @@
       <%= render "projects/markdown_bar" %>
 
       <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 6,
-            label: "Write a devlog",
-            hint: "Markdown. At least #{Devlog::BODY_MIN} characters. " \
-                  "A reviewer reads it with the submission.",
-            placeholder: "What you built since the last one, and what fought back.",
+            label: "What did you build?",
+            hint: "At least #{Devlog::BODY_MIN} characters. A reviewer will read this.",
+            placeholder: "What did you build? What was hard or surprising?",
             data: { markdown_toolbar_target: "field" }) %>
 
       <%# Both optional, and both are ways of showing rather than telling. The
@@ -45,7 +44,7 @@
             placeholder: "https://") %>
 
       <div class="flex justify-end">
-        <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "✎ Post devlog",
+        <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "✎ Post update",
               class: "devlog-post") %>
       </div>
     <% end %>

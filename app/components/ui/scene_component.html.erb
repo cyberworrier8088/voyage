@@ -43,10 +43,15 @@
 
   <% if panel? %>
     <div class="scene__modal" data-scene-target="modal">
+      <%# The pane scrolls rather than the card: a card's fill is an absolutely
+          positioned layer, and inside a scroll container it scrolls away with
+          the content and the card is left looking like it has no background. %>
       <div class="scene__modal-inner card card-corners">
-        <% if alert? %><div class="mb-5"><%= alert %></div><% end %>
-        <%= prompt %>
-        <% if aside? %><div class="mt-6"><%= aside %></div><% end %>
+        <div class="card-scroll">
+          <% if alert? %><div class="mb-5"><%= alert %></div><% end %>
+          <%= prompt %>
+          <% if aside? %><div class="mt-6"><%= aside %></div><% end %>
+        </div>
       </div>
     </div>
   <% end %>

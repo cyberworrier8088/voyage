@@ -16,6 +16,7 @@
         <% list.with_row(label: "Name", value: @user.name) %>
         <% list.with_row(label: "Email", value: @user.email) %>
         <% list.with_row(label: "Slack ID", value: @user.slack_id, mono: true) %>
+        <% list.with_row(label: "Phone", value: @user.phone) %>
         <% list.with_row(label: "Hack Club Auth ID", value: @user.hca_id, mono: true) %>
         <% list.with_row(label: "Verification", value: @user.verification_status) %>
         <% if @user.aged_out? %>
@@ -33,6 +34,28 @@
           <%= role_badge(@user) || render(Ui::BadgeComponent.new("Participant", tone: :neutral)) %>
         <% end %>
         <% list.with_row(label: "First seen", value: short_date(@user.created_at)) %>
+        <% if @user.suspended? %>
+          <% list.with_row(label: "Suspended") do %>
+            <%= render Ui::BadgeComponent.new("Yes", tone: :ember) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render Ui::PanelComponent.new(title: "Status") do %>
+      <% if @user.suspended? %>
+        <p class="mb-4 text-sm text-parchment-400">
+          Suspended. Their public page carries a banner saying so.
+        </p>
+        <%= render Ui::ButtonComponent.new(:ghost, label: "Lift suspension",
+              method: :post, href: unsuspend_admin_user_path(@user)) %>
+      <% else %>
+        <p class="mb-4 text-sm text-parchment-400">
+          Suspending marks their public page as suspended. It does not touch their
+          coins, their submissions or their ability to sign in.
+        </p>
+        <%= render Ui::ButtonComponent.new(:ghost, label: "Suspend account",
+              method: :post, href: suspend_admin_user_path(@user)) %>
       <% end %>
     <% end %>
 
@@ -62,6 +85,7 @@
     <% end %>
   </div>
 
+  <div class="space-y-6">
   <%= render Ui::PanelComponent.new(title: "Submissions",
         subtitle: pluralize(@projects.size, "submission"),
         padded: @projects.empty?) do %>
@@ -76,4 +100,51 @@
             description: "This user has not submitted anything yet.") %>
     <% end %>
   <% end %>
+
+  <%# Their side of the till, read-only: the queue at /admin/shop/orders is
+      where an order is fulfilled or refunded. Ten newest; the queue holds
+      the rest. %>
+  <%= render Ui::PanelComponent.new(title: "Orders",
+        subtitle: pluralize(@user.shop_orders.size, "order"),
+        padded: @orders.empty?) do %>
+    <% if @orders.any? %>
+      <div class="space-y-3">
+        <% @orders.each do |order| %>
+          <div class="card card-sunken p-4">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p class="text-sm text-parchment-100">
+                <span class="caps-label text-parchment-500">Order #<%= order.id %></span>
+                <strong><%= order.item_name %></strong> × <%= order.quantity %>
+                <span class="text-brass-400"><%= order.price_line %></span>
+              </p>
+              <p class="text-xs text-parchment-500">
+                <%= ShopItemRegion::LABELS.fetch(order.region) %> ·
+                <%= time_ago_in_words(order.created_at) %> ago
+              </p>
+            </div>
+
+            <% if order.option_values.any? %>
+              <p class="mt-1 text-xs text-parchment-300"><%= order.option_values.join(" · ") %></p>
+            <% end %>
+
+            <div class="mt-2 flex flex-wrap items-center gap-3">
+              <%= render Ui::BadgeComponent.new(order.status.humanize,
+                    tone: order.placed? ? :brass : (order.fulfilled? ? :verdant : :ember)) %>
+              <% if order.user_note.present? %>
+                <p class="text-xs text-parchment-300">Their note: <%= order.user_note %></p>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <p class="mt-3 text-xs text-parchment-500">
+        <%= link_to "See all their orders in the fulfilment queue", fulfilment_root_path(user_id: @user.id),
+              class: "text-brass-400 link-wavy" %> to fulfil or refund.
+      </p>
+    <% else %>
+      <%= render Ui::EmptyStateComponent.new(title: "Nothing ordered",
+            description: "This user has not bought anything from the shop.") %>
+    <% end %>
+  <% end %>
+  </div>
 </div>

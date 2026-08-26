@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class Project < ApplicationRecord
+  include Hours
+  include AttachedMedia
+
   SCREENSHOT_TYPES = %w[image/png image/jpeg image/gif image/webp image/avif].freeze
   SCREENSHOT_MAX_BYTES = 10.megabytes
 
@@ -16,6 +19,8 @@ class Project < ApplicationRecord
 
   # `rejected` is not terminal: it is the project back in the owner's hands with
   # the reason attached, which is why one `ship!` serves every ship.
+  attribute :high_quality, :boolean, default: false
+
   enum :status, { draft: 0, submitted: 1, rejected: 2, approved: 3 }, validate: true
 
   # The other half of a verdict. Joe reads the Hackatime time tracked against a
@@ -54,18 +59,20 @@ class Project < ApplicationRecord
   scope :unflagged, -> { where(flagged_at: nil) }
   scope :reviewed, -> { where(status: [ :approved, :rejected ]) }
 
+  # Everything the review panel may see. Drafts are nobody's business but their
+  # owner's: a submission enters this panel when it is shipped, not when it is
+  # started, and a draft's id cannot be guessed into view.
+  scope :not_draft, -> { where.not(status: :draft) }
+
   # `status` and `shipped_at` are absent on purpose: they move through the
   # methods below, which write better entries.
   TRAILED_FIELDS = %w[title description repo_url demo_url].freeze
 
   validates :title, presence: true, length: { maximum: 120 }
   validates :description, presence: true, length: { maximum: 5_000 }
-  # Anchored at both ends. `\A` alone would accept
-  # "https://ok.example\njavascript:alert(1)". Ruby's ^/$ and a bare \A match
-  # per line, so a newline is enough to smuggle a second scheme past it.
+  # Anchored at both ends: see HttpUrl for why the \z is load-bearing.
   validates :repo_url, :demo_url, allow_blank: true,
-            format: { with: %r{\Ahttps?://[^\s]+\z}i,
-                      message: "must be a single http:// or https:// URL" }
+            format: { with: HttpUrl::FORMAT, message: HttpUrl::MESSAGE }
   # Required everywhere except onboarding, where there is nothing to photograph
   # yet. `ship!` saves in the `:ship` context, which runs this too, so a reviewer
   # still never sees a submission without an image.
@@ -81,7 +88,10 @@ class Project < ApplicationRecord
   # validation it cannot satisfy.
   validates :repo_url, :demo_url, presence: { message: "is needed to ship" }, on: :ship
 
-  validate :screenshot_must_be_an_image
+  validates_attached_media :screenshot, types: SCREENSHOT_TYPES,
+                           max_bytes: SCREENSHOT_MAX_BYTES,
+                           type_message: "must be an image (PNG, JPEG, GIF, WebP or AVIF)",
+                           size_message: "must be smaller than %{mb}MB"
   validate :submissions_must_be_unlocked
   validate :owner_must_not_have_aged_out, on: :create
 
@@ -120,8 +130,11 @@ class Project < ApplicationRecord
   # come out of: from the verdict on the ship before it to the moment this one
   # was handed in. They address the heartbeats a reviewer is looking at, which
   # is what the Telescreen link is filtered by.
+  # `coins` is what the ledger paid out between this ship and the next, or nil
+  # when nothing was paid at all. A submission still waiting has not been
+  # given nothing, it has not been answered.
   Ship = Data.define(:number, :shipped_at, :verdict, :decided_at, :reviewer, :message, :review,
-                     :window_start, :window_end) do
+                     :window_start, :window_end, :coins) do
     def decided? = verdict.present?
     def approved? = verdict.to_s == "approved"
   end
@@ -149,7 +162,25 @@ class Project < ApplicationRecord
       end
     end
 
-    ships.map { |attrs| Ship.new(**attrs) }
+    # Which ship a coin belongs to, read off the kind rather than the clock.
+    # Timestamps look like the obvious answer and are not: seeded and imported
+    # rows carry the moment they were written, not the moment they describe, so
+    # every entry on a backdated submission sits in the same instant.
+    #
+    # The first ship is paid `shipped` and each one after it a `reshipped`, in
+    # order. The approval pays once for the whole submission (`grant!` is
+    # idempotent on `approved`), so it and the devlogs it settled go to the
+    # first ship that was approved, wherever in the history that is.
+    entries = ledger_entries.to_a
+    reships = entries.select { |entry| entry.kind == "reshipped" }
+    settled = entries.select { |entry| %w[approved devlogged].include?(entry.kind) }
+    approval = ships.find { |attrs| attrs[:verdict].to_s == "approved" }
+
+    ships.map.with_index do |attrs, i|
+      paid = [ i.zero? ? entries.find { |entry| entry.kind == "shipped" } : reships[i - 1] ].compact
+      paid.concat(settled) if attrs.equal?(approval)
+      Ship.new(**attrs, coins: paid.any? ? paid.sum(&:coins) : nil)
+    end
   end
 
   def ship!(actor:)
@@ -189,8 +220,11 @@ class Project < ApplicationRecord
   def decidable? = submitted? && !deleted?
 
   # `message` is what the participant reads; `justification` is internal.
-  def approve!(reviewer:, message:, justification:, hours: nil)
-    decide!(:approved, reviewer: reviewer, body: message, justification: justification, hours: hours)
+  # `high_quality` is the reviewer saying the work was good rather than merely
+  # finished, and it is what a gem is paid for.
+  def approve!(reviewer:, message:, justification:, hours: nil, high_quality: false)
+    decide!(:approved, reviewer: reviewer, body: message, justification: justification,
+            hours: hours, high_quality: high_quality)
   end
 
   # The reason is not optional: work never goes back unexplained.
@@ -219,15 +253,15 @@ class Project < ApplicationRecord
 
   # Everything every ship has approved, which is what the programme owes.
   def approved_seconds = hour_reviews.sum(:approved_seconds)
-  def approved_hours = (approved_seconds / 3600.0).round(1)
+  def approved_hours = hours(approved_seconds)
 
   # Every window every ship was decided on, added up. Summed in Ruby because a
   # window is the difference between two of a review's columns rather than a
   # column of its own.
   def reviewed_window_seconds = hour_reviews.sum(&:window_seconds)
-  def reviewed_window_hours = (reviewed_window_seconds / 3600.0).round(1)
+  def reviewed_window_hours = hours(reviewed_window_seconds)
 
-  def tracked_hours = (tracked_seconds / 3600.0).round(1)
+  def tracked_hours = hours(tracked_seconds)
 
   def last_hour_review = hour_reviews.newest_first.first
 
@@ -267,6 +301,24 @@ class Project < ApplicationRecord
 
   def reward_released? = released_at.present?
 
+  # Every coin this submission has put in the participant's ledger: shipping it,
+  # the approval, and each devlog the approval paid for. A devlog entry names
+  # the devlog as its source rather than the submission, so it is gathered
+  # separately rather than being missed. `ship_history` splits these by ship.
+  def ledger_entries
+    LedgerEntry.where(source: self)
+               .or(LedgerEntry.where(kind: :devlogged, source: devlogs))
+               .order(:created_at)
+  end
+
+  # nil rather than 0 when the ledger has nothing to say about this submission.
+  # A reader has to be able to tell "nothing has been paid yet" from "a payment
+  # was made and it came to nothing", and one number cannot carry both.
+  def paid_coins
+    paid = ledger_entries.pluck(:coins)
+    paid.sum if paid.any?
+  end
+
   # The webhook's whole effect. `at` is Joe's timestamp rather than ours, so
   # the record says when the decision was made and not when it arrived.
   def record_integrity!(passed:, trust_score: nil, reason: nil, at: nil)
@@ -302,7 +354,7 @@ class Project < ApplicationRecord
     extra = Notices.standing_change(user) { entry = grant_release! }
     return false if entry.nil?
 
-    Notices.released(self, coins: entry.coins, extra: extra)
+    Notices.released(self, coins: entry.coins, gems: gems_released, extra: extra)
     true
   end
 
@@ -420,9 +472,13 @@ class Project < ApplicationRecord
 
   # Cached values only. Refreshing is Hackatime::Refresher's job, so rendering
   # never blocks on the network.
-  def counted_seconds = hackatime_links.sum(:counted_seconds)
+  #
+  # `sum(&:...)` rather than `sum(:...)`: the symbol form issues its own SQL
+  # SUM, which throws away `includes(:hackatime_links)` and costs the review
+  # queue one query per row. The column is `null: false, default: 0`.
+  def counted_seconds = hackatime_links.sum(&:counted_seconds)
 
-  def counted_hours = (counted_seconds / 3600.0).round(1)
+  def counted_hours = hours(counted_seconds)
 
   # `attached?` alone is not safe for image_tag: after a failed save the upload
   # is attached in memory with no blob row, and asking for a URL raises.
@@ -448,10 +504,10 @@ class Project < ApplicationRecord
 
   private
 
-  def decide!(verdict, reviewer:, body:, justification: nil, hours: nil)
+  def decide!(verdict, reviewer:, body:, justification: nil, hours: nil, high_quality: false)
     # One decision, one DM: whatever the verdict moved rides along with it.
     extra = Notices.standing_change(user) do
-      record_decision(verdict, reviewer, body, justification, hours)
+      record_decision(verdict, reviewer, body, justification, hours, high_quality)
     end
     # The entry the DM points at, so somebody arriving from Slack lands on the
     # reviewer's words in the history rather than at the top of the page.
@@ -459,7 +515,7 @@ class Project < ApplicationRecord
     Notices.verdict(self, verdict: verdict, reason: body, extra: extra, anchor: entry&.anchor)
   end
 
-  def record_decision(verdict, reviewer, body, justification, hours = nil)
+  def record_decision(verdict, reviewer, body, justification, hours = nil, high_quality = false)
     transaction do
       # Checked against a locked row, not in the controller: the check and the
       # write have to be one step or two reviewers both pass it.
@@ -469,7 +525,7 @@ class Project < ApplicationRecord
       # Reviewing happens after a round closes, so verdicts skip the lock.
       # `ship!` does not set this, so nobody can ship past the deadline.
       self.bypass_submission_lock = true
-      update!(status: verdict)
+      update!(status: verdict, high_quality: verdict == :approved && !!high_quality)
 
       # The hours are part of the approval and not a separate act, so they are
       # written under the same lock. Nothing is recorded for a rejection: no
@@ -527,6 +583,13 @@ class Project < ApplicationRecord
     lines.join(" ")
   end
 
+  # The gems this submission has paid, which is one or none: the reviewer's
+  # tick. Read back off the ledger rather than assumed from `high_quality?`,
+  # so a re-release that paid nothing new says nothing new either.
+  def gems_released
+    LedgerEntry.where(user: user, kind: :high_quality, source: self).sum(:gems)
+  end
+
   # The write half of a release. Nil when somebody else got there first.
   def grant_release!
     entry = transaction do
@@ -542,7 +605,12 @@ class Project < ApplicationRecord
       # submission getting through is the moment. Idempotent on the devlog, so
       # one that was already paid by a late approval is not paid twice.
       devlogs.approved.each(&:pay!)
-      LedgerEntry.grant!(user: user, kind: :approved, source: self)
+      paid = LedgerEntry.grant!(user: user, kind: :approved, source: self)
+      # The gem rides on the same release as the coins, so a submission that
+      # never passes the integrity check never pays one either. Idempotent on
+      # the submission the same way the approval is.
+      LedgerEntry.grant!(user: user, kind: :high_quality, source: self) if high_quality?
+      paid
     end
 
     export_hours! if entry
@@ -599,27 +667,13 @@ class Project < ApplicationRecord
   # The context that judges a project on the fields `_work_fields` renders.
   def the_work_only? = validation_context == :the_work
 
-  # At the model layer so a direct API call is checked too, not just the form's
-  # `accept` attribute.
-  def screenshot_must_be_an_image
-    return unless screenshot.attached?
-
-    unless screenshot.blob.content_type.in?(SCREENSHOT_TYPES)
-      errors.add(:screenshot, "must be an image (PNG, JPEG, GIF, WebP or AVIF)")
-    end
-
-    if screenshot.blob.byte_size.to_i > SCREENSHOT_MAX_BYTES
-      errors.add(:screenshot, "must be smaller than #{SCREENSHOT_MAX_BYTES / 1.megabyte}MB")
-    end
-  end
-
   # On the record for the same reason as the lock below, and on create only:
   # somebody who aged out mid-round finishes and ships what they already had.
   def owner_must_not_have_aged_out
     return if user.nil? || user.can_start_projects?
 
-    errors.add(:base, "Your account has aged out of the program, so you cannot start " \
-                      "anything new. What you already have, you can still finish and ship.")
+    errors.add(:base, "You're over 18, so you can't start new projects. " \
+                      "You can still finish and submit what you've started.")
   end
 
   # Enforced on the record, not just in the controller, so nothing can write

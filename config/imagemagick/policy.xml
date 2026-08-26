@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The only thing this app runs ImageMagick for is drawing its own share
+  cards from already-uploaded raster images. This policy locks the binary to
+  exactly that: no delegate programs (the ImageTragick family lives there),
+  coders limited to the raster formats the uploads validator allows plus the
+  canvas:/gradient: pseudo-coders the card paints with, no reading arbitrary
+  paths (@-syntax), and hard resource ceilings so a decompression bomb cannot
+  eat the machine.
+
+  Loaded because ShareCard points MAGICK_CONFIGURE_PATH here when it spawns
+  the process. Rights are declared read|write rather than split per direction:
+  some builds refuse a direction-only grant outright (observed on 7.1.1), and
+  the card's diet is small enough that the extra grant costs nothing.
+-->
+<policymap>
+  <!-- No shell-outs, ever: no labels, no text:, no https fetches. -->
+  <policy domain="delegate" rights="none" pattern="*"/>
+
+  <!-- Deny every coder, then re-allow exactly the card's diet. No SVG: the
+       shipped portraits are pre-rasterized to PNG beside their SVGs, and an
+       uploaded SVG has no business reaching the binary anyway. -->
+  <policy domain="coder" rights="none" pattern="*"/>
+  <policy domain="coder" rights="read|write" pattern="{PNG,JPEG,JPG,GIF,WEBP,CANVAS,GRADIENT,XC}"/>
+
+  <!-- Indirect reads (filename references inside an image) are the classic
+       escape hatch into /etc/passwd and friends. -->
+  <policy domain="path" rights="none" pattern="@*"/>
+
+  <!-- A small PNG is allowed to claim enormous dimensions. Ceilings make the
+       claim expensive instead of fatal. -->
+  <policy domain="resource" name="memory" value="256MiB"/>
+  <policy domain="resource" name="map" value="512MiB"/>
+  <policy domain="resource" name="width" value="8KP"/>
+  <policy domain="resource" name="height" value="8KP"/>
+  <policy domain="resource" name="area" value="16MP"/>
+  <policy domain="resource" name="disk" value="1GiB"/>
+  <policy domain="resource" name="thread" value="4"/>
+</policymap>

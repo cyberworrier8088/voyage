@@ -13,7 +13,7 @@ class AgedOutTest < ActionDispatch::IntegrationTest
   test "the new submission form is closed to them" do
     get new_project_path
     assert_redirected_to projects_path
-    assert_match(/aged out/i, flash[:alert])
+    assert_match(/over 18/i, flash[:alert])
 
     assert_no_difference -> { Project.count } do
       post projects_path, params: { project: { title: "A Thing", description: "It does things." } }
@@ -24,7 +24,7 @@ class AgedOutTest < ActionDispatch::IntegrationTest
     project = Project.new(user: @user, title: "A Thing", description: "It does things.")
 
     assert_not project.valid?
-    assert_match(/aged out/i, project.errors.full_messages.to_sentence)
+    assert_match(/over 18/i, project.errors.full_messages.to_sentence)
   end
 
   test "what they already had, they can still edit and ship" do
@@ -55,7 +55,7 @@ class AgedOutTest < ActionDispatch::IntegrationTest
     get projects_path
 
     assert_response :success
-    assert_select "body", text: /aged out/i
+    assert_select "body", text: /over 18/i
     assert_select "a[href=?]", new_project_path, count: 0
   end
 

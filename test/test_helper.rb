@@ -1,5 +1,21 @@
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
+
+# The suite drops and rebuilds the database it runs against, so it refuses to
+# run against anything not named like a test database. This is the seatbelt
+# behind the `url:` pin in database.yml: a future config change, a stray
+# TEST_DATABASE_URL or a new environment cannot quietly point the suite at
+# development or production again.
+config = ActiveRecord::Base.connection_db_config
+unless config.configuration_hash[:database].to_s.end_with?("_test")
+  abort <<~MESSAGE
+    Refusing to run the test suite against #{config.env_name.inspect} database
+    #{config.configuration_hash[:database].inspect}. The suite wipes the
+    database it connects to. Check DATABASE_URL / TEST_DATABASE_URL and
+    config/database.yml.
+  MESSAGE
+end
+
 require "rails/test_help"
 require "webmock/minitest"
 
@@ -77,11 +93,11 @@ module ActiveSupport
 
     # Somebody far enough along that every sidebar link is unlocked.
     #
-    # Two of the three are locked until an act unlocks them (see
+    # Only the leaderboard is locked until an act unlocks it (see
     # `ApplicationHelper::LOCKS`), so a test about where the sidebar *goes* has
     # to say which side of that lock it is on. Anything asserting on a link to
-    # /inventory or /leaderboard wants this; anything asserting on the lock
-    # itself wants a plain `create_user`.
+    # /leaderboard wants this; anything asserting on the lock itself wants a
+    # plain `create_user`.
     def create_veteran(**attrs)
       user = create_user(**attrs)
       LedgerEntry.grant!(user: user, kind: :shipped)

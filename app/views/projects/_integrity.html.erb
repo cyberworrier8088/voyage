@@ -22,7 +22,12 @@
   <% if project.integrity_checked_at %>
     <% list.with_row(label: "Checked", value: short_date(project.integrity_checked_at)) %>
   <% end %>
-  <% list.with_row(label: "Coins", value: project.reward_released? ? "Paid out" : "Held") %>
+  <%# Only alongside the full verdict: the review sidebar states what each ship
+      was actually paid, and "Paid out" under a number saying how much is the
+      same fact twice. %>
+  <% if verdict %>
+    <% list.with_row(label: "Coins", value: project.reward_released? ? "Paid out" : "Held") %>
+  <% end %>
 <% end %>
 
 <%# Joe's own words are for the admin page. The review sidebar has the result

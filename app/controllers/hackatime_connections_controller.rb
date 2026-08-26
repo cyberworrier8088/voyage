@@ -35,7 +35,7 @@ class HackatimeConnectionsController < ApplicationController
     render :create
   rescue ActiveRecord::RecordInvalid => e
     Rails.logger.error("Hackatime connect failed: #{e.message}")
-    render :create, status: :unprocessable_entity
+    render :create, status: :unprocessable_content
   end
 
   # Polled by the form that opened the handshake in another tab. One boolean,

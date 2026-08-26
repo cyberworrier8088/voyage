@@ -21,12 +21,26 @@ export default class extends Controller {
     // filled in: the suggestion is a starting point, and typing over it is the
     // point of a starting point.
     this.fieldTargets.forEach((field) => field.addEventListener("input", this.save))
-    this.element.addEventListener("submit", this.clear)
+    // Cleared once the server has said yes, not on the way out: a submit the
+    // server bounces wholesale (the round closing, the age gate) redirects
+    // away, and clearing on `submit` had already thrown the text away by
+    // the time the refusal landed.
+    this.element.addEventListener("turbo:submit-end", this.clearOnSuccess)
   }
 
   disconnect() {
     this.fieldTargets.forEach((field) => field.removeEventListener("input", this.save))
-    this.element.removeEventListener("submit", this.clear)
+    this.element.removeEventListener("turbo:submit-end", this.clearOnSuccess)
+  }
+
+  // "Success" to Turbo includes a followed redirect, and the lock and age
+  // gates bounce with one -- to the projects list, not to a project. Only a
+  // landing on the created project's own page means the text was kept.
+  clearOnSuccess = (event) => {
+    if (!event.detail?.success) return
+
+    const url = event.detail.fetchResponse?.response?.url || ""
+    if (/\/projects\/\d+/.test(url)) this.clear()
   }
 
   save = () => {

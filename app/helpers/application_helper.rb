@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
+  include Hours
+
   Link = Ui::SidebarComponent::Link
 
   # The links with art drawn. The rest fall back to their glyphs.
@@ -15,18 +17,37 @@ module ApplicationHelper
   # and a number is not.
   #
   # A lock is a mark on a checklist and never an authorization: the routes stay
-  # open, and somebody who types /inventory gets the inventory. Progression is
-  # never allowed to gate functionality.
+  # open, and somebody who types /leaderboard gets the leaderboard. Progression
+  # is never allowed to gate functionality.
+  #
+  # Inventory is not in here. The badge grid draws every badge that exists,
+  # held or not, so a newcomer opening it sees what there is to earn -- which
+  # is the one page worth reaching before you have done anything.
   LOCKS = {
-    inventory: [ "Ship something first",
-                 ->(user) { LedgerEntry.exists?(user: user, kind: :shipped) } ],
-    leaderboard: [ "Get one approved",
-                   ->(user) { LedgerEntry.exists?(user: user, kind: :approved) } ]
+    leaderboard: [ "Get one approved", :approved ]
   }.freeze
 
+  LOCK_KINDS = LOCKS.values.map(&:last).freeze
+
+  # Both conditions answered by one query per request rather than one per link:
+  # this runs on every authenticated page through the sidebar.
   def lock_for(page)
-    words, unlocked = LOCKS.fetch(page)
-    words unless unlocked.call(current_user)
+    words, kind = LOCKS.fetch(page)
+    words unless unlocked_lock_kinds.include?(kind)
+  end
+
+  # Memoized on the controller instance, so once per request however many
+  # components ask.
+  def unlocked_lock_kinds
+    @unlocked_lock_kinds ||=
+      if signed_in?
+        # Symbols: the enum casts on `where`, but pluck hands back raw strings
+        # and `LOCKS` keys the answer by symbol.
+        LedgerEntry.where(user: current_user, kind: LOCK_KINDS).distinct.pluck(:kind)
+                   .map(&:to_sym)
+      else
+        []
+      end
   end
 
   # The page column, in one place, because there are two layouts and they were
@@ -59,8 +80,10 @@ module ApplicationHelper
       # the Admin link rather than this one.
       Link.new(label: "Projects", glyph: "✉", art: ART[:submissions], href: projects_path,
               active: controller_name == "projects" && !admin_area? && !review_area?),
+      Link.new(label: "Shop", glyph: "◈", href: shop_path,
+              active: controller_path == "shop"),
       Link.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
-              active: controller_name == "inventory", lock: lock_for(:inventory)),
+              active: controller_name == "inventory"),
       Link.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
               active: controller_name == "leaderboard", lock: lock_for(:leaderboard))
     ]
@@ -69,6 +92,11 @@ module ApplicationHelper
     # sidebar is the same list of places on every page.
     links << Link.new(label: "Admin", glyph: "♜", href: admin_root_path,
                     active: admin_area? || review_area?, gated: true) if can_review?
+    # The fulfiller's one staff page. Admins reach it through the panel
+    # instead, so the sidebar never carries two staff doors at once.
+    links << Link.new(label: "Fulfilment", glyph: "✈", href: fulfilment_root_path,
+                    active: controller_path.start_with?("fulfilment"),
+                    gated: true) if current_user.can_fulfil? && !can_review?
     links
   end
 
@@ -83,17 +111,22 @@ module ApplicationHelper
 
     links + [
       { label: "Users", glyph: "☗", href: admin_users_path },
+      { label: "Fulfilment", glyph: "✈", href: fulfilment_root_path },
       { label: "Projects", glyph: "✉", href: admin_projects_path },
-      { label: "Errors", glyph: "⚠", href: admin_error_reports_path },
+      { label: "Shop", glyph: "◈", href: admin_shop_items_path },
+      # The error board redirects anyone below super admin away, and a card
+      # that bounces is worse than no card.
+      ({ label: "Errors", glyph: "⚠", href: admin_error_reports_path } if current_user.super_admin?),
       { label: "Config", glyph: "⚙", href: admin_config_path }
-    ]
+    ].compact
   end
 
   def admin_area? = controller_path.start_with?("admin/")
 
   def review_area? = controller_path.start_with?("review/")
 
-  ROLE_TONES = { reviewer: :arcane, admin: :brass, super_admin: :ember }.freeze
+  ROLE_TONES = { reviewer: :arcane, admin: :brass, super_admin: :ember,
+                 fulfiller: :verdant }.freeze
 
   # A person's name, linked to their page wherever they have one.
   #
@@ -102,7 +135,7 @@ module ApplicationHelper
   # page that is switched off or never named answers 404, so those names stay
   # plain text rather than becoming a link that goes nowhere.
   def user_link(user, **options)
-    return "A departed hand" if user.blank?
+    return "Deleted user" if user.blank?
     return user.display_name unless user.profile_visible?
 
     options[:class] = class_names("text-brass-400 hover:text-brass-500", options[:class])
@@ -131,10 +164,10 @@ module ApplicationHelper
   # in here.
   def devlog_wait(project)
     waiting = project.devlogs_awaiting_review.count
-    return "Everything written this ship has been answered." if waiting.zero?
+    return "All updates have been reviewed." if waiting.zero?
 
-    "#{waiting} #{'devlog'.pluralize(waiting)} in this ship #{waiting == 1 ? 'is' : 'are'} " \
-      "waiting. A submission cannot be decided until all of them are answered."
+    "#{waiting} #{'update'.pluralize(waiting)} waiting for review. " \
+      "We can't approve this until they're all checked."
   end
 
   # `method: :post` because OmniAuth is configured POST-only, and
@@ -196,6 +229,22 @@ module ApplicationHelper
     project.shipped_at.present? ? time_ago_in_words(project.shipped_at) : "—"
   end
 
+  # The review sidebar clamps a blurb to four lines and offers to open it. A
+  # "Show more" that opens onto nothing is worse than no affordance at all, so
+  # the toggle is only rendered when there is a fifth line to reach.
+  #
+  # The column is 21rem wide with p-4 either side, which at text-xs fits around
+  # fifty characters a line. Estimated, not measured: the alternative is asking
+  # the browser, and being one line out on a proportional font costs less than
+  # the JavaScript would. Newlines count for themselves: the blurb renders
+  # with whitespace-pre-line.
+  BLURB_CHARS_PER_LINE = 50
+  BLURB_LINES = 4
+
+  def blurb_clamps?(text, per_line: BLURB_CHARS_PER_LINE, lines: BLURB_LINES)
+    text.to_s.split("\n", -1).sum { |line| [ (line.length / per_line.to_f).ceil, 1 ].max } > lines
+  end
+
   # --- Sharing -----------------------------------------------------------
 
   # An unfurler is not on this site and cannot resolve a root-relative path.
@@ -216,7 +265,7 @@ module ApplicationHelper
     "#{parts.first} #{parts.drop(1).to_sentence}."
   end
 
-  def hours(seconds) = "#{(seconds.to_i / 3600.0).round(1)}h"
+  def hours(seconds) = "#{super}h"
 
   def short_date(date) = date.present? ? date.to_date.strftime("%-d %b %Y") : "—"
 end

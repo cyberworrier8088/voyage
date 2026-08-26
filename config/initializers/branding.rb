@@ -60,6 +60,28 @@ module Keep
     RANKS.find { |threshold, _| coins < threshold }
   end
 
+  # Where a coin total sits inside its own rank. Measured across the current
+  # rung rather than from zero, so the meter answers "how far through this
+  # rank" and not "how far through the whole program". One copy, because the
+  # coins page and an outcome card draw the same bar and must agree.
+  #
+  # `next_rank` is nil at the top of the track, which the templates draw rather
+  # than guard: "nothing further to earn" is a different sentence from "0 to
+  # go", and a bar pinned at full forever says the wrong one.
+  Rung = Data.define(:coins) do
+    def next_rank = Keep.next_rank_for(coins)
+
+    def floor = RANKS.reverse_each.find { |threshold, _| coins >= threshold }&.first || 0
+
+    def span = next_rank ? next_rank.first - floor : 1
+
+    def progress = next_rank ? coins - floor : 1
+
+    def to_go = next_rank ? next_rank.first - coins : 0
+  end
+
+  def self.rung_for(coins) = Rung.new(coins: coins)
+
   # Behind the front gate's ? key: the gate itself is a main menu, not a
   # landing page.
   STEPS = [

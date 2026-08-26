@@ -1,0 +1,152 @@
+<% content_for :title, "Shop items" %>
+
+<%= render Ui::PageHeaderComponent.new(eyebrow: "Shop", title: "Items",
+      description: "What the shop sells, and what it costs in each region.") do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:primary, href: new_admin_shop_item_path,
+          label: "New item") %>
+  <% end %>
+<% end %>
+
+<div class="page-column mx-auto w-full max-w-5xl px-4 pb-24 pt-4 sm:px-8">
+  <%# One GET form, so every narrowing is in the address bar and a filtered
+      list is a link somebody can send. The dropdowns submit themselves; the
+      search box waits for Enter or the button, because a form that reloads on
+      every keystroke loses the rest of the word. %>
+  <%= render Ui::PanelComponent.new(class: "mb-6") do %>
+    <%= form_with url: admin_shop_items_path, method: :get,
+          data: { controller: "submit-on-change" },
+          class: "flex flex-wrap items-end gap-3" do %>
+      <div class="min-w-56 flex-1">
+        <%= label_tag :q, "Search", class: "mb-1.5 block caps-label text-parchment-500" %>
+        <%= text_field_tag :q, params[:q], placeholder: "Name or description",
+              class: Ui::FieldComponent::INPUT_CLASSES %>
+      </div>
+
+      <div class="min-w-36">
+        <%= label_tag :kind, "Category", class: "mb-1.5 block caps-label text-parchment-500" %>
+        <%= select_tag :kind,
+              options_for_select([ [ "Every category", "" ] ] +
+                ShopItem::KIND_LABELS.map { |key, label| [ label, key ] }, params[:kind]),
+              data: { action: "change->submit-on-change#submit" },
+              class: Ui::FieldComponent::INPUT_CLASSES %>
+      </div>
+
+      <div class="min-w-32">
+        <%= label_tag :tier, "Tier", class: "mb-1.5 block caps-label text-parchment-500" %>
+        <%= select_tag :tier,
+              options_for_select([ [ "Every tier", "" ] ] +
+                ShopItem.tiers.keys.map { |key| [ key.humanize, key ] }, params[:tier]),
+              data: { action: "change->submit-on-change#submit" },
+              class: Ui::FieldComponent::INPUT_CLASSES %>
+      </div>
+
+      <%# Not "where does it ship": an item with a ban verdict has a row for
+          the region and still cannot be bought there, so this asks for the
+          ones that are actually priced. Picking one also puts that region's
+          price in the table, which is the number an admin came to check. %>
+      <div class="min-w-40">
+        <%= label_tag :region, "Sells in", class: "mb-1.5 block caps-label text-parchment-500" %>
+        <%= select_tag :region,
+              options_for_select([ [ "Anywhere", "" ] ] +
+                ShopItemRegion::LABELS.map { |key, label| [ label, key ] }, @region),
+              data: { action: "change->submit-on-change#submit" },
+              class: Ui::FieldComponent::INPUT_CLASSES %>
+      </div>
+
+      <div class="min-w-32">
+        <%= label_tag :status, "Status", class: "mb-1.5 block caps-label text-parchment-500" %>
+        <%= select_tag :status,
+              options_for_select([ [ "Any status", "" ] ] +
+                ShopItem.statuses.keys.map { |key| [ key.humanize, key ] }, params[:status]),
+              data: { action: "change->submit-on-change#submit" },
+              class: Ui::FieldComponent::INPUT_CLASSES %>
+      </div>
+
+      <div class="min-w-36">
+        <%= label_tag :show, "Show", class: "mb-1.5 block caps-label text-parchment-500" %>
+        <%= select_tag :show,
+              options_for_select(Admin::Shop::ItemsController::SHOWING.map(&:reverse), params[:show]),
+              data: { action: "change->submit-on-change#submit" },
+              class: Ui::FieldComponent::INPUT_CLASSES %>
+      </div>
+
+      <div class="min-w-40">
+        <%= label_tag :sort, "Sort by", class: "mb-1.5 block caps-label text-parchment-500" %>
+        <%= select_tag :sort,
+              options_for_select(Admin::Shop::ItemsController::SORTS.map(&:reverse), params[:sort]),
+              data: { action: "change->submit-on-change#submit" },
+              class: Ui::FieldComponent::INPUT_CLASSES %>
+      </div>
+
+      <%# Still the way through without JavaScript, and the way to send the
+          search box. %>
+      <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Filter") %>
+    <% end %>
+  <% end %>
+
+  <p class="mb-3 text-xs text-parchment-500">
+    <%= pluralize(@items.size, "item") %> of <%= @total %><%=
+      ", priced for #{ShopItemRegion::LABELS.fetch(@region)}" if @region %>.
+    <% if request.query_parameters.any? %>
+      <%= link_to "Clear the filters", admin_shop_items_path,
+            class: "text-brass-400 hover:text-brass-500" %>
+    <% end %>
+  </p>
+
+  <% if @items.any? %>
+    <%# Seven columns do not fit a phone. The table keeps its width and the
+        wrapper scrolls, the same bargain the review queue and the user list
+        take, rather than squeezing every cell until the item names wrap a
+        letter at a time. %>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-200 text-sm">
+        <thead>
+          <tr class="caps-label border-b border-night-400/40 text-left text-parchment-500">
+            <th class="py-2">Item</th>
+            <th class="py-2">Tier</th>
+            <th class="py-2">Kind</th>
+            <th class="py-2"><%= @region ? "Price here" : "Price from" %></th>
+            <th class="py-2">Regions</th>
+            <th class="py-2">Stock</th>
+            <th class="py-2">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @items.each do |item| %>
+            <% coins = item.list_price(@region) %>
+            <tr class="border-b border-night-400/20 hover:bg-night-900/40">
+              <td class="py-2">
+                <%= link_to item.name, admin_shop_item_path(item),
+                      class: "text-brass-400 hover:text-brass-500" %>
+                <%# The two marks the list can be filtered by, so a filtered
+                    list and an unfiltered one agree about which rows they are. %>
+                <% if item.featured? %>
+                  <span class="text-brass-400" title="Featured">★</span>
+                <% end %>
+              </td>
+              <td class="py-2 text-parchment-300"><%= item.tier.humanize %></td>
+              <td class="py-2 text-parchment-300"><%= item.kind_label %></td>
+              <td class="py-2 text-parchment-300">
+                <% if coins.nil? %>
+                  <span class="text-parchment-500">Nowhere</span>
+                <% else %>
+                  <%= pluralize(coins, "coin") %>
+                  <% if item.gemmed? %>
+                    <span class="shop-gem-price">+ <%= pluralize(item.gem_cost, "gem") %></span>
+                  <% end %>
+                <% end %>
+              </td>
+              <td class="py-2 text-parchment-300"><%= item.available_regions.size %> of <%= ShopItemRegion.regions.size %></td>
+              <td class="py-2 text-parchment-300"><%= item.unlimited_stock? ? "∞" : item.stock %></td>
+              <td class="py-2"><%= render Ui::BadgeComponent.new(item.status.humanize,
+                    tone: item.active? ? :verdant : (item.hidden? ? :night : :ember)) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="text-sm text-parchment-500">Nothing in the catalogue matches that.</p>
+  <% end %>
+</div>
