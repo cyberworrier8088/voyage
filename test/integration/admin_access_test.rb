@@ -280,9 +280,16 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     get admin_root_path
 
     assert_response :success
-    [ admin_users_path, admin_projects_path, admin_error_reports_path, review_root_path ].each do |path|
+    [ admin_users_path, admin_projects_path, review_root_path ].each do |path|
       assert_select "a[href=?]", path
     end
+    # The error board is super-admin only, and a card that bounces is worse
+    # than no card: a plain admin gets the count on the overview, not a door.
+    assert_select "a[href=?]", admin_error_reports_path, count: 0
+
+    sign_in_as create_user(role: :super_admin)
+    get admin_root_path
+    assert_select "a[href=?]", admin_error_reports_path
   end
 
   test "the sidebar is the same column inside the admin area as outside it" do

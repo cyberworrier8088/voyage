@@ -39,7 +39,7 @@ module Fraud
     # from before that rule. `update_columns` is the only way such a record
     # exists, which is exactly what it is doing here.
     test "sends the demo link as the code link when there is no repository" do
-      project = create_shipped_project(demo_url: "https://example.com/demo")
+      project = create_shipped_project(user: connected_user, demo_url: "https://example.com/demo")
       project.update_columns(repo_url: nil)
       stub_fraud_create
 

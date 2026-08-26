@@ -37,7 +37,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     get review_project_path(@project)
 
     assert_response :success
-    assert_select ".review-reviews", text: /1 devlog in this ship is waiting/
+    assert_select ".review-reviews", text: /1 update waiting for review/
     assert_select ".devlog-answer button[value=approve]"
     assert_select ".devlog-answer button[value=reject]"
     # And the tick that hides the paperwork, on when the page arrives.
