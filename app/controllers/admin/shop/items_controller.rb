@@ -85,9 +85,13 @@ module Admin
       end
 
       def destroy
-        if @item.shop_orders.where(status: :placed).any?
+        # Any order bars removal, not only a waiting one: the association is
+        # restrict_with_error, so a delete past this guard would 500 anyway.
+        # The UI hides the button in both cases; this catches a crafted post.
+        if @item.shop_orders.any?
           return redirect_to admin_shop_item_path(@item),
-                             alert: "It has orders waiting. Fulfil or refund them first."
+                             alert: "It has orders on record, so it can't be removed. " \
+                                    "Set it to unavailable instead."
         end
 
         @item.destroy!
