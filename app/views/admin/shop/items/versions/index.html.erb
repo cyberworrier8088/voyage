@@ -17,7 +17,11 @@
             <%= version.actor ? version.actor.display_name : "system" %>
           </p>
           <dl class="mt-2 space-y-1">
-            <% version.diff.each do |field, (from, to)| %>
+            <%# Two shapes live in `diff`: column changes from `saved_changes`
+                are [from, to] pairs, while the region and sale writes record
+                {"from" => ..., "to" => ...} hashes. Read both. %>
+            <% version.diff.each do |field, change| %>
+              <% from, to = change.is_a?(Hash) ? change.values_at("from", "to") : change %>
               <div class="flex flex-wrap items-baseline gap-x-2">
                 <dt class="text-parchment-500"><%= field.humanize %></dt>
                 <dd>
