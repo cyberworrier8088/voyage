@@ -537,7 +537,7 @@
   .btn {
     position: relative;
     border-radius: 0;
-    box-shadow: 3px 3px 0 0 var(--color-night-950), var(--btn-glow, 0 0 #0000);
+    box-shadow: 3px 3px 0 0 var(--color-night-950);
     transition: transform var(--dur-tap) var(--ease-key), box-shadow var(--dur-tap) var(--ease-key);
   }
 
@@ -568,12 +568,12 @@
 
   .btn:hover:not(:disabled) {
     transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 0 var(--color-night-950), var(--btn-glow-hover, var(--btn-glow, 0 0 #0000));
+    box-shadow: 4px 4px 0 0 var(--color-night-950);
   }
 
   .btn:active:not(:disabled) {
     transform: translate(3px, 3px);
-    box-shadow: 0 0 0 0 var(--color-night-950), var(--btn-glow, 0 0 #0000);
+    box-shadow: 0 0 0 0 var(--color-night-950);
   }
 
   .btn:disabled {
@@ -2612,7 +2612,7 @@
      margins. The scene component is built for a full viewport, where the box
      sits at the bottom and the answers stack in the space above it; there is no
      space above it here, so inside the band it is laid out left to right
-     instead — Marla, then what she is saying, then what you can say back. Every
+     instead: Marla, then what she is saying, then what you can say back. Every
      part of it that can outgrow the band scrolls inside itself, so nothing is
      ever cut off by the bottom edge. */
   .shop-stage {

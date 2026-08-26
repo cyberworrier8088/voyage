@@ -10,16 +10,11 @@ module Ui
   #   render Ui::ButtonComponent.new(:danger, type: :submit, form_id: "withdraw")
   class ButtonComponent < BaseComponent
     VARIANTS = {
-      # Glows hang off `--btn-glow` rather than `shadow-*`: `.btn` owns
-      # box-shadow outright, and overwriting it would flatten the glow.
       primary: "bg-gradient-to-b from-brass-400 to-brass-600 text-night-950 border-brass-700 " \
-               "hover:from-brass-400 hover:to-brass-500 " \
-               "[--btn-glow-hover:0_0_24px_-4px_var(--color-brass-500)]",
+               "hover:from-brass-400 hover:to-brass-500",
       # For a lone hero call to action. Noise anywhere a second button exists.
       beacon: "bg-gradient-to-b from-brass-400 to-brass-600 text-night-950 border-brass-700 " \
-              "hover:from-brass-400 hover:to-brass-500 " \
-              "[--btn-glow:0_0_50px_-10px_var(--color-ember-500)] " \
-              "[--btn-glow-hover:0_0_70px_-6px_var(--color-ember-500)]",
+              "hover:from-brass-400 hover:to-brass-500",
       secondary: "bg-night-700/70 text-parchment-100 border-night-400/60 " \
                  "hover:bg-night-600/80 hover:border-brass-600/60",
       arcane: "bg-gradient-to-b from-arcane-500 to-arcane-700 text-parchment-100 border-arcane-700 " \
