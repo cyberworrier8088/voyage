@@ -34,11 +34,16 @@ class Badge < ApplicationRecord
 
   # Refused rather than silently bumping the oldest: quietly unpinning
   # something somebody chose is worse than saying the shelf is full.
+  # Counted under the user's row lock, or two tabs pinning together could
+  # both pass the limit check and leave four pinned.
   def pin!
-    return true if pinned?
-    return false if user.badges.pinned.count >= PIN_LIMIT
+    user.with_lock do
+      return true if reload.pinned?
+      return false if user.badges.pinned.count >= PIN_LIMIT
 
-    update!(pinned_at: Time.current)
+      update!(pinned_at: Time.current)
+    end
+    true
   end
 
   def unpin! = update!(pinned_at: nil)
