@@ -153,20 +153,27 @@ class ShopOrder < ApplicationRecord
 
   # --- Admin actions -----------------------------------------------------
 
+  # Under the row lock so two staff pages acting at once settle to one
+  # outcome: the second `placed?` read sees the first one's write.
   def fulfil!(actor:)
-    return false unless placed?
+    with_lock do
+      return false unless placed?
 
-    update!(status: :fulfilled, fulfilled_by: actor, fulfilled_at: Time.current)
+      update!(status: :fulfilled, fulfilled_by: actor, fulfilled_at: Time.current)
+    end
+    true
   end
 
   # Puts the coins and gems back and puts the stock back. Both currencies come
   # back by the status alone: `spent_coins` and `spent_gems` skip a refunded
   # order, so there is nothing to write back. Idempotent by status: a
   # double-click refunds once.
+  # Locked like `fulfil!`, and doubly so here: two refunds slipping through
+  # together would put the stock back twice.
   def refund!(actor:)
-    return false unless placed?
+    with_lock do
+      return false unless placed?
 
-    transaction do
       update!(status: :refunded, refunded_by: actor, refunded_at: Time.current)
       shop_item.return_to_stock!(quantity)
     end
