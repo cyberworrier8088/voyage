@@ -367,7 +367,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     sign_in_as project.user
     get project_path(project)
     assert_match "The demo link 404s.", response.body
-    assert_match "Ship it again", response.body
+    assert_match "submit it again", response.body
   end
 
   test "a full approval closes the submission" do

@@ -152,7 +152,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     # directly behind it and no further back.
     assert_select ".scene__line[data-side=you]", count: 1
     assert_select ".scene__line[data-side=you]",
-                  text: /My name is Bramwyn\. Wizard, out of \w+\./
+                  text: /My name is Bramwyn\. I am a Wizard from .+\./
   end
 
   # Quoting the form directly underneath the form back at you is not memory,
@@ -288,8 +288,8 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     # question. Four things he says on the way to the last step, each against its
     # own backdrop.
     assert_select ".scene__line", text: /build one project/
-    assert_select ".scene__line", text: /not take your word on the hours/
-    assert_select ".scene__line", text: /prizes you cannot get anywhere else/
+    assert_select ".scene__line", text: /I need to see your hours/
+    assert_select ".scene__line", text: /earn coins for prizes/
     assert_select ".scene__line", text: /Will you take it\?/
     assert_select ".scene__line[data-background=?]", Onboarding.script.background_url("workbench")
     assert_select ".scene__line[data-background=?]", Onboarding.script.background_url("hours")
@@ -348,7 +348,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     # He says he will walk them round, which is the tour, and the closing
     # click is what sends them to it.
-    assert_select ".scene__line", text: /walk you round the marchlands/
+    assert_select ".scene__line", text: /show you around once you are set up/
     assert_select "form[action=?]", finish_onboarding_path(step: "first_project")
     assert_select "form[action=?]", accept_onboarding_path(step: "first_project"), count: 0
   end
@@ -420,7 +420,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     # And it is played back to them in their own voice, guild and all, exactly
     # as it would be for somebody signed in.
-    assert_select ".scene__line[data-side=you]", text: /My name is Bramwyn\. Wizard, out of \w+\./
+    assert_select ".scene__line[data-side=you]", text: /My name is Bramwyn\. I am a Wizard from .+\./
   end
 
   test "a stranger is refused the same answers a signed-in newcomer is" do
