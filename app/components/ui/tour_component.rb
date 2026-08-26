@@ -20,8 +20,8 @@ module Ui
       { target: ".quests", title: "Your quests", place: "left",
         body: "Finish more of these to earn more coins." },
       { target: ".sidebar", title: "Getting around", place: "right",
-        body: "Your projects, inventory and the leaderboard live here. Some unlock once " \
-              "you've shipped something." },
+        body: "Your projects, inventory and the leaderboard live here. The leaderboard " \
+              "unlocks once a submission of yours is approved." },
       { target: ".noticeboard", title: "What everyone's up to", place: "left",
         body: "See what everyone else is building here." },
       { target: ".account", title: "Your profile", place: "left",
