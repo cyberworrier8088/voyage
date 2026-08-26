@@ -44,7 +44,7 @@
 
 <% if @approved.any? %>
   <%= render Ui::PanelComponent.new(title: "Approved", class: "mt-6",
-        subtitle: "Newest first.") do %>
+        subtitle: "Recently active first.") do %>
     <%= render "review/projects/table", projects: @approved, waiting: false %>
   <% end %>
   <%= render Ui::PagerComponent.new(paged: @approved, noun: "submission", label: "Approved pages") %>
