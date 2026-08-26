@@ -37,11 +37,12 @@ class ProfileSettingsController < ApplicationController
 
   private
 
-  # The two pieces of writing on the page. Nothing else about the character is
-  # editable here: the name, the guild and the class were dealt at onboarding
-  # and are what a stranger recognises the page by.
+  # The two pieces of writing on the page, and the phone number for the
+  # shipping panel. Nothing else about the character is editable here: the
+  # name, the guild and the class were dealt at onboarding and are what a
+  # stranger recognises the page by.
   def words_params
-    params.fetch(:user, {}).permit(:tagline, :bio)
+    params.fetch(:user, {}).permit(:tagline, :bio, :phone)
   end
 
   # An unchecked checkbox submits nothing, so the hidden field beside it is

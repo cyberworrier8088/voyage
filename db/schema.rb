@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_23_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_26_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -160,6 +160,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_210000) do
     t.integer "actor_id"
     t.integer "coins", default: 0, null: false
     t.datetime "created_at", null: false
+    t.integer "gems", default: 0, null: false
     t.integer "kind", null: false
     t.text "reason"
     t.integer "source_id"
@@ -204,6 +205,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_210000) do
     t.text "description", null: false
     t.datetime "flagged_at"
     t.string "fraud_project_id"
+    t.boolean "high_quality", default: false, null: false
     t.datetime "integrity_checked_at"
     t.text "integrity_reason"
     t.integer "integrity_status", default: 0, null: false
@@ -283,7 +285,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_210000) do
   create_table "shop_items", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "description"
+    t.boolean "featured", default: false, null: false
     t.text "fulfilment_instructions"
+    t.integer "gem_cost", default: 0, null: false
     t.string "image_url"
     t.integer "kind", default: 0, null: false
     t.string "name", null: false
@@ -291,6 +295,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_210000) do
     t.integer "stock"
     t.integer "tier", default: 0, null: false
     t.datetime "updated_at", null: false
+    t.index ["featured"], name: "index_shop_items_on_featured", where: "featured"
   end
 
   create_table "shop_option_values", force: :cascade do |t|
@@ -317,7 +322,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_210000) do
     t.bigint "shop_item_id", null: false
     t.integer "status", default: 0, null: false
     t.integer "total_coins", null: false
+    t.integer "total_gems", default: 0, null: false
     t.integer "unit_coins", null: false
+    t.integer "unit_gems", default: 0, null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.text "user_note"
@@ -369,6 +376,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_210000) do
     t.json "muted_notices", default: [], null: false
     t.string "name"
     t.integer "onboarding_step", default: 0, null: false
+    t.string "phone"
     t.string "portrait"
     t.string "postal_code"
     t.boolean "profile_public", default: true, null: false

@@ -19,7 +19,7 @@
           <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <p class="text-sm text-parchment-100">
               <strong><%= order.item_name %></strong> × <%= order.quantity %>
-              <span class="text-brass-400"><%= pluralize(order.total_coins, "coin") %></span>
+              <span class="text-brass-400"><%= order.price_line %></span>
             </p>
             <p class="text-xs text-parchment-500">
               <%= user_link(order.user) %> ·
@@ -46,7 +46,7 @@
                     href: fulfil_admin_shop_order_path(order), method: :post, label: "Fulfil") %>
               <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
                     href: refund_admin_shop_order_path(order), method: :post, label: "Refund",
-                    data: { turbo_confirm: "Refund #{pluralize(order.total_coins, 'coin')} to #{order.user.display_name}?" }) %>
+                    data: { turbo_confirm: "Refund #{order.price_line} to #{order.user.display_name}?" }) %>
             </div>
           <% end %>
 

@@ -117,6 +117,21 @@ Rails.application.routes.draw do
     end
   end
 
+  # The fulfilment dashboard: every order, and one page per order with
+  # everything the person posting it needs. Its own namespace rather than a
+  # corner of /admin, because the fulfiller role can open this and nothing
+  # else on the staff side.
+  namespace :fulfilment do
+    root "orders#index"
+    # `update` is the internal note, same as the admin queue.
+    resources :orders, only: %i[show update] do
+      member do
+        post :fulfil
+        post :refund
+      end
+    end
+  end
+
   namespace :admin do
     root "dashboard#show"
     resource :settings, only: [ :update ] do

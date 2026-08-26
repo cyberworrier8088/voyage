@@ -41,6 +41,35 @@
       <% end %>
     <% end %>
 
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Shipping",
+          subtitle: "Only staff fulfilling an order of yours see any of this.") do %>
+      <%# The postal address rides in from Hack Club Auth and is corrected
+          there, not here. The phone is the one thing Auth does not carry,
+          and couriers ask for one. %>
+      <% address = [ current_user.address_line_1, current_user.address_line_2,
+                     [ current_user.city, current_user.state, current_user.postal_code ].compact_blank.join(", "),
+                     current_user.country ].compact_blank %>
+      <p class="caps-label text-parchment-500">Prizes ship to</p>
+      <% if address.any? %>
+        <p class="mt-1 text-sm leading-relaxed text-parchment-100"><%= safe_join(address, tag.br) %></p>
+      <% else %>
+        <p class="mt-1 text-sm text-parchment-500">No address yet. It comes from your Hack Club account.</p>
+      <% end %>
+      <p class="mt-2 text-xs text-parchment-500">
+        Wrong? Fix it on your Hack Club account and sign in again.
+      </p>
+
+      <%= form_with model: current_user, url: profile_settings_path, method: :patch, class: "mt-4" do |f| %>
+        <%= hidden_field_tag :profile_public, current_user.profile_public? ? "1" : "0" %>
+        <%= render Ui::FieldComponent.new(form: f, name: :phone, label: "Phone",
+              placeholder: "+1 555 000 0000",
+              hint: "For the courier, if a prize needs one.") %>
+        <div class="mt-3">
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save phone", type: :submit) %>
+        </div>
+      <% end %>
+    <% end %>
+
     <%= render Ui::PanelComponent.new(tone: :sunken, title: "Address") do %>
       <% if current_user.username.present? %>
         <p class="break-all font-display text-lg text-brass-400">

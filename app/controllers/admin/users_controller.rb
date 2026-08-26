@@ -33,6 +33,9 @@ module Admin
 
     def show
       @projects = @user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: :blob)
+      # Capped rather than paged: this page is a dossier, and the queue at
+      # /admin/shop/orders is where orders are actually worked.
+      @orders = @user.shop_orders.newest_first.includes(:shop_item).limit(10)
     end
 
     def edit

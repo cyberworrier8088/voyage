@@ -17,10 +17,13 @@ module ApplicationHelper
   # and a number is not.
   #
   # A lock is a mark on a checklist and never an authorization: the routes stay
-  # open, and somebody who types /inventory gets the inventory. Progression is
-  # never allowed to gate functionality.
+  # open, and somebody who types /leaderboard gets the leaderboard. Progression
+  # is never allowed to gate functionality.
+  #
+  # Inventory is not in here. The badge grid draws every badge that exists,
+  # held or not, so a newcomer opening it sees what there is to earn -- which
+  # is the one page worth reaching before you have done anything.
   LOCKS = {
-    inventory: [ "Submit a project first", :shipped ],
     leaderboard: [ "Get one approved", :approved ]
   }.freeze
 
@@ -80,7 +83,7 @@ module ApplicationHelper
       Link.new(label: "Shop", glyph: "◈", href: shop_path,
               active: controller_path == "shop"),
       Link.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
-              active: controller_name == "inventory", lock: lock_for(:inventory)),
+              active: controller_name == "inventory"),
       Link.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
               active: controller_name == "leaderboard", lock: lock_for(:leaderboard))
     ]
@@ -89,6 +92,11 @@ module ApplicationHelper
     # sidebar is the same list of places on every page.
     links << Link.new(label: "Admin", glyph: "♜", href: admin_root_path,
                     active: admin_area? || review_area?, gated: true) if can_review?
+    # The fulfiller's one staff page. Admins reach it through the panel
+    # instead, so the sidebar never carries two staff doors at once.
+    links << Link.new(label: "Fulfilment", glyph: "✈", href: fulfilment_root_path,
+                    active: controller_path.start_with?("fulfilment"),
+                    gated: true) if current_user.can_fulfil? && !can_review?
     links
   end
 
@@ -103,6 +111,7 @@ module ApplicationHelper
 
     links + [
       { label: "Users", glyph: "☗", href: admin_users_path },
+      { label: "Fulfilment", glyph: "✈", href: fulfilment_root_path },
       { label: "Projects", glyph: "✉", href: admin_projects_path },
       { label: "Shop", glyph: "◈", href: admin_shop_items_path },
       { label: "Errors", glyph: "⚠", href: admin_error_reports_path },
@@ -114,7 +123,8 @@ module ApplicationHelper
 
   def review_area? = controller_path.start_with?("review/")
 
-  ROLE_TONES = { reviewer: :arcane, admin: :brass, super_admin: :ember }.freeze
+  ROLE_TONES = { reviewer: :arcane, admin: :brass, super_admin: :ember,
+                 fulfiller: :verdant }.freeze
 
   # A person's name, linked to their page wherever they have one.
   #

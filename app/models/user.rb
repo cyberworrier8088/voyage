@@ -57,7 +57,7 @@ class User < ApplicationRecord
   # Prefixed so the capability predicates below keep the short names: an
   # exact-match `admin?` from the enum would quietly start excluding super
   # admins from every gate that has always meant "may open the admin area".
-  enum :role, { participant: 0, reviewer: 1, admin: 2, super_admin: 3 },
+  enum :role, { participant: 0, reviewer: 1, admin: 2, super_admin: 3, fulfiller: 4 },
        prefix: :role, validate: true, default: :participant
 
   scope :admins, -> { where(role: [ :admin, :super_admin ]) }
@@ -213,6 +213,11 @@ class User < ApplicationRecord
 
   def can_review? = role_reviewer? || admin?
 
+  # Who can work the fulfilment dashboard: the fulfiller role exists so the
+  # person posting prizes can see addresses without being handed the whole
+  # admin panel.
+  def can_fulfil? = role_fulfiller? || admin?
+
   # The one power an admin does not have: otherwise the blast radius of one
   # compromised admin account is the whole program.
   def can_assign_roles? = super_admin?
@@ -316,6 +321,15 @@ class User < ApplicationRecord
   def spent_coins = shop_orders.where.not(status: :refunded).sum(:total_coins)
 
   def spendable_coins = coins - spent_coins
+
+  # Gems work the same way and are counted separately: they are not XP, they
+  # buy nothing on their own, and no rank is worked out from them. A reviewer
+  # ticking "high quality" is the only thing that makes one.
+  def gems = LedgerEntry.gems_for(self)
+
+  def spent_gems = shop_orders.where.not(status: :refunded).sum(:total_gems)
+
+  def spendable_gems = gems - spent_gems
 
   def rank = Keep.rank_for(coins)
 

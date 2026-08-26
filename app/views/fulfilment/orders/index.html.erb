@@ -1,0 +1,47 @@
+<% content_for :title, "Fulfilment · #{Keep::NAME}" %>
+
+<%= render Ui::HudComponent.new(title: "Fulfilment") do %>
+  <div class="space-y-4">
+    <div class="flex gap-2">
+      <% statuses = { "" => "All", "placed" => "Waiting", "fulfilled" => "Fulfilled", "refunded" => "Refunded" } %>
+      <% statuses.each do |key, label| %>
+        <%= link_to label, fulfilment_root_path(status: key.presence),
+              class: "caps-label px-3 py-1.5 border #{params[:status].to_s == key ? 'border-brass-500 text-brass-400' : 'border-night-400/40 text-parchment-500'}" %>
+      <% end %>
+    </div>
+
+    <% if @orders.any? %>
+      <div class="space-y-3">
+        <% @orders.each do |order| %>
+          <%# The whole row is the way in: everything on it is repeated on the
+              order's own page, where the address and the sources are. %>
+          <%= link_to fulfilment_order_path(order), class: "card block p-4 hover:border-brass-500/60" do %>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p class="text-sm text-parchment-100">
+                <span class="caps-label text-parchment-500">Order #<%= order.id %></span>
+                <strong><%= order.item_name %></strong> × <%= order.quantity %>
+                <span class="text-brass-400"><%= order.price_line %></span>
+              </p>
+              <p class="text-xs text-parchment-500">
+                <%= order.user.display_name %> ·
+                <%= ShopItemRegion::LABELS.fetch(order.region) %> ·
+                <%= time_ago_in_words(order.created_at) %> ago
+              </p>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-3">
+              <%= render Ui::BadgeComponent.new(order.status.humanize,
+                    tone: order.placed? ? :brass : (order.fulfilled? ? :verdant : :ember)) %>
+              <% if order.option_values.any? %>
+                <p class="text-xs text-parchment-300"><%= order.option_values.join(" · ") %></p>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+      <%= render Ui::PagerComponent.new(paged: @orders, noun: "order") %>
+    <% else %>
+      <%= render Ui::EmptyStateComponent.new(title: "No orders here",
+            description: "Orders land on this list the moment they are placed.") %>
+    <% end %>
+  </div>
+<% end %>
