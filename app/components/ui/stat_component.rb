@@ -25,8 +25,10 @@ module Ui
     private
 
     def value_color
-      { brass: "text-brass-400", verdant: "text-verdant-300",
-        ember: "text-ember-300", arcane: "text-arcane-300" }.fetch(@tone, "text-brass-400")
+      # `neutral` is the quiet one: a zero on the leaderboard's records is
+      # meant to read dimmer than a number somebody earned.
+      { brass: "text-brass-400", verdant: "text-verdant-300", ember: "text-ember-300",
+        arcane: "text-arcane-300", neutral: "text-parchment-500" }.fetch(@tone, "text-brass-400")
     end
   end
 end
