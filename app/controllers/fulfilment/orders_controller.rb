@@ -28,8 +28,12 @@ module Fulfilment
 
     # The internal note. The buyer never sees this one.
     def update
-      @order.update!(params.expect(shop_order: [ :admin_note ]))
-      redirect_to fulfilment_order_path(@order), notice: "Note saved."
+      if @order.update(params.expect(shop_order: [ :admin_note ]))
+        redirect_to fulfilment_order_path(@order), notice: "Note saved."
+      else
+        redirect_to fulfilment_order_path(@order),
+                    alert: @order.errors.full_messages.to_sentence
+      end
     end
 
     def fulfil

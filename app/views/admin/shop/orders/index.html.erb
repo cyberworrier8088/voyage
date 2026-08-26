@@ -52,7 +52,7 @@
 
           <%= form_with model: order, url: admin_shop_order_path(order), method: :patch,
                 class: "mt-3 flex flex-wrap items-center gap-2" do |f| %>
-            <%= f.text_field :admin_note, value: order.admin_note,
+            <%= f.text_field :admin_note, value: order.admin_note, maxlength: 2_000,
                   placeholder: "Internal note…", class: Ui::FieldComponent::INPUT_CLASSES + " flex-1" %>
             <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :submit, label: "Save note") %>
           <% end %>

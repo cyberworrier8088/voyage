@@ -15,9 +15,12 @@ module Admin
 
       # The internal note. The participant never sees this one.
       def update
-        @order.update!(order_params)
-        ShopTransactionJob.perform_later(@order.id)
-        redirect_to admin_shop_orders_path, notice: "Note saved."
+        if @order.update(order_params)
+          redirect_to admin_shop_orders_path, notice: "Note saved."
+        else
+          redirect_to admin_shop_orders_path,
+                      alert: @order.errors.full_messages.to_sentence
+        end
       end
 
       def fulfil
