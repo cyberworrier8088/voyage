@@ -64,6 +64,12 @@
             label: "YSWS eligible",
             hint: "Normally set from the verification_status claim at sign-in.") %>
 
+      <%= render Ui::FieldComponent.new(form: f, name: :ship_override, as: :check_box,
+            label: "May submit without verification",
+            hint: "Lets them ship while unverified. Voyage's own flag, like aged out: " \
+                  "sign-in never touches it, and it does not mark them verified — " \
+                  "the warning banner stays until Hack Club Auth verifies them.") %>
+
       <%= render Ui::FieldComponent.new(form: f, name: :aged_out, as: :check_box,
             label: "Aged out",
             hint: "For somebody who turned 19 during the round. They can still finish and " \

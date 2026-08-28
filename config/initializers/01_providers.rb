@@ -11,11 +11,8 @@ Rails.application.config.app_url = ENV.fetch("APP_URL", "http://localhost:3000")
 Rails.application.config.hack_club_auth = ActiveSupport::OrderedOptions.new
 Rails.application.config.hack_club_auth.client_id = ENV["HACKCLUB_CLIENT_ID"].presence
 Rails.application.config.hack_club_auth.client_secret = ENV["HACKCLUB_CLIENT_SECRET"].presence
-# Staging instance outside production (thirdrail convention).
 Rails.application.config.hack_club_auth.base_url =
-  ENV.fetch("HACKCLUB_AUTH_URL") do
-    Rails.env.production? ? "https://auth.hackclub.com" : "https://hca.dinosaurbbq.org"
-  end.chomp("/")
+  ENV.fetch("HACKCLUB_AUTH_URL", "https://auth.hackclub.com").chomp("/")
 
 # --- Hackatime (OAuth2) ---------------------------------------------------
 Rails.application.config.hackatime = ActiveSupport::OrderedOptions.new

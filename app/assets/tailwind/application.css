@@ -1546,6 +1546,34 @@
     opacity: 1;
   }
 
+  /* Site-wide identity-verification warning. A flat strip, not a card: it
+     sits above every page and should read as chrome, not content. */
+  .verify-banner {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.625rem;
+    padding: 0.625rem clamp(1rem, 3vw, 2.5rem);
+    border-bottom: 1px solid color-mix(in oklab, var(--color-ember-500) 50%, transparent);
+    background-color: color-mix(in oklab, var(--color-ember-700) 25%, var(--color-night-800));
+    color: var(--color-ember-300);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  body:has(.sidebar) .verify-banner {
+    padding-left: var(--sidebar-lane);
+  }
+
+  .verify-banner__link {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .verify-banner__link:hover {
+    color: var(--color-parchment-100);
+  }
+
   .overview {
     position: relative;
     isolation: isolate;

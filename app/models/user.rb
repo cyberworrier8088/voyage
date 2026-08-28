@@ -207,6 +207,14 @@ class User < ApplicationRecord
   # just can't start new projects. Set by an admin externally, not here.
   def can_start_projects? = !aged_out?
 
+  # Verified as an eligible teenager by Hack Club Auth's identity check.
+  # `ysws_eligible` is the provider's own "verified and a teen" claim.
+  def identity_verified? = ysws_eligible?
+
+  # `ship_override` is Voyage's flag, like `aged_out`: an admin clearing
+  # someone to ship while unverified. Sign-in never touches it.
+  def can_ship? = identity_verified? || ship_override?
+
   # --- Suspension --------------------------------------------------------
 
   def suspended? = suspended_at.present?

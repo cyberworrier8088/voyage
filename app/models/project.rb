@@ -146,6 +146,9 @@ class Project < ApplicationRecord
 
   def ship!(actor:)
     return false unless shippable?
+    # Gated on the owner, not `actor`: an admin shipping on someone's behalf
+    # is still handing in that person's work.
+    return false unless user.can_ship?
 
     # No DM for shipping itself — they're already looking at the page.
     Notices.standing_change(user, alone: true) do

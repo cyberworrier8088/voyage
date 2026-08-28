@@ -26,6 +26,11 @@
         <% end %>
         <% list.with_row(label: "Country", value: @user.country) %>
         <% list.with_row(label: "Birthday", value: short_date(@user.birthday)) %>
+        <% if @user.ship_override? %>
+          <% list.with_row(label: "Ship override") do %>
+            <%= render Ui::BadgeComponent.new("May submit unverified", tone: :arcane) %>
+          <% end %>
+        <% end %>
         <% list.with_row(label: "YSWS eligible") do %>
           <%= render Ui::BadgeComponent.new(@user.ysws_eligible? ? "Yes" : "No",
                 tone: @user.ysws_eligible? ? :verdant : :neutral) %>

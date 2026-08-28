@@ -100,6 +100,11 @@ class ProjectsController < ApplicationController
   end
 
   def ship
+    unless @project.user.can_ship?
+      return redirect_to @project, alert: "Your identity isn't verified yet, so you " \
+                                          "can't submit. The banner up top has the link."
+    end
+
     if @project.ship!(actor: current_user)
       redirect_to @project, notice: "Shipped. A reviewer will take it from here."
     else

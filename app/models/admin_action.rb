@@ -10,8 +10,8 @@ class AdminAction < ApplicationRecord
   # excludes `name`/`email`, which are overwritten by the provider on every
   # sign-in and would fill the log with entries no admin caused.
   USER_FIELDS = %w[role hackatime_start_on hackatime_user_id verification_status
-                   ysws_eligible aged_out slack_id username profile_public
-                   birthday country].freeze
+                   ysws_eligible ship_override aged_out slack_id username
+                   profile_public birthday country].freeze
 
   validates :action, presence: true
 

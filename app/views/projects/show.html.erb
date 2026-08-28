@@ -2,7 +2,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Submission", title: @project.title) do |header| %>
-  <% if @project.ready_to_ship? && !submissions_locked? %>
+  <% if @project.ready_to_ship? && !submissions_locked? && @project.user.can_ship? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,
             label: @project.shipped_before? ? "⚑ Submit again" : "⚑ Submit",
@@ -43,6 +43,12 @@
   <% if @project.shippable? && @project.missing_to_ship.any? %>
       <p class="project-links-wanted text-sm text-ember-300">
       Needs <%= @project.missing_to_ship.to_sentence %> before you can submit.
+    </p>
+  <% end %>
+  <% if @project.shippable? && !@project.user.can_ship? %>
+    <p class="text-sm text-ember-300">
+      Submitting is locked until your identity is verified — see the banner at
+      the top of the page.
     </p>
   <% end %>
 </div>

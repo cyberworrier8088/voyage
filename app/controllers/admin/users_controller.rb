@@ -79,8 +79,9 @@ module Admin
       # record of what was actually checked. `aged_out` is the override that
       # belongs here instead.
       permitted = params.expect(user: [ :name, :email, :slack_id, :aged_out,
-                                        :ysws_eligible, :role, :hackatime_start_on,
-                                        :hackatime_user_id, :username, :profile_public ])
+                                        :ysws_eligible, :ship_override, :role,
+                                        :hackatime_start_on, :hackatime_user_id,
+                                        :username, :profile_public ])
 
       # `key?`, not `blank?`: a PATCH that never mentions the start date must
       # leave it alone rather than wiping a deliberate per-user override.
