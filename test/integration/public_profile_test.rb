@@ -4,7 +4,7 @@ require "test_helper"
 
 class PublicProfileTest < ActionDispatch::IntegrationTest
   setup do
-    @user = create_user(username: "bramric", character_name: "Bramric",
+    @user = create_user(username: "bramric",
                         character_class: "Wizard", guild: "Thorn",
                         email: "bram@example.com", name: "Real Name")
   end
@@ -13,7 +13,7 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     get profile_path("bramric")
 
     assert_response :success
-    assert_select "h1", /Bramric/
+    assert_select "h1", /@bramric/
   end
 
   test "the address is not case sensitive" do
@@ -68,8 +68,8 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "an account with no character has no page" do
-    create_user(username: "blank", character_name: nil)
+  test "a private account has no page" do
+    create_user(username: "blank", profile_public: false)
 
     get profile_path("blank")
 

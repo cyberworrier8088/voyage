@@ -34,31 +34,18 @@ module Onboarding
     scenario = Dialogue.scenario(SCENARIO)
     return scenario if user.nil?
 
-    # Gated on name, not portrait — everyone has a silhouette from creation.
-    scenario.starring(you: { name: user.character_name,
-                             portrait: (user.portrait_url if user.character?) })
+    # Gated on username, not portrait — everyone has a silhouette from creation.
+    scenario.starring(you: { name: user.username.present? ? "@#{user.username}" : nil,
+                             portrait: (user.portrait_url if user.username.present?) })
   end
 
   STEPS = %w[character first_project].freeze
   FIRST_STEP = STEPS.first
   LAST_STEP = STEPS.last
 
-  ROLLABLE_STEPS = %w[character].freeze
-
   CLASS_NAMES = CLASSES.map(&:first).freeze
   GUILD_NAMES = GUILDS.map(&:first).freeze
 
   # A plain sample: a guild confers nothing, so there is nothing to balance.
   def self.random_guild = GUILD_NAMES.sample
-
-  # Generated, not a fixed list, to avoid repeats.
-  NAME_HEADS = %w[Bram Corr Del Fen Hal Ives Mab Nix Oro Pell Ryn Sel Tam Vess Wyn Zel].freeze
-  NAME_TAILS = %w[ric wyn dara mor thil vane sk drift holt marsh ember quill].freeze
-
-  def self.random_name = "#{NAME_HEADS.sample}#{NAME_TAILS.sample}".capitalize
-
-  # Handed to `update`, so the randomiser and the form write the same way.
-  def self.random_character
-    { character_name: random_name, character_class: CLASS_NAMES.sample }
-  end
 end

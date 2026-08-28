@@ -8,7 +8,7 @@ require "application_system_test_case"
 # verified by having a real browser actually fetch it and report its size.
 class PublicProfileSystemTest < ApplicationSystemTestCase
   setup do
-    @maker = create_user(username: "bramric", character_name: "Bramric",
+    @maker = create_user(username: "bramric",
                          character_class: "Wizard", guild: "Thorn",
                          name: "Real Name", email: "real@example.com")
   end
@@ -16,7 +16,7 @@ class PublicProfileSystemTest < ApplicationSystemTestCase
   test "a stranger reads the page and the card behind it actually loads" do
     visit profile_path("bramric")
 
-    assert_selector "h1", text: "Bramric"
+    assert_selector "h1", text: "@bramric"
     assert_no_text "Real Name"
 
     screenshot "40-public-profile"

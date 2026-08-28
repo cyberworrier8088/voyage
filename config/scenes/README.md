@@ -45,12 +45,12 @@ it picks between) are both optional. See `onboarding.yml`.
 ## 2. Play it
 
 ```erb
-<% script = Dialogue.scenario("tavern").starring(you: { name: current_user.character_name }) %>
+<% script = Dialogue.scenario("tavern").starring(you: { name: "@#{current_user.username}" }) %>
 <% cutscene = script.scene("arrival") %>
 
 <%= render Ui::SceneComponent.new(background_url: cutscene.background_url,
       npc: script.character(:keeper), you: script.character(:you)) do |stage| %>
-  <% stage.play cutscene, name: current_user.character_name %>
+  <% stage.play cutscene, name: "@#{current_user.username}" %>
 
   <%# optional: what the scene asks for once the talking is done %>
   <% stage.with_prompt do %>

@@ -88,8 +88,15 @@ export default class extends Controller {
     this.chosen = true
     this.choicesTarget.hidden = true
 
-    const field = chosen.dataset.field && document.getElementById(chosen.dataset.field)
-    if (field) {
+    // A radio group has no single id to set .value on, so a matching option
+    // is looked up by its own data-choice-field/value and checked instead.
+    const radio = chosen.dataset.field &&
+      document.querySelector(`[data-choice-field="${chosen.dataset.field}"][value="${chosen.dataset.value}"]`)
+    const field = !radio && chosen.dataset.field && document.getElementById(chosen.dataset.field)
+    if (radio) {
+      radio.checked = true
+      radio.dispatchEvent(new Event("change", { bubbles: true }))
+    } else if (field) {
       field.value = chosen.dataset.value
       field.dispatchEvent(new Event("change", { bubbles: true }))
     }

@@ -66,7 +66,7 @@ class UsernamesTest < ActiveSupport::TestCase
   end
 
   test "the Slack handle is what a new account is offered" do
-    user = create_user(slack_id: "U1", character_name: "Bramric")
+    user = create_user(slack_id: "U1")
     Rails.application.config.slack.token = "xoxb-test"
     stub_slack("users.info", ok: true, user: { id: "U1", name: "bram.handle", profile: {} })
 
@@ -75,14 +75,14 @@ class UsernamesTest < ActiveSupport::TestCase
     Rails.application.config.slack.token = nil
   end
 
-  test "no Slack, no problem: the character name is the fallback" do
-    user = create_user(character_name: "Bramric")
+  test "no Slack, no problem: the account name is the fallback" do
+    user = create_user(name: "Bramric")
 
     assert_equal "bramric", Usernames.suggest_for(user)
   end
 
   test "an account with nothing usable still gets a name" do
-    user = create_user(character_name: nil, name: nil)
+    user = create_user(name: nil)
 
     assert_match Usernames::FORMAT, Usernames.suggest_for(user)
   end

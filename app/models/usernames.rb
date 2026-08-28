@@ -59,7 +59,7 @@ module Usernames
   # Slack handle comes from users.lookupByEmail, never OIDC — reaching it via
   # Hack Club Auth would need an unregistered scope, breaking sign-in for everyone.
   def self.suggest_for(user)
-    candidates = [ Slack::Directory.handle_for(user), user.character_name, user.name, "maker" ]
+    candidates = [ Slack::Directory.handle_for(user), user.name, "maker" ]
 
     available(candidates.filter_map { |candidate| slug(candidate) }.first || "maker")
   end

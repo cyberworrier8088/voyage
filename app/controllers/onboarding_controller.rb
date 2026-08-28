@@ -35,13 +35,6 @@ class OnboardingController < ApplicationController
     end
   end
 
-  def roll
-    return redirect_to onboarding_path(@step) unless Onboarding::ROLLABLE_STEPS.include?(@step)
-
-    applicant.roll!
-    redirect_to onboarding_path(@step)
-  end
-
   # Only remembered here; a stranger accepting still needs to sign in before
   # a project can actually be created.
   def accept
@@ -84,6 +77,6 @@ class OnboardingController < ApplicationController
   end
 
   def step_params
-    @step == "character" ? params.expect(user: [ :character_name, :character_class ]) : {}
+    @step == "character" ? params.expect(user: [ :username, :character_class ]) : {}
   end
 end

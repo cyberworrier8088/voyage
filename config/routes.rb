@@ -22,8 +22,6 @@ Rails.application.routes.draw do
       constraints: { step: Regexp.union(Onboarding::STEPS) }
   patch "/onboarding/:step", to: "onboarding#update",
         constraints: { step: Regexp.union(Onboarding::STEPS) }
-  post "/onboarding/:step/roll", to: "onboarding#roll", as: :roll_onboarding,
-       constraints: { step: Regexp.union(Onboarding::STEPS) }
   # Separate actions: accept and finish are distinct steps, and a stranger
   # may do the first (which prompts sign-in) without the second.
   post "/onboarding/:step/accept", to: "onboarding#accept", as: :accept_onboarding,

@@ -19,9 +19,9 @@ module OnboardingHelper
   def answer_line(user, step)
     case step
     when "character"
-      return if user.character_name.blank?
+      return if user.username.blank?
 
-      script.beat(:character_answered, name: user.character_name,
+      script.beat(:character_answered, name: "@#{user.username}",
                                        character_class: user.character_class,
                                        guild: user.guild)
     end

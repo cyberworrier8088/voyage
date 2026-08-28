@@ -4,8 +4,7 @@ require "test_helper"
 
 class ShareCardTest < ActiveSupport::TestCase
   setup do
-    @user = create_user(username: "bramric", character_name: "Bramric",
-                        character_class: "Wizard", guild: "Thorn")
+    @user = create_user(username: "bramric", character_class: "Wizard", guild: "Thorn")
   end
 
   test "draws a PNG at the size the tags declare" do
@@ -22,7 +21,7 @@ class ShareCardTest < ActiveSupport::TestCase
   end
 
   test "two people with the same standing still get different cards" do
-    other = create_user(username: "corr", character_name: "Corr")
+    other = create_user(username: "corr")
 
     assert_not_equal ShareCard.digest_for(@user), ShareCard.digest_for(other)
   end
@@ -53,8 +52,8 @@ class ShareCardTest < ActiveSupport::TestCase
   # ImageMagick reads an argument beginning with "@" as a filename to load and
   # "%" as a format escape. Neither is a shell problem (the arguments never
   # reach a shell) and both are an ImageMagick problem.
-  test "a character name cannot make ImageMagick read a file or expand an escape" do
-    @user.update_column(:character_name, "@/etc/passwd %d %w")
+  test "a username cannot make ImageMagick read a file or expand an escape" do
+    @user.update_column(:username, "@/etc/passwd %d %w")
 
     png = ShareCard.new(@user).to_png
 
@@ -62,13 +61,13 @@ class ShareCardTest < ActiveSupport::TestCase
   end
 
   test "a name too long to draw is cut rather than allowed to run off the card" do
-    @user.update_column(:character_name, "A" * 200)
+    @user.update_column(:username, "a" * 200)
 
     assert_equal [ ShareCard::WIDTH, ShareCard::HEIGHT ], png_size(ShareCard.new(@user).to_png)
   end
 
-  test "an account with no character still draws" do
-    @user.update_column(:character_name, nil)
+  test "an account with no username still draws" do
+    @user.update_column(:username, nil)
 
     assert_equal [ ShareCard::WIDTH, ShareCard::HEIGHT ], png_size(ShareCard.new(@user).to_png)
   end

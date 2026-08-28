@@ -176,7 +176,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
   end
 
   test "every name on the page leads to that person's page" do
-    @project.user.update!(character_name: "Cornifer", username: "cornifer", profile_public: true)
+    @project.user.update!(username: "cornifer", profile_public: true)
 
     get review_project_path(@project)
 

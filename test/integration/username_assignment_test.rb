@@ -6,7 +6,7 @@ class UsernameAssignmentTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   test "finishing onboarding books a name off the request cycle" do
-    user = create_newcomer(onboarding_step: :first_project, character_name: "Bramric")
+    user = create_newcomer(onboarding_step: :first_project, name: "Bramric")
 
     assert_enqueued_with(job: AssignUsernameJob, args: [ { user_id: user.id } ]) do
       user.advance_onboarding!
@@ -17,7 +17,7 @@ class UsernameAssignmentTest < ActionDispatch::IntegrationTest
   end
 
   test "the job never writes over a name somebody chose" do
-    user = create_user(username: "corr", character_name: "Bramric")
+    user = create_user(username: "corr")
 
     AssignUsernameJob.perform_now(user_id: user.id)
 
@@ -25,8 +25,8 @@ class UsernameAssignmentTest < ActionDispatch::IntegrationTest
   end
 
   test "two people finishing at once do not end up sharing a name" do
-    first = create_user(character_name: "Bramric")
-    second = create_user(character_name: "Bramric")
+    first = create_user(name: "Bramric")
+    second = create_user(name: "Bramric")
 
     AssignUsernameJob.perform_now(user_id: first.id)
     AssignUsernameJob.perform_now(user_id: second.id)
@@ -41,7 +41,7 @@ class UsernameAssignmentTest < ActionDispatch::IntegrationTest
 
   # Public by default is only honest if the box was in front of them.
   test "the last screen of onboarding offers the page and its opt-out" do
-    user = create_newcomer(onboarding_step: :first_project, character_name: "Bramric")
+    user = create_newcomer(onboarding_step: :first_project)
     sign_in_as(user)
     post accept_onboarding_path(step: "first_project")
 
@@ -52,7 +52,7 @@ class UsernameAssignmentTest < ActionDispatch::IntegrationTest
   end
 
   test "unticking it on onboarding means no page" do
-    user = create_newcomer(onboarding_step: :first_project, character_name: "Bramric")
+    user = create_newcomer(onboarding_step: :first_project)
     sign_in_as(user)
     post accept_onboarding_path(step: "first_project")
 

@@ -5,7 +5,7 @@ require "test_helper"
 class AdminRenameTest < ActionDispatch::IntegrationTest
   setup do
     @admin = create_user(admin: true)
-    @user = create_user(username: "bramric", character_name: "Bramric")
+    @user = create_user(username: "bramric")
     sign_in_as(@admin)
   end
 

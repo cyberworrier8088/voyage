@@ -66,7 +66,7 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
   # checked here — profile/leaderboard themselves must never price anything.
   test "no progression surface implies a shop or a price" do
     user = create_shipped_project.user
-    user.update!(username: "bramric", character_name: "Bram")
+    user.update!(username: "bramric")
     sign_in_as(user)
 
     [ profile_path(user.username), leaderboard_path ].each do |path|
@@ -80,7 +80,7 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
   end
 
   test "no progression surface promises a prize" do
-    user = create_user(username: "bramric", character_name: "Bram")
+    user = create_user(username: "bramric")
     sign_in_as(user)
 
     [ profile_path(user.username), inventory_path, leaderboard_path ].each do |path|

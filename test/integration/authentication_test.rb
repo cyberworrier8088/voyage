@@ -51,10 +51,10 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
                     "BOOTSTRAP_ADMIN_EMAILS has nothing to match without it"
   end
 
-  test "display name prefers the character over the empty provider claims" do
-    user = create_user(name: nil, email: nil, character_name: "Bramwyn")
+  test "display name prefers the username over the empty provider claims" do
+    user = create_user(name: nil, email: nil, username: "bramwyn")
 
-    assert_equal "Bramwyn", user.display_name
+    assert_equal "@bramwyn", user.display_name
 
     nameless = create_user(name: nil, email: nil, hca_id: "ident!nameless")
 
@@ -88,7 +88,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   # the field silently breaks that (handshake still works, just re-asks).
   test "the last screen of onboarding collects an email and hands it to the provider as a login hint" do
     patch onboarding_path(step: "character"),
-          params: { user: { character_name: "Bramwyn", character_class: "Wizard" } }
+          params: { user: { username: "bramwyn", character_class: "Wizard" } }
     post accept_onboarding_path(step: "first_project")
     get onboarding_path(step: "first_project")
 

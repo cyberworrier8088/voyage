@@ -6,7 +6,7 @@ require "test_helper"
 # they spend what they earned, and they start nothing new.
 class AgedOutTest < ActionDispatch::IntegrationTest
   setup do
-    @user = create_user(aged_out: true, username: "bramric", character_name: "Bram")
+    @user = create_user(aged_out: true, username: "bramric")
     sign_in_as @user
   end
 

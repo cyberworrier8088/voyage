@@ -10,7 +10,7 @@ module Onboarding
 
     # Guild and portrait are rolled here (not at account creation) so the
     # sheet can't change between what was shown and what gets saved.
-    ANSWERS = %w[character_name character_class portrait guild].freeze
+    ANSWERS = %w[username character_class portrait guild].freeze
 
     attr_reader :record
 
@@ -62,16 +62,11 @@ module Onboarding
       write("step" => Onboarding::STEPS[index + 1] || Onboarding::LAST_STEP)
     end
 
-    def roll!
-      assign(Onboarding.random_character)
-      save("character")
-    end
-
-    # Only applies to an account with no character yet, so a stale cookie
-    # can't overwrite a finished sheet.
+    # Only applies to an account that hasn't claimed a username yet, so a
+    # stale cookie can't overwrite a finished sheet.
     def self.apply(session, user)
       bag = session[KEY].presence || {}
-      return if user.character? || bag.blank?
+      return if user.username.present? || bag.blank?
 
       answers = bag.slice(*ANSWERS).compact_blank
       # Never re-roll an already-assigned guild/portrait.

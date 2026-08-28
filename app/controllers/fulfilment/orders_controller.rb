@@ -18,7 +18,7 @@ module Fulfilment
         # so search still finds the order after the item is renamed.
         orders = orders.references(:user).where(
           "shop_orders.item_name ILIKE :t OR users.email ILIKE :t OR users.name ILIKE :t OR " \
-          "users.username ILIKE :t OR users.character_name ILIKE :t OR users.slack_id ILIKE :t",
+          "users.username ILIKE :t OR users.slack_id ILIKE :t",
           t: search_term(params[:q])
         )
       end

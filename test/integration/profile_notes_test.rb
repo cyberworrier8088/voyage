@@ -6,9 +6,9 @@ require "test_helper"
 # other people left.
 class ProfileNotesTest < ActionDispatch::IntegrationTest
   setup do
-    @page = create_user(username: "bramric", character_name: "Bramric",
+    @page = create_user(username: "bramric",
                         character_class: "Wizard", guild: "Thorn")
-    @visitor = create_user(username: "cornifer", character_name: "Cornifer")
+    @visitor = create_user(username: "cornifer")
   end
 
   # --- What the owner writes -------------------------------------------------
@@ -94,21 +94,21 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
   # --- Taking one back off ---------------------------------------------------
 
   test "the author, the owner and staff can each remove one" do
-    [ @visitor, @page, create_user(role: :admin, username: "warden", character_name: "Warden") ]
+    [ @visitor, @page, create_user(role: :admin, username: "warden") ]
       .each do |someone|
         comment = ProfileComment.create!(user: @page, author: @visitor, body: "Good work.")
         sign_in_as(someone)
 
         delete profile_comment_path(comment, username: "bramric")
 
-        assert_not ProfileComment.exists?(comment.id), "#{someone.character_name} could not remove it"
+        assert_not ProfileComment.exists?(comment.id), "@#{someone.username} could not remove it"
         reset!
       end
   end
 
   test "anybody else gets the same 404 as a note that is not there" do
     comment = ProfileComment.create!(user: @page, author: @visitor, body: "Good work.")
-    sign_in_as(create_user(username: "stranger", character_name: "Stranger"))
+    sign_in_as(create_user(username: "stranger"))
 
     delete profile_comment_path(comment, username: "bramric")
 

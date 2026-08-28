@@ -6,7 +6,7 @@ require "test_helper"
 class RateLimitingTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user(name: "Cornifer", email: "cornifer@example.com", username: "cornifer",
-                        character_name: "Cornifer", profile_public: true)
+                        profile_public: true)
   end
 
   test "a public profile stops answering a name-guessing flood" do

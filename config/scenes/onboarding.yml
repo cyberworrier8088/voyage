@@ -152,5 +152,5 @@ scenes:
 beats:
   character_answered:
     speaker: you
-    text: "My name is {{ name }}. I am a {{ character_class }} from {{ guild }}."
+    text: "They call me {{ name }}. I am a {{ character_class }} from {{ guild }}."
 

@@ -211,21 +211,22 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_selector ".scene[data-side=npc]"
 
     play_the_scene
-    assert_selector "h1", text: "Who am I talking to?"
-    assert_equal "Wizard", find("#user_character_class").value
+    assert_selector "h1", text: "Claim your username"
     # No portrait picker: avatar comes from the Slack profile picture.
     assert_no_selector "img[alt^='Portrait:']"
     screenshot "17d-onboarding-character"
 
-    # Checked via `with:` regexp, not `.value`, so this waits for the roll to land.
-    click_until("⚄ Surprise me") { has_field?("Name", with: /\S/) }
-    assert_selector "h1", text: "Who am I talking to?"
-    screenshot "18-onboarding-rolled"
+    fill_in "Username", with: "bramwyn"
+    click_on "Next"
 
-    fill_in "Name", with: "Bramwyn"
+    assert_selector "h1", text: "What kind of adventurer are you?"
+    assert_selector "input[data-choice-field=user_character_class][value=Wizard]:checked",
+                    visible: :all
+    screenshot "18-onboarding-class"
+
     submit_step "Next: the quest", to: "first_project"
 
-    assert_selector ".scene__name", text: /Bramwyn/i
+    assert_selector ".scene__name", text: /@bramwyn/i
     assert_selector ".scene[data-side=you]"
 
     # Backdrop changes as the scene moves rooms during the offer.
@@ -246,7 +247,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Still yours to take"
     screenshot "20b-onboarding-wavering"
 
-    assert_equal "Bramwyn", newcomer.reload.character_name
+    assert_equal "bramwyn", newcomer.reload.username
     assert_not newcomer.onboarded?, "onboarding should not end before the last step"
 
     click_until("I'll take it") { has_no_button?("I'll take it", wait: 3) }

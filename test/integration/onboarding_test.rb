@@ -88,7 +88,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select ".choice", text: /I'm unemployed/
     assert_select ".choice[data-field=user_character_class][data-value=Wizard]",
                   text: /I forge things/
-    assert_select "select#user_character_class"
+    assert_select "input[data-choice-field=user_character_class]", count: Onboarding::CLASS_NAMES.size
 
     css_select(".choice[data-value]").each do |choice|
       assert_includes Onboarding::CLASS_NAMES, choice["data-value"]
@@ -117,27 +117,27 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   end
 
   test "once you have said who you are, the reply side is you" do
-    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
+    @newcomer.update!(username: "bramwyn", character_class: "Wizard",
                       portrait: "cinder", onboarding_step: :first_project)
     get onboarding_path(step: "first_project")
 
     assert_select "img.scene__sprite--you[src=?]", Onboarding.portrait_url("cinder")
-    assert_select ".scene__line[data-side=you][data-speaker=?]", "Bramwyn"
+    assert_select ".scene__line[data-side=you][data-speaker=?]", "@bramwyn"
   end
 
   test "what you have already told him opens the scene, in the right voices" do
-    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
+    @newcomer.update!(username: "bramwyn", character_class: "Wizard",
                       portrait: "cinder", onboarding_step: :first_project)
     get onboarding_path(step: "first_project")
 
     # A step opens only on the beat directly behind it, said once.
     assert_select ".scene__line[data-side=you]", count: 1
     assert_select ".scene__line[data-side=you]",
-                  text: /My name is Bramwyn\. I am a Wizard from .+\./
+                  text: /They call me @bramwyn\. I am a Wizard from .+\./
   end
 
   test "the step you are on is not replayed as something you already said" do
-    @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
+    @newcomer.update!(username: "bramwyn", character_class: "Wizard",
                       portrait: "cinder")
     get onboarding_path(step: "character")
 
@@ -147,12 +147,11 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   # --- Step one: the character -------------------------------------------
 
   # Face is the Slack profile picture now, so no portrait field exists here.
-  test "the character step asks for a name and a class, and not a face" do
+  test "the character step asks for a username and a class, and not a face" do
     get onboarding_path(step: "character")
 
     assert_response :success
-    assert_select "select[name=?]", "user[character_class]"
-    assert_select "input[name=?]", "user[character_name]"
+    assert_select "input[name=?]", "user[username]"
     assert_select "input[name=?]", "user[portrait]", count: 0
   end
 
@@ -160,40 +159,27 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     dealt = @newcomer.portrait
 
     patch onboarding_path(step: "character"), params: { user: {
-      character_name: "Bramwyn", character_class: "Wizard", portrait: "quill"
+      username: "bramwyn", character_class: "Wizard", portrait: "quill"
     } }
 
     assert_equal dealt, @newcomer.reload.portrait
   end
 
-  # Roll is a POST, so its own form; nested inside the step's form it would
-  # close that form and break the step's submit button. See submissions_test
-  # for the matching guard.
-  test "no step nests the roll button's form inside the step's own" do
-    Onboarding::STEPS.excluding("first_project").each do |step|
-      @newcomer.update_column(:onboarding_step, User.onboarding_steps[step])
-      get onboarding_path(step: step)
-
-      assert_select "form form", count: 0, message: "the #{step} step nests a form"
-      assert_select "form[action=?] button[type=submit]", roll_onboarding_path(step: step)
-    end
-  end
-
   test "a completed character advances to the quest" do
     patch onboarding_path(step: "character"), params: { user: {
-      character_name: "Bramwyn", character_class: "Wizard", portrait: "cinder"
+      username: "bramwyn", character_class: "Wizard", portrait: "cinder"
     } }
 
     assert_redirected_to onboarding_path(step: "first_project")
     @newcomer.reload
 
-    assert_equal "Bramwyn", @newcomer.character_name
+    assert_equal "bramwyn", @newcomer.username
     assert @newcomer.onboarding_first_project?
   end
 
-  test "a character with no name does not advance" do
+  test "a character with no username does not advance" do
     patch onboarding_path(step: "character"), params: { user: {
-      character_name: "", character_class: "Wizard", portrait: "cinder"
+      username: "", character_class: "Wizard", portrait: "cinder"
     } }
 
     assert_response :unprocessable_content
@@ -203,47 +189,11 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   # Covers posting past the select, not a form mistake (it only offers real classes).
   test "a class that is not on the list is refused" do
     patch onboarding_path(step: "character"), params: { user: {
-      character_name: "Bramwyn", character_class: "Dragon", portrait: "cinder"
+      username: "bramwyn", character_class: "Dragon", portrait: "cinder"
     } }
 
     assert_response :unprocessable_content
     assert_nil @newcomer.reload.character_class
-  end
-
-  # --- Rolling ------------------------------------------------------------
-
-  test "rolling fills the character step in and stays on it" do
-    post roll_onboarding_path(step: "character")
-
-    assert_redirected_to onboarding_path(step: "character")
-    @newcomer.reload
-
-    assert @newcomer.character_name.present?
-    assert_includes Onboarding::CLASS_NAMES, @newcomer.character_class
-    assert_includes Onboarding::PORTRAITS, @newcomer.portrait
-    assert @newcomer.onboarding_character?
-  end
-
-  test "a rolled character always passes the step it was rolled for" do
-    20.times do
-      @newcomer.assign_attributes(Onboarding.random_character)
-
-      assert @newcomer.valid?(:character_step), @newcomer.errors.full_messages.to_sentence
-    end
-  end
-
-  test "the last step has nothing to roll" do
-    @newcomer.update!(onboarding_step: :first_project)
-    get onboarding_path(step: "first_project")
-
-    assert_select "form[action=?]", roll_onboarding_path(step: "first_project"), count: 0
-
-    # Requesting it anyway is a no-op rather than a 500 or a stray write.
-    assert_no_changes -> { @newcomer.reload.attributes } do
-      post roll_onboarding_path(step: "first_project")
-    end
-
-    assert_redirected_to onboarding_path(step: "first_project")
   end
 
   # --- Step two: the offer -------------------------------------------------
@@ -362,21 +312,21 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     assert_no_difference "User.count" do
       patch onboarding_path(step: "character"),
-            params: { user: { character_name: "Bramwyn", character_class: "Wizard" } }
+            params: { user: { username: "bramwyn", character_class: "Wizard" } }
     end
 
     assert_redirected_to onboarding_path(step: "first_project")
 
     get onboarding_path(step: "first_project")
 
-    assert_select ".scene__line[data-side=you]", text: /My name is Bramwyn\. I am a Wizard from .+\./
+    assert_select ".scene__line[data-side=you]", text: /They call me @bramwyn\. I am a Wizard from .+\./
   end
 
   test "a stranger is refused the same answers a signed-in newcomer is" do
     delete sign_out_path
 
     patch onboarding_path(step: "character"),
-          params: { user: { character_name: "", character_class: "Dragon" } }
+          params: { user: { username: "", character_class: "Dragon" } }
 
     assert_response :unprocessable_content
     get onboarding_path(step: "first_project")
@@ -387,7 +337,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   test "taking the quest is where the account is asked for" do
     delete sign_out_path
     patch onboarding_path(step: "character"),
-          params: { user: { character_name: "Bramwyn", character_class: "Wizard" } }
+          params: { user: { username: "bramwyn", character_class: "Wizard" } }
 
     assert_no_difference "User.count" do
       post accept_onboarding_path(step: "first_project")
@@ -405,7 +355,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   test "finishing without an account is refused outright" do
     delete sign_out_path
     patch onboarding_path(step: "character"),
-          params: { user: { character_name: "Bramwyn", character_class: "Wizard" } }
+          params: { user: { username: "bramwyn", character_class: "Wizard" } }
     post accept_onboarding_path(step: "first_project")
 
     post finish_onboarding_path(step: "first_project")
@@ -416,7 +366,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   test "the answers land on the account that comes back from the handshake" do
     delete sign_out_path
     patch onboarding_path(step: "character"),
-          params: { user: { character_name: "Bramwyn", character_class: "Wizard" } }
+          params: { user: { username: "bramwyn", character_class: "Wizard" } }
     post accept_onboarding_path(step: "first_project")
 
     OmniAuth.config.mock_auth[:hack_club] =
@@ -425,7 +375,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     user = User.find_by(hca_id: "ident!stranger")
 
-    assert_equal "Bramwyn", user.character_name
+    assert_equal "bramwyn", user.username
     assert_equal "Wizard", user.character_class
     assert_predicate user, :onboarding_first_project?
     assert_redirected_to onboarding_path(step: "first_project")
@@ -435,14 +385,14 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   end
 
   test "a stale way in cannot overwrite an account that already has a sheet" do
-    established = create_user(character_name: "Hornet", character_class: "Ranger")
+    established = create_user(username: "hornet", character_class: "Ranger")
     delete sign_out_path
     patch onboarding_path(step: "character"),
-          params: { user: { character_name: "Bramwyn", character_class: "Wizard" } }
+          params: { user: { username: "bramwyn", character_class: "Wizard" } }
 
     sign_in_as(established)
 
-    assert_equal "Hornet", established.reload.character_name
+    assert_equal "hornet", established.reload.username
   end
 
   test "finishing does not run twice and cannot walk past the end" do

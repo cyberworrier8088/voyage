@@ -489,6 +489,28 @@
     background-color: rgb(0 0 0 / 0.45);
   }
 
+  /* A card-sunken that wraps a radio/checkbox input: the whole card is the
+     hit target (via a <label>), and :has(:checked) lights the edge and fill
+     brass instead of needing a separate JS-driven selected class. */
+  .choice-card {
+    cursor: pointer;
+    transition: filter 0.15s ease;
+  }
+
+  .choice-card:hover {
+    filter: brightness(1.12);
+  }
+
+  .choice-card:has(:focus-visible) {
+    outline: 2px solid var(--color-brass-400);
+    outline-offset: 2px;
+  }
+
+  .choice-card:has(:checked) {
+    --card-edge: var(--color-brass-400);
+    --card-fill: color-mix(in oklab, var(--color-brass-700) 30%, var(--color-night-900));
+  }
+
   .banner,
   .banner-quiet {
     --notch: var(--notch-sm);
@@ -2088,7 +2110,7 @@
 
   .scene__modal-inner {
     pointer-events: auto;
-    width: min(42rem, 100%);
+    width: min(48rem, 100%);
     max-height: 100%;
     padding: clamp(1.5rem, 3.5vw, 2.5rem);
     --card-fill: rgb(6 8 12 / 0.96);

@@ -1,13 +1,13 @@
-<% content_for :title, "#{@user.character_name} · #{Keep::NAME}" %>
+<% content_for :title, "@#{@user.username} · #{Keep::NAME}" %>
 <% content_for :open_graph do %>
   <%= render "shared/open_graph",
-        title: "#{@user.character_name}, #{@user.rank} of #{Keep::NAME}",
+        title: "@#{@user.username}, #{@user.rank} of #{Keep::NAME}",
         description: profile_description(@user),
         url: profile_url(@user.username),
         image: profile_card_path(@user.username, v: @card_digest),
         image_width: ShareCard::WIDTH,
         image_height: ShareCard::HEIGHT,
-        image_alt: "#{@user.character_name}, #{@user.rank} of #{Keep::NAME}" %>
+        image_alt: "@#{@user.username}, #{@user.rank} of #{Keep::NAME}" %>
 <% end %>
 
 <% if @user.suspended? %>
@@ -17,7 +17,7 @@
 <% end %>
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: [ @user.guild, @user.character_class ].compact_blank.join(" · "),
-      title: @user.character_name,
+      title: "@#{@user.username}",
       description: @user.tagline.presence || "#{@user.rank} of #{Keep::NAME}.") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
@@ -91,9 +91,8 @@
         <%= image_tag @user.portrait_url, alt: "", loading: "lazy",
               class: "h-16 w-16 shrink-0 rounded-full border border-night-400/60 bg-night-900 object-cover" %>
         <div class="min-w-0">
-          <p class="font-display text-xl leading-tight text-parchment-100"><%= @user.character_name %></p>
+          <p class="font-display text-xl leading-tight text-parchment-100">@<%= @user.username %></p>
           <p class="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-sm text-parchment-500">
-            <span class="truncate">@<%= @user.username %></span>
             <% if (slack = slack_profile_url(@user)) %>
               <%= link_to "Slack ↗", slack, target: "_blank", rel: "noopener",
                     class: "text-xs text-brass-400 hover:text-brass-500" %>

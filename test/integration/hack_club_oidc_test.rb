@@ -50,7 +50,7 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
   end
 
   # We're not registered for the `profile` scope, so `name` is absent in
-  # practice; display_name falls back to email, then character_name.
+  # practice; display_name falls back to email, then the @ handle.
   test "a nameless account still signs in and is still usable" do
     stub_token
     stub_userinfo(claims: { sub: "ident!nameless", email: "nameless@example.com",
@@ -64,9 +64,9 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     assert_equal "nameless@example.com", user.email
     assert_equal "nameless@example.com", user.display_name
 
-    user.update!(character_name: "Bramwyn")
+    user.update!(username: "bramwyn")
 
-    assert_equal "Bramwyn", user.reload.display_name
+    assert_equal "@bramwyn", user.reload.display_name
   end
 
   test "an account with no claims but a subject is still given a usable name" do

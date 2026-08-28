@@ -1,4 +1,3 @@
-<% roll = local_assigns.fetch(:roll, true) %>
 <% script_scene = script.scene(scene) %>
 <% you = applicant.record %>
 <% said = last_answer(you, before: step) if local_assigns.fetch(:recap, true) %>
@@ -42,13 +41,4 @@
     <% end %>
   <% end %>
 
-  <% if roll %>
-    <% stage.with_aside do %>
-      <div class="flex flex-wrap items-center gap-3 border-t-2 border-night-400/40 pt-5">
-        <%= render Ui::ButtonComponent.new(:secondary, label: "⚄ Surprise me",
-              href: roll_onboarding_path(step: step), method: :post) %>
-        <p class="text-xs text-parchment-500">Fills this step in for you. Change anything you like afterwards.</p>
-      </div>
-    <% end %>
-  <% end %>
 <% end %>

@@ -4,7 +4,7 @@ require "test_helper"
 
 class ProfileSettingsTest < ActionDispatch::IntegrationTest
   setup do
-    @user = create_user(username: "bramric", character_name: "Bramric")
+    @user = create_user(username: "bramric")
     sign_in_as(@user)
   end
 
@@ -43,7 +43,7 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
 
   # Covers the gap between onboarding finishing and AssignUsernameJob landing.
   test "the corner pill is not a link while there is no name to link to" do
-    unnamed = create_user(username: nil, character_name: "Cornifer")
+    unnamed = create_user(username: nil)
     sign_in_as(unnamed)
 
     get overview_path

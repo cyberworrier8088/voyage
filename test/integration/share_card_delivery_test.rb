@@ -4,7 +4,7 @@ require "test_helper"
 
 class ShareCardDeliveryTest < ActionDispatch::IntegrationTest
   setup do
-    @user = create_user(username: "bramric", character_name: "Bramric",
+    @user = create_user(username: "bramric",
                         character_class: "Wizard", guild: "Thorn")
   end
 

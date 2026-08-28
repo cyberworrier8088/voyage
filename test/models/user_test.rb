@@ -217,7 +217,7 @@ class UserTest < ActiveSupport::TestCase
     user = create_user
     dealt = user.guild
 
-    user.update!(character_name: "Bramric")
+    user.update!(username: "bramric")
     user.save!
 
     assert_equal dealt, user.reload.guild

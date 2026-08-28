@@ -49,6 +49,7 @@ class User < ApplicationRecord
                                           "and has to start with a letter or a digit" },
                        length: { in: Usernames::MIN_LENGTH..Usernames::MAX_LENGTH },
                        uniqueness: true, allow_nil: true
+  validates :username, presence: true, on: :character_step
   validate :username_is_not_spoken_for
 
   # Prefixed so `admin?` below stays custom-defined (super_admin should also
@@ -68,7 +69,6 @@ class User < ApplicationRecord
 
   # Validated per step: a half-built character is a normal row.
   with_options on: :character_step do
-    validates :character_name, presence: true, length: { maximum: 40 }
     validates :character_class, inclusion: { in: Onboarding::CLASS_NAMES }
     validates :portrait, inclusion: { in: Onboarding::PORTRAITS }
   end
@@ -219,7 +219,7 @@ class User < ApplicationRecord
 
   # Character name first — often the only name we have without the `profile`
   # scope. See HACK_CLUB_OIDC_SCOPES.
-  def display_name = character_name.presence || name.presence || email.presence || hca_id
+  def display_name = username.present? ? "@#{username}" : (name.presence || email.presence || hca_id)
 
   # Falls back to splitting `name` when first/last aren't sent separately.
   def postal_first_name = first_name.presence || name.to_s.split.first
@@ -235,8 +235,6 @@ class User < ApplicationRecord
   def walkable_onboarding_step
     Onboarding::STEPS.include?(onboarding_step) ? onboarding_step : Onboarding::FIRST_STEP
   end
-
-  def character? = character_name.present?
 
   # Proxied, not a redirect to a signed URL, since it's rendered into a
   # public page and the share card, and signed URLs expire. `only_path:` since
@@ -342,7 +340,7 @@ class User < ApplicationRecord
 
   # Failing any check here is a 404, not a refusal, so this can't be used to
   # enumerate accounts.
-  def profile_visible? = username.present? && character? && profile_public?
+  def profile_visible? = username.present? && profile_public?
 
   # Old usernames are never freed — a reused name would let old shared links
   # start pointing at a stranger.

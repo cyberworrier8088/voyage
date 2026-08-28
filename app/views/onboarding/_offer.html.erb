@@ -1,6 +1,6 @@
 <%# locals: (wavering:) %>
 <%= render layout: "shell", locals: {
-      step: Onboarding::LAST_STEP, roll: false,
+      step: Onboarding::LAST_STEP,
       scene: wavering ? "quest_wavering" : "quest_offer",
       recap: !wavering } do |scene| %>
   <% scene.with_prompt do %>

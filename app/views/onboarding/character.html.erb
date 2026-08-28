@@ -3,28 +3,52 @@
 <%= render layout: "shell", locals: { step: "character", scene: "character" } do |scene| %>
 
   <% scene.with_prompt do %>
-    <h1 class="mb-5 font-display text-2xl leading-tight text-parchment-100">
-      Who am I talking to?
-    </h1>
+    <div data-controller="character">
+      <%= form_with model: applicant.record, scope: :user,
+            url: onboarding_path(step: "character"), method: :patch,
+            class: "space-y-6" do |f| %>
 
-    <%= form_with model: applicant.record, scope: :user,
-          url: onboarding_path(step: "character"), method: :patch,
-          class: "space-y-6" do |f| %>
+        <div data-character-target="step">
+          <h1 class="mb-5 font-display text-2xl leading-tight text-parchment-100">
+            Claim your username
+          </h1>
 
-      <div class="space-y-5">
-        <%= render Ui::FieldComponent.new(form: f, name: :character_name, label: "Name",
-              placeholder: "Bramwyn", maxlength: 40,
-              hint: "What everyone here will call you. Not your real name.") %>
+          <%= render Ui::FieldComponent.new(form: f, name: :username, label: "Username",
+                placeholder: "bramwyn", required: true,
+                hint: "Letters, digits, hyphens and underscores. This is your @ everywhere in the app.") %>
 
-        <%= render Ui::FieldComponent.new(form: f, name: :character_class, as: :select,
-              label: "Class",
-              choices: Onboarding::CLASSES.map { |name, blurb| [ "#{name}: #{blurb}", name ] },
-              include_blank: "Choose your class",
-              hint: "Just for fun. All four work the same.") %>
-      </div>
+          <div class="mt-6">
+            <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
+                  label: "Next", data: { action: "character#next" }) %>
+          </div>
+        </div>
 
-      <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
-            label: "Next: the quest") %>
-    <% end %>
+        <div data-character-target="step">
+          <h1 class="mb-1 font-display text-2xl leading-tight text-parchment-100">
+            What kind of adventurer are you?
+          </h1>
+          <p class="mb-5 text-sm text-parchment-500">Just for fun. All four work the same.</p>
+
+          <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Class">
+            <% Onboarding::CLASSES.each do |name, blurb| %>
+              <label class="choice-card card card-sunken card-corners flex cursor-pointer flex-col gap-1 p-4">
+                <%= f.radio_button :character_class, name,
+                      class: "sr-only", required: true,
+                      data: { choice_field: "user_character_class" } %>
+                <span class="font-display text-lg text-brass-400"><%= name %></span>
+                <span class="text-sm text-parchment-300"><%= blurb %></span>
+              </label>
+            <% end %>
+          </div>
+
+          <div class="mt-6 flex items-center justify-between">
+            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button,
+                  label: "Back", data: { action: "character#back" }) %>
+            <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
+                  label: "Next: the quest") %>
+          </div>
+        </div>
+      <% end %>
+    </div>
   <% end %>
 <% end %>

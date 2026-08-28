@@ -124,7 +124,7 @@ class MobileTest < ApplicationSystemTestCase
   end
 
   test "a submission under review and a profile hold their width" do
-    @maker.update!(character_name: "Cornifer", tagline: "Mapping the parts nobody walks twice.",
+    @maker.update!(tagline: "Mapping the parts nobody walks twice.",
                    bio: "I draw maps of places that keep moving.")
     @project.ship!(actor: @maker)
     create_devlog(@project)
