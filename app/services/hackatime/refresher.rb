@@ -2,15 +2,13 @@
 
 module Hackatime
   # Repopulates the cached `counted_seconds` on a project's Hackatime links.
-  #
-  # Views read the cache and never call this inline, so a slow or dead
-  # Hackatime cannot take a page down with it. Failures are returned, not
-  # raised, because a stale number is a better outcome than a 500.
+  # Views only read the cache; failures return instead of raising so a
+  # stale number beats a 500.
   class Refresher
     Result = Data.define(:ok, :error, :consistent, :account_seconds) do
       def ok? = ok
-      # False means the per-project numbers may be lifetime totals rather than
-      # windowed ones. Surfaced in the admin panel; see RESEARCH.md §3.
+      # False means per-project numbers may be lifetime totals, not windowed
+      # ones. Surfaced in the admin panel; see RESEARCH.md §3.
       def suspect_window? = ok && !consistent
     end
 
@@ -37,8 +35,8 @@ module Hackatime
       Result.new(ok: true, error: nil, consistent: data[:consistent],
                  account_seconds: data[:account_seconds])
     rescue Client::Unauthorized => e
-      # The token is dead. Clear it so the UI offers a reconnect instead of
-      # failing the same way on every subsequent page load.
+      # Clear the dead token so the UI offers a reconnect instead of
+      # failing the same way on every page load.
       @user.disconnect_hackatime!
       failure(e.message)
     rescue Client::Error => e
@@ -47,14 +45,9 @@ module Hackatime
 
     private
 
-    # The AI-coding share, one call per linked project so the review panel can
-    # be filtered down to one of them.
-    #
-    # Its own rescue: the category split is extra, and an endpoint that is
-    # unreachable or does not know this account must not cost the caller the
-    # hours themselves. A link nobody could get a split for keeps whatever it
-    # had, and `ai_seconds` stays null on one that never had any, which reads
-    # as unknown rather than as none.
+    # Own rescue: the category split is extra data, so a failure here must
+    # not cost the caller the main hours total. Failed links just keep their
+    # prior ai_seconds (or stay null, meaning unknown rather than zero).
     def refresh_ai_split(link)
       return if @user.hackatime_user_id.blank?
 
@@ -62,8 +55,7 @@ module Hackatime
                                         categories: HackatimeLink::AI_CATEGORIES,
                                         projects: [ link.hackatime_project_name ],
                                         start_date: @user.counting_start_on)
-      # Nil is "Hackatime did not say", which has to stay unknown rather than
-      # be written down as no AI time at all.
+      # nil means "Hackatime didn't say" — stays unknown, not zero AI time.
       return if seconds.nil?
 
       link.update!(ai_seconds: seconds, ai_counted_at: Time.current)

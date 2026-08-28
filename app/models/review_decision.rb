@@ -1,16 +1,9 @@
 # frozen_string_literal: true
 
-# A reviewer's verdict, as a thing that can be filled in wrongly.
-#
-# The rules about *what a verdict must say* live here rather than in the
-# controller or in Project, because they are form rules: they have to come back
-# to the reviewer attached to the field they belong to, with the half-written
-# text still in the boxes. Project#approve! and #reject! are the mechanism and
-# assume they have been given what they need.
-#
-# The one rule worth stating twice: nothing is ever rejected without a reason,
-# and nothing is ever approved without an internal justification. Those are the
-# two failures a review panel cannot be allowed to make easy.
+# A reviewer's verdict, validated as a form (errors attach to fields, with
+# input preserved) rather than in Project, whose #approve!/#reject! assume
+# valid input. Rule of note: nothing is rejected without a reason, nothing
+# is approved without an internal justification.
 class ReviewDecision
   include ActiveModel::Model
   include Hours
@@ -18,9 +11,8 @@ class ReviewDecision
   VERDICTS = %w[approve reject].freeze
 
   attr_accessor :project, :reviewer, :verdict, :message, :justification
-  # The hours half of the form. `approved_hours` is what is in the box,
-  # `ai_reduced` the state of the toggle, and `hours_justification` the one
-  # line that has to be there when either of them moved the number.
+  # Hours form fields: approved_hours is the box value, ai_reduced the
+  # toggle, hours_justification required when either moves the number.
   attr_accessor :approved_hours, :hours_justification
   attr_writer :ai_reduced, :high_quality
 
@@ -31,9 +23,8 @@ class ReviewDecision
   }
   validates :message, :justification, length: { maximum: 5_000 }
 
-  # Only on approval. A rejection's reason is already the whole story, and
-  # asking for it twice teaches reviewers to paste the same paragraph into both
-  # boxes, which makes both worthless.
+  # Only on approval — a rejection's reason already covers this, and
+  # requiring it there too just gets the same text pasted into both boxes.
   validates :justification, presence: {
     message: "is the internal case for approving, and is required"
   }, if: :approving?
@@ -49,16 +40,13 @@ class ReviewDecision
 
   def approving? = verdict == "approve"
 
-  # The gem box. Off unless it was ticked, and meaningless on a rejection: a
-  # submission being sent back is not also being called good work.
+  # Always false on rejection, regardless of the box.
   def high_quality? = approving? && ActiveModel::Type::Boolean.new.cast(@high_quality)
 
-  # On unless it was explicitly switched off, so a form that never rendered the
-  # toggle still gets the reduction.
+  # Defaults on so a form that never rendered the toggle still gets it.
   def ai_reduced? = @ai_reduced.nil? || ActiveModel::Type::Boolean.new.cast(@ai_reduced)
 
-  # The ship this decision would write. Built once and reused, so the numbers
-  # the validations read are the numbers that get saved.
+  # Memoized so validations and #save read/write the same numbers.
   def hour_review
     @hour_review ||= project.next_hour_review(reviewer: reviewer, ai_reduced: ai_reduced?).tap do |review|
       review.approved_seconds = typed_seconds(review) || review.computed_seconds
@@ -66,8 +54,8 @@ class ReviewDecision
     end
   end
 
-  # What the platform would have approved with nothing touched: the reduction
-  # on, and the box left as it was pre-filled. Anything else is an adjustment.
+  # What would be approved with the reduction on and the box untouched;
+  # anything else counts as an adjustment.
   def default_seconds
     @default_seconds ||= HourReview.compute(
       window_seconds: hour_review.window_seconds,
@@ -87,10 +75,8 @@ class ReviewDecision
 
     true
   rescue ActiveRecord::RecordInvalid => e
-    # Usually a lost race: someone else decided this between the page rendering
-    # and the form arriving, which Project#decide! checks under a lock. Not
-    # always, though. The round it writes has rules of its own, so the record
-    # is asked before the race is blamed.
+    # Usually a lost race (Project#decide! checks under a lock), but check
+    # rather than assume: the record may be invalid for its own reasons.
     errors.add(:base, if project.reload.decidable?
       e.record.errors.full_messages.to_sentence.presence || "That could not be saved."
     else
@@ -101,12 +87,10 @@ class ReviewDecision
 
   private
 
-  # Nil when the box was left alone, so the pre-filled figure stands.
-  #
-  # The box works in tenths of an hour, so what it shows is a rounded version
-  # of the seconds behind it and typing that figure back means the seconds it
-  # came from. Without this, approving the pre-filled number either overshoots
-  # the window or reads as an adjustment nobody made.
+  # Nil when the box was left alone. The box shows hours rounded to a tenth,
+  # so typing that figure back is snapped to whichever real seconds value it
+  # rounds from (computed or window) rather than taken literally — otherwise
+  # approving the pre-filled number overshoots or reads as an adjustment.
   def typed_seconds(review)
     return nil if approved_hours.blank?
 
@@ -131,8 +115,6 @@ class ReviewDecision
     end
   end
 
-  # Every way the number can move, whether the box, the toggle or both, asks
-  # for the same one line, because the log has to say why in every case.
   def moved_hours_must_be_justified
     return if project.blank?
     return if hour_review.approved_seconds == default_seconds
@@ -147,10 +129,9 @@ class ReviewDecision
     errors.add(:base, "Only a submission waiting for review can be decided.")
   end
 
-  # Every devlog written since the ship under review gets an answer before the
-  # submission does. They are optional to write and not optional to read: an
-  # approved submission pays its devlogs out, so a verdict recorded over a
-  # pending one is a payment nobody decided.
+  # Every devlog written since this ship must be answered first: approving
+  # the submission pays out its devlogs, so a pending one left unanswered
+  # would get paid without anyone deciding to.
   def devlogs_must_be_answered
     return if project.blank?
 
@@ -162,8 +143,6 @@ class ReviewDecision
                       "send them back first.")
   end
 
-  # A flag is a request for a second pair of eyes, and it is not answered by
-  # the next reviewer down the list pressing approve anyway.
   def flagged_is_an_admins_to_decide
     return unless project&.flagged?
     return if reviewer&.admin?
@@ -177,9 +156,8 @@ class ReviewDecision
     errors.add(:base, "You are not a reviewer.")
   end
 
-  # Reviewing your own work is not review. Reviewers and admins are both held to
-  # it; a super admin is not, because somebody has to be able to finish a
-  # submission nobody else can reach. See User#can_review_own_work?.
+  # Applies to reviewers and admins; super admins are exempt so somebody can
+  # always finish a submission nobody else can reach. See User#can_review_own_work?.
   def reviewer_must_not_own_it
     return unless project && reviewer
     return unless project.user_id == reviewer.id

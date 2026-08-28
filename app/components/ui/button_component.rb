@@ -39,14 +39,12 @@ module Ui
       lg: "px-6 py-3 text-base gap-2.5"
     }.freeze
 
-    # `label:` rather than a block: a brace-block returning a bare string does
-    # not survive being captured inside another component's slot, and silently
-    # produces a button with no text.
+    # `label:` not a block: a brace-block returning a bare string silently
+    # loses its text when captured inside another component's slot.
     #
-    # `form_id:` is the HTML `form` attribute, for a button that submits a form
-    # it is not inside. A nested <form> is not nesting at all: the parser closes
-    # the outer one at the inner </form>. Not to be confused with `form:`, which
-    # is options for the wrapper `button_to` generates.
+    # `form_id:` sets the HTML `form` attribute (for a button submitting a
+    # form it isn't nested in — nested <form>s aren't valid HTML). Distinct
+    # from `form:`, which is options for the `button_to` wrapper.
     def initialize(variant = :primary, label: nil, size: :md, href: nil, method: nil, type: :button,
                    disabled: false, full_width: false, form_id: nil, **options)
       @label = label

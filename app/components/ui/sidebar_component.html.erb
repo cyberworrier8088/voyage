@@ -1,6 +1,6 @@
-<%# `.sidebar-root` is `display: contents`. Never give it a box or a transform.
-    Everything under it is `position: fixed`, and a transformed ancestor would
-    become their containing block and silently make them absolute instead. %>
+<%# .sidebar-root must stay `display: contents` with no transform: children
+    are `position: fixed`, and a transformed ancestor becomes their
+    containing block, silently making them absolute instead. %>
 <div class="sidebar-root" data-controller="menu"
      data-menu-notes-stamp-value="<%= notes_stamp %>">
   <% if current_user && links.any? %>
@@ -88,9 +88,8 @@
 
       <% if current_user %>
         <div class="mt-4 space-y-2 border-t border-night-400/40 pt-4">
-          <%# The one standing door to the settings page: the links on the
-              public page only appear while the bio is empty or the page is
-              hidden, which left most accounts no way to click there. %>
+          <%# Always-available link to profile settings — the public page's
+              own link only shows when the bio is empty or hidden. %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
                 href: helpers.profile_settings_path,
                 label: "Your page settings", full_width: true) %>
@@ -98,8 +97,8 @@
                 href: helpers.overview_path(tour: 1),
                 label: "Retrigger tutorial", full_width: true) %>
 
-          <%# The devlog walk lives on a submission's page, so it needs one to
-              play on. Newest, because that is the one being worked on. %>
+          <%# Uses the newest project since the devlog walkthrough needs a
+              submission page to play on. %>
           <% if latest_project %>
             <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
                   href: helpers.project_path(latest_project, tour: "devlog"),
@@ -128,10 +127,8 @@
 
   <% if current_user %>
     <div class="account">
-      <%# The pill is a box with three parts, and only the first is a link: the
-          streak and the coins have no page to lead to, and a click that lands
-          somewhere unrelated because the whole pill was one target is worse
-          than no click at all. %>
+      <%# Only the face is a link — streak/coins have no page to lead to, so
+          the whole pill isn't one click target. %>
       <div class="account__pill card">
         <% if named? %>
           <%= link_to account_href, class: "account__who tap-target lift",
@@ -149,8 +146,8 @@
         <%= coin_tally %>
         <%= gem_tally %>
 
-        <%# Small text in the pill rather than a button beside it: signing out
-            is rare, and it was the loudest control on every page. %>
+        <%# Small text, not a full button: sign-out is rare and shouldn't be
+            the loudest control on the page. %>
         <%= helpers.button_to "Sign out", helpers.sign_out_path, method: :delete,
               class: "account__out", form_class: "account__out-form" %>
       </div>

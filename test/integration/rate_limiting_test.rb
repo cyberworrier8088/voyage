@@ -2,12 +2,7 @@
 
 require "test_helper"
 
-# The ceilings on the routes a stranger can reach.
-#
-# Each one is asserted rather than assumed, because a rate limit that silently
-# stopped counting looks exactly like a rate limit nobody has reached: the store
-# these count in exists for that reason. See
-# config/initializers/rate_limiting.rb.
+# Rate limits on routes a stranger can reach. See config/initializers/rate_limiting.rb.
 class RateLimitingTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user(name: "Cornifer", email: "cornifer@example.com", username: "cornifer",
@@ -20,8 +15,7 @@ class RateLimitingTest < ActionDispatch::IntegrationTest
     assert_response :too_many_requests
   end
 
-  # The limit is on the route and not on the name, so the flood does not become
-  # allowed again by aiming it at a profile that exists.
+  # Limit is per-route, not per-name.
   test "the flood is over even for a name that is real" do
     121.times { get profile_path("nobody-here") }
     get profile_path("cornifer")
@@ -50,8 +44,7 @@ class RateLimitingTest < ActionDispatch::IntegrationTest
     assert_response :too_many_requests
   end
 
-  # A limit that outlived the request it was counting would take the app down
-  # with it, so the counters are asserted to be per test.
+  # Confirms counters reset between tests.
   test "each test starts with the counters clear" do
     get profile_path("cornifer")
 

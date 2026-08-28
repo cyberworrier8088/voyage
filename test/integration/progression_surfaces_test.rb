@@ -13,15 +13,11 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
     get review_project_path(project)
 
     assert_response :success
-    # Drafting and shipping is 35 coins, which is already past the first rung.
     assert_select "body", text: /Squire/
     assert_select "body", text: /1 ship/
-    # Their badges do not: what they pinned says nothing about this submission.
     assert_select "body", text: /First Light/, count: 0
   end
 
-  # The whole value of the panel: a first submission and a twelfth deserve
-  # differently-worded rejections.
   test "a first-timer is called out in words, not left to be inferred" do
     sign_in_as(create_reviewer)
 
@@ -54,8 +50,6 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /Longest streak/
   end
 
-  # A placeholder ladder is a fabricated ranking, which is the same error as
-  # inventing a reward.
   test "the boards say they are not up rather than showing an invented one" do
     sign_in_as(create_user)
 
@@ -68,10 +62,8 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
 
   # --- Honest surfaces ------------------------------------------------------
 
-  # The shop is a page of its own now, named in the sidebar on every page,
-  # and the inventory shows orders with the prices they were bought at. What
-  # the profile and the leaderboard still never do is price anything
-  # themselves, so the check reads the page column and leaves the sidebar out.
+  # Sidebar and inventory legitimately mention prices, so only <main> is
+  # checked here — profile/leaderboard themselves must never price anything.
   test "no progression surface implies a shop or a price" do
     user = create_shipped_project.user
     user.update!(username: "bramric", character_name: "Bram")

@@ -3,12 +3,12 @@
 module Fraud
   # Sends one submission to Joe for its integrity check.
   #
-  # Called on every ship and reship. Joe deduplicates on `organizerPlatformId`,
-  # so a reship is the same project over there rather than a second one, which
-  # is exactly what is wanted: one submission, one integrity history.
+  # Called on every ship and reship. Joe deduplicates on
+  # `organizerPlatformId`, so a reship stays the same project over there
+  # instead of becoming a second submission.
   class Submitter
-    # Ours, and stable across reships. Prefixed rather than a bare id because
-    # the id space belongs to this app and Joe's belongs to every programme.
+    # Prefixed and stable across reships — the bare id belongs to our own id
+    # space, not Joe's (shared across every programme).
     def self.platform_id(project) = "voyage-#{project.id}"
 
     def self.call(project) = new(project).call
@@ -21,9 +21,9 @@ module Fraud
       return skip("Joe is not configured") unless Client.configured?
       return skip("no code or demo link to send") if code_link.blank?
       if submitter.blank?
-        # On the dashboard, not only in the log: without a Hackatime id this
-        # submission can never be checked, so the reward stays held until an
-        # admin either connects the account for the user or decides by hand.
+        # Reported to the dashboard, not just logged: without a Hackatime id
+        # the reward stays held until an admin connects the account or
+        # decides by hand.
         ErrorReport.record(source: "Fraud::Submitter",
                            message: "#{project.user.display_name} has no Hackatime id, " \
                                     "so #{project.title.inspect} cannot be sent for its " \
@@ -44,13 +44,9 @@ module Fraud
       project.integrity_check_sent!(id)
       id
     rescue Client::Error => e
-      # Never fatal to the ship: the participant has already pressed the
-      # button, and a submission with no integrity check is one an admin can
-      # chase, which is better than a failed ship.
+      # Never fatal to the ship — a missed integrity check is admin-chaseable,
+      # a failed ship isn't.
       Rails.logger.warn("[fraud] could not send project #{project.id}: #{e.message}")
-      # On the dashboard as well as in the log: a submission that never reached
-      # Joe waits forever for a check nobody is running, and the only sign of
-      # it otherwise is a reward that never lands.
       ErrorReport.record(source: "Fraud::Submitter", error: e, subject: project)
       nil
     end
@@ -59,16 +55,12 @@ module Fraud
 
     attr_reader :project
 
-    # Joe requires a code link. A demo is what a submission with no repository
-    # has, and something to look at is worth more than a refused request.
+    # Joe requires a code link; falls back to demo link when there's no repo.
     def code_link = project.repo_url.presence || project.demo_url.presence
 
-    # Exactly one identifier, and for this event it has to be a Hackatime one:
-    # Joe answers 400 "Submitter must have a Hackatime account" to anything
-    # else, which used to be a silent dead end: the submission shipped, the
-    # check never ran, and the reward sat held until an admin noticed. A user
-    # with no Hackatime id is now refused here, where the reason is on the
-    # record, rather than over there, where it is a 400 nobody reads.
+    # Joe answers 400 "Submitter must have a Hackatime account" for anyone
+    # without a Hackatime id, which used to be a silent dead end (reward held,
+    # nobody notices). Refused here instead, where the reason lands on record.
     def submitter
       return unless project.user.hackatime_user_id.present?
 

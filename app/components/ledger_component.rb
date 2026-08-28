@@ -1,17 +1,8 @@
 # frozen_string_literal: true
 
 # A short list of what caused each gain, newest first.
-#
-# The whole reason standing is a ledger rather than a counter is that this list
-# can exist: a number with no history behind it cannot answer "why is it 240",
-# and a participant who cannot work out why a number moved has been given a
-# number, not a reward.
-#
-# Same rendering shape as Ui::TimelineComponent, and for the same reason: one
-# row per entry, one path through the template, no per-kind branches.
+# Same rendering shape as Ui::TimelineComponent: one row per entry, no per-kind branches.
 class LedgerComponent < Ui::BaseComponent
-  # Glyph, tone and the sentence the row reads as. Dingbats to match the
-  # timeline and the sidebar links.
   STYLE = {
     "onboarding_completed" => { glyph: "✦", tone: :brass, text: "Finished onboarding" },
     "first_project_created" => { glyph: "✎", tone: :arcane, text: "Started your first submission" },
@@ -38,9 +29,7 @@ class LedgerComponent < Ui::BaseComponent
 
   def style(entry) = STYLE.fetch(entry.kind, FALLBACK)
 
-  # A grant's reason is the substance of the row rather than a note about it,
-  # because the participant is being told a person decided this, so it replaces the
-  # generic sentence rather than sitting under it.
+  # A manual grant's reason replaces the generic sentence rather than annotating it.
   def headline(entry)
     return entry.reason if entry.granted? && entry.reason.present?
 

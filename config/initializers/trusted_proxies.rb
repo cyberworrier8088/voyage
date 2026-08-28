@@ -1,20 +1,11 @@
 # frozen_string_literal: true
 
-# Which proxy IPs may rewrite the client address, read from TRUSTED_PROXIES
-# as a comma-separated list of IPs or CIDRs.
-#
-# This decides whether `request.remote_ip` believes an X-Forwarded-For chain,
-# and the rate limiter keys its buckets on that address. Get it wrong in
-# either direction and throttling breaks:
-#
-#   * deploy behind a load balancer whose IP is NOT trusted and every request
-#     shares one bucket — legitimate visitors get 429'd together;
-#   * leave the default (all RFC1918 ranges trusted) with the app reachable
-#     from inside the network, and anybody can rotate fake X-Forwarded-For
-#     values into fresh buckets.
-#
-# Set it once per deployment to exactly the proxies that sit in front of the
-# app. Unset, the app keeps Rack's permissive defaults (development behaves).
+# Proxy IPs allowed to rewrite request.remote_ip via X-Forwarded-For, from
+# TRUSTED_PROXIES (comma-separated IPs/CIDRs). The rate limiter keys buckets
+# on remote_ip, so this must match exactly what's in front of the app:
+# too narrow and legit traffic behind an untrusted LB shares one bucket;
+# too broad (e.g. default RFC1918 trust) and X-Forwarded-For can be spoofed
+# to dodge rate limits. Unset keeps Rack's permissive defaults.
 require "ipaddr"
 
 proxies = Array(ENV["TRUSTED_PROXIES"]).flat_map { |list| list.split(",") }

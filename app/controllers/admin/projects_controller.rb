@@ -2,9 +2,7 @@
 
 module Admin
   class ProjectsController < BaseController
-    # Keyed by admin rather than by IP: the list carries every account in the
-    # programme, and a session somebody else is holding is the case this bounds.
-    # Well above what reading the page and searching it takes.
+    # Keyed by admin id, not IP, to bound a compromised session rather than shared reading traffic.
     throttle to: 120, within: 1.minute, only: %i[index], by: -> { current_user.id },
              with: -> { head :too_many_requests }
 
@@ -14,8 +12,7 @@ module Admin
     before_action :set_available_hackatime_projects, only: %i[edit update]
 
     def index
-      # The one area that sees what has been taken down. Everywhere else reads
-      # through `Project`'s default scope and cannot see a deleted row at all.
+      # Only place that includes soft-deleted projects; elsewhere uses Project's default scope.
       @projects = Project.including_deleted.newest_first
                          .includes(:user, :hackatime_links, screenshot_attachment: :blob)
 
@@ -36,14 +33,10 @@ module Admin
     end
 
     def update
-      # Admins are the review path, so they can correct a submission after the
-      # round closes. Participants cannot; see Project#submissions_must_be_unlocked.
+      # Admins can correct a submission after the round closes; participants can't. See Project#submissions_must_be_unlocked.
       @project.bypass_submission_lock = true
 
       if @project.update(project_params)
-        # The links decide what the hours are, so a changed set is worth
-        # nothing until it has been counted, off the request, same as
-        # everywhere else a save happens.
         HackatimeRefreshJob.perform_later(@project.id) if @project.user.hackatime_connected?
         redirect_to admin_project_path(@project), notice: "Submission updated."
       else
@@ -51,16 +44,13 @@ module Admin
       end
     end
 
-    # Named `destroy` because it is the route the table's delete button posts to
-    # and REST has one verb for this. What it does is take the submission down
-    # and keep it: see Project#delete_by!.
+    # Soft-deletes (marks deleted, does not destroy the row); see Project#delete_by!.
     def destroy
       if @project.delete_by!(actor: current_user, reason: params[:reason])
         redirect_to admin_projects_path, status: :see_other,
                     notice: "Taken down. Still here, marked deleted."
       else
-        # The only way to land here is an approved submission, which cannot be
-        # taken down by anyone. Say which rule refused rather than "failed".
+        # Only reachable for an approved submission, which nobody can delete.
         redirect_to admin_project_path(@project), status: :see_other,
                     alert: "An approved submission cannot be deleted."
       end
@@ -78,8 +68,7 @@ module Admin
       @project = Project.including_deleted.includes(:user, :hackatime_links).find(params[:id])
     end
 
-    # The owner's Hackatime projects, not the admin's. An admin has no reason
-    # to have logged time against somebody else's submission.
+    # The project owner's Hackatime projects, not the admin's own.
     def set_available_hackatime_projects
       @available_hackatime_projects = available_hackatime_projects(@project.user)
     end

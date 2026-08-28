@@ -1,20 +1,14 @@
 # frozen_string_literal: true
 
-# Writes an approval round to the YSWS submission base, off the request that
-# released it.
-#
-# Enqueued by Project#release_reward!, so it only ever runs for a submission
-# that passed both stages. Safe to run twice: the export checks the record id
-# it already stored.
+# Enqueued by Project#release_reward! for submissions that passed both
+# stages. Idempotent: the export checks the record id it already stored.
 class YswsExportJob < ApplicationJob
   queue_as :default
 
   discard_on ActiveRecord::RecordNotFound
 
-  # Five goes at it, then a row on the admin dashboard: an export that gives up
-  # quietly is a submission the programme's base never hears about, and nobody
-  # would find out from the participant's side because nothing they see depends
-  # on it.
+  # Reports to the admin dashboard on final failure, since nothing on the
+  # participant's side would otherwise reveal a silently dropped export.
   retry_on Airtable::Client::Error, wait: :polynomially_longer, attempts: 5 do |job, error|
     ErrorReport.record(
       source: job.class.name, error: error,

@@ -2,22 +2,17 @@
 
 require "test_helper"
 
-# iPhone 14/15 logical pixels: the narrow end of what turns up in practice, and
-# narrow enough that anything wider is safe by implication. See
-# test/system/mobile_test.rb for how a browser that will not go below 500px
-# wide is made to render a page at this size anyway.
+# iPhone 14/15 logical pixels. See test/system/mobile_test.rb for how a
+# browser that won't go below 500px wide is made to render at this size.
 module MobileViewport
   WIDTH = 390
   HEIGHT = 844
 end
 
-# A browser belonging to someone who has asked their system for less motion.
-#
-# It has to be asked at launch: `prefers-reduced-motion` comes from an OS
-# setting Firefox reads through this pref, and there is no way to flip it from
-# inside a running page, which is the whole reason it is a driver and not a
-# `setup` block. Its own name, because Capybara pools sessions by driver name
-# and a second `driven_by :selenium` would hand back the first browser.
+# `prefers-reduced-motion` is an OS-level pref Firefox reads at launch, so it
+# can't be toggled from inside a running page — hence a separate driver
+# rather than a setup block. Named uniquely since Capybara pools sessions by
+# driver name, and a second `driven_by :selenium` would reuse the first.
 Capybara.register_driver :headless_firefox_still do |app|
   options = Selenium::WebDriver::Firefox::Options.new
   options.add_argument("-headless")
@@ -48,15 +43,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     user
   end
 
-  # Saves a screenshot into tmp/screenshots/, once the screen has stopped
-  # moving.
-  #
-  # The waiting is the point. Panels, cards and stat cards deal themselves in
-  # when a screen arrives, so a shot taken the instant an assertion passes
-  # catches half the page at 40% opacity and nine pixels low, which is not
-  # what anybody looking through tmp/screenshots/ is trying to find out. It is
-  # also non-deterministic, so the same commit produces a different picture
-  # depending on how busy the machine was.
+  # Waits for entrance animations to settle before saving, so the screenshot
+  # doesn't catch a card mid-fade-in (and isn't flaky based on machine load).
   def screenshot(name)
     settle_the_screen
 
@@ -65,11 +53,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     page.save_screenshot(path)
   end
 
-  # Waits for every finite animation on the page to have finished.
-  #
-  # Finite is the important word: the caret blinks, the notice dot pulses and
-  # the hearth breathes forever by design, so waiting on *every* animation
-  # would wait until the timeout on most of the app.
+  # Waits only for finite animations — infinite ones (caret blink, notice
+  # pulse, hearth breathing) would otherwise wait out the full timeout.
   def settle_the_screen(timeout: 2)
     deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout
 
@@ -78,9 +63,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     end
   end
 
-  # Capybara waits on the page; this waits on the database for the same reason.
-  # A block that returns nil is retried until it does not, or until the same
-  # timeout Capybara would have used.
+  # Like Capybara's page waits, but for the database: retries the block
+  # until it returns non-nil or the timeout is hit.
   def eventually(timeout: Capybara.default_max_wait_time)
     deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout
 

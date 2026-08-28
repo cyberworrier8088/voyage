@@ -5,13 +5,11 @@ class ActivityDay < ApplicationRecord
   belongs_to :user
 
   #   tracked  Hackatime says they were working
-  #   act      they shipped, reshipped, or wrote a devlog. Shipping
-  #            from a phone must not break a streak.
-  #   frozen   a freeze was spent to cover a day they missed
-  # Prefixed, and load-bearing: unprefixed, `frozen: 2` would define
-  # `ActivityDay#frozen?` on top of `Object#frozen?`, and the override would be
-  # silent everywhere except the one place something asks whether the object is
-  # immutable.
+  #   act      they shipped, reshipped, or wrote a devlog (covers shipping from a phone)
+  #   frozen   a freeze was spent to cover a missed day
+  #
+  # prefix: :day is load-bearing — without it, `frozen: 2` would silently
+  # override Object#frozen?.
   enum :source, { tracked: 0, act: 1, frozen: 2 },
        prefix: :day, validate: true, default: :tracked
 
@@ -20,22 +18,16 @@ class ActivityDay < ApplicationRecord
 
   scope :newest_first, -> { order(on: :desc) }
 
-  # Above the threshold, or qualified by something other than the clock. The
-  # threshold is read rather than stored on the row, so lowering it later
-  # re-qualifies days that already happened instead of leaving them lost.
+  # Threshold read at call time, not stored, so lowering it later re-qualifies
+  # already-recorded days.
   def qualified?(threshold = Setting.current.streak_threshold_seconds)
     !day_tracked? || seconds >= threshold
   end
 
-  # Idempotent, and the reason the refresher can run as often as it likes. An
-  # act never downgrades a tracked day and a tracked reading never overwrites a
-  # freeze that was already spent to cover it.
-  #
-  # The lock makes read-compute-write one step: a Hackatime refresh and a grant
-  # landing together would otherwise each read the old row and the later save
-  # would throw away whichever of them had more. The rescue covers the one gap
-  # a row lock cannot (two writers creating the same missing day at once) by
-  # re-reading under lock and merging like any other day.
+  # Idempotent: source only ever upgrades (frozen < tracked < act), seconds
+  # only ever increases. Row lock makes read-compute-write atomic against a
+  # concurrent Hackatime refresh + grant; the rescue handles two writers
+  # racing to create the same missing day.
   def self.record!(user:, on:, seconds: 0, source: :tracked)
     transaction do
       day = user.activity_days.where(on: on).lock!.first
@@ -56,9 +48,7 @@ class ActivityDay < ApplicationRecord
     end
   end
 
-  # Which claim on a day wins when two arrive. A freeze is the weakest: it only
-  # ever covers a day nothing else did, and a day that turns out to have had
-  # real work in it should stop being a spent freeze.
+  # Freeze is weakest: real work discovered later should replace a spent freeze.
   def self.rank(source) = { "frozen" => 0, "tracked" => 1, "act" => 2 }.fetch(source.to_s)
   private_class_method :rank
 end

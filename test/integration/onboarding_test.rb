@@ -8,9 +8,8 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     sign_in_as(@newcomer)
   end
 
-  # Who is on the far side of the conversation, asked of the script rather than
-  # spelled out here: the words are in config/scenes/onboarding.yml and these
-  # tests are about the scene, not the copy.
+  # Sourced from config/scenes/onboarding.yml; these tests cover the scene
+  # mechanics, not the copy.
   def aldren = Onboarding.script.character(:aldren)
 
   # --- The gate ----------------------------------------------------------
@@ -38,8 +37,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  # Being stuck in a flow you do not want is not a reason to have to clear
-  # cookies.
   test "signing out works from inside the flow" do
     delete sign_out_path
 
@@ -56,13 +53,8 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   end
 
   # --- The scene -----------------------------------------------------------
-  #
-  # Onboarding is played rather than filled in: a backdrop, Aldren standing on
-  # it, his lines one at a time in the box along the bottom, and the form in a
-  # panel over the top of it when he wants an answer. These pin the framing
-  # rather than the copy. The words will be rewritten, but if a step stops
-  # naming who is talking it has stopped being a scene and gone back to being a
-  # form.
+  # These assert the scene framing (backdrop, speaker, lines, form-in-panel),
+  # not the copy, which will be rewritten.
 
   test "every step is played on a stage, with Aldren standing on it" do
     Onboarding::STEPS.each do |step|
@@ -73,15 +65,12 @@ class OnboardingTest < ActionDispatch::IntegrationTest
         assert_select "img.scene__bg[src^=?]", "/backgrounds/"
         assert_select "img.scene__sprite--npc[src=?]", aldren.portrait
       end
-      # His lines, in his voice, labelled with his name. Every step opens on
-      # him talking rather than on a heading about him.
       assert_select ".scene__line[data-side=npc][data-speaker=?]", aldren.name
     end
   end
 
-  # Server-rendered and open, every line and the form both: the click-to-advance
-  # is `scene_controller.js` folding this down, and with it dead the whole scene
-  # is still readable and the form is still fillable.
+  # Everything is server-rendered and open; scene_controller.js just folds it
+  # down for click-to-advance. Works without JS.
   test "the whole scene is on the page before any JavaScript runs" do
     get onboarding_path(step: "character")
 
@@ -90,10 +79,8 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select ".scene__line .scene__line-speaker", text: /#{aldren.name}/
   end
 
-  # Four things you might say, the last of them a joke, each one wired to the
-  # part of the form it answers. The wiring is a DOM id, which is exactly the
-  # kind of thing that rots silently, so it is asserted against the real field
-  # rather than against a string.
+  # Wiring is by DOM id, which rots silently, so assert against the real
+  # field rather than a hardcoded string.
   test "the first step offers you something to say back" do
     get onboarding_path(step: "character")
 
@@ -103,13 +90,11 @@ class OnboardingTest < ActionDispatch::IntegrationTest
                   text: /I forge things/
     assert_select "select#user_character_class"
 
-    # Every class a choice claims to set has to be one the form would accept.
     css_select(".choice[data-value]").each do |choice|
       assert_includes Onboarding::CLASS_NAMES, choice["data-value"]
     end
   end
 
-  # The joke has no class behind it, and should not quietly pick one.
   test "the joke answer fills nothing in" do
     get onboarding_path(step: "character")
 
@@ -119,8 +104,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   test "the answers are hidden until the controller shows them" do
     get onboarding_path(step: "character")
 
-    # `hidden` on the container, and the CSS hides it outright without
-    # `scene--js`: picking a line is flavour, and the form is what answers him.
     assert_select ".scene__choices[hidden]"
   end
 
@@ -130,7 +113,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select ".scene__modal .scene__modal-inner" do
       assert_select "form[action=?]", onboarding_path(step: "character")
     end
-    # No name and no face yet: this is the step where you get both.
     assert_select "img.scene__sprite--you[src=?]", Onboarding.script.character(:you).portrait
   end
 
@@ -148,15 +130,12 @@ class OnboardingTest < ActionDispatch::IntegrationTest
                       portrait: "cinder", onboarding_step: :first_project)
     get onboarding_path(step: "first_project")
 
-    # Who you are is yours to say, and said once: a step opens on the beat
-    # directly behind it and no further back.
+    # A step opens only on the beat directly behind it, said once.
     assert_select ".scene__line[data-side=you]", count: 1
     assert_select ".scene__line[data-side=you]",
                   text: /My name is Bramwyn\. I am a Wizard from .+\./
   end
 
-  # Quoting the form directly underneath the form back at you is not memory,
-  # it is a bug.
   test "the step you are on is not replayed as something you already said" do
     @newcomer.update!(character_name: "Bramwyn", character_class: "Wizard",
                       portrait: "cinder")
@@ -167,8 +146,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   # --- Step one: the character -------------------------------------------
 
-  # A name and a class, and nothing else. The face is the Slack profile
-  # picture now, so there is nothing to pick and no field to post past.
+  # Face is the Slack profile picture now, so no portrait field exists here.
   test "the character step asks for a name and a class, and not a face" do
     get onboarding_path(step: "character")
 
@@ -188,11 +166,9 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_equal dealt, @newcomer.reload.portrait
   end
 
-  # The roll button is a POST and so is a form of its own, which is exactly why
-  # it is rendered outside the step's form rather than beside the submit button
-  # where it belongs visually. Nested, it would close the step's form and the
-  # step's own submit button would stop working, the way the submission form's
-  # did. See the matching guard in submissions_test.
+  # Roll is a POST, so its own form; nested inside the step's form it would
+  # close that form and break the step's submit button. See submissions_test
+  # for the matching guard.
   test "no step nests the roll button's form inside the step's own" do
     Onboarding::STEPS.excluding("first_project").each do |step|
       @newcomer.update_column(:onboarding_step, User.onboarding_steps[step])
@@ -224,8 +200,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert @newcomer.reload.onboarding_character?
   end
 
-  # The select only offers real classes, so this is about someone posting past the
-  # form rather than about a mistake in it.
+  # Covers posting past the select, not a form mistake (it only offers real classes).
   test "a class that is not on the list is refused" do
     patch onboarding_path(step: "character"), params: { user: {
       character_name: "Bramwyn", character_class: "Dragon", portrait: "cinder"
@@ -246,12 +221,9 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert @newcomer.character_name.present?
     assert_includes Onboarding::CLASS_NAMES, @newcomer.character_class
     assert_includes Onboarding::PORTRAITS, @newcomer.portrait
-    # Rolling is not finishing: it fills the form in, it does not submit it.
     assert @newcomer.onboarding_character?
   end
 
-  # The whole risk of a randomiser is that it invents something the form would
-  # refuse, leaving someone stuck on a step they cannot pass.
   test "a rolled character always passes the step it was rolled for" do
     20.times do
       @newcomer.assign_attributes(Onboarding.random_character)
@@ -266,7 +238,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     assert_select "form[action=?]", roll_onboarding_path(step: "first_project"), count: 0
 
-    # And asking for it anyway is a no-op rather than a 500 or a stray write.
+    # Requesting it anyway is a no-op rather than a 500 or a stray write.
     assert_no_changes -> { @newcomer.reload.attributes } do
       post roll_onboarding_path(step: "first_project")
     end
@@ -276,17 +248,13 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   # --- Step two: the offer -------------------------------------------------
 
-  # Somebody who has just named a character still does not know what this app
-  # wants from them. The letter says "bring me what you have made"; this step is
-  # where that becomes an offer they can take or turn over.
   test "the last step explains the quest before asking for an answer" do
     @newcomer.update!(onboarding_step: :first_project)
     get onboarding_path(step: "first_project")
 
     assert_response :success
-    # What a project is, why the hours are needed, what it pays, and then the
-    # question. Four things he says on the way to the last step, each against its
-    # own backdrop.
+    # What a project is, why hours are needed, what it pays, then the ask —
+    # each line against its own backdrop.
     assert_select ".scene__line", text: /build one project/
     assert_select ".scene__line", text: /I need to see your hours/
     assert_select ".scene__line", text: /earn coins for prizes/
@@ -296,9 +264,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select ".scene__line[data-background=?]", Onboarding.script.background_url("reward")
   end
 
-  # Two answers, and the second one is a real answer rather than a smaller yes.
-  # A newcomer who is not sure they can build anything is the likeliest person
-  # in the room to close the tab, and "yes or nothing" is what makes them.
   test "the offer has two answers to it" do
     @newcomer.update!(onboarding_step: :first_project)
     get onboarding_path(step: "first_project")
@@ -307,7 +272,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", onboarding_path(step: "first_project", say: "nervous")
   end
 
-  # Plain words, no in-world hedging, and the offer of help said out loud.
   test "saying you are nervous is answered rather than pushed past" do
     @newcomer.update!(onboarding_step: :first_project)
     get onboarding_path(step: "first_project", say: "nervous")
@@ -315,15 +279,12 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".scene__line", text: /ask/i
     assert_select ".scene__line", text: /Slack/
-    # And the offer is still on the table, without a second link back to the
-    # same reassurance.
+    # Offer stays on the table, no second link back to the same reassurance.
     assert_select "form[action=?]", accept_onboarding_path(step: "first_project")
     assert_select "a[href=?]", onboarding_path(step: "first_project", say: "nervous"), count: 0
     assert @newcomer.reload.onboarding_first_project?
   end
 
-  # Nothing is built on onboarding. The first project is made in the app, on
-  # the board, with the same form every project after it uses.
   test "onboarding asks for no project at all" do
     @newcomer.update!(onboarding_step: :first_project)
 
@@ -346,8 +307,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     get onboarding_path(step: "first_project")
 
-    # He says he will walk them round, which is the tour, and the closing
-    # click is what sends them to it.
     assert_select ".scene__line", text: /show you around once you are set up/
     assert_select "form[action=?]", finish_onboarding_path(step: "first_project")
     assert_select "form[action=?]", accept_onboarding_path(step: "first_project"), count: 0
@@ -360,7 +319,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     post finish_onboarding_path(step: "first_project")
 
     assert @newcomer.reload.onboarded?
-    # Straight at the quest he just handed over, not at a tour of the map.
     assert_redirected_to new_project_path
 
     get projects_path
@@ -368,8 +326,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  # Closing a scene whose offer was never taken would advance the step and
-  # leave the participant inside the app having agreed to nothing.
   test "the closing click does nothing without a yes behind it" do
     @newcomer.update!(onboarding_step: :first_project)
 
@@ -379,8 +335,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert @newcomer.reload.onboarding_first_project?
   end
 
-  # The gate has no openings in it: onboarding builds nothing, so the
-  # submissions controller stays shut until it is done.
   test "the last step does not open the rest of the app" do
     @newcomer.update!(onboarding_step: :first_project)
     project = create_project(user: @newcomer)
@@ -391,11 +345,8 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   end
 
   # --- Without an account --------------------------------------------------
-  #
-  # The whole conversation runs for a stranger. Asking a teenager for an
-  # account before anybody has told them what this is loses most of them at the
-  # last step, so the one block is at the end: taking the quest is a promise to
-  # somebody, and there is nobody to promise until there is an account.
+  # The whole flow runs for a signed-out visitor; the only block is at
+  # "finish", where there needs to be an account to finish onto.
 
   test "a stranger can walk in and be talked to" do
     delete sign_out_path
@@ -418,8 +369,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     get onboarding_path(step: "first_project")
 
-    # And it is played back to them in their own voice, guild and all, exactly
-    # as it would be for somebody signed in.
     assert_select ".scene__line[data-side=you]", text: /My name is Bramwyn\. I am a Wizard from .+\./
   end
 
@@ -450,7 +399,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "form[action=?]", auth_request_path(provider: "hack_club")
-    # Not finished, and no way to finish, until there is somebody to finish.
     assert_select "form[action=?]", finish_onboarding_path(step: "first_project"), count: 0
   end
 
@@ -480,15 +428,12 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_equal "Bramwyn", user.character_name
     assert_equal "Wizard", user.character_class
     assert_predicate user, :onboarding_first_project?
-    # Back to the beat they left on rather than to the start of the scene.
     assert_redirected_to onboarding_path(step: "first_project")
     follow_redirect!
 
     assert_select "form[action=?]", finish_onboarding_path(step: "first_project")
   end
 
-  # A cookie left over from a conversation somebody walked away from must never
-  # rewrite a character sheet that already exists.
   test "a stale way in cannot overwrite an account that already has a sheet" do
     established = create_user(character_name: "Hornet", character_class: "Ranger")
     delete sign_out_path

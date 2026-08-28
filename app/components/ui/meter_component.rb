@@ -1,16 +1,13 @@
 # frozen_string_literal: true
 
 module Ui
-  # A quantity, drawn as a run of notches.
+  # A quantity, drawn as a run of notches (not a smooth bar) so "4 of 10"
+  # reads discretely rather than as "some of the way".
   #
   #   render Ui::MeterComponent.new(value: 4, max: 10, tone: :verdant, label: "Might")
   #
-  # Notched rather than solid, because "four of ten" is the sentence being made
-  # and a smooth bar says "some of the way" instead. Notch spacing is derived
-  # from `max`, so nothing has to be told twice.
-  #
-  # The fill is an inline style, so the meter is drawn at its real value in the
-  # first paint rather than filling from zero on arrival.
+  # Fill is an inline style so it paints at its real value immediately,
+  # rather than animating from zero on arrival.
   class MeterComponent < BaseComponent
     TONES = %i[brass verdant arcane ember].freeze
 

@@ -2,12 +2,10 @@
 
 require "application_system_test_case"
 
-# The one page a stranger can read, in a browser with no session at all.
+# The one page a stranger can read with no session at all.
 #
-# The share card is the reason this is a system test rather than another
-# integration one: `og:image` is a promise that a URL returns a picture, and
-# the only way to know it does is to let a real browser fetch it and say how
-# big it came out.
+# System test (not integration) because the og:image share card can only be
+# verified by having a real browser actually fetch it and report its size.
 class PublicProfileSystemTest < ApplicationSystemTestCase
   setup do
     @maker = create_user(username: "bramric", character_name: "Bramric",
@@ -23,13 +21,11 @@ class PublicProfileSystemTest < ApplicationSystemTestCase
 
     screenshot "40-public-profile"
 
-    # The card is no longer drawn on the page, so `og:image` is the only claim
-    # left that a URL returns a picture. Fetch it the way a crawler would.
+    # Fetch og:image the way a crawler would, since the card isn't drawn on the page itself.
     card_url = find("meta[property='og:image']", visible: false)[:content]
     visit card_url
 
-    # `naturalWidth` is zero for an image that has not loaded, so this is both
-    # "it arrived" and "it is the size the tags say it is".
+    # naturalWidth is 0 until loaded, so this confirms both arrival and correct size.
     assert_equal [ ShareCard::WIDTH, ShareCard::HEIGHT ], drawn_size(find("img"))
   end
 
@@ -46,8 +42,7 @@ class PublicProfileSystemTest < ApplicationSystemTestCase
 
   private
 
-  # The card is drawn on the first request for it, so the fetch can outlast the
-  # page load by however long ImageMagick takes.
+  # Card is drawn on first request, so the fetch may take as long as ImageMagick does.
   def drawn_size(image)
     deadline = Time.current + Capybara.default_max_wait_time
     size = [ 0, 0 ]

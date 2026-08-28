@@ -78,22 +78,14 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Only the host this deployment is reached on. Rails installs a default list
-  # in development and test and none here, so without this production answers
-  # to any `Host` and hands whatever it was sent to every absolute URL it
-  # builds: the unfurl tags, the Slack DMs, the OAuth callbacks.
-  #
-  # APP_URL is required in production (config/initializers/01_providers.rb), so
-  # there is always one. Extra names a deployment answers on (an apex
-  # alongside a www, a hostname behind a proxy) go in APP_HOSTS as a
-  # comma-separated list.
+  # Without this, production has no default host allowlist and answers to
+  # any Host header. APP_URL is required in production (see
+  # config/initializers/01_providers.rb); extra hosts go in APP_HOSTS.
   config.hosts = [
     URI.parse(ENV.fetch("APP_URL", "")).host,
     *ENV.fetch("APP_HOSTS", "").split(",").map(&:strip)
   ].compact_blank
 
-  # The health check is dialled by IP, or by a name the container knows itself
-  # by, and either way it is not the host in APP_URL. Refusing it would make a
-  # load balancer conclude the app is down.
+  # Health check is dialled by IP/internal hostname, not APP_URL's host.
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end

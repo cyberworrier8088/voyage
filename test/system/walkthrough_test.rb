@@ -2,10 +2,8 @@
 
 require "application_system_test_case"
 
-# Renders every top-level page in a real browser and saves a screenshot of
-# each. This is the evidence that the app boots and the design system actually
-# paints. A green request-spec proves the ERB parsed, not that anyone can look
-# at it.
+# Renders every top-level page in a real browser and screenshots each one,
+# to catch what a green request-spec can't: that the page actually paints.
 #
 # Screenshots land in tmp/screenshots/.
 class WalkthroughTest < ApplicationSystemTestCase
@@ -36,36 +34,26 @@ class WalkthroughTest < ApplicationSystemTestCase
     sweep_the_hearth
     screenshot "01-home-sparks"
 
-    # The map has no affordance to click; you just keep scrolling and the fire
-    # dissolves into it, so the walkthrough scrolls the way a visitor would.
     scroll_to find("section#marchlands"), align: :top
     assert_selector "section#marchlands article.parchment", text: "Aldren"
     sleep 0.3
     screenshot "01b-home-marchlands"
 
-    # Halfway down: the seam, where the ASCII and the map are both on screen.
     page.scroll_to(0, (page.evaluate_script("window.innerHeight") * 0.82).to_i)
     sleep 0.3
     screenshot "01c-home-seam"
 
     sign_in_as(@maker)
 
-    # Signing in lands on the home page, not on the filing cabinet: coming back
-    # to a game puts you on the map.
+    # Signing in lands on the home page, not the submissions list.
     assert_selector "h1", text: "The Marchlands"
-    # The sidebar links came in with the visitor, and the sign-in notice arrives as a
-    # toast in the corner rather than as a band pushed into the page.
     assert_selector ".menu-bar button[data-panel='settings']"
     assert_selector ".toast", text: "Welcome"
     screenshot "02-overview"
 
-    # Dismissed here rather than after the next step: the notice is a flash, so
-    # it is spent by the first navigation and there would be nothing left to
-    # click on the far side of one.
     find(".toast button[aria-label='Dismiss notification']").click
     assert_no_selector ".toast"
 
-    # And the cabinet is one step from the map, off the sidebar.
     click_through "Projects", to: "Submissions"
     screenshot "02b-submissions"
 
@@ -96,14 +84,12 @@ class WalkthroughTest < ApplicationSystemTestCase
   test "the front gate announces unread patch notes, then keeps quiet" do
     Setting.current.update!(patch_notes: "Round two is open. Bring something finished.")
 
-    # Unread on this browser, so the panel opens itself rather than waiting to
-    # be found behind a glyph.
+    # Unread patch notes open the panel automatically.
     visit root_path
     assert_selector "[role=dialog][aria-label='Patch notes']", text: "Round two is open"
     screenshot "10-home-patch-notes"
 
-    # Shown once counts as read: no panel and no dot on the next page load,
-    # otherwise every navigation would reopen it.
+    # Viewing once marks it read: no panel/dot on the next load.
     visit root_path
     assert_no_selector "[role=dialog]", visible: true
     assert_no_selector "[data-menu-target=dot]", visible: true
@@ -111,8 +97,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     find(".menu-bar button[data-panel='notes']").click
     assert_selector "[role=dialog][aria-label='Patch notes']", text: "Round two is open"
 
-    # Opening another panel has to put the first one away, because they share the
-    # one position under the corner they hang off.
+    # Panels share one slot, so opening another closes this one.
     find(".menu-bar button[data-panel='settings']").click
     assert_no_selector "[role=dialog][aria-label='Patch notes']", visible: true
     assert_selector "[role=dialog][aria-label='Settings']"
@@ -123,9 +108,6 @@ class WalkthroughTest < ApplicationSystemTestCase
     reviewer = create_user(role: :reviewer, name: "Elderbug", email: "elderbug@example.com")
     second = create_user(role: :reviewer, name: "Iselda", email: "iselda@example.com")
 
-    # The example sequence from the brief, built through the real methods: ship,
-    # internal note, rejection, a super admin's correction, reship, two more
-    # comments, approval.
     @project.ship!(actor: @maker)
     @project.comment!(actor: reviewer, internal: true,
                       body: "Commit history looks thin for 11 hours. Asking before I decide.")
@@ -148,25 +130,19 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "12-review-queue"
 
     click_through "Wayward Compass", to: "Wayward Compass"
-    # The whole history, in order, internal notes included: this page is reviewers only.
     assert_text "shipped this"
     assert_text "rejected this"
     assert_text "shipped this again"
-    # The oldest two are behind the fold, and the first internal note is one of
-    # them.
+    # Oldest two events are behind the fold.
     find("summary", text: /show previous/i).click
     assert_text "Commit history looks thin"
-    # The edit that added the demo link is paperwork, so it is behind the tick
-    # rather than in the way of reading the ships.
+    # Non-ship events (e.g. the demo link edit) are hidden until the tick is unchecked.
     assert_no_text "wayward-compass.example.com/play"
     uncheck "Hide non-ship events"
     assert_text "wayward-compass.example.com/play"
     screenshot "13-review-submission"
 
-    # Approving without the internal justification is refused, and refused
-    # with the half-written note still in the box.
-    # The dropdown starts on Comment, so the verdict has to be picked before
-    # there is a decision form on screen at all.
+    # Approving without a justification is refused, keeping the half-written note.
     select "Approval", from: "review_kind"
     fill_in "review_decision[message]", with: "Approved. The incremental redraw is clever work."
     click_on "✔ Approve"
@@ -181,8 +157,6 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_text "approved this"
     screenshot "15-review-approved"
 
-    # And the participant's half of the same trail: their ships, the forwarded
-    # comment and the verdict, with none of the reviewers' workings.
     sign_in_as(@maker)
     visit project_path(@project)
     assert_text "Approved"
@@ -192,50 +166,33 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "16-submission-history"
   end
 
-  # The integration tests already prove the gate holds and the validations bite.
-  # This exists for the two things only a browser can answer: that the
-  # placeholder portraits actually paint, and that a newcomer can get from the
-  # callback to their first submission without ever being told what to do.
   test "walks a newcomer through onboarding" do
     newcomer = create_newcomer(name: nil, email: "newcomer@example.com")
 
     sign_in_as(newcomer)
 
-    # No navigating to it: signing in for the first time lands on the stage.
-    # The nameplate is set in small caps by the stylesheet, so it is matched
-    # case-insensitively rather than against what the CSS made of it.
+    # Nameplate is CSS small-caps, so match case-insensitively.
     assert_selector ".scene__name", text: /Aldren, Lord of the Marchlands/i
-    # One beat at a time. The first line is up and the last one is not, and the
-    # panel with the form in it is not open yet either.
     assert_text "You came. Good"
     assert_no_text "who am I talking to"
     assert_no_selector "img[alt^='Portrait:']"
     screenshot "17-onboarding-scene"
 
-    # And it arrives a letter at a time rather than all at once. Asserted
-    # through the flag the box wears while a line is still coming, not by
-    # racing the animation for a half-written string: the flag is up at some
-    # point and down once the line has landed, and both of those are true
-    # however fast the machine running this is.
+    # Text types out letter by letter; wait on the `data-typing` flag rather than
+    # racing the animation for a half-written string.
     assert_no_selector ".scene[data-typing]"
     assert_selector ".scene__caret", visible: true
 
-    # Both speakers are on the stage as framed busts, his on the left and yours
-    # on the right, and the lit one is whoever is talking.
     assert_selector "img.scene__sprite--npc[src='#{Onboarding.script.character(:aldren).portrait}']"
     assert_selector "img.scene__sprite--you[src='#{Onboarding.script.character(:you).portrait}']"
 
-    # Clicking the box is the control. When he asks a question the scene has
-    # answers for, the answers come up on your side of the room.
     play_the_scene
     assert_selector ".choice", count: 4
     assert_equal "An adventurer. From a long way east of here.", focused_text,
                  "the first answer should already have the keyboard"
     screenshot "17b-onboarding-answers"
 
-    # A roving tabindex: the arrows move within the menu rather than tab
-    # stepping through four separate stops. Sent to whatever has focus, because
-    # that is the element the handler is on.
+    # Roving tabindex menu: arrows move within it instead of tabbing between stops.
     press :arrow_down
     press :arrow_down
     assert_equal "I forge things. Weapons, mostly.", focused_text
@@ -243,8 +200,6 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_equal "A sword-for-hire. The pay sounded good.", focused_text
     press :arrow_down
 
-    # Answering switches the scene to your side and puts the words in your
-    # mouth, and he has something to say back to each one.
     press :enter
     assert_selector ".scene[data-side=you]"
     assert_text "I forge things. Weapons, mostly."
@@ -255,53 +210,36 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_text "A maker."
     assert_selector ".scene[data-side=npc]"
 
-    # And the panel opens with the class that answer implied already filled
-    # in, still a select, still yours to change.
     play_the_scene
     assert_selector "h1", text: "Who am I talking to?"
     assert_equal "Wizard", find("#user_character_class").value
-    # A name and a class, and no face to pick: it is the Slack profile picture
-    # now, fetched by the bot rather than chosen off a grid.
+    # No portrait picker: avatar comes from the Slack profile picture.
     assert_no_selector "img[alt^='Portrait:']"
     screenshot "17d-onboarding-character"
 
-    # The escape hatch, which is the whole reason this step is allowed to exist:
-    # one click fills it in and nothing is lost. Checked with a `with:` regexp
-    # rather than by reading `.value`, because the matcher waits for the roll to
-    # come back and reading the attribute does not.
+    # Checked via `with:` regexp, not `.value`, so this waits for the roll to land.
     click_until("⚄ Surprise me") { has_field?("Name", with: /\S/) }
-    # And coming back to a step you have already answered does not replay four
-    # lines you have read: the panel is open on arrival.
     assert_selector "h1", text: "Who am I talking to?"
     screenshot "18-onboarding-rolled"
 
     fill_in "Name", with: "Bramwyn"
     submit_step "Next: the quest", to: "first_project"
 
-    # Answering switched the scene over: the nameplate wears the name that was
-    # not there a moment ago, and the first beat of this step is your own line
-    # from the last one.
     assert_selector ".scene__name", text: /Bramwyn/i
     assert_selector ".scene[data-side=you]"
 
-    # The last step is the offer, and it walks: the backdrop changes under him
-    # as he moves from the workbench to the hours to what it pays.
+    # Backdrop changes as the scene moves rooms during the offer.
     backdrop = find(".scene__bg")[:src]
     play_the_scene
-    # The last thing he says before the panel: one question, and the rest of
-    # the brief already read and gone.
     assert_text "Will you take it?"
     assert_no_text "prizes found nowhere else in these lands"
     assert_not_equal backdrop, find(".scene__bg")[:src],
                      "the scene should have moved rooms by the end of the brief"
     assert_selector "h1", text: "Your first quest"
-    # Nothing is built on onboarding: the offer is the whole of this step.
     assert_no_selector "input[type=file]"
     assert_no_field "Title"
     screenshot "20-onboarding-quest"
 
-    # The other answer, and the reason it exists: it is answered rather than
-    # pushed past, and the offer survives it.
     click_until("I'm not sure I can build anything") { has_no_button?("I'll take it", wait: 3) }
     play_to_text "none of them think yours is stupid"
     play_the_scene
@@ -317,20 +255,14 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_selector "h1", text: "The quest is yours"
     screenshot "20c-onboarding-taken"
 
-    # Onboarding now hands straight to the form, and the map is what the first
-    # project pays for.
     click_through "Let's go", to: "Your first project"
     assert newcomer.reload.onboarded?, "the closing click should finish onboarding"
 
-    # And the rest of the app opens up, which it did not a moment ago.
     visit projects_path
     assert_selector "h1", text: "Submissions"
     screenshot "21-onboarding-done"
   end
 
-  # Where the notice lives is the submissions list and the front gate. Sign-in
-  # lands on the home page now, which does not carry it, so this walks to it
-  # rather than asserting on arrival, which is what it used to be able to do.
   test "shows the locked state to participants" do
     Setting.lock!("The gates are locked until the next round.")
 
@@ -343,13 +275,8 @@ class WalkthroughTest < ApplicationSystemTestCase
 
   private
 
-  # Follows a link and waits for the page it leads to.
-  #
-  # Headless Firefox drops the occasional click on a Turbo-driven link: the
-  # element takes focus, the visit never starts, and the test sits on the page
-  # it was already on. Capybara's waiting cannot rescue that, because there is
-  # no request in flight to wait for. So click, check, and click once more
-  # before believing the page is genuinely wrong.
+  # Retries the click: headless Firefox occasionally drops a click on a
+  # Turbo-driven link with no request in flight for Capybara to wait on.
   def click_through(label, to:, tries: 3, wait: 3)
     tries.times do
       click_on label, match: :first
@@ -359,10 +286,8 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_selector "h1", text: to
   end
 
-  # The same guard again, for onboarding, where the landmark has to be the URL.
-  # A step opens on a line you have already read and its heading is inside a
-  # panel that will not open until Aldren has finished talking, so there is no
-  # text on the far side of the click worth waiting for.
+  # Same retry, but waits on the URL: the next step's heading is behind a
+  # panel that won't open until the dialogue finishes.
   def submit_step(label, to:, tries: 3)
     tries.times do
       click_on label, match: :first
@@ -374,16 +299,9 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_current_path onboarding_path(step: to)
   end
 
-  # Clicks the text box until the scene has said everything it has to say and
-  # the panel opens. Clicks the lines rather than the box itself: the sprite
-  # stands in front of the box's left end, and the padding that keeps the words
-  # clear of him keeps this click clear of him too.
-  #
-  # Bounded, so a scene that never opens fails as a scene rather than as a
-  # timeout at the next `fill_in`. Two clicks a line rather than one, because
-  # the lines type themselves out and the first click on a line that is still
-  # arriving lands it rather than skipping it, so the ceiling is twice the
-  # longest scene plus room to spare.
+  # Clicks the dialogue lines (not the box, which the sprite overlaps) until
+  # the panel opens. Bounded so a scene that never opens fails clearly instead
+  # of timing out at the next `fill_in`.
   def play_the_scene(limit: 24)
     play_until(limit: limit) do
       has_selector?("[data-scene-target=modal], [data-scene-target=choices]", wait: 0.4)
@@ -392,9 +310,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_selector "[data-scene-target=modal], [data-scene-target=choices]"
   end
 
-  # The same, stopping at a line rather than at the panel. A scene only ever
-  # shows one line at a time, so a beat in the middle of one has to be caught
-  # on its way past.
+  # Same as play_the_scene but stops at a specific line instead of the panel.
   def play_to_text(text, limit: 24)
     play_until(limit: limit) { has_text?(text, wait: 0.4) }
 
@@ -409,16 +325,12 @@ class WalkthroughTest < ApplicationSystemTestCase
     end
   end
 
-  # Sent at whatever has focus rather than at an element, because the answer
-  # menu moves focus as you arrow through it and the handler is on the option
-  # that has it.
   def press(*keys) = page.driver.browser.action.send_keys(*keys).perform
 
   def focused_text = page.evaluate_script("document.activeElement.textContent").to_s.strip
 
-  # The same guard for a click that leaves the heading alone. Rolling a step
-  # puts you back on the step you were already on, so there is no new page to
-  # wait for and the block says what to wait for instead.
+  # Same retry as click_through, but for a click that doesn't change the page
+  # (e.g. rolling a name) — the block says what to wait for instead.
   def click_until(label, tries: 3)
     tries.times do
       click_on label, match: :first
@@ -428,30 +340,20 @@ class WalkthroughTest < ApplicationSystemTestCase
     flunk "#{label.inspect} never took effect"
   end
 
-  # Drags the pointer across the bottom of the hearth, where the fire actually
-  # is, then clicks up in the empty sky, which the controller answers with a
-  # burst of its own.
-  #
-  # Nothing here is asserted. Sparks only exist as characters in a <pre> that
-  # the animation frame loop writes, and requestAnimationFrame is not reliably
-  # scheduled in headless Firefox. It stalls for stretches of a second at a
-  # time, with or without any interaction. A test that waits for a rendered
-  # spark passes or fails on that stall, so this exists to put the interaction
-  # in the screenshot rather than to make a claim the environment cannot keep.
+  # Drags the pointer across the hearth then clicks the empty sky to trigger
+  # sparks. Nothing is asserted: requestAnimationFrame stalls unreliably in
+  # headless Firefox, so a spark assertion would flake on the stall rather
+  # than the feature — this just puts the interaction in the screenshot.
   def sweep_the_hearth
     hearth = find("section.hearth")
     height = hearth.native.size.height
-    # Selenium's move_to offsets are measured from the element's centre, so
-    # this lands the pointer down in the fire rather than up in the wordmark.
+    # Selenium's move_to offsets are measured from the element's centre.
     action = page.driver.browser.action.move_to(hearth.native, 0, (height * 0.3).to_i)
 
     8.times { |i| action = action.move_by(60, i.even? ? -14 : 14) }
     action.perform
     sleep 0.4
 
-    # A click is answered wherever it lands except on the wordmark and the
-    # controls, which the controller keeps quiet, so this aims at the empty sky
-    # off to one side of the panel rather than at the h1.
     page.driver.browser.action
         .move_to(hearth.native, (hearth.native.size.width * 0.38).to_i, -(height * 0.3).to_i)
         .click

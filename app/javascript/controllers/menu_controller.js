@@ -1,20 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 import { SETTINGS, chosen, choose, read, write } from "settings"
 
-// Every panel the app opens over a page: the three glyph buttons in the top-right
-// corner, and the account pill in the bottom-right one.
-//
-// One controller for all of them rather than one per button, because they are
-// mutually exclusive: opening the notices has to close the settings, and the
-// account has to close both. That is only cheap if a single object knows about
-// every one of them, which is also why they are all rendered by
-// Ui::SidebarComponent despite standing in different corners. Two components would
-// be two controllers that cannot see each other.
+// Controls the top-right glyph buttons and the account pill's panels. One
+// controller for all of them since they're mutually exclusive — opening one
+// must close the others, which requires a single object tracking all of them.
 export default class extends Controller {
   static targets = ["panel", "button", "dot", "switch"]
   static values = {
-    // When the notes were last published. Compared against what this browser
-    // has already seen to decide whether the bell wears a dot.
+    // When the notes were last published; compared to what this browser has
+    // seen (SEEN_KEY) to decide whether the bell shows a dot.
     notesStamp: String
   }
 
@@ -74,9 +68,8 @@ export default class extends Controller {
 
   // --- The notice dot ----------------------------------------------------
 
-  // Notes this browser has not opened yet. The stamp moves only when an admin
-  // changes the text, so this is "there is something new", not "you have been
-  // here before".
+  // True when the notes stamp has moved since this browser last saw it
+  // (stamp only changes when an admin edits the notes).
   get notesUnread() {
     return !!this.notesStampValue && read(this.constructor.SEEN_KEY) !== this.notesStampValue
   }
@@ -86,20 +79,13 @@ export default class extends Controller {
     this.dotTarget.hidden = !this.notesUnread
   }
 
-  // A dot on a button is easy to miss, and notes nobody reads are notes
-  // nobody wrote. So the first page load after they are published opens the
-  // panel itself, which is also why it is a small panel under the button rather
-  // than a modal: it says its piece without blocking the page.
-  //
-  // Marked seen on onboarding, not on the way out. Every Turbo navigation
-  // reconnects this controller, so notes still unread after being shown would
-  // reopen the panel on every page the visitor touched.
+  // Auto-opens the panel on the first page load after notes publish. Marks
+  // seen before opening (not after): every Turbo nav reconnects this
+  // controller, so if storage can't persist the seen stamp, this avoids
+  // reopening the panel on every page — the dot alone carries the news then.
   announceNotes() {
     if (!this.notesUnread) return
 
-    // Mark first, open second: a browser that cannot keep the seen stamp
-    // (storage switched off) would otherwise reopen the panel on every
-    // single page load. There, the dot alone carries the news.
     this.markNotesSeen()
     if (this.notesUnread) return
 
@@ -113,9 +99,8 @@ export default class extends Controller {
 
   // --- Settings ----------------------------------------------------------
 
-  // This panel owns the checkboxes and nothing else. Flipping one writes the
-  // choice and shouts once; the controller that owns the flourish is the one
-  // listening, so nothing here has to know that a hearth or a curtain exists.
+  // Only writes the choice via `choose`; listening controllers (hearth,
+  // curtain, etc.) react on their own — this doesn't know they exist.
   toggleSetting(event) {
     const key = SETTINGS[event.params.setting]
     if (!key) return
@@ -123,9 +108,8 @@ export default class extends Controller {
     choose(key, event.currentTarget.checked)
   }
 
-  // What is stored, not what will happen: a box that unticks itself because the
-  // machine asked for reduced motion is a box lying about what it will do when
-  // that setting changes back. The note under the three says so in words.
+  // Reflects the stored setting, not the effective behavior — a box that
+  // unticks itself for `prefers-reduced-motion` would lie once that changes.
   syncSwitches() {
     this.switchTargets.forEach((box) => {
       const key = SETTINGS[box.dataset.menuSettingParam]

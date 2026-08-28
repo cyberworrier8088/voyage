@@ -1,14 +1,11 @@
 <% content_for :title, "Overview" %>
 
-<%# A reviewer is here for the way into the queue and nothing else, so the line
-    under the title should not promise them the programme's figures. %>
+<%# Reviewers only see the queue link, not the programme's figures. %>
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Admin", title: "Overview",
       description: admin? ? "Everyone signed up, and everything they have shipped." :
                             "The way into the review queue.") %>
 
-<%# The way into every other staff page. The sidebar is the same everywhere, so
-    this grid is the navigation for this half of the app. %>
 <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
   <% admin_links.each do |link| %>
     <%= link_to link[:href], class: "card lift block px-5 py-4" do %>
@@ -20,10 +17,8 @@
 </div>
 
 <% if admin? %>
-<%# One strip rather than four stat cards: the queue's counts are drawn as
-    cards, and two rows of the same card a click apart read as the same
-    numbers. These are the programme's totals and never change with a
-    verdict. %>
+<%# One strip, not stat cards, to avoid looking like the queue's stat cards
+    (these are programme-wide totals, unaffected by any single verdict). %>
 <%= render Ui::PanelComponent.new(title: "The programme so far", class: "mb-6") do %>
   <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
     <% [ [ "Users", @user_count, "#{@admin_count} #{'admin'.pluralize(@admin_count)}" ],

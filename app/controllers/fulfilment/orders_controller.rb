@@ -1,14 +1,8 @@
 # frozen_string_literal: true
 
 module Fulfilment
-  # The fulfilment dashboard: the whole order book, and one page per order
-  # carrying everything the person at the post desk needs (the buyer, their
-  # address and phone, the options as chosen, and where to buy the item in
-  # that region).
-  #
-  # Not under Admin::BaseController on purpose: the fulfiller role can open
-  # this and nothing else on the staff side. Admins can open it too, the same
-  # way they can review.
+  # Not under Admin::BaseController: the fulfiller role can open this and
+  # nothing else on the staff side (admins can too).
   class OrdersController < ApplicationController
     before_action :require_fulfiller!
     before_action :set_order, except: :index
@@ -20,8 +14,8 @@ module Fulfilment
       orders = orders.where(user_id: params[:user_id]) if params[:user_id].present?
 
       if params[:q].present?
-        # Item name off the order's own snapshot, not the catalogue, so a
-        # search still finds an order after the item was renamed.
+        # Matches item_name off the order's own snapshot, not the catalogue,
+        # so search still finds the order after the item is renamed.
         orders = orders.references(:user).where(
           "shop_orders.item_name ILIKE :t OR users.email ILIKE :t OR users.name ILIKE :t OR " \
           "users.username ILIKE :t OR users.character_name ILIKE :t OR users.slack_id ILIKE :t",
@@ -35,13 +29,11 @@ module Fulfilment
     end
 
     def show
-      # The sources for the region the order was placed in: the vendor links
-      # the price came from, which is where this order gets bought.
       @sources = @order.shop_item.shop_item_sources.select { |s| s.region == @order.region }
       @region_row = @order.shop_item.region_row(@order.region)
     end
 
-    # The internal note. The buyer never sees this one.
+    # admin_note is internal; the buyer never sees it.
     def update
       if @order.update(params.expect(shop_order: [ :admin_note ]))
         redirect_to fulfilment_order_path(@order), notice: "Note saved."
@@ -75,8 +67,7 @@ module Fulfilment
 
     private
 
-    # 404 rather than a redirect, for the same reason as `require_admin!`:
-    # a page you cannot open is a page that is not there.
+    # 404, not a redirect: a page you can't open is a page that isn't there.
     def require_fulfiller!
       return if current_user&.can_fulfil?
 

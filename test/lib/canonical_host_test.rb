@@ -2,10 +2,7 @@
 
 require "test_helper"
 
-# The middleware that stops sign-in dying as `csrf_detected`. See
-# lib/canonical_host.rb for the failure; this pins the behaviour that prevents
-# it, because the symptom is three layers away from the cause and nobody will
-# connect the two a second time.
+# Middleware that prevents sign-in from dying as `csrf_detected` — see lib/canonical_host.rb.
 class CanonicalHostTest < ActiveSupport::TestCase
   APP = ->(_env) { [ 200, { "content-type" => "text/plain" }, [ "ok" ] ] }
   CANONICAL = "http://localhost:3000"
@@ -23,8 +20,6 @@ class CanonicalHostTest < ActiveSupport::TestCase
     assert_equal 200, status
   end
 
-  # Same host, wrong port is the other half of the same mistake, and it has the
-  # same consequence: a cookie jar the provider will not return to.
   test "the port is part of the origin" do
     status, headers, = get("http://localhost:4000/")
 
@@ -32,9 +27,9 @@ class CanonicalHostTest < ActiveSupport::TestCase
     assert_equal "http://localhost:3000/", headers["location"]
   end
 
-  # Redirecting a POST across a cookie-jar boundary cannot work (the session
-  # and its CSRF token are on the other side) so it is not attempted. Once
-  # GETs are canonical there is no page on the wrong origin to post from.
+  # A redirected POST would lose its session/CSRF token across the cookie-jar
+  # boundary, so it's passed through instead — GET canonicalization means
+  # there's no page on the wrong origin to post from anyway.
   test "unsafe methods are passed through rather than redirected" do
     status, = call(Rack::MockRequest.env_for("http://127.0.0.1:3000/auth/hack_club", method: "POST"))
 

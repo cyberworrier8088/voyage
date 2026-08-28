@@ -1,9 +1,4 @@
-<%#
-  The bar over a markdown box. Every button writes markdown into the field
-  rather than styling anything, so what you see in the box is what gets posted.
-  `type: "button"` on all of them: they are inside a form, and a button with no
-  type submits it.
-%>
+<%# `type: "button"` required on all: inside a form, an untyped button submits it. %>
 <div class="markdown-bar" role="group" aria-label="Markdown">
   <% [
        { label: "B", title: "Bold", action: "inline", params: { prefix: "**" },

@@ -1,13 +1,10 @@
 # frozen_string_literal: true
 
-# Scripts, read from files rather than written in Ruby. A scenario is one YAML
-# file under `config/scenes`, so rewriting a conversation is editing a file
-# rather than touching a view.
+# Scripted conversations loaded from YAML files under config/scenes (one
+# file per scenario). Consumed by Ui::SceneComponent#play.
 #
 #   script = Dialogue.scenario("onboarding")
 #   script.scene("character").lines      # => [Dialogue::Line, ...]
-#
-# `Ui::SceneComponent#play` is the other end of it.
 module Dialogue
   Error = Class.new(StandardError)
   # Raised loudly rather than rendered as a blank line.
@@ -38,9 +35,8 @@ module Dialogue
 
   private_class_method :cache, :load_scenario
 
-  # `{{ name }}`, filled in from the caller's bindings. The template is source
-  # in the repository and is rendered as written; what is poured into it is
-  # not, so every binding is escaped unless already marked safe.
+  # Fills `{{ name }}` placeholders. Template is trusted repo source;
+  # bindings are not, so each one is HTML-escaped unless already safe.
   def self.render(template, bindings)
     template.to_s.gsub(/\{\{\s*(\w+)\s*\}\}/) do
       key = Regexp.last_match(1).to_sym

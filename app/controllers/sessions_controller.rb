@@ -4,23 +4,16 @@ class SessionsController < ApplicationController
   skip_before_action :require_authentication!, only: %i[passthru create failure]
   skip_before_action :verify_authenticity_token, only: %i[create failure]
 
-  # The callback is the one action here that writes: it finds or creates the
-  # account behind whatever the provider just said. Generous, because a shared
-  # network (a club, a school, a hackathon venue) is one IP with a room full
-  # of people behind it, and 60 a minute is more sign-ins than a room does.
-  # A page with words on it rather than a bare 429: whoever is reading this is a
-  # person who was trying to get in.
+  # Generous limit: a shared network (club, school, hackathon venue) is one
+  # IP with a room full of people behind it.
   throttle to: 60, within: 1.minute, only: %i[create],
            with: -> { redirect_to root_path, alert: "Too many sign-in attempts. Try again in a minute." }
 
-  # Signing out has to work from inside the onboarding flow. Someone who does
-  # not want to build a character right now needs a way out that is not
-  # clearing their cookies.
+  # Sign-out must work from inside the onboarding flow too.
   def onboarding_exempt? = true
 
-  # OmniAuth's request-phase middleware intercepts POST /auth/:provider before
-  # routing gets here. If we are executing, the middleware did not run, which
-  # in practice means the provider is not configured.
+  # Reachable only when OmniAuth's request-phase middleware didn't intercept
+  # POST /auth/:provider first — in practice, provider not configured.
   def passthru
     redirect_to root_path, alert: "#{params[:provider].to_s.titleize} sign-in is not configured on this server."
   end
@@ -29,10 +22,7 @@ class SessionsController < ApplicationController
     auth = request.env["omniauth.auth"]
     return failure if auth.blank?
 
-    # Read before `sign_in`, never after: signing in calls `reset_session`,
-    # which takes both of these down with it. Onboarding is the conversation
-    # somebody had with Aldren before they had an account; it is carried across
-    # the handshake by hand and written onto the account that comes back.
+    # Must read before sign_in: it calls reset_session, wiping both of these.
     destination = session[:return_to]
     applicant = session[Onboarding::Applicant::KEY]
     user = User.from_omniauth(auth)
@@ -52,10 +42,8 @@ class SessionsController < ApplicationController
     redirect_to root_path, notice: "Signed out."
   end
 
-  # Read off `request.env` and not `params`: OmniAuth only fills the query
-  # string when the failure travels through `OmniAuth::FailureEndpoint`, and
-  # `on_failure` in the initializer calls this action directly. The env keys
-  # are set either way.
+  # Reads request.env, not params: `on_failure` in the initializer calls
+  # this action directly, bypassing OmniAuth::FailureEndpoint's query string.
   def failure
     reason = request.env["omniauth.error.type"].presence || params[:message]
     strategy = request.env["omniauth.error.strategy"]&.name || params[:strategy]
@@ -64,11 +52,9 @@ class SessionsController < ApplicationController
     redirect_to root_path, alert: FAILURE_MESSAGES.fetch(reason.to_s, FAILURE_MESSAGES.default)
   end
 
-  # Fixed copy, chosen by OmniAuth's own error key. The provider's error text is
-  # attacker-influenced and never rendered; the key is from a closed vocabulary.
-  #
-  # `csrf_detected` earns the longest one: the usual cause is not an attack but
-  # a session cookie minted on a different origin. See lib/canonical_host.rb.
+  # Fixed copy keyed on OmniAuth's error type; the provider's raw error text
+  # is attacker-influenced and never rendered. `csrf_detected` is usually a
+  # session cookie minted on a different origin — see lib/canonical_host.rb.
   FAILURE_MESSAGES = Hash.new("Sign-in failed. Please try again.").merge(
     "access_denied" => "Sign-in was cancelled. Nothing was shared with us.",
     "csrf_detected" => "Your sign-in could not be matched to this browser session. " \
@@ -82,8 +68,7 @@ class SessionsController < ApplicationController
 
   private
 
-  # Only the fallback: a visitor bounced off a deep link still goes where they
-  # were headed, because `create` reads `session[:return_to]` first.
+  # Fallback only — create reads session[:return_to] first.
   def after_sign_in_path(user)
     user.onboarded? ? overview_path : onboarding_path(user.onboarding_step)
   end

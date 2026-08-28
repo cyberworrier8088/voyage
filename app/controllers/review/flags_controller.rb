@@ -2,10 +2,8 @@
 
 module Review
   # Escalating a submission to an admin, and an admin sending it back down.
-  #
-  # Not a decision: the status does not move and the participant is told
-  # nothing. What changes is the queue it sits in, since flagged submissions
-  # leave the standard one for the admins' list, and who is allowed to finish it.
+  # Not a decision: status doesn't move, participant sees nothing. Only the
+  # queue changes — flagged submissions move to the admins' list.
   class FlagsController < BaseController
     before_action :set_project
     before_action :require_admin!, only: :destroy
@@ -19,9 +17,8 @@ module Review
       end
     end
 
-    # Only an admin can undo one, for the same reason only an admin can decide
-    # a flagged submission: otherwise the reviewer who was overruled can put it
-    # straight back.
+    # Admin-only, same reason as deciding a flagged submission: otherwise the
+    # overruled reviewer could put it right back.
     def destroy
       @project.unflag!(actor: current_user, body: body)
       redirect_to review_project_path(@project), notice: "Back in the standard queue."

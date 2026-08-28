@@ -1,22 +1,13 @@
 # frozen_string_literal: true
 
-# The tasks on the board, what each pays, and how far along somebody is.
-#
-# Everything here counts *acts*, never durations: paying for time would put
-# tracked seconds back in the middle of the progression layer.
-#
-# A quest is either public or internal. A public one is drawn on the board and
-# pays what its `coins` says. An internal one is a checkpoint for the people
-# running the round: it is never drawn, never pays, and exists so the Airtable
-# export can say when somebody reached it.
+# Tasks on the quest board: what each pays and how progress toward it is
+# tracked. Counts *acts*, never durations. A quest is public (drawn on the
+# board, pays `coins`) or internal (a checkpoint for the Airtable export,
+# never drawn, never pays).
 module Quests
-  # `done` takes a user and returns how many they have. `at` takes a user and
-  # returns when they finished, or nil. `route` is a route helper name, for the
-  # few cards that link somewhere rather than only describing something. `airtable_field` is the
-  # column this quest writes in the export, and only the quests worth reporting
-  # as checkpoints have one: a repeat of something already reported, like
-  # shipping a third project when the first is already a column, is not a
-  # checkpoint anybody reads.
+  # `done`/`at` take a user and return count/completion-date. `route` is a
+  # route helper name for the few cards that link somewhere. `airtable_field`
+  # is the export column — only set for checkpoints worth reporting.
   Task = Data.define(:key, :name, :line, :glyph, :coins, :target, :done, :at,
                      :route, :internal, :airtable_field) do
     def initialize(route: nil, internal: false, airtable_field: nil, at: nil, **) = super
@@ -28,9 +19,8 @@ module Quests
     def synced? = airtable_field.present?
   end
 
-  # The created_at of the entry that finished the job, so a quest wanting more
-  # than one reports the one that finished it rather than the one that started
-  # it.
+  # created_at of the Nth-matching entry, so a quest needing several reports
+  # the one that finished it, not the one that started it.
   def self.nth_entry_at(kind, target)
     lambda do |user|
       LedgerEntry.where(user: user, kind: kind).order(:created_at, :id)
@@ -38,7 +28,6 @@ module Quests
     end
   end
 
-  # Same shape for the quests counting records rather than ledger entries.
   def self.nth_project_at(target)
     ->(user) { user.projects.order(:created_at, :id).offset(target - 1).limit(1).pick(:created_at) }
   end
@@ -82,7 +71,7 @@ module Quests
     )
   ].freeze
 
-  # Off the rotation: it happens once, so it is pinned rather than waited for.
+  # Pinned rather than rotated in — happens once.
   FIRST_PROJECT = Task.new(
     key: "first_project", name: "Make your first project",
     line: "Start it with a name and a sentence. Everything else can come later.",
@@ -92,8 +81,7 @@ module Quests
     at: nth_project_at(1), route: :new_project_path
   )
 
-  # The other one-off. Finishing the walkthrough is what finishes onboarding,
-  # so this quest and that entry are the same act.
+  # Finishing the walkthrough is what finishes onboarding — same act.
   COMPLETE_TUTORIAL = Task.new(
     key: "complete_tutorial", name: "Complete the tutorial",
     line: "Let Aldren walk you round the app. It takes a minute, and it pays.",
@@ -103,10 +91,9 @@ module Quests
     at: nth_entry_at(:onboarding_completed, 1)
   )
 
-  # Checkpoints, not quests anybody is shown. Kept out of CATALOGUE because
-  # `rotation` divides by its length: mixing these in would reshuffle every
-  # existing board. `coins: 0` because an internal quest pays nothing; where one
-  # of these has a number next to it, the number was paid by the act itself.
+  # Kept out of CATALOGUE — `rotation` divides by its length, so mixing these
+  # in would reshuffle every existing board. `coins: 0`: internal quests never
+  # pay; the act itself does, if anything.
   INTERNAL = [
     Task.new(
       key: "first_approval", name: "First approval",
@@ -127,15 +114,12 @@ module Quests
 
   CADENCE_DAYS = 7
 
-  # Deterministic from the date and the account, not random and not stored: two
-  # renders in the same week give the same tasks, so the board does not
-  # reshuffle under somebody halfway through one.
+  # Deterministic from date+user, not random or stored, so the board doesn't
+  # reshuffle mid-week for the same person.
   def self.board(user, on: nil)
     on ||= user.today
     tasks = rotation(user, on)
-    # Pinned in front of the rotation, and held there through the walkthrough:
-    # a quest that vanished the instant it was finished is one nobody ever saw
-    # themselves finish.
+    # Held pinned through the walkthrough so it doesn't vanish the instant it's finished.
     tasks = [ COMPLETE_TUTORIAL, *tasks ] if pin_tutorial?(user)
     tasks = [ FIRST_PROJECT, *tasks ] if pin_first_project?(user)
     tasks = tasks.first(ON_THE_BOARD)
@@ -145,26 +129,23 @@ module Quests
 
   def self.find(key) = BY_KEY[key.to_s]
 
-  # Every quest the export has a column for, internal and public alike, in a
-  # stable order so the Airtable schema does not churn.
+  # Sorted for a stable Airtable schema (no column-order churn).
   def self.synced = BY_KEY.values.select(&:synced?).sort_by(&:airtable_field)
 
-  # Nil until it is finished, so a half-done quest writes an empty cell rather
-  # than a date that means nothing.
+  # Nil until finished — an empty cell, not a meaningless date.
   def self.completed_at(user, task) = task.at&.call(user)
 
   def self.pin_first_project?(user) = user.projects.none? || user.tour_seen_at.nil?
   private_class_method :pin_first_project?
 
-  # Plus the rest of the day it was finished on: the walk marks itself seen
-  # without reloading the page.
+  # Includes the rest of the day it finished, since the walk marks itself
+  # seen without a page reload.
   def self.pin_tutorial?(user)
     user.tour_seen_at.nil? || user.tour_seen_at.to_date == user.today
   end
   private_class_method :pin_tutorial?
 
-  # Also what the celebration keys itself on, so finishing a task plays once in
-  # the week rather than on every page load after it.
+  # Also what the celebration animation keys on, so it plays once per week.
   def self.period(on) = on.to_date.to_time.to_i / (CADENCE_DAYS * 86_400)
 
   def self.rotation(user, on)
@@ -173,8 +154,7 @@ module Quests
   end
   private_class_method :rotation
 
-  # Reads the ledger once at construction, so drawing a card's bar, count and
-  # state does not ask three times.
+  # Reads the ledger once at construction, not once per rendered field.
   class Standing
     attr_reader :task, :done
 

@@ -1,12 +1,9 @@
 # frozen_string_literal: true
 
-# One shape of attachment check for the three models that carry uploads
-# (devlog media, project screenshot, shop item image): the blob's type must be
-# on the list and its size under the cap, judged at the model layer so a direct
-# write is checked too, not just the form's `accept` attribute.
-#
-# The sentences are passed in rather than built, because they are what the
-# participant reads and the three attachments do not accept the same things.
+# Shared type/size validation for the three upload-carrying models (devlog
+# media, project screenshot, shop item image). Enforced at the model layer,
+# not just the form's `accept` attribute, so a direct write is checked too.
+# Messages are passed in since each attachment accepts different types.
 module AttachedMedia
   extend ActiveSupport::Concern
 

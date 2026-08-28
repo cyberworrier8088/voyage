@@ -1,29 +1,14 @@
 <%# locals: (item:, region:, coins_held:) %>
-<%# One tile on the book's page: small on purpose, everything else a click
-    away on the item's own page of the book.
-    An item that does not ship to this region never gets here: ShopController
-    leaves it out of `@items` so the category closes up around it rather than
-    holding a gap open. Unavailable and hidden statuses are different: they
-    stay up, marked. %>
+<%# Items unavailable in this region are excluded upstream by ShopController,
+    not filtered here. Unavailable/hidden statuses still render, just marked. %>
 <% row = item.region_row(region) %>
 <% coins = item.price_in(region) %>
-<%# Whether the shopper standing here could actually buy it. The balance is
-    handed in from the controller: `spendable_coins` is a SUM query, and a
-    grid of cards each running it would be a query per tile. The card only
-    fades -- it stays a link, because the page behind it says what it costs
-    and what is missing. A gemmed card never fades: greying the foil would
-    undo the one thing the holograph is there to say. %>
+<%# coins_held is passed in rather than queried per-card to avoid N+1 SUM queries.
+    Card stays a clickable link even when unaffordable; only gemmed cards never fade. %>
 <% dear = !item.gemmed? && coins > coins_held %>
-<%# A gemmed card is drawn holographic, which is the category saying "this one is
-    not bought with hours alone" before anybody clicks it. The controller only
-    tells the CSS where the pointer is; with motion switched off the foil stays
-    and stops following. %>
-<%# `_top` because the card is inside <turbo-frame id="shop_book">, which the
-    region switcher swaps, and the item's page is a whole page rather than a
-    frame. Without it Turbo scopes the click to the book, finds no matching
-    frame in the response and writes "Content missing" where the item should
-    be. `_top` is also what the curtain reads as a real navigation, so the wipe
-    still plays on the way there. %>
+<%# `_top`: the card sits in <turbo-frame id="shop_book">, but the item page is a
+    full page, not a frame — without _top Turbo would scope the click to the frame
+    and render "Content missing". Also needed for the curtain wipe to trigger. %>
 <%= link_to shop_item_path(item, region: region),
       class: class_names("shop-card block",
                          "shop-card--featured" => item.featured?,
@@ -34,18 +19,13 @@
                          action: "pointermove->holo#move pointerleave->holo#rest " \
                                  "blur->holo#rest" } : {}) do %>
   <div class="shop-card__art">
-    <%# The foil, over the art and not over the name and the price: colour-dodge
-        on top of small text is a card nobody can read. %>
+    <%# Foil is scoped to the art, not the name/price: color-dodge over small text is unreadable. %>
     <% if item.gemmed? %>
       <span class="shop-card__galaxy" aria-hidden="true"></span>
       <span class="shop-card__sheen" aria-hidden="true"></span>
     <% end %>
-    <%# Decorative: the name is the next line, so a screen reader that read
-        the picture too would say it twice. %>
     <%= image_tag item.picture, alt: "", loading: "lazy", class: "h-20 w-full object-cover" %>
-    <%# One flag, and a sale or a warning outranks a pick: both of those change
-        what happens at the till and being featured does not. A featured item
-        that loses the slot still reads as one -- the card keeps its border. %>
+    <%# At most one flag: sale/status/stock outrank "featured" since they affect checkout. %>
     <% if item.active_sale %>
       <span class="shop-card__flag">Sale</span>
     <% elsif !item.active? %>
@@ -53,8 +33,6 @@
     <% elsif !item.unlimited_stock? && item.stock < 1 %>
       <span class="shop-card__flag shop-card__flag--dim">Sold out</span>
     <% elsif !item.unlimited_stock? && item.stock <= 3 %>
-      <%# Scarcity outranks a pick for the same reason a sale does: it changes
-          what happens at the till, and being featured does not. %>
       <span class="shop-card__flag shop-card__flag--few">Only <%= item.stock %> left</span>
     <% elsif item.featured? %>
       <span class="shop-card__flag shop-card__flag--pick">Featured</span>
@@ -64,9 +42,6 @@
     <p class="shop-card__name truncate text-sm text-parchment-100"><%= item.name %></p>
     <p class="text-sm text-brass-400">
       <%= pluralize(coins, "coin") %>
-      <%# Never instead of the coins: a gemmed item is charged both. No flag
-          for it up on the art, because the price is where a shopper looks for
-          what a thing costs and a corner badge would be saying it twice. %>
       <% if item.gemmed? %>
         <span class="shop-gem-price">+ <%= pluralize(item.gem_cost, "gem") %></span>
       <% end %>

@@ -2,13 +2,9 @@
 
 # A short note about work in progress, attached to a submission.
 #
-# The one place tracked time touches standing, and it touches it as a *gate*
-# and never as a rate: hours decide when the next slot opens, never what the
-# slot is worth. Ten hours and seven hours pay the same.
-#
-# Optional throughout. Nothing about a submission's own review depends on
-# whether anybody wrote one, and a submission with no devlogs at all is
-# approved and paid exactly as it would have been.
+# Tracked hours gate when the next devlog opens; they don't affect payout
+# amount. Devlogs are entirely optional — a submission with none is reviewed
+# and paid the same as one with several.
 class Devlog < ApplicationRecord
   include Hours
   include AttachedMedia
@@ -19,25 +15,18 @@ class Devlog < ApplicationRecord
 
   BODY_MAX = 2_000
   BODY_MIN = 40
-  # A reviewer's note is a sentence or two, and the participant reads it inside
-  # a row on their own timeline. The form caps it too, but the form is not the
-  # thing that has to hold.
   NOTE_MAX = 500
 
-  # One image or one video, and the ceiling is generous because the thing worth
-  # showing is often a screen recording. Anything a browser will not play back
-  # on its own is refused on upload rather than stored and then discovered to
-  # be unwatchable by the reviewer who opens it.
+  # Upload type is validated here, not just client-side, so an unplayable
+  # file isn't discovered only when a reviewer opens it.
   MEDIA_TYPES = %w[
     image/png image/jpeg image/gif image/webp image/avif
     video/mp4 video/webm video/quicktime
   ].freeze
   MEDIA_MAX_BYTES = 50.megabytes
 
-  # The second gate, and the one that is about the submission rather than the
-  # writer: three hours of tracked work on it before there is anything worth
-  # writing up. A constant and not a setting, because it is the floor of what
-  # "started" means rather than a dial anybody tunes per round.
+  # Minimum tracked time on the submission before its first devlog is
+  # allowed. A constant, not a per-round setting.
   PROJECT_MINIMUM_SECONDS = 3.hours.to_i
 
   # `approved` is the only state that pays.
@@ -63,17 +52,13 @@ class Devlog < ApplicationRecord
 
   before_validation :inherit_user, on: :create
   before_validation :stamp_seconds, on: :create
-  # Written when it is posted rather than when it is judged, so the history on
-  # the submission's own page says a devlog went in even while it is waiting.
+  # Recorded on post, not on review, so the timeline shows a pending devlog.
   after_create :record_event
 
   # --- The rate limit ------------------------------------------------------
 
-  # Read from the cache the refresher fills, never from the network, so a
-  # render cannot block on Hackatime.
-  # The entry this devlog was written into, which is what a DM about it links
-  # to. Found through `details` rather than a column, because the trail is
-  # append-only and the entry is written after the devlog it names.
+  # The project_event this devlog was recorded into. Looked up via `details`
+  # (not a column) since the event log is append-only and written after.
   def event
     @event ||= project.events.shared.where(kind: :devlogged)
                       .find { |entry| entry.details&.dig("devlog_id") == id }
@@ -91,10 +76,8 @@ class Devlog < ApplicationRecord
     [ interval_seconds - seconds_since_last(user), 0 ].max
   end
 
-  # Everything standing between a submission and its next devlog, in the words
-  # the page uses to ask for it. Nil when the slot is open, so one method
-  # answers both "may I?" and "why not?" and the form cannot drift from the
-  # validation that refuses it.
+  # Reason the next devlog is blocked, or nil if the slot is open. Shared by
+  # the form (why not?) and the validation (may I?) so they can't drift.
   def self.gate(project)
     return "This submission is closed, so there is nothing left to devlog." unless project.devloggable?
 
@@ -112,9 +95,7 @@ class Devlog < ApplicationRecord
 
   def self.open_for?(project) = gate(project).nil?
 
-  # Rounded up: an hour and one minute short is two hours away as far as
-  # somebody reading it is concerned, and rounding down promises a slot that is
-  # not there yet.
+  # Rounded up so we never promise a slot that isn't open yet.
   def self.spell(seconds)
     hours = (seconds / 3600.0).ceil
     "#{hours} #{'hour'.pluralize(hours)}"
@@ -122,19 +103,11 @@ class Devlog < ApplicationRecord
 
   # --- The lane ------------------------------------------------------------
 
-  # Approving one is a reviewer saying it stands; it is not the payment. The
-  # coins land when the submission as a whole is approved, so a devlog cannot
-  # be a way to be paid for a submission that never passes review.
-  #
-  # The exception is a devlog decided *after* its submission was already paid
-  # out, which happens whenever a reviewer works through a leftover: there is
-  # no later moment to wait for, so it pays here.
-  #
-  # Silent unless it paid. A reviewer works through the devlogs on a submission
-  # before deciding the submission itself, so a message for each one is a run of
-  # notifications about a verdict nobody has reached, sometimes ending in a
-  # rejection. The one exception is the leftover above: the coins landed, so
-  # there is something to say and no later moment to say it in.
+  # Approving a devlog isn't payment by itself — coins land when the whole
+  # submission is approved, except when the submission was already paid out
+  # (a leftover devlog reviewed after the fact), where this pays directly.
+  # Notification only fires in that leftover case, to avoid spamming a
+  # per-devlog verdict before the submission itself has been decided.
   def approve!(reviewer:, note: nil)
     return false unless pending?
 
@@ -151,7 +124,6 @@ class Devlog < ApplicationRecord
     true
   end
 
-  # Nothing was paid, so there is nothing to reverse.
   def reject!(reviewer:, note:)
     return false unless pending?
 
@@ -161,10 +133,8 @@ class Devlog < ApplicationRecord
     true
   end
 
-  # Undoing an answer, for the reviewer who pressed the wrong button. Only the
-  # last one answered on this submission, so a reviewer can undo what they just
-  # did and not go back through a round rewriting history, and never one
-  # that has already been paid.
+  # Only undoes the most recently answered devlog on the submission, and
+  # never one already paid — see #undoable?.
   def unreview!
     return false unless undoable?
 
@@ -173,18 +143,15 @@ class Devlog < ApplicationRecord
 
   def undoable? = !pending? && !paid? && latest_answer? && project.decidable?
 
-  # The most recently answered devlog on this submission. Ordered by when it
-  # was answered rather than when it was written: a reviewer working down a
-  # round can answer them in any order. `reorder` because the association is
-  # already sorted oldest first, and an appended order would sort inside that.
+  # Ordered by reviewed_at, not created_at, since reviewers can answer
+  # devlogs out of order. `reorder` overrides the association's default sort.
   def latest_answer?
     project.devlogs.where.not(status: :pending)
            .reorder(reviewed_at: :desc, id: :desc).first&.id == id
   end
 
-  # The payment, from whichever side arrives last: this one when the submission
-  # was already released, Project#grant_release! when it is the submission that
-  # finishes. Idempotent on `source`, so both calling is one entry.
+  # Called from here or from Project#grant_release!, whichever finishes last.
+  # Idempotent on `source`, so both calling it produces one ledger entry.
   def pay!(actor: nil)
     return nil unless approved?
 
@@ -193,8 +160,7 @@ class Devlog < ApplicationRecord
 
   def paid? = LedgerEntry.exists?(kind: :devlogged, source: self)
 
-  # The same answer for a whole collection in one query, keyed as a set. A
-  # timeline of twenty devlogs was twenty of the `paid?` queries above.
+  # Batched version of #paid? to avoid N+1 queries on a timeline.
   def self.paid_ids(devlog_ids)
     return {}.to_set if devlog_ids.blank?
 
@@ -202,21 +168,18 @@ class Devlog < ApplicationRecord
                .pluck(:source_id).to_set
   end
 
-  # The one devlog a reviewer could still take back on this submission: see
-  # #latest_answer?. One query here stands in for one per row on a panel.
+  # Batched version of #latest_answer? for a review panel listing.
   def self.latest_answered_id_for(project)
     project.devlogs.where.not(status: :pending)
            .reorder(reviewed_at: :desc, id: :desc).pick(:id)
   end
 
-  # Attached and saved, rather than attached and about to be: a form that came
-  # back with errors is holding a file that has no blob behind it yet.
+  # Requires a persisted attachment, not just a present one: a form re-rendered
+  # after a validation error holds a file with no blob behind it yet.
   def media_viewable? = media.attachment&.persisted? || false
 
   def media_video? = media_viewable? && media.blob.content_type.start_with?("video/")
 
-  # Shown greyed beside a devlog that has not been paid, never added to the
-  # total.
   def pending_coins = LedgerEntry::COIN_VALUES["devlogged"]
 
   private
@@ -225,26 +188,18 @@ class Devlog < ApplicationRecord
     self.user ||= project&.user
   end
 
-  # Both stamped at write time, so a devlog written today cannot be cheapened
-  # by hours logged tomorrow and a later devlog cannot change what an earlier
-  # one covered: the writer's running total, and the stretch of it since their
-  # last devlog. Stored rather than worked out at render time, because a page
-  # of devlogs would otherwise cost a query each.
-  #
-  # Counted across everything the writer tracks and not only this submission,
-  # because the slot it opened is counted that way too.
+  # Stamped at write time (not computed at render) so later hours can't
+  # retroactively change what an earlier devlog covered. Counted across all
+  # of the writer's tracked time, not just this submission.
   def stamp_seconds
     self.seconds_at = user&.counted_seconds.to_i
     previous = self.class.where(user_id: user_id).maximum(:seconds_at).to_i
     self.covered_seconds = [ seconds_at - previous, 0 ].max
   end
 
-  # The writer is the actor: this entry is the participant's act, and the
-  # reviewer's answer to it is the devlog's own status.
-  # `details` carries the id so the history can render the devlog itself,
-  # markdown, file and verdict included, rather than a flattened copy of what
-  # it said when it was written. The opening stays on the row as the fallback
-  # for a devlog that has since gone.
+  # `details` carries the devlog id so history can render the live devlog
+  # (markdown, file, verdict) rather than a stale copy; `body` is kept too as
+  # a fallback if the devlog is later deleted.
   def record_event
     project.events.create!(actor: user, kind: :devlogged, visibility: :shared,
                            body: body.truncate(160), details: { "devlog_id" => id })
@@ -256,8 +211,8 @@ class Devlog < ApplicationRecord
     errors.add(:base, "You can only write a devlog on your own submission.") if project.user_id != user_id
   end
 
-  # On the record and not just the form: a gate that only exists in a
-  # controller is a gate with nothing behind it.
+  # Enforced at the model level, not just the controller, so the gate holds
+  # regardless of entry point.
   def the_slot_must_be_open
     return if project.blank? || user.blank?
     return if project.user_id != user_id

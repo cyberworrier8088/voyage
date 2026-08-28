@@ -2,9 +2,8 @@
 
 require "test_helper"
 
-# The list of linked Hackatime projects, for somebody who tracks everything
-# they do. The hours are the answer and the list is the working out, so the
-# working out is not allowed to take the page over.
+# The list of linked Hackatime projects, capped and foldable so a long list
+# doesn't take over the page.
 class HackatimeHoursTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user

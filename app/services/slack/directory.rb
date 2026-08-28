@@ -1,14 +1,10 @@
 # frozen_string_literal: true
 
 module Slack
-  # Where a participant's Slack id and timezone come from.
-  #
-  # Never from OIDC: reaching a Slack handle through Hack Club Auth would mean
-  # an unregistered scope, and one of those takes sign-in down for everybody.
-  # The bot already has `users:read.email`.
-  #
-  # Everything here degrades to nil, which is a log line and never an error a
-  # participant sees.
+  # Looks up a participant's Slack id and timezone via the bot's
+  # `users:read.email` scope, never via OIDC (an unregistered scope there
+  # would break sign-in app-wide). Failures degrade to nil + a log line,
+  # never a user-visible error.
   module Directory
     # How long a failed lookup is believed, so somebody who is not in the
     # workspace does not cost a request per event forever.

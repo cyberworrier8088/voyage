@@ -1,21 +1,13 @@
 # frozen_string_literal: true
 
 module Airtable
-  # One approval round as the YSWS submission base sees it.
-  #
-  # Written once, when a submission has passed both stages of review, and again
-  # per round after that: a reship is a second row that carries its own hours
-  # and points back at the row before it. Nothing here is ever updated, so the
-  # base reads as a history rather than as a current state.
+  # One approval round as the YSWS submission base sees it. Written once per
+  # round, never updated — a reship is a new row pointing back at the last one.
   class YswsRow
-    # The programme's field names, not ours. Grouped here because they are the
-    # one thing in this file that a change to their base breaks.
+    # Field names as the programme's base names them, not ours.
     HOURS_FIELD = "Optional - Override Hours Spent"
     JUSTIFICATION_FIELD = "Optional - Override Hours Spent Justification"
 
-    # The rest of the row the programme posts a prize from: what was built,
-    # and who to send it to. Named exactly as the base names them, because a
-    # field this app spells differently is a field Airtable drops.
     SUBMISSION_FIELDS = {
       "Code URL" => :repo_url,
       "Playable URL" => :demo_url,
@@ -42,10 +34,8 @@ module Airtable
       @user = review.project.user
     end
 
-    # Two fields, both written on every row. Airtable calls them optional; this
-    # programme does not, so a round where nobody moved the number says so in
-    # as many words rather than leaving the cell empty and looking like a row
-    # somebody forgot to finish.
+    # Always written, even when nobody adjusted the hours, so the cell reads
+    # as "nothing changed" rather than "forgot to finish".
     def fields
       {
         HOURS_FIELD => review.approved_hours,
@@ -53,9 +43,8 @@ module Airtable
       }.merge(submission_fields).merge(participant_fields).merge(screenshot_field).compact
     end
 
-    # Blank cells are dropped rather than written: an address the identity
-    # vault never sent is missing, and writing "" over a cell somebody filled
-    # in by hand would lose it.
+    # Blank cells are dropped, not written: avoids overwriting a hand-filled
+    # cell with "" when a value is simply missing.
     def submission_fields
       SUBMISSION_FIELDS.transform_values { |attribute| project.public_send(attribute).presence }
     end
@@ -65,18 +54,14 @@ module Airtable
         .merge("Birthday" => user.birthday&.iso8601)
     end
 
-    # Airtable takes an attachment as a list of URLs it fetches for itself, so
-    # the screenshot has to be reachable from outside. Nothing is sent when
-    # there is no screenshot or no host to address it by.
+    # Airtable fetches attachments by URL, so the screenshot must be
+    # reachable from outside.
     def screenshot_field
       return {} unless project.screenshot.attached? && Rails.application.config.app_url.present?
 
       { "Screenshot" => [ { url: url(routes.rails_blob_path(project.screenshot, only_path: true)) } ] }
     end
 
-    # The whole decision, in the order it was made: what was handed in, what
-    # the hours came to and why, then what the reviewer said about it, then
-    # where to go to check any of it.
     def justification
       [ submission, hours, ship_review, integrity_check, references ].join("\n\n")
     end
@@ -100,16 +85,12 @@ module Airtable
         "Tracked: #{review.window_hours}h this ship, #{review.tracked_hours}h in total",
         deflation_line,
         adjustment_line,
-        # Last, so the block reads as the arithmetic that arrived at it rather
-        # than as an answer with its working underneath.
         "Approved: #{review.approved_hours}h",
         *reviewer_text("REVIEWER REASONING", review.justification)
       ])
     end
 
-    # The half a person did. Named for the stage rather than called "review",
-    # because the row carries two of them and a reader has to be able to tell
-    # which one a line belongs to.
+    # Named for the stage, not "review" — the row carries two reviews.
     def ship_review
       block("SHIP REVIEW", [
         "Decided: #{stamp(approval&.created_at)}",
@@ -117,9 +98,8 @@ module Airtable
       ])
     end
 
-    # The half Joe did. Called the integrity check here and everywhere else a
-    # participant or a programme organiser can read: "fraud review" is what it
-    # is called inside this codebase and nowhere outside it.
+    # Called "integrity check" here and anywhere a participant/organiser can
+    # read it; "fraud review" is internal-only terminology.
     def integrity_check
       block("INTEGRITY CHECK", [
         "Outcome: #{integrity_line}",
@@ -137,9 +117,6 @@ module Airtable
       ])
     end
 
-    # Both halves of the AI rule, in the order they happened: what Hackatime
-    # said was AI-written, what it was counted as, and what that left. "3.0h
-    # came off" on its own never said what it came off, or from what.
     def deflation_line
       return "AI deflation: none, no AI coding tracked this ship" if review.window_ai_seconds.zero?
 
@@ -155,10 +132,7 @@ module Airtable
       "#{review.window_hours}h tracked"
     end
 
-    # Only ever about what the reviewer did on top of the rule. The AI
-    # reduction is the platform's doing and is reported above, so a round where
-    # the reviewer took the computed figure says so rather than reading as an
-    # adjustment nobody made.
+    # Only the reviewer's own change on top of the AI reduction reported above.
     def adjustment_line
       unless review.adjusted?
         return "Reviewer adjustment: none, approved for the full " \
@@ -175,9 +149,8 @@ module Airtable
       "Note: #{project.integrity_reason}"
     end
 
-    # The approval itself, which is where the timestamp of the decision comes
-    # from. What the reviewer said to the participant stays in Voyage: it is
-    # written to them, and the link at the bottom is how it is read.
+    # The timestamp source; the reviewer's message to the participant stays
+    # in Voyage, linked at the bottom instead.
     def approval
       @approval ||= project.events.where(kind: :approved).order(:created_at).last
     end
@@ -197,18 +170,14 @@ module Airtable
 
     def reviewer_name = review.reviewer&.display_name || "unattributed"
 
-    # The Slack id in brackets after the name: it is how anybody chases either
-    # of them, and it is not worth a line of its own.
     def named(name, slack_id) = "#{name} (#{slack_id.presence || "no Slack ID"})"
 
-    # Bracketed, so a heading cannot be mistaken for something somebody typed.
     def block(heading, lines)
       [ "[#{heading}]", *lines.compact ].join("\n")
     end
 
-    # Opened and closed, so several paragraphs read as one answer and the
-    # generated lines after them are plainly not part of it. The heading names
-    # what is inside, so nothing has to explain the convention up front.
+    # Opened/closed markers so free-text content can't be mistaken for a
+    # generated line.
     def reviewer_text(heading, text)
       return [ "[#{heading}] nothing written" ] if text.blank?
 

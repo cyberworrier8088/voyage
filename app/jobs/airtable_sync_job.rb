@@ -1,24 +1,17 @@
 # frozen_string_literal: true
 
-# The walk past everybody, pushing whatever Airtable does not already have.
-#
-# Nothing schedules this yet: there is no recurring adapter in this repo, so it
-# runs when something runs it. Written as one idempotent pass, so a console
-# call, a host cron or a scheduler are all safe, and safe twice. Half-hourly is
-# the intended cadence (`*/30 * * * * bin/rails runner AirtableSyncJob.perform_now`).
-#
-# The sweep is the only writer. Enqueuing on every change instead would put the
-# ordering and the rate limit in as many places as there are acts.
+# Pushes every user row Airtable doesn't already have. Nothing schedules this
+# yet — intended cadence is half-hourly
+# (`*/30 * * * * bin/rails runner AirtableSyncJob.perform_now`). Idempotent,
+# safe to run from console/cron/scheduler and safe to run twice. This sweep is
+# the only writer, rather than enqueuing per change, to keep ordering and rate
+# limiting in one place.
 class AirtableSyncJob < ApplicationJob
   queue_as :default
 
-  # Airtable allows five requests a second per base. One batch of ten users per
-  # request with a pause between them stays well under it without needing to
-  # measure anything.
+  # Airtable allows 5 req/s per base; batches of 10 with this pause stay under it.
   PAUSE_BETWEEN_BATCHES = 0.25
 
-  # Capped like every other retry in the app: a persistent 429 means the sweep
-  # gives up and reports rather than restarting the whole walk forever.
   MAX_RATE_LIMIT_RETRIES = 5
 
   rescue_from Airtable::Client::RateLimited do |error|
@@ -46,8 +39,6 @@ class AirtableSyncJob < ApplicationJob
 
     batches.each_with_index do |batch, index|
       sent += push(client, batch)
-      # Between batches and not after the last one, so a sweep with nothing
-      # left to do ends rather than waits.
       sleep PAUSE_BETWEEN_BATCHES unless index == batches.length - 1
     end
 
@@ -57,8 +48,7 @@ class AirtableSyncJob < ApplicationJob
 
   private
 
-  # Nil for anybody whose row over there already matches, which is what keeps a
-  # half-hourly sweep from being a full rewrite of the base every half hour.
+  # Nil when the row already matches, so the sweep only writes what changed.
   def pending(user)
     digest = Airtable::UserRow.digest_for(user)
     return nil if digest == user.airtable_digest
@@ -66,9 +56,7 @@ class AirtableSyncJob < ApplicationJob
     [ user, digest, Airtable::UserRow.for(user) ]
   end
 
-  # Per batch, so one bad row does not cost the rest of the sweep. The digest
-  # is stamped only after Airtable has taken the write, so a failure means the
-  # next run tries again rather than believing it succeeded.
+  # Digest stamped only after the write succeeds, so a failed batch retries next run.
   def push(client, batch)
     client.upsert(table: Airtable::Schema.users_table,
                   records: batch.map(&:last),

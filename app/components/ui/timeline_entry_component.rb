@@ -3,14 +3,11 @@
 module Ui
   # One row of Ui::TimelineComponent.
   #
-  # Split out because the timeline draws its entries in two places: the recent
-  # ones, and the older ones inside the "Show previous" fold. One component
-  # rather than the same markup twice, so a change to an entry cannot land in
-  # only half of them.
+  # Split out because the timeline renders entries in two places (recent, and
+  # older ones under "Show previous") and both need to share markup.
   class TimelineEntryComponent < BaseComponent
-    # Glyph, tone and the verb the entry reads as. Dingbats rather than emoji,
-    # to match the glyph keys and the buttons: this app's icon set is one the
-    # 1990s would recognise.
+    # Glyph, tone and verb per event kind. Dingbats, not emoji, to match the
+    # rest of the icon set.
     ENTRY = {
       "shipped" => { glyph: "⚑", tone: :brass, verb: "shipped this" },
       "reshipped" => { glyph: "⚑", tone: :brass, verb: "shipped this again" },
@@ -29,22 +26,15 @@ module Ui
 
     FALLBACK = { glyph: "·", tone: :neutral, verb: "did something" }.freeze
 
-    # An edit's fields, in the order they appear on the form rather than
-    # whatever order the diff came out of the database in.
+    # Display order for an edit's fields, independent of the diff's DB order.
     FIELD_ORDER = %w[title description repo_url demo_url screenshot].freeze
 
-    # `connected:` draws the line down to the next entry. False on the last one,
-    # which has nothing under it to reach.
-    #
-    # `reviewable:` puts the answer to a devlog on the devlog's own row, for the
-    # review panel and nowhere else.
-    #
-    # `devlogs:` and `hour_reviews:` are the timeline's own id-keyed loads of
-    # them, so a row does not fetch its own. Nil means fetch it, which is what a
-    # row rendered outside a timeline does.
-    #
-    # `paid_ids:` and `latest_answered_id:` are the same idea for the payment
-    # pill and the undo button: the timeline answers both for every row at once.
+    # `connected:` draws the line to the next entry; false on the last row.
+    # `reviewable:` shows a devlog's answer inline, review panel only.
+    # `devlogs:`/`hour_reviews:` are id-keyed preloads from the timeline, to
+    # avoid a per-row fetch; nil means fetch it (a row rendered standalone).
+    # `paid_ids:`/`latest_answered_id:` are the same preload pattern for the
+    # payment pill and undo button.
     def initialize(event:, connected: true, reviewable: false, devlogs: nil,
                    hour_reviews: nil, paid_ids: nil, latest_answered_id: nil)
       @event = event
@@ -76,15 +66,11 @@ module Ui
       end
     end
 
-    # A deleted account still leaves its decisions behind, and an entry with no
-    # actor at all is the system's. Neither is allowed to render as blank: an
-    # unattributed line in an audit trail reads as the participant's doing.
-    # Linked to their page wherever they have one, which user_link decides.
+    # Never blank: a deleted account's or system's entry still needs
+    # attribution, or an audit line silently reads as the participant's doing.
     def actor_name = helpers.user_link(event.actor, class: "font-medium")
 
-    # A devlog's row renders the devlog itself: the writing as markdown, the
-    # file, the link and whichever verdict it has now. The body on the row is
-    # only the opening, and is what a devlog that has since gone falls back to.
+    # Falls back to the event's stored body if the devlog itself is gone.
     def devlog
       return nil unless event.devlogged?
       return @devlog if defined?(@devlog)
@@ -93,9 +79,8 @@ module Ui
       @devlog = @devlogs ? @devlogs[id] : Devlog.find_by(id: id)
     end
 
-    # What an approval was approved for. The round is on the entry rather than
-    # looked up by time, so a reship approved twice in a day says the right
-    # number on each of them.
+    # Looked up by id stored on the entry, not by time, so two approvals of
+    # the same reship on the same day each show the right hours.
     def hour_review
       return nil unless event.approved?
       return @hour_review if defined?(@hour_review)
@@ -104,9 +89,8 @@ module Ui
       @hour_review = @hour_reviews ? @hour_reviews[id] : HourReview.find_by(id: id)
     end
 
-    # An answer belongs on the row when the row is a devlog nobody has answered,
-    # this is the panel that answers them, and the person reading it is not the
-    # person who wrote it.
+    # Only for the review panel, an unanswered devlog, and a reader who isn't
+    # its author (unless they can review their own work).
     def answerable?
       return false unless @reviewable && devlog&.pending?
 
@@ -116,8 +100,8 @@ module Ui
       devlog.user_id != reader.id || reader.can_review_own_work?
     end
 
-    # The way back from a mistaken answer. Only in the review panel, and only on
-    # the last devlog answered on this submission: see Devlog#undoable?.
+    # Only in the review panel, and only on the last devlog answered on this
+    # submission: see Devlog#undoable?.
     def undoable?
       return false unless @reviewable && devlog.present? && !devlog.pending?
 
@@ -127,7 +111,6 @@ module Ui
       !devlog_paid? && devlog_latest_answer? && devlog.project.decidable?
     end
 
-    # The timeline hands down a set; a lone row asks for itself.
     def devlog_paid?
       @paid_ids ? @paid_ids.include?(devlog.id) : devlog.paid?
     end
@@ -136,8 +119,6 @@ module Ui
       @latest_answered_id ? @latest_answered_id == devlog.id : devlog.latest_answer?
     end
 
-    # Drawn beside the verdict it undoes, on the same line, rather than
-    # under it: it is one word about that verdict.
     def undo_button
       return nil unless undoable?
 
@@ -146,9 +127,8 @@ module Ui
                                      label: "↩ Undo")
     end
 
-    # The pill beside "wrote a devlog". Only in the review panel: a
-    # participant's own history says "Waiting on a reviewer" underneath in
-    # words, which is the sentence somebody waiting wants rather than a chip.
+    # Review panel only; a participant's own history shows a text status
+    # instead of this pill.
     def unanswered? = @reviewable && devlog&.pending?
 
     def diff_rows

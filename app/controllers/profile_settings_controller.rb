@@ -1,24 +1,12 @@
 # frozen_string_literal: true
 
-# The one decision a participant makes about their public page: whether it
-# exists.
-#
-# Not the address. A username is handed out by AssignUsernameJob and is the
-# only string in this app a stranger types into an address bar, so letting it
-# be edited means every page somebody has shared can stop answering on the name
-# they shared. Staff can still force one through Admin::UsersController, which
-# is where a name that has to change belongs: rarely, by somebody accountable,
-# with the reason written down.
-#
-# A page of its own rather than a panel on the profile, because the switch
-# hides the page it would be drawn on.
+# Whether a participant's public page is visible, plus its tagline/bio/phone.
+# Usernames aren't editable here — they're assigned by AssignUsernameJob and
+# only staff can change one, via Admin::UsersController.
 class ProfileSettingsController < ApplicationController
   include HackatimeProjects
 
   def show
-    # The Hackatime connection is managed here rather than on the submissions
-    # list, where it was a box above the work that most people had already
-    # dealt with once and never touched again.
     @available_hackatime_projects = available_hackatime_projects
   end
 
@@ -37,10 +25,6 @@ class ProfileSettingsController < ApplicationController
 
   private
 
-  # The two pieces of writing on the page, and the phone number for the
-  # shipping panel. Nothing else about the character is editable here: the
-  # name, the guild and the class were dealt at onboarding and are what a
-  # stranger recognises the page by.
   def words_params
     params.fetch(:user, {}).permit(:tagline, :bio, :phone)
   end

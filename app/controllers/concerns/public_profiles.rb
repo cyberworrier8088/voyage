@@ -1,12 +1,8 @@
 # frozen_string_literal: true
 
-# Finding the account behind a `/u/:username` request, for the page and its
-# share card.
-#
-# Shared rather than written twice because it enforces a privacy rule: an
-# opted-out profile has to be indistinguishable from a name nobody has ever
-# had, on every route. A card that 403s where the page 404s answers "is this
-# person in the program" for anybody willing to guess a name.
+# Resolves the account behind a /u/:username request, for both the page and
+# its share card. Both must 404 identically for an opted-out profile — a
+# 403 vs 404 mismatch would leak whether the name exists at all.
 module PublicProfiles
   extend ActiveSupport::Concern
 
@@ -17,16 +13,14 @@ module PublicProfiles
 
   private
 
-  # Nil once a redirect has been issued, and ActionController::RoutingError,
-  # which the app turns into an ordinary 404, for everything else.
+  # Returns nil after issuing a redirect; raises RoutingError (→ 404) otherwise.
   def public_profile
     name = Usernames.normalize(params[:username])
     user = User.find_by(username: name)
 
     return user if user&.profile_visible?
 
-    # Redirected permanently rather than rewritten, so a cached unfurl and a
-    # bookmark both learn the new address.
+    # Permanent redirect (not a rewrite) so cached unfurls/bookmarks pick up the new name.
     former = FormerUsername.find_by(username: name)
     if former&.user&.profile_visible?
       redirect_to_current_name(former.user)
@@ -38,9 +32,7 @@ module PublicProfiles
 
   def redirect_to_current_name(_user) = raise(NotImplementedError)
 
-  # Somebody signed in who follows a link here is still inside the app and
-  # keeps the sidebar. Gated on `onboarded?` rather than the session alone,
-  # because half the destinations are locked against progress an account
-  # part-way through onboarding has not got.
+  # Gated on onboarded?, not just signed_in?, since sidebar destinations
+  # assume onboarding progress a partial account doesn't have.
   def sidebar_links? = signed_in? && current_user.onboarded?
 end

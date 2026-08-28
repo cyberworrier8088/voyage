@@ -1,19 +1,18 @@
 # frozen_string_literal: true
 
-# Keyed on the OIDC `sub` claim, the only identifier the provider promises is
+# Keyed on the OIDC `sub` claim — the only identifier the provider promises
 # stable. Email and name can both change under us.
 class User < ApplicationRecord
   include Hours
 
-  # `restrict_with_error` throughout: nothing here is ever permanently deleted,
-  # and a cascade is the one path that could erase a submission, a ledger entry
-  # or an audit trail without anybody deciding to.
+  # restrict_with_error throughout: nothing here is ever hard-deleted, and a
+  # cascade could otherwise erase a submission, ledger entry, or audit trail.
   has_many :projects, dependent: :restrict_with_error
   has_many :hackatime_links, through: :projects
   has_many :ledger_entries, dependent: :restrict_with_error
   has_many :devlogs, dependent: :restrict_with_error
   has_many :badges, dependent: :restrict_with_error
-  # Disposable: a cache of what Hackatime already knows.
+  # Disposable cache of Hackatime data.
   has_many :activity_days, -> { order(:on) }, dependent: :destroy, inverse_of: :user
   has_many :admin_actions, as: :target, dependent: :restrict_with_error
   has_many :authored_admin_actions, class_name: "AdminAction", foreign_key: :actor_id,
@@ -21,22 +20,20 @@ class User < ApplicationRecord
 
   has_many :former_usernames, dependent: :restrict_with_error
 
-  # Held coins, not earned ones: see the standing section for the difference.
+  # Held coins, not earned ones — see the Standing section below.
   has_many :shop_orders, dependent: :restrict_with_error
 
-  # Notes on this person's page, and notes this person left on other pages.
-  # Both destroy rather than restrict: a note is somebody's passing sentence,
-  # not a record the programme has to keep, and an account that goes should not
-  # leave its words behind on a stranger's page.
+  # destroy, not restrict: comments aren't records worth keeping, and a
+  # deleted account shouldn't leave words on a stranger's page.
   has_many :profile_comments, dependent: :destroy
   has_many :authored_profile_comments, class_name: "ProfileComment", foreign_key: :author_id,
            dependent: :destroy, inverse_of: :author
 
-  # Derived art, rebuildable from the row, so replacing it purges the old blob.
+  # Rebuildable from the row, so replacing it purges the old blob.
   has_one_attached :share_card
 
-  # Held rather than hotlinked: the share card is drawn against a file on disk,
-  # and a Slack outage would otherwise blank every face in the app.
+  # Stored, not hotlinked: the share card renders against a local file, so a
+  # Slack outage can't blank every face in the app.
   has_one_attached :avatar
 
   encrypts :hackatime_access_token
@@ -54,18 +51,18 @@ class User < ApplicationRecord
                        uniqueness: true, allow_nil: true
   validate :username_is_not_spoken_for
 
-  # Prefixed so the capability predicates below keep the short names: an
-  # exact-match `admin?` from the enum would quietly start excluding super
-  # admins from every gate that has always meant "may open the admin area".
+  # Prefixed so `admin?` below stays custom-defined (super_admin should also
+  # pass "may open the admin area" checks, which an auto-generated exact
+  # match wouldn't give).
   enum :role, { participant: 0, reviewer: 1, admin: 2, super_admin: 3, fulfiller: 4 },
        prefix: :role, validate: true, default: :participant
 
   scope :admins, -> { where(role: [ :admin, :super_admin ]) }
   scope :reviewers, -> { where(role: [ :reviewer, :admin, :super_admin ]) }
 
-  # Prefixed: unprefixed, `character` would define `User#done?`. 1 is missing
-  # on purpose, it was the point-buy step, and dropping the value rather than
-  # renumbering left every existing row where it was.
+  # Prefixed to avoid `done?` colliding elsewhere. 1 is intentionally missing
+  # (the removed point-buy step) — dropped rather than renumbered to leave
+  # existing rows valid.
   enum :onboarding_step, { character: 0, first_project: 2, done: 3 },
        prefix: :onboarding, validate: true, default: :character
 
@@ -76,18 +73,14 @@ class User < ApplicationRecord
     validates :portrait, inclusion: { in: Onboarding::PORTRAITS }
   end
 
-  # Not `on:` anything: a guild is never typed by anybody, so a wrong one is a
-  # bug, and a bug should not be able to write one on any path.
+  # No `on:` — guild is never user-typed, so an invalid value is always a bug.
   validates :guild, inclusion: { in: Onboarding::GUILD_NAMES }, allow_nil: true
-  # The one line under the name and the longer piece below it, both capped so
-  # a page cannot be turned into a wall of text nobody can scroll past.
   validates :tagline, length: { maximum: 120 }
   validates :bio, length: { maximum: 2000 }
 
-  # Dealt at creation so no row is ever without one. Never re-rolled.
   before_create { self.guild ||= Onboarding.random_guild }
 
-  # Only the stand-in for somebody the Slack bot cannot reach.
+  # Fallback portrait for whoever the Slack bot can't reach.
   before_create { self.portrait ||= Onboarding::PORTRAITS.sample }
 
   after_update :record_admin_edit
@@ -103,28 +96,22 @@ class User < ApplicationRecord
     user.email = auth.dig(:info, :email).presence || raw["email"].presence || user.email
     user.name  = auth.dig(:info, :name).presence  || raw["name"].presence  || user.name
 
-    # These three only arrive if the corresponding scopes were granted. A
-    # community app may not have them, so leave the old value rather than
-    # clobbering it with nil.
+    # Only arrive if the scope was granted, so `key?` (not blank?) guards
+    # against clobbering an existing value with nil.
     user.slack_id = raw["slack_id"] if raw.key?("slack_id")
     user.verification_status = raw["verification_status"] if raw.key?("verification_status")
     user.ysws_eligible = ActiveModel::Type::Boolean.new.cast(raw["ysws_eligible"]) || false if raw.key?("ysws_eligible")
 
-    # Same rule, and neither is ever rendered outside the admin area: these are
-    # minors, and a page carrying a birthday is a different object from one
-    # carrying a character.
+    # Never rendered outside the admin area — participants are minors.
     user.birthday = birthday_from(raw["birthdate"]) if raw["birthdate"].present?
 
-    # The name as it is spelled on a parcel, which is not the character name
-    # and not always the display name either.
+    # Legal/shipping name — not the character name or display name.
     user.first_name = auth.dig(:info, :first_name).presence || raw["given_name"].presence ||
                       user.first_name
     user.last_name = auth.dig(:info, :last_name).presence || raw["family_name"].presence ||
                      user.last_name
 
-    # The whole address and not only its country: the programme's base posts
-    # prizes from it. Each part keeps its old value when the claim does not
-    # carry it, for the same reason as the three above.
+    # Full postal address, used to ship prizes. Same key?-style guard as above.
     address = address_from(raw["address"])
     if address.present?
       user.address_line_1 = address[:line_1] || user.address_line_1
@@ -135,19 +122,18 @@ class User < ApplicationRecord
       user.country = address[:country] || user.country
     end
 
-    # The bootstrap list mints super admins, not admins: the first account
-    # to sign in has to be able to appoint the second.
+    # Bootstrap grants super_admin, not admin: the first account needs to be
+    # able to appoint the second.
     user.role = :super_admin if user.new_record? && bootstrap_admin?(user)
 
     user.save!
     user
   end
 
-  # OIDC says `birthdate` is an ISO 8601 date, so it is read as one. `Date.parse`
-  # would take "sometime in March" and hand back the first of the month, which is
-  # a wrong answer where nothing is the right one. Anything else leaves the column
-  # alone rather than raising inside the sign-in callback, where the cost of a bad
-  # date is somebody not being able to get in at all.
+  # Date.iso8601, not Date.parse: OIDC birthdate is strict ISO 8601, and
+  # Date.parse would silently guess a wrong date from a partial string.
+  # Anything unparseable leaves the column alone rather than raising inside
+  # the sign-in callback (a bad date shouldn't block login).
   def self.birthday_from(value)
     Date.iso8601(value.to_s)
   rescue Date::Error, TypeError
@@ -155,13 +141,9 @@ class User < ApplicationRecord
   end
   private_class_method :birthday_from
 
-  # The OIDC `address` claim is an object with named members. Providers vary on
-  # whether it arrives as a hash or as JSON in a string, so both are read and
-  # anything else is left as nothing.
-  #
-  # `street_address` is one member holding the whole street, newline-separated
-  # where there are two lines of it, which is how a base with two address
-  # fields gets them.
+  # Providers send the `address` claim as either a hash or JSON-in-a-string;
+  # both are handled. `street_address` holds the whole street, newline-joined
+  # when there are two address lines.
   def self.address_from(value)
     address = value.is_a?(String) ? parsed_json(value) : value
     return nil unless address.is_a?(Hash)
@@ -183,16 +165,11 @@ class User < ApplicationRecord
   end
   private_class_method :parsed_json
 
-  # Escape hatch: the first admin cannot be promoted through the admin panel,
-  # because reaching it requires already being an admin.
-  #
-  # Two lists, because this app cannot be granted the `email` scope (see
-  # HACK_CLUB_OIDC_SCOPES) and the claim may never arrive.
-  # `BOOTSTRAP_ADMIN_HCA_IDS` is the fallback that cannot fail: `sub` is the
-  # one claim `openid` always carries.
-  #
-  # Both are matched against provider claims and nothing else, never the front
-  # gate's email box, which is unverified text a visitor types.
+  # Escape hatch for the first admin, who can't be promoted through the admin
+  # panel (reaching it requires already being one). Two env lists since the
+  # `email` claim may never arrive (see HACK_CLUB_OIDC_SCOPES);
+  # BOOTSTRAP_ADMIN_HCA_IDS matches `sub`, which `openid` always sends.
+  # Matched only against provider claims, never the unverified sign-in email box.
   def self.bootstrap_admin?(user)
     return true if env_list("BOOTSTRAP_ADMIN_HCA_IDS").include?(user.hca_id.to_s.strip.downcase)
     return false if user.email.blank?
@@ -213,27 +190,21 @@ class User < ApplicationRecord
 
   def can_review? = role_reviewer? || admin?
 
-  # Who can work the fulfilment dashboard: the fulfiller role exists so the
-  # person posting prizes can see addresses without being handed the whole
-  # admin panel.
+  # fulfiller role exists so the person posting prizes can see addresses
+  # without the whole admin panel.
   def can_fulfil? = role_fulfiller? || admin?
 
-  # The one power an admin does not have: otherwise the blast radius of one
-  # compromised admin account is the whole program.
+  # Deliberately not grantable to a plain admin — limits the blast radius of
+  # one compromised admin account.
   def can_assign_roles? = super_admin?
 
-  # Reviewing your own work is not review, and the rule holds for reviewers and
-  # admins alike. A super admin is the exception because somebody has to be able
-  # to finish a submission nobody else can reach, and on a small programme that
-  # is sometimes their own. It costs nothing in the record: the verdict names
-  # them as the reviewer either way, so a self-approval is visible as one.
+  # A super_admin may review their own submission — someone has to be able
+  # to close out work nobody else can reach on a small programme. Still
+  # visible as a self-approval in the record either way.
   def can_review_own_work? = super_admin?
 
-  # Somebody who turned 19 during the round. They can still ship what they
-  # already had and still spend what they earned; the only thing taken away is
-  # starting something new. Set by an admin on Voyage's side and nowhere else:
-  # `verification_status` is the identity vault's answer and is never edited
-  # here.
+  # Aged out mid-round: can still ship existing work and spend earned coins,
+  # just can't start new projects. Set by an admin externally, not here.
   def can_start_projects? = !aged_out?
 
   # --- Suspension --------------------------------------------------------
@@ -246,13 +217,11 @@ class User < ApplicationRecord
 
   def role_label = role.humanize
 
-  # Character name first: without the `profile` scope it is often the only name
-  # we have. See HACK_CLUB_OIDC_SCOPES.
+  # Character name first — often the only name we have without the `profile`
+  # scope. See HACK_CLUB_OIDC_SCOPES.
   def display_name = character_name.presence || name.presence || email.presence || hca_id
 
-  # The legal name, split. Falls back to the halves of `name`, because a base
-  # that posts a prize needs two fields and the identity vault does not always
-  # send them separately.
+  # Falls back to splitting `name` when first/last aren't sent separately.
   def postal_first_name = first_name.presence || name.to_s.split.first
 
   def postal_last_name = last_name.presence || name.to_s.split[1..]&.join(" ").presence
@@ -261,20 +230,17 @@ class User < ApplicationRecord
 
   def onboarded? = onboarding_done?
 
-  # The column once held a point-buy step that no longer exists in the enum.
-  # A row still carrying it (or any value the current flow does not know) goes
-  # back to the first step of the walk instead of crashing `advance_onboarding!`
-  # arithmetic or looping the step redirect against an integer it can never
-  # string-equal.
+  # A row carrying a removed step value (e.g. the old point-buy step) falls
+  # back to the first step, rather than breaking advance_onboarding!'s index math.
   def walkable_onboarding_step
     Onboarding::STEPS.include?(onboarding_step) ? onboarding_step : Onboarding::FIRST_STEP
   end
 
   def character? = character_name.present?
 
-  # Proxied rather than redirected: this address is rendered into a public page
-  # and into the share card, and a redirect to a signed URL expires.
-  # `only_path`, because this is reached from jobs as well as from requests.
+  # Proxied, not a redirect to a signed URL, since it's rendered into a
+  # public page and the share card, and signed URLs expire. `only_path:` since
+  # this is also called from jobs, not just requests.
   def portrait_url
     if avatar.attached?
       return Rails.application.routes.url_helpers.rails_storage_proxy_path(avatar, only_path: true)
@@ -285,8 +251,8 @@ class User < ApplicationRecord
   end
 
 
-  # `done` is not one of `Onboarding::STEPS`, so this no-ops at the end rather
-  # than indexing past it.
+  # `done` isn't in Onboarding::STEPS, so this no-ops at the end instead of
+  # indexing past it.
   def advance_onboarding!
     return if onboarded?
 
@@ -295,26 +261,19 @@ class User < ApplicationRecord
 
     return unless onboarded?
 
-    # No entry here: onboarding is only finished once the walkthrough has been
-    # through, and ToursController writes it.
-    # Off the request cycle because choosing a username well means asking Slack.
+    # No ledger entry here — ToursController writes it, once the walkthrough
+    # is actually seen. Backgrounded since picking a username needs Slack.
     AssignUsernameJob.perform_later(user_id: id)
     Notices.welcome(self)
   end
 
   # --- Standing ----------------------------------------------------------
   #
-  # Derived from the ledger on the spot rather than kept in a column: two
-  # sources of truth is how a display drifts from an audit trail.
+  # Derived from the ledger on read, not cached in a column, to avoid a
+  # second source of truth drifting from the audit trail.
   #
-  # Two different questions live here, and they are not the same number:
-  #
-  #   `coins` is everything ever earned. It is XP: it drives the rank and it
-  #   only ever goes up, because the ledger has no negative entries.
-  #
-  #   `spendable_coins` is what the shop takes off. Spending does not touch
-  #   the ledger; it is held by open orders and released when an admin refunds
-  #   one. A refund does not un-earn anything either way.
+  # `coins`: total ever earned (XP), only goes up, drives rank.
+  # `spendable_coins`: coins minus what's held by open (unrefunded) orders.
 
   def coins = LedgerEntry.coins_for(self)
 
@@ -322,9 +281,8 @@ class User < ApplicationRecord
 
   def spendable_coins = coins - spent_coins
 
-  # Gems work the same way and are counted separately: they are not XP, they
-  # buy nothing on their own, and no rank is worked out from them. A reviewer
-  # ticking "high quality" is the only thing that makes one.
+  # Gems are separate from coins: not XP, don't drive rank, granted only by
+  # a reviewer marking work "high quality".
   def gems = LedgerEntry.gems_for(self)
 
   def spent_gems = shop_orders.where.not(status: :refunded).sum(:total_gems)
@@ -333,8 +291,7 @@ class User < ApplicationRecord
 
   def rank = Keep.rank_for(coins)
 
-  # `[threshold, name]`, or nil at the top of the track, which is a state to
-  # draw rather than an edge case.
+  # Returns [threshold, name], or nil at the top of the track.
   def next_rank = Keep.next_rank_for(coins)
 
   # --- Days and streaks --------------------------------------------------
@@ -371,13 +328,11 @@ class User < ApplicationRecord
 
   # --- Notifications -----------------------------------------------------
 
-  # Normalised so an unknown key from a stale form cannot sit in the column
-  # silencing nothing.
+  # Filtered against Notice::KEYS so a stale form value can't linger uselessly.
   def muted_notices = super.to_a.map(&:to_s) & Notice::KEYS
 
-  # Takes the categories still *on*, which is what a checkbox form submits. The
-  # column stores the inverse, so a category added later starts switched on for
-  # everybody rather than silently muted.
+  # Takes the categories still ON (what a checkbox form submits) and stores
+  # the inverse, so a category added later defaults to on for everybody.
   def keep_notices!(wanted)
     wanted = Array(wanted).map(&:to_s)
     update!(muted_notices: Notice::KEYS - wanted)
@@ -385,12 +340,12 @@ class User < ApplicationRecord
 
   # --- The public profile ------------------------------------------------
 
-  # A page that fails any of these is a 404 rather than a refusal, so the route
-  # cannot be used to enumerate who exists.
+  # Failing any check here is a 404, not a refusal, so this can't be used to
+  # enumerate accounts.
   def profile_visible? = username.present? && character? && profile_public?
 
-  # The old name is kept forever rather than freed: a name the next person can
-  # pick up is a shared link that starts pointing at a stranger.
+  # Old usernames are never freed — a reused name would let old shared links
+  # start pointing at a stranger.
   def rename!(to)
     previous = username
 
@@ -404,14 +359,13 @@ class User < ApplicationRecord
     true
   end
 
-  # `share_card_digest` is everything the drawing reads, hashed, so an unfurler
-  # hitting this repeatedly costs a string compare.
+  # `share_card_digest` hashes everything the drawing reads, so a repeat
+  # unfurler request costs just a string compare.
   #
-  # The drawing happens OUTSIDE the row lock on purpose: a subprocess that
-  # spawns fonts and canvases must not hold every other write to this user
-  # hostage, and the connection pool with it. The cost is that two requests
-  # arriving in the same instant may both draw; the second attach lands under
-  # the lock and the digest makes everything after it free either way.
+  # Rendering happens OUTSIDE the row lock: the image subprocess must not
+  # hold up every other write to this user (and the connection pool). Two
+  # simultaneous requests may both render; only the second attach lands
+  # under the lock, and the digest check makes any later request free.
   def share_card!
     wanted = ShareCard.digest_for(self)
     return share_card if share_card.attached? && share_card_digest == wanted
@@ -440,9 +394,8 @@ class User < ApplicationRecord
 
   private
 
-  # Not a self-edit: the same form is how an admin fixes their own row, and
-  # that is noise in a log that answers "who did this to me". In the model and
-  # not the controller so a console session is trailed too.
+  # Skips self-edits (noise in an audit log) and lives in the model, not the
+  # controller, so console edits get logged too.
   def record_admin_edit
     actor = Current.actor
     return if actor.blank? || actor == self
@@ -453,8 +406,6 @@ class User < ApplicationRecord
     AdminAction.record(actor: actor, target: self, action: "user.updated", changes: changes)
   end
 
-  # Reserved names and names another account has answered to are both taken,
-  # but they are different problems, so the reason is said out loud.
   def username_is_not_spoken_for
     return if username.blank? || !username_changed?
 

@@ -1,14 +1,10 @@
 # frozen_string_literal: true
 
 module Ui
-  # The wipe between pages, and the loading screen behind it. Rendered on every
-  # page from the layout and inert until Turbo starts a visit; with JavaScript
-  # off it never becomes visible at all.
-  #
-  # See curtain_controller.js. This is only the markup it animates.
+  # Page transition wipe + loading screen. Rendered on every page from the
+  # layout; inert until Turbo starts a visit, never visible without JS.
+  # Animated by curtain_controller.js.
   class CurtainComponent < BaseComponent
-    # What the loading screen says while it waits. Only ever seen on a slow
-    # page, which makes it the rarest copy in the app.
     ERRANDS = [
       "Loading…",
       "Counting the hours…",

@@ -1,25 +1,16 @@
 # frozen_string_literal: true
 
-# The list of Hackatime project names somebody can tick, and what the form
-# sends back. Shared by the participant's own submission form, the frame that
-# swaps in after the handshake, and the admin edit page, which does the same
-# two things for somebody else's submission.
+# Shared by the submission form, the post-handshake frame swap, and the admin
+# edit page (for someone else's submission).
 module HackatimeProjects
   extend ActiveSupport::Concern
 
   private
 
-  # An empty list rather than an error when Hackatime is having a bad day: it
-  # reads as "nothing logged yet", which is the truth often enough, and the
-  # form still works because the field falls back to free text.
-  #
-  # Cached briefly: this runs on every render of the submission form, retries
-  # included, and each one was a blocking round-trip. A name ticked in the last
-  # few minutes is all the freshness a checkbox list needs.
-  #
-  # The token belongs to the owner of the submission, not to whoever is looking
-  # at it: an admin editing somebody else's links has to see that person's
-  # projects.
+  # Returns [] rather than raising if Hackatime is down (the form still works
+  # via free text). Cached 5min since this runs on every render of the form.
+  # Uses `user`'s token, not the current viewer's, so admin edits see the
+  # submission owner's projects.
   def available_hackatime_projects(user = current_user)
     return [] unless user&.hackatime_connected?
 
@@ -33,8 +24,7 @@ module HackatimeProjects
     []
   end
 
-  # The form submits a flat list of checked names. Surviving links are kept by
-  # id rather than rebuilt, so their cached seconds are not thrown away.
+  # Kept links are updated by id (not rebuilt) so cached seconds survive.
   def hackatime_links_attributes_for(names, project:)
     existing = project&.persisted? ? project.hackatime_links.index_by(&:hackatime_project_name) : {}
 
@@ -51,16 +41,12 @@ module HackatimeProjects
     kept + removed
   end
 
-  # The checked names, cleaned up: blanks dropped, whitespace trimmed, no
-  # duplicates.
   def hackatime_names_from(permitted)
     Array(permitted.delete(:hackatime_project_names)).map { |n| n.to_s.strip }.reject(&:blank?).uniq
   end
 
-  # The submission fields both the participant's form and the admin edit form
-  # take, with the checked Hackatime names turned into nested link attributes.
-  # One copy: the two forms accept exactly the same fields and differ only in
-  # who is holding the pen.
+  # Shared by the participant form and the admin edit form; they accept the
+  # same fields and differ only in who's submitting.
   def project_params
     params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url,
                              { hackatime_project_names: [] } ]).then do |permitted|

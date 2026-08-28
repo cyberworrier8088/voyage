@@ -1,30 +1,18 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Keeps what somebody has typed into the new-submission form across the
-// Hackatime handshake.
-//
-// Connecting Hackatime is a full round trip to another site, and the
-// walkthrough asks for it while a half-written first project is on screen. A
-// form that comes back empty from a button the app told them to press is the
-// app losing their work, so the fields are stashed on the way out and put back
-// on onboarding.
-//
-// sessionStorage and not localStorage: this is one tab's unfinished business,
-// and it should not still be there tomorrow in another window.
+// Preserves the new-submission form's fields across the Hackatime OAuth
+// round trip (a full page navigation away and back). sessionStorage, not
+// localStorage, since this is scoped to one tab and shouldn't persist.
 export default class extends Controller {
   static targets = ["field"]
   static values = { key: String }
 
   connect() {
     this.restore()
-    // Whatever was typed last is the truth, including over a value the server
-    // filled in: the suggestion is a starting point, and typing over it is the
-    // point of a starting point.
     this.fieldTargets.forEach((field) => field.addEventListener("input", this.save))
-    // Cleared once the server has said yes, not on the way out: a submit the
-    // server bounces wholesale (the round closing, the age gate) redirects
-    // away, and clearing on `submit` had already thrown the text away by
-    // the time the refusal landed.
+    // Cleared on submit *success*, not on submit itself: clearing eagerly
+    // would lose the text if the server bounces the submission (round
+    // closed, age gate).
     this.element.addEventListener("turbo:submit-end", this.clearOnSuccess)
   }
 
@@ -33,9 +21,9 @@ export default class extends Controller {
     this.element.removeEventListener("turbo:submit-end", this.clearOnSuccess)
   }
 
-  // "Success" to Turbo includes a followed redirect, and the lock and age
-  // gates bounce with one -- to the projects list, not to a project. Only a
-  // landing on the created project's own page means the text was kept.
+  // Turbo "success" includes a followed redirect, and lock/age-gate bounces
+  // redirect to the projects list rather than a project page — only landing
+  // on a created project's own page confirms the submission actually went through.
   clearOnSuccess = (event) => {
     if (!event.detail?.success) return
 

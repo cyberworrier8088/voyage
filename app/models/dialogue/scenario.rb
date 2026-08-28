@@ -1,12 +1,11 @@
 # frozen_string_literal: true
 
 module Dialogue
-  # One file's worth of script: who is in it, where it happens, and everything
-  # anybody says.
+  # One script file: cast, backgrounds, scenes, and lines.
   #
-  # Immutable, and cached in production, so `starring` hands back a copy rather
-  # than editing the cast in place. Otherwise one signed-in participant's face
-  # would end up on everybody's stage.
+  # Immutable and cached in production — `starring` returns a new copy
+  # instead of mutating @cast, or one signed-in user's recast would leak
+  # into everyone else's stage.
   class Scenario
     attr_reader :key
 
@@ -18,13 +17,11 @@ module Dialogue
 
     def title = @data[:title]
 
-    # The same scenario with somebody recast: a name, a face, or both.
+    # Recasts a character (name, portrait, or both):
     #
     #   script.starring(you: { name: "Bramwyn", portrait: "/portraits/fen.svg" })
     #
-    # This is how a script written once is played by whoever turned up. Blank
-    # values are dropped, so a half-made character keeps the file's defaults
-    # rather than getting a nameless card.
+    # Blank values dropped, so a partial override keeps the file's defaults.
     def starring(**overrides)
       recast = overrides.transform_values { |attrs| attrs.compact_blank.symbolize_keys }
 

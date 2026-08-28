@@ -12,14 +12,12 @@
 class HackatimePickerComponent < Ui::BaseComponent
   FIELD_NAME = "project[hackatime_project_names][]"
 
-  # The id of the connect-to-Hackatime form, which the page embedding this
-  # component has to render outside its own form. See the template.
+  # Id of the connect-to-Hackatime form, rendered outside this component (see template).
   CONNECT_FORM_ID = "hackatime_connect"
 
-  # `connectable:` is false when the person looking at the form is not the
-  # person whose Hackatime account it is, such as an admin editing somebody else's
-  # submission. Offering them the handshake there would connect the admin's
-  # own account to somebody else's page.
+  # `connectable: false` when viewer isn't the account owner (e.g. admin
+  # editing someone else's submission) — otherwise the OAuth handshake would
+  # link the admin's own account.
   def initialize(available:, selected: [], connected: true, start_on: nil, connectable: true)
     @available = Array(available)
     @selected = Array(selected).map(&:to_s)

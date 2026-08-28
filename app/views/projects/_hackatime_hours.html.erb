@@ -1,14 +1,6 @@
 <%# locals: (project:, empty:, tally_class: "mb-4 text-4xl", shown: 4) %>
-<%# `tally_class` is the size of the figure and the room under it. The
-    submission page runs this beside the links rather than above them and wants
-    it smaller; the admin panel reads it on its own and does not.
-
-    `shown` is how many of the linked projects stand open. Somebody who tracks
-    everything they do can have twenty of them, and twenty rows is a panel that
-    scrolls for no reason: the hours are the answer, and the list is the working
-    out. The rest fold into a <details>, so they are still in the response, still
-    findable by the browser's own search, and still reachable from the keyboard.
-    Biggest first, because the one carrying the hours is the one worth seeing. %>
+<%# `shown` caps rows displayed before the rest fold into a <details> (still
+    in the DOM, searchable and keyboard-reachable). Sorted biggest first. %>
 <p class="tally font-display text-brass-400 <%= tally_class %>"><%= project.counted_hours %>h</p>
 
 <% links = project.hackatime_links.sort_by { |link| -link.counted_seconds.to_i } %>

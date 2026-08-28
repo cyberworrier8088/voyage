@@ -12,17 +12,7 @@ module ApplicationHelper
     leaderboard: "/leaderboard.webp"
   }.freeze
 
-  # The words on a lock and the condition behind it, next to each other so they
-  # cannot drift. Acts, never rank: "ship something" is a thing to go and do,
-  # and a number is not.
-  #
-  # A lock is a mark on a checklist and never an authorization: the routes stay
-  # open, and somebody who types /leaderboard gets the leaderboard. Progression
-  # is never allowed to gate functionality.
-  #
-  # Inventory is not in here. The badge grid draws every badge that exists,
-  # held or not, so a newcomer opening it sees what there is to earn -- which
-  # is the one page worth reaching before you have done anything.
+  # Locks are display-only: routes stay open regardless, this just gates the UI.
   LOCKS = {
     leaderboard: [ "Get one approved", :approved ]
   }.freeze
@@ -50,23 +40,13 @@ module ApplicationHelper
       end
   end
 
-  # The page column, in one place, because there are two layouts and they were
-  # drifting apart.
-  #
-  # `page-column` is the class the sidebar lane hangs off: below 74rem the
-  # sidebar is fixed over the left edge of the window, and the stylesheet pads
-  # this element out of its way. The admin layout did not have the class or the
-  # same padding, so every panel page sat closer to the edges than the rest of
-  # the app and slid under the sidebar links on any window narrower than a desk.
-  #
-  # Only the width differs, and it differs on purpose: the panel is tables.
+  # `page-column` is required below 74rem: the sidebar goes fixed over the
+  # left edge there, and this class pads content out of its way.
   def page_column_classes(width: "max-w-5xl")
     "page-column mx-auto w-full #{width} px-4 pb-24 pt-20 sm:px-8 sm:py-10"
   end
 
-  # The same column for the strip under it. No top padding: it sits against
-  # whatever the page ended with, and `mt-auto` is what holds it to the bottom
-  # of a short page.
+  # No top padding: `mt-auto` holds this to the bottom of a short page.
   def page_footer_classes(width: "max-w-5xl")
     "page-column mx-auto mt-auto w-full #{width} px-4 pb-24 sm:px-8 sm:pb-10"
   end
@@ -75,9 +55,8 @@ module ApplicationHelper
     return [] unless signed_in?
 
     links = [
-      # Not on the staff side of the app: Review::ProjectsController and
-      # Admin::ProjectsController are both "projects" too, and they are behind
-      # the Admin link rather than this one.
+      # Excludes admin_area?/review_area? so Review::ProjectsController and
+      # Admin::ProjectsController don't also light this up.
       Link.new(label: "Projects", glyph: "✉", art: ART[:submissions], href: projects_path,
               active: controller_name == "projects" && !admin_area? && !review_area?),
       Link.new(label: "Shop", glyph: "◈", href: shop_path,
@@ -87,23 +66,18 @@ module ApplicationHelper
       Link.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
               active: controller_name == "leaderboard", lock: lock_for(:leaderboard))
     ]
-    # `gated:` draws the rule: the one page you can only open because of your
-    # role. Everything staff-only is behind it rather than beside it, so the
-    # sidebar is the same list of places on every page.
     links << Link.new(label: "Admin", glyph: "♜", href: admin_root_path,
                     active: admin_area? || review_area?, gated: true) if can_review?
-    # The fulfiller's one staff page. Admins reach it through the panel
-    # instead, so the sidebar never carries two staff doors at once.
+    # Admins reach fulfilment through the panel, so this only shows for
+    # fulfillers who aren't also reviewers.
     links << Link.new(label: "Fulfilment", glyph: "✈", href: fulfilment_root_path,
                     active: controller_path.start_with?("fulfilment"),
                     gated: true) if current_user.can_fulfil? && !can_review?
     links
   end
 
-  # The links to the other staff pages, drawn on /admin and filtered to the
-  # ones this role can open. Names only: a caption under "Users" saying it is
-  # the users is a caption nobody reads. The overview itself is not in the
-  # list, because it is the page they are on.
+  # Staff pages filtered to what this role can open, excluding the overview
+  # itself since that's the page they're already on.
   def admin_links
     links = []
     links << { label: "Review", glyph: "⚖", href: review_root_path } if can_review?
@@ -114,8 +88,7 @@ module ApplicationHelper
       { label: "Fulfilment", glyph: "✈", href: fulfilment_root_path },
       { label: "Projects", glyph: "✉", href: admin_projects_path },
       { label: "Shop", glyph: "◈", href: admin_shop_items_path },
-      # The error board redirects anyone below super admin away, and a card
-      # that bounces is worse than no card.
+      # Errors requires super_admin server-side too; only show the card if it won't bounce.
       ({ label: "Errors", glyph: "⚠", href: admin_error_reports_path } if current_user.super_admin?),
       { label: "Config", glyph: "⚙", href: admin_config_path }
     ].compact
@@ -128,12 +101,8 @@ module ApplicationHelper
   ROLE_TONES = { reviewer: :arcane, admin: :brass, super_admin: :ember,
                  fulfiller: :verdant }.freeze
 
-  # A person's name, linked to their page wherever they have one.
-  #
-  # Names appear all over the app, on timelines, on submissions, on the review
-  # panel, and every one of them is somebody a reader may want to look up. A
-  # page that is switched off or never named answers 404, so those names stay
-  # plain text rather than becoming a link that goes nowhere.
+  # Plain text (not a link) when the profile is disabled or unnamed, since
+  # that page would 404.
   def user_link(user, **options)
     return "Deleted user" if user.blank?
     return user.display_name unless user.profile_visible?
@@ -142,9 +111,7 @@ module ApplicationHelper
     link_to user.display_name, profile_path(user.username), **options
   end
 
-  # Their Slack, for anybody who wants to say something to them somewhere the
-  # page cannot. Nil without a Slack id, which a seeded or imported account can
-  # be missing, so the link is never drawn pointing at nobody.
+  # Nil without a Slack id (seeded/imported accounts can lack one).
   def slack_profile_url(user)
     return nil if user&.slack_id.blank?
 
@@ -158,10 +125,6 @@ module ApplicationHelper
     render Ui::BadgeComponent.new(user.role_label, tone: ROLE_TONES.fetch(user.role.to_sym, :neutral))
   end
 
-  # What the Reviews panel says under its heading. The count of unanswered
-  # devlogs is the one number standing between a reviewer and a verdict, and it
-  # was the subtitle of the devlog panel before the answers moved onto the rows
-  # in here.
   def devlog_wait(project)
     waiting = project.devlogs_awaiting_review.count
     return "All updates have been reviewed." if waiting.zero?
@@ -185,9 +148,6 @@ module ApplicationHelper
       data: { turbo: false } }
   end
 
-  # "Rejected" and not a softer word for it. A euphemism on the badge and
-  # "rejected" in the notification is two names for one act, and the participant
-  # is the one who has to work out they are the same thing.
   STATUS_BADGES = {
     "draft" => [ "Draft", :neutral ],
     "submitted" => [ "In review", :brass ],
@@ -229,15 +189,8 @@ module ApplicationHelper
     project.shipped_at.present? ? time_ago_in_words(project.shipped_at) : "—"
   end
 
-  # The review sidebar clamps a blurb to four lines and offers to open it. A
-  # "Show more" that opens onto nothing is worse than no affordance at all, so
-  # the toggle is only rendered when there is a fifth line to reach.
-  #
-  # The column is 21rem wide with p-4 either side, which at text-xs fits around
-  # fifty characters a line. Estimated, not measured: the alternative is asking
-  # the browser, and being one line out on a proportional font costs less than
-  # the JavaScript would. Newlines count for themselves: the blurb renders
-  # with whitespace-pre-line.
+  # Estimated chars/line (not measured via JS) for a 21rem column at text-xs.
+  # "Show more" only renders when this estimate says there's a 5th line to reach.
   BLURB_CHARS_PER_LINE = 50
   BLURB_LINES = 4
 

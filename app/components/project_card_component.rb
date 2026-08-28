@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-# One submission, as it appears in a grid. Shared by the participant's list
-# and the admin's, with `href` deciding where it points, so the two views can
-# never drift apart visually.
+# Shared by the participant's and admin's grids; `href` decides where it links.
 class ProjectCardComponent < Ui::BaseComponent
   def initialize(project:, href: nil, show_owner: false)
     @project = project

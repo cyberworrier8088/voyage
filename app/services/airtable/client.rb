@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
 module Airtable
-  # The whole of Voyage's Airtable surface: upserting records, and reading or
-  # extending the base schema. Outbound only, and nothing here reads records
-  # back, because Airtable is a copy of what this database already knows.
+  # Outbound only (upsert/create + schema read/extend) — nothing here reads
+  # records back, since Airtable is just a copy of this database.
   class Client
     include HttpJsonClient
     class Error < StandardError; end
@@ -51,9 +50,8 @@ module Airtable
 
     # --- Records -----------------------------------------------------------
 
-    # `performUpsert` matches on a field rather than an Airtable record id, so
-    # nothing here has to store one: the Voyage user id is the key. `typecast`
-    # lets Airtable coerce a date string into a date column.
+    # `performUpsert` matches on `merge_on` field, not Airtable record id, so
+    # we never need to store one.
     def upsert(table:, records:, merge_on:)
       raise NotConfigured, "no Airtable base id" if @base_id.blank?
       raise Error, "at most #{BATCH_SIZE} records per write" if records.length > BATCH_SIZE
@@ -64,9 +62,8 @@ module Airtable
             typecast: true)
     end
 
-    # A row per call rather than an upsert on a key: the YSWS base keeps one
-    # record per approval round, so a reship writes a new row beside the one
-    # before it rather than overwriting it.
+    # Not an upsert: the YSWS base keeps one row per approval round, so a
+    # reship adds a new row rather than overwriting the last one.
     def create(table:, fields:)
       raise NotConfigured, "no Airtable base id" if @base_id.blank?
 
@@ -77,8 +74,7 @@ module Airtable
 
     # --- Schema ------------------------------------------------------------
 
-    # Every base the token can see. Only used when nothing has told us which
-    # base to write to yet.
+    # Used only before a base_id is configured.
     def bases = get("/v0/meta/bases")["bases"]
 
     def tables

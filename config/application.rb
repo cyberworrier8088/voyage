@@ -11,30 +11,20 @@ module V2
   class Application < Rails::Application
     config.load_defaults 8.1
 
-    # Please, add to the `ignore` list any other `lib` subdirectories that do
-    # not contain `.rb` files, or that should not be reloaded or eager loaded.
-    # Common ones are `templates`, `generators`, or `middleware`, for example.
-    # `omniauth` is excluded because Zeitwerk would camelize the directory to
-    # `Omniauth`, while the gem's namespace is `OmniAuth`. The strategy is
-    # required explicitly from config/initializers/omniauth.rb instead, which
-    # it has to be anyway: the middleware stack is built before autoloading
-    # is available.
+    # `omniauth` ignored: Zeitwerk would camelize it to `Omniauth`, but the
+    # gem's namespace is `OmniAuth`. Required explicitly from
+    # config/initializers/omniauth.rb instead (needed anyway since the
+    # middleware stack builds before autoloading is available).
     config.autoload_lib(ignore: %w[assets tasks omniauth])
 
-    # Before `ActionDispatch::Static`, so it reaches the files in `public/` and
-    # not only the rendered pages. The map is 793KB of SVG that gzips to 265KB,
-    # and it is the first thing on the home page: shipping it uncompressed is
-    # half a megabyte spent on a phone for nothing.
-    #
-    # Thruster would do this in front of Puma, but nothing in this repo starts
-    # it (no Dockerfile, no production Procfile) so the app cannot assume it
-    # is there. Deflater honours `Accept-Encoding` and skips what is already
-    # encoded, so it stays correct if a proxy is added later.
+    # Before ActionDispatch::Static so static files in public/ get gzipped too
+    # (the map SVG is 793KB → 265KB gzipped, served on the home page). No
+    # Thruster/proxy in front of Puma here, so the app can't assume gzip
+    # happens upstream.
     config.middleware.insert_before ActionDispatch::Static, Rack::Deflater
 
-    # Before the logger, not merely before the router: the middleware exists to
-    # take a secret out of the path, and it has only done that if it runs before
-    # the line that would have printed it. See lib/webhook_token_in_path.rb.
+    # Before the logger so the secret is stripped from the path before it
+    # could get logged. See lib/webhook_token_in_path.rb.
     config.middleware.insert_before Rails::Rack::Logger, WebhookTokenInPath
 
     # Configuration for the application, engines, and railties goes here.

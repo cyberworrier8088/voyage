@@ -1,14 +1,9 @@
 # frozen_string_literal: true
 
 module Admin
-  # The failures nobody was watching, and the one thing an admin can do about
-  # them once they have: put them away. Dismissing is not deleting. The row
-  # comes back if the same failure happens again.
-  #
-  # Super admins only, and deliberately: a report carries a backtrace, the URL
-  # that produced it and the record it happened to, which is a map of the
-  # system's seams. Plain admins see that errors exist on the dashboard; the
-  # detail stays here.
+  # Dismiss is not delete — the row reopens if the same failure recurs.
+  # Super admins only: a report's backtrace/URL/record is a map of internals
+  # that plain admins shouldn't see (they just see error counts on the dashboard).
   class ErrorReportsController < BaseController
     before_action :require_super_admin!
 

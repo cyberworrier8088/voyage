@@ -3,106 +3,68 @@ import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
 
 // The hearth: a Doom-style fire, rendered as ASCII.
 //
-// The grid holds heat, not characters. Every frame each cell pulls from the
-// cell below it, losing a little heat and drifting sideways, so heat rises and
-// frays into tongues. Characters are the last step: heat indexes a density
-// ramp. Colour is not in the markup at all: a CSS gradient sits behind
-// the text and is clipped to it, so a character's colour follows its height up
-// the flame. That means one textContent write per frame instead of thousands
-// of coloured spans, which is what makes this cheap enough to leave running.
+// Grid holds heat (Uint8Array), not characters. Each frame, every cell pulls
+// heat from the cell below, losing some and drifting sideways, so heat rises
+// and frays into tongues; heat indexes a density ramp for the character. Color
+// is a CSS gradient behind the text, clipped to it — one textContent write per
+// frame instead of thousands of colored spans. Sparks are a separate layer
+// since the flame layer has no color of its own and a spark drawn into it
+// would vanish past where the gradient ends.
 //
-// Sparks are a second layer rather than more characters in the first, because
-// the flame layer has no colour of its own, so a spark drawn into it would be
-// invisible the moment it rose past the point where the gradient runs out.
-//
-// --- On cost -------------------------------------------------------------
-//
-// Everything here is O(cells) per frame, and cells scale with the *area* of
-// the viewport, so a hero that is comfortable on a laptop is four times the
-// work on a large monitor and lands on whatever phone shows up. Five things
-// keep that in hand, in rough order of how much they matter:
-//
-//   1. The fire does not run when it cannot be seen. An IntersectionObserver
-//      stops the loop once the visitor has scrolled down to the map, and the
-//      Page Visibility API stops it in a background tab. Nothing else here
-//      saves as much, because the alternative is 100% of the work for 0% of
-//      the benefit.
-//   2. The grid is capped at a cell budget rather than left to follow the
-//      viewport. Over budget, the glyphs are scaled up until it fits: a
-//      slightly coarser fire, which is a far better trade than a fine one at
-//      six frames a second. The budget is halved on a device that reports
-//      few cores or little memory.
-//   3. `step` draws one 32-bit random word per cell and slices three decisions
-//      out of its bit fields, instead of calling `Math.random()` three times.
-//      It is the innermost loop in the whole page.
-//   4. Both layers render through preallocated `Uint16Array` frame buffers
-//      decoded in chunks, rather than building strings a character at a time.
-//      Same pixels, a fraction of the garbage.
-//   5. A governor watches how long a frame actually takes and drops the frame
-//      rate if the device cannot keep up, which is the only one of these that
-//      responds to the machine in front of it rather than to a guess about it.
+// Cost is O(cells) per frame and cells scale with viewport area, so a few
+// things keep it cheap:
+//   1. IntersectionObserver stops the loop off-screen; Page Visibility API
+//      stops it in a background tab.
+//   2. Grid is capped at a cell budget (halved on low-core/low-memory
+//      devices); over budget, glyphs scale up to compensate.
+//   3. `step` draws one 32-bit random word per cell and slices three
+//      decisions from its bit fields instead of 3x Math.random().
+//   4. Both layers render through preallocated Uint16Array frame buffers,
+//      decoded in chunks, instead of building strings char by char.
+//   5. A governor drops frame rate if a frame is actually taking too long.
 export default class extends Controller {
   static targets = ["canvas", "sparks"]
   static values = {
     fps: { type: Number, default: 24 },
-    // How far up the frame the flame should climb, as a fraction of its
-    // height. Peak heat is derived from this rather than fixed, because decay
-    // is per *row*, and a fixed peak makes the fire fill a short viewport and
-    // look like a skyline in a tall one.
-    // `.hearth__flames`'s gradient stops are placed against this number: the
-    // ramp has to be spent by the time the flame dies or the top of the fire
-    // renders as dark maroon noise. Move one, move the other. `.hearth__dim`
-    // ramps in against it too.
+    // Fraction of frame height the flame climbs to; peak heat is derived from
+    // this since decay is per-row. .hearth__flames's gradient stops are tuned
+    // against this number too — move one, move the other.
     reach: { type: Number, default: 0.55 }
   }
 
-  // Mean heat lost per row, i.e. the mean of a uniform draw over 0..3. Peak
-  // heat is derived from it, so the two have to stay in step.
+  // Mean heat lost per row (mean of a uniform draw over 0..3); peak heat derives from it.
   static DECAY = 1.5
 
-  // The low end is padded with blanks so cool cells drop out entirely. Without
-  // that the whole flame stays lit and reads as a wall of text rather than as
-  // fire with gaps between the tongues.
-  //
-  // Sparse at the tip, dense at the base. Mixed letterforms rather than a pure
-  // symbol ramp, so they read as embers rather than as a gradient swatch.
+  // Padded with blanks at the low end so cool cells drop out (gaps between
+  // tongues instead of a solid wall); mixed letterforms so it reads as embers.
   static RAMP = "  ..':;i!ltfxXO0#%@"
 
-  // Bright while young, faint as it dies.
   static SPARK_RAMP = "*+=:.'"
 
-  // A ceiling, not a target. Without it a frantic mouse can grow the pool
-  // without bound and every frame gets more expensive than the last.
+  // Ceiling, not a target — caps a frantic mouse from growing the pool unbounded.
   static MAX_SPARKS = 240
 
-  // Sparks per click. Enough to read as a pop, small enough that a drum roll of
-  // clicks cannot spend the whole budget before the first batch dies.
+  // Sparks per click: enough to read as a pop, small enough that rapid clicks
+  // don't blow the whole budget before the first batch dies.
   static BURST = 20
 
-  // How many cells the fire is allowed to simulate, whatever size the viewport
-  // is. A 1440p monitor asks for around 45,000 at the CSS font size; capping
-  // here and scaling the glyphs up to compensate costs a little fineness in
-  // the tongues and buys back a third of the per-frame work.
+  // Cell cap regardless of viewport size; over budget, glyphs scale up to
+  // compensate (a 1440p monitor asks for ~45,000 at the CSS font size).
   static CELL_BUDGET = 30_000
   static LOW_END_CELL_BUDGET = 13_000
 
-  // Frame budget before the governor steps in, in milliseconds. Well under the
-  // ~41ms a 24fps frame gets: the fire is decoration sharing the main thread
-  // with scrolling, and a hero that makes the page scroll badly is worse than
-  // a slower fire.
+  // ms before the governor steps in; well under the ~41ms a 24fps frame gets,
+  // since this shares the main thread with scrolling.
   static FRAME_BUDGET = 7
-  // Rates to fall back through. Never climbs back up. A fire that speeds up
-  // and slows down again reads far worse than one that is simply slower.
+  // Fallback rates; never climbs back up (speeding up then slowing down reads worse).
   static FALLBACK_FPS = [ 15, 10 ]
 
-  // `String.fromCharCode.apply` takes the buffer a chunk at a time; the whole
-  // frame at once would blow the argument limit on a large grid.
+  // String.fromCharCode.apply takes the buffer in chunks to avoid blowing the
+  // argument limit on a large grid.
   static DECODE_CHUNK = 4096
 
-  // The fire is brushed by the *page*, not by the things sitting on it. Sparks
-  // coming off the wordmark read as the logo catching light, and ones coming
-  // off the email box land on top of what is being typed. Anything a visitor
-  // is meant to read or aim at is quiet: the mark, and every control.
+  // Elements the fire should stay quiet around (sparks shouldn't land on
+  // controls or the wordmark).
   static QUIET = ".hearth__wordmark, input, button, a"
 
   connect() {
@@ -114,10 +76,7 @@ export default class extends Controller {
     this.element.addEventListener("pointerleave", this.onPointerLeave)
     this.element.addEventListener("click", this.onClick)
 
-    // Keep scrolling and the hearth leaves the screen entirely, because the map below
-    // it is a whole section tall. Left alone the fire carries on simulating
-    // behind it at full cost for something nobody can see. The margin gives it
-    // a moment to be burning again before it is scrolled back into view.
+    // rootMargin gives the fire a moment to relight before scrolling back into view.
     this.onScreen = true
     if (typeof IntersectionObserver === "function") {
       this.onScreen = false
@@ -140,9 +99,7 @@ export default class extends Controller {
     clearTimeout(this.resizeTimer)
   }
 
-  // The system preference wins outright and the in-page switch can only take
-  // motion away on top of it, both of which are settings.js's rule rather than
-  // this file's, which is exactly why it is asked rather than reimplemented.
+  // System preference + in-page switch logic lives in settings.js; asked here rather than reimplemented.
   get animated() {
     return enabled(SETTINGS.hearth)
   }
@@ -158,10 +115,8 @@ export default class extends Controller {
 
   onVisibilityChange = () => this.sync()
 
-  // The single place that decides whether the frame loop should be turning.
-  // Three separate things can stop it (the setting, scrolling past, a
-  // backgrounded tab) and any of them changing has to be able to start it
-  // again, which is only tractable if one method owns the answer.
+  // Single source of truth for whether the frame loop should be running
+  // (setting, on-screen, tab visibility can each start/stop it).
   sync() {
     const shouldRun = this.animated && this.onScreen && !document.hidden
 
@@ -172,19 +127,12 @@ export default class extends Controller {
     }
     if (this.handle) return
 
-    // Nothing accumulates while paused, so there is no backlog to catch up on
-    // the fire simply carries on from the frame it was left at.
     this.lastFrame = 0
     this.handle = requestAnimationFrame(this.tick)
   }
 
   // --- Pointer -----------------------------------------------------------
 
-  // The wordmark and the controls are not the fire's to play with: crossing one
-  // reads the same as leaving the section, so the puff and its sparks stop and
-  // the last cursor position is forgotten. Without that forgetting, coming off
-  // the far side of the email box is one huge frame of movement and spends the
-  // whole spark budget at once.
   quiet(event) {
     return !!event.target.closest?.(this.constructor.QUIET)
   }
@@ -198,19 +146,10 @@ export default class extends Controller {
     this.pointerInside = true
   }
 
-  // A click is answered wherever it lands, including the empty sky where
-  // `stir` deliberately stays quiet. Hovering reads as brushing the flames and
-  // should only work where there are flames; a click is deliberate, so it gets
-  // a pop of sparks either way.
+  // Unlike hover, a click bursts sparks even in the empty sky (stir() is
+  // gated to the flame's reach, this isn't).
   onClick = (event) => {
-    // No frame loop when the fire is off, so nothing would ever draw the
-    // sparks, and someone who asked for no motion did not ask for this.
     if (!this.animated) return
-    // Nothing guards the menu panels or the toasts: both are fixed to the
-    // viewport from the layout, so they are not descendants of this section and
-    // a click on one never reaches this listener in the first place. The
-    // wordmark and the controls *are* inside it, so they are named explicitly:
-    // clicking into the email box should give you a cursor, not a firework.
     if (this.quiet(event)) return
 
     const box = this.element.getBoundingClientRect()
@@ -220,9 +159,7 @@ export default class extends Controller {
 
   onPointerLeave = () => {
     this.pointerInside = false
-    // Forget where the cursor was. Otherwise re-entering the section on the
-    // far side reads as one enormous frame of movement and dumps the whole
-    // spark budget in a single burst.
+    // Forgotten so re-entering elsewhere doesn't read as one huge movement burst.
     this.lastCol = null
     this.lastRow = null
   }
@@ -244,16 +181,11 @@ export default class extends Controller {
     this.blankLine = " ".repeat(this.cols)
     this.sparksDrawn = false
 
-    // Both layers are drawn into a buffer of character codes and decoded in one
-    // go. The newlines never move, so they are written once here rather than
-    // re-emitted every frame.
+    // Newlines are written once here rather than re-emitted every frame.
     this.frame = new Uint16Array(this.rows * stride)
     for (let y = 0; y < this.rows; y++) this.frame[y * stride + this.cols] = 10
 
-    // Heat is a byte, so the whole heat-to-character decision collapses into a
-    // 256-entry lookup: no multiply, no truncation, no string indexing in the
-    // inner loop. Rebuilt here because it depends on `peak`, which depends on
-    // how many rows there are.
+    // 256-entry lookup table for heat byte -> char; rebuilt here since it depends on `peak`.
     const ramp = this.constructor.RAMP
     const scale = ramp.length / (this.peak + 1)
     this.glyph = new Uint16Array(256)
@@ -261,42 +193,30 @@ export default class extends Controller {
       this.glyph[h] = ramp.charCodeAt(Math.min(ramp.length - 1, (h * scale) | 0))
     }
 
-    // xorshift32, seeded once. Cheaper than `Math.random()` and, more to the
-    // point, one draw carries enough bits to answer every question a cell asks
-    // see `step`. Any non-zero seed will do; zero is the one state it cannot
-    // leave.
+    // xorshift32; any non-zero seed works (zero is the one state it can't leave).
     this.seed = ((Math.random() * 0xffffffff) >>> 0) || 0x9e3779b9
 
     this.fps = this.fpsValue
     this.frameCost = 0
     this.fallback = 0
 
-    // The grid just changed size, so the last cursor position is in the old
-    // coordinate space and would read as a jump.
+    // Grid just changed size, so the old cursor position would read as a jump.
     this.lastCol = null
     this.lastRow = null
 
-    // Heat climbs one row per step, so from a cold grid the fire takes a row's
-    // worth of frames to reach full height, which is several seconds of a hero that
-    // looks broken. Burn it in synchronously instead. Only the rows the flame
-    // actually reaches need filling, which is what `reach` says, so this is a
-    // good deal shorter than burning the full height and it happens twice in a
-    // page's life: on connect, and on resize.
+    // Burned in synchronously (only up to `reach` rows) instead of letting the
+    // fire climb one row per step, which would take seconds and look broken.
     const burnIn = Math.ceil(this.rows * this.reachValue) + 12
     for (let i = 0; i < burnIn; i++) this.step()
     this.render()
 
-    // Still a fire, just not a moving one. Turning the animation off in the
-    // front gate's settings leaves the burnt-in frame on screen rather than a
-    // blank rectangle where the hearth was.
+    // Animation off in settings still leaves this burnt-in frame on screen.
     this.interval = 1000 / this.fps
     this.sync()
   }
 
-  // Fewer cells on a device that has told us it is small. Neither of these is
-  // reliable (`deviceMemory` is Chromium-only and both are deliberately
-  // coarse) so this is a hint, not a measurement, and the governor below is
-  // what actually catches a machine that cannot keep up.
+  // deviceMemory is Chromium-only and both signals are coarse — a hint, not a
+  // measurement; the governor is what actually catches a struggling machine.
   get cellBudget() {
     const cores = navigator.hardwareConcurrency ?? 8
     const memory = navigator.deviceMemory ?? 8
@@ -306,34 +226,28 @@ export default class extends Controller {
       : this.constructor.CELL_BUDGET
   }
 
-  // Character cells are measured rather than assumed, because the font size is
-  // a clamp() on viewport width and the fallback face may not be the one we
-  // asked for.
+  // Measured rather than assumed: font size is a clamp() on viewport width
+  // and the fallback face may differ from what was requested.
   measure() {
-    // Start from whatever the stylesheet asks for, not from the size a
-    // previous measure landed on. Otherwise resizing a window down and back
-    // up ratchets the glyphs bigger and bigger.
+    // Reset to the stylesheet size first, not the last measured size, or
+    // resizing down and back up ratchets the glyphs bigger each time.
     this.canvasTarget.style.fontSize = ""
     this.sparksTarget.style.fontSize = ""
     this.sizeGrid()
 
-    // Over budget: scale the glyphs up by the square root of the overshoot
-    // (cells go as area, so that is exactly the factor that lands on the budget)
-    // and measure again against the size the browser actually applied.
+    // Over budget: scale glyphs up by sqrt(overshoot) (cells scale as area)
+    // and re-measure against what the browser actually applied.
     const budget = this.cellBudget
     if (this.cols * this.rows > budget) {
       const overshoot = Math.sqrt((this.cols * this.rows) / budget)
       const size = parseFloat(getComputedStyle(this.canvasTarget).fontSize) * overshoot
-      // Both layers share one character grid, so their metrics have to stay
-      // identical or the sparks drift off the fire they came out of.
+      // Both layers must share identical metrics or sparks drift off the fire.
       this.canvasTarget.style.fontSize = `${size}px`
       this.sparksTarget.style.fontSize = `${size}px`
       this.sizeGrid()
     }
 
-    // rows × reach is how many rows a tongue should survive; multiplying by
-    // the mean decay turns that into the heat it has to start with.
-    // Uint8Array caps at 255.
+    // rows × reach × DECAY: how much heat a tongue needs to survive that many rows.
     const climb = this.rows * this.reachValue * this.constructor.DECAY
     this.peak = Math.min(255, Math.max(12, Math.round(climb)))
   }
@@ -362,9 +276,7 @@ export default class extends Controller {
 
     const started = performance.now()
 
-    // A slow lateral draught. Pure symmetric randomness reads as static;
-    // letting the whole fire lean one way and then the other is most of what
-    // makes it look alive.
+    // sin(), not random: a slow lean one way then the other reads as alive; symmetric noise reads as static.
     const wind = Math.sin(now / 3400) * 0.8
 
     this.step(wind)
@@ -377,12 +289,9 @@ export default class extends Controller {
     this.govern(performance.now() - started)
   }
 
-  // Drops the frame rate when the device cannot afford the one it has been
-  // given. The cost is smoothed hard before it is believed: a single expensive
-  // frame is usually something else on the page: a font landing, an image
-  // decoding. Slowing the fire down because of it would be a permanent
-  // answer to a temporary problem. It only ever steps down, because a fire
-  // that speeds up and slows down again is more distracting than a slow one.
+  // Cost is smoothed hard before it's believed, since a single expensive
+  // frame is usually something else on the page (a font landing, an image
+  // decoding). Only steps down, never back up.
   govern(cost) {
     this.frameCost = this.frameCost ? this.frameCost * 0.9 + cost * 0.1 : cost
 
@@ -392,18 +301,15 @@ export default class extends Controller {
 
     this.fps = fallbacks[this.fallback++]
     this.interval = 1000 / this.fps
-    // Start the average again, so the next step down is judged on how the
-    // device copes at the new rate rather than on how it coped at the old one.
+    // Reset so the next step down judges the new rate, not the old one.
     this.frameCost = 0
   }
 
   // --- Pointer interaction -----------------------------------------------
 
-  // The pointer does two things: it shoves heat into the grid, so the flame
-  // visibly leans toward the cursor, and it throws sparks off. Emission is
-  // driven from the frame loop rather than from pointermove, because
-  // pointermove fires at whatever rate the device feels like, so tying spark
-  // count to it means a high-polling-rate mouse produces a firehose.
+  // Spark emission is driven from the frame loop, not pointermove, since
+  // pointermove's rate varies with the device and a high-polling mouse would
+  // otherwise produce a firehose of sparks.
   stir() {
     if (!this.pointerInside) return
 
@@ -411,11 +317,8 @@ export default class extends Controller {
     const col = this.pointerCol
     const row = this.pointerRow
 
-    // Only the fire responds. Gating on the flame's geometric reach rather
-    // than on the heat under the cursor keeps this open-loop. Sampling heat
-    // we ourselves injected last frame would let a puff sustain itself
-    // anywhere on the page, including the empty sky above the fire where the
-    // gradient is transparent and none of it would even be visible.
+    // Gated on the flame's geometric reach, not injected heat, to stay
+    // open-loop — otherwise a puff could sustain itself in the empty sky.
     if (row < rows * (1 - this.reachValue) - 2) return
 
     const speed = Math.hypot(col - (this.lastCol ?? col), row - (this.lastRow ?? row))
@@ -423,8 +326,6 @@ export default class extends Controller {
     this.lastCol = col
     this.lastRow = row
 
-    // A small hot blob under the cursor. It rises and decays like any other
-    // heat, so what you see is a puff of flame chasing the pointer.
     const cx = Math.round(col)
     const cy = Math.round(row)
     const shove = (peak * 0.75) | 0
@@ -448,8 +349,7 @@ export default class extends Controller {
     this.sparks.push({
       x: col + (Math.random() - 0.5) * 5,
       y: row + (Math.random() - 0.5) * 2,
-      // Flung sideways by however fast the cursor was moving, so dragging
-      // across the fire trails sparks behind rather than dropping them.
+      // drag flings sparks sideways with cursor speed, so a drag trails them behind.
       vx: (Math.random() - 0.5) * 1.6 + drag * 0.3,
       vy: -(0.4 + Math.random() * 1.1),
       life,
@@ -457,10 +357,8 @@ export default class extends Controller {
     })
   }
 
-  // A struck pop rather than a fountain: angles spread evenly over the upper
-  // half of the circle so it reads as something knocked loose, not as more of
-  // the fire's own updraught. Sideways speed is stretched because the grid's
-  // cells are much taller than they are wide.
+  // Angles spread over the upper half only, to read as a struck pop rather
+  // than the fire's own updraught; vx is stretched since cells are taller than wide.
   burst(col, row) {
     const { sparks } = this
 
@@ -508,30 +406,19 @@ export default class extends Controller {
     for (let x = 0; x < cols; x++) heat[source + x] = (peak * this.source[x]) | 0
 
     const lean = Math.sign(wind)
-    // The gust test is `random() < |wind|`, pre-scaled to the 14-bit field it
-    // is compared against below so the inner loop does no floating point.
+    // Gust test is `random() < |wind|`, pre-scaled to the 14-bit field below so no float math in the loop.
     const gustOdds = Math.abs(wind) * 0x4000
 
-    // The innermost loop on the page: it runs once per cell per frame, so
-    // roughly a million times a second. Two things earn their keep here.
-    //
-    // The seed is a local rather than a field, so the whole random sequence
-    // stays in a register for the duration and is written back once at the
-    // end instead of a property store per cell.
-    //
-    // And one xorshift32 word answers all three questions a cell asks, taken
-    // from disjoint bit fields: the low two bits are the decay (a uniform draw
-    // over 0..3, which is where DECAY = 1.5 comes from), the next sixteen
-    // scale to the sideways drift, and the top fourteen are the gust test.
-    // Three `Math.random()` calls per cell was the single most expensive thing
-    // in this file.
+    // Innermost loop, ~1M calls/sec. seed is a local (stays in a register,
+    // written back once) rather than a field. One xorshift32 word answers all
+    // three per-cell questions from disjoint bit fields: low 2 bits = decay
+    // (0..3, matching DECAY=1.5), next 16 = sideways drift, top 14 = gust
+    // test — replacing 3x Math.random() per cell, previously the hottest path.
     let seed = this.seed
 
-    // Top-down, reading row y and writing row y-1, so a row is always read
-    // before this frame touches it. Iterating the other way lets heat travel
-    // the full height in a single pass, so one random walk decides an
-    // entire tongue, and the fire comes out as thin static threads instead of
-    // something built up over frames.
+    // Top-down (read row y, write y-1) so heat travels the full height in one
+    // pass — iterating bottom-up would build tongues over multiple frames
+    // instead, reading as thin static threads.
     for (let y = 1; y < rows; y++) {
       const above = (y - 1) * cols
       const here = y * cols
@@ -554,18 +441,11 @@ export default class extends Controller {
     this.seed = seed
   }
 
-  // Per-column intensity at the base of the fire.
-  //
-  // Re-rolling this every frame, the obvious thing, gives cold spots that
-  // last one frame, which the flame above averages straight out into an even
-  // sheet. Instead each column random-walks and is then smoothed against its
-  // neighbours: the walk keeps injecting variation, the smoothing keeps it
-  // low-frequency, and the equilibrium is broad hot and cold bands that drift
-  // over seconds. Those bands are the tongues.
-  //
-  // Only `cols` wide rather than `cols × rows`, so this one stays on
-  // `Math.random()`. The bit-slicing in `step` buys nothing at this size and
-  // reads far worse.
+  // Per-column intensity at the base. Each column random-walks and is
+  // smoothed against its neighbors rather than re-rolled per frame (which
+  // would average out into a flat sheet); the equilibrium is broad hot/cold
+  // bands drifting over seconds — the tongues. Only `cols` wide, so plain
+  // Math.random() is fine here; step()'s bit-slicing wouldn't pay off at this size.
   stokeSource() {
     const { cols, source, scratch } = this
 
@@ -583,11 +463,8 @@ export default class extends Controller {
     source.set(scratch)
   }
 
-  // Straight into the preallocated buffer: one table lookup and one store per
-  // cell, no string built until the whole frame is ready. Building it a
-  // character at a time instead means tens of thousands of intermediate
-  // strings a second for the collector to deal with, which on a small device
-  // shows up as periodic hitching rather than as a lower frame rate.
+  // No string built until the whole frame is ready — building char by char
+  // would generate garbage fast enough to cause hitching on weak devices.
   render() {
     const { cols, rows, heat, frame, glyph } = this
     const stride = cols + 1
@@ -598,15 +475,11 @@ export default class extends Controller {
       for (let x = 0; x < cols; x++) frame[out + x] = glyph[heat[row + x]]
     }
 
-    // Minus one: the buffer carries a newline after every row including the
-    // last, and a trailing blank line would push the grid up by a row.
+    // -1: drop the trailing newline after the last row, or the grid pushes up by one.
     this.canvasTarget.textContent = this.decode(frame, rows * stride - 1)
   }
 
-  // Sparks are sparse, so only the rows that actually hold one get built.
-  // Every other row reuses one cached blank string, and a row that does hold
-  // one is spliced out of that same blank rather than taken apart character by
-  // character.
+  // Only rows holding a spark get built; others reuse one cached blank string.
   renderSparks() {
     const { cols, rows, sparks, blankLine } = this
 

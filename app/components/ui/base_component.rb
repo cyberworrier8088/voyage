@@ -1,12 +1,9 @@
 # frozen_string_literal: true
 
 module Ui
-  # Shared plumbing for the design system.
-  #
-  # The rule for everything under app/components/ui: components own all
-  # styling, views own none. A view should never contain a colour, a shadow or
-  # a border radius. If a view needs a new look, that is a new component
-  # variant, not a one-off class string.
+  # Shared plumbing for app/components/ui. Rule: components own all styling,
+  # views own none — a new look is a new component variant, not a class
+  # string in a view.
   class BaseComponent < ViewComponent::Base
     private
 

@@ -1,20 +1,15 @@
 # frozen_string_literal: true
 
-# Which region tab the shop is priced in for this visitor. One answer, three
-# sources, in order of authority: the URL (so a link carries its pricing), the
-# session (so coming back keeps it), then the country Hack Club Auth guessed.
-#
-# Shared by the category and the item page: they were two copies that had
-# already drifted apart, an item deep-link missing the address hint entirely.
+# Which region tab the shop is priced in, in order of authority: URL param,
+# then session, then the country Hack Club Auth reported. Shared by the
+# category and item pages so they can't drift apart.
 module ShopRegionSelection
   extend ActiveSupport::Concern
 
-  # Reference markets of the catalogue, plus the obvious neighbours. Anything
-  # unmapped falls back to USA pricing, which is the workbook's own baseline.
-  #
-  # Full names are spelled out (never %w, which once split "united kingdom"
-  # into two words nothing could match) beside the two-letter codes, because
-  # Hack Club Auth sends whichever the account typed.
+  # Unmapped countries fall back to USA pricing. Full names spelled out
+  # (never %w — that once split "united kingdom" into two unmatchable words)
+  # alongside two-letter codes, since Hack Club Auth sends whichever the
+  # account typed.
   REGION_COUNTRIES = {
     "usa" => ["usa", "us", "united states", "united states of america", "america"],
     "canada" => ["canada", "ca"],
@@ -33,7 +28,6 @@ module ShopRegionSelection
                         "colombia", "co", "peru", "pe", "ecuador", "ec", "uruguay", "uy"]
   }.freeze
 
-  # The lookup the request path actually uses: one country string to one region.
   COUNTRY_REGIONS = REGION_COUNTRIES.each_with_object({}) do |(region, countries), map|
     countries.each { |country| map[country] = region }
   end.freeze
@@ -48,8 +42,7 @@ module ShopRegionSelection
     asked
   end
 
-  # The address Hack Club Auth sent is a guess at the right tab, not an answer:
-  # it is only used when the visitor has not picked one themselves.
+  # A guess, only used when the visitor hasn't picked a region themselves.
   def region_from_address
     country = current_user.country.presence&.downcase&.squish
     return nil if country.blank?

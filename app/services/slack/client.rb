@@ -1,12 +1,8 @@
 # frozen_string_literal: true
 
 module Slack
-  # The three Slack Web API calls this app makes, and nothing else:
-  # `users.lookupByEmail`, `users.info` and `chat.postMessage`.
-  #
-  # Outbound only. No slash command, no Events API and no inbound endpoint, so
-  # there is no request signature to verify and no public webhook on the threat
-  # surface. Adding one later is a decision, not a default.
+  # Wraps 3 Slack Web API calls: users.lookupByEmail, users.info, chat.postMessage.
+  # Outbound only — no slash commands, Events API, or inbound webhook.
   class Client
     include HttpJsonClient
     class Error < StandardError; end

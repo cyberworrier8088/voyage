@@ -12,17 +12,11 @@ export default class extends Controller {
     const coins = many * this.unitValue
     const parts = [`${coins.toLocaleString()} coin${coins === 1 ? "" : "s"}`]
 
-    // Only when the item asks for them, which is nearly never: "and 0 gems" on
-    // every other item in the shop teaches nobody anything.
     const gems = many * this.gemsValue
     if (gems > 0) parts.push(`${gems.toLocaleString()} gem${gems === 1 ? "" : "s"}`)
 
-    // Two copies of the number: one by the Purchase button, one in the
-    // confirmation dialog.
+    // Purchase button + confirmation dialog both show this.
     this.totalTargets.forEach((el) => (el.textContent = parts.join(" and ")))
-
-    // The quantity in the region step's shipping line, kept in step with the
-    // field rather than frozen at the value it held when the dialog opened.
     this.countTargets.forEach((el) => (el.textContent = many.toLocaleString()))
   }
 }

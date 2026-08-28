@@ -2,15 +2,13 @@
 
 module Admin
   module Shop
-    # The catalogue's back office. Region prices, sources, options and sales
-    # are all edited from one form, and every save that moved something lands
-    # in the item's version history.
+    # Catalogue back office: region prices, sources, options and sales edited
+    # from one form; every save records a version.
     class ItemsController < BaseController
       before_action :set_item, only: %i[show edit update destroy sale end_sale versions]
 
-      # What an admin can narrow the catalogue by, and what they can order it
-      # by. Both are whitelists read straight off these hashes, so a hand-typed
-      # `?sort=drop+table` is simply not one of the options.
+      # Whitelists for the filter/sort query params — a hand-typed `?sort=...`
+      # value not in these hashes falls through to the default.
       SHOWING = {
         "" => "Everything",
         "featured" => "Featured",
@@ -41,9 +39,8 @@ module Admin
 
       def new
         @item = ::ShopItem.new
-        # Nine blank region rows so the form shows every tab an admin can price,
-        # and one blank source and option set, which is how rows get added
-        # without JavaScript: fill in the blanks and save.
+        # Blank rows for every region tab, plus one source/option, so a new
+        # item form has something to fill in without JS-driven row adding.
         ShopItemRegion.regions.each_key { |key| @item.shop_item_regions.build(region: key) }
         @item.shop_item_sources.build
         @item.shop_item_options.build.shop_option_values.build
@@ -85,9 +82,8 @@ module Admin
       end
 
       def destroy
-        # Any order bars removal, not only a waiting one: the association is
-        # restrict_with_error, so a delete past this guard would 500 anyway.
-        # The UI hides the button in both cases; this catches a crafted post.
+        # Belt-and-suspenders: the association is restrict_with_error too, so
+        # this only guards against a 500 on a crafted request.
         if @item.shop_orders.any?
           return redirect_to admin_shop_item_path(@item),
                              alert: "It has orders on record, so it can't be removed. " \
@@ -150,9 +146,8 @@ module Admin
         case params[:sort]
         when "name" then items.order(:name)
         when "newest" then items.order(created_at: :desc, id: :desc)
-        # Unlimited stock is a NULL, and it is the opposite of "running low":
-        # it belongs at the far end rather than wherever the database puts
-        # nulls by default.
+        # NULL stock means unlimited, so it sorts to the end, not wherever
+        # the database defaults NULLs to.
         when "stock" then items.order(Arel.sql("stock ASC NULLS LAST"), :name)
         when "cheapest" then by_price(items, descending: false)
         when "dearest" then by_price(items, descending: true)
@@ -160,14 +155,10 @@ module Admin
         end
       end
 
-      # Price is not a column. It is hours on a region row times a rate, with a
-      # sale allowed to override it and nine regions to choose between, so
-      # ordering it in SQL would mean teaching the database the same rules that
-      # ShopItem already knows. The catalogue is dozens of rows and every
-      # region row is preloaded by `with_region_data`, so it is sorted here.
-      #
-      # An item nobody can buy anywhere has no price to sort on, and it sits at
-      # the bottom whichever way round the list is: it is not the dearest.
+      # Price isn't a column (hours * rate, sale-overridable, per-region), so
+      # sorting it means replicating ShopItem's own pricing rules in SQL —
+      # done here in Ruby instead, since the catalogue is small and preloaded.
+      # An item with no price anywhere sorts to the bottom either direction.
       def by_price(items, descending:)
         items.to_a.sort_by do |item|
           coins = item.list_price(@region)
@@ -189,10 +180,8 @@ module Admin
         params.expect(shop_sale: [ :coins, :label, :starts_at, :ends_at ])
       end
 
-      # The nine regions arrive as `regions[<key>]` with available/hours/reason.
-      # Upsert what is available, keep (or write) a verdict row for what is not,
-      # and drop rows for regions nobody mentioned. The diff this produces goes
-      # into the version trail beside the item's own column changes.
+      # Regions arrive as `regions[<key>]` with available/hours/reason. Returns
+      # a diff of what changed, merged into the version trail by the caller.
       def apply_regions!
         submitted = params.expect(shop_item: [ { regions: Hash } ])[:regions].to_h
         changes = {}
@@ -207,9 +196,7 @@ module Admin
           if fields[:available] == "1"
             hours = fields[:hours].to_i
             if hours < 1
-              # A ticked box with no (or a nonsense) price is not an offer at
-              # zero coins. Keep the region closed and say why, so a typo can
-              # never turn into free stock or a divide-by-zero at the till.
+              # A blank/nonsense hours value must not become a free-item offer.
               row.hours = 0
               row.unavailable_reason = "Needs a price before it can be offered"
             else

@@ -3,9 +3,6 @@
   The written half of a devlog, the same on the participant's page and in the
   review panel. Markdown, filtered as it is parsed; see MarkdownText.
 %>
-<%# The stretch of tracked time it is written about, which is what a reviewer
-    is weighing the words against. Named for where it starts, because the count
-    runs from the writer's last devlog and not from this submission. %>
 <p class="mt-2 text-xs text-parchment-500">
   Covers <%= devlog.covered_hours %>h tracked since
   <%= devlog.covered_seconds == devlog.seconds_at ? "they started" : "their last devlog" %>

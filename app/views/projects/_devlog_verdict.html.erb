@@ -1,10 +1,5 @@
 <%# locals: (devlog:, undo: nil, paid: nil) %>
-<%#
-  What a reviewer has said about one devlog, and what it is worth. The
-  participant reads this in their history; the review panel has its own row
-  with the answer form on it. `paid` comes pre-answered from a timeline that
-  asked once for all its rows.
-%>
+<%# `paid` can be pre-computed by the caller (e.g. a timeline batching it for all rows). %>
 <% paid = devlog.paid? if paid.nil? %>
 <div class="devlog-verdict mt-3 flex flex-wrap items-center gap-2">
   <% case devlog.status %>
@@ -16,8 +11,6 @@
     <%= render Ui::BadgeComponent.new("Waiting on a reviewer", tone: :neutral) %>
   <% end %>
 
-  <%# Always named, never inferred from the note being there: an answer in an
-      audit trail with nobody's name on it reads as the system's doing. %>
   <% if devlog.reviewed_at.present? %>
     <span class="text-xs text-parchment-500">
       by <%= user_link(devlog.reviewer) %>,
@@ -25,14 +18,11 @@
     </span>
   <% end %>
 
-  <%# Only once they are actually paid. What an approved devlog will be worth
-      when the submission is approved is a promise, and a promise on every row
-      of a long ship is a paragraph of them. %>
+  <%# Only shown once actually paid, not just approved (pending payment is not shown). %>
   <% if paid %>
     <span class="text-xs text-brass-400"><%= devlog.pending_coins %> coins paid</span>
   <% end %>
 
-  <%# On the same line as the verdict it undoes. %>
   <%= undo if undo %>
 </div>
 

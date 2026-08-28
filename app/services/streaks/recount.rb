@@ -1,13 +1,9 @@
 # frozen_string_literal: true
 
 module Streaks
-  # The one number in the progression layer that is stored rather than summed
-  # on the spot, because computing it *writes*: a missed day may spend a
-  # freeze, and a spend is a fact to record rather than recalculate. So this
-  # runs from acts and from the Hackatime refresh, never from a render.
-  #
-  # Idempotent: run it ten times and the answer, the freeze count and the set
-  # of spent freezes are identical.
+  # Streak is stored, not computed on render, because computing it can write
+  # (a missed day may spend a freeze). Runs from acts / the Hackatime refresh.
+  # Idempotent: running it repeatedly yields the same streak/freezes/spends.
   class Recount
     # A stockpile is a streak that cannot break.
     MAX_FREEZES = 2
@@ -22,15 +18,12 @@ module Streaks
     end
 
     def call
-      # Locked: two recounts running at once (the nightly sweep and a
-      # participant's refresh, say) would each read the same days, walk them,
-      # and the last write would win: a `longest_streak_days` peak computed
-      # against a shorter history can be lost for good, because it never
-      # recomputes upward. One writer at a time makes last-writer-wins safe.
-      # Freeze spends are derived from the days themselves, so they self-heal.
+      # Locked: without it, two concurrent recounts (nightly sweep + a
+      # refresh) could both compute against the same days and the last write
+      # wins, permanently losing a higher `longest_streak_days` peak.
       @user.with_lock do
-        # `reload`: the caller has usually just written a day, and a cached
-        # association would count the world before the thing that triggered this.
+        # `reload`: the caller usually just wrote a new day; a cached
+        # association would miss it.
         days = @user.activity_days.reload.to_a
         by_date = days.index_by(&:on)
         qualified = days.select { |day| day.qualified?(@threshold) }.map(&:on).to_set
@@ -53,8 +46,8 @@ module Streaks
 
     private
 
-    # One per calendar week with real work in it, minus what has been spent.
-    # Derived rather than incremented, so running twice cannot pay twice.
+    # One freeze per calendar week with real work, minus what's spent.
+    # Derived, not incremented, so running twice can't double-pay.
     def freezes_available(days)
       earned = days.reject(&:day_frozen?).map { |day| day.on.strftime("%G-%V") }.uniq.size
       spent = days.count(&:day_frozen?)
@@ -62,12 +55,10 @@ module Streaks
       (earned - spent).clamp(0, MAX_FREEZES)
     end
 
-    # Backwards from today, which is allowed to be empty: a streak that breaks
-    # at breakfast punishes somebody for the time of day.
-    #
-    # A gap is held rather than paid for on sight, and only becomes a spent
-    # freeze once a qualified day is found beyond it. Otherwise the walk off the
-    # end of a first week would spend both freezes on days before they signed up.
+    # Walks backwards from today (today itself may still be unqualified — not
+    # yet broken). A gap is held, not spent, until a qualified day is found
+    # beyond it; otherwise walking off the end of a first week would spend
+    # freezes on days before the user even signed up.
     def walk(by_date, qualified, available)
       date = @today
       date -= 1 unless qualified.include?(date)

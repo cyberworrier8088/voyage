@@ -1,23 +1,12 @@
 # frozen_string_literal: true
 
 module Reviews
-  # How long the queue has actually been taking.
-  #
-  # "Roughly when" is the thing somebody waiting on a verdict most wants to
-  # know, and it is also the easiest thing on the whole site to lie about.
-  # There is no service-level promise anywhere in this program and nothing here
-  # invents one: this measures what has already happened (the gap between
-  # shipping and a verdict, across the last few decided submissions) and
-  # refuses to answer at all until enough of them exist for a median to mean
-  # anything. An unknown pace renders as nothing, not as a guess.
-  #
-  # A median and not a mean, because one submission that sat over a holiday
-  # would drag an average into a number nobody has ever experienced.
+  # Measures actual past wait times (ship -> verdict, across recent decided
+  # submissions), not a promised SLA. Renders nothing rather than a guess
+  # until MINIMUM samples exist. Uses median, not mean, so one outlier
+  # (e.g. sat over a holiday) can't skew it.
   class Pace
-    # Recent enough to describe how the panel is staffed now, wide enough that
-    # one slow week does not become the whole answer.
     SAMPLE = 25
-    # Below this a "typical" wait is one or two people's luck.
     MINIMUM = 5
 
     Result = Data.define(:typical_seconds, :ahead) do
@@ -36,9 +25,8 @@ module Reviews
 
     attr_reader :project
 
-    # Taken-down submissions count: one that was decided and later pulled still
-    # tells you how long the deciding took, and dropping them would quietly
-    # bias the number towards whatever survives.
+    # Includes deleted submissions: a decided-then-pulled one still tells you
+    # how long the deciding took, and dropping it would bias toward survivors.
     def waits
       @waits ||= begin
         shipped = Project.including_deleted.reviewed.where.not(shipped_at: nil)
@@ -57,9 +45,8 @@ module Reviews
       waits.size.odd? ? waits[middle] : (waits[middle - 1] + waits[middle]) / 2
     end
 
-    # Only a question while this one is actually in the queue. Counted by
-    # `shipped_at` and not by id, because a reship goes to the back of the line
-    # and the queue is ordered the same way.
+    # Counted by shipped_at, not id, since a reship goes to the back of the
+    # queue and the queue is ordered the same way.
     def ahead
       return nil unless project.submitted? && project.shipped_at.present?
 

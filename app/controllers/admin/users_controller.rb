@@ -2,9 +2,7 @@
 
 module Admin
   class UsersController < BaseController
-    # Keyed by admin rather than by IP: the list carries every account in the
-    # programme, and a session somebody else is holding is the case this bounds.
-    # Well above what reading the page and searching it takes.
+    # Keyed by admin, not IP, so a shared session is what this bounds.
     throttle to: 120, within: 1.minute, only: %i[index], by: -> { current_user.id },
              with: -> { head :too_many_requests }
 
@@ -21,9 +19,8 @@ module Admin
       users = users.where.not(hackatime_access_token: nil) if params[:filter] == "connected"
 
       if params[:q].present?
-        # The list prints display_name, which prefers the character name, so
-        # the search has to cover it (and the username) or a row the admin
-        # can read is a row they cannot find.
+        # Search must cover character_name and username too, since
+        # display_name (what's printed) prefers character name.
         users = users.where(
           "users.email ILIKE :t OR users.name ILIKE :t OR " \
           "users.character_name ILIKE :t OR users.username ILIKE :t OR " \
@@ -37,16 +34,13 @@ module Admin
 
     def show
       @projects = @user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: :blob)
-      # Capped rather than paged: this page is a dossier, and the queue at
-      # /admin/shop/orders is where orders are actually worked.
+      # Capped, not paged — orders are worked from /admin/shop/orders.
       @orders = @user.shop_orders.newest_first.includes(:shop_item).limit(10)
     end
 
     def edit
     end
 
-    # Suspension is a status change with a sentence, not an attribute on the
-    # form: it is recorded as its own admin action and is reversible.
     def suspend
       @user.suspend!
       AdminAction.record(actor: current_user, target: @user, action: "user.suspended")
@@ -61,10 +55,8 @@ module Admin
 
     def update
       permitted = user_params
-      # Through `rename!` rather than a plain assignment, so a forced rename
-      # keeps the old address resolving exactly like a voluntary one. A public
-      # page belonging to a minor has to be fixable without a console, and
-      # breaking every link that has already been shared is not a fix.
+      # `rename!`, not plain assignment, so an admin-forced rename keeps the
+      # old address resolving, same as a voluntary rename.
       name = permitted.delete(:username)
       renaming = name.present? && Usernames.normalize(name) != @user.username
 
@@ -81,23 +73,18 @@ module Admin
 
     def set_user = @user = User.find(params[:id])
 
-    # `hackatime_start_on` is here, and deliberately nowhere in the
-    # participant-facing controllers: the counting window is an admin
-    # decision. Blank clears the override so the user falls back to the
-    # program-wide default.
+    # `hackatime_start_on` (the counting window) is an admin decision, so it
+    # lives only here, not on participant-facing controllers.
     def user_params
-      # `verification_status` is deliberately absent: it is the identity vault's
-      # answer about a real person's age and documents, and an admin editing it
-      # here would be overwriting the only record of what was actually checked.
-      # `aged_out` is the override that exists instead, and it belongs to
-      # Voyage rather than to the vault.
+      # `verification_status` deliberately absent: it's the identity vault's
+      # record of what was actually checked. `aged_out` is the override that
+      # belongs here instead.
       permitted = params.expect(user: [ :name, :email, :slack_id, :aged_out,
                                         :ysws_eligible, :role, :hackatime_start_on,
                                         :hackatime_user_id, :username, :profile_public ])
 
-      # `key?` and not just `blank?`: a PATCH that never mentions the start
-      # date must leave it alone. Blanking it on every partial update would
-      # silently wipe a deliberate per-user override.
+      # `key?`, not `blank?`: a PATCH that never mentions the start date must
+      # leave it alone rather than wiping a deliberate per-user override.
       if permitted.key?(:hackatime_start_on) && permitted[:hackatime_start_on].blank?
         permitted[:hackatime_start_on] = nil
       end
@@ -105,14 +92,10 @@ module Admin
       guard_role(permitted)
     end
 
-    # Roles are the one thing on this form an ordinary admin cannot touch, and
-    # the check is here rather than in the view: hiding the select is a
-    # courtesy, dropping the parameter is the actual rule.
-    #
-    # The second half of it protects the last super admin. Only a super admin
-    # can appoint one, so demoting the last one locks the power to appoint out
-    # of the program permanently, and no amount of database access short of a
-    # console gets it back.
+    # Enforced here, not just by hiding the select in the view: dropping the
+    # param is the actual rule. Also blocks demoting the last super admin,
+    # since only a super admin can appoint one and that power can't be
+    # recovered without a console once it's gone.
     def guard_role(permitted)
       return permitted.except(:role) unless permitted.key?(:role)
 

@@ -3,9 +3,8 @@
 require "test_helper"
 
 class Ui::SceneComponentTest < ViewComponent::TestCase
-  # The stage knows nothing about any particular conversation, so the tests hand
-  # it one of the suite's own: config/scenes is the app's business, not this
-  # component's.
+  # Uses the test suite's own scenario, not config/scenes — the component
+  # doesn't care which script it's given.
   def script = Dialogue.scenario("rehearsal")
 
   def scene(**overrides, &block)
@@ -25,8 +24,6 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
     assert_selector "img.scene__sprite--you[src='/portraits/unknown.svg'][alt='']"
   end
 
-  # The other end of the Dialogue objects: a scripted scene poured onto the
-  # stage, with nobody having written a line of it in a template.
   test "plays a scripted scene, lines and answers alike" do
     scene { |s| s.play script.scene("meeting"), name: "Bramwyn", thing: "a lantern" }
 
@@ -37,9 +34,8 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
     assert_selector ".choice[data-field=user_character_class][data-value=Wizard]", visible: :all
   end
 
-  # The whole scene, open, before a line of JavaScript runs: the controller is
-  # what folds it down to one beat, and a page that arrived without it has to
-  # still be readable and still be fillable.
+  # Server-rendered markup (pre-JS) shows every line unhidden; the scene
+  # controller is what folds it down to one beat at a time.
   test "renders every line, unhidden, each labelled with who said it" do
     scene do |s|
       s.with_line(speaker: "Aldren") { "You came." }
@@ -71,8 +67,8 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
     assert_selector ".scene__name", text: "Bramwyn"
   end
 
-  # Anything that is not `:you` is Aldren. A typo in a step template should put
-  # the line on his side of the room rather than inventing a third speaker.
+  # A typo in a step template's `side:` should fall back to npc, not invent
+  # a third speaker.
   test "an unknown side is the npc" do
     scene { |s| s.with_line(speaker: "Aldren", side: :nobody) { "Hm." } }
 
@@ -94,8 +90,6 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
     assert_operator text.index("the form"), :<, text.index("the dice")
   end
 
-  # A beat with nothing to fill in is pure talk, and an empty chamfered box
-  # floating over the scene is worse than no box.
   test "no panel when the scene is not asking for anything" do
     scene { |s| s.with_line(speaker: "Aldren") { "Think on it." } }
 

@@ -1,11 +1,8 @@
 # frozen_string_literal: true
 
-# `rate_limit`, counting in the store this app keeps its counters in.
-#
-# A thin wrapper for one reason: the store has to be passed every time, because
-# the default is `Rails.cache` and in test that is a null store where no limit
-# is ever reached. A limit nobody can test is a limit that quietly stops
-# working. See config/initializers/rate_limiting.rb.
+# Wraps `rate_limit` to always pass an explicit store — `rate_limit`'s
+# default is `Rails.cache`, which is a null store in test, so limits would
+# never trigger there. See config/initializers/rate_limiting.rb.
 module Throttling
   extend ActiveSupport::Concern
 

@@ -3,8 +3,8 @@
 require "test_helper"
 
 class AdminAccessTest < ActionDispatch::IntegrationTest
-  # Enumerated rather than spot-checked: a new admin route that forgets to
-  # inherit Admin::BaseController should fail this.
+  # Enumerated, not spot-checked, so a new route forgetting to inherit
+  # Admin::BaseController fails this.
   def admin_requests(user, project)
     [
       [ :get, admin_root_path ],
@@ -68,8 +68,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  # The delete button posts to `destroy` because that is the verb REST has for it.
-  # What it must not do is destroy anything.
   test "the admin delete button takes a submission down without removing it" do
     admin = create_user(admin: true)
     project = create_project
@@ -82,7 +80,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_projects_path
     assert project.reload.deleted?
 
-    # Still listed for an admin, and gone for its owner.
     get admin_projects_path
     assert_response :success
     assert_select "a[href=?]", admin_project_path(project)
@@ -104,8 +101,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_not project.reload.deleted?
   end
 
-  # Refused at the model, so this is really asking whether the controller says
-  # which rule refused rather than reporting a generic failure.
   test "an approved submission survives the delete button" do
     admin = create_user(admin: true)
     project = create_shipped_project
@@ -283,8 +278,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     [ admin_users_path, admin_projects_path, review_root_path ].each do |path|
       assert_select "a[href=?]", path
     end
-    # The error board is super-admin only, and a card that bounces is worse
-    # than no card: a plain admin gets the count on the overview, not a door.
+    # Error board is super-admin only; a plain admin gets no link at all.
     assert_select "a[href=?]", admin_error_reports_path, count: 0
 
     sign_in_as create_user(role: :super_admin)
@@ -315,8 +309,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
                     message: "no way back from #{path}"
     end
 
-    # The error board answers to super admins only; it still carries the way
-    # back for whoever may read it.
     sign_in_as create_user(role: :super_admin)
     get admin_error_reports_path
     assert_select "a[href=?]", admin_root_path, text: /Back to the admin panel/
@@ -340,7 +332,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     patch admin_settings_path, params: { setting: { patch_notes: "Round two is live." } }
     assert_redirected_to admin_config_path
 
-    # And off the overview, which is figures rather than forms.
     get admin_root_path
     assert_select "form[action=?]", admin_settings_path, count: 0
   end
@@ -373,14 +364,11 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_includes entry.details.keys, "aged_out"
   end
 
-  # Both layouts take their column from the same helper, so this is what says
-  # they still do. `page-column` is the part that matters: it is what the
-  # stylesheet pads out of the fixed sidebar's way below 74rem, and the panel
-  # spent a while without it, sitting under the sidebar links.
+  # `page-column` is what pads content out of the fixed sidebar's way below
+  # 74rem; the panel previously lacked it and sat under the sidebar links.
   test "the panel sits in the same page column as the rest of the app" do
     sign_in_as create_user(admin: true)
 
-    # A page with an ordinary column, not the full-bleed overview.
     get projects_path
     outside = column_classes
 
@@ -388,7 +376,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     inside = column_classes
 
     assert_includes inside, "page-column"
-    # Only the width differs, and it differs on purpose: the panel is tables.
+    # Only max-w- differs, deliberately: the panel is tables, wider than prose.
     assert_equal outside.grep_v(/\Amax-w-/), inside.grep_v(/\Amax-w-/)
   end
 

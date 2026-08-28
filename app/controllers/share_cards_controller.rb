@@ -1,22 +1,19 @@
 # frozen_string_literal: true
 
-# The PNG behind `og:image` on a public profile, and the file the "Save the
-# card" button downloads.
+# The PNG behind `og:image` and the "Save the card" download.
 #
-# Served from our own route rather than from an Active Storage URL. A blob URL
-# is a redirect to a signed, expiring address, and a link posted to a chat
-# server months ago has to still resolve to a picture; this one is a plain
-# 200 at an address that never changes.
+# Served from our own route rather than an Active Storage blob URL (which
+# redirects to a signed, expiring address) so a link posted to chat months
+# ago keeps resolving to a plain 200 at a stable address.
 class ShareCardsController < ApplicationController
   include PublicProfiles
 
-  # Same enumeration guard as the profile page, and this one draws an image, so
-  # the limit is also what stops a stranger spending the app's CPU on it.
+  # Same enumeration-guard throttle as the profile page; also caps the CPU
+  # cost of image generation.
   throttle to: 120, within: 1.minute, with: -> { head :too_many_requests }
 
-  # How long a client may keep the bytes without asking again. Short, because
-  # the address is stable while the card behind it is not: the ETag is what
-  # actually saves the transfer, and it is exact.
+  # Kept short since the address is stable but the card isn't — the exact
+  # ETag below is what actually saves the transfer.
   CACHE_FOR = 5.minutes
 
   def show
@@ -24,9 +21,7 @@ class ShareCardsController < ApplicationController
 
     card = user.share_card!
 
-    # An exact ETag, so a client that already has this card gets a 304 and no
-    # pixels. `public` because there is nothing private in it and every chat
-    # client that draws one is a shared cache.
+    # `public:` since this is a shared cache (chat clients unfurling the link).
     expires_in CACHE_FOR, public: true
     fresh_when(etag: user.share_card_digest, last_modified: card.created_at, public: true)
     return if performed?
@@ -34,9 +29,7 @@ class ShareCardsController < ApplicationController
     send_data card.download, type: "image/png", disposition: disposition,
               filename: "#{user.username}-#{Keep::NAME.parameterize}.png"
   rescue ShareCard::Error => e
-    # A missing ImageMagick should cost the page its picture, not its 200. The
-    # program's own card is the wrong size for the tags the page declares, and
-    # every unfurler scales rather than refuses.
+    # Falls back to the hero image rather than erroring the whole page.
     Rails.logger.error("[share card] #{e.message}")
     redirect_to Keep.hero_url, allow_other_host: false
   end

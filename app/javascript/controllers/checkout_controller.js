@@ -1,26 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The confirmation between the Purchase button and the money, three steps:
-// the note, the terms, and the region. The form's real submit lives on the
-// last one, next to the note field and the terms the buyer has to tick, so
-// there is no way to place an order without having had all three on screen.
+// Three-step purchase confirmation (note, terms, region); the real submit
+// is on the last step so an order can't be placed without all three shown.
 //
-// The dialog only becomes a modal when it opens: `open` writes
-// `data-controller="modal"` onto it and Stimulus connects the controller that
-// seals the page behind it. Wiring it up front would seal the page on load.
-// The steps are stacked and all visible until that same moment, so a browser
-// without scripts (see `connect`) shows every field at once rather than
-// getting stuck on step one.
+// `open` wires `data-controller="modal"` onto the dialog rather than at
+// connect time, so a page without JS never gets sealed behind a modal it
+// can't dismiss; until then all steps render stacked and visible.
 export default class extends Controller {
   static targets = ["dialog", "step"]
 
-  // The gate ships inline so a browser without scripts can still order (a
-  // scripting media query is holding it off screen by the time we run).
-  // From here on it is a modal: hidden until Purchase, dialog semantics on,
-  // because a static section calling itself a modal would be lying to a
-  // screen reader. The steps become a stepper here too, for the same reason:
-  // wiring that up front would leave steps two and three unreachable without
-  // JavaScript to advance past them.
+  // Ships inline (visible, no modal semantics) for no-JS browsers; a
+  // scripting media query hides it once JS is confirmed present. From here
+  // it becomes the real modal/stepper.
   connect() {
     this.dialogTarget.hidden = true
     this.dialogTarget.classList.remove("gate--inline")
@@ -30,9 +21,8 @@ export default class extends Controller {
     this.showStep()
   }
 
-  // Also the catch for implicit submission: Enter in the quantity field
-  // submits the form, and that submit has to land in the dialog rather than
-  // past it.
+  // Catches Enter in the quantity field, which would otherwise submit past
+  // the dialog.
   guard(event) {
     if (this.dialogTarget.hidden) {
       event.preventDefault()
@@ -41,9 +31,8 @@ export default class extends Controller {
   }
 
   open() {
-    // Only the fields outside the dialog: the required checkbox inside it is
-    // still hidden, and asking the browser to report on a field it cannot
-    // focus reports nothing.
+    // Only checks fields outside the dialog — reportValidity() on a hidden
+    // field (the dialog's checkbox) reports nothing.
     const qty = this.element.querySelector("#quantity")
     if (qty && !qty.reportValidity()) return
 
@@ -58,9 +47,8 @@ export default class extends Controller {
     this.dialogTarget.hidden = true
   }
 
-  // Validated here rather than left to the final submit, because the
-  // checkbox's step is hidden by then, and a browser skips validating a
-  // field it is not rendering.
+  // Validated per-step since a browser skips validating hidden fields, so
+  // the final submit alone wouldn't catch an earlier step's checkbox.
   next() {
     const field = this.stepTargets[this.step].querySelector("input, textarea")
     if (field && !field.reportValidity()) return

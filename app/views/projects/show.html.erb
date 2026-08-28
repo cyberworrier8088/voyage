@@ -40,8 +40,6 @@
       Approved. You're done!
     <% end %>
   </p>
-  <%# Where the ship button would be if it could be pressed. See
-      Project#missing_to_ship. %>
   <% if @project.shippable? && @project.missing_to_ship.any? %>
       <p class="project-links-wanted text-sm text-ember-300">
       Needs <%= @project.missing_to_ship.to_sentence %> before you can submit.
@@ -49,27 +47,13 @@
   <% end %>
 </div>
 
-<%# One column, full width. The news goes on top, because it is the one thing
-    to read first, and the submission panel underneath runs the whole width
-    rather than leaving a column of empty ground beside it. %>
 <div class="space-y-6">
-  <%# The verdict card is the arrival and only the arrival. Afterwards the
-      strip under the title carries the status and the history at the foot of
-      the page carries the reviewer's words, so there is nothing left for a
-      card here to say. %>
   <% if @celebrate %>
     <%= render OutcomeComponent.new(project: @project, celebrate: @celebrate) %>
   <% end %>
 
-  <%# One panel for the submission itself: the screenshot, what it is, the time
-      behind it and the two links a reviewer opens. They were four panels
-      reading as four subjects when they are four parts of the same answer to
-      "what is this".
-
-      Side by side from `md` up, because at full width a description set across
-      the whole page is a line nobody finishes. The panel drops its own padding
-      so the image can hold a third of it corner to corner, floor to ceiling,
-      and the text takes the padding back on its own side. %>
+  <%# Panel drops its own padding so the screenshot can go corner to corner;
+      the text side adds its own padding back. %>
   <%= render Ui::PanelComponent.new(title: "The submission", padded: false,
         class: "project-summary") do |panel| %>
     <% panel.with_action do %>
@@ -79,10 +63,6 @@
 
     <div class="grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <% if @project.screenshot_viewable? %>
-        <%# A screenshot is wider than it is tall and the column beside it is
-            not, so from `md` up it fills its half of the panel and crops,
-            anchored to the top where the thing they built actually is.
-            Letting it keep its own height left a hole under it. %>
         <div class="md:h-full">
           <%= render "projects/screenshot", project: @project %>
         </div>
@@ -92,9 +72,6 @@
         <div class="whitespace-pre-line text-sm leading-relaxed
                     text-parchment-300"><%= @project.description %></div>
 
-        <%# The hours and the links side by side from `lg` up. Stacked they were
-            two short blocks making the panel twice as tall as either of them
-            needed. %>
         <div class="mt-5 grid gap-x-8 gap-y-5 border-t border-night-400/40 pt-4 lg:grid-cols-2">
           <div>
             <p class="caps-label text-parchment-500">Time tracked</p>
@@ -102,18 +79,10 @@
               <%= render "projects/hackatime_hours", project: @project,
                     empty: "No Hackatime projects linked yet.", tally_class: "mb-3 text-3xl" %>
             </div>
-            <%# What a reviewer has actually signed off, which is not the same
-                number: AI-coded time counts for a third, and a ship only ever
-                covers the hours since the ship before it. Absent until there
-                has been one, so nothing promises a figure. %>
             <% if @project.approved_seconds.positive? %>
               <p class="mt-3 border-t border-night-400/40 pt-3 text-sm text-parchment-300">
                 <span class="text-verdant-300"><%= @project.approved_hours %>h</span>
                 approved by a reviewer.
-                <%# An approval whose coins have not landed yet, because the
-                    integrity check is still out (or did not pass and an admin
-                    is looking). Without this line the owner sees "approved",
-                    an unchanged balance, and no third fact to reconcile them. %>
                 <% if @project.approved? && !@project.reward_released? %>
                   <span class="text-parchment-500">The coins are still being
                   counted out, they'll arrive once the final checks clear.</span>
@@ -145,8 +114,6 @@
 <% if @tour %>
   <%= render Ui::TourComponent.new(user: current_user,
         steps: Ui::TourComponent.show_steps(@project)) %>
-<%# Never both at once: the first walk ends on the way home, and this one is
-    what greets them when the next step sends them back. %>
 <% elsif @devlog_tour %>
   <%= render Ui::TourComponent.new(user: current_user, key: :devlog, force: @devlog_replay,
         steps: Ui::TourComponent::DEVLOG_STEPS) %>

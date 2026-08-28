@@ -5,9 +5,7 @@ require "test_helper"
 class ReviewFlowTest < ActionDispatch::IntegrationTest
   # --- Who gets in ---------------------------------------------------------
 
-  # Enumerated rather than spot-checked, the same way the admin routes are: a
-  # new review action that forgets to inherit Review::BaseController should
-  # fail this.
+  # Enumerated so a new action that forgets to inherit Review::BaseController fails this.
   def review_requests(project)
     [
       [ :get, review_root_path ],
@@ -48,22 +46,15 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert project.reload.submitted?
   end
 
-  # A reviewer is not an admin. This is the whole reason the panel is its own
-  # namespace, so it is worth a test of its own rather than trusting the layout.
   test "a reviewer gets the overview as a way in, and nothing else in the panel" do
     sign_in_as create_reviewer
 
-    # The overview is how they reach the queue, so it opens, with the review
-    # review card on it and none of the admin ones.
     get admin_root_path
     assert_response :success
     assert_select "a[href=?]", review_root_path
     assert_select "a[href=?]", admin_users_path, count: 0
-    # And none of the programme's figures, which are not theirs to read, nor a
-    # line telling them what they are missing.
     assert_select "body", text: /Hackatime linked/, count: 0
     assert_select "body", text: /admin's/, count: 0
-    # One link, and it is the queue.
     assert_select "main .card[href]", count: 1
 
     get admin_users_path
@@ -398,9 +389,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert project.reload.submitted?
   end
 
-  # Somebody has to be able to finish a submission nobody else can reach, and on
-  # a small programme that is sometimes their own. The trail names them as the
-  # reviewer, so it is visible as a self-approval rather than hidden by one.
+  # Self-approval is allowed for super admins, and recorded as such in the trail.
   test "a super admin can decide their own submission" do
     boss = create_user(role: :super_admin)
     project = create_shipped_project(user: boss)

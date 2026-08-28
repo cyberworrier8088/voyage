@@ -1,14 +1,9 @@
 # frozen_string_literal: true
 
 module Review
-  # A reviewer's answer to one devlog. One action for both answers, because they
-  # are one form differing only in what they have to say: a rejection carries a
-  # reason and an approval does not have to.
-  #
-  # Deliberately not a verdict on the submission. Answering every devlog written
-  # since the last ship is what a reviewer has to finish *before* they can
-  # decide it (see ReviewDecision), and none of it moves the submission's own
-  # status or pays anything on its own.
+  # A reviewer's approve/reject answer to one devlog. Not a submission verdict:
+  # answering every devlog is a prerequisite to deciding the submission (see
+  # ReviewDecision), and doesn't move status or pay anything on its own.
   class DevlogsController < BaseController
     before_action :set_devlog
 
@@ -24,9 +19,8 @@ module Review
       approving? ? approve_it : reject_it
     end
 
-    # Back to unanswered, so the reviewer can answer it again. Only the last
-    # devlog answered on this submission and only while it is undecided, both
-    # of which Devlog#undoable? judges.
+    # Only the last devlog answered, and only while undecided — see
+    # Devlog#undoable?.
     def undo
       return refuse("That answer can no longer be undone.") unless @devlog.undoable?
 
@@ -55,8 +49,6 @@ module Review
       done("Approved. Its coins land when the submission is approved.")
     end
 
-    # The reason is not optional, for the same reason a rejected submission's is
-    # not: the participant reads this and nothing else explains it.
     def reject_it
       return refuse("A devlog goes back with a reason, so the writer knows what was wrong.") if note.blank?
 
@@ -64,9 +56,7 @@ module Review
       done("Rejected, with your reason attached.")
     end
 
-    # Back to the devlog's own row rather than the top of the page. A reviewer
-    # working down a round of twenty answers one and is put back where they
-    # were, not at the heading above all of them.
+    # Redirects to the devlog's row (via anchor), not the top of the page.
     def done(message) = redirect_to back_to_the_row, notice: message
 
     def refuse(message) = redirect_to back_to_the_row, alert: message

@@ -54,20 +54,12 @@ module Hackatime
       get("/api/v1/authenticated/hours", params).with_indifferent_access[:total_seconds].to_i
     end
 
-    # Seconds one account spent in the named activity categories, narrowed to
-    # named projects. `ai_coding` is the one this app cares about: time
-    # Hackatime attributes to an AI assistant rather than to typing.
-    #
-    # Asked for with `filter_by_category` and `total_seconds`, which is the
-    # only combination that answers with a number. The stats payload has no
-    # `categories` list on this deployment, and its per-project totals do not
-    # add up to a multi-project total, so the count is taken one project and
-    # one filter at a time rather than summed here.
-    #
-    # Categories are joined with commas and answered as a union, so both
-    # spellings of the AI category cost one request rather than two.
-    #
-    # An Integer, or nil when the answer carried no total at all.
+    # `ai_coding` is the category this app cares about (time Hackatime
+    # attributes to an AI assistant). Uses `filter_by_category`+`total_seconds`
+    # since the stats payload has no per-category breakdown on this deployment
+    # and per-project totals don't sum to a multi-project total. Categories are
+    # comma-joined and answered as a union so multiple spellings cost one request.
+    # Returns an Integer, or nil if the response carried no total.
     def category_seconds(account, categories:, projects: [], start_date: nil)
       raise Error, "no Hackatime account id" if account.blank?
       raise Error, "no categories to filter by" if Array(categories).empty?

@@ -1,11 +1,9 @@
 # frozen_string_literal: true
 
 module Airtable
-  # Puts one approval round in the programme's YSWS submission base.
-  #
-  # Only ever called for a round whose submission has passed both stages of
-  # review, and only once per round: the record id comes back and is kept, so a
-  # retry after a partial failure does not write the row twice.
+  # Writes one approved hour review to the programme's YSWS submission base.
+  # Idempotent: the returned record id is kept, so a retry after partial
+  # failure won't write the row twice.
   class YswsExport
     def self.call(review) = new(review).call
 
@@ -21,9 +19,8 @@ module Airtable
     def call
       return skip("the YSWS base is not configured") unless self.class.configured?
 
-      # The lock closes the other duplicate window: two exporters racing the
-      # same round would both pass an unlocked `exported?` check and both write
-      # a row. Second one in finds the flag already set.
+      # Locked so two concurrent exporters can't both pass `exported?` and
+      # both write a row.
       review.with_lock do
         return skip("already exported") if review.exported?
 
@@ -34,9 +31,8 @@ module Airtable
         begin
           review.update!(airtable_record_id: record_id, exported_at: Time.current)
         rescue ActiveRecord::Error => e
-          # The Airtable row exists NOW. Swallowing this into a plain retry
-          # would write it twice; reporting it names the record id so a human
-          # can finish the marking without a second row.
+          # The Airtable row already exists; a plain retry would duplicate it.
+          # Report with the record id so a human can mark it exported manually.
           ErrorReport.record(
             source: self.class.name, error: e,
             message: "Airtable row #{record_id} written for hour review #{review.id}, " \
@@ -48,8 +44,7 @@ module Airtable
         record_id
       end
     rescue Client::Error => e
-      # Raised, not swallowed: this one is worth retrying, and the job above it
-      # is where the retrying belongs. Nothing a participant sees depends on it.
+      # Re-raised so the calling job retries it.
       Rails.logger.warn("[airtable] could not export hour review #{review.id}: #{e.message}")
       raise
     end

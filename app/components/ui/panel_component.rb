@@ -20,13 +20,10 @@ module Ui
       success: "card card-success card-corners"
     }.freeze
 
-    # `scrolls` puts the body on a scrolling pane and leaves the header and the
-    # footer where they are. It is the only way a panel is allowed to scroll:
-    # `.card::before` paints the fill as an absolutely positioned layer, and an
-    # absolutely positioned child of a scroll container scrolls with the
-    # content, so a card told to scroll scrolls its own background out from
-    # under its text and shows the brass edge underneath. The caller still has
-    # to give the panel a height to scroll within.
+    # `scrolls` scrolls only the body (header/footer stay fixed). Must apply
+    # to a wrapper, not `.card` itself: `.card::before` paints an absolutely
+    # positioned background layer that would scroll away with the content.
+    # Caller must still set a height for the panel to scroll within.
     def initialize(title: nil, subtitle: nil, tone: :default, padded: true, scrolls: false,
                    **options)
       @title = title

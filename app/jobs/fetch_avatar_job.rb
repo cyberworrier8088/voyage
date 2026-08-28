@@ -2,27 +2,19 @@
 
 require "net/http"
 
-# Pulls the Slack profile picture down and stores it, so everything that draws
-# a face reads a local file.
-#
-# A job because it is somebody else's server: a page render never waits on one.
-# Stored rather than hotlinked because the share card is drawn by ImageMagick,
-# and a renderer pointed at a URL is a renderer somebody can point somewhere
-# else. This way the only thing that ever fetches a remote address is this
-# file, under the rules below.
+# Fetches the Slack avatar and stores it locally so nothing else fetches a
+# remote URL directly — ImageMagick renders the share card from this file,
+# and a renderer pointed at an arbitrary URL is an SSRF vector.
 class FetchAvatarJob < ApplicationJob
   queue_as :default
 
-  # The only hosts this will fetch from. Slack serves avatars off its own CDN
-  # and off Gravatar for accounts that never uploaded one. Anything else is
-  # either a redirect somewhere unexpected or a URL that did not come from
-  # `users.info`, and both are refused rather than followed.
+  # Allowlist: Slack's avatar CDN, Slack's own domain, and Gravatar (for
+  # accounts with no uploaded avatar). Anything else is refused, not followed.
   HOSTS = [ /\Aavatars\.slack-edge\.com\z/, /\A[a-z0-9.-]+\.slack\.com\z/,
             /\Asecure\.gravatar\.com\z/ ].freeze
 
-  # Enough for the 512px PNG Slack serves, and small enough that a wrong URL
-  # cannot fill the disk. The body is read in chunks and abandoned the moment
-  # it goes over, rather than being measured after it has all arrived.
+  # Covers Slack's 512px PNG; read in chunks and aborted once exceeded so a
+  # malicious/wrong URL can't fill the disk.
   MAX_BYTES = 3.megabytes
 
   TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
@@ -42,8 +34,7 @@ class FetchAvatarJob < ApplicationJob
     user.avatar.attach(io: StringIO.new(body), filename: "#{user.id}-avatar#{extension(type)}",
                        content_type: type)
   rescue Error => e
-    # A face nobody can fetch is a silhouette, which is what the page draws
-    # without one. Never an error a participant sees.
+    # Never surfaced to the user — the page falls back to a placeholder silhouette.
     Rails.logger.warn("[avatar] user #{user_id}: #{e.message}")
   end
 
@@ -61,9 +52,7 @@ class FetchAvatarJob < ApplicationJob
     raise Error, "unparseable: #{e.message}"
   end
 
-  # No redirect following. Slack hands out the address of the file itself, so a
-  # 3xx here means the URL is not what it claimed to be, and chasing it is how
-  # a host allowlist gets walked around.
+  # No redirect following — a 3xx here would be a way around the host allowlist.
   def read(uri)
     Net::HTTP.start(uri.host, uri.port, use_ssl: true,
                     open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT) do |http|

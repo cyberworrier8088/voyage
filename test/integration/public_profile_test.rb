@@ -22,8 +22,6 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  # A profile is a public page, but somebody signed in who follows a link to
-  # one is still inside the app and must not lose the way back to it.
   test "a signed-in visitor keeps the sidebar, and a stranger never had one" do
     get profile_path("bramric")
 
@@ -36,8 +34,7 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_select "a.sidebar__link[href=?]", projects_path
   end
 
-  # These are minors. Nothing that identifies the person behind the character
-  # may be on a page anybody can load.
+  # Participants are minors — no PII on a page anybody can load.
   test "nothing identifying the person is anywhere on it" do
     get profile_path("bramric")
 
@@ -57,8 +54,7 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_no_match(/Still In Review/, response.body)
   end
 
-  # An opted-out page that answered differently from a missing one would turn
-  # this route into a way of asking whether somebody is in the program.
+  # Prevents using this route to check whether a username is in the program.
   test "an opted-out page is indistinguishable from a name nobody has" do
     @user.update!(profile_public: false)
     get profile_path("bramric")
@@ -66,9 +62,8 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
 
     get profile_path("nobody-at-all")
 
-    # The status is the whole of the comparison: both raise the same routing
-    # error, and the bodies only differ here because the test environment
-    # renders a debug page with the backtrace in it.
+    # Comparing status only: bodies differ because the test env renders a
+    # debug backtrace page, but both raise the same routing error.
     assert_equal opted_out, response.status
     assert_response :not_found
   end

@@ -1,19 +1,13 @@
 # frozen_string_literal: true
 
 module Ui
-  # One labelled form control, with its hint and its error text.
+  # A labelled form control with hint and error text.
   #
   #   render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6)
   #
-  # Input styling lives here and only here, so every text box, date picker and
-  # checkbox in the app changes together.
+  # All input styling lives here so every control in the app changes together.
   class FieldComponent < BaseComponent
-    # The same shadow as `surface-sunken`, hand-rolled because a field wants a
-    # stronger edge than a list does.
-    #
-    # No `focus:outline-none`: it was killing the app's own brass ring on every
-    # text box, and a border recolour alone is a thinner signal than every
-    # other control here gives.
+    # No focus:outline-none — it was suppressing the app's brass focus ring.
     INPUT_CLASSES = <<~CLASSES.squish
       block w-full border-2 border-night-400/60 bg-night-950/70 px-3 py-2
       text-sm text-parchment-100 placeholder:text-parchment-500
@@ -28,12 +22,9 @@ module Ui
 
     ERROR_CLASSES = "border-ember-500 focus:border-ember-500 focus:ring-ember-500/30"
 
-    # `required: true` marks the label and puts the attribute on the control.
-    # The model still judges the answer; this is so nobody has to submit the
-    # form to find out which boxes are not optional.
-    # `html_form:` is the id of the <form> a control outside it belongs to, for
-    # the rare field that has to be drawn somewhere other than inside its own
-    # form. `form:` is already taken by the builder, hence the second name.
+    # `required:` is UI only (marks label + control); the model still
+    # validates. `html_form:` is the id of an external <form> this control
+    # belongs to — named that and not `form:` since `form:` is the builder.
     def initialize(form:, name:, as: :text_field, label: nil, hint: nil, required: false,
                    html_form: nil, **input_options)
       @form = form
@@ -54,8 +45,7 @@ module Ui
 
     def label_text = @label || name.to_s.humanize
 
-    # A form with nothing behind it has a builder object of `false` rather than
-    # nil, so safe navigation alone does not cover it.
+    # form.object can be `false` (not nil) when there's no backing object.
     def errors
       return [] unless form.object.respond_to?(:errors)
 
@@ -66,8 +56,6 @@ module Ui
 
     def checkbox? = as == :check_box
 
-    # `select` takes its choices positionally and splits the rest into two
-    # hashes, so they are passed as `choices:` and unpacked below.
     def select? = as == :select
 
     def input
@@ -92,10 +80,8 @@ module Ui
 
     def hint_id = "#{form.object_name}_#{name}_hint"
 
-    # The hint was drawn next to the box and pointed at by nothing, so the one
-    # reader who cannot see that it is next to the box never got it. The error
-    # comes first because when a field has both, what went wrong outranks what
-    # was being asked for.
+    # Error id comes first: when a field has both, what went wrong outranks
+    # the hint for screen reader announcement order.
     def described_by
       ids = [ (error_id if errors?), (hint_id if hint.present?) ].compact
       ids.any? ? ids.join(" ") : nil

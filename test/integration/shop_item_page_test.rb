@@ -35,8 +35,7 @@ class ShopItemPageTest < ActionDispatch::IntegrationTest
 
   test "no stock says so on its own" do
     @item.update!(stock: 0)
-    # A veteran, so the purse covers the price and stock is the one problem:
-    # every blocker that applies is said, and this test wants just this one.
+    # Veteran user has enough coins, so stock is the only blocker.
     sign_in_as create_veteran(name: "Cornifer")
 
     get shop_item_path(@item, region: "usa")

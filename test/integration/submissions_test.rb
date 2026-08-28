@@ -5,8 +5,8 @@ require "test_helper"
 class SubmissionsTest < ActionDispatch::IntegrationTest
   test "a user submits a project end to end" do
     user = create_user
-    # Not their first: a first project is walked through and ends up on the
-    # map instead of its own page. That path is `first_project_test.rb`.
+    # A first project's flow (walkthrough, lands on the map) is covered
+    # separately in first_project_test.rb — this one isn't the first.
     create_project(user: user)
     sign_in_as(user)
 
@@ -45,9 +45,7 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /must be an image/
   end
 
-  # A reviewer with no demo has nothing to open, and Joe refuses a submission
-  # with no code link, so both are asked for at the moment of handing it in
-  # rather than at the moment of writing it down.
+  # Both demo and repo links are required at ship time, not draft time.
   test "a draft missing a link cannot be shipped" do
     user = create_user
     project = create_project(user: user, demo_url: "")
@@ -70,7 +68,6 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".project-ship", count: 0
     assert_select "body", text: /Needs a repository URL before you can submit/
-    # And the one thing to do about it, rather than a dead end.
     assert_select "a[href=?]", edit_project_path(project)
   end
 
@@ -98,15 +95,9 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # A nested <form> is not nesting. The parser drops the inner start tag and
-  # closes the *outer* form at the inner `</form>`, so every control after that
-  # point belongs to no form at all, and both of the buttons that were nested
-  # here sat above the Submit button. The result was that anyone who had not
-  # already connected Hackatime could fill in the whole submission form and
-  # find that the Submit button did nothing, silently, with no error anywhere.
-  #
-  # Nothing in a rendered-HTML assertion catches that on its own, so this is the
-  # blunt version: no form inside a form, anywhere on the pages that carry one.
+  # Regression guard: nested <form> tags get silently mis-parsed (the browser
+  # drops the inner start tag and closes the outer form early), which once
+  # left the Submit button belonging to no form at all, with no error shown.
   test "no page nests a form inside another form" do
     user = create_user
     project = create_project(user: user, hackatime_names: %w[alpha])
@@ -120,9 +111,7 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # The two buttons that used to be nested. They are outside the submission
-  # form now and reach it by id, which only works while the form is actually
-  # there under that id.
+  # These buttons sit outside the submission form and reach it via form=id.
   test "the buttons hoisted out of the submission form still have their forms" do
     user = create_user
     project = create_project(user: user)

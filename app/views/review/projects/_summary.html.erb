@@ -1,18 +1,12 @@
 <%# locals: (project:, review:) %>
-<%# The sidebar beside the devlogs: what was shipped, what backs it, and who
-    shipped it, in that order and under headings that say which is which.
-    Pinned, so it is still there at the bottom of a long list.
-
-    A tab per ship when there has been more than one, because the question a
-    reviewer asks on a reship is what the last one was told. %>
+<%# Sidebar next to the devlogs: what shipped, what backs it, who shipped it.
+    One tab per ship (plus Overall), for a reship reviewer to see prior verdicts. %>
 <% ships = project.ship_history
    current = ships.last %>
 <%= render Ui::PanelComponent.new(padded: false, scrolls: true, class: "review-evidence",
       data: { controller: "tabs" }) do %>
   <div class="review-tabs" role="tablist" aria-label="Ships">
     <% ships.each do |ship| %>
-      <%# Tinted by what came of it, so the shape of a submission's history
-          reads before any of it is opened. %>
       <button type="button" role="tab" data-ship="<%= ship.number %>"
               id="ship-tab-<%= ship.number %>" aria-controls="ship-panel-<%= ship.number %>"
               class="review-tabs__tab review-tabs__tab--<%= ship_tone(ship) %>
@@ -30,11 +24,8 @@
     </button>
   </div>
 
-  <%# An earlier ship, in the same order as the one being decided and with the
-      parts that are still true: the hours it was reviewed on, the split behind
-      them, the places to check, and who decided it. The project-by-project
-      breakdown is not here because Hackatime only reports today's totals, so
-      the numbers per project are the current ones, not that ship's. %>
+  <%# Per-project breakdown omitted here: Hackatime only reports today's
+      totals, so it can't be reconstructed for a past ship. %>
   <% ships.each do |ship| %>
     <% next if ship == current %>
     <div class="space-y-4 p-4 text-sm" role="tabpanel" data-ship="<%= ship.number %>"
@@ -58,9 +49,6 @@
           </span>
         </p>
 
-        <%# The same table as the ship being decided, filled with what was true
-            when this one was. A ship nobody approved hours for keeps the rows
-            and says so in them, so every tab reads the same way. %>
         <% past = ship.review %>
         <dl class="space-y-1">
           <div class="flex items-baseline justify-between gap-4">
@@ -79,8 +67,6 @@
             <dt class="text-xs text-parchment-500">Approved</dt>
             <dd class="tally text-brass-400"><%= past ? past.approved_hours : 0 %>h</dd>
           </div>
-          <%# A dash when the ledger has nothing for this ship, and "0 coins"
-              when it was paid and the payment came to nothing. %>
           <div class="flex items-baseline justify-between gap-4">
             <dt class="text-xs text-parchment-500">Coins</dt>
             <dd class="tally text-brass-400">
@@ -142,8 +128,6 @@
         <%= fraud_review_badge(project) %>
       </p>
 
-      <%# Four lines of it, and the whole thing for a reviewer who asks,
-          but only when there are more than four lines to ask for. %>
       <% if blurb_clamps?(project.description) %>
         <details class="review-blurb">
           <summary class="review-blurb__summary">
@@ -161,8 +145,6 @@
     </div>
 
     <div class="space-y-2">
-      <%# The same two columns as the Overall tab, so the ship's numbers and the
-          participant's read the same way. %>
       <dl class="space-y-1">
         <div class="flex items-baseline justify-between gap-4">
           <dt class="text-xs text-parchment-500">Shipped</dt>
@@ -178,8 +160,6 @@
             <dd class="tally text-parchment-100"><%= review.tracked_hours %>h</dd>
           </div>
         <% end %>
-        <%# The approval lands in the last ship's window, so this is the tab a
-            paid submission shows its coins on. %>
         <div class="flex items-baseline justify-between gap-4">
           <dt class="text-xs text-parchment-500">Coins</dt>
           <dd class="tally text-brass-400">
@@ -222,8 +202,6 @@
     </div>
   </div>
 
-  <%# Every ship on this submission added up: what stands on it now, what
-      review has been through, and what it has been given. %>
   <div class="space-y-2 p-4 text-sm" role="tabpanel" data-ship="overall"
        id="ship-panel-overall" aria-labelledby="ship-tab-overall"
        data-tabs-target="panel" hidden>

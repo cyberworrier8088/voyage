@@ -1,11 +1,9 @@
 # frozen_string_literal: true
 
-# The one Faraday shape every outbound API speaks: JSON in, JSON out, a bearer
-# token, and timeouts that mean it. Each client (Slack, Airtable, Hackatime,
-# Joe) keeps its own error taxonomy and its own decision about
-# `raise_on_status` (Slack answers 200 for failures, Hackatime wants the
-# status raised so Unauthorized can be told apart), but the wiring is shared,
-# so a fix to one concern (a retry budget, instrumentation) lands everywhere.
+# Shared Faraday wiring for outbound API clients (Slack, Airtable, Hackatime,
+# Joe): JSON, bearer token, timeouts. Each client picks its own
+# `raise_on_status` (Slack returns 200 on failure; Hackatime needs the status
+# raised to distinguish Unauthorized).
 module HttpJsonClient
   TIMEOUT = 10
   OPEN_TIMEOUT = 5
@@ -22,8 +20,7 @@ module HttpJsonClient
     end
   end
 
-  # Same clamp twice over, same reason: a missing or absurd Retry-After must
-  # not turn into an immediate hammer or a month-long sleep.
+  # Clamps a missing or absurd Retry-After to a sane range.
   def retry_after(response, default:)
     header = response.headers["retry-after"]
     return default if header.blank?

@@ -2,17 +2,11 @@
 
 module Streaks
   # Fills a participant's activity days from Hackatime, then recounts.
-  #
-  # `/hours` answers one window at a time, so a day costs a request. A past day
-  # never changes, so a day with a reading is never fetched again and only the
-  # first run is expensive. That run is capped and walks backwards from today,
-  # so the days deciding the current streak land first and the history fills in
-  # over the next few refreshes.
-  #
-  # Never called from a render. This talks to the network.
+  # `/hours` costs one request per day, so a past day is only ever fetched
+  # once. First run is capped and walks backwards from today so the days
+  # deciding the current streak land first; history fills in over later runs.
+  # Never called from a render — this talks to the network.
   class Backfill
-    # Enough that an ordinary refresh finishes the job, small enough that a
-    # first connect does not sit on the API.
     DEFAULT_LIMIT = 14
 
     Result = Data.define(:ok, :error, :days_fetched, :streak_days) do

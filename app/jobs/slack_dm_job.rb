@@ -1,25 +1,19 @@
 # frozen_string_literal: true
 
-# One DM, sent off the request cycle: a page render never waits on somebody
-# else's API. Everything here fails quietly, because a notification that could
-# not be sent is nothing the participant can do anything about.
+# Sent off the request cycle; fails quietly since there's nothing the
+# participant can do about a notification that couldn't be sent.
 class SlackDmJob < ApplicationJob
   queue_as :default
 
-  # Worth a few tries and then not: a badge notification landing forty minutes
-  # late is already furniture.
   retry_on Slack::Client::Error, attempts: 4, wait: :polynomially_longer do |job, error|
     Rails.logger.warn("[slack] gave up on #{job.arguments.first[:category]}: #{error.message}")
   end
 
   RATE_LIMIT_ATTEMPTS = 5
 
-  # Slack says how long to wait, so the wait is exactly that. By hand rather
-  # than `retry_on ..., wait: ->{}`, because ActiveJob calls that lambda with
-  # the execution count alone and the exception is not in scope.
-  #
-  # Declared *after* the handler above despite being more specific: Rails
-  # searches rescue handlers bottom to top.
+  # Handled by hand, not `retry_on wait: ->{}`, since that lambda only gets
+  # the execution count, not the exception (so no access to retry_after).
+  # Declared after the handler above because Rails matches bottom to top.
   rescue_from Slack::Client::RateLimited do |error|
     if executions >= RATE_LIMIT_ATTEMPTS
       Rails.logger.warn("[slack] still rate limited after #{executions} tries, " \
@@ -40,8 +34,7 @@ class SlackDmJob < ApplicationJob
     user = User.find_by(id: user_id)
     return if user.blank?
 
-    # Checked again: somebody who muted a category while this sat in the queue
-    # has said something more recent than the queue knows.
+    # Re-check: the user may have muted this category while it sat in the queue.
     return unless Notice.wanted?(user, category)
 
     channel = Slack::Directory.slack_id_for(user)
@@ -52,8 +45,7 @@ class SlackDmJob < ApplicationJob
 
     Slack::Client.new.post_message(channel: channel, text: body(text, path))
   rescue Slack::Client::Refused => e
-    # About this one person and not fixable by a retry, so it dies here rather
-    # than in `retry_on`.
+    # Per-user failure, not fixable by retry, so handled here rather than retry_on.
     raise unless Slack::Client::UNREACHABLE.include?(e.code)
 
     Rails.logger.info("[slack] unreachable (#{e.code}), skipped #{category} for #{user_id}")

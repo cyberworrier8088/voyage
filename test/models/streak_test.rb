@@ -106,8 +106,7 @@ class StreakTest < ActiveSupport::TestCase
     assert_equal 14, @user.reload.streak_days
   end
 
-  # The walk off the end of somebody's first week must not spend both freezes
-  # covering days before they signed up.
+  # A freeze must not be spent covering days before the user signed up.
   test "a freeze is never spent on a gap with nothing behind it" do
     (0..13).each { |n| worked(n) }
     recount
@@ -171,11 +170,8 @@ class StreakTest < ActiveSupport::TestCase
     @user.update!(time_zone: "Pacific/Kiritimati")
     other = create_user(time_zone: "Pacific/Niue")
 
-    # Kiritimati is UTC+14 and Niue is UTC-11, twenty-five hours apart, so for
-    # one hour in every twenty-four they are two calendar days apart. Pinned to
-    # an instant inside that hour rather than left to the clock: this used to
-    # assert the gap was never more than a day, which was true for twenty-three
-    # hours out of every twenty-four and a red suite for the other one.
+    # Kiritimati (UTC+14) and Niue (UTC-11) are 25h apart, so 1 hour/day they
+    # land on different calendar dates. Pinned to that hour, not left to the clock.
     travel_to Time.utc(2026, 6, 1, 10, 30) do
       assert_equal 2, (@user.today - other.today).to_i
     end

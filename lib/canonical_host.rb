@@ -1,21 +1,14 @@
 # frozen_string_literal: true
 
-# Bounces a browser onto the one origin this app is registered under.
-#
-# `redirect_uri` is pinned to `APP_URL`, but nothing stopped you *browsing* the
-# app on a different origin. Sign in from `http://127.0.0.1:3000` and the state
-# cookie is minted under `127.0.0.1`, while the provider returns to
-# `localhost:3000`, a different cookie jar. The callback arrives with no stored
-# state and dies as `csrf_detected`, which reads like a broken provider rather
-# than a wrong host.
-#
-# So a GET to any other host is redirected before OmniAuth's middleware runs,
-# and the cookie is minted on the host the provider will return to. Unsafe
-# methods are deliberately not redirected: there is nothing sensible to do with
-# a POST body across a cookie-jar boundary.
+# Redirects GETs to the one origin the OAuth `redirect_uri` is pinned to,
+# before OmniAuth's middleware runs. Without this, signing in from e.g.
+# 127.0.0.1 mints the state cookie there while the provider returns to
+# localhost — a different cookie jar — and the callback fails as
+# `csrf_detected`. Unsafe methods (POST etc.) aren't redirected since a
+# request body can't sensibly cross a cookie-jar boundary.
 class CanonicalHost
-  # The load balancer dials the health check on whatever address it likes,
-  # often an IP. Bouncing it would fail a working deploy.
+  # Health checks hit whatever address the load balancer likes (often an
+  # IP); redirecting them would fail a working deploy.
   SKIP_PATHS = [ "/up" ].freeze
 
   def initialize(app, canonical_url)

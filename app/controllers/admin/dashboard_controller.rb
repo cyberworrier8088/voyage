@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
 module Admin
-  # The one page in this namespace a reviewer can open: it is the way into the
-  # review queue, so it cannot be admin-only. Everything on it that is an
-  # admin's is drawn only for an admin.
+  # The one page reviewers can open in this namespace (it's the way into the
+  # review queue). Admin-only sections gate on admin? within the view/action.
   class DashboardController < BaseController
     skip_before_action :require_admin!
     before_action :require_reviewer!
@@ -17,10 +16,7 @@ module Admin
       @connected_count = User.where.not(hackatime_access_token: nil).count
       @recent_projects = Project.newest_first.limit(6).includes(:user, screenshot_attachment: :blob)
       @counted_seconds = HackatimeLink.sum(:counted_seconds)
-      # The top of the pile, not all of it: the panel is a pointer at the page
-      # that has the rest. The count is every admin's business; the messages
-      # (and the board behind them) are super admins' only, so plain admins
-      # see that errors exist, not what they say.
+      # Count is visible to any admin; the messages themselves are super-admin only.
       @error_count = ErrorReport.open.count
       @errors = current_user.super_admin? ? ErrorReport.open.newest_first.limit(5) : []
     end

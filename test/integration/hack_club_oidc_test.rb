@@ -2,16 +2,10 @@
 
 require "test_helper"
 
-# Everything else in the suite signs in through `OmniAuth.config.mock_auth`,
-# which hands the controller a finished AuthHash and never runs the strategy at
-# all. That is the right trade for a test about projects, and it is exactly why
-# a broken handshake stayed green for so long: the code that actually talks to
-# Hack Club Auth had no test over it.
-#
-# This file turns test mode off and drives the real
-# `omniauth_openid_connect` strategy end to end, with only the network stubbed:
-# discovery, JWKS, the token endpoint and userinfo all answer the way the live
-# provider answers, down to the RS256 signature on the ID token.
+# Unlike the rest of the suite (which uses `OmniAuth.config.mock_auth` and
+# never runs the strategy), this drives the real `omniauth_openid_connect`
+# strategy end to end with only the network stubbed — discovery, JWKS, token
+# endpoint and userinfo, including a real RS256-signed ID token.
 class HackClubOidcTest < ActionDispatch::IntegrationTest
   ISSUER = Rails.application.config.hack_club_auth.base_url
   CLIENT_ID = Rails.application.config.hack_club_auth.client_id
@@ -19,11 +13,9 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
 
   setup do
     OmniAuth.config.test_mode = false
-    # The test environment leaves forgery protection off, which also stops
-    # Rails emitting the `csrf-token` meta tag. The request phase is guarded by
-    # `OmniAuth::AuthenticityTokenProtection` against that very token, so a test
-    # of the handshake has to turn it back on or it is testing a gate that
-    # isn't there.
+    # Forgery protection is off in test env by default, which also disables
+    # the csrf-token meta tag that OmniAuth::AuthenticityTokenProtection
+    # checks — turn it on or the request-phase guard isn't actually tested.
     @forgery_protection = ActionController::Base.allow_forgery_protection
     ActionController::Base.allow_forgery_protection = true
     @signing_key = OpenSSL::PKey::RSA.generate(2048)
@@ -53,16 +45,12 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     assert_equal "verified", user.verification_status
     assert user.ysws_eligible
 
-    # And the whole point of signing in: they end up somewhere they can act.
     assert_response :success
     assert_equal onboarding_path(step: "character"), path
   end
 
-  # The claims this client actually receives today, which is fewer than the
-  # stub above: `name` is bound to the `profile` scope on the provider and we
-  # are not registered for it. Sign-in still has to work, and the account still
-  # has to be usable, which is what `character_name` is for. The fallback goes
-  # through the email, and past it if even that is missing.
+  # We're not registered for the `profile` scope, so `name` is absent in
+  # practice; display_name falls back to email, then character_name.
   test "a nameless account still signs in and is still usable" do
     stub_token
     stub_userinfo(claims: { sub: "ident!nameless", email: "nameless@example.com",
@@ -112,11 +100,9 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     assert_match(/cancelled/i, @alert)
   end
 
-  # The reason has to survive to the user. It did not before: `on_failure`
-  # calls the controller directly instead of going through
-  # `OmniAuth::FailureEndpoint`, so `params[:message]` was always blank and
-  # every failure (cancelled, timed out, misconfigured) produced the same
-  # shrug. The reason is on `request.env`, and this is what proves we read it.
+  # Regression: `on_failure` used to call the controller directly instead of
+  # `OmniAuth::FailureEndpoint`, so `params[:message]` was blank for every
+  # failure. The real reason lives on `request.env` — this proves we read it.
   test "a state that does not match the session says so, in words that help" do
     start_handshake
     stub_token
@@ -125,8 +111,6 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     get "/auth/hack_club/callback", params: { code: "abc", state: "not-the-state" }
 
     assert_signed_out
-    # The overwhelmingly common cause is a session minted on another origin, so
-    # the copy names the origin the app is actually served on.
     assert_match Rails.application.config.app_url, @alert
     assert_match(/cookies/i, @alert)
   end
@@ -151,7 +135,6 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     assert_signed_out
   end
 
-  # An ID token signed by someone else is the whole reason we verify at all.
   test "an ID token signed by the wrong key is refused" do
     start_handshake
     stub_token(key: OpenSSL::PKey::RSA.generate(2048))
@@ -168,10 +151,9 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
 
   # --- Driving the flow --------------------------------------------------
 
-  # The request phase is POST-only and CSRF-protected, so this goes through the
-  # real front gate rather than hand-rolling a session: that is what puts
-  # `omniauth.state` and `omniauth.nonce` in the session, and the callback
-  # cannot be tested without them.
+  # Goes through the real POST/CSRF-protected request phase rather than
+  # hand-rolling a session, since that's what puts omniauth.state/nonce in
+  # the session for the callback to check.
   def start_handshake(login_hint: nil)
     get root_path
     token = css_select("meta[name=csrf-token]").first["content"]
@@ -196,8 +178,7 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     finish_handshake
   end
 
-  # Captures the alert on the way past, because following the redirect to the
-  # end consumes the flash.
+  # Captured before following redirects, since that consumes the flash.
   def assert_signed_out
     @alert = flash[:alert]
     follow_redirect! while response.redirect?
@@ -237,9 +218,8 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
                  body: { keys: [ jwk ] }.to_json)
   end
 
-  # The body is built lazily, at request time: the nonce it has to echo back is
-  # not minted until the request phase runs, which is after this stub is
-  # registered.
+  # Body built lazily at request time — the nonce isn't minted until the
+  # request phase runs, after this stub is registered.
   def stub_token(key: nil)
     stub_request(:post, "#{ISSUER}/oauth/token").to_return do
       {
@@ -256,10 +236,9 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # What the provider sends back. The default is a fully-populated identity,
-  # what this app *would* receive if it were registered for `profile`, so the
-  # happy path exercises the whole mapping. Tests that care about the thinner
-  # payload we get today pass their own.
+  # Default is a fully-populated identity (as if registered for `profile`),
+  # so the happy path exercises the whole mapping; tests wanting the
+  # thinner payload actually received today pass their own.
   def claims
     @claims ||= {
       sub: "ident!heidi",

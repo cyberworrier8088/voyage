@@ -1,24 +1,13 @@
 <% content_for :title, "#{@item.name} · Shop" %>
 
-<%# The till, and the confirmation in front of the money. Nothing here spends
-    anything: the button below hands the order to the server, which checks the
-    region, the price, the stock and the balance again before it takes a coin. %>
-<%# `till` and `checkout` live up here rather than on the form: the dialog
-    has to stand outside the card, because `.card` carries a `filter` and a
-    `clip-path`, and a filtered ancestor is the containing block of anything
-    `fixed` inside it -- the dialog was drawn inside the card and cut off at
-    its notched corners. Out here it really covers the screen, and the fields
-    in it still belong to the form through their `form` attribute. %>
+<%# Dialog lives outside .card: .card has filter+clip-path, which makes it
+    the containing block for fixed children, clipping the dialog to it. %>
 <%= tag.div class: "page-column mx-auto w-full max-w-3xl px-4 pb-24 pt-20 sm:px-8",
       data: { controller: "till checkout", till_unit_value: @unit_coins.to_i,
               till_gems_value: @unit_gems.to_i } do %>
   <div class="flex flex-wrap items-center justify-between gap-3">
     <%= link_to "← Back to the shop", shop_path(region: @region),
           class: "caps-label text-parchment-500 hover:text-brass-400" %>
-    <%# The way back to the catalogue row, for the person who spotted the
-        wrong price while looking at the page a shopper sees. Above the card
-        and not in it, so it is there whether or not this region can buy the
-        item -- a wrong region row is exactly the thing worth fixing. %>
     <% if admin? %>
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
             href: edit_admin_shop_item_path(@item), label: "Edit this item") %>
@@ -28,17 +17,8 @@
   <div class="card mt-4 overflow-hidden">
     <% if @row&.available? %>
       <div class="grid sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-        <%# A fixed frame the picture fills rather than a picture the frame
-            follows: the catalogue's images are all shapes, and `h-full` on its
-            own left a tall one setting the height of the row and a wide one
-            leaving a band of card under it. Absolute inside a stretched grid
-            cell, so on a wide screen the picture is exactly as tall as the
-            details beside it. %>
-        <%# A gemmed item is drawn holographic here too, the same foil the
-            catalogue tile wears, so the card a shopper clicked and the page it
-            opened are recognisably the same card. It dresses the picture and
-            not the whole panel: the price and the buttons beside it are text,
-            and `color-dodge` over text is a page nobody can read. %>
+        <%# Image is absolutely positioned so its frame fills the stretched
+            grid cell instead of sizing to the image's own aspect ratio. %>
         <%= tag.div(
               class: class_names("relative h-56 overflow-hidden border-b border-night-400/30",
                                  "sm:h-auto sm:border-b-0 sm:border-r",
@@ -77,8 +57,6 @@
             <% else %>
               <span class="font-display text-2xl text-brass-400"><%= pluralize(@unit_coins, "coin") %></span>
             <% end %>
-            <%# The gem half of the price, and it stands next to the coins
-                rather than replacing them: both are charged. %>
             <% if @item.gemmed? %>
               <span class="shop-gem-price font-display text-2xl">
                 + <%= pluralize(@unit_gems, "gem") %>
@@ -94,9 +72,6 @@
               This is <%= @item.status.humanize.downcase %> right now and can't be bought.
             </p>
           <% elsif @max_quantity.zero? %>
-            <%# One sentence per reason, because they are different problems and
-                a shopper can only act on one of them. All three can be true at
-                once, and then all three are said. %>
             <% if @blockers.include?(:stock) %>
               <p class="text-sm text-ember-300">
                 Out of stock.
@@ -114,28 +89,21 @@
                 <%= pluralize(current_user.spendable_gems, "gem") %>.
               </p>
             <% end %>
-            <%# Nothing at zero and still nothing to sell means it has no price
-                in this region yet, which is an admin's job rather than a
-                shopper's. %>
+            <%# Empty blockers means it just has no price set for this region. %>
             <% if @blockers.empty? %>
               <p class="text-sm text-ember-300">
                 This isn't priced for <%= ShopItemRegion::LABELS.fetch(@region) %> yet.
               </p>
             <% end %>
           <% else %>
-            <%# `till` lives on the form rather than the quantity field so the
-                running total in the dialog is inside its scope too. `checkout`
-                owns the dialog: the only submit is inside it, and `guard`
-                catches Enter in the quantity field so an implicit submission
-                opens the dialog instead of slipping past it. %>
+            <%# `guard` catches Enter in the quantity field so it opens the
+                dialog instead of submitting past it. %>
             <%= form_with url: shop_orders_path, id: "shop_order_form",
                   class: "space-y-4",
                   data: { action: "submit->checkout#guard" } do %>
               <%= hidden_field_tag :item_id, @item.id %>
               <%= hidden_field_tag :region, @region %>
-              <%# The prices as this page showed them. The till compares and
-                  refuses if they moved (a sale ending mid-visit), rather
-                  than silently charging a number the buyer never saw. %>
+              <%# Server refuses the order if the price moved since this render. %>
               <%= hidden_field_tag :expected_unit_coins, @unit_coins.to_i %>
               <%= hidden_field_tag :expected_unit_gems, @item.gem_cost.to_i %>
 
@@ -163,10 +131,8 @@
               </div>
 
               <div class="border-t border-night-400/30 pt-4">
-                <%# `aria-live` here and not on the dialog's copy: both spans
-                    change together, and two polite regions saying the same
-                    total is the total said twice. This one is the span in
-                    view while the quantity is being typed. %>
+                <%# aria-live lives here only, not on the dialog's copy too,
+                    to avoid announcing the same total twice. %>
                 <p class="mb-2 text-sm text-parchment-100" aria-live="polite">
                   Total: <span class="font-display text-xl text-brass-400"
                                data-till-target="total"><%= total_line %></span>
@@ -192,24 +158,10 @@
   </div>
 
   <% if @row&.available? && @max_quantity.positive? %>
-  <%# The last look before the money moves, in three steps: the note, the
-      terms, and the region. Each step's field lives here rather than on the
-      page, so nothing can be ordered without all three having been on
-      screen. The terms checkbox is required but never read by the server:
-      the browser refuses to move past it without it, and a column that is
-      always "1" records nothing. Outside the card (see the comment on the
-      page column), inside the form only by `form` attribute.
-
-      Shipped inline, not hidden, and every step visible at once: without
-      JavaScript this section is simply the end of the form, all three steps
-      and all their fields, and Place order is the submit (`gate--inline`;
-      a scripting media query hides it the moment scripts are on, and
-      `checkout` swaps it into the modal and the steps into a stepper on
-      connect). The dialog role arrives with the modal behavior, because a
-      static section that calls itself a modal dialog is lying to a screen
-      reader. The Next/Back buttons do nothing without JavaScript, which is
-      fine: there is nothing for them to do when every step is already on
-      screen together. %>
+  <%# Without JS, `gate--inline` renders this as a plain end-of-form section
+      (Next/Back do nothing, Place order submits directly); `checkout` swaps
+      it into a modal stepper once scripts are on. Fields target
+      shop_order_form via `form` attribute since this sits outside the card. %>
   <div class="gate gate--inline" aria-labelledby="checkout-title"
        data-checkout-target="dialog" data-action="keydown.esc->checkout#close">
     <div class="card card-corners gate__panel space-y-4">
@@ -224,9 +176,6 @@
                          data-till-target="total"><%= total_line %></span>
           </p>
         </div>
-        <%# The one way out of the dialog that isn't a step's own Back: a
-            corner close, same spot in every step, so leaving never competes
-            for weight with the primary action down in the step itself. %>
         <%= render Ui::ButtonComponent.new(:ghost, size: :icon, type: :button,
             label: "×", data: { action: "checkout#close" },
             aria: { label: "Cancel and close" }) %>

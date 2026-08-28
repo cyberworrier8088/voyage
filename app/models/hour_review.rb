@@ -2,15 +2,11 @@
 
 # How many hours one round of review approved a submission for.
 #
-# One row per approval round, not one per project. A reship is reviewed again,
-# and the second round only ever covers the hours tracked since the first, so
-# a running total on the project would lose the shape of what was decided when.
-#
-# The rule the platform applies before anyone types anything: time Hackatime
-# attributes to AI coding counts for a third of itself. A reviewer can switch
-# that off for a round, and can type any number they like over the top of it,
-# but a number that differs from the computed one has to be justified in one
-# line and the line is kept.
+# One row per approval round, not one per project, since a reship's second
+# round only covers hours tracked since the first round. AI-attributed time
+# counts for 1/3 by default (AI_SHARE); a reviewer can turn that off or type
+# any number over it, but a number differing from the computed one needs a
+# justification, which is kept.
 class HourReview < ApplicationRecord
   include Hours
 

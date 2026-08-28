@@ -1,12 +1,8 @@
 # frozen_string_literal: true
 
 module Dialogue
-  # One conversation: the backdrop it opens on, the lines in order, and whatever
-  # can be said back at the end of them.
-  #
-  # Bindings are passed in at the last moment rather than held on the scene,
-  # because the same scene is played by every participant and only the values
-  # differ.
+  # Bindings are passed per-call, not stored, since the same scene is played
+  # by every participant with different values.
   class Scene
     def initialize(scenario, key, data)
       @scenario = scenario

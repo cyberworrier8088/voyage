@@ -2,14 +2,12 @@
 
 require "test_helper"
 
-# This job is the only thing in the app that fetches an address off the public
-# internet, so most of what is asserted here is what it refuses to fetch.
+# This job is the only one that fetches an external URL, so most tests here
+# check what it refuses to fetch (SSRF surface).
 class FetchAvatarJobTest < ActiveJob::TestCase
   setup do
     @user = create_user
-    # A real one-pixel PNG. Active Storage identifies the bytes rather than
-    # trusting the header we declare, so a stand-in of the wrong format is
-    # stored as the format it actually is.
+    # Real 1px PNG: Active Storage identifies content by bytes, not the declared header.
     @png = Base64.decode64(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
     )
@@ -43,9 +41,6 @@ class FetchAvatarJobTest < ActiveJob::TestCase
     assert_no_match %r{/portraits/}, @user.reload.portrait_url
   end
 
-  # An address that did not come out of `users.info` is the whole reason the
-  # allowlist exists. Nothing is requested at all, so a wrong URL cannot be
-  # used to make this server talk to somewhere it should not.
   test "a host that is not Slack is never requested" do
     @user.update!(avatar_url: "https://example.com/definitely-a-face.png")
 
@@ -94,9 +89,7 @@ class FetchAvatarJobTest < ActiveJob::TestCase
     assert_not_predicate @user.reload.avatar, :attached?
   end
 
-  # Slack hands out the address of the file itself, so a redirect means the URL
-  # is not what it claimed to be. Following one is how a host allowlist gets
-  # walked around.
+  # Following a redirect would bypass the host allowlist.
   test "a redirect is not followed" do
     url = "https://avatars.slack-edge.com/x_512.png"
     @user.update!(avatar_url: url)

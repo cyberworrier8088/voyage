@@ -13,11 +13,6 @@ class ProjectTest < ActiveSupport::TestCase
     assert_equal 2, user.projects.count
   end
 
-  # This used to assert the opposite: that destroying a user took their
-  # submissions with them. It is the one path that could erase a submission,
-  # and every trail entry and ledger row hanging off it, without anybody having
-  # decided to erase anything, so it is now refused. Nothing in the app deletes
-  # a user; this is what keeps that true if something later tries.
   test "a user with submissions cannot be destroyed" do
     user = create_user
     create_project(user: user, hackatime_names: %w[alpha])
@@ -174,8 +169,6 @@ class ProjectTest < ActiveSupport::TestCase
     assert_equal "deleted", entry.kind
     assert_equal admin, entry.actor
     assert_equal "Not a real submission.", entry.body
-    # Internal: the reason is written for the next admin to read, and the
-    # participant cannot open the submission at all any more.
     assert_equal "internal", entry.visibility
   end
 
@@ -192,8 +185,6 @@ class ProjectTest < ActiveSupport::TestCase
     assert_includes Project.deleted, project
   end
 
-  # The window a ship covers is what the Telescreen link is filtered by, so a
-  # reviewer opens it on the heartbeats behind the hours and nothing else.
   test "each ship covers the stretch from the previous verdict to being handed in" do
     reviewer = create_user(admin: true)
     project = create_shipped_project
@@ -211,7 +202,6 @@ class ProjectTest < ActiveSupport::TestCase
     assert_equal second.shipped_at, second.window_end
   end
 
-  # The whole point of the rule. Somebody was told this counted.
   test "an approved submission cannot be taken down by anybody" do
     project = create_shipped_project
     project.approve!(reviewer: create_user(admin: true), message: "Good.", justification: nil)
@@ -240,9 +230,6 @@ class ProjectTest < ActiveSupport::TestCase
     assert_includes Project.all, project
   end
 
-  # Both of these are refusals the participant would otherwise never see
-  # explained: their submission is simply gone from their list, and a stale tab
-  # must not be able to act on it.
   test "a taken-down submission cannot be shipped, decided or edited by its owner" do
     project = create_shipped_project
     project.delete_by!(actor: create_user(admin: true))

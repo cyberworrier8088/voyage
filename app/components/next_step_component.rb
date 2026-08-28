@@ -1,16 +1,7 @@
 # frozen_string_literal: true
 
-# The one thing to do next, computed from the whole account rather than from a
-# single submission.
-#
-# A submission's own page says nothing about what to do next, because the
-# status strip and the history already say where it stands. This is the home
-# page's version: somebody has just arrived on the map with several submissions
-# in several states and no particular one in mind, and the map has to pick.
-#
-# Exactly one act, always, and it is a button. Three suggestions of equal
-# weight is a decision to make rather than a thing to do, and a paragraph with
-# nothing to press is a dead end that ends the visit.
+# The one thing to do next, computed across the whole account rather than a
+# single submission. Always exactly one act with a button, never a list.
 class NextStepComponent < Ui::BaseComponent
   def initialize(user:, locked: false, **options)
     @user = user
@@ -22,10 +13,7 @@ class NextStepComponent < Ui::BaseComponent
 
   attr_reader :user
 
-  # Ordered by what is most nearly finished, so the act on offer is the one
-  # closest to being done rather than the one that starts the most work.
-  # Rejected first: that is somebody's work sitting stalled, and it is the
-  # state most likely to end their participation if nothing points at it.
+  # Priority: closest to done wins. Rejected work comes first since it's most likely to stall.
   def act
     return @act ||= locked_wait if @locked
 
@@ -52,9 +40,6 @@ class NextStepComponent < Ui::BaseComponent
     }
   end
 
-  # The devlog line is on the draft card rather than a card of its own: the act
-  # is on the submission's page either way, so this is the same button with one
-  # more reason to press it.
   def finish(project)
     body = if Devlog.open_for?(project)
       "#{project.title} is still a draft. You can post an update, or submit it when you're ready."
@@ -81,8 +66,6 @@ class NextStepComponent < Ui::BaseComponent
     }
   end
 
-  # Everything is with the reviewers. There is genuinely nothing to do on any
-  # of them, and saying so is better than inventing an errand.
   def waiting
     return nil unless in_review?
 
@@ -103,10 +86,7 @@ class NextStepComponent < Ui::BaseComponent
     }
   end
 
-  # Everything above this line is work already in hand, which somebody who aged
-  # out is still welcome to finish. Everything below it starts something new,
-  # which they cannot, so the offer stops here and says so instead of pointing
-  # at a button that will turn them away.
+  # Below this line all suggestions start new work, which an aged-out user can't do.
   def aged_out_wait
     return nil if user.can_start_projects?
 
@@ -119,9 +99,6 @@ class NextStepComponent < Ui::BaseComponent
     }
   end
 
-  # A locked round is the one case with nothing to offer at all: starting a
-  # submission is refused and shipping one is too. Pointing at a button that
-  # will turn somebody away is worse than a sentence that tells them now.
   def locked_wait
     {
       body: Setting.current.default_locked_message,

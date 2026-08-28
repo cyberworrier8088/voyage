@@ -1,23 +1,15 @@
 # frozen_string_literal: true
 
-# What the bot says, and when. Every method composes one DM and hands it to
-# `Notice.deliver`, which is the only thing that enqueues. Three rules:
-#
-#   Nothing in a DM that is not already on a page. If a sentence here is the
-#   only copy of something, the page is missing it.
-#
-#   One decision, one DM. Four notifications for one act is how somebody mutes
-#   the bot.
-#
-#   Guilt lives in the streak messages and nowhere else, and even there it is
-#   one flavour line the information does not depend on.
+# Composes Slack DM copy; every method hands its text to `Notice.deliver`,
+# the only thing that enqueues. Rules: nothing in a DM that isn't already on
+# a page, one DM per decision, and guilt/flavor text stays confined to the
+# streak messages.
 module Notices
-  # `url_helpers` is built to be mixed into a class, so on a plain module it is
-  # called through instead. Paths only: the host is SlackDmJob's business.
+  # Paths only — host is SlackDmJob's business.
   def self.routes = Rails.application.routes.url_helpers
 
-  # Badges are compared by key rather than count: two earned at once and one
-  # earned twice are different sentences, and a count cannot tell them apart.
+  # Badges compared by key, not count, since a count can't distinguish two
+  # earned at once from one earned twice.
   Standing = Data.define(:rank, :badge_keys) do
     def self.take(user)
       new(rank: user.rank, badge_keys: user.badges.pluck(:key).to_set)
@@ -25,10 +17,9 @@ module Notices
   end
 
   class << self
-    # Wraps an act that might move standing and returns the lines describing
-    # what moved. Callers with a message of their own append these; callers
-    # without one pass `alone:` to let the standing send for itself. The
-    # block's value is discarded: the caller already has it.
+    # Returns the lines describing standing changes from the block. Callers
+    # with their own message append these; pass `alone:` to send them as
+    # their own DM instead.
     def standing_change(user, alone: false)
       before = Standing.take(user)
       yield
@@ -41,8 +32,8 @@ module Notices
 
     # --- Welcome -------------------------------------------------------------
 
-    # On the way out of onboarding rather than at sign-up, when a DM would
-    # point at the form somebody is already filling in.
+    # Sent on the way out of onboarding, not at sign-up (which would point at
+    # a form the user is already filling in).
     def welcome(user)
       Notice.deliver(
         user: user, category: :welcome, path: routes.overview_path,
@@ -54,8 +45,7 @@ module Notices
 
     # --- Reviews -------------------------------------------------------------
 
-    # The reviewer's words verbatim and in full: a truncated rejection reason
-    # sends somebody back to the site angry before they have read it.
+    # Reviewer's words sent verbatim and in full, never truncated.
     def verdict(project, verdict:, reason:, extra: [], anchor: nil)
       approved = verdict.to_sym == :approved
 
@@ -77,9 +67,8 @@ module Notices
       )
     end
 
-    # The first half of a verdict landing on its own. Only sent when the
-    # reward is still held, because when both halves are in, `released` says
-    # so and two DMs about one submission is one too many.
+    # Only sent when the reward is still held — once both halves are in,
+    # `released` covers it, so this avoids sending two DMs for one submission.
     def integrity_passed(project)
       Notice.deliver(
         user: project.user, category: :verdict, path: routes.project_path(project),
@@ -88,11 +77,10 @@ module Notices
       )
     end
 
-    # Both halves are in and the coins are in the ledger. This is the only
-    # message that says anything was paid.
+    # The only message that says anything was paid.
     def released(project, coins: nil, gems: nil, extra: [])
-      # The gem is named separately because it is not more of the same thing:
-      # a reviewer decided the work was good, and that is worth saying.
+      # Gems named separately from coins: they signal a quality bonus, not
+      # just more of the same currency.
       paid = []
       paid << "#{coins} coins" if coins.to_i.positive?
       paid << "#{gems} #{'gem'.pluralize(gems.to_i)} for high quality work" if gems.to_i.positive?
@@ -108,10 +96,9 @@ module Notices
 
     # --- Devlogs -------------------------------------------------------------
 
-    # `paid:` is the difference between the two moments an approved devlog can
-    # arrive at: paid now because the submission was already approved, or
-    # counted and waiting on the submission's own verdict. Saying which one it
-    # is here is the only place the participant would find out.
+    # `paid:` distinguishes "paid now" (submission already approved) from
+    # "counted, waiting on the submission's verdict" — this DM is the only
+    # place the participant learns which.
     def devlog(devlog, approved:, note: nil, paid: false, extra: [])
       anchor = devlog.event&.anchor
       lead = if approved && paid
@@ -134,10 +121,9 @@ module Notices
 
     # --- Admin grants --------------------------------------------------------
 
-    # An amount arriving with no explanation reads as a mistake or a favour.
-    # The standing and the trail behind it live on the person's own page now,
-    # so that is where the link goes. Nobody without a name is granted coins by
-    # hand, but the overview is the fallback rather than a broken path.
+    # Links to the profile page, falling back to overview if the user has no
+    # username yet (shouldn't happen for a manual grant, but avoids a
+    # broken link if it does).
     def grant(entry)
       path = entry.user.username.presence&.then { |name| routes.profile_path(name) } ||
              routes.overview_path
@@ -151,10 +137,8 @@ module Notices
 
     # --- The shop ------------------------------------------------------------
 
-    # The receipt, sent the moment the order exists. The order number leads
-    # because it is the one thing the buyer will be asked for if anything
-    # goes wrong, and the link goes to the inventory, which is where the
-    # order's status will move.
+    # Order number leads since it's what support will ask for if anything
+    # goes wrong.
     def order_placed(order)
       Notice.deliver(
         user: order.user, category: :shop, path: routes.inventory_path,
@@ -162,8 +146,6 @@ module Notices
       )
     end
 
-    # The placement receipt promises "it ships once it's fulfilled", so the
-    # moment it is fulfilled is a moment the buyer hears about.
     def order_fulfilled(order)
       lead = "Order ##{order.id} fulfilled: #{order.quantity} × #{order.item_name} " \
              "is on its way."
@@ -183,11 +165,9 @@ module Notices
     end
 
     # --- Streaks -------------------------------------------------------------
-    #
-    # The only two messages allowed any guilt, and it is in-world: Aldren is
-    # disappointed, the site is not. Irony is the first thing lost across a
-    # language barrier, so the joke is one line and the sentence carrying the
-    # information is plain enough to work on its own.
+    # The only two messages allowed guilt, kept in-world (Aldren, not the
+    # site, is disappointed) and one line, since the information sentence
+    # must stand on its own if the joke doesn't land.
 
     def streak_at_risk(user)
       Notice.deliver(

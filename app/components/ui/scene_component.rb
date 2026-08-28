@@ -11,9 +11,8 @@ module Ui
   #     stage.with_prompt { render "form" }
   #   end
   #
-  # Everything works with the controller dead: without JavaScript every line is
-  # on the page at once, labelled with who said it, and the prompt is open
-  # underneath. `scene_controller.js` turns that into one line at a time.
+  # Works without JS: all lines render at once with speaker labels and the
+  # prompt open below. scene_controller.js folds it to one line at a time.
   class SceneComponent < BaseComponent
     renders_many :lines, "LineComponent"
     renders_one :prompt

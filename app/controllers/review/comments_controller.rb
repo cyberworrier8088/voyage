@@ -1,13 +1,8 @@
 # frozen_string_literal: true
 
 module Review
-  # Comments on a submission, at any point in its life. A reviewer can leave one
-  # before deciding, after deciding, or on someone else's decision. The review
-  # history is a conversation, not a form that closes.
-  #
-  # Two audiences, one control: `internal` decides whether the participant ever
-  # sees it. That checkbox is the sharpest edge in this panel, so the form
-  # defaults to internal and says plainly what "shared" means.
+  # `internal` decides whether the participant ever sees a comment; the form
+  # defaults it to internal since that's the easy mistake to make.
   class CommentsController < BaseController
     def create
       project = review_project

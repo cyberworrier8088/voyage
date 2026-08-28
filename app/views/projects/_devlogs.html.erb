@@ -1,13 +1,5 @@
 <%# locals: (project:, devlog:) %>
-<%#
-  Optional, and the panel says so before it says anything else: somebody who
-  never writes one loses nothing, and a panel that reads like a requirement
-  turns an eight-hour rate limit into eight hours of guilt.
-
-  Somewhere to write, and not somewhere to read: a posted devlog lives in the
-  history below, in order with the ships and the verdicts, which is where
-  anybody reading the submission back would look for it.
-%>
+<%# Write-only: posted devlogs render in the history below, alongside ships and verdicts. %>
 <%= render Ui::PanelComponent.new(title: "Updates",
       subtitle: "Optional. Each approved one earns " \
                 "#{LedgerEntry::COIN_VALUES['devlogged']} coins when your project is approved.",
@@ -28,9 +20,6 @@
             placeholder: "What did you build? What was hard or surprising?",
             data: { markdown_toolbar_target: "field" }) %>
 
-      <%# Both optional, and both are ways of showing rather than telling. The
-          file is the one worth having: a screen recording says more than a
-          paragraph, and a link can rot before a reviewer opens it. %>
       <%= render Ui::FieldComponent.new(form: f, name: :media, as: :file_field,
             label: "Image or video",
             hint: "Optional. PNG, JPEG, GIF, WebP, AVIF, MP4, WebM or MOV, " \

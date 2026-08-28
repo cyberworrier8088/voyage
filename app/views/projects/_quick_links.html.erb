@@ -1,7 +1,4 @@
 <%# locals: (project:, from: nil, to: nil) %>
-<%# The four places somebody checking a submission actually goes. Buttons and
-    not a definition list: these are things to open, and every one of them
-    lands on another site. %>
 <div class="flex flex-wrap gap-2">
   <% if project.repo_url.present? %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: project.repo_url,

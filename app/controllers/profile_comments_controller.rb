@@ -1,13 +1,7 @@
 # frozen_string_literal: true
 
-# Notes left on somebody else's page.
-#
-# The page itself is public; writing on it is not. Everything here is behind
-# the ordinary sign-in gate, so a stranger reads and nothing more, and every
-# note carries the character name of whoever wrote it.
+# Profile pages are public to read, but commenting requires sign-in.
 class ProfileCommentsController < ApplicationController
-  # Somebody bored with a script can otherwise fill a page faster than the
-  # person it belongs to can clear it.
   throttle to: 10, within: 1.minute, only: :create, with: -> { head :too_many_requests }
 
   before_action :set_page, only: :create
@@ -36,9 +30,7 @@ class ProfileCommentsController < ApplicationController
 
   private
 
-  # The same 404 a name nobody has ever had gets, for the same reason: a page
-  # that refuses writes differently from one that does not exist tells a
-  # stranger who is in the programme.
+  # 404, not 403, for the same reason as above: don't leak which usernames exist.
   def set_page
     @page = User.find_by(username: Usernames.normalize(params[:username]))
     raise ActionController::RoutingError, "Not Found" unless @page&.profile_visible?

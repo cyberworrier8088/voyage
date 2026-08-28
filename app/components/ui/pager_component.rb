@@ -6,9 +6,8 @@ module Ui
   #
   #   render Ui::PagerComponent.new(paged: @orders)
   class PagerComponent < BaseComponent
-    # `noun:` names what is being counted, `label:` names the list itself: a
-    # page carrying more than one pager needs each landmark to say which list it
-    # steps through, or a screen reader reads four identical "Pagination"s.
+    # `label:` distinguishes landmarks when a page has multiple pagers, so a
+    # screen reader doesn't read several identical "Pagination"s.
     def initialize(paged:, noun: "item", label: "Pagination", **options)
       @paged = paged
       @noun = noun
@@ -22,12 +21,9 @@ module Ui
 
     attr_reader :paged
 
-    # The path this page is already on with one parameter changed, rather than
-    # `url_for`: a pager never leaves its own route, and handing `url_for` a
-    # bare query hash makes it try to build a route out of it.
-    #
-    # Every other parameter rides along, so paging a filtered or searched list
-    # keeps the filter and the search.
+    # Builds from request.path rather than url_for (which would try to build
+    # a route from a bare query hash). Other params ride along, preserving
+    # any active filter/search.
     def page_url(number)
       "#{request.path}?#{request.query_parameters.merge(paged.param.to_s => number).to_query}"
     end

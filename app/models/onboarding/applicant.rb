@@ -1,18 +1,15 @@
 # frozen_string_literal: true
 
 module Onboarding
-  # Whoever is walking through onboarding, with or without an account.
-  #
-  # Nothing a visitor says reaches the database: answers sit in the encrypted
-  # session cookie until they take the quest and sign in, and `apply` writes
-  # them onto the account that comes back. Either way this hands out a `User`,
-  # saved or unsaved, so neither path gets its own rules.
+  # Onboarding walkthrough state, for a visitor with or without an account.
+  # Answers are held in the session cookie until sign-in; `apply` then writes
+  # them onto the real account. Both paths hand back a `User` (saved or not),
+  # so callers don't need separate signed-in/signed-out logic.
   class Applicant
     KEY = "onboarding_answers"
 
-    # The guild and the face are dealt here rather than at sign-up, so a sheet
-    # cannot change between the screen that showed it and the account that
-    # keeps it.
+    # Guild and portrait are rolled here (not at account creation) so the
+    # sheet can't change between what was shown and what gets saved.
     ANSWERS = %w[character_name character_class portrait guild].freeze
 
     attr_reader :record
@@ -31,8 +28,8 @@ module Onboarding
       Onboarding::STEPS.include?(bag["step"]) ? bag["step"] : Onboarding::FIRST_STEP
     end
 
-    # Remembered rather than acted on, so somebody comes back from signing in
-    # to the screen after the yes rather than to the offer again.
+    # Remembered so a sign-in redirect lands past the acceptance screen, not
+    # back on it.
     def accepted? = bag["accepted"].present?
 
     def accept! = write("accepted" => true)
@@ -49,8 +46,7 @@ module Onboarding
 
       deal
       record.valid?(:"#{step}_step")
-      # A visitor has no account, so everything an account needs is missing and
-      # none of it is theirs to fix.
+      # Strip errors on account-only fields a visitor can't fix at this step.
       record.errors.attribute_names.each do |name|
         record.errors.delete(name) unless ANSWERS.include?(name.to_s)
       end
@@ -71,14 +67,14 @@ module Onboarding
       save("character")
     end
 
-    # Only onto an account with no character yet, so a stale cookie can never
-    # rewrite a finished sheet.
+    # Only applies to an account with no character yet, so a stale cookie
+    # can't overwrite a finished sheet.
     def self.apply(session, user)
       bag = session[KEY].presence || {}
       return if user.character? || bag.blank?
 
       answers = bag.slice(*ANSWERS).compact_blank
-      # Dealt once and never re-rolled, so the account's own win.
+      # Never re-roll an already-assigned guild/portrait.
       answers = answers.except("guild") if user.guild.present?
       answers = answers.except("portrait") if user.portrait.present?
 
@@ -90,8 +86,8 @@ module Onboarding
 
     private
 
-    # What `User`'s callbacks deal at creation. A visitor has no row yet and
-    # the character step will not validate without a face.
+    # What User's callbacks would deal at creation — a visitor has no row
+    # yet, but the character step needs a portrait/guild to validate.
     def deal
       record.portrait ||= Onboarding::PORTRAITS.sample
       record.guild ||= Onboarding.random_guild

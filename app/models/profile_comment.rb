@@ -1,27 +1,19 @@
 # frozen_string_literal: true
 
-# A note somebody left on another person's page.
-#
-# Public, signed by a character name, and readable by anybody who can read the
-# page it is on. That is the whole reason for the length cap and for who is
-# allowed to remove one: these are minors, and a public wall anybody can write
-# on needs the person it is about to be able to clear it without asking staff.
+# A public note on another person's page, signed by character name.
+# Users here are minors, so the page owner must be able to remove a comment
+# without going through staff — hence removable_by? below.
 class ProfileComment < ApplicationRecord
-  # The page.
-  belongs_to :user
-  # The person who wrote it.
-  belongs_to :author, class_name: "User"
+  belongs_to :user # the page
+  belongs_to :author, class_name: "User" # who wrote it
 
   validates :body, presence: true, length: { maximum: 500 }
-  # Not a rule about taste. A page nobody can read is a page nobody may write
-  # on either, or a hidden page becomes a private inbox.
+  # A page nobody can read shouldn't be writable either, or a hidden page
+  # becomes a private inbox.
   validate :the_page_is_readable, on: :create
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
-  # The author, the person whose page it is, and staff. Three people rather
-  # than one, because the author regrets it, the owner does not want it, and
-  # staff answer for what the site shows.
   def removable_by?(someone)
     return false if someone.blank?
 

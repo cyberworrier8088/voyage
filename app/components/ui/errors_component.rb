@@ -1,19 +1,13 @@
 # frozen_string_literal: true
 
 module Ui
-  # Why a form did not save, in one box, spelled the same way everywhere.
-  #
-  # There were five hand-rolled copies of this list: two in the submission
-  # forms, one in onboarding, and two in the review screens, with three
-  # different boxes around them. An error box that looks different depending on
-  # which screen you are on reads as a different kind of problem.
+  # Why a form did not save, in one box, styled the same everywhere.
   #
   #   render Ui::ErrorsComponent.new(project, heading: true)
   #   render Ui::ErrorsComponent.new(devlog, base_only: true)
   class ErrorsComponent < BaseComponent
-    # `base_only` for forms whose fields draw their own messages underneath
-    # themselves (Ui::FieldComponent does), where repeating them up here says
-    # everything twice.
+    # base_only: true for forms whose fields already render their own errors
+    # (Ui::FieldComponent does), to avoid repeating messages.
     def initialize(record, base_only: false, heading: false, **options)
       @record = record
       @base_only = base_only

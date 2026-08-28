@@ -4,7 +4,6 @@
 # time (ShopItem.coins_for_hours) so the dial stays a constant, and a
 # flash sale overrides it without touching these rows.
 class ShopItemRegion < ApplicationRecord
-  # The nine columns of the catalogue. The integers are the stored values.
   enum :region, {
     usa: 0, canada: 1, india: 2, asia: 3, europe: 4,
     uk: 5, oceania: 6, africa: 7, south_america: 8

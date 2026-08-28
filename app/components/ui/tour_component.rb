@@ -1,16 +1,15 @@
 # frozen_string_literal: true
 
 module Ui
-  # Steps are addressed by CSS selector rather than by a `data-tour` attribute
-  # planted in six components, so the whole tour reads in one file. The
-  # controller drops a step whose target is not on the page.
+  # Steps target CSS selectors (not a `data-tour` attribute scattered across
+  # components), so the whole tour reads from this one file. The controller
+  # drops any step whose target isn't on the page.
   class TourComponent < BaseComponent
-    # Step keys: `target` a CSS selector (nil centres the card), `title`,
-    # `body`, `place` ("bottom", "left", "right"; flips if there is no room),
-    # `hold` removes Skip, Next and Escape so the only way on is to do the
-    # thing, `require` is a list of field selectors that must be filled before
-    # Next comes back, with `hint` as the line that says so, and `open` lets
-    # clicks and scrolls through to the target underneath.
+    # Step keys: `target` CSS selector (nil centers the card), `title`, `body`,
+    # `place` ("bottom"/"left"/"right", flips if no room), `hold` (removes
+    # Skip/Next/Escape — forces the action), `require`/`hint` (fields that
+    # must be filled before Next works, and the line explaining why), `open`
+    # (lets clicks/scroll through to the target underneath).
     HOME_STEPS = [
       { target: nil, title: "Welcome to #{Keep::NAME}!", place: "center",
         body: "Build real things, earn coins, and spend them on prizes. " \
@@ -32,14 +31,12 @@ module Ui
         body: "Check here! It'll always tell you what's next for you." }
     ].freeze
 
-    # For somebody who reached /home without making anything: held, so the
-    # only way on is to press the quest.
+    # For someone who reached /home without making anything yet.
     FIRST_QUEST_STEP = {
       target: ".quests__task--lit", title: "Your first quest", place: "left", hold: true,
       body: "Complete your first quest by starting your first project."
     }.freeze
 
-    # The first leg, on the new submission form.
     FORM_STEPS = [
       { target: ".the-work", title: "Name it", place: "bottom",
         require: [ "#project_title", "#project_description" ],
@@ -58,13 +55,11 @@ module Ui
         body: "Press Create to make your first project." }
     ].freeze
 
-    # The middle leg, on the project's own page, ending on the way back home.
     SHIP_STEP = { target: ".project-ship", title: "Submit when you're ready", place: "bottom",
                   body: "Press this once you've built your project. A reviewer will check it." }.freeze
 
-    # The same beat of the walk when the ship button is not there to point at.
-    # A first project is written from its title and description, so this is the
-    # usual case rather than the exception.
+    # Shown instead of SHIP_STEP when repo/demo links are still missing — the
+    # common case, since a first project starts with just title+description.
     LINKS_STEP = { target: ".project-links-wanted", title: "Two links to add", place: "bottom",
                    body: "Add a GitHub link and a live demo so a reviewer can check your work. " \
                          "Then you can submit." }.freeze
@@ -77,10 +72,6 @@ module Ui
         body: "Click here to go home." }
     ].freeze
 
-    # The second walk, on a submission's own page, once the first one is done.
-    # Every step says "optional" in one form or another: the feature is worth
-    # coins and costs nothing to ignore, and somebody who reads this as a
-    # requirement has been told the opposite of the rule.
     DEVLOG_STEPS = [
       { target: ".project-devlogs", title: "Project updates", place: "left",
         body: "Optional, but each approved one earns coins. " \
@@ -93,21 +84,15 @@ module Ui
               "Nothing is taken away if an update is rejected." }
     ].freeze
 
-    # Which timestamp on the user says this walk has been seen. One column per
-    # walk rather than a set of keys in one: a walk is added by adding a column,
-    # and nothing has to parse anything.
+    # One user column per walk (not a shared JSON field), so adding a walk is
+    # adding a column.
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze
 
-    # Walks that record themselves the moment they are on screen rather than
-    # when somebody presses Done. The walkthrough cannot: it holds on steps
-    # whose way forward is a page change, and a walk marked seen on arrival
-    # would be a walk that never survives its own first step. This one points
-    # at one panel and holds on nothing, so being shown it is the whole of it,
-    # and navigating away is a person who has read it, not one who has lost it.
+    # Walks marked seen on open rather than on Done. Only safe for walks with
+    # no `hold` steps requiring a page change first, since a hold could be
+    # marked seen before the person could act on it.
     MARK_ON_OPEN = %i[devlog].freeze
 
-    # A step whose target is not on the page is a step the walk drops, so the
-    # second one is chosen by what the page is actually offering.
     def self.show_steps(project)
       return SHOW_STEPS if project.ready_to_ship?
 

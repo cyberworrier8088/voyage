@@ -1,31 +1,21 @@
 # frozen_string_literal: true
 
-# Onboarding's half of the script: which scenario is playing, who is in it, and
-# which of the sentences the file offers applies to the person reading.
-#
-# No copy lives here. Every string comes out of `config/scenes/onboarding.yml`;
-# what is here is the deciding, which has rules behind it and belongs in Ruby.
+# Deciding which scenario/copy applies for the current onboarding step. No
+# copy lives here — every string comes from config/scenes/onboarding.yml.
 module OnboardingHelper
-  # Cast for this request: the file's stranger becomes whoever turned up, the
-  # moment they say who they are. `applicant.record` and not `current_user`,
-  # because the scene plays for somebody who has not signed in yet and their
-  # answers are in the session rather than in a row.
+  # `applicant.record`, not `current_user`: this plays before sign-in, when
+  # answers live in the session rather than a row.
   def script = @script ||= Onboarding.script(applicant.record)
 
-  # The answer to the step just behind this one, replayed as its opening beat.
-  #
-  # Only that one. Replaying everything said so far means introducing yourself
-  # again two screens after you did it, which reads as the scene having lost its
-  # place rather than as it remembering.
+  # Only the immediately preceding step's answer — replaying everything said
+  # so far reads as the scene losing its place, not remembering it.
   def last_answer(user, before:)
     behind = Onboarding::STEPS[Onboarding::STEPS.index(before).to_i - 1]
 
     answer_line(user, behind) if behind && behind != before
   end
 
-  # A `Dialogue::Line`, or nil if the step has not been answered. Which side it
-  # comes from is the file's business: what you told him about yourself is yours
-  # to say, and what he made of it is his.
+  # A `Dialogue::Line`, or nil if the step has not been answered.
   def answer_line(user, step)
     case step
     when "character"

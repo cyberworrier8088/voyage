@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module Dialogue
-  # Somebody who can talk: a name for the card, a face for the stage, and the
-  # side they stand on.
   class Character
     SIDES = %w[npc you].freeze
 
@@ -16,13 +14,10 @@ module Dialogue
       @alt = attrs[:alt]
     end
 
-    # `:npc` unless the file says otherwise, because most of a conversation is
-    # somebody other than you.
     def side = SIDES.include?(@side) ? @side.to_sym : :npc
 
-    # What a screen reader is told about the portrait. Empty by default: the
-    # words are in the text box, and a described painting is noise on the way to
-    # them.
+    # Empty by default: the dialogue text carries the content, so a
+    # described portrait would just be noise for a screen reader.
     def alt = @alt ? Dialogue.render(@alt, name: name) : ""
   end
 end

@@ -1,14 +1,10 @@
 # frozen_string_literal: true
 
-# Every badge, what earns it, and how rare it is meant to look. One list,
-# because the pass that grants them, the grid that draws the locked slots, the
-# rarity styling and the copy on a locked slot all have to agree.
-#
-# `condition` is the words on a locked slot and `earned` is the code, on
-# adjacent lines so drift is visible rather than discoverable.
+# One list drives grant logic, the locked-slot grid, rarity styling, and
+# copy. `condition` (locked-slot text) sits next to `earned` (the check) so
+# they can't drift apart unnoticed.
 module Badges
-  # A real visual axis and not a label: see BadgeSlotComponent, where each tier
-  # gets a different card, glow and weight of frame.
+  # See BadgeSlotComponent: each tier gets distinct card/glow/frame styling.
   RARITIES = %i[common rare legendary].freeze
 
   Entry = Data.define(:key, :name, :condition, :rarity, :glyph, :earned)
@@ -41,7 +37,6 @@ module Badges
     Entry.new(
       key: "streak_30", name: "Thirty Days",
       condition: "Keep a streak going for thirty days.",
-      # The only legendary one: the tier means nothing if three badges wear it.
       rarity: :legendary, glyph: "✹",
       earned: ->(user) { user.longest_streak_days >= 30 }
     )
@@ -52,7 +47,7 @@ module Badges
 
   def self.find(key) = BY_KEY[key.to_s]
 
-  # Safe to call at any time: it only ever adds.
+  # Only ever adds, safe to call anytime.
   def self.refresh!(user)
     held = user.badges.pluck(:key).to_set
 
@@ -60,8 +55,8 @@ module Badges
       next if held.include?(entry.key)
       next unless entry.earned.call(user)
 
-      # `find_or_create_by!`: two requests landing at once both pass the check
-      # above, and the second should get the row rather than an index violation.
+      # find_or_create_by!: a concurrent duplicate call should get the row,
+      # not an index violation.
       user.badges.find_or_create_by!(key: entry.key)
     end
   end

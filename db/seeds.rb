@@ -32,9 +32,7 @@ makers = [
 ].map do |attrs|
   User.find_or_initialize_by(hca_id: "ident!seed-#{attrs[:email].split('@').first}").tap do |user|
     user.assign_attributes(attrs.merge(verification_status: "verified", ysws_eligible: true))
-    # Established participants: through onboarding, character built. Rolled
-    # only on first insert, so re-running the seeds does not reshuffle
-    # everyone's character sheet.
+    # Only rolled on first insert, so re-running seeds doesn't reshuffle characters.
     if user.new_record?
       user.assign_attributes(Onboarding.random_character.merge(onboarding_step: :done))
     end
@@ -42,8 +40,6 @@ makers = [
   end
 end
 
-# One account left at the start of onboarding, so it can be looked at in
-# development without signing up a new identity every time.
 User.find_or_initialize_by(hca_id: "ident!seed-newcomer").tap do |user|
   user.assign_attributes(name: "Newcomer", email: "newcomer@example.com",
                          verification_status: "verified", ysws_eligible: true,
@@ -85,15 +81,9 @@ end
 
 # --- A submission with a life behind it -----------------------------------
 #
-# The review panel is only interesting once something has been through it, so
-# one submission gets the full round trip: shipped, argued over internally,
-# rejected, fixed, shipped again, and approved. Built through the real model
-# methods rather than by inserting rows, so a broken `decide!` fails the seed
-# rather than being papered over by handmade data.
-#
-# Guarded on the trail being empty, because these steps are the one part of
-# this file that is not idempotent: running them twice would leave two
-# rejections and two approvals stacked on one project.
+# One submission gets the full round trip (shipped, rejected, fixed, shipped
+# again, approved) via the real model methods, so a broken `decide!` fails
+# the seed. Guarded on an empty trail since this part isn't idempotent.
 compass = projects["Wayward Compass"]
 
 if compass && compass.events.none?
@@ -102,9 +92,7 @@ if compass && compass.events.none?
   iselda   = by_name["Iselda"]
   quirrel  = by_name["Quirrel"]
 
-  # Back to square one first. A project seeded before the review panel existed
-  # was backfilled straight to `submitted`, and `ship!` quite rightly refuses to
-  # ship something that is already in the queue.
+  # ship! refuses a project already in the queue, so reset to draft first.
   compass.update_columns(status: Project.statuses[:draft], shipped_at: nil)
 
   compass.ship!(actor: cornifer)
@@ -115,8 +103,7 @@ if compass && compass.events.none?
                   reason: "The demo link 404s for me, and the README does not say how to run it. " \
                           "Fix those two and ship it again. The map redraw itself looks great.")
 
-  # A super admin tidying the record. `Current.actor` is what puts their name
-  # on the resulting entry, exactly as it does for a real request.
+  # Current.actor attributes the resulting event to them, as it would for a real request.
   Current.actor = quirrel
   compass.bypass_submission_lock = true
   compass.update!(demo_url: "https://wayward-compass.example.com/play")
@@ -135,9 +122,7 @@ if compass && compass.events.none?
                                   "Demo and README both check out on the second ship. " \
                                   "No hours discounted.")
 
-  # Every entry above was written within the same second. Spread them back over
-  # a fortnight so the timeline reads like a history instead of a burst, and do
-  # it with `update_all`, since a ProjectEvent is read-only once saved.
+  # Spread over a fortnight instead of a burst; update_all since ProjectEvent is read-only once saved.
   compass.events.oldest_first.each_with_index do |event, index|
     ProjectEvent.where(id: event.id).update_all(created_at: (14 - index).days.ago)
   end

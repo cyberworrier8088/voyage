@@ -1,28 +1,18 @@
 # frozen_string_literal: true
 
-# What other people have been doing lately.
+# Recent public activity feed. Nothing here is fabricated — an empty program
+# just shows an empty state rather than seeding fake activity.
 #
-# The one component in the app with a real risk attached: a noticeboard is only worth
-# looking at when it is busy, and the temptation on an empty program is to seed
-# it. Nothing here fabricates a participant, a submission or an act. Until real
-# people do real things the noticeboard says so plainly, and that sentence is the
-# whole component in the state the app is actually in today.
-#
-# It reads the `LedgerEntry` ledger rather than `ProjectEvent`, because the ledger is
-# already the record of things worth mentioning: an edit to a description is a
-# trail entry and nobody else needs to hear about it.
+# Reads `LedgerEntry` rather than `ProjectEvent`: the ledger already holds
+# only the things worth mentioning publicly.
 class NoticeboardComponent < Ui::BaseComponent
   LIMIT = 6
 
-  # Acts that are somebody's own doing and are interesting to a stranger.
-  # `granted` is absent: an admin's decision is between them and the person
-  # they gave it to, and putting it on a public feed invites everybody else to
-  # work out why they did not get one.
+  # `granted` deliberately absent: an admin grant is between them and the
+  # recipient, not for a public feed.
   PUBLIC_KINDS = %w[shipped reshipped approved devlogged onboarding_completed].freeze
 
-  # Said from the outside, in the third person, and without a number. The
-  # amount somebody earned is on their own sheet; the noticeboard is about what
-  # happened, not what it paid.
+  # Third person, no number — amounts belong on the user's own sheet.
   SENTENCES = {
     "shipped" => "shipped something",
     "approved" => "had a submission approved",

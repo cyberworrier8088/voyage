@@ -1,11 +1,8 @@
 # frozen_string_literal: true
 
-# The character sheet's vocabulary and the order of onboarding, in one place
-# because the form, the validation and the randomiser all have to agree. Two of
-# the three drifting is a Roll button that makes a character the form refuses.
+# Character sheet vocabulary and onboarding step order, kept in one place so
+# the form, validation, and randomiser all agree.
 module Onboarding
-  # Named so nobody has to be told what they mean. These replaced a "kin" and
-  # a "calling" invented for this app, which nobody could hold in their head.
   CLASSES = [
     [ "Fighter", "Goes straight at it, and keeps going after it stops being fun." ],
     [ "Ranger", "Scouts the problem first. Rarely surprised by the same thing twice." ],
@@ -13,8 +10,7 @@ module Onboarding
     [ "Monk", "Practises the dull part until it stops being dull." ]
   ].freeze
 
-  # Dealt rather than chosen, so it is something you are given rather than
-  # another form field. One word each, so a name always fits beside it.
+  # Dealt, not chosen — not a form field. One word each, to fit beside a name.
   GUILDS = [
     [ "Ember", "Keeps the forge lit." ],
     [ "Tide", "Comes back, and comes back." ],
@@ -38,8 +34,7 @@ module Onboarding
     scenario = Dialogue.scenario(SCENARIO)
     return scenario if user.nil?
 
-    # Gated on the name and not the face: everybody has a silhouette from
-    # creation, so the name is the thing that is missing before the first answer.
+    # Gated on name, not portrait — everyone has a silhouette from creation.
     scenario.starring(you: { name: user.character_name,
                              portrait: (user.portrait_url if user.character?) })
   end
@@ -56,8 +51,7 @@ module Onboarding
   # A plain sample: a guild confers nothing, so there is nothing to balance.
   def self.random_guild = GUILD_NAMES.sample
 
-  # Two syllables bolted together: a list of pre-written names repeats by
-  # lunchtime.
+  # Generated, not a fixed list, to avoid repeats.
   NAME_HEADS = %w[Bram Corr Del Fen Hal Ives Mab Nix Oro Pell Ryn Sel Tam Vess Wyn Zel].freeze
   NAME_TAILS = %w[ric wyn dara mor thil vane sk drift holt marsh ember quill].freeze
 

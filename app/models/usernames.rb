@@ -1,35 +1,32 @@
 # frozen_string_literal: true
 
-# One file, because the model validation, the pattern the browser checks and
-# the suggestion offered all have to agree. A rule in only two of the three is
-# a form that rejects what the server would have taken.
+# Kept in one module because the model validation, the browser-checked
+# pattern, and the suggestion generator all need to agree.
 module Usernames
   MIN_LENGTH = 2
   MAX_LENGTH = 30
 
-  # Anchored with \A and \z, not ^ and $, which in Ruby match a line rather
-  # than the string: "admin\nnotadmin" passes a ^$ pattern.
+  # \A/\z, not ^/$, which in Ruby match a line, not the whole string.
   FORMAT = /\A[a-z0-9][a-z0-9_-]{#{MIN_LENGTH - 1},#{MAX_LENGTH - 1}}\z/
 
-  # HTML `pattern` is implicitly anchored and matched against the raw value, so
-  # it has to accept the capitals `normalize` would fold.
+  # HTML `pattern` is matched against the raw (unnormalized) value, so it
+  # must accept capitals too.
   HTML_PATTERN = "[A-Za-z0-9][A-Za-z0-9_-]{#{MIN_LENGTH - 1},#{MAX_LENGTH - 1}}"
 
-  # Unanchored: a route constraint is matched against one path segment, so a
-  # malformed name is a 404 from the routing table rather than a lookup.
+  # Unanchored since a route constraint matches one path segment; a malformed
+  # name just 404s from routing instead of hitting the lookup.
   SEGMENT = /#{HTML_PATTERN}/
 
-  # Impersonation is the realistic abuse here, not profanity: /u/admin is a
-  # fake staff account and /u/settings is a phishing link. Deliberately broad.
+  # Deliberately broad: guards against impersonation (/u/admin) and phishing
+  # (/u/settings), not just profanity.
   STAFF = %w[
     admin admins administrator staff team mod mods moderator moderators
     official support help helpdesk security root sysop owner owners
     hackclub hack-club voyage keep aldren reviewer reviewers
   ].freeze
 
-  # `coins` is here rather than in the routed set because the page it named
-  # has gone: the standing lives on a person's own page now, and /u/coins
-  # would still read as a site page to anybody who followed an old link.
+  # `coins` is here (not derived from routes) because that page is gone but
+  # /u/coins would still read as a stale site link.
   SITE = %w[
     about account accounts api assets auth billing blog coins contact
     dashboard docs edit faq feed home images legal login logout new news
@@ -37,8 +34,8 @@ module Usernames
     status terms u user users
   ].freeze
 
-  # Every first path segment the router answers on, computed rather than
-  # written by hand, so a route added later cannot become a username.
+  # Computed from routes.routes rather than hand-listed, so a route added
+  # later can't become claimable as a username.
   def self.routed
     @routed ||= Rails.application.routes.routes
                      .filter_map { |route| route.path.spec.to_s[%r{\A/([a-z0-9_-]+)}, 1] }
@@ -56,21 +53,19 @@ module Usernames
     reserved.include?(name) || routed.include?(name)
   end
 
-  # Folded down on onboarding, so the unique index is the whole uniqueness
-  # rule and /u/Aldren and /u/aldren are one page.
+  # Lowercased so /u/Aldren and /u/aldren resolve to one page.
   def self.normalize(name) = name.to_s.strip.downcase.presence
 
-  # The Slack handle first, from the bot's `users.lookupByEmail` and never from
-  # OIDC: reaching it through Hack Club Auth would mean an unregistered scope,
-  # and one of those takes sign-in down for everybody.
+  # Slack handle comes from users.lookupByEmail, never OIDC — reaching it via
+  # Hack Club Auth would need an unregistered scope, breaking sign-in for everyone.
   def self.suggest_for(user)
     candidates = [ Slack::Directory.handle_for(user), user.character_name, user.name, "maker" ]
 
     available(candidates.filter_map { |candidate| slug(candidate) }.first || "maker")
   end
 
-  # Runs of punctuation collapse rather than surviving as `a__b`, and a leading
-  # one is dropped because the first character has to be a letter or a digit.
+  # Collapses runs of punctuation (no `a__b`) and drops a leading one, since
+  # the first character must be alphanumeric.
   def self.slug(text)
     slug = text.to_s.downcase.gsub(/[^a-z0-9_-]+/, "-").gsub(/[-_]{2,}/, "-")
                    .delete_prefix("-").delete_prefix("_").first(MAX_LENGTH)
@@ -79,9 +74,8 @@ module Usernames
     slug.length >= MIN_LENGTH ? slug : nil
   end
 
-  # Numeric rather than random, so a collision still reads out loud. There is a
-  # unique index behind this: two people finishing in the same second get the
-  # same answer, and the second save fails and is retried.
+  # Numeric suffix (not random) so a collision still reads aloud; a unique
+  # index backs this, so a same-second tie fails the save and retries.
   def self.available(base, limit: 50)
     return base unless taken?(base)
 
@@ -91,7 +85,7 @@ module Usernames
     suffixed || "#{base.first(MAX_LENGTH - 12)}#{SecureRandom.hex(5)}"
   end
 
-  # Taken by anybody, ever: a shared name must not become somebody else's page.
+  # Includes former usernames too, so a shared name can't become someone else's page.
   def self.taken?(name)
     return true if reserved?(name)
 

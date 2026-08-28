@@ -3,25 +3,14 @@
 require "test_helper"
 
 # The signed-in home screen and the three pages the sidebar leads to.
-#
-# Those three used to open in a <dialog> over the map, loaded through a Turbo
-# frame aimed at their real addresses, with a fullscreen control that was a
-# link to the same place. They are plain pages now: a page you can be *on* has
-# a URL to send somebody, a back button that means what it says, and one
-# rendering rather than two that had to be kept from disagreeing. What is left
-# to defend is that the sidebar points at the real addresses and the pages stand
-# up on their own.
-#
-# The sidebar is in the layout rather than on this page, so these three are
-# reachable from anywhere; the assertions live here because this is still the
-# screen they belong to.
+# Inventory/Leaderboard are plain pages (not dialogs over the map), each with
+# a real URL, so these tests check the sidebar links to the real addresses
+# and each page stands up on its own.
 class OverviewTest < ActionDispatch::IntegrationTest
   DESTINATIONS = %w[Inventory Leaderboard].freeze
 
   setup do
-    # Far enough in that every sidebar link is live. Two of the three are
-    # locked until an act opens them, and these tests are about where the sidebar
-    # goes once it is open. The locking itself is tested below.
+    # Veteran user so every sidebar link is unlocked; locking is tested elsewhere.
     @user = create_veteran(name: "Cornifer")
     sign_in_as(@user)
   end
@@ -40,16 +29,12 @@ class OverviewTest < ActionDispatch::IntegrationTest
 
     DESTINATIONS.zip([ inventory_path, leaderboard_path ]).each do |name, path|
       assert_select ".sidebar nav a[href=?]", path do
-        # The name is real text in the link rather than an `aria-label` on it,
-        # so the string a screen reader announces is the string everyone else
-        # is reading. Assert it as text and the two cannot drift apart.
+        # Name is real text, not aria-label, so it can't drift from what's displayed.
         assert_select ".sidebar__name", text: name
       end
     end
   end
 
-  # No frame, no dialog target, no chrome pointed at a modal: three ordinary
-  # links to three ordinary pages, which is the whole of the arrangement now.
   test "the sidebar is three plain links to three real pages" do
     get overview_path
 
@@ -63,14 +48,9 @@ class OverviewTest < ActionDispatch::IntegrationTest
       get path
 
       assert_response :success
-      # An `h1`, through the same page header every other page in the app uses.
       assert_select "h1", text: /#{name}/
-      # And one way back inside the page itself. The sidebar carries a link to the
-      # home page too, but a page whose only exit is the app's furniture is a
-      # page that reads as a dead end to anyone who arrived by deep link.
+      # A way back on the page itself, for anyone who arrived by deep link.
       assert_select "main a[href=?]", overview_path
-      # And the sidebar says which page you are on, which is the thing the dialog
-      # could never do: it opened over the map without the sidebar ever moving.
       assert_select ".sidebar a[href=?][aria-current=?]", path, "page"
     end
   end

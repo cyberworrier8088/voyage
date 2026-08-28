@@ -15,10 +15,8 @@
       <%= render Ui::FieldComponent.new(form: f, name: :slack_id, label: "Slack ID") %>
     </div>
 
-    <%# Read-only, and not for want of a text field: this is what the identity
-        vault says it checked about a real person, and an admin typing over it
-        would leave no record of what was actually verified. The override that
-        does exist is `aged_out`, under Standing. %>
+    <%# Deliberately read-only: overriding it would erase the record of what
+        was actually verified. The intended override is `aged_out`, below. %>
     <div class="mt-5">
       <%= render Ui::DefinitionListComponent.new do |list| %>
         <% list.with_row(label: "Verification") do %>

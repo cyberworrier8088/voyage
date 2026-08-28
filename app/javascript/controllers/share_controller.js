@@ -1,19 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The Share button on a public profile: it copies the page's card as an image
-// and says so underneath.
+// Share button on a public profile: copies the page's card as an image.
 //
-// The clipboard is the fiddly one. Two rules decide the shape of `copyCard`:
-//
-//   1. Safari drops a clipboard write that happens after an await, because the
-//      user gesture has expired by the time it lands. The fix is to hand
-//      `ClipboardItem` the *promise* rather than the resolved blob, so the
-//      write is issued inside the gesture and the data arrives late. Chrome
-//      accepts the same form, so there is one path rather than two.
-//   2. Firefox has no `ClipboardItem` for images at all. There is nothing to
-//      feature-detect our way around, so the button falls back to copying the
-//      link, which is the thing somebody wanting to share this actually needs.
-//      copyLink is the fallback and is still callable on its own.
+// copyCard passes ClipboardItem the fetch *promise*, not an awaited blob —
+// Safari drops a clipboard write issued after an await since the user
+// gesture has expired by then; Chrome accepts the promise form too. Firefox
+// has no ClipboardItem support for images at all, so it falls back to
+// copyLink.
 export default class extends Controller {
   static targets = ["status"]
   static values = { url: String, card: String }
@@ -37,9 +30,6 @@ export default class extends Controller {
     )
   }
 
-  // One place where a promise turns into a message, so a refusal (a page
-  // without permission, a browser that says no) says what to do instead of
-  // failing silently.
   #write(promise, done, fallback) {
     promise
       .then(() => this.#say(done))

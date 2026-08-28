@@ -1,17 +1,9 @@
 # frozen_string_literal: true
 
-# What Hackatime says a submission cost, split by how it was written.
-#
-# The number a reviewer approves is not the number Hackatime reports, for two
-# reasons that both live here:
-#
-#   * time Hackatime attributes to AI coding counts for a third of itself, and
-#   * a ship only ever covers the hours tracked since the previous one, so a
-#     reship is never paid again for hours an earlier ship already settled.
-#
-# Both are worked out before the reviewer sees the form, and the box below is
-# pre-filled with the answer. Moving it is allowed and takes one line saying
-# why, which is kept in the review history.
+# Hours breakdown a reviewer sees when approving a ship. Pre-fills the
+# approved value with Hackatime hours adjusted for two things: AI-attributed
+# time counts at 1/3, and hours already paid on a prior ship are excluded.
+# Reviewer can override, with a required reason kept in review history.
 class HoursBreakdownComponent < Ui::BaseComponent
   include Hours
 
@@ -24,12 +16,10 @@ class HoursBreakdownComponent < Ui::BaseComponent
 
   attr_reader :project
 
-  # The ship the reviewer is about to decide, pre-filled.
   def review = @review ||= project.next_hour_review
 
   def links = @links ||= project.hackatime_links.to_a
 
-  # The filter only earns its place when there is something to filter.
   def filterable? = links.size > 1
 
   def rows
@@ -51,8 +41,8 @@ class HoursBreakdownComponent < Ui::BaseComponent
     project.tracked_seconds.zero? ? 0 : percent(project.ai_tracked_seconds.to_f / project.tracked_seconds)
   end
 
-  # Nothing to say about the split when Hackatime has never answered for any of
-  # the linked projects. Saying "0h AI" there would be a claim nobody made.
+  # False when Hackatime has never reported an AI split — "0h AI" would be a
+  # claim nobody made.
   def split_known? = project.ai_split_known?
 
   def reshipped? = project.reviewed_seconds.positive?

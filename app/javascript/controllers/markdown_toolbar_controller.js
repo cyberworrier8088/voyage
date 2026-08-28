@@ -1,20 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The bar of buttons over a markdown box: each one writes the markdown for you
-// rather than styling anything itself, so what is in the box is always the
-// thing that gets posted.
-//
-// Two shapes of button. An inline one wraps the selection in a prefix and a
-// suffix (`**bold**`), and pressing it again on a selection already wrapped
-// unwraps it, which is what every editor with this bar does. A block one puts
-// its prefix at the front of every selected line ("> ", "- ", "## ").
+// Toolbar buttons that write markdown syntax into a textarea. Two button
+// shapes: inline wraps the selection in prefix+suffix and unwraps if already
+// wrapped ("**bold**"); block prepends a prefix to each selected line ("> ", "- ").
 export default class extends Controller {
   static targets = ["field"]
 
-  // `document.execCommand` rather than writing `value` directly: it is the one
-  // way to change a textarea that leaves the browser's own undo stack intact,
-  // so Ctrl+Z after pressing Bold puts the text back. Deprecated for years and
-  // still the only thing that does this.
+  // execCommand (not direct `value` writes) preserves the browser's native
+  // undo stack, so Ctrl+Z works after a toolbar button. Deprecated but still
+  // the only API that does this.
   write(text) {
     this.fieldTarget.focus()
 
@@ -80,8 +74,7 @@ export default class extends Controller {
     field.setSelectionRange(start + written.length, start + written.length)
   }
 
-  // A link is the one that wants two holes filled, so it goes in whole and
-  // leaves the caret on the half you have to type.
+  // Inserts the full link markdown and leaves the caret on the URL to fill in.
   link() {
     const field = this.fieldTarget
     const { selectionStart: from, selectionEnd: to } = field

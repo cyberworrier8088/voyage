@@ -9,10 +9,8 @@
 <% end %>
 
 <div class="page-column mx-auto w-full max-w-5xl px-4 pb-24 pt-4 sm:px-8">
-  <%# One GET form, so every narrowing is in the address bar and a filtered
-      list is a link somebody can send. The dropdowns submit themselves; the
-      search box waits for Enter or the button, because a form that reloads on
-      every keystroke loses the rest of the word. %>
+  <%# GET form so filtered views are shareable links. Dropdowns submit on
+      change; the search box waits for Enter/button to avoid reload-per-keystroke. %>
   <%= render Ui::PanelComponent.new(class: "mb-6") do %>
     <%= form_with url: admin_shop_items_path, method: :get,
           data: { controller: "submit-on-change" },
@@ -41,10 +39,8 @@
               class: Ui::FieldComponent::INPUT_CLASSES %>
       </div>
 
-      <%# Not "where does it ship": an item with a ban verdict has a row for
-          the region and still cannot be bought there, so this asks for the
-          ones that are actually priced. Picking one also puts that region's
-          price in the table, which is the number an admin came to check. %>
+      <%# Filters to regions actually priced, not just regions with a row
+          (a banned region still has a row). Also drives the price column. %>
       <div class="min-w-40">
         <%= label_tag :region, "Sells in", class: "mb-1.5 block caps-label text-parchment-500" %>
         <%= select_tag :region,
@@ -79,8 +75,6 @@
               class: Ui::FieldComponent::INPUT_CLASSES %>
       </div>
 
-      <%# Still the way through without JavaScript, and the way to send the
-          search box. %>
       <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Filter") %>
     <% end %>
   <% end %>
@@ -95,10 +89,7 @@
   </p>
 
   <% if @items.any? %>
-    <%# Seven columns do not fit a phone. The table keeps its width and the
-        wrapper scrolls, the same bargain the review queue and the user list
-        take, rather than squeezing every cell until the item names wrap a
-        letter at a time. %>
+    <%# Wrapper scrolls rather than squeezing 7 columns to fit a phone. %>
     <div class="overflow-x-auto">
       <table class="w-full min-w-200 text-sm">
         <thead>
@@ -119,8 +110,6 @@
               <td class="py-2">
                 <%= link_to item.name, admin_shop_item_path(item),
                       class: "text-brass-400 hover:text-brass-500" %>
-                <%# The two marks the list can be filtered by, so a filtered
-                    list and an unfiltered one agree about which rows they are. %>
                 <% if item.featured? %>
                   <span class="text-brass-400" title="Featured">★</span>
                 <% end %>

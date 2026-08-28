@@ -50,9 +50,8 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "U123", user.slack_id
   end
 
-  # Two claims that only arrive on a registration granting `birthdate` and
-  # `address`. Neither is ever rendered outside the admin area; they exist so
-  # the Airtable export can post a prize to the right address.
+  # Only arrive on a registration granting `birthdate`/`address`; used for
+  # the Airtable export's prize shipping, never rendered outside admin.
 
   test "reads the birthday and country claims when they arrive" do
     user = User.from_omniauth(auth_hash(birthdate: "2009-03-04",
@@ -125,9 +124,8 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
-  # The path that has to work when the provider sends no email, which for this
-  # app is the normal case rather than the unlucky one: there is no `email`
-  # scope to be had, so `sub` is the only identifier guaranteed to arrive.
+  # Normal case, not an edge case: without the `email` scope, `sub` is the
+  # only identifier guaranteed to arrive.
   test "promotes a bootstrap admin by hca_id when no email arrives" do
     with_env("BOOTSTRAP_ADMIN_HCA_IDS", "ident!abc") do
       user = User.from_omniauth(auth_hash(email: nil))
@@ -151,16 +149,11 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
-  # The trap worth a test of its own. The front gate takes an email in a box and
-  # sends it to the provider as `login_hint`; it is unverified text a stranger
-  # typed. If it ever reached the bootstrap list, anyone who could guess an
-  # admin's address could type their way to super admin. It must be the
-  # provider's claim or nothing.
+  # Guards against the front gate's typed email (sent as unverified
+  # `login_hint`) ever reaching the bootstrap list — only the provider's
+  # own claim counts, or anyone could type their way to admin.
   test "only the provider's own email can put an account on the bootstrap list" do
     with_bootstrap_admins("annabel@hackclub.com") do
-      # Whatever was typed into the front gate's box reaches the provider as
-      # `login_hint` and never appears in the payload that comes back, so the
-      # only email in play here is the one the provider issued.
       impostor = User.from_omniauth(auth_hash(uid: "ident!impostor", email: "stranger@example.com"))
 
       assert impostor.role_participant?

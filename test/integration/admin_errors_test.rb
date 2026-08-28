@@ -2,9 +2,8 @@
 
 require "test_helper"
 
-# The failures an admin has to do something about, on the page where they
-# already are. Super admins only: reports carry backtraces and the seams of
-# the system, so an ordinary admin gets bounced (see AdminAccessTest).
+# Super admins only — reports carry backtraces and system internals (see
+# AdminAccessTest for ordinary admins being bounced).
 class AdminErrorsTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
@@ -63,8 +62,8 @@ class AdminErrorsTest < ActionDispatch::IntegrationTest
     config.ysws_base_id = "appYsws"
 
     begin
-      # `retry_on` with a block does not re-raise once the goes are used up,
-      # which is the whole reason the row has to exist.
+      # `retry_on` with a block swallows the error once retries are exhausted,
+      # so ErrorReport is the only record this failure happened.
       with_airtable { perform_enqueued_jobs { YswsExportJob.perform_later(review.id) } }
     ensure
       config.ysws_base_id = nil

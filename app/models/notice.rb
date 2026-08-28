@@ -1,13 +1,10 @@
 # frozen_string_literal: true
 
-# What the bot is allowed to DM about, and whether this participant wants it.
-#
-# One list, in one file, because three things have to agree on it: the senders
-# in `Notices`, `User#keep_notices!`, and the column that stores
-# the opt-outs. A category that exists in a sender and not in the panel is a
-# message nobody can turn off.
+# DM categories a participant can opt out of. This is the single source of
+# truth — `Notices` (senders), `User#keep_notices!`, and users.muted_notices
+# all reference this list, so an unlisted category can't be muted.
 module Notice
-  # `key` is stored in `users.muted_notices`, so renaming one is a migration.
+  # `key` is stored in users.muted_notices, so renaming one needs a migration.
   Category = Data.define(:key, :name, :hint)
 
   CATALOGUE = [
@@ -46,10 +43,8 @@ module Notice
 
   def self.find(key) = BY_KEY[key.to_s]
 
-  # Every gate, in the order they can fail, checked before anything is
-  # enqueued. A muted category must not reach the queue at all: a job that
-  # exists and then decides not to send is a job somebody has to read the
-  # source of to understand.
+  # Checked before enqueueing, not inside the job, so a muted notice never
+  # even reaches the queue.
   def self.wanted?(user, category)
     return false if user.blank?
     return false unless user.slack_dms?
@@ -58,12 +53,9 @@ module Notice
     KEYS.include?(category.to_s)
   end
 
-  # The one way a DM is sent.
-  #
-  # `path` is a path and never a URL: the absolute host is the job's business,
-  # so a caller cannot accidentally deep-link to localhost from a console.
-  # There is always a path. A notification about something, that does not link
-  # to the thing, makes somebody go and find it.
+  # `path`, never a full URL: the host is resolved in the job, so a console
+  # caller can't accidentally bake in localhost. Required — every notice
+  # links to something.
   def self.deliver(user:, category:, text:, path:)
     return false unless wanted?(user, category)
     raise ArgumentError, "a notice needs a link back" if path.blank?

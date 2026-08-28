@@ -1,11 +1,8 @@
 # frozen_string_literal: true
 
-# A name an account used to answer to.
-#
-# Written on every rename and never deleted, which is what keeps a link
-# somebody has already shared working: /u/old-name redirects to the current
-# one instead of 404ing, and nobody else can pick the name up afterwards and
-# inherit the traffic.
+# Written on every rename, never deleted: keeps /u/old-name redirecting to
+# the current profile, and blocks the old name from being reused by someone
+# else.
 class FormerUsername < ApplicationRecord
   belongs_to :user
 

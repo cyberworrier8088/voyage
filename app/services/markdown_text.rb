@@ -1,15 +1,9 @@
 # frozen_string_literal: true
 
-# The small subset of markdown a devlog is written in.
-#
-# Filtered rather than sanitised: `filter_html` makes Redcarpet drop raw tags
-# while it parses, so nothing anybody types can arrive at a reviewer as markup,
-# and there is no second pass to get wrong. Images are off for the same reason
-# a devlog has an upload field instead: a remote image is a request the reader's
-# browser makes to somewhere the writer chose.
-#
-# `hard_wrap` because people write these in a textarea and expect their own line
-# breaks back.
+# `filter_html` drops raw tags during parsing (no separate sanitize pass
+# needed). `no_images` because devlogs use an upload field instead — a remote
+# image is a tracking request to a URL the writer chose. `hard_wrap` since
+# this is written in a plain textarea and line breaks should round-trip.
 class MarkdownText
   OPTIONS = {
     filter_html: true,
@@ -29,9 +23,8 @@ class MarkdownText
     lax_spacing: true
   }.freeze
 
-  # One renderer per process. Redcarpet's own README says a Markdown object is
-  # reusable, and building one per devlog on a review page with thirty of them
-  # is thirty parsers nobody needed.
+  # Memoized: Redcarpet::Markdown is reusable, and a review page can render
+  # dozens of devlogs at once.
   def self.parser
     @parser ||= Redcarpet::Markdown.new(Redcarpet::Render::HTML.new(**OPTIONS), **EXTENSIONS)
   end

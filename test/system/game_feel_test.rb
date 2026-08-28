@@ -2,11 +2,8 @@
 
 require "application_system_test_case"
 
-# The motion layer, and the promises it is not allowed to break.
-#
-# Everything here is asserted in a browser because none of it exists anywhere
-# else: a Stimulus controller that never ran, an animation that never played and
-# a focus ring that was clipped away all render as perfectly good HTML.
+# Motion/animation assertions that only a browser can see (Stimulus controllers,
+# CSS animations, focus rings) — all render as valid HTML even when broken.
 class GameFeelTest < ApplicationSystemTestCase
   setup do
     Setting.current.update!(default_hackatime_start_on: Date.new(2026, 6, 1))
@@ -20,11 +17,8 @@ class GameFeelTest < ApplicationSystemTestCase
                    hackatime_names: %w[wayward-compass])
   end
 
-  # A card is chamfered with `clip-path`, and `clip-path` clips an element's
-  # whole rendering, the focus outline with it. So the ring has to live inside
-  # the clip, and this is the only thing in the suite that can tell whether it
-  # is being painted at all. Get it wrong and nothing fails, nothing looks
-  # different, and a keyboard simply loses its place in the grid.
+  # clip-path on the chamfered card clips the focus outline too, so the ring
+  # must be drawn inside the clip — this is the only test that catches that.
   test "a card that has the keyboard says so" do
     sign_in_as(@maker)
     visit projects_path
@@ -36,18 +30,14 @@ class GameFeelTest < ApplicationSystemTestCase
 
     assert_equal "4px", ring_width(card),
                  "the focus ring on a chamfered card is not being painted"
-    # The ring is the card's own edge, so it has to be lit as well as widened:
-    # four pixels in the resting colour is not a focus mark.
+    # The ring is the card's own edge; it must be lit, not just widened.
     assert_equal token("--color-brass-400"), edge_colour(card),
                  "the focus ring is the right width but not lit"
 
     screenshot "22-card-focused"
   end
 
-  # Every lift and every light in the kit answers focus as well as the pointer.
-  # Asserted as a rule about the stylesheet rather than about one card, because
-  # what this really guards against is the ninth hover-only thing being added
-  # six months from now.
+  # Stylesheet-wide rule, not per-card, to catch new hover-only styles added later.
   test "nothing in the kit lights for a pointer alone" do
     visit root_path
 
@@ -57,10 +47,8 @@ class GameFeelTest < ApplicationSystemTestCase
                  "these answer a pointer and not a keyboard: #{unpaired.join(" | ")}"
   end
 
-  # The stat cards print the server's number and do not move. Nothing counts
-  # up any more, so what is left to guard is the typography: tabular figures
-  # keep the label under a four-digit number in the same place as the label
-  # under a two-digit one.
+  # No count-up animation; guards tabular-nums so the label doesn't shift
+  # between a 2-digit and 4-digit value.
   test "a stat prints the server's number in tabular figures" do
     sign_in_as(@admin)
     visit admin_root_path
@@ -73,10 +61,7 @@ class GameFeelTest < ApplicationSystemTestCase
     screenshot "23-admin-tallies"
   end
 
-  # The page arrives finished. Nothing fades, slides or fills on load, so at
-  # the moment the document is ready there is no animation running anywhere on
-  # it. This is the whole of what "no entrance animations" means, and it is the
-  # only assertion that would catch a `.reveal` being reintroduced.
+  # No entrance animations: nothing should be running the moment the doc is ready.
   test "nothing on the page animates itself on arrival" do
     sign_in_as(@admin)
     visit admin_root_path
@@ -87,27 +72,20 @@ class GameFeelTest < ApplicationSystemTestCase
 
   # --- The ship moment ------------------------------------------------------
 
-  # The sequence exists nowhere but in a browser: the server sends one finished
-  # panel either way, and whether it was dealt out a beat at a time or simply
-  # appeared is a difference no integration test can see.
+  # Only a browser can see whether the panel was dealt out beat-by-beat vs.
+  # appearing at once — server sends the same finished HTML either way.
   test "the ship moment deals itself out and leaves nothing behind" do
     project = @maker.projects.first
     project.ship!(actor: @maker)
     sign_in_as(@maker)
     visit project_path(project)
 
-    # It played. Asserted through the marker the controller leaves rather than
-    # by catching the staged class mid-sequence, which is a race the test would
-    # lose about one time in ten and never on the machine it was written on.
+    # Checks the controller's marker instead of catching the staged class
+    # mid-sequence, which would be flaky.
     assert_selector ".outcome[data-outcome-played]"
 
-    # And it finished. `assert_no_selector` waits, which is the right kind of
-    # waiting here: the sequence runs on `setTimeout` beats rather than on CSS
-    # animations, so `settle_the_screen` would look at an empty animation list
-    # between two beats and call the screen still.
-    #
-    # Every beat visible and the staged class gone, so nothing is left hidden
-    # behind a sequence that stopped halfway.
+    # assert_no_selector waits; settle_the_screen wouldn't work here since the
+    # sequence runs on setTimeout beats, not CSS animations.
     assert_no_selector ".outcome--staged"
     assert_no_selector ".outcome__step--waiting", visible: :all
     assert_selector ".outcome .meter", visible: :all
@@ -115,9 +93,7 @@ class GameFeelTest < ApplicationSystemTestCase
     screenshot "25-ship-moment"
   end
 
-  # Esc, a click, and the button that says so all do the same thing, and the thing
-  # they do is show the rest. Somebody who does not want to watch a sequence
-  # must never be watching it to find out what happened.
+  # Esc, click, and the skip button all jump straight to the finished state.
   test "the ship moment can be cut short" do
     project = @maker.projects.first
     project.ship!(actor: @maker)
@@ -133,13 +109,9 @@ class GameFeelTest < ApplicationSystemTestCase
 
   private
 
-  # Every animation playing on the page that will eventually stop, named by its
-  # keyframes and the element it is on.
-  #
-  # Infinite ones are skipped on purpose: the campfire, the pulsing notification
-  # dot, the blinking dialogue cursor and the loading spinner are ambient and
-  # are meant to keep going. What this is looking for is the other kind, the
-  # one that plays once because a page loaded.
+  # Finite (non-infinite) animations currently running, named by keyframes +
+  # element. Infinite ones (campfire, notification dot, cursor, spinner) are
+  # deliberately ambient and excluded.
   def running_animations
     page.evaluate_script(<<~JS)
       (function () {
@@ -155,11 +127,11 @@ class GameFeelTest < ApplicationSystemTestCase
     JS
   end
 
-  # Every selector in the app's own stylesheet that reacts to `:hover`, with the
-  # nested rules inside media queries and layers walked out flat.
+  # All :hover selectors in the app stylesheet, flattening rules nested in
+  # media queries/layers.
   def hover_selectors
-    # An expression and not a script: `evaluate_script` wraps what it is given
-    # in `return (...)`, so a `const` on the first line is a syntax error.
+    # Must be an expression, not statements: evaluate_script wraps this in
+    # `return (...)`, so a leading `const` would be a syntax error.
     page.evaluate_script(<<~JS)
       (function () {
         const walk = (rule) =>
@@ -176,11 +148,9 @@ class GameFeelTest < ApplicationSystemTestCase
     JS
   end
 
-  # A selector is paired if it mentions focus itself, or if it is one of the
-  # decorations riding on a control that answers focus elsewhere: the glyph
-  # brightening inside a toast, the pointer beside an answer in the scene, and
-  # anything driven by `group-hover`, which sits inside a card whose own frame
-  # does the focus work through `group-focus-visible`.
+  # Decorations that ride on a control whose focus handling lives elsewhere
+  # (toast glyph, scene choice pointer, group-hover elements inside a card
+  # that uses group-focus-visible on its own frame).
   DECORATIONS = /toast__dismiss|\.choice::before|group-hover|link-wavy/
 
   def paired_with_focus?(selector)
@@ -188,8 +158,7 @@ class GameFeelTest < ApplicationSystemTestCase
   end
 
   def focus(element)
-    # `focusVisible: true` because the ring is `:focus-visible` and a scripted
-    # focus would otherwise be treated as a mouse's.
+    # focusVisible: true — the ring is :focus-visible, which ignores scripted focus otherwise.
     page.evaluate_script("arguments[0].focus({ focusVisible: true })", element)
   end
 
@@ -197,8 +166,7 @@ class GameFeelTest < ApplicationSystemTestCase
     page.evaluate_script("getComputedStyle(arguments[0])[arguments[1]]", element, property)
   end
 
-  # The card's fill is inset by the width of its edge, so how far in the fill
-  # sits is how wide the edge is drawn.
+  # The fill's inset equals the edge's drawn width.
   def ring_width(element)
     page.evaluate_script("getComputedStyle(arguments[0], '::before').insetBlockStart", element)
   end
@@ -209,8 +177,7 @@ class GameFeelTest < ApplicationSystemTestCase
     )
   end
 
-  # Read off `:root` rather than written out here, so the test says "the brass
-  # the kit calls brass" instead of pinning a hex the palette is free to change.
+  # Read from :root rather than hardcoded, so the palette stays free to change.
   def token(name)
     page.evaluate_script(
       "getComputedStyle(document.documentElement).getPropertyValue(arguments[0]).trim()", name

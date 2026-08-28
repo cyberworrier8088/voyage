@@ -10,11 +10,7 @@
         image_alt: "#{@user.character_name}, #{@user.rank} of #{Keep::NAME}" %>
 <% end %>
 
-<%# The tagline is the description when there is one: it is the sentence the
-    person chose, and the rank is already in the card below. %>
 <% if @user.suspended? %>
-  <%# Above everything, including the header: the banner is the answer to
-      "why does this page look like that", asked before anything else. %>
   <div class="mb-4 rounded-xl border border-ember-500/50 bg-ember-700/25 px-4 py-3 text-sm text-ember-300">
     This account has been suspended by the <%= Keep::NAME %> team.
   </div>
@@ -31,9 +27,6 @@
 <% end %>
 
 <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
-  <%# The wide column: what they wrote, then what they built. Second on a
-      phone, where the columns stack: who somebody is comes before what they
-      have written. %>
   <div class="order-2 space-y-6 lg:order-1">
     <%= render Ui::PanelComponent.new(title: "About") do |panel| %>
       <% if @user.bio.present? %>
@@ -85,19 +78,11 @@
       <% end %>
     <% end %>
 
-    <%# In the wide column rather than under the whole page. The side column is
-        nearly always the taller of the two, and a page that ends with one
-        column of cards beside a column of nothing looks broken however few
-        submissions somebody has. %>
     <%= render "profiles/comments", user: @user, comments: @comments %>
   </div>
 
-  <%# The side column: who they are in numbers, and the things only the owner
-      acts on. %>
   <div class="order-1 space-y-6 lg:order-2">
-    <%# The card, and under it the rank and coins it explains. %>
-    <%# The share data only goes on when the page is public: the card route is
-        a 404 for a hidden one. %>
+    <%# share controller only attached when public — the card route 404s for a hidden profile. %>
     <% share = @user.profile_visible? ? { controller: "share",
          share_url_value: profile_url(@user.username),
          share_card_value: profile_card_path(@user.username, v: @card_digest) } : {} %>
@@ -107,8 +92,6 @@
               class: "h-16 w-16 shrink-0 rounded-full border border-night-400/60 bg-night-900 object-cover" %>
         <div class="min-w-0">
           <p class="font-display text-xl leading-tight text-parchment-100"><%= @user.character_name %></p>
-          <%# The handle, their Slack, and the way to hand this page to somebody
-              else, on one line: three small things that were three panels. %>
           <p class="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-sm text-parchment-500">
             <span class="truncate">@<%= @user.username %></span>
             <% if (slack = slack_profile_url(@user)) %>
@@ -158,13 +141,10 @@
       </dl>
     <% end %>
 
-    <%# The rank, the coins and the rung between them, for everybody: the total
-        is public and the meter says nothing a stranger could not work out. %>
     <%= render StandingComponent.new(user: @user) %>
 
     <% if @owner %>
-      <%# Yours and nobody else's: the total is public, the trail explaining it
-          is not. %>
+      <%# Owner only: the ledger trail behind the (public) total is private. %>
       <%= render Ui::PanelComponent.new(tone: :sunken, title: "Recent gains",
             subtitle: "Newest first. Coins only ever go up.") do %>
         <%= render LedgerComponent.new(entries: @ledger_entries,
