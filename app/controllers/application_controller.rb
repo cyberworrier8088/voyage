@@ -11,7 +11,7 @@ class ApplicationController < ActionController::Base
   before_action :set_current_actor
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
-                :submissions_locked?, :sidebar_links?, :full_bleed?, :footer?
+                :submissions_locked?, :sidebar_links?, :full_bleed?, :footer?, :curtain?
 
   private
 
@@ -25,6 +25,11 @@ class ApplicationController < ActionController::Base
   # Dropped only by pages that own the whole window, where anything after the
   # content is a scrollbar rather than a footer.
   def footer? = true
+
+  # The wipe/loading screen between page visits. Dropped by pages that are
+  # themselves one continuous scene, where a curtain between steps would
+  # break the illusion of it being a single place rather than a stack of pages.
+  def curtain? = true
 
   def current_user
     return @current_user if defined?(@current_user)

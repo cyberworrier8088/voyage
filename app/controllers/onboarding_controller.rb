@@ -19,6 +19,7 @@ class OnboardingController < ApplicationController
 
   def full_bleed? = true
   def footer? = false
+  def curtain? = false
 
   def show
     render @step

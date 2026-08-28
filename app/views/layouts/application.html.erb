@@ -40,6 +40,6 @@
           links: sidebar_links? ? sidebar_links : []) %>
     <%= render Ui::FlashComponent.new(flash) %>
 
-    <%= render Ui::CurtainComponent.new %>
+    <%= render Ui::CurtainComponent.new if curtain? %>
   </body>
 </html>
