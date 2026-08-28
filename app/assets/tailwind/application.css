@@ -2146,6 +2146,11 @@
     width: min(32rem, 100%);
     max-height: 100%;
     overflow-y: auto;
+    /* Padding so a scrolled-past choice's border doesn't sit flush against the
+       scroll edge, plus a fade so a partial choice reads as "more below/above"
+       rather than clipped. */
+    padding-block: 0.5rem;
+    mask-image: linear-gradient(to bottom, transparent, black 0.5rem, black calc(100% - 0.5rem), transparent);
   }
 
   .choice {
