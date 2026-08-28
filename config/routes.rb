@@ -51,6 +51,10 @@ Rails.application.routes.draw do
   resource :inventory, only: :show, controller: "inventory"
   resource :leaderboard, only: :show, controller: "leaderboard"
 
+  # The map itself lives on /home; /map keeps working for old links.
+  get "/map", to: redirect("/home")
+  resources :map_regions, only: [ :show ], param: :id, path: "map"
+
   resource :tour, only: :create
   # Not a page anybody visits directly — renders into a turbo frame so the
   # walkthrough can redraw it after paying out.

@@ -1549,28 +1549,12 @@
   .overview {
     position: relative;
     isolation: isolate;
-    overflow: hidden;
     display: grid;
     align-content: start;
+    grid-template-columns: 1fr;
+    gap: clamp(1.5rem, 4vw, 3rem);
     min-height: 100dvh;
     padding: clamp(1rem, 3vw, 2.5rem);
-  }
-
-  .overview__scrim {
-    --overview-wash: radial-gradient(ellipse 62% 58% at 6% 10%, rgb(20 9 21 / 0.94), transparent 72%);
-
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background:
-      var(--overview-wash),
-      radial-gradient(ellipse 78% 78% at 50% 50%, transparent 44%, rgb(20 9 21 / 0.7) 100%),
-      linear-gradient(to bottom, transparent 68%, rgb(0 0 0 / 0.6));
-
-    @media (width < 64rem) {
-      --overview-wash: linear-gradient(to bottom,
-        rgb(20 9 21 / 0.95) 0%, rgb(20 9 21 / 0.74) 30%, transparent 56%);
-    }
   }
 
   .map-legible {
@@ -1593,9 +1577,28 @@
     }
   }
 
-  .overview {
-    grid-template-columns: 1fr;
-    gap: clamp(1.5rem, 4vw, 3rem);
+  /* The clickable map. In the page flow on small screens; the literal
+     full-bleed background on desktop (cover-cropped via
+     preserveAspectRatio="slice"), with the hail and boards floating over
+     the now-transparent oceans at its edges. */
+  .overview__stage {
+    aspect-ratio: 1648 / 814;
+  }
+
+  .overview__stage-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .overview__boards {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: var(--corner-drop);
+    margin-bottom: var(--corner-drop);
   }
 
   @media (width >= 64rem) {
@@ -1604,6 +1607,24 @@
       grid-template-columns: minmax(0, 24rem) 1fr minmax(0, 22rem);
       grid-template-rows: minmax(0, 1fr);
       align-content: stretch;
+    }
+
+    .overview__stage {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      aspect-ratio: auto;
+    }
+
+    /* Only the text and cards themselves catch the pointer, so the land
+       between and beneath them stays clickable. */
+    .overview__hail,
+    .overview__boards {
+      pointer-events: none;
+    }
+
+    .overview__hail > * {
+      pointer-events: auto;
     }
 
     .overview__boards {
@@ -1618,6 +1639,7 @@
       display: flex;
       flex-direction: column;
       min-height: 0;
+      pointer-events: auto;
     }
 
     .quests { flex: 0 1 auto; }
@@ -1629,16 +1651,6 @@
       overflow-y: auto;
       overscroll-behavior: contain;
     }
-  }
-
-  .overview__boards {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    margin-top: var(--corner-drop);
-    margin-bottom: var(--corner-drop);
   }
 
   /* The board answers into a frame so the walkthrough can redraw it once it
@@ -1840,8 +1852,7 @@
     z-index: 0;
   }
 
-  .marchlands__map,
-  .overview__map {
+  .marchlands__map {
     position: absolute;
     inset: 0;
     z-index: 0;
@@ -3008,5 +3019,88 @@
       transform: none;
       transition: border-color var(--dur-fast, 120ms) ease;
     }
+  }
+
+  /* The clickable world map. The SVG overlay shares the image's own 1648x814
+     coordinate space, so the region polygons line up with the art beneath
+     them without any separate scaling math. */
+  .map-stage {
+    position: relative;
+    /* Largest size that fits both the column width and the viewport height
+       (minus header + page padding) without distorting the 1648x814 map. */
+    width: min(100%, calc((100dvh - 16rem) * 1648 / 814));
+    aspect-ratio: 1648 / 814;
+    margin-inline: auto;
+  }
+
+  .map-stage__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .map-region {
+    fill: var(--color-brass-400);
+    fill-opacity: 0;
+    stroke: var(--color-brass-400);
+    stroke-opacity: 0;
+    stroke-width: 3;
+    transition: fill-opacity var(--dur-fast, 120ms) ease, stroke-opacity var(--dur-fast, 120ms) ease;
+    cursor: pointer;
+  }
+
+  /* Outline thickness stays constant on screen while the show page zooms. */
+  .map-region polygon,
+  polygon.map-region {
+    vector-effect: non-scaling-stroke;
+  }
+
+  a.map-region:hover polygon,
+  a.map-region:focus-visible polygon {
+    fill-opacity: 0.25;
+    stroke-opacity: 0.9;
+  }
+
+  .map-region--dim {
+    fill-opacity: 0;
+    stroke-opacity: 0.25;
+    pointer-events: none;
+  }
+
+  .map-region--active {
+    fill-opacity: 0.3;
+    stroke-opacity: 1;
+    pointer-events: none;
+  }
+
+  /* Centered dialog on small screens; anchored inside the map stage's left or
+     right edge (over the ocean) on screens wide enough to fit both. */
+  .map-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    z-index: 60;
+    width: min(24rem, calc(100vw - 3rem));
+  }
+
+  @media (min-width: 64rem) {
+    .map-modal {
+      position: absolute;
+      left: auto;
+      translate: 0 -50%;
+    }
+
+    .map-modal--left {
+      left: 2rem;
+    }
+
+    .map-modal--right {
+      right: 2rem;
+    }
+  }
+
+  .map-modal__panel {
+    padding: 1.5rem;
   }
 }

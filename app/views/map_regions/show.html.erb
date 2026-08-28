@@ -1,0 +1,51 @@
+<% content_for :title, @region["fullName"] %>
+
+<div class="<%= page_column_classes(width: "max-w-7xl") %>">
+  <%= render Ui::PageHeaderComponent.new(eyebrow: "The world", title: "Map",
+        description: "Click a region to read about it.") %>
+
+  <div class="map-stage">
+    <svg class="map-stage__svg" viewBox="<%= @view_box %>" role="group" aria-label="World map"
+         data-controller="map-zoom" data-map-zoom-from-value="0 0 1648 814">
+      <image href="/map2.svg" x="0" y="0" width="1648" height="814" />
+
+      <% @regions.each do |region| %>
+        <% next if region == @region %>
+        <% region["polygons"].each do |polygon| %>
+          <polygon class="map-region map-region--dim"
+                   points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
+        <% end %>
+      <% end %>
+
+      <% @region["polygons"].each do |polygon| %>
+        <polygon class="map-region map-region--active"
+                 points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
+      <% end %>
+    </svg>
+
+    <div class="map-modal map-modal--<%= @modal_side %>" role="dialog" aria-modal="true"
+         aria-labelledby="map-region-title" data-controller="modal">
+      <div class="card card-corners map-modal__panel">
+        <p class="caps-label text-parchment-500"><%= @region["formName"] %></p>
+        <h2 id="map-region-title" class="mt-2 font-display text-2xl text-brass-400">
+          <%= @region["name"] %>
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-parchment-300">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
+          tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim
+          veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex
+          ea commodo consequat.
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-parchment-300">
+          Duis aute irure dolor in reprehenderit in voluptate velit esse cillum
+          dolore eu fugiat nulla pariatur.
+        </p>
+
+        <div class="mt-6">
+          <%= render Ui::ButtonComponent.new(:secondary, size: :md, label: "Back",
+                href: overview_path) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

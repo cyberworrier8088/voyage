@@ -9,6 +9,7 @@ class HomeController < ApplicationController
 
   def overview
     @locked = submissions_locked?
+    @regions = WorldMap::STATES
   end
 
   private

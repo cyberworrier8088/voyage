@@ -1,11 +1,6 @@
 <% content_for :title, "Home · #{Keep::NAME}" %>
 
 <div class="overview">
-  <%= image_tag Keep::MAP_URL, alt: "", aria: { hidden: true },
-        class: "overview__map", fetchpriority: "high",
-        width: Keep::MAP_WIDTH, height: Keep::MAP_HEIGHT %>
-  <div class="overview__scrim" aria-hidden="true"></div>
-
   <div class="overview__hail map-legible">
     <h1 class="banner font-display text-2xl sm:text-3xl">The Marchlands</h1>
     <p class="mt-3 max-w-xs text-sm leading-relaxed text-parchment-300">
@@ -19,6 +14,21 @@
           class: "mt-5") %>
 
     <%= render Ui::StreakStripComponent.new(user: current_user, class: "mt-5") %>
+  </div>
+
+  <div class="overview__stage">
+    <svg class="overview__stage-svg" viewBox="<%= WorldMap::VIEW_BOX %>" role="group"
+         preserveAspectRatio="xMidYMid slice" aria-label="World map">
+      <image href="/map2.svg" x="0" y="0" width="1648" height="814" />
+
+      <% @regions.each do |region| %>
+        <%= link_to map_region_path(region["id"]), class: "map-region", aria: { label: region["fullName"] } do %>
+          <% region["polygons"].each do |polygon| %>
+            <polygon points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
+          <% end %>
+        <% end %>
+      <% end %>
+    </svg>
   </div>
 
   <div class="overview__boards">
