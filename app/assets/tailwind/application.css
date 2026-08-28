@@ -2012,6 +2012,8 @@
     --card-edge: color-mix(in oklab, var(--color-brass-500) 52%, transparent);
     --card-fill: rgb(6 8 12 / 0.93);
     padding: 1rem 1.25rem 1.75rem;
+    /* Clicking this to advance shouldn't drag-select the line underneath. */
+    user-select: none;
   }
 
   @media (width >= 48rem) {
