@@ -1,0 +1,86 @@
+<div>
+  <div class="flex items-start justify-between gap-3">
+    <h3 class="font-display text-lg text-parchment-100"><%= campaign.title %></h3>
+    <% if status_badge %>
+      <%= render Ui::BadgeComponent.new(status_badge[0], tone: status_badge[1]) %>
+    <% end %>
+  </div>
+
+  <p class="mt-2 text-sm leading-relaxed text-parchment-300"><%= campaign.description %></p>
+  <% if campaign.lore.present? %>
+    <p class="mt-3 text-sm italic leading-relaxed text-parchment-400"><%= campaign.lore %></p>
+  <% end %>
+  <% if reward_summary.present? %>
+    <p class="mt-3 text-xs text-parchment-500">
+      Finish all <%= steps.length %> steps for <%= reward_summary %>.
+    </p>
+  <% end %>
+
+  <% if enrollment.nil? || enrollment.parked? %>
+    <div class="mt-5">
+      <%= render Ui::ButtonComponent.new(:primary, size: :md, full_width: true,
+            label: enrollment ? "Resume campaign" : "Start campaign",
+            href: campaign_enrollments_path, method: :post,
+            params: { campaign_id: campaign.id },
+            form: switch_confirmation ? { data: { turbo_confirm: switch_confirmation } } : {}) %>
+    </div>
+  <% elsif enrollment.reward_pending? %>
+    <div class="mt-5 rounded border border-brass-600/40 bg-night-700/40 p-4">
+      <p class="caps-label text-parchment-500">Your reward is ready</p>
+      <p class="mt-1 text-sm text-parchment-300">
+        Claim <%= campaign.reward_item.name %> and it ships like any shop order,
+        or pass on it.
+      </p>
+      <%= form_with url: claim_reward_campaign_enrollment_path(enrollment), method: :post,
+            class: "mt-3" do %>
+        <label for="user_note" class="block caps-label text-parchment-500">
+          Order notes (optional)
+        </label>
+        <%= text_area_tag :user_note, nil, id: "user_note", rows: 2, maxlength: 500,
+              placeholder: "Anything the fulfillers should know.",
+              class: Ui::FieldComponent::INPUT_CLASSES %>
+        <div class="mt-3">
+          <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, full_width: true,
+                label: "Claim #{campaign.reward_item.name}") %>
+        </div>
+      <% end %>
+      <div class="mt-2">
+        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "No merch for me, thanks",
+              href: decline_reward_campaign_enrollment_path(enrollment), method: :post,
+              form: { data: { turbo_confirm: "Pass on #{campaign.reward_item.name}? " \
+                                             "This can't be undone." } }) %>
+      </div>
+    </div>
+  <% end %>
+
+  <p class="caps-label mt-5 text-parchment-500">Steps</p>
+  <ol class="campaign-steps mt-2" aria-label="Campaign steps">
+    <% steps.each_with_index do |step, index| %>
+      <% state = state_of(step) %>
+      <li class="campaign-steps__item campaign-steps__item--<%= state %>"
+          <%= "aria-current=step" if state == :current %>>
+        <span class="campaign-steps__mark" aria-hidden="true"><%= state_mark(state) %></span>
+        <div class="min-w-0">
+          <p class="text-sm leading-snug text-parchment-100">
+            <span class="sr-only">Step <%= index + 1 %><%= state == :done ? ", done" : "" %>:</span>
+            <%= step.descriptor %>
+          </p>
+          <p class="mt-0.5 text-xs text-parchment-500">
+            <%= step.kind_label %><% if counted?(step) %> · <%= state == :ahead ? "#{step.requirement} needed" : "#{progress_on(step)} of #{step.requirement}" %><% end %>
+          </p>
+          <% if state == :current && counted?(step) %>
+            <%= render Ui::MeterComponent.new(value: progress_on(step), max: step.requirement,
+                  tone: :brass, label: "Progress on #{step.descriptor}", class: "mt-2 w-32") %>
+          <% end %>
+          <% if step.lore_after.present? %>
+            <p class="mt-2 text-xs italic leading-relaxed text-parchment-400"><%= step.lore_after %></p>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+
+  <p class="tally mt-4 text-xs text-parchment-500">
+    <%= campaign.started_count %> started · <%= campaign.completed_count %> completed
+  </p>
+</div>

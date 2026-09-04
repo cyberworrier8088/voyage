@@ -132,4 +132,33 @@ class BadgesTest < ActionDispatch::IntegrationTest
   test "a badge outside the catalogue is not a badge" do
     assert_not create_user.badges.new(key: "invented").valid?
   end
+
+  # --- Campaign badges -----------------------------------------------------
+
+  test "a campaign badge key is valid while the campaign exists, and no further" do
+    campaign = create_published_campaign
+    user = create_user
+
+    assert user.badges.create!(key: campaign.badge_key).persisted?
+    assert_not create_user.badges.new(key: "campaign_999999").valid?
+  end
+
+  test "the grid shows published campaign badges, and a held one survives unpublishing" do
+    campaign = create_published_campaign
+    user = create_user
+    user.badges.create!(key: campaign.badge_key)
+    sign_in_as(user)
+
+    get inventory_path
+    assert_select "h3", text: "Roadwalker"
+
+    campaign.unpublish!
+    get inventory_path
+    assert_select "h3", text: "Roadwalker"
+
+    # Someone who never earned it sees no slot for an unpublished campaign.
+    sign_in_as(create_user)
+    get inventory_path
+    assert_select "h3", text: "Roadwalker", count: 0
+  end
 end

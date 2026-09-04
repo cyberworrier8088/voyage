@@ -2,7 +2,8 @@
 <%# The id is how the hours controls above reach this form: they sit beside
     the dropdown, where they read as part of the same sentence, and post here. %>
 <%= form_with model: decision, url: review_project_decision_path(project),
-      scope: :review_decision, id: "review_decision_form", class: "space-y-4" do |f| %>
+      scope: :review_decision, id: "review_decision_form", class: "space-y-4",
+      data: { action: "submit->review-form#guardHardware" } do |f| %>
   <%# Set by the dropdown above. Rendered with whichever verdict the dropdown
       starts on, so a submit without JavaScript still carries one. %>
   <%= f.hidden_field :verdict, value: (%w[approve reject].include?(verdict) ? verdict : "reject"),
@@ -25,6 +26,65 @@
           label: "High quality work",
           hint: "Awards #{pluralize(LedgerEntry::GEM_VALUES['high_quality'], 'gem')} on top of coins.") %>
   </div>
+
+  <% if project.hardware? %>
+    <%# Approve only: the checklist is proof the hardware is complete, which a
+        rejection does not need. Every row must be ticked, or marked as not
+        applying where that is offered, before the form will post. %>
+    <fieldset class="space-y-3 border-t border-night-400/40 pt-4"
+              data-review-form-target="hardware" <%= "hidden" unless verdict == "approve" %>>
+      <legend class="caps-label text-parchment-500">Hardware checklist</legend>
+      <p class="text-xs text-parchment-500">
+        Confirm each of these against the repository before approving.
+      </p>
+
+      <% ReviewDecision::HARDWARE_CHECKS.each do |key, check| %>
+        <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1"
+             data-review-form-target="hardwareItem">
+          <label class="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-sm text-parchment-100">
+            <%= check_box_tag "review_decision[hardware_checks][#{key}]", "1",
+                  decision.hardware_checked?(key), id: "hardware_check_#{key}",
+                  class: "#{Ui::FieldComponent::CHECKBOX_CLASSES} mt-0.5",
+                  data: { action: "change->review-form#hardwareChanged" } %>
+            <span><%= check[:label] %></span>
+          </label>
+          <% if check[:unless] %>
+            <label class="flex cursor-pointer items-center gap-2 text-xs text-parchment-500">
+              <%= check_box_tag "review_decision[hardware_not_applicable][#{key}]", "1",
+                    decision.hardware_not_applicable?(key), id: "hardware_na_#{key}",
+                    class: Ui::FieldComponent::CHECKBOX_CLASSES,
+                    data: { action: "change->review-form#hardwareChanged" } %>
+              N/A: <%= check[:unless] %>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+
+      <% if admin? %>
+        <label class="flex cursor-pointer items-start gap-3 border-t border-night-400/40 pt-3
+                      text-sm text-ember-300">
+          <%= check_box_tag "review_decision[hardware_override]", "1", decision.hardware_overridden?,
+                id: "hardware_override", class: "#{Ui::FieldComponent::CHECKBOX_CLASSES} mt-0.5",
+                data: { review_form_target: "hardwareOverride",
+                        action: "change->review-form#hardwareChanged" } %>
+          <span>
+            Admin override: approve without the checklist.
+            <span class="block text-xs text-parchment-500">
+              Recorded on the approval as overridden, in place of the checks.
+            </span>
+          </span>
+        </label>
+      <% end %>
+
+      <%# One element for both the in-page guard and the server's answer, so
+          a refused post reads the same as a blocked click. %>
+      <p class="text-sm text-ember-300" role="alert" data-review-form-target="hardwareError"
+         <%= "hidden" unless decision.errors[:hardware_checks].any? %>>
+        <%= decision.errors.full_messages_for(:hardware_checks).first ||
+              "Every check has to be confirmed, or marked as not applying, before this can be approved." %>
+      </p>
+    </fieldset>
+  <% end %>
 
   <div class="flex justify-end gap-3">
     <div data-review-form-target="button" data-verdict="reject" <%= "hidden" if verdict == "approve" %>>

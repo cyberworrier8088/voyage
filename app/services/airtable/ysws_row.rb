@@ -28,10 +28,13 @@ module Airtable
 
     def self.for(review) = new(review).fields
 
-    def initialize(review)
+    # `reviewer_reasoning:` replaces the stored justification when a returned
+    # review is resolved with a corrected one — see Airtable::YswsRecord.
+    def initialize(review, reviewer_reasoning: nil)
       @review = review
       @project = review.project
       @user = review.project.user
+      @reviewer_reasoning = reviewer_reasoning
     end
 
     # Always written, even when nobody adjusted the hours, so the cell reads
@@ -86,7 +89,7 @@ module Airtable
         deflation_line,
         adjustment_line,
         "Approved: #{review.approved_hours}h",
-        *reviewer_text("REVIEWER REASONING", review.justification)
+        *reviewer_text("REVIEWER REASONING", @reviewer_reasoning || review.justification)
       ])
     end
 
@@ -113,7 +116,8 @@ module Airtable
     def references
       block("LINKS", [
         "Project: #{url(routes.project_path(project))}",
-        "Review (admin only): #{url(routes.review_project_path(project))}"
+        "Review (admin only): #{url(routes.review_project_path(project))}",
+        "Second pass (admin only): #{url(routes.review_unified_review_path(review))}"
       ])
     end
 

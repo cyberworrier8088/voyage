@@ -176,6 +176,24 @@ class DevlogTest < ActiveSupport::TestCase
     assert_equal 1, LedgerEntry.where(kind: :devlogged).count
   end
 
+  test "a clawed-back devlog payout can be paid again" do
+    log_seconds(8.hours.to_i)
+    devlog = write_devlog
+    devlog.approve!(reviewer: @reviewer)
+    approve_the_project
+    entry = LedgerEntry.find_by(kind: :devlogged, source: devlog)
+
+    LedgerEntry.reverse!(entry, actor: create_user(admin: true))
+
+    assert_not devlog.reload.paid?
+    assert_not_includes Devlog.paid_ids([ devlog.id ]), devlog.id
+
+    devlog.pay!
+
+    assert devlog.reload.paid?
+    assert_includes Devlog.paid_ids([ devlog.id ]), devlog.id
+  end
+
   test "a devlog lands in the submission's trail when it is written" do
     log_seconds(8.hours.to_i)
     write_devlog

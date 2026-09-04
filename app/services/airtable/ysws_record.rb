@@ -1,0 +1,65 @@
+# frozen_string_literal: true
+
+module Airtable
+  # One exported approval round as Airtable currently holds it. Fetched one
+  # record at a time from the second-pass review page — the index never
+  # touches Airtable.
+  class YswsRecord
+    SUBMIT_FIELD = "Automation - Submit to Unified YSWS"
+    # Filled by an Airtable automation once the submit checkbox is ticked.
+    UNIFIED_RECORD_FIELD = "Automation - YSWS Record ID"
+
+    class << self
+      def fetch(review)
+        raise ArgumentError, "the round was never exported" if review.airtable_record_id.blank?
+
+        new(client.record(table: config.ysws_table, id: review.airtable_record_id))
+      end
+
+      def submit!(review)
+        client.update_record(table: config.ysws_table, id: review.airtable_record_id,
+                             fields: { SUBMIT_FIELD => true })
+      end
+
+      def patch_justification!(review, reasoning:)
+        justification = YswsRow.new(review, reviewer_reasoning: reasoning).justification
+        client.update_record(table: config.ysws_table, id: review.airtable_record_id,
+                             fields: { YswsRow::JUSTIFICATION_FIELD => justification })
+      end
+
+      def config = Rails.application.config.airtable
+
+      def client = Client.new(base_id: config.ysws_base_id)
+    end
+
+    def initialize(record)
+      @record = record
+    end
+
+    def id = @record["id"]
+
+    def fields = @record["fields"] || {}
+
+    def created_time = @record["createdTime"]
+
+    def submitted? = !!fields[SUBMIT_FIELD]
+
+    def web_url
+      table_id = self.class.client.table_id(self.class.config.ysws_table)
+      return nil if table_id.blank?
+
+      "https://airtable.com/#{self.class.config.ysws_base_id}/#{table_id}/#{id}"
+    end
+
+    def unified_record_value = fields[UNIFIED_RECORD_FIELD].presence
+
+    def unified_record_link
+      value = unified_record_value
+      return nil if value.blank?
+      return value if value.to_s.start_with?("http")
+
+      prefix = self.class.config.unified_db_url_prefix
+      prefix.presence && "#{prefix}#{value}"
+    end
+  end
+end

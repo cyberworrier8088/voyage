@@ -4,12 +4,12 @@ module Ui
   # Sidebar, menu bar and account pill. One component/Stimulus scope so
   # `menu_controller.js` can close one panel when another opens.
   class SidebarComponent < BaseComponent
-    # `gated` marks staff-only links, drawn below a rule. `glyph` stays
-    # required as a fallback for when `art` is set but the image 404s.
-    # `lock` is a sentence describing what unlocks the link; locked links
-    # still render (sidebar size doesn't change once a link unlocks).
-    class Link < Data.define(:label, :glyph, :href, :active, :gated, :art, :lock)
-      def initialize(label:, glyph:, href:, active: false, gated: false, art: nil, lock: nil) = super
+    # `gated` marks staff-only links, drawn below a rule. `icon` is an
+    # Ui::IconComponent name. `lock` is a sentence describing what unlocks
+    # the link; locked links still render (sidebar size doesn't change once
+    # a link unlocks).
+    class Link < Data.define(:label, :icon, :href, :active, :gated, :lock)
+      def initialize(label:, icon:, href:, active: false, gated: false, lock: nil) = super
 
       def locked? = lock.present?
     end
@@ -145,40 +145,48 @@ module Ui
       end
     end
 
-    # `art` links skip the `.card` class, so they keep the normal focus
-    # outline instead of `.card.lift:focus-visible`'s (which suppresses it
-    # because `.card`'s clip-path would otherwise clip the outline).
-    def link_classes(active = false, art: nil)
-      base = art.present? ? "sidebar__link sidebar__link--art lift" : "sidebar__link card lift"
+    def link_classes(active = false)
+      base = "sidebar__link card lift"
       active ? "#{base} sidebar__link--here" : base
+    end
+
+    # Syllable break points for labels wider than the key. <wbr>, not &shy;:
+    # it adds nothing to the text content, so tests and screen readers see the
+    # plain label. `hyphens: auto` alone breaks anywhere on Chrome/Linux,
+    # which ships no hyphenation dictionary.
+    CAPTION_BREAKS = {
+      "Projects" => %w[Pro jects],
+      "Leaderboard" => %w[Leader board],
+      "Inventory" => %w[Inven tory],
+      "Fulfilment" => %w[Fulfil ment]
+    }.freeze
+
+    def caption(label)
+      parts = CAPTION_BREAKS.fetch(label) { return label }
+      safe_join(parts.flat_map { |part| [ tag.wbr, part ] }.drop(1))
     end
 
     def render_link(link)
       return render_locked_link(link) if link.locked?
 
-      link_to link.href, class: link_classes(link.active, art: link.art),
+      link_to link.href, class: link_classes(link.active),
                         aria: { current: link.active ? "page" : nil } do
-        link_mark(link) + tag.span(link.label, class: "sidebar__name")
+        link_icon(link.icon) + tag.span(caption(link.label), class: "sidebar__name")
       end
     end
 
-    # `span`, not a disabled link: nowhere to go, so out of tab order. No
-    # `art` shown either — a greyed-out image reads as broken, not locked.
+    # `span`, not a disabled link: nowhere to go, so out of tab order.
     def render_locked_link(link)
       tag.span(class: "#{link_classes} sidebar__link--locked",
                title: link.lock, aria: { label: "#{link.label}. #{link.lock}" }) do
-        tag.span("✧", class: "sidebar__glyph", aria: { hidden: true }) +
-          tag.span(link.label, class: "sidebar__name") +
+        link_icon(:lock) +
+          tag.span(caption(link.label), class: "sidebar__name") +
           tag.span(link.lock, class: "sidebar__lock")
       end
     end
 
-    # `link.art` is a root-relative path (lives in `public/`, not the asset
-    # pipeline), so it isn't a Propshaft logical path.
-    def link_mark(link)
-      return tag.span(link.glyph, class: "sidebar__glyph", aria: { hidden: true }) if link.art.blank?
-
-      image_tag link.art, class: "sidebar__art", alt: "", aria: { hidden: true }
+    def link_icon(name)
+      render IconComponent.new(name, class: "sidebar__icon")
     end
 
     def corner_button(label:, panel:, aria_label:)

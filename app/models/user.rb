@@ -25,7 +25,13 @@ class User < ApplicationRecord
 
   # destroy, not restrict: comments aren't records worth keeping, and a
   # deleted account shouldn't leave words on a stranger's page.
+  has_many :campaign_enrollments, dependent: :destroy
+  has_many :follows, dependent: :destroy
+  has_many :follower_follows, class_name: "Follow", as: :followable, dependent: :destroy
+
   has_many :profile_comments, dependent: :destroy
+  has_many :authored_project_comments, class_name: "ProjectComment", foreign_key: :author_id,
+           dependent: :destroy, inverse_of: :author
   has_many :authored_profile_comments, class_name: "ProfileComment", foreign_key: :author_id,
            dependent: :destroy, inverse_of: :author
 
@@ -211,9 +217,15 @@ class User < ApplicationRecord
   # `ysws_eligible` is the provider's own "verified and a teen" claim.
   def identity_verified? = ysws_eligible?
 
+  # A one-letter legal last name is almost always an initial typed into the
+  # provider's profile. Prizes ship to this name, so it blocks submitting
+  # until they fix it there; `last_name` is refreshed at every sign-in.
+  def last_name_incomplete? = last_name.to_s.strip.length == 1
+
   # `ship_override` is Voyage's flag, like `aged_out`: an admin clearing
-  # someone to ship while unverified. Sign-in never touches it.
-  def can_ship? = identity_verified? || ship_override?
+  # someone to ship while unverified. Sign-in never touches it, and it does
+  # not cover a one-letter last name.
+  def can_ship? = (identity_verified? || ship_override?) && !last_name_incomplete?
 
   # --- Suspension --------------------------------------------------------
 

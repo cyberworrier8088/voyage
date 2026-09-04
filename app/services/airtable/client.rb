@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module Airtable
-  # Outbound only (upsert/create + schema read/extend) — nothing here reads
-  # records back, since Airtable is just a copy of this database.
+  # Record writes and reads plus schema read/extend. Reads exist only for the
+  # second-pass review page, which shows the YSWS export row as Airtable holds
+  # it; everything else treats Airtable as a copy of this database.
   class Client
     include HttpJsonClient
     class Error < StandardError; end
@@ -70,6 +71,29 @@ module Airtable
       response = post("/v0/#{@base_id}/#{ERB::Util.url_encode(table)}",
                       records: [ { fields: fields } ], typecast: true)
       response.dig("records", 0, "id")
+    end
+
+    # The full record: `{"id" => ..., "createdTime" => ..., "fields" => {...}}`.
+    # A missing record surfaces as Refused with type NOT_FOUND.
+    def record(table:, id:)
+      raise NotConfigured, "no Airtable base id" if @base_id.blank?
+
+      get("/v0/#{@base_id}/#{ERB::Util.url_encode(table)}/#{id}")
+    end
+
+    def update_record(table:, id:, fields:)
+      raise NotConfigured, "no Airtable base id" if @base_id.blank?
+
+      patch("/v0/#{@base_id}/#{ERB::Util.url_encode(table)}/#{id}",
+            fields: fields, typecast: true)
+    end
+
+    # The tblXXX id, needed to build a record's web URL. Cached: a table's id
+    # never changes.
+    def table_id(name)
+      Rails.cache.fetch("airtable/#{@base_id}/table_id/#{name}", expires_in: 1.week) do
+        tables.find { |table| table["name"] == name }&.fetch("id")
+      end
     end
 
     # --- Schema ------------------------------------------------------------

@@ -7,7 +7,8 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = [
     "kind", "pane", "verdict", "button", "hours", "hoursFields",
-    "hoursInput", "aiToggle", "justification", "internal", "quality"
+    "hoursInput", "aiToggle", "justification", "internal", "quality",
+    "hardware", "hardwareItem", "hardwareOverride", "hardwareError"
   ]
   // Server-computed default: tracked hours with AI-coded time counted at 1/3.
   static values = { defaultHours: Number }
@@ -29,6 +30,27 @@ export default class extends Controller {
     this.justificationTarget.hidden = !(moved || full)
   }
 
+  // Blocks an approval of a hardware submission until every checklist row is
+  // ticked or marked as not applying, in place: no post, so nothing typed
+  // into the boxes is touched. The server applies the same rule.
+  guardHardware(event) {
+    if (!this.hasHardwareTarget || this.hardwareTarget.hidden) return
+    if (this.hasHardwareOverrideTarget && this.hardwareOverrideTarget.checked) return
+
+    const missing = this.hardwareItemTargets.filter((row) =>
+      !Array.from(row.querySelectorAll("input[type=checkbox]")).some((box) => box.checked)
+    )
+    if (missing.length === 0) return
+
+    event.preventDefault()
+    this.hardwareErrorTarget.hidden = false
+    missing[0].querySelector("input[type=checkbox]")?.focus()
+  }
+
+  hardwareChanged() {
+    if (this.hasHardwareErrorTarget) this.hardwareErrorTarget.hidden = true
+  }
+
   show() {
     const kind = this.kindTarget.value
     const decision = kind === "approve" || kind === "reject"
@@ -45,6 +67,11 @@ export default class extends Controller {
     this.qualityTargets.forEach((element) => {
       element.hidden = kind !== "approve"
       if (element.hidden) element.querySelectorAll("input").forEach((box) => { box.checked = false })
+    })
+    // Hidden and disabled together: a rejection posts no checklist at all.
+    this.hardwareTargets.forEach((element) => {
+      element.hidden = kind !== "approve"
+      element.disabled = kind !== "approve"
     })
     // Disabled, not just hidden: a hidden-but-enabled invalid input would
     // block submission of an unrelated verdict via the browser's own validation.

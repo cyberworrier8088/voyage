@@ -10,11 +10,32 @@ class ReviewDecision
 
   VERDICTS = %w[approve reject].freeze
 
+  # What a reviewer confirms before approving a hardware submission. `unless`
+  # names the case in which a check can be marked as not applying; nil means
+  # it always applies.
+  HARDWARE_CHECKS = {
+    "readme_render" => { label: "The README includes a render of the hardware", unless: nil },
+    "bill_of_materials" => { label: "There is an itemised bill of materials, with a cost and a " \
+                                    "description for every item", unless: nil },
+    "render_picture" => { label: "There is a picture of the render", unless: nil },
+    "schematic_picture" => { label: "There is a picture of the schematic",
+                             unless: "not a PCB project" },
+    "pcb_files" => { label: "All the PCB files needed to make it are included",
+                     unless: "not a PCB project" },
+    "firmware" => { label: "The firmware files are included",
+                    unless: "needs no firmware to be used" },
+    "cad_files" => { label: "The CAD files are in a modifiable format, such as STEP",
+                     unless: "has no CAD parts" }
+  }.freeze
+
   attr_accessor :project, :reviewer, :verdict, :message, :justification
   # Hours form fields: approved_hours is the box value, ai_reduced the
   # toggle, hours_justification required when either moves the number.
   attr_accessor :approved_hours, :hours_justification
   attr_writer :ai_reduced, :high_quality
+  # Hardware checklist: `hardware_checks` and `hardware_not_applicable` are
+  # hashes of check key => "1"; `hardware_override` is the admin's skip.
+  attr_writer :hardware_checks, :hardware_not_applicable, :hardware_override
 
   validates :verdict, inclusion: { in: VERDICTS, message: "must be approve or reject" }
 
@@ -31,6 +52,7 @@ class ReviewDecision
 
   validate :hours_must_be_within_the_window, if: :approving?
   validate :moved_hours_must_be_justified, if: :approving?
+  validate :hardware_must_be_confirmed, if: :hardware_gated?
 
   validate :project_must_be_open
   validate :devlogs_must_be_answered
@@ -45,6 +67,40 @@ class ReviewDecision
 
   # Defaults on so a form that never rendered the toggle still gets it.
   def ai_reduced? = @ai_reduced.nil? || ActiveModel::Type::Boolean.new.cast(@ai_reduced)
+
+  # --- The hardware checklist ---------------------------------------------
+
+  # Only an approval is gated: sending hardware back needs no proof it is complete.
+  def hardware_gated? = approving? && !!project&.hardware?
+
+  def hardware_checked?(key) = boolean(@hardware_checks.to_h[key.to_s])
+
+  def hardware_not_applicable?(key) = boolean(@hardware_not_applicable.to_h[key.to_s])
+
+  # The box is only rendered for admins, but the param is checked against the
+  # reviewer rather than trusted to match.
+  def hardware_overridden? = boolean(@hardware_override) && !!reviewer&.admin?
+
+  def hardware_missing
+    HARDWARE_CHECKS.reject do |key, check|
+      hardware_checked?(key) || (check[:unless] && hardware_not_applicable?(key))
+    end.keys
+  end
+
+  # Kept on the approved event so a second pass can see what was confirmed.
+  # Under an override the checks are still recorded as they were ticked, so
+  # `unconfirmed` only ever appears next to `hardware_override`.
+  def hardware_details
+    return {} unless hardware_gated?
+
+    checks = HARDWARE_CHECKS.keys.index_with do |key|
+      if hardware_checked?(key) then "confirmed"
+      elsif HARDWARE_CHECKS[key][:unless] && hardware_not_applicable?(key) then "not_applicable"
+      else "unconfirmed"
+      end
+    end
+    { "hardware_checks" => checks, "hardware_override" => hardware_overridden? }
+  end
 
   # Memoized so validations and #save read/write the same numbers.
   def hour_review
@@ -68,7 +124,7 @@ class ReviewDecision
 
     if approving?
       project.approve!(reviewer: reviewer, message: message, justification: justification,
-                       hours: hour_review, high_quality: high_quality?)
+                       hours: hour_review, high_quality: high_quality?, details: hardware_details)
     else
       project.reject!(reviewer: reviewer, reason: message)
     end
@@ -102,6 +158,19 @@ class ReviewDecision
   end
 
   def same_tenth?(one, other) = hours(one) == hours(other)
+
+  def boolean(value) = ActiveModel::Type::Boolean.new.cast(value) || false
+
+  def hardware_must_be_confirmed
+    return if hardware_overridden?
+
+    left = hardware_missing.size
+    return if left.zero?
+
+    errors.add(:hardware_checks, "must all be confirmed (or marked as not applying) before a " \
+                                 "hardware submission is approved: #{left} " \
+                                 "#{'check'.pluralize(left)} left")
+  end
 
   def hours_must_be_within_the_window
     return if project.blank?

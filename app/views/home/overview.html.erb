@@ -13,6 +13,8 @@
     <%= render NextStepComponent.new(user: current_user, locked: @locked,
           class: "mt-5") %>
 
+    <%= render CampaignSummaryComponent.new(user: current_user, class: "mt-5") %>
+
     <%= render Ui::StreakStripComponent.new(user: current_user, class: "mt-5") %>
   </div>
 
@@ -22,10 +24,18 @@
       <image href="/map2.svg" x="0" y="0" width="1648" height="814" />
 
       <% @regions.each do |region| %>
-        <%= link_to map_region_path(region["id"]), class: "map-region", aria: { label: region["fullName"] } do %>
-          <% region["polygons"].each do |polygon| %>
-            <polygon points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
+        <% if @unlocked_region_ids.include?(region["id"]) %>
+          <%= link_to map_region_path(region["id"]), class: "map-region", aria: { label: region["fullName"] } do %>
+            <% region["polygons"].each do |polygon| %>
+              <polygon points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
+            <% end %>
           <% end %>
+        <% else %>
+          <g class="map-region map-region--dim map-region--locked" aria-hidden="true">
+            <% region["polygons"].each do |polygon| %>
+              <polygon points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
+            <% end %>
+          </g>
         <% end %>
       <% end %>
     </svg>

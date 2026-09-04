@@ -11,11 +11,12 @@ class LedgerEntryTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::ReadOnlyRecord) { entry.update!(coins: 9_999) }
   end
 
-  test "standing cannot be taken away" do
-    entry = LedgerEntry.new(user: create_user, kind: :granted, coins: -10, reason: "Oops.")
+  test "earned kinds cannot be negative, admin grants and reversals can" do
+    user = create_user
 
-    assert_not entry.valid?
-    assert_includes entry.errors[:coins].join, "greater than or equal to 0"
+    assert_not LedgerEntry.new(user: user, kind: :shipped, coins: -10).valid?
+    assert LedgerEntry.new(user: user, kind: :granted, coins: -10, reason: "Adjustment.").valid?
+    assert_not LedgerEntry.new(user: user, kind: :approval_reversed, coins: 10).valid?
   end
 
   test "a grant has to say why" do
@@ -50,6 +51,58 @@ class LedgerEntryTest < ActiveSupport::TestCase
 
     assert LedgerEntry.paid?(user: user, kind: :shipped, source: first)
     assert LedgerEntry.paid?(user: user, kind: :shipped, source: second)
+  end
+
+  # --- Reversals ------------------------------------------------------------
+
+  test "a reversal negates the grant row exactly and once" do
+    project = create_shipped_project
+    admin = create_user(admin: true)
+    entry = LedgerEntry.grant!(user: project.user, kind: :approved, source: project)
+
+    reversal = LedgerEntry.reverse!(entry, actor: admin, reason: "Second pass failed.")
+
+    assert_equal(-entry.coins, reversal.coins)
+    assert_equal(-entry.gems, reversal.gems)
+    assert_equal entry.generation, reversal.generation
+    assert_equal "approval_reversed", reversal.kind
+    assert_nil LedgerEntry.reverse!(entry, actor: admin, reason: "Twice."),
+               "reversing an already-reversed row must no-op"
+  end
+
+  test "a reversed grant is unpaid and pays again at the next generation" do
+    project = create_shipped_project
+    admin = create_user(admin: true)
+    entry = LedgerEntry.grant!(user: project.user, kind: :approved, source: project)
+
+    assert_nil LedgerEntry.grant!(user: project.user, kind: :approved, source: project)
+
+    LedgerEntry.reverse!(entry, actor: admin)
+
+    assert_not LedgerEntry.paid?(user: project.user, kind: :approved, source: project)
+
+    regrant = LedgerEntry.grant!(user: project.user, kind: :approved, source: project)
+
+    assert_equal 1, regrant.generation
+    assert LedgerEntry.paid?(user: project.user, kind: :approved, source: project)
+    assert_nil LedgerEntry.grant!(user: project.user, kind: :approved, source: project),
+               "a live generation must dedupe again"
+  end
+
+  test "reversal and re-grant leave the balance where the ledger says" do
+    project = create_shipped_project
+    admin = create_user(admin: true)
+    user = project.user
+    before = user.coins
+    entry = LedgerEntry.grant!(user: user, kind: :approved, source: project)
+
+    LedgerEntry.reverse!(entry, actor: admin)
+
+    assert_equal before, user.coins
+
+    LedgerEntry.grant!(user: user, kind: :approved, source: project)
+
+    assert_equal before + LedgerEntry::COIN_VALUES["approved"], user.coins
   end
 
   # --- What the acts actually pay ------------------------------------------

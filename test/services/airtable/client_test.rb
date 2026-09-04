@@ -114,6 +114,47 @@ module Airtable
       end
     end
 
+    test "reads one record back in full" do
+      url = airtable_url("/v0/appTest/Users/recABC")
+      stub_airtable(url, { id: "recABC", createdTime: "2026-01-01T00:00:00.000Z",
+                           fields: { "Email" => "a@b.c" } })
+
+      record = Client.new.record(table: "Users", id: "recABC")
+
+      assert_equal "recABC", record["id"]
+      assert_equal({ "Email" => "a@b.c" }, record["fields"])
+    end
+
+    test "a missing record surfaces as a refusal, not a nil" do
+      url = airtable_url("/v0/appTest/Users/recGone")
+      stub_airtable(url, { error: { type: "NOT_FOUND", message: "gone" } }, status: 404)
+
+      error = assert_raises(Client::Refused) { Client.new.record(table: "Users", id: "recGone") }
+      assert_equal "NOT_FOUND", error.type
+    end
+
+    test "updates one record's fields with typecast" do
+      url = airtable_url("/v0/appTest/Users/recABC")
+      stub_airtable(url, { id: "recABC", fields: {} })
+
+      Client.new.update_record(table: "Users", id: "recABC", fields: { "Done" => true })
+
+      assert_requested(:patch, url) do |request|
+        JSON.parse(request.body) == { "fields" => { "Done" => true }, "typecast" => true }
+      end
+    end
+
+    test "resolves and caches a table id by name" do
+      url = airtable_url("/v0/meta/bases/appTest/tables")
+      stub_airtable(url, { tables: [ { id: "tbl9", name: "Users" } ] })
+
+      Rails.cache.delete("airtable/appTest/table_id/Users")
+
+      assert_equal "tbl9", Client.new.table_id("Users")
+    ensure
+      Rails.cache.delete("airtable/appTest/table_id/Users")
+    end
+
     test "lists the bases a token can see without a base id" do
       Rails.application.config.airtable.base_id = nil
       stub_airtable(airtable_url("/v0/meta/bases"),

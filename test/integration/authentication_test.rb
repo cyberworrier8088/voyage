@@ -299,33 +299,14 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select ".account form[action=?] input[name=_method][value=?]", sign_out_path, "delete"
   end
 
-  test "the sidebar draws art for the destinations that have it and glyphs for the rest" do
+  test "the sidebar draws an svg icon on every link" do
     sign_in_as(create_veteran)
     get projects_path
-
-    assert_select ".sidebar__link img.sidebar__art[src=?]", "/submissions.webp"
-    assert_select ".sidebar__link img.sidebar__art[src=?]", "/inventory.webp"
-    assert_select ".sidebar__link img.sidebar__art[src=?]", "/leaderboard.webp"
 
     # Decorative: caption is already the link's accessible name.
-    assert_select "img.sidebar__art[alt=?]", ""
-
-    assert_select ".sidebar__home" do
-      assert_select ".sidebar__glyph", text: "⚜"
-    end
-  end
-
-  # A stray `.card` on an art link is a silent failure: it just reads as a
-  # heavier link, and `.card.lift:focus-visible` swaps the focus outline for
-  # a card edge the art link doesn't have.
-  test "an art link is the art, with no card under it" do
-    sign_in_as(create_veteran)
-    get projects_path
-
-    assert_select ".sidebar__link--art", 3
-    assert_select ".sidebar__link--art.card", count: 0
-    # Glyph links (wordmark + unpainted shop link) keep their cards.
-    assert_select ".sidebar__link.card", 2
+    assert_select ".sidebar__link svg.sidebar__icon[aria-hidden=true]",
+                  count: css_select(".sidebar__link").size
+    assert_select ".sidebar__home svg.sidebar__icon"
   end
 
   # Role-locked links are asserted as a second named nav (not just a

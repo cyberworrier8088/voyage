@@ -23,7 +23,9 @@ class ProjectEvent < ApplicationRecord
     devlogged: 9,    # a devlog was validated, with its opening as the body
     flagged: 10,     # escalated to an admin, with the concern as the body
     unflagged: 11,   # put back in the standard queue by an admin
-    hours: 12        # the hours an approval covered, with the reasoning as the body
+    hours: 12,       # the hours an approval covered, with the reasoning as the body
+    reverted: 13,    # an admin took the approval back, with the reason as the body
+    returned: 14     # sent back to the reviewer to fix, with the reason as the body
   }, validate: true
 
   # Named `shared`/`internal` (not `public`/`public?`) to avoid colliding
@@ -45,5 +47,6 @@ class ProjectEvent < ApplicationRecord
 
   private
 
-  def body_required? = commented? || decision? || justified? || flagged? || hours?
+  def body_required? = commented? || decision? || justified? || flagged? || hours? ||
+                       reverted? || returned?
 end

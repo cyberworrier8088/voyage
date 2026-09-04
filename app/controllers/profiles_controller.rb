@@ -24,7 +24,7 @@ class ProfilesController < ApplicationController
   # Your own page always renders, even opted-out, since the opt-back-in
   # control lives on it. Anyone else gets the same 404 as an unknown name.
   def own_profile
-    return unless signed_in? && current_user.username.present? && current_user.character?
+    return unless signed_in? && current_user.username.present?
 
     current_user if Usernames.normalize(params[:username]) == current_user.username
   end

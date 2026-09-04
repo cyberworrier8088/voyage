@@ -100,12 +100,16 @@ class ProjectsController < ApplicationController
   end
 
   def ship
+    if @project.user.last_name_incomplete?
+      return redirect_to @project, alert: "Your Hack Club account needs your full last name " \
+                                          "before you can submit. The banner up top explains."
+    end
     unless @project.user.can_ship?
       return redirect_to @project, alert: "Your identity isn't verified yet, so you " \
                                           "can't submit. The banner up top has the link."
     end
 
-    if @project.ship!(actor: current_user)
+    if @project.ship!(actor: current_user, tags: ship_params)
       redirect_to @project, notice: "Shipped. A reviewer will take it from here."
     else
       redirect_to @project, alert: "That submission is already with the reviewers."
@@ -142,6 +146,11 @@ class ProjectsController < ApplicationController
   end
 
   def suggested_title = idea_answer == "no" ? "Personal website" : nil
+
+  # Optional so a bare POST from a reship keeps the tags already recorded.
+  def ship_params
+    params.fetch(:project, {}).permit(:project_type, platforms: []).to_h
+  end
 
   # Scoping through current_user is the whole authorization story here.
   def set_project

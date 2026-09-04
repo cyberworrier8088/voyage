@@ -1,0 +1,14 @@
+<div class="flex items-center">
+  <div class="flex -space-x-2">
+    <% shown.each do |user| %>
+      <%= link_to profile_path(user.username), title: user.display_name,
+            class: "block rounded-full ring-2 ring-night-800 transition hover:z-10 hover:ring-brass-500" do %>
+        <%= image_tag user.portrait_url, alt: user.display_name, loading: "lazy",
+              class: "h-7 w-7 rounded-full object-cover" %>
+      <% end %>
+    <% end %>
+  </div>
+  <% if overflow.positive? %>
+    <span class="ml-2 text-xs text-parchment-500">+<%= overflow %></span>
+  <% end %>
+</div>

@@ -39,7 +39,9 @@
 
         <p class="flex flex-wrap items-center gap-2">
           <% if ship.decided? %>
-            <%= render Ui::BadgeComponent.new(ship.approved? ? "Approved" : "Rejected",
+            <%= render Ui::BadgeComponent.new(
+                  { "approved" => "Approved", "rejected" => "Rejected",
+                    "reverted" => "Reverted" }.fetch(ship.verdict.to_s),
                   tone: ship.approved? ? :verdant : :ember) %>
           <% else %>
             <%= render Ui::BadgeComponent.new("Never decided", tone: :arcane) %>
@@ -126,6 +128,7 @@
       <p class="flex flex-wrap items-center gap-2">
         <%= status_badge(project) %>
         <%= fraud_review_badge(project) %>
+        <%= project_tag_badges(project) %>
       </p>
 
       <% if blurb_clamps?(project.description) %>

@@ -24,6 +24,28 @@ class UserTest < ActiveSupport::TestCase
     assert_not user.admin?
   end
 
+  test "a one-letter last name blocks shipping, even with an override" do
+    user = User.from_omniauth(auth_hash(ysws_eligible: true, given_name: "Ada", family_name: "L"))
+
+    assert user.last_name_incomplete?
+    assert_not user.can_ship?
+
+    user.update!(ship_override: true)
+    assert_not user.can_ship?
+
+    User.from_omniauth(auth_hash(ysws_eligible: true, family_name: "Lovelace"))
+    assert_not user.reload.last_name_incomplete?
+    assert user.can_ship?
+  end
+
+  test "a blank last name is not treated as a one-letter one" do
+    user = User.from_omniauth(auth_hash(ysws_eligible: true))
+
+    assert_nil user.last_name
+    assert_not user.last_name_incomplete?
+    assert user.can_ship?
+  end
+
   test "re-finds the same user on a second sign-in rather than duplicating" do
     first = User.from_omniauth(auth_hash)
 

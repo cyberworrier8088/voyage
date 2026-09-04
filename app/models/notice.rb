@@ -35,6 +35,14 @@ module Notice
     Category.new(
       key: "shop", name: "Shop orders",
       hint: "When an order of yours is placed."
+    ),
+    Category.new(
+      key: "campaign", name: "Campaigns",
+      hint: "When you clear a campaign step, and when you beat one."
+    ),
+    Category.new(
+      key: "reviewer", name: "Reviewer messages",
+      hint: "When an admin returns a review to you, or writes to you about one."
     )
   ].freeze
 

@@ -55,6 +55,10 @@ Rails.application.config.airtable.ysws_base_id = ENV["AIRTABLE_YSWS_BASE_ID"].pr
 Rails.application.config.airtable.ysws_table =
   ENV.fetch("AIRTABLE_YSWS_TABLE", "YSWS Project Submission")
 Rails.application.config.airtable.field_prefix = ENV.fetch("AIRTABLE_FIELD_PREFIX", "Loops")
+# Second-pass review page: the URL prefix that turns the Unified DB record id
+# (filled into an Airtable field by an automation) into a link.
+Rails.application.config.airtable.unified_db_url_prefix =
+  ENV["UNIFIED_DB_URL_PREFIX"].presence
 Rails.application.config.airtable.pat =
   unless Rails.env.test?
     Rails.application.credentials.dig(:airtable, :pat).presence || ENV["AIRTABLE_PAT"].presence

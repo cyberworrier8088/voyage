@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
-# Append-only. Standing only goes up (no negative entries; mistakes get a
-# correcting row, downstream code assumes a monotonic total). Effort is paid
-# too, not just outcome (`reshipped` pays for resubmitting after a verdict).
-# Never driven by tracked seconds, to avoid turning review evidence into currency.
+# Append-only: corrections are new rows, never edits. A reversal row negates
+# one grant row 1:1 (same user/kind-pair/source/generation, negative amounts),
+# and an admin `granted` adjustment may be negative, so totals can dip.
+# Effort is paid too, not just outcome (`reshipped` pays for resubmitting
+# after a verdict). Never driven by tracked seconds, to avoid turning review
+# evidence into currency.
 class LedgerEntry < ApplicationRecord
   belongs_to :user
   belongs_to :source, polymorphic: true, optional: true
@@ -18,8 +20,21 @@ class LedgerEntry < ApplicationRecord
     approved: 4,               # a reviewer said yes
     devlogged: 5,              # a devlog was validated
     granted: 7,                # an admin decided this was worth something
-    high_quality: 9            # a reviewer called the work good, not just done
+    high_quality: 9,           # a reviewer called the work good, not just done
+    campaign_completed: 10,    # beat a campaign; gems set per campaign
+    approval_reversed: 11,     # an admin reverted the approval; negates `approved`
+    quality_reversed: 12,      # negates `high_quality` on revert
+    devlog_reversed: 13        # negates a `devlogged` payout on revert
   }, validate: true
+
+  # grant kind => the kind that negates it. Per-kind reversal kinds keep two
+  # reversals of different grants on the same source from colliding on the
+  # unique index.
+  REVERSALS = {
+    "approved" => "approval_reversed",
+    "high_quality" => "quality_reversed",
+    "devlogged" => "devlog_reversed"
+  }.freeze
 
   # kind => coins.
   COIN_VALUES = {
@@ -30,7 +45,11 @@ class LedgerEntry < ApplicationRecord
     "approved" => 40,
     "devlogged" => 12,
     "granted" => 0, # admin names the number
-    "high_quality" => 0 # paid in gems only, see GEM_VALUES
+    "high_quality" => 0, # paid in gems only, see GEM_VALUES
+    "campaign_completed" => 0, # paid in gems only, the campaign names the number
+    "approval_reversed" => 0, # reversal amounts always copied from the negated row
+    "quality_reversed" => 0,
+    "devlog_reversed" => 0
   }.freeze
 
   GEM_VALUES = {
@@ -49,8 +68,11 @@ class LedgerEntry < ApplicationRecord
   # the participant's.
   QUALIFYING = %w[onboarding_completed first_project_created shipped reshipped devlogged].freeze
 
-  validates :coins, numericality: { greater_than_or_equal_to: 0, only_integer: true }
-  validates :gems, numericality: { greater_than_or_equal_to: 0, only_integer: true }
+  validates :coins, :gems, numericality: { only_integer: true }
+  # `granted` may go negative too: an admin adjustment can take coins away.
+  validates :coins, :gems, numericality: { greater_than_or_equal_to: 0 },
+            unless: -> { reversal? || granted? }
+  validates :coins, :gems, numericality: { less_than_or_equal_to: 0 }, if: :reversal?
   validates :reason, presence: true, if: :granted?
   validates :reason, length: { maximum: 500 }, allow_blank: true
 
@@ -61,17 +83,22 @@ class LedgerEntry < ApplicationRecord
   # Immutable once written; corrections are new rows, not edits.
   def readonly? = persisted?
 
+  def reversal? = REVERSALS.value?(kind.to_s)
+
   # --- Writing one -------------------------------------------------------
 
-  # Returns nil if already paid for. The dedup check races safely: on a tie,
-  # the unique index rejects the loser's insert, caught below as "already paid".
+  # Returns nil if already paid for. A grant whose earlier generation was
+  # reversed pays again at the next generation. The dedup check races safely:
+  # on a tie, the unique index rejects the loser's insert, caught below as
+  # "already paid".
   def self.grant!(user:, kind:, source: nil, actor: nil, reason: nil, coins: nil, gems: nil,
                   once: nil)
     coins_for = COIN_VALUES.fetch(kind.to_s)
     gems_for = GEM_VALUES.fetch(kind.to_s, 0)
     once = !REPEATABLE.include?(kind.to_s) if once.nil?
 
-    return nil if once && paid?(user: user, kind: kind, source: source)
+    rows = where(user: user, kind: kind, source_type: source&.class&.name, source_id: source&.id)
+    return nil if once && live_generation?(rows, user: user, kind: kind, source: source)
 
     mark_the_day(user, kind)
 
@@ -79,7 +106,8 @@ class LedgerEntry < ApplicationRecord
       create!(
         user: user, kind: kind, source: source, actor: actor, reason: reason,
         coins: coins || coins_for,
-        gems: gems || gems_for
+        gems: gems || gems_for,
+        generation: (rows.maximum(:generation)&.succ || 0)
       )
     rescue ActiveRecord::RecordNotUnique
       # Lost a race against a concurrent grant of the same act; mark_the_day
@@ -96,6 +124,18 @@ class LedgerEntry < ApplicationRecord
     entry
   end
 
+  # Negates one grant row. Returns the reversal row, or nil when that row was
+  # already reversed (the unique index settles races and double-clicks).
+  # The reason is truncated to the column's limit; the full text lives on the
+  # `reverted` project event.
+  def self.reverse!(entry, actor:, reason: nil)
+    create!(user: entry.user, kind: REVERSALS.fetch(entry.kind), source: entry.source,
+            generation: entry.generation, coins: -entry.coins, gems: -entry.gems,
+            actor: actor, reason: reason&.truncate(500))
+  rescue ActiveRecord::RecordNotUnique
+    nil
+  end
+
   # Recounted here (a write path), never on render.
   def self.mark_the_day(user, kind)
     return unless QUALIFYING.include?(kind.to_s)
@@ -106,8 +146,20 @@ class LedgerEntry < ApplicationRecord
   private_class_method :mark_the_day
 
   def self.paid?(user:, kind:, source: nil)
-    where(user: user, kind: kind, source_type: source&.class&.name, source_id: source&.id).exists?
+    rows = where(user: user, kind: kind, source_type: source&.class&.name, source_id: source&.id)
+    live_generation?(rows, user: user, kind: kind, source: source)
   end
+
+  # A grant counts as paid only while some generation of it stands unreversed.
+  def self.live_generation?(rows, user:, kind:, source:)
+    reversal_kind = REVERSALS[kind.to_s]
+    return rows.exists? if reversal_kind.nil?
+
+    reversed = where(user: user, kind: reversal_kind, source_type: source&.class&.name,
+                     source_id: source&.id).pluck(:generation)
+    (rows.pluck(:generation) - reversed).any?
+  end
+  private_class_method :live_generation?
 
   # --- Reading them ------------------------------------------------------
 

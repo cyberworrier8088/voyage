@@ -16,6 +16,7 @@ class HourReview < ApplicationRecord
 
   belongs_to :project
   belongs_to :reviewer, class_name: "User", optional: true
+  has_many :review_returns, dependent: :destroy
 
   validates :approved_seconds, :tracked_seconds, :previous_tracked_seconds,
             :ai_seconds, :previous_ai_seconds, :computed_seconds,
@@ -33,6 +34,8 @@ class HourReview < ApplicationRecord
   validate :approved_within_the_window
 
   scope :newest_first, -> { order(created_at: :desc) }
+  scope :live, -> { where(reverted_at: nil) }
+  scope :reverted, -> { where.not(reverted_at: nil) }
 
   # --- The maths ---------------------------------------------------------
 
@@ -68,6 +71,13 @@ class HourReview < ApplicationRecord
   def adjusted? = approved_seconds != computed_seconds
 
   def exported? = exported_at.present?
+
+  def reverted? = reverted_at.present?
+
+  def unified_submitted? = unified_submitted_at.present?
+
+  # At most one, held by the partial unique index.
+  def open_return = review_returns.open.first
 
   # --- Reading it --------------------------------------------------------
 

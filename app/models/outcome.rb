@@ -28,7 +28,7 @@ class Outcome
   MARKERS = {
     "submitted" => %w[shipped reshipped],
     "approved" => %w[approved],
-    "rejected" => %w[rejected]
+    "rejected" => %w[rejected reverted]
   }.freeze
 
   def self.for(project)

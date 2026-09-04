@@ -19,7 +19,7 @@ class OverviewTest < ActionDispatch::IntegrationTest
     get overview_path
 
     assert_response :success
-    assert_select ".overview img.overview__map"
+    assert_select ".overview svg.overview__stage-svg"
     assert_select ".overview__hail h1", text: "The Marchlands"
     assert_select ".overview__hail", text: /Cornifer/
   end

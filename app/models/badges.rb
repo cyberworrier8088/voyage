@@ -45,7 +45,20 @@ module Badges
   BY_KEY = CATALOGUE.index_by(&:key).freeze
   KEYS = CATALOGUE.map(&:key).freeze
 
-  def self.find(key) = BY_KEY[key.to_s]
+  # Catalogue first; `campaign_<id>` keys resolve to that campaign's
+  # admin-configured badge, so held campaign badges render with no special
+  # casing anywhere.
+  def self.find(key)
+    BY_KEY[key.to_s] || campaign_entry(key.to_s)
+  end
+
+  def self.campaign_entry(key)
+    id = key[/\Acampaign_(\d+)\z/, 1]
+    return nil unless id
+
+    Campaign.find_by(id: id)&.badge_entry
+  end
+  private_class_method :campaign_entry
 
   # Only ever adds, safe to call anytime.
   def self.refresh!(user)

@@ -13,6 +13,8 @@ class Project < ApplicationRecord
   has_many :events, -> { oldest_first }, class_name: "ProjectEvent", dependent: :destroy,
            inverse_of: :project
   has_many :devlogs, -> { oldest_first }, dependent: :destroy, inverse_of: :project
+  has_many :follower_follows, class_name: "Follow", as: :followable, dependent: :destroy
+  has_many :project_comments, dependent: :destroy
   has_one_attached :screenshot
 
   accepts_nested_attributes_for :hackatime_links, allow_destroy: true
@@ -20,6 +22,21 @@ class Project < ApplicationRecord
   attribute :high_quality, :boolean, default: false
 
   enum :status, { draft: 0, submitted: 1, rejected: 2, approved: 3 }, validate: true
+
+  # Picked by the owner at ship time. Nil on anything shipped before the
+  # question existed; `ship!` insists on an answer from here on.
+  enum :project_type, { software: 0, hardware: 1 }, validate: { allow_nil: true }
+
+  # Software only: what the demo runs on. Keys are what's stored.
+  PLATFORMS = {
+    "web" => "Web (playable in a browser)",
+    "android" => "Android",
+    "ios" => "iOS",
+    "linux" => "Linux",
+    "windows" => "Windows",
+    "macos" => "macOS",
+    "other" => "Other"
+  }.freeze
 
   # Integrity is Joe's verdict on the tracked time, separate from a reviewer's
   # verdict on the work; both must pass before anything is paid. `unchecked`
@@ -64,6 +81,10 @@ class Project < ApplicationRecord
   # from before this rule existed can still be edited/reviewed without being
   # frozen by a validation it can't satisfy.
   validates :repo_url, :demo_url, presence: { message: "is needed to ship" }, on: :ship
+  validates :project_type, presence: { message: "is needed to ship: software or hardware" }, on: :ship
+  validate :platforms_must_be_known
+  validate :software_must_name_a_platform, on: :ship
+  before_validation { self.platforms = [] if hardware? }
 
   validates_attached_media :screenshot, types: SCREENSHOT_TYPES,
                            max_bytes: SCREENSHOT_MAX_BYTES,
@@ -84,6 +105,10 @@ class Project < ApplicationRecord
   # --- Handing it in -----------------------------------------------------
 
   def shippable? = (draft? || rejected?) && !deleted?
+
+  # What the public project page and anything writable on it (comments,
+  # follows) key off: approved work on a visible profile.
+  def publicly_viewable? = approved? && !deleted? && user.profile_visible?
 
   # Empty array means nothing missing; also drives whether the ship button renders.
   def missing_to_ship
@@ -124,6 +149,9 @@ class Project < ApplicationRecord
 
         current.merge!(verdict: event.kind, decided_at: event.created_at, reviewer: event.actor,
                        message: event.body, review: reviews[event.details&.dig("hour_review_id")])
+      when :reverted
+        struck = ships.reverse_each.find { |attrs| attrs[:verdict].to_s == "approved" }
+        struck&.merge!(verdict: :reverted)
       end
     end
 
@@ -134,7 +162,10 @@ class Project < ApplicationRecord
     # was approved.
     entries = ledger_entries.to_a
     reships = entries.select { |entry| entry.kind == "reshipped" }
-    settled = entries.select { |entry| %w[approved devlogged].include?(entry.kind) }
+    # Reversal rows ride along so a clawed-then-repaid approval nets right.
+    settled = entries.select do |entry|
+      %w[approved devlogged approval_reversed devlog_reversed].include?(entry.kind)
+    end
     approval = ships.find { |attrs| attrs[:verdict].to_s == "approved" }
 
     ships.map.with_index do |attrs, i|
@@ -144,7 +175,16 @@ class Project < ApplicationRecord
     end
   end
 
-  def ship!(actor:)
+  # Blank platforms are dropped so an unticked form posts nothing rather than "".
+  def platforms=(value)
+    super(Array(value).map(&:to_s).reject(&:blank?).uniq)
+  end
+
+  def platform_labels = platforms.map { |key| PLATFORMS.fetch(key, key) }
+
+  # `tags` is what the ship form posted (project_type and platforms); nil
+  # keeps whatever a previous ship recorded.
+  def ship!(actor:, tags: nil)
     return false unless shippable?
     # Gated on the owner, not `actor`: an admin shipping on someone's behalf
     # is still handing in that person's work.
@@ -154,6 +194,7 @@ class Project < ApplicationRecord
     Notices.standing_change(user, alone: true) do
       transaction do
         kind = shipped_before? ? :reshipped : :shipped
+        assign_attributes(tags.to_h.with_indifferent_access.slice(:project_type, :platforms))
         assign_attributes(status: :submitted, shipped_at: Time.current)
         save!(context: :ship)
         events.create!(actor: actor, kind: kind, visibility: :shared)
@@ -167,6 +208,7 @@ class Project < ApplicationRecord
     # refresh is what makes the hours a reviewer sees the hours at hand-in.
     HackatimeRefreshJob.perform_later(id)
     FraudSubmissionJob.perform_later(id)
+    Campaigns::Progress.record!(user: user, kind: :ship_project, subject: self)
 
     true
   end
@@ -180,9 +222,11 @@ class Project < ApplicationRecord
   # `message` is what the participant reads; `justification` is internal.
   # `high_quality` is the reviewer saying the work was good rather than merely
   # finished, and it is what a gem is paid for.
-  def approve!(reviewer:, message:, justification:, hours: nil, high_quality: false)
+  # `details` rides on the approved event: for a hardware submission, which
+  # checks the reviewer confirmed (see ReviewDecision::HARDWARE_CHECKS).
+  def approve!(reviewer:, message:, justification:, hours: nil, high_quality: false, details: {})
     decide!(:approved, reviewer: reviewer, body: message, justification: justification,
-            hours: hours, high_quality: high_quality)
+            hours: hours, high_quality: high_quality, details: details)
   end
 
   # The reason is not optional: work never goes back unexplained.
@@ -204,7 +248,9 @@ class Project < ApplicationRecord
   def reviewed_seconds = hour_reviews.maximum(:tracked_seconds).to_i
   def reviewed_ai_seconds = hour_reviews.maximum(:ai_seconds).to_i
 
-  def approved_seconds = hour_reviews.sum(:approved_seconds)
+  # Live rounds only: a reverted round's hours no longer count as approved,
+  # though its tracked_seconds still hold the high-water mark above.
+  def approved_seconds = hour_reviews.live.sum(:approved_seconds)
   def approved_hours = hours(approved_seconds)
 
   # Summed in Ruby, not SQL — window is derived from two review columns, not a column itself.
@@ -250,7 +296,7 @@ class Project < ApplicationRecord
   # devlog, not the submission, as source.
   def ledger_entries
     LedgerEntry.where(source: self)
-               .or(LedgerEntry.where(kind: :devlogged, source: devlogs))
+               .or(LedgerEntry.where(kind: [ :devlogged, :devlog_reversed ], source: devlogs))
                .order(:created_at)
   end
 
@@ -289,6 +335,56 @@ class Project < ApplicationRecord
     return false if entry.nil?
 
     Notices.released(self, coins: entry.coins, gems: gems_released, extra: extra)
+    true
+  end
+
+  # An admin taking an approval back after the second pass. Status returns to
+  # rejected (editable, reshippable, off the public pages); the story lives on
+  # the `reverted` event, whose body is what the submitter reads. Every live
+  # reward entry is negated. The reverted HourReview row is kept, so the next
+  # round's window counts only time tracked since this review.
+  def revert!(actor:, reason:)
+    raise ArgumentError, "a revert needs a reason" if reason.blank?
+
+    review = nil
+    reversals = []
+    done = false
+    extra = Notices.standing_change(user) do
+      transaction do
+        lock!
+        next unless approved?
+
+        self.bypass_submission_lock = true
+        update!(status: :rejected, high_quality: false, released_at: nil)
+
+        review = hour_reviews.live.newest_first.first
+        review&.update!(reverted_at: Time.current, reverted_by_id: actor.id)
+
+        # All generations are offered; reverse! no-ops on already-reversed
+        # rows, so only live ones produce a reversal.
+        grants = LedgerEntry.where(user: user, kind: [ :approved, :high_quality ], source: self)
+                            .or(LedgerEntry.where(user: user, kind: :devlogged, source: devlogs))
+        reversals = grants.filter_map { |entry| LedgerEntry.reverse!(entry, actor: actor, reason: reason) }
+
+        events.create!(actor: actor, kind: :reverted, visibility: :shared, body: reason,
+                       details: { "reviewer_id" => review&.reviewer_id,
+                                  "hour_review_id" => review&.id,
+                                  "clawed_coins" => -reversals.sum(&:coins),
+                                  "clawed_gems" => -reversals.sum(&:gems) })
+        AdminAction.record(actor: actor, target: self, action: "project.revert",
+                           changes: { "reason" => reason })
+        done = true
+      end
+    end
+    return false unless done
+
+    Notices.reverted(self, reason: reason, coins: -reversals.sum(&:coins),
+                     gems: -reversals.sum(&:gems), extra: extra)
+    if review&.exported?
+      ErrorReport.record(source: "project.revert", subject: self,
+                         message: "Reverted round was already exported to Airtable as " \
+                                  "#{review.airtable_record_id}; the external row needs manual cleanup.")
+    end
     true
   end
 
@@ -414,16 +510,18 @@ class Project < ApplicationRecord
 
   private
 
-  def decide!(verdict, reviewer:, body:, justification: nil, hours: nil, high_quality: false)
+  def decide!(verdict, reviewer:, body:, justification: nil, hours: nil, high_quality: false,
+              details: {})
     extra = Notices.standing_change(user) do
-      record_decision(verdict, reviewer, body, justification, hours, high_quality)
+      record_decision(verdict, reviewer, body, justification, hours, high_quality, details)
     end
     # Anchor points the DM at the reviewer's words, not the top of the page.
     entry = events.shared.where(kind: verdict).last
     Notices.verdict(self, verdict: verdict, reason: body, extra: extra, anchor: entry&.anchor)
   end
 
-  def record_decision(verdict, reviewer, body, justification, hours = nil, high_quality = false)
+  def record_decision(verdict, reviewer, body, justification, hours = nil, high_quality = false,
+                      details = {})
     transaction do
       # Locked, not just checked in the controller — check+write must be one
       # step or two reviewers can both pass it.
@@ -437,8 +535,10 @@ class Project < ApplicationRecord
       # and the verdict names which round it approved.
       review = record_hours(hours, reviewer) if verdict == :approved && hours.present?
 
+      details = details.to_h.stringify_keys
+      details["hour_review_id"] = review.id if review
       events.create!(actor: reviewer, kind: verdict, body: body, visibility: :shared,
-                     details: review ? { "hour_review_id" => review.id } : nil)
+                     details: details.presence)
       events.create!(actor: reviewer, kind: :justified, body: justification,
                      visibility: :internal) if justification.present?
     end
@@ -480,14 +580,15 @@ class Project < ApplicationRecord
   # Read off the ledger, not assumed from `high_quality?`, so a re-release
   # that paid nothing new reports nothing new.
   def gems_released
-    LedgerEntry.where(user: user, kind: :high_quality, source: self).sum(:gems)
+    LedgerEntry.where(user: user, kind: [ :high_quality, :quality_reversed ], source: self)
+               .sum(:gems)
   end
 
   # Nil when somebody else (verdict vs. webhook race) got there first.
   def grant_release!
     entry = transaction do
-      lock! # re-checked under lock — verdict and webhook can race here
-      next if reward_released?
+      lock! # re-checked under lock — verdict, webhook, and a revert can race here
+      next if reward_released? || !approved? || integrity_blocking?
 
       self.bypass_submission_lock = true
       update!(released_at: Time.current)
@@ -544,6 +645,17 @@ class Project < ApplicationRecord
   end
 
   def truncate_for_trail(value) = value.presence && value.to_s.truncate(160)
+
+  def platforms_must_be_known
+    unknown = platforms - PLATFORMS.keys
+    errors.add(:platforms, "has options that don't exist: #{unknown.join(', ')}") if unknown.any?
+  end
+
+  def software_must_name_a_platform
+    return unless software? && platforms.empty?
+
+    errors.add(:platforms, "is needed to ship: pick at least one")
+  end
 
   def the_work_only? = validation_context == :the_work
 

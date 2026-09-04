@@ -1,0 +1,25 @@
+<div class="gate palette" data-controller="palette"
+     data-palette-url-value="<%= helpers.admin_palette_path %>"
+     data-action="click->palette#closeBackdrop" hidden>
+  <div class="card palette__panel" role="dialog" aria-label="Jump to a page">
+    <input type="text" class="palette__input" placeholder="Jump to a page, user, project or order…"
+           role="combobox" aria-expanded="true" aria-controls="palette-results"
+           aria-label="Search admin pages and records" autocomplete="off" spellcheck="false"
+           data-palette-target="input"
+           data-action="input->palette#search keydown->palette#navigate">
+
+    <div id="palette-results" class="card-scroll palette__list" role="listbox"
+         aria-label="Results">
+      <div data-palette-target="pages">
+        <% pages.each do |label, href| %>
+          <a href="<%= href %>" class="palette__row" role="option" aria-selected="false"
+             data-palette-target="row page" data-palette-label="<%= label.downcase %>">
+            <%= render Ui::IconComponent.new(:arrow_right, class: "palette__icon") %>
+            <span class="palette__primary"><%= label %></span>
+          </a>
+        <% end %>
+      </div>
+      <div data-palette-target="results"></div>
+    </div>
+  </div>
+</div>

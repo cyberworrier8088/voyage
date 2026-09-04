@@ -57,6 +57,9 @@ module ActiveSupport
         name: "Maker",
         role: admin ? :admin : :participant,
         onboarding_step: :done,
+        # Verified with the provider, so `can_ship?` passes; a test about the
+        # verification gate itself sets ysws_eligible: false.
+        ysws_eligible: true,
         # Already past both walkthroughs; a test about one clears it explicitly.
         tour_seen_at: Time.current,
         devlog_tour_seen_at: Time.current
@@ -101,10 +104,12 @@ module ActiveSupport
     end
 
     def create_project(user: nil, hackatime_names: [], **attrs)
-      # Both URLs default present since shipping requires them; pass repo_url: "" to omit.
+      # URLs and tags default present since shipping requires them; pass
+      # repo_url: "" or project_type: nil to omit.
       project = Project.new({ title: "A Thing", description: "It does things.",
                               repo_url: "https://github.com/maker/a-thing",
-                              demo_url: "https://a-thing.example" }.merge(attrs))
+                              demo_url: "https://a-thing.example",
+                              project_type: :software, platforms: %w[web] }.merge(attrs))
       project.user = user || create_user
       project.screenshot.attach(screenshot_upload)
       hackatime_names.each { |name| project.hackatime_links.build(hackatime_project_name: name) }
@@ -115,6 +120,21 @@ module ActiveSupport
 
     def screenshot_upload(filename: "screenshot.png", type: "image/png")
       Rack::Test::UploadedFile.new(file_fixture(filename), type)
+    end
+
+    def create_published_campaign(region_id: 1, title: "The Kiverian Road", **attrs)
+      campaign = Campaign.create!({ region_id: region_id, title: title,
+                                    description: "A road with steps.",
+                                    badge_name: "Roadwalker", badge_glyph: "⚑",
+                                    gem_reward: 2 }.merge(attrs))
+      campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship a project")
+      campaign.steps.create!(position: 2, kind: :ship_project, descriptor: "Ship another")
+      item = ShopItem.create!(name: "Road patch", status: :hidden)
+      item.image.attach(screenshot_upload)
+      item.save!
+      campaign.update!(reward_item: item)
+      campaign.publish!
+      campaign
     end
 
     def connected_user(**attrs)

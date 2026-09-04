@@ -1,0 +1,34 @@
+<%# locals: (sf:) %>
+<div class="space-y-4 border border-night-400/30 p-4" data-nested-form-row
+     data-new-record="<%= sf.object.new_record? %>"
+     <%= "hidden" if sf.object.marked_for_destruction? %>>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="caps-label text-parchment-500">
+      Step <span data-nested-form-number><%= sf.object.position %></span>
+    </p>
+    <%= sf.hidden_field :position, data: { nested_form_position: "" } %>
+    <%= sf.hidden_field :_destroy %>
+    <div class="flex items-center gap-2">
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "Up",
+            data: { action: "nested-form#moveUp" }) %>
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "Down",
+            data: { action: "nested-form#moveDown" }) %>
+      <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :button, label: "Remove",
+            data: { action: "nested-form#remove" }) %>
+    </div>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-[1fr_10rem]">
+    <%= render Ui::FieldComponent.new(form: sf, name: :kind, as: :select, label: "What to do",
+          choices: CampaignStep::KIND_LABELS.map { |k, label| [ label, k ] },
+          include_blank: "Choose an act") %>
+    <%= render Ui::FieldComponent.new(form: sf, name: :requirement, as: :number_field, min: 1,
+          label: "How many times") %>
+  </div>
+
+  <%= render Ui::FieldComponent.new(form: sf, name: :descriptor, maxlength: 200,
+        hint: "Shown on the trail node (e.g. Ship a project).") %>
+  <%= render Ui::FieldComponent.new(form: sf, name: :lore_after, as: :text_area, rows: 2,
+        label: "Lore after this step",
+        hint: "Shown on the trail between this step and the next. Optional.") %>
+</div>

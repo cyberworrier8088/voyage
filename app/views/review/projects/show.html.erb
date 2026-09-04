@@ -16,6 +16,10 @@
   so the screenshot stacks above the devlogs, not below. %>
 <div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,21rem)]">
   <div class="order-2 space-y-4 lg:order-1">
+    <% if @open_return %>
+      <%= render "review/projects/return_form", review_return: @open_return %>
+    <% end %>
+
     <% if @project.flagged? %>
       <div class="flex flex-wrap items-center gap-2">
         <%= render Ui::BadgeComponent.new("Flagged for an admin", tone: :ember) %>

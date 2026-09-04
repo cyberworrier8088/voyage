@@ -169,6 +169,15 @@ module Airtable
       end
     end
 
+    test "a reverted round is never written" do
+      review = approve!
+      @project.reload.revert!(actor: create_user(admin: true), reason: "Second pass failed.")
+
+      with_ysws { assert_nil YswsExport.call(review.reload) }
+
+      assert_not review.reload.exported?
+    end
+
     test "an already exported round is not written twice" do
       review = approve!
       review.update!(airtable_record_id: "rec1", exported_at: Time.current)

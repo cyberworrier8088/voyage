@@ -10,9 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_03_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "pg_trgm"
 
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
@@ -76,6 +77,76 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
     t.index ["user_id"], name: "index_badges_on_user_id"
   end
 
+  create_table "campaign_enrollments", force: :cascade do |t|
+    t.bigint "campaign_id", null: false
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "reward_declined_at"
+    t.bigint "reward_order_id"
+    t.datetime "started_at", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["campaign_id", "status"], name: "index_campaign_enrollments_on_campaign_id_and_status"
+    t.index ["campaign_id", "user_id"], name: "index_campaign_enrollments_on_campaign_id_and_user_id", unique: true
+    t.index ["campaign_id"], name: "index_campaign_enrollments_on_campaign_id"
+    t.index ["reward_order_id"], name: "index_campaign_enrollments_on_reward_order_id"
+    t.index ["user_id"], name: "index_campaign_enrollments_on_user_id"
+    t.index ["user_id"], name: "index_campaign_enrollments_on_user_id_active", unique: true, where: "(status = 0)"
+  end
+
+  create_table "campaign_step_actions", force: :cascade do |t|
+    t.bigint "campaign_enrollment_id", null: false
+    t.bigint "campaign_step_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "kind", null: false
+    t.bigint "subject_id", null: false
+    t.string "subject_type", null: false
+    t.index ["campaign_enrollment_id", "kind", "subject_type", "subject_id"], name: "index_campaign_step_actions_uniqueness", unique: true
+    t.index ["campaign_enrollment_id"], name: "index_campaign_step_actions_on_campaign_enrollment_id"
+    t.index ["campaign_step_id"], name: "index_campaign_step_actions_on_campaign_step_id"
+    t.index ["subject_type", "subject_id"], name: "index_campaign_step_actions_on_subject"
+  end
+
+  create_table "campaign_step_completions", force: :cascade do |t|
+    t.bigint "campaign_enrollment_id", null: false
+    t.bigint "campaign_step_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["campaign_enrollment_id", "campaign_step_id"], name: "index_campaign_step_completions_uniqueness", unique: true
+    t.index ["campaign_enrollment_id"], name: "index_campaign_step_completions_on_campaign_enrollment_id"
+    t.index ["campaign_step_id"], name: "index_campaign_step_completions_on_campaign_step_id"
+  end
+
+  create_table "campaign_steps", force: :cascade do |t|
+    t.bigint "campaign_id", null: false
+    t.datetime "created_at", null: false
+    t.string "descriptor", null: false
+    t.integer "kind", null: false
+    t.text "lore_after"
+    t.integer "position", null: false
+    t.integer "requirement", default: 1, null: false
+    t.datetime "updated_at", null: false
+    t.index ["campaign_id", "position"], name: "index_campaign_steps_on_campaign_id_and_position"
+    t.index ["campaign_id"], name: "index_campaign_steps_on_campaign_id"
+  end
+
+  create_table "campaigns", force: :cascade do |t|
+    t.string "badge_glyph"
+    t.string "badge_name"
+    t.integer "badge_rarity", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.text "description", null: false
+    t.integer "gem_reward", default: 0, null: false
+    t.text "lore"
+    t.datetime "published_at"
+    t.integer "region_id", null: false
+    t.bigint "reward_item_id"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.index ["region_id"], name: "index_campaigns_on_region_id", unique: true
+    t.index ["reward_item_id"], name: "index_campaigns_on_reward_item_id"
+  end
+
   create_table "devlogs", force: :cascade do |t|
     t.text "body", null: false
     t.integer "covered_seconds", default: 0, null: false
@@ -114,6 +185,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
     t.index ["subject_type", "subject_id"], name: "index_error_reports_on_subject"
   end
 
+  create_table "follows", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "followable_id", null: false
+    t.string "followable_type", null: false
+    t.bigint "user_id", null: false
+    t.index ["followable_type", "followable_id"], name: "index_follows_on_followable"
+    t.index ["user_id", "followable_type", "followable_id"], name: "index_follows_on_user_id_and_followable_type_and_followable_id", unique: true
+    t.index ["user_id"], name: "index_follows_on_user_id"
+  end
+
   create_table "former_usernames", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -148,8 +229,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
     t.integer "previous_ai_seconds", default: 0, null: false
     t.integer "previous_tracked_seconds", default: 0, null: false
     t.integer "project_id", null: false
+    t.datetime "reverted_at"
+    t.bigint "reverted_by_id"
     t.integer "reviewer_id"
     t.integer "tracked_seconds", default: 0, null: false
+    t.datetime "unified_submitted_at"
+    t.bigint "unified_submitted_by_id"
     t.datetime "updated_at", null: false
     t.index ["project_id", "created_at"], name: "index_hour_reviews_on_project_id_and_created_at"
     t.index ["project_id"], name: "index_hour_reviews_on_project_id"
@@ -161,6 +246,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
     t.integer "coins", default: 0, null: false
     t.datetime "created_at", null: false
     t.integer "gems", default: 0, null: false
+    t.integer "generation", default: 0, null: false
     t.integer "kind", null: false
     t.text "reason"
     t.integer "source_id"
@@ -170,7 +256,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
     t.index ["actor_id"], name: "index_ledger_entries_on_actor_id"
     t.index ["source_type", "source_id"], name: "index_awards_on_source"
     t.index ["user_id", "created_at"], name: "index_ledger_entries_on_user_id_and_created_at"
-    t.index ["user_id", "kind", "source_type", "source_id"], name: "index_awards_on_user_kind_and_source", unique: true
+    t.index ["user_id", "kind", "source_type", "source_id", "generation"], name: "index_awards_on_user_kind_source_and_generation", unique: true
     t.index ["user_id"], name: "index_ledger_entries_on_user_id"
   end
 
@@ -185,6 +271,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
     t.index ["user_id"], name: "index_profile_comments_on_user_id"
   end
 
+  create_table "project_comments", force: :cascade do |t|
+    t.bigint "author_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.bigint "project_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_project_comments_on_author_id"
+    t.index ["project_id", "created_at"], name: "index_project_comments_on_project_id_and_created_at"
+    t.index ["project_id"], name: "index_project_comments_on_project_id"
+  end
+
   create_table "project_events", force: :cascade do |t|
     t.integer "actor_id"
     t.text "body"
@@ -193,6 +290,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
     t.integer "kind", null: false
     t.integer "project_id", null: false
     t.integer "visibility", default: 0, null: false
+    t.index ["actor_id", "kind"], name: "index_project_events_on_actor_id_and_kind"
     t.index ["actor_id"], name: "index_project_events_on_actor_id"
     t.index ["project_id", "created_at"], name: "index_project_events_on_project_id_and_created_at"
     t.index ["project_id"], name: "index_project_events_on_project_id"
@@ -211,6 +309,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
     t.integer "integrity_status", default: 0, null: false
     t.integer "integrity_trust_score"
     t.string "outcome_seen_key"
+    t.string "platforms", default: [], null: false, array: true
+    t.integer "project_type"
     t.datetime "released_at"
     t.string "repo_url"
     t.datetime "shipped_at"
@@ -221,10 +321,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
     t.index ["deleted_at", "status"], name: "index_projects_on_deleted_at_and_status"
     t.index ["fraud_project_id"], name: "index_projects_on_fraud_project_id", unique: true
     t.index ["integrity_status"], name: "index_projects_on_integrity_status"
+    t.index ["platforms"], name: "index_projects_on_platforms", using: :gin
+    t.index ["project_type"], name: "index_projects_on_project_type"
     t.index ["status", "flagged_at"], name: "index_projects_on_status_and_flagged_at"
     t.index ["status", "shipped_at"], name: "index_projects_on_status_and_shipped_at"
+    t.index ["title"], name: "index_projects_on_title_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["user_id", "created_at"], name: "index_projects_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_projects_on_user_id"
+  end
+
+  create_table "review_returns", force: :cascade do |t|
+    t.text "corrected_justification"
+    t.datetime "created_at", null: false
+    t.bigint "hour_review_id", null: false
+    t.text "reason", null: false
+    t.bigint "requested_by_id", null: false
+    t.datetime "resolved_at"
+    t.datetime "updated_at", null: false
+    t.index ["hour_review_id"], name: "index_review_returns_on_hour_review_id"
+    t.index ["hour_review_id"], name: "index_review_returns_one_open_per_review", unique: true, where: "(resolved_at IS NULL)"
+    t.index ["requested_by_id"], name: "index_review_returns_on_requested_by_id"
   end
 
   create_table "settings", force: :cascade do |t|
@@ -330,6 +446,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
     t.bigint "user_id", null: false
     t.text "user_note"
     t.index ["fulfilled_by_id"], name: "index_shop_orders_on_fulfilled_by_id"
+    t.index ["item_name"], name: "index_shop_orders_on_item_name_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["refunded_by_id"], name: "index_shop_orders_on_refunded_by_id"
     t.index ["shop_item_id"], name: "index_shop_orders_on_shop_item_id"
     t.index ["status"], name: "index_shop_orders_on_status"
@@ -400,10 +517,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
     t.boolean "ysws_eligible", default: false, null: false
     t.index ["email"], name: "index_users_on_email"
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true
+    t.index ["name"], name: "index_users_on_name_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["onboarding_step"], name: "index_users_on_onboarding_step"
     t.index ["role"], name: "index_users_on_role"
     t.index ["slack_id"], name: "index_users_on_slack_id"
     t.index ["username"], name: "index_users_on_username", unique: true
+    t.index ["username"], name: "index_users_on_username_trgm", opclass: :gin_trgm_ops, using: :gin
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -411,9 +530,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
   add_foreign_key "activity_days", "users"
   add_foreign_key "admin_actions", "users", column: "actor_id"
   add_foreign_key "badges", "users"
+  add_foreign_key "campaign_enrollments", "campaigns"
+  add_foreign_key "campaign_enrollments", "shop_orders", column: "reward_order_id"
+  add_foreign_key "campaign_enrollments", "users"
+  add_foreign_key "campaign_step_actions", "campaign_enrollments"
+  add_foreign_key "campaign_step_actions", "campaign_steps"
+  add_foreign_key "campaign_step_completions", "campaign_enrollments"
+  add_foreign_key "campaign_step_completions", "campaign_steps"
+  add_foreign_key "campaign_steps", "campaigns"
+  add_foreign_key "campaigns", "shop_items", column: "reward_item_id"
   add_foreign_key "devlogs", "projects"
   add_foreign_key "devlogs", "users"
   add_foreign_key "devlogs", "users", column: "reviewer_id"
+  add_foreign_key "follows", "users"
   add_foreign_key "former_usernames", "users"
   add_foreign_key "hackatime_links", "projects"
   add_foreign_key "hour_reviews", "projects"
@@ -422,9 +551,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_28_095815) do
   add_foreign_key "ledger_entries", "users", column: "actor_id"
   add_foreign_key "profile_comments", "users"
   add_foreign_key "profile_comments", "users", column: "author_id"
+  add_foreign_key "project_comments", "projects"
+  add_foreign_key "project_comments", "users", column: "author_id"
   add_foreign_key "project_events", "projects"
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"
+  add_foreign_key "review_returns", "hour_reviews"
+  add_foreign_key "review_returns", "users", column: "requested_by_id"
   add_foreign_key "shop_item_options", "shop_items"
   add_foreign_key "shop_item_regions", "shop_items"
   add_foreign_key "shop_item_sources", "shop_items"

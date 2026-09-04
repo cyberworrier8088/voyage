@@ -13,7 +13,7 @@ module Ui
   # `recent:` keeps the newest few visible and folds the rest behind a
   # <details> "Show previous" toggle (still in the DOM for Ctrl+F).
   class TimelineComponent < BaseComponent
-    KEPT_KINDS = %w[shipped reshipped devlogged approved rejected commented].freeze
+    KEPT_KINDS = %w[shipped reshipped devlogged approved rejected reverted commented].freeze
 
     # `filterable:` adds the reviewer-only "Hide non-ship events" tick.
     # `reviewable:` puts a devlog's answer on its own row instead of a separate panel.

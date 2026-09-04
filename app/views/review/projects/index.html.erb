@@ -2,7 +2,14 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Review", title: "The queue",
-      description: "Longest wait first. Open one, read the trail, then decide.") %>
+      description: "Longest wait first. Open one, read the trail, then decide.") do |header| %>
+  <% if admin? %>
+    <% header.with_action do %>
+      <%= render Ui::ButtonComponent.new(:secondary, href: review_unified_reviews_path,
+            label: "Unified DB reviews") %>
+    <% end %>
+  <% end %>
+<% end %>
 
 <div class="grid gap-4 sm:grid-cols-4">
   <%= render Ui::StatComponent.new(label: "Waiting", value: @queue.total) %>
@@ -12,6 +19,52 @@
         hint: "with the participant") %>
   <%= render Ui::StatComponent.new(label: "Approved", value: @approved.total) %>
 </div>
+
+<%# GET form: the filter lives in the URL, so a filtered queue can be
+    bookmarked or sent to another reviewer. Submits on change with JS; the
+    noscript button covers the rest. Page params are dropped on purpose. %>
+<%= form_with url: review_root_path, method: :get, class: "review-filter mt-6 flex flex-wrap items-end gap-3" do %>
+  <div class="w-44">
+    <%= label_tag :type, "Type", class: "mb-1.5 block caps-label text-parchment-500" %>
+    <%= select_tag :type,
+          options_for_select([ [ "Software and hardware", "" ] ] +
+                             Project.project_types.keys.map { |type| [ type.humanize, type ] },
+                             @type_filter),
+          class: Ui::FieldComponent::INPUT_CLASSES,
+          data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
+  </div>
+  <div class="w-56">
+    <%= label_tag :platform, "Platform", class: "mb-1.5 block caps-label text-parchment-500" %>
+    <%= select_tag :platform,
+          options_for_select([ [ "Any platform", "" ] ] + Project::PLATFORMS.map { |key, label| [ label, key ] },
+                             @platform_filter),
+          class: Ui::FieldComponent::INPUT_CLASSES,
+          data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
+  </div>
+  <noscript>
+    <%= render Ui::ButtonComponent.new(:secondary, label: "Filter", type: :submit) %>
+  </noscript>
+  <% if @type_filter || @platform_filter %>
+    <%= render Ui::ButtonComponent.new(:ghost, href: review_root_path, label: "Clear") %>
+  <% end %>
+<% end %>
+
+<% if @returns_to_me.any? %>
+  <%= render Ui::PanelComponent.new(title: "Returned to you", class: "mt-6",
+        subtitle: "An admin asked for a better justification. The approval stands.",
+        padded: true) do %>
+    <ul class="space-y-3">
+      <% @returns_to_me.each do |review_return| %>
+        <li class="text-sm">
+          <%= link_to review_return.hour_review.project.title,
+                review_project_path(review_return.hour_review.project),
+                class: "font-medium underline" %>
+          <span class="text-parchment-500">— <%= review_return.reason %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>
 
 <% if @flagged.any? %>
   <%= render Ui::PanelComponent.new(title: "Flagged for an admin", class: "mt-6",

@@ -7,8 +7,8 @@ class Badge < ApplicationRecord
 
   belongs_to :user
 
-  validates :key, presence: true, inclusion: { in: Badges::KEYS },
-            uniqueness: { scope: :user_id }
+  validates :key, presence: true, uniqueness: { scope: :user_id }
+  validate :the_key_is_known
 
   scope :pinned, -> { where.not(pinned_at: nil).order(:pinned_at) }
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
@@ -42,4 +42,13 @@ class Badge < ApplicationRecord
   end
 
   def unpin! = update!(pinned_at: nil)
+
+  private
+
+  # The catalogue, or a campaign's admin-configured badge (`campaign_<id>`).
+  def the_key_is_known
+    return if Badges.find(key).present?
+
+    errors.add(:key, "is not a badge anyone can hold")
+  end
 end

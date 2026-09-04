@@ -49,6 +49,7 @@
       <% if @projects.any? %>
         <div class="grid gap-4 sm:grid-cols-2">
           <% @projects.each do |project| %>
+            <%= link_to public_project_path(@user.username, project), class: "block lift" do %>
             <article class="card card-corners block overflow-hidden">
               <div class="mx-[2px] mt-[2px] aspect-[16/9] overflow-hidden bg-night-950">
                 <% if project.screenshot_viewable? %>
@@ -69,6 +70,7 @@
                 <%= render Ui::BadgeComponent.new("#{project.counted_hours}h", tone: :verdant, icon: "⌛") %>
               </div>
             </article>
+            <% end %>
           <% end %>
         </div>
       <% else %>
@@ -117,6 +119,10 @@
               <% end %>
             </ul>
           <% end %>
+
+          <div class="mt-3">
+            <%= render FollowButtonComponent.new(viewer: current_user, followable: @user) %>
+          </div>
         </div>
       </div>
 

@@ -12,6 +12,11 @@ class ProfileComment < ApplicationRecord
   # becomes a private inbox.
   validate :the_page_is_readable, on: :create
 
+  # Own-page notes don't count: the step means talking to someone else.
+  after_create_commit -> {
+    Campaigns::Progress.record!(user: author, kind: :comment_on_profile, subject: user)
+  }, unless: -> { author == user }
+
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
   def removable_by?(someone)

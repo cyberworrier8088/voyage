@@ -5,13 +5,6 @@ module ApplicationHelper
 
   Link = Ui::SidebarComponent::Link
 
-  # The links with art drawn. The rest fall back to their glyphs.
-  ART = {
-    submissions: "/submissions.webp",
-    inventory: "/inventory.webp",
-    leaderboard: "/leaderboard.webp"
-  }.freeze
-
   # Locks are display-only: routes stay open regardless, this just gates the UI.
   LOCKS = {
     leaderboard: [ "Get one approved", :approved ]
@@ -57,20 +50,20 @@ module ApplicationHelper
     links = [
       # Excludes admin_area?/review_area? so Review::ProjectsController and
       # Admin::ProjectsController don't also light this up.
-      Link.new(label: "Projects", glyph: "✉", art: ART[:submissions], href: projects_path,
+      Link.new(label: "Projects", icon: :folder, href: projects_path,
               active: controller_name == "projects" && !admin_area? && !review_area?),
-      Link.new(label: "Shop", glyph: "◈", href: shop_path,
+      Link.new(label: "Shop", icon: :shopping_bag, href: shop_path,
               active: controller_path == "shop"),
-      Link.new(label: "Inventory", glyph: "☰", art: ART[:inventory], href: inventory_path,
+      Link.new(label: "Inventory", icon: :archive_box, href: inventory_path,
               active: controller_name == "inventory"),
-      Link.new(label: "Leaderboard", glyph: "♛", art: ART[:leaderboard], href: leaderboard_path,
+      Link.new(label: "Leaderboard", icon: :trophy, href: leaderboard_path,
               active: controller_name == "leaderboard", lock: lock_for(:leaderboard))
     ]
-    links << Link.new(label: "Admin", glyph: "♜", href: admin_root_path,
+    links << Link.new(label: "Admin", icon: :shield, href: admin_root_path,
                     active: admin_area? || review_area?, gated: true) if can_review?
     # Admins reach fulfilment through the panel, so this only shows for
     # fulfillers who aren't also reviewers.
-    links << Link.new(label: "Fulfilment", glyph: "✈", href: fulfilment_root_path,
+    links << Link.new(label: "Fulfilment", icon: :paper_airplane, href: fulfilment_root_path,
                     active: controller_path.start_with?("fulfilment"),
                     gated: true) if current_user.can_fulfil? && !can_review?
     links
@@ -84,14 +77,25 @@ module ApplicationHelper
     return links unless admin?
 
     links + [
+      { label: "Unified DB", glyph: "⇈", href: review_unified_reviews_path },
       { label: "Users", glyph: "☗", href: admin_users_path },
       { label: "Fulfilment", glyph: "✈", href: fulfilment_root_path },
       { label: "Projects", glyph: "✉", href: admin_projects_path },
       { label: "Shop", glyph: "◈", href: admin_shop_items_path },
+      { label: "Campaigns", glyph: "⚑", href: admin_campaigns_path },
       # Errors requires super_admin server-side too; only show the card if it won't bounce.
       ({ label: "Errors", glyph: "⚠", href: admin_error_reports_path } if current_user.super_admin?),
       { label: "Config", glyph: "⚙", href: admin_config_path }
     ].compact
+  end
+
+  # [label, tone] for an exported round's second-pass state.
+  def unified_review_state(review)
+    return [ "Reverted", :ember ] if review.reverted?
+    return [ "Returned", :ember ] if review.open_return
+    return [ "Submitted", :verdant ] if review.unified_submitted?
+
+    [ "Awaiting second pass", :brass ]
   end
 
   def admin_area? = controller_path.start_with?("admin/")
@@ -158,6 +162,17 @@ module ApplicationHelper
   def status_badge(project)
     label, tone = STATUS_BADGES.fetch(project.status, [ project.status.humanize, :neutral ])
     render Ui::BadgeComponent.new(label, tone: tone)
+  end
+
+  # Type first, then each platform. Nothing at all for a submission from
+  # before the question was asked.
+  def project_tag_badges(project)
+    return if project.project_type.blank?
+
+    badges = [ render(Ui::BadgeComponent.new(project.project_type.humanize,
+                                             tone: project.hardware? ? :arcane : :brass)) ]
+    badges += project.platform_labels.map { |label| render Ui::BadgeComponent.new(label) }
+    safe_join(badges, " ")
   end
 
   # Internal pages only: outside the review side this is called the integrity

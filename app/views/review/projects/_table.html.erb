@@ -16,6 +16,9 @@
             <%= link_to project.title, review_project_path(project),
                   class: "font-medium text-parchment-100 hover:text-brass-400" %>
             <p class="text-xs text-parchment-500"><%= pluralize(project.hackatime_links.size, "linked project") %></p>
+            <% if project.project_type.present? %>
+              <p class="mt-1 flex flex-wrap gap-1"><%= project_tag_badges(project) %></p>
+            <% end %>
           </td>
           <td class="px-5 py-3">
             <p class="text-sm text-parchment-300"><%= user_link(project.user) %></p>

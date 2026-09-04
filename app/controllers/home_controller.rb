@@ -10,6 +10,7 @@ class HomeController < ApplicationController
   def overview
     @locked = submissions_locked?
     @regions = WorldMap::STATES
+    @unlocked_region_ids = Campaign.published.pluck(:region_id).to_set
   end
 
   private

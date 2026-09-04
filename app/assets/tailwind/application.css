@@ -9,6 +9,7 @@
   --color-night-500: #5f737b;
   --color-night-400: #7c8f93;
 
+  --color-brass-300: #f7e6d6;
   --color-brass-400: #eed6c3;
   --color-brass-500: #e1c0a9;
   --color-brass-600: #bf9a80;
@@ -933,40 +934,9 @@
     --card-edge: var(--color-brass-500);
   }
 
-  .sidebar__glyph {
-    font-size: 1.5rem;
-    line-height: 1;
-  }
-
-  .sidebar__link--art {
-    padding: 0.3rem 0.25rem 0.45rem;
-  }
-
-  .sidebar__link--art .sidebar__name {
-    text-shadow: var(--halo-map);
-  }
-
-  .sidebar__art {
-    width: calc(var(--sidebar-link) * 1.25);
-    height: calc(var(--sidebar-link) * 1.25);
-    object-fit: contain;
-    filter: brightness(0.82) saturate(0.92) drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
-    transition: filter var(--dur-tap) var(--ease-key);
-  }
-
-  .sidebar__link--art:hover .sidebar__art,
-  .sidebar__link--art:focus-visible .sidebar__art {
-    filter: brightness(1) saturate(1) drop-shadow(0 3px 5px rgb(0 0 0 / 0.6));
-  }
-
-  .sidebar__link--art.sidebar__link--here .sidebar__art {
-    filter: brightness(1.06) saturate(1.05)
-      drop-shadow(0 0 7px color-mix(in oklab, var(--color-brass-400) 60%, transparent))
-      drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
-  }
-
-  .sidebar__link--art.sidebar__link--here .sidebar__name {
-    color: var(--color-brass-400);
+  .sidebar__icon {
+    width: 1.5rem;
+    height: 1.5rem;
   }
 
   .sidebar__name {
@@ -981,14 +951,13 @@
        clip-path and anything that overhangs is cut off rather than spilling. */
     letter-spacing: 0.04em;
     hyphens: auto;
-    /* `anywhere` rather than `break-word`: a grid item's automatic minimum
-       width is its min-content width, and only `anywhere` counts the break
-       opportunities it opens towards that figure. With `break-word` the
-       caption is floored at the width of the longest unbroken word, which on
-       "Submissions" is wider than the key, and never wraps at all. `hyphens`
-       still gets first refusal, so it breaks at a syllable where it can and
-       mid-word only where it must. */
-    overflow-wrap: anywhere;
+    /* Long labels carry <wbr> syllable breaks from the component; `anywhere`
+       would weight every character boundary the same and break mid-syllable
+       ("LEADERBO ARD"), so arbitrary breaks are the `break-word` last resort.
+       `min-width: 0` lets the grid item shrink below the longest unbroken
+       word so `break-word` can actually fire on a label with no <wbr>. */
+    overflow-wrap: break-word;
+    min-width: 0;
     max-width: 100%;
     text-transform: uppercase;
     color: var(--color-parchment-300);
@@ -1003,7 +972,7 @@
     transform: none;
   }
 
-  .sidebar__link--locked .sidebar__glyph {
+  .sidebar__link--locked .sidebar__icon {
     color: var(--color-night-400);
   }
 
@@ -1568,6 +1537,7 @@
   .verify-banner__link {
     text-decoration: underline;
     text-underline-offset: 2px;
+    cursor: pointer;
   }
 
   .verify-banner__link:hover {
@@ -2515,6 +2485,88 @@
       animation: none;
     }
   }
+
+  /* Cmd+K palette: a gate variant anchored near the top so the row list
+     grows downward instead of shifting the input. */
+  .palette {
+    place-items: start center;
+    padding-top: 12vh;
+  }
+
+  .palette__panel {
+    display: flex;
+    flex-direction: column;
+    width: min(36rem, 100%);
+    max-height: min(28rem, calc(100vh - 15vh - 2rem));
+  }
+
+  .palette__input {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-brass-500) 25%, transparent);
+    background: none;
+    font-size: 1rem;
+    color: var(--color-parchment-100);
+  }
+
+  .palette__input:focus {
+    outline: none;
+  }
+
+  .palette__input::placeholder {
+    color: var(--color-parchment-500);
+  }
+
+  .palette__list {
+    padding: 0.5rem;
+  }
+
+  .palette__heading {
+    padding: 0.5rem 0.75rem 0.25rem;
+    color: var(--color-parchment-500);
+  }
+
+  .palette__row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-parchment-100);
+  }
+
+  .palette__row:hover,
+  .palette__row[aria-selected="true"] {
+    background: color-mix(in oklab, var(--color-brass-500) 16%, transparent);
+  }
+
+  .palette__icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    color: var(--color-brass-400);
+  }
+
+  .palette__primary {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .palette__context {
+    margin-left: auto;
+    padding-left: 0.75rem;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--color-parchment-500);
+  }
+
+  .palette__empty {
+    padding: 1rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-parchment-500);
+  }
 }
 
 /* Deliberately outside every layer, which is the only place this rule can win.
@@ -3057,6 +3109,8 @@
     /* Largest size that fits both the column width and the viewport height
        (minus header + page padding) without distorting the 1648x814 map. */
     width: min(100%, calc((100dvh - 16rem) * 1648 / 814));
+    /* map_zoom_controller.js overrides this inline to match the frame it
+       draws (a square around the region on narrow screens). */
     aspect-ratio: 1648 / 814;
     margin-inline: auto;
   }
@@ -3067,11 +3121,12 @@
     height: 100%;
   }
 
+  /* Traced at rest so a touch screen (no hover) can tell what is tappable. */
   .map-region {
     fill: var(--color-brass-400);
-    fill-opacity: 0;
+    fill-opacity: 0.14;
     stroke: var(--color-brass-400);
-    stroke-opacity: 0;
+    stroke-opacity: 0.85;
     stroke-width: 3;
     transition: fill-opacity var(--dur-fast, 120ms) ease, stroke-opacity var(--dur-fast, 120ms) ease;
     cursor: pointer;
@@ -3095,40 +3150,249 @@
     pointer-events: none;
   }
 
+  /* A region with no published campaign: barely traced, never clickable. */
+  .map-region--locked {
+    fill-opacity: 0;
+    stroke-opacity: 0.1;
+    cursor: default;
+  }
+
   .map-region--active {
     fill-opacity: 0.3;
     stroke-opacity: 1;
     pointer-events: none;
   }
 
-  /* Centered dialog on small screens; anchored inside the map stage's left or
-     right edge (over the ocean) on screens wide enough to fit both. */
-  .map-modal {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    translate: -50% -50%;
-    z-index: 60;
-    width: min(24rem, calc(100vw - 3rem));
+  .map-layout {
+    position: relative;
+  }
+
+  /* In flow below the map on small screens (the trail must stay reachable);
+     anchored over the ocean on the stage's left or right edge when wide. */
+  .map-panel {
+    margin-top: 1rem;
   }
 
   @media (min-width: 64rem) {
-    .map-modal {
+    /* Full-height so the card centres on the map; the empty space above and
+       below must not swallow clicks meant for the map. */
+    .map-panel {
       position: absolute;
-      left: auto;
-      translate: 0 -50%;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      z-index: 60;
+      margin-top: 0;
+      width: min(24rem, calc(100vw - 3rem));
+      pointer-events: none;
     }
 
-    .map-modal--left {
+    .map-panel__card {
+      pointer-events: auto;
+    }
+
+    .map-panel--left {
       left: 2rem;
     }
 
-    .map-modal--right {
+    .map-panel--right {
       right: 2rem;
     }
   }
 
-  .map-modal__panel {
+  /* Anchored over the map, the panel can outgrow the viewport; the pane
+     inside the card scrolls (see .card-scroll — the card itself must not).
+     In flow under the map it just takes its height: a scroll box inside the
+     page scroll is a trap on a phone. */
+  @media (min-width: 64rem) {
+    .map-panel__card {
+      width: 100%;
+      max-height: 100%;
+    }
+  }
+
+  .map-panel__scroll {
     padding: 1.5rem;
+  }
+
+  .campaign-steps {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .campaign-steps__item {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--color-night-400) 35%, transparent);
+    background-color: color-mix(in oklab, var(--color-night-800) 60%, transparent);
+  }
+
+  .campaign-steps__mark {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    border: 1.5px solid color-mix(in oklab, var(--color-night-400) 70%, transparent);
+    color: var(--color-parchment-500);
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  .campaign-steps__item--done .campaign-steps__mark {
+    border-color: var(--color-verdant-500);
+    color: var(--color-verdant-300);
+  }
+
+  .campaign-steps__item--current {
+    border-color: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
+    background-color: color-mix(in oklab, var(--color-brass-700) 18%, var(--color-night-800));
+  }
+
+  .campaign-steps__item--current .campaign-steps__mark {
+    border-color: var(--color-brass-400);
+    color: var(--color-brass-300);
+  }
+
+  .campaign-steps__item--ahead {
+    opacity: 0.75;
+  }
+
+  /* Campaign trail overlay: nodes and popovers positioned by percent of the
+     zoom frame, so they track the region across stage sizes. The wrapper
+     itself must not swallow map clicks. */
+  .map-trail {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .map-trail__path {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .map-trail__path polyline {
+    fill: none;
+    stroke: var(--color-night-800);
+    stroke-width: 2.5;
+    stroke-dasharray: 7 7;
+    stroke-opacity: 0.65;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .map-trail__node {
+    pointer-events: auto;
+    position: absolute;
+    translate: -50% -50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    border: 2px solid color-mix(in oklab, var(--color-night-400) 80%, transparent);
+    background-color: color-mix(in oklab, var(--color-night-900) 88%, transparent);
+    color: var(--color-parchment-400);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.5);
+  }
+
+  @media (pointer: coarse) {
+    .map-trail__node {
+      width: 2.75rem;
+      height: 2.75rem;
+      font-size: 0.9rem;
+    }
+  }
+
+  .map-trail__node:hover,
+  .map-trail__node[aria-expanded="true"] {
+    border-color: var(--color-brass-400);
+    color: var(--color-parchment-100);
+  }
+
+  .map-trail__node--done {
+    border-color: var(--color-verdant-500);
+    background-color: color-mix(in oklab, var(--color-verdant-700) 45%, var(--color-night-900));
+    color: var(--color-verdant-300);
+  }
+
+  .map-trail__node--current {
+    border-color: var(--color-brass-400);
+    background-color: color-mix(in oklab, var(--color-brass-600) 40%, var(--color-night-900));
+    color: var(--color-brass-200);
+  }
+
+  .map-trail__node--finish {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-color: color-mix(in oklab, var(--color-brass-500) 70%, transparent);
+    color: var(--color-brass-300);
+    font-size: 1.05rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .map-trail__node--current {
+      animation: trail-pulse 2.4s ease-in-out infinite;
+    }
+  }
+
+  @keyframes trail-pulse {
+    50% {
+      box-shadow: 0 0 0 7px color-mix(in oklab, var(--color-brass-400) 30%, transparent);
+    }
+  }
+
+  .map-trail__popover {
+    pointer-events: auto;
+    position: absolute;
+    z-index: 50;
+    width: min(17rem, calc(100vw - 2rem));
+    padding: 0.875rem;
+    border: 1px solid color-mix(in oklab, var(--color-brass-500) 35%, transparent);
+    background-color: color-mix(in oklab, var(--color-night-900) 96%, transparent);
+    box-shadow: 0 10px 18px rgb(0 0 0 / 0.55);
+  }
+
+  .map-trail__popover--right {
+    translate: 1.75rem -50%;
+  }
+
+  .map-trail__popover--left {
+    translate: calc(-100% - 1.75rem) -50%;
+  }
+
+  .map-trail__close {
+    display: none;
+  }
+
+  /* The map is too small to anchor popovers beside nodes; on a phone the
+     popover is a sheet pinned to the bottom of the screen, with a Close
+     button since there is no obvious "outside" to tap. !important beats the
+     inline left/top the trail controller sets per node. */
+  @media (max-width: 40rem) {
+    .map-trail__popover {
+      position: fixed;
+      inset: auto 0.75rem max(0.75rem, env(safe-area-inset-bottom)) 0.75rem !important;
+      translate: none;
+      z-index: 70;
+      width: auto;
+      max-height: 60dvh;
+      overflow-y: auto;
+    }
+
+    .map-trail__close {
+      display: block;
+      margin-top: 0.75rem;
+    }
   }
 }

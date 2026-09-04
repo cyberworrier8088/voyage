@@ -21,7 +21,9 @@ module Ui
       "hours" => { glyph: "⧗", tone: :arcane, verb: "set the hours this was approved for" },
       "edited" => { glyph: "±", tone: :neutral, verb: "changed" },
       "deleted" => { glyph: "⊘", tone: :ember, verb: "took this down" },
-      "restored" => { glyph: "↺", tone: :verdant, verb: "put this back" }
+      "restored" => { glyph: "↺", tone: :verdant, verb: "put this back" },
+      "reverted" => { glyph: "⊘", tone: :ember, verb: "reverted the approval" },
+      "returned" => { glyph: "↩", tone: :ember, verb: "returned this to the reviewer" }
     }.freeze
 
     FALLBACK = { glyph: "·", tone: :neutral, verb: "did something" }.freeze

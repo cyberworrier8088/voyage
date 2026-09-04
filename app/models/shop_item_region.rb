@@ -15,6 +15,35 @@ class ShopItemRegion < ApplicationRecord
     "africa" => "Africa", "south_america" => "South America"
   }.freeze
 
+  # Unmapped countries fall back to USA. Full names spelled out (never %w —
+  # that once split "united kingdom" into two unmatchable words) alongside
+  # two-letter codes, since Hack Club Auth sends whichever the account typed.
+  REGION_COUNTRIES = {
+    "usa" => [ "usa", "us", "united states", "united states of america", "america" ],
+    "canada" => [ "canada", "ca" ],
+    "india" => [ "india", "in" ],
+    "asia" => [ "singapore", "sg", "japan", "jp", "korea", "kr", "south korea",
+                "philippines", "ph", "indonesia", "id", "vietnam", "vn",
+                "malaysia", "my", "thailand", "th" ],
+    "europe" => [ "germany", "de", "france", "fr", "netherlands", "nl", "sweden", "se",
+                  "spain", "es", "italy", "it", "poland", "pl" ],
+    "uk" => [ "united kingdom", "uk", "gb", "britain", "great britain",
+              "england", "scotland", "wales", "northern ireland" ],
+    "oceania" => [ "australia", "au", "new zealand", "nz" ],
+    "africa" => [ "south africa", "za", "nigeria", "ng", "kenya", "ke",
+                  "ghana", "gh", "egypt", "eg", "morocco", "ma" ],
+    "south_america" => [ "brazil", "br", "argentina", "ar", "chile", "cl",
+                         "colombia", "co", "peru", "pe", "ecuador", "ec", "uruguay", "uy" ]
+  }.freeze
+
+  COUNTRY_REGIONS = REGION_COUNTRIES.each_with_object({}) do |(region, countries), map|
+    countries.each { |country| map[country] = region }
+  end.freeze
+
+  def self.region_for_country(country)
+    COUNTRY_REGIONS[country.to_s.downcase.squish].presence || "usa"
+  end
+
   belongs_to :shop_item
 
   validates :hours, numericality: { greater_than_or_equal_to: 0, only_integer: true }

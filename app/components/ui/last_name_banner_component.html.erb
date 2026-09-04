@@ -1,0 +1,39 @@
+<div data-controller="dialog">
+  <div class="verify-banner" role="status">
+    <span aria-hidden="true">⚠</span>
+    <p class="verify-banner__text">
+      Your last name on <%= profile_host %> is a single letter
+      — you won't be able to submit projects until it's your full name.
+      <button type="button" class="verify-banner__link" data-action="dialog#open">Why?</button>
+    </p>
+  </div>
+
+  <div class="gate" hidden aria-labelledby="last-name-dialog-title" data-dialog-target="panel"
+       data-action="keydown.esc->dialog#close">
+    <div class="card card-corners gate__panel">
+      <p class="caps-label text-parchment-500">Before you submit</p>
+      <h2 id="last-name-dialog-title" class="mt-2 font-display text-2xl text-brass-400">
+        We need your real last name
+      </h2>
+      <p class="mt-3 text-sm leading-relaxed text-parchment-300">
+        Prizes are posted to the name on your Hack Club account. A one-letter
+        last name (<%= user.last_name %>) looks like an initial, and we can't
+        confirm a parcel is going to a real person without the full name.
+      </p>
+      <p class="mt-3 text-sm leading-relaxed text-parchment-300">
+        Update it on
+        <%= link_to profile_host, profile_url, class: "text-brass-400 underline",
+              target: "_blank", rel: "noopener" %>,
+        then sign in here again. This message disappears once the name has
+        more than one letter.
+      </p>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Fix it on #{profile_host}",
+              href: profile_url, target: "_blank", rel: "noopener") %>
+        <%= render Ui::ButtonComponent.new(:ghost, size: :lg, label: "Close",
+              type: :button, data: { action: "dialog#close" }) %>
+      </div>
+    </div>
+  </div>
+</div>

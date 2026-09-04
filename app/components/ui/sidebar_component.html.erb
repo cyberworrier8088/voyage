@@ -7,7 +7,7 @@
     <div class="sidebar">
       <div class="sidebar__stack">
         <%= link_to overview_path, class: "#{link_classes} sidebar__home" do %>
-          <span class="sidebar__glyph" aria-hidden="true">⚜</span>
+          <%= link_icon(:home) %>
           <span class="sidebar__name"><%= Keep::NAME %></span>
         <% end %>
 

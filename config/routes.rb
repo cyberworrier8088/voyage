@@ -36,6 +36,23 @@ Rails.application.routes.draw do
 
   resources :profile_comments, only: %i[create destroy], path: "u/:username/notes"
 
+  # Public project page under the owner's namespace, so the URL names whose
+  # work it is and the opted-out-profile 404 rule carries over.
+  get "/u/:username/p/:id", to: "public_projects#show", as: :public_project,
+      constraints: { username: Usernames::SEGMENT }
+  resources :project_comments, only: %i[create destroy], path: "u/:username/p/:project_id/comments"
+
+  resources :follows, only: %i[create destroy]
+
+  # Start and switch are the same POST. Claim/decline settle the merch reward
+  # after completion.
+  resources :campaign_enrollments, only: :create do
+    member do
+      post :claim_reward
+      post :decline_reward
+    end
+  end
+
   # format: false keeps `.png` literal in the path — some unfurlers decide
   # by extension, and Rails would otherwise treat it as a format.
   get "/u/:username/card.png", to: "share_cards#show", as: :profile_card,
@@ -91,6 +108,17 @@ Rails.application.routes.draw do
         member { delete :undo }
       end
     end
+    # Admin-only second pass over exported rounds; see Review::UnifiedReviewsController.
+    resources :unified_reviews, only: [ :index, :show ] do
+      member do
+        post :submit
+        post :revert
+        post :return_review
+        post :message
+      end
+    end
+    # The reviewer resolving a returned review with a corrected justification.
+    resources :returns, only: [ :update ]
   end
 
   # Own namespace, not a corner of /admin — the fulfiller role can open this
@@ -107,6 +135,13 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root "dashboard#show"
+    get "palette" => "palette#show"
+    resources :campaigns do
+      member do
+        post :publish
+        post :unpublish
+      end
+    end
     resource :settings, only: [ :update ] do
       post :lock
       post :unlock

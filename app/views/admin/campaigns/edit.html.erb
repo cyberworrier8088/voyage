@@ -1,0 +1,5 @@
+<% content_for :title, "Edit #{@campaign.title}" %>
+
+<%= render Ui::PageHeaderComponent.new(eyebrow: "Admin", title: "Edit #{@campaign.title}") %>
+
+<%= render "admin/campaigns/form", campaign: @campaign %>

@@ -67,6 +67,24 @@ module Notices
       )
     end
 
+    # The only message that says anything was taken back. Explicit about the
+    # amounts so nobody discovers a dip on the coins page unexplained.
+    def reverted(project, reason:, coins: 0, gems: 0, extra: [])
+      taken = []
+      taken << "#{coins} coins" if coins.positive?
+      taken << "#{gems} #{'gem'.pluralize(gems)}" if gems.positive?
+
+      lead = "The approval on #{project.title.inspect} was reverted after a second look" +
+             (taken.any? ? ", and #{taken.to_sentence} went back with it." : ".") +
+             " It is back in your hands: you can edit it and ship it again."
+
+      Notice.deliver(
+        user: project.user, category: :verdict, path: routes.project_path(project),
+        text: [ lead, reason.presence&.then { |r| "The reason given:\n>#{quote(r)}" }, *extra ]
+              .compact.join("\n\n")
+      )
+    end
+
     # Only sent when the reward is still held — once both halves are in,
     # `released` covers it, so this avoids sending two DMs for one submission.
     def integrity_passed(project)
@@ -91,6 +109,34 @@ module Notices
       Notice.deliver(
         user: project.user, category: :verdict, path: routes.project_path(project),
         text: [ lead, *extra ].compact.join("\n\n")
+      )
+    end
+
+    # --- The second pass ------------------------------------------------------
+
+    # To the reviewer, not the submitter: the approval stands, only the
+    # justification needs rewriting.
+    def review_returned(review_return)
+      review = review_return.hour_review
+
+      Notice.deliver(
+        user: review.reviewer, category: :reviewer,
+        path: routes.review_project_path(review.project),
+        text: "Your review of #{review.project.title.inspect} was returned by an admin. " \
+              "The approval stands; the justification needs a rewrite.\n\n" \
+              "The reason given:\n>#{quote(review_return.reason)}"
+      )
+    end
+
+    # An admin writing to the reviewer or the submitter from the second-pass
+    # page. The text is the admin's own words, sent verbatim.
+    def unified_message(user, text:, project:, to_reviewer:)
+      category = to_reviewer ? :reviewer : :verdict
+      path = to_reviewer ? routes.review_project_path(project) : routes.project_path(project)
+
+      Notice.deliver(
+        user: user, category: category, path: path,
+        text: "An admin reviewing #{project.title.inspect} writes:\n>#{quote(text)}"
       )
     end
 
@@ -161,6 +207,38 @@ module Notices
         user: order.user, category: :shop, path: routes.inventory_path,
         text: "Order ##{order.id} refunded: #{order.price_line} " \
               "is back in your purse."
+      )
+    end
+
+    # --- Campaigns -----------------------------------------------------------
+
+    def campaign_step(enrollment, step, next_step:)
+      campaign = enrollment.campaign
+
+      Notice.deliver(
+        user: enrollment.user, category: :campaign,
+        path: routes.map_region_path(campaign.region_id),
+        text: [ "Campaign step done on #{campaign.title}: #{step.descriptor}",
+                next_step&.then { |n| "Next: #{n.descriptor}" } ].compact.join("\n\n")
+      )
+    end
+
+    def campaign_complete(enrollment, extra: [])
+      campaign = enrollment.campaign
+      won = []
+      won << "#{campaign.gem_reward} #{'gem'.pluralize(campaign.gem_reward)}" if campaign.gem_reward.positive?
+      won << "the #{campaign.badge_name} badge" if campaign.badge_name.present?
+
+      lead = "You have beaten #{campaign.title}" +
+             (won.any? ? ", and #{won.to_sentence} are yours." : ".")
+      merch = campaign.reward_item&.then do |item|
+        "#{item.name} is waiting on the region page: claim it there, or pass on it."
+      end
+
+      Notice.deliver(
+        user: enrollment.user, category: :campaign,
+        path: routes.map_region_path(campaign.region_id),
+        text: [ lead, merch, *extra ].compact.join("\n\n")
       )
     end
 

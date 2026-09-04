@@ -54,6 +54,9 @@ class Devlog < ApplicationRecord
   before_validation :stamp_seconds, on: :create
   # Recorded on post, not on review, so the timeline shows a pending devlog.
   after_create :record_event
+  # Posting counts, not approval: immediate feedback, and spam is already
+  # gated by the tracked-hours requirement between devlogs.
+  after_create_commit -> { Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: self) }
 
   # --- The rate limit ------------------------------------------------------
 
@@ -158,14 +161,19 @@ class Devlog < ApplicationRecord
     LedgerEntry.grant!(user: user, kind: :devlogged, source: self, actor: actor || reviewer)
   end
 
-  def paid? = LedgerEntry.exists?(kind: :devlogged, source: self)
+  # Net of reversals: a payout clawed back by an approval revert leaves the
+  # devlog unpaid, so a later re-release can pay it again.
+  def paid? = LedgerEntry.paid?(user: user, kind: :devlogged, source: self)
 
   # Batched version of #paid? to avoid N+1 queries on a timeline.
   def self.paid_ids(devlog_ids)
     return {}.to_set if devlog_ids.blank?
 
-    LedgerEntry.where(kind: :devlogged, source_type: name, source_id: devlog_ids)
-               .pluck(:source_id).to_set
+    paid = LedgerEntry.where(kind: :devlogged, source_type: name, source_id: devlog_ids)
+                      .group(:source_id).count
+    reversed = LedgerEntry.where(kind: :devlog_reversed, source_type: name, source_id: devlog_ids)
+                          .group(:source_id).count
+    paid.filter_map { |id, count| id if count > reversed.fetch(id, 0) }.to_set
   end
 
   # Batched version of #latest_answer? for a review panel listing.

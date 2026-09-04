@@ -1,0 +1,97 @@
+# frozen_string_literal: true
+
+module Admin
+  # Campaign back office: steps, lore and the reward set edited from one
+  # form. Publishing is what unlocks the region on the map.
+  class CampaignsController < BaseController
+    before_action :set_campaign, only: %i[show edit update destroy publish unpublish]
+
+    def index
+      @campaigns = Campaign.order(:region_id).includes(:steps)
+    end
+
+    def show
+      @enrollment_counts = @campaign.enrollments.group(:status).count
+    end
+
+    def new
+      @campaign = Campaign.new
+    end
+
+    def create
+      @campaign = Campaign.new(campaign_params)
+
+      if @campaign.save && save_reward_item
+        AdminAction.record(actor: current_user, target: @campaign, action: "campaign.created")
+        redirect_to admin_campaign_path(@campaign), notice: "Campaign created. It stays locked until published."
+      else
+        render :new, status: :unprocessable_content
+      end
+    end
+
+    def edit
+    end
+
+    def update
+      if @campaign.update(campaign_params) && save_reward_item
+        AdminAction.record(actor: current_user, target: @campaign, action: "campaign.updated")
+        redirect_to admin_campaign_path(@campaign), notice: "Campaign updated."
+      else
+        render :edit, status: :unprocessable_content
+      end
+    end
+
+    def destroy
+      if @campaign.enrollments.any?
+        return redirect_to admin_campaign_path(@campaign),
+                           alert: "People have started this campaign, so it can't be removed. " \
+                                  "Unpublish it instead."
+      end
+
+      @campaign.destroy!
+      # Target is the actor because the campaign row is gone; the title names it.
+      AdminAction.record(actor: current_user, target: current_user,
+                         action: "campaign.destroyed",
+                         changes: { "title" => { "from" => @campaign.title, "to" => nil } })
+      redirect_to admin_campaigns_path, status: :see_other, notice: "Campaign removed."
+    end
+
+    def publish
+      if @campaign.publish!
+        AdminAction.record(actor: current_user, target: @campaign, action: "campaign.published")
+        redirect_to admin_campaign_path(@campaign), notice: "Published. The region is open."
+      else
+        redirect_to admin_campaign_path(@campaign),
+                    alert: @campaign.errors.full_messages.to_sentence
+      end
+    end
+
+    def unpublish
+      @campaign.unpublish!
+      AdminAction.record(actor: current_user, target: @campaign, action: "campaign.unpublished")
+      redirect_to admin_campaign_path(@campaign),
+                  notice: "Unpublished. The region is locked and progress is frozen."
+    end
+
+    private
+
+    def set_campaign = @campaign = Campaign.find(params[:id])
+
+    def save_reward_item
+      @campaign.save_reward_item!
+      true
+    rescue ActiveRecord::RecordInvalid => error
+      error.record.errors.full_messages.each { |m| @campaign.errors.add(:base, "Merch: #{m}") }
+      false
+    end
+
+    def campaign_params
+      params.expect(campaign: [ :region_id, :title, :description, :lore, :gem_reward,
+                                :badge_name, :badge_glyph, :badge_rarity,
+                                :merch_name, :merch_description, :merch_image,
+                                :merch_fulfilment_instructions,
+                                { steps_attributes: [ [ :id, :position, :kind, :requirement,
+                                                        :descriptor, :lore_after, :_destroy ] ] } ])
+    end
+  end
+end

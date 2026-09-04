@@ -1,0 +1,158 @@
+<% content_for :title, "Unified DB · #{@review.project.title}" %>
+
+<%= render Ui::PageHeaderComponent.new(eyebrow: "Unified DB review", title: @review.project.title) do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:ghost, href: review_unified_reviews_path, label: "Back to the list") %>
+  <% end %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:secondary, href: review_project_path(@review.project),
+          label: "Open in review") %>
+  <% end %>
+<% end %>
+
+<div class="mb-4 flex flex-wrap items-center gap-2">
+  <% state, tone = unified_review_state(@review) %>
+  <%= render Ui::BadgeComponent.new(state, tone: tone) %>
+  <% if @web_url.present? %>
+    <%= link_to "Airtable record ↗", @web_url, target: "_blank", rel: "noopener",
+          class: "text-sm underline text-brass-400" %>
+  <% end %>
+  <% if @record&.unified_record_link.present? %>
+    <%= link_to "Unified DB record ↗", @record.unified_record_link, target: "_blank",
+          rel: "noopener", class: "text-sm underline text-brass-400" %>
+  <% end %>
+  <%= link_to "Public project page", project_path(@review.project), class: "text-sm underline" %>
+</div>
+
+<div class="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+  <div class="space-y-4">
+    <% if @airtable_error %>
+      <%= render Ui::PanelComponent.new(title: "Airtable is unreachable", padded: true) do %>
+        <p class="text-sm text-parchment-300">
+          The record could not be fetched, so only Voyage's own data is shown.
+        </p>
+        <p class="mt-2 font-mono text-xs text-parchment-500"><%= @airtable_error %></p>
+      <% end %>
+    <% else %>
+      <%= render Ui::PanelComponent.new(title: "The Airtable record", padded: true,
+            subtitle: "Every field, as the base holds it right now.") do %>
+        <dl class="divide-y divide-night-400/30">
+          <% @record.fields.sort_by { |name, _| name.downcase }.each do |name, value| %>
+            <div class="py-2.5">
+              <dt class="caps-label text-parchment-500"><%= name %></dt>
+              <dd class="mt-1 text-sm">
+                <% if value.is_a?(Array) && value.first.is_a?(Hash) && value.first["url"].present? %>
+                  <% value.each do |attachment| %>
+                    <% if attachment["type"].to_s.start_with?("image/") %>
+                      <%= image_tag attachment["url"], alt: attachment["filename"].to_s,
+                            class: "max-h-72 border border-night-400/40" %>
+                    <% else %>
+                      <%= link_to attachment["filename"].presence || attachment["url"],
+                            attachment["url"], target: "_blank", rel: "noopener", class: "underline" %>
+                    <% end %>
+                  <% end %>
+                <% elsif value.is_a?(String) && value.include?("\n") %>
+                  <pre class="overflow-x-auto whitespace-pre-wrap border border-night-400/40 p-3 font-mono text-xs"><%= value %></pre>
+                <% elsif value == true || value == false %>
+                  <%= value ? "Yes" : "No" %>
+                <% elsif value.is_a?(Array) || value.is_a?(Hash) %>
+                  <pre class="overflow-x-auto font-mono text-xs"><%= JSON.pretty_generate(value) %></pre>
+                <% else %>
+                  <%= value %>
+                <% end %>
+              </dd>
+            </div>
+          <% end %>
+        </dl>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="space-y-4">
+    <%= render Ui::PanelComponent.new(title: "This round in Voyage", padded: true) do %>
+      <%= render Ui::DefinitionListComponent.new do |list| %>
+        <% list.with_row(label: "Submitter", value: @review.project.user.display_name) %>
+        <% list.with_row(label: "Reviewer", value: @review.reviewer&.display_name || "unattributed") %>
+        <% list.with_row(label: "Approved hours", value: "#{@review.approved_hours}h") %>
+        <% list.with_row(label: "Approved", value: @review.created_at.to_fs(:long)) %>
+        <% list.with_row(label: "Exported", value: @review.exported_at&.to_fs(:long)) %>
+        <% list.with_row(label: "Airtable record", value: @review.airtable_record_id, mono: true) %>
+        <% if @review.unified_submitted? %>
+          <% list.with_row(label: "Submitted to Unified DB",
+                value: @review.unified_submitted_at.to_fs(:long)) %>
+        <% end %>
+        <% if @review.reverted? %>
+          <% list.with_row(label: "Reverted", value: @review.reverted_at.to_fs(:long)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if @review.open_return %>
+      <%= render Ui::PanelComponent.new(title: "Open return", padded: true,
+            subtitle: "Waiting on the reviewer's corrected justification.") do %>
+        <blockquote class="border-l-2 border-ember-500/45 pl-3 text-sm text-parchment-400">
+          <%= @review.open_return.reason %>
+        </blockquote>
+      <% end %>
+    <% end %>
+
+    <% unless @review.reverted? %>
+      <% if !@review.unified_submitted? %>
+        <%= render Ui::PanelComponent.new(title: "Submit to Unified DB", padded: true,
+              subtitle: "Ticks the checkbox in Airtable; an automation forwards the record.") do %>
+          <%= form_with url: submit_review_unified_review_path(@review) do %>
+            <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Submit to Unified DB",
+                  data: { turbo_confirm: "Submit this round to the Unified YSWS DB?" }) %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%= render Ui::PanelComponent.new(title: "Revert the approval", padded: true,
+            subtitle: "Rejects the submission, claws the coins back, and sends the reason " \
+                      "to the submitter. Spent coins can leave them negative.") do %>
+        <%= form_with url: revert_review_unified_review_path(@review), class: "space-y-3" do |f| %>
+          <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,
+                label: "Reason", hint: "The submitter reads this.",
+                placeholder: "What the second pass found.") %>
+          <div class="flex justify-end">
+            <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Revert",
+                  data: { turbo_confirm: "Revert this approval and claw the reward back?" }) %>
+          </div>
+        <% end %>
+      <% end %>
+
+      <% if @review.open_return.nil? %>
+        <%= render Ui::PanelComponent.new(title: "Return to the reviewer", padded: true,
+              subtitle: "The approval stands; the reviewer rewrites the justification.") do %>
+          <%= form_with url: return_review_review_unified_review_path(@review), class: "space-y-3" do |f| %>
+            <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,
+                  label: "Reason", hint: "The reviewer reads this.",
+                  placeholder: "What needs rewriting.") %>
+            <div class="flex justify-end">
+              <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Return") %>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render Ui::PanelComponent.new(title: "Send a message", padded: true,
+          subtitle: "A Slack DM, marked as from an admin.") do %>
+      <%= form_with url: message_review_unified_review_path(@review), class: "space-y-3" do |f| %>
+        <div class="flex gap-4 text-sm">
+          <label class="flex items-center gap-1.5">
+            <%= f.radio_button :recipient, "reviewer", checked: true %> To the reviewer
+          </label>
+          <label class="flex items-center gap-1.5">
+            <%= f.radio_button :recipient, "submitter" %> To the submitter
+          </label>
+        </div>
+        <%= render Ui::FieldComponent.new(form: f, name: :text, as: :text_area, rows: 3,
+              label: "Message") %>
+        <div class="flex justify-end">
+          <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Send") %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>

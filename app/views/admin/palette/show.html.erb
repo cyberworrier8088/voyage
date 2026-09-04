@@ -1,0 +1,45 @@
+<% if @users.empty? && @projects.empty? && @orders.empty? %>
+  <p class="palette__empty">Nothing matches.</p>
+<% end %>
+
+<% if @users.any? %>
+  <p class="palette__heading caps-label">Users</p>
+  <% @users.each do |user| %>
+    <a href="<%= edit_admin_user_path(user) %>" class="palette__row" role="option"
+       aria-selected="false" data-palette-target="row">
+      <%= render Ui::IconComponent.new(:user, class: "palette__icon") %>
+      <span class="palette__primary"><%= user.display_name %></span>
+      <span class="palette__context">
+        #<%= user.id %><%= " · #{user.email}" if user.email.present? %>
+      </span>
+    </a>
+  <% end %>
+<% end %>
+
+<% if @projects.any? %>
+  <p class="palette__heading caps-label">Projects</p>
+  <% @projects.each do |project| %>
+    <a href="<%= admin_project_path(project) %>" class="palette__row" role="option"
+       aria-selected="false" data-palette-target="row">
+      <%= render Ui::IconComponent.new(:folder, class: "palette__icon") %>
+      <span class="palette__primary"><%= project.title %></span>
+      <span class="palette__context">
+        #<%= project.id %> · <%= project.user.display_name %><%= " · deleted" if project.deleted_at? %>
+      </span>
+    </a>
+  <% end %>
+<% end %>
+
+<% if @orders.any? %>
+  <p class="palette__heading caps-label">Orders</p>
+  <% @orders.each do |order| %>
+    <a href="<%= fulfilment_order_path(order) %>" class="palette__row" role="option"
+       aria-selected="false" data-palette-target="row">
+      <%= render Ui::IconComponent.new(:shopping_bag, class: "palette__icon") %>
+      <span class="palette__primary"><%= order.item_name %></span>
+      <span class="palette__context">
+        #<%= order.id %> · <%= order.user.display_name %> · <%= order.status %>
+      </span>
+    </a>
+  <% end %>
+<% end %>

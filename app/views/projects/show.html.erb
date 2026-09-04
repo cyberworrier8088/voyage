@@ -1,13 +1,18 @@
 <% content_for :title, @project.title %>
+<% shippable_now = @project.ready_to_ship? && !submissions_locked? && @project.user.can_ship? %>
 
+<%# The wrapper is the ship dialog's controller scope: the button that opens
+    it sits in the header and the dialog itself at the foot of the page. %>
+<div <%= tag.attributes(data: { controller: "ship-dialog" }) if shippable_now %>>
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Submission", title: @project.title) do |header| %>
-  <% if @project.ready_to_ship? && !submissions_locked? && @project.user.can_ship? %>
+  <% if shippable_now %>
     <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,
+      <%# An anchor, not a POST: with JS it opens the dialog; without, it
+          scrolls to the same form rendered inline at the foot of the page. %>
+      <%= render Ui::ButtonComponent.new(:primary, href: "#ship",
             label: @project.shipped_before? ? "⚑ Submit again" : "⚑ Submit",
-            class: "project-ship",
-            form: { data: { turbo_confirm: "Ship this for review?" } }) %>
+            class: "project-ship", data: { action: "ship-dialog#open" }) %>
     <% end %>
   <% end %>
   <% if @project.owner_editable? && !submissions_locked? %>
@@ -29,6 +34,7 @@
 
 <div class="project-status mb-6 flex flex-wrap items-center gap-3">
   <%= status_badge(@project) %>
+  <%= project_tag_badges(@project) %>
   <p class="text-sm text-parchment-500">
     <% if @project.draft? %>
       Only you can see this. Submit it when you're ready.
@@ -47,8 +53,13 @@
   <% end %>
   <% if @project.shippable? && !@project.user.can_ship? %>
     <p class="text-sm text-ember-300">
-      Submitting is locked until your identity is verified — see the banner at
-      the top of the page.
+      <% if @project.user.last_name_incomplete? %>
+        Submitting is locked until your Hack Club account has your full last
+        name — see the banner at the top of the page.
+      <% else %>
+        Submitting is locked until your identity is verified — see the banner at
+        the top of the page.
+      <% end %>
     </p>
   <% end %>
 </div>
@@ -115,6 +126,11 @@
             empty_message: "Nothing here yet.") %>
     <% end %>
   <% end %>
+</div>
+
+<% if shippable_now %>
+  <%= render "projects/ship_dialog", project: @project %>
+<% end %>
 </div>
 
 <% if @tour %>
