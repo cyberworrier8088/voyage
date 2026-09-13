@@ -6,20 +6,17 @@
       background_url: script_scene.background_url,
       npc: script.character(:aldren),
       you: script.character(:you),
-      # Straight to the panel when the step already has an answer or a refusal
-      # in it: you have read these lines, and re-reading them is a chore.
       open: local_assigns[:open] || you.errors.any? ||
             answer_line(you, step).present?) do |stage| %>
 
   <% stage.with_hud do %>
-    <ol class="flex items-center gap-2 border border-brass-500/30 bg-black/55 px-4 py-2"
-        aria-label="Progress">
+    <ol class="plate scene__progress" aria-label="Progress">
       <% Onboarding::STEPS.each_with_index do |key, index| %>
         <% reached = Onboarding::STEPS.index(step) >= index %>
-        <li class="flex items-center gap-2">
-          <span class="h-1 w-8 <%= reached ? "bg-brass-500" : "bg-night-400/50" %>"
+        <li class="scene__progress-step">
+          <span class="scene__progress-bar <%= "scene__progress-bar--reached" if reached %>"
                 aria-hidden="true"></span>
-          <span class="text-xs uppercase tracking-[0.18em] <%= reached ? "text-brass-500" : "text-parchment-500/60" %>">
+          <span class="scene__progress-number <%= "scene__progress-number--reached" if reached %>">
             <%= index + 1 %>
           </span>
         </li>

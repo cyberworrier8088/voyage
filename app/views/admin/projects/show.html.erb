@@ -5,8 +5,6 @@
     <%= render Ui::ButtonComponent.new(:primary, href: edit_admin_project_path(@project), label: "Edit") %>
   <% end %>
 
-  <%# The submission as a reviewer reads it: the devlogs, the evidence and the
-      answer form. Drafts never reach that panel. %>
   <% unless @project.draft? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, href: review_project_path(@project),
@@ -30,18 +28,18 @@
 <% end %>
 
 <% if @project.deleted? %>
-  <div class="card card-warning mb-6 px-4 py-3">
-    <p class="text-sm text-parchment-100">
+  <%= render Ui::PanelComponent.new(tone: :warning, class: "mb-6") do %>
+    <p class="text-sm font-semibold text-red-700">
       Taken down <%= time_ago_in_words(@project.deleted_at) %> ago. The
       participant cannot see or edit it. Nothing has been erased.
     </p>
-  </div>
+  <% end %>
 <% end %>
 
 <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
   <div class="space-y-6">
     <% if @project.screenshot_viewable? %>
-      <%= render Ui::PanelComponent.new(padded: false) do %>
+      <%= render Ui::PanelComponent.new(padded: false, class: "overflow-hidden") do %>
         <%= render "projects/screenshot", project: @project %>
       <% end %>
     <% end %>
@@ -49,11 +47,10 @@
   </div>
 
   <div class="space-y-6">
-    <%= render Ui::PanelComponent.new(title: "Submitter") do %>
+    <%= render Ui::PanelComponent.new(title: "Submitter", accent: :sky) do %>
       <%= render Ui::DefinitionListComponent.new do |list| %>
         <% list.with_row(label: "User") do %>
-          <%= link_to @project.user.display_name, admin_user_path(@project.user),
-                class: "text-brass-400 hover:text-brass-500" %>
+          <%= link_to @project.user.display_name, admin_user_path(@project.user), class: "link" %>
         <% end %>
         <% list.with_row(label: "Email", value: @project.user.email) %>
         <% list.with_row(label: "Slack ID", value: @project.user.slack_id, mono: true) %>
@@ -61,20 +58,20 @@
       <% end %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Hackatime",
+    <%= render Ui::PanelComponent.new(title: "Hackatime", accent: :green,
           subtitle: "Scoped to #{short_date(@project.user.counting_start_on)}") do %>
       <%= render "projects/hackatime_hours", project: @project,
             empty: "No Hackatime projects linked." %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Links") do %>
+    <%= render Ui::PanelComponent.new(title: "Links", accent: :gold) do %>
       <%= render "projects/quick_links", project: @project %>
-      <div class="rule-fade my-4"></div>
+      <div class="rule my-4"></div>
       <%= render "projects/evidence", project: @project,
             dates: [ [ "Submitted", @project.created_at ] ] %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Fraud review") do %>
+    <%= render Ui::PanelComponent.new(title: "Fraud review", accent: :red) do %>
       <%= render "projects/integrity", project: @project %>
     <% end %>
   </div>

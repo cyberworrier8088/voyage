@@ -1,6 +1,4 @@
 <%# locals: (project:) %>
-<%# The "Internal" tick sits beside the dropdown above rather than in here,
-    and reaches this form by its id. %>
 <%= form_with url: review_project_comments_path(project), scope: :project_event,
       id: "review_comment_form", class: "space-y-3" do |f| %>
   <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 3,

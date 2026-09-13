@@ -5,7 +5,7 @@
     <%= held? ? entry.glyph : "🔒" %>
   </span>
 
-  <h3 class="mt-3 font-display text-base leading-tight <%= held? ? "text-parchment-100" : "text-parchment-500" %>">
+  <h3 class="mt-3 font-display text-base font-bold leading-tight <%= held? ? "" : "text-ink-500" %>">
     <%= entry.name %>
   </h3>
 
@@ -14,17 +14,16 @@
 
     <% if pinnable? %>
       <div class="mt-3">
-        <%= button_to(pinned? ? helpers.unpin_badge_path(badge) : helpers.pin_badge_path(badge),
+        <%= render Ui::ButtonComponent.new(pinned? ? :secondary : :gold, size: :sm,
+              label: pinned? ? "Unpin" : "Pin",
+              href: pinned? ? helpers.unpin_badge_path(badge) : helpers.pin_badge_path(badge),
               method: pinned? ? :delete : :post,
-              class: "btn tap-target px-3 py-1 text-xs",
-              form: { data: { turbo: true } }) do %>
-          <%= pinned? ? "Unpin" : "Pin" %>
-        <% end %>
+              form: { data: { turbo: true } }) %>
       </div>
     <% elsif pinned? %>
-      <%= render Ui::BadgeComponent.new("Pinned", tone: :brass, icon: "✦", class: "mt-3") %>
+      <%= render Ui::BadgeComponent.new("Pinned", tone: :gold, icon: "★", class: "mt-3") %>
     <% end %>
   <% else %>
-    <p class="mt-2 text-xs leading-relaxed text-parchment-500"><%= entry.condition %></p>
+    <p class="mt-2 text-xs leading-relaxed text-ink-500"><%= entry.condition %></p>
   <% end %>
 <% end %>

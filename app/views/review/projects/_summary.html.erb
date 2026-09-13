@@ -1,6 +1,4 @@
 <%# locals: (project:, review:) %>
-<%# Sidebar next to the devlogs: what shipped, what backs it, who shipped it.
-    One tab per ship (plus Overall), for a reship reviewer to see prior verdicts. %>
 <% ships = project.ship_history
    current = ships.last %>
 <%= render Ui::PanelComponent.new(padded: false, scrolls: true, class: "review-evidence",
@@ -24,8 +22,6 @@
     </button>
   </div>
 
-  <%# Per-project breakdown omitted here: Hackatime only reports today's
-      totals, so it can't be reconstructed for a past ship. %>
   <% ships.each do |ship| %>
     <% next if ship == current %>
     <div class="space-y-4 p-4 text-sm" role="tabpanel" data-ship="<%= ship.number %>"
@@ -35,18 +31,18 @@
             from: ship.window_start, to: ship.window_end %>
 
       <div class="space-y-2">
-        <p class="caps-label text-parchment-500">Ship <%= ship.number %></p>
+        <p class="caps-label">Ship <%= ship.number %></p>
 
         <p class="flex flex-wrap items-center gap-2">
           <% if ship.decided? %>
             <%= render Ui::BadgeComponent.new(
-                  { "approved" => "Approved", "rejected" => "Rejected",
+                  { "approved" => "Approved", "rejected" => "Sent back",
                     "reverted" => "Reverted" }.fetch(ship.verdict.to_s),
-                  tone: ship.approved? ? :verdant : :ember) %>
+                  tone: ship.approved? ? :green : :red) %>
           <% else %>
-            <%= render Ui::BadgeComponent.new("Never decided", tone: :arcane) %>
+            <%= render Ui::BadgeComponent.new("Never decided", tone: :grape) %>
           <% end %>
-          <span class="text-xs text-parchment-500">
+          <span class="text-xs text-ink-500">
             shipped <%= short_date(ship.shipped_at) %>
           </span>
         </p>
@@ -54,48 +50,48 @@
         <% past = ship.review %>
         <dl class="space-y-1">
           <div class="flex items-baseline justify-between gap-4">
-            <dt class="text-xs text-parchment-500">Tracked</dt>
-            <dd class="tally text-parchment-100">
+            <dt class="text-xs text-ink-500">Tracked</dt>
+            <dd class="tally font-semibold">
               <%= past ? "#{past.tracked_hours}h" : "not recorded" %>
             </dd>
           </div>
           <div class="flex items-baseline justify-between gap-4">
-            <dt class="text-xs text-parchment-500">Reviewed</dt>
-            <dd class="tally text-parchment-100">
+            <dt class="text-xs text-ink-500">Reviewed</dt>
+            <dd class="tally font-semibold">
               <%= past ? "#{past.window_hours}h" : "not recorded" %>
             </dd>
           </div>
           <div class="flex items-baseline justify-between gap-4">
-            <dt class="text-xs text-parchment-500">Approved</dt>
-            <dd class="tally text-brass-400"><%= past ? past.approved_hours : 0 %>h</dd>
+            <dt class="text-xs text-ink-500">Approved</dt>
+            <dd class="tally font-bold text-gold-700"><%= past ? past.approved_hours : 0 %>h</dd>
           </div>
           <div class="flex items-baseline justify-between gap-4">
-            <dt class="text-xs text-parchment-500">Coins</dt>
-            <dd class="tally text-brass-400">
+            <dt class="text-xs text-ink-500">Coins</dt>
+            <dd class="tally font-bold text-gold-700">
               <%= ship.coins ? pluralize(ship.coins, "coin") : "—" %>
             </dd>
           </div>
         </dl>
 
         <% if past %>
-          <div class="space-y-1 border-t border-night-400/40 pt-2">
-            <p class="text-xs leading-relaxed text-parchment-500">
+          <div class="space-y-1 border-t-2 border-dashed border-ink-300 pt-2">
+            <p class="text-xs leading-relaxed text-ink-500">
               AI coding
-              <span class="text-parchment-100">
+              <span class="font-semibold text-ink-900">
                 <%= past.window_ai_hours %>h · <%= (past.ai_share * 100).round %>%
               </span>
               of the reviewed time<%= ", counted at a third" if past.ai_reduced %>.
             </p>
             <% if past.justification.present? %>
-              <p class="text-xs leading-relaxed text-parchment-300"><%= past.justification %></p>
+              <p class="text-xs leading-relaxed text-ink-700"><%= past.justification %></p>
             <% end %>
           </div>
         <% end %>
       </div>
 
       <div class="space-y-2">
-        <p class="caps-label text-parchment-500">Who decided it</p>
-        <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-parchment-500">
+        <p class="caps-label">Who decided it</p>
+        <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-ink-500">
           <% if ship.reviewer %>
             <%= user_link(ship.reviewer, class: "text-sm") %>
             <span><%= short_date(ship.decided_at) %></span>
@@ -104,8 +100,7 @@
           <% end %>
         </p>
         <% if ship.message.present? %>
-          <p class="whitespace-pre-line text-xs leading-relaxed
-                    text-parchment-300"><%= ship.message %></p>
+          <p class="whitespace-pre-line text-xs leading-relaxed text-ink-700"><%= ship.message %></p>
         <% end %>
       </div>
     </div>
@@ -121,7 +116,7 @@
               class: "block", title: "Open the screenshot full size" do %>
           <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
                 width: box&.first, height: box&.last,
-                class: "block h-24 w-full border border-night-400/60 object-cover object-top" %>
+                class: "block h-24 w-full rounded-field border-[length:var(--line-thin)] border-ink-900 object-cover object-top" %>
         <% end %>
       <% end %>
 
@@ -134,13 +129,11 @@
       <% if blurb_clamps?(project.description) %>
         <details class="review-blurb">
           <summary class="review-blurb__summary">
-            <span class="review-blurb__text whitespace-pre-line text-xs
-                         leading-relaxed text-parchment-300"><%= project.description %></span>
+            <span class="review-blurb__text whitespace-pre-line text-xs leading-relaxed text-ink-700"><%= project.description %></span>
           </summary>
         </details>
       <% else %>
-        <p class="whitespace-pre-line text-xs leading-relaxed
-                  text-parchment-300"><%= project.description %></p>
+        <p class="whitespace-pre-line text-xs leading-relaxed text-ink-700"><%= project.description %></p>
       <% end %>
 
       <%= render "projects/quick_links", project: project,
@@ -150,33 +143,33 @@
     <div class="space-y-2">
       <dl class="space-y-1">
         <div class="flex items-baseline justify-between gap-4">
-          <dt class="text-xs text-parchment-500">Shipped</dt>
-          <dd class="text-parchment-100"><%= short_date(project.shipped_at) || "never" %></dd>
+          <dt class="text-xs text-ink-500">Shipped</dt>
+          <dd class="font-semibold"><%= short_date(project.shipped_at) || "never" %></dd>
         </div>
         <% if project.hackatime_links.any? %>
           <div class="flex items-baseline justify-between gap-4">
-            <dt class="text-xs text-parchment-500">This ship</dt>
-            <dd class="tally text-brass-400"><%= review.window_hours %>h</dd>
+            <dt class="text-xs text-ink-500">This ship</dt>
+            <dd class="tally font-bold text-gold-700"><%= review.window_hours %>h</dd>
           </div>
           <div class="flex items-baseline justify-between gap-4">
-            <dt class="text-xs text-parchment-500">Tracked</dt>
-            <dd class="tally text-parchment-100"><%= review.tracked_hours %>h</dd>
+            <dt class="text-xs text-ink-500">Tracked</dt>
+            <dd class="tally font-semibold"><%= review.tracked_hours %>h</dd>
           </div>
         <% end %>
         <div class="flex items-baseline justify-between gap-4">
-          <dt class="text-xs text-parchment-500">Coins</dt>
-          <dd class="tally text-brass-400">
+          <dt class="text-xs text-ink-500">Coins</dt>
+          <dd class="tally font-bold text-gold-700">
             <%= current&.coins ? pluralize(current.coins, "coin") : "—" %>
           </dd>
         </div>
       </dl>
 
       <% unless project.hackatime_links.any? %>
-        <p class="text-xs text-parchment-500">No Hackatime linked, so nothing backs the hours.</p>
+        <p class="text-xs text-ink-500">No Hackatime linked, so nothing backs the hours.</p>
       <% end %>
 
       <% if project.hackatime_links.any? %>
-        <div class="border-t border-night-400/40 pt-2">
+        <div class="border-t-2 border-dashed border-ink-300 pt-2">
           <%= render HoursBreakdownComponent.new(project: project, review: review) %>
         </div>
       <% end %>
@@ -185,9 +178,9 @@
     </div>
 
     <div class="space-y-2">
-      <p class="caps-label text-parchment-500">Who shipped it</p>
+      <p class="caps-label">Who shipped it</p>
 
-      <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-parchment-500">
+      <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-ink-500">
         <%= user_link(project.user, class: "text-sm") %>
         <% if project.user.verification_status.present? %>
           <span><%= project.user.verification_status %></span>
@@ -196,8 +189,7 @@
           <span class="font-mono">(<%= project.user.slack_id %>)</span>
         <% end %>
         <% if admin? %>
-          <%= link_to "Admin ↗", admin_user_path(project.user),
-                class: "text-brass-400 hover:text-brass-500" %>
+          <%= link_to "Admin ↗", admin_user_path(project.user), class: "link" %>
         <% end %>
       </p>
 
@@ -208,25 +200,25 @@
   <div class="space-y-2 p-4 text-sm" role="tabpanel" data-ship="overall"
        id="ship-panel-overall" aria-labelledby="ship-tab-overall"
        data-tabs-target="panel" hidden>
-    <p class="caps-label text-parchment-500">Across every ship</p>
+    <p class="caps-label">Across every ship</p>
 
     <dl class="space-y-1">
       <div class="flex items-baseline justify-between gap-4">
-        <dt class="text-xs text-parchment-500">Tracked</dt>
-        <dd class="tally text-parchment-100"><%= project.tracked_hours %>h</dd>
+        <dt class="text-xs text-ink-500">Tracked</dt>
+        <dd class="tally font-semibold"><%= project.tracked_hours %>h</dd>
       </div>
       <div class="flex items-baseline justify-between gap-4">
-        <dt class="text-xs text-parchment-500">Reviewed</dt>
-        <dd class="tally text-parchment-100"><%= project.reviewed_window_hours %>h</dd>
+        <dt class="text-xs text-ink-500">Reviewed</dt>
+        <dd class="tally font-semibold"><%= project.reviewed_window_hours %>h</dd>
       </div>
       <div class="flex items-baseline justify-between gap-4">
-        <dt class="text-xs text-parchment-500">Approved</dt>
-        <dd class="tally text-brass-400"><%= project.approved_hours %>h</dd>
+        <dt class="text-xs text-ink-500">Approved</dt>
+        <dd class="tally font-bold text-gold-700"><%= project.approved_hours %>h</dd>
       </div>
       <% paid = project.paid_coins %>
       <div class="flex items-baseline justify-between gap-4">
-        <dt class="text-xs text-parchment-500">Coins</dt>
-        <dd class="tally text-brass-400">
+        <dt class="text-xs text-ink-500">Coins</dt>
+        <dd class="tally font-bold text-gold-700">
           <%= paid ? pluralize(paid, "coin") : "—" %>
         </dd>
       </div>

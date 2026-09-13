@@ -6,7 +6,7 @@
 <%= form_with model: @project, url: admin_project_path(@project), method: :patch, class: "space-y-6" do |f| %>
   <%= render Ui::ErrorsComponent.new(@project) %>
 
-  <%= render Ui::PanelComponent.new(title: "The work") do %>
+  <%= render Ui::PanelComponent.new(title: "The work", accent: :sky) do %>
     <div class="space-y-5">
       <%= render Ui::FieldComponent.new(form: f, name: :title, maxlength: 120) %>
       <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6) %>
@@ -17,19 +17,17 @@
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Screenshot") do %>
+  <%= render Ui::PanelComponent.new(title: "Screenshot", accent: :pink) do %>
     <% if @project.screenshot_viewable? %>
-      <div class="mb-4 overflow-hidden border-2 border-night-400/50">
+      <div class="mb-4 overflow-hidden rounded-field border-[length:var(--line)] border-ink-900">
         <%= image_tag @project.screenshot, alt: "Current screenshot", class: "max-h-64 w-full object-cover" %>
       </div>
     <% end %>
     <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field,
-          label: "Replace image", accept: Project::SCREENSHOT_TYPES.join(","),
-          class: "file:mr-3 file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
-                 "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
+          label: "Replace image", accept: Project::SCREENSHOT_TYPES.join(",")) %>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Hackatime projects",
+  <%= render Ui::PanelComponent.new(title: "Hackatime projects", accent: :green,
         subtitle: "What the hours are counted from. Ticking a different set recounts them.") do %>
     <%= render HackatimePickerComponent.new(
           available: @available_hackatime_projects,

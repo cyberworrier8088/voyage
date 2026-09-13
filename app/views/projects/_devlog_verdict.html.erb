@@ -1,32 +1,30 @@
 <%# locals: (devlog:, undo: nil, paid: nil) %>
-<%# `paid` can be pre-computed by the caller (e.g. a timeline batching it for all rows). %>
 <% paid = devlog.paid? if paid.nil? %>
 <div class="devlog-verdict mt-3 flex flex-wrap items-center gap-2">
   <% case devlog.status %>
   <% when "approved" %>
-    <%= render Ui::BadgeComponent.new("Approved", tone: :verdant) %>
+    <%= render Ui::BadgeComponent.new("Approved", tone: :green) %>
   <% when "rejected" %>
-    <%= render Ui::BadgeComponent.new("Rejected", tone: :ember) %>
+    <%= render Ui::BadgeComponent.new("Sent back", tone: :red) %>
   <% else %>
     <%= render Ui::BadgeComponent.new("Waiting on a reviewer", tone: :neutral) %>
   <% end %>
 
   <% if devlog.reviewed_at.present? %>
-    <span class="text-xs text-parchment-500">
+    <span class="text-xs text-ink-500">
       by <%= user_link(devlog.reviewer) %>,
       <%= time_ago_in_words(devlog.reviewed_at) %> ago
     </span>
   <% end %>
 
-  <%# Only shown once actually paid, not just approved (pending payment is not shown). %>
   <% if paid %>
-    <span class="text-xs text-brass-400"><%= devlog.pending_coins %> coins paid</span>
+    <span class="text-xs font-bold text-gold-700"><%= devlog.pending_coins %> coins paid</span>
   <% end %>
 
   <%= undo if undo %>
 </div>
 
 <% if devlog.review_note.present? %>
-  <blockquote class="mt-2 whitespace-pre-line border-l-2 border-brass-700/60 px-3 py-1
-                     text-sm leading-relaxed text-parchment-300"><%= devlog.review_note %></blockquote>
+  <blockquote class="mt-2 whitespace-pre-line border-l-[length:var(--line)] border-grape-400 px-3 py-1
+                     text-sm leading-relaxed text-ink-700"><%= devlog.review_note %></blockquote>
 <% end %>

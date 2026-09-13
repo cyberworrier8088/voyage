@@ -19,28 +19,26 @@
             width: 1344, height: 576, fetchpriority: "high" %>
     </h1>
 
-    <div class="hearth__rules" aria-hidden="true">
-      <div></div>
-      <div></div>
-    </div>
-
     <p class="hearth__motto"><%= Keep::TAGLINE %></p>
 
     <div class="mt-10">
-      <%= render Ui::ButtonComponent.new(:beacon, size: :lg, label: "☞ enter ☜",
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Start!", icon: :play, burst: 2,
             href: signed_in? ? overview_path : onboarding_path(step: Onboarding::FIRST_STEP)) %>
     </div>
 
     <% unless signed_in? %>
       <p class="mt-4">
-        <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
               label: "I already have an account",
               **provider_button_options("hack_club")) %>
       </p>
     <% end %>
 
     <% if submissions_locked? %>
-      <p class="mt-7 max-w-md text-sm text-ember-300"><%= settings.default_locked_message %></p>
+      <p class="mt-7 max-w-md">
+        <%= render Ui::BadgeComponent.new(settings.default_locked_message, tone: :red, icon: "🔒",
+              class: "!whitespace-normal") %>
+      </p>
     <% end %>
   </div>
 
@@ -52,22 +50,22 @@
         width: Keep::MAP_WIDTH, height: Keep::MAP_HEIGHT %>
   <div class="marchlands__scrim" aria-hidden="true"></div>
 
-  <article class="parchment font-hand">
-    <p class="text-3xl leading-tight">To anyone reading this,</p>
+  <article class="letter plate">
+    <p class="letter__lead">To anyone reading this,</p>
 
-    <p class="mt-4 text-2xl leading-snug">
+    <p class="letter__body">
       We need builders. Not soldiers. Builders. People who make real things
       that work.
     </p>
 
-    <p class="mt-4 text-2xl leading-snug">
+    <p class="letter__body">
       Bring me what you have built and I will pay you in coins. You can spend
       them on prizes you will not find anywhere else.
     </p>
 
-    <p class="mt-5 text-right text-3xl leading-tight">
-      Aldren<br>
-      <span class="text-2xl">Lord of the Marchlands</span>
+    <p class="letter__sign">
+      Aldren
+      <small>Lord of the Marchlands</small>
     </p>
   </article>
 </section>

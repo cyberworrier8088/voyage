@@ -1,37 +1,28 @@
 <%# locals: (project:, verdict: true) %>
-<%# `verdict: false` where the result and the trust score are already on the
-    page, so they are not printed twice. %>
 <%= render Ui::DefinitionListComponent.new do |list| %>
   <% if verdict %>
     <% list.with_row(label: "Fraud result") do %>
       <% case project.integrity_status.to_sym %>
       <% when :passed %>
-        <%= render Ui::BadgeComponent.new("Passed", tone: :verdant) %>
+        <%= render Ui::BadgeComponent.new("Passed", tone: :green) %>
       <% when :failed %>
-        <%= render Ui::BadgeComponent.new("Not passed", tone: :ember) %>
+        <%= render Ui::BadgeComponent.new("Not passed", tone: :red) %>
       <% when :pending %>
-        <%= render Ui::BadgeComponent.new("Pending", tone: :arcane) %>
+        <%= render Ui::BadgeComponent.new("Pending", tone: :grape) %>
       <% else %>
         <%= render Ui::BadgeComponent.new("Not sent", tone: :neutral) %>
       <% end %>
     <% end %>
     <% list.with_row(label: "Trust score", value: project.integrity_trust_score&.then { |s| "#{s} / 10" }) %>
   <% end %>
-  <%# Nothing for a check that has not run: an empty row reads as a missing
-      answer rather than a check nobody has made yet. %>
   <% if project.integrity_checked_at %>
     <% list.with_row(label: "Checked", value: short_date(project.integrity_checked_at)) %>
   <% end %>
-  <%# Only alongside the full verdict: the review sidebar states what each ship
-      was actually paid, and "Paid out" under a number saying how much is the
-      same fact twice. %>
   <% if verdict %>
     <% list.with_row(label: "Coins", value: project.reward_released? ? "Paid out" : "Held") %>
   <% end %>
 <% end %>
 
-<%# Joe's own words are for the admin page. The review sidebar has the result
-    in the pill and nothing to do with the sentence behind it. %>
 <% if verdict && project.integrity_reason.present? %>
-  <p class="mt-3 text-xs leading-relaxed text-parchment-300"><%= project.integrity_reason %></p>
+  <p class="mt-3 text-xs leading-relaxed text-ink-700"><%= project.integrity_reason %></p>
 <% end %>

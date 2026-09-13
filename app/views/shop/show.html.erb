@@ -1,48 +1,35 @@
 <% content_for :title, "Shop · #{Keep::NAME}" %>
 
-<%# Two-band grid layout, page itself never scrolls; each band scrolls
-    internally instead. %>
 <div class="shop-screen">
-  <%# Grouped in Ruby off the already-loaded relation, not a `where` per tab
-      (which would drop preloaded regions and re-query per item). %>
   <% categories = @items.group_by(&:kind) %>
 
   <div class="shop-screen__top">
     <div class="shop-screen__bar">
-      <h1 class="font-display text-2xl text-brass-400">Shop</h1>
+      <h1 class="headline text-3xl">Shop</h1>
 
-      <div class="flex items-center gap-4">
-        <%= link_to inventory_path,
-              class: "font-display text-lg text-brass-400 hover:text-parchment-100",
+      <div class="flex flex-wrap items-center gap-4">
+        <%= link_to inventory_path, class: "chip chip--gold text-sm",
               aria: { label: "Your purse: #{pluralize(@coins_held, 'coin')}#{
                 " and #{pluralize(@gems_held, 'gem')}" if @gems_held.positive?}. See your orders in the inventory." } do %>
-          <%= pluralize(@coins_held, "coin") %><% if @gems_held.positive? %>
-            <span class="shop-gem-price">· <%= pluralize(@gems_held, "gem") %></span>
+          <span aria-hidden="true">◈</span> <%= pluralize(@coins_held, "coin") %><% if @gems_held.positive? %>
+            <span class="shop-gem-price">· ◆ <%= pluralize(@gems_held, "gem") %></span>
           <% end %>
         <% end %>
 
-      <%# `submit-on-change`, not `onchange=`: CSP has no unsafe-inline for
-          scripts, so an inline handler would be silently refused. %>
       <%= form_with url: shop_path, method: :get, class: "flex items-center gap-2",
             data: { controller: "submit-on-change", turbo_frame: "shop_book" } do %>
-        <label for="shop_region" class="caps-label text-parchment-500">Region</label>
-        <%= select_tag :region, options_for_select(ShopItemRegion::LABELS.invert.to_a.sort_by(&:last), @region),
-              id: "shop_region", class: Ui::FieldComponent::INPUT_CLASSES + " w-44",
-              data: { action: "change->submit-on-change#submit" } %>
+        <label for="shop_region" class="caps-label">Region</label>
+        <%= render Ui::InputComponent.new(name: :region, as: :select, id: "shop_region",
+              choices: ShopItemRegion::LABELS.invert.to_a.sort_by(&:last), selected: @region,
+              class: "w-44", data: { action: "change->submit-on-change#submit" }) %>
         <noscript><%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Go") %></noscript>
       <% end %>
       </div>
     </div>
 
-    <%# `tabs-key-value="kind"` pairs tabs to panels here; the tabs controller
-        defaults to `data-ship` (shared with the review sidebar) — get this
-        wrong and every panel stays hidden with no visible error. %>
-    <%# Only this frame re-renders on region change, keeping the dialogue
-        below intact; `data-turbo-action="advance"` keeps the region in the URL. %>
     <turbo-frame id="shop_book" data-turbo-action="advance">
     <div class="shop-book" data-controller="tabs" data-tabs-key-value="kind">
       <div class="shop-book__tabs" role="tablist" aria-label="What you are after">
-        <%# Only the open tab is a tab stop; arrow keys move along the row. %>
         <button type="button" role="tab" data-tabs-target="tab" data-kind="all"
                 id="category-tab-all" aria-controls="category-panel-all"
                 aria-selected="true" tabindex="0"
@@ -60,12 +47,8 @@
         <% end %>
       </div>
 
-      <div class="shop-book__page card">
-        <%# `.card`'s fill is an absolutely positioned layer, so the pane
-            scrolls, not the card, or the background would scroll with it. %>
-        <div class="card-scroll">
-          <%# "All" tab: every buyable item, cheapest first, using the same
-              price `price_in` already worked out for the card (no re-query). %>
+      <div class="shop-book__page plate plate--accent-grape">
+        <div class="plate-scroll">
           <% if @by_price.any? %>
           <section data-tabs-target="panel" data-kind="all" role="tabpanel"
                    id="category-panel-all" aria-labelledby="category-tab-all" class="shop-category">
@@ -91,7 +74,7 @@
             </section>
           <% end %>
           <% if categories.empty? %>
-            <p class="p-4 text-sm text-parchment-500">Nothing in the shop yet.</p>
+            <p class="p-4 text-sm text-ink-500">Nothing in the shop yet.</p>
           <% end %>
         </div>
       </div>

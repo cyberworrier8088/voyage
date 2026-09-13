@@ -1,11 +1,11 @@
 <%# locals: (review_return:) %>
-<%= render Ui::PanelComponent.new(title: "Returned by an admin", padded: true,
+<%= render Ui::PanelComponent.new(title: "Returned by an admin", padded: true, accent: :red,
       subtitle: "The approval stands; the justification needs a rewrite. " \
                 "Saving writes it to the Airtable record.") do %>
-  <p class="mb-3 text-sm text-parchment-300">
+  <p class="mb-3 text-sm text-ink-700">
     <%= review_return.requested_by.display_name %> wrote:
   </p>
-  <blockquote class="mb-4 border-l-2 border-ember-500/45 pl-3 text-sm text-parchment-400">
+  <blockquote class="mb-4 border-l-[length:var(--line)] border-red-500 pl-3 text-sm text-ink-700">
     <%= review_return.reason %>
   </blockquote>
 

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="description" content="<%= Keep::TAGLINE %>">
+    <meta name="theme-color" content="#e7e2f4">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -23,7 +24,7 @@
   </head>
 
   <body class="antialiased">
-    <div class="vignette flex min-h-dvh min-w-0 flex-col">
+    <div class="flex min-h-dvh min-w-0 flex-col">
       <%= render Ui::VerificationBannerComponent.new(user: current_user) %>
       <%= render Ui::LastNameBannerComponent.new(user: current_user) %>
       <main class="<%= full_bleed? ? "w-full" : page_column_classes %>">
@@ -32,8 +33,8 @@
 
       <% if footer? %>
         <footer class="<%= page_footer_classes %>">
-          <div class="rule-fade mb-4"></div>
-          <p class="text-xs text-parchment-500"><%= Keep::NAME %>. <%= Keep::TAGLINE %></p>
+          <div class="rule mb-4"></div>
+          <p class="page-footer"><%= Keep::NAME %>. <%= Keep::TAGLINE %></p>
         </footer>
       <% end %>
     </div>

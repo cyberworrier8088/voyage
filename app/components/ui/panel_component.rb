@@ -1,34 +1,19 @@
 # frozen_string_literal: true
 
 module Ui
-  # The card. Every boxed region in the app is one of these, so panel padding,
-  # border and glow are defined exactly once.
-  #
-  #   render Ui::PanelComponent.new(title: "Your submissions") do |panel|
-  #     panel.with_action { render Ui::ButtonComponent.new(...) }
-  #     "body"
-  #   end
   class PanelComponent < BaseComponent
     renders_many :actions
     renders_one :footer
 
-    TONES = {
-      default: "card card-corners",
-      sunken: "card card-sunken",
-      # For the "submissions are locked" and error states.
-      warning: "card card-warning card-corners",
-      success: "card card-success card-corners"
-    }.freeze
+    TONES = %i[default sunken warning success ink].freeze
+    ACCENTS = %i[grape gold sky green red pink blue].freeze
 
-    # `scrolls` scrolls only the body (header/footer stay fixed). Must apply
-    # to a wrapper, not `.card` itself: `.card::before` paints an absolutely
-    # positioned background layer that would scroll away with the content.
-    # Caller must still set a height for the panel to scroll within.
-    def initialize(title: nil, subtitle: nil, tone: :default, padded: true, scrolls: false,
-                   **options)
+    def initialize(title: nil, subtitle: nil, tone: :default, accent: :grape, padded: true,
+                   scrolls: false, **options)
       @title = title
       @subtitle = subtitle
-      @tone = TONES.key?(tone) ? tone : :default
+      @tone = TONES.include?(tone) ? tone : :default
+      @accent = ACCENTS.include?(accent) ? accent : :grape
       @padded = padded
       @scrolls = scrolls
       @options = options
@@ -41,11 +26,12 @@ module Ui
     def header? = title.present? || subtitle.present? || actions?
 
     def wrapper_attrs
-      merge_attrs([ TONES[@tone], "overflow-hidden" ], @options)
+      merge_attrs([ "plate overflow-hidden", ("plate--#{@tone}" unless @tone == :default),
+                    ("plate--accent-#{@accent}" unless @accent == :grape) ], @options)
     end
 
     def body_classes
-      [ padded ? "p-5 sm:p-6" : nil, scrolls ? "card-scroll" : nil ].compact.join(" ")
+      class_names("plate__body", (padded ? nil : "!p-0"), (scrolls ? "plate-scroll" : nil))
     end
   end
 end

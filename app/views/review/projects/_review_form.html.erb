@@ -1,34 +1,24 @@
 <%# locals: (project:, decision:, active_kind:) %>
-<%# Approve/reject share one pane since they post to the same path and differ
-    only in verdict/button, to avoid duplicating fields and element ids. %>
 <% decidable = project.decidable_by?(current_user)
    kinds = [ [ "Comment", "comment" ] ]
-   kinds += [ [ "Rejection", "reject" ], [ "Approval", "approve" ] ] if decidable
+   kinds += [ [ "Send back", "reject" ], [ "Approval", "approve" ] ] if decidable
    kinds << [ "Flag for admin", "flag" ] unless project.flagged?
    kinds << [ "Return to the queue", "unflag" ] if project.flagged? && admin?
    panes = %w[comment decision flag unflag]
-   # A URL can ask for a pane the dropdown doesn't offer; treat that as no selection.
    active_kind = "comment" unless kinds.any? { |_, kind| kind == active_kind }
    active_pane = %w[approve reject].include?(active_kind) ? "decision" : active_kind %>
 
 <% review = decision.hour_review if decidable %>
 <div class="space-y-4" data-controller="review-form"
      <%= tag.attributes(data: { review_form_default_hours_value: review.computed_hours }) if decidable %>>
-  <%# Hours field targets the decision form via `form` attribute despite
-      sitting outside it. Hidden+disabled together when verdict isn't
-      approve, so a rejection submits no hours and validates no hidden box. %>
   <div class="flex flex-wrap items-end gap-3">
-    <%# GET form + noscript Show button: works without JS by reloading with
-        the choice in the URL. With JS, change->review-form#show swaps panes
-        in place instead. %>
     <%= form_with url: review_project_path(project), method: :get,
           class: "flex min-w-[14rem] flex-1 items-end gap-3" do %>
       <div class="flex-1">
-        <%= label_tag :review_kind, "Decision",
-              class: "mb-1.5 block caps-label text-parchment-500" %>
-        <%= select_tag :review_kind, options_for_select(kinds, active_kind),
-              class: Ui::FieldComponent::INPUT_CLASSES,
-              data: { review_form_target: "kind", action: "change->review-form#show" } %>
+        <%= label_tag :review_kind, "Decision", class: "caps-label mb-1.5 block" %>
+        <%= render Ui::InputComponent.new(name: :review_kind, as: :select, choices: kinds,
+              selected: active_kind,
+              data: { review_form_target: "kind", action: "change->review-form#show" }) %>
       </div>
       <noscript>
         <%= render Ui::ButtonComponent.new(:secondary, label: "Show", type: :submit) %>
@@ -49,12 +39,12 @@
       <% end %>
     <% end %>
 
-    <label class="flex cursor-pointer items-center gap-2 pb-2.5 text-sm text-parchment-100"
+    <label class="flex cursor-pointer items-center gap-2 pb-2.5 text-sm font-semibold"
            data-review-form-target="internal" <%= "hidden" unless active_kind == "comment" %>
            title="Unticked, the comment is forwarded to the participant.">
       <%= hidden_field_tag "project_event[internal]", "0", id: nil, form: "review_comment_form" %>
-      <%= check_box_tag "project_event[internal]", "1", true, form: "review_comment_form",
-            class: Ui::FieldComponent::CHECKBOX_CLASSES %>
+      <%= render Ui::InputComponent.new(name: "project_event[internal]", as: :check_box, value: "1",
+            checked: true, html_form: "review_comment_form") %>
       Internal
     </label>
   </div>
@@ -69,7 +59,6 @@
               data: { review_form_target: "hoursFields aiToggle",
                       action: "change->review-form#hoursMoved" }) %>
 
-        <%# Shown only once the hours are edited from the computed default. %>
         <div data-review-form-target="justification" hidden>
           <%= render Ui::FieldComponent.new(form: hf, name: :hours_justification,
                 label: "Hour adjustment justification",

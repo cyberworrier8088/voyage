@@ -1,10 +1,8 @@
 <%= render Ui::PageHeaderComponent.new(title: title, description: subtitle) do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-          label: "← Home", href: helpers.overview_path) %>
+          label: "Home", icon: :arrow_left, href: helpers.overview_path) %>
   <% end %>
 <% end %>
 
-<%# No panel around the content. Every page draws its own, and a card holding
-    only more cards was two borders and two lots of padding around one thing. %>
 <%= content %>

@@ -1,17 +1,17 @@
 <%# locals: (sf:) %>
-<div class="space-y-4 border border-night-400/30 p-4" data-nested-form-row
+<div class="plate plate--sunken space-y-4 p-4" data-nested-form-row
      data-new-record="<%= sf.object.new_record? %>"
      <%= "hidden" if sf.object.marked_for_destruction? %>>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <p class="caps-label text-parchment-500">
+    <p class="caps-label">
       Step <span data-nested-form-number><%= sf.object.position %></span>
     </p>
     <%= sf.hidden_field :position, data: { nested_form_position: "" } %>
     <%= sf.hidden_field :_destroy %>
     <div class="flex items-center gap-2">
-      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "Up",
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "↑ Up",
             data: { action: "nested-form#moveUp" }) %>
-      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "Down",
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "↓ Down",
             data: { action: "nested-form#moveDown" }) %>
       <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :button, label: "Remove",
             data: { action: "nested-form#remove" }) %>

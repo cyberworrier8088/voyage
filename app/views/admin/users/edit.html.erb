@@ -7,7 +7,7 @@
 <% end %>
 
 <%= form_with model: @user, url: admin_user_path(@user), method: :patch, class: "space-y-6" do |f| %>
-  <%= render Ui::PanelComponent.new(title: "Identity",
+  <%= render Ui::PanelComponent.new(title: "Identity", accent: :sky,
         subtitle: "These come from Hack Club Auth and are overwritten on next sign-in unless the claim is missing.") do %>
     <div class="grid gap-5 sm:grid-cols-2">
       <%= render Ui::FieldComponent.new(form: f, name: :name) %>
@@ -15,13 +15,11 @@
       <%= render Ui::FieldComponent.new(form: f, name: :slack_id, label: "Slack ID") %>
     </div>
 
-    <%# Deliberately read-only: overriding it would erase the record of what
-        was actually verified. The intended override is `aged_out`, below. %>
     <div class="mt-5">
       <%= render Ui::DefinitionListComponent.new do |list| %>
         <% list.with_row(label: "Verification") do %>
           <%= @user.verification_status.presence || "—" %>
-          <span class="ml-2 text-xs text-parchment-500">
+          <span class="ml-2 text-xs font-medium text-ink-500">
             From Hack Club Auth. Not editable here.
           </span>
         <% end %>
@@ -29,7 +27,7 @@
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Public page",
+  <%= render Ui::PanelComponent.new(title: "Public page", accent: :pink,
         subtitle: "The one page in this app a stranger can read. " \
                   "Renaming keeps the old address pointing here.") do %>
     <div class="grid gap-5 sm:grid-cols-2">
@@ -41,7 +39,7 @@
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Standing") do %>
+  <%= render Ui::PanelComponent.new(title: "Standing", accent: :gold) do %>
     <div class="space-y-4">
       <% if current_user.can_assign_roles? %>
         <div class="max-w-sm">
@@ -55,7 +53,7 @@
         <%= render Ui::DefinitionListComponent.new do |list| %>
           <% list.with_row(label: "Role") do %>
             <%= role_badge(@user) || render(Ui::BadgeComponent.new("Participant", tone: :neutral)) %>
-            <span class="ml-2 text-xs text-parchment-500">Only a super admin can change this.</span>
+            <span class="ml-2 text-xs font-medium text-ink-500">Only a super admin can change this.</span>
           <% end %>
         <% end %>
       <% end %>
@@ -79,7 +77,7 @@
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Counting window",
+  <%= render Ui::PanelComponent.new(title: "Counting window", accent: :green,
         subtitle: "When this user's Hackatime time starts counting.") do %>
     <div class="max-w-sm">
       <%= render Ui::FieldComponent.new(form: f, name: :hackatime_start_on, as: :date_field,

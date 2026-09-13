@@ -1,42 +1,29 @@
 # frozen_string_literal: true
 
 module Ui
-  # A quantity, drawn as a run of notches (not a smooth bar) so "4 of 10"
-  # reads discretely rather than as "some of the way".
-  #
-  #   render Ui::MeterComponent.new(value: 4, max: 10, tone: :verdant, label: "Might")
-  #
-  # Fill is an inline style so it paints at its real value immediately,
-  # rather than animating from zero on arrival.
   class MeterComponent < BaseComponent
-    TONES = %i[brass verdant arcane ember].freeze
-
-    # Above this the divisions stop being countable and start being texture.
+    TONES = %i[gold green sky red grape].freeze
     MAX_NOTCHES = 20
 
-    def initialize(value:, max:, tone: :verdant, label: nil, **options)
+    def initialize(value:, max:, tone: :green, label: nil, **options)
       @value = value.to_i
       @max = [ max.to_i, 1 ].max
-      @tone = TONES.include?(tone) ? tone : :verdant
+      @tone = TONES.include?(tone) ? tone : :green
       @label = label
       @options = options
     end
 
     def call
-      tag.div(**merge_attrs(classes, wrapper_options)) do
+      tag.div(**merge_attrs("meter meter--#{@tone}", wrapper_options)) do
         tag.span(nil, class: "meter__fill")
       end
     end
 
     private
 
-    def classes = "meter meter--#{@tone}"
-
     def wrapper_options
       @options.merge(
         style: [ @options[:style], "--meter-step: #{step}%", "--meter-fill: #{fill}" ].compact.join("; "),
-        # `aria-label` and not a visible-text association, because the label
-        # beside it is a heading that already says other things.
         role: "meter",
         aria: {
           valuenow: @value, valuemin: 0, valuemax: @max,
@@ -46,11 +33,8 @@ module Ui
       )
     end
 
-    # A ratio and not a percentage: the fill is scaled rather than resized.
     def fill = (@value.clamp(0, @max) / @max.to_f).round(4)
 
-    # A divisor of `max` past the countable limit, so divisions still line up
-    # with real values rather than falling between them.
     def step
       notches = @max <= MAX_NOTCHES ? @max : (2..MAX_NOTCHES).reverse_each.find { |n| (@max % n).zero? } || 10
       (100.0 / notches).round(4)

@@ -7,10 +7,9 @@
 <%= render Ui::PanelComponent.new(class: "mb-6") do %>
   <%= form_with url: admin_projects_path, method: :get, class: "flex flex-wrap items-end gap-3" do %>
     <div class="min-w-56 flex-1">
-      <%= label_tag :q, "Search",
-            class: "mb-1.5 block caps-label text-parchment-500" %>
-      <%= text_field_tag :q, params[:q], placeholder: "Title, or the submitter's name or email",
-            class: Ui::FieldComponent::INPUT_CLASSES %>
+      <%= label_tag :q, "Search", class: "caps-label mb-1.5 block" %>
+      <%= render Ui::InputComponent.new(name: :q, value: params[:q],
+            placeholder: "Title, or the submitter's name or email") %>
     </div>
     <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Search") %>
   <% end %>

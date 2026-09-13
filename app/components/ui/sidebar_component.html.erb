@@ -1,12 +1,9 @@
-<%# .sidebar-root must stay `display: contents` with no transform: children
-    are `position: fixed`, and a transformed ancestor becomes their
-    containing block, silently making them absolute instead. %>
 <div class="sidebar-root" data-controller="menu"
      data-menu-notes-stamp-value="<%= notes_stamp %>">
   <% if current_user && links.any? %>
     <div class="sidebar">
       <div class="sidebar__stack">
-        <%= link_to overview_path, class: "#{link_classes} sidebar__home" do %>
+        <%= link_to overview_path, class: "#{link_classes} sidebar__home", data: { controller: "press" } do %>
           <%= link_icon(:home) %>
           <span class="sidebar__name"><%= Keep::NAME %></span>
         <% end %>
@@ -44,16 +41,16 @@
 
     <%= panel "notes", "Patch notes" do %>
       <% if patch_notes? %>
-        <div class="max-h-64 overflow-y-auto text-sm leading-relaxed text-parchment-300">
+        <div class="max-h-64 overflow-y-auto text-sm leading-relaxed text-ink-700">
           <%= simple_format settings.patch_notes, class: "mb-2 last:mb-0" %>
         </div>
         <% if settings.patch_notes_published_at %>
-          <p class="mt-3 text-xs text-parchment-500">
+          <p class="mt-3 text-xs text-ink-500">
             <%= l settings.patch_notes_published_at.to_date, format: :long %>
           </p>
         <% end %>
       <% else %>
-        <p class="text-sm leading-relaxed text-parchment-500">
+        <p class="text-sm leading-relaxed text-ink-500">
           Nothing to report yet. News about the program lands here.
         </p>
       <% end %>
@@ -62,9 +59,12 @@
     <%= panel "help", "How it works" do %>
       <ol class="space-y-3">
         <% Keep::STEPS.each_with_index do |(step, blurb), index| %>
-          <li>
-            <p class="font-display text-base text-parchment-100"><%= index + 1 %>. <%= step %></p>
-            <p class="mt-0.5 text-xs leading-relaxed text-parchment-500"><%= blurb %></p>
+          <li class="flex gap-3">
+            <%= render Ui::BadgeComponent.new(index + 1, tone: :gold, class: "chip--round shrink-0") %>
+            <div>
+              <p class="font-display text-base font-bold"><%= step %></p>
+              <p class="mt-0.5 text-xs leading-relaxed text-ink-500"><%= blurb %></p>
+            </div>
           </li>
         <% end %>
       </ol>
@@ -73,49 +73,45 @@
     <%= panel "settings", "Settings" do %>
       <div class="space-y-3">
         <% SWITCHES.each do |key, label, hint, default_on| %>
-          <label class="flex cursor-pointer items-start gap-3 text-sm text-parchment-100">
-            <%= check_box_tag key, "1", default_on,
-                  class: Ui::FieldComponent::CHECKBOX_CLASSES,
+          <label class="flex cursor-pointer items-start gap-3 text-sm font-semibold">
+            <%= render Ui::InputComponent.new(name: key, as: :check_box, checked: default_on,
+                  class: "mt-0.5",
                   data: { menu_target: "switch", menu_setting_param: key,
-                          action: "menu#toggleSetting" } %>
+                          action: "menu#toggleSetting" }) %>
             <span>
               <%= label %>
-              <span class="mt-0.5 block text-xs text-parchment-500"><%= hint %></span>
+              <span class="mt-0.5 block text-xs font-medium text-ink-500"><%= hint %></span>
             </span>
           </label>
         <% end %>
       </div>
 
       <% if current_user %>
-        <div class="mt-4 space-y-2 border-t border-night-400/40 pt-4">
-          <%# Always-available link to profile settings — the public page's
-              own link only shows when the bio is empty or hidden. %>
+        <div class="mt-4 space-y-2 border-t-2 border-dashed border-ink-300 pt-4">
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
                 href: helpers.profile_settings_path,
                 label: "Your page settings", full_width: true) %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
                 href: helpers.overview_path(tour: 1),
-                label: "Retrigger tutorial", full_width: true) %>
+                label: "Replay the tutorial", full_width: true) %>
 
-          <%# Uses the newest project since the devlog walkthrough needs a
-              submission page to play on. %>
           <% if latest_project %>
             <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
                   href: helpers.project_path(latest_project, tour: "devlog"),
-                  label: "Explain devlogs again", full_width: true) %>
+                  label: "Explain updates again", full_width: true) %>
           <% end %>
         </div>
       <% end %>
 
       <% if dev? %>
-        <div class="mt-4 border-t border-night-400/40 pt-4">
-          <p class="mb-2 caps-label text-ember-300">Development</p>
+        <div class="mt-4 border-t-2 border-dashed border-ink-300 pt-4">
+          <p class="caps-label mb-2 text-red-700">Development</p>
           <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Reset the database",
                 href: helpers.dev_reset_path, method: :post,
                 form: { data: { turbo_confirm: "Wipe the rows and run the seeds again? " \
                                                "Everything you have made here goes, " \
                                                "bar the prize catalogue." } }) %>
-          <p class="mt-2 text-xs leading-relaxed text-parchment-500">
+          <p class="mt-2 text-xs leading-relaxed text-ink-500">
             Clears every table bar the prize catalogue, purges the uploads and
             re-runs <code>db/seeds.rb</code>. Signs you out, and your account
             will not survive it.
@@ -127,11 +123,9 @@
 
   <% if current_user %>
     <div class="account">
-      <%# Only the face is a link — streak/coins have no page to lead to, so
-          the whole pill isn't one click target. %>
-      <div class="account__pill card">
+      <div class="account__pill plate">
         <% if named? %>
-          <%= link_to account_href, class: "account__who tap-target lift",
+          <%= link_to account_href, class: "account__who tap-target",
                 aria: { label: account_aria } do %>
             <%= account_face %>
           <% end %>
@@ -146,8 +140,6 @@
         <%= coin_tally %>
         <%= gem_tally %>
 
-        <%# Small text, not a full button: sign-out is rare and shouldn't be
-            the loudest control on the page. %>
         <%= helpers.button_to "Sign out", helpers.sign_out_path, method: :delete,
               class: "account__out", form_class: "account__out-form" %>
       </div>

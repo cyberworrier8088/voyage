@@ -1,14 +1,14 @@
 <div class="gate palette" data-controller="palette"
      data-palette-url-value="<%= helpers.admin_palette_path %>"
      data-action="click->palette#closeBackdrop" hidden>
-  <div class="card palette__panel" role="dialog" aria-label="Jump to a page">
+  <div class="plate palette__panel" role="dialog" aria-label="Jump to a page">
     <input type="text" class="palette__input" placeholder="Jump to a page, user, project or order…"
            role="combobox" aria-expanded="true" aria-controls="palette-results"
            aria-label="Search admin pages and records" autocomplete="off" spellcheck="false"
            data-palette-target="input"
            data-action="input->palette#search keydown->palette#navigate">
 
-    <div id="palette-results" class="card-scroll palette__list" role="listbox"
+    <div id="palette-results" class="plate-scroll palette__list" role="listbox"
          aria-label="Results">
       <div data-palette-target="pages">
         <% pages.each do |label, href| %>

@@ -3,21 +3,19 @@
 <%= render Ui::HudComponent.new(title: "Order ##{@order.id}") do %>
   <div class="space-y-6">
     <p>
-      <%= link_to "← All orders", fulfilment_root_path,
-            class: "caps-label text-parchment-500 hover:text-brass-400" %>
+      <%= link_to "← All orders", fulfilment_root_path, class: "link link--quiet text-xs" %>
     </p>
 
     <div class="grid gap-6 lg:grid-cols-2">
       <div class="space-y-6">
-        <%= render Ui::PanelComponent.new(title: "The order") do %>
+        <%= render Ui::PanelComponent.new(title: "The order", accent: :gold) do %>
           <%= render Ui::DefinitionListComponent.new do |list| %>
             <% list.with_row(label: "Status") do %>
               <%= render Ui::BadgeComponent.new(@order.status.humanize,
-                    tone: @order.placed? ? :brass : (@order.fulfilled? ? :verdant : :ember)) %>
+                    tone: @order.placed? ? :gold : (@order.fulfilled? ? :green : :red)) %>
             <% end %>
             <% list.with_row(label: "Item") do %>
-              <%= link_to @order.item_name, shop_item_path(@order.shop_item, region: @order.region),
-                    class: "text-brass-400 link-wavy" %>
+              <%= link_to @order.item_name, shop_item_path(@order.shop_item, region: @order.region), class: "link" %>
             <% end %>
             <% list.with_row(label: "Quantity", value: @order.quantity) %>
             <% list.with_row(label: "Paid", value: @order.price_line) %>
@@ -39,19 +37,17 @@
           <% end %>
 
           <% if @order.user_note.present? %>
-            <p class="mt-4 text-sm text-parchment-300">Buyer's note: <%= @order.user_note %></p>
+            <p class="mt-4 text-sm text-ink-700">Buyer's note: <%= @order.user_note %></p>
           <% end %>
 
           <% if @order.placed? %>
             <%= form_with model: @order, url: fulfil_fulfilment_order_path(@order), method: :post,
                   class: "mt-4 space-y-2" do |f| %>
-              <%= f.label :external_note, "Note to the buyer (optional)",
-                    class: "caps-label text-parchment-500" %>
-              <%= f.text_area :external_note, rows: 2, maxlength: 500,
-                    placeholder: "Tracking number, or when to expect it.",
-                    class: Ui::FieldComponent::INPUT_CLASSES + " w-full" %>
+              <%= f.label :external_note, "Note to the buyer (optional)", class: "caps-label block" %>
+              <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
+                    maxlength: 500, placeholder: "Tracking number, or when to expect it.") %>
               <div class="flex flex-wrap items-center gap-3">
-                <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, label: "Mark fulfilled") %>
+                <%= render Ui::ButtonComponent.new(:leaf, size: :sm, type: :submit, label: "Mark fulfilled", burst: 2, tone: :green) %>
                 <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
                       href: refund_fulfilment_order_path(@order), method: :post, label: "Refund",
                       data: { turbo_confirm: "Refund #{@order.price_line} to #{@order.user.display_name}?" }) %>
@@ -60,20 +56,19 @@
           <% end %>
         <% end %>
 
-        <%= render Ui::PanelComponent.new(title: "Internal note",
+        <%= render Ui::PanelComponent.new(title: "Internal note", accent: :grape,
               subtitle: "The buyer never sees this.") do %>
           <%= form_with model: @order, url: fulfilment_order_path(@order), method: :patch,
                 class: "flex flex-wrap items-center gap-2" do |f| %>
-            <%= f.text_field :admin_note, value: @order.admin_note, maxlength: 2_000,
-                  placeholder: "Tracking number, vendor order id…",
-                  class: Ui::FieldComponent::INPUT_CLASSES + " flex-1" %>
+            <%= render Ui::InputComponent.new(form: f, name: :admin_note, value: @order.admin_note,
+                  maxlength: 2_000, placeholder: "Tracking number, vendor order id…", class: "flex-1") %>
             <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :submit, label: "Save note") %>
           <% end %>
         <% end %>
       </div>
 
       <div class="space-y-6">
-        <%= render Ui::PanelComponent.new(title: "The buyer") do %>
+        <%= render Ui::PanelComponent.new(title: "The buyer", accent: :sky) do %>
           <%= render Ui::DefinitionListComponent.new do |list| %>
             <% list.with_row(label: "Name") do %>
               <%= user_link(@order.user) %>
@@ -83,54 +78,51 @@
             <% list.with_row(label: "Phone", value: @order.user.phone) %>
           <% end %>
 
-          <%# The address as Hack Club Auth sent it. Missing parts stay
-              missing: an invented line on a shipping label goes to nobody. %>
           <% address = [ @order.user.address_line_1, @order.user.address_line_2,
                          [ @order.user.city, @order.user.state, @order.user.postal_code ].compact_blank.join(", "),
                          @order.user.country ].compact_blank %>
           <div class="mt-4">
-            <p class="caps-label text-parchment-500">Ships to</p>
+            <p class="caps-label">Ships to</p>
             <% if address.any? %>
-              <p class="mt-1 text-sm leading-relaxed text-parchment-100">
+              <p class="mt-1 text-sm font-semibold leading-relaxed">
                 <%= safe_join(address, tag.br) %>
               </p>
             <% else %>
-              <p class="mt-1 text-sm text-ember-300">
+              <p class="mt-1 text-sm font-semibold text-red-700">
                 No address on file. Ask them in Slack before buying anything.
               </p>
             <% end %>
           </div>
         <% end %>
 
-        <%= render Ui::PanelComponent.new(title: "Sourcing",
+        <%= render Ui::PanelComponent.new(title: "Sourcing", accent: :green,
               subtitle: "For #{ShopItemRegion::LABELS.fetch(@order.region)}, the region the order was placed in.") do %>
           <% if @sources.any? %>
             <ul class="space-y-2">
               <% @sources.each do |source| %>
                 <li class="text-sm">
-                  <span class="text-parchment-100"><%= source.vendor %></span>
-                  <%= link_to source.url, source.url,
-                        class: "break-all text-brass-400 link-wavy", target: "_blank", rel: "noopener" %>
+                  <span class="font-semibold"><%= source.vendor %></span>
+                  <%= link_to source.url, source.url, class: "link break-all", target: "_blank", rel: "noopener" %>
                 </li>
               <% end %>
             </ul>
           <% else %>
-            <p class="text-sm text-parchment-500">
+            <p class="text-sm text-ink-500">
               No vendor recorded for this region. The catalogue entry may say
               where the price came from.
             </p>
           <% end %>
 
           <% if @region_row&.unavailable_reason.present? %>
-            <p class="mt-3 text-sm text-ember-300">
+            <p class="mt-3 text-sm font-semibold text-red-700">
               This region is marked unavailable now: <%= @region_row.unavailable_reason %>
             </p>
           <% end %>
 
           <% if @order.shop_item.fulfilment_instructions.present? %>
             <div class="mt-4">
-              <p class="caps-label text-parchment-500">Fulfilment instructions</p>
-              <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-parchment-300">
+              <p class="caps-label">Fulfilment instructions</p>
+              <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink-700">
                 <%= @order.shop_item.fulfilment_instructions %>
               </p>
             </div>

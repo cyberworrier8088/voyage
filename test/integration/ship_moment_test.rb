@@ -150,7 +150,7 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
 
     get project_path(project)
 
-    assert_select ".outcome.card-warning", count: 0
+    assert_select ".outcome.plate--warning", count: 0
     assert_no_match(/\b(failed|invalid|error|rejected by)\b/i, response.body)
   end
 

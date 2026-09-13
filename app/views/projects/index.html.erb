@@ -1,25 +1,25 @@
-<% content_for :title, "Your submissions" %>
+<% content_for :title, "Your projects" %>
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Your work",
-      title: "Submissions",
-      description: "Everything you have submitted.") do |header| %>
+      title: "Projects",
+      description: "Everything you have built and submitted.") do |header| %>
   <% if !submissions_locked? && current_user.can_start_projects? %>
     <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:primary, href: new_project_path, label: "New submission") %>
+      <%= render Ui::ButtonComponent.new(:primary, href: new_project_path, label: "New project", icon: :plus) %>
     <% end %>
   <% end %>
 <% end %>
 
 <% if submissions_locked? %>
   <%= render Ui::PanelComponent.new(tone: :warning, class: "mb-6") do %>
-    <p class="text-sm text-ember-300">🔒 <%= settings.default_locked_message %></p>
+    <p class="text-sm font-semibold text-red-700">🔒 <%= settings.default_locked_message %></p>
   <% end %>
 <% end %>
 
 <% unless current_user.can_start_projects? %>
   <%= render Ui::PanelComponent.new(tone: :warning, class: "mb-6") do %>
-    <p class="text-sm text-ember-300"><%= ProjectsController::AGED_OUT_MESSAGE %></p>
+    <p class="text-sm font-semibold text-red-700"><%= ProjectsController::AGED_OUT_MESSAGE %></p>
   <% end %>
 <% end %>
 
@@ -32,12 +32,12 @@
 <% else %>
   <%= render Ui::PanelComponent.new(padded: false) do %>
     <%= render Ui::EmptyStateComponent.new(
-          glyph: "⚔",
+          glyph: "✦",
           title: "No projects yet",
-          description: "Your first project will show up here. Build something and share it.") do |empty| %>
+          description: "Your first project will show up here. Build something and share it!") do |empty| %>
       <% if !submissions_locked? && current_user.can_start_projects? %>
         <% empty.with_action do %>
-          <%= render Ui::ButtonComponent.new(:primary, href: new_project_path, label: "Start a submission") %>
+          <%= render Ui::ButtonComponent.new(:primary, href: new_project_path, label: "Start a project") %>
         <% end %>
       <% end %>
     <% end %>

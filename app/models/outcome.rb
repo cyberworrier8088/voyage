@@ -8,17 +8,17 @@ class Outcome
   # rejection = no animation, but still gets the staged reveal).
   OCCASIONS = {
     "submitted" => {
-      kinds: %w[shipped reshipped], tier: 2, glyph: "⚑", tone: :brass,
+      kinds: %w[shipped reshipped], tier: 2, glyph: "⚑", tone: :gold,
       headline: "Shipped.",
       line: "It is out of your hands and into the queue."
     },
     "approved" => {
-      kinds: %w[approved], tier: 3, glyph: "✔", tone: :verdant,
+      kinds: %w[approved], tier: 3, glyph: "✔", tone: :green,
       headline: "Approved.",
       line: "A reviewer read the whole thing and signed it off."
     },
     "rejected" => {
-      kinds: [], tier: 0, glyph: "↺", tone: :ember,
+      kinds: [], tier: 0, glyph: "↺", tone: :red,
       headline: "Rejected.",
       line: "A reviewer has asked for changes. This is a step in the process, not the end of it."
     }

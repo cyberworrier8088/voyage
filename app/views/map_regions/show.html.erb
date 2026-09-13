@@ -2,9 +2,7 @@
 
 <div class="<%= page_column_classes(width: "max-w-7xl") %>">
   <p class="mb-4">
-    <%= link_to overview_path, class: "text-xs text-parchment-500 hover:text-brass-400" do %>
-      ← Back to the map
-    <% end %>
+    <%= link_to "← Back to the map", overview_path, class: "link link--quiet text-xs" %>
   </p>
 
   <%= render Ui::PageHeaderComponent.new(eyebrow: "The world", title: @region["name"],
@@ -36,14 +34,12 @@
             view_box: @view_box) %>
     </div>
 
-    <%# Not a dialog: the trail nodes on the map must stay interactive, so the
-        panel can't inert-seal its siblings the way the modal controller does. %>
     <div class="map-panel map-panel--<%= @modal_side %>" role="region"
          aria-labelledby="map-region-title">
-      <div class="card card-corners map-panel__card">
-        <div class="card-scroll map-panel__scroll">
-          <p class="caps-label text-parchment-500"><%= @region["formName"] %></p>
-          <h2 id="map-region-title" class="mt-2 font-display text-2xl text-brass-400">
+      <div class="plate map-panel__card">
+        <div class="plate-scroll map-panel__scroll">
+          <%= render Ui::BadgeComponent.new(@region["formName"], tone: :sky) %>
+          <h2 id="map-region-title" class="mt-3 font-display text-2xl font-bold">
             <%= @region["name"] %>
           </h2>
           <div class="mt-4">

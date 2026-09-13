@@ -1,7 +1,5 @@
 <%# locals: (project:, empty:, tally_class: "mb-4 text-4xl", shown: 4) %>
-<%# `shown` caps rows displayed before the rest fold into a <details> (still
-    in the DOM, searchable and keyboard-reachable). Sorted biggest first. %>
-<p class="tally font-display text-brass-400 <%= tally_class %>"><%= project.counted_hours %>h</p>
+<p class="tally font-display font-bold text-gold-700 <%= tally_class %>"><%= project.counted_hours %>h</p>
 
 <% links = project.hackatime_links.sort_by { |link| -link.counted_seconds.to_i } %>
 <% if links.any? %>
@@ -14,7 +12,7 @@
   <% rest = links.drop(shown) %>
   <% if rest.any? %>
     <details class="mt-2">
-      <summary class="cursor-pointer caps-label text-parchment-500 hover:text-brass-400 focus-visible:text-brass-400">
+      <summary class="caps-label cursor-pointer hover:text-ink-900 focus-visible:text-ink-900">
         Show <%= rest.size %> more
       </summary>
       <ul class="hackatime-hours__more mt-2 space-y-2">
@@ -25,5 +23,5 @@
     </details>
   <% end %>
 <% else %>
-  <p class="text-sm text-parchment-500"><%= empty %></p>
+  <p class="text-sm text-ink-500"><%= empty %></p>
 <% end %>

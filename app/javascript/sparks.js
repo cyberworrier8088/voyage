@@ -10,7 +10,6 @@
 // spread isn't a perfect ring, and lift that decays so shards fall back.
 import { reducedMotion } from "settings"
 
-// Shards, not circles/dots, to match the app's chamfered-card visual language.
 const SHARD = "shard"
 const FIELD = "spark-field"
 
@@ -26,10 +25,6 @@ const BUDGET = 48
 
 let live = 0
 
-// Field lives fixed on <body>, never inside the triggering element: a card's
-// clip-path clips everything painted inside it, so a shard emitted there
-// would vanish the moment it crossed the card's edge (same trap as the focus
-// ring and notice dot).
 function field() {
   let node = document.querySelector(`.${FIELD}`)
   if (node) return node
@@ -41,14 +36,14 @@ function field() {
   return node
 }
 
-// brass = coins/rank, verdant = badge — same meanings as elsewhere in the app.
-const TONES = new Set([ "brass", "verdant" ])
+// gold = coins/rank, green = badge — same meanings as elsewhere in the app.
+const TONES = new Set([ "gold", "green" ])
 
-export function burst(element, { tier = 1, tone = "brass" } = {}) {
+export function burst(element, { tier = 1, tone = "gold" } = {}) {
   if (!element || reducedMotion()) return
 
   const { count, distance } = TIERS[tier] || TIERS[1]
-  const toned = TONES.has(tone) ? `${SHARD}--${tone}` : `${SHARD}--brass`
+  const toned = TONES.has(tone) ? `${SHARD}--${tone}` : `${SHARD}--gold`
   if (live + count > BUDGET) return
 
   const box = element.getBoundingClientRect()

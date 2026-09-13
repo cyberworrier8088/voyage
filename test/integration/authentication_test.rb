@@ -246,7 +246,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select "section#marchlands img.marchlands__map"
-    assert_select "section#marchlands article.parchment", text: /We need builders/
+    assert_select "section#marchlands article.letter", text: /We need builders/
   end
 
   test "the notice button is always in the corner, and says so when there is nothing" do
@@ -451,7 +451,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "section.hearth"
-    assert_select "a[href=?]", overview_path, text: /enter/
+    assert_select "a[href=?]", overview_path, text: /Start/
     assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 0
     assert_select "input[name=?]", "login_hint", count: 0
   end

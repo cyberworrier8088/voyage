@@ -1,11 +1,7 @@
 <%# locals: (devlog:) %>
-<%#
-  The written half of a devlog, the same on the participant's page and in the
-  review panel. Markdown, filtered as it is parsed; see MarkdownText.
-%>
-<p class="mt-2 text-xs text-parchment-500">
+<p class="mt-2 text-xs font-semibold text-ink-500">
   Covers <%= devlog.covered_hours %>h tracked since
-  <%= devlog.covered_seconds == devlog.seconds_at ? "they started" : "their last devlog" %>
+  <%= devlog.covered_seconds == devlog.seconds_at ? "they started" : "their last update" %>
 </p>
 
 <div class="devlog-body mt-2"><%= MarkdownText.render(devlog.body) %></div>
@@ -13,22 +9,18 @@
 <% if devlog.media_viewable? %>
   <div class="devlog-media mt-3">
     <% if devlog.media_video? %>
-      <%# `preload="metadata"` so a page of devlogs does not pull fifty megabytes
-          per video before anybody has pressed play. %>
       <video src="<%= url_for(devlog.media) %>" controls preload="metadata"
-             class="max-h-96 w-full bg-night-950"></video>
+             class="max-h-96 w-full bg-ink-900"></video>
     <% else %>
-      <%= image_tag devlog.media, alt: "Attached to this devlog",
-            class: "max-h-96 w-full object-contain bg-night-950" %>
+      <%= image_tag devlog.media, alt: "Attached to this update",
+            class: "max-h-96 w-full object-contain bg-ground-100" %>
     <% end %>
   </div>
 <% end %>
 
 <% if devlog.link.present? %>
   <p class="mt-2 text-sm">
-    <%# rel and target match what the markdown renderer puts on a link, because
-        this is the same thing typed into a field instead of into the box. %>
-    <%= link_to devlog.link, devlog.link, class: "text-brass-400 underline break-all",
+    <%= link_to devlog.link, devlog.link, class: "link break-all",
           rel: "nofollow noopener", target: "_blank" %>
   </p>
 <% end %>

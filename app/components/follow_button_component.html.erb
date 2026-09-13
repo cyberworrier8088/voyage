@@ -3,11 +3,11 @@
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Following ✓",
           href: follow_path(follow), method: :delete) %>
   <% else %>
-    <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Follow",
+    <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Follow", burst: 1,
           href: follows_path, method: :post,
           params: { followable_type: followable.class.name, followable_id: followable.id }) %>
   <% end %>
-  <span class="tally text-xs text-parchment-500">
+  <span class="tally text-xs font-semibold text-ink-500">
     <%= pluralize(follower_count, "follower") %>
   </span>
 </div>

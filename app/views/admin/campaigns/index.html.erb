@@ -4,7 +4,7 @@
       eyebrow: "Admin", title: "Campaigns",
       description: "One quest chain per map region. A draft keeps its region locked.") do |header| %>
   <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "New campaign",
+    <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "New campaign", icon: :plus,
           href: new_admin_campaign_path) %>
   <% end %>
 <% end %>
@@ -12,35 +12,34 @@
 <%= render Ui::PanelComponent.new(padded: false) do %>
   <% if @campaigns.any? %>
     <div class="overflow-x-auto">
-      <table class="w-full text-left text-sm">
-        <thead class="border-b border-night-400/30 caps-label text-parchment-500">
+      <table class="table">
+        <thead class="caps-label">
           <tr>
-            <th class="px-5 py-3 font-semibold">Campaign</th>
-            <th class="px-5 py-3 font-semibold">Region</th>
-            <th class="px-5 py-3 font-semibold">State</th>
-            <th class="px-5 py-3 text-right font-semibold">Steps</th>
-            <th class="px-5 py-3 text-right font-semibold">Started</th>
-            <th class="px-5 py-3 text-right font-semibold">Completed</th>
+            <th>Campaign</th>
+            <th>Region</th>
+            <th>State</th>
+            <th class="text-right">Steps</th>
+            <th class="text-right">Started</th>
+            <th class="text-right">Completed</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-night-400/20">
+        <tbody>
           <% @campaigns.each do |campaign| %>
-            <tr class="lift hover:bg-night-700/40 focus-within:bg-night-700/40">
-              <td class="px-5 py-3">
-                <%= link_to campaign.title, admin_campaign_path(campaign),
-                      class: "font-medium text-parchment-100 hover:text-brass-400" %>
+            <tr class="lift">
+              <td>
+                <%= link_to campaign.title, admin_campaign_path(campaign), class: "link" %>
               </td>
-              <td class="px-5 py-3 text-parchment-300"><%= campaign.region_name %></td>
-              <td class="px-5 py-3">
+              <td class="text-ink-700"><%= campaign.region_name %></td>
+              <td>
                 <% if campaign.published? %>
-                  <%= render Ui::BadgeComponent.new("Published", tone: :verdant) %>
+                  <%= render Ui::BadgeComponent.new("Published", tone: :green) %>
                 <% else %>
                   <%= render Ui::BadgeComponent.new("Draft", tone: :neutral) %>
                 <% end %>
               </td>
-              <td class="px-5 py-3 text-right tally text-parchment-300"><%= campaign.steps.size %></td>
-              <td class="px-5 py-3 text-right tally text-parchment-300"><%= campaign.started_count %></td>
-              <td class="px-5 py-3 text-right tally text-parchment-300"><%= campaign.completed_count %></td>
+              <td class="tally text-right text-ink-700"><%= campaign.steps.size %></td>
+              <td class="tally text-right text-ink-700"><%= campaign.started_count %></td>
+              <td class="tally text-right text-ink-700"><%= campaign.completed_count %></td>
             </tr>
           <% end %>
         </tbody>

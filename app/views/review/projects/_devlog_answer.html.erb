@@ -1,18 +1,15 @@
 <%# locals: (devlog:) %>
-<%# `verdict` is the submit button's name/value, not a hidden field, so the
-    controller reads whichever button was pressed. Note required to reject,
-    optional to approve — same rule enforced server-side. %>
 <%= form_with url: review_project_devlog_path(devlog.project, devlog), method: :patch,
       scope: :devlog, class: "devlog-answer mt-2 flex flex-wrap items-center gap-2" do |f| %>
-  <label class="sr-only" for="devlog_review_note_<%= devlog.id %>">Note on this devlog</label>
-  <%= f.text_field :review_note, id: "devlog_review_note_#{devlog.id}", maxlength: 500,
-        placeholder: "Optional. Needed to reject.",
-        class: "#{Ui::FieldComponent::INPUT_CLASSES} min-w-0 flex-1 py-1 text-xs" %>
+  <label class="sr-only" for="devlog_review_note_<%= devlog.id %>">Note on this update</label>
+  <%= render Ui::InputComponent.new(form: f, name: :review_note, id: "devlog_review_note_#{devlog.id}",
+        maxlength: 500, placeholder: "Optional. Needed to send back.",
+        class: "min-w-0 flex-1 py-1.5 text-xs") %>
 
-  <%= render Ui::ButtonComponent.new(:secondary, size: :icon, type: :submit, label: "✔",
-        name: "verdict", value: "approve", aria: { label: "Count this devlog" },
-        title: "Count this devlog") %>
-  <%= render Ui::ButtonComponent.new(:danger, size: :icon, type: :submit, label: "✖",
-        name: "verdict", value: "reject", aria: { label: "Send this devlog back" },
-        title: "Send this devlog back") %>
+  <%= render Ui::ButtonComponent.new(:leaf, size: :icon, type: :submit, icon: :check,
+        name: "verdict", value: "approve", aria: { label: "Count this update" },
+        title: "Count this update") %>
+  <%= render Ui::ButtonComponent.new(:danger, size: :icon, type: :submit, icon: :x_mark,
+        name: "verdict", value: "reject", aria: { label: "Send this update back" },
+        title: "Send this update back") %>
 <% end %>

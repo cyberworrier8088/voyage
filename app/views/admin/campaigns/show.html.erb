@@ -10,11 +10,11 @@
 <% end %>
 
 <div class="space-y-6">
-  <%= render Ui::PanelComponent.new(title: "State") do %>
+  <%= render Ui::PanelComponent.new(title: "State", accent: :sky) do %>
     <div class="flex flex-wrap items-center gap-4">
       <% if @campaign.published? %>
         <%= render Ui::BadgeComponent.new("Published #{short_date(@campaign.published_at.to_date)}",
-              tone: :verdant) %>
+              tone: :green) %>
         <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Unpublish",
               href: unpublish_admin_campaign_path(@campaign), method: :post,
               form: { data: { turbo_confirm: "Lock the region and freeze everyone's progress?" } }) %>
@@ -24,66 +24,57 @@
               href: publish_admin_campaign_path(@campaign), method: :post) %>
       <% end %>
 
-      <div class="ml-auto flex gap-6 text-sm text-parchment-300">
-        <span>Started: <span class="tally"><%= @enrollment_counts.values.sum %></span></span>
-        <span>Completed: <span class="tally"><%= @enrollment_counts.fetch("completed", 0) %></span></span>
+      <div class="ml-auto flex gap-6 text-sm text-ink-700">
+        <span>Started: <span class="tally font-bold"><%= @enrollment_counts.values.sum %></span></span>
+        <span>Completed: <span class="tally font-bold"><%= @enrollment_counts.fetch("completed", 0) %></span></span>
       </div>
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Steps", padded: false) do %>
+  <%= render Ui::PanelComponent.new(title: "Steps", padded: false, accent: :gold) do %>
     <% if @campaign.steps.any? %>
-      <table class="w-full text-left text-sm">
-        <thead class="border-b border-night-400/30 caps-label text-parchment-500">
-          <tr>
-            <th class="px-5 py-3 font-semibold">#</th>
-            <th class="px-5 py-3 font-semibold">Step</th>
-            <th class="px-5 py-3 font-semibold">Kind</th>
-            <th class="px-5 py-3 text-right font-semibold">Requirement</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-night-400/20">
-          <% @campaign.steps.each do |step| %>
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead class="caps-label">
             <tr>
-              <td class="px-5 py-3 tally text-parchment-500"><%= step.position %></td>
-              <td class="px-5 py-3 text-parchment-100">
-                <%= step.descriptor %>
-                <% if step.lore_after.present? %>
-                  <p class="mt-1 text-xs italic text-parchment-500"><%= truncate(step.lore_after, length: 120) %></p>
-                <% end %>
-              </td>
-              <td class="px-5 py-3 text-parchment-300"><%= step.kind_label %></td>
-              <td class="px-5 py-3 text-right tally text-parchment-300"><%= step.requirement %></td>
+              <th>#</th>
+              <th>Step</th>
+              <th>Kind</th>
+              <th class="text-right">Requirement</th>
             </tr>
-          <% end %>
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            <% @campaign.steps.each do |step| %>
+              <tr>
+                <td class="tally text-ink-500"><%= step.position %></td>
+                <td>
+                  <span class="font-semibold"><%= step.descriptor %></span>
+                  <% if step.lore_after.present? %>
+                    <p class="mt-1 text-xs italic text-ink-500"><%= truncate(step.lore_after, length: 120) %></p>
+                  <% end %>
+                </td>
+                <td class="text-ink-700"><%= step.kind_label %></td>
+                <td class="tally text-right text-ink-700"><%= step.requirement %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
     <% else %>
       <%= render Ui::EmptyStateComponent.new(title: "No steps yet",
             description: "Add at least two ship-a-project steps before publishing.") %>
     <% end %>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Rewards") do %>
-    <dl class="space-y-1 text-sm">
-      <div class="flex items-baseline justify-between gap-3 py-1">
-        <dt class="caps-label text-parchment-500">Gems</dt>
-        <dd class="tally text-parchment-100"><%= @campaign.gem_reward %></dd>
-      </div>
-      <div class="flex items-baseline justify-between gap-3 py-1">
-        <dt class="caps-label text-parchment-500">Badge</dt>
-        <dd class="text-parchment-100">
-          <%= @campaign.badge_glyph %> <%= @campaign.badge_name.presence || "not set" %>
-          (<%= @campaign.badge_rarity %>)
-        </dd>
-      </div>
-      <div class="flex items-baseline justify-between gap-3 py-1">
-        <dt class="caps-label text-parchment-500">Merch</dt>
-        <dd class="text-parchment-100"><%= @campaign.reward_item&.name || "not set" %></dd>
-      </div>
-    </dl>
+  <%= render Ui::PanelComponent.new(title: "Rewards", accent: :green) do %>
+    <%= render Ui::DefinitionListComponent.new do |list| %>
+      <% list.with_row(label: "Gems", value: @campaign.gem_reward) %>
+      <% list.with_row(label: "Badge",
+            value: "#{@campaign.badge_glyph} #{@campaign.badge_name.presence || 'not set'} (#{@campaign.badge_rarity})") %>
+      <% list.with_row(label: "Merch", value: @campaign.reward_item&.name || "not set") %>
+    <% end %>
     <% if @campaign.reward_item&.image&.attachment&.persisted? %>
-      <div class="mt-4 max-w-xs overflow-hidden rounded border border-night-400/40">
+      <div class="mt-4 max-w-xs overflow-hidden rounded-field border-[length:var(--line-thin)] border-ink-900">
         <%= image_tag @campaign.reward_item.image, alt: "Picture of #{@campaign.reward_item.name}",
               class: "max-h-48 w-full object-cover" %>
       </div>
@@ -92,7 +83,7 @@
 
   <% unless @campaign.enrollments.any? %>
     <%= render Ui::PanelComponent.new(tone: :warning, title: "Remove") do %>
-      <p class="mb-3 text-sm text-parchment-300">
+      <p class="mb-3 text-sm text-ink-700">
         Nobody has started this campaign, so it can still be removed outright.
       </p>
       <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Remove campaign",

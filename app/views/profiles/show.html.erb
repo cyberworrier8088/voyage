@@ -11,9 +11,11 @@
 <% end %>
 
 <% if @user.suspended? %>
-  <div class="mb-4 rounded-xl border border-ember-500/50 bg-ember-700/25 px-4 py-3 text-sm text-ember-300">
-    This account has been suspended by the <%= Keep::NAME %> team.
-  </div>
+  <%= render Ui::PanelComponent.new(tone: :warning, class: "mb-4") do %>
+    <p class="text-sm font-semibold text-red-700">
+      This account has been suspended by the <%= Keep::NAME %> team.
+    </p>
+  <% end %>
 <% end %>
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: [ @user.guild, @user.character_class ].compact_blank.join(" · "),
@@ -21,19 +23,19 @@
       description: @user.tagline.presence || "#{@user.rank} of #{Keep::NAME}.") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-          label: signed_in? ? "← Home" : "What is #{Keep::NAME}?",
+          label: signed_in? ? "Home" : "What is #{Keep::NAME}?",
+          icon: (:arrow_left if signed_in?),
           href: signed_in? ? overview_path : root_path) %>
   <% end %>
 <% end %>
 
 <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
   <div class="order-2 space-y-6 lg:order-1">
-    <%= render Ui::PanelComponent.new(title: "About") do |panel| %>
+    <%= render Ui::PanelComponent.new(title: "About", accent: :sky) do |panel| %>
       <% if @user.bio.present? %>
-        <div class="whitespace-pre-line text-sm leading-relaxed
-                    text-parchment-300"><%= @user.bio %></div>
+        <div class="whitespace-pre-line text-sm leading-relaxed text-ink-700"><%= @user.bio %></div>
       <% else %>
-        <p class="text-sm text-parchment-500">
+        <p class="text-sm text-ink-500">
           This user hasn't filled out their bio yet!
         </p>
         <% if @owner %>
@@ -45,36 +47,37 @@
       <% end %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Shipped", subtitle: "Approved work only.") do %>
+    <%= render Ui::PanelComponent.new(title: "Shipped", subtitle: "Approved work only.", accent: :green) do %>
       <% if @projects.any? %>
         <div class="grid gap-4 sm:grid-cols-2">
           <% @projects.each do |project| %>
-            <%= link_to public_project_path(@user.username, project), class: "block lift" do %>
-            <article class="card card-corners block overflow-hidden">
-              <div class="mx-[2px] mt-[2px] aspect-[16/9] overflow-hidden bg-night-950">
-                <% if project.screenshot_viewable? %>
-                  <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
-                        loading: "lazy", class: "h-full w-full object-cover" %>
-                <% else %>
-                  <div class="flex h-full items-center justify-center text-3xl text-night-400"
-                       aria-hidden="true">⚔</div>
-                <% end %>
-              </div>
+            <%= link_to public_project_path(@user.username, project),
+                  class: "plate lift block overflow-hidden", data: { controller: "press" } do %>
+              <article>
+                <div class="aspect-[16/9] overflow-hidden rounded-t-[calc(var(--radius-plate)-var(--line))] border-b-[length:var(--line)] border-ink-900 bg-ground-100">
+                  <% if project.screenshot_viewable? %>
+                    <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
+                          loading: "lazy", class: "h-full w-full object-cover" %>
+                  <% else %>
+                    <div class="flex h-full items-center justify-center text-4xl text-ink-300"
+                         aria-hidden="true">✦</div>
+                  <% end %>
+                </div>
 
-              <div class="p-4">
-                <h3 class="font-display text-lg leading-tight text-parchment-100"><%= project.title %></h3>
-                <p class="mt-2 line-clamp-2 text-sm text-parchment-500"><%= project.description %></p>
-              </div>
+                <div class="p-4">
+                  <h3 class="font-display text-lg font-bold leading-tight"><%= project.title %></h3>
+                  <p class="mt-2 line-clamp-2 text-sm text-ink-700"><%= project.description %></p>
+                </div>
 
-              <div class="card-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-1.5 px-4 py-2.5">
-                <%= render Ui::BadgeComponent.new("#{project.counted_hours}h", tone: :verdant, icon: "⌛") %>
-              </div>
-            </article>
+                <div class="plate__strip flex flex-wrap items-center gap-1.5 !py-2.5">
+                  <%= render Ui::BadgeComponent.new("#{project.counted_hours}h", tone: :green, icon: "⌛") %>
+                </div>
+              </article>
             <% end %>
           <% end %>
         </div>
       <% else %>
-        <p class="text-sm text-parchment-500">
+        <p class="text-sm text-ink-500">
           No approved projects yet.
         </p>
       <% end %>
@@ -84,38 +87,35 @@
   </div>
 
   <div class="order-1 space-y-6 lg:order-2">
-    <%# share controller only attached when public — the card route 404s for a hidden profile. %>
     <% share = @user.profile_visible? ? { controller: "share",
          share_url_value: profile_url(@user.username),
          share_card_value: profile_card_path(@user.username, v: @card_digest) } : {} %>
     <%= render Ui::PanelComponent.new(data: share) do %>
       <div class="flex items-center gap-4">
         <%= image_tag @user.portrait_url, alt: "", loading: "lazy",
-              class: "h-16 w-16 shrink-0 rounded-full border border-night-400/60 bg-night-900 object-cover" %>
+              class: "avatar h-16 w-16 shrink-0 !border-[length:var(--line)]" %>
         <div class="min-w-0">
-          <p class="font-display text-xl leading-tight text-parchment-100">@<%= @user.username %></p>
-          <p class="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-sm text-parchment-500">
+          <p class="font-display text-xl font-bold leading-tight">@<%= @user.username %></p>
+          <p class="mt-1 flex flex-wrap items-baseline gap-x-3 text-sm">
             <% if (slack = slack_profile_url(@user)) %>
-              <%= link_to "Slack ↗", slack, target: "_blank", rel: "noopener",
-                    class: "text-xs text-brass-400 hover:text-brass-500" %>
+              <%= link_to "Slack ↗", slack, target: "_blank", rel: "noopener", class: "link text-xs" %>
             <% end %>
             <% if @user.profile_visible? %>
-              <button type="button" data-action="share#copyCard"
-                      class="text-xs text-brass-400 hover:text-brass-500">Share</button>
+              <button type="button" data-action="share#copyCard" class="link text-xs">Share</button>
             <% end %>
           </p>
 
           <% if @user.profile_visible? %>
-            <p class="mt-1 text-xs text-verdant-300" role="status" aria-live="polite"
+            <p class="mt-1 text-xs font-semibold text-green-700" role="status" aria-live="polite"
                data-share-target="status"></p>
           <% end %>
 
           <% if @pinned.any? %>
             <ul class="mt-2 flex flex-wrap gap-1.5">
               <% @pinned.each do |badge| %>
-                <li title="<%= badge.name %>"
-                    class="chip flex h-6 w-6 items-center justify-center bg-night-800/70 text-xs"
-                    aria-label="<%= badge.name %>"><%= badge.glyph %></li>
+                <li title="<%= badge.name %>" aria-label="<%= badge.name %>">
+                  <%= render Ui::BadgeComponent.new(badge.glyph, tone: :gold, class: "chip--round") %>
+                </li>
               <% end %>
             </ul>
           <% end %>
@@ -126,22 +126,22 @@
         </div>
       </div>
 
-      <dl class="mt-5 space-y-1 border-t border-night-400/40 pt-4">
-        <div class="flex items-baseline justify-between gap-3 py-1">
-          <dt class="caps-label text-parchment-500">Streak</dt>
-          <dd class="tally text-sm text-verdant-300"><%= pluralize(@user.streak_days, "day") %></dd>
+      <dl class="mt-5 border-t-2 border-dashed border-ink-300 pt-2">
+        <div class="kv">
+          <dt class="caps-label">Streak</dt>
+          <dd class="kv__value tally text-green-700"><%= pluralize(@user.streak_days, "day") %></dd>
         </div>
-        <div class="flex items-baseline justify-between gap-3 py-1">
-          <dt class="caps-label text-parchment-500">Hours counted</dt>
-          <dd class="tally text-sm text-verdant-300"><%= @user.counted_hours %></dd>
+        <div class="kv">
+          <dt class="caps-label">Hours counted</dt>
+          <dd class="kv__value tally text-green-700"><%= @user.counted_hours %></dd>
         </div>
-        <div class="flex items-baseline justify-between gap-3 py-1">
-          <dt class="caps-label text-parchment-500">Shipped</dt>
-          <dd class="tally text-sm text-parchment-100"><%= @projects.size %></dd>
+        <div class="kv">
+          <dt class="caps-label">Shipped</dt>
+          <dd class="kv__value tally"><%= @projects.size %></dd>
         </div>
-        <div class="flex items-baseline justify-between gap-3 py-1">
-          <dt class="caps-label text-parchment-500">Here since</dt>
-          <dd class="text-sm text-parchment-100"><%= short_date(@user.created_at.to_date) %></dd>
+        <div class="kv">
+          <dt class="caps-label">Here since</dt>
+          <dd class="kv__value"><%= short_date(@user.created_at.to_date) %></dd>
         </div>
       </dl>
     <% end %>
@@ -149,7 +149,6 @@
     <%= render StandingComponent.new(user: @user) %>
 
     <% if @owner %>
-      <%# Owner only: the ledger trail behind the (public) total is private. %>
       <%= render Ui::PanelComponent.new(tone: :sunken, title: "Recent gains",
             subtitle: "Newest first. Coins only ever go up.") do %>
         <%= render LedgerComponent.new(entries: @ledger_entries,
@@ -159,7 +158,7 @@
 
     <% if @owner && !@user.profile_visible? %>
       <%= render Ui::PanelComponent.new(tone: :sunken) do |panel| %>
-        <p class="text-sm text-ember-300">
+        <p class="text-sm font-semibold text-red-700">
           Hidden. This address is a 404 for everybody but you.
         </p>
         <% panel.with_footer do %>

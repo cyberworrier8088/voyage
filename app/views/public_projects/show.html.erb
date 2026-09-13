@@ -11,30 +11,28 @@
   <% end %>
 
   <div class="space-y-6">
-    <article class="card card-corners block overflow-hidden">
-      <div class="mx-[2px] mt-[2px] aspect-[16/9] overflow-hidden bg-night-950">
+    <article class="plate overflow-hidden">
+      <div class="aspect-[16/9] overflow-hidden rounded-t-[calc(var(--radius-plate)-var(--line))] border-b-[length:var(--line)] border-ink-900 bg-ground-100">
         <% if @project.screenshot_viewable? %>
           <%= image_tag @project.screenshot, alt: "Screenshot of #{@project.title}",
                 loading: "lazy", class: "h-full w-full object-cover" %>
         <% else %>
-          <div class="flex h-full items-center justify-center text-3xl text-night-400"
-               aria-hidden="true">⚔</div>
+          <div class="flex h-full items-center justify-center text-4xl text-ink-300"
+               aria-hidden="true">✦</div>
         <% end %>
       </div>
 
       <div class="p-5">
-        <p class="whitespace-pre-line text-sm leading-relaxed text-parchment-300"><%= @project.description %></p>
+        <p class="whitespace-pre-line text-sm leading-relaxed text-ink-700"><%= @project.description %></p>
       </div>
 
-      <div class="card-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-3 px-5 py-3">
-        <%= render Ui::BadgeComponent.new("#{@project.counted_hours}h", tone: :verdant, icon: "⌛") %>
+      <div class="plate__strip flex flex-wrap items-center gap-3 px-5 py-3">
+        <%= render Ui::BadgeComponent.new("#{@project.counted_hours}h", tone: :green, icon: "⌛") %>
         <% if @project.repo_url.present? %>
-          <%= link_to "Repository ↗", @project.repo_url, target: "_blank", rel: "noopener",
-                class: "text-xs text-brass-400 hover:text-brass-500" %>
+          <%= link_to "Repository ↗", @project.repo_url, target: "_blank", rel: "noopener", class: "link text-xs" %>
         <% end %>
         <% if @project.demo_url.present? %>
-          <%= link_to "Demo ↗", @project.demo_url, target: "_blank", rel: "noopener",
-                class: "text-xs text-brass-400 hover:text-brass-500" %>
+          <%= link_to "Demo ↗", @project.demo_url, target: "_blank", rel: "noopener", class: "link text-xs" %>
         <% end %>
         <div class="ml-auto">
           <%= render FollowButtonComponent.new(viewer: current_user, followable: @project) %>

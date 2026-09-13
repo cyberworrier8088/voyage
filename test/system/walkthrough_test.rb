@@ -35,7 +35,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "01-home-sparks"
 
     scroll_to find("section#marchlands"), align: :top
-    assert_selector "section#marchlands article.parchment", text: "Aldren"
+    assert_selector "section#marchlands article.letter", text: "Aldren"
     sleep 0.3
     screenshot "01b-home-marchlands"
 
@@ -54,10 +54,10 @@ class WalkthroughTest < ApplicationSystemTestCase
     find(".toast button[aria-label='Dismiss notification']").click
     assert_no_selector ".toast"
 
-    click_through "Projects", to: "Submissions"
+    click_through "Projects", to: "Projects"
     screenshot "02b-submissions"
 
-    click_through "New submission", to: "New submission"
+    click_through "New project", to: "New project"
     screenshot "03-new-submission"
 
     visit project_path(@project)
@@ -131,7 +131,7 @@ class WalkthroughTest < ApplicationSystemTestCase
 
     click_through "Wayward Compass", to: "Wayward Compass"
     assert_text "shipped this"
-    assert_text "rejected this"
+    assert_text "sent this back"
     assert_text "shipped this again"
     # Oldest two events are behind the fold.
     find("summary", text: /show previous/i).click
@@ -145,14 +145,14 @@ class WalkthroughTest < ApplicationSystemTestCase
     # Approving without a justification is refused, keeping the half-written note.
     select "Approval", from: "review_kind"
     fill_in "review_decision[message]", with: "Approved. The incremental redraw is clever work."
-    click_on "✔ Approve"
+    click_on "Approve"
     assert_text "internal case for approving"
     assert_field "review_decision[message]", with: "Approved. The incremental redraw is clever work."
     screenshot "14-review-refused"
 
     fill_in "review_decision[justification]", with: "78 commits over three weeks, pace consistent " \
                                                     "with 11.5h. Demo and README check out. Nothing discounted."
-    click_on "✔ Approve"
+    click_on "Approve"
     assert_text "Approved. The participant can read your note."
     assert_text "approved this"
     screenshot "15-review-approved"
@@ -260,7 +260,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert newcomer.reload.onboarded?, "the closing click should finish onboarding"
 
     visit projects_path
-    assert_selector "h1", text: "Submissions"
+    assert_selector "h1", text: "Projects"
     screenshot "21-onboarding-done"
   end
 

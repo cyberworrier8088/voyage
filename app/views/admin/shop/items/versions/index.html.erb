@@ -7,34 +7,32 @@
   <% end %>
 <% end %>
 
-<div class="page-column mx-auto w-full max-w-5xl px-4 pb-24 pt-4 sm:px-8">
-  <% if @versions.any? %>
-    <ol class="space-y-4">
-      <% @versions.each do |version| %>
-        <li class="card p-4 text-sm">
-          <p class="caps-label text-parchment-500">
-            <%= short_date(version.created_at) %> ·
-            <%= version.actor ? version.actor.display_name : "system" %>
-          </p>
-          <dl class="mt-2 space-y-1">
-            <%# Two shapes live in `diff`: column changes from `saved_changes`
-                are [from, to] pairs, while the region and sale writes record
-                {"from" => ..., "to" => ...} hashes. Read both. %>
-            <% version.diff.each do |field, change| %>
-              <% from, to = change.is_a?(Hash) ? change.values_at("from", "to") : change %>
-              <div class="flex flex-wrap items-baseline gap-x-2">
-                <dt class="text-parchment-500"><%= field.humanize %></dt>
-                <dd>
-                  <% if from.present? %><span class="text-ember-300 line-through"><%= from %></span><% end %>
-                  <span class="text-verdant-300"><%= to.presence || "cleared" %></span>
-                </dd>
-              </div>
-            <% end %>
-          </dl>
-        </li>
-      <% end %>
-    </ol>
-  <% else %>
-    <p class="text-sm text-parchment-500">Nothing has changed yet.</p>
+<% if @versions.any? %>
+  <ol class="space-y-4">
+    <% @versions.each do |version| %>
+      <li class="plate p-4 text-sm">
+        <p class="caps-label">
+          <%= short_date(version.created_at) %> ·
+          <%= version.actor ? version.actor.display_name : "system" %>
+        </p>
+        <dl class="mt-2 space-y-1">
+          <% version.diff.each do |field, change| %>
+            <% from, to = change.is_a?(Hash) ? change.values_at("from", "to") : change %>
+            <div class="flex flex-wrap items-baseline gap-x-2">
+              <dt class="text-ink-500"><%= field.humanize %></dt>
+              <dd>
+                <% if from.present? %><span class="text-red-700 line-through"><%= from %></span><% end %>
+                <span class="font-semibold text-green-700"><%= to.presence || "cleared" %></span>
+              </dd>
+            </div>
+          <% end %>
+        </dl>
+      </li>
+    <% end %>
+  </ol>
+<% else %>
+  <%= render Ui::PanelComponent.new(padded: false) do %>
+    <%= render Ui::EmptyStateComponent.new(title: "Nothing has changed yet",
+          description: "Edits to this item will be listed here.") %>
   <% end %>
-</div>
+<% end %>

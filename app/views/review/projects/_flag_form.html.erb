@@ -1,7 +1,4 @@
 <%# locals: (project:) %>
-<%# `namespace:` only prefixes the element ids, not the parameter names: this
-    form and the comment form both post a project_event[body], and without it
-    they would both call the box #project_event_body. %>
 <%= form_with url: review_project_flag_path(project), scope: :project_event,
       namespace: "flag", class: "space-y-3" do |f| %>
   <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 3,

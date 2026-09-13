@@ -2,17 +2,15 @@
 
 <%= render Ui::HudComponent.new(title: "Leaderboard") do %>
   <div class="space-y-6">
-    <%= render Ui::PanelComponent.new(title: "Your own records",
+    <%= render Ui::PanelComponent.new(title: "Your own records", accent: :gold,
           subtitle: "Only ever compared against yourself.") do %>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <% @records.each do |label, value| %>
           <%= render Ui::StatComponent.new(label: label, value: number_with_delimiter(value),
-                tone: value.positive? ? :brass : :neutral) %>
+                tone: value.positive? ? :gold : :neutral) %>
         <% end %>
       </div>
 
-      <%# The two streak figures above are totals. This is the week they came
-          out of, which is the part you can still do something about today. %>
       <%= render Ui::StreakStripComponent.new(user: current_user, label: false,
             class: "mt-4") %>
     <% end %>

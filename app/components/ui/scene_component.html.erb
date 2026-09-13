@@ -9,10 +9,7 @@
   <img class="scene__sprite scene__sprite--npc" src="<%= npc.portrait %>" alt="<%= npc.alt %>">
   <img class="scene__sprite scene__sprite--you" src="<%= you.portrait %>" alt="<%= you.alt %>">
 
-  <%# Not `role="button"` on the box itself (used to announce as "Continue,
-      button" and skip reading the dialogue). Caret is the real button; clicks
-      elsewhere on the stage advance via `click->scene#advance` on the root. %>
-  <div class="scene__box card" data-scene-target="box">
+  <div class="scene__box plate" data-scene-target="box">
     <div class="scene__plate">
       <span class="scene__name" data-scene-target="speaker"><%= first_speaker %></span>
     </div>
@@ -20,11 +17,9 @@
     <div class="scene__lines" data-scene-target="lines"><%= safe_join(lines) %></div>
 
     <button type="button" class="scene__caret tap-target" data-scene-target="caret"
-            aria-label="Continue">▶</button>
+            aria-label="Continue"><%= render Ui::IconComponent.new(:chevron_down, class: "h-full w-full") %></button>
   </div>
 
-  <%# Announces the whole line once, instead of `aria-live` on `.scene__lines`
-      itself, which would re-announce on every typewriter keystroke. %>
   <p class="sr-only" role="status" data-scene-target="crier"></p>
 
   <% if choices.any? %>
@@ -37,10 +32,8 @@
 
   <% if panel? %>
     <div class="scene__modal" data-scene-target="modal">
-      <%# `.card`'s fill is an absolutely positioned layer, so the pane
-          scrolls, not the card, or the background scrolls away with it. %>
-      <div class="scene__modal-inner card card-corners">
-        <div class="card-scroll">
+      <div class="scene__modal-inner plate">
+        <div class="plate-scroll">
           <% if alert? %><div class="mb-5"><%= alert %></div><% end %>
           <%= prompt %>
           <% if aside? %><div class="mt-6"><%= aside %></div><% end %>

@@ -4,18 +4,18 @@
 # Same rendering shape as Ui::TimelineComponent: one row per entry, no per-kind branches.
 class LedgerComponent < Ui::BaseComponent
   STYLE = {
-    "onboarding_completed" => { glyph: "✦", tone: :brass, text: "Finished onboarding" },
-    "first_project_created" => { glyph: "✎", tone: :arcane, text: "Started your first submission" },
-    "shipped" => { glyph: "⚑", tone: :brass, text: "Shipped" },
-    "reshipped" => { glyph: "↺", tone: :verdant, text: "Reworked a submission and shipped it again" },
-    "approved" => { glyph: "✔", tone: :verdant, text: "A reviewer approved your work" },
-    "devlogged" => { glyph: "✎", tone: :arcane, text: "A devlog was approved" },
-    "granted" => { glyph: "✚", tone: :brass, text: "Granted" },
-    "high_quality" => { glyph: "◆", tone: :arcane, text: "A reviewer called your work high quality" },
-    "campaign_completed" => { glyph: "★", tone: :brass, text: "Beat a campaign" },
-    "approval_reversed" => { glyph: "⊘", tone: :ember, text: "An approval was reverted" },
-    "quality_reversed" => { glyph: "⊘", tone: :ember, text: "A quality bonus was reverted" },
-    "devlog_reversed" => { glyph: "⊘", tone: :ember, text: "A devlog payout was reverted" }
+    "onboarding_completed" => { glyph: "✦", tone: :gold, text: "Finished onboarding" },
+    "first_project_created" => { glyph: "✎", tone: :grape, text: "Started your first submission" },
+    "shipped" => { glyph: "⚑", tone: :gold, text: "Shipped" },
+    "reshipped" => { glyph: "↺", tone: :green, text: "Reworked a submission and shipped it again" },
+    "approved" => { glyph: "✔", tone: :green, text: "A reviewer approved your work" },
+    "devlogged" => { glyph: "✎", tone: :grape, text: "A devlog was approved" },
+    "granted" => { glyph: "✚", tone: :gold, text: "Granted" },
+    "high_quality" => { glyph: "◆", tone: :grape, text: "A reviewer called your work high quality" },
+    "campaign_completed" => { glyph: "★", tone: :gold, text: "Beat a campaign" },
+    "approval_reversed" => { glyph: "⊘", tone: :red, text: "An approval was reverted" },
+    "quality_reversed" => { glyph: "⊘", tone: :red, text: "A quality bonus was reverted" },
+    "devlog_reversed" => { glyph: "⊘", tone: :red, text: "A devlog payout was reverted" }
   }.freeze
 
   FALLBACK = { glyph: "·", tone: :neutral, text: "Something happened" }.freeze
@@ -47,14 +47,6 @@ class LedgerComponent < Ui::BaseComponent
   end
 
   def glyph_classes(tone)
-    base = "flex h-7 w-7 shrink-0 items-center justify-center chip text-sm"
-
-    case tone
-    when :brass   then "#{base} bg-brass-700/25 text-brass-400 border-brass-600/50"
-    when :verdant then "#{base} bg-verdant-700/30 text-verdant-300 border-verdant-500/45"
-    when :arcane  then "#{base} bg-arcane-700/30 text-arcane-300 border-arcane-500/45"
-    when :ember   then "#{base} bg-ember-700/30 text-ember-300 border-ember-500/45"
-    else "#{base} bg-night-700/70 text-parchment-300 border-night-400/50"
-    end
+    class_names("timeline-entry__glyph", "chip", ("chip--#{tone}" unless tone == :neutral))
   end
 end

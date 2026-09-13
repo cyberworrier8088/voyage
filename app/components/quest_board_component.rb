@@ -27,7 +27,7 @@ class QuestBoardComponent < Ui::BaseComponent
 
   def finished = board.count(&:complete?)
 
-  def tone(task) = task.complete? ? :verdant : :brass
+  def tone(task) = task.complete? ? :green : :gold
 
   # `--lit`/`--first` are also walkthrough targets, not just styling.
   # Excludes single-act tasks: "not started" and "one to go" are the same
@@ -35,14 +35,16 @@ class QuestBoardComponent < Ui::BaseComponent
   def close?(task) = task.remaining == 1 && task.target > 1
 
   def card_attrs(task)
-    classes = [ "card card-sunken quests__task" ]
+    classes = [ "plate plate--sunken quests__task" ]
     classes << "quests__task--done" if task.complete?
     classes << "quests__task--first" if task.first?
     classes << "quests__task--lit" if task.link? && !task.complete?
     classes << "quests__task--close" if close?(task)
+    classes << "lift" if task.link?
 
     attrs = { class: classes.join(" ") }
     attrs[:href] = helpers.public_send(task.route) if task.link?
+    attrs[:data] = { controller: "press" } if task.link?
     attrs
   end
 end

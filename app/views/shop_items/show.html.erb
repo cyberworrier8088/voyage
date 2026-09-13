@@ -1,27 +1,22 @@
 <% content_for :title, "#{@item.name} · Shop" %>
 
-<%# Dialog lives outside .card: .card has filter+clip-path, which makes it
-    the containing block for fixed children, clipping the dialog to it. %>
 <%= tag.div class: "page-column mx-auto w-full max-w-3xl px-4 pb-24 pt-20 sm:px-8",
       data: { controller: "till checkout", till_unit_value: @unit_coins.to_i,
               till_gems_value: @unit_gems.to_i } do %>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <%= link_to "← Back to the shop", shop_path(region: @region),
-          class: "caps-label text-parchment-500 hover:text-brass-400" %>
+    <%= link_to "← Back to the shop", shop_path(region: @region), class: "link link--quiet text-xs" %>
     <% if admin? %>
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
             href: edit_admin_shop_item_path(@item), label: "Edit this item") %>
     <% end %>
   </div>
 
-  <div class="card mt-4 overflow-hidden">
+  <div class="plate mt-4 overflow-hidden">
     <% if @row&.available? %>
       <div class="grid sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-        <%# Image is absolutely positioned so its frame fills the stretched
-            grid cell instead of sizing to the image's own aspect ratio. %>
         <%= tag.div(
-              class: class_names("relative h-56 overflow-hidden border-b border-night-400/30",
-                                 "sm:h-auto sm:border-b-0 sm:border-r",
+              class: class_names("relative h-56 overflow-hidden border-b-[length:var(--line)] border-ink-900 bg-ground-100",
+                                 "sm:h-auto sm:border-b-0 sm:border-r-[length:var(--line)]",
                                  "shop-foil" => @item.gemmed?),
               data: @item.gemmed? ? { controller: "holo",
                                       action: "pointermove->holo#move pointerleave->holo#rest " \
@@ -39,26 +34,26 @@
 
         <div class="space-y-4 p-5">
           <div>
-            <p class="caps-label text-parchment-500"><%= @item.tier.humanize %> ·
+            <p class="caps-label"><%= @item.tier.humanize %> ·
               <%= ShopItemRegion::LABELS.fetch(@region) %></p>
-            <h1 class="mt-1 font-display text-2xl text-brass-400"><%= @item.name %></h1>
+            <h1 class="mt-1 font-display text-2xl font-bold"><%= @item.name %></h1>
           </div>
 
           <% if @item.description.present? %>
-            <p class="text-sm leading-relaxed text-parchment-300"><%= @item.description %></p>
+            <p class="text-sm leading-relaxed text-ink-700"><%= @item.description %></p>
           <% end %>
 
           <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <% if @sale %>
-              <span class="font-display text-2xl text-verdant-300"><%= pluralize(@unit_coins, "coin") %></span>
-              <s class="text-sm text-parchment-500">
+              <span class="font-display text-2xl font-bold text-green-700"><%= pluralize(@unit_coins, "coin") %></span>
+              <s class="text-sm text-ink-500">
                 <%= pluralize(ShopItem.coins_for_hours(@row.hours), "coin") %></s>
-              <span class="caps-label text-verdant-300"><%= @sale.label || "Sale" %></span>
+              <%= render Ui::BadgeComponent.new(@sale.label || "Sale", tone: :green) %>
             <% else %>
-              <span class="font-display text-2xl text-brass-400"><%= pluralize(@unit_coins, "coin") %></span>
+              <span class="font-display text-2xl font-bold text-gold-700"><%= pluralize(@unit_coins, "coin") %></span>
             <% end %>
             <% if @item.gemmed? %>
-              <span class="shop-gem-price font-display text-2xl">
+              <span class="shop-gem-price font-display text-2xl font-bold">
                 + <%= pluralize(@unit_gems, "gem") %>
               </span>
             <% end %>
@@ -66,75 +61,67 @@
 
           <% total_line = capture do %><%= pluralize(@unit_coins, "coin") %><%=
                " and #{pluralize(@unit_gems, 'gem')}" if @item.gemmed? %><% end %>
-          <%# `if !` rather than `unless`, because `unless` takes no `elsif`. %>
           <% if !@item.active? %>
-            <p class="text-sm text-ember-300">
+            <p class="text-sm font-semibold text-red-700">
               This is <%= @item.status.humanize.downcase %> right now and can't be bought.
             </p>
           <% elsif @max_quantity.zero? %>
             <% if @blockers.include?(:stock) %>
-              <p class="text-sm text-ember-300">
+              <p class="text-sm font-semibold text-red-700">
                 Out of stock.
               </p>
             <% end %>
             <% if @blockers.include?(:coins) %>
-              <p class="text-sm text-ember-300">
+              <p class="text-sm font-semibold text-red-700">
                 Not enough coins: this costs <%= pluralize(@unit_coins, "coin") %> and you have
                 <%= pluralize(current_user.spendable_coins, "coin") %>.
               </p>
             <% end %>
             <% if @blockers.include?(:gems) %>
-              <p class="text-sm text-ember-300">
+              <p class="text-sm font-semibold text-red-700">
                 Not enough gems: this costs <%= pluralize(@unit_gems, "gem") %> and you have
                 <%= pluralize(current_user.spendable_gems, "gem") %>.
               </p>
             <% end %>
-            <%# Empty blockers means it just has no price set for this region. %>
             <% if @blockers.empty? %>
-              <p class="text-sm text-ember-300">
+              <p class="text-sm font-semibold text-red-700">
                 This isn't priced for <%= ShopItemRegion::LABELS.fetch(@region) %> yet.
               </p>
             <% end %>
           <% else %>
-            <%# `guard` catches Enter in the quantity field so it opens the
-                dialog instead of submitting past it. %>
             <%= form_with url: shop_orders_path, id: "shop_order_form",
                   class: "space-y-4",
                   data: { action: "submit->checkout#guard" } do %>
               <%= hidden_field_tag :item_id, @item.id %>
               <%= hidden_field_tag :region, @region %>
-              <%# Server refuses the order if the price moved since this render. %>
               <%= hidden_field_tag :expected_unit_coins, @unit_coins.to_i %>
               <%= hidden_field_tag :expected_unit_gems, @item.gem_cost.to_i %>
 
               <% @item.shop_item_options.each do |option| %>
                 <div>
-                  <label for="option_<%= option.id %>" class="caps-label text-parchment-500">
+                  <label for="option_<%= option.id %>" class="caps-label mb-1.5 block">
                     <%= option.name %>
                   </label>
-                  <%# `select` rather than `where` so the preloaded values are used. %>
-                  <%= select_tag "option_value_ids[]",
-                        options_from_collection_for_select(option.shop_option_values.select(&:available?), :id, :label),
-                        id: "option_#{option.id}", include_blank: "Choose…" %>
+                  <%= render Ui::InputComponent.new(name: "option_value_ids[]", as: :select,
+                        id: "option_#{option.id}", include_blank: "Choose…",
+                        choices: option.shop_option_values.select(&:available?).map { |v| [ v.label, v.id ] }) %>
                 </div>
               <% end %>
 
               <div class="flex items-center gap-3">
-                <label for="quantity" class="caps-label text-parchment-500">Quantity</label>
-                <%= number_field_tag :quantity, 1, min: 1, max: @max_quantity, id: "quantity",
-                      data: { till_target: "qty", action: "input->till#total" },
-                      class: Ui::FieldComponent::INPUT_CLASSES + " w-20" %>
-                <span class="text-xs text-parchment-500">
+                <label for="quantity" class="caps-label">Quantity</label>
+                <%= render Ui::InputComponent.new(name: :quantity, as: :number_field, value: 1,
+                      min: 1, max: @max_quantity, id: "quantity", class: "w-20",
+                      data: { till_target: "qty", action: "input->till#total" }) %>
+                <span class="text-xs text-ink-500">
                   up to <%= @max_quantity %> · you have <%= pluralize(current_user.spendable_coins, "coin") %><%=
                     " and #{pluralize(current_user.spendable_gems, 'gem')}" if @item.gemmed? %> to spend
                 </span>
               </div>
 
-              <div class="border-t border-night-400/30 pt-4">
-                <%# aria-live lives here only, not on the dialog's copy too,
-                    to avoid announcing the same total twice. %>
-                <p class="mb-2 text-sm text-parchment-100" aria-live="polite">
-                  Total: <span class="font-display text-xl text-brass-400"
+              <div class="border-t-2 border-dashed border-ink-300 pt-4">
+                <p class="mb-2 text-sm font-semibold" aria-live="polite">
+                  Total: <span class="font-display text-xl font-bold text-gold-700"
                                data-till-target="total"><%= total_line %></span>
                 </p>
                 <div class="checkout-opener">
@@ -148,47 +135,42 @@
       </div>
     <% else %>
       <div class="p-6">
-        <h1 class="font-display text-2xl text-brass-400"><%= @item.name %></h1>
-        <p class="mt-3 text-sm text-parchment-300">
+        <h1 class="font-display text-2xl font-bold"><%= @item.name %></h1>
+        <p class="mt-3 text-sm text-ink-700">
           This doesn't ship to <%= ShopItemRegion::LABELS.fetch(@region) %>.
-          <%= link_to "Try another region", shop_path, class: "text-brass-400 underline" %>.
+          <%= link_to "Try another region", shop_path, class: "link" %>.
         </p>
       </div>
     <% end %>
   </div>
 
   <% if @row&.available? && @max_quantity.positive? %>
-  <%# Without JS, `gate--inline` renders this as a plain end-of-form section
-      (Next/Back do nothing, Place order submits directly); `checkout` swaps
-      it into a modal stepper once scripts are on. Fields target
-      shop_order_form via `form` attribute since this sits outside the card. %>
   <div class="gate gate--inline" aria-labelledby="checkout-title"
        data-checkout-target="dialog" data-action="keydown.esc->checkout#close">
-    <div class="card card-corners gate__panel space-y-4">
+    <div class="plate gate__panel space-y-4">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <p class="caps-label text-parchment-500">Confirm purchase</p>
-          <h2 id="checkout-title" class="mt-2 font-display text-2xl text-brass-400">
+          <%= render Ui::BadgeComponent.new("Confirm purchase", tone: :gold) %>
+          <h2 id="checkout-title" class="mt-3 font-display text-2xl font-bold">
             <%= @item.name %>
           </h2>
-          <p class="mt-1 text-sm text-parchment-100">
-            Total: <span class="font-display text-lg text-brass-400"
+          <p class="mt-1 text-sm font-semibold">
+            Total: <span class="font-display text-lg font-bold text-gold-700"
                          data-till-target="total"><%= total_line %></span>
           </p>
         </div>
         <%= render Ui::ButtonComponent.new(:ghost, size: :icon, type: :button,
-            label: "×", data: { action: "checkout#close" },
+            icon: :x_mark, data: { action: "checkout#close" },
             aria: { label: "Cancel and close" }) %>
       </div>
 
       <div data-checkout-target="step">
-        <p class="caps-label text-parchment-500">Step 1 of 3</p>
-        <label for="user_note" class="mt-2 block caps-label text-parchment-500">
+        <p class="caps-label">Step 1 of 3</p>
+        <label for="user_note" class="caps-label mt-2 block">
           Order notes (optional)
         </label>
-        <%= text_area_tag :user_note, nil, id: "user_note", rows: 2, maxlength: 500,
-            placeholder: "Anything the fulfillers should know.", form: "shop_order_form",
-            class: Ui::FieldComponent::INPUT_CLASSES %>
+        <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note", rows: 2,
+              maxlength: 500, placeholder: "Anything the fulfillers should know.", class: "mt-1.5", html_form: "shop_order_form") %>
         <div class="mt-3 flex justify-end">
           <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
               label: "Next", data: { action: "checkout#next" }) %>
@@ -196,10 +178,10 @@
       </div>
 
       <div data-checkout-target="step">
-        <p class="caps-label text-parchment-500">Step 2 of 3</p>
-        <label class="mt-2 flex cursor-pointer items-start gap-3 text-sm text-parchment-300">
-          <%= check_box_tag :terms, "1", false, required: true, form: "shop_order_form",
-              class: "mt-0.5 shrink-0 " + Ui::FieldComponent::CHECKBOX_CLASSES %>
+        <p class="caps-label">Step 2 of 3</p>
+        <label class="mt-2 flex cursor-pointer items-start gap-3 text-sm text-ink-700">
+          <%= render Ui::InputComponent.new(name: :terms, as: :check_box, value: "1", required: true,
+                class: "mt-0.5", html_form: "shop_order_form") %>
           I understand there are no refunds except in exceptional
           circumstances, and that my order may be subject to customs fees.
         </label>
@@ -213,22 +195,22 @@
 
       <% region_label = ShopItemRegion::LABELS.fetch(@region) %>
       <div data-checkout-target="step">
-        <p class="caps-label text-parchment-500">Step 3 of 3</p>
-        <p class="mt-2 text-sm text-parchment-100">
+        <p class="caps-label">Step 3 of 3</p>
+        <p class="mt-2 text-sm">
           Shipping <span data-till-target="count">1</span> ×
           <%= @item.name %> to <%= region_label %>.
           Your order will be cancelled if your region differs from this.
         </p>
-        <label for="region_confirm" class="mt-3 block caps-label text-parchment-500">
+        <label for="region_confirm" class="caps-label mt-3 block">
           Type "<%= region_label %>" to confirm this is your region
         </label>
-        <%= text_field_tag :region_confirm, nil, id: "region_confirm", required: true,
-            pattern: Regexp.escape(region_label), autocomplete: "off",
-            form: "shop_order_form", class: Ui::FieldComponent::INPUT_CLASSES %>
+        <%= render Ui::InputComponent.new(name: :region_confirm, id: "region_confirm", required: true,
+              pattern: Regexp.escape(region_label), autocomplete: "off", class: "mt-1.5",
+              html_form: "shop_order_form") %>
         <div class="mt-3 flex items-center justify-between">
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button,
               label: "Back", data: { action: "checkout#back" }) %>
-          <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
+          <%= render Ui::ButtonComponent.new(:gold, size: :lg, type: :submit, burst: 3,
               label: "Place order", form_id: "shop_order_form") %>
         </div>
       </div>

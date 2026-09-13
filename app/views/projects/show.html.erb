@@ -1,17 +1,13 @@
 <% content_for :title, @project.title %>
 <% shippable_now = @project.ready_to_ship? && !submissions_locked? && @project.user.can_ship? %>
 
-<%# The wrapper is the ship dialog's controller scope: the button that opens
-    it sits in the header and the dialog itself at the foot of the page. %>
 <div <%= tag.attributes(data: { controller: "ship-dialog" }) if shippable_now %>>
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Submission", title: @project.title) do |header| %>
+      eyebrow: "Project", title: @project.title) do |header| %>
   <% if shippable_now %>
     <% header.with_action do %>
-      <%# An anchor, not a POST: with JS it opens the dialog; without, it
-          scrolls to the same form rendered inline at the foot of the page. %>
       <%= render Ui::ButtonComponent.new(:primary, href: "#ship",
-            label: @project.shipped_before? ? "⚑ Submit again" : "⚑ Submit",
+            icon: :flag, label: @project.shipped_before? ? "Submit again" : "Submit",
             class: "project-ship", data: { action: "ship-dialog#open" }) %>
     <% end %>
   <% end %>
@@ -20,7 +16,6 @@
       <%= render Ui::ButtonComponent.new(:secondary, href: edit_project_path(@project), label: "Edit") %>
     <% end %>
   <% end %>
-  <%# Drafts are not in the review panel at all, so the link would 404. %>
   <% if can_review? && !@project.draft? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, href: review_project_path(@project),
@@ -28,14 +23,14 @@
     <% end %>
   <% end %>
   <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:ghost, href: projects_path, label: "All submissions") %>
+    <%= render Ui::ButtonComponent.new(:ghost, href: projects_path, label: "All projects") %>
   <% end %>
 <% end %>
 
 <div class="project-status mb-6 flex flex-wrap items-center gap-3">
   <%= status_badge(@project) %>
   <%= project_tag_badges(@project) %>
-  <p class="text-sm text-parchment-500">
+  <p class="text-sm font-semibold text-ink-700">
     <% if @project.draft? %>
       Only you can see this. Submit it when you're ready.
     <% elsif @project.submitted? %>
@@ -47,12 +42,12 @@
     <% end %>
   </p>
   <% if @project.shippable? && @project.missing_to_ship.any? %>
-      <p class="project-links-wanted text-sm text-ember-300">
+    <p class="project-links-wanted text-sm font-semibold text-red-700">
       Needs <%= @project.missing_to_ship.to_sentence %> before you can submit.
     </p>
   <% end %>
   <% if @project.shippable? && !@project.user.can_ship? %>
-    <p class="text-sm text-ember-300">
+    <p class="text-sm font-semibold text-red-700">
       <% if @project.user.last_name_incomplete? %>
         Submitting is locked until your Hack Club account has your full last
         name — see the banner at the top of the page.
@@ -69,39 +64,36 @@
     <%= render OutcomeComponent.new(project: @project, celebrate: @celebrate) %>
   <% end %>
 
-  <%# Panel drops its own padding so the screenshot can go corner to corner;
-      the text side adds its own padding back. %>
-  <%= render Ui::PanelComponent.new(title: "The submission", padded: false,
+  <%= render Ui::PanelComponent.new(title: "The project", padded: false, accent: :sky,
         class: "project-summary") do |panel| %>
     <% panel.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-            href: refresh_project_path(@project), method: :post, label: "Refresh") %>
+            href: refresh_project_path(@project), method: :post, label: "Refresh", icon: :arrow_path) %>
     <% end %>
 
     <div class="grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <% if @project.screenshot_viewable? %>
-        <div class="md:h-full">
+        <div class="border-b-[length:var(--line)] border-ink-900 bg-ground-100 md:h-full md:border-b-0 md:border-r-[length:var(--line)]">
           <%= render "projects/screenshot", project: @project %>
         </div>
       <% end %>
 
       <div class="p-5 sm:p-6 <%= "md:col-span-2" unless @project.screenshot_viewable? %>">
-        <div class="whitespace-pre-line text-sm leading-relaxed
-                    text-parchment-300"><%= @project.description %></div>
+        <div class="whitespace-pre-line text-sm leading-relaxed text-ink-700"><%= @project.description %></div>
 
-        <div class="mt-5 grid gap-x-8 gap-y-5 border-t border-night-400/40 pt-4 lg:grid-cols-2">
+        <div class="mt-5 grid gap-x-8 gap-y-5 border-t-2 border-dashed border-ink-300 pt-4 lg:grid-cols-2">
           <div>
-            <p class="caps-label text-parchment-500">Time tracked</p>
+            <p class="caps-label">Time tracked</p>
             <div class="mt-2">
               <%= render "projects/hackatime_hours", project: @project,
                     empty: "No Hackatime projects linked yet.", tally_class: "mb-3 text-3xl" %>
             </div>
             <% if @project.approved_seconds.positive? %>
-              <p class="mt-3 border-t border-night-400/40 pt-3 text-sm text-parchment-300">
-                <span class="text-verdant-300"><%= @project.approved_hours %>h</span>
+              <p class="mt-3 border-t-2 border-dashed border-ink-300 pt-3 text-sm text-ink-700">
+                <span class="font-bold text-green-700"><%= @project.approved_hours %>h</span>
                 approved by a reviewer.
                 <% if @project.approved? && !@project.reward_released? %>
-                  <span class="text-parchment-500">The coins are still being
+                  <span class="text-ink-500">The coins are still being
                   counted out, they'll arrive once the final checks clear.</span>
                 <% end %>
               </p>
@@ -120,8 +112,8 @@
   <%= render "projects/devlogs", project: @project, devlog: @devlog %>
 
   <% if @project.shared_events.any? %>
-    <%= render Ui::PanelComponent.new(title: "History", id: "history",
-          subtitle: "Your projects, updates, and reviews.") do %>
+    <%= render Ui::PanelComponent.new(title: "History", id: "history", accent: :grape,
+          subtitle: "Your submissions, updates and reviews.") do %>
       <%= render Ui::TimelineComponent.new(events: @project.shared_events,
             empty_message: "Nothing here yet.") %>
     <% end %>

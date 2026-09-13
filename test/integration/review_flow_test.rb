@@ -55,7 +55,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", admin_users_path, count: 0
     assert_select "body", text: /Hackatime linked/, count: 0
     assert_select "body", text: /admin's/, count: 0
-    assert_select "main .card[href]", count: 1
+    assert_select "main .plate[href]", count: 1
 
     get admin_users_path
     assert_response :not_found

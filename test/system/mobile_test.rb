@@ -53,7 +53,7 @@ class MobileTest < ApplicationSystemTestCase
     on_phone(overview_path) do
       assert_selector "h1 img.hearth__wordmark"
       assert_holds_its_width "the front gate"
-      assert_reachable "☞ enter ☜"
+      assert_reachable "Start!"
     end
     screenshot "m01-home"
 
@@ -69,9 +69,9 @@ class MobileTest < ApplicationSystemTestCase
     screenshot "m10-overview"
 
     on_phone(projects_path) do
-      assert_selector "h1", text: "Submissions"
-      assert_holds_its_width "the submissions list"
-      assert_reachable "New submission"
+      assert_selector "h1", text: "Projects"
+      assert_holds_its_width "the projects list"
+      assert_reachable "New project"
       # On a phone there's no margin left for the fixed sidebar/corner links
       # to sit in without overlapping page content, unlike on a desk.
       assert_reachable_key "Projects"
@@ -82,12 +82,12 @@ class MobileTest < ApplicationSystemTestCase
     on_phone(project_path(@project)) do
       assert_selector "h1", text: "Wayward Compass"
       assert_holds_its_width "a submission"
-      assert_reachable "⚑ Ship it"
+      assert_reachable "Submit"
     end
     screenshot "m03-submission"
 
     on_phone(new_project_path) do
-      assert_selector "h1", text: "New submission"
+      assert_selector "h1", text: "New project"
       assert_holds_its_width "the submission form"
       assert_reachable_field "Title"
       assert_reachable_field "Description"

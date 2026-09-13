@@ -6,9 +6,9 @@
   </div>
 
   <% if label? %>
-    <p class="streak-strip__label caps-label text-parchment-500">
+    <p class="streak-strip__label caps-label">
       <span aria-hidden="true">☀</span>
-      <span class="tally text-verdant-300"><%= user.streak_days %></span>
+      <span class="tally text-green-700"><%= user.streak_days %></span>
       day<%= "s" unless user.streak_days == 1 %>
     </p>
   <% end %>

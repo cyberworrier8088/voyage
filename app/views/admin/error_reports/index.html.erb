@@ -12,18 +12,18 @@
   <% end %>
 <% end %>
 
-<%= render Ui::PanelComponent.new(title: "Open",
+<%= render Ui::PanelComponent.new(title: "Open", accent: :red,
       subtitle: (("the newest #{@reports.size} of #{@open_count}" if @open_count > @reports.size))) do %>
   <% if @reports.any? %>
     <%= render "admin/error_reports/list", reports: @reports, dismissable: true %>
   <% else %>
-    <p class="text-sm text-parchment-500">Nothing has failed.</p>
+    <p class="text-sm text-ink-500">Nothing has failed.</p>
   <% end %>
 <% end %>
 
 <% if @dismissed.any? %>
   <div class="mt-6">
-    <%= render Ui::PanelComponent.new(title: "Dismissed",
+    <%= render Ui::PanelComponent.new(title: "Dismissed", tone: :sunken,
           subtitle: "Kept, so a failure that comes back is recognisable.") do %>
       <%= render "admin/error_reports/list", reports: @dismissed, dismissable: false %>
     <% end %>

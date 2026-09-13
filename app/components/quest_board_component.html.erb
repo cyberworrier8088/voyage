@@ -1,8 +1,8 @@
 <%= tag.turbo_frame(id: FRAME_ID) do %>
-  <%= tag.div(class: "card quests") do %>
+  <%= tag.div(class: "plate plate--accent-gold quests") do %>
     <div class="quests__head">
-      <h2 class="font-display text-lg text-brass-400">Quests</h2>
-      <p class="caps-label text-parchment-500"><%= finished %>/<%= board.length %></p>
+      <h2 class="font-display text-lg font-bold">Quests</h2>
+      <%= render Ui::BadgeComponent.new("#{finished}/#{board.length}", tone: :gold) %>
     </div>
 
     <ul class="quests__list">
@@ -20,13 +20,13 @@
 
               <span class="quests__foot">
                 <% if task.complete? %>
-                  <span class="text-verdant-300">Done.</span>
+                  <span class="text-green-700">Done!</span>
                 <% elsif close?(task) %>
-                  <span class="text-brass-400">One to go.</span>
+                  <span class="text-red-600">One to go!</span>
                 <% else %>
-                  <span><%= task.counted %> of <%= task.target %>.</span>
+                  <span><%= task.counted %> of <%= task.target %></span>
                 <% end %>
-                <span class="text-brass-400">◈ <%= number_with_delimiter(task.coins) %></span>
+                <span class="text-gold-700">◈ <%= number_with_delimiter(task.coins) %></span>
               </span>
             </span>
           <% end %>

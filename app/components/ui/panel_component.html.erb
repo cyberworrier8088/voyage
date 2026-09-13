@@ -1,26 +1,23 @@
 <%= tag.section(**wrapper_attrs) do %>
   <% if header? %>
-    <header class="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
+    <header class="plate__head">
       <div class="min-w-0">
         <% if title.present? %>
-          <h2 class="banner-quiet max-w-full font-display text-xl leading-tight">
-            <span class="min-w-0 truncate"><%= title %></span>
-          </h2>
+          <h2 class="plate__title"><%= title %></h2>
         <% end %>
         <% if subtitle.present? %>
-          <p class="mt-2 text-sm text-parchment-500"><%= subtitle %></p>
+          <p class="plate__subtitle"><%= subtitle %></p>
         <% end %>
       </div>
       <% if actions? %>
         <div class="flex flex-wrap items-center gap-2"><%= safe_join(actions) %></div>
       <% end %>
     </header>
-    <div class="rule-fade mt-5"></div>
   <% end %>
 
   <div class="<%= body_classes %>"><%= content %></div>
 
   <% if footer? %>
-    <div class="card-strip px-5 py-4 sm:px-6"><%= footer %></div>
+    <div class="plate__strip"><%= footer %></div>
   <% end %>
 <% end %>

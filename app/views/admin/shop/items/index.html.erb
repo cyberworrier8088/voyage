@@ -4,121 +4,103 @@
       description: "What the shop sells, and what it costs in each region.") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:primary, href: new_admin_shop_item_path,
-          label: "New item") %>
+          label: "New item", icon: :plus) %>
   <% end %>
 <% end %>
 
-<div class="page-column mx-auto w-full max-w-5xl px-4 pb-24 pt-4 sm:px-8">
-  <%# GET form so filtered views are shareable links. Dropdowns submit on
-      change; the search box waits for Enter/button to avoid reload-per-keystroke. %>
-  <%= render Ui::PanelComponent.new(class: "mb-6") do %>
-    <%= form_with url: admin_shop_items_path, method: :get,
-          data: { controller: "submit-on-change" },
-          class: "flex flex-wrap items-end gap-3" do %>
-      <div class="min-w-56 flex-1">
-        <%= label_tag :q, "Search", class: "mb-1.5 block caps-label text-parchment-500" %>
-        <%= text_field_tag :q, params[:q], placeholder: "Name or description",
-              class: Ui::FieldComponent::INPUT_CLASSES %>
-      </div>
+<%= render Ui::PanelComponent.new(class: "mb-6") do %>
+  <%= form_with url: admin_shop_items_path, method: :get,
+        data: { controller: "submit-on-change" },
+        class: "flex flex-wrap items-end gap-3" do %>
+    <div class="min-w-56 flex-1">
+      <%= label_tag :q, "Search", class: "caps-label mb-1.5 block" %>
+      <%= render Ui::InputComponent.new(name: :q, value: params[:q], placeholder: "Name or description") %>
+    </div>
 
-      <div class="min-w-36">
-        <%= label_tag :kind, "Category", class: "mb-1.5 block caps-label text-parchment-500" %>
-        <%= select_tag :kind,
-              options_for_select([ [ "Every category", "" ] ] +
-                ShopItem::KIND_LABELS.map { |key, label| [ label, key ] }, params[:kind]),
-              data: { action: "change->submit-on-change#submit" },
-              class: Ui::FieldComponent::INPUT_CLASSES %>
-      </div>
+    <div class="min-w-36">
+      <%= label_tag :kind, "Category", class: "caps-label mb-1.5 block" %>
+      <%= render Ui::InputComponent.new(name: :kind, as: :select, selected: params[:kind],
+            choices: [ [ "Every category", "" ] ] + ShopItem::KIND_LABELS.map { |key, label| [ label, key ] },
+            data: { action: "change->submit-on-change#submit" }) %>
+    </div>
 
-      <div class="min-w-32">
-        <%= label_tag :tier, "Tier", class: "mb-1.5 block caps-label text-parchment-500" %>
-        <%= select_tag :tier,
-              options_for_select([ [ "Every tier", "" ] ] +
-                ShopItem.tiers.keys.map { |key| [ key.humanize, key ] }, params[:tier]),
-              data: { action: "change->submit-on-change#submit" },
-              class: Ui::FieldComponent::INPUT_CLASSES %>
-      </div>
+    <div class="min-w-32">
+      <%= label_tag :tier, "Tier", class: "caps-label mb-1.5 block" %>
+      <%= render Ui::InputComponent.new(name: :tier, as: :select, selected: params[:tier],
+            choices: [ [ "Every tier", "" ] ] + ShopItem.tiers.keys.map { |key| [ key.humanize, key ] },
+            data: { action: "change->submit-on-change#submit" }) %>
+    </div>
 
-      <%# Filters to regions actually priced, not just regions with a row
-          (a banned region still has a row). Also drives the price column. %>
-      <div class="min-w-40">
-        <%= label_tag :region, "Sells in", class: "mb-1.5 block caps-label text-parchment-500" %>
-        <%= select_tag :region,
-              options_for_select([ [ "Anywhere", "" ] ] +
-                ShopItemRegion::LABELS.map { |key, label| [ label, key ] }, @region),
-              data: { action: "change->submit-on-change#submit" },
-              class: Ui::FieldComponent::INPUT_CLASSES %>
-      </div>
+    <div class="min-w-40">
+      <%= label_tag :region, "Sells in", class: "caps-label mb-1.5 block" %>
+      <%= render Ui::InputComponent.new(name: :region, as: :select, selected: @region,
+            choices: [ [ "Anywhere", "" ] ] + ShopItemRegion::LABELS.map { |key, label| [ label, key ] },
+            data: { action: "change->submit-on-change#submit" }) %>
+    </div>
 
-      <div class="min-w-32">
-        <%= label_tag :status, "Status", class: "mb-1.5 block caps-label text-parchment-500" %>
-        <%= select_tag :status,
-              options_for_select([ [ "Any status", "" ] ] +
-                ShopItem.statuses.keys.map { |key| [ key.humanize, key ] }, params[:status]),
-              data: { action: "change->submit-on-change#submit" },
-              class: Ui::FieldComponent::INPUT_CLASSES %>
-      </div>
+    <div class="min-w-32">
+      <%= label_tag :status, "Status", class: "caps-label mb-1.5 block" %>
+      <%= render Ui::InputComponent.new(name: :status, as: :select, selected: params[:status],
+            choices: [ [ "Any status", "" ] ] + ShopItem.statuses.keys.map { |key| [ key.humanize, key ] },
+            data: { action: "change->submit-on-change#submit" }) %>
+    </div>
 
-      <div class="min-w-36">
-        <%= label_tag :show, "Show", class: "mb-1.5 block caps-label text-parchment-500" %>
-        <%= select_tag :show,
-              options_for_select(Admin::Shop::ItemsController::SHOWING.map(&:reverse), params[:show]),
-              data: { action: "change->submit-on-change#submit" },
-              class: Ui::FieldComponent::INPUT_CLASSES %>
-      </div>
+    <div class="min-w-36">
+      <%= label_tag :show, "Show", class: "caps-label mb-1.5 block" %>
+      <%= render Ui::InputComponent.new(name: :show, as: :select, selected: params[:show],
+            choices: Admin::Shop::ItemsController::SHOWING.map(&:reverse),
+            data: { action: "change->submit-on-change#submit" }) %>
+    </div>
 
-      <div class="min-w-40">
-        <%= label_tag :sort, "Sort by", class: "mb-1.5 block caps-label text-parchment-500" %>
-        <%= select_tag :sort,
-              options_for_select(Admin::Shop::ItemsController::SORTS.map(&:reverse), params[:sort]),
-              data: { action: "change->submit-on-change#submit" },
-              class: Ui::FieldComponent::INPUT_CLASSES %>
-      </div>
+    <div class="min-w-40">
+      <%= label_tag :sort, "Sort by", class: "caps-label mb-1.5 block" %>
+      <%= render Ui::InputComponent.new(name: :sort, as: :select, selected: params[:sort],
+            choices: Admin::Shop::ItemsController::SORTS.map(&:reverse),
+            data: { action: "change->submit-on-change#submit" }) %>
+    </div>
 
-      <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Filter") %>
-    <% end %>
+    <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Filter") %>
   <% end %>
+<% end %>
 
-  <p class="mb-3 text-xs text-parchment-500">
-    <%= pluralize(@items.size, "item") %> of <%= @total %><%=
-      ", priced for #{ShopItemRegion::LABELS.fetch(@region)}" if @region %>.
-    <% if request.query_parameters.any? %>
-      <%= link_to "Clear the filters", admin_shop_items_path,
-            class: "text-brass-400 hover:text-brass-500" %>
-    <% end %>
-  </p>
+<p class="mb-3 text-xs font-semibold text-ink-500">
+  <%= pluralize(@items.size, "item") %> of <%= @total %><%=
+    ", priced for #{ShopItemRegion::LABELS.fetch(@region)}" if @region %>.
+  <% if request.query_parameters.any? %>
+    <%= link_to "Clear the filters", admin_shop_items_path, class: "link" %>
+  <% end %>
+</p>
 
+<%= render Ui::PanelComponent.new(padded: false) do %>
   <% if @items.any? %>
-    <%# Wrapper scrolls rather than squeezing 7 columns to fit a phone. %>
     <div class="overflow-x-auto">
-      <table class="w-full min-w-200 text-sm">
-        <thead>
-          <tr class="caps-label border-b border-night-400/40 text-left text-parchment-500">
-            <th class="py-2">Item</th>
-            <th class="py-2">Tier</th>
-            <th class="py-2">Kind</th>
-            <th class="py-2"><%= @region ? "Price here" : "Price from" %></th>
-            <th class="py-2">Regions</th>
-            <th class="py-2">Stock</th>
-            <th class="py-2">Status</th>
+      <table class="table table--tight min-w-200">
+        <thead class="caps-label">
+          <tr>
+            <th>Item</th>
+            <th>Tier</th>
+            <th>Kind</th>
+            <th><%= @region ? "Price here" : "Price from" %></th>
+            <th>Regions</th>
+            <th>Stock</th>
+            <th>Status</th>
           </tr>
         </thead>
         <tbody>
           <% @items.each do |item| %>
             <% coins = item.list_price(@region) %>
-            <tr class="border-b border-night-400/20 hover:bg-night-900/40">
-              <td class="py-2">
-                <%= link_to item.name, admin_shop_item_path(item),
-                      class: "text-brass-400 hover:text-brass-500" %>
+            <tr class="lift">
+              <td>
+                <%= link_to item.name, admin_shop_item_path(item), class: "link" %>
                 <% if item.featured? %>
-                  <span class="text-brass-400" title="Featured">★</span>
+                  <span class="text-gold-600" title="Featured">★</span>
                 <% end %>
               </td>
-              <td class="py-2 text-parchment-300"><%= item.tier.humanize %></td>
-              <td class="py-2 text-parchment-300"><%= item.kind_label %></td>
-              <td class="py-2 text-parchment-300">
+              <td class="text-ink-700"><%= item.tier.humanize %></td>
+              <td class="text-ink-700"><%= item.kind_label %></td>
+              <td class="text-ink-700">
                 <% if coins.nil? %>
-                  <span class="text-parchment-500">Nowhere</span>
+                  <span class="text-ink-500">Nowhere</span>
                 <% else %>
                   <%= pluralize(coins, "coin") %>
                   <% if item.gemmed? %>
@@ -126,16 +108,17 @@
                   <% end %>
                 <% end %>
               </td>
-              <td class="py-2 text-parchment-300"><%= item.available_regions.size %> of <%= ShopItemRegion.regions.size %></td>
-              <td class="py-2 text-parchment-300"><%= item.unlimited_stock? ? "∞" : item.stock %></td>
-              <td class="py-2"><%= render Ui::BadgeComponent.new(item.status.humanize,
-                    tone: item.active? ? :verdant : (item.hidden? ? :night : :ember)) %></td>
+              <td class="tally text-ink-700"><%= item.available_regions.size %> of <%= ShopItemRegion.regions.size %></td>
+              <td class="tally text-ink-700"><%= item.unlimited_stock? ? "∞" : item.stock %></td>
+              <td><%= render Ui::BadgeComponent.new(item.status.humanize,
+                    tone: item.active? ? :green : (item.hidden? ? :neutral : :red)) %></td>
             </tr>
           <% end %>
         </tbody>
       </table>
     </div>
   <% else %>
-    <p class="text-sm text-parchment-500">Nothing in the catalogue matches that.</p>
+    <%= render Ui::EmptyStateComponent.new(title: "Nothing matches",
+          description: "Nothing in the catalogue matches that.") %>
   <% end %>
-</div>
+<% end %>

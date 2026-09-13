@@ -41,8 +41,8 @@ class CampaignPanelComponent < Ui::BaseComponent
   end
 
   def status_badge
-    return [ "Completed", :verdant ] if enrollment&.completed?
-    return [ "Active", :brass ] if enrollment&.active?
+    return [ "Completed", :green ] if enrollment&.completed?
+    return [ "Active", :gold ] if enrollment&.active?
     return [ "Parked", :neutral ] if enrollment&.parked?
 
     nil

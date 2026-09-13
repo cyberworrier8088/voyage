@@ -1,59 +1,52 @@
 <%# locals: (project:) %>
-<%# Without JS, `gate--inline` renders this as a plain section at the foot of
-    the page that the header's Submit link jumps to; `ship-dialog` swaps it
-    into a modal once scripts are on. %>
 <div id="ship" class="gate gate--inline" aria-labelledby="ship-title"
      data-ship-dialog-target="dialog" data-action="keydown.esc->ship-dialog#close">
-  <div class="card card-corners gate__panel space-y-4">
+  <div class="plate gate__panel space-y-4">
     <div class="flex items-start justify-between gap-4">
       <div>
-        <p class="caps-label text-parchment-500">Before it goes to the reviewers</p>
-        <h2 id="ship-title" class="mt-2 font-display text-2xl text-brass-400">
+        <%= render Ui::BadgeComponent.new("Before it goes to the reviewers", tone: :gold) %>
+        <h2 id="ship-title" class="mt-3 font-display text-2xl font-bold">
           What kind of project is this?
         </h2>
-        <p class="mt-1 text-sm text-parchment-300">
+        <p class="mt-1 text-sm text-ink-700">
           Reviewers check hardware and software differently, so say which this is.
         </p>
       </div>
       <%= render Ui::ButtonComponent.new(:ghost, size: :icon, type: :button,
-            label: "×", data: { action: "ship-dialog#close" },
+            icon: :x_mark, data: { action: "ship-dialog#close" },
             aria: { label: "Cancel and close" }) %>
     </div>
 
     <%= form_with url: ship_project_path(project), scope: :project, class: "space-y-4",
           data: { action: "submit->ship-dialog#guard" } do |f| %>
       <fieldset class="space-y-2">
-        <legend class="mb-1.5 caps-label text-parchment-500">Type</legend>
+        <legend class="caps-label mb-1.5">Type</legend>
         <% Project.project_types.each_key do |type| %>
-          <label class="flex cursor-pointer items-center gap-3 text-sm text-parchment-100">
-            <%= f.radio_button :project_type, type, required: true,
-                  checked: project.project_type == type,
-                  class: Ui::FieldComponent::CHECKBOX_CLASSES,
-                  data: { ship_dialog_target: "type", action: "change->ship-dialog#typeChanged" } %>
+          <label class="flex cursor-pointer items-center gap-3 text-sm font-semibold">
+            <%= render Ui::InputComponent.new(form: f, name: :project_type, as: :radio_button,
+                  value: type, required: true, checked: project.project_type == type,
+                  data: { ship_dialog_target: "type", action: "change->ship-dialog#typeChanged" }) %>
             <%= type.humanize %>
           </label>
         <% end %>
       </fieldset>
 
-      <%# Hidden only for known hardware: without JS this is the whole form, so
-          an untyped project must still be able to tick platforms. %>
       <fieldset class="space-y-2" data-ship-dialog-target="platforms"
                <%= "hidden" if project.hardware? %>>
-        <legend class="mb-1.5 caps-label text-parchment-500">Runs on</legend>
-        <p class="text-xs text-parchment-500">Tick everything the demo works on.</p>
+        <legend class="caps-label mb-1.5">Runs on</legend>
+        <p class="text-xs text-ink-500">Tick everything the demo works on.</p>
         <div class="grid gap-2 sm:grid-cols-2">
           <% Project::PLATFORMS.each do |key, label| %>
-            <label class="flex cursor-pointer items-center gap-3 text-sm text-parchment-100">
+            <label class="flex cursor-pointer items-center gap-3 text-sm font-semibold">
               <%= f.check_box :platforms, { multiple: true, include_hidden: false,
-                    checked: project.platforms.include?(key),
-                    class: Ui::FieldComponent::CHECKBOX_CLASSES,
+                    checked: project.platforms.include?(key), class: "tick",
                     data: { ship_dialog_target: "platform", action: "change->ship-dialog#platformChanged" } },
                     key, nil %>
               <%= label %>
             </label>
           <% end %>
         </div>
-        <p class="text-sm text-ember-300" data-ship-dialog-target="error" hidden role="alert">
+        <p class="text-sm font-semibold text-red-700" data-ship-dialog-target="error" hidden role="alert">
           Pick at least one platform.
         </p>
       </fieldset>
@@ -61,8 +54,8 @@
       <div class="flex flex-wrap justify-end gap-3">
         <%= render Ui::ButtonComponent.new(:ghost, type: :button, label: "Cancel",
               data: { action: "ship-dialog#close" }) %>
-        <%= render Ui::ButtonComponent.new(:primary, type: :submit,
-              label: project.shipped_before? ? "⚑ Submit again" : "⚑ Submit for review") %>
+        <%= render Ui::ButtonComponent.new(:primary, type: :submit, burst: 2,
+              icon: :flag, label: project.shipped_before? ? "Submit again" : "Submit for review") %>
       </div>
     <% end %>
   </div>

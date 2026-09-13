@@ -244,7 +244,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     # Two ships and the standing total beside them.
     assert_select ".review-tabs__tab", count: 3
     assert_select "[role=tabpanel][data-ship='1']" do
-      assert_select "span", text: "Rejected"
+      assert_select "span", text: "Sent back"
       assert_select "p", text: /The demo 404s./
     end
     # The one being decided is the one open.

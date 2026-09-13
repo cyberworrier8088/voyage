@@ -1,20 +1,20 @@
 <div>
-  <p class="mb-1.5 caps-label text-parchment-500">
+  <p class="caps-label mb-1.5">
     Hackatime projects
   </p>
 
   <% unless connected? %>
-    <div class="surface-sunken flex flex-wrap items-center justify-between gap-3 p-4">
+    <div class="plate plate--sunken flex flex-wrap items-center justify-between gap-3 p-4">
       <% if connectable? %>
-        <p class="text-sm text-parchment-500">
+        <p class="text-sm text-ink-700">
           Connect Hackatime to show the hours you spent on this.
         </p>
-        <%= render Ui::ButtonComponent.new(:arcane, size: :sm, type: :submit,
+        <%= render Ui::ButtonComponent.new(:sky, size: :sm, type: :submit,
               label: "Connect Hackatime", class: "hackatime-connect",
               form_id: HackatimePickerComponent::CONNECT_FORM_ID,
               data: { action: "hackatime-watch#start" }) %>
       <% else %>
-        <p class="text-sm text-parchment-500">
+        <p class="text-sm text-ink-700">
           This person hasn't connected Hackatime. You can still remove any
           projects already linked below.
         </p>
@@ -22,39 +22,34 @@
     </div>
   <% end %>
 
-  <%# Not connected and not the owner's own form: the names already linked are
-      still shown, because an admin correcting a submission has to be able to
-      take one off. On the owner's own form an empty list is the honest state. %>
   <% if connected? || (!connectable? && orphaned.any?) %>
-    <p class="mb-2 text-xs text-parchment-500"><%= window_note %></p>
+    <p class="mb-2 text-xs text-ink-500"><%= window_note %></p>
 
     <% if any? || orphaned.any? %>
-      <div class="hackatime-list surface-sunken max-h-72 space-y-1 overflow-y-auto p-2">
+      <div class="hackatime-list plate plate--sunken max-h-72 space-y-1 overflow-y-auto p-2">
         <% available.each do |ht| %>
-          <label class="no-lift flex cursor-pointer items-center gap-3 px-2 py-2
-                        hover:bg-night-700/50 focus-within:bg-night-700/50">
-            <%= check_box_tag HackatimePickerComponent::FIELD_NAME, ht.name, checked?(ht.name),
-                  id: "ht_#{ht.name.parameterize}",
-                  class: class_names("shrink-0", Ui::FieldComponent::CHECKBOX_CLASSES) %>
-            <span class="min-w-0 flex-1 truncate text-sm text-parchment-100"><%= ht.name %></span>
+          <label class="no-lift flex cursor-pointer items-center gap-3 rounded-field px-2 py-2
+                        hover:bg-gold-100 focus-within:bg-gold-100">
+            <%= render Ui::InputComponent.new(name: HackatimePickerComponent::FIELD_NAME, as: :check_box,
+                  value: ht.name, checked: checked?(ht.name), id: "ht_#{ht.name.parameterize}") %>
+            <span class="min-w-0 flex-1 truncate text-sm font-semibold"><%= ht.name %></span>
             <%= render Ui::BadgeComponent.new("#{ht.hours}h",
-                  tone: ht.total_seconds.positive? ? :verdant : :neutral) %>
+                  tone: ht.total_seconds.positive? ? :green : :neutral) %>
           </label>
         <% end %>
 
         <% orphaned.each do |name| %>
-          <label class="no-lift flex cursor-pointer items-center gap-3 px-2 py-2
-                        hover:bg-night-700/50 focus-within:bg-night-700/50">
-            <%= check_box_tag HackatimePickerComponent::FIELD_NAME, name, true,
-                  id: "ht_orphan_#{name.parameterize}",
-                  class: class_names("shrink-0", Ui::FieldComponent::CHECKBOX_CLASSES) %>
-            <span class="min-w-0 flex-1 truncate text-sm text-parchment-300"><%= name %></span>
-            <%= render Ui::BadgeComponent.new("not found", tone: :ember) %>
+          <label class="no-lift flex cursor-pointer items-center gap-3 rounded-field px-2 py-2
+                        hover:bg-gold-100 focus-within:bg-gold-100">
+            <%= render Ui::InputComponent.new(name: HackatimePickerComponent::FIELD_NAME, as: :check_box,
+                  value: name, checked: true, id: "ht_orphan_#{name.parameterize}") %>
+            <span class="min-w-0 flex-1 truncate text-sm text-ink-700"><%= name %></span>
+            <%= render Ui::BadgeComponent.new("not found", tone: :red) %>
           </label>
         <% end %>
       </div>
     <% else %>
-      <div class="surface-sunken p-4 text-sm text-parchment-500">
+      <div class="plate plate--sunken p-4 text-sm text-ink-500">
         No Hackatime projects yet. Start coding and they will show up here.
       </div>
     <% end %>

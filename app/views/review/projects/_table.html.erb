@@ -1,40 +1,39 @@
 <div class="overflow-x-auto">
-  <table class="w-full min-w-160 text-left">
-    <thead class="caps-label text-parchment-500">
-      <tr class="border-b border-night-400/30">
-        <th class="px-5 py-3">Submission</th>
-        <th class="px-5 py-3">Participant</th>
-        <th class="px-5 py-3">Hours</th>
-        <th class="px-5 py-3"><%= waiting ? "Waiting" : "Status" %></th>
-        <th class="px-5 py-3"></th>
+  <table class="table min-w-160">
+    <thead class="caps-label">
+      <tr>
+        <th>Submission</th>
+        <th>Participant</th>
+        <th>Hours</th>
+        <th><%= waiting ? "Waiting" : "Status" %></th>
+        <th></th>
       </tr>
     </thead>
-    <tbody class="divide-y divide-night-400/20">
+    <tbody>
       <% projects.each do |project| %>
-        <tr class="lift hover:bg-night-700/40 focus-within:bg-night-700/40">
-          <td class="px-5 py-3">
-            <%= link_to project.title, review_project_path(project),
-                  class: "font-medium text-parchment-100 hover:text-brass-400" %>
-            <p class="text-xs text-parchment-500"><%= pluralize(project.hackatime_links.size, "linked project") %></p>
+        <tr class="lift">
+          <td>
+            <%= link_to project.title, review_project_path(project), class: "link" %>
+            <p class="text-xs text-ink-500"><%= pluralize(project.hackatime_links.size, "linked project") %></p>
             <% if project.project_type.present? %>
               <p class="mt-1 flex flex-wrap gap-1"><%= project_tag_badges(project) %></p>
             <% end %>
           </td>
-          <td class="px-5 py-3">
-            <p class="text-sm text-parchment-300"><%= user_link(project.user) %></p>
-            <p class="text-xs text-parchment-500"><%= project.user.email.presence || "no email" %></p>
+          <td>
+            <p class="text-sm"><%= user_link(project.user) %></p>
+            <p class="text-xs text-ink-500"><%= project.user.email.presence || "no email" %></p>
           </td>
-          <td class="px-5 py-3 text-sm text-parchment-300"><%= project.counted_hours %>h</td>
-          <td class="px-5 py-3">
+          <td class="tally text-sm font-semibold"><%= project.counted_hours %>h</td>
+          <td>
             <% if waiting %>
-              <span class="text-sm text-parchment-300"><%= waiting_for(project) %></span>
+              <span class="text-sm font-semibold text-ink-700"><%= waiting_for(project) %></span>
             <% else %>
               <%= status_badge(project) %>
             <% end %>
           </td>
-          <td class="px-5 py-3 text-right">
-            <%= link_to "Open", review_project_path(project),
-                  class: "text-xs text-brass-500 hover:text-brass-400" %>
+          <td class="text-right">
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open",
+                  href: review_project_path(project)) %>
           </td>
         </tr>
       <% end %>

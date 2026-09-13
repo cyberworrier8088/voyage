@@ -41,7 +41,7 @@ class OverviewTest < ApplicationSystemTestCase
     sign_in_as(@maker)
     visit inventory_path
 
-    click_link "← Home"
+    click_link "Home"
 
     assert_current_path overview_path
     assert_selector ".overview h1", text: "The Marchlands"

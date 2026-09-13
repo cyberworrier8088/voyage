@@ -5,28 +5,26 @@
                                         draft_keeper_key_value: "voyage:new-project" } do |f| %>
   <%= render Ui::ErrorsComponent.new(project, heading: true) %>
 
-  <%= render Ui::PanelComponent.new(title: "The work", class: "the-work") do %>
+  <%= render Ui::PanelComponent.new(title: "The work", accent: :sky, class: "the-work") do %>
     <%= render "projects/work_fields", f: f %>
   <% end %>
 
   <% unless first %>
-    <%= render Ui::PanelComponent.new(title: "Screenshot",
+    <%= render Ui::PanelComponent.new(title: "Screenshot", accent: :pink,
           subtitle: "One image: PNG, JPEG, GIF, WebP or AVIF, up to 10MB.") do %>
       <% if project.screenshot.attachment&.persisted? %>
-        <div class="mb-4 overflow-hidden border-2 border-night-400/50">
+        <div class="mb-4 overflow-hidden rounded-field border-[length:var(--line)] border-ink-900">
           <%= image_tag project.screenshot, alt: "Current screenshot", class: "max-h-64 w-full object-cover" %>
         </div>
-        <p class="mb-2 text-xs text-parchment-500">Choosing a new file replaces this one.</p>
+        <p class="mb-2 text-xs text-ink-500">Choosing a new file replaces this one.</p>
       <% end %>
 
       <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field,
-            label: "Image file", accept: Project::SCREENSHOT_TYPES.join(","),
-            class: "file:mr-3 file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
-                   "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
+            label: "Image file", accept: Project::SCREENSHOT_TYPES.join(",")) %>
     <% end %>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Time tracked",
+  <%= render Ui::PanelComponent.new(title: "Time tracked", accent: :green,
         subtitle: first ? "Optional. You can link this later." :
                           "Link the Hackatime projects you built this in.",
         class: "time-tracked") do %>
@@ -41,9 +39,8 @@
   <% end %>
 
   <div class="project-submit flex flex-wrap items-center gap-3">
-    <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit) do %>
-      <%= project.persisted? ? "Save changes" : "Create" %>
-    <% end %>
+    <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, burst: 1,
+          label: project.persisted? ? "Save changes" : "Create") %>
     <%= render Ui::ButtonComponent.new(:ghost,
           href: project.persisted? ? project_path(project) : projects_path, label: "Cancel") %>
 
@@ -56,13 +53,7 @@
   </div>
 <% end %>
 
-<%# Out here, with their buttons pointing at them by id: nested inside the
-    form above, the parser would close the outer form at the inner `</form>`
-    and the Submit button would stop belonging to any form at all. %>
 <% unless current_user.hackatime_connected? %>
-  <%# `html:` and not a bare `target:`: form_with keeps a fixed list of keys
-      and quietly drops anything else, so the attribute has to be handed over
-      as markup rather than as an option. %>
   <%= form_with(**provider_form_options("hackatime"), html: { target: "_blank" },
                 id: HackatimePickerComponent::CONNECT_FORM_ID) do %>
   <% end %>
@@ -70,5 +61,5 @@
 
 <% if project.persisted? %>
   <%= form_with(url: project_path(project), method: :delete, id: "withdraw_project",
-                data: { turbo_confirm: "Withdraw this submission for good?" }) { } %>
+                data: { turbo_confirm: "Withdraw this project for good?" }) { } %>
 <% end %>

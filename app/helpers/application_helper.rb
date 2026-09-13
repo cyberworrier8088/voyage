@@ -91,19 +91,19 @@ module ApplicationHelper
 
   # [label, tone] for an exported round's second-pass state.
   def unified_review_state(review)
-    return [ "Reverted", :ember ] if review.reverted?
-    return [ "Returned", :ember ] if review.open_return
-    return [ "Submitted", :verdant ] if review.unified_submitted?
+    return [ "Reverted", :red ] if review.reverted?
+    return [ "Returned", :red ] if review.open_return
+    return [ "Submitted", :green ] if review.unified_submitted?
 
-    [ "Awaiting second pass", :brass ]
+    [ "Awaiting second pass", :gold ]
   end
 
   def admin_area? = controller_path.start_with?("admin/")
 
   def review_area? = controller_path.start_with?("review/")
 
-  ROLE_TONES = { reviewer: :arcane, admin: :brass, super_admin: :ember,
-                 fulfiller: :verdant }.freeze
+  ROLE_TONES = { reviewer: :grape, admin: :gold, super_admin: :red,
+                 fulfiller: :green }.freeze
 
   # Plain text (not a link) when the profile is disabled or unnamed, since
   # that page would 404.
@@ -111,7 +111,7 @@ module ApplicationHelper
     return "Deleted user" if user.blank?
     return user.display_name unless user.profile_visible?
 
-    options[:class] = class_names("text-brass-400 hover:text-brass-500", options[:class])
+    options[:class] = class_names("link", options[:class])
     link_to user.display_name, profile_path(user.username), **options
   end
 
@@ -154,9 +154,9 @@ module ApplicationHelper
 
   STATUS_BADGES = {
     "draft" => [ "Draft", :neutral ],
-    "submitted" => [ "In review", :brass ],
-    "rejected" => [ "Rejected", :ember ],
-    "approved" => [ "Approved", :verdant ]
+    "submitted" => [ "In review", :gold ],
+    "rejected" => [ "Rejected", :red ],
+    "approved" => [ "Approved", :green ]
   }.freeze
 
   def status_badge(project)
@@ -170,7 +170,7 @@ module ApplicationHelper
     return if project.project_type.blank?
 
     badges = [ render(Ui::BadgeComponent.new(project.project_type.humanize,
-                                             tone: project.hardware? ? :arcane : :brass)) ]
+                                             tone: project.hardware? ? :grape : :gold)) ]
     badges += project.platform_labels.map { |label| render Ui::BadgeComponent.new(label) }
     safe_join(badges, " ")
   end
@@ -179,9 +179,9 @@ module ApplicationHelper
   # check.
   FRAUD_BADGES = {
     "unchecked" => [ "Fraud review: not sent", :neutral ],
-    "pending" => [ "Fraud review: pending", :arcane ],
-    "passed" => [ "Fraud review: passed", :verdant ],
-    "failed" => [ "Fraud review: failed", :ember ]
+    "pending" => [ "Fraud review: pending", :grape ],
+    "passed" => [ "Fraud review: passed", :green ],
+    "failed" => [ "Fraud review: failed", :red ]
   }.freeze
 
   # The trust score rides in the pill once Joe has given one, so the result and

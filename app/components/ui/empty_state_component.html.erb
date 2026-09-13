@@ -1,10 +1,10 @@
-<%= tag.div(class: "flex flex-col items-center justify-center px-6 py-14 text-center") do %>
-  <div class="card mb-4 flex h-14 w-14 items-center justify-center text-2xl text-brass-500 [--notch:7px]">
+<%= tag.div(class: "flex flex-col items-center justify-center px-6 py-12 text-center") do %>
+  <div class="empty-state__glyph">
     <span aria-hidden="true"><%= glyph %></span>
   </div>
-  <h3 class="font-display text-xl text-parchment-100"><%= title %></h3>
+  <h3 class="font-display text-xl font-bold"><%= title %></h3>
   <% if description.present? %>
-    <p class="mt-2 max-w-sm text-sm text-parchment-500"><%= description %></p>
+    <p class="mt-2 max-w-sm text-sm text-ink-500"><%= description %></p>
   <% end %>
   <% if action? %>
     <div class="mt-6"><%= action %></div>

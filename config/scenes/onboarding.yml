@@ -56,7 +56,7 @@ scenes:
       - speaker: aldren
         text: >-
           Something is coming and swords will not stop it. Only things people
-          <strong class="text-parchment-100">build</strong> will. Something real, made by hand.
+          <strong>build</strong> will. Something real, made by hand.
 
       - speaker: aldren
         text: >-
@@ -96,7 +96,7 @@ scenes:
         text: >-
           Your first task is small: build one project. A tool, a game, a
           website, anything with code. It just has to
-          <strong class="text-parchment-100">work</strong>.
+          <strong>work</strong>.
 
       # The reason in front of the instruction. "Connect Hackatime" is a chore;
       # "I will not pay out on a story" is why.

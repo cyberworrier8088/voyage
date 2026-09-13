@@ -1,65 +1,90 @@
 @import "tailwindcss";
 
 @theme {
-  --color-night-950: #000000;
-  --color-night-900: #14171e;
-  --color-night-800: #1f232e;
-  --color-night-700: #2b313d;
-  --color-night-600: #3d4650;
-  --color-night-500: #5f737b;
-  --color-night-400: #7c8f93;
+  --color-ink-900: #1f1a2e;
+  --color-ink-700: #3b3452;
+  --color-ink-500: #625a7c;
+  --color-ink-300: #c3bdd6;
+  --color-ink-200: #dcd7e8;
 
-  --color-brass-300: #f7e6d6;
-  --color-brass-400: #eed6c3;
-  --color-brass-500: #e1c0a9;
-  --color-brass-600: #bf9a80;
-  --color-brass-700: #866a55;
+  --color-paper-50: #ffffff;
+  --color-paper-100: #fff9f0;
+  --color-paper-200: #f7ecd8;
 
-  --color-timber-600: #5c2249;
-  --color-timber-700: #431837;
-  --color-timber-800: #2e1026;
-  --color-timber-900: #1a0915;
+  --color-ground-100: #f3f0fa;
+  --color-ground-200: #e7e2f4;
+  --color-ground-300: #d6cfeb;
 
-  --color-verdant-300: #a3d6ae;
-  --color-verdant-500: #4c8f60;
-  --color-verdant-700: #274c33;
+  --color-red-100: #ffe4df;
+  --color-red-400: #ff7a66;
+  --color-red-500: #ff5140;
+  --color-red-600: #e2382a;
+  --color-red-700: #b8281c;
 
-  --color-ember-300: #e18f89;
-  --color-ember-500: #a53551;
-  --color-ember-700: #601c30;
+  --color-orange-500: #ff8f2b;
+  --color-orange-600: #e8731a;
 
-  --color-arcane-300: #a2b3b2;
-  --color-arcane-500: #5f737b;
-  --color-arcane-700: #3a474d;
+  --color-gold-100: #fff7d6;
+  --color-gold-300: #ffe98f;
+  --color-gold-500: #ffcf33;
+  --color-gold-600: #f0b400;
+  --color-gold-700: #a87d00;
 
-  --color-parchment-100: #e8e3e3;
-  --color-parchment-300: #bcc4c4;
-  --color-parchment-500: #8a9495;
+  --color-green-100: #e4f7d9;
+  --color-green-400: #8ad65c;
+  --color-green-500: #5fc43f;
+  --color-green-600: #3f9f2a;
+  --color-green-700: #2c7a1c;
 
-  --color-vellum-100: #efe3ca;
-  --color-vellum-300: #d9c6a2;
-  --color-vellum-500: #c8b189;
-  --color-ink-900: #2a1d14;
+  --color-sky-100: #dff6fa;
+  --color-sky-400: #7ddcea;
+  --color-sky-500: #3cc0d8;
+  --color-sky-600: #1f9bb7;
 
-  --font-display: "GreenGoth", "Cinzel Decorative", "Cinzel", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --font-serif: "Domine", "Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  --font-sans: "Domine", "Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  --font-hand: "Caveat", "Segoe Script", "Bradley Hand", "Brush Script MT", cursive;
+  --color-blue-500: #3d9de6;
+  --color-blue-600: #2a7dc4;
+  --color-blue-700: #1f5f96;
+
+  --color-grape-100: #efe6fb;
+  --color-grape-300: #d7c6f2;
+  --color-grape-400: #b08fe6;
+  --color-grape-500: #9169d9;
+  --color-grape-600: #7449c2;
+  --color-grape-700: #57339a;
+
+  --color-pink-100: #ffe1ee;
+  --color-pink-500: #ff5fa2;
+  --color-pink-600: #e3428a;
+
+  --font-display: "Fredoka", "Nunito", "Varela Round", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Fredoka", "Nunito", "Varela Round", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif;
+  --default-font-family: "Fredoka", "Nunito", "Varela Round", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
-  --default-font-family: "Domine", "Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
 
-  --shadow-glow: 0 0 0 1px rgb(225 192 169 / 0.16), 0 18px 45px -22px rgb(0 0 0 / 0.9);
-  --shadow-lift: 0 22px 55px -28px rgb(0 0 0 / 0.95);
+  --radius-chip: 999px;
+  --radius-key: 0.9rem;
+  --radius-field: 0.75rem;
+  --radius-plate: 1.25rem;
+  --radius-plate-sm: 0.9rem;
 
-  --radius-panel: 0.5rem;
+  --line: 3px;
+  --line-thin: 2px;
+  --line-thick: 4px;
 
-  --tracking-caps: 0.14em;
+  --drop-key: 4px;
+  --drop-plate: 6px;
 
-  /* The whole type scale, a step up from Tailwind's. This is read on a dark
-     background in a serif with a small x-height, and both of those cost
-     legibility that a browser default does not know about.
-     `--text-*--line-height` is left alone on purpose: the defaults are
-     unitless ratios, so leading follows the size up by itself. */
+  --tracking-caps: 0.12em;
+
+  --ease-key: cubic-bezier(0.2, 0, 0, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-tap: 100ms;
+  --dur-swap: 160ms;
+  --dur-travel: 260ms;
+  --dur-gate: 300ms;
+  --dur-burst: 700ms;
+  --dur-float: 900ms;
+
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
   --text-base: 1.0625rem;
@@ -70,122 +95,1392 @@
   --text-4xl: 2.5rem;
 }
 
-@font-face {
-  font-family: "Domine";
-  src: url("domine-latin.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
-                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+@theme inline {
+  --shadow-key: 0 var(--drop-key) 0 0 var(--color-ink-900);
+  --shadow-key-up: 0 calc(var(--drop-key) + 2px) 0 0 var(--color-ink-900);
+  --shadow-plate: 0 var(--drop-plate) 0 0 var(--color-ink-900), 0 14px 30px -18px rgb(31 26 46 / 0.35);
+  --shadow-plate-up: 0 calc(var(--drop-plate) + 3px) 0 0 var(--color-ink-900), 0 22px 36px -18px rgb(31 26 46 / 0.4);
+  --shadow-chip: 0 2px 0 0 var(--color-ink-900);
+  --shadow-focus: 0 0 0 4px var(--color-paper-50), 0 0 0 8px var(--color-blue-500);
 }
 
 @font-face {
-  font-family: "Domine";
-  src: url("domine-latin-ext.woff2") format("woff2");
-  font-weight: 400 700;
+  font-family: "Fredoka";
+  src: url("fredoka-latin.woff2") format("woff2");
+  font-weight: 300 700;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-                 U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
-                 U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+                 U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+                 U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Caveat";
-  src: url("caveat-latin.woff2") format("woff2");
-  font-weight: 400 700;
+  font-family: "Fredoka";
+  src: url("fredoka-latin-ext.woff2") format("woff2");
+  font-weight: 300 700;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
-                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Caveat";
-  src: url("caveat-latin-ext.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-                 U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
-                 U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "GreenGoth";
-  src: url("greengoth.woff2") format("woff2"),
-       url("greengoth.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+                 U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+                 U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background-color: var(--color-night-950);
-    color: var(--color-parchment-100);
-    font-family: var(--font-serif);
-    background-image:
-      radial-gradient(ellipse 80% 55% at 12% 105%, rgb(165 53 81 / 0.30), transparent 64%),
-      radial-gradient(ellipse 70% 50% at 88% -10%, rgb(95 115 123 / 0.26), transparent 64%);
-    background-attachment: fixed;
     min-height: 100dvh;
+    background-color: var(--color-ground-200);
+    background-image:
+      radial-gradient(ellipse 70% 50% at 8% 0%, rgb(255 255 255 / 0.75), transparent 60%),
+      radial-gradient(ellipse 60% 45% at 100% 100%, rgb(255 255 255 / 0.55), transparent 60%),
+      repeating-conic-gradient(var(--color-ground-100) 0 25%, transparent 0 50%);
+    background-size: auto, auto, 56px 56px;
+    background-attachment: fixed;
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    line-height: 1.5;
   }
 
-  h1, h2, h3 {
+  h1, h2, h3, h4 {
     font-family: var(--font-display);
+    font-weight: 700;
     letter-spacing: 0.01em;
+    text-wrap: balance;
   }
+
+  strong, b { font-weight: 700; }
 
   ::selection {
-    background-color: var(--color-brass-500);
-    color: var(--color-night-950);
+    background-color: var(--color-gold-500);
+    color: var(--color-ink-900);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brass-400);
-    outline-offset: 2px;
+    outline: var(--line) solid var(--color-blue-500);
+    outline-offset: 3px;
   }
 
   .turbo-progress-bar {
-    background-color: var(--color-brass-500);
+    height: 4px;
+    background-color: var(--color-gold-500);
+    box-shadow: 0 2px 0 0 var(--color-ink-900);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+
+    .key, .lift, .choice, .tab, .review-tabs__tab, .shop-book__tab, .shop-card, .tick,
+    .markdown-bar__key, .map-trail__node, .avatar-stack__link,
+    .account__streak, .account__coins, .account__gems {
+      transform: none !important;
+    }
   }
 }
 
-@utility surface-sunken {
-  background-color: color-mix(in oklab, var(--color-night-950) 70%, transparent);
-  border: 2px solid color-mix(in oklab, var(--color-night-400) 40%, transparent);
-  box-shadow: inset 2px 2px 0 0 rgb(0 0 0 / 0.5);
-}
-
-@utility rule-fade {
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    color-mix(in oklab, var(--color-brass-500) 55%, transparent),
-    transparent
-  );
-}
-
-@utility vignette {
-  box-shadow: inset 0 0 160px 8px rgb(0 0 0 / 0.55);
-}
-
-@utility sign-card {
-  background-color: var(--color-timber-700);
-  border: 2px solid var(--color-timber-900);
-  box-shadow: inset 0 0 10px 3px rgb(0 0 0 / 0.35);
-}
-
 @layer components {
+  .headline {
+    color: var(--color-paper-50);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.14em var(--color-ink-900);
+    text-shadow: 0 0.09em 0 var(--color-ink-900);
+    line-height: 1.12;
+  }
+
+  .caps-label {
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-ink-500);
+  }
+
+  .tally {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .link {
+    font-weight: 600;
+    color: var(--color-blue-600);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in oklab, var(--color-blue-500) 45%, transparent);
+    border-radius: 4px;
+  }
+
+  .link:hover,
+  .link:focus-visible {
+    color: var(--color-red-600);
+    text-decoration-color: currentColor;
+  }
+
+  .link--quiet {
+    color: var(--color-ink-500);
+    text-decoration-color: transparent;
+  }
+
+  .key {
+    --key-fill: var(--color-paper-50);
+    --key-ink: var(--color-ink-900);
+    --key-edge: var(--color-ink-900);
+    --key-hover: var(--color-gold-100);
+    --key-drop: var(--drop-key);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: var(--line) solid var(--key-edge);
+    border-radius: var(--radius-key);
+    background-color: var(--key-fill);
+    color: var(--key-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+    text-align: center;
+    box-shadow: 0 var(--key-drop) 0 0 var(--color-ink-900);
+    cursor: pointer;
+    user-select: none;
+    transform: translateY(0);
+    transition:
+      transform var(--dur-tap) var(--ease-key),
+      box-shadow var(--dur-tap) var(--ease-key),
+      background-color var(--dur-swap) var(--ease-key),
+      color var(--dur-swap) var(--ease-key);
+  }
+
+  .key:hover,
+  .key:focus-visible {
+    background-color: var(--key-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 calc(var(--key-drop) + 2px) 0 0 var(--color-ink-900);
+  }
+
+  .key:active,
+  .key.is-pressed {
+    transform: translateY(var(--key-drop));
+    box-shadow: 0 0 0 0 var(--color-ink-900);
+    transition-duration: var(--dur-tap);
+  }
+
+  .key.is-sprung {
+    animation: key-spring var(--dur-travel) var(--ease-pop);
+  }
+
+  .key:focus-visible {
+    outline: none;
+    box-shadow: 0 calc(var(--key-drop) + 2px) 0 0 var(--color-ink-900), var(--shadow-focus);
+  }
+
+  .key:active:focus-visible,
+  .key.is-pressed:focus-visible {
+    box-shadow: 0 0 0 0 var(--color-ink-900), var(--shadow-focus);
+  }
+
+  .key:disabled,
+  .key[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background-color: var(--key-fill);
+    box-shadow: none;
+    transform: none;
+    animation: none;
+  }
+
+  .key--secondary {
+    --key-fill: var(--color-paper-50);
+    --key-hover: var(--color-gold-100);
+  }
+
+  .key--primary {
+    --key-fill: var(--color-red-600);
+    --key-ink: var(--color-paper-50);
+    --key-hover: var(--color-red-500);
+    text-shadow: 0 2px 0 rgb(31 26 46 / 0.35);
+  }
+
+  .key--gold {
+    --key-fill: var(--color-gold-500);
+    --key-hover: var(--color-gold-300);
+  }
+
+  .key--sky {
+    --key-fill: var(--color-sky-500);
+    --key-hover: var(--color-sky-400);
+  }
+
+  .key--leaf {
+    --key-fill: var(--color-green-500);
+    --key-hover: var(--color-green-400);
+  }
+
+  .key--grape {
+    --key-fill: var(--color-grape-600);
+    --key-ink: var(--color-paper-50);
+    --key-hover: var(--color-grape-500);
+    text-shadow: 0 2px 0 rgb(31 26 46 / 0.35);
+  }
+
+  .key--danger {
+    --key-fill: var(--color-paper-50);
+    --key-ink: var(--color-red-700);
+    --key-edge: var(--color-red-600);
+    --key-hover: var(--color-red-100);
+    box-shadow: 0 var(--key-drop) 0 0 var(--color-red-600);
+  }
+
+  .key--danger:hover,
+  .key--danger:focus-visible {
+    box-shadow: 0 calc(var(--key-drop) + 2px) 0 0 var(--color-red-600);
+  }
+
+  .key--danger:active,
+  .key--danger.is-pressed {
+    box-shadow: 0 0 0 0 var(--color-red-600);
+  }
+
+  .key--danger:focus-visible {
+    box-shadow: 0 calc(var(--key-drop) + 2px) 0 0 var(--color-red-600), var(--shadow-focus);
+  }
+
+  .key--ghost {
+    --key-fill: transparent;
+    --key-ink: var(--color-ink-700);
+    --key-edge: transparent;
+    --key-hover: rgb(31 26 46 / 0.08);
+    --key-drop: 0px;
+    box-shadow: none;
+  }
+
+  .key--ghost:hover,
+  .key--ghost:focus-visible {
+    transform: none;
+    box-shadow: none;
+    color: var(--color-ink-900);
+  }
+
+  .key--ghost:active,
+  .key--ghost.is-pressed {
+    transform: scale(0.96);
+  }
+
+  .key--ghost:focus-visible {
+    box-shadow: var(--shadow-focus);
+  }
+
+  .key__icon {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+    stroke-width: 2.5;
+  }
+
+  .key--sm { padding: 0.45rem 0.9rem; font-size: var(--text-xs); gap: 0.35rem; --key-drop: 3px; }
+  .key--md { padding: 0.6rem 1.15rem; font-size: var(--text-sm); }
+  .key--lg { padding: 0.85rem 1.6rem; font-size: var(--text-lg); border-radius: 1.1rem; --key-drop: 5px; }
+  .key--icon { width: 2.75rem; height: 2.75rem; padding: 0; font-size: var(--text-lg); border-radius: 0.85rem; }
+  .key--icon .key__icon { width: 1.4rem; height: 1.4rem; }
+  .key--block { display: flex; width: 100%; }
+
+  .tap-target {
+    position: relative;
+  }
+
+  .tap-target::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    transform: translate(-50%, -50%);
+  }
+
+  @keyframes key-spring {
+    0%   { transform: translateY(var(--key-drop)) scale(1, 0.92); }
+    45%  { transform: translateY(-3px) scale(1.04, 1.06); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  .plate {
+    --plate-fill: var(--color-paper-50);
+    --plate-edge: var(--color-ink-900);
+    --plate-accent: var(--color-grape-500);
+    --plate-drop: var(--drop-plate);
+
+    position: relative;
+    border: var(--line) solid var(--plate-edge);
+    border-radius: var(--radius-plate);
+    background-color: var(--plate-fill);
+    color: var(--color-ink-900);
+    box-shadow: 0 var(--plate-drop) 0 0 var(--plate-edge), 0 14px 30px -18px rgb(31 26 46 / 0.35);
+  }
+
+  .plate--sunken {
+    --plate-fill: var(--color-paper-100);
+    --plate-edge: var(--color-ink-300);
+    --plate-drop: 0px;
+    border-width: var(--line-thin);
+    border-radius: var(--radius-plate-sm);
+    box-shadow: none;
+  }
+
+  .plate--warning {
+    --plate-fill: var(--color-red-100);
+    --plate-edge: var(--color-red-600);
+    --plate-accent: var(--color-red-600);
+  }
+
+  .plate--success {
+    --plate-fill: var(--color-green-100);
+    --plate-edge: var(--color-green-600);
+    --plate-accent: var(--color-green-600);
+  }
+
+  .plate--ink {
+    --plate-fill: var(--color-ink-900);
+    color: var(--color-paper-50);
+  }
+
+  .plate--accent-gold { --plate-accent: var(--color-gold-500); }
+  .plate--accent-sky { --plate-accent: var(--color-sky-500); }
+  .plate--accent-green { --plate-accent: var(--color-green-500); }
+  .plate--accent-red { --plate-accent: var(--color-red-600); }
+  .plate--accent-pink { --plate-accent: var(--color-pink-500); }
+  .plate--accent-blue { --plate-accent: var(--color-blue-500); }
+
+  .plate__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.7rem 1.25rem;
+    border-bottom: var(--line) solid var(--plate-edge);
+    border-radius: calc(var(--radius-plate) - var(--line)) calc(var(--radius-plate) - var(--line)) 0 0;
+    background-color: var(--plate-accent);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.28), transparent 55%);
+  }
+
+  .plate--sunken .plate__head {
+    border-bottom-width: var(--line-thin);
+    border-radius: calc(var(--radius-plate-sm) - var(--line-thin)) calc(var(--radius-plate-sm) - var(--line-thin)) 0 0;
+  }
+
+  .plate__title {
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-paper-50);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.12em var(--color-ink-900);
+    text-shadow: 0 2px 0 var(--color-ink-900);
+    line-height: 1.2;
+  }
+
+  .plate__subtitle {
+    margin-top: 0.15rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink-900);
+  }
+
+  .plate__body {
+    padding: 1.25rem;
+  }
+
+  @media (width >= 40rem) {
+    .plate__body { padding: 1.5rem; }
+  }
+
+  .plate__strip {
+    padding: 0.85rem 1.25rem;
+    border-top: var(--line-thin) dashed var(--color-ink-300);
+    background-color: var(--color-paper-100);
+    border-radius: 0 0 calc(var(--radius-plate) - var(--line)) calc(var(--radius-plate) - var(--line));
+  }
+
+  .plate:has(> .plate__body.plate-scroll) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .plate-scroll {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .lift {
+    transition:
+      transform var(--dur-tap) var(--ease-key),
+      box-shadow var(--dur-tap) var(--ease-key),
+      background-color var(--dur-swap) var(--ease-key),
+      border-color var(--dur-swap) var(--ease-key),
+      color var(--dur-swap) var(--ease-key);
+  }
+
+  .lift:hover,
+  .lift:focus-visible,
+  .lift:focus-within {
+    transform: translateY(-3px);
+  }
+
+  .lift.plate:hover,
+  .lift.plate:focus-visible,
+  .lift.plate:focus-within {
+    box-shadow: 0 calc(var(--plate-drop) + 3px) 0 0 var(--plate-edge), 0 22px 36px -18px rgb(31 26 46 / 0.4);
+  }
+
+  .lift:active,
+  .lift.is-pressed {
+    transform: translateY(2px);
+  }
+
+  .lift.plate:active,
+  .lift.plate.is-pressed {
+    box-shadow: 0 1px 0 0 var(--plate-edge);
+  }
+
+  .lift.plate:focus-visible {
+    outline: none;
+    box-shadow: 0 var(--plate-drop) 0 0 var(--plate-edge), var(--shadow-focus);
+  }
+
+  .no-lift {
+    transition:
+      background-color var(--dur-swap) var(--ease-key),
+      border-color var(--dur-swap) var(--ease-key),
+      color var(--dur-swap) var(--ease-key);
+  }
+
+  .chip {
+    --chip-fill: var(--color-ground-100);
+    --chip-ink: var(--color-ink-700);
+    --chip-edge: var(--color-ink-900);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.7rem;
+    border: var(--line-thin) solid var(--chip-edge);
+    border-radius: var(--radius-chip);
+    background-color: var(--chip-fill);
+    color: var(--chip-ink);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    box-shadow: var(--shadow-chip);
+  }
+
+  .chip--gold { --chip-fill: var(--color-gold-500); --chip-ink: var(--color-ink-900); }
+  .chip--green { --chip-fill: var(--color-green-500); --chip-ink: var(--color-ink-900); }
+  .chip--red { --chip-fill: var(--color-red-600); --chip-ink: var(--color-paper-50); }
+  .chip--grape { --chip-fill: var(--color-grape-600); --chip-ink: var(--color-paper-50); }
+  .chip--sky { --chip-fill: var(--color-sky-500); --chip-ink: var(--color-ink-900); }
+  .chip--pink { --chip-fill: var(--color-pink-500); --chip-ink: var(--color-paper-50); }
+
+  .chip--round {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    justify-content: center;
+    font-size: var(--text-sm);
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    padding: 0.6rem 0.9rem;
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.4;
+    box-shadow: inset 0 3px 0 0 var(--color-ground-200);
+    transition:
+      border-color var(--dur-swap) var(--ease-key),
+      box-shadow var(--dur-swap) var(--ease-key),
+      background-color var(--dur-swap) var(--ease-key);
+  }
+
+  .field::placeholder {
+    color: var(--color-ink-500);
+    font-weight: 500;
+  }
+
+  .field:hover:not(:focus) {
+    background-color: var(--color-gold-100);
+  }
+
+  .field:focus,
+  .field:focus-visible {
+    outline: none;
+    border-color: var(--color-blue-500);
+    background-color: var(--color-paper-50);
+    box-shadow: inset 0 3px 0 0 var(--color-ground-200), 0 0 0 4px color-mix(in oklab, var(--color-blue-500) 30%, transparent);
+  }
+
+  .field:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background-color: var(--color-ground-100);
+  }
+
+  .field--invalid,
+  .field[aria-invalid="true"] {
+    border-color: var(--color-red-600);
+    background-color: var(--color-red-100);
+  }
+
+  .field--invalid:focus,
+  .field[aria-invalid="true"]:focus {
+    border-color: var(--color-red-600);
+    box-shadow: inset 0 3px 0 0 var(--color-ground-200), 0 0 0 4px color-mix(in oklab, var(--color-red-500) 30%, transparent);
+  }
+
+  select.field {
+    padding-right: 2.4rem;
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--color-ink-900) 50%),
+                      linear-gradient(135deg, var(--color-ink-900) 50%, transparent 50%);
+    background-position: calc(100% - 1.15rem) 55%, calc(100% - 0.75rem) 55%;
+    background-size: 0.4rem 0.4rem, 0.4rem 0.4rem;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
+
+  textarea.field {
+    min-height: 3rem;
+    resize: vertical;
+  }
+
+  .field--file {
+    padding: 0.4rem 0.6rem;
+    cursor: pointer;
+  }
+
+  .field--file::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.35rem 0.8rem;
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: var(--radius-key);
+    background-color: var(--color-gold-500);
+    color: var(--color-ink-900);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-xs);
+    cursor: pointer;
+    box-shadow: var(--shadow-chip);
+  }
+
+  .field--file:hover::file-selector-button,
+  .field--file:focus-visible::file-selector-button {
+    background-color: var(--color-gold-300);
+  }
+
+  .tick {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin: 0;
+    appearance: none;
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: 0.4rem;
+    background-color: var(--color-paper-50);
+    box-shadow: 0 2px 0 0 var(--color-ink-900);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-swap) var(--ease-key),
+      transform var(--dur-tap) var(--ease-key),
+      box-shadow var(--dur-tap) var(--ease-key);
+  }
+
+  .tick[type="radio"] {
+    border-radius: 999px;
+  }
+
+  .tick::before {
+    content: "";
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 2px;
+    background-color: var(--color-ink-900);
+    transform: scale(0);
+    transition: transform var(--dur-swap) var(--ease-pop);
+  }
+
+  .tick[type="radio"]::before {
+    border-radius: 999px;
+  }
+
+  .tick:checked {
+    background-color: var(--color-green-500);
+  }
+
+  .tick:checked::before {
+    transform: scale(1);
+  }
+
+  .tick:hover:not(:disabled),
+  .tick:focus-visible:not(:disabled) {
+    background-color: var(--color-gold-100);
+  }
+
+  .tick:checked:hover:not(:disabled),
+  .tick:checked:focus-visible:not(:disabled) {
+    background-color: var(--color-green-400);
+  }
+
+  .tick:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 0 var(--color-ink-900);
+  }
+
+  .tick:focus-visible {
+    outline: none;
+    box-shadow: 0 2px 0 0 var(--color-ink-900), var(--shadow-focus);
+  }
+
+  .tick:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .toast-stack {
+    position: fixed;
+    top: 4.5rem;
+    right: 1rem;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: min(24rem, calc(100vw - var(--sidebar-lane) - 2rem));
+    pointer-events: none;
+  }
+
+  .toast {
+    --toast-accent: var(--color-grape-500);
+
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.8rem 0.9rem 0.8rem 1rem;
+    pointer-events: auto;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    animation: toast-in var(--dur-travel) var(--ease-pop) both;
+    transform-origin: top right;
+  }
+
+  .toast--success { --toast-accent: var(--color-green-500); }
+  .toast--alert { --toast-accent: var(--color-red-600); }
+  .toast--info { --toast-accent: var(--color-grape-500); }
+
+  .toast__glyph {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: var(--toast-accent);
+    color: var(--color-paper-50);
+    box-shadow: var(--shadow-chip);
+  }
+
+  .toast__glyph .icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    stroke-width: 3;
+  }
+
+  .toast__dismiss .icon {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 2.5;
+  }
+
+  .toast__text {
+    flex: 1;
+    align-self: center;
+    min-width: 0;
+  }
+
+  .toast__dismiss {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    color: var(--color-ink-500);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition: background-color var(--dur-swap) var(--ease-key), color var(--dur-swap) var(--ease-key);
+  }
+
+  .toast__dismiss:hover,
+  .toast__dismiss:focus-visible {
+    background-color: var(--color-ground-200);
+    color: var(--color-ink-900);
+  }
+
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(-10px) scale(0.92); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .meter {
+    --meter-fill: 0;
+    --meter-tone: var(--color-green-500);
+    --meter-step: 10%;
+
+    position: relative;
+    overflow: hidden;
+    height: 1rem;
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: var(--color-ink-900);
+    box-shadow: inset 0 2px 0 0 rgb(0 0 0 / 0.4);
+  }
+
+  .meter__fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background-color: var(--meter-tone);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.45), transparent 60%);
+    transform: scaleX(var(--meter-fill));
+    transform-origin: left center;
+  }
+
+  .meter::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(var(--meter-step) - 2px),
+      var(--color-ink-900) calc(var(--meter-step) - 2px),
+      var(--color-ink-900) var(--meter-step)
+    );
+  }
+
+  .meter--gold { --meter-tone: var(--color-gold-500); }
+  .meter--green { --meter-tone: var(--color-green-500); }
+  .meter--sky { --meter-tone: var(--color-sky-500); }
+  .meter--red { --meter-tone: var(--color-red-500); }
+  .meter--grape { --meter-tone: var(--color-grape-500); }
+
+  .stat {
+    padding: 0.9rem 1.15rem;
+  }
+
+  .stat__label {
+    color: var(--color-ink-300);
+  }
+
+  .stat__value {
+    margin-top: 0.3rem;
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-paper-50);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.1em var(--color-ink-900);
+  }
+
+  .stat__value--gold { color: var(--color-gold-500); }
+  .stat__value--green { color: var(--color-green-400); }
+  .stat__value--red { color: var(--color-red-400); }
+  .stat__value--sky { color: var(--color-sky-400); }
+  .stat__value--neutral { color: var(--color-ink-300); }
+
+  .stat__hint {
+    margin-top: 0.35rem;
+    font-size: var(--text-xs);
+    color: var(--color-ink-300);
+  }
+
+  .slot {
+    --slot-fill: var(--color-paper-50);
+    --slot-edge: var(--color-ink-300);
+    --slot-ink: var(--color-ink-500);
+    --slot-glow: transparent;
+
+    position: relative;
+    border: var(--line) solid var(--slot-edge);
+    border-radius: var(--radius-plate-sm);
+    background-color: var(--slot-fill);
+    box-shadow: 0 4px 0 0 var(--slot-edge), 0 0 0 6px var(--slot-glow);
+  }
+
+  .slot__glyph { color: var(--slot-ink); }
+
+  .slot--common {
+    --slot-edge: var(--color-ink-900);
+    --slot-ink: var(--color-ink-900);
+  }
+
+  .slot--rare {
+    --slot-edge: var(--color-ink-900);
+    --slot-fill: var(--color-sky-100);
+    --slot-ink: var(--color-sky-600);
+    --slot-glow: color-mix(in oklab, var(--color-sky-500) 35%, transparent);
+  }
+
+  .slot--legendary {
+    --slot-edge: var(--color-ink-900);
+    --slot-fill: var(--color-gold-100);
+    --slot-ink: var(--color-gold-700);
+    --slot-glow: color-mix(in oklab, var(--color-gold-500) 55%, transparent);
+    background-image: radial-gradient(circle at 20% 15%, rgb(255 255 255 / 0.9), transparent 45%);
+  }
+
+  .slot--locked {
+    --slot-fill: var(--color-ground-100);
+    --slot-edge: var(--color-ink-300);
+    --slot-ink: var(--color-ink-500);
+    background-image: repeating-linear-gradient(-45deg, transparent 0 8px, rgb(31 26 46 / 0.05) 8px 10px);
+    box-shadow: none;
+  }
+
+  .hitstop {
+    animation: hitstop var(--dur-tap) step-end;
+  }
+
+  @keyframes hitstop {
+    from { transform: scale(0.985); }
+    to   { transform: none; }
+  }
+
+  .shake {
+    animation: shake calc(var(--dur-swap) * 2) var(--ease-key);
+  }
+
+  .shake--hard {
+    animation-name: shake-hard;
+  }
+
+  @keyframes shake {
+    0%   { transform: none; }
+    20%  { transform: translate3d(-3px, 1px, 0) rotate(-0.4deg); }
+    45%  { transform: translate3d(2px, -1px, 0) rotate(0.3deg); }
+    70%  { transform: translate3d(-1px, 0, 0) rotate(-0.15deg); }
+    100% { transform: none; }
+  }
+
+  @keyframes shake-hard {
+    0%   { transform: none; }
+    15%  { transform: translate3d(-7px, 2px, 0) rotate(-0.8deg) scale(1.01); }
+    35%  { transform: translate3d(6px, -2px, 0) rotate(0.6deg) scale(1.02); }
+    55%  { transform: translate3d(-4px, 1px, 0) rotate(-0.4deg); }
+    75%  { transform: translate3d(2px, -1px, 0) rotate(0.2deg); }
+    100% { transform: none; }
+  }
+
+  .spark-field {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .shard {
+    --shard-tone: var(--color-gold-500);
+
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--color-ink-900);
+    border-radius: 3px;
+    background: var(--shard-tone);
+    animation: shard-fly var(--dur-burst) var(--ease-key) forwards;
+    will-change: transform, opacity;
+  }
+
+  .shard:nth-child(3n) { border-radius: 999px; }
+  .shard:nth-child(4n) { width: 7px; height: 12px; }
+
+  .shard--gold { --shard-tone: var(--color-gold-500); }
+  .shard--gold:nth-child(2n) { --shard-tone: var(--color-red-500); }
+  .shard--gold:nth-child(5n) { --shard-tone: var(--color-sky-500); }
+  .shard--green { --shard-tone: var(--color-green-500); }
+  .shard--green:nth-child(2n) { --shard-tone: var(--color-gold-500); }
+  .shard--green:nth-child(5n) { --shard-tone: var(--color-pink-500); }
+
+  @keyframes shard-fly {
+    from {
+      opacity: 1;
+      transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform:
+        translate3d(calc(-50% + var(--shard-x)), calc(-50% + var(--shard-y) + 24px), 0)
+        rotate(var(--shard-spin))
+        scale(0.5);
+    }
+  }
+
+  :root {
+    --sidebar-link: 3.75rem;
+    --sidebar-name: 0.6875rem;
+    --sidebar-float: 0.6rem;
+    --sidebar-lane: calc(var(--sidebar-link) + var(--sidebar-float) * 2);
+    --corner-drop: 3.75rem;
+
+    --pop-from: 0.92;
+    --pop-near: 0.985;
+    --pop-over: 1.03;
+  }
+
+  @media (width >= 40rem) {
+    :root {
+      --sidebar-link: 5rem;
+      --sidebar-name: 0.75rem;
+      --sidebar-float: 1rem;
+    }
+  }
+
+  .sidebar-root {
+    display: contents;
+  }
+
+  .sidebar {
+    position: fixed;
+    inset-block: 0;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .sidebar__stack {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    max-height: 100dvh;
+    padding: var(--sidebar-float);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .sidebar__group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .sidebar__rule {
+    width: 55%;
+    height: 3px;
+    margin: 0.15rem 0;
+    border-radius: 999px;
+    background-color: var(--color-ink-900);
+    opacity: 0.25;
+  }
+
+  .sidebar__link {
+    --key-fill: var(--color-paper-50);
+    --key-ink: var(--color-ink-900);
+    --key-hover: var(--color-gold-100);
+
+    display: grid;
+    place-items: center;
+    gap: 0.25rem;
+    width: var(--sidebar-link);
+    padding: 0.6rem 0.25rem 0.55rem;
+    text-align: center;
+  }
+
+  .sidebar__link--here {
+    --key-fill: var(--color-red-600);
+    --key-ink: var(--color-paper-50);
+    --key-hover: var(--color-red-500);
+  }
+
+  .sidebar__icon {
+    width: 1.6rem;
+    height: 1.6rem;
+    stroke-width: 2;
+  }
+
+  .sidebar__link--here .sidebar__name {
+    color: var(--color-paper-50);
+  }
+
+  .sidebar__name {
+    font-size: var(--sidebar-name);
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+    hyphens: auto;
+    overflow-wrap: break-word;
+    min-width: 0;
+    max-width: 100%;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--color-ink-700);
+  }
+
+  .sidebar__link--locked {
+    --key-fill: var(--color-ground-100);
+    --key-edge: var(--color-ink-300);
+    --key-ink: var(--color-ink-500);
+    box-shadow: 0 var(--drop-key) 0 0 var(--color-ink-300);
+    cursor: default;
+  }
+
+  .sidebar__link--locked:hover,
+  .sidebar__link--locked:focus-visible {
+    transform: none;
+    background-color: var(--color-ground-100);
+    box-shadow: 0 var(--drop-key) 0 0 var(--color-ink-300);
+  }
+
+  .sidebar__link--locked .sidebar__name {
+    color: var(--color-ink-500);
+  }
+
+  .sidebar__lock {
+    display: block;
+    max-width: 100%;
+    margin-top: 0.15rem;
+    font-size: 0.7rem;
+    line-height: 1.3;
+    letter-spacing: normal;
+    text-transform: none;
+    font-weight: 500;
+    color: var(--color-ink-500);
+  }
+
+  .menu-bar {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 40;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .menu-panel {
+    position: absolute;
+    right: 0;
+    top: 3.5rem;
+    z-index: 41;
+    width: min(22rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 5.5rem);
+    padding: 1.1rem 1.25rem 1.25rem;
+    text-align: left;
+    animation: pop-in var(--dur-travel) linear both;
+    transform-origin: top right;
+  }
+
+  .menu-panel__title {
+    margin-bottom: 0.75rem;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+
+  .sidebar__slot {
+    position: relative;
+    display: flex;
+  }
+
+  .notice-dot {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: var(--color-red-500);
+    animation: notice-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes notice-pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.35); }
+  }
+
+  @keyframes pop-in {
+    0%   { opacity: 0; transform: scale(var(--pop-from)); }
+    35%  { opacity: 1; transform: scale(var(--pop-near)); }
+    60%  {             transform: scale(var(--pop-over)); }
+    72%  {             transform: scale(var(--pop-over)); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .account {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .account__pill {
+    --plate-fill: var(--color-paper-100);
+    --plate-drop: 4px;
+
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 2.9rem;
+    padding: 0 0.5rem 0 0.6rem;
+    border-radius: 999px;
+  }
+
+  .account__who {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: 0.5rem;
+    min-width: 0;
+    border-radius: 999px;
+  }
+
+  .account__who--waiting {
+    opacity: 0.7;
+    cursor: default;
+  }
+
+  .account__who:hover .account__name,
+  .account__who:focus-visible .account__name {
+    color: var(--color-red-600);
+  }
+
+  .account__portrait {
+    flex-shrink: 0;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 999px;
+    border: var(--line-thin) solid var(--color-ink-900);
+    background: var(--color-paper-50);
+    object-fit: cover;
+  }
+
+  .account__name {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-ink-900);
+  }
+
+  .account__streak,
+  .account__gems,
+  .account__coins {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.3rem;
+    height: 1.9rem;
+    padding: 0 0.65rem;
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: help;
+    box-shadow: var(--shadow-chip);
+    transition: transform var(--dur-tap) var(--ease-key);
+  }
+
+  .account__streak { background-color: var(--color-green-500); color: var(--color-ink-900); }
+  .account__coins { background-color: var(--color-gold-500); color: var(--color-ink-900); }
+  .account__gems { background-color: var(--color-grape-600); color: var(--color-paper-50); }
+
+  .account__streak:hover,
+  .account__coins:hover,
+  .account__gems:hover,
+  .account__streak:focus-visible,
+  .account__coins:focus-visible,
+  .account__gems:focus-visible {
+    transform: translateY(-2px);
+  }
+
+  .account__coins.is-gaining {
+    animation: coin-pop var(--dur-burst) var(--ease-pop);
+  }
+
+  @keyframes coin-pop {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(1.25) rotate(-4deg); }
+    70%  { transform: scale(0.96) rotate(2deg); }
+    100% { transform: scale(1); }
+  }
+
+  .account__glyph {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 2.5;
+  }
+
+  .account__note {
+    position: fixed;
+    inset: auto 1rem 4.5rem auto;
+    width: min(20rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 1rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-700);
+  }
+
+  .account__note::backdrop {
+    background: transparent;
+  }
+
+  .account__note:popover-open {
+    animation: pop-in var(--dur-travel) linear both;
+    transform-origin: bottom right;
+  }
+
+  @media (width < 40rem) {
+    .account__pill {
+      gap: 0.35rem;
+      padding: 0 0.35rem 0 0.45rem;
+    }
+
+    .account__name {
+      display: none;
+    }
+
+    .account__streak,
+    .account__coins,
+    .account__gems {
+      padding: 0 0.5rem;
+    }
+  }
+
+  .account__out-form {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .account__out {
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-ink-500);
+    cursor: pointer;
+    transition: background-color var(--dur-swap) var(--ease-key), color var(--dur-swap) var(--ease-key);
+  }
+
+  .account__out:hover,
+  .account__out:focus-visible {
+    background-color: var(--color-red-100);
+    color: var(--color-red-700);
+  }
+
+  .tally__gain {
+    position: absolute;
+    inset: auto 0 100% auto;
+    pointer-events: none;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-gold-600);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 3px var(--color-ink-900);
+    animation: tally-gain var(--dur-float) var(--ease-key) forwards;
+  }
+
+  @keyframes tally-gain {
+    from { opacity: 0; transform: translateY(6px) scale(0.8); }
+    30%  { opacity: 1; transform: translateY(-4px) scale(1.15); }
+    to   { opacity: 0; transform: translateY(-22px) scale(1); }
+  }
+
+  .verify-banner {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.625rem;
+    padding: 0.625rem clamp(1rem, 3vw, 2.5rem);
+    border-bottom: var(--line) solid var(--color-ink-900);
+    background-color: var(--color-gold-500);
+    color: var(--color-ink-900);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  body:has(.sidebar) .verify-banner {
+    padding-left: var(--sidebar-lane);
+  }
+
+  .verify-banner__link {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .verify-banner__link:hover,
+  .verify-banner__link:focus-visible {
+    color: var(--color-red-700);
+  }
+
+  .page-footer {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .rule {
+    height: 3px;
+    border-radius: 999px;
+    background-color: var(--color-ink-900);
+    opacity: 0.15;
+  }
+
   .hearth {
     position: relative;
     isolation: isolate;
@@ -217,77 +1512,47 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: saturate(0.72) brightness(0.86);
+    filter: saturate(1.15) brightness(1.04);
   }
 
   .hearth__dim {
     background-image: linear-gradient(
       to bottom,
-      transparent 56vh,
-      rgb(16 8 18 / 0.06) 68vh,
-      rgb(16 8 18 / 0.26) 80vh,
-      rgb(16 8 18 / 0.44) 92vh,
-      rgb(16 8 18 / 0.5) 100vh
+      rgb(255 255 255 / 0.15) 0,
+      transparent 30vh,
+      rgb(226 56 42 / 0.12) 68vh,
+      rgb(226 56 42 / 0.45) 88vh,
+      rgb(184 40 28 / 0.6) 100vh
     );
   }
 
   .hearth__wordmark {
     width: var(--hearth-mark-width);
     height: auto;
-    filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.55));
   }
 
   .hearth__panel {
     position: relative;
     z-index: 10;
-    width: min(44rem, 100%);
+    width: min(46rem, 100%);
     padding-inline: clamp(1.5rem, 6vw, 5rem);
     text-align: left;
-    --hearth-mark-width: min(42rem, 100%);
-  }
-
-  .hearth__rules {
-    width: var(--hearth-mark-width);
-    margin-top: 1rem;
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  .hearth__rules > div {
-    height: 1px;
-    background-color: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
+    --hearth-mark-width: min(40rem, 100%);
   }
 
   .hearth__motto {
-    margin-top: 0.9rem;
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.35rem 1rem;
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: var(--color-paper-50);
     font-family: var(--font-display);
-    font-size: clamp(1.0625rem, 1.75vw, 1.35rem);
-    letter-spacing: 0em;
-    text-transform: lowercase;
-    color: var(--color-brass-400);
-    text-shadow: 0 2px 10px rgb(0 0 0 / 0.75);
-  }
-
-  .hearth__email {
-    flex: 1 1 12rem;
-    min-width: 12rem;
-    border: 2px solid rgb(124 143 147 / 0.6);
-    /* Dark enough that the placeholder clears AA against the brightest thing
-       the hero art can put behind it. At 0.72 the fire read through and the
-       placeholder measured 3.4:1 over a lit frame; the contrast of a control
-       cannot be a function of what the artwork is doing behind it. */
-    background-color: rgb(0 0 0 / 0.88);
-    padding: 0.7rem 0.85rem;
-    font-size: 1.0625rem;
-    color: var(--color-parchment-100);
-    box-shadow: inset 2px 2px 0 0 rgb(0 0 0 / 0.6);
-    transition: border-color var(--dur-swap) var(--ease-key);
-  }
-
-  .hearth__email::placeholder { color: var(--color-parchment-500); }
-
-  .hearth__email:focus {
-    border-color: var(--color-brass-500);
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    font-weight: 700;
+    color: var(--color-ink-900);
+    box-shadow: var(--shadow-chip);
+    transform: rotate(-1.5deg);
   }
 
   .hearth__flames,
@@ -309,11 +1574,11 @@
     z-index: 0;
     background-image: linear-gradient(
       to top,
-      var(--color-parchment-100) 0%,
-      var(--color-brass-500) 5%,
-      var(--color-ember-300) 17%,
-      var(--color-ember-500) 32%,
-      var(--color-timber-700) 47%,
+      var(--color-paper-50) 0%,
+      var(--color-gold-300) 6%,
+      var(--color-gold-500) 16%,
+      var(--color-orange-500) 30%,
+      var(--color-red-500) 45%,
       transparent 61%
     );
     -webkit-background-clip: text;
@@ -325,8 +1590,8 @@
 
   .hearth__sparks {
     z-index: 2;
-    color: var(--color-brass-400);
-    text-shadow: 0 0 9px rgb(225 143 137 / 0.8);
+    color: var(--color-gold-500);
+    text-shadow: 0 0 9px rgb(255 207 51 / 0.9);
   }
 
   .hearth__glow {
@@ -336,8 +1601,8 @@
     bottom: -21vh;
     z-index: 0;
     background:
-      radial-gradient(ellipse 42% 34% at 50% 104%, rgb(225 192 169 / 0.36), transparent 68%),
-      radial-gradient(ellipse at 50% 100%, rgb(225 143 137 / 0.34), rgb(165 53 81 / 0.26) 40%, transparent 72%);
+      radial-gradient(ellipse 42% 34% at 50% 104%, rgb(255 207 51 / 0.5), transparent 68%),
+      radial-gradient(ellipse at 50% 100%, rgb(255 143 43 / 0.4), rgb(226 56 42 / 0.3) 40%, transparent 72%);
     -webkit-mask-image: linear-gradient(to bottom, #000 48vh, transparent 64vh);
     mask-image: linear-gradient(to bottom, #000 48vh, transparent 64vh);
     filter: blur(26px);
@@ -356,1192 +1621,105 @@
     z-index: 0;
     background:
       linear-gradient(to top,
-        rgb(0 0 0 / 0.72) 0%,
-        rgb(0 0 0 / 0.6) 20%,
-        rgb(0 0 0 / 0.34) 46%,
-        rgb(0 0 0 / 0.12) 66%,
-        transparent 78%),
-      radial-gradient(ellipse 62% 44% at 50% 100%, rgb(0 0 0 / 0.36), transparent 72%);
+        rgb(184 40 28 / 0.55) 0%,
+        rgb(184 40 28 / 0.35) 20%,
+        rgb(184 40 28 / 0.12) 46%,
+        transparent 66%);
     -webkit-mask-image: var(--hearth-fade);
     mask-image: var(--hearth-fade);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .hearth__glow { animation: none; }
-  }
-
-  :root {
-    --notch-sm: 5px;
-    --notch-md: 11px;
-
-    --halo-map:
-      0 1px 2px rgb(0 0 0 / 0.9),
-      0 -1px 2px rgb(0 0 0 / 0.9),
-      1px 0 2px rgb(0 0 0 / 0.9),
-      -1px 0 2px rgb(0 0 0 / 0.9);
-
-    --ease-key: cubic-bezier(0.2, 0, 0, 1);
-    --dur-tap: 100ms;
-    --dur-swap: 160ms;
-    --dur-travel: 260ms;
-    /* Longer than anything else in the kit, and the only thing here allowed to
-       be: a dialog covering the page is the largest move the app makes, and it
-       is the one moment where the eye has nowhere else to be. */
-    --dur-gate: 300ms;
-
-    /* How far `pop-in` travels. Every surface that opens over the page shares
-       the curve and sets its own amplitude, so a corner panel and a dialog
-       move the same way at different sizes rather than moving differently.
-       These are the quiet defaults; `.gate__panel` turns them up a little. */
-    --pop-from: 0.94;
-    --pop-near: 0.985;
-    --pop-over: 1.02;
-  }
-
-  .card {
-    --notch: var(--notch-md);
-    --card-edge: color-mix(in oklab, var(--color-brass-500) 42%, transparent);
-    --card-fill: color-mix(in oklab, var(--color-night-900) 92%, transparent);
-    --card-drop: 0 12px 16px rgb(0 0 0 / 0.55);
-
+  .marchlands {
     position: relative;
     isolation: isolate;
-    background-color: var(--card-edge);
-    filter: drop-shadow(var(--card-drop));
-    clip-path: polygon(
-      0 var(--notch),
-      var(--notch) 0,
-      calc(100% - var(--notch)) 0,
-      100% var(--notch),
-      100% calc(100% - var(--notch)),
-      calc(100% - var(--notch)) 100%,
-      var(--notch) 100%,
-      0 calc(100% - var(--notch))
-    );
-  }
-
-  .card::before {
-    content: "";
-    position: absolute;
-    inset: 2px;
-    z-index: -1;
-    background-color: var(--card-fill);
-    clip-path: inherit;
-  }
-
-  /* A card must never be the scroll container itself. `.card::before` paints
-     the fill as an absolutely positioned layer, and an absolutely positioned
-     child of a scroll container scrolls with the content: the fill slides out
-     from under the text and the brass edge it was covering shows through, which
-     reads as the card's background vanishing halfway down. The scrolling goes
-     on a pane inside the card instead, so the frame stays painted where it is.
-
-     `min-height: 0` because the pane is nearly always a flex child of the card,
-     and a flex child will not shrink below its content without it. */
-  .card-scroll {
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  /* A card holding a scrolling pane is the frame, and the pane takes whatever
-     height the frame has been given. */
-  .card:has(> .card-scroll) {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .card-sunken {
-    --notch: var(--notch-sm);
-    --card-edge: color-mix(in oklab, var(--color-night-400) 45%, transparent);
-    --card-fill: color-mix(in oklab, var(--color-night-950) 75%, transparent);
-    filter: none;
-  }
-
-  .card-warning {
-    --card-edge: color-mix(in oklab, var(--color-ember-500) 65%, transparent);
-    --card-fill: color-mix(in oklab, var(--color-ember-700) 22%, var(--color-night-900));
-  }
-
-  .card-success {
-    --card-edge: color-mix(in oklab, var(--color-verdant-500) 60%, transparent);
-    --card-fill: color-mix(in oklab, var(--color-verdant-700) 22%, var(--color-night-900));
-  }
-
-  .card-corners::after {
-    content: "";
-    position: absolute;
-    inset: 7px;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.5;
-    background-image:
-      linear-gradient(var(--color-brass-500) 0 0),
-      linear-gradient(var(--color-brass-500) 0 0),
-      linear-gradient(var(--color-brass-500) 0 0),
-      linear-gradient(var(--color-brass-500) 0 0);
-    background-size: 4px 4px;
-    background-repeat: no-repeat;
-    background-position: 0 0, 100% 0, 0 100%, 100% 100%;
-  }
-
-  .card-strip {
-    border-top: 2px solid color-mix(in oklab, var(--color-brass-500) 32%, transparent);
-    background-color: rgb(0 0 0 / 0.45);
-  }
-
-  /* A card-sunken that wraps a radio/checkbox input: the whole card is the
-     hit target (via a <label>), and :has(:checked) lights the edge and fill
-     brass instead of needing a separate JS-driven selected class. */
-  .choice-card {
-    cursor: pointer;
-    transition: filter 0.15s ease;
-  }
-
-  .choice-card:hover {
-    filter: brightness(1.12);
-  }
-
-  .choice-card:has(:focus-visible) {
-    outline: 2px solid var(--color-brass-400);
-    outline-offset: 2px;
-  }
-
-  .choice-card:has(:checked) {
-    --card-edge: var(--color-brass-400);
-    --card-fill: color-mix(in oklab, var(--color-brass-700) 30%, var(--color-night-900));
-  }
-
-  .banner,
-  .banner-quiet {
-    --notch: var(--notch-sm);
-    position: relative;
-    isolation: isolate;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 0.45rem 2rem 0.45rem 1.05rem;
-    clip-path: polygon(
-      0 var(--notch),
-      var(--notch) 0,
-      100% 0,
-      calc(100% - 20px) 100%,
-      var(--notch) 100%,
-      0 calc(100% - var(--notch))
-    );
-  }
-
-  .banner {
-    background-image: linear-gradient(180deg, var(--color-brass-400), var(--color-brass-600));
-    color: var(--color-night-950);
-  }
-
-  .banner-quiet {
-    background-color: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
-    color: var(--color-brass-400);
-  }
-
-  .banner-quiet::before {
-    content: "";
-    position: absolute;
-    inset: 2px;
-    z-index: -1;
-    clip-path: inherit;
-    background-color: var(--color-night-950);
-  }
-
-  .caps-label {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-  }
-
-  .btn {
-    position: relative;
-    border-radius: 0;
-    box-shadow: 3px 3px 0 0 var(--color-night-950);
-    transition: transform var(--dur-tap) var(--ease-key), box-shadow var(--dur-tap) var(--ease-key);
-  }
-
-  .btn::after {
-    content: "";
-    position: absolute;
-    inset: 3px;
-    pointer-events: none;
-    border: 1px solid currentColor;
-    opacity: 0.3;
-  }
-
-  .tap-target {
-    position: relative;
-  }
-
-  .tap-target::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 100%;
-    height: 100%;
-    min-width: 44px;
-    min-height: 44px;
-    transform: translate(-50%, -50%);
-  }
-
-  .btn:hover:not(:disabled) {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 0 var(--color-night-950);
-  }
-
-  .btn:active:not(:disabled) {
-    transform: translate(3px, 3px);
-    box-shadow: 0 0 0 0 var(--color-night-950);
-  }
-
-  .btn:disabled {
-    box-shadow: none;
-  }
-
-  .chip {
-    border-radius: 0;
-    border-width: 2px;
-    box-shadow: 2px 2px 0 0 rgb(0 0 0 / 0.5);
-  }
-
-  .lift,
-  .no-lift {
-    transition:
-      transform var(--dur-tap) var(--ease-key),
-      filter var(--dur-tap) var(--ease-key),
-      border-color var(--dur-swap) var(--ease-key),
-      background-color var(--dur-swap) var(--ease-key),
-      color var(--dur-swap) var(--ease-key);
-  }
-
-  .lift:hover,
-  .lift:focus-visible,
-  .lift:focus-within {
-    transform: translate(-1px, -2px);
-    --card-drop: 0 18px 22px rgb(0 0 0 / 0.62);
-    --card-edge: var(--color-brass-500);
-  }
-
-  .lift:active {
-    transform: translate(0, 1px);
-    --card-drop: 0 6px 10px rgb(0 0 0 / 0.5);
-  }
-
-  .card.lift:focus-visible {
-    --card-edge: var(--color-brass-400);
-    outline: none;
-  }
-
-  .card.lift:focus-visible::before {
-    inset: 4px;
-  }
-
-  .tally {
-    font-variant-numeric: tabular-nums;
-  }
-
-  .hitstop {
-    animation: hitstop var(--dur-tap) step-end;
-  }
-
-  @keyframes hitstop {
-    from { transform: scale(0.985); }
-    to   { transform: none; }
-  }
-
-  .shake {
-    animation: shake calc(var(--dur-swap) * 2) var(--ease-key);
-  }
-
-  .shake--hard {
-    animation-name: shake-hard;
-  }
-
-  @keyframes shake {
-    0%   { transform: none; }
-    20%  { transform: translate3d(-3px, 1px, 0) rotate(-0.3deg); }
-    45%  { transform: translate3d(2px, -1px, 0) rotate(0.25deg); }
-    70%  { transform: translate3d(-1px, 0, 0) rotate(-0.1deg); }
-    100% { transform: none; }
-  }
-
-  @keyframes shake-hard {
-    0%   { transform: none; }
-    15%  { transform: translate3d(-6px, 2px, 0) rotate(-0.6deg); }
-    35%  { transform: translate3d(5px, -2px, 0) rotate(0.5deg); }
-    55%  { transform: translate3d(-4px, 1px, 0) rotate(-0.35deg); }
-    75%  { transform: translate3d(2px, -1px, 0) rotate(0.2deg); }
-    100% { transform: none; }
-  }
-
-  .spark-field {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
     overflow: hidden;
-    pointer-events: none;
-  }
-
-  .shard {
-    position: fixed;
-    width: 7px;
-    height: 7px;
-    clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
-    background: var(--shard-tone);
-    animation: shard-fly 620ms var(--ease-key) forwards;
-    will-change: transform, opacity;
-  }
-
-  .shard--brass { --shard-tone: var(--color-brass-500); }
-  .shard--verdant { --shard-tone: var(--color-verdant-500); }
-
-  @keyframes shard-fly {
-    from {
-      opacity: 1;
-      transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(1);
-    }
-    to {
-      opacity: 0;
-      transform:
-        translate3d(calc(-50% + var(--shard-x)), calc(-50% + var(--shard-y)), 0)
-        rotate(var(--shard-spin))
-        scale(0.4);
-    }
-  }
-
-  .meter {
-    --meter-fill: 0;
-    --meter-tone: var(--color-verdant-500);
-    --meter-step: 10%;
-
-    position: relative;
-    overflow: hidden;
-    height: 0.75rem;
-    background-color: color-mix(in oklab, var(--color-night-950) 80%, transparent);
-    border: 2px solid color-mix(in oklab, var(--color-night-400) 45%, transparent);
-    clip-path: polygon(
-      0 var(--notch-sm),
-      var(--notch-sm) 0,
-      calc(100% - var(--notch-sm)) 0,
-      100% var(--notch-sm),
-      100% calc(100% - var(--notch-sm)),
-      calc(100% - var(--notch-sm)) 100%,
-      var(--notch-sm) 100%,
-      0 calc(100% - var(--notch-sm))
-    );
-  }
-
-  .meter__fill {
-    display: block;
-    height: 100%;
-    width: 100%;
-    background-color: var(--meter-tone);
-    transform: scaleX(var(--meter-fill));
-    transform-origin: left center;
-  }
-
-  .meter::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: repeating-linear-gradient(
-      to right,
-      transparent 0,
-      transparent calc(var(--meter-step) - 2px),
-      rgb(0 0 0 / 0.55) calc(var(--meter-step) - 2px),
-      rgb(0 0 0 / 0.55) var(--meter-step)
-    );
-  }
-
-  .meter--brass { --meter-tone: var(--color-brass-500); }
-  .meter--verdant { --meter-tone: var(--color-verdant-500); }
-  .meter--arcane { --meter-tone: var(--color-arcane-500); }
-  .meter--ember { --meter-tone: var(--color-ember-500); }
-
-  .slot {
-    --slot-edge: color-mix(in oklab, var(--color-night-400) 50%, transparent);
-    --slot-fill: color-mix(in oklab, var(--color-night-900) 88%, transparent);
-    --slot-glow: transparent;
-    --slot-ink: var(--color-parchment-300);
-    --notch: var(--notch-sm);
-
-    position: relative;
-    isolation: isolate;
-    background-color: var(--slot-edge);
-    filter: drop-shadow(0 0 10px var(--slot-glow));
-    clip-path: polygon(
-      0 var(--notch),
-      var(--notch) 0,
-      calc(100% - var(--notch)) 0,
-      100% var(--notch),
-      100% calc(100% - var(--notch)),
-      calc(100% - var(--notch)) 100%,
-      var(--notch) 100%,
-      0 calc(100% - var(--notch))
-    );
-  }
-
-  .slot::before {
-    content: "";
-    position: absolute;
-    inset: 2px;
-    z-index: -1;
-    background-color: var(--slot-fill);
-    clip-path: inherit;
-  }
-
-  .slot--common {
-    --slot-edge: color-mix(in oklab, var(--color-brass-500) 45%, transparent);
-    --slot-ink: var(--color-brass-400);
-  }
-
-  .slot--rare {
-    --slot-edge: var(--color-arcane-500);
-    --slot-fill: color-mix(in oklab, var(--color-arcane-700) 30%, var(--color-night-900));
-    --slot-glow: color-mix(in oklab, var(--color-arcane-500) 40%, transparent);
-    --slot-ink: var(--color-arcane-300);
-    --notch: var(--notch-md);
-  }
-
-  .slot--legendary {
-    --slot-edge: var(--color-brass-400);
-    --slot-fill: color-mix(in oklab, var(--color-brass-700) 34%, var(--color-night-950));
-    --slot-glow: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
-    --slot-ink: var(--color-brass-400);
-    --notch: var(--notch-md);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-brass-400) 45%, transparent);
-  }
-
-  .slot--locked {
-    --slot-edge: color-mix(in oklab, var(--color-ember-500) 45%, transparent);
-    --slot-fill: color-mix(in oklab, var(--color-night-950) 92%, transparent);
-    --slot-ink: color-mix(in oklab, var(--color-ember-300) 70%, transparent);
-  }
-
-  .slot--locked::after {
-    content: "";
-    position: absolute;
-    inset: 2px;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.22;
-    clip-path: inherit;
-    background-image: repeating-linear-gradient(
-      -45deg,
-      transparent 0 6px,
-      var(--color-ember-500) 6px 7px
-    );
-  }
-
-  .slot__glyph { color: var(--slot-ink); }
-
-  @media (prefers-reduced-motion: reduce) {
-    .btn { transition: none; }
-    .btn:hover:not(:disabled) { transform: none; }
-
-    .lift,
-    .no-lift { transition: none; }
-
-    .lift:hover,
-    .lift:focus-visible,
-    .lift:focus-within,
-    .lift:active { transform: none; }
-
-    .hitstop,
-    .shake,
-    .shard { animation: none; }
-
-    .shard { opacity: 0; }
-  }
-
-  :root {
-    --sidebar-link: 3.75rem;
-    --sidebar-name: 0.6875rem;
-    --sidebar-float: 0.6rem;
-    --sidebar-lane: calc(var(--sidebar-link) + var(--sidebar-float) * 2);
-  }
-
-  @media (width >= 40rem) {
-    :root {
-      --sidebar-link: 5rem;
-      --sidebar-name: 0.75rem;
-      --sidebar-float: 1rem;
-    }
-  }
-
-  .sidebar-root {
-    display: contents;
-  }
-
-  .sidebar {
-    position: fixed;
-    inset-block: 0;
-    left: 0;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    pointer-events: none;
-  }
-
-  .sidebar__stack {
-    pointer-events: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
-    max-height: 100dvh;
-    padding: var(--sidebar-float);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-  }
-
-  .sidebar__group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
-  .sidebar__rule {
-    width: 60%;
-    height: 1px;
-    margin: 0.25rem 0;
-    background: linear-gradient(to right, transparent,
-      color-mix(in oklab, var(--color-brass-600) 55%, transparent), transparent);
-  }
-
-  .sidebar__link {
-    --notch: var(--notch-sm);
-
-    position: relative;
     display: grid;
     place-items: center;
-    gap: 0.2rem;
-    width: var(--sidebar-link);
-    padding: 0.55rem 0.25rem 0.5rem;
-    text-align: center;
-    color: var(--color-brass-400);
+    min-height: 100dvh;
+    margin-top: -16vh;
+    padding-top: 16vh;
+    z-index: 0;
+    background-color: var(--color-sky-400);
+    background-image:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgb(255 255 255 / 0.55), transparent 60%),
+      repeating-radial-gradient(circle at 50% 120%, transparent 0 34px, rgb(255 255 255 / 0.18) 34px 38px);
   }
 
-  .sidebar__link--here {
-    --card-fill: color-mix(in oklab, var(--color-brass-500) 22%, var(--color-night-900));
-    --card-edge: var(--color-brass-500);
-  }
-
-  .sidebar__icon {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-
-  .sidebar__name {
-    font-size: var(--sidebar-name);
-    line-height: 1.25;
-    /* The size used to be whatever made "Submissions" fit on one line inside
-       the key, which worked out at 7px on a phone: a caption sized by its box
-       rather than by anyone reading it, on the primary navigation of an app
-       whose first screen is a phone. The size is now a legible floor and the
-       box gives way instead: the caption wraps, and breaks inside a word
-       where a word is longer than the key, because a key is chamfered with
-       clip-path and anything that overhangs is cut off rather than spilling. */
-    letter-spacing: 0.04em;
-    hyphens: auto;
-    /* Long labels carry <wbr> syllable breaks from the component; `anywhere`
-       would weight every character boundary the same and break mid-syllable
-       ("LEADERBO ARD"), so arbitrary breaks are the `break-word` last resort.
-       `min-width: 0` lets the grid item shrink below the longest unbroken
-       word so `break-word` can actually fire on a label with no <wbr>. */
-    overflow-wrap: break-word;
-    min-width: 0;
-    max-width: 100%;
-    text-transform: uppercase;
-    color: var(--color-parchment-300);
-  }
-
-  .sidebar__link--locked {
-    opacity: 0.55;
-    cursor: default;
-  }
-
-  .sidebar__link--locked:hover {
-    transform: none;
-  }
-
-  .sidebar__link--locked .sidebar__icon {
-    color: var(--color-night-400);
-  }
-
-  .sidebar__lock {
-    display: block;
-    max-width: 100%;
-    margin-top: 0.2rem;
-    font-size: 0.75rem;
-    line-height: 1.4;
-    letter-spacing: normal;
-    text-transform: none;
-    color: var(--color-parchment-500);
-  }
-
-  .menu-bar {
-    position: fixed;
-    top: 1rem;
-    right: 1rem;
-    z-index: 40;
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  :root {
-    --corner-drop: 3.5rem;
-  }
-
-  .account {
-    position: fixed;
-    bottom: 1rem;
-    right: 1rem;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .account__pill {
-    --notch: var(--notch-sm);
-
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    height: 2.5rem;
-    padding: 0 0.85rem;
-    color: var(--color-brass-400);
-  }
-
-  /* The only part of the pill that goes anywhere. Its own hover, because the
-     card around it no longer lights up as one target. */
-  .account__who {
-    display: flex;
-    align-items: center;
-    /* The full height of the pill rather than the height of the name inside
-       it. A link 24px tall inside a 40px bar is a link people miss on a phone;
-       the `tap-target` class in the markup takes the clickable area to 44px,
-       which is the minimum every other control here holds. */
-    align-self: stretch;
-    gap: 0.5rem;
-    min-width: 0;
-  }
-
-  .account__who--waiting {
-    opacity: 0.7;
-    cursor: default;
-  }
-
-  .account__who:hover .account__name {
-    color: var(--color-brass-400);
-  }
-
-  .account__portrait {
-    flex-shrink: 0;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 9999px;
-    border: 1px solid color-mix(in srgb, var(--color-brass-600) 60%, transparent);
-    background: var(--color-night-900);
+  .marchlands__map {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
+    filter: saturate(1.1);
   }
 
-  .account__name {
-    max-width: 9rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.875rem;
-    letter-spacing: 0.02em;
-    color: var(--color-parchment-100);
+  .marchlands__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.35), transparent 30%, transparent 80%, rgb(31 26 46 / 0.15));
   }
 
-  /* Sign out, as the last part of the pill. Divided off the tallies the same
-     way they are divided off the name, and small enough that it reads as an
-     exit rather than an action the page wants. */
-  .account__out-form {
-    display: flex;
-    flex-shrink: 0;
-  }
+  .letter {
+    --plate-fill: var(--color-paper-100);
+    --plate-edge: var(--color-ink-900);
 
-  .account__out {
-    padding-left: 0.6rem;
-    border-left: 1px solid color-mix(in srgb, var(--color-brass-600) 40%, transparent);
-    font-size: 0.75rem;
-    letter-spacing: 0.02em;
-    color: var(--color-parchment-500);
-    cursor: pointer;
-  }
-
-  .account__out:hover {
-    color: var(--color-brass-400);
-  }
-
-  /* The submission's own description in the review sidebar. Four lines of it
-     by default, the rest one click away: a long one used to push the hours and
-     the fraud result off the screen. The clamp is on the span rather than the
-     summary so the "Show more" caption is never clipped with the text. */
-  .review-blurb__summary {
-    display: block;
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .review-blurb__summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .review-blurb:not([open]) .review-blurb__text {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 4;
-    line-clamp: 4;
-    overflow: hidden;
-  }
-
-  .review-blurb__summary::after {
-    content: "Show more";
-    display: block;
-    margin-top: 0.25rem;
-    font-size: 0.75rem;
-    color: var(--color-brass-400);
-  }
-
-  .review-blurb[open] .review-blurb__summary::after {
-    content: "Show less";
-  }
-
-  /* One tab per ship, above the sidebar's own panel. Flat and small: this is
-     a way back to what an earlier reviewer said, not a headline. */
-  .review-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    padding: 0.5rem 0.5rem 0;
-  }
-
-  .review-tabs__tab {
-    padding: 0.25rem 0.6rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-parchment-500);
-    cursor: pointer;
-  }
-
-  .review-tabs__tab:hover {
-    color: var(--color-brass-400);
-  }
-
-  .review-tabs__tab.is-current {
-    color: var(--color-parchment-100);
-    border-bottom: 1px solid currentcolor;
-  }
-
-  /* Faint, because this is the shape of the history and not an alarm. */
-  .review-tabs__tab--approved {
-    background: color-mix(in srgb, var(--color-verdant-300) 12%, transparent);
-  }
-
-  .review-tabs__tab--rejected {
-    background: color-mix(in srgb, var(--color-ember-300) 12%, transparent);
-  }
-
-  .review-tabs__tab--waiting {
-    background: color-mix(in srgb, var(--color-brass-400) 12%, transparent);
-  }
-
-  /* --- Devlogs ---------------------------------------------------------
-     Markdown written by a participant and read by a reviewer, so the styling
-     is deliberately small: enough that a heading and a list read as one, not
-     so much that a devlog can shout over the page it sits on. */
-  .devlog-body {
-    font-size: 0.875rem;
-    line-height: 1.7;
-    color: var(--color-parchment-100);
-  }
-
-  .devlog-body > * + * { margin-top: 0.65rem; }
-
-  /* Tailwind's reset takes the size and the weight off every heading, so a
-     rendered `##` needs both back or it reads as an ordinary line. */
-  .devlog-body h1,
-  .devlog-body h2,
-  .devlog-body h3 {
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--color-brass-400);
-  }
-
-  .devlog-body strong { font-weight: 700; }
-
-  .devlog-body em { font-style: italic; }
-
-  .devlog-body a {
-    color: var(--color-brass-400);
-    text-decoration: underline;
-    overflow-wrap: anywhere;
-  }
-
-  .devlog-body ul,
-  .devlog-body ol {
-    padding-left: 1.25rem;
-    list-style: disc;
-  }
-
-  .devlog-body ol { list-style: decimal; }
-
-  .devlog-body li + li { margin-top: 0.25rem; }
-
-  .devlog-body blockquote {
-    padding: 0.15rem 0.75rem;
-    border-left: 2px solid color-mix(in srgb, var(--color-brass-700) 60%, transparent);
-    color: var(--color-parchment-300);
-  }
-
-  .devlog-body code {
-    padding: 0.05rem 0.3rem;
-    background: rgb(0 0 0 / 0.35);
-    font-size: 0.8125rem;
-  }
-
-  .devlog-body pre {
-    overflow-x: auto;
-    padding: 0.6rem 0.75rem;
-    background: rgb(0 0 0 / 0.35);
-  }
-
-  .devlog-body pre code { padding: 0; background: none; }
-
-  .devlog-body table { width: 100%; }
-
-  .devlog-body th,
-  .devlog-body td {
-    padding: 0.25rem 0.5rem;
-    border: 1px solid color-mix(in srgb, var(--color-night-400) 50%, transparent);
-    text-align: left;
-  }
-
-  .devlog-media img,
-  .devlog-media video {
-    border: 2px solid color-mix(in srgb, var(--color-night-400) 50%, transparent);
-  }
-
-  /* The bar of markdown buttons over the writing box. */
-  .markdown-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-  }
-
-  .markdown-bar__key {
-    display: flex;
-    min-width: 2rem;
-    align-items: center;
-    justify-content: center;
-    padding: 0.25rem 0.5rem;
-    border: 2px solid color-mix(in srgb, var(--color-night-400) 60%, transparent);
-    background: rgb(0 0 0 / 0.35);
-    font-size: 0.8125rem;
-    color: var(--color-parchment-300);
-    cursor: pointer;
-    transition: color 120ms, border-color 120ms;
-  }
-
-  .markdown-bar__key:hover {
-    border-color: var(--color-brass-600);
-    color: var(--color-brass-400);
-  }
-
-  /* Both tallies read the same and sit in the same rule, so the run does not
-     look like a different kind of thing from the coins beside it. `help` and
-     not `default`: the pointer is the only hint that a tooltip is there. */
-  .account__streak,
-  .account__gems,
-  .account__coins {
-    /* Relative so `tally_controller` can hang the "+12" off the number
-       without it displacing the pill it is standing in. */
     position: relative;
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.25rem;
-    padding-left: 0.6rem;
-    border-left: 1px solid color-mix(in srgb, var(--color-brass-600) 40%, transparent);
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
-    cursor: help;
-    color: var(--color-brass-400);
-  }
-
-  /* The sentence behind a tally. Held above the pill it belongs to rather than
-     in the middle of the screen, which is where a popover lands by default. */
-  .account__note {
-    position: fixed;
-    inset: auto 1rem 4rem auto;
-    width: min(20rem, calc(100vw - 2rem));
-    margin: 0;
-    color: var(--color-parchment-300);
-  }
-
-  .account__note::backdrop {
-    background: transparent;
-  }
-
-  .account__streak {
-    color: var(--color-verdant-300);
-  }
-
-  /* Arcane rather than brass: a gem is not a coin, and the colour is the
-     fastest way to say so on a pill where both are three characters wide. */
-  .account__gems {
-    color: var(--color-arcane-300);
-  }
-
-  .account__glyph {
-    font-size: 0.75rem;
-    line-height: 1;
-  }
-
-  /* What you just earned, floating off the tally that now holds it. It is out
-     of flow and unhittable: it lasts under a second and must not be able to
-     eat the click meant for the tally underneath it. */
-  .tally__gain {
-    position: absolute;
-    inset: auto 0 100% auto;
-    pointer-events: none;
-    font-size: 0.75rem;
-    font-variant-numeric: tabular-nums;
-    color: currentcolor;
-    animation: tally-gain 900ms var(--ease-key) forwards;
-  }
-
-  @keyframes tally-gain {
-    from { opacity: 0; transform: translateY(4px); }
-    30%  { opacity: 1; transform: translateY(-2px); }
-    to   { opacity: 0; transform: translateY(-14px); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    /* The controller does not raise one at all under reduced motion. This is
-       the belt to that pair of braces. */
-    .tally__gain { display: none; }
-  }
-
-  /* Seven days as a rising stair. The pips carry the state; the run of them
-     carries the week. */
-  .streak-strip {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.5rem;
-  }
-
-  .streak-strip__pips {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.1875rem;
-    height: 1.5rem;
-  }
-
-  .streak-strip__pip {
-    --pip-tone: var(--color-night-600);
-
-    display: block;
-    width: 0.4375rem;
-    height: calc(1.5rem * var(--pip-rise));
-    background-color: var(--pip-tone);
-    /* The same clipped corner the meters and slots use, so a pip reads as
-       cut from the same metal rather than as a rounded web bar. */
-    clip-path: polygon(
-      0 var(--notch-sm),
-      var(--notch-sm) 0,
-      100% 0,
-      100% calc(100% - var(--notch-sm)),
-      calc(100% - var(--notch-sm)) 100%,
-      0 100%
-    );
-  }
-
-  .streak-strip__pip--kept { --pip-tone: var(--color-verdant-500); }
-  .streak-strip__pip--frozen { --pip-tone: var(--color-arcane-500); }
-  .streak-strip__pip--missed { --pip-tone: var(--color-night-600); }
-
-  /* Today, still open. Outlined rather than filled: an empty socket says
-     "not yet", where a grey fill would say "too late". */
-  .streak-strip__pip--open {
-    --pip-tone: transparent;
-    box-shadow: inset 0 0 0 1px var(--color-brass-700);
-  }
-
-  .streak-strip__label {
-    display: flex;
-    align-items: baseline;
-    gap: 0.25rem;
-    line-height: 1;
-  }
-
-  /* One curve for everything that opens over the page: it grows in, passes
-     its own size by a hair, and settles back. The stops came off a recording
-     of the reference sampled every 10ms, then had their amplitude cut to
-     about a fifth: the shape is what makes it recognisable, and the size of
-     it is what made it a toy.
-
-     `linear` on purpose. The curve is in the stops, and an easing function on
-     top would bend a measurement that is already the right shape.
-
-     Scale and not translate, so a panel grows out of the button that opened
-     it. That only reads correctly if `transform-origin` points at the button,
-     which is why every user of this sets one. */
-  @keyframes pop-in {
-    0%   { opacity: 0; transform: scale(var(--pop-from)); }
-    35%  { opacity: 1; transform: scale(var(--pop-near)); }
-    60%  {             transform: scale(var(--pop-over)); }
-    72%  {             transform: scale(var(--pop-over)); }
-    100% { opacity: 1; transform: scale(1); }
-  }
-
-  .menu-panel {
-    position: absolute;
-    z-index: 41;
-    width: min(21rem, calc(100vw - 2rem));
-    max-height: calc(100dvh - 5.5rem);
-    text-align: left;
-    animation: pop-in var(--dur-travel) linear both;
-    /* Patch notes, How it works and Settings all hang off a corner button up
-       and to the right of the panel. */
-    transform-origin: top right;
-  }
-
-  /* The sentence behind a tally opens from the pill at the bottom of the
-     sidebar, so it grows the other way. `:popover-open` and not the bare
-     class: the animation has to be on the shown state or it plays while the
-     element is still `display: none` and is never seen. */
-  .account__note:popover-open {
-    animation: pop-in var(--dur-travel) linear both;
-    transform-origin: bottom right;
-  }
-
-  /* `.gate__panel` is guarded down beside its own rule instead of here. Media
-     queries add no specificity, so a guard written above the rule it is meant
-     to cancel loses to it on source order and silently does nothing. */
-  @media (prefers-reduced-motion: reduce) {
-    .menu-panel,
-    .account__note:popover-open {
-      animation: none;
+    z-index: 2;
+    width: min(32rem, calc(100vw - 3rem));
+    padding: 2.25rem 2.25rem 2rem;
+    transform: rotate(-2deg);
+    background-image: linear-gradient(180deg, var(--color-gold-100), var(--color-paper-100) 30%);
+    @media (width >= 64rem) {
+      transform: translateX(-18%) rotate(-2deg);
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .menu-panel { animation: none; }
-  }
-
-  .sidebar__slot {
-    position: relative;
-    display: flex;
-  }
-
-  .notice-dot {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    width: 11px;
-    height: 11px;
-    background-color: var(--color-ember-500);
-    border: 2px solid var(--color-night-950);
-    animation: notice-pulse 2s ease-in-out infinite;
-  }
-
-  @keyframes notice-pulse {
-    0%, 100% { opacity: 1; }
-    50%      { opacity: 0.35; }
-  }
-
-  .toast-stack {
-    position: fixed;
-    top: 4.25rem;
-    right: 1rem;
-    z-index: 30;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    width: min(24rem, calc(100vw - var(--sidebar-lane) - 2rem));
-    pointer-events: none;
-  }
-
-  .toast {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    border-width: 2px;
-    font-size: 0.9375rem;
-    pointer-events: auto;
-    position: relative;
-    isolation: isolate;
-    background-color: var(--color-night-800);
-    box-shadow: 3px 3px 0 0 var(--color-night-950);
-  }
-
-  .toast::before {
+  .letter::before {
     content: "";
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-color: var(--toast-tint, transparent);
-    opacity: 0.22;
+    top: -0.9rem;
+    left: 50%;
+    width: 7rem;
+    height: 1.6rem;
+    transform: translateX(-50%) rotate(2deg);
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 4px;
+    background-color: var(--color-gold-500);
+    opacity: 0.9;
   }
 
-  .toast__dismiss {
-    flex: none;
-    margin-top: -0.125rem;
-    padding: 0 0.125rem;
-    font-size: 0.9375rem;
-    line-height: 1.3125rem;
-    cursor: pointer;
-    opacity: 0.6;
-    transition: opacity var(--dur-swap) var(--ease-key);
+  .letter__lead {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.15;
   }
 
-  .toast__dismiss:hover {
-    opacity: 1;
-  }
-
-  /* Site-wide identity-verification warning. A flat strip, not a card: it
-     sits above every page and should read as chrome, not content. */
-  .verify-banner {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 0.625rem;
-    padding: 0.625rem clamp(1rem, 3vw, 2.5rem);
-    border-bottom: 1px solid color-mix(in oklab, var(--color-ember-500) 50%, transparent);
-    background-color: color-mix(in oklab, var(--color-ember-700) 25%, var(--color-night-800));
-    color: var(--color-ember-300);
-    font-size: 0.875rem;
+  .letter__body {
+    margin-top: 1rem;
+    font-size: var(--text-lg);
+    font-weight: 500;
     line-height: 1.5;
+    color: var(--color-ink-700);
   }
 
-  body:has(.sidebar) .verify-banner {
-    padding-left: var(--sidebar-lane);
+  .letter__sign {
+    margin-top: 1.25rem;
+    text-align: right;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.2;
   }
 
-  .verify-banner__link {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    cursor: pointer;
-  }
-
-  .verify-banner__link:hover {
-    color: var(--color-parchment-100);
+  .letter__sign small {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink-500);
   }
 
   .overview {
@@ -1553,10 +1731,6 @@
     gap: clamp(1.5rem, 4vw, 3rem);
     min-height: 100dvh;
     padding: clamp(1rem, 3vw, 2.5rem);
-  }
-
-  .map-legible {
-    text-shadow: var(--halo-map);
   }
 
   .overview__hail {
@@ -1575,12 +1749,24 @@
     }
   }
 
-  /* The clickable map. In the page flow on small screens; the literal
-     full-bleed background on desktop (cover-cropped via
-     preserveAspectRatio="slice"), with the hail and boards floating over
-     the now-transparent oceans at its edges. */
+  .overview__title {
+    font-size: var(--text-3xl);
+  }
+
+  @media (width >= 40rem) {
+    .overview__title { font-size: var(--text-4xl); }
+  }
+
   .overview__stage {
     aspect-ratio: 1648 / 814;
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: var(--radius-plate);
+    background-color: var(--color-sky-400);
+    background-image:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgb(255 255 255 / 0.55), transparent 60%),
+      repeating-radial-gradient(circle at 50% 120%, transparent 0 34px, rgb(255 255 255 / 0.18) 34px 38px);
+    overflow: hidden;
+    box-shadow: var(--shadow-plate);
   }
 
   .overview__stage-svg {
@@ -1605,6 +1791,12 @@
       grid-template-columns: minmax(0, 24rem) 1fr minmax(0, 22rem);
       grid-template-rows: minmax(0, 1fr);
       align-content: stretch;
+      padding: 0;
+    }
+
+    .overview__hail {
+      padding: clamp(1rem, 3vw, 2.5rem) 0 clamp(1rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2.5rem);
+      overflow-y: auto;
     }
 
     .overview__stage {
@@ -1612,10 +1804,11 @@
       inset: 0;
       z-index: 0;
       aspect-ratio: auto;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
     }
 
-    /* Only the text and cards themselves catch the pointer, so the land
-       between and beneath them stays clickable. */
     .overview__hail,
     .overview__boards {
       pointer-events: none;
@@ -1630,6 +1823,7 @@
       grid-row: 1;
       min-height: 0;
       overflow: clip;
+      padding-right: clamp(1rem, 3vw, 2.5rem);
     }
 
     .quests,
@@ -1651,12 +1845,12 @@
     }
   }
 
-  /* The board answers into a frame so the walkthrough can redraw it once it
-     has paid for itself. The frame is not meant to be in the layout: without
-     this it becomes the flex item and `.quests` stops being one, which costs
-     the board its height on the home screen. */
   .overview__boards > turbo-frame {
     display: contents;
+  }
+
+  .hail-card {
+    padding: 1.25rem;
   }
 
   .quests {
@@ -1684,37 +1878,36 @@
   }
 
   .quests__task--done {
-    --card-edge: color-mix(in oklab, var(--color-verdant-500) 55%, transparent);
+    --plate-edge: var(--color-green-600);
+    --plate-fill: var(--color-green-100);
   }
 
   .quests__task--lit {
-    --card-edge: color-mix(in oklab, var(--color-brass-500) 65%, transparent);
+    --plate-edge: var(--color-ink-900);
+    --plate-fill: var(--color-gold-100);
   }
 
-  .quests__task--lit:hover {
-    --card-edge: var(--color-brass-400);
-  }
-
-  /* One act short. A glow rather than another colour: the board already uses
-     brass for "still to do" and verdant for "done", and a third colour would
-     be a third category rather than the last inch of the first one. */
   .quests__task--close {
-    --card-edge: var(--color-brass-400);
-
-    box-shadow: 0 0 18px -6px color-mix(in oklab, var(--color-brass-500) 60%, transparent);
+    --plate-fill: var(--color-gold-100);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-gold-500) 55%, transparent);
   }
 
   .quests__glyph {
     flex: none;
-    width: 1.5rem;
-    font-size: 1.25rem;
-    line-height: 1.4;
-    color: var(--color-brass-500);
-    text-align: center;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: var(--color-gold-500);
+    font-size: 1.1rem;
+    line-height: 1;
+    box-shadow: var(--shadow-chip);
   }
 
   .quests__task--done .quests__glyph {
-    color: var(--color-verdant-300);
+    background-color: var(--color-green-500);
   }
 
   .quests__body {
@@ -1724,15 +1917,15 @@
 
   .quests__name {
     font-family: var(--font-display);
-    font-size: 1.0625rem;
-    color: var(--color-parchment-100);
+    font-size: var(--text-base);
+    font-weight: 700;
   }
 
   .quests__line {
     margin-top: 0.125rem;
-    font-size: 0.8125rem;
+    font-size: var(--text-xs);
     line-height: 1.5;
-    color: var(--color-parchment-500);
+    color: var(--color-ink-500);
   }
 
   .quests__meter {
@@ -1743,53 +1936,59 @@
     display: flex;
     justify-content: space-between;
     gap: 0.5rem;
-    margin-top: 0.375rem;
-    font-size: 0.75rem;
-    color: var(--color-parchment-500);
+    margin-top: 0.4rem;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-ink-500);
   }
 
   .end-date {
     display: flex;
     align-items: center;
     gap: 0.625rem;
-    color: var(--color-parchment-300);
   }
 
   .end-date__glyph {
-    font-size: 1.375rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: var(--color-sky-500);
+    font-size: 1.1rem;
     line-height: 1;
-    color: var(--color-brass-600);
+    box-shadow: var(--shadow-chip);
   }
 
   .end-date__readout {
-    font-size: 0.9375rem;
-    color: var(--color-parchment-100);
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: 700;
   }
 
   .end-date__date {
-    font-size: 0.75rem;
-    color: var(--color-parchment-500);
+    font-size: var(--text-xs);
+    color: var(--color-ink-500);
   }
 
   .end-date--near .end-date__glyph {
-    color: var(--color-brass-400);
+    background-color: var(--color-gold-500);
   }
 
-  .end-date--close .end-date__glyph,
+  .end-date--close .end-date__glyph {
+    background-color: var(--color-red-500);
+  }
+
   .end-date--close .end-date__readout {
-    color: var(--color-ember-300);
-  }
-
-  .next-step {
-    padding-top: 0.875rem;
-    border-top: 1px solid color-mix(in oklab, var(--color-brass-500) 26%, transparent);
+    color: var(--color-red-700);
   }
 
   .next-step__body {
     margin-top: 0.375rem;
-    font-size: 0.875rem;
-    line-height: 1.6;
-    color: var(--color-parchment-300);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--color-ink-700);
   }
 
   .next-step__action {
@@ -1812,123 +2011,268 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.375rem;
-    font-size: 0.8125rem;
+    font-size: var(--text-xs);
     line-height: 1.5;
-    color: var(--color-parchment-500);
+    color: var(--color-ink-500);
   }
 
   .noticeboard__who {
-    color: var(--color-parchment-100);
+    font-weight: 700;
+    color: var(--color-ink-900);
   }
 
   .noticeboard__what {
-    color: var(--color-parchment-300);
+    color: var(--color-ink-700);
   }
 
   .noticeboard__when {
     margin-left: auto;
-    font-size: 0.75rem;
     white-space: nowrap;
   }
 
   .noticeboard__empty {
     margin-top: 0.5rem;
-    font-size: 0.8125rem;
+    font-size: var(--text-xs);
     line-height: 1.6;
-    color: var(--color-parchment-500);
+    color: var(--color-ink-500);
   }
 
-  .marchlands {
-    position: relative;
-    isolation: isolate;
+  .streak-strip {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
+  .streak-strip__pips {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.25rem;
+    height: 1.5rem;
+  }
+
+  .streak-strip__pip {
+    --pip-tone: var(--color-ink-300);
+
+    display: block;
+    width: 0.55rem;
+    height: calc(1.5rem * var(--pip-rise));
+    border: 2px solid var(--color-ink-900);
+    border-radius: 4px;
+    background-color: var(--pip-tone);
+  }
+
+  .streak-strip__pip--kept { --pip-tone: var(--color-green-500); }
+  .streak-strip__pip--frozen { --pip-tone: var(--color-sky-500); }
+  .streak-strip__pip--missed { --pip-tone: var(--color-ink-300); }
+
+  .streak-strip__pip--open {
+    --pip-tone: var(--color-paper-50);
+    border-style: dashed;
+  }
+
+  .streak-strip__label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    line-height: 1;
+  }
+
+  .review-blurb__summary {
+    display: block;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .review-blurb__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .review-blurb:not([open]) .review-blurb__text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
     overflow: hidden;
+  }
+
+  .review-blurb__summary::after {
+    content: "Show more";
+    display: block;
+    margin-top: 0.25rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-blue-600);
+  }
+
+  .review-blurb[open] .review-blurb__summary::after {
+    content: "Show less";
+  }
+
+  .review-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.6rem 0.6rem 0;
+  }
+
+  .review-tabs__tab,
+  .tab {
+    padding: 0.35rem 0.8rem;
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: var(--color-paper-50);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-ink-700);
+    cursor: pointer;
+    box-shadow: var(--shadow-chip);
+    transition: background-color var(--dur-swap) var(--ease-key), transform var(--dur-tap) var(--ease-key);
+  }
+
+  .review-tabs__tab:hover,
+  .review-tabs__tab:focus-visible,
+  .tab:hover,
+  .tab:focus-visible {
+    background-color: var(--color-gold-100);
+    transform: translateY(-1px);
+  }
+
+  .review-tabs__tab.is-current,
+  .tab.is-current,
+  .tab[aria-selected="true"] {
+    background-color: var(--color-ink-900);
+    color: var(--color-paper-50);
+  }
+
+  .review-tabs__tab--approved { border-color: var(--color-green-600); }
+  .review-tabs__tab--rejected { border-color: var(--color-red-600); }
+  .review-tabs__tab--waiting { border-color: var(--color-gold-600); }
+
+  .devlog-body {
+    font-size: var(--text-sm);
+    line-height: 1.65;
+    color: var(--color-ink-900);
+  }
+
+  .devlog-body > * + * { margin-top: 0.65rem; }
+
+  .devlog-body h1,
+  .devlog-body h2,
+  .devlog-body h3 {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .devlog-body strong { font-weight: 700; }
+  .devlog-body em { font-style: italic; }
+
+  .devlog-body a {
+    font-weight: 600;
+    color: var(--color-blue-600);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+
+  .devlog-body ul,
+  .devlog-body ol {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .devlog-body ol { list-style: decimal; }
+  .devlog-body li + li { margin-top: 0.25rem; }
+
+  .devlog-body blockquote {
+    padding: 0.15rem 0.75rem;
+    border-left: var(--line) solid var(--color-grape-400);
+    color: var(--color-ink-700);
+  }
+
+  .devlog-body code {
+    padding: 0.05rem 0.35rem;
+    border-radius: 4px;
+    background: var(--color-ground-200);
+    font-size: 0.8125rem;
+  }
+
+  .devlog-body pre {
+    overflow-x: auto;
+    padding: 0.6rem 0.75rem;
+    border: var(--line-thin) solid var(--color-ink-300);
+    border-radius: var(--radius-field);
+    background: var(--color-ground-100);
+  }
+
+  .devlog-body pre code { padding: 0; background: none; }
+  .devlog-body table { width: 100%; }
+
+  .devlog-body th,
+  .devlog-body td {
+    padding: 0.25rem 0.5rem;
+    border: var(--line-thin) solid var(--color-ink-300);
+    text-align: left;
+  }
+
+  .devlog-media img,
+  .devlog-media video {
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: var(--radius-field);
+  }
+
+  .markdown-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .markdown-bar__key {
+    display: flex;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.6rem;
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 0.6rem;
+    background: var(--color-paper-50);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-ink-700);
+    cursor: pointer;
+    box-shadow: var(--shadow-chip);
+    transition: background-color var(--dur-swap) var(--ease-key), transform var(--dur-tap) var(--ease-key), box-shadow var(--dur-tap) var(--ease-key);
+  }
+
+  .markdown-bar__key:hover,
+  .markdown-bar__key:focus-visible {
+    background-color: var(--color-gold-100);
+  }
+
+  .markdown-bar__key:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  .timeline-entry__glyph {
     display: grid;
     place-items: center;
-    min-height: 100dvh;
-    margin-top: -16vh;
-    padding-top: 16vh;
-    z-index: 0;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 999px;
+    font-size: var(--text-sm);
+    line-height: 1;
+    box-shadow: var(--shadow-chip);
   }
 
-  .marchlands__map {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: sepia(0.72) saturate(0.85) brightness(0.82) contrast(1.05);
-  }
-
-  .marchlands__scrim {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background:
-      radial-gradient(ellipse 78% 78% at 50% 50%, transparent 42%, rgb(20 9 21 / 0.72) 100%),
-      linear-gradient(to bottom, transparent 70%, rgb(0 0 0 / 0.6));
-  }
-
-  .parchment {
-    position: relative;
-    z-index: 2;
-    width: min(30rem, calc(100vw - 3rem));
-    padding: 3rem 2.75rem 2.5rem;
-    transform: rotate(-3.5deg);
-    color: var(--color-ink-900);
-    @media (width >= 64rem) {
-      transform: translateX(-18%) rotate(-3.5deg);
-    }
-    background-color: var(--color-vellum-300);
-    background-image:
-      radial-gradient(ellipse at 22% 18%, rgb(255 250 235 / 0.85), transparent 55%),
-      radial-gradient(ellipse at 82% 88%, rgb(133 100 60 / 0.32), transparent 58%),
-      linear-gradient(160deg, var(--color-vellum-100), var(--color-vellum-300) 62%, var(--color-vellum-500));
-    filter: drop-shadow(0 26px 30px rgb(0 0 0 / 0.62));
-    clip-path: polygon(
-      1% 2%, 14% 0.4%, 29% 2.4%, 46% 0.6%, 62% 2.8%, 78% 0.8%, 93% 2.6%, 99% 1.4%,
-      98.4% 16%, 99.6% 33%, 97.8% 50%, 99.4% 67%, 98% 84%, 99% 98%,
-      85% 99.6%, 70% 97.4%, 54% 99.4%, 38% 97.2%, 23% 99.6%, 9% 97.8%, 1.2% 99%,
-      2.4% 82%, 0.6% 65%, 2.6% 49%, 0.4% 32%, 2.2% 17%
-    );
-  }
-
-  .parchment::after {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    left: 38%;
-    width: 26px;
-    pointer-events: none;
-    background: linear-gradient(90deg,
-      transparent, rgb(120 90 52 / 0.22) 45%, rgb(255 252 240 / 0.5) 58%, transparent);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .menu-panel { animation: none; }
-    .notice-dot { animation: none; }
-  }
-
-  [data-points-target="remaining"] {
-    color: var(--color-brass-400);
-  }
-
-  .points--overspent [data-points-target="remaining"] {
-    color: var(--color-ember-300);
-  }
-
-  .points--done [data-points-target="remaining"] {
-    color: var(--color-verdant-300);
-  }
-
-  [data-points-target="input"] {
-    appearance: textfield;
-
-    &::-webkit-outer-spin-button,
-    &::-webkit-inner-spin-button {
-      appearance: none;
-      margin: 0;
-    }
+  .timeline-entry__line {
+    width: 3px;
+    flex: 1;
+    border-radius: 999px;
+    background-color: var(--color-ink-300);
   }
 
   .scene {
@@ -1958,10 +2302,10 @@
     inset: 0;
     background:
       linear-gradient(to bottom,
-        rgb(0 0 0 / 0.72) 0%,
-        rgb(0 0 0 / 0.25) 26%,
-        rgb(0 0 0 / 0.35) 58%,
-        rgb(0 0 0 / 0.85) 100%);
+        rgb(255 255 255 / 0.35) 0%,
+        transparent 30%,
+        transparent 55%,
+        rgb(31 26 46 / 0.35) 100%);
   }
 
   .scene__hud {
@@ -1971,6 +2315,42 @@
     display: flex;
     justify-content: center;
     pointer-events: none;
+  }
+
+  .scene__progress {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.9rem;
+  }
+
+  .scene__progress-step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .scene__progress-bar {
+    height: 0.5rem;
+    width: 2.25rem;
+    border: 2px solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: var(--color-ground-200);
+  }
+
+  .scene__progress-bar--reached {
+    background-color: var(--color-gold-500);
+  }
+
+  .scene__progress-number {
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-ink-500);
+  }
+
+  .scene__progress-number--reached {
+    color: var(--color-ink-900);
   }
 
   .scene__sprite {
@@ -1989,27 +2369,28 @@
     bottom: clamp(13rem, 27dvh, 19rem);
     width: clamp(5.5rem, 11vw, 8.5rem);
     aspect-ratio: 1;
-    background-color: var(--color-night-900);
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: var(--radius-plate-sm);
+    background-color: var(--color-paper-50);
     object-fit: cover;
+    box-shadow: var(--shadow-plate);
   }
 
   .scene__sprite--npc {
     z-index: 3;
     left: clamp(1rem, 6vw, 6rem);
-    border: 2px solid color-mix(in oklab, var(--color-brass-500) 55%, transparent);
   }
 
   .scene__sprite--you {
     z-index: 1;
     right: clamp(1rem, 6vw, 6rem);
-    border: 2px solid color-mix(in oklab, var(--color-arcane-300) 45%, transparent);
   }
 
   .scene[data-side="npc"] .scene__sprite--you,
   .scene[data-side="you"] .scene__sprite--npc {
-    opacity: 0.55;
-    filter: brightness(0.5) saturate(0.7);
-    transform: translateY(5px) scale(0.96);
+    opacity: 0.7;
+    filter: saturate(0.6) brightness(0.85);
+    transform: translateY(6px) scale(0.94);
   }
 
   .scene__box {
@@ -2017,12 +2398,20 @@
     position: relative;
     z-index: 2;
     margin-top: auto;
-    --notch: var(--notch-md);
-    --card-edge: color-mix(in oklab, var(--color-brass-500) 52%, transparent);
-    --card-fill: rgb(6 8 12 / 0.93);
-    padding: 1rem 1.25rem 1.75rem;
-    /* Clicking this to advance shouldn't drag-select the line underneath. */
+    --plate-fill: var(--color-paper-100);
+    --plate-edge: var(--color-ink-900);
+    padding: 1.1rem 1.4rem 1.9rem;
+    background-image: linear-gradient(180deg, var(--color-gold-100), var(--color-paper-100) 40%);
     user-select: none;
+  }
+
+  .scene__box::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    pointer-events: none;
+    border: 2px solid var(--color-gold-500);
+    border-radius: calc(var(--radius-plate) - 6px);
   }
 
   @media (width >= 48rem) {
@@ -2030,8 +2419,8 @@
     .scene__sprite--you { display: block; }
   }
 
-  .scene[data-side="you"] .scene__box {
-    --card-edge: color-mix(in oklab, var(--color-arcane-300) 42%, transparent);
+  .scene[data-side="you"] .scene__box::before {
+    border-color: var(--color-sky-500);
   }
 
   .scene__plate {
@@ -2045,19 +2434,22 @@
 
   .scene__name {
     display: inline-block;
-    padding: 0.3rem 0.9rem;
-    background-color: rgb(0 0 0 / 0.55);
-    border: 1px solid color-mix(in oklab, var(--color-brass-500) 40%, transparent);
+    padding: 0.25rem 0.9rem;
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: var(--color-red-600);
     font-family: var(--font-display);
-    font-size: 0.875rem;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--color-brass-400);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-paper-50);
+    box-shadow: var(--shadow-chip);
+    transform: translateY(-1.7rem) rotate(-1deg);
+    margin-bottom: -1.7rem;
   }
 
   .scene[data-side="you"] .scene__name {
-    border-color: color-mix(in oklab, var(--color-arcane-300) 40%, transparent);
-    color: var(--color-arcane-300);
+    background-color: var(--color-sky-500);
+    color: var(--color-ink-900);
   }
 
   .scene--js .scene__lines {
@@ -2076,10 +2468,11 @@
     display: block;
     margin-bottom: 0.2rem;
     font-family: var(--font-display);
-    font-size: 0.8125rem;
-    letter-spacing: var(--tracking-caps);
+    font-size: var(--text-xs);
+    font-weight: 700;
     text-transform: uppercase;
-    color: var(--color-brass-400);
+    letter-spacing: var(--tracking-caps);
+    color: var(--color-red-600);
   }
 
   .scene--js .scene__line-speaker {
@@ -2088,8 +2481,9 @@
 
   .scene__line-body {
     font-size: clamp(1.0625rem, 1.5vw, 1.35rem);
-    line-height: 1.65;
-    color: var(--color-parchment-100);
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--color-ink-900);
     text-wrap: pretty;
   }
 
@@ -2097,14 +2491,17 @@
     position: absolute;
     right: 1.25rem;
     bottom: 0.7rem;
+    width: 1.5rem;
+    height: 1.5rem;
     line-height: 1;
-    color: var(--color-brass-500);
-    animation: scene-caret 1.1s steps(2, jump-none) infinite;
+    color: var(--color-red-600);
+    stroke-width: 3;
+    animation: scene-caret 0.9s var(--ease-key) infinite;
   }
 
   @keyframes scene-caret {
-    from { opacity: 0.15; }
-    to { opacity: 1; }
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
   }
 
   .scene__modal {
@@ -2124,7 +2521,8 @@
     width: min(48rem, 100%);
     max-height: 100%;
     padding: clamp(1.5rem, 3.5vw, 2.5rem);
-    --card-fill: rgb(6 8 12 / 0.96);
+    display: flex;
+    flex-direction: column;
   }
 
   .scene__choices {
@@ -2155,10 +2553,7 @@
     width: min(32rem, 100%);
     max-height: 100%;
     overflow-y: auto;
-    /* Padding so a scrolled-past choice's border doesn't sit flush against the
-       scroll edge, plus a fade so a partial choice reads as "more below/above"
-       rather than clipped. */
-    padding-block: 0.5rem;
+    padding: 0.5rem 0.4rem;
     mask-image: linear-gradient(to bottom, transparent, black 0.5rem, black calc(100% - 0.5rem), transparent);
   }
 
@@ -2167,63 +2562,65 @@
     width: 100%;
     text-align: left;
     padding: 0.8rem 1.1rem;
-    border: 2px solid color-mix(in oklab, var(--color-arcane-300) 34%, transparent);
-    background-color: rgb(6 8 12 / 0.9);
-    color: var(--color-parchment-100);
-    font-size: 1.0625rem;
-    line-height: 1.45;
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: var(--radius-key);
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-900);
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: 600;
+    line-height: 1.4;
     cursor: pointer;
+    box-shadow: var(--shadow-key);
     transition:
-      border-color var(--dur-swap) var(--ease-key),
       background-color var(--dur-swap) var(--ease-key),
-      color var(--dur-swap) var(--ease-key);
+      transform var(--dur-tap) var(--ease-key),
+      box-shadow var(--dur-tap) var(--ease-key);
   }
 
   .choice::before {
-    content: "▸";
+    content: "";
+    display: inline-block;
+    width: 0;
+    height: 0;
     margin-right: 0.6rem;
-    color: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
+    border-block: 0.4em solid transparent;
+    border-left: 0.55em solid var(--color-red-600);
+    vertical-align: -0.1em;
   }
 
   .choice:hover,
-  .choice:focus {
-    border-color: var(--color-brass-500);
-    background-color: color-mix(in oklab, var(--color-night-800) 92%, transparent);
-    color: var(--color-brass-400);
+  .choice:focus-visible {
+    background-color: var(--color-gold-500);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-key-up);
   }
 
-  .choice:hover::before,
-  .choice:focus::before {
-    color: var(--color-brass-400);
+  .choice:focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-key-up), var(--shadow-focus);
+  }
+
+  .choice:active {
+    transform: translateY(var(--drop-key));
+    box-shadow: none;
   }
 
   .scene--js .scene__box {
     cursor: pointer;
   }
 
-  .scene[data-typing] .scene__box {
-    --card-edge: color-mix(in oklab, var(--color-brass-500) 82%, transparent);
+  .scene[data-typing] .scene__box::before {
+    border-color: var(--color-red-500);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .scene__caret { animation: none; }
-    .scene__sprite { transition: none; }
-
-    .scene[data-side="npc"] .scene__sprite--you,
-    .scene[data-side="you"] .scene__sprite--npc {
-      transform: none;
-    }
-  }
-}
-
-@layer components {
   .curtain {
     position: fixed;
     z-index: 100;
     inset: 0;
     pointer-events: none;
     visibility: hidden;
-    transition: visibility 0s linear 320ms;
+    transition: visibility 0s linear var(--dur-gate);
   }
 
   html.keep-curtained .curtain {
@@ -2237,24 +2634,27 @@
     left: 0;
     right: 0;
     height: 51%;
-    background-color: var(--color-night-900);
-    transition: transform 300ms cubic-bezier(0.33, 0, 0.2, 1);
+    background-color: var(--color-red-600);
+    background-image: repeating-linear-gradient(90deg, transparent 0 48px, rgb(255 255 255 / 0.12) 48px 96px);
+    transition: transform var(--dur-gate) var(--ease-key);
     will-change: transform;
   }
 
   .curtain__half--top {
     top: 0;
     transform: translateY(-101%);
+    border-bottom: var(--line-thick) solid var(--color-ink-900);
   }
 
   .curtain__half--bottom {
     bottom: 0;
     transform: translateY(101%);
+    border-top: var(--line-thick) solid var(--color-ink-900);
   }
 
   html.keep-curtained .curtain__half {
     transform: translateY(0);
-    transition-duration: 200ms;
+    transition-duration: var(--dur-travel);
   }
 
   .curtain__card {
@@ -2275,37 +2675,42 @@
   }
 
   .curtain__sigil {
-    width: clamp(3.5rem, 9vw, 5.5rem);
+    width: clamp(6rem, 18vw, 12rem);
     height: auto;
-    animation: curtain-breathe 2.4s ease-in-out infinite;
+    animation: curtain-breathe 1.6s ease-in-out infinite;
   }
 
   .curtain__errand {
-    font-family: var(--font-display, inherit);
-    font-size: 1.0625rem;
-    letter-spacing: 0.08em;
-    color: var(--color-parchment-300);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-paper-50);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.12em var(--color-ink-900);
   }
 
   .curtain__bar {
     position: relative;
     overflow: hidden;
     width: min(14rem, 50vw);
-    height: 3px;
-    background-color: color-mix(in oklab, var(--color-brass-500) 18%, transparent);
+    height: 0.9rem;
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: var(--color-paper-50);
   }
 
   .curtain__bar span {
     position: absolute;
     inset-block: 0;
     width: 40%;
-    background-color: var(--color-brass-500);
+    border-radius: 999px;
+    background-color: var(--color-gold-500);
     animation: curtain-sweep 1.1s ease-in-out infinite;
   }
 
   @keyframes curtain-breathe {
-    0%, 100% { opacity: 0.55; transform: scale(0.98); }
-    50% { opacity: 1; transform: scale(1.02); }
+    0%, 100% { transform: scale(0.97) rotate(-2deg); }
+    50% { transform: scale(1.03) rotate(2deg); }
   }
 
   @keyframes curtain-sweep {
@@ -2313,37 +2718,16 @@
     to { transform: translateX(360%); }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .curtain__half,
-    .curtain__card,
-    .curtain__sigil,
-    .curtain__bar span {
-      transition: none;
-      animation: none;
-    }
-  }
-}
-
-@utility link-wavy {
-  text-decoration-line: none;
-  &:hover {
-    text-decoration-line: underline;
-    text-decoration-style: wavy;
-    text-underline-offset: 4px;
-  }
-}
-
-@layer components {
   .outcome__step {
     transition:
-      opacity var(--dur-travel) var(--ease-key),
-      transform var(--dur-travel) var(--ease-key);
+      opacity var(--dur-travel) var(--ease-pop),
+      transform var(--dur-travel) var(--ease-pop);
   }
 
   .outcome--staged .outcome__step--waiting {
     visibility: hidden;
     opacity: 0;
-    transform: translateY(0.4rem);
+    transform: translateY(0.6rem) scale(0.94);
   }
 
   .outcome__skip {
@@ -2354,22 +2738,29 @@
     display: block;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .outcome__step {
-      transition: none;
-    }
-
-    .outcome--staged .outcome__step--waiting {
-      visibility: visible;
-      opacity: 1;
-      transform: none;
-    }
+  .outcome__crest {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    flex: none;
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: 999px;
+    box-shadow: var(--shadow-chip);
   }
-}
 
-@layer components {
+  .outcome__crest .icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    stroke-width: 2.5;
+  }
+
+  .outcome__crest--green { background-color: var(--color-green-500); }
+  .outcome__crest--red { background-color: var(--color-red-500); color: var(--color-paper-50); }
+  .outcome__crest--gold { background-color: var(--color-gold-500); }
+
   .tour {
-    --tour-dark: rgb(0 0 0 / 0.72);
+    --tour-dark: rgb(31 26 46 / 0.6);
   }
 
   .tour__shade {
@@ -2389,8 +2780,9 @@
   .tour__ring {
     position: fixed;
     z-index: 51;
-    border: 2px solid var(--color-brass-500);
-    box-shadow: 0 0 0 100vmax var(--tour-dark);
+    border: var(--line-thick) solid var(--color-gold-500);
+    border-radius: var(--radius-plate-sm);
+    box-shadow: 0 0 0 100vmax var(--tour-dark), 0 0 0 4px var(--color-ink-900);
     pointer-events: none;
   }
 
@@ -2398,7 +2790,7 @@
     position: fixed;
     z-index: 52;
     width: min(20rem, calc(100vw - 2rem));
-    padding: 1rem;
+    padding: 1rem 1.1rem 1.1rem;
   }
 
   .gate {
@@ -2408,21 +2800,14 @@
     display: grid;
     place-items: center;
     padding: 1.5rem;
-    background: rgb(0 0 0 / 0.82);
+    background: rgb(31 26 46 / 0.55);
     overflow-y: auto;
   }
 
-  /* `display: grid` above outranks the user-agent's `[hidden]` rule, so a
-     gate that opens on demand (the shop's checkout) says it again. */
   .gate[hidden] {
     display: none;
   }
 
-  /* The checkout gate as it ships: a plain section at the end of the form,
-     so a browser with no scripts still has the note, the terms and Place
-     order in front of it. The scripting query takes it off screen the
-     moment scripts run -- before Stimulus connects, so it never flashes --
-     and `checkout` removes the class and runs it as a modal from there. */
   .gate--inline {
     position: static;
     display: block;
@@ -2442,8 +2827,6 @@
     }
   }
 
-  /* The other half of the swap: Purchase only opens the dialog, so in a
-     browser that will never run it the button is a dud and comes off. */
   @media (scripting: none) {
     .checkout-opener {
       display: none;
@@ -2451,43 +2834,28 @@
   }
 
   .gate__panel {
-    /* The largest surface in the app, so it is allowed slightly more travel
-       than a corner panel. Still nowhere near the reference's 0.2-to-1.10:
-       that reads as a toy at this size, over a page the dialog has just
-       sealed off. */
-    --pop-from: 0.9;
+    --pop-from: 0.88;
     --pop-near: 0.975;
-    --pop-over: 1.03;
+    --pop-over: 1.04;
 
     width: min(34rem, 100%);
-    padding: 2rem;
+    padding: 1.75rem;
     animation: pop-in var(--dur-gate) linear both;
     transform-origin: center;
   }
 
-  /* The reference has no backdrop at all: it pops the panel straight over a
-     live page. This app cannot copy that. `modal_controller` marks everything
-     behind the dialog `inert`, and a cover that is not drawn is a promise to a
-     screen reader that the pointer can still break. So the backdrop stays and
-     fades in under the panel instead, over the stretch where the panel is
-     still small enough to see past. */
+  @media (width >= 40rem) {
+    .gate__panel { padding: 2rem; }
+  }
+
   .gate {
     animation: gate-in calc(var(--dur-gate) * 0.5) var(--ease-key) both;
   }
 
   @keyframes gate-in {
-    from { background-color: rgb(0 0 0 / 0); }
+    from { background-color: rgb(31 26 46 / 0); }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .gate,
-    .gate__panel {
-      animation: none;
-    }
-  }
-
-  /* Cmd+K palette: a gate variant anchored near the top so the row list
-     grows downward instead of shifting the input. */
   .palette {
     place-items: start center;
     padding-top: 12vh;
@@ -2498,23 +2866,29 @@
     flex-direction: column;
     width: min(36rem, 100%);
     max-height: min(28rem, calc(100vh - 15vh - 2rem));
+    overflow: hidden;
   }
 
   .palette__input {
     width: 100%;
     padding: 1rem 1.25rem;
-    border-bottom: 1px solid color-mix(in oklab, var(--color-brass-500) 25%, transparent);
-    background: none;
-    font-size: 1rem;
-    color: var(--color-parchment-100);
+    border-bottom: var(--line) solid var(--color-ink-900);
+    background: var(--color-gold-100);
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--color-ink-900);
   }
 
   .palette__input:focus {
     outline: none;
+    background: var(--color-paper-50);
+    box-shadow: inset 0 0 0 3px var(--color-blue-500);
   }
 
   .palette__input::placeholder {
-    color: var(--color-parchment-500);
+    color: var(--color-ink-500);
+    font-weight: 500;
   }
 
   .palette__list {
@@ -2523,28 +2897,30 @@
 
   .palette__heading {
     padding: 0.5rem 0.75rem 0.25rem;
-    color: var(--color-parchment-500);
   }
 
   .palette__row {
     display: flex;
     align-items: center;
     gap: 0.65rem;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
-    color: var(--color-parchment-100);
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-field);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink-900);
   }
 
   .palette__row:hover,
+  .palette__row:focus-visible,
   .palette__row[aria-selected="true"] {
-    background: color-mix(in oklab, var(--color-brass-500) 16%, transparent);
+    background: var(--color-gold-500);
   }
 
   .palette__icon {
-    width: 1rem;
-    height: 1rem;
+    width: 1.1rem;
+    height: 1.1rem;
     flex-shrink: 0;
-    color: var(--color-brass-400);
+    stroke-width: 2;
   }
 
   .palette__primary {
@@ -2558,102 +2934,26 @@
     margin-left: auto;
     padding-left: 0.75rem;
     flex-shrink: 0;
-    font-size: 0.75rem;
-    color: var(--color-parchment-500);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--color-ink-500);
   }
 
   .palette__empty {
     padding: 1rem 0.75rem;
-    font-size: 0.875rem;
-    color: var(--color-parchment-500);
+    font-size: var(--text-sm);
+    color: var(--color-ink-500);
   }
-}
 
-/* Deliberately outside every layer, which is the only place this rule can win.
-   The one piece of movement in this app written in utilities rather than in
-   the kit is the screenshot that pushes in when a submission card is hovered,
-   and the kit's own reduced-motion block cannot reach it: that block lives in
-   `@layer components`, Tailwind's utilities are a later layer, and a later
-   layer beats an earlier one whatever the selectors say. Unlayered beats them
-   both. The card itself is covered by the `.lift` guard; this is the picture
-   inside it, which is the thing that actually moves. */
-@media (prefers-reduced-motion: reduce) {
-  .card__art {
-    transition: none;
-    transform: none;
-  }
-}
-
-/* The lane the fixed sidebar stands in. Wide screens have margin enough for it
-   and the column never reaches that far; under 74rem the column would run
-   straight under the keys, so it gives way by exactly the width of the lane.
-
-   In `utilities` rather than `components` on purpose: `page_column_classes`
-   puts `px-4 sm:px-8` on the same element, and a utility beats a component
-   rule whatever its specificity. Inside one layer specificity decides again,
-   and `body:has(.sidebar) .page-column` outranks `.px-4`. */
-@layer utilities {
-  @media (width < 74rem) {
-    body:has(.sidebar) .page-column {
-      padding-left: var(--sidebar-lane);
-    }
-  }
-}
-
-/* The sidebar beside a round of devlogs: it stays put while the devlogs move,
-   so the screenshot and the hours are still there at the bottom of a long
-   round. Capped at the height of the screen and scrolling inside itself,
-   because a sidebar taller than the window cannot be pinned to anything.
-
-   In `utilities` rather than `components`, for the same reason the sidebar
-   lane is: the panel carries Tailwind's `overflow-hidden`, and a utility beats
-   a component rule whatever its specificity.
-
-   Desktop only. Below the two-column breakpoint the columns stack and there is
-   no sidebar to pin. */
-@layer utilities {
-  @media (width >= 64rem) {
-    .review-evidence {
-      position: sticky;
-      top: 1rem;
-      max-height: calc(100vh - 2rem);
-    }
-  }
-}
-
-  /* --- The shop screen ----------------------------------------------------
-     One fixed screen, like the game's own shops: goods above, shopkeeper
-     docked at the bottom third, and the page itself never scrolls. The book
-     takes the space left over and scrolls inside its own page. */
-@layer components {
-  /* Two bands, always in the same proportion: the book of goods across the top
-     two thirds, Marla across the bottom third. A grid and not a flex column
-     because `2fr 1fr` is the split itself, where flex sizing would have let a
-     tall book or a long line of dialogue push the other band around. Both rows
-     are `minmax(0, …)` so their contents scroll inside them instead of growing
-     the row and pushing the far end off the screen. */
   .shop-screen {
     height: 100dvh;
     display: grid;
-    /* Three quarters book to one quarter Marla: the grid is the thing being
-       shopped and the dialogue only has one line on screen at a time. */
     grid-template-rows: minmax(0, 3fr) minmax(0, 1fr);
     gap: 0.75rem;
-    /* The margins are the page's, not the band's, so both bands sit inside the
-       same frame. `--corner-drop` top and bottom is the room the menu buttons
-       and the account pill stand in: they are fixed to the far corners and are
-       drawn over whatever is under them, which on a screen this tall is the
-       category and Marla's answers. Same clearance the home screen takes. */
     padding: calc(var(--corner-drop) + 1rem) clamp(1.5rem, 4.5vw, 4.5rem);
     overflow: hidden;
   }
 
-  /* The locked window is the design, but it only holds while there is a window
-     to lock. Zoom to 200% and the viewport halves in CSS pixels, at which point
-     two thirds of it cannot hold a category and the last third cannot hold Marla,
-     and `overflow: hidden` would put the difference somewhere nobody can reach.
-     Under that floor the screen gives up its height and the page scrolls, which
-     is what 1.4.4 asks for and costs nothing at the sizes it was drawn at. */
   @media (height < 34rem) {
     .shop-screen {
       height: auto;
@@ -2662,24 +2962,16 @@
       overflow: visible;
     }
 
-    /* The band scrolled inside itself because the screen would not. Now that
-       the page scrolls, it should stand at its full height instead of trapping
-       a second scrollbar inside the first. */
-    .shop-screen .card-scroll {
+    .shop-screen .plate-scroll {
       overflow: visible;
       max-height: none;
     }
 
-    /* The scene is `height: 100%` of a band that no longer has a fixed height,
-       so it takes the height of what is said in it. */
     .shop-stage .scene {
       height: auto;
     }
   }
 
-  /* On a phone the whole screen is barely one band, and a dialogue box that
-     eats a quarter of it costs cards. Marla keeps the counter on wider
-     screens; here the book takes the window and she steps out of frame. */
   @media (width < 40rem) {
     .shop-stage {
       display: none;
@@ -2690,8 +2982,6 @@
     }
   }
 
-  /* The sidebar is fixed down the left edge, so the left margin has to be at
-     least the lane it stands in or the book runs under the keys. */
   body:has(.sidebar) .shop-screen {
     padding-left: max(clamp(1.5rem, 4.5vw, 4.5rem), calc(var(--sidebar-lane) + 1rem));
   }
@@ -2711,30 +3001,17 @@
     gap: 0.75rem;
   }
 
-  /* The region dropdown swaps this frame rather than the screen. `contents`
-     takes the frame itself out of the layout: `.shop-screen__top` is a flex
-     column and `.shop-book` is the child that grows inside it, so a frame
-     standing between the two would be the flex child instead and the book
-     would collapse to the height of its own content. */
   #shop_book {
     display: contents;
   }
 
   .shop-book {
-    --notch: var(--notch-md);
     flex: 1 1 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
   }
 
-  /* The stage is the bottom third of the grid, running the width of the page's
-     margins. The scene component is built for a full viewport, where the box
-     sits at the bottom and the answers stack in the space above it; there is no
-     space above it here, so inside the band it is laid out left to right
-     instead: Marla, then what she is saying, then what you can say back. Every
-     part of it that can outgrow the band scrolls inside itself, so nothing is
-     ever cut off by the bottom edge. */
   .shop-stage {
     min-height: 0;
   }
@@ -2745,13 +3022,12 @@
     align-items: stretch;
     gap: 0.75rem;
     padding: 0.75rem 1rem;
-    border: 2px solid color-mix(in oklab, var(--color-brass-500) 40%, transparent);
-    border-radius: var(--notch-md, 0.5rem);
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: var(--radius-plate);
+    background-color: var(--color-paper-50);
+    box-shadow: var(--shadow-plate);
   }
 
-  /* Marla stands in the row rather than on a floor the band does not have. You
-     are not drawn: at this height there is only room for whoever is talking,
-     and the nameplate on the box says when that is you. */
   .shop-stage .scene__sprite {
     display: none;
   }
@@ -2771,15 +3047,12 @@
     }
   }
 
-  /* The box keeps its own height and scrolls the script inside it, rather than
-     scrolling as a whole: the caret is pinned to the bottom corner of the box,
-     and a box that scrolled would carry it off with the text. */
   .shop-stage .scene__box {
     order: 0;
     flex: 1 1 auto;
     min-width: 0;
     margin-top: 0;
-    padding: 0.6rem 2.5rem 1.1rem 1rem;
+    padding: 0.7rem 2.5rem 1.1rem 1rem;
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -2795,14 +3068,11 @@
 
   .shop-stage .scene__line-body {
     font-size: clamp(0.9375rem, 1.2vw, 1.125rem);
-    line-height: 1.55;
+    line-height: 1.5;
   }
 
   .shop-stage .scene__choices {
     order: 1;
-    /* Wider since the band lost a quarter of its height to the book: the
-       answers can no longer afford to wrap onto extra lines, so they take the
-       room sideways instead. */
     flex: 0 0 min(26rem, 45%);
     align-items: stretch;
   }
@@ -2816,12 +3086,10 @@
 
   .shop-stage .choice {
     padding: 0.55rem 0.9rem;
-    font-size: 1rem;
+    font-size: var(--text-sm);
     line-height: 1.35;
   }
 
-  /* Too narrow for two columns: the box and the answers stack, and each one
-     scrolls in its share of the band rather than one shoving the other out. */
   @media (width < 48rem) {
     .shop-stage .scene {
       flex-direction: column;
@@ -2831,8 +3099,6 @@
 
     .shop-stage .scene__box {
       flex: 0 1 auto;
-      /* A floor, so the answers cannot squeeze the line being said down to
-         the nameplate and a sliver of text. */
       min-height: 5rem;
     }
 
@@ -2845,36 +3111,36 @@
   .shop-book__tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
-    padding-left: 0.75rem;
+    gap: 0.35rem;
+    padding: 0 0.75rem 0.5rem;
   }
 
   .shop-book__tab {
     padding: 0.45rem 1rem;
-    border: 2px solid color-mix(in oklab, var(--color-night-400) 40%, transparent);
-    border-bottom: none;
-    border-radius: 0.5rem 0.5rem 0 0;
-    background-color: rgb(6 8 12 / 0.7);
-    font-size: 0.75rem;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--color-parchment-500);
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: var(--color-paper-50);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-ink-700);
     cursor: pointer;
+    box-shadow: var(--shadow-chip);
+    transition: background-color var(--dur-swap) var(--ease-key), transform var(--dur-tap) var(--ease-key);
   }
 
-  .shop-book__tab:hover { color: var(--color-brass-400); }
+  .shop-book__tab:hover,
+  .shop-book__tab:focus-visible {
+    background-color: var(--color-gold-100);
+    transform: translateY(-1px);
+  }
 
   .shop-book__tab.is-current,
   .shop-book__tab[aria-selected="true"] {
-    background-color: var(--color-night-900);
-    border-color: color-mix(in oklab, var(--color-brass-500) 52%, transparent);
-    color: var(--color-brass-400);
+    background-color: var(--color-grape-600);
+    color: var(--color-paper-50);
   }
 
-  /* Fingers rather than pointers: a tab at its mouse size is a 31px strip,
-     and Marla's answers not much taller. Keyed on the pointer and not the
-     width, because a touch laptop is wide and still tapped. The tabs sit on
-     44px; the answers clear it with their own line-height. */
   @media (pointer: coarse) {
     .shop-book__tab {
       padding-block: 0.95rem;
@@ -2885,113 +3151,89 @@
     }
   }
 
-  /* The page takes whatever height the book has been given; the category inside it
-     scrolls, so forty-nine tiles never push the shopkeeper off the screen. */
   .shop-book__page {
     padding: 1rem;
     flex: 1 1 auto;
     min-height: 0;
+    display: flex;
+    flex-direction: column;
   }
 
-  /* Hidden panels are hidden, and `display: grid` on a section would otherwise
-     out-argue the attribute. */
   .shop-category[hidden] {
     display: none;
   }
 
   .shop-card {
-    border: 2px solid color-mix(in oklab, var(--color-night-400) 35%, transparent);
-    border-radius: var(--notch-md, 0.5rem);
+    display: block;
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: var(--radius-plate-sm);
     overflow: hidden;
-    background-color: rgb(6 8 12 / 0.6);
-    transition: border-color var(--dur-fast, 120ms) ease;
+    background-color: var(--color-paper-50);
+    box-shadow: var(--shadow-key);
+    transition: transform var(--dur-tap) var(--ease-key), box-shadow var(--dur-tap) var(--ease-key), background-color var(--dur-swap) var(--ease-key);
   }
 
-  .shop-card:hover {
-    border-color: color-mix(in oklab, var(--color-brass-500) 60%, transparent);
+  .shop-card:hover,
+  .shop-card:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-key-up);
+    background-color: var(--color-gold-100);
+  }
+
+  .shop-card:focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-key-up), var(--shadow-focus);
   }
 
   .shop-card__art {
     position: relative;
+    border-bottom: var(--line-thin) solid var(--color-ink-900);
+    background-color: var(--color-ground-100);
   }
 
   .shop-card__flag {
     position: absolute;
-    /* Above the foil layers on a gemmed card, which are z-index 2. */
     z-index: 3;
     top: 0.4rem;
     left: 0.4rem;
-    padding: 0.1rem 0.5rem;
-    background-color: rgb(6 8 12 / 0.85);
-    border: 1px solid color-mix(in oklab, var(--color-verdant-300) 55%, transparent);
+    padding: 0.1rem 0.55rem;
+    border: var(--line-thin) solid var(--color-ink-900);
     border-radius: 999px;
-    font-size: 0.65rem;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--color-verdant-300);
+    background-color: var(--color-green-500);
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--color-ink-900);
+    box-shadow: var(--shadow-chip);
   }
 
   .shop-card__flag--dim {
-    border-color: color-mix(in oklab, var(--color-parchment-500) 45%, transparent);
-    color: var(--color-parchment-500);
+    background-color: var(--color-ground-200);
+    color: var(--color-ink-500);
   }
 
-  /* A staff pick. Brass rather than the flag's verdant, because verdant on
-     this category already means "on sale" and two greens a card apart would read
-     as the same thing. */
   .shop-card__flag--pick {
-    border-color: color-mix(in oklab, var(--color-brass-400) 60%, transparent);
-    color: var(--color-brass-400);
+    background-color: var(--color-gold-500);
   }
 
-  /* Nearly gone. Ember rather than the dim parchment of a status flag: a
-     short case is a reason to hurry and a hidden item is a reason to leave,
-     and the two should not wear the same colour. */
   .shop-card__flag--few {
-    border-color: color-mix(in oklab, var(--color-ember-300) 55%, transparent);
-    color: var(--color-ember-300);
+    background-color: var(--color-red-500);
+    color: var(--color-paper-50);
   }
 
-  /* Costs more than the shopper holds. The art greys and the card fades, but
-     it stays a link: the item's own page says what it costs and what is
-     missing, which a locked tile could not. */
   .shop-card--dear .shop-card__art {
     filter: grayscale(0.65);
     opacity: 0.75;
   }
 
   .shop-card--dear .shop-card__name {
-    color: var(--color-parchment-500);
+    color: var(--color-ink-500);
   }
 
-  /* Pinned to the top of its tab and drawn to be found there. The ring sits
-     outside the border rather than thickening it, so a featured card is the
-     same size as the ones beside it and the grid does not shift around it. */
   .shop-card--featured {
-    border-color: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-brass-500) 35%, transparent);
+    box-shadow: var(--shadow-key), 0 0 0 4px var(--color-gold-500);
   }
 
-  .shop-card--featured:hover {
-    border-color: var(--color-brass-400);
-  }
-
-  /* --- The holofoil ----------------------------------------------------
-
-     A card that asks for gems is drawn as a holographic one, after
-     simeydotme/pokemon-cards-css: a galaxy under a rainbow sheen, both
-     blended into the art rather than laid on top of it, and both following
-     the pointer.
-
-     Four properties carry the pointer, all set by `holo_controller`:
-     `--px`/`--py` are where it is across the card and `--rx`/`--ry` how far
-     the card leans away from it. `--holo` is how far the effect has faded in,
-     so a category standing still is a category of quiet cards rather than a wall of
-     glare. They are declared here as well as written there, because the card
-     has to draw correctly before any script has run.
-
-     `isolation: isolate` is not optional: `color-dodge` with nothing to
-     contain it blends against whatever the page put behind the card. */
   .shop-card--gemmed {
     --px: 50%;
     --py: 50%;
@@ -2999,27 +3241,21 @@
     --ry: 0deg;
     --holo: 0;
     isolation: isolate;
-    border-color: color-mix(in oklab, var(--color-arcane-400) 60%, transparent);
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-arcane-500) 40%, transparent),
-                0 10px 26px -14px color-mix(in oklab, var(--color-arcane-400) 70%, transparent);
+    border-color: var(--color-grape-600);
+    box-shadow: 0 4px 0 0 var(--color-grape-600), 0 10px 26px -14px var(--color-grape-500);
     transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry));
-    transition: transform var(--dur-fast, 120ms) ease-out,
-                border-color var(--dur-fast, 120ms) ease;
+    transition: transform var(--dur-swap) var(--ease-key), border-color var(--dur-swap) var(--ease-key);
   }
 
-  .shop-card--gemmed:hover {
-    border-color: var(--color-arcane-300);
+  .shop-card--gemmed:hover,
+  .shop-card--gemmed:focus-visible {
+    border-color: var(--color-grape-500);
   }
 
   .shop-card--gemmed .shop-card__art {
     overflow: hidden;
   }
 
-  /* The same two layers on the item's own page, where they dress the picture
-     panel instead of a whole tile. Only what they need to draw: the pointer
-     properties and the isolation that keeps `color-dodge` off the page behind
-     the card. No tilt, because leaning half of a card reads as a card that
-     broke rather than one catching a light. */
   .shop-foil {
     --px: 50%;
     --py: 50%;
@@ -3032,15 +3268,9 @@
     position: absolute;
     inset: 0;
     z-index: 2;
-    /* The card underneath is a link, and a layer that ate the click would
-       make a gemmed item the one thing on the category you cannot open. */
     pointer-events: none;
   }
 
-  /* The cosmos: four nebulae over two grids of stars. The grids are regular
-     and the nebulae are not, which is enough to stop the regularity reading
-     as a pattern. It drifts against the pointer, so the galaxy sits behind
-     the card rather than being painted on it. */
   .shop-card__galaxy {
     background-image:
       radial-gradient(circle at 22% 28%, hsl(282 92% 62% / 0.55), transparent 55%),
@@ -3061,12 +3291,9 @@
     mix-blend-mode: color-dodge;
     filter: brightness(1.1) contrast(1.6) saturate(1.4);
     opacity: calc(0.3 + var(--holo) * 0.45);
-    transition: opacity var(--dur-med, 220ms) ease;
+    transition: opacity var(--dur-travel) var(--ease-key);
   }
 
-  /* The foil itself: a rainbow band dodged through a glare that sits wherever
-     the pointer is. The band slides the opposite way to the glare, which is
-     what makes the two read as one surface catching a light. */
   .shop-card__sheen {
     background-image:
       repeating-linear-gradient(115deg,
@@ -3080,39 +3307,26 @@
     mix-blend-mode: color-dodge;
     filter: brightness(0.9) contrast(2.4) saturate(1.6);
     opacity: calc(0.35 + var(--holo) * 0.5);
-    transition: opacity var(--dur-med, 220ms) ease;
+    transition: opacity var(--dur-travel) var(--ease-key);
   }
 
-  /* The gem half of a price, wherever one is quoted. Arcane, matching the
-     tally in the pill, so the two numbers read as the same currency. */
   .shop-gem-price {
-    color: var(--color-arcane-300);
+    color: var(--color-grape-600);
     font-variant-numeric: tabular-nums;
   }
 
-  /* Motion off: the foil stays, because it is what tells you the item costs
-     gems, and only the parts that move stop. `holo_controller` never writes
-     `--holo` in this case either, so both layers sit at their resting
-     brightness. */
-  @media (prefers-reduced-motion: reduce) {
-    .shop-card--gemmed {
-      transform: none;
-      transition: border-color var(--dur-fast, 120ms) ease;
-    }
-  }
-
-  /* The clickable world map. The SVG overlay shares the image's own 1648x814
-     coordinate space, so the region polygons line up with the art beneath
-     them without any separate scaling math. */
   .map-stage {
     position: relative;
-    /* Largest size that fits both the column width and the viewport height
-       (minus header + page padding) without distorting the 1648x814 map. */
     width: min(100%, calc((100dvh - 16rem) * 1648 / 814));
-    /* map_zoom_controller.js overrides this inline to match the frame it
-       draws (a square around the region on narrow screens). */
     aspect-ratio: 1648 / 814;
     margin-inline: auto;
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: var(--radius-plate);
+    background-color: var(--color-sky-400);
+    background-image:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgb(255 255 255 / 0.55), transparent 60%),
+      repeating-radial-gradient(circle at 50% 120%, transparent 0 34px, rgb(255 255 255 / 0.18) 34px 38px);
+    box-shadow: var(--shadow-plate);
   }
 
   .map-stage__svg {
@@ -3121,18 +3335,16 @@
     height: 100%;
   }
 
-  /* Traced at rest so a touch screen (no hover) can tell what is tappable. */
   .map-region {
-    fill: var(--color-brass-400);
-    fill-opacity: 0.14;
-    stroke: var(--color-brass-400);
-    stroke-opacity: 0.85;
+    fill: var(--color-gold-500);
+    fill-opacity: 0.25;
+    stroke: var(--color-ink-900);
+    stroke-opacity: 0.9;
     stroke-width: 3;
-    transition: fill-opacity var(--dur-fast, 120ms) ease, stroke-opacity var(--dur-fast, 120ms) ease;
+    transition: fill-opacity var(--dur-swap) var(--ease-key), stroke-opacity var(--dur-swap) var(--ease-key);
     cursor: pointer;
   }
 
-  /* Outline thickness stays constant on screen while the show page zooms. */
   .map-region polygon,
   polygon.map-region {
     vector-effect: non-scaling-stroke;
@@ -3140,25 +3352,25 @@
 
   a.map-region:hover polygon,
   a.map-region:focus-visible polygon {
-    fill-opacity: 0.25;
-    stroke-opacity: 0.9;
+    fill-opacity: 0.6;
+    stroke-opacity: 1;
   }
 
   .map-region--dim {
     fill-opacity: 0;
-    stroke-opacity: 0.25;
+    stroke-opacity: 0.3;
     pointer-events: none;
   }
 
-  /* A region with no published campaign: barely traced, never clickable. */
   .map-region--locked {
     fill-opacity: 0;
-    stroke-opacity: 0.1;
+    stroke-opacity: 0.12;
     cursor: default;
   }
 
   .map-region--active {
-    fill-opacity: 0.3;
+    fill: var(--color-gold-500);
+    fill-opacity: 0.55;
     stroke-opacity: 1;
     pointer-events: none;
   }
@@ -3167,15 +3379,11 @@
     position: relative;
   }
 
-  /* In flow below the map on small screens (the trail must stay reachable);
-     anchored over the ocean on the stage's left or right edge when wide. */
   .map-panel {
     margin-top: 1rem;
   }
 
   @media (min-width: 64rem) {
-    /* Full-height so the card centres on the map; the empty space above and
-       below must not swallow clicks meant for the map. */
     .map-panel {
       position: absolute;
       top: 0;
@@ -3190,6 +3398,8 @@
 
     .map-panel__card {
       pointer-events: auto;
+      width: 100%;
+      max-height: 100%;
     }
 
     .map-panel--left {
@@ -3198,17 +3408,6 @@
 
     .map-panel--right {
       right: 2rem;
-    }
-  }
-
-  /* Anchored over the map, the panel can outgrow the viewport; the pane
-     inside the card scrolls (see .card-scroll — the card itself must not).
-     In flow under the map it just takes its height: a scroll box inside the
-     page scroll is a trap on a phone. */
-  @media (min-width: 64rem) {
-    .map-panel__card {
-      width: 100%;
-      max-height: 100%;
     }
   }
 
@@ -3225,8 +3424,9 @@
     display: flex;
     gap: 0.75rem;
     padding: 0.625rem 0.75rem;
-    border: 1px solid color-mix(in oklab, var(--color-night-400) 35%, transparent);
-    background-color: color-mix(in oklab, var(--color-night-800) 60%, transparent);
+    border: var(--line-thin) solid var(--color-ink-300);
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper-100);
   }
 
   .campaign-steps__mark {
@@ -3234,37 +3434,35 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 9999px;
-    border: 1.5px solid color-mix(in oklab, var(--color-night-400) 70%, transparent);
-    color: var(--color-parchment-500);
-    font-size: 0.75rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 999px;
+    border: var(--line-thin) solid var(--color-ink-900);
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-700);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: 700;
     line-height: 1;
   }
 
   .campaign-steps__item--done .campaign-steps__mark {
-    border-color: var(--color-verdant-500);
-    color: var(--color-verdant-300);
+    background-color: var(--color-green-500);
   }
 
   .campaign-steps__item--current {
-    border-color: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
-    background-color: color-mix(in oklab, var(--color-brass-700) 18%, var(--color-night-800));
+    border-color: var(--color-ink-900);
+    background-color: var(--color-gold-100);
   }
 
   .campaign-steps__item--current .campaign-steps__mark {
-    border-color: var(--color-brass-400);
-    color: var(--color-brass-300);
+    background-color: var(--color-gold-500);
   }
 
   .campaign-steps__item--ahead {
-    opacity: 0.75;
+    opacity: 0.7;
   }
 
-  /* Campaign trail overlay: nodes and popovers positioned by percent of the
-     zoom frame, so they track the region across stage sizes. The wrapper
-     itself must not swallow map clicks. */
   .map-trail {
     position: absolute;
     inset: 0;
@@ -3280,10 +3478,11 @@
 
   .map-trail__path polyline {
     fill: none;
-    stroke: var(--color-night-800);
-    stroke-width: 2.5;
-    stroke-dasharray: 7 7;
-    stroke-opacity: 0.65;
+    stroke: var(--color-ink-900);
+    stroke-width: 3;
+    stroke-dasharray: 8 8;
+    stroke-linecap: round;
+    stroke-opacity: 0.7;
     vector-effect: non-scaling-stroke;
   }
 
@@ -3294,50 +3493,49 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 9999px;
-    border: 2px solid color-mix(in oklab, var(--color-night-400) 80%, transparent);
-    background-color: color-mix(in oklab, var(--color-night-900) 88%, transparent);
-    color: var(--color-parchment-400);
-    font-size: 0.8rem;
-    font-weight: 500;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 999px;
+    border: var(--line) solid var(--color-ink-900);
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-900);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 3px 8px rgb(0 0 0 / 0.5);
+    box-shadow: var(--shadow-chip);
+    transition: transform var(--dur-tap) var(--ease-key), background-color var(--dur-swap) var(--ease-key);
   }
 
   @media (pointer: coarse) {
     .map-trail__node {
-      width: 2.75rem;
-      height: 2.75rem;
-      font-size: 0.9rem;
+      width: 2.9rem;
+      height: 2.9rem;
+      font-size: 1rem;
     }
   }
 
   .map-trail__node:hover,
+  .map-trail__node:focus-visible,
   .map-trail__node[aria-expanded="true"] {
-    border-color: var(--color-brass-400);
-    color: var(--color-parchment-100);
+    background-color: var(--color-gold-500);
+    transform: translateY(-2px);
   }
 
   .map-trail__node--done {
-    border-color: var(--color-verdant-500);
-    background-color: color-mix(in oklab, var(--color-verdant-700) 45%, var(--color-night-900));
-    color: var(--color-verdant-300);
+    background-color: var(--color-green-500);
   }
 
   .map-trail__node--current {
-    border-color: var(--color-brass-400);
-    background-color: color-mix(in oklab, var(--color-brass-600) 40%, var(--color-night-900));
-    color: var(--color-brass-200);
+    background-color: var(--color-red-500);
+    color: var(--color-paper-50);
   }
 
   .map-trail__node--finish {
-    width: 2.75rem;
-    height: 2.75rem;
-    border-color: color-mix(in oklab, var(--color-brass-500) 70%, transparent);
-    color: var(--color-brass-300);
-    font-size: 1.05rem;
+    width: 2.9rem;
+    height: 2.9rem;
+    background-color: var(--color-gold-500);
+    font-size: 1.15rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -3348,7 +3546,7 @@
 
   @keyframes trail-pulse {
     50% {
-      box-shadow: 0 0 0 7px color-mix(in oklab, var(--color-brass-400) 30%, transparent);
+      box-shadow: var(--shadow-chip), 0 0 0 8px color-mix(in oklab, var(--color-red-500) 30%, transparent);
     }
   }
 
@@ -3357,10 +3555,7 @@
     position: absolute;
     z-index: 50;
     width: min(17rem, calc(100vw - 2rem));
-    padding: 0.875rem;
-    border: 1px solid color-mix(in oklab, var(--color-brass-500) 35%, transparent);
-    background-color: color-mix(in oklab, var(--color-night-900) 96%, transparent);
-    box-shadow: 0 10px 18px rgb(0 0 0 / 0.55);
+    padding: 0.9rem;
   }
 
   .map-trail__popover--right {
@@ -3375,10 +3570,6 @@
     display: none;
   }
 
-  /* The map is too small to anchor popovers beside nodes; on a phone the
-     popover is a sheet pinned to the bottom of the screen, with a Close
-     button since there is no obvious "outside" to tap. !important beats the
-     inline left/top the trail controller sets per node. */
   @media (max-width: 40rem) {
     .map-trail__popover {
       position: fixed;
@@ -3393,6 +3584,114 @@
     .map-trail__close {
       display: block;
       margin-top: 0.75rem;
+    }
+  }
+
+  .empty-state__glyph {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 1rem;
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: var(--color-sky-500);
+    font-size: var(--text-2xl);
+    line-height: 1;
+    box-shadow: var(--shadow-key);
+  }
+
+  .avatar {
+    border-radius: 999px;
+    border: var(--line-thin) solid var(--color-ink-900);
+    background-color: var(--color-paper-50);
+    object-fit: cover;
+  }
+
+  .avatar-stack__link {
+    display: block;
+    border-radius: 999px;
+    box-shadow: 0 0 0 2px var(--color-paper-50);
+    transition: transform var(--dur-tap) var(--ease-key);
+  }
+
+  .avatar-stack__link:hover,
+  .avatar-stack__link:focus-visible {
+    position: relative;
+    z-index: 10;
+    transform: translateY(-3px);
+  }
+
+  .kv {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 0;
+  }
+
+  .kv + .kv {
+    border-top: var(--line-thin) dashed var(--color-ink-300);
+  }
+
+  .kv__value {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .kv__value--empty {
+    color: var(--color-ink-500);
+    font-weight: 500;
+  }
+
+  .table {
+    width: 100%;
+    text-align: left;
+    font-size: var(--text-sm);
+  }
+
+  .table th {
+    padding: 0.75rem 1.25rem;
+    border-bottom: var(--line) solid var(--color-ink-900);
+    background-color: var(--color-ground-100);
+  }
+
+  .table td {
+    padding: 0.75rem 1.25rem;
+    vertical-align: top;
+  }
+
+  .table tbody tr + tr td {
+    border-top: var(--line-thin) dashed var(--color-ink-300);
+  }
+
+  .table tbody tr.lift:hover,
+  .table tbody tr.lift:focus-within {
+    transform: none;
+    background-color: var(--color-gold-100);
+  }
+
+  .table--tight th,
+  .table--tight td {
+    padding: 0.5rem 1rem;
+  }
+
+}
+
+@layer utilities {
+  @media (width < 74rem) {
+    body:has(.sidebar) .page-column {
+      padding-left: var(--sidebar-lane);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .review-evidence {
+      position: sticky;
+      top: 1rem;
+      max-height: calc(100vh - 2rem);
     }
   }
 }

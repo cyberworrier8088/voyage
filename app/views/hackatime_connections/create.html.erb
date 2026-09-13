@@ -1,17 +1,19 @@
 <% content_for :title, @connected ? "Hackatime connected" : "Hackatime not connected" %>
 
 <div class="flex min-h-[60vh] items-center justify-center">
-  <% if @connected %>
-    <%= render Ui::EmptyStateComponent.new(
-          glyph: "✔",
-          title: "Hackatime connected",
-          description: "You can close this tab. The one you started from has " \
-                       "already picked it up." ) %>
-  <% else %>
-    <%= render Ui::EmptyStateComponent.new(
-          glyph: "✕",
-          title: "Hackatime not connected",
-          description: "Nothing was stored. Close this tab and press connect " \
-                       "again on the tab you started from." ) %>
+  <%= render Ui::PanelComponent.new(padded: false) do %>
+    <% if @connected %>
+      <%= render Ui::EmptyStateComponent.new(
+            glyph: "✔",
+            title: "Hackatime connected",
+            description: "You can close this tab. The one you started from has " \
+                         "already picked it up." ) %>
+    <% else %>
+      <%= render Ui::EmptyStateComponent.new(
+            glyph: "✕",
+            title: "Hackatime not connected",
+            description: "Nothing was stored. Close this tab and press connect " \
+                         "again on the tab you started from." ) %>
+    <% end %>
   <% end %>
 </div>

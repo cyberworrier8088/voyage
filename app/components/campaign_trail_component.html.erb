@@ -18,28 +18,28 @@
       <%= state == :done ? "✓" : index + 1 %>
     </button>
 
-    <div class="map-trail__popover map-trail__popover--<%= popover_side(point) %>"
+    <div class="plate map-trail__popover map-trail__popover--<%= popover_side(point) %>"
          style="<%= position_style(point) %>" id="trail-popover-<%= index %>"
          data-trail-target="popover" data-trail-index="<%= index %>"
          data-map-x="<%= point[0] %>" data-map-y="<%= point[1] %>" hidden>
-      <p class="caps-label text-parchment-500">Step <%= index + 1 %> of <%= steps.length %></p>
-      <p class="mt-1 text-sm leading-snug text-parchment-100"><%= step.descriptor %></p>
-      <p class="mt-0.5 text-xs text-parchment-500">
+      <p class="caps-label">Step <%= index + 1 %> of <%= steps.length %></p>
+      <p class="mt-1 text-sm font-bold leading-snug"><%= step.descriptor %></p>
+      <p class="mt-0.5 text-xs text-ink-500">
         <%= step.kind_label %><%= " · #{step.requirement} needed" if counted?(step) %>
       </p>
 
       <% if state == :current && counted?(step) %>
         <div class="mt-2 flex items-center gap-2">
           <%= render Ui::MeterComponent.new(value: progress_on(step), max: step.requirement,
-                tone: :brass, label: "Progress on #{step.descriptor}", class: "w-28") %>
-          <span class="text-xs text-parchment-500">
+                tone: :gold, label: "Progress on #{step.descriptor}", class: "w-28") %>
+          <span class="text-xs font-semibold text-ink-500">
             <%= progress_on(step) %> of <%= step.requirement %>
           </span>
         </div>
       <% end %>
 
       <% if users_on(step).any? %>
-        <p class="mt-2 text-xs text-parchment-500">Here now</p>
+        <p class="mt-2 text-xs font-semibold text-ink-500">Here now</p>
         <div class="mt-1">
           <%= render AvatarStackComponent.new(users: users_on(step)) %>
         </div>
@@ -63,13 +63,13 @@
     ★
   </button>
 
-  <div class="map-trail__popover map-trail__popover--<%= popover_side(finish_point) %>"
+  <div class="plate map-trail__popover map-trail__popover--<%= popover_side(finish_point) %>"
        style="<%= position_style(finish_point) %>"
        id="trail-popover-<%= steps.length %>"
        data-trail-target="popover" data-trail-index="<%= steps.length %>"
        data-map-x="<%= finish_point[0] %>" data-map-y="<%= finish_point[1] %>" hidden>
-    <p class="caps-label text-parchment-500">Finish</p>
-    <p class="mt-1 text-sm text-parchment-100">
+    <p class="caps-label">Finish</p>
+    <p class="mt-1 text-sm font-semibold">
       <%= pluralize(campaign.completed_count, "adventurer") %> finished this campaign.
     </p>
     <% if finishers.any? %>

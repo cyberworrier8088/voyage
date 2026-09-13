@@ -131,9 +131,8 @@ do not arrive from the provider leave their columns null and nothing breaks.
   state says what will land there and admits nothing has. Error and status copy
   says the true thing first.
 - Committed assets in `public/`: the wordmark (`logo.webp`), the hero art, and
-  the map (`map.svg`). Titles are set in **GreenGoth**, a blackletter face that
-  is deliberately **not committed** to the repo, and the app falls back to a
-  serif stack without it.
+  the map (`map.svg`). Every word of UI is set in **Fredoka**, a rounded
+  display face self-hosted from `app/assets/fonts/`.
 
 ## Evidence on Hand
 
@@ -173,8 +172,8 @@ or sponsor. Nothing may claim a past round happened.
 
 Already held and asserted by the test suite: `prefers-reduced-motion` honoured
 for every animation and transition with every state it signalled left intact;
-keyboard focus always visible, including inside `clip-path` chamfers where an
-outline would be clipped away; no interaction hover- or pointer-only; no
+keyboard focus always visible, as the same blue ring on every key, plate,
+chip and field; no interaction hover- or pointer-only; no
 horizontal overflow at 390×844 and primary actions reachable there.
 
 **Contrast: measured, and it passes.** Every one of the thirty palette tokens
@@ -200,6 +199,4 @@ fails. The margin is the reason `--color-night-800` is not a free choice.
 
 **Known gaps that remain:** the drawer and the HUD are the only modal surfaces
 and both now seal the page behind them, but nothing enforces that for a third
-one added later. `greengoth.woff2` is still uncommitted, so the display face
-falls back to a serif stack, documented in `app/assets/fonts/README.md`; nobody
-has seen the intended titles yet.
+one added later.

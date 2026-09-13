@@ -24,21 +24,36 @@ class ReducedMotionTest < ApplicationSystemTestCase
     assert page.evaluate_script("window.matchMedia('(prefers-reduced-motion: reduce)').matches"),
            "this browser was not launched preferring reduced motion"
 
-    card = find(".card.lift", match: :first)
+    card = find(".plate.lift", match: :first)
     assert_equal "none", computed(card, "transitionProperty"),
                  "the kit is still transitioning"
 
-    focus(card)
+    key = find(".key", match: :first)
+    assert_equal "none", computed(key, "transitionProperty"), "keys are still transitioning"
 
+    focus(key)
+    assert_equal "none", computed(key, "transform"), "the key lift survived reduced motion"
+
+    focus(card)
     assert_equal "none", computed(card, "transform"), "the lift survived reduced motion"
-    # Focus ring is state, not movement, so it must survive reduced motion.
-    assert_equal "4px", ring_width(card), "reduced motion took the focus ring with it"
+    assert ringed?(card), "reduced motion took the focus ring with it"
 
     screenshot "24-reduced-motion"
   end
 
-  # Guards against a count-up animation being reintroduced on stat cards;
-  # asserted without settling since the number should be final on first paint.
+  test "a pressed key still drops, with no spring after it" do
+    sign_in_as(@maker)
+    visit projects_path
+
+    key = find(".key.key--secondary", match: :first)
+    page.driver.browser.action.move_to(key.native).click_and_hold.perform
+    assert_selector ".key.is-pressed"
+    page.driver.browser.action.release.perform
+
+    assert_no_selector ".key.is-sprung"
+    assert_no_selector ".key.is-pressed"
+  end
+
   test "a stat is the number, without the count" do
     admin = create_user(admin: true, name: "Quirrel", email: "quirrel@example.com",
                         slack_id: "U0GATEKEEPER")
@@ -49,9 +64,6 @@ class ReducedMotionTest < ApplicationSystemTestCase
     assert_selector ".tally", text: User.count.to_s
   end
 
-  # Under reduced motion the ship sequence must not run at all (not merely
-  # run silently) — otherwise queued beats could go unseen. Every beat should
-  # appear on screen at once, with no staging marker.
   test "the ship moment does not play, and nothing is missing because of it" do
     project = @maker.projects.first
     project.ship!(actor: @maker)
@@ -80,7 +92,11 @@ class ReducedMotionTest < ApplicationSystemTestCase
     page.evaluate_script("getComputedStyle(arguments[0])[arguments[1]]", element, property)
   end
 
-  def ring_width(element)
-    page.evaluate_script("getComputedStyle(arguments[0], '::before').insetBlockStart", element)
+  def ringed?(element)
+    hex = page.evaluate_script(
+      "getComputedStyle(document.documentElement).getPropertyValue('--color-blue-500').trim()"
+    )
+    channels = hex.delete("#").scan(/../).map { |pair| pair.to_i(16) }
+    computed(element, "boxShadow").include?("rgb(#{channels.join(', ')})")
   end
 end

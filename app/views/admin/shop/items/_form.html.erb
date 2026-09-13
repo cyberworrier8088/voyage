@@ -3,7 +3,7 @@
       class: "space-y-6" do |f| %>
   <%= render Ui::ErrorsComponent.new(item) %>
 
-  <%= render Ui::PanelComponent.new(title: "The item") do %>
+  <%= render Ui::PanelComponent.new(title: "The item", accent: :sky) do %>
     <div class="space-y-5">
       <%= render Ui::FieldComponent.new(form: f, name: :name, required: true, maxlength: 120) %>
       <div class="grid gap-5 sm:grid-cols-2">
@@ -17,19 +17,14 @@
       <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 3,
             hint: "What the participant reads on the item's page.") %>
       <% if item.image.attachment&.persisted? %>
-        <div class="max-w-xs overflow-hidden rounded border border-night-400/40">
+        <div class="max-w-xs overflow-hidden rounded-field border-[length:var(--line-thin)] border-ink-900">
           <%= image_tag item.image, alt: "Current picture of #{item.name}",
                 class: "max-h-48 w-full object-cover" %>
         </div>
       <% end %>
       <%= render Ui::FieldComponent.new(form: f, name: :image, as: :file_field,
             label: "Picture", accept: ShopItem::IMAGE_TYPES.join(","),
-            hint: "A picture of the prize, up to 5MB. Choosing a new file replaces the one on it now.",
-            class: "file:mr-3 file:border-0 file:bg-brass-600 file:px-3 file:py-1.5 " \
-                   "file:text-sm file:text-night-950 hover:file:bg-brass-500 py-1.5") %>
-      <%# Kept for the rows that point at a file already in `public/`. Anything
-          on another host is refused: the CSP allows images from this site only,
-          so it would reach the shopper as a broken image. %>
+            hint: "A picture of the prize, up to 5MB. Choosing a new file replaces the one on it now.") %>
       <%= render Ui::FieldComponent.new(form: f, name: :image_url, label: "Or a path on this site",
             hint: "Like /shop/pico.webp. Leave blank if you attached a picture above.") %>
       <div class="grid gap-5 sm:grid-cols-2">
@@ -39,9 +34,6 @@
               choices: ShopItem.statuses.keys.map { |s| [ s.humanize, s ] },
               hint: "Unavailable and hidden both stay on the shop, marked.") %>
       </div>
-      <%# Charged on top of the coins, never instead of them. Reviewers award
-          gems one at a time for high quality work, so anything above a handful
-          is a prize nobody will reach. %>
       <%= render Ui::FieldComponent.new(form: f, name: :gem_cost, as: :number_field, min: 0, max: 100,
             label: "Gems", hint: "On top of the coin price, in every region. " \
                                  "0 for the ordinary case. A gemmed item is drawn holographic.") %>
@@ -54,68 +46,68 @@
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Regions",
+  <%= render Ui::PanelComponent.new(title: "Regions", accent: :gold,
         subtitle: "Tick where it ships. The price is hours × #{ShopItem::COINS_PER_HOUR} coins, rounded down.") do %>
     <div class="space-y-3">
       <% ShopItemRegion.regions.each_key do |key| %>
         <% row = item.shop_item_regions.find { |r| r.region == key } %>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-night-400/20 pb-3"
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-dashed border-ink-300 pb-3"
              data-region="<%= key %>">
-          <%= check_box_tag "shop_item[regions][#{key}][available]", "1", row.nil? || row.available?,
-                id: "regions_#{key}" %>
-          <label for="regions_<%= key %>" class="w-32 text-sm text-parchment-100">
+          <%= render Ui::InputComponent.new(name: "shop_item[regions][#{key}][available]", as: :check_box,
+                value: "1", checked: row.nil? || row.available?, id: "regions_#{key}") %>
+          <label for="regions_<%= key %>" class="w-32 text-sm font-semibold">
             <%= ShopItemRegion::LABELS.fetch(key) %>
           </label>
-          <%= number_field_tag "shop_item[regions][#{key}][hours]", row&.hours || nil,
-                min: 0, class: Ui::FieldComponent::INPUT_CLASSES + " w-24" %>
-          <span class="text-xs text-parchment-500">hours</span>
-          <%= text_field_tag "shop_item[regions][#{key}][reason]", row&.unavailable_reason,
-                placeholder: "Why not (banned, no vendor…)",
-                class: Ui::FieldComponent::INPUT_CLASSES + " flex-1" %>
+          <%= render Ui::InputComponent.new(name: "shop_item[regions][#{key}][hours]", as: :number_field,
+                value: row&.hours, min: 0, class: "w-24",
+                aria: { label: "Hours for #{ShopItemRegion::LABELS.fetch(key)}" }) %>
+          <span class="text-xs text-ink-500">hours</span>
+          <%= render Ui::InputComponent.new(name: "shop_item[regions][#{key}][reason]",
+                value: row&.unavailable_reason, placeholder: "Why not (banned, no vendor…)", class: "flex-1",
+                aria: { label: "Reason unavailable in #{ShopItemRegion::LABELS.fetch(key)}" }) %>
         </div>
       <% end %>
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Sources",
+  <%= render Ui::PanelComponent.new(title: "Sources", accent: :green,
         subtitle: "Where the price came from, per region. For whoever fulfils the order.") do %>
     <div class="space-y-2">
       <%= f.fields_for :shop_item_sources do |sf| %>
         <div class="flex flex-wrap items-center gap-2">
-          <%= sf.select :region, ShopItemRegion::LABELS.invert.to_a, {},
-                class: Ui::FieldComponent::INPUT_CLASSES + " w-40" %>
-          <%= sf.text_field :vendor, placeholder: "Vendor",
-                class: Ui::FieldComponent::INPUT_CLASSES + " w-48" %>
-          <%= sf.text_field :url, placeholder: "https://…",
-                class: Ui::FieldComponent::INPUT_CLASSES + " flex-1" %>
-          <%= sf.label :_destroy, "Remove" %>
-          <%= sf.check_box :_destroy %>
+          <%= render Ui::InputComponent.new(form: sf, name: :region, as: :select,
+                choices: ShopItemRegion::LABELS.invert.to_a, class: "w-40") %>
+          <%= render Ui::InputComponent.new(form: sf, name: :vendor, placeholder: "Vendor", class: "w-48") %>
+          <%= render Ui::InputComponent.new(form: sf, name: :url, placeholder: "https://…", class: "flex-1") %>
+          <label class="flex items-center gap-2 text-xs font-semibold">
+            <%= render Ui::InputComponent.new(form: sf, name: :_destroy, as: :check_box) %> Remove
+          </label>
         </div>
       <% end %>
-      <%# The last row is always blank, so adding a source needs no JavaScript:
-          fill it in and save. Saving with it empty drops it. %>
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Options",
+  <%= render Ui::PanelComponent.new(title: "Options", accent: :pink,
         subtitle: "Choices the buyer makes that do not change the price, like a colour.") do %>
     <%= f.fields_for :shop_item_options do |of| %>
-      <div class="mb-4 space-y-2 border-b border-night-400/20 pb-4">
-        <%= of.text_field :name, placeholder: "Option name (e.g. Colour)",
-              class: Ui::FieldComponent::INPUT_CLASSES + " w-64" %>
+      <div class="mb-4 space-y-2 border-b-2 border-dashed border-ink-300 pb-4">
+        <%= render Ui::InputComponent.new(form: of, name: :name, placeholder: "Option name (e.g. Colour)",
+              class: "w-64") %>
         <%= of.fields_for :shop_option_values do |vf| %>
-          <div class="ml-6 flex items-center gap-2">
-            <%= vf.text_field :label, placeholder: "Value (e.g. Space Gray)",
-                  class: Ui::FieldComponent::INPUT_CLASSES + " w-56" %>
-            <%= vf.label :available, "Available" %>
-            <%= vf.check_box :available %>
-            <%= vf.label :_destroy, "Remove" %>
-            <%= vf.check_box :_destroy %>
+          <div class="ml-6 flex flex-wrap items-center gap-3">
+            <%= render Ui::InputComponent.new(form: vf, name: :label, placeholder: "Value (e.g. Space Gray)",
+                  class: "w-56") %>
+            <label class="flex items-center gap-2 text-xs font-semibold">
+              <%= render Ui::InputComponent.new(form: vf, name: :available, as: :check_box) %> Available
+            </label>
+            <label class="flex items-center gap-2 text-xs font-semibold">
+              <%= render Ui::InputComponent.new(form: vf, name: :_destroy, as: :check_box) %> Remove
+            </label>
           </div>
         <% end %>
       </div>
     <% end %>
-    <p class="text-xs text-parchment-500">Save with one option filled in to get another blank set.</p>
+    <p class="text-xs text-ink-500">Save with one option filled in to get another blank set.</p>
   <% end %>
 
   <div class="flex items-center gap-3">

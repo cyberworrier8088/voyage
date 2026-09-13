@@ -173,7 +173,7 @@ class ShopCategoryTest < ActionDispatch::IntegrationTest
     get shop_path(region: "usa")
 
     assert_select "#category-panel-fun .shop-card--gemmed", 1
-    assert_select "#category-panel-fun .shop-card--gemmed[data-controller=?]", "holo"
+    assert_select "#category-panel-fun .shop-card--gemmed[data-controller~=?]", "holo"
     assert_select "#category-panel-fun .shop-card--gemmed .shop-gem-price", text: /1 gem/
     # The coins are still there. The two layers are decoration and are hidden
     # from anything reading the page aloud.

@@ -1,90 +1,61 @@
 # frozen_string_literal: true
 
 module Ui
-  # The only button in the app. Renders as <button>, <a> or a `button_to` form
-  # depending on what it is given.
-  #
-  #   render Ui::ButtonComponent.new(:primary, href: new_project_path)
-  #   render Ui::ButtonComponent.new(:danger, href: x, method: :delete)
-  #   render Ui::ButtonComponent.new(:ghost, type: :submit)
-  #   render Ui::ButtonComponent.new(:danger, type: :submit, form_id: "withdraw")
   class ButtonComponent < BaseComponent
-    VARIANTS = {
-      primary: "bg-gradient-to-b from-brass-400 to-brass-600 text-night-950 border-brass-700 " \
-               "hover:from-brass-400 hover:to-brass-500",
-      # For a lone hero call to action. Noise anywhere a second button exists.
-      beacon: "bg-gradient-to-b from-brass-400 to-brass-600 text-night-950 border-brass-700 " \
-              "hover:from-brass-400 hover:to-brass-500",
-      secondary: "bg-night-700/70 text-parchment-100 border-night-400/60 " \
-                 "hover:bg-night-600/80 hover:border-brass-600/60",
-      arcane: "bg-gradient-to-b from-arcane-500 to-arcane-700 text-parchment-100 border-arcane-700 " \
-              "hover:from-arcane-300 hover:to-arcane-500",
-      danger: "bg-ember-700/25 text-ember-300 border-ember-500/50 " \
-              "hover:bg-ember-500 hover:text-parchment-100 hover:border-ember-500",
-      ghost: "bg-transparent text-parchment-300 border-transparent " \
-             "hover:text-brass-400 hover:border-brass-600/40"
-    }.freeze
+    VARIANTS = %i[primary secondary gold sky leaf grape danger ghost].freeze
+    SIZES = %i[sm md lg icon].freeze
 
-    # Public because things that are not buttons have had to borrow the look,
-    # and restating it is how two of them drift.
-    BASE_CLASSES = "btn inline-flex items-center justify-center border-2 font-medium tracking-wide " \
-                   "cursor-pointer select-none"
-
-    # `tap-target` on the two that draw under 44px: it hangs an invisible 44px
-    # target off a button without changing its drawn size.
-    SIZES = {
-      icon: "tap-target h-10 w-10 p-0 text-lg",
-      sm: "tap-target px-3 py-1.5 text-xs gap-1.5",
-      md: "px-4 py-2 text-sm gap-2",
-      lg: "px-6 py-3 text-base gap-2.5"
-    }.freeze
-
-    # `label:` not a block: a brace-block returning a bare string silently
-    # loses its text when captured inside another component's slot.
-    #
-    # `form_id:` sets the HTML `form` attribute (for a button submitting a
-    # form it isn't nested in — nested <form>s aren't valid HTML). Distinct
-    # from `form:`, which is options for the `button_to` wrapper.
-    def initialize(variant = :primary, label: nil, size: :md, href: nil, method: nil, type: :button,
-                   disabled: false, full_width: false, form_id: nil, **options)
+    def initialize(variant = :primary, label: nil, icon: nil, size: :md, href: nil, method: nil,
+                   type: :button, disabled: false, full_width: false, form_id: nil, burst: nil,
+                   tone: nil, **options)
       @label = label
-      options[:form] = form_id if form_id
-      @variant = VARIANTS.key?(variant) ? variant : :primary
-      @size = SIZES.key?(size) ? size : :md
+      @icon = icon
+      @form_id = form_id
+      @tone = tone
+      @variant = VARIANTS.include?(variant) ? variant : :primary
+      @size = SIZES.include?(size) ? size : :md
       @href = href
       @method = method
       @type = type
       @disabled = disabled
       @full_width = full_width
+      @burst = burst
       @options = options
     end
 
     def call
       if @href && @method.present?
-        # A state change: a form, not a link. Caller-supplied `form:` options
-        # merge onto ours rather than replacing them.
-        options = merge_attrs(classes, @options)
+        options = attrs
         form_options = { class: @full_width ? "w-full" : "contents" }.merge(options.delete(:form) || {})
-        button_to(@href, method: @method, form: form_options, **options) { body }
+        button_to(@href, method: @method, form: form_options, disabled: @disabled, **options) { body }
+      elsif @href && @disabled
+        tag.a(body, aria: { disabled: true }, **attrs)
       elsif @href
-        link_to(@href, **merge_attrs(classes, @options)) { body }
+        link_to(@href, **attrs) { body }
       else
-        tag.button(body, type: @type, disabled: @disabled, **merge_attrs(classes, @options))
+        tag.button(body, type: @type, disabled: @disabled, form: @form_id, **attrs)
       end
     end
 
     private
 
-    def body = content.presence || @label
+    def body
+      text = content.presence || @label
+      return text unless @icon
+
+      safe_join([ render(IconComponent.new(@icon, class: "key__icon")), text ].compact)
+    end
+
+    def attrs
+      options = press_data(merge_attrs(classes, @options))
+      options[:data][:press_burst_value] = @burst if @burst
+      options[:data][:press_tone_value] = @tone if @tone
+      options
+    end
 
     def classes
-      [
-        BASE_CLASSES,
-        "disabled:opacity-40 disabled:cursor-not-allowed",
-        SIZES[@size],
-        VARIANTS[@variant],
-        ("w-full" if @full_width)
-      ]
+      [ "key", "key--#{@variant}", "key--#{@size}", (@size == :icon || @size == :sm ? "tap-target" : nil),
+        (@full_width ? "key--block" : nil) ]
     end
   end
 end

@@ -26,22 +26,19 @@ class OutcomeComponent < Ui::BaseComponent
            :badges, :reveal?, :rung, :summary, to: :outcome
 
   def wrapper_attrs
-    { class: "outcome card card-corners p-5 sm:p-6",
+    { class: "outcome plate plate__body",
       data: { controller: "outcome",
               outcome_tier_value: celebrate ? tier : 0,
               outcome_once_value: key } }
   end
 
-  # Not `card-warning` for rejections — ember alone reads as "locked" or
-  # "taken down" elsewhere in the app, which is the wrong signal here.
-  def crest_classes
-    base = "flex h-8 w-8 shrink-0 items-center justify-center chip text-base"
+  CREST_ICONS = { "⚑" => :flag, "✔" => :check, "↺" => :arrow_path }.freeze
 
-    case tone
-    when :verdant then "#{base} bg-verdant-700/30 text-verdant-300 border-verdant-500/45"
-    when :ember   then "#{base} bg-ember-700/30 text-ember-300 border-ember-500/45"
-    else "#{base} bg-brass-700/25 text-brass-400 border-brass-600/50"
-    end
+  def crest_icon = CREST_ICONS.fetch(glyph, :star)
+
+  def crest_classes
+    tone_class = { green: "outcome__crest--green", red: "outcome__crest--red" }.fetch(tone, "outcome__crest--gold")
+    "outcome__crest #{tone_class}"
   end
 
   def meter_label = rung.next_rank ? "#{coins_total} coins, #{rung.to_go} to #{rung.next_rank.last}" : "#{coins_total} coins"

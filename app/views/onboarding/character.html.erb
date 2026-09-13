@@ -9,7 +9,7 @@
             class: "space-y-6" do |f| %>
 
         <div data-character-target="step">
-          <h1 class="mb-5 font-display text-2xl leading-tight text-parchment-100">
+          <h1 class="mb-5 font-display text-2xl font-bold leading-tight">
             Claim your username
           </h1>
 
@@ -24,19 +24,19 @@
         </div>
 
         <div data-character-target="step">
-          <h1 class="mb-1 font-display text-2xl leading-tight text-parchment-100">
+          <h1 class="mb-1 font-display text-2xl font-bold leading-tight">
             What kind of adventurer are you?
           </h1>
-          <p class="mb-5 text-sm text-parchment-500">Just for fun. All four work the same.</p>
+          <p class="mb-5 text-sm text-ink-500">Just for fun. All four work the same.</p>
 
           <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Class">
             <% Onboarding::CLASSES.each do |name, blurb| %>
-              <label class="choice-card card card-sunken card-corners flex cursor-pointer flex-col gap-1 p-4">
+              <label class="plate lift flex cursor-pointer flex-col gap-1 p-4 has-[:checked]:bg-gold-100 has-[:focus-visible]:shadow-focus">
                 <%= f.radio_button :character_class, name,
                       class: "sr-only", required: true,
                       data: { choice_field: "user_character_class" } %>
-                <span class="font-display text-lg text-brass-400"><%= name %></span>
-                <span class="text-sm text-parchment-300"><%= blurb %></span>
+                <span class="font-display text-lg font-bold text-red-600"><%= name %></span>
+                <span class="text-sm text-ink-700"><%= blurb %></span>
               </label>
             <% end %>
           </div>

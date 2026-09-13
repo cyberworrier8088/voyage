@@ -6,24 +6,22 @@ module Ui
   # Split out because the timeline renders entries in two places (recent, and
   # older ones under "Show previous") and both need to share markup.
   class TimelineEntryComponent < BaseComponent
-    # Glyph, tone and verb per event kind. Dingbats, not emoji, to match the
-    # rest of the icon set.
     ENTRY = {
-      "shipped" => { glyph: "⚑", tone: :brass, verb: "shipped this" },
-      "reshipped" => { glyph: "⚑", tone: :brass, verb: "shipped this again" },
-      "commented" => { glyph: "✎", tone: :arcane, verb: "commented" },
-      "devlogged" => { glyph: "✎", tone: :brass, verb: "wrote a devlog" },
-      "rejected" => { glyph: "✖", tone: :ember, verb: "rejected this" },
-      "approved" => { glyph: "✔", tone: :verdant, verb: "approved this" },
-      "justified" => { glyph: "⚖", tone: :arcane, verb: "recorded the case for the decision" },
-      "flagged" => { glyph: "⚠", tone: :ember, verb: "flagged this for an admin" },
+      "shipped" => { glyph: "⚑", tone: :gold, verb: "shipped this" },
+      "reshipped" => { glyph: "⚑", tone: :gold, verb: "shipped this again" },
+      "commented" => { glyph: "✎", tone: :grape, verb: "commented" },
+      "devlogged" => { glyph: "✎", tone: :gold, verb: "wrote an update" },
+      "rejected" => { glyph: "✖", tone: :red, verb: "sent this back" },
+      "approved" => { glyph: "✔", tone: :green, verb: "approved this" },
+      "justified" => { glyph: "⚖", tone: :grape, verb: "recorded the case for the decision" },
+      "flagged" => { glyph: "⚠", tone: :red, verb: "flagged this for an admin" },
       "unflagged" => { glyph: "↩", tone: :neutral, verb: "put this back in the queue" },
-      "hours" => { glyph: "⧗", tone: :arcane, verb: "set the hours this was approved for" },
+      "hours" => { glyph: "⧗", tone: :grape, verb: "set the hours this was approved for" },
       "edited" => { glyph: "±", tone: :neutral, verb: "changed" },
-      "deleted" => { glyph: "⊘", tone: :ember, verb: "took this down" },
-      "restored" => { glyph: "↺", tone: :verdant, verb: "put this back" },
-      "reverted" => { glyph: "⊘", tone: :ember, verb: "reverted the approval" },
-      "returned" => { glyph: "↩", tone: :ember, verb: "returned this to the reviewer" }
+      "deleted" => { glyph: "⊘", tone: :red, verb: "took this down" },
+      "restored" => { glyph: "↺", tone: :green, verb: "put this back" },
+      "reverted" => { glyph: "⊘", tone: :red, verb: "reverted the approval" },
+      "returned" => { glyph: "↩", tone: :red, verb: "returned this to the reviewer" }
     }.freeze
 
     FALLBACK = { glyph: "·", tone: :neutral, verb: "did something" }.freeze
@@ -57,15 +55,8 @@ module Ui
     def entry = ENTRY.fetch(event.kind, FALLBACK)
 
     def glyph_classes
-      base = "flex h-7 w-7 shrink-0 items-center justify-center chip text-sm"
-
-      case entry[:tone]
-      when :brass   then "#{base} bg-brass-700/25 text-brass-400 border-brass-600/50"
-      when :verdant then "#{base} bg-verdant-700/30 text-verdant-300 border-verdant-500/45"
-      when :ember   then "#{base} bg-ember-700/30 text-ember-300 border-ember-500/45"
-      when :arcane  then "#{base} bg-arcane-700/30 text-arcane-300 border-arcane-500/45"
-      else "#{base} bg-night-700/70 text-parchment-300 border-night-400/50"
-      end
+      tone = entry[:tone]
+      class_names("timeline-entry__glyph", "chip", ("chip--#{tone}" unless tone == :neutral))
     end
 
     # Never blank: a deleted account's or system's entry still needs

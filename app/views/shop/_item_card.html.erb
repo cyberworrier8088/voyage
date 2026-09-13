@@ -1,31 +1,20 @@
 <%# locals: (item:, region:, coins_held:) %>
-<%# Items unavailable in this region are excluded upstream by ShopController,
-    not filtered here. Unavailable/hidden statuses still render, just marked. %>
 <% row = item.region_row(region) %>
 <% coins = item.price_in(region) %>
-<%# coins_held is passed in rather than queried per-card to avoid N+1 SUM queries.
-    Card stays a clickable link even when unaffordable; only gemmed cards never fade. %>
 <% dear = !item.gemmed? && coins > coins_held %>
-<%# `_top`: the card sits in <turbo-frame id="shop_book">, but the item page is a
-    full page, not a frame — without _top Turbo would scope the click to the frame
-    and render "Content missing". Also needed for the curtain wipe to trigger. %>
 <%= link_to shop_item_path(item, region: region),
-      class: class_names("shop-card block",
+      class: class_names("shop-card",
                          "shop-card--featured" => item.featured?,
                          "shop-card--gemmed" => item.gemmed?,
                          "shop-card--dear" => dear),
-      data: { turbo_frame: "_top" }.merge(
-        item.gemmed? ? { controller: "holo",
-                         action: "pointermove->holo#move pointerleave->holo#rest " \
-                                 "blur->holo#rest" } : {}) do %>
+      data: { turbo_frame: "_top", controller: item.gemmed? ? "holo press" : "press" }.merge(
+        item.gemmed? ? { action: "pointermove->holo#move pointerleave->holo#rest blur->holo#rest" } : {}) do %>
   <div class="shop-card__art">
-    <%# Foil is scoped to the art, not the name/price: color-dodge over small text is unreadable. %>
     <% if item.gemmed? %>
       <span class="shop-card__galaxy" aria-hidden="true"></span>
       <span class="shop-card__sheen" aria-hidden="true"></span>
     <% end %>
     <%= image_tag item.picture, alt: "", loading: "lazy", class: "h-20 w-full object-cover" %>
-    <%# At most one flag: sale/status/stock outrank "featured" since they affect checkout. %>
     <% if item.active_sale %>
       <span class="shop-card__flag">Sale</span>
     <% elsif !item.active? %>
@@ -38,15 +27,15 @@
       <span class="shop-card__flag shop-card__flag--pick">Featured</span>
     <% end %>
   </div>
-  <div class="p-2">
-    <p class="shop-card__name truncate text-sm text-parchment-100"><%= item.name %></p>
-    <p class="text-sm text-brass-400">
+  <div class="p-2.5">
+    <p class="shop-card__name truncate text-sm font-bold"><%= item.name %></p>
+    <p class="text-sm font-semibold text-gold-700">
       <%= pluralize(coins, "coin") %>
       <% if item.gemmed? %>
         <span class="shop-gem-price">+ <%= pluralize(item.gem_cost, "gem") %></span>
       <% end %>
       <% if item.active_sale %>
-        <s class="text-xs text-parchment-500">
+        <s class="text-xs text-ink-500">
           <%= ShopItem.coins_for_hours(row.hours) %>
         </s>
       <% end %>

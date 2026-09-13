@@ -1,20 +1,12 @@
 # frozen_string_literal: true
 
 module Ui
-  # Small status pill. Used for verification status, admin flags, lock state,
-  # Hackatime hours and anything else that is one word of metadata.
   class BadgeComponent < BaseComponent
-    TONES = {
-      neutral: "bg-night-700/70 text-parchment-300 border-night-400/50",
-      brass:   "bg-brass-700/25 text-brass-400 border-brass-600/50",
-      verdant: "bg-verdant-700/25 text-verdant-300 border-verdant-500/45",
-      ember:   "bg-ember-700/25 text-ember-300 border-ember-500/45",
-      arcane:  "bg-arcane-700/30 text-arcane-300 border-arcane-500/45"
-    }.freeze
+    TONES = %i[neutral gold green red grape sky pink].freeze
 
     def initialize(label = nil, tone: :neutral, icon: nil, **options)
       @label = label
-      @tone = TONES.key?(tone) ? tone : :neutral
+      @tone = TONES.include?(tone) ? tone : :neutral
       @icon = icon
       @options = options
     end
@@ -27,14 +19,6 @@ module Ui
 
     private
 
-    def classes
-      [
-        # No `border` utility here: `chip` sets border width and utilities
-        # outrank the components layer, so a `border` class would override it.
-        "chip inline-flex items-center gap-1.5 px-2.5 py-0.5",
-        "text-xs font-medium tracking-wide whitespace-nowrap",
-        TONES[@tone]
-      ]
-    end
+    def classes = [ "chip", ("chip--#{@tone}" unless @tone == :neutral) ]
   end
 end

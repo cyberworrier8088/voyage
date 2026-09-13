@@ -1,11 +1,8 @@
 # frozen_string_literal: true
 
 module Ui
-  # Label/value rows for the admin panel's record detail views.
-  #
   #   render Ui::DefinitionListComponent.new do |list|
   #     list.with_row(label: "Email", value: user.email)
-  #     list.with_row(label: "Slack ID", value: user.slack_id, mono: true)
   #   end
   class DefinitionListComponent < BaseComponent
     renders_many :rows, "RowComponent"
@@ -19,9 +16,9 @@ module Ui
       end
 
       def call
-        tag.div(class: "flex flex-wrap items-baseline justify-between gap-2 py-2.5") do
+        tag.div(class: "kv") do
           safe_join([
-            tag.dt(@label, class: "caps-label text-parchment-500"),
+            tag.dt(@label, class: "caps-label"),
             tag.dd(displayed_value, class: value_classes)
           ])
         end
@@ -35,15 +32,13 @@ module Ui
       end
 
       def value_classes
-        base = "text-sm text-right"
         blank = !content? && @value.blank?
-        [ base, @mono ? "font-mono text-xs" : nil,
-          blank ? "text-parchment-500" : "text-parchment-100" ].compact.join(" ")
+        class_names("kv__value", @mono ? "font-mono text-xs" : nil, blank ? "kv__value--empty" : nil)
       end
     end
 
     def call
-      tag.dl(class: "divide-y divide-night-400/25") { safe_join(rows) }
+      tag.dl { safe_join(rows) }
     end
   end
 end

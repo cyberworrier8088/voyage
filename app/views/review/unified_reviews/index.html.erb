@@ -14,29 +14,29 @@
 <% end %>
 
 <% if @stats %>
-  <%= render Ui::PanelComponent.new(title: "Reviewers", class: "mb-6",
+  <%= render Ui::PanelComponent.new(title: "Reviewers", class: "mb-6", padded: false, accent: :sky,
         subtitle: "Everyone who can review, busiest first. Decisions are approvals plus rejections.") do %>
     <div class="overflow-x-auto">
-      <table class="w-full text-sm">
+      <table class="table table--tight">
         <thead>
-          <tr class="caps-label text-left text-parchment-500">
-            <th class="px-4 py-2">Reviewer</th>
-            <th class="px-4 py-2 text-right">Approved</th>
-            <th class="px-4 py-2 text-right">Rejected</th>
-            <th class="px-4 py-2 text-right">Reverted</th>
-            <th class="px-4 py-2 text-right">Returned</th>
-            <th class="px-4 py-2 text-right">Open returns</th>
+          <tr class="caps-label">
+            <th>Reviewer</th>
+            <th class="text-right">Approved</th>
+            <th class="text-right">Sent back</th>
+            <th class="text-right">Reverted</th>
+            <th class="text-right">Returned</th>
+            <th class="text-right">Open returns</th>
           </tr>
         </thead>
         <tbody>
           <% @stats.each do |row| %>
-            <tr class="border-t border-night-400/30">
-              <td class="px-4 py-2"><%= user_link(row[:reviewer]) %></td>
-              <td class="px-4 py-2 text-right"><%= row[:approved] %></td>
-              <td class="px-4 py-2 text-right"><%= row[:rejected] %></td>
-              <td class="px-4 py-2 text-right"><%= row[:reverted] %></td>
-              <td class="px-4 py-2 text-right"><%= row[:returned] %></td>
-              <td class="px-4 py-2 text-right"><%= row[:open_returns] %></td>
+            <tr>
+              <td><%= user_link(row[:reviewer]) %></td>
+              <td class="tally text-right"><%= row[:approved] %></td>
+              <td class="tally text-right"><%= row[:rejected] %></td>
+              <td class="tally text-right"><%= row[:reverted] %></td>
+              <td class="tally text-right"><%= row[:returned] %></td>
+              <td class="tally text-right"><%= row[:open_returns] %></td>
             </tr>
           <% end %>
         </tbody>
@@ -45,14 +45,15 @@
   <% end %>
 <% end %>
 
-<div class="mb-4 flex flex-wrap gap-2">
+<nav class="mb-4 flex flex-wrap gap-2" aria-label="State">
   <% { "awaiting" => "Awaiting second pass", "submitted" => "Submitted",
        "returned" => "Returned", "reverted" => "Reverted" }.each do |key, label| %>
     <%= link_to "#{label} (#{@counts[key]})",
           review_unified_reviews_path(tab: key, stats: params[:stats].presence),
-          class: "caps-label px-3 py-1.5 border #{@tab == key ? 'border-brass-500 text-brass-400' : 'border-night-400/40 text-parchment-500'}" %>
+          class: class_names("tab", "is-current" => @tab == key),
+          aria: { current: (@tab == key ? "page" : nil) } %>
   <% end %>
-</div>
+</nav>
 
 <%= render Ui::PanelComponent.new(title: "Exported rounds", padded: @reviews.empty?) do %>
   <% if @reviews.empty? %>
@@ -60,32 +61,33 @@
           description: "No exported rounds are in this state.") %>
   <% else %>
     <div class="overflow-x-auto">
-      <table class="w-full text-sm">
+      <table class="table table--tight">
         <thead>
-          <tr class="caps-label text-left text-parchment-500">
-            <th class="px-4 py-2">Submission</th>
-            <th class="px-4 py-2">Submitter</th>
-            <th class="px-4 py-2">Reviewer</th>
-            <th class="px-4 py-2 text-right">Hours</th>
-            <th class="px-4 py-2">Approved</th>
-            <th class="px-4 py-2">State</th>
-            <th class="px-4 py-2"></th>
+          <tr class="caps-label">
+            <th>Submission</th>
+            <th>Submitter</th>
+            <th>Reviewer</th>
+            <th class="text-right">Hours</th>
+            <th>Approved</th>
+            <th>State</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
           <% @reviews.each do |review| %>
-            <tr class="border-t border-night-400/30">
-              <td class="px-4 py-2 font-medium"><%= review.project.title %></td>
-              <td class="px-4 py-2"><%= user_link(review.project.user) %></td>
-              <td class="px-4 py-2"><%= review.reviewer&.display_name || "unattributed" %></td>
-              <td class="px-4 py-2 text-right"><%= review.approved_hours %>h</td>
-              <td class="px-4 py-2 text-xs text-parchment-500">
+            <tr class="lift">
+              <td class="font-bold"><%= review.project.title %></td>
+              <td><%= user_link(review.project.user) %></td>
+              <td><%= review.reviewer&.display_name || "unattributed" %></td>
+              <td class="tally text-right"><%= review.approved_hours %>h</td>
+              <td class="text-xs text-ink-500">
                 <%= time_ago_in_words(review.created_at) %> ago
               </td>
               <% state, tone = unified_review_state(review) %>
-              <td class="px-4 py-2"><%= render Ui::BadgeComponent.new(state, tone: tone) %></td>
-              <td class="px-4 py-2 text-right">
-                <%= link_to "Open", review_unified_review_path(review), class: "underline text-brass-400" %>
+              <td><%= render Ui::BadgeComponent.new(state, tone: tone) %></td>
+              <td class="text-right">
+                <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open",
+                      href: review_unified_review_path(review)) %>
               </td>
             </tr>
           <% end %>

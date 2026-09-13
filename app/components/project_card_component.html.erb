@@ -1,37 +1,36 @@
 <%= link_to(href || project_path(project),
-      class: "group card card-corners lift block overflow-hidden") do %>
-  <div class="mx-[2px] mt-[2px] aspect-[16/9] overflow-hidden bg-night-950">
+      class: "group plate lift block overflow-hidden", data: { controller: "press" }) do %>
+  <div class="aspect-[16/9] overflow-hidden rounded-t-[calc(var(--radius-plate)-var(--line))] border-b-[length:var(--line)] border-ink-900 bg-ground-100">
     <% if screenshot_ready? %>
       <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
             loading: "lazy",
-            class: "card__art h-full w-full object-cover transition-transform " \
-                   "duration-[--dur-travel] group-hover:scale-[1.03] " \
-                   "group-focus-visible:scale-[1.03]" %>
+            class: "plate__art h-full w-full object-cover transition-transform " \
+                   "duration-(--dur-travel) group-hover:scale-[1.04] " \
+                   "group-focus-visible:scale-[1.04]" %>
     <% else %>
-      <div class="flex h-full items-center justify-center text-3xl text-night-400" aria-hidden="true">⚔</div>
+      <div class="flex h-full items-center justify-center text-4xl text-ink-300" aria-hidden="true">✦</div>
     <% end %>
   </div>
 
   <div class="p-4">
-    <h3 class="font-display text-lg leading-tight text-parchment-100
-               group-hover:text-brass-400 group-focus-visible:text-brass-400">
+    <h3 class="font-display text-lg font-bold leading-tight group-hover:text-red-600 group-focus-visible:text-red-600">
       <%= project.title %>
     </h3>
 
     <% if show_owner %>
-      <p class="mt-0.5 text-xs text-parchment-500"><%= helpers.user_link(project.user) %></p>
+      <p class="mt-0.5 text-xs font-semibold text-ink-500"><%= project.user.display_name %></p>
     <% end %>
 
-    <p class="mt-2 line-clamp-2 text-sm text-parchment-500"><%= project.description %></p>
+    <p class="mt-2 line-clamp-2 text-sm text-ink-700"><%= project.description %></p>
   </div>
 
-  <div class="card-strip mx-[2px] mb-[2px] flex flex-wrap items-center gap-1.5 px-4 py-2.5">
+  <div class="plate__strip flex flex-wrap items-center gap-1.5 !py-2.5">
     <% if project.deleted? %>
-      <%= render Ui::BadgeComponent.new("Taken down", tone: :ember, icon: "⊘") %>
+      <%= render Ui::BadgeComponent.new("Taken down", tone: :red, icon: "⊘") %>
     <% end %>
     <%= helpers.status_badge(project) %>
-    <%= render Ui::BadgeComponent.new("#{hours}h", tone: hours.positive? ? :verdant : :neutral, icon: "⌛") %>
-    <%= render Ui::BadgeComponent.new("#{link_count} linked", tone: :arcane, icon: "⛓",
+    <%= render Ui::BadgeComponent.new("#{hours}h", tone: hours.positive? ? :green : :neutral, icon: "⌛") %>
+    <%= render Ui::BadgeComponent.new("#{link_count} linked", tone: :sky, icon: "⛓",
           title: pluralize(link_count, "Hackatime project")) %>
   </div>
 <% end %>

@@ -1,35 +1,35 @@
 <%# locals: (reports:, dismissable:) %>
 <ul class="space-y-3">
   <% reports.each do |report| %>
-    <li class="surface-sunken px-4 py-3">
+    <li class="plate plate--sunken px-4 py-3">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <%= render Ui::BadgeComponent.new(report.source, tone: :ember) %>
+            <%= render Ui::BadgeComponent.new(report.source, tone: :red) %>
             <% if report.occurrences > 1 %>
               <%= render Ui::BadgeComponent.new("#{report.occurrences}×", tone: :neutral) %>
             <% end %>
             <% if report.subject_label %>
-              <span class="text-xs text-parchment-500"><%= report.subject_label %></span>
+              <span class="text-xs text-ink-500"><%= report.subject_label %></span>
             <% end %>
           </div>
-          <p class="mt-1.5 break-words text-sm text-parchment-100"><%= report.message %></p>
-          <p class="mt-1 text-xs text-parchment-500">
+          <p class="mt-1.5 break-words text-sm font-semibold"><%= report.message %></p>
+          <p class="mt-1 text-xs text-ink-500">
             last <%= time_ago_in_words(report.last_seen_at) %> ago<% if report.occurrences > 1 %>,
               first <%= time_ago_in_words(report.first_seen_at) %> ago<% end %>
           </p>
         </div>
 
         <% if dismissable %>
-          <%= render Ui::ButtonComponent.new(:ghost, href: admin_error_report_path(report),
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: admin_error_report_path(report),
                 method: :delete, label: "Dismiss") %>
         <% end %>
       </div>
 
       <% if report.details.present? %>
         <details class="mt-2">
-          <summary class="cursor-pointer caps-label text-parchment-500">Where it came from</summary>
-          <pre class="mt-2 overflow-x-auto whitespace-pre text-xs text-parchment-400"><%= report.details %></pre>
+          <summary class="caps-label cursor-pointer">Where it came from</summary>
+          <pre class="mt-2 overflow-x-auto whitespace-pre rounded-field border-[length:var(--line-thin)] border-ink-300 bg-paper-50 p-3 text-xs text-ink-700"><%= report.details %></pre>
         </details>
       <% end %>
     </li>

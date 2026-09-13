@@ -1,6 +1,5 @@
 <% content_for :title, "Overview" %>
 
-<%# Reviewers only see the queue link, not the programme's figures. %>
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Admin", title: "Overview",
       description: admin? ? "Everyone signed up, and everything they have shipped." :
@@ -8,28 +7,25 @@
 
 <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
   <% admin_links.each do |link| %>
-    <%= link_to link[:href], class: "card lift block px-5 py-4" do %>
-      <span class="flex items-center gap-2 font-display text-lg text-brass-400">
-        <span aria-hidden="true"><%= link[:glyph] %></span><%= link[:label] %>
-      </span>
+    <%= link_to link[:href], class: "plate lift flex items-center gap-3 px-5 py-4", data: { controller: "press" } do %>
+      <%= render Ui::BadgeComponent.new(link[:glyph], tone: :grape, class: "chip--round", aria: { hidden: true }) %>
+      <span class="font-display text-lg font-bold"><%= link[:label] %></span>
     <% end %>
   <% end %>
 </div>
 
 <% if admin? %>
-<%# One strip, not stat cards, to avoid looking like the queue's stat cards
-    (these are programme-wide totals, unaffected by any single verdict). %>
-<%= render Ui::PanelComponent.new(title: "The programme so far", class: "mb-6") do %>
+<%= render Ui::PanelComponent.new(title: "The programme so far", class: "mb-6", accent: :sky) do %>
   <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
     <% [ [ "Users", @user_count, "#{@admin_count} #{'admin'.pluralize(@admin_count)}" ],
          [ "Projects", @project_count, nil ],
          [ "Hackatime linked", @connected_count, "of #{@user_count} users" ],
          [ "Counted hours", hours(@counted_seconds), "cached, refresh per project" ] ].each do |label, value, hint| %>
       <div class="flex items-baseline gap-2">
-        <dt class="caps-label text-parchment-500"><%= label %></dt>
-        <dd class="tally font-display text-xl leading-none text-parchment-100"><%= value %></dd>
+        <dt class="caps-label"><%= label %></dt>
+        <dd class="tally font-display text-xl font-bold leading-none"><%= value %></dd>
         <% if hint %>
-          <dd class="text-xs text-parchment-500"><%= hint %></dd>
+          <dd class="text-xs text-ink-500"><%= hint %></dd>
         <% end %>
       </div>
     <% end %>
@@ -44,11 +40,10 @@
       <% if @errors.any? %>
         <%= render "admin/error_reports/list", reports: @errors, dismissable: false %>
         <p class="mt-4">
-          <%= link_to "All errors", admin_error_reports_path,
-                class: "text-sm text-brass-400 hover:text-brass-500" %>
+          <%= link_to "All errors", admin_error_reports_path, class: "link text-sm" %>
         </p>
       <% else %>
-        <p class="text-sm text-parchment-500">
+        <p class="text-sm text-ink-500">
           Only super admins can read the reports.
         </p>
       <% end %>
@@ -56,10 +51,10 @@
   </div>
 <% end %>
 
-<%= render Ui::PanelComponent.new(title: "Latest projects", class: "mt-6",
+<%= render Ui::PanelComponent.new(title: "Latest projects", class: "mt-6", accent: :gold,
       padded: @recent_projects.empty?) do |panel| %>
   <% panel.with_action do %>
-    <%= render Ui::ButtonComponent.new(:ghost, size: :sm, href: admin_projects_path, label: "See all") %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: admin_projects_path, label: "See all") %>
   <% end %>
 
   <% if @recent_projects.any? %>

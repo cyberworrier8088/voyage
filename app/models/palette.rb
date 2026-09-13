@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # Design tokens read out of the stylesheet, for ImageMagick (the share card)
-# which needs `#e1c0a9`, not a CSS custom property. Views don't need this —
-# they use `text-brass-400` and let Tailwind resolve it.
+# which needs a hex, not a CSS custom property. Views don't need this —
+# they use `text-gold-500` and let Tailwind resolve it.
 #
 # Reads application.css instead of restating hexes here, so the palette
 # can't drift out of sync with the page.

@@ -1,12 +1,12 @@
 <nav aria-label="<%= @label %>" <%= tag.attributes(merge_attrs("mt-4 flex flex-wrap items-center justify-between gap-3", @options)) %>>
   <% if paged.first_page? %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Previous", disabled: true) %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Previous", icon: :arrow_left, disabled: true) %>
   <% else %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Previous",
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Previous", icon: :arrow_left,
           href: page_url(paged.page - 1), rel: "prev") %>
   <% end %>
 
-  <p class="caps-label text-parchment-500"><%= summary %></p>
+  <p class="caps-label"><%= summary %></p>
 
   <% if paged.last_page? %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Next", disabled: true) %>

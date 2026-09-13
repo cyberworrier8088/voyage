@@ -14,6 +14,9 @@ export default class extends Controller {
 
     this.#gain(this.amountValue - seen)
     this.#countUp(seen, this.amountValue)
+    this.element.classList.add("is-gaining")
+    this.element.addEventListener("animationend", () => this.element.classList.remove("is-gaining"),
+                                  { once: true })
   }
 
   disconnect() {
