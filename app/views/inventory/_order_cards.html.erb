@@ -1,5 +1,5 @@
 <%# locals: (order:) %>
-<div class="plate plate--sunken">
+<div class="plate plate--sunken" id="<%= dom_id(order) %>">
   <div class="plate__body">
     <p class="caps-label">Order #<%= order.id %></p>
     <p class="mt-1 text-sm font-bold"><%= order.item_name %> × <%= order.quantity %></p>

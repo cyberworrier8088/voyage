@@ -257,6 +257,7 @@ class Project < ApplicationRecord
     return false if entry.nil?
 
     Notices.released(self, coins: entry.coins, gems: gems_released, extra: extra)
+    Notification.reward_released!(self)
     true
   end
 
@@ -411,6 +412,7 @@ class Project < ApplicationRecord
     end
     entry = events.shared.where(kind: verdict).last
     Notices.verdict(self, verdict: verdict, reason: body, extra: extra, anchor: entry&.anchor)
+    Notification.review!(self, reason: body, gem: high_quality && verdict.to_sym == :approved)
   end
 
   def record_decision(verdict, reviewer, body, justification, hours = nil, high_quality = false,

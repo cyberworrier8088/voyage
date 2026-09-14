@@ -97,7 +97,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     sign_in_as(create_user)
     get projects_path
 
-    assert_select ".menu-bar button[aria-label=?]", "How it works"
+    assert_select ".menu-bar button[aria-label=?]", "Notifications"
     assert_select ".menu-bar button[aria-label=?]", "Settings"
     assert_select ".menu-bar div[role=dialog][aria-label=?]", "Settings"
   end
@@ -159,8 +159,8 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_select "section.landing-hero h1 img.landing-mark"
     assert_select ".menu-bar button[aria-label=?]", "Settings"
-    assert_select ".menu-bar button[aria-label=?]", "How it works"
-    assert_select "div[role=dialog][aria-label=?]", "How it works"
+    assert_select ".menu-bar button[aria-label=?]", "Patch notes"
+    assert_select ".menu-bar button[aria-label=?]", "Notifications", count: 0
   end
 
   test "the landing page explains the four things a stranger needs, in order" do
@@ -224,7 +224,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select ".sidebar", count: 0
-    assert_select ".menu-bar button", count: 3
+    assert_select ".menu-bar button", count: 2
   end
 
   test "the landing page has no sidebar signed in either" do

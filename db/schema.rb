@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_14_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_15_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -258,6 +258,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_14_010000) do
     t.index ["user_id", "created_at"], name: "index_ledger_entries_on_user_id_and_created_at"
     t.index ["user_id", "kind", "source_type", "source_id", "generation"], name: "index_awards_on_user_kind_source_and_generation", unique: true
     t.index ["user_id"], name: "index_ledger_entries_on_user_id"
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.string "body"
+    t.datetime "created_at", null: false
+    t.integer "kind", null: false
+    t.string "path", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.datetime "read_at"
+    t.bigint "subject_id"
+    t.string "subject_type"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["subject_type", "subject_id"], name: "index_notifications_on_subject"
+    t.index ["user_id", "created_at"], name: "index_notifications_on_user_id_and_created_at"
+    t.index ["user_id", "read_at"], name: "index_notifications_on_user_id_and_read_at"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
   create_table "profile_comments", force: :cascade do |t|
@@ -551,6 +569,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_14_010000) do
   add_foreign_key "hour_reviews", "users", column: "reviewer_id"
   add_foreign_key "ledger_entries", "users"
   add_foreign_key "ledger_entries", "users", column: "actor_id"
+  add_foreign_key "notifications", "users"
   add_foreign_key "profile_comments", "users"
   add_foreign_key "profile_comments", "users", column: "author_id"
   add_foreign_key "project_comments", "projects"

@@ -105,14 +105,36 @@ module Ui
       [ "transitions", "Screen transitions",
         "Off drops the wipe and the loading screen between pages.", true ],
       [ "sound", "Sound",
-        "A short chime when something you did lands. Off unless you turn it on.", false ]
+        "A short chime when something you did lands. Off unless you turn it on.", false ],
+      [ "chest", "Reward chest",
+        "The chest that opens when a review comes back. Off shows the result at once.", true ]
     ].freeze
 
     PANELS = [
       [ "notes", "!", "Patch notes" ],
-      [ "help", "?", "How it works" ],
+      [ "alerts", :bell, "Notifications" ],
       [ "settings", :cog, "Settings" ]
     ].freeze
+
+    def panels = current_user ? PANELS : PANELS.reject { |panel, _, _| panel == "alerts" }
+
+    def notifications
+      @notifications ||= current_user ? current_user.notifications.newest_first.limit(20).to_a : []
+    end
+
+    def unread_count = @unread_count ||= current_user ? current_user.notifications.unread.count : 0
+
+    def alerts_label
+      unread_count.zero? ? "Notifications" : "Notifications, #{helpers.pluralize(unread_count, 'unread')}"
+    end
+
+    def alert_lines(note)
+      safe_join([
+        tag.span(note.title, class: "alerts__title"),
+        (tag.span(note.body, class: "alerts__body") if note.body.present?),
+        tag.span(helpers.time_ago_in_words(note.created_at) + " ago", class: "alerts__when")
+      ].compact)
+    end
 
     def panel(name, label, &block)
       tag.div(class: "plate menu-panel",

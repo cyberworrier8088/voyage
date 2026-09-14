@@ -52,10 +52,4 @@ module Keep
   end
 
   def self.rung_for(coins) = Rung.new(coins: coins)
-
-  STEPS = [
-    [ "Build", "Make something real and keep Hackatime running while you work." ],
-    [ "Submit", "A title, a description, a screenshot, and the projects behind it." ],
-    [ "We ship", "A reviewer reads it and the hours. Ship, and we ship back." ]
-  ].freeze
 end

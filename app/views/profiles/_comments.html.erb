@@ -20,7 +20,7 @@
     <% if comments.any? %>
       <ol class="space-y-4">
         <% comments.each do |comment| %>
-          <li class="flex gap-3">
+          <li class="flex gap-3" id="<%= dom_id(comment) %>">
             <%= image_tag comment.author.portrait_url, alt: "", loading: "lazy",
                   class: "avatar h-8 w-8 shrink-0" %>
 

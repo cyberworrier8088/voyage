@@ -52,6 +52,7 @@ Rails.application.routes.draw do
   resources :shop_orders, only: [ :create ], path: "shop/orders"
 
   resource :inventory, only: :show, controller: "inventory"
+  post "notifications/read", to: "notifications#read", as: :read_notifications
   resource :leaderboard, only: :show, controller: "leaderboard"
 
   get "/map", to: redirect("/home")

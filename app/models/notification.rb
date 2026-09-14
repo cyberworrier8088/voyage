@@ -1,0 +1,48 @@
+# frozen_string_literal: true
+
+class Notification < ApplicationRecord
+  belongs_to :user
+  belongs_to :subject, polymorphic: true, optional: true
+
+  enum :kind, { review: 0, delivery: 1, streak: 2, comment: 3 }
+
+  validates :title, :path, presence: true
+
+  scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+  scope :unread, -> { where(read_at: nil) }
+
+  def self.routes = Rails.application.routes.url_helpers
+
+  # Never for the person who caused it: a comment on your own page is not news to you.
+  def self.record!(user:, kind:, title:, path:, subject: nil, body: nil, payload: {}, actor: nil)
+    return if user.nil? || (actor.present? && actor == user)
+
+    create!(user: user, kind: kind, subject: subject, title: title, body: body, path: path,
+            payload: payload)
+  end
+
+  def self.review!(project, reason:, gem: false)
+    outcome = Outcome.for(project)
+    review = project.hour_reviews.live.order(:created_at).last
+    approved = project.approved?
+    record!(
+      user: project.user, kind: :review, subject: project,
+      title: "#{project.title} was #{approved ? 'approved' : 'rejected'}",
+      body: reason.to_s.truncate(140).presence,
+      path: routes.project_path(project),
+      payload: { "verdict" => approved ? "approved" : "rejected",
+                 "coins" => outcome&.coins.to_i, "paid" => outcome&.paid? || false,
+                 "hours" => approved ? review&.approved_hours.to_f : 0.0,
+                 "gem" => gem }
+    )
+  end
+
+  def self.reward_released!(project)
+    outcome = Outcome.for(project)
+    where(user: project.user, kind: :review, subject: project).newest_first.first&.then do |note|
+      note.update!(payload: note.payload.merge("coins" => outcome&.coins.to_i, "paid" => outcome&.paid? || false))
+    end
+  end
+
+  def read? = read_at.present?
+end

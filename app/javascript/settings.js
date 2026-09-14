@@ -1,7 +1,8 @@
 export const SETTINGS = {
   typing: "keep:typing",
   transitions: "keep:transitions",
-  sound: "keep:sound"
+  sound: "keep:sound",
+  chest: "keep:chest"
 }
 
 const DEFAULT_OFF = new Set([ SETTINGS.sound ])

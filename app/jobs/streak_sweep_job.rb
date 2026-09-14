@@ -21,9 +21,23 @@ class StreakSweepJob < ApplicationJob
     # Recount first, since it knows about freezes: otherwise this could nudge someone whose gap was already covered.
     now = Streaks::Recount.call(user)
 
-    return Notices.streak_ended(user, was: was) if now.zero?
+    if now.zero?
+      Notification.record!(
+        user: user, kind: :streak, title: "Your #{was}-day streak ended",
+        body: "You keep everything you earned during it.",
+        path: Notification.routes.overview_path
+      )
+      return Notices.streak_ended(user, was: was)
+    end
 
-    Notices.streak_at_risk(user) if at_risk?(user)
+    return unless at_risk?(user)
+
+    Notification.record!(
+      user: user, kind: :streak, title: "Your #{user.streak_days}-day streak is at risk",
+      body: "No tracked time yet today. Any tracked work keeps it going.",
+      path: Notification.routes.overview_path
+    )
+    Notices.streak_at_risk(user)
   end
 
   # Checks `qualified?`, not row presence: 5 minutes tracked creates a row but doesn't save the streak.

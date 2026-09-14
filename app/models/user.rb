@@ -23,6 +23,7 @@ class User < ApplicationRecord
   has_many :follower_follows, class_name: "Follow", as: :followable, dependent: :destroy
 
   has_many :profile_comments, dependent: :destroy
+  has_many :notifications, dependent: :destroy
   has_many :authored_project_comments, class_name: "ProjectComment", foreign_key: :author_id,
            dependent: :destroy, inverse_of: :author
   has_many :authored_profile_comments, class_name: "ProfileComment", foreign_key: :author_id,

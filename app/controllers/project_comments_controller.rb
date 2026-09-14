@@ -13,6 +13,12 @@ class ProjectCommentsController < ApplicationController
                          alert: comment.errors.full_messages.to_sentence
     end
 
+    Notification.record!(
+      user: @project.user, actor: current_user, kind: :comment, subject: comment,
+      title: "#{current_user.display_name} commented on #{@project.title}",
+      body: comment.body.truncate(140),
+      path: public_project_path(params[:username], @project, anchor: helpers.dom_id(comment))
+    )
     redirect_to public_project_path(params[:username], @project, anchor: "comments")
   end
 

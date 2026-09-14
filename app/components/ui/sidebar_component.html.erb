@@ -1,5 +1,6 @@
-<div class="sidebar-root" data-controller="menu"
-     data-menu-notes-stamp-value="<%= notes_stamp %>">
+<div class="sidebar-root" data-controller="menu chest"
+     data-menu-notes-stamp-value="<%= notes_stamp %>"
+     data-menu-read-url-value="<%= current_user ? helpers.read_notifications_path : "" %>">
   <% if current_user && links.any? %>
     <div class="sidebar">
       <div class="sidebar__stack">
@@ -30,11 +31,14 @@
   <% end %>
 
   <div class="menu-bar">
-    <% PANELS.each do |panel, glyph, label| %>
+    <% panels.each do |panel, glyph, label| %>
       <div class="sidebar__slot">
-        <%= corner_button(label: glyph, panel: panel, aria_label: label) %>
+        <%= corner_button(label: glyph, panel: panel, aria_label: panel == "alerts" ? alerts_label : label) %>
         <% if panel == "notes" %>
           <span class="notice-dot" data-menu-target="dot" aria-hidden="true" hidden></span>
+        <% elsif panel == "alerts" %>
+          <span class="notice-count" data-menu-target="count" aria-hidden="true"
+                <%= "hidden" if unread_count.zero? %>><%= unread_count %></span>
         <% end %>
       </div>
     <% end %>
@@ -56,18 +60,39 @@
       <% end %>
     <% end %>
 
-    <%= panel "help", "How it works" do %>
-      <ol class="space-y-3">
-        <% Keep::STEPS.each_with_index do |(step, blurb), index| %>
-          <li class="flex gap-3">
-            <%= render Ui::BadgeComponent.new(index + 1, tone: :gold, class: "chip--round shrink-0") %>
-            <div>
-              <p class="font-display text-base font-bold"><%= step %></p>
-              <p class="mt-0.5 text-xs leading-relaxed text-ink-500"><%= blurb %></p>
-            </div>
-          </li>
+    <% if current_user %>
+      <%= panel "alerts", "Notifications" do %>
+        <% if notifications.any? %>
+          <ul class="alerts">
+            <% notifications.each do |note| %>
+              <li>
+                <% if note.review? %>
+                  <button type="button" class="alerts__item <%= "alerts__item--unread" unless note.read? %>"
+                          data-action="chest#open"
+                          data-chest-title-param="<%= note.title %>"
+                          data-chest-verdict-param="<%= note.payload["verdict"] %>"
+                          data-chest-coins-param="<%= note.payload["coins"].to_i %>"
+                          data-chest-paid-param="<%= note.payload["paid"] ? 1 : 0 %>"
+                          data-chest-hours-param="<%= note.payload["hours"].to_f %>"
+                          data-chest-gem-param="<%= note.payload["gem"] ? 1 : 0 %>"
+                          data-chest-note-param="<%= note.body %>"
+                          data-chest-href-param="<%= note.path %>">
+                    <%= alert_lines(note) %>
+                  </button>
+                <% else %>
+                  <%= link_to note.path, class: "alerts__item #{"alerts__item--unread" unless note.read?}" do %>
+                    <%= alert_lines(note) %>
+                  <% end %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="text-sm leading-relaxed text-ink-500">
+            Nothing yet. Reviews, orders on their way, streaks and comments land here.
+          </p>
         <% end %>
-      </ol>
+      <% end %>
     <% end %>
 
     <%= panel "settings", "Settings" do %>
@@ -122,6 +147,45 @@
   </div>
 
   <% if current_user %>
+    <div class="chest-modal" data-chest-target="root" aria-labelledby="chest-title" tabindex="-1" hidden>
+      <div class="chest-modal__backdrop" data-action="click->chest#close"></div>
+      <div class="plate chest-modal__panel" data-action="click->chest#skip">
+        <p class="caps-label" data-chest-target="kicker">Review</p>
+        <h2 id="chest-title" class="font-display text-2xl font-bold" data-chest-target="title"></h2>
+        <div class="chest" data-chest-target="chest" aria-hidden="true">
+          <span class="chest__glow"></span>
+          <span class="chest__lid"></span>
+          <span class="chest__lock"></span>
+          <span class="chest__body"></span>
+        </div>
+        <ul class="chest__rewards" data-chest-target="rewards" aria-live="polite">
+          <li class="chest__reward chip chip--gold" data-chest-target="coins">
+            <span aria-hidden="true">◈</span> <span data-chest-target="coinsNumber">0</span> coins
+          </li>
+          <li class="chest__reward chip chip--sky" data-chest-target="hours">
+            <span aria-hidden="true">⌛</span> <span data-chest-target="hoursNumber">0</span>h approved
+          </li>
+          <li class="chest__reward chip chip--grape" data-chest-target="gem">
+            <span aria-hidden="true">◆</span> 1 gem
+          </li>
+        </ul>
+        <p class="text-sm leading-relaxed text-ink-700" data-chest-target="note"></p>
+        <div class="chest__after" data-chest-target="after" hidden>
+          <label class="flex cursor-pointer items-center justify-center gap-2 text-sm font-semibold">
+            <%= render Ui::InputComponent.new(name: "chest_skip", as: :check_box,
+                  data: { chest_target: "skipBox", action: "chest#toggleSkip" }) %>
+            Skip this animation next time
+          </label>
+          <div class="flex flex-wrap justify-center gap-2">
+            <%= render Ui::ButtonComponent.new(:primary, size: :md, label: "Open the project",
+                  href: "#", data: { chest_target: "link" }) %>
+            <%= render Ui::ButtonComponent.new(:secondary, size: :md, type: :button, label: "Close",
+                  data: { action: "chest#close" }) %>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="account">
       <div class="account__pill plate">
         <% if named? %>

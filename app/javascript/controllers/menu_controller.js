@@ -2,9 +2,10 @@ import { Controller } from "@hotwired/stimulus"
 import { SETTINGS, chosen, choose, read, write } from "settings"
 
 export default class extends Controller {
-  static targets = ["panel", "button", "dot", "switch"]
+  static targets = ["panel", "button", "dot", "switch", "count"]
   static values = {
-    notesStamp: String
+    notesStamp: String,
+    readUrl: String
   }
 
   static SEEN_KEY = "keep:notes-seen"
@@ -28,6 +29,17 @@ export default class extends Controller {
     const name = event.params.panel
     this.show(this.open === name ? null : name)
     if (this.open === "notes") this.markNotesSeen()
+    if (this.open === "alerts") this.markAlertsRead()
+  }
+
+  markAlertsRead() {
+    if (!this.hasCountTarget || this.countTarget.hidden || !this.readUrlValue) return
+    this.countTarget.hidden = true
+    fetch(this.readUrlValue, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content }
+    }).catch(() => {})
   }
 
   close() {
