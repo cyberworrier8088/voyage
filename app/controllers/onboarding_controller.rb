@@ -1,13 +1,9 @@
 # frozen_string_literal: true
 
-# Runs signed out; Onboarding::Applicant holds a visitor's answers in the
-# session until there's an account to write them to.
 class OnboardingController < ApplicationController
   skip_before_action :require_authentication!
 
-  before_action :set_step
-  # Also guards `update`: a stale tab re-posting an earlier step must not
-  # call advance! again and walk the account past steps it never saw.
+  before_action :set_step, except: :start
   before_action :require_current_step!, only: %i[show update finish]
   before_action :require_account!, only: :finish
 
@@ -20,6 +16,16 @@ class OnboardingController < ApplicationController
   def full_bleed? = true
   def footer? = false
   def curtain? = false
+
+  def start
+    email = params[:email].to_s.strip
+    if email.match?(URI::MailTo::EMAIL_REGEXP)
+      applicant.start!(email)
+      redirect_to onboarding_path(step: Onboarding::FIRST_STEP)
+    else
+      redirect_to root_path, alert: "Add your email to start."
+    end
+  end
 
   def show
     render @step
@@ -36,8 +42,6 @@ class OnboardingController < ApplicationController
     end
   end
 
-  # Only remembered here; a stranger accepting still needs to sign in before
-  # a project can actually be created.
   def accept
     applicant.accept!
     redirect_to onboarding_path(@step)
@@ -49,22 +53,22 @@ class OnboardingController < ApplicationController
     current_user.update!(profile_public: ActiveModel::Type::Boolean.new.cast(params[:profile_public]) || false)
     current_user.advance_onboarding!
     Onboarding::Applicant.clear(session)
-    redirect_to new_project_path, notice: "Quest taken. Let's start it."
+    redirect_to new_project_path, notice: "Quest taken. Time to start it."
   end
 
   private
 
   def applicant = @applicant ||= Onboarding::Applicant.new(session, current_user)
 
-  # Step taken out of the allowlist rather than checked against it: `render
-  # @step` below renders a template named by this value, and Brakeman can
-  # verify a frozen-constant member isn't request-steerable.
+  # Step taken out of the allowlist, not just checked against it: `render @step` below renders a
+  # template named by this value, and Brakeman can verify a frozen-constant member isn't request-steerable.
   def set_step
     @step = Onboarding::STEPS.find { |step| step == params[:step].to_s }
     redirect_to onboarding_path(Onboarding::FIRST_STEP) if @step.nil?
   end
 
   def require_current_step!
+    return redirect_to overview_path if signed_in? && current_user.onboarded?
     return if @step == applicant.step
 
     redirect_to onboarding_path(applicant.step)

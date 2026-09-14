@@ -9,13 +9,22 @@
             class: "space-y-6" do |f| %>
 
         <div data-character-target="step">
-          <h1 class="mb-5 font-display text-2xl font-bold leading-tight">
-            Claim your username
+          <h1 class="mb-2 font-display text-2xl font-bold leading-tight">
+            Claim your profile link
           </h1>
+          <p class="mb-5 text-sm text-ink-700">
+            Your projects get a page at this link. Pick the username that goes on the end of it.
+          </p>
 
-          <%= render Ui::FieldComponent.new(form: f, name: :username, label: "Username",
-                placeholder: "bramwyn", required: true,
-                hint: "Letters, digits, hyphens and underscores. This is your @ everywhere in the app.") %>
+          <%= f.label :username, "Username", class: "caps-label mb-1.5 block" %>
+          <div class="field-group">
+            <span class="field-group__prefix" aria-hidden="true"><%= profile_host %>/@</span>
+            <%= render Ui::InputComponent.new(form: f, name: :username, placeholder: "bramwyn", required: true,
+                  autocapitalize: "none", spellcheck: "false", aria: { describedby: "username-hint" }) %>
+          </div>
+          <p id="username-hint" class="mt-1.5 text-xs text-ink-500">
+            2 to 30 characters: letters, numbers, dashes or underscores. You can change it later in settings.
+          </p>
 
           <div class="mt-6">
             <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,

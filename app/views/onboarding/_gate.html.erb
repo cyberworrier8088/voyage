@@ -12,7 +12,7 @@
     <%= form_with **provider_form_options("hack_club"), class: "space-y-3" do |form| %>
       <%= form.label :login_hint, "Your email", class: "caps-label block" %>
       <%= render Ui::InputComponent.new(form: form, name: :login_hint, as: :email_field,
-            required: true, autocomplete: "email", placeholder: "you@example.com") %>
+            value: applicant.email, required: true, autocomplete: "email", placeholder: "you@example.com") %>
       <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
             label: "Take the quest") %>
     <% end %>

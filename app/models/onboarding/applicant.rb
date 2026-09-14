@@ -1,15 +1,10 @@
 # frozen_string_literal: true
 
 module Onboarding
-  # Onboarding walkthrough state, for a visitor with or without an account.
-  # Answers are held in the session cookie until sign-in; `apply` then writes
-  # them onto the real account. Both paths hand back a `User` (saved or not),
-  # so callers don't need separate signed-in/signed-out logic.
   class Applicant
     KEY = "onboarding_answers"
 
-    # Guild and portrait are rolled here (not at account creation) so the
-    # sheet can't change between what was shown and what gets saved.
+    # Guild and portrait are rolled here (not at account creation) so the sheet can't change between what was shown and what gets saved.
     ANSWERS = %w[username character_class portrait guild].freeze
 
     attr_reader :record
@@ -28,15 +23,16 @@ module Onboarding
       Onboarding::STEPS.include?(bag["step"]) ? bag["step"] : Onboarding::FIRST_STEP
     end
 
-    # Remembered so a sign-in redirect lands past the acceptance screen, not
-    # back on it.
     def accepted? = bag["accepted"].present?
+
+    def email = bag["email"].to_s
+
+    def start!(email) = write("email" => email.to_s.strip)
 
     def accept! = write("accepted" => true)
 
     def assign(attrs) = record.assign_attributes(attrs)
 
-    # Judged only against the rules of the step it is on.
     def save(step)
       if signed_in?
         return false unless record.valid?(:"#{step}_step")
@@ -62,14 +58,12 @@ module Onboarding
       write("step" => Onboarding::STEPS[index + 1] || Onboarding::LAST_STEP)
     end
 
-    # Only applies to an account that hasn't claimed a username yet, so a
-    # stale cookie can't overwrite a finished sheet.
+    # Only applies to an account that hasn't claimed a username yet, so a stale cookie can't overwrite a finished sheet.
     def self.apply(session, user)
       bag = session[KEY].presence || {}
       return if user.username.present? || bag.blank?
 
       answers = bag.slice(*ANSWERS).compact_blank
-      # Never re-roll an already-assigned guild/portrait.
       answers = answers.except("guild") if user.guild.present?
       answers = answers.except("portrait") if user.portrait.present?
 
@@ -81,8 +75,6 @@ module Onboarding
 
     private
 
-    # What User's callbacks would deal at creation — a visitor has no row
-    # yet, but the character step needs a portrait/guild to validate.
     def deal
       record.portrait ||= Onboarding::PORTRAITS.sample
       record.guild ||= Onboarding.random_guild
