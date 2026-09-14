@@ -36,7 +36,7 @@
         <p class="flex flex-wrap items-center gap-2">
           <% if ship.decided? %>
             <%= render Ui::BadgeComponent.new(
-                  { "approved" => "Approved", "rejected" => "Sent back",
+                  { "approved" => "Approved", "rejected" => "Rejected",
                     "reverted" => "Reverted" }.fetch(ship.verdict.to_s),
                   tone: ship.approved? ? :green : :red) %>
           <% else %>
@@ -68,7 +68,7 @@
           <div class="flex items-baseline justify-between gap-4">
             <dt class="text-xs text-ink-500">Coins</dt>
             <dd class="tally font-bold text-gold-700">
-              <%= ship.coins ? pluralize(ship.coins, "coin") : "—" %>
+              <%= ship.coins ? pluralize(ship.coins, "coin") : "not recorded" %>
             </dd>
           </div>
         </dl>
@@ -125,6 +125,15 @@
         <%= fraud_review_badge(project) %>
         <%= project_tag_badges(project) %>
       </p>
+      <% unless project.submitted_elsewhere.nil? %>
+        <p class="mt-2 text-xs font-semibold <%= project.submitted_elsewhere ? "text-red-700" : "text-ink-700" %>">
+          <% if project.submitted_elsewhere %>
+            Also sent to: <%= project.elsewhere_programs %>
+          <% else %>
+            Not sent to any other programme, they say.
+          <% end %>
+        </p>
+      <% end %>
 
       <% if blurb_clamps?(project.description) %>
         <details class="review-blurb">
@@ -159,7 +168,7 @@
         <div class="flex items-baseline justify-between gap-4">
           <dt class="text-xs text-ink-500">Coins</dt>
           <dd class="tally font-bold text-gold-700">
-            <%= current&.coins ? pluralize(current.coins, "coin") : "—" %>
+            <%= current&.coins ? pluralize(current.coins, "coin") : "not recorded" %>
           </dd>
         </div>
       </dl>
@@ -182,10 +191,10 @@
 
       <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-ink-500">
         <%= user_link(project.user, class: "text-sm") %>
-        <% if project.user.verification_status.present? %>
+        <% if admin? && project.user.verification_status.present? %>
           <span><%= project.user.verification_status %></span>
         <% end %>
-        <% if project.user.slack_id.present? %>
+        <% if admin? && project.user.slack_id.present? %>
           <span class="font-mono">(<%= project.user.slack_id %>)</span>
         <% end %>
         <% if admin? %>
@@ -219,7 +228,7 @@
       <div class="flex items-baseline justify-between gap-4">
         <dt class="text-xs text-ink-500">Coins</dt>
         <dd class="tally font-bold text-gold-700">
-          <%= paid ? pluralize(paid, "coin") : "—" %>
+          <%= paid ? pluralize(paid, "coin") : "not recorded" %>
         </dd>
       </div>
     </dl>

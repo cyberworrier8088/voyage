@@ -21,7 +21,9 @@
           </td>
           <td>
             <p class="text-sm"><%= user_link(project.user) %></p>
-            <p class="text-xs text-ink-500"><%= project.user.email.presence || "no email" %></p>
+            <% if admin? %>
+              <p class="text-xs text-ink-500"><%= project.user.email.presence || "no email" %></p>
+            <% end %>
           </td>
           <td class="tally text-sm font-semibold"><%= project.counted_hours %>h</td>
           <td>

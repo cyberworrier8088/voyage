@@ -129,7 +129,7 @@ class MobileTest < ApplicationSystemTestCase
     screenshot "m11-review-submission"
 
     on_phone(profile_path(@maker.username)) do
-      assert_selector "h1", text: "Cornifer"
+      assert_selector "h1", text: "@cornifer"
       assert_holds_its_width "a profile"
       assert_clear_of_the_sidebar "a profile"
       assert_selector "#comments"

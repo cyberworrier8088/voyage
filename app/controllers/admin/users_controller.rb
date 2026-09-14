@@ -2,7 +2,6 @@
 
 module Admin
   class UsersController < BaseController
-    # Keyed by admin, not IP, so a shared session is what this bounds.
     throttle to: 120, within: 1.minute, only: %i[index], by: -> { current_user.id },
              with: -> { head :too_many_requests }
 
@@ -19,8 +18,6 @@ module Admin
       users = users.where.not(hackatime_access_token: nil) if params[:filter] == "connected"
 
       if params[:q].present?
-        # Search must cover username too, since display_name (what's printed)
-        # prefers the @ handle.
         users = users.where(
           "users.email ILIKE :t OR users.name ILIKE :t OR users.username ILIKE :t OR " \
           "users.slack_id ILIKE :t OR users.hca_id ILIKE :t",
@@ -33,7 +30,6 @@ module Admin
 
     def show
       @projects = @user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: :blob)
-      # Capped, not paged — orders are worked from /admin/shop/orders.
       @orders = @user.shop_orders.newest_first.includes(:shop_item).limit(10)
     end
 
@@ -54,8 +50,6 @@ module Admin
 
     def update
       permitted = user_params
-      # `rename!`, not plain assignment, so an admin-forced rename keeps the
-      # old address resolving, same as a voluntary rename.
       name = permitted.delete(:username)
       renaming = name.present? && Usernames.normalize(name) != @user.username
 
@@ -70,21 +64,18 @@ module Admin
 
     private
 
-    def set_user = @user = User.find(params[:id])
+    def set_user
+      @user = User.find(params[:id])
+      raise ActiveRecord::RecordNotFound if @user.super_admin? && !current_user.super_admin?
+    end
 
-    # `hackatime_start_on` (the counting window) is an admin decision, so it
-    # lives only here, not on participant-facing controllers.
+    # `verification_status` deliberately absent: it's the identity vault's record of what was actually checked.
     def user_params
-      # `verification_status` deliberately absent: it's the identity vault's
-      # record of what was actually checked. `aged_out` is the override that
-      # belongs here instead.
       permitted = params.expect(user: [ :name, :email, :slack_id, :aged_out,
                                         :ysws_eligible, :ship_override, :role,
                                         :hackatime_start_on, :hackatime_user_id,
                                         :username, :profile_public ])
 
-      # `key?`, not `blank?`: a PATCH that never mentions the start date must
-      # leave it alone rather than wiping a deliberate per-user override.
       if permitted.key?(:hackatime_start_on) && permitted[:hackatime_start_on].blank?
         permitted[:hackatime_start_on] = nil
       end
@@ -92,10 +83,7 @@ module Admin
       guard_role(permitted)
     end
 
-    # Enforced here, not just by hiding the select in the view: dropping the
-    # param is the actual rule. Also blocks demoting the last super admin,
-    # since only a super admin can appoint one and that power can't be
-    # recovered without a console once it's gone.
+    # Enforced here, not just by hiding the select in the view: dropping the param is the actual rule.
     def guard_role(permitted)
       return permitted.except(:role) unless permitted.key?(:role)
 
@@ -107,8 +95,6 @@ module Admin
       end
 
       if @user.super_admin? && role != "super_admin" && User.role_super_admin.count <= 1
-        # Not flash.now: a successful update redirects, and flash.now would be
-        # dropped before the next request could show it.
         flash[:alert] = "You cannot demote the last super admin."
         return permitted.except(:role)
       end

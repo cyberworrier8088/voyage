@@ -2,10 +2,6 @@
 
 require "test_helper"
 
-# Unlike the rest of the suite (which uses `OmniAuth.config.mock_auth` and
-# never runs the strategy), this drives the real `omniauth_openid_connect`
-# strategy end to end with only the network stubbed — discovery, JWKS, token
-# endpoint and userinfo, including a real RS256-signed ID token.
 class HackClubOidcTest < ActionDispatch::IntegrationTest
   ISSUER = Rails.application.config.hack_club_auth.base_url
   CLIENT_ID = Rails.application.config.hack_club_auth.client_id
@@ -13,9 +9,8 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
 
   setup do
     OmniAuth.config.test_mode = false
-    # Forgery protection is off in test env by default, which also disables
-    # the csrf-token meta tag that OmniAuth::AuthenticityTokenProtection
-    # checks — turn it on or the request-phase guard isn't actually tested.
+    # Forgery protection is off in test env by default, disabling the csrf-token meta
+    # tag OmniAuth::AuthenticityTokenProtection checks, so it's turned on here.
     @forgery_protection = ActionController::Base.allow_forgery_protection
     ActionController::Base.allow_forgery_protection = true
     @signing_key = OpenSSL::PKey::RSA.generate(2048)
@@ -27,8 +22,6 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     OmniAuth.config.test_mode = true
     ActionController::Base.allow_forgery_protection = @forgery_protection
   end
-
-  # --- The happy path ----------------------------------------------------
 
   test "a first-time visitor completes the handshake and gets an account" do
     stub_token
@@ -49,8 +42,6 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     assert_equal onboarding_path(step: "character"), path
   end
 
-  # We're not registered for the `profile` scope, so `name` is absent in
-  # practice; display_name falls back to email, then the @ handle.
   test "a nameless account still signs in and is still usable" do
     stub_token
     stub_userinfo(claims: { sub: "ident!nameless", email: "nameless@example.com",
@@ -62,7 +53,7 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     assert_not_nil user
     assert_nil user.name
     assert_equal "nameless@example.com", user.email
-    assert_equal "nameless@example.com", user.display_name
+    assert_equal "Someone", user.display_name
 
     user.update!(username: "bramwyn")
 
@@ -75,7 +66,7 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
 
     complete_handshake
 
-    assert_equal "ident!bare", User.find_by(hca_id: "ident!bare").display_name
+    assert_equal "Someone", User.find_by(hca_id: "ident!bare").display_name
   end
 
   test "a returning visitor re-finds their row rather than making a second one" do
@@ -90,8 +81,6 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     assert_equal "Heidi Trashworth", existing.reload.name
   end
 
-  # --- The paths that must not sign anyone in ----------------------------
-
   test "a denied consent screen lands on the failure page, signed out" do
     start_handshake
     get "/auth/hack_club/callback", params: { error: "access_denied", state: @state }
@@ -100,9 +89,6 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     assert_match(/cancelled/i, @alert)
   end
 
-  # Regression: `on_failure` used to call the controller directly instead of
-  # `OmniAuth::FailureEndpoint`, so `params[:message]` was blank for every
-  # failure. The real reason lives on `request.env` — this proves we read it.
   test "a state that does not match the session says so, in words that help" do
     start_handshake
     stub_token
@@ -149,11 +135,6 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
 
   private
 
-  # --- Driving the flow --------------------------------------------------
-
-  # Goes through the real POST/CSRF-protected request phase rather than
-  # hand-rolling a session, since that's what puts omniauth.state/nonce in
-  # the session for the callback to check.
   def start_handshake(login_hint: nil)
     get root_path
     token = css_select("meta[name=csrf-token]").first["content"]
@@ -178,7 +159,6 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     finish_handshake
   end
 
-  # Captured before following redirects, since that consumes the flash.
   def assert_signed_out
     @alert = flash[:alert]
     follow_redirect! while response.redirect?
@@ -186,8 +166,6 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to root_path, "the visitor should not have a session"
   end
-
-  # --- The provider ------------------------------------------------------
 
   def stub_discovery
     stub_request(:get, "#{ISSUER}/.well-known/openid-configuration")
@@ -218,8 +196,6 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
                  body: { keys: [ jwk ] }.to_json)
   end
 
-  # Body built lazily at request time — the nonce isn't minted until the
-  # request phase runs, after this stub is registered.
   def stub_token(key: nil)
     stub_request(:post, "#{ISSUER}/oauth/token").to_return do
       {
@@ -236,9 +212,6 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Default is a fully-populated identity (as if registered for `profile`),
-  # so the happy path exercises the whole mapping; tests wanting the
-  # thinner payload actually received today pass their own.
   def claims
     @claims ||= {
       sub: "ident!heidi",

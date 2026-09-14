@@ -1,15 +1,9 @@
 # frozen_string_literal: true
 
-# Pushes every user row Airtable doesn't already have. Nothing schedules this
-# yet — intended cadence is half-hourly
-# (`*/30 * * * * bin/rails runner AirtableSyncJob.perform_now`). Idempotent,
-# safe to run from console/cron/scheduler and safe to run twice. This sweep is
-# the only writer, rather than enqueuing per change, to keep ordering and rate
-# limiting in one place.
+# This sweep is the only writer, rather than enqueuing per change, to keep ordering and rate limiting in one place.
 class AirtableSyncJob < ApplicationJob
   queue_as :default
 
-  # Airtable allows 5 req/s per base; batches of 10 with this pause stay under it.
   PAUSE_BETWEEN_BATCHES = 0.25
 
   MAX_RATE_LIMIT_RETRIES = 5
@@ -34,7 +28,8 @@ class AirtableSyncJob < ApplicationJob
     client = Airtable::Client.new
     sent = 0
 
-    batches = User.find_each.filter_map { |user| pending(user) }
+    batches = User.where(suspended_at: nil, onboarding_step: :done)
+                  .find_each.filter_map { |user| pending(user) }
                   .each_slice(Airtable::Client::BATCH_SIZE).to_a
 
     batches.each_with_index do |batch, index|
@@ -48,7 +43,6 @@ class AirtableSyncJob < ApplicationJob
 
   private
 
-  # Nil when the row already matches, so the sweep only writes what changed.
   def pending(user)
     digest = Airtable::UserRow.digest_for(user)
     return nil if digest == user.airtable_digest

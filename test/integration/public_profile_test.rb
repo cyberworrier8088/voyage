@@ -34,7 +34,6 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_select "a.sidebar__link[href=?]", projects_path
   end
 
-  # Participants are minors — no PII on a page anybody can load.
   test "nothing identifying the person is anywhere on it" do
     get profile_path("bramric")
 
@@ -54,7 +53,6 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_no_match(/Still In Review/, response.body)
   end
 
-  # Prevents using this route to check whether a username is in the program.
   test "an opted-out page is indistinguishable from a name nobody has" do
     @user.update!(profile_public: false)
     get profile_path("bramric")
@@ -62,8 +60,6 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
 
     get profile_path("nobody-at-all")
 
-    # Comparing status only: bodies differ because the test env renders a
-    # debug backtrace page, but both raise the same routing error.
     assert_equal opted_out, response.status
     assert_response :not_found
   end
@@ -100,7 +96,6 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:title'][content=?]", "Bramric, Stranger of #{Keep::NAME}"
     assert_select "meta[property='og:url'][content=?]", profile_url("bramric")
     assert_select "meta[name='twitter:card'][content=summary_large_image]"
-    # Absolute, because nothing that draws a preview resolves a relative path.
     assert_select "meta[property='og:image']" do |tags|
       assert_match %r{\Ahttps?://}, tags.first["content"]
     end
@@ -122,6 +117,10 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     get profile_path(@user.username)
 
     assert_response :success
+    assert_select "body", text: /has been suspended/, count: 0
+
+    sign_in_as(create_user(admin: true))
+    get profile_path(@user.username)
     assert_select "body", text: /has been suspended/
   end
 

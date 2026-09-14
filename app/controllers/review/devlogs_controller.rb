@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module Review
-  # A reviewer's approve/reject answer to one devlog. Not a submission verdict:
-  # answering every devlog is a prerequisite to deciding the submission (see
-  # ReviewDecision), and doesn't move status or pay anything on its own.
+  # Not a submission verdict: answering a devlog doesn't move status or pay anything on its own.
   class DevlogsController < BaseController
     before_action :set_devlog
 
@@ -19,10 +17,9 @@ module Review
       approving? ? approve_it : reject_it
     end
 
-    # Only the last devlog answered, and only while undecided — see
-    # Devlog#undoable?.
     def undo
       return refuse("That answer can no longer be undone.") unless @devlog.undoable?
+      return refuse("Only the reviewer who answered it can undo it.") unless admin? || @devlog.reviewer_id == current_user.id
 
       @devlog.unreview!
       done("Answer undone. The devlog is waiting again.")
@@ -37,8 +34,7 @@ module Review
 
     def approving? = params[:verdict] == "approve"
 
-    # Read defensively rather than with `dig`: `?devlog=whatever` would
-    # otherwise dig into a String and answer with a 500 instead of a refusal.
+    # Read defensively rather than with `dig`: `?devlog=whatever` would dig into a String and 500.
     def note
       wrapper = params[:devlog]
       wrapper.is_a?(ActionController::Parameters) ? wrapper[:review_note] : nil
@@ -50,13 +46,12 @@ module Review
     end
 
     def reject_it
-      return refuse("A devlog goes back with a reason, so the writer knows what was wrong.") if note.blank?
+      return refuse("Rejecting a devlog needs a reason, so the writer knows what was wrong.") if note.blank?
 
       @devlog.reject!(reviewer: current_user, note: note)
       done("Rejected, with your reason attached.")
     end
 
-    # Redirects to the devlog's row (via anchor), not the top of the page.
     def done(message) = redirect_to back_to_the_row, notice: message
 
     def refuse(message) = redirect_to back_to_the_row, alert: message
