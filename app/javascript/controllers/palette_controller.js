@@ -1,9 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
-// Cmd+K / Ctrl+K jump palette for admins. Static page rows are filtered
-// locally; record lookups are fetched (debounced, abortable, cached) from
-// admin/palette as an HTML fragment.
 export default class extends Controller {
   static targets = ["input", "results", "pages", "row", "page"]
   static values = { url: String }

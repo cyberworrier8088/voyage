@@ -1,14 +1,9 @@
 # frozen_string_literal: true
 
 module Ui
-  # Cmd+K / Ctrl+K jump palette, rendered only for admins. Static admin
-  # destinations are filtered client-side; record lookups (users, projects,
-  # orders) are fetched from admin/palette as an HTML fragment.
   class PaletteComponent < BaseComponent
     private
 
-    # label, route helper. All reachable for an admin; review and fulfilment
-    # accept admins through their own gates.
     def pages
       [
         [ "Admin dashboard", helpers.admin_root_path ],

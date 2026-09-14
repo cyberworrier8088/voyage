@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# Follow/unfollow toggle for a user or a project, with the follower count
-# beside it. Renders nothing for the owner or a signed-out viewer.
 class FollowButtonComponent < Ui::BaseComponent
   def initialize(viewer:, followable:)
     @viewer = viewer

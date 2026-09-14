@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
-# Overlapping character portraits, each linked to its profile. Hidden
-# profiles are counted in the overflow but never drawn or linked.
+# Hidden profiles count toward the overflow but are never drawn or linked.
 class AvatarStackComponent < Ui::BaseComponent
   LIMIT = 8
 

@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# Approving a hardware submission: the checklist a reviewer must confirm, the
-# admin override, and what the approval records about either.
 class HardwareReviewTest < ActionDispatch::IntegrationTest
   ALL_CHECKS = ReviewDecision::HARDWARE_CHECKS.keys.index_with { "1" }.freeze
   CONDITIONAL = ReviewDecision::HARDWARE_CHECKS.select { |_, check| check[:unless] }.keys.freeze

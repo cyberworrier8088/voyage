@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 module Dialogue
-  # One thing you can say back. `say` is the line itself, `reply` is what it is
-  # answered with, and `field`/`value` let an answer fill in the part of the form
-  # it has just answered, which you can still change afterwards.
   class Choice
     def initialize(data, bindings)
       @data = data

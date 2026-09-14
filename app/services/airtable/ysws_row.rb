@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
 module Airtable
-  # One approval round as the YSWS submission base sees it. Written once per
-  # round, never updated — a reship is a new row pointing back at the last one.
+  # Written once per round, never updated: a reship is a new row pointing back at the last one.
   class YswsRow
-    # Field names as the programme's base names them, not ours.
     HOURS_FIELD = "Optional - Override Hours Spent"
     JUSTIFICATION_FIELD = "Optional - Override Hours Spent Justification"
 
@@ -28,8 +26,6 @@ module Airtable
 
     def self.for(review) = new(review).fields
 
-    # `reviewer_reasoning:` replaces the stored justification when a returned
-    # review is resolved with a corrected one — see Airtable::YswsRecord.
     def initialize(review, reviewer_reasoning: nil)
       @review = review
       @project = review.project
@@ -37,8 +33,6 @@ module Airtable
       @reviewer_reasoning = reviewer_reasoning
     end
 
-    # Always written, even when nobody adjusted the hours, so the cell reads
-    # as "nothing changed" rather than "forgot to finish".
     def fields
       {
         HOURS_FIELD => review.approved_hours,
@@ -46,8 +40,7 @@ module Airtable
       }.merge(submission_fields).merge(participant_fields).merge(screenshot_field).compact
     end
 
-    # Blank cells are dropped, not written: avoids overwriting a hand-filled
-    # cell with "" when a value is simply missing.
+    # Blank cells are dropped, not written: avoids overwriting a hand-filled cell with "" when a value is missing.
     def submission_fields
       SUBMISSION_FIELDS.transform_values { |attribute| project.public_send(attribute).presence }
     end
@@ -57,8 +50,6 @@ module Airtable
         .merge("Birthday" => user.birthday&.iso8601)
     end
 
-    # Airtable fetches attachments by URL, so the screenshot must be
-    # reachable from outside.
     def screenshot_field
       return {} unless project.screenshot.attached? && Rails.application.config.app_url.present?
 
@@ -93,7 +84,6 @@ module Airtable
       ])
     end
 
-    # Named for the stage, not "review" — the row carries two reviews.
     def ship_review
       block("SHIP REVIEW", [
         "Decided: #{stamp(approval&.created_at)}",
@@ -101,8 +91,6 @@ module Airtable
       ])
     end
 
-    # Called "integrity check" here and anywhere a participant/organiser can
-    # read it; "fraud review" is internal-only terminology.
     def integrity_check
       block("INTEGRITY CHECK", [
         "Outcome: #{integrity_line}",
@@ -136,7 +124,6 @@ module Airtable
       "#{review.window_hours}h tracked"
     end
 
-    # Only the reviewer's own change on top of the AI reduction reported above.
     def adjustment_line
       unless review.adjusted?
         return "Reviewer adjustment: none, approved for the full " \
@@ -153,8 +140,6 @@ module Airtable
       "Note: #{project.integrity_reason}"
     end
 
-    # The timestamp source; the reviewer's message to the participant stays
-    # in Voyage, linked at the bottom instead.
     def approval
       @approval ||= project.events.where(kind: :approved).order(:created_at).last
     end
@@ -180,8 +165,6 @@ module Airtable
       [ "[#{heading}]", *lines.compact ].join("\n")
     end
 
-    # Opened/closed markers so free-text content can't be mistaken for a
-    # generated line.
     def reviewer_text(heading, text)
       return [ "[#{heading}] nothing written" ] if text.blank?
 

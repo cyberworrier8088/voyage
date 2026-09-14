@@ -68,8 +68,6 @@ module Hackatime
     end
 
     test "windowed flags an inconsistency when projects look like lifetime totals" do
-      # The projects endpoint ignored start_date and returned everything ever,
-      # while /hours correctly returned only the windowed total.
       stub_hackatime_projects([ { name: "alpha", total_seconds: 360_000 } ])
       stub_hackatime_hours(3600)
 
@@ -89,8 +87,6 @@ module Hackatime
 
       assert_raises(Client::Error) { @client.me }
     end
-
-    # --- The AI split --------------------------------------------------------
 
     test "asks for a total filtered to the AI categories" do
       stub = stub_request(:get, hackatime_url("/api/v1/users/10/stats"))
@@ -114,8 +110,6 @@ module Hackatime
       assert_equal 1800, @client.category_seconds(10, categories: [ "ai coding" ])
     end
 
-    # An answer with no total in it is Hackatime declining to say, which must
-    # not be written down as no AI time at all.
     test "an answer with no total in it is unknown, not zero" do
       stub_request(:get, hackatime_url("/api/v1/users/10/stats"))
         .with(query: hash_including({}))

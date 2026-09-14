@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# Hours breakdown a reviewer sees when approving a ship. Pre-fills the
-# approved value with Hackatime hours adjusted for two things: AI-attributed
-# time counts at 1/3, and hours already paid on a prior ship are excluded.
-# Reviewer can override, with a required reason kept in review history.
 class HoursBreakdownComponent < Ui::BaseComponent
   include Hours
 
@@ -41,8 +37,6 @@ class HoursBreakdownComponent < Ui::BaseComponent
     project.tracked_seconds.zero? ? 0 : percent(project.ai_tracked_seconds.to_f / project.tracked_seconds)
   end
 
-  # False when Hackatime has never reported an AI split — "0h AI" would be a
-  # claim nobody made.
   def split_known? = project.ai_split_known?
 
   def reshipped? = project.reviewed_seconds.positive?

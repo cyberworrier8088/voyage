@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# Puts a list on pages. See Paged.
 module Pagination
   extend ActiveSupport::Concern
 

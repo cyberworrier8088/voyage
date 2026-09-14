@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# The walkthrough on /home: who gets it, and how it stops coming back.
 class TourTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_veteran(name: "Cornifer", tour_seen_at: nil)
@@ -18,7 +17,6 @@ class TourTest < ActionDispatch::IntegrationTest
 
     assert_equal LedgerEntry::COIN_VALUES.fetch("onboarding_completed"), entry.coins
 
-    # And never twice, however many times the page says it is done.
     post tour_path
 
     assert_equal 1, LedgerEntry.where(user: @user, kind: :onboarding_completed).count
@@ -46,8 +44,6 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_select "body", count: 0
   end
 
-  # Doesn't clear tour_seen_at — replaying the walk shouldn't re-pin
-  # "make your first project" for someone with existing projects.
   test "the settings panel can ask for the home walk again" do
     @user.update!(tour_seen_at: Time.current)
 
@@ -105,7 +101,6 @@ class TourTest < ActionDispatch::IntegrationTest
     steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
 
     assert_equal Ui::TourComponent::HOME_STEPS.size, steps.size
-    # nil target (welcome card) points at nothing on purpose — skip it.
     steps.filter_map { |step| step["target"] }.each { |target| assert_select target }
   end
 

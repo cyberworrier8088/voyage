@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-# Marks a walkthrough seen, whether skipped or finished (treated the same so
-# a dismissed walk never resurfaces). Unknown `key` is a 400, not a silent
-# no-op, so a renamed walk fails loudly instead of never marking seen.
 class ToursController < ApplicationController
   def create
     key = (params[:key].presence || "walkthrough").to_sym
@@ -10,8 +7,7 @@ class ToursController < ApplicationController
     return head :bad_request if column.nil?
 
     mark(column)
-    # Onboarding completes here, not on the form's last step: seeing the
-    # walkthrough (even skipped) is what counts, not finishing it.
+    # Onboarding completes here, not on the form's last step: seeing the walkthrough is what counts.
     LedgerEntry.grant!(user: current_user, kind: :onboarding_completed) if key == :walkthrough
 
     head :no_content

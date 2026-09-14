@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
-# An admin sending an approved round back to its reviewer. The approval
-# stands; only the justification is rewritten. At most one open return per
-# round (partial unique index); resolving patches the Airtable row with the
-# corrected reasoning.
+# At most one open return per round (partial unique index); resolving patches the Airtable row with the corrected reasoning.
 class ReviewReturn < ApplicationRecord
   belongs_to :hour_review
   belongs_to :requested_by, class_name: "User"
@@ -20,8 +17,7 @@ class ReviewReturn < ApplicationRecord
 
   def reviewer = hour_review.reviewer
 
-  # The reviewer's fix, or an admin stepping in for them. Patches Airtable
-  # first: if the patch fails, the return stays open and the caller retries.
+  # Patches Airtable first: if the patch fails, the return stays open and the caller retries.
   def resolve!(text, by:)
     raise ArgumentError, "a corrected justification is needed" if text.blank?
     return false if resolved?

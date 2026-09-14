@@ -2,8 +2,6 @@
 
 module Admin
   module Shop
-    # The orders queue. Fulfilling and refunding both just stamp the order:
-    # nothing is deleted, so the list stays the record of what was sold.
     class OrdersController < BaseController
       before_action :set_order, only: %i[fulfil refund update]
 
@@ -13,7 +11,7 @@ module Admin
         @orders = paginate(orders)
       end
 
-      # The internal note. The participant never sees this one.
+      # The internal note; the participant never sees this one.
       def update
         if @order.update(order_params)
           redirect_to admin_shop_orders_path, notice: "Note saved."

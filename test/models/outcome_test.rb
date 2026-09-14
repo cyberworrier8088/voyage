@@ -3,8 +3,6 @@
 require "test_helper"
 
 class OutcomeTest < ActiveSupport::TestCase
-  # --- When there is a moment at all ----------------------------------------
-
   test "a draft has no outcome" do
     assert_nil Outcome.for(create_project)
   end
@@ -39,8 +37,6 @@ class OutcomeTest < ActiveSupport::TestCase
     assert_equal "The demo link 404s.", outcome.verdict_words
   end
 
-  # --- What the act paid ----------------------------------------------------
-
   test "a ship reports what it paid" do
     outcome = Outcome.for(create_shipped_project)
 
@@ -55,7 +51,6 @@ class OutcomeTest < ActiveSupport::TestCase
     assert_not_predicate outcome, :paid?
   end
 
-  # `reshipped` only pays once per project.
   test "a second reship pays nothing and says so" do
     project = rejected_project
     project.ship!(actor: project.user)
@@ -80,8 +75,6 @@ class OutcomeTest < ActiveSupport::TestCase
     assert_equal "Still 404s.", outcome.verdict_words
   end
 
-  # --- Once per occasion, not once per status -------------------------------
-
   test "each entry is its own moment" do
     project = rejected_project
     first = Outcome.for(project).key
@@ -91,8 +84,6 @@ class OutcomeTest < ActiveSupport::TestCase
 
     assert_not_equal first, Outcome.for(project.reload).key
   end
-
-  # --- The reveal -----------------------------------------------------------
 
   test "a first ship reveals the badge it earned" do
     outcome = Outcome.for(create_shipped_project)
@@ -104,7 +95,6 @@ class OutcomeTest < ActiveSupport::TestCase
   test "a rank crossed by this act is announced, and one already held is not" do
     project = create_shipped_project
 
-    # Drafting (10) + shipping (25) crosses the 30-coin rank threshold.
     assert_predicate Outcome.for(project), :ranked_up?
 
     later = create_shipped_project(user: project.user)

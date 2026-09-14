@@ -5,8 +5,6 @@ require "test_helper"
 class NoticesTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
 
-  # The text of every DM enqueued by the block, so a test can assert on what
-  # somebody actually reads rather than on which method was called.
   def messages_from
     already = enqueued_jobs.size
     yield
@@ -34,13 +32,10 @@ class NoticesTest < ActiveSupport::TestCase
 
     assert_includes sent[:text], "was rejected"
     assert_includes sent[:text], "Send the running thing."
-    # Straight to the entry in the history, which is where the words are.
     entry = project.events.shared.where(kind: :rejected).last
     assert_equal "/projects/#{project.id}##{entry.anchor}", sent[:path]
   end
 
-  # Slack's blockquote is per line, so a paragraph break inside a quote would
-  # drop the rest of the reviewer's message out of it.
   test "every line of a quoted reason stays quoted" do
     project = create_shipped_project
 
@@ -51,8 +46,6 @@ class NoticesTest < ActiveSupport::TestCase
     assert_includes sent[:text], ">One.\n>Two."
   end
 
-  # One decision, one DM. An approval that also crosses a rank and earns a
-  # badge is still one message.
   test "standing changes ride along with the verdict rather than arriving separately" do
     project = create_shipped_project
 
@@ -92,7 +85,7 @@ class NoticesTest < ActiveSupport::TestCase
     ended = messages_from { Notices.streak_ended(user, was: 4) }.sole
 
     assert_includes at_risk[:text], "4 days"
-    assert_includes ended[:text], "was taken back"
+    assert_includes ended[:text], "keep everything you earned"
     assert_equal [ "streak", "streak" ], [ at_risk[:category], ended[:category] ]
   end
 

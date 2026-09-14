@@ -35,8 +35,6 @@ class ShareCardDeliveryTest < ActionDispatch::IntegrationTest
     assert_not_equal before, @user.reload.share_card.blob.id
   end
 
-  # The address never changes, so the ETag is what saves the transfer for a
-  # chat client that draws the same card over and over.
   test "a client that already has this card is told so rather than sent it again" do
     get profile_card_path("bramric")
     etag = response.headers["ETag"]
@@ -62,9 +60,6 @@ class ShareCardDeliveryTest < ActionDispatch::IntegrationTest
     assert_match(/bramric/, response.headers["Content-Disposition"])
   end
 
-  # Same rule as the page: an opted-out card that answered differently from a
-  # missing one would turn this route into a way of asking whether somebody is
-  # in the program.
   test "an opted-out card is indistinguishable from a name nobody has" do
     @user.update!(profile_public: false)
     get profile_card_path("bramric")
@@ -95,8 +90,6 @@ class ShareCardDeliveryTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:image:height'][content=?]", ShareCard::HEIGHT.to_s
   end
 
-  # A chat client caches by URL. Without the digest in it, somebody who ranked
-  # up would keep showing the card they had before.
   test "the tag's address changes when the card does" do
     get profile_path("bramric")
     before = css_select("meta[property='og:image']").first["content"]
@@ -107,7 +100,6 @@ class ShareCardDeliveryTest < ActionDispatch::IntegrationTest
     assert_not_equal before, css_select("meta[property='og:image']").first["content"]
   end
 
-  # Losing the picture is not worth losing the page over.
   test "the page still renders when the card cannot be drawn" do
     was = ENV["MAGICK_BIN"]
     ENV["MAGICK_BIN"] = "voyage-no-such-binary"

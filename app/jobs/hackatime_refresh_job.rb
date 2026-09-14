@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
-# Recounts a submission's Hackatime links off the request thread, enqueued
-# by Project#ship!. Without this, a reviewer could approve against hours
-# from whenever the submission was last saved rather than shipped.
+# Without this, a reviewer could approve against hours from whenever the submission was last saved
+# rather than shipped.
 class HackatimeRefreshJob < ApplicationJob
   queue_as :default
 

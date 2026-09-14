@@ -34,8 +34,6 @@ class AdminActionTest < ActiveSupport::TestCase
     assert_equal({ "from" => nil, "to" => "2026-07-01" }, AdminAction.last.details["hackatime_start_on"])
   end
 
-  # Name and email are copied from the provider on every sign-in. Trailing them
-  # would fill the log with entries no admin caused.
   test "a change nobody would audit leaves no entry" do
     assert_no_difference "AdminAction.count" do
       @user.update!(name: "Renamed")
@@ -50,8 +48,6 @@ class AdminActionTest < ActiveSupport::TestCase
     end
   end
 
-  # A console session or a job has no actor, and an entry blaming nobody is
-  # worse than no entry: it reads as though somebody did it.
   test "a change with no actor is not attributed to anyone" do
     Current.actor = nil
 

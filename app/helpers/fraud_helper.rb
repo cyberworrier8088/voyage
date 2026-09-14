@@ -1,11 +1,7 @@
 # frozen_string_literal: true
 
-# Builds links to admin fraud-review tools (Telescreen, Joe), centralized so
-# a path change in either tool only needs updating here.
 module FraudHelper
   # Nil without a Hackatime id, since Telescreen addresses by it.
-  # `from`/`to` narrow to the days the ship covers; Telescreen expects them
-  # as one `d` param, two ISO dates joined by a hyphen.
   def telescreen_url(project, from: nil, to: nil)
     id = project.user.hackatime_user_id.presence
     return nil if id.blank?
@@ -16,7 +12,6 @@ module FraudHelper
     "#{Rails.application.config.fraud.telescreen_url}/workbench/hackatime/overview?#{query.to_query}"
   end
 
-  # Both ends or neither, since a half-open range would show everything from one side.
   def telescreen_range(from, to)
     return nil if from.blank? || to.blank?
 
@@ -24,7 +19,6 @@ module FraudHelper
     "#{first.iso8601}-#{last.iso8601}"
   end
 
-  # Nil until Joe has taken the project (or while the integration is off).
   def joe_project_url(project)
     return nil if project.fraud_project_id.blank?
 

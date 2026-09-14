@@ -5,8 +5,6 @@ require "test_helper"
 class DialogueTest < ActiveSupport::TestCase
   def script = Dialogue.scenario("rehearsal")
 
-  # The whole point of the thing: a scenario is a file somebody dropped in a
-  # directory, and no Ruby anywhere had to be told about it.
   test "a scenario is found by filename, wherever the paths point" do
     assert_equal "A rehearsal", script.title
     assert_includes Dialogue.scenarios, "rehearsal"
@@ -29,8 +27,6 @@ class DialogueTest < ActiveSupport::TestCase
     assert_equal "The Keeper, waiting", keeper.alt
   end
 
-  # A side the file made up is the far side of the room, not a third speaker the
-  # stage has no place to stand.
   test "an unknown side is the npc, and a character with no alt is silent art" do
     assert_equal :npc, script.character(:ghost).side
     assert_equal "", script.character(:you).alt
@@ -46,8 +42,6 @@ class DialogueTest < ActiveSupport::TestCase
     assert_equal "Well met, <strong>Bramwyn</strong>.", lines.first.text
   end
 
-  # A line only carries a backdrop when it moves the conversation, which is what
-  # lets the stage swap rooms mid-scene without swapping pages.
   test "only a line that moves the scene carries a backdrop" do
     lines = script.scene("meeting").lines(name: "x")
 
@@ -76,8 +70,6 @@ class DialogueTest < ActiveSupport::TestCase
     assert_equal "Good.", script.fragment(:verdict, :good)
   end
 
-  # The file is source and its markup is meant; what gets poured into it is a
-  # name somebody typed.
   test "the script may carry markup, what fills it in may not" do
     line = script.scene("meeting").lines(name: "<script>alert(1)</script>")
 
@@ -90,8 +82,6 @@ class DialogueTest < ActiveSupport::TestCase
     assert_raises(Dialogue::MissingKey) { script.scene("meeting").lines.first.text }
   end
 
-  # Recasting is per-render, so one participant's face cannot end up on the next
-  # participant's stage.
   test "starring recasts a copy and leaves the original alone" do
     played = script.starring(you: { name: "Bramwyn", portrait: "/portraits/fen.svg" })
 

@@ -45,7 +45,6 @@ class ReviewReturnTest < ActiveSupport::TestCase
     assert @project.events.where(kind: :justified)
                    .any? { |event| event.body.include?("Full reasoning here.") }
 
-    # A second return can open now that the first is closed.
     assert ReviewReturn.create!(hour_review: @review, requested_by: @admin, reason: "Later.")
   end
 

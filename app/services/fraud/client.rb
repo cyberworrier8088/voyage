@@ -1,19 +1,11 @@
 # frozen_string_literal: true
 
 module Fraud
-  # Joe's YSWS API, scoped to one event. See docs/integrations.md for the full surface; only
-  # the half this app needs is here, which is creating a project and reading
-  # back what happened to it.
-  #
-  # Outbound only. The decision comes back the other way as a webhook, not as
-  # something this polls, so nothing here blocks on a review.
   class Client
     include HttpJsonClient
     class Error < StandardError; end
     class NotConfigured < Error; end
 
-    # Joe answers `{"message": "..."}` on every failure, which is the only
-    # thing worth keeping off a refused request.
     class Refused < Error
       attr_reader :status
 
@@ -35,8 +27,7 @@ module Fraud
       raise NotConfigured, "no fraud event id" if @event_id.blank?
     end
 
-    # `submitter` is exactly one identifier, which is Joe's rule rather than a
-    # preference: sending two is a 400.
+    # `submitter` is exactly one identifier, which is Joe's rule rather than a preference: sending two is a 400.
     def create_project(name:, code_link:, submitter:, hackatime_projects: [],
                        demo_link: nil, organizer_platform_id: nil)
       body = {
@@ -66,8 +57,6 @@ module Fraud
       raise Error, "Joe request to #{path} failed: #{e.message}"
     end
 
-    # No `raise_error`: the status is read above, so a 200 and a 201 can be
-    # told apart and a refusal keeps the message that explains it.
     def connection
       @connection ||= build_json_connection(url: @base_url, token: @api_key)
     end

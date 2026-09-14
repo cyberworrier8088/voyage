@@ -110,7 +110,6 @@ class ProjectRevertTest < ActiveSupport::TestCase
     project.reload.ship!(actor: user)
     project.reload.approve!(reviewer: @reviewer, message: "Better.", justification: nil)
 
-    # reshipped pays (once per project) plus a fresh generation-1 approval.
     expected = after_revert + LedgerEntry::COIN_VALUES["reshipped"] +
                LedgerEntry::COIN_VALUES["approved"]
     assert_equal expected, user.reload.coins

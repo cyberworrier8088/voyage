@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-# Walks the participant's recent Hackatime days and rebuilds the streak from
-# them. Up to fourteen API calls, so it only ever runs off the request: the
-# refresh button answers with what came back in one trip, this follows after.
+# Up to fourteen Hackatime API calls, so it only ever runs off the request thread.
 class StreaksBackfillJob < ApplicationJob
   queue_as :default
 

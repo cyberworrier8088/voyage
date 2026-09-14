@@ -1,11 +1,7 @@
 # frozen_string_literal: true
 
 module Hackatime
-  # The Hackatime REST API, scoped to one user's token. Endpoints and
-  # parameter names are in docs/integrations.md.
-  #
-  # Every method is date-window aware: the project list reports lifetime totals
-  # by default, which is exactly what a YSWS program must not pay out on.
+  # The project list reports lifetime totals by default, which is exactly what a YSWS program must not pay out on.
   class Client
     include HttpJsonClient
     class Error < StandardError; end
@@ -26,9 +22,6 @@ module Hackatime
       get("/api/v1/authenticated/me")
     end
 
-    # The docs do not say whether this endpoint honours `start_date`
-    # (docs/integrations.md flags it as the one unverified contract), so it is sent
-    # anyway and cross-checked against /hours in `#windowed`.
     def projects(start_date: nil, include_archived: false)
       params = { include_archived: include_archived }
       params[:start_date] = start_date.to_date.iso8601 if start_date.present?
@@ -45,7 +38,6 @@ module Hackatime
       end
     end
 
-    # This endpoint's window params are documented, so its answer is trusted.
     def total_seconds(start_date: nil, end_date: nil)
       params = {}
       params[:start_date] = start_date.to_date.iso8601 if start_date.present?
@@ -54,12 +46,6 @@ module Hackatime
       get("/api/v1/authenticated/hours", params).with_indifferent_access[:total_seconds].to_i
     end
 
-    # `ai_coding` is the category this app cares about (time Hackatime
-    # attributes to an AI assistant). Uses `filter_by_category`+`total_seconds`
-    # since the stats payload has no per-category breakdown on this deployment
-    # and per-project totals don't sum to a multi-project total. Categories are
-    # comma-joined and answered as a union so multiple spellings cost one request.
-    # Returns an Integer, or nil if the response carried no total.
     def category_seconds(account, categories:, projects: [], start_date: nil)
       raise Error, "no Hackatime account id" if account.blank?
       raise Error, "no categories to filter by" if Array(categories).empty?
@@ -75,15 +61,12 @@ module Hackatime
       total&.to_i
     end
 
-    # If the per-project seconds materially exceed the account-wide windowed
-    # total, the project endpoint ignored `start_date` and these are lifetime
-    # numbers. `consistent` false means show them as unverified, not hide them.
+    # `consistent` false means the project endpoint likely ignored `start_date`; show as unverified, not hidden.
     def windowed(start_date: nil)
       projects = projects(start_date: start_date)
       account_total = total_seconds(start_date: start_date)
       project_sum = projects.sum(&:total_seconds)
 
-      # 5% slack absorbs ordinary drift between two non-atomic reads.
       consistent = start_date.blank? || account_total.zero? ||
                    project_sum <= (account_total * 1.05).ceil
 
@@ -93,7 +76,6 @@ module Hackatime
 
     private
 
-    # The API has used both a bare array and a { projects: [...] } envelope.
     def extract_projects(body)
       case body
       when Array then body
@@ -112,8 +94,6 @@ module Hackatime
     end
 
     def connection
-      # `raise_on_status`: the status is raised as Faraday's own error classes,
-      # which is how Unauthorized gets told apart from an ordinary failure.
       @connection ||= build_json_connection(url: @base_url, token: @access_token,
                                             raise_on_status: true)
     end

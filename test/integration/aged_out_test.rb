@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# Somebody who turned 19 during the round. They finish and ship what they had,
-# they spend what they earned, and they start nothing new.
 class AgedOutTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user(aged_out: true, username: "bramric")
@@ -28,7 +26,6 @@ class AgedOutTest < ActionDispatch::IntegrationTest
   end
 
   test "what they already had, they can still edit and ship" do
-    # Made before the birthday, which is the only way one of theirs exists.
     @user.update!(aged_out: false)
     project = create_project(user: @user)
     @user.update!(aged_out: true)

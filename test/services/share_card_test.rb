@@ -14,8 +14,6 @@ class ShareCardTest < ActiveSupport::TestCase
     assert_equal [ ShareCard::WIDTH, ShareCard::HEIGHT ], png_size(png)
   end
 
-  # An unfurler is not a browser and will not wait. Anything much over a
-  # megabyte also gets refused outright by some of them.
   test "the file is small enough to be fetched by a chat client" do
     assert_operator ShareCard.new(@user).to_png.bytesize, :<, 1.megabyte
   end
@@ -43,15 +41,12 @@ class ShareCardTest < ActiveSupport::TestCase
     assert_not_equal before, ShareCard.digest_for(@user.reload)
   end
 
-  # Same row, same picture: this is the whole reason a card is stored rather
-  # than drawn per request.
   test "nothing changing means the digest does not change" do
     assert_equal ShareCard.digest_for(@user), ShareCard.digest_for(@user.reload)
   end
 
-  # ImageMagick reads an argument beginning with "@" as a filename to load and
-  # "%" as a format escape. Neither is a shell problem (the arguments never
-  # reach a shell) and both are an ImageMagick problem.
+  # ImageMagick reads an argument beginning with "@" as a filename to load and "%" as a
+  # format escape — neither is a shell problem (the arguments never reach a shell), both are ImageMagick's.
   test "a username cannot make ImageMagick read a file or expand an escape" do
     @user.update_column(:username, "@/etc/passwd %d %w")
 
@@ -72,9 +67,6 @@ class ShareCardTest < ActiveSupport::TestCase
     assert_equal [ ShareCard::WIDTH, ShareCard::HEIGHT ], png_size(ShareCard.new(@user).to_png)
   end
 
-  # The deploy has to install ImageMagick. If it did not, this is the error
-  # every caller sees, rather than a bare Errno from a process that was never
-  # started.
   test "a missing binary is a ShareCard error and not something else" do
     was = ENV["MAGICK_BIN"]
     ENV["MAGICK_BIN"] = "voyage-no-such-binary"
@@ -91,13 +83,8 @@ class ShareCardTest < ActiveSupport::TestCase
 
   private
 
-  # Width and height out of the PNG's IHDR, which is always the first chunk:
-  # eight bytes of signature, four of length, four of type, then the two
-  # dimensions as big-endian 32-bit integers.
   def png_size(png) = png[16, 8].unpack("N2")
 
-  # The whole reason the avatar is stored rather than hotlinked: ImageMagick is
-  # handed a path on this machine and never an address.
   test "the Slack face is drawn on the card once it has been fetched" do
     without_face = ShareCard.digest_for(@user)
     @user.avatar.attach(io: StringIO.new(one_pixel_png), filename: "a.png",

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module Dialogue
-  # Bindings are passed per-call, not stored, since the same scene is played
-  # by every participant with different values.
   class Scene
     def initialize(scenario, key, data)
       @scenario = scenario

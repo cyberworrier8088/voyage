@@ -16,7 +16,6 @@ module Airtable
       assert_equal "2009-03-04", row["Birthday"]
     end
 
-    # Nobody is dropped from the export for not being in the workspace.
     test "an account with no Slack id still gets the column, empty" do
       row = UserRow.for(create_user(slack_id: nil))
 
@@ -49,8 +48,6 @@ module Airtable
                    UserRow.for(user)[Schema.field_name(Quests.find("ship_one"))]
     end
 
-    # Only the quests worth reporting as checkpoints get a column. Shipping a
-    # third project is the same event as shipping a first, counted again.
     test "a quest with no Airtable name gets no column" do
       row = UserRow.for(create_user)
 

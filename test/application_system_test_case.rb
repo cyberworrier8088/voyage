@@ -2,21 +2,16 @@
 
 require "test_helper"
 
-# iPhone 14/15 logical pixels. See test/system/mobile_test.rb for how a
-# browser that won't go below 500px wide is made to render at this size.
 module MobileViewport
   WIDTH = 390
   HEIGHT = 844
 end
 
-# `prefers-reduced-motion` is an OS-level pref Firefox reads at launch, so it
-# can't be toggled from inside a running page — hence a separate driver
-# rather than a setup block. Named uniquely since Capybara pools sessions by
-# driver name, and a second `driven_by :selenium` would reuse the first.
+# `prefers-reduced-motion` is an OS-level pref Firefox reads at launch, so it can't
+# be toggled from inside a running page, hence a separate driver rather than a setup block.
 Capybara.register_driver :headless_firefox_still do |app|
   options = Selenium::WebDriver::Firefox::Options.new
   options.add_argument("-headless")
-  # 1 is "reduce"; 0 is "no preference".
   options.add_preference("ui.prefersReducedMotion", 1)
 
   Capybara::Selenium::Driver.new(app, browser: :firefox, options: options)
@@ -43,8 +38,6 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     user
   end
 
-  # Waits for entrance animations to settle before saving, so the screenshot
-  # doesn't catch a card mid-fade-in (and isn't flaky based on machine load).
   def screenshot(name)
     settle_the_screen
 
@@ -53,8 +46,6 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     page.save_screenshot(path)
   end
 
-  # Waits only for finite animations — infinite ones (caret blink, notice
-  # pulse, hearth breathing) would otherwise wait out the full timeout.
   def settle_the_screen(timeout: 2)
     deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout
 
@@ -63,8 +54,6 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     end
   end
 
-  # Like Capybara's page waits, but for the database: retries the block
-  # until it returns non-nil or the timeout is hit.
   def eventually(timeout: Capybara.default_max_wait_time)
     deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout
 

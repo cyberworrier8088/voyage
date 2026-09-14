@@ -1,8 +1,3 @@
-// Synthesized chime (no audio asset to fetch), used for confirmations only.
-//
-// Rules: muted by default (see DEFAULT_OFF in settings.js); never autoplay
-// (context isn't constructed until a gesture); nothing is audible-only —
-// every chime accompanies a change already shown on screen.
 import { SETTINGS, chosen } from "settings"
 
 // Not enabled(), which also folds in reduced-motion: an explicit sound
@@ -11,8 +6,6 @@ function wanted() {
   return chosen(SETTINGS.sound)
 }
 
-// Built lazily on first chime: constructing an AudioContext without a user
-// gesture starts it suspended (and warns) in most browsers.
 let context = null
 
 function audio() {
@@ -25,7 +18,6 @@ function audio() {
   return context
 }
 
-// Ascending run; tier controls how far it climbs so bigger events sound bigger.
 const TIERS = {
   1: [ 523.25 ],
   2: [ 523.25, 659.25 ],
@@ -41,7 +33,6 @@ export function chime(tier = 1) {
   const ctx = audio()
   if (!ctx) return
 
-  // A backgrounded tab can leave the context suspended; resume is a no-op if already running.
   if (ctx.state === "suspended") ctx.resume()
 
   const notes = TIERS[tier] || TIERS[1]
@@ -52,15 +43,10 @@ export function chime(tier = 1) {
     const gain = ctx.createGain()
     const at = start + index * STEP
 
-    // Triangle wave: sine reads as a test tone, square as a buzzer.
     oscillator.type = "triangle"
     oscillator.frequency.value = frequency
-    // Slight random detune so identical pitches every time don't start
-    // sounding like a notification beep.
     oscillator.detune.value = (Math.random() - 0.5) * 8
 
-    // Fast attack, slow decay, never a hard stop — cutting off at a
-    // non-zero sample produces an audible click.
     gain.gain.setValueAtTime(0, at)
     gain.gain.linearRampToValueAtTime(0.09, at + 0.012)
     gain.gain.exponentialRampToValueAtTime(0.0001, at + LENGTH)

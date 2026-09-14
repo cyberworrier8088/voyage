@@ -34,7 +34,6 @@ class UsernamesTest < ActiveSupport::TestCase
     end
   end
 
-  # A route added later must not quietly become available as a username.
   test "every first path segment the router answers on is reserved" do
     %w[projects inventory coins leaderboard onboarding admin review u profile].each do |name|
       assert Usernames.reserved?(name), "#{name} is a real path and should be reserved"

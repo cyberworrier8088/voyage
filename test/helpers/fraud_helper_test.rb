@@ -17,7 +17,6 @@ class FraudHelperTest < ActionView::TestCase
     assert_equal "2026-08-12-2026-08-19", query["d"]
   end
 
-  # Half a range would quietly show everything on one side of it.
   test "the link is unfiltered when only one end of the range is known" do
     project = create_project(hackatime_names: %w[alpha])
     project.user.update!(hackatime_user_id: "10")

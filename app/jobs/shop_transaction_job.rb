@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
-# Writes one shop order to the transactions base, on the way out of the till
-# and again whenever an admin fulfils or refunds it. An upsert on the order id,
-# so the base carries the current state of the order rather than a row per
-# status change.
+# Upsert on the order id, so the base carries the current state of the order rather than a row per status change.
 class ShopTransactionJob < ApplicationJob
   queue_as :default
 

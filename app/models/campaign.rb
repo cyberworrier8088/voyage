@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-# One quest chain per world-map region. Draft (published_at nil) means the
-# region is locked on the map; publishing requires the full reward set so a
-# participant can never finish a campaign that has nothing to hand out.
+# Publishing requires the full reward set so a participant can never finish a campaign that has nothing to hand out.
 class Campaign < ApplicationRecord
   RARITIES = { common: 0, rare: 1, legendary: 2 }.freeze
 
@@ -21,13 +19,12 @@ class Campaign < ApplicationRecord
   validates :description, presence: true
   validates :gem_reward, numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validates :region_id, uniqueness: true,
-            inclusion: { in: -> (_) { WorldMap::STATES.map { |s| s["id"] } } }
+            inclusion: { in: ->(_) { WorldMap::STATES.map { |s| s["id"] } } }
   validate :step_positions_distinct
 
   scope :published, -> { where.not(published_at: nil) }
 
-  # Merch fields edited on the campaign form write through to a hidden
-  # ShopItem the reward order is later placed against.
+  # Merch fields edited on the campaign form write through to a hidden ShopItem the reward order is later placed against.
   attr_accessor :merch_name, :merch_description, :merch_image, :merch_fulfilment_instructions
 
   def published? = published_at.present?
@@ -38,8 +35,6 @@ class Campaign < ApplicationRecord
 
   def badge_key = "campaign_#{id}"
 
-  # Duck-typed to Badges::Entry so held badges, the inventory grid and DM
-  # lines render campaign badges with no special casing.
   def badge_entry
     Badges::Entry.new(
       key: badge_key,

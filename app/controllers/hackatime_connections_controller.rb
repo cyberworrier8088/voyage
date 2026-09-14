@@ -1,18 +1,12 @@
 # frozen_string_literal: true
 
-# A second, optional OAuth handshake on top of an existing Hack Club Auth
-# session. It never creates or identifies a user.
+# A second, optional OAuth handshake on top of an existing session; it never creates or identifies a user.
 class HackatimeConnectionsController < ApplicationController
   include HackatimeProjects
 
-  # Exempt so the callback can land mid-onboarding — otherwise
-  # require_onboarding! would bounce it before the token is stored.
+  # Exempt so the callback can land mid-onboarding, otherwise require_onboarding! would bounce it first.
   def onboarding_exempt? = true
 
-  # Runs in the popup tab opened for the handshake, not the tab with the
-  # in-progress submission. Renders a "done, close this tab" response rather
-  # than the app; the original tab picks up the change by polling #status
-  # (see hackatime_watch_controller.js).
   def create
     auth = request.env["omniauth.auth"]
     return render(:create, status: :bad_request) if auth.blank?

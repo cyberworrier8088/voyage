@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module Ui
-  # What a list looks like when it has nothing in it. Worth a component: empty
-  # states are where a fantasy theme either lands or reads as an error page.
   class EmptyStateComponent < BaseComponent
     renders_one :action
 

@@ -60,7 +60,7 @@ class AdminPaletteTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[href=?]", edit_admin_user_path(user)
     assert_select "a[href=?]", admin_project_path(project)
-    assert_select ".palette__row", 5 # 4 users + 1 project
+    assert_select ".palette__row", 5
 
     get admin_palette_path(q: "Trail cap")
     assert_select "a[href=?]", fulfilment_order_path(order)

@@ -9,7 +9,6 @@ class AdminRenameTest < ActionDispatch::IntegrationTest
     sign_in_as(@admin)
   end
 
-  # A public page belonging to a minor has to be fixable without a console.
   test "an admin can rename somebody" do
     patch admin_user_path(@user), params: { user: { username: "quiet-name" } }
 
@@ -33,7 +32,6 @@ class AdminRenameTest < ActionDispatch::IntegrationTest
     assert_not @user.reload.profile_public?
   end
 
-  # The person it happened to should be able to see a record of it.
   test "both are written to the paper trail" do
     patch admin_user_path(@user), params: { user: { username: "quiet-name", profile_public: "0" } }
 

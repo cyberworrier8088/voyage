@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Opens and closes a `.gate` panel on demand. `data-controller="modal"` is
-// attached only while open, so the page isn't sealed behind a hidden dialog.
+// `data-controller="modal"` is attached only while open, so a hidden dialog can't trap focus.
 export default class extends Controller {
   static targets = ["panel"]
 

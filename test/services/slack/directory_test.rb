@@ -45,8 +45,6 @@ module Slack
       assert_equal "Asia/Tokyo", user.reload.time_zone
     end
 
-    # The stamp is the rate limiter. Without it, somebody who is not in the
-    # workspace costs two API calls per notification forever.
     test "a failed lookup is stamped so the next event does not try again" do
       user = create_user
       stub_slack("users.lookupByEmail", ok: false, error: "users_not_found")

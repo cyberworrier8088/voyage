@@ -28,7 +28,6 @@ class CampaignEnrollmentTest < ActiveSupport::TestCase
     assert a.reload.parked?
     assert_equal 1, a.step_actions.count
 
-    # Switching back resumes, same row, progress intact.
     again = CampaignEnrollment.start!(user: user, campaign: first)
     assert_equal a.id, again.id
     assert again.active?
@@ -57,7 +56,6 @@ class CampaignEnrollmentTest < ActiveSupport::TestCase
     enrollment.step_completions.create!(campaign_step: first)
     assert_equal second, enrollment.reload.current_step
 
-    # An admin inserts a step between the two: it becomes the current one.
     second.update!(position: 3)
     inserted = campaign.steps.create!(position: 2, kind: :write_devlogs, descriptor: "Write a devlog")
     assert_equal inserted, enrollment.reload.current_step

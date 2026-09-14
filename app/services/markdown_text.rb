@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
-# `filter_html` drops raw tags during parsing (no separate sanitize pass
-# needed). `no_images` because devlogs use an upload field instead — a remote
-# image is a tracking request to a URL the writer chose. `hard_wrap` since
-# this is written in a plain textarea and line breaks should round-trip.
+# `no_images`: devlogs use an upload field instead, since a remote image is a tracking request to
+# a URL the writer chose.
 class MarkdownText
   OPTIONS = {
     filter_html: true,
@@ -23,8 +21,6 @@ class MarkdownText
     lax_spacing: true
   }.freeze
 
-  # Memoized: Redcarpet::Markdown is reusable, and a review page can render
-  # dozens of devlogs at once.
   def self.parser
     @parser ||= Redcarpet::Markdown.new(Redcarpet::Render::HTML.new(**OPTIONS), **EXTENSIONS)
   end

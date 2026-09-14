@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# The type and platform tags a submission is handed in with.
 class ProjectTagsTest < ActiveSupport::TestCase
   test "a ship without a type is refused" do
     project = create_project(project_type: nil, platforms: [])

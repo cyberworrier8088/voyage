@@ -13,14 +13,10 @@ class StreakSweepJobTest < ActiveSupport::TestCase
                  .map { |job| job["arguments"].first["category"] }
   end
 
-  # Their evening, not the server's. The whole point of holding a timezone is
-  # that a streak boundary is local.
   def in_their_evening(user, &block)
     travel_to(Time.current.in_time_zone(user.time_zone).change(hour: 20), &block)
   end
 
-  # A run that is alive but has nothing on today yet, which is the only state
-  # either streak message is about.
   def worked_yesterday
     user = create_user(time_zone: "Europe/London")
     ActivityDay.record!(user: user, on: user.today - 1, source: :act)
@@ -68,7 +64,6 @@ class StreakSweepJobTest < ActiveSupport::TestCase
     end
   end
 
-  # One bad row must not end the pass for everybody else on the list.
   test "a failure on one participant does not stop the others" do
     broken = create_user(streak_days: 2, time_zone: "Nowhere/Invented")
     fine = create_user(streak_days: 2, time_zone: "Europe/London")

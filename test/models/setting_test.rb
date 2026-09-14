@@ -13,8 +13,6 @@ class SettingTest < ActiveSupport::TestCase
     assert_not_nil setting.patch_notes_published_at
   end
 
-  # The unread dot compares this stamp; moving it on an unrelated save would
-  # re-trigger it for everyone.
   test "saving an unrelated setting leaves the notes stamp alone" do
     setting = Setting.current
     setting.update!(patch_notes: "Round two is live.")

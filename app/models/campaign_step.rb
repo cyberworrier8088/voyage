@@ -11,8 +11,7 @@ class CampaignStep < ApplicationRecord
   }.freeze
 
   belongs_to :campaign, inverse_of: :steps
-  # Refusing the delete (rather than cascading) keeps the trail history of
-  # anyone who has already worked this step.
+  # Refusing the delete (rather than cascading) keeps the trail history of anyone who has already worked this step.
   has_many :actions, class_name: "CampaignStepAction", dependent: :restrict_with_error,
            inverse_of: :campaign_step
   has_many :completions, class_name: "CampaignStepCompletion", dependent: :restrict_with_error,

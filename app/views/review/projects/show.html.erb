@@ -38,7 +38,7 @@
             <% elsif @project.approved? %>
               Approved. There's nothing left to decide.
             <% elsif @project.rejected? %>
-              Sent back. It returns to the queue once the participant ships again.
+              Rejected. It returns to the queue once the participant ships again.
             <% else %>
               It hasn't shipped yet, so there's nothing to decide.
             <% end %>
@@ -52,7 +52,7 @@
     <% end %>
   </div>
 
-  <div class="order-1 lg:order-2">
+  <div class="review-evidence order-1 lg:order-2">
     <%= render "review/projects/summary", project: @project, review: @decision.hour_review %>
   </div>
 </div>

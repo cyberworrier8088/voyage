@@ -4,14 +4,10 @@ require "test_helper"
 
 module Hackatime
   class RefresherTest < ActiveSupport::TestCase
-    # The load-bearing test for the whole feature: time logged before the
-    # admin-set start date must not reach a submission's total.
     test "counts only time from the user's start date onward" do
       user = connected_user(hackatime_start_on: Date.new(2026, 7, 1))
       project = create_project(user: user, hackatime_names: %w[alpha])
 
-      # What Hackatime returns when correctly scoped to 2026-07-01: the
-      # project has 400h lifetime but only 5h inside the window.
       stub_hackatime_projects([ { name: "alpha", total_seconds: 18_000 } ],
                               query: hash_including("start_date" => "2026-07-01"))
       stub_hackatime_hours(18_000, query: hash_including("start_date" => "2026-07-01"))
@@ -130,8 +126,6 @@ module Hackatime
       project = create_project(user: user, hackatime_names: %w[alpha])
       stub_hackatime_projects([ { name: "alpha", total_seconds: 3600 } ])
       stub_hackatime_hours(3600)
-      # What the endpoint answers when it has nothing for the account: an
-      # envelope with no total in it.
       stub_request(:get, %r{/api/v1/users/[^/]+/stats})
         .with(query: hash_including({}))
         .to_return(status: 200, headers: { "Content-Type" => "application/json" },

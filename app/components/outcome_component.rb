@@ -1,13 +1,6 @@
 # frozen_string_literal: true
 
-# Submission-review-outcome card. All content is in the DOM on first paint;
-# the animated sequence is purely a CSS/JS layer over it, so no-JS, no-CSS,
-# and reduced-motion visitors all see the same content, just without timing.
-# Beat order: reviewer's words, then coins earned, then rank/badge last (so
-# it doesn't overshadow a "rejected" verdict).
 class OutcomeComponent < Ui::BaseComponent
-  # `celebrate:` gates the full card (coins/meter/reveal) to the one visit
-  # that has news; later visits show only the status strip and history.
   def initialize(project:, celebrate: true)
     @project = project
     @celebrate = celebrate

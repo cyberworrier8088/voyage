@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# The reviewer's half of devlogs: answering each one, the verdict that waits for
-# those answers, and the tick that narrows a long history to what was built.
 class DevlogReviewTest < ActionDispatch::IntegrationTest
   setup do
     @project = create_shipped_project(hackatime_names: %w[thing])
@@ -40,7 +38,6 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     assert_select ".review-reviews", text: /1 update waiting for review/
     assert_select ".devlog-answer button[value=approve]"
     assert_select ".devlog-answer button[value=reject]"
-    # And the tick that hides the paperwork, on when the page arrives.
     assert_select "[data-controller=timeline-filter] input[checked][data-timeline-filter-target=toggle]"
     assert_select "label", text: /Hide non-ship events/
     assert_select "li[data-kind=devlogged]"
@@ -52,8 +49,6 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
             params: { verdict: "approve", devlog: { review_note: "Real work." } }
     end
 
-    # Back to the devlog's own row, so a reviewer working down a round is not
-    # thrown to the top of the page every time they answer one.
     assert_redirected_to review_project_path(@project, anchor: @devlog.event.anchor)
     assert @devlog.reload.approved?
     assert_equal @reviewer, @devlog.reviewer
@@ -69,7 +64,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
   test "a devlog goes back only with a reason" do
     patch review_project_devlog_path(@project, @devlog), params: { verdict: "reject" }
 
-    assert_equal "A devlog goes back with a reason, so the writer knows what was wrong.", flash[:alert]
+    assert_equal "Rejecting a devlog needs a reason, so the writer knows what was wrong.", flash[:alert]
     assert @devlog.reload.pending?
 
     patch review_project_devlog_path(@project, @devlog),
@@ -91,7 +86,6 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     assert @project.reload.approved?
   end
 
-  # Sending it back is a verdict too, and it waits on the same answers.
   test "a rejection waits on the devlogs as well" do
     post review_project_decision_path(@project),
          params: { review_decision: { verdict: "reject", message: "Not yet." } }
@@ -112,7 +106,6 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     decide
 
     assert @project.reload.approved?
-    # Both of them, paid at the one moment the submission was released.
     assert_equal 2, LedgerEntry.where(kind: :devlogged).count
   end
 
@@ -185,12 +178,10 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     patch review_project_devlog_path(@project, @devlog),
           params: { verdict: "reject", devlog: "nonsense" }
 
-    assert_equal "A devlog goes back with a reason, so the writer knows what was wrong.", flash[:alert]
+    assert_equal "Rejecting a devlog needs a reason, so the writer knows what was wrong.", flash[:alert]
     assert @devlog.reload.pending?
   end
 
-  # The panel draws every devlog on the page, so the cost of drawing it must not
-  # be the number of devlogs on it.
   test "the last answer can be undone and answered again" do
     patch review_project_devlog_path(@project, @devlog),
           params: { verdict: "approve", devlog: { review_note: "Real work." } }
@@ -219,7 +210,6 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
 
     assert_equal "That answer can no longer be undone.", flash[:alert]
     assert @devlog.reload.approved?
-    # And the button is not offered on it either.
     get review_project_path(@project)
     assert_select "form[action=?]", undo_review_project_devlog_path(@project, @devlog), count: 0
     assert_select "form[action=?]", undo_review_project_devlog_path(@project, second)

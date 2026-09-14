@@ -1,12 +1,7 @@
 # frozen_string_literal: true
 
-# Creating and extending the tables the sweep writes into, using the same
-# personal access token. Idempotent: run it again after adding a quest and it
-# adds the one column that is missing.
-#
-# Nothing here renames, retypes or deletes anything. The base is shared with
-# people outside this app, and a migration that quietly reshapes somebody
-# else's column is not one worth having.
+# Nothing here renames, retypes or deletes anything: the base is shared with people outside this app,
+# and a migration that quietly reshapes somebody else's column is not one worth having.
 namespace :airtable do
   desc "Create or extend the Voyage tables in Airtable"
   task setup: :environment do

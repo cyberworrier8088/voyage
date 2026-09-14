@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# The participant's half of devlogs: the panel on their own submission, the gate
-# that decides whether the box is there, and what happens to what they type.
 class DevlogWritingTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user
@@ -40,12 +38,9 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
     assert_redirected_to project_path(@project)
     follow_redirect!
 
-    # In the history rather than back in the panel: the panel is where a devlog
-    # is written, the history is where it is read.
     assert_select ".project-devlogs", text: /off-by-one/, count: 0
     assert_select ".timeline-entry", text: /off-by-one/
     assert_select ".devlog-verdict", text: /Waiting on a reviewer/
-    # Written when it was posted rather than when it is judged.
     assert @project.events.reload.last.devlogged?
   end
 
@@ -97,7 +92,6 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
     assert_select ".tour", false
   end
 
-  # The walk pays for finishing onboarding, and only the first one does.
   test "the devlog walkthrough pays nothing" do
     @user.update!(devlog_tour_seen_at: nil)
 
@@ -106,14 +100,10 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
     end
   end
 
-
-  # --- Markdown, a file and a link -----------------------------------------
-
   test "the body is written in markdown and rendered as markdown" do
     log_seconds(8.hours.to_i)
     get project_path(@project)
 
-    # The bar over the box, which writes the markdown rather than styling it.
     assert_select ".markdown-bar__key[aria-label=?]", "Bold"
 
     post project_devlogs_path(@project),
@@ -124,8 +114,6 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
     assert_select ".devlog-body strong", text: "Shipped"
   end
 
-  # Filtered as it is parsed rather than sanitised afterwards: a reviewer reads
-  # these, and one of them being markup is one of them being an attack.
   test "html in a devlog arrives as words" do
     log_seconds(8.hours.to_i)
     post project_devlogs_path(@project),

@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 module Ui
-  #   render Ui::DefinitionListComponent.new do |list|
-  #     list.with_row(label: "Email", value: user.email)
-  #   end
   class DefinitionListComponent < BaseComponent
     renders_many :rows, "RowComponent"
 

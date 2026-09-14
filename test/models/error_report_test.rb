@@ -3,7 +3,6 @@
 require "test_helper"
 
 class ErrorReportTest < ActiveSupport::TestCase
-  # Raised rather than built, so it comes back with a backtrace on it.
   def boom(message = "Airtable said no")
     raise Airtable::Client::Error, message
   rescue StandardError => e

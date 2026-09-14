@@ -1,8 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Preserves the new-submission form's fields across the Hackatime OAuth
-// round trip (a full page navigation away and back). sessionStorage, not
-// localStorage, since this is scoped to one tab and shouldn't persist.
 export default class extends Controller {
   static targets = ["field"]
   static values = { key: String }
@@ -10,9 +7,7 @@ export default class extends Controller {
   connect() {
     this.restore()
     this.fieldTargets.forEach((field) => field.addEventListener("input", this.save))
-    // Cleared on submit *success*, not on submit itself: clearing eagerly
-    // would lose the text if the server bounces the submission (round
-    // closed, age gate).
+    // Cleared on submit success, not on submit itself: clearing eagerly would lose the text if the server bounces it.
     this.element.addEventListener("turbo:submit-end", this.clearOnSuccess)
   }
 
@@ -21,9 +16,7 @@ export default class extends Controller {
     this.element.removeEventListener("turbo:submit-end", this.clearOnSuccess)
   }
 
-  // Turbo "success" includes a followed redirect, and lock/age-gate bounces
-  // redirect to the projects list rather than a project page — only landing
-  // on a created project's own page confirms the submission actually went through.
+  // Turbo "success" includes a bounced redirect too, so only a landing on the project's own page confirms it went through.
   clearOnSuccess = (event) => {
     if (!event.detail?.success) return
 
@@ -38,7 +31,6 @@ export default class extends Controller {
     try {
       sessionStorage.setItem(this.keyValue, JSON.stringify(kept))
     } catch {
-      // A full or disabled store is not worth breaking a form over.
     }
   }
 
@@ -57,12 +49,10 @@ export default class extends Controller {
     })
   }
 
-  // The form has been handed over, so the copy is somebody else's problem now.
   clear = () => {
     try {
       sessionStorage.removeItem(this.keyValue)
     } catch {
-      // Same as above.
     }
   }
 }

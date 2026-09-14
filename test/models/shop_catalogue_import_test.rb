@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Uses real spreadsheet.
 class ShopCatalogueImportTest < ActiveSupport::TestCase
   def import = ShopCatalogueImport.run!(io: StringIO.new)
 
@@ -18,8 +17,8 @@ class ShopCatalogueImportTest < ActiveSupport::TestCase
     import
     item = ShopItem.find_by!(name: "Custom die-cut sticker pack (50)")
 
-    assert_equal 11, item.region_row("usa").hours # "11 hrs  ($64.20)  [1]"
-    assert_equal 71, item.price_in("usa")         # 11 x 6.5, rounded down
+    assert_equal 11, item.region_row("usa").hours
+    assert_equal 71, item.price_in("usa")
     assert_equal "micro", item.tier
     assert_equal "fun", item.kind
     assert_equal "50x 3in die-cut, one design (vendor MOQ)", item.description

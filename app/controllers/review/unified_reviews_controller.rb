@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 module Review
-  # The second pass: admins working through exported rounds, submitting them
-  # to the Unified YSWS DB or sending them back. The index is local data only;
-  # the record page fetches that one Airtable record.
   class UnifiedReviewsController < BaseController
     before_action :require_admin!
     before_action :set_review, except: :index
@@ -19,14 +16,12 @@ module Review
 
     def show
       @record = Airtable::YswsRecord.fetch(@review)
-      # Separate rescue: the record fetched fine, only the link is lost.
       @web_url = begin
         @record.web_url
       rescue Airtable::Client::Error
         nil
       end
     rescue Airtable::Client::Error => e
-      # The local half of the page still renders; the Airtable half shows why not.
       @airtable_error = e.message
     end
 
@@ -131,11 +126,9 @@ module Review
 
     def tab_counts = TABS.index_with { |tab| scope_for(tab).count }
 
-    # Revert anchors on the project, so it only makes sense from the round
-    # that produced the standing approval.
+    # Revert anchors on the project, so it only makes sense from the round that produced the standing approval.
     def current_round? = @review.id == @review.project.hour_reviews.live.newest_first.pick(:id)
 
-    # One grouped query per figure, stitched in Ruby.
     def reviewer_stats
       approvals = ProjectEvent.where(kind: :approved).group(:actor_id).count
       rejections = ProjectEvent.where(kind: :rejected).group(:actor_id).count

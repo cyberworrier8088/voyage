@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# This job is the only one that fetches an external URL, so most tests here
-# check what it refuses to fetch (SSRF surface).
 class FetchAvatarJobTest < ActiveJob::TestCase
   setup do
     @user = create_user
@@ -89,7 +87,6 @@ class FetchAvatarJobTest < ActiveJob::TestCase
     assert_not_predicate @user.reload.avatar, :attached?
   end
 
-  # Following a redirect would bypass the host allowlist.
   test "a redirect is not followed" do
     url = "https://avatars.slack-edge.com/x_512.png"
     @user.update!(avatar_url: url)

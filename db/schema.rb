@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_03_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_14_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -301,6 +301,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_03_130000) do
     t.datetime "deleted_at"
     t.string "demo_url"
     t.text "description", null: false
+    t.string "elsewhere_programs"
     t.datetime "flagged_at"
     t.string "fraud_project_id"
     t.boolean "high_quality", default: false, null: false
@@ -315,6 +316,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_03_130000) do
     t.string "repo_url"
     t.datetime "shipped_at"
     t.integer "status", default: 0, null: false
+    t.boolean "submitted_elsewhere"
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false

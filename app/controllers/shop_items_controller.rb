@@ -1,12 +1,9 @@
 # frozen_string_literal: true
 
-# Renders one item priced for the shopper's region. Nothing here spends
-# anything — ShopOrdersController's POST does, and re-checks everything shown.
 class ShopItemsController < ApplicationController
   include ShopRegionSelection
 
   def show
-    # Preload option values too: one select is rendered per option.
     @item = ShopItem.includes(shop_item_options: :shop_option_values).find(params[:id])
     @region = chosen_region
     @row = @item.region_row(@region)
@@ -18,8 +15,7 @@ class ShopItemsController < ApplicationController
     @max_quantity = if @unit_coins.to_i < 1 || !@item.active?
       0
     else
-      # Gems join the min() rather than a separate branch; an item requiring
-      # no gems contributes infinity instead of dividing by zero.
+      # An item requiring no gems contributes infinity here instead of dividing by zero.
       [ @item.unlimited_stock? ? Float::INFINITY : @item.stock,
         current_user.spendable_coins / @unit_coins,
         @unit_gems.zero? ? Float::INFINITY : current_user.spendable_gems / @unit_gems ].min
@@ -29,8 +25,6 @@ class ShopItemsController < ApplicationController
 
   private
 
-  # Separate reasons rather than one combined sentence — more than one can
-  # be true at once and the page shows all of them.
   def blockers
     reasons = []
     reasons << :stock unless @item.in_stock?(1)

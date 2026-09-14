@@ -1,13 +1,8 @@
 # frozen_string_literal: true
 
 module Slack
-  # Looks up a participant's Slack id and timezone via the bot's
-  # `users:read.email` scope, never via OIDC (an unregistered scope there
-  # would break sign-in app-wide). Failures degrade to nil + a log line,
-  # never a user-visible error.
+  # Looks up via the bot's scope, never via OIDC: an unregistered scope there would break sign-in app-wide.
   module Directory
-    # How long a failed lookup is believed, so somebody who is not in the
-    # workspace does not cost a request per event forever.
     RETRY_AFTER = 1.day
 
     def self.slack_id_for(user)
@@ -18,8 +13,7 @@ module Slack
       user.slack_id
     end
 
-    # `slack_checked_at` is stamped whatever happens, including on failure.
-    # That stamp is the whole rate limiter.
+    # `slack_checked_at` is stamped whatever happens, including on failure; that stamp is the whole rate limiter.
     def self.refresh!(user)
       return false unless Client.configured?
 
@@ -28,7 +22,6 @@ module Slack
 
       if profile
         user.slack_id = profile.id
-        # A timezone set in this app is more specific than a Slack profile.
         user.time_zone = profile.time_zone if user.time_zone.blank? && profile.time_zone.present?
         user.avatar_url = profile.avatar_url if profile.avatar_url.present?
       end
@@ -37,15 +30,11 @@ module Slack
       fetch_avatar(user)
       profile.present?
     rescue Client::Error => e
-      # A broken token or a Slack outage is not this user's problem. Stamp it
-      # so the next event does not immediately try again, log it, move on.
       Rails.logger.warn("[slack] lookup failed for user #{user.id}: #{e.message}")
       user.update_columns(slack_checked_at: Time.current)
       false
     end
 
-    # Only when there is something new to fetch, and after the save, so the job
-    # reads a row with the address on it.
     def self.fetch_avatar(user)
       return if user.avatar_url.blank?
       return if user.avatar.attached? && !user.saved_change_to_avatar_url?
@@ -69,7 +58,6 @@ module Slack
       user.slack_checked_at.blank? || user.slack_checked_at < RETRY_AFTER.ago
     end
 
-    # An id we were handed beats an email match, which beats nothing.
     def self.look_up(user)
       client = Client.new
 

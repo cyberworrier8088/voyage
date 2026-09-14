@@ -1,12 +1,6 @@
 # frozen_string_literal: true
 
-# Development data so the app is worth looking at before any real sign-in
-# happens. Idempotent, so safe to re-run.
-#
-#   bin/rails db:seed
-#
-# Refuses to run in production: these users have fabricated Hack Club Auth IDs
-# and would be indistinguishable from real participants in the admin panel.
+# Refuses to run in production: these users have fabricated Hack Club Auth IDs, indistinguishable from real ones.
 abort("Refusing to seed production.") if Rails.env.production?
 
 Setting.current.update!(
@@ -21,8 +15,6 @@ def seeded_screenshot
   { io: File.open(path), filename: "placeholder.png", content_type: "image/png" }
 end
 
-# One of each role, so every gate in the app has somebody to open it and
-# somebody to be turned away by it.
 makers = [
   { name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER", role: :participant },
   { name: "Quirrel",  email: "quirrel@example.com",  slack_id: "U0GATEKEEPER", role: :super_admin },
@@ -32,7 +24,6 @@ makers = [
 ].map do |attrs|
   User.find_or_initialize_by(hca_id: "ident!seed-#{attrs[:email].split('@').first}").tap do |user|
     user.assign_attributes(attrs.merge(verification_status: "verified", ysws_eligible: true))
-    # Only rolled on first insert, so re-running seeds doesn't reshuffle characters.
     if user.new_record?
       user.assign_attributes(Onboarding.random_character.merge(onboarding_step: :done))
     end
@@ -79,11 +70,6 @@ makers.each do |user|
   end
 end
 
-# --- A submission with a life behind it -----------------------------------
-#
-# One submission gets the full round trip (shipped, rejected, fixed, shipped
-# again, approved) via the real model methods, so a broken `decide!` fails
-# the seed. Guarded on an empty trail since this part isn't idempotent.
 compass = projects["Wayward Compass"]
 
 if compass && compass.events.none?
@@ -92,7 +78,6 @@ if compass && compass.events.none?
   iselda   = by_name["Iselda"]
   quirrel  = by_name["Quirrel"]
 
-  # ship! refuses a project already in the queue, so reset to draft first.
   compass.update_columns(status: Project.statuses[:draft], shipped_at: nil)
 
   compass.ship!(actor: cornifer)
@@ -103,7 +88,6 @@ if compass && compass.events.none?
                   reason: "The demo link 404s for me, and the README does not say how to run it. " \
                           "Fix those two and ship it again. The map redraw itself looks great.")
 
-  # Current.actor attributes the resulting event to them, as it would for a real request.
   Current.actor = quirrel
   compass.bypass_submission_lock = true
   compass.update!(demo_url: "https://wayward-compass.example.com/play")
@@ -122,14 +106,13 @@ if compass && compass.events.none?
                                   "Demo and README both check out on the second ship. " \
                                   "No hours discounted.")
 
-  # Spread over a fortnight instead of a burst; update_all since ProjectEvent is read-only once saved.
+  # update_all since ProjectEvent is read-only once saved.
   compass.events.oldest_first.each_with_index do |event, index|
     ProjectEvent.where(id: event.id).update_all(created_at: (14 - index).days.ago)
   end
   compass.update_columns(shipped_at: 8.days.ago)
 end
 
-# One left in the queue, so the review panel has something to open.
 needle = projects["Needle"]
 needle.ship!(actor: by_name["Hornet"]) if needle&.draft?
 

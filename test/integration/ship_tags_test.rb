@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Tagging a submission on the way out, and finding it by those tags in the queue.
 class ShipTagsTest < ActionDispatch::IntegrationTest
   test "the ship dialog offers a type and the platforms" do
     user = create_user
@@ -90,5 +89,33 @@ class ShipTagsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "a", text: project.title
+  end
+end
+
+class ShipElsewhereTest < ActionDispatch::IntegrationTest
+  test "the other-programmes answer is asked at ship time and shown to reviewers" do
+    maker = create_user(name: "Cornifer", email: "cornifer@example.com", username: "cornifer")
+    project = create_project(user: maker)
+    sign_in_as(maker)
+
+    post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ],
+                                                          submitted_elsewhere: "true",
+                                                          elsewhere_programs: "Boba Drops" } }
+    assert_equal true, project.reload.submitted_elsewhere
+    assert_equal "Boba Drops", project.elsewhere_programs
+
+    sign_in_as(create_reviewer(name: "Elderbug", email: "elderbug@example.com", username: "elderbug"))
+    get review_project_path(project)
+    assert_select "p", text: /Also sent to: Boba Drops/
+  end
+
+  test "saying yes without naming the programme does not ship" do
+    maker = create_user(name: "Hornet", email: "hornet@example.com", username: "hornet")
+    project = create_project(user: maker)
+    sign_in_as(maker)
+
+    post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ],
+                                                          submitted_elsewhere: "true", elsewhere_programs: "" } }
+    assert_predicate project.reload, :draft?
   end
 end

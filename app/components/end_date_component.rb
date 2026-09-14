@@ -1,11 +1,8 @@
 # frozen_string_literal: true
 
-# How much of the round is left, when Setting#program_ends_on is set.
 class EndDateComponent < Ui::BaseComponent
-  # Under this many days the readout goes warm.
   NEAR_DAYS = 14
 
-  # Under this it's flagged as urgent.
   CLOSE_DAYS = 3
 
   def initialize(ends_on:, today:)
@@ -13,7 +10,6 @@ class EndDateComponent < Ui::BaseComponent
     @today = today.to_date
   end
 
-  # Also hidden once the date has passed — no "0 days left" on a closed round.
   def render? = @ends_on.present? && days_left.positive?
 
   private
@@ -31,7 +27,6 @@ class EndDateComponent < Ui::BaseComponent
     "end-date--far"
   end
 
-  # Weeks when there's enough of them to round to; days once it's close.
   def readout
     return pluralize(days_left, "day") if days_left < NEAR_DAYS
 

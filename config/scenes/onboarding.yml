@@ -1,26 +1,4 @@
-# Onboarding, as a script.
-#
-# Everything a scene is made of lives in a file like this one: who is in it,
-# where it is played, what is said, and what you can say back. Nothing here is
-# read by Rails on boot. `Dialogue.scenario("onboarding")` loads it by
-# filename, so a second scenario is a second file in this directory and no Ruby
-# at all.
-#
-#   cast        who can speak. `side` decides which half of the stage they
-#               stand on and which of the two lights up when they talk. The
-#               player is a member like any other; the app overrides their name
-#               and face at render time (see `Onboarding.script`).
-#   backgrounds the backdrops this scenario can play against, by name.
-#   scenes      the scripts themselves. A scene opens on one background and any
-#               line may swap it mid-conversation.
-#   beats       single lines used outside a scene, here the recap of what has
-#               already been said.
-#   fragments   sentences the app picks between. Which one applies is a decision
-#               with rules behind it, so the choosing stays in Ruby and only the
-#               words live here.
-#
-# `{{ name }}` is filled in from the bindings the caller passes, escaped. Markup
-# is allowed and rendered as written: this file is source, not user input.
+# `{{ name }}` bindings are escaped; this file itself is source, not user input, so its markup is rendered as-is.
 title: Onboarding
 
 cast:
@@ -29,8 +7,6 @@ cast:
     portrait: /portraits/aldren.svg
     alt: "{{ name }}, waiting on your answer"
     side: npc
-  # Whoever turned up, before they have said who they are. Both halves of the
-  # name and the face are overridden the moment the character step is answered.
   you:
     name: You
     portrait: /portraits/unknown.svg
@@ -43,10 +19,6 @@ backgrounds:
   reward: /backgrounds/reward.svg
 
 scenes:
-  # Step one, and the opening: the bargain, then the question. Three beats and
-  # a choice. Every beat somebody has to click through before they have done
-  # anything is a beat they can leave on, so the premise is said once, short,
-  # and the question arrives while they are still reading.
   character:
     background: hall
     lines:
@@ -62,9 +34,6 @@ scenes:
         text: >-
           Build me one and I will pay you in coins for prizes. So. Who are you?
 
-    # What you can say back. Flavour with one convenience attached: an answer
-    # fills in the field it has just answered, which you can still change in the
-    # panel. The last one is a joke, and he has an answer for it.
     choices:
       - say: An adventurer. From a long way east of here.
         field: user_character_class
@@ -74,55 +43,42 @@ scenes:
       - say: A sword-for-hire. The pay sounded good.
         field: user_character_class
         value: Fighter
-        reply: Honest, at least. Pay is better for finishing than for starting.
+        reply: Honest, at least. I pay for finished work.
 
       - say: I forge things. Weapons, mostly.
         field: user_character_class
         value: Wizard
         reply: A maker. That is exactly what I am short on around here.
 
-      - say: "Honestly? I'm unemployed."
+      - say: "I'm unemployed. This seemed like a good use of my time."
         reply: "Then your week is wide open, and I have got a long table to fill."
 
-  # Step two, and the offer: what the app wants, said once, by the only person
-  # in a position to say it, and then a question with two honest answers to it.
-  # Nothing is built here. He asks, you take it, and the building happens in
-  # the app where there is somewhere to put it.
   quest_offer:
     background: hall
     lines:
       - speaker: aldren
         background: workbench
         text: >-
-          Your first quest is small: build one project. A tool, a game, a
-          website, whatever, just make it
+          Your first quest is small: build one project. A tool, a game,
+          whatever, just make it
           <strong>work</strong>.
 
-      # The reason in front of the instruction. "Connect Hackatime" is a chore;
-      # "I will not pay out on a story" is why.
       - speaker: aldren
         background: hours
         text: >-
-          I need to see your hours. Hackatime is a free tool that tracks them
-          for you, no spreadsheet needed. The screenshot and hours can come later.
+          I need to see your hours. Hackatime is a free tool that tracks your
+          coding hours. The screenshot and hours can come later.
 
       - speaker: aldren
         background: reward
         text: >-
           A reviewer, a real person, will look at what you build. Get approved
-          and you earn coins for prizes. Not approved, and you will hear exactly
-          what to fix.
+          and you earn coins for prizes. If it needs work, you will hear
+          exactly what to fix.
 
-      # Last, because the thing most likely to stop somebody starting is the
-      # fear that starting is a decision.
       - speaker: aldren
         text: So. Will you take it?
 
-  # The second answer to that question, and the whole reason there are two. A
-  # teenager who is not sure they can build anything is the most likely person
-  # in the room to close the tab, and "yes or nothing" is what makes them do
-  # it. He talks them down in plain words, with no in-world hedging, and then
-  # asks again.
   quest_wavering:
     background: hall
     lines:
@@ -131,15 +87,13 @@ scenes:
           Everyone starts with a first project. That is just how it goes.
       - speaker: aldren
         text: >-
-          You will get stuck, that is part of it. When you do, ask, people in
-          Slack answer questions all day and no question is too small.
+          You will get stuck, that is part of it. When you do, ask. People in
+          Slack answer questions all day, even the small ones.
       - speaker: aldren
         text: >-
-          Small counts. A page, a script, a toy. Take your time, change your
-          mind whenever you want. So. Will you take it?
+          Small counts. A page or a script is enough. Take your time, change
+          your mind whenever you want. So. Will you take it?
 
-  # And the offer taken. One line, because the next thing they see is the app
-  # itself and the tour is what does the explaining from here.
   quest_taken:
     background: hall
     lines:
@@ -147,9 +101,6 @@ scenes:
         text: >-
           Good. Let us get moving. I will show you around once you are set up.
 
-# What has already passed between you, replayed as the opening beats of every
-# later step. Written as speech rather than as a summary table: it is a
-# conversation, and "Class: Wizard" is not a thing anybody says out loud.
 beats:
   character_answered:
     speaker: you

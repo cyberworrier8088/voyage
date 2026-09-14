@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# Shared by the participant's and admin's grids; `href` decides where it links.
 class ProjectCardComponent < Ui::BaseComponent
   def initialize(project:, href: nil, show_owner: false)
     @project = project

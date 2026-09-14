@@ -3,8 +3,6 @@
 require "test_helper"
 
 class BadgesTest < ActionDispatch::IntegrationTest
-  # --- Earning -------------------------------------------------------------
-
   test "shipping earns the first badge, once" do
     project = create_shipped_project
     user = project.user
@@ -50,8 +48,6 @@ class BadgesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # --- The grid ------------------------------------------------------------
-
   test "the grid shows every badge, locked ones included, with what opens them" do
     sign_in_as(create_shipped_project.user)
 
@@ -63,14 +59,11 @@ class BadgesTest < ActionDispatch::IntegrationTest
       assert_select "h3", text: entry.name
     end
 
-    # Held, so its rarity shows. Locked, so its condition does.
     assert_select ".slot--common", minimum: 1
     assert_select ".slot--locked", minimum: 1
     assert_select "body", text: /Ship five submissions/
   end
 
-  # Hiding what has not been earned is obstruction, and a rarity on a slot you
-  # do not hold turns the grid into a ranking of what you are missing.
   test "a locked slot shows its condition and not its rarity" do
     sign_in_as(create_user)
 
@@ -80,8 +73,6 @@ class BadgesTest < ActionDispatch::IntegrationTest
     assert_select ".slot--legendary", count: 0
     assert_select "body", text: /Keep a streak going for thirty days/
   end
-
-  # --- Pinning -------------------------------------------------------------
 
   test "a participant chooses what other people see" do
     user = create_shipped_project.user
@@ -97,8 +88,6 @@ class BadgesTest < ActionDispatch::IntegrationTest
     assert_not badge.reload.pinned?
   end
 
-  # Quietly unpinning something somebody chose is worse than saying the shelf
-  # is full.
   test "the shelf holds three and says so rather than bumping one" do
     user = create_user
     held = Badges::KEYS.first(Badge::PIN_LIMIT + 1).map { |key| user.badges.create!(key: key) }
@@ -133,8 +122,6 @@ class BadgesTest < ActionDispatch::IntegrationTest
     assert_not create_user.badges.new(key: "invented").valid?
   end
 
-  # --- Campaign badges -----------------------------------------------------
-
   test "a campaign badge key is valid while the campaign exists, and no further" do
     campaign = create_published_campaign
     user = create_user
@@ -156,7 +143,6 @@ class BadgesTest < ActionDispatch::IntegrationTest
     get inventory_path
     assert_select "h3", text: "Roadwalker"
 
-    # Someone who never earned it sees no slot for an unpublished campaign.
     sign_in_as(create_user)
     get inventory_path
     assert_select "h3", text: "Roadwalker", count: 0

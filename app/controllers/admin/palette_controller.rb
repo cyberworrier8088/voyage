@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module Admin
-  # Backs the Cmd+K palette: one query in, an HTML fragment of matching
-  # users, projects and orders out.
   class PaletteController < BaseController
     throttle to: 120, within: 1.minute, by: -> { current_user.id },
              with: -> { head :too_many_requests }

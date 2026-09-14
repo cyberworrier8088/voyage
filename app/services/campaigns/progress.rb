@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 module Campaigns
-  # Consumes one qualifying act into the user's active campaign, if it has
-  # one and the current step wants this kind of act. Rescued wholesale: a
-  # campaign bug must never break the ship/comment/follow that triggered it.
   module Progress
     def self.record!(user:, kind:, subject:)
       enrollment = user.campaign_enrollments.active
@@ -20,8 +17,6 @@ module Campaigns
         begin
           enrollment.step_actions.create!(campaign_step: step, kind: step.kind, subject: subject)
         rescue ActiveRecord::RecordNotUnique
-          # This subject was already consumed by this campaign (a reshipped
-          # project, a second comment on the same page): it counts once.
           break
         end
 
@@ -36,8 +31,6 @@ module Campaigns
         end
       end
 
-      # Notifications and rewards outside the lock; the completed-status
-      # transition above happens at most once, so these can't double-fire.
       if campaign_done
         reward!(enrollment)
       elsif step_done
@@ -50,9 +43,7 @@ module Campaigns
       nil
     end
 
-    # Gems and the badge land immediately; the merch waits as a claim on the
-    # region page. `grant!`'s dedup index is the idempotency anchor: a nil
-    # entry means this campaign already paid out, so nothing else is granted.
+    # `grant!`'s dedup index is the idempotency anchor: a nil entry means this campaign already paid out.
     def self.reward!(enrollment)
       campaign = enrollment.campaign
       user = enrollment.user

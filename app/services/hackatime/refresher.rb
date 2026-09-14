@@ -1,14 +1,10 @@
 # frozen_string_literal: true
 
 module Hackatime
-  # Repopulates the cached `counted_seconds` on a project's Hackatime links.
-  # Views only read the cache; failures return instead of raising so a
-  # stale number beats a 500.
   class Refresher
     Result = Data.define(:ok, :error, :consistent, :account_seconds) do
       def ok? = ok
-      # False means per-project numbers may be lifetime totals, not windowed
-      # ones. Surfaced in the admin panel; see docs/integrations.md.
+      # False means per-project numbers may be lifetime totals, not windowed ones.
       def suspect_window? = ok && !consistent
     end
 
@@ -35,8 +31,6 @@ module Hackatime
       Result.new(ok: true, error: nil, consistent: data[:consistent],
                  account_seconds: data[:account_seconds])
     rescue Client::Unauthorized => e
-      # Clear the dead token so the UI offers a reconnect instead of
-      # failing the same way on every page load.
       @user.disconnect_hackatime!
       failure(e.message)
     rescue Client::Error => e
@@ -45,9 +39,6 @@ module Hackatime
 
     private
 
-    # Own rescue: the category split is extra data, so a failure here must
-    # not cost the caller the main hours total. Failed links just keep their
-    # prior ai_seconds (or stay null, meaning unknown rather than zero).
     def refresh_ai_split(link)
       return if @user.hackatime_user_id.blank?
 
@@ -55,7 +46,6 @@ module Hackatime
                                         categories: HackatimeLink::AI_CATEGORIES,
                                         projects: [ link.hackatime_project_name ],
                                         start_date: @user.counting_start_on)
-      # nil means "Hackatime didn't say" — stays unknown, not zero AI time.
       return if seconds.nil?
 
       link.update!(ai_seconds: seconds, ai_counted_at: Time.current)

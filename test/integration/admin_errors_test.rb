@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# Super admins only — reports carry backtraces and system internals (see
-# AdminAccessTest for ordinary admins being bounced).
 class AdminErrorsTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
@@ -62,8 +60,6 @@ class AdminErrorsTest < ActionDispatch::IntegrationTest
     config.ysws_base_id = "appYsws"
 
     begin
-      # `retry_on` with a block swallows the error once retries are exhausted,
-      # so ErrorReport is the only record this failure happened.
       with_airtable { perform_enqueued_jobs { YswsExportJob.perform_later(review.id) } }
     ensure
       config.ysws_base_id = nil

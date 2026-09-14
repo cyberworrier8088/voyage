@@ -1,10 +1,5 @@
 # frozen_string_literal: true
 
-# The campaign's step trail, drawn on the map itself: one clickable node per
-# step (done / current / ahead for the viewer) plus a finish star, joined by
-# a dashed path. Each node opens a popover with the step's details. Nodes
-# ship positioned for the wide zoom frame; trail_controller.js moves them
-# whenever map_zoom_controller.js changes the frame.
 class CampaignTrailComponent < Ui::BaseComponent
   include CampaignStepStates
 
@@ -29,7 +24,6 @@ class CampaignTrailComponent < Ui::BaseComponent
 
   def users_on(step) = users_by_step.fetch(step.id, [])
 
-  # Map coordinates as percent of the wide frame.
   def percent(point)
     vx, vy, vw, vh = @view_box
     [ ((point[0] - vx) / vw * 100).round(2), ((point[1] - vy) / vh * 100).round(2) ]
@@ -40,6 +34,5 @@ class CampaignTrailComponent < Ui::BaseComponent
     "left: #{x}%; top: #{y}%;"
   end
 
-  # Popovers open toward the map's middle so they stay inside the stage.
   def popover_side(point) = percent(point).first > 55 ? :left : :right
 end

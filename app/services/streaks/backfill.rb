@@ -1,11 +1,7 @@
 # frozen_string_literal: true
 
 module Streaks
-  # Fills a participant's activity days from Hackatime, then recounts.
-  # `/hours` costs one request per day, so a past day is only ever fetched
-  # once. First run is capped and walks backwards from today so the days
-  # deciding the current streak land first; history fills in over later runs.
-  # Never called from a render — this talks to the network.
+  # `/hours` costs one request per day; never called from a render, since this talks to the network.
   class Backfill
     DEFAULT_LIMIT = 14
 
@@ -32,8 +28,6 @@ module Streaks
       @user.disconnect_hackatime!
       failure(e.message)
     rescue Hackatime::Client::Error => e
-      # A partial history beats none, and the next run picks up where this
-      # one stopped.
       Recount.call(@user)
       failure(e.message)
     end
@@ -45,12 +39,10 @@ module Streaks
       fetched = 0
 
       dates_to_check.each do |date|
-        # The only day still moving, so it is refetched every time.
         next if known.include?(date) && date != @user.today
         break if fetched >= @limit
 
         seconds = client.total_seconds(start_date: date, end_date: date)
-        # Recorded even at zero, so a quiet day is asked about once.
         ActivityDay.record!(user: @user, on: date, seconds: seconds, source: :tracked)
         fetched += 1
       end
@@ -58,7 +50,6 @@ module Streaks
       fetched
     end
 
-    # Never before the day their time started counting.
     def dates_to_check
       start_on = @user.counting_start_on || @user.created_at.to_date
       today = @user.today

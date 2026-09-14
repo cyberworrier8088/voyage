@@ -1,10 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Animates the map from the full view to the selected region's zoom frame.
-// The markup ships with the wide viewBox, so no-JS and reduced-motion users
-// land directly on that frame. Narrow screens get their own frame
-// (`narrow`), swapped in before the first paint and on rotation. Every drawn
-// frame is announced as `map-zoom:frame` so the trail overlay can follow.
 export default class extends Controller {
   static values = { from: String, narrow: String, duration: { type: Number, default: 600 } }
 
@@ -21,8 +16,6 @@ export default class extends Controller {
     const to = this.target()
     if (!from || !to) return
 
-    // No zoom-in on a narrow screen: the stage is reshaped to the frame, and
-    // animating between two aspect ratios would letterbox mid-flight.
     if (this.narrowQuery.matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       this.draw(to)
       return
@@ -49,8 +42,6 @@ export default class extends Controller {
     return this.narrowQuery.matches && narrow ? narrow : this.wide
   }
 
-  // The stage takes the frame's shape so the overlay's percent positions
-  // map straight onto the drawing with no letterboxing.
   draw(viewBox) {
     this.element.setAttribute("viewBox", viewBox.join(" "))
     const stage = this.element.closest(".map-stage")

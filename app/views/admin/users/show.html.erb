@@ -56,8 +56,8 @@
               method: :post, href: unsuspend_admin_user_path(@user)) %>
       <% else %>
         <p class="mb-4 text-sm text-ink-700">
-          Suspending marks their public page as suspended. It does not touch their
-          coins, their submissions or their ability to sign in.
+          Suspending marks their public page as suspended. Their coins and submissions
+          stay as they are, and they can still sign in.
         </p>
         <%= render Ui::ButtonComponent.new(:danger, label: "Suspend account",
               method: :post, href: suspend_admin_user_path(@user)) %>

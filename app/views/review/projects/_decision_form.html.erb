@@ -8,12 +8,12 @@
   <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 2,
         label: "User comment",
         hint: "They read this word for word. Required either way.",
-        placeholder: "What you looked at, and what you concluded.") %>
+        placeholder: "e.g. \"Ran the demo, read the last 20 commits, the hours line up.\"") %>
 
   <%= render Ui::FieldComponent.new(form: f, name: :justification, as: :text_area, rows: 3,
         label: "Internal note",
-        hint: "Reviewers and admins only. Required to approve, optional to send back.",
-        placeholder: "Why this deserves the hours claimed.") %>
+        hint: "Reviewers and admins only. Required to approve, optional to reject.",
+        placeholder: "e.g. \"commits match the hours claimed, nothing looks off\"") %>
 
   <div data-review-form-target="quality" <%= "hidden" unless verdict == "approve" %>>
     <%= render Ui::FieldComponent.new(form: f, name: :high_quality, as: :check_box,
@@ -75,7 +75,7 @@
 
   <div class="flex justify-end gap-3">
     <div data-review-form-target="button" data-verdict="reject" <%= "hidden" if verdict == "approve" %>>
-      <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Send back", icon: :x_mark) %>
+      <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Reject", icon: :x_mark) %>
     </div>
     <div data-review-form-target="button" data-verdict="approve" <%= "hidden" unless verdict == "approve" %>>
       <%= render Ui::ButtonComponent.new(:leaf, type: :submit, label: "Approve", icon: :check, burst: 3, tone: :green) %>

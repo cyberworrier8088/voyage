@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# One badge somebody holds. The interesting half is the catalogue in `Badges`;
-# this is the row that says they have it.
 class Badge < ApplicationRecord
   PIN_LIMIT = 3
 
@@ -13,7 +11,6 @@ class Badge < ApplicationRecord
   scope :pinned, -> { where.not(pinned_at: nil).order(:pinned_at) }
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
-  # pinned_at is the only column that ever changes after creation.
   def readonly? = false
 
   def entry = Badges.find(key)
@@ -28,9 +25,7 @@ class Badge < ApplicationRecord
 
   def pinned? = pinned_at.present?
 
-  # Refuses past PIN_LIMIT rather than auto-unpinning the oldest. Counted
-  # under the user's row lock so two concurrent pins can't both pass the
-  # check and exceed the limit.
+  # Refuses past PIN_LIMIT rather than auto-unpinning the oldest; counted under the user's row lock so two concurrent pins can't both pass the check.
   def pin!
     user.with_lock do
       return true if reload.pinned?
@@ -45,7 +40,6 @@ class Badge < ApplicationRecord
 
   private
 
-  # The catalogue, or a campaign's admin-configured badge (`campaign_<id>`).
   def the_key_is_known
     return if Badges.find(key).present?
 

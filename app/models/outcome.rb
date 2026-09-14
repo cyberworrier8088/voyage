@@ -1,11 +1,6 @@
 # frozen_string_literal: true
 
-# Not stored: derived from the trail + ledger each render to determine
-# whether this is somebody arriving at news. Shared by the ceremony and the
-# status strip so they can't both fire for the same event.
 class Outcome
-  # `kinds`: ledger kinds this act pays. `tier`: how loudly it lands (0 for
-  # rejection = no animation, but still gets the staged reveal).
   OCCASIONS = {
     "submitted" => {
       kinds: %w[shipped reshipped], tier: 2, glyph: "⚑", tone: :gold,
@@ -24,7 +19,6 @@ class Outcome
     }
   }.freeze
 
-  # A reship gets its own marker rather than reusing "shipped".
   MARKERS = {
     "submitted" => %w[shipped reshipped],
     "approved" => %w[approved],
@@ -57,15 +51,11 @@ class Outcome
 
   def user = project.user
 
-  # Keyed on the marker, not the status, so two rejections count as two
-  # separate pieces of news.
   def key = "outcome-#{project.id}-#{marker.id}"
 
   def verdict_words = marker.body.presence
 
-  # `ship!`/`decide!` write the trail entry then the payout in one
-  # transaction, so a payout is never older than its own marker — this lets
-  # a reship correctly find no payout of its own.
+  # ship!/decide! write the trail entry then the payout in one transaction, so a reship correctly finds no payout of its own.
   def payout
     return @payout if defined?(@payout)
 
@@ -77,26 +67,18 @@ class Outcome
 
   def paid? = coins.positive?
 
-  # --- What it revealed ----------------------------------------------------
-
   def coins_total = @coins_total ||= user.coins
 
   def rank = Keep.rank_for(coins_total)
 
-  # Compares current rank against what it would be without this payout,
-  # rather than storing a before/after snapshot.
   def ranked_up? = paid? && Keep.rank_for(coins_total - coins) != rank
 
-  # Badges.refresh! runs inside LedgerEntry.grant!, so anything earned by
-  # this act is newer than its marker.
   def badges = @badges ||= user.badges.where(created_at: marker.created_at..).to_a
 
   def reveal? = ranked_up? || badges.any?
 
   def rung = @rung ||= Keep.rung_for(coins_total)
 
-  # One-sentence version for the aria-live region, since screen readers
-  # shouldn't have to wait through the full animation.
   def summary
     parts = [ "#{headline} #{line}" ]
     parts << "This earned #{coins} coins." if paid?

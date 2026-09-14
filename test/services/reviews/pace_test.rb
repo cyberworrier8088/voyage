@@ -4,9 +4,6 @@ require "test_helper"
 
 module Reviews
   class PaceTest < ActiveSupport::TestCase
-    # The single most important behaviour here. An empty program has no idea
-    # how long review takes, and the only honest thing to put on the page in
-    # that case is nothing.
     test "with nothing decided it declines to answer" do
       assert_not_predicate Pace.call(create_shipped_project), :known?
     end
@@ -26,16 +23,12 @@ module Reviews
       assert_in_delta 3.hours.to_i, result.typical_seconds, 60
     end
 
-    # A median and not a mean, so one submission that sat over a long weekend
-    # does not become everybody's answer.
     test "one outlier does not move the number" do
       4.times { decide_after(1.hour) }
       decide_after(200.hours)
 
       assert_in_delta 1.hour.to_i, Pace.call(create_shipped_project).typical_seconds, 60
     end
-
-    # --- The queue ----------------------------------------------------------
 
     test "it counts what is genuinely ahead, oldest first" do
       2.times { |n| create_shipped_project.update_column(:shipped_at, (5 - n).hours.ago) }
@@ -61,8 +54,6 @@ module Reviews
 
     private
 
-    # Ships, then decides, then backdates the ship so the gap between the two
-    # is the one this test is describing.
     def decide_after(wait)
       project = create_shipped_project
       project.reject!(reviewer: create_reviewer, reason: "Not yet.")

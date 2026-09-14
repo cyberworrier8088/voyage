@@ -1,14 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Trail node popovers on the region map: one open at a time, closed by a
-// second click on the node, a click elsewhere, Escape, or the Close button.
-// Nodes carry map coordinates; `reposition` moves them to match whatever
-// viewBox map_zoom_controller.js has just drawn.
 export default class extends Controller {
   static targets = ["node", "popover", "path"]
 
-  // The map controller connects (and draws its first frame) before this one,
-  // so catch up from whatever viewBox the map currently shows.
+  // The map controller connects and draws its first frame before this one, so catch
+  // up from whatever viewBox it currently shows rather than assuming a default.
   connect() {
     const svg = this.element.parentElement.querySelector("svg[viewBox]")
     const viewBox = svg?.getAttribute("viewBox").split(" ").map(Number)

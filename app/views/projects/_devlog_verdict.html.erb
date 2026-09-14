@@ -5,7 +5,7 @@
   <% when "approved" %>
     <%= render Ui::BadgeComponent.new("Approved", tone: :green) %>
   <% when "rejected" %>
-    <%= render Ui::BadgeComponent.new("Sent back", tone: :red) %>
+    <%= render Ui::BadgeComponent.new("Rejected", tone: :red) %>
   <% else %>
     <%= render Ui::BadgeComponent.new("Waiting on a reviewer", tone: :neutral) %>
   <% end %>

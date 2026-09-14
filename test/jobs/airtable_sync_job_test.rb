@@ -48,7 +48,6 @@ class AirtableSyncJobTest < ActiveSupport::TestCase
     assert_equal Airtable::UserRow.digest_for(user), user.airtable_digest
     assert_not_nil user.airtable_synced_at
 
-    # Still one request in total: the second sweep found nothing to say.
     assert_equal 0, AirtableSyncJob.perform_now
     assert_requested :patch, users_url, times: 1
   end
@@ -72,8 +71,6 @@ class AirtableSyncJobTest < ActiveSupport::TestCase
     assert_requested stub, times: 2
   end
 
-  # The digest is only stamped after Airtable has taken the write, so a failure
-  # means the next run tries again rather than believing it succeeded.
   test "a failed batch leaves its digests unstamped" do
     user = create_user
     stub_airtable(users_url, { error: { type: "INVALID_REQUEST_UNKNOWN" } }, status: 422)

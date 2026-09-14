@@ -1,14 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Toolbar buttons that write markdown syntax into a textarea. Two button
-// shapes: inline wraps the selection in prefix+suffix and unwraps if already
-// wrapped ("**bold**"); block prepends a prefix to each selected line ("> ", "- ").
 export default class extends Controller {
   static targets = ["field"]
 
-  // execCommand (not direct `value` writes) preserves the browser's native
-  // undo stack, so Ctrl+Z works after a toolbar button. Deprecated but still
-  // the only API that does this.
+  // execCommand preserves the browser's native undo stack (Ctrl+Z); deprecated
+  // but still the only API that does this.
   write(text) {
     this.fieldTarget.focus()
 
@@ -27,7 +23,6 @@ export default class extends Controller {
     const { selectionStart: from, selectionEnd: to } = field
     const selected = field.value.slice(from, to)
 
-    // Already wrapped, either inside the selection or just outside it.
     if (selected.startsWith(prefix) && selected.endsWith(suffix) &&
         selected.length > prefix.length + suffix.length) {
       this.write(selected.slice(prefix.length, selected.length - suffix.length))
@@ -54,8 +49,6 @@ export default class extends Controller {
     const { prefix } = event.params
     const field = this.fieldTarget
     const { selectionStart: from, selectionEnd: to } = field
-    // Out to the line edges, so a caret sitting in the middle of a line still
-    // marks that whole line rather than splitting it in two.
     const start = field.value.lastIndexOf("\n", from - 1) + 1
     const end = field.value.indexOf("\n", to)
     const stop = end === -1 ? field.value.length : end
@@ -68,13 +61,11 @@ export default class extends Controller {
 
     field.setSelectionRange(start, stop)
     this.write(written)
-    // Caret at the end of what was marked rather than a selection over it: a
-    // selection is what the next keystroke replaces, so leaving the line
-    // highlighted meant typing after pressing Heading wiped the heading.
+    // Caret only, not a selection: a selection is what the next keystroke
+    // replaces, so leaving the line highlighted wiped it on the next keypress.
     field.setSelectionRange(start + written.length, start + written.length)
   }
 
-  // Inserts the full link markdown and leaves the caret on the URL to fill in.
   link() {
     const field = this.fieldTarget
     const { selectionStart: from, selectionEnd: to } = field

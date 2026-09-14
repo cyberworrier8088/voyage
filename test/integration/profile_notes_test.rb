@@ -2,16 +2,12 @@
 
 require "test_helper"
 
-# The words on somebody's page: the two they wrote themselves, and the ones
-# other people left.
 class ProfileNotesTest < ActionDispatch::IntegrationTest
   setup do
     @page = create_user(username: "bramric",
                         character_class: "Wizard", guild: "Thorn")
     @visitor = create_user(username: "cornifer")
   end
-
-  # --- What the owner writes -------------------------------------------------
 
   test "the tagline is the sentence under the name and the bio is the page" do
     @page.update!(tagline: "Building things that were not there before.",
@@ -35,7 +31,6 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
     assert_equal "A longer one.", @page.bio
   end
 
-  # Saving words must not be a way to hide the page by omission.
   test "saving words leaves the visibility switch where it was" do
     sign_in_as(@page)
 
@@ -51,8 +46,6 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
 
     assert_nil @page.reload.bio
   end
-
-  # --- What other people write -----------------------------------------------
 
   test "somebody signed in can leave a note and a stranger can read it" do
     sign_in_as(@visitor)
@@ -91,8 +84,6 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # --- Taking one back off ---------------------------------------------------
-
   test "the author, the owner and staff can each remove one" do
     [ @visitor, @page, create_user(role: :admin, username: "warden") ]
       .each do |someone|
@@ -116,8 +107,6 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
     assert ProfileComment.exists?(comment.id)
   end
 
-  # A character with no calling recorded is a normal row, and half a pairing
-  # with a separator hanging off it reads as something failing to load.
   test "the line above the name carries no separator when there is one word" do
     @page.update_columns(character_class: nil)
 

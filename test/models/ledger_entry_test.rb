@@ -3,8 +3,6 @@
 require "test_helper"
 
 class LedgerEntryTest < ActiveSupport::TestCase
-  # --- The rules the rest of the progression layer rests on ----------------
-
   test "an entry cannot be edited once it is written" do
     entry = LedgerEntry.grant!(user: create_user, kind: :onboarding_completed)
 
@@ -52,8 +50,6 @@ class LedgerEntryTest < ActiveSupport::TestCase
     assert LedgerEntry.paid?(user: user, kind: :shipped, source: first)
     assert LedgerEntry.paid?(user: user, kind: :shipped, source: second)
   end
-
-  # --- Reversals ------------------------------------------------------------
 
   test "a reversal negates the grant row exactly and once" do
     project = create_shipped_project
@@ -105,10 +101,6 @@ class LedgerEntryTest < ActiveSupport::TestCase
     assert_equal before + LedgerEntry::COIN_VALUES["approved"], user.coins
   end
 
-  # --- What the acts actually pay ------------------------------------------
-
-  # Onboarding ends with the walkthrough, so the form's last step pays nothing
-  # on its own. ToursController writes the entry; see tour_test.
   test "finishing the onboarding form pays nothing until the walk is done" do
     user = create_newcomer
 
@@ -149,8 +141,6 @@ class LedgerEntryTest < ActiveSupport::TestCase
     assert_equal 1, LedgerEntry.where(user: project.user, kind: :shipped).count
   end
 
-  # A rejection pays nothing by itself. The work it asks for is the reship,
-  # and that is what carries the coins.
   test "a rejection pays nothing, and the reship that answers it pays" do
     project = create_shipped_project
     reviewer = create_reviewer
@@ -174,8 +164,6 @@ class LedgerEntryTest < ActiveSupport::TestCase
     assert_equal LedgerEntry::COIN_VALUES.values.max, LedgerEntry::COIN_VALUES["approved"]
   end
 
-  # Talking is not an act. Replying to a reviewer used to pay, which paid for
-  # typing rather than for work.
   test "commenting pays nobody, whoever writes it" do
     project = create_shipped_project
     project.comment!(actor: project.user, body: "Fixed it.", internal: false)
@@ -184,8 +172,6 @@ class LedgerEntryTest < ActiveSupport::TestCase
 
     assert_equal 0, project.user.ledger_entries.where.not(kind: %i[first_project_created shipped]).count
   end
-
-  # --- Standing ------------------------------------------------------------
 
   test "standing is the sum of the ledger and nothing else" do
     project = create_shipped_project
@@ -223,7 +209,6 @@ class LedgerEntryTest < ActiveSupport::TestCase
     assert_equal LedgerEntry.kinds.keys.sort, LedgerEntry::COIN_VALUES.keys.sort
   end
 
-  # A ledger a cascade can erase is not a ledger.
   test "a user with ledger_entries cannot be destroyed" do
     user = create_user
     LedgerEntry.grant!(user: user, kind: :onboarding_completed)

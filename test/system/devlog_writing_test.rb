@@ -2,8 +2,6 @@
 
 require "application_system_test_case"
 
-# The markdown bar, in a browser: the buttons are only worth anything if they
-# actually write into the box.
 class DevlogWritingTest < ApplicationSystemTestCase
   setup do
     @maker = create_user(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER")
@@ -18,7 +16,6 @@ class DevlogWritingTest < ApplicationSystemTestCase
     visit project_path(@project)
 
     box.fill_in with: "shipped the ledger"
-    # Select the last word, which is what a person would have highlighted.
     page.execute_script("const f = document.getElementById('devlog_body'); " \
                         "f.setSelectionRange(f.value.length - 6, f.value.length)")
     click_on "Bold"
@@ -39,9 +36,6 @@ class DevlogWritingTest < ApplicationSystemTestCase
     assert_equal "What I built", box.value, "pressing it again takes it back off"
   end
 
-  # The caret is left after the marked line rather than over it. Selecting the
-  # line meant the next keystroke replaced the heading somebody had just asked
-  # for.
   test "typing after a heading keeps the heading" do
     visit project_path(@project)
 

@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
-# Shared type/size validation for the three upload-carrying models (devlog
-# media, project screenshot, shop item image). Enforced at the model layer,
-# not just the form's `accept` attribute, so a direct write is checked too.
-# Messages are passed in since each attachment accepts different types.
+# Enforced at the model layer, not just the form's `accept` attribute, so a direct write is checked too.
 module AttachedMedia
   extend ActiveSupport::Concern
 

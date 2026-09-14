@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# Leaderboards aren't designed yet (ranking criteria/eligibility undecided),
-# so this shows only personal records rather than a fabricated ranking.
 class LeaderboardController < ApplicationController
   def show
     @records = {

@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# A short list of what caused each gain, newest first.
-# Same rendering shape as Ui::TimelineComponent: one row per entry, no per-kind branches.
 class LedgerComponent < Ui::BaseComponent
   STYLE = {
     "onboarding_completed" => { glyph: "✦", tone: :gold, text: "Finished onboarding" },
@@ -20,7 +18,7 @@ class LedgerComponent < Ui::BaseComponent
 
   FALLBACK = { glyph: "·", tone: :neutral, text: "Something happened" }.freeze
 
-  def initialize(entries:, empty_message: "Nothing has been earned yet.")
+  def initialize(entries:, empty_message: "You haven't earned anything yet.")
     @entries = entries
     @empty_message = empty_message
   end
@@ -33,7 +31,6 @@ class LedgerComponent < Ui::BaseComponent
 
   def style(entry) = STYLE.fetch(entry.kind, FALLBACK)
 
-  # A manual grant's reason replaces the generic sentence rather than annotating it.
   def headline(entry)
     return entry.reason if entry.granted? && entry.reason.present?
 

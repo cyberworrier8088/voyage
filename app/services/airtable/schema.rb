@@ -1,12 +1,8 @@
 # frozen_string_literal: true
 
 module Airtable
-  # Single source of truth for table shape, shared by the sweep and the setup
-  # task. Field shapes are Airtable's own `{ name:, type:, options: }`, as
-  # used by the metadata API.
   module Schema
-    # Merge key. Must lead each table: Airtable's primary field is always the
-    # first field, and a primary field can't be a date.
+    # Must lead each table: Airtable's primary field is always the first field, and can't be a date.
     USER_KEY = "User ID"
     TRANSACTION_KEY = "Transaction ID"
 
@@ -47,8 +43,6 @@ module Airtable
 
     def self.transactions_table = Rails.application.config.airtable.transactions_table
 
-    # e.g. "Loops - voyageShippedFirstProject". Prefix is config; the camelCase
-    # half is the quest's own field name.
     def self.field_name(task) = "#{prefix} - #{task.airtable_field}"
 
     def self.quest_fields

@@ -1,10 +1,6 @@
 # frozen_string_literal: true
 
-# One list drives grant logic, the locked-slot grid, rarity styling, and
-# copy. `condition` (locked-slot text) sits next to `earned` (the check) so
-# they can't drift apart unnoticed.
 module Badges
-  # See BadgeSlotComponent: each tier gets distinct card/glow/frame styling.
   RARITIES = %i[common rare legendary].freeze
 
   Entry = Data.define(:key, :name, :condition, :rarity, :glyph, :earned)
@@ -45,9 +41,6 @@ module Badges
   BY_KEY = CATALOGUE.index_by(&:key).freeze
   KEYS = CATALOGUE.map(&:key).freeze
 
-  # Catalogue first; `campaign_<id>` keys resolve to that campaign's
-  # admin-configured badge, so held campaign badges render with no special
-  # casing anywhere.
   def self.find(key)
     BY_KEY[key.to_s] || campaign_entry(key.to_s)
   end
@@ -60,7 +53,6 @@ module Badges
   end
   private_class_method :campaign_entry
 
-  # Only ever adds, safe to call anytime.
   def self.refresh!(user)
     held = user.badges.pluck(:key).to_set
 
@@ -68,8 +60,7 @@ module Badges
       next if held.include?(entry.key)
       next unless entry.earned.call(user)
 
-      # find_or_create_by!: a concurrent duplicate call should get the row,
-      # not an index violation.
+      # find_or_create_by!: a concurrent duplicate call should get the row, not an index violation.
       user.badges.find_or_create_by!(key: entry.key)
     end
   end

@@ -1,14 +1,7 @@
 # frozen_string_literal: true
 
-# Redirects GETs to the one origin the OAuth `redirect_uri` is pinned to,
-# before OmniAuth's middleware runs. Without this, signing in from e.g.
-# 127.0.0.1 mints the state cookie there while the provider returns to
-# localhost — a different cookie jar — and the callback fails as
-# `csrf_detected`. Unsafe methods (POST etc.) aren't redirected since a
-# request body can't sensibly cross a cookie-jar boundary.
+# Without this, signing in from 127.0.0.1 mints a cookie there while the provider redirects to localhost.
 class CanonicalHost
-  # Health checks hit whatever address the load balancer likes (often an
-  # IP); redirecting them would fail a working deploy.
   SKIP_PATHS = [ "/up" ].freeze
 
   def initialize(app, canonical_url)
@@ -32,6 +25,7 @@ class CanonicalHost
 
   def redirect?(request)
     return false if @canonical.nil?
+    # Unsafe methods (POST etc.) aren't redirected: a request body can't sensibly cross a cookie-jar boundary.
     return false unless request.get? || request.head?
     return false if SKIP_PATHS.include?(request.path)
 

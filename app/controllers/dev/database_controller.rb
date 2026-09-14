@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module Dev
-  # Dev-only reset button; route is gated behind Rails.env.development?, unreachable elsewhere.
   class DatabaseController < ApplicationController
-    # Skipped so this works even from a signed-out or half-onboarded session.
     skip_before_action :require_authentication!, :require_onboarding!
 
     def reset

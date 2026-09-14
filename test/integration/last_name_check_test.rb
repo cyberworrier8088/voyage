@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# Hack Club Auth sent a one-letter last name. The banner explains, and nothing
-# ships until the provider sends a full name.
 class LastNameCheckTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user(first_name: "Ada", last_name: "L")

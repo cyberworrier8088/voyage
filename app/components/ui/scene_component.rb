@@ -1,29 +1,15 @@
 # frozen_string_literal: true
 
 module Ui
-  # The visual-novel stage. Hand it a `Dialogue::Scene` and it plays it, or
-  # hand it lines one at a time.
-  #
-  #   render Ui::SceneComponent.new(background_url: script.background_url("noticeboard"),
-  #                                 npc: script.character(:aldren),
-  #                                 you: script.character(:you)) do |stage|
-  #     stage.play script.scene("character")
-  #     stage.with_prompt { render "form" }
-  #   end
-  #
-  # Works without JS: all lines render at once with speaker labels and the
-  # prompt open below. scene_controller.js folds it to one line at a time.
   class SceneComponent < BaseComponent
     renders_many :lines, "LineComponent"
     renders_one :prompt
-    # Separate slots because the dice have to land *outside* the step's form.
+    # Separate slot: nesting the dice inside the step's <form> would be invalid HTML.
     renders_one :alert
     renders_one :aside
     renders_one :hud
     renders_many :choices, "ChoiceComponent"
 
-    # `side` decides who is lit; `background` swaps the backdrop as the scene
-    # reaches this line, which is how one step shows three places.
     class LineComponent < BaseComponent
       attr_reader :speaker, :side, :background_url
 
@@ -37,15 +23,11 @@ module Ui
         tag.div(class: "scene__line", hidden: false, data: {
           scene_target: "line", speaker: speaker, side: side, background: background_url
         }.compact) do
-          # For a no-JavaScript reader; hidden once the nameplate exists.
           tag.span(speaker, class: "scene__line-speaker") + tag.div(content, class: "scene__line-body")
         end
       end
     end
 
-    # `reply` is what he says back, and `field`/`value` fill in the part of the
-    # form it answered. Flavour only: the form decides what is saved, which is
-    # why these can simply vanish without JavaScript.
     class ChoiceComponent < BaseComponent
       def initialize(say:, reply: nil, field: nil, value: nil)
         @say = say
@@ -69,7 +51,6 @@ module Ui
       @open = open
     end
 
-    # Called for its effect on the slots, so it belongs inside the render block.
     def play(scene, **bindings)
       scene.lines(**bindings).each do |line|
         with_line(speaker: line.speaker.name, side: line.side,

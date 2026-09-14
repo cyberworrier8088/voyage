@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-# Public project page — approved work on a visible profile, readable with no
-# auth like the profile it hangs off. Owner-only management stays on
-# ProjectsController; this page is what a stranger (or a follower) sees.
 class PublicProjectsController < ApplicationController
   include PublicProfiles
 
@@ -19,8 +16,7 @@ class PublicProjectsController < ApplicationController
 
   private
 
-  # Your own approved project always renders, even with the profile opted
-  # out, since your own profile page (which links here) does the same.
+  # Your own approved project always renders, even with the profile opted out, same as your own profile page.
   def own_project
     return unless signed_in? && current_user.username.present?
     return unless Usernames.normalize(params[:username]) == current_user.username

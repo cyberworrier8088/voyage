@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module Admin
-  # The one page reviewers can open in this namespace (it's the way into the
-  # review queue). Admin-only sections gate on admin? within the view/action.
   class DashboardController < BaseController
     skip_before_action :require_admin!
     before_action :require_reviewer!

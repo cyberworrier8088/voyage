@@ -5,8 +5,6 @@ require "test_helper"
 class SubmissionsTest < ActionDispatch::IntegrationTest
   test "a user submits a project end to end" do
     user = create_user
-    # A first project's flow (walkthrough, lands on the map) is covered
-    # separately in first_project_test.rb — this one isn't the first.
     create_project(user: user)
     sign_in_as(user)
 
@@ -45,7 +43,6 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /must be an image/
   end
 
-  # Both demo and repo links are required at ship time, not draft time.
   test "a draft missing a link cannot be shipped" do
     user = create_user
     project = create_project(user: user, demo_url: "")
@@ -95,9 +92,6 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Regression guard: nested <form> tags get silently mis-parsed (the browser
-  # drops the inner start tag and closes the outer form early), which once
-  # left the Submit button belonging to no form at all, with no error shown.
   test "no page nests a form inside another form" do
     user = create_user
     project = create_project(user: user, hackatime_names: %w[alpha])
@@ -111,7 +105,6 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # These buttons sit outside the submission form and reach it via form=id.
   test "the buttons hoisted out of the submission form still have their forms" do
     user = create_user
     project = create_project(user: user)
@@ -128,8 +121,6 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
       assert_select "input[name=_method][value=?]", "delete"
     end
   end
-
-  # --- Lock ------------------------------------------------------------
 
   test "a locked round blocks the participant create and edit routes" do
     user = create_user
@@ -208,15 +199,12 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     assert_equal Date.new(2026, 6, 15), Setting.current.default_hackatime_start_on
   end
 
-  # --- Hackatime links --------------------------------------------------
-
   test "checked hackatime names become links, unchecked ones are removed" do
     user = connected_user
     sign_in_as(user)
     stub_hackatime_projects([ { name: "alpha", total_seconds: 3600 }, { name: "beta", total_seconds: 60 } ])
     stub_hackatime_hours(3660)
 
-    # The refresh runs in a job now, so the hours land when it does.
     perform_enqueued_jobs do
       post projects_path, params: {
         project: { title: "Linked", description: "d", screenshot: screenshot_upload,

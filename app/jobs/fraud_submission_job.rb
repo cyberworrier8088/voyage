@@ -1,10 +1,7 @@
 # frozen_string_literal: true
 
-# Hands a shipped submission to Joe, off the request that shipped it.
-#
-# Enqueued by Project#ship!. Safe to run twice: Joe deduplicates on the
-# platform id, and Project#integrity_check_sent! only ever moves an unchecked
-# submission to pending.
+# Safe to run twice: Joe deduplicates on the platform id, and Project#integrity_check_sent! only ever
+# moves an unchecked submission to pending.
 class FraudSubmissionJob < ApplicationJob
   queue_as :default
 

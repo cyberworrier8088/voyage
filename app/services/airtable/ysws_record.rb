@@ -1,12 +1,9 @@
 # frozen_string_literal: true
 
 module Airtable
-  # One exported approval round as Airtable currently holds it. Fetched one
-  # record at a time from the second-pass review page — the index never
-  # touches Airtable.
+  # Fetched one record at a time from the second-pass review page: the index never touches Airtable.
   class YswsRecord
     SUBMIT_FIELD = "Automation - Submit to Unified YSWS"
-    # Filled by an Airtable automation once the submit checkbox is ticked.
     UNIFIED_RECORD_FIELD = "Automation - YSWS Record ID"
 
     class << self

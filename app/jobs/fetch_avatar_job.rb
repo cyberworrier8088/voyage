@@ -2,19 +2,13 @@
 
 require "net/http"
 
-# Fetches the Slack avatar and stores it locally so nothing else fetches a
-# remote URL directly — ImageMagick renders the share card from this file,
-# and a renderer pointed at an arbitrary URL is an SSRF vector.
+# Stored locally so nothing else fetches a remote URL directly: a renderer pointed at one is an SSRF vector.
 class FetchAvatarJob < ApplicationJob
   queue_as :default
 
-  # Allowlist: Slack's avatar CDN, Slack's own domain, and Gravatar (for
-  # accounts with no uploaded avatar). Anything else is refused, not followed.
   HOSTS = [ /\Aavatars\.slack-edge\.com\z/, /\A[a-z0-9.-]+\.slack\.com\z/,
             /\Asecure\.gravatar\.com\z/ ].freeze
 
-  # Covers Slack's 512px PNG; read in chunks and aborted once exceeded so a
-  # malicious/wrong URL can't fill the disk.
   MAX_BYTES = 3.megabytes
 
   TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
@@ -34,7 +28,6 @@ class FetchAvatarJob < ApplicationJob
     user.avatar.attach(io: StringIO.new(body), filename: "#{user.id}-avatar#{extension(type)}",
                        content_type: type)
   rescue Error => e
-    # Never surfaced to the user — the page falls back to a placeholder silhouette.
     Rails.logger.warn("[avatar] user #{user_id}: #{e.message}")
   end
 
@@ -52,7 +45,7 @@ class FetchAvatarJob < ApplicationJob
     raise Error, "unparseable: #{e.message}"
   end
 
-  # No redirect following — a 3xx here would be a way around the host allowlist.
+  # No redirect following: a 3xx here would be a way around the host allowlist.
   def read(uri)
     Net::HTTP.start(uri.host, uri.port, use_ssl: true,
                     open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT) do |http|

@@ -2,15 +2,10 @@
 
 require "test_helper"
 
-# The signed-in home screen and the three pages the sidebar leads to.
-# Inventory/Leaderboard are plain pages (not dialogs over the map), each with
-# a real URL, so these tests check the sidebar links to the real addresses
-# and each page stands up on its own.
 class OverviewTest < ActionDispatch::IntegrationTest
   DESTINATIONS = %w[Inventory Leaderboard].freeze
 
   setup do
-    # Veteran user so every sidebar link is unlocked; locking is tested elsewhere.
     @user = create_veteran(name: "Cornifer")
     sign_in_as(@user)
   end
@@ -29,7 +24,6 @@ class OverviewTest < ActionDispatch::IntegrationTest
 
     DESTINATIONS.zip([ inventory_path, leaderboard_path ]).each do |name, path|
       assert_select ".sidebar nav a[href=?]", path do
-        # Name is real text, not aria-label, so it can't drift from what's displayed.
         assert_select ".sidebar__name", text: name
       end
     end
@@ -49,7 +43,6 @@ class OverviewTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "h1", text: /#{name}/
-      # A way back on the page itself, for anyone who arrived by deep link.
       assert_select "main a[href=?]", overview_path
       assert_select ".sidebar a[href=?][aria-current=?]", path, "page"
     end

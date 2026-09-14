@@ -26,8 +26,6 @@ class NoticeTest < ActiveSupport::TestCase
     assert_not Notice.wanted?(create_user, :nonsense)
   end
 
-  # The column stores what is *off*, so a category added after somebody last
-  # opened the panel is on for them rather than silently missing.
   test "an account that has never touched the switches wants everything" do
     user = create_user
 

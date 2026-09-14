@@ -222,7 +222,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "20-onboarding-quest"
 
     click_until("I'm not sure I can build anything") { has_no_button?("I'll take it", wait: 3) }
-    play_to_text "none of them think yours is stupid"
+    play_to_text "Will you take it?"
     play_the_scene
     assert_selector "h1", text: "Still yours to take"
     screenshot "20b-onboarding-wavering"
@@ -231,7 +231,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_not newcomer.onboarded?, "onboarding should not end before the last step"
 
     click_until("I'll take it") { has_no_button?("I'll take it", wait: 3) }
-    play_to_text "walk you round the marchlands"
+    play_to_text "I will show you around once you are set up"
     play_the_scene
     assert_selector "h1", text: "The quest is yours"
     screenshot "20c-onboarding-taken"

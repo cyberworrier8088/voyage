@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# Each act that can feed a campaign actually does, from the model that
-# records it — not just when the engine is called by hand.
 class CampaignHooksTest < ActiveSupport::TestCase
   def campaign_with_step(kind, region_id: 1)
     campaign = create_published_campaign(region_id: region_id)
@@ -57,7 +55,6 @@ class CampaignHooksTest < ActiveSupport::TestCase
     follower.follows.create!(followable: someone)
     assert_equal someone, enrollment.step_actions.sole.subject
 
-    # A project follow doesn't feed a follow_user step.
     project = create_project(user: someone)
     project.update!(status: :approved)
     follower.follows.create!(followable: project)

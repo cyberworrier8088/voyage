@@ -12,11 +12,9 @@ class AdminPaletteTest < ApplicationSystemTestCase
     assert_selector ".palette__input"
     screenshot "admin-palette-open"
 
-    # Static rows filter locally.
     send_keys "users"
     assert_selector ".palette__row", text: "Users"
 
-    # A record query fetches rows from the server.
     find(".palette__input").set("cornifer")
     assert_selector ".palette__row", text: "@cornifer"
     screenshot "admin-palette-results"

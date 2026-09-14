@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# The first-project form differs from later forms (a blocking idea gate, an
-# optional screenshot/Hackatime, a walkthrough); this pins down that difference.
 class FirstProjectTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user(name: "Cornifer", tour_seen_at: nil)
@@ -113,10 +111,6 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     assert_select ".flash, [role=status]", text: /ship it when it's ready/i
   end
 
-  # --- The walkthrough's second leg ---------------------------------------
-
-  # .hackatime-connect and .hackatime-list swap depending on connection state;
-  # see tour_controller.js#rebuild.
   SWAPPED = [ ".hackatime-connect", ".hackatime-list" ].freeze
 
   test "the first form is walked round, and every step points at something real" do
@@ -182,10 +176,6 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     assert_not pick[:hold], "picking a project is optional"
   end
 
-  # --- The handshake in another tab ---------------------------------------
-
-  # Handshake opens in its own tab so the half-written form isn't navigated
-  # away from; hackatime-watch polls for the connection.
   test "the connect form opens in another tab and the page waits for it" do
     get new_project_path(idea: "yes")
 

@@ -1,4 +1,3 @@
-// Animates sidebar tallies when they increase. Remembers last value in sessionStorage per tab.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {

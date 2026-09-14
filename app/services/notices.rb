@@ -1,15 +1,8 @@
 # frozen_string_literal: true
 
-# Composes Slack DM copy; every method hands its text to `Notice.deliver`,
-# the only thing that enqueues. Rules: nothing in a DM that isn't already on
-# a page, one DM per decision, and guilt/flavor text stays confined to the
-# streak messages.
 module Notices
-  # Paths only — host is SlackDmJob's business.
   def self.routes = Rails.application.routes.url_helpers
 
-  # Badges compared by key, not count, since a count can't distinguish two
-  # earned at once from one earned twice.
   Standing = Data.define(:rank, :badge_keys) do
     def self.take(user)
       new(rank: user.rank, badge_keys: user.badges.pluck(:key).to_set)
@@ -17,9 +10,6 @@ module Notices
   end
 
   class << self
-    # Returns the lines describing standing changes from the block. Callers
-    # with their own message append these; pass `alone:` to send them as
-    # their own DM instead.
     def standing_change(user, alone: false)
       before = Standing.take(user)
       yield
@@ -30,22 +20,15 @@ module Notices
       lines
     end
 
-    # --- Welcome -------------------------------------------------------------
-
-    # Sent on the way out of onboarding, not at sign-up (which would point at
-    # a form the user is already filling in).
     def welcome(user)
       Notice.deliver(
         user: user, category: :welcome, path: routes.overview_path,
         text: "Welcome to #{Keep::NAME}, #{user.display_name}. " \
-              "First thing to do is ship something: start a submission, " \
-              "add a screenshot, and send it to a reviewer."
+              "First thing to do is ship something: put together a submission " \
+              "with a screenshot, then send it to a reviewer."
       )
     end
 
-    # --- Reviews -------------------------------------------------------------
-
-    # Reviewer's words sent verbatim and in full, never truncated.
     def verdict(project, verdict:, reason:, extra: [], anchor: nil)
       approved = verdict.to_sym == :approved
 
@@ -55,7 +38,7 @@ module Notices
           (held ? " The integrity check on your tracked time is still running, " \
                   "so the payout is not in yet. You will hear as soon as it clears." : "")
       else
-        "Your submission #{project.title.inspect} was rejected, but it is not done for. " \
+        "Your submission #{project.title.inspect} was rejected. " \
         "It is back in your hands so you can fix it up and send it again."
       end
 
@@ -67,8 +50,7 @@ module Notices
       )
     end
 
-    # The only message that says anything was taken back. Explicit about the
-    # amounts so nobody discovers a dip on the coins page unexplained.
+    # Explicit about the amounts so nobody discovers a dip on the coins page unexplained.
     def reverted(project, reason:, coins: 0, gems: 0, extra: [])
       taken = []
       taken << "#{coins} coins" if coins.positive?
@@ -85,8 +67,6 @@ module Notices
       )
     end
 
-    # Only sent when the reward is still held — once both halves are in,
-    # `released` covers it, so this avoids sending two DMs for one submission.
     def integrity_passed(project)
       Notice.deliver(
         user: project.user, category: :verdict, path: routes.project_path(project),
@@ -95,16 +75,13 @@ module Notices
       )
     end
 
-    # The only message that says anything was paid.
     def released(project, coins: nil, gems: nil, extra: [])
-      # Gems named separately from coins: they signal a quality bonus, not
-      # just more of the same currency.
       paid = []
       paid << "#{coins} coins" if coins.to_i.positive?
       paid << "#{gems} #{'gem'.pluralize(gems.to_i)} for high quality work" if gems.to_i.positive?
 
       lead = "#{project.title.inspect} is through both stages of review" \
-             "#{paid.any? ? ", and #{paid.to_sentence} are yours" : ""}."
+             "#{paid.any? ? ", and #{paid.to_sentence} are yours!" : "."}"
 
       Notice.deliver(
         user: project.user, category: :verdict, path: routes.project_path(project),
@@ -112,10 +89,6 @@ module Notices
       )
     end
 
-    # --- The second pass ------------------------------------------------------
-
-    # To the reviewer, not the submitter: the approval stands, only the
-    # justification needs rewriting.
     def review_returned(review_return)
       review = review_return.hour_review
 
@@ -128,8 +101,6 @@ module Notices
       )
     end
 
-    # An admin writing to the reviewer or the submitter from the second-pass
-    # page. The text is the admin's own words, sent verbatim.
     def unified_message(user, text:, project:, to_reviewer:)
       category = to_reviewer ? :reviewer : :verdict
       path = to_reviewer ? routes.review_project_path(project) : routes.project_path(project)
@@ -140,11 +111,7 @@ module Notices
       )
     end
 
-    # --- Devlogs -------------------------------------------------------------
-
-    # `paid:` distinguishes "paid now" (submission already approved) from
-    # "counted, waiting on the submission's verdict" — this DM is the only
-    # place the participant learns which.
+    # `paid:` distinguishes "paid now" from "counted, waiting on the verdict"; this is the only place that's said.
     def devlog(devlog, approved:, note: nil, paid: false, extra: [])
       anchor = devlog.event&.anchor
       lead = if approved && paid
@@ -154,7 +121,7 @@ module Notices
         "with the submission once a reviewer approves that too."
       else
         "Your devlog on #{devlog.project.title.inspect} was rejected. " \
-        "Nothing was taken away, and you can write the next one as soon as you have the hours."
+        "You do not lose anything, and you can write the next one as soon as you have the hours."
       end
 
       Notice.deliver(
@@ -165,26 +132,17 @@ module Notices
       )
     end
 
-    # --- Admin grants --------------------------------------------------------
-
-    # Links to the profile page, falling back to overview if the user has no
-    # username yet (shouldn't happen for a manual grant, but avoids a
-    # broken link if it does).
     def grant(entry)
       path = entry.user.username.presence&.then { |name| routes.profile_path(name) } ||
              routes.overview_path
 
       Notice.deliver(
         user: entry.user, category: :grant, path: path,
-        text: "You were given #{entry.coins} coins.\n\n" \
+        text: "You got #{entry.coins} coins.\n\n" \
               "Here is why:\n>#{quote(entry.reason)}"
       )
     end
 
-    # --- The shop ------------------------------------------------------------
-
-    # Order number leads since it's what support will ask for if anything
-    # goes wrong.
     def order_placed(order)
       Notice.deliver(
         user: order.user, category: :shop, path: routes.inventory_path,
@@ -210,8 +168,6 @@ module Notices
               "is back in your purse."
       )
     end
-
-    # --- Campaigns -----------------------------------------------------------
 
     def campaign_step(enrollment, step, next_step:)
       campaign = enrollment.campaign
@@ -243,10 +199,6 @@ module Notices
       )
     end
 
-    # --- Streaks -------------------------------------------------------------
-    # The only two messages with any edge to them, and even then just one
-    # line, since the information sentence must stand on its own either way.
-
     def streak_at_risk(user)
       Notice.deliver(
         user: user, category: :streak, path: routes.overview_path,
@@ -260,20 +212,18 @@ module Notices
       Notice.deliver(
         user: user, category: :streak, path: routes.overview_path,
         text: "Your streak of #{was} #{'day'.pluralize(was)} just ended. " \
-              "Nothing you earned during it was taken back, and the next one starts " \
+              "You keep everything you earned during it, and the next one starts " \
               "the next day you put in work."
       )
     end
 
     private
 
-    # For acts with no message of their own carrying them.
     def deliver_standing(user, lines)
       Notice.deliver(user: user, category: :standing, path: routes.inventory_path,
                      text: lines.join("\n"))
     end
 
-    # Empty when nothing moved, which is the normal case.
     def standing_lines(user, before)
       lines = []
 
@@ -289,8 +239,6 @@ module Notices
       lines
     end
 
-    # Slack's blockquote is per line, so a paragraph break would drop out of
-    # the quote and read as the bot's own words.
     def quote(text) = text.to_s.strip.gsub("\n", "\n>")
   end
 end

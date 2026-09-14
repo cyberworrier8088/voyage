@@ -1,10 +1,7 @@
 # frozen_string_literal: true
 
 module Ui
-  # Site-wide strip for a user whose Hack Club Auth profile has a one-letter
-  # last name. The button opens a dialog explaining why the full name is
-  # needed. Same lifecycle as the verification banner: the name is refreshed
-  # from the provider at every sign-in, so fixing it there clears this.
+  # The name is refreshed from the provider at every sign-in, so fixing it there clears this banner.
   class LastNameBannerComponent < BaseComponent
     def initialize(user:)
       @user = user

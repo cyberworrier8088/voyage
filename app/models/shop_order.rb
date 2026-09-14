@@ -1,13 +1,8 @@
 # frozen_string_literal: true
 
-# Item name, price and options are snapshotted onto the row so repricing or
-# renaming the catalogue later doesn't rewrite past orders. Statuses only
-# move forward (placed -> fulfilled/refunded); no undo.
 class ShopOrder < ApplicationRecord
   enum :status, { placed: 0, fulfilled: 1, refunded: 2 }, validate: true, default: :placed
 
-  # Reuses ShopItemRegion.regions rather than a separate enum so the two can't
-  # drift out of sync.
   enum :region, ShopItemRegion.regions, validate: true
 
   belongs_to :user
@@ -24,9 +19,7 @@ class ShopOrder < ApplicationRecord
   validates :admin_note, length: { maximum: 2_000 }, allow_blank: true
   validates :external_note, length: { maximum: 500 }, allow_blank: true
 
-  # Balance check + write, and stock check + decrement, are each one
-  # transaction so two tabs can't both spend the same coins or stock.
-  # Returns the order: persisted if it worked, else unsaved with `errors` set.
+  # Balance check + write, and stock check + decrement, are each one transaction so two tabs can't both spend the same coins or stock.
   def self.place(user:, item:, region:, quantity:, option_value_ids: [], user_note: nil,
                  expected_unit_coins: nil, expected_unit_gems: nil)
     region_row = item.region_row(region)
@@ -58,19 +51,17 @@ class ShopOrder < ApplicationRecord
     order.unit_gems = item.gem_cost
     order.total_gems = item.gem_cost * order.quantity
 
-    # Refuse if the price moved since the page loaded (sale ended, admin
-    # repriced) instead of silently charging the new price. A caller that
-    # sends no expected_* (nil) made no promise to keep.
+    # Refuse if the price moved since the page loaded, instead of silently charging the new price.
     if (expected_unit_coins.present? && expected_unit_coins.to_i != unit_coins) ||
        (expected_unit_gems.present? && expected_unit_gems.to_i != order.unit_gems)
-      order.errors.add(:base, "The price changed while you were deciding: it is now "                               "#{order.each_line} each. Nothing was charged; "                               "check the new price and try again.")
+      order.errors.add(:base, "The price changed while you were deciding. It's now " \
+                              "#{order.each_line} each. Check the new price and try again.")
       return order
     end
 
     transaction do
       user.lock!
       item.lock!
-      # Stock checked before balance: "only 1 left" beats "you can't afford two".
       unless item.in_stock?(order.quantity)
         order.errors.add(:base, "Only #{item.stock} left in stock.")
         next
@@ -80,7 +71,6 @@ class ShopOrder < ApplicationRecord
                                 "#{user.spendable_coins} to spend.")
         next
       end
-      # Checked after coins so the error names what they're actually short of.
       if order.total_gems.positive? && user.spendable_gems < order.total_gems
         gems = order.total_gems
         order.errors.add(:base, "That would cost #{gems} #{'gem'.pluralize(gems)}, " \
@@ -88,13 +78,10 @@ class ShopOrder < ApplicationRecord
         next
       end
 
-      # take_from_stock! is the real concurrency-safe stock check (row-count
-      # guard); order.save! only runs after it succeeds.
+      # take_from_stock! is the concurrency-safe stock check; a lost race rolls back so nothing is held against an order that never happened.
       item.take_from_stock!(order.quantity) or
         begin
           order.errors.add(:base, "It just sold out under you.")
-          # Lost race, not a validation failure: roll back so nothing is held
-          # against an order that never happened.
           raise ActiveRecord::Rollback
         end
       order.option_values = option_labels(item, option_value_ids)
@@ -104,7 +91,6 @@ class ShopOrder < ApplicationRecord
     order
   end
 
-  # Skips any value belonging to another item or switched off.
   def self.option_labels(item, ids)
     values = ShopOptionValue.where(id: Array(ids)).joins(:shop_item_option)
                             .where(shop_item_option: { shop_item_id: item.id }, available: true)
@@ -120,7 +106,6 @@ class ShopOrder < ApplicationRecord
     "#{line} and #{total_gems} #{'gem'.pluralize(total_gems)}"
   end
 
-  # The same sentence per unit, for the price-change refusal at the till.
   def each_line
     line = "#{unit_coins} #{'coin'.pluralize(unit_coins)}"
     return line if unit_gems.zero?
@@ -128,10 +113,7 @@ class ShopOrder < ApplicationRecord
     "#{line} and #{unit_gems} #{'gem'.pluralize(unit_gems)}"
   end
 
-  # --- Admin actions -----------------------------------------------------
-
-  # `note:` is buyer-facing (shown in their fulfilled notice), separate from
-  # `admin_note`.
+  # `note:` is buyer-facing (shown in their fulfilled notice), separate from `admin_note`.
   def fulfil!(actor:, note: nil)
     with_lock do
       return false unless placed?
@@ -142,9 +124,7 @@ class ShopOrder < ApplicationRecord
     true
   end
 
-  # Coins/gems come back implicitly: spent_coins/spent_gems skip refunded
-  # orders. Idempotent by status (double-click refunds once); locked to
-  # prevent double-crediting stock.
+  # Idempotent by status (double-click refunds once); locked to prevent double-crediting stock.
   def refund!(actor:)
     with_lock do
       return false unless placed?

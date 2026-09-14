@@ -2,18 +2,12 @@
 
 require "test_helper"
 
-# Covers the locked sidebar links, quests board, end date, and next-step
-# suggestion. Many assertions check what the app does NOT say (no deadline
-# until set, no fabricated activity, no promised reward value).
 class QuestsTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user(name: "Cornifer")
     sign_in_as(@user)
   end
 
-  # --- The sidebar's locks ---------------------------------------------------
-
-  # Locked links stay in place (same size/position) rather than appearing later.
   test "a locked link is drawn, is not a link, and says what opens it" do
     get overview_path
 
@@ -55,21 +49,17 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_select ".sidebar__link--locked", text: /Leaderboard/, count: 0
   end
 
-  # Progression must never gate functionality: the route stays open even when the sidebar link is locked.
   test "a locked link does not gate the page behind it" do
     get leaderboard_path
 
     assert_response :success
   end
 
-  # --- The quests board --------------------------------------------------
-
   test "the board offers a handful of acts, each with what it pays" do
     get overview_path
 
     assert_select ".quests"
     assert_select ".quests__task", Quests::ON_THE_BOARD
-    # Meters render server-side with real values, not just via JS.
     assert_select ".quests__task [role=meter]", Quests::ON_THE_BOARD
   end
 
@@ -91,7 +81,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_select ".quests__name", text: "Make your first project", count: 0
   end
 
-  # Board is deterministic per week+account so it doesn't reshuffle mid-session.
   test "the same week gives the same board" do
     get overview_path
     first = css_select(".quests__name").map(&:text)
@@ -135,9 +124,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # --- Internal quests -----------------------------------------------------
-  # Reported to Airtable only; must never reach a board, card, or coin balance.
-
   test "an internal quest is never on the board" do
     internal = Quests::INTERNAL.map(&:key)
 
@@ -174,8 +160,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_empty Quests::CATALOGUE.select(&:internal?)
   end
 
-  # --- The export ----------------------------------------------------------
-
   test "every synced quest has a unique Airtable name starting with voyage" do
     names = Quests.synced.map(&:airtable_field)
 
@@ -200,7 +184,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_equal entry.created_at, Quests.completed_at(@user, task)
   end
 
-  # A repeat of an already-reported event (e.g. 3rd ship vs. 1st) gets no column.
   test "a quest that repeats an already reported act has no column" do
     keys = Quests.synced.map(&:key)
 
@@ -213,8 +196,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
       assert_match(/\Avoyage[A-Z][A-Za-z]*\z/, task.airtable_field)
     end
   end
-
-  # --- The end date --------------------------------------------------------
 
   test "no end date means no end date at all" do
     assert_nil Setting.current.program_ends_on
@@ -249,7 +230,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_select ".end-date", count: 0
   end
 
-  # Countdown uses the participant's own timezone, not the server's.
   test "the end date counts from the participant's own day" do
     @user.update!(time_zone: "Pacific/Auckland")
     Setting.current.update!(program_ends_on: @user.today + 5)
@@ -258,8 +238,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
     assert_select ".end-date__readout", text: /5 days left/
   end
-
-  # --- Do this next -------------------------------------------------------
 
   test "a participant with nothing on the books is pointed at starting one" do
     get overview_path
@@ -315,8 +293,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_select ".next-step", 1
     assert_select ".next-step a", 1
   end
-
-  # --- The noticeboard -----------------------------------------------------------
 
   test "an empty program says the noticeboard is quiet rather than inventing anybody" do
     get overview_path

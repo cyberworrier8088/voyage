@@ -30,8 +30,6 @@ module Airtable
       @project.reload.hour_reviews.newest_first.first
     end
 
-    # The base posts a prize from this row, so what was built and where to send
-    # it have to be on it.
     test "the row carries the submission and the address to post to" do
       @project.user.update!(name: "Hollow Knight", email: "knight@hallownest.example",
                             first_name: "Hollow", last_name: "Knight",
@@ -58,7 +56,6 @@ module Airtable
       assert_match %r{/rails/active_storage/}, fields["Screenshot"].first[:url]
     end
 
-    # A cell nobody has an answer for is left alone rather than blanked.
     test "the row leaves out what the identity vault never sent" do
       @project.user.update!(name: "Hornet", first_name: nil, last_name: nil, address_line_1: nil,
                             city: nil, state: nil, postal_code: nil, country: nil, birthday: nil)

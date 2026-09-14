@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-# Which region tab the shop is priced in, in order of authority: URL param,
-# then session, then the country Hack Club Auth reported. Shared by the
-# category and item pages so they can't drift apart.
+# Region priority: URL param, then session, then the country Hack Club Auth reported.
 module ShopRegionSelection
   extend ActiveSupport::Concern
 

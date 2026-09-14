@@ -1,18 +1,11 @@
 # frozen_string_literal: true
 
-# A reviewer's verdict, validated as a form (errors attach to fields, with
-# input preserved) rather than in Project, whose #approve!/#reject! assume
-# valid input. Rule of note: nothing is rejected without a reason, nothing
-# is approved without an internal justification.
 class ReviewDecision
   include ActiveModel::Model
   include Hours
 
   VERDICTS = %w[approve reject].freeze
 
-  # What a reviewer confirms before approving a hardware submission. `unless`
-  # names the case in which a check can be marked as not applying; nil means
-  # it always applies.
   HARDWARE_CHECKS = {
     "readme_render" => { label: "The README includes a render of the hardware", unless: nil },
     "bill_of_materials" => { label: "There is an itemised bill of materials, with a cost and a " \
@@ -29,12 +22,8 @@ class ReviewDecision
   }.freeze
 
   attr_accessor :project, :reviewer, :verdict, :message, :justification
-  # Hours form fields: approved_hours is the box value, ai_reduced the
-  # toggle, hours_justification required when either moves the number.
   attr_accessor :approved_hours, :hours_justification
   attr_writer :ai_reduced, :high_quality
-  # Hardware checklist: `hardware_checks` and `hardware_not_applicable` are
-  # hashes of check key => "1"; `hardware_override` is the admin's skip.
   attr_writer :hardware_checks, :hardware_not_applicable, :hardware_override
 
   validates :verdict, inclusion: { in: VERDICTS, message: "must be approve or reject" }
@@ -44,8 +33,6 @@ class ReviewDecision
   }
   validates :message, :justification, length: { maximum: 5_000 }
 
-  # Only on approval — a rejection's reason already covers this, and
-  # requiring it there too just gets the same text pasted into both boxes.
   validates :justification, presence: {
     message: "is the internal case for approving, and is required"
   }, if: :approving?
@@ -62,23 +49,17 @@ class ReviewDecision
 
   def approving? = verdict == "approve"
 
-  # Always false on rejection, regardless of the box.
   def high_quality? = approving? && ActiveModel::Type::Boolean.new.cast(@high_quality)
 
-  # Defaults on so a form that never rendered the toggle still gets it.
   def ai_reduced? = @ai_reduced.nil? || ActiveModel::Type::Boolean.new.cast(@ai_reduced)
 
-  # --- The hardware checklist ---------------------------------------------
-
-  # Only an approval is gated: sending hardware back needs no proof it is complete.
   def hardware_gated? = approving? && !!project&.hardware?
 
   def hardware_checked?(key) = boolean(@hardware_checks.to_h[key.to_s])
 
   def hardware_not_applicable?(key) = boolean(@hardware_not_applicable.to_h[key.to_s])
 
-  # The box is only rendered for admins, but the param is checked against the
-  # reviewer rather than trusted to match.
+  # The box is only rendered for admins, but the param is checked against the reviewer rather than trusted to match.
   def hardware_overridden? = boolean(@hardware_override) && !!reviewer&.admin?
 
   def hardware_missing
@@ -87,9 +68,6 @@ class ReviewDecision
     end.keys
   end
 
-  # Kept on the approved event so a second pass can see what was confirmed.
-  # Under an override the checks are still recorded as they were ticked, so
-  # `unconfirmed` only ever appears next to `hardware_override`.
   def hardware_details
     return {} unless hardware_gated?
 
@@ -102,7 +80,6 @@ class ReviewDecision
     { "hardware_checks" => checks, "hardware_override" => hardware_overridden? }
   end
 
-  # Memoized so validations and #save read/write the same numbers.
   def hour_review
     @hour_review ||= project.next_hour_review(reviewer: reviewer, ai_reduced: ai_reduced?).tap do |review|
       review.approved_seconds = typed_seconds(review) || review.computed_seconds
@@ -110,8 +87,6 @@ class ReviewDecision
     end
   end
 
-  # What would be approved with the reduction on and the box untouched;
-  # anything else counts as an adjustment.
   def default_seconds
     @default_seconds ||= HourReview.compute(
       window_seconds: hour_review.window_seconds,
@@ -131,8 +106,7 @@ class ReviewDecision
 
     true
   rescue ActiveRecord::RecordInvalid => e
-    # Usually a lost race (Project#decide! checks under a lock), but check
-    # rather than assume: the record may be invalid for its own reasons.
+    # Usually a lost race (Project#decide! checks under a lock), but check rather than assume.
     errors.add(:base, if project.reload.decidable?
       e.record.errors.full_messages.to_sentence.presence || "That could not be saved."
     else
@@ -143,10 +117,7 @@ class ReviewDecision
 
   private
 
-  # Nil when the box was left alone. The box shows hours rounded to a tenth,
-  # so typing that figure back is snapped to whichever real seconds value it
-  # rounds from (computed or window) rather than taken literally — otherwise
-  # approving the pre-filled number overshoots or reads as an adjustment.
+  # The box shows hours rounded to a tenth, so typing that figure back is snapped to the real seconds value it rounds from, rather than taken literally.
   def typed_seconds(review)
     return nil if approved_hours.blank?
 
@@ -198,9 +169,7 @@ class ReviewDecision
     errors.add(:base, "Only a submission waiting for review can be decided.")
   end
 
-  # Every devlog written since this ship must be answered first: approving
-  # the submission pays out its devlogs, so a pending one left unanswered
-  # would get paid without anyone deciding to.
+  # Approving the submission pays out its devlogs, so a pending one left unanswered would get paid without anyone deciding to.
   def devlogs_must_be_answered
     return if project.blank?
 
@@ -209,7 +178,7 @@ class ReviewDecision
 
     errors.add(:base, "#{waiting} #{'devlog'.pluralize(waiting)} written since the last ship " \
                       "#{waiting == 1 ? 'is' : 'are'} still waiting on an answer. Count them or " \
-                      "send them back first.")
+                      "reject them first.")
   end
 
   def flagged_is_an_admins_to_decide
@@ -225,8 +194,7 @@ class ReviewDecision
     errors.add(:base, "You are not a reviewer.")
   end
 
-  # Applies to reviewers and admins; super admins are exempt so somebody can
-  # always finish a submission nobody else can reach. See User#can_review_own_work?.
+  # Super admins are exempt from the self-review ban so somebody can always finish a submission nobody else can reach.
   def reviewer_must_not_own_it
     return unless project && reviewer
     return unless project.user_id == reviewer.id

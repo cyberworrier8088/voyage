@@ -46,9 +46,27 @@
             </label>
           <% end %>
         </div>
-        <p class="text-sm font-semibold text-red-700" data-ship-dialog-target="error" hidden role="alert">
+        <p class="text-sm font-semibold text-red-700" data-ship-dialog-target="problem" hidden role="alert">
           Pick at least one platform.
         </p>
+      </fieldset>
+
+      <fieldset class="space-y-2">
+        <legend class="caps-label mb-1.5">Other programmes</legend>
+        <p class="text-sm text-ink-700">Have you sent this project to another YSWS or Hack Club programme?</p>
+        <div class="flex flex-wrap gap-4">
+          <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+            <%= render Ui::InputComponent.new(form: f, name: :submitted_elsewhere, as: :radio_button,
+                  value: "false", checked: project.submitted_elsewhere == false) %> No
+          </label>
+          <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+            <%= render Ui::InputComponent.new(form: f, name: :submitted_elsewhere, as: :radio_button,
+                  value: "true", checked: project.submitted_elsewhere == true) %> Yes
+          </label>
+        </div>
+        <%= f.label :elsewhere_programs, "Which ones, if yes", class: "caps-label mt-2 block" %>
+        <%= render Ui::InputComponent.new(form: f, name: :elsewhere_programs, value: project.elsewhere_programs,
+              maxlength: 200, placeholder: "e.g. \"Boba Drops\" or \"Athena, the same repo\"") %>
       </fieldset>
 
       <div class="flex flex-wrap justify-end gap-3">

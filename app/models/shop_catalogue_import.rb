@@ -1,15 +1,8 @@
 # frozen_string_literal: true
 
-# Imports shop catalogue from YSWSprizecatalogueregionalpricing.xlsx.
-#   bin/rails shop:import
-# Idempotent, keyed on prize name. Regions and sources are replaced each run.
-# Sheets: "Shop board" (prices), "Catalogue" (descriptions), "Source index" (vendors).
-# Sources are admin-only.
 module ShopCatalogueImport
   DEFAULT_PATH = Rails.root.join("YSWSprizecatalogueregionalpricing.xlsx")
 
-  # Header text on the Shop board, and on the Source index's "Region" column,
-  # against the enum ShopItemRegion stores.
   REGIONS = {
     "USA" => :usa,
     "Canada" => :canada,
@@ -66,8 +59,6 @@ module ShopCatalogueImport
 
     private
 
-    # --- The Shop board ----------------------------------------------------
-
     def each_board_row(sheets)
       rows = sheets.rows("Shop board")
       header = rows.find { |cells| cells["A"] == "ID" } or raise "No header row on the Shop board"
@@ -100,8 +91,6 @@ module ShopCatalogueImport
       new_record ? result.created += 1 : result.updated += 1
     end
 
-    # --- Prices ------------------------------------------------------------
-
     def replace_regions(item, prices, result)
       item.shop_item_regions.destroy_all
 
@@ -122,8 +111,6 @@ module ShopCatalogueImport
     end
 
     def verdict(text) = text.sub(/(\s*\[\d+\])+\s*\z/, "").strip.presence || "Not available in this region"
-
-    # --- Sources -----------------------------------------------------------
 
     def sources_from(sheets)
       rows = sheets.rows("Source index")
@@ -149,16 +136,12 @@ module ShopCatalogueImport
       end
     end
 
-    # --- Descriptions ------------------------------------------------------
-
     def descriptions_from(sheets)
       sheets.rows("Catalogue").each_with_object({}) do |cells, out|
         id = Integer(cells["A"], exception: false)
         out[id] = cells["D"].to_s.strip if id
       end
     end
-
-    # --- Pictures ----------------------------------------------------------
 
     def placeholder_for(name)
       slug = name.parameterize.presence || Digest::SHA256.hexdigest(name).first(12)
@@ -207,9 +190,6 @@ module ShopCatalogueImport
     end
   end
 
-  # An .xlsx is a zip of XML. Only what this import needs is read: the sheet
-  # names, the shared string table every text cell points into, and the cells
-  # themselves as { "A" => "1", "B" => "Micro" } per row.
   class Xlsx
     NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 
@@ -246,8 +226,7 @@ module ShopCatalogueImport
       end
     end
 
-    # A shared string is a run of <t> pieces when part of it is styled, so the
-    # pieces are joined rather than the first one taken.
+    # A shared string is a run of <t> pieces when part of it is styled, so the pieces are joined rather than the first one taken.
     def read_strings
       entry = @zip.find_entry("xl/sharedStrings.xml")
       return [] if entry.nil?
@@ -257,9 +236,7 @@ module ShopCatalogueImport
       end
     end
 
-    # The workbook lists sheets by name against a relationship id; the rels
-    # file turns that id into the file the sheet is actually in. Sheet order in
-    # the workbook is not the order of the files, so neither can be assumed.
+    # Sheet order in the workbook is not the order of the files, so neither can be assumed; the rels file maps relationship id to file.
     def read_sheet_index
       rels = REXML::XPath.match(REXML::Document.new(@zip.read("xl/_rels/workbook.xml.rels")), "//*[@Id]")
                          .to_h { |node| [ node.attributes["Id"], node.attributes["Target"] ] }

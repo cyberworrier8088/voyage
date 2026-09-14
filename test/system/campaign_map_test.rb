@@ -19,7 +19,6 @@ class CampaignMapTest < ApplicationSystemTestCase
     # Selenium can't click an SVG <a>, so go straight to where it points.
     visit "/map/#{campaign.region_id}"
     assert_text campaign.title
-    # Who is standing on a step lives in a popover behind the trail node.
     find("button.map-trail__node", match: :first).click
     assert_selector ".map-trail__popover", visible: true, text: /step 1 of 2/i
     assert_selector "img[alt='#{walker.display_name}']"
@@ -30,7 +29,6 @@ class CampaignMapTest < ApplicationSystemTestCase
     assert_text "You're on #{campaign.title} now."
     screenshot "campaign-region-active"
 
-    # Two real ships walk the whole trail through the progress engine.
     2.times { create_shipped_project(user: user) }
     enrollment = user.campaign_enrollments.sole
     assert enrollment.reload.completed?

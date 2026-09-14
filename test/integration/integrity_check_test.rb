@@ -2,12 +2,9 @@
 
 require "test_helper"
 
-# The two stages a submission has to pass, a reviewer's verdict and Joe's
-# integrity check, and the reward that only moves once both are in.
 class IntegrityCheckTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
-  # The DMs enqueued by the block, the same shape as NoticesTest reads them.
   def messages_from
     already = enqueued_jobs.size
     yield
@@ -125,8 +122,6 @@ class IntegrityCheckTest < ActionDispatch::IntegrationTest
   end
 
   test "the webhook takes the fraud API key when no token is set for it" do
-    # What the initializer wires up: FRAUD_WEBHOOK_TOKEN only exists to
-    # override the key Joe already has.
     with_fraud(api_key: "joe-key", webhook_token: "joe-key") do
       post_outcome(token: "joe-key")
 
@@ -152,8 +147,6 @@ class IntegrityCheckTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # What WebhookTokenInPath is for: by the time anything can log the path, the
-  # secret is not in it. See test/lib/webhook_token_in_path_test.rb.
   test "a token sent in the path is out of the path by the time the app sees it" do
     with_fraud(webhook_token: "s3cret") do
       post_outcome(token: "s3cret")

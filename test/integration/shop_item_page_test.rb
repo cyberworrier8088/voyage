@@ -2,15 +2,11 @@
 
 require "test_helper"
 
-# The till page for one item: what a shopper is told when they cannot buy it,
-# and the one control only an admin sees.
 class ShopItemPageTest < ActionDispatch::IntegrationTest
   setup do
     @item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun)
-    @item.shop_item_regions.create!(region: :usa, hours: 4) # 26 coins
+    @item.shop_item_regions.create!(region: :usa, hours: 4)
   end
-
-  # --- The edit button -------------------------------------------------------
 
   test "an admin gets a way through to the catalogue row" do
     sign_in_as create_user(admin: true)
@@ -28,14 +24,8 @@ class ShopItemPageTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", edit_admin_shop_item_path(@item), count: 0
   end
 
-  # --- Why they cannot buy one ----------------------------------------------
-  #
-  # Out of stock is the shop's problem and a short balance is the shopper's, so
-  # the page says which rather than "coins or stock".
-
   test "no stock says so on its own" do
     @item.update!(stock: 0)
-    # Veteran user has enough coins, so stock is the only blocker.
     sign_in_as create_veteran(name: "Cornifer")
 
     get shop_item_path(@item, region: "usa")

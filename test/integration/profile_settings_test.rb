@@ -41,7 +41,6 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     assert_select "#account-note-coins[popover]", text: /spend/
   end
 
-  # Covers the gap between onboarding finishing and AssignUsernameJob landing.
   test "the corner pill is not a link while there is no name to link to" do
     unnamed = create_user(username: nil)
     sign_in_as(unnamed)
@@ -66,8 +65,6 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     assert_select "input[name=profile_public]", count: 0
   end
 
-  # Username is assigned once and immutable — no field, and the param is
-  # ignored server-side too, not just hidden from the form.
   test "the address is shown but cannot be edited" do
     get profile_settings_path
 
@@ -94,7 +91,6 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "a[href=?]", profile_settings_path
-    # Share card also gone, since its route 404s for a hidden page.
     assert_select "[data-controller=share]", count: 0
   end
 

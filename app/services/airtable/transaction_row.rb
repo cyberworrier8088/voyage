@@ -1,12 +1,8 @@
 # frozen_string_literal: true
 
 module Airtable
-  # One shop order as the transactions base sees it. Written when the order is
-  # placed and rewritten on fulfil or refund, so the base always carries the
-  # current state of the till rather than a row per status change.
+  # Rewritten on fulfil or refund, so the base always carries the current state, not a row per status change.
   class TransactionRow
-    # The base's select vocabulary predates the shop's own statuses, so the
-    # words are translated here instead of at every call site.
     STATUS = { "placed" => "pending", "fulfilled" => "fulfilled", "refunded" => "refunded" }.freeze
 
     def self.for(order) = new(order).fields

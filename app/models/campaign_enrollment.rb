@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-# A user's run at a campaign. One row per (user, campaign), forever: parking
-# keeps the progress rows, so switching back resumes where they left off. A
-# partial unique index guarantees at most one active row per user.
+# A partial unique index guarantees at most one active enrollment per user; parking keeps the progress rows so switching back resumes.
 class CampaignEnrollment < ApplicationRecord
   belongs_to :campaign, inverse_of: :enrollments
   belongs_to :user
@@ -17,8 +15,6 @@ class CampaignEnrollment < ApplicationRecord
 
   validates :user_id, uniqueness: { scope: :campaign_id }
 
-  # Start and switch are the same move. Returns the enrollment with errors
-  # set when it can't start (unpublished, or already beaten).
   def self.start!(user:, campaign:)
     enrollment = nil
 
@@ -33,8 +29,7 @@ class CampaignEnrollment < ApplicationRecord
         enrollment.errors.add(:base, "You have already beaten this campaign.")
         break
       end
-      # A fresh record defaults to active, so persisted? is what separates
-      # "already running" from "not started yet".
+      # A fresh record defaults to active, so persisted? is what separates "already running" from "not started yet".
       break if enrollment.persisted? && enrollment.active?
 
       user.campaign_enrollments.active.where.not(campaign: campaign)
@@ -49,8 +44,7 @@ class CampaignEnrollment < ApplicationRecord
     retry
   end
 
-  # First step (by position) without a completion row. Derived, not stored,
-  # so an admin inserting or reordering steps can't strand anybody.
+  # First step without a completion row, derived rather than stored, so an admin reordering steps cannot strand anybody.
   def current_step
     return nil unless campaign
 

@@ -21,9 +21,7 @@ class CampaignEnrollmentsController < ApplicationController
     enrollment.with_lock do
       break unless enrollment.reward_pending?
 
-      # A zero-cost order straight into the normal fulfilment queue. Bypasses
-      # `place` deliberately: an earned reward is never blocked by price or
-      # stock checks.
+      # Bypasses `place` deliberately: an earned reward is never blocked by price or stock checks.
       order = ShopOrder.create!(
         user: current_user, shop_item: campaign.reward_item,
         item_name: campaign.reward_item.name, quantity: 1, status: :placed,
@@ -41,7 +39,7 @@ class CampaignEnrollmentsController < ApplicationController
                           "#{campaign.reward_item.name} ships once it's fulfilled."
     else
       redirect_to map_region_path(campaign.region_id),
-                  alert: "There is no reward waiting to claim."
+                  alert: "There's no reward to claim right now."
     end
   end
 

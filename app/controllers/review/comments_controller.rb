@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Review
-  # `internal` decides whether the participant ever sees a comment; the form
-  # defaults it to internal since that's the easy mistake to make.
+  # `internal` decides whether the participant ever sees a comment; the form defaults it to internal
+  # since that's the easy mistake to make.
   class CommentsController < BaseController
     def create
       project = review_project

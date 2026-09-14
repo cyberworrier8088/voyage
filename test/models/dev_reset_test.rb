@@ -7,9 +7,7 @@ class DevResetTest < ActiveSupport::TestCase
     capture_io { DevReset.run! }
   end
 
-  # No mocking gem here (Minitest 6 dropped `stub`), so swap the method and
-  # restore it. Only safe on an object without its own singleton-class
-  # definition of `name` — remove_method deletes it, doesn't uncover an earlier one.
+  # No mocking gem here (Minitest 6 dropped `stub`), so swap the method and restore it.
   def with_method(object, name, replacement)
     object.define_singleton_method(name, &replacement)
     yield
@@ -26,7 +24,6 @@ class DevResetTest < ActiveSupport::TestCase
     assert_nil User.find_by(email: "leftover@example.com")
     assert_nil Project.find_by(title: "Something Half Finished")
 
-    # Confirms the seeds actually ran, not just that the tables got emptied.
     assert User.exists?(email: "cornifer@example.com")
     assert Project.exists?(title: "Wayward Compass")
   end
@@ -95,6 +92,6 @@ class DevResetTest < ActiveSupport::TestCase
       Rails.env = was
     end
 
-    assert_predicate User, :any? # and nothing was touched on the way to refusing
+    assert_predicate User, :any?
   end
 end

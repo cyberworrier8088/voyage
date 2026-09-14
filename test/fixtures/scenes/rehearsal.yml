@@ -1,6 +1,3 @@
-# A scenario that exists only for the tests, and the proof that a scenario is
-# nothing but a file: nothing in app/ knows this one is here. It is found
-# because test_helper adds this directory to `Dialogue.paths`.
 title: A rehearsal
 
 cast:

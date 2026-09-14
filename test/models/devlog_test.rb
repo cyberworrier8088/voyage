@@ -9,8 +9,6 @@ class DevlogTest < ActiveSupport::TestCase
     @reviewer = create_reviewer
   end
 
-  # Tracked seconds live on the links, and every test here is really about how
-  # much time the gate thinks has passed.
   def log_seconds(total)
     @project.hackatime_links.first.update!(counted_seconds: total)
     @project.reload
@@ -21,14 +19,11 @@ class DevlogTest < ActiveSupport::TestCase
     Devlog.create(project: @project, body: body)
   end
 
-  # The submission's own verdict, which is what pays every devlog under it.
   def approve_the_project
     @project.update!(status: :submitted, shipped_at: Time.current)
     @project.approve!(reviewer: @reviewer, message: "Good work.", justification: "It is real.")
     @project.reload
   end
-
-  # --- The gate ------------------------------------------------------------
 
   test "the first devlog waits for three hours on the submission" do
     log_seconds(1.hour.to_i)
@@ -74,8 +69,6 @@ class DevlogTest < ActiveSupport::TestCase
     assert_not write_devlog.persisted?
   end
 
-  # A rate limit, not a rate. This is the line that keeps hours out of the
-  # scoring: more of them never buys more, only sooner.
   test "more hours never mean more coins" do
     log_seconds(70.hours.to_i)
     devlog = write_devlog
@@ -105,8 +98,6 @@ class DevlogTest < ActiveSupport::TestCase
     assert_not Devlog.create(project: @project, body: "did stuff").persisted?
   end
 
-  # --- The lane ------------------------------------------------------------
-
   test "an approved devlog is paid when the submission is approved, not before" do
     log_seconds(8.hours.to_i)
     devlog = write_devlog
@@ -129,8 +120,6 @@ class DevlogTest < ActiveSupport::TestCase
                  LedgerEntry::COIN_VALUES["approved"], @user.reload.coins
   end
 
-  # The other order: a reviewer working through a leftover after the submission
-  # has already been paid out. There is no later moment, so this one is it.
   test "a devlog approved after the submission was paid is paid on the spot" do
     log_seconds(8.hours.to_i)
     devlog = write_devlog
@@ -205,8 +194,6 @@ class DevlogTest < ActiveSupport::TestCase
     assert_equal @user, event.actor
   end
 
-  # Anchored on the verdict and not on the ship: a devlog written before a
-  # reship is still work nobody has answered for.
   test "the round under review is everything written since the last verdict" do
     log_seconds(8.hours.to_i)
     answered = write_devlog
@@ -229,8 +216,6 @@ class DevlogTest < ActiveSupport::TestCase
 
     assert_equal [ first ], Devlog.awaiting_review.to_a
   end
-
-  # --- What comes with the words -------------------------------------------
 
   def upload(name, type) = Rack::Test::UploadedFile.new(file_fixture(name), type)
 

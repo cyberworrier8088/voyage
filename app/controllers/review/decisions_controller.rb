@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module Review
-  # Approve and reject share this one action/form; ReviewDecision handles the
-  # verdict-specific requirements and validation.
   class DecisionsController < BaseController
     def create
       project = review_project
@@ -13,8 +11,6 @@ module Review
       if @decision.save
         redirect_to review_project_path(project), notice: notice_for(@decision)
       else
-        # Error goes in the flash, not inline: the hours field can be hidden
-        # by the dropdown pane, so an inline error there could go unseen.
         flash.now[:alert] = @decision.errors.full_messages.to_sentence
         @project = project
         @events = project.events.includes(:actor)

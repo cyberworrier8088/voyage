@@ -1,13 +1,8 @@
 # frozen_string_literal: true
 
 module Ui
-  # The step-through under a paged list. Draws nothing at all when the whole
-  # list already fits on one page.
-  #
-  #   render Ui::PagerComponent.new(paged: @orders)
   class PagerComponent < BaseComponent
-    # `label:` distinguishes landmarks when a page has multiple pagers, so a
-    # screen reader doesn't read several identical "Pagination"s.
+    # `label:` distinguishes landmarks when several pagers exist, so a screen reader doesn't read duplicate names.
     def initialize(paged:, noun: "item", label: "Pagination", **options)
       @paged = paged
       @noun = noun
@@ -21,9 +16,6 @@ module Ui
 
     attr_reader :paged
 
-    # Builds from request.path rather than url_for (which would try to build
-    # a route from a bare query hash). Other params ride along, preserving
-    # any active filter/search.
     def page_url(number)
       "#{request.path}?#{request.query_parameters.merge(paged.param.to_s => number).to_query}"
     end

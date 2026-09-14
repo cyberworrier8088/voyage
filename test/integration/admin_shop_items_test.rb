@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Filters on admin shop items list. Each filter is a query param so filtered list is linkable.
 class AdminShopItemsTest < ActionDispatch::IntegrationTest
   setup do
     sign_in_as create_user(admin: true)
@@ -106,7 +105,6 @@ class AdminShopItemsTest < ActionDispatch::IntegrationTest
     get admin_shop_items_path(sort: "'; drop table shop_items; --")
 
     assert_response :success
-    # Hardware is the first category, fun the fourth.
     assert_equal [ "Contraband Needle", "Pocket Lantern" ], names
   end
 

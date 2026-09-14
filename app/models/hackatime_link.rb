@@ -1,11 +1,7 @@
 # frozen_string_literal: true
 
-# Joins a submission to a named project in Hackatime. Hackatime addresses
-# projects by name rather than by id, so the name is the key.
-#
-# `counted_seconds` is a cache of time logged on or after the owning user's
-# start date, never a lifetime total. See docs/integrations.md for how that window is
-# applied and what is unverified about it.
+# Hackatime addresses projects by name rather than by id, so the name is the key.
+# `counted_seconds` is a cache of time logged on or after the owning user's start date, never a lifetime total.
 class HackatimeLink < ApplicationRecord
   include Hours
 
@@ -22,10 +18,7 @@ class HackatimeLink < ApplicationRecord
     where(counted_at: nil).or(where(counted_at: ...older_than))
   }
 
-  # Hackatime names this category with a space in it, and answers 0 for a name
-  # it does not know, so `ai_coding` reads as an honest zero rather than as the
-  # miss it is. Confirmed against the live endpoint and against how Horizons
-  # asks for it.
+  # Hackatime names this category with a space in it, and answers 0 for a name it does not know, so `ai_coding` reads as an honest zero rather than a miss.
   AI_CATEGORIES = [ "ai coding" ].freeze
 
   def counted_hours = hours(counted_seconds)

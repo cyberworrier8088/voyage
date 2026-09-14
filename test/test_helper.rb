@@ -31,11 +31,8 @@ module ActiveSupport
       Setting.delete_all
       ActiveStorage::Current.url_options = { host: "example.com" }
 
-      # Rate limits are keyed by IP; every test shares one IP, so clear between tests.
       Rails.application.config.rate_limit_store.clear
 
-      # Quiet Hackatime by default; a test needing specific data stubs its own
-      # (later stubs win in WebMock).
       stub_hackatime_projects([])
       stub_hackatime_hours(0)
       stub_hackatime_ai_seconds(0)
@@ -45,11 +42,6 @@ module ActiveSupport
       OmniAuth.config.mock_auth.clear
     end
 
-    # --- Builders --------------------------------------------------------
-    # Plain factories, not fixtures: hca_id and file attachments are awkward in YAML.
-
-    # An established participant (signed in, character built) — what most
-    # tests mean by "a user". A new account is `create_newcomer`.
     def create_user(admin: false, **attrs)
       User.create!({
         hca_id: "ident!#{SecureRandom.hex(6)}",
@@ -57,24 +49,18 @@ module ActiveSupport
         name: "Maker",
         role: admin ? :admin : :participant,
         onboarding_step: :done,
-        # Verified with the provider, so `can_ship?` passes; a test about the
-        # verification gate itself sets ysws_eligible: false.
         ysws_eligible: true,
-        # Already past both walkthroughs; a test about one clears it explicitly.
         tour_seen_at: Time.current,
         devlog_tour_seen_at: Time.current
       }.merge(attrs))
     end
 
-    # Fresh signup: no character, gated out of the app until they build one.
     def create_newcomer(**attrs)
       create_user(onboarding_step: :character, tour_seen_at: nil, **attrs)
     end
 
     def create_reviewer(**attrs) = create_user(role: :reviewer, **attrs)
 
-    # Every sidebar link unlocked, including /leaderboard (see
-    # ApplicationHelper::LOCKS). Use plain create_user to test the lock itself.
     def create_veteran(**attrs)
       user = create_user(**attrs)
       LedgerEntry.grant!(user: user, kind: :shipped)
@@ -82,15 +68,12 @@ module ActiveSupport
       user
     end
 
-    # Shipped via the real `ship!` call, not a raw status write, so the paper
-    # trail includes a real ship entry.
     def create_shipped_project(user: nil, actor: nil, **attrs)
       project = create_project(user: user, **attrs)
       project.ship!(actor: actor || project.user)
       project.reload
     end
 
-    # Tops up tracked time first so the devlog clears the hours gate for real.
     def create_devlog(project, body: "Wired the ledger up to the coins page and fixed the streak count.",
                       **attrs)
       link = project.hackatime_links.first ||
@@ -104,8 +87,6 @@ module ActiveSupport
     end
 
     def create_project(user: nil, hackatime_names: [], **attrs)
-      # URLs and tags default present since shipping requires them; pass
-      # repo_url: "" or project_type: nil to omit.
       project = Project.new({ title: "A Thing", description: "It does things.",
                               repo_url: "https://github.com/maker/a-thing",
                               demo_url: "https://a-thing.example",
@@ -146,8 +127,6 @@ module ActiveSupport
       )
     end
 
-    # --- Stubs -----------------------------------------------------------
-
     def hackatime_url(path) = "#{Rails.application.config.hackatime.base_url}#{path}"
 
     def stub_hackatime_projects(projects, query: hash_including({}))
@@ -164,7 +143,6 @@ module ActiveSupport
                    headers: { "Content-Type" => "application/json" })
     end
 
-    # Matches any account/project unless a later stub narrows it.
     def stub_hackatime_ai_seconds(seconds, account: nil)
       path = %r{/api/v1/users/#{account || '[^/]+'}/stats}
 
@@ -176,8 +154,7 @@ module ActiveSupport
 
     def slack_url(method) = "#{Rails.application.config.slack.base_url}/#{method}"
 
-    # Slack answers 200 with `ok: false` on failure, so status defaults to 200
-    # even for a refusal; pass body as a hash, or inline as keywords.
+    # Slack answers 200 with `ok: false` on failure, so status defaults to 200 even for a refusal.
     def stub_slack(method, body = nil, status: 200, headers: {}, **envelope)
       stub_request(:any, slack_url(method))
         .with(query: hash_including({}))
@@ -191,7 +168,6 @@ module ActiveSupport
       airtable_url("/v0/#{Rails.application.config.airtable.base_id}/#{table}")
     end
 
-    # Unlike stub_slack, Airtable failures use a real error status code.
     def stub_airtable(url, body = {}, status: 200, headers: {})
       stub_request(:any, url)
         .to_return(status: status, body: body.to_json,
@@ -210,8 +186,6 @@ module ActiveSupport
                    headers: { "Content-Type" => "application/json" })
     end
 
-    # Config is blank in test by default, so nothing reaches the fraud service
-    # unless a test opts in via this block.
     def with_fraud(api_key: "joe-key", webhook_token: nil, webhook_disabled: false)
       config = Rails.application.config.fraud
       was = [ config.api_key, config.webhook_token, config.webhook_disabled ]
@@ -244,7 +218,6 @@ end
 
 module ActionDispatch
   class IntegrationTest
-    # Drives the real OmniAuth callback rather than poking the session directly.
     def sign_in_as(user, **claims)
       OmniAuth.config.mock_auth[:hack_club] = hack_club_auth_hash(
         uid: user.hca_id, email: user.email, name: user.name, **claims

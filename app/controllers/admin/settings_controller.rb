@@ -9,7 +9,6 @@ module Admin
       setting = Setting.current
 
       if setting.update(settings_params)
-        # Only logged if something actually changed.
         changes = AdminAction.diff(setting, SETTING_FIELDS)
         log(setting, "settings.updated", changes) if changes.any?
         redirect_to admin_config_path, notice: "Settings saved."

@@ -1,10 +1,5 @@
 # frozen_string_literal: true
 
-# The region page's campaign panel: description, the start/resume call to
-# action or the viewer's current step, the step list, and the merch claim
-# once beaten. The same steps are also drawn as trail nodes on the map
-# (CampaignTrailComponent); the list is the version that works without
-# hunting for nodes on a small map.
 class CampaignPanelComponent < Ui::BaseComponent
   include CampaignStepStates
 
@@ -20,7 +15,6 @@ class CampaignPanelComponent < Ui::BaseComponent
 
   def steps = @steps ||= campaign.steps.to_a
 
-  # The active enrollment that would be parked by starting this one.
   def elsewhere
     active_enrollment if active_enrollment && active_enrollment.campaign_id != campaign.id
   end

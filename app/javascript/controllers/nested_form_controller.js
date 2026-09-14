@@ -1,9 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Adds, removes and reorders nested-attributes rows without a round trip.
-// The template's child index is the placeholder NEW_RECORD; each add stamps
-// a unique index so two new rows don't overwrite each other's params.
-// Position is never typed: it is renumbered from row order on every change.
 export default class extends Controller {
   static targets = ["template", "rows"]
 
@@ -14,8 +10,8 @@ export default class extends Controller {
     this.renumber()
   }
 
-  // A new row disappears; a persisted one is marked _destroy and hidden so
-  // the server does the actual delete on save.
+  // A new row disappears; a persisted one is marked _destroy and hidden so the
+  // server does the actual delete on save.
   remove(event) {
     event.preventDefault()
     const row = event.target.closest("[data-nested-form-row]")

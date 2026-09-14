@@ -1,7 +1,7 @@
 <%# locals: (project:, decision:, active_kind:) %>
 <% decidable = project.decidable_by?(current_user)
    kinds = [ [ "Comment", "comment" ] ]
-   kinds += [ [ "Send back", "reject" ], [ "Approval", "approve" ] ] if decidable
+   kinds += [ [ "Reject", "reject" ], [ "Approval", "approve" ] ] if decidable
    kinds << [ "Flag for admin", "flag" ] unless project.flagged?
    kinds << [ "Return to the queue", "unflag" ] if project.flagged? && admin?
    panes = %w[comment decision flag unflag]
@@ -64,7 +64,7 @@
                 label: "Hour adjustment justification",
                 html_form: "review_decision_form", disabled: active_kind != "approve",
                 data: { review_form_target: "hoursFields" },
-                placeholder: "One line. Kept in the review history.") %>
+                placeholder: "e.g. \"reduced from 20 to 14 hours, commits thin out most evenings\"") %>
         </div>
       </div>
     <% end %>

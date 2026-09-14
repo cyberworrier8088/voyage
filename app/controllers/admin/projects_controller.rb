@@ -2,7 +2,6 @@
 
 module Admin
   class ProjectsController < BaseController
-    # Keyed by admin id, not IP, to bound a compromised session rather than shared reading traffic.
     throttle to: 120, within: 1.minute, only: %i[index], by: -> { current_user.id },
              with: -> { head :too_many_requests }
 
@@ -12,7 +11,6 @@ module Admin
     before_action :set_available_hackatime_projects, only: %i[edit update]
 
     def index
-      # Only place that includes soft-deleted projects; elsewhere uses Project's default scope.
       @projects = Project.including_deleted.newest_first
                          .includes(:user, :hackatime_links, screenshot_attachment: :blob)
 
@@ -33,7 +31,7 @@ module Admin
     end
 
     def update
-      # Admins can correct a submission after the round closes; participants can't. See Project#submissions_must_be_unlocked.
+      # Admins can correct a submission after the round closes; participants can't.
       @project.bypass_submission_lock = true
 
       if @project.update(project_params)
@@ -44,7 +42,6 @@ module Admin
       end
     end
 
-    # Soft-deletes (marks deleted, does not destroy the row); see Project#delete_by!.
     def destroy
       if @project.delete_by!(actor: current_user, reason: params[:reason])
         redirect_to admin_projects_path, status: :see_other,
@@ -68,7 +65,6 @@ module Admin
       @project = Project.including_deleted.includes(:user, :hackatime_links).find(params[:id])
     end
 
-    # The project owner's Hackatime projects, not the admin's own.
     def set_available_hackatime_projects
       @available_hackatime_projects = available_hackatime_projects(@project.user)
     end

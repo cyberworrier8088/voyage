@@ -9,8 +9,6 @@ module Streaks
       Setting.current.update!(default_hackatime_start_on: nil)
     end
 
-    # One request per day, and the day is the query. Everything here is about
-    # not making that request more than once.
     def stub_day(date, seconds)
       stub_hackatime_hours(seconds, query: hash_including(
         "start_date" => date.iso8601, "end_date" => date.iso8601
@@ -50,8 +48,6 @@ module Streaks
       assert_not day.qualified?
     end
 
-    # The days that decide the current streak land first; the history behind
-    # them fills in over the next few runs.
     test "the first run is capped and works backwards from today" do
       @user.update!(hackatime_start_on: @user.today - 20)
       stub_hackatime_hours(2.hours.to_i)

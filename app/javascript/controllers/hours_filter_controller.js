@@ -1,10 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Narrows the hours breakdown to one linked Hackatime project.
-//
-// Client side on purpose: the numbers are already on the page, and a reviewer
-// flicking between two projects to see where the AI time sits should not be
-// waiting on a request to find out.
 export default class extends Controller {
   static targets = ["row", "select", "aiSummary"]
 
@@ -18,8 +13,6 @@ export default class extends Controller {
     this.#summarise()
   }
 
-  // Recomputed from the rows still showing, so the headline matches what is
-  // under it rather than the whole project.
   #summarise() {
     if (!this.hasAiSummaryTarget) return
 

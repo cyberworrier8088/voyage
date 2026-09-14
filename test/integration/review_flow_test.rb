@@ -3,9 +3,6 @@
 require "test_helper"
 
 class ReviewFlowTest < ActionDispatch::IntegrationTest
-  # --- Who gets in ---------------------------------------------------------
-
-  # Enumerated so a new action that forgets to inherit Review::BaseController fails this.
   def review_requests(project)
     [
       [ :get, review_root_path ],
@@ -30,7 +27,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     end
 
     assert project.reload.submitted?
-    # The ship, and the devlog the enumeration needed. Nothing a reviewer does.
     assert_equal %w[shipped devlogged], project.events.map(&:kind)
     assert project.devlogs.sole.pending?
   end
@@ -67,7 +63,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
   test "a participant cannot find the review panel at all" do
     sign_in_as create_user
 
-    # 404 and not 403: a participant should not learn that this exists.
     get review_root_path
     assert_response :not_found
   end
@@ -105,8 +100,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     get review_project_path(draft)
     assert_response :not_found
   end
-
-  # --- The trail ----------------------------------------------------------
 
   test "the reviewers' page shows internal notes and the participant's does not" do
     project = create_shipped_project
@@ -161,7 +154,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     sign_in_as reviewer
     get review_project_path(project)
 
-    # Seven entries: the ship and six comments, so two are folded away.
     assert_select "summary", text: /Show previous \(2\)/
     assert_select "details ol > li", count: 2
   end
@@ -173,8 +165,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     get review_project_path(project)
     assert_select "summary", text: /Show previous/, count: 0
   end
-
-  # --- Flagging -----------------------------------------------------------
 
   test "a reviewer can flag a submission for an admin without deciding it" do
     project = create_shipped_project
@@ -188,7 +178,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     event = project.events.reload.last
     assert event.flagged?
     assert event.internal?
-    # Flagging is not a verdict: the status does not move.
     assert project.reload.submitted?
     assert project.flagged?
   end
@@ -277,8 +266,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_no_match "Second pair of eyes please.", response.body
   end
 
-  # --- Deciding -----------------------------------------------------------
-
   test "a reviewer can leave an internal note" do
     project = create_shipped_project
     sign_in_as create_reviewer
@@ -353,7 +340,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_redirected_to review_project_path(project)
     assert project.reload.rejected?
 
-    # And the participant reads it on their own page, unprompted.
     delete sign_out_path
     sign_in_as project.user
     get project_path(project)
@@ -370,8 +356,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     }
 
     assert project.reload.approved?
-    # The round is written before the verdict entry that names it: an event
-    # cannot be edited once it is saved.
     assert_equal %w[shipped hours approved justified], project.events.oldest_first.pluck(:kind)
   end
 
@@ -389,7 +373,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert project.reload.submitted?
   end
 
-  # Self-approval is allowed for super admins, and recorded as such in the trail.
   test "a super admin can decide their own submission" do
     boss = create_user(role: :super_admin)
     project = create_shipped_project(user: boss)
@@ -416,8 +399,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_match "Only a submission waiting for review can be decided.", response.body
     assert project.reload.rejected?
   end
-
-  # --- The participant's side ---------------------------------------------
 
   test "a participant ships a draft and it lands in the queue" do
     project = create_project
@@ -461,8 +442,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert project.reload.draft?
   end
 
-  # --- Getting from one panel to the other ---------------------------------
-
   test "a reviewer reading their own submission can open it in the review panel" do
     project = create_shipped_project(user: create_reviewer)
     sign_in_as project.user
@@ -501,8 +480,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", admin_project_path(project), text: "Open in admin"
   end
 
-  # --- The gem -------------------------------------------------------------
-
   test "ticking high quality pays a gem on top of the coins" do
     project = create_shipped_project
     before_coins = project.user.coins
@@ -516,7 +493,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert project.reload.approved?
     assert_predicate project, :high_quality?
     assert_equal 1, project.user.gems
-    # The coins are unaffected: a gem is paid as well, not instead.
     assert_equal before_coins + LedgerEntry::COIN_VALUES["approved"], project.user.coins
   end
 
@@ -533,7 +509,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_equal 0, project.user.gems
   end
 
-  # A box left ticked on the way to pressing reject is not an award.
   test "a rejection ignores the tick" do
     project = create_shipped_project
     sign_in_as create_reviewer

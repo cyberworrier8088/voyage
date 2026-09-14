@@ -66,14 +66,10 @@ class UserTest < ActiveSupport::TestCase
 
   test "does not clobber optional claims that a later sign-in omits" do
     User.from_omniauth(auth_hash(slack_id: "U123"))
-    # Scope refused on the second round trip: no slack_id key at all.
     user = User.from_omniauth(auth_hash)
 
     assert_equal "U123", user.slack_id
   end
-
-  # Only arrive on a registration granting `birthdate`/`address`; used for
-  # the Airtable export's prize shipping, never rendered outside admin.
 
   test "reads the birthday and country claims when they arrive" do
     user = User.from_omniauth(auth_hash(birthdate: "2009-03-04",
@@ -107,7 +103,6 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "US", user.country
   end
 
-  # A bad date must not be the reason somebody cannot sign in.
   test "an unparseable birthday leaves the column alone rather than raising" do
     user = User.from_omniauth(auth_hash(birthdate: "sometime in March"))
 
@@ -131,7 +126,6 @@ class UserTest < ActiveSupport::TestCase
       assert user.admin?, "should be promoted on creation"
     end
 
-    # Demoted later, then signs in again: stays demoted.
     user = User.find_by(hca_id: "ident!abc")
     user.update!(role: :participant)
 
@@ -146,8 +140,6 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
-  # Normal case, not an edge case: without the `email` scope, `sub` is the
-  # only identifier guaranteed to arrive.
   test "promotes a bootstrap admin by hca_id when no email arrives" do
     with_env("BOOTSTRAP_ADMIN_HCA_IDS", "ident!abc") do
       user = User.from_omniauth(auth_hash(email: nil))
@@ -171,9 +163,8 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
-  # Guards against the front gate's typed email (sent as unverified
-  # `login_hint`) ever reaching the bootstrap list — only the provider's
-  # own claim counts, or anyone could type their way to admin.
+  # Guards against the front gate's typed email (sent as unverified `login_hint`) ever
+  # reaching the bootstrap list — only the provider's own claim counts, or anyone could type their way to admin.
   test "only the provider's own email can put an account on the bootstrap list" do
     with_bootstrap_admins("annabel@hackclub.com") do
       impostor = User.from_omniauth(auth_hash(uid: "ident!impostor", email: "stranger@example.com"))
@@ -182,8 +173,6 @@ class UserTest < ActiveSupport::TestCase
       assert_not impostor.admin?
     end
   end
-
-  # --- Hackatime state ---------------------------------------------------
 
   test "an expired token counts as disconnected" do
     user = create_user(hackatime_access_token: "tok", hackatime_token_expires_at: 1.minute.ago)
@@ -208,8 +197,6 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "super-secret", user.reload.hackatime_access_token
   end
 
-  # --- Counting window ---------------------------------------------------
-
   test "falls back to the program default start date" do
     Setting.current.update!(default_hackatime_start_on: Date.new(2026, 6, 1))
     user = create_user
@@ -226,15 +213,12 @@ class UserTest < ActiveSupport::TestCase
     assert_not user.inherits_start_date?
   end
 
-  # --- The guild ----------------------------------------------------------
-
   test "everybody is dealt a guild at creation, whatever else is set" do
     user = create_user
 
     assert_includes Onboarding::GUILD_NAMES, user.guild
   end
 
-  # A guild you can leave by refreshing is not a guild.
   test "a guild is never re-rolled" do
     user = create_user
     dealt = user.guild
@@ -251,8 +235,6 @@ class UserTest < ActiveSupport::TestCase
     assert_equal Onboarding::GUILD_NAMES.sort, dealt.sort
   end
 
-  # Nobody types this, so the only way a wrong one arrives is a bug, and a bug
-  # must not be able to write one.
   test "a guild that is not one of the four is refused" do
     user = create_user
 

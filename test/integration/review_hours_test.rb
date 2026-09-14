@@ -2,8 +2,6 @@
 
 require "test_helper"
 
-# The hours half of a verdict: what the panel shows, what it approves for, and
-# what it insists on before it lets a reviewer move the number.
 class ReviewHoursTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
@@ -30,8 +28,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "body", text: /AI coding/
     assert_select "body", text: /3.0h · 25%/
-    # The hours in the sidebar are what Hackatime tracked, with nothing taken
-    # off: the reduction is the reviewer's to make in the box below.
     assert_select ".review-evidence", text: /12.0h/
     assert_select "body", text: /counts for a third of itself/, count: 0
   end
@@ -39,7 +35,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
   test "the box arrives pre-filled with the reduced figure" do
     get review_project_path(@project)
 
-    # 12h tracked, 3h of it AI, so 9h typed plus 1h of the AI time.
     assert_select "input[name='review_decision[approved_hours]'][value='10.0']"
   end
 
@@ -156,8 +151,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     get review_project_path(@project)
 
     assert_select "[data-review-form-target='hours'][hidden]"
-    # Disabled too, so nothing in it is sent with a rejection and nothing in it
-    # can block the browser from sending one.
     assert_select "input[disabled][name='review_decision[approved_hours]']"
     assert_select "input[disabled][name='review_decision[ai_reduced]']"
   end
@@ -171,7 +164,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
       assert_select "dt", text: "This ship"
       assert_select "p", text: "Who shipped it"
     end
-    # And no separate panel for it is left beside the box.
     assert_select "h2", text: "Hours claimed", count: 0
   end
 
@@ -187,8 +179,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
   test "the hours sit beside the dropdown and post with the decision form" do
     get review_project_path(@project)
 
-    # Outside the form they belong to, so they can stand next to the dropdown
-    # that chooses the verdict.
     assert_select "form#review_decision_form"
     assert_select "input[name='review_decision[approved_hours]'][form='review_decision_form']"
     assert_select "input[name='review_decision[ai_reduced]'][form='review_decision_form']"
@@ -200,18 +190,19 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_select "label[for='review_decision_hours_justification']",
                   text: "Hour adjustment justification"
     assert_select "[data-review-form-target='justification'][hidden]"
-    # The figure the form starts on, so the page can tell an adjustment from
-    # the number it was handed.
     assert_select "[data-controller='review-form'][data-review-form-default-hours-value]"
   end
 
-  test "the sidebar names the person, their status and their Slack id on one line" do
+  test "the sidebar names the person; only an admin also sees their status and Slack id" do
     @project.user.update!(slack_id: "U0DEADBEEF", verification_status: "verified")
 
     get review_project_path(@project)
+    assert_select ".review-evidence", text: /U0DEADBEEF/, count: 0
+
+    sign_in_as create_user(admin: true)
+    get review_project_path(@project)
 
     assert_select ".review-evidence p", html: /verified.*\(U0DEADBEEF\)/m
-    # And the dates nobody reads are gone with the list they were in.
     assert_select ".review-evidence", text: /Counting from|Created/, count: 0
   end
 
@@ -231,7 +222,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_select "input[type=checkbox][name=?][form=?]", "project_event[internal]",
                   "review_comment_form"
     assert_select "form#review_comment_form"
-    # The line explaining it is gone: the word is the explanation.
     assert_select "span", text: /forwarded to the participant/, count: 0
   end
 
@@ -241,20 +231,15 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
 
     get review_project_path(@project)
 
-    # Two ships and the standing total beside them.
     assert_select ".review-tabs__tab", count: 3
     assert_select "[role=tabpanel][data-ship='1']" do
-      assert_select "span", text: "Sent back"
+      assert_select "span", text: "Rejected"
       assert_select "p", text: /The demo 404s./
     end
-    # The one being decided is the one open.
     assert_select "[role=tabpanel][data-ship='2']:not([hidden])"
   end
 
-  # The box shows tenths of an hour, so the figure it offers is rounded up from
-  # the seconds behind it. Approving what the panel typed in has to work.
   test "the pre-filled hours are approved even when they round past the window" do
-    # 31.0833h tracked, which the panel writes as 31.1h.
     @project.hackatime_links.first.update!(counted_seconds: 111_900, ai_seconds: 0)
 
     approve(approved_hours: "31.1")
@@ -263,7 +248,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_equal 111_900, last_review.approved_seconds
   end
 
-  # 1.94h tracked shows as 1.9h, and typing 1.9 back is not an adjustment.
   test "the pre-filled hours need no justification when they round down" do
     @project.hackatime_links.first.update!(counted_seconds: 6_979, ai_seconds: 0)
 
@@ -281,7 +265,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_select ".toast", text: /more than the 12.0h tracked since the last ship/
   end
 
-  # A reviewer opening an old tab is asking what the numbers were then, not now.
   test "a past ship keeps the hours it was decided on" do
     approve(approved_hours: "10.0")
     @project.reload.update!(status: :draft)

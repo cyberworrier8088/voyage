@@ -2,10 +2,6 @@
 
 require "application_system_test_case"
 
-# The one page a stranger can read with no session at all.
-#
-# System test (not integration) because the og:image share card can only be
-# verified by having a real browser actually fetch it and report its size.
 class PublicProfileSystemTest < ApplicationSystemTestCase
   setup do
     @maker = create_user(username: "bramric",
@@ -21,7 +17,6 @@ class PublicProfileSystemTest < ApplicationSystemTestCase
 
     screenshot "40-public-profile"
 
-    # Fetch og:image the way a crawler would, since the card isn't drawn on the page itself.
     card_url = find("meta[property='og:image']", visible: false)[:content]
     visit card_url
 
@@ -42,7 +37,6 @@ class PublicProfileSystemTest < ApplicationSystemTestCase
 
   private
 
-  # Card is drawn on first request, so the fetch may take as long as ImageMagick does.
   def drawn_size(image)
     deadline = Time.current + Capybara.default_max_wait_time
     size = [ 0, 0 ]

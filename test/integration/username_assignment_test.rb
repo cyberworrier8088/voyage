@@ -39,7 +39,6 @@ class UsernameAssignmentTest < ActionDispatch::IntegrationTest
     assert_nothing_raised { AssignUsernameJob.perform_now(user_id: 0) }
   end
 
-  # Public by default is only honest if the box was in front of them.
   test "the last screen of onboarding offers the page and its opt-out" do
     user = create_newcomer(onboarding_step: :first_project)
     sign_in_as(user)

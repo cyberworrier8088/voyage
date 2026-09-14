@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Category rendering per region: shows available items, hides banned ones.
 class ShopCategoryTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user(name: "Cornifer")
@@ -41,16 +40,12 @@ class ShopCategoryTest < ActionDispatch::IntegrationTest
 
     assert_select "#category-panel-fun", count: 0
     assert_select "#category-tab-fun", count: 0
-    # Nothing left to lead, so the All category goes with it rather than standing
-    # as a heading over an empty grid.
     assert_select "#category-panel-all", count: 0
   end
 
-  # --- The All category ---------------------------------------------------------
-
   test "All is one category of everything, cheapest first" do
-    @everywhere.shop_item_regions.find_by(region: :usa).update!(hours: 20)   # 130 coins
-    @banned_in_india.shop_item_regions.find_by(region: :usa).update!(hours: 2) # 13 coins
+    @everywhere.shop_item_regions.find_by(region: :usa).update!(hours: 20)
+    @banned_in_india.shop_item_regions.find_by(region: :usa).update!(hours: 2)
 
     get shop_path(region: "usa")
 
@@ -67,10 +62,8 @@ class ShopCategoryTest < ActionDispatch::IntegrationTest
     assert_select "#category-panel-fun[hidden]"
   end
 
-  # --- Featured --------------------------------------------------------------
-
   test "a featured item leads its category and leads All" do
-    @everywhere.shop_item_regions.find_by(region: :usa).update!(hours: 40)  # dearest
+    @everywhere.shop_item_regions.find_by(region: :usa).update!(hours: 40)
     @everywhere.update!(featured: true)
 
     get shop_path(region: "usa")
@@ -175,8 +168,6 @@ class ShopCategoryTest < ActionDispatch::IntegrationTest
     assert_select "#category-panel-fun .shop-card--gemmed", 1
     assert_select "#category-panel-fun .shop-card--gemmed[data-controller~=?]", "holo"
     assert_select "#category-panel-fun .shop-card--gemmed .shop-gem-price", text: /1 gem/
-    # The coins are still there. The two layers are decoration and are hidden
-    # from anything reading the page aloud.
     assert_select "#category-panel-fun .shop-card--gemmed", text: /26 coins/
     assert_select "#category-panel-fun .shop-card__sheen[aria-hidden=?]", "true", 1
   end

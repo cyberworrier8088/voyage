@@ -1,16 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Review panel dropdown: shows the matching form pane for the picked kind.
-// Each pane is a separate <form>, not one form with rewritten action/fields,
-// so a hidden pane's fields are simply never submitted.
-// Approve/reject share one pane, differing only in verdict value and button.
 export default class extends Controller {
   static targets = [
     "kind", "pane", "verdict", "button", "hours", "hoursFields",
     "hoursInput", "aiToggle", "justification", "internal", "quality",
     "hardware", "hardwareItem", "hardwareOverride", "hardwareError"
   ]
-  // Server-computed default: tracked hours with AI-coded time counted at 1/3.
   static values = { defaultHours: Number }
 
   connect() {
@@ -18,8 +13,6 @@ export default class extends Controller {
     this.hoursMoved()
   }
 
-  // Shown only when hours actually changed — unticking the AI reduction
-  // counts as a change, same as typing over the number.
   hoursMoved() {
     if (!this.hasJustificationTarget) return
 
@@ -30,9 +23,6 @@ export default class extends Controller {
     this.justificationTarget.hidden = !(moved || full)
   }
 
-  // Blocks an approval of a hardware submission until every checklist row is
-  // ticked or marked as not applying, in place: no post, so nothing typed
-  // into the boxes is touched. The server applies the same rule.
   guardHardware(event) {
     if (!this.hasHardwareTarget || this.hardwareTarget.hidden) return
     if (this.hasHardwareOverrideTarget && this.hardwareOverrideTarget.checked) return
@@ -62,8 +52,7 @@ export default class extends Controller {
 
     this.internalTargets.forEach((element) => { element.hidden = kind !== "comment" })
     this.hoursTargets.forEach((element) => { element.hidden = kind !== "approve" })
-    // Unticked on hide, so switching away from approve can't silently leave
-    // a gem award queued up.
+    // Unticked on hide, so switching away from approve can't silently leave a gem award queued up.
     this.qualityTargets.forEach((element) => {
       element.hidden = kind !== "approve"
       if (element.hidden) element.querySelectorAll("input").forEach((box) => { box.checked = false })
@@ -73,8 +62,7 @@ export default class extends Controller {
       element.hidden = kind !== "approve"
       element.disabled = kind !== "approve"
     })
-    // Disabled, not just hidden: a hidden-but-enabled invalid input would
-    // block submission of an unrelated verdict via the browser's own validation.
+    // Disabled, not just hidden: a hidden-but-enabled invalid input blocks submission of an unrelated verdict.
     this.hoursFieldsTargets.forEach((element) => { element.disabled = kind !== "approve" })
 
     if (!decision) return

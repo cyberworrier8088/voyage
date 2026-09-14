@@ -1,10 +1,3 @@
-# The shop, as a script.
-#
-# Same shape as the onboarding scenario: a cast, a backdrop, and what is said.
-# Marla runs the counter. She does not sell in the dialogue: the book of goods
-# above her head does that, and it never hides behind her. Her part is the
-# welcome and the gossip; the selling happens up there.
-#
 # `{{ name }}` is filled in from the bindings, escaped, the same as onboarding.
 title: The Shop
 
@@ -38,12 +31,11 @@ scenes:
       - say: What are coins worth?
         reply: >-
           Whatever you built to earn them, mostly hours spent coding. Spending
-          coins does not touch your rank, only your balance goes down.
+          them only lowers your balance. Your rank stays put.
       - say: Where do these come from?
         reply: >-
           We check with vendors per region first. If something cannot ship to
-          you, it will not even show up. We only list what we can actually
-          get to you.
+          you, it will not even show up.
       - say: Can I change my mind?
         reply: >-
           Once you buy, your coins sit on hold until staff ship your order or

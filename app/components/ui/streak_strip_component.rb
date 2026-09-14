@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module Ui
-  # 7-day streak strip: oldest left, newest right. Pips show kept/frozen/missed/open.
   class StreakStripComponent < BaseComponent
     DAYS = 7
 

@@ -36,9 +36,7 @@ class MapRegionsTest < ActionDispatch::IntegrationTest
     assert_select "button.map-trail__node", count: campaign.steps.count + 1
     assert_select "svg[data-map-zoom-narrow-value]"
     assert_select ".map-trail__popover", text: /Ship a project/
-    # The enrolled walker's portrait sits in the first step's popover.
     assert_select "a[href=?]", profile_path(walker.username)
-    # The same steps as a list, for anyone who can't work the trail nodes.
     assert_select "ol.campaign-steps li", count: campaign.steps.count
     assert_select "ol.campaign-steps li.campaign-steps__item--ahead", count: campaign.steps.count
   end

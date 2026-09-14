@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Middleware that prevents sign-in from dying as `csrf_detected` — see lib/canonical_host.rb.
 class CanonicalHostTest < ActiveSupport::TestCase
   APP = ->(_env) { [ 200, { "content-type" => "text/plain" }, [ "ok" ] ] }
   CANONICAL = "http://localhost:3000"
@@ -27,9 +26,6 @@ class CanonicalHostTest < ActiveSupport::TestCase
     assert_equal "http://localhost:3000/", headers["location"]
   end
 
-  # A redirected POST would lose its session/CSRF token across the cookie-jar
-  # boundary, so it's passed through instead — GET canonicalization means
-  # there's no page on the wrong origin to post from anyway.
   test "unsafe methods are passed through rather than redirected" do
     status, = call(Rack::MockRequest.env_for("http://127.0.0.1:3000/auth/hack_club", method: "POST"))
 

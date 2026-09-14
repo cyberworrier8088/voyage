@@ -5,8 +5,6 @@ require "test_helper"
 class StreakTest < ActiveSupport::TestCase
   setup do
     @user = create_user
-    # No window, so a test can put a day anywhere without fighting the
-    # counting start date. The window itself is tested at the bottom.
     Setting.current.update!(default_hackatime_start_on: nil)
   end
 
@@ -15,8 +13,6 @@ class StreakTest < ActiveSupport::TestCase
   end
 
   def recount = Streaks::Recount.call(@user)
-
-  # --- Binary, never proportional ------------------------------------------
 
   test "ten hours is worth exactly what fifteen minutes is worth" do
     long = create_user
@@ -43,8 +39,6 @@ class StreakTest < ActiveSupport::TestCase
 
     assert_equal 2, recount, "the seconds were kept, so the days come back"
   end
-
-  # --- The run -------------------------------------------------------------
 
   test "consecutive days run" do
     3.times { |n| worked(n) }
@@ -78,8 +72,6 @@ class StreakTest < ActiveSupport::TestCase
     assert_equal 4, @user.reload.longest_streak_days
   end
 
-  # --- Freezes -------------------------------------------------------------
-
   test "a freeze accrues per week and is capped at two" do
     (0..30).each { |n| worked(n) }
     recount
@@ -106,7 +98,6 @@ class StreakTest < ActiveSupport::TestCase
     assert_equal 14, @user.reload.streak_days
   end
 
-  # A freeze must not be spent covering days before the user signed up.
   test "a freeze is never spent on a gap with nothing behind it" do
     (0..13).each { |n| worked(n) }
     recount
@@ -123,8 +114,6 @@ class StreakTest < ActiveSupport::TestCase
     assert_operator @user.reload.streak_days, :<=, 5,
                     "two freezes bridge two gaps, not every other day forever"
   end
-
-  # --- Acts ----------------------------------------------------------------
 
   test "shipping qualifies the day, so a phone does not break a run" do
     project = create_project(user: @user)
@@ -155,8 +144,6 @@ class StreakTest < ActiveSupport::TestCase
     assert_equal 4.hours.to_i, day.seconds, "the tracked reading is kept"
   end
 
-  # --- The window ----------------------------------------------------------
-
   test "a run never reaches back past the counting start date" do
     (0..9).each { |n| worked(n) }
     @user.update!(hackatime_start_on: @user.today - 4)
@@ -164,14 +151,10 @@ class StreakTest < ActiveSupport::TestCase
     assert_equal 5, recount
   end
 
-  # --- Days ----------------------------------------------------------------
-
   test "a day is the participant's own, not the server's" do
     @user.update!(time_zone: "Pacific/Kiritimati")
     other = create_user(time_zone: "Pacific/Niue")
 
-    # Kiritimati (UTC+14) and Niue (UTC-11) are 25h apart, so 1 hour/day they
-    # land on different calendar dates. Pinned to that hour, not left to the clock.
     travel_to Time.utc(2026, 6, 1, 10, 30) do
       assert_equal 2, (@user.today - other.today).to_i
     end

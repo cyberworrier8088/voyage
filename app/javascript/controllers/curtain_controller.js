@@ -1,29 +1,21 @@
 import { Controller } from "@hotwired/stimulus"
 import { SETTINGS, enabled } from "settings"
 
-// Page-transition wipe/loading screen. State lives on <html>, not the
-// element that opened it: Turbo replaces the whole <body> on a visit, so the
-// element that started the transition is gone by the time it should finish.
+// State lives on <html>, not the element that opened it: Turbo replaces the whole <body> on a visit.
 export default class extends Controller {
   static CLOSED = "keep-curtained"
   static SLOW = "keep-curtained--slow"
-  // Visits under this duration read as a plain wipe, no loading screen.
   static PATIENCE = 420
-  // Hard cap so a curtain can never get stuck closed.
   static SAFETY = 6000
 
   connect() {
     if (document.documentElement.classList.contains(this.constructor.CLOSED)) {
-      // Wait a frame so the class removal isn't in the same paint it was added in.
       requestAnimationFrame(() => this.open())
     }
 
-    // Listens on `document`, not this element: turbo:visit fires on the way
-    // *out* of this page, after this controller's body may already be gone.
+    // Listens on `document`, not this element: turbo:visit fires on the way out, after this body may be gone.
     document.addEventListener("turbo:visit", this.close)
     document.addEventListener("turbo:submit-start", this.close)
-    // Not turbo:submit-end: that fires before the redirect a successful
-    // submit triggers, which would open the curtain one frame too early.
     document.addEventListener("turbo:load", this.open)
     document.addEventListener("turbo:render", this.open)
     document.addEventListener("turbo:frame-load", this.open)
@@ -41,9 +33,6 @@ export default class extends Controller {
     clearTimeout(this.safetyTimer)
   }
 
-  // A turbo-frame submit swaps only part of the page — no navigation event
-  // fires, and a full-screen curtain would be wrong for a partial redraw.
-  // `data-turbo-frame="_top"` means "escape the frame", so that still curtains.
   static framed(event) {
     const target = event?.target
     if (!(target instanceof Element)) return false
@@ -57,7 +46,6 @@ export default class extends Controller {
   close = (event) => {
     if (!enabled(SETTINGS.transitions)) return
     if (this.constructor.framed(event)) return
-    // Already closed: a redirect chained onto a submit. Don't restart timers.
     if (document.documentElement.classList.contains(this.constructor.CLOSED)) return
 
     document.documentElement.classList.add(this.constructor.CLOSED)

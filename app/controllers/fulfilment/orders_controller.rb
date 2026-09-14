@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module Fulfilment
-  # Not under Admin::BaseController: the fulfiller role can open this and
-  # nothing else on the staff side (admins can too).
   class OrdersController < ApplicationController
     before_action :require_fulfiller!
     before_action :set_order, except: :index
@@ -14,8 +12,6 @@ module Fulfilment
       orders = orders.where(user_id: params[:user_id]) if params[:user_id].present?
 
       if params[:q].present?
-        # Matches item_name off the order's own snapshot, not the catalogue,
-        # so search still finds the order after the item is renamed.
         orders = orders.references(:user).where(
           "shop_orders.item_name ILIKE :t OR users.email ILIKE :t OR users.name ILIKE :t OR " \
           "users.username ILIKE :t OR users.slack_id ILIKE :t",

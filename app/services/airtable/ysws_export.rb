@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 module Airtable
-  # Writes one approved hour review to the programme's YSWS submission base.
-  # Idempotent: the returned record id is kept, so a retry after partial
-  # failure won't write the row twice.
   class YswsExport
     def self.call(review) = new(review).call
 
@@ -19,12 +16,10 @@ module Airtable
     def call
       return skip("the YSWS base is not configured") unless self.class.configured?
 
-      # Locked so two concurrent exporters can't both pass `exported?` and
-      # both write a row.
+      # Locked so two concurrent exporters can't both pass `exported?` and both write a row.
       review.with_lock do
         return skip("already exported") if review.exported?
-        # An in-flight export job can race a revert; a reverted round must
-        # never land in the base.
+        # An in-flight export job can race a revert; a reverted round must never land in the base.
         return skip("the round was reverted") if review.reverted?
 
         config = Rails.application.config.airtable
@@ -34,8 +29,6 @@ module Airtable
         begin
           review.update!(airtable_record_id: record_id, exported_at: Time.current)
         rescue ActiveRecord::Error => e
-          # The Airtable row already exists; a plain retry would duplicate it.
-          # Report with the record id so a human can mark it exported manually.
           ErrorReport.record(
             source: self.class.name, error: e,
             message: "Airtable row #{record_id} written for hour review #{review.id}, " \
@@ -47,7 +40,6 @@ module Airtable
         record_id
       end
     rescue Client::Error => e
-      # Re-raised so the calling job retries it.
       Rails.logger.warn("[airtable] could not export hour review #{review.id}: #{e.message}")
       raise
     end

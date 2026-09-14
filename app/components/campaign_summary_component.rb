@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# The home page's line about campaigns: the viewer's active campaign and
-# where they are in it, a waiting reward, or the open regions to pick from.
-# A way in that doesn't depend on spotting a lit region on the map, which is
-# small on a phone.
 class CampaignSummaryComponent < Ui::BaseComponent
   def initialize(user:, **options)
     @user = user
@@ -16,8 +12,6 @@ class CampaignSummaryComponent < Ui::BaseComponent
 
   attr_reader :user
 
-  # The enrollment worth talking about: a reward to claim first, else the
-  # campaign in progress.
   def enrollment
     return @enrollment if defined?(@enrollment)
 

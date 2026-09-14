@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# The one thing to do next, computed across the whole account rather than a
-# single submission. Always exactly one act with a button, never a list.
 class NextStepComponent < Ui::BaseComponent
   def initialize(user:, locked: false, **options)
     @user = user
@@ -13,7 +11,6 @@ class NextStepComponent < Ui::BaseComponent
 
   attr_reader :user
 
-  # Priority: closest to done wins. Rejected work comes first since it's most likely to stall.
   def act
     return @act ||= locked_wait if @locked
 
@@ -86,7 +83,6 @@ class NextStepComponent < Ui::BaseComponent
     }
   end
 
-  # Below this line all suggestions start new work, which an aged-out user can't do.
   def aged_out_wait
     return nil if user.can_start_projects?
 

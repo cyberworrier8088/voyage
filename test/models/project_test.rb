@@ -33,8 +33,6 @@ class ProjectTest < ActiveSupport::TestCase
     assert_includes project.errors[:description], "can't be blank"
   end
 
-  # --- Screenshot ------------------------------------------------------
-
   test "a screenshot is required" do
     project = Project.new(user: create_user, title: "T", description: "D")
 
@@ -65,8 +63,6 @@ class ProjectTest < ActiveSupport::TestCase
     assert_not project.valid?
     assert_includes project.errors[:screenshot].to_sentence, "smaller than"
   end
-
-  # --- Submission lock -------------------------------------------------
 
   test "a locked round blocks creating a submission" do
     Setting.lock!
@@ -104,8 +100,6 @@ class ProjectTest < ActiveSupport::TestCase
     assert project.update(title: "Fine now")
   end
 
-  # --- Hackatime links -------------------------------------------------
-
   test "counted hours sum the linked projects" do
     project = create_project(hackatime_names: %w[alpha beta])
     project.hackatime_links.first.update!(counted_seconds: 3600)
@@ -122,8 +116,6 @@ class ProjectTest < ActiveSupport::TestCase
     assert_not duplicate.valid?
     assert_includes duplicate.errors[:hackatime_project_name].to_sentence, "already linked"
   end
-
-  # --- URLs -------------------------------------------------------------
 
   test "accepts http and https urls" do
     project = create_project
@@ -151,8 +143,6 @@ class ProjectTest < ActiveSupport::TestCase
     project = create_project
     assert project.update(repo_url: "", demo_url: nil)
   end
-
-  # --- Taken down, never gone ---------------------------------------------
 
   test "taking a submission down keeps the row and logs who did it" do
     admin = create_user(admin: true)

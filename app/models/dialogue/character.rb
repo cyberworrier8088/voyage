@@ -16,8 +16,6 @@ module Dialogue
 
     def side = SIDES.include?(@side) ? @side.to_sym : :npc
 
-    # Empty by default: the dialogue text carries the content, so a
-    # described portrait would just be noise for a screen reader.
     def alt = @alt ? Dialogue.render(@alt, name: name) : ""
   end
 end

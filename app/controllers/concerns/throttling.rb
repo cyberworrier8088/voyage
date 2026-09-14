@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-# Wraps `rate_limit` to always pass an explicit store — `rate_limit`'s
-# default is `Rails.cache`, which is a null store in test, so limits would
-# never trigger there. See config/initializers/rate_limiting.rb.
+# `rate_limit`'s default store is `Rails.cache`, which is a null store in test, so limits would never trigger.
 module Throttling
   extend ActiveSupport::Concern
 

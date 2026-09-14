@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-# DM categories a participant can opt out of. This is the single source of
-# truth — `Notices` (senders), `User#keep_notices!`, and users.muted_notices
-# all reference this list, so an unlisted category can't be muted.
 module Notice
   # `key` is stored in users.muted_notices, so renaming one needs a migration.
   Category = Data.define(:key, :name, :hint)
@@ -51,8 +48,7 @@ module Notice
 
   def self.find(key) = BY_KEY[key.to_s]
 
-  # Checked before enqueueing, not inside the job, so a muted notice never
-  # even reaches the queue.
+  # Checked before enqueueing, not inside the job, so a muted notice never even reaches the queue.
   def self.wanted?(user, category)
     return false if user.blank?
     return false unless user.slack_dms?
@@ -61,9 +57,7 @@ module Notice
     KEYS.include?(category.to_s)
   end
 
-  # `path`, never a full URL: the host is resolved in the job, so a console
-  # caller can't accidentally bake in localhost. Required — every notice
-  # links to something.
+  # `path`, never a full URL: the host is resolved in the job, so a console caller can't accidentally bake in localhost.
   def self.deliver(user:, category:, text:, path:)
     return false unless wanted?(user, category)
     raise ArgumentError, "a notice needs a link back" if path.blank?

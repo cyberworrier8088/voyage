@@ -3,8 +3,6 @@
 require "test_helper"
 
 class Ui::SceneComponentTest < ViewComponent::TestCase
-  # Uses the test suite's own scenario, not config/scenes — the component
-  # doesn't care which script it's given.
   def script = Dialogue.scenario("rehearsal")
 
   def scene(**overrides, &block)
@@ -34,8 +32,6 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
     assert_selector ".choice[data-field=user_character_class][data-value=Wizard]", visible: :all
   end
 
-  # Server-rendered markup (pre-JS) shows every line unhidden; the scene
-  # controller is what folds it down to one beat at a time.
   test "renders every line, unhidden, each labelled with who said it" do
     scene do |s|
       s.with_line(speaker: "Aldren") { "You came." }
@@ -67,8 +63,6 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
     assert_selector ".scene__name", text: "Bramwyn"
   end
 
-  # A typo in a step template's `side:` should fall back to npc, not invent
-  # a third speaker.
   test "an unknown side is the npc" do
     scene { |s| s.with_line(speaker: "Aldren", side: :nobody) { "Hm." } }
 

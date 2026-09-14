@@ -45,7 +45,7 @@
                   class: "mt-4 space-y-2" do |f| %>
               <%= f.label :external_note, "Note to the buyer (optional)", class: "caps-label block" %>
               <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
-                    maxlength: 500, placeholder: "Tracking number, or when to expect it.") %>
+                    maxlength: 500, placeholder: "e.g. \"ships Monday via USPS, tracking to follow\"") %>
               <div class="flex flex-wrap items-center gap-3">
                 <%= render Ui::ButtonComponent.new(:leaf, size: :sm, type: :submit, label: "Mark fulfilled", burst: 2, tone: :green) %>
                 <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
@@ -61,7 +61,7 @@
           <%= form_with model: @order, url: fulfilment_order_path(@order), method: :patch,
                 class: "flex flex-wrap items-center gap-2" do |f| %>
             <%= render Ui::InputComponent.new(form: f, name: :admin_note, value: @order.admin_note,
-                  maxlength: 2_000, placeholder: "Tracking number, vendor order id…", class: "flex-1") %>
+                  maxlength: 2_000, placeholder: "e.g. \"ordered from Amazon, confirmation #12345\"", class: "flex-1") %>
             <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :submit, label: "Save note") %>
           <% end %>
         <% end %>

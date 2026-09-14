@@ -1,12 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Share button on a public profile: copies the page's card as an image.
-//
-// copyCard passes ClipboardItem the fetch *promise*, not an awaited blob —
-// Safari drops a clipboard write issued after an await since the user
-// gesture has expired by then; Chrome accepts the promise form too. Firefox
-// has no ClipboardItem support for images at all, so it falls back to
-// copyLink.
 export default class extends Controller {
   static targets = ["status"]
   static values = { url: String, card: String }
@@ -16,6 +9,8 @@ export default class extends Controller {
                 this.urlValue)
   }
 
+  // Passes ClipboardItem the fetch promise, not an awaited blob: Safari drops a clipboard
+  // write issued after an await, since the user gesture has expired by then.
   copyCard() {
     if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) {
       this.copyLink()

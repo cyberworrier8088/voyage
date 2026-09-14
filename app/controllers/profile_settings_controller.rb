@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-# Whether a participant's public page is visible, plus its tagline/bio/phone.
-# Usernames aren't editable here — they're assigned by AssignUsernameJob and
-# only staff can change one, via Admin::UsersController.
 class ProfileSettingsController < ApplicationController
   include HackatimeProjects
 

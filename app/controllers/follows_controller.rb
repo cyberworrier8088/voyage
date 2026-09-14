@@ -24,8 +24,7 @@ class FollowsController < ApplicationController
 
   private
 
-  # 404 for a bad type or a hidden target: whether either exists is not this
-  # requester's business (same posture as ProfileCommentsController).
+  # 404 for a bad type or a hidden target: whether either exists is not this requester's business.
   def find_followable
     case params[:followable_type]
     when "User"

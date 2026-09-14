@@ -4,25 +4,14 @@ import { burst } from "sparks"
 import { chime } from "sound"
 import { reducedMotion } from "settings"
 
-// Reveals `step` targets one at a time. Every failure mode (no JS, a thrown
-// error, reduced motion, a repeat visit) falls back to showing the whole
-// panel at once rather than a half-revealed state. Step order comes from the
-// template's DOM order, not this controller.
-//
-//   <div data-controller="outcome"
-//        data-outcome-tier-value="2"
-//        data-outcome-once-value="outcome-12-88">
-//     <div data-outcome-target="step">…</div>
 export default class extends Controller {
   static targets = ["step"]
   static STAGED = "outcome--staged"
   static values = {
-    // 0 = silent (e.g. a rejection): no freeze, shards, or chime.
     tier: { type: Number, default: 0 },
     once: String
   }
 
-  // Matches --dur-travel so this doesn't move at a different speed than the rest of the app.
   static BEAT = 260
 
   connect() {
@@ -35,12 +24,10 @@ export default class extends Controller {
     }
 
     this.spend()
-    // Left set (not cleared) so tests can tell whether this played vs. was never staged.
     this.element.dataset.outcomePlayed = ""
     this.element.classList.add(this.constructor.STAGED)
     this.stepTargets.forEach((step) => step.classList.add("outcome__step--waiting"))
 
-    // Force a layout of the hidden state before the first step reveals, or beat one has nothing to animate from.
     this.frame = requestAnimationFrame(() => this.play())
 
     document.addEventListener("keydown", this.onKeydown)
@@ -89,7 +76,6 @@ export default class extends Controller {
     if (event.key === "Escape") this.finish()
   }
 
-  // Idempotent: Esc, a click, and disconnect can all trigger this.
   finish() {
     this.timers.forEach(clearTimeout)
     this.timers = []
@@ -107,7 +93,6 @@ export default class extends Controller {
     return !reducedMotion() && this.stepTargets.length > 0 && !this.spent
   }
 
-  // Once per tab (sessionStorage), same as impact_controller.
   get key() {
     return this.hasOnceValue ? `keep:outcome:${this.onceValue}` : null
   }
@@ -128,7 +113,6 @@ export default class extends Controller {
     try {
       window.sessionStorage.setItem(this.key, "1")
     } catch {
-      // It plays again next time. Nothing depends on this.
     }
   }
 }

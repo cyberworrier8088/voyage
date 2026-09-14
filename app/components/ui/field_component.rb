@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module Ui
-  #   render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6)
   class FieldComponent < BaseComponent
     def initialize(form:, name:, as: :text_field, label: nil, hint: nil, required: false,
                    html_form: nil, **input_options)

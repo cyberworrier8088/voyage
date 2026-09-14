@@ -107,12 +107,12 @@
       <% end %>
 
       <%= render Ui::PanelComponent.new(title: "Revert the approval", padded: true, accent: :red,
-            subtitle: "Rejects the submission, claws the coins back, and sends the reason " \
-                      "to the submitter. Spent coins can leave them negative.") do %>
+            subtitle: "Rejects the submission and claws the coins back. The submitter reads " \
+                      "the reason, and spent coins can leave them negative.") do %>
         <%= form_with url: revert_review_unified_review_path(@review), class: "space-y-3" do |f| %>
           <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,
                 label: "Reason", hint: "The submitter reads this.",
-                placeholder: "What the second pass found.") %>
+                placeholder: "e.g. \"the Hackatime project is empty, the hours don't check out\"") %>
           <div class="flex justify-end">
             <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Revert",
                   data: { turbo_confirm: "Revert this approval and claw the reward back?" }) %>
@@ -126,7 +126,7 @@
           <%= form_with url: return_review_review_unified_review_path(@review), class: "space-y-3" do |f| %>
             <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,
                   label: "Reason", hint: "The reviewer reads this.",
-                  placeholder: "What needs rewriting.") %>
+                  placeholder: "e.g. \"the justification doesn't mention the AI-reduced hours\"") %>
             <div class="flex justify-end">
               <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Return") %>
             </div>

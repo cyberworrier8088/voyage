@@ -13,8 +13,6 @@ class CampaignsProgressTest < ActiveSupport::TestCase
                  .map { |job| job["arguments"].first["text"] }
   end
 
-  # Two ship steps around a three-devlog step, so both counting and
-  # distinctness are exercised.
   def three_step_campaign(region_id: 1)
     campaign = create_published_campaign(region_id: region_id)
     campaign.steps.second.update!(position: 3)
@@ -50,7 +48,6 @@ class CampaignsProgressTest < ActiveSupport::TestCase
     CampaignEnrollment.start!(user: user, campaign: other)
     Campaigns::Progress.record!(user: user, kind: :ship_project, subject: create_project(user: user))
 
-    # The act landed on the newly active campaign, not the parked one.
     assert_equal 1, CampaignStepAction.count
     assert_equal other, CampaignStepAction.sole.campaign_enrollment.campaign
   end
@@ -74,7 +71,6 @@ class CampaignsProgressTest < ActiveSupport::TestCase
     Campaigns::Progress.record!(user: user, kind: :ship_project, subject: create_project(user: user))
     devlog_step = campaign.steps.second
 
-    # Creating a devlog fires the hook itself — no explicit record! needed.
     project = create_project(user: user)
     2.times { create_devlog(project) }
     assert_not enrollment.reload.done?(devlog_step)
@@ -146,8 +142,6 @@ class CampaignsProgressTest < ActiveSupport::TestCase
     user = create_user
     CampaignEnrollment.start!(user: user, campaign: campaign)
 
-    # A nil subject fails the action's validations inside the engine; the
-    # rescue must swallow it rather than blow up the ship that triggered it.
     assert_nothing_raised do
       Campaigns::Progress.record!(user: user, kind: :ship_project, subject: nil)
     end

@@ -1,15 +1,10 @@
 # frozen_string_literal: true
 
 module Airtable
-  # Record writes and reads plus schema read/extend. Reads exist only for the
-  # second-pass review page, which shows the YSWS export row as Airtable holds
-  # it; everything else treats Airtable as a copy of this database.
   class Client
     include HttpJsonClient
     class Error < StandardError; end
 
-    # Airtable answers with a real status code and a body shaped
-    # `{"error": {"type": ..., "message": ...}}`.
     class Refused < Error
       attr_reader :type
 
@@ -30,8 +25,7 @@ module Airtable
 
     class NotConfigured < Error; end
 
-    # Airtable takes ten records per write and thirty seconds off the base after
-    # a 429, which is the whole of its documented rate limiting.
+    # Ten records per write and thirty seconds off the base after a 429: the whole of Airtable's rate limiting.
     BATCH_SIZE = 10
     DEFAULT_RETRY_AFTER = 30
 
@@ -49,10 +43,6 @@ module Airtable
       raise NotConfigured, "no Airtable personal access token" if @pat.blank?
     end
 
-    # --- Records -----------------------------------------------------------
-
-    # `performUpsert` matches on `merge_on` field, not Airtable record id, so
-    # we never need to store one.
     def upsert(table:, records:, merge_on:)
       raise NotConfigured, "no Airtable base id" if @base_id.blank?
       raise Error, "at most #{BATCH_SIZE} records per write" if records.length > BATCH_SIZE
@@ -63,8 +53,7 @@ module Airtable
             typecast: true)
     end
 
-    # Not an upsert: the YSWS base keeps one row per approval round, so a
-    # reship adds a new row rather than overwriting the last one.
+    # Not an upsert: the YSWS base keeps one row per approval round, so a reship adds a row, not overwrites one.
     def create(table:, fields:)
       raise NotConfigured, "no Airtable base id" if @base_id.blank?
 
@@ -73,8 +62,6 @@ module Airtable
       response.dig("records", 0, "id")
     end
 
-    # The full record: `{"id" => ..., "createdTime" => ..., "fields" => {...}}`.
-    # A missing record surfaces as Refused with type NOT_FOUND.
     def record(table:, id:)
       raise NotConfigured, "no Airtable base id" if @base_id.blank?
 
@@ -88,17 +75,12 @@ module Airtable
             fields: fields, typecast: true)
     end
 
-    # The tblXXX id, needed to build a record's web URL. Cached: a table's id
-    # never changes.
     def table_id(name)
       Rails.cache.fetch("airtable/#{@base_id}/table_id/#{name}", expires_in: 1.week) do
         tables.find { |table| table["name"] == name }&.fetch("id")
       end
     end
 
-    # --- Schema ------------------------------------------------------------
-
-    # Used only before a base_id is configured.
     def bases = get("/v0/meta/bases")["bases"]
 
     def tables
@@ -144,7 +126,6 @@ module Airtable
       raise Error, "Airtable request to #{path} failed: #{e.message}"
     end
 
-    # The error member is a string for some failures and an object for others.
     def error_type(body)
       error = body["error"]
       error.is_a?(Hash) ? error["type"] : error
@@ -152,8 +133,6 @@ module Airtable
 
     def retry_after(response) = super(response, default: DEFAULT_RETRY_AFTER)
 
-    # No `raise_error`: the status is read above so a 429 and a 422 can be told
-    # apart, and so a refusal keeps the body that explains it.
     def connection
       @connection ||= build_json_connection(url: @base_url, token: @pat)
     end

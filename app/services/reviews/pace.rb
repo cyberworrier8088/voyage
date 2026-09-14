@@ -1,10 +1,6 @@
 # frozen_string_literal: true
 
 module Reviews
-  # Measures actual past wait times (ship -> verdict, across recent decided
-  # submissions), not a promised SLA. Renders nothing rather than a guess
-  # until MINIMUM samples exist. Uses median, not mean, so one outlier
-  # (e.g. sat over a holiday) can't skew it.
   class Pace
     SAMPLE = 25
     MINIMUM = 5
@@ -25,8 +21,7 @@ module Reviews
 
     attr_reader :project
 
-    # Includes deleted submissions: a decided-then-pulled one still tells you
-    # how long the deciding took, and dropping it would bias toward survivors.
+    # Includes deleted submissions: dropping a decided-then-pulled one would bias toward survivors.
     def waits
       @waits ||= begin
         shipped = Project.including_deleted.reviewed.where.not(shipped_at: nil)
@@ -45,8 +40,6 @@ module Reviews
       waits.size.odd? ? waits[middle] : (waits[middle - 1] + waits[middle]) / 2
     end
 
-    # Counted by shipped_at, not id, since a reship goes to the back of the
-    # queue and the queue is ordered the same way.
     def ahead
       return nil unless project.submitted? && project.shipped_at.present?
 

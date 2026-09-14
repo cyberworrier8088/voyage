@@ -9,8 +9,7 @@ class Follow < ApplicationRecord
   validates :followable_type, inclusion: { in: FOLLOWABLE_TYPES }
   validates :followable_id, uniqueness: { scope: %i[user_id followable_type] }
   validate :not_own_thing
-  # A page nobody can read shouldn't be followable either — same rule as
-  # ProfileComment#the_page_is_readable.
+  # A page nobody can read shouldn't be followable either — same rule as ProfileComment#the_page_is_readable.
   validate :the_target_is_visible, on: :create
 
   after_create_commit -> {

@@ -1,10 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// `aria-modal="true"` promises assistive tech that nothing outside this
-// element exists; screen readers hide the page but the keyboard doesn't, so
-// this controller backs the promise with `inert` on the page and a Tab wrap.
-// (The walkthrough controller is deliberately not modal — it points at the
-// underlying page instead of covering it.)
+// aria-modal promises assistive tech nothing outside this exists; screen readers hide the
+// page but the keyboard doesn't, so this backs it with `inert` and a Tab wrap.
 const FOCUSABLE = [
   "a[href]",
   "button:not(:disabled)",
@@ -20,14 +17,13 @@ export default class extends Controller {
     this.sealed = []
     this.seal()
 
-    // Falls back to the dialog element itself when it holds no controls.
     const first = this.focusables[0] || this.element
     if (first === this.element) this.element.tabIndex = -1
     first.focus()
 
     this.element.addEventListener("keydown", this.onKeydown)
-    // Turbo caches the page before disconnect() runs, so unseal explicitly
-    // here or the cached snapshot keeps everything permanently inert.
+    // Turbo caches the page before disconnect() runs, so unseal explicitly here
+    // or the cached snapshot keeps everything permanently inert.
     document.addEventListener("turbo:before-cache", this.unseal)
   }
 
@@ -35,9 +31,6 @@ export default class extends Controller {
     this.element.removeEventListener("keydown", this.onKeydown)
     document.removeEventListener("turbo:before-cache", this.unseal)
     this.unseal()
-    // Only steal focus back if it's still inside the dialog; both close paths
-    // navigate away, and grabbing a node the browser is about to discard is
-    // worse than leaving focus where the new page put it.
     if (this.element.contains(document.activeElement)) this.returnTo?.focus?.()
   }
 
@@ -46,9 +39,7 @@ export default class extends Controller {
       .filter((node) => node.offsetParent !== null || node === document.activeElement)
   }
 
-  // Walks up to <body>, marking siblings inert at each level (ancestors are
-  // skipped since inert inherits down and would take the dialog with it).
-  // Only tracks nodes it set, so an already-inert wrapper stays untouched.
+  // Skips ancestors when sealing siblings inert, since inert inherits down and would take the dialog with it.
   seal() {
     for (let node = this.element; node && node !== document.body; node = node.parentElement) {
       for (const sibling of node.parentElement?.children || []) {
@@ -64,8 +55,6 @@ export default class extends Controller {
     this.sealed = []
   }
 
-  // `inert` keeps Tab off the page; this wraps focus at the two ends so Tab
-  // off the last control doesn't land in the browser chrome.
   onKeydown = (event) => {
     if (event.key !== "Tab") return
 

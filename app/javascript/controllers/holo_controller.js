@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { SETTINGS, enabled } from "settings"
 
-// Holo effect for gemmed cards. CSS handles visuals; this tracks pointer to set --px/--py/--rx/--ry/--holo.
 export default class extends Controller {
   static values = { tilt: { type: Number, default: 7 } }
 

@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 module Review
-  # The reviewer (or an admin stepping in) resolving a returned review with a
-  # corrected justification. The Airtable patch happens inside resolve!; if it
-  # fails the return stays open.
   class ReturnsController < BaseController
     def update
       review_return = ReviewReturn.open.find(params[:id])
@@ -15,8 +12,7 @@ module Review
         return redirect_to review_project_path(review.project),
                            alert: "Write the corrected justification first."
       end
-      # Checked before resolve! so Airtable is never patched with text the
-      # model would then refuse to save.
+      # Checked before resolve! so Airtable is never patched with text the model would then refuse to save.
       if text.length > 5_000
         return redirect_to review_project_path(review.project),
                            alert: "That justification is too long."

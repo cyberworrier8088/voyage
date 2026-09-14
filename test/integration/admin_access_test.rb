@@ -3,8 +3,6 @@
 require "test_helper"
 
 class AdminAccessTest < ActionDispatch::IntegrationTest
-  # Enumerated, not spot-checked, so a new route forgetting to inherit
-  # Admin::BaseController fails this.
   def admin_requests(user, project)
     [
       [ :get, admin_root_path ],
@@ -267,8 +265,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_select "input[value=?]", "wayward-compass"
   end
 
-  # --- The way in ------------------------------------------------------------
-
   test "the overview links to every staff page an admin can open" do
     sign_in_as create_user(admin: true)
 
@@ -278,7 +274,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     [ admin_users_path, admin_projects_path, review_root_path ].each do |path|
       assert_select "a[href=?]", path
     end
-    # Error board is super-admin only; a plain admin gets no link at all.
     assert_select "a[href=?]", admin_error_reports_path, count: 0
 
     sign_in_as create_user(role: :super_admin)
@@ -336,8 +331,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", admin_settings_path, count: 0
   end
 
-  # --- What an admin may and may not set -------------------------------------
-
   test "an admin cannot edit a verification status, even by posting one" do
     user = create_user(verification_status: "verified")
     sign_in_as create_user(admin: true)
@@ -364,8 +357,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_includes entry.details.keys, "aged_out"
   end
 
-  # `page-column` is what pads content out of the fixed sidebar's way below
-  # 74rem; the panel previously lacked it and sat under the sidebar links.
   test "the panel sits in the same page column as the rest of the app" do
     sign_in_as create_user(admin: true)
 
@@ -376,7 +367,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     inside = column_classes
 
     assert_includes inside, "page-column"
-    # Only max-w- differs, deliberately: the panel is tables, wider than prose.
     assert_equal outside.grep_v(/\Amax-w-/), inside.grep_v(/\Amax-w-/)
   end
 

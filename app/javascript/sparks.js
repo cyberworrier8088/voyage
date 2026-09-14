@@ -1,26 +1,14 @@
-// Burst of shards thrown off something that just landed.
-//
-// DOM elements, not canvas: bursts are ~2 dozen elements for half a second,
-// too small to justify a canvas context/render loop/resize observer. (The
-// hearth controller uses canvas because it runs continuously over thousands
-// of cells — different cost profile.)
-//
-// Physics tuned to match hearth_controller.js: angles biased to the upper
-// half of the circle (reads as "knocked loose" not "fountain"), jitter so
-// spread isn't a perfect ring, and lift that decays so shards fall back.
 import { reducedMotion } from "settings"
 
 const SHARD = "shard"
 const FIELD = "spark-field"
 
-// Distance in px; CSS reads both off custom properties.
 const TIERS = {
   1: { count: 8, distance: 54 },
   2: { count: 14, distance: 84 },
   3: { count: 22, distance: 124 }
 }
 
-// Cap is on shards, not bursts, since shard count is what actually costs compositing.
 const BUDGET = 48
 
 let live = 0
@@ -36,7 +24,6 @@ function field() {
   return node
 }
 
-// gold = coins/rank, green = badge — same meanings as elsewhere in the app.
 const TONES = new Set([ "gold", "green" ])
 
 export function burst(element, { tier = 1, tone = "gold" } = {}) {
@@ -52,8 +39,6 @@ export function burst(element, { tier = 1, tone = "gold" } = {}) {
   const parent = field()
 
   for (let i = 0; i < count; i++) {
-    // Evenly spaced, then jittered by up to half a slice so it's not a
-    // clock face; lift is biased upward so it reads as a spray, not an explosion.
     const slice = (Math.PI * 2 * i) / count
     const angle = slice + (Math.random() - 0.5) * ((Math.PI * 2) / count)
     const lift = Math.sin(angle) < 0 ? 1 : 0.55

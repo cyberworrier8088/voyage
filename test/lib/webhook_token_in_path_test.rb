@@ -2,9 +2,7 @@
 
 require "test_helper"
 
-# The middleware that keeps the webhook secret out of the log.
 class WebhookTokenInPathTest < ActiveSupport::TestCase
-  # The env the middleware handed on, plus the app's own answer.
   def call(path, env = {})
     seen = nil
     app = lambda do |inner|

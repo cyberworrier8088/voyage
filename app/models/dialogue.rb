@@ -1,16 +1,9 @@
 # frozen_string_literal: true
 
-# Scripted conversations loaded from YAML files under config/scenes (one
-# file per scenario). Consumed by Ui::SceneComponent#play.
-#
-#   script = Dialogue.scenario("onboarding")
-#   script.scene("character").lines      # => [Dialogue::Line, ...]
 module Dialogue
   Error = Class.new(StandardError)
-  # Raised loudly rather than rendered as a blank line.
   MissingKey = Class.new(Error)
 
-  # An array so a test can add its own without moving the ones that ship.
   mattr_accessor :paths, default: [ Rails.root.join("config/scenes") ]
 
   def self.scenario(name)
@@ -35,8 +28,7 @@ module Dialogue
 
   private_class_method :cache, :load_scenario
 
-  # Fills `{{ name }}` placeholders. Template is trusted repo source;
-  # bindings are not, so each one is HTML-escaped unless already safe.
+  # Template is trusted repo source; bindings are not, so each one is HTML-escaped unless already safe.
   def self.render(template, bindings)
     template.to_s.gsub(/\{\{\s*(\w+)\s*\}\}/) do
       key = Regexp.last_match(1).to_sym
