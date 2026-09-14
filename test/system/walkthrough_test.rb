@@ -24,7 +24,7 @@ class WalkthroughTest < ApplicationSystemTestCase
 
   test "walks the participant and admin surfaces" do
     visit root_path
-    assert_selector "h1 img.gate-mark"
+    assert_selector "h1 img.landing-mark"
     screenshot "01-home"
 
     scroll_to find("section#marchlands"), align: :top
@@ -73,7 +73,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "08-admin-submission"
   end
 
-  test "the front gate announces unread patch notes, then keeps quiet" do
+  test "the landing page announces unread patch notes, then keeps quiet" do
     Setting.current.update!(patch_notes: "Round two is open. Bring something finished.")
 
     visit root_path

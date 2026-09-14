@@ -1,10 +1,15 @@
 # frozen_string_literal: true
 
-# `show` is the front gate at `/`. `overview` is the home page at `/home`.
 class HomeController < ApplicationController
   skip_before_action :require_authentication!, only: :show
 
   def show
+    @reel = Project.approved.newest_first.joins(:user).where(users: { profile_public: true })
+                   .where.not(users: { username: nil })
+                   .includes(:user, screenshot_attachment: :blob).limit(12)
+                   .select(&:screenshot_viewable?)
+    @prizes = ShopItem.active.featured_first.includes(image_attachment: :blob).limit(8).select(&:pictured?)
+    @voyagers = User.where(suspended_at: nil, onboarding_step: :done).count
   end
 
   def overview
@@ -15,13 +20,11 @@ class HomeController < ApplicationController
 
   private
 
-  def gate? = action_name == "show"
+  def landing? = action_name == "show"
 
-  # The gate has one control regardless of session state; showing the
-  # sidebar there would hang the whole nav down the side of a main menu.
-  def sidebar_links? = !gate?
+  def sidebar_links? = !landing?
 
   def full_bleed? = true
 
-  def footer? = gate?
+  def footer? = landing?
 end

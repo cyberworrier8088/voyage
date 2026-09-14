@@ -2,7 +2,7 @@
 
 module PageWalk
   PUBLIC = {
-    "gate" => -> { root_path },
+    "landing" => -> { root_path },
     "profile-public" => -> { profile_path("cornifer") },
     "project-public" => -> { public_project_path("cornifer", @shipped) }
   }.freeze

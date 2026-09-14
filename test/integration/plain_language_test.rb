@@ -2,21 +2,20 @@
 
 require "test_helper"
 
-# Where a person first meets a term, the same sentence explains it.
 class PlainLanguageTest < ActionDispatch::IntegrationTest
-  GATE = {
+  LANDING = {
     "project" => "We call each one a project",
     "shipping" => "We call that shipping it",
-    "reviewer" => "A reviewer checks it",
-    "coins" => "pays you in coins",
+    "reviewer" => "A reviewer, a real person, checks it",
+    "coins" => "Approval pays you in coins",
     "prizes" => "Spend coins on prizes"
   }.freeze
 
-  test "the signed-out gate explains project, shipping, review, coins and prizes as they appear" do
+  test "the signed-out landing page explains project, shipping, review, coins and prizes as they appear" do
     get root_path
 
     assert_response :success
-    GATE.each { |term, explanation| assert_explained term, explanation }
+    LANDING.each { |term, explanation| assert_explained term, explanation }
   end
 
   test "onboarding explains Hackatime and the reviewer before it relies on them" do
@@ -47,10 +46,9 @@ class PlainLanguageTest < ActionDispatch::IntegrationTest
 
   private
 
-  # The first mention of the term must sit inside its explanation, or the
-  # explanation must follow within a sentence or two of it.
   def assert_explained(term, explanation, within: 240)
-    text = Nokogiri::HTML(response.body).at("main, body").text.gsub(/\s+/, " ")
+    doc = Nokogiri::HTML(response.body)
+    text = (doc.at("main") || doc.at("body")).text.gsub(/\s+/, " ")
     first = text.index(/\b#{Regexp.escape(term)}/i)
     start = text.index(explanation)
 

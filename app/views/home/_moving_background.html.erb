@@ -1,0 +1,15 @@
+<% columns ||= 14; rows ||= 10; icons ||= %i[star coin] %>
+<% step = 96; scroll = rows * step %>
+<div class="landing-moving" aria-hidden="true">
+  <% columns.times do |column| %>
+    <div class="landing-moving__column">
+      <div class="landing-moving__track" style="--scroll: <%= scroll %>px">
+        <% 2.times do %>
+          <% rows.times do |row| %>
+            <svg class="landing-moving__icon" style="--c: <%= column %>; --r: <%= row %>"><use href="#landing-sym-<%= icons[(column + row) % icons.size] %>"></use></svg>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

@@ -15,7 +15,7 @@ class OverviewTest < ApplicationSystemTestCase
     visit overview_path
 
     assert_selector ".overview h1", text: "The Marchlands"
-    assert_no_selector "section.gate-hero"
+    assert_no_selector "section.landing-hero"
     assert_selector ".sidebar nav[aria-label='Main']"
 
     screenshot "25-overview"

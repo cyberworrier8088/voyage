@@ -83,12 +83,26 @@
     </turbo-frame>
   </div>
 
-  <div class="shop-stage">
-    <%= render Ui::SceneComponent.new(
-          background_url: @script.background_url("counter"),
-          npc: @script.character(:shopkeeper),
-          you: @script.character(:you)) do |stage| %>
-      <% stage.play @script.scene("welcome"), name: current_user.display_name %>
-    <% end %>
+  <% keeper = @script.character(:shopkeeper) %>
+  <div class="shop-dock" data-controller="dock" data-dock-key-value="shop-<%= keeper.key %>">
+    <button type="button" class="shop-dock__launch" data-dock-target="launch" data-action="dock#open"
+            aria-expanded="false" aria-controls="shop_dock_panel" aria-label="Talk to <%= keeper.name %>">
+      <%= image_tag keeper.portrait, alt: "", class: "shop-dock__face", width: 96, height: 96 %>
+      <span class="shop-dock__alert" data-dock-target="alert" aria-hidden="true">!</span>
+    </button>
+    <div class="shop-dock__panel" id="shop_dock_panel" data-dock-target="panel" role="dialog"
+         aria-label="<%= keeper.name %>" tabindex="-1" hidden>
+      <button type="button" class="shop-dock__close key key--secondary key--icon tap-target" data-action="dock#close" aria-label="Minimise">
+        <%= render Ui::IconComponent.new(:chevron_down) %>
+      </button>
+      <div class="shop-stage">
+        <%= render Ui::SceneComponent.new(
+              background_url: @script.background_url("counter"),
+              npc: keeper,
+              you: @script.character(:you)) do |stage| %>
+          <% stage.play @script.scene("welcome"), name: current_user.display_name %>
+        <% end %>
+      </div>
+    </div>
   </div>
 </div>

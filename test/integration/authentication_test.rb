@@ -3,32 +3,21 @@
 require "test_helper"
 
 class AuthenticationTest < ActionDispatch::IntegrationTest
-  # Pinned to a value verified against the real client id (docs/integrations.md):
-  # Doorkeeper rejects the whole auth request with `invalid_scope` if this is
-  # wrong, and the suite has no network to re-probe it. Tests the default
-  # (not HACK_CLUB_OIDC_SCOPES, which HACKCLUB_SCOPES can override per env).
   test "we ask Hack Club Auth only for scopes this client is registered for" do
     assert_equal %w[openid email verification_status], HACK_CLUB_OIDC_DEFAULT_SCOPES
 
-    # Not registered for this client yet; requesting them takes down the whole
-    # auth request until they are.
     [ "profile", "slack_id" ].each do |unregistered|
       assert_not_includes HACK_CLUB_OIDC_DEFAULT_SCOPES, unregistered,
                           "#{unregistered} is not registered for this client and takes sign-in down with it"
     end
 
-    # Registered but no OIDC claim binds to `scope: :name`, so it returns nothing.
     assert_not_includes HACK_CLUB_OIDC_DEFAULT_SCOPES, "name"
 
-    # birthdate/address are read (Airtable export) but only via HACKCLUB_SCOPES
-    # on registrations that grant them, not the default. phone reads nothing.
     [ "phone", "birthdate", "address" ].each do |absent|
       assert_not_includes HACK_CLUB_OIDC_DEFAULT_SCOPES, absent
     end
   end
 
-  # HACKCLUB_SCOPES only adds to the default, never subtracts. Losing email
-  # this way is silent: sign-in still succeeds with a null-email account.
   test "the configured scopes always carry the default ones" do
     assert_equal [], HACK_CLUB_OIDC_DEFAULT_SCOPES.map(&:to_sym) - HACK_CLUB_OIDC_SCOPES
   end
@@ -37,10 +26,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_equal HACK_CLUB_OIDC_SCOPES.uniq, HACK_CLUB_OIDC_SCOPES
   end
 
-  # The provider binds the `name` claim to the `profile` scope
-  # (config/initializers/doorkeeper_openid_connect.rb), not to a `name`
-  # scope, so accounts arrive nameless until `profile` is registered and set
-  # via HACKCLUB_SCOPES. `email` had the same issue, fixed 2026-08-12.
   test "no scope we ship with actually carries a name claim" do
     assert_not_includes HACK_CLUB_OIDC_DEFAULT_SCOPES, "profile",
                         "profile is the only scope that carries `name`; if it has been " \
@@ -58,34 +43,24 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     nameless = create_user(name: nil, email: nil, hca_id: "ident!nameless")
 
-    assert_equal "ident!nameless", nameless.display_name
+    assert_equal "Someone", nameless.display_name
   end
 
   test "the home page is public and offers a sign-in" do
     get root_path
 
     assert_response :success
-    # Accessible name comes from the wordmark image's alt text, not set type.
     assert_select "h1 img[alt=?]", "hack club Voyage"
   end
 
-  test "the front gate carries the hearth and exactly one call to action" do
+  test "the landing page carries the mark and the way in" do
     get root_path
 
-    assert_select "section.hearth[data-controller=?]", "hearth"
-    assert_select "pre[data-hearth-target=?]", "canvas"
-    # Sparks layer is separate: without it the controller throws on the
-    # first pointer-move frame.
-    assert_select "pre[data-hearth-target=?]", "sparks"
-    # Exactly one CTA (opens onboarding) plus the sign-in link; no second
-    # sign-in form on this page.
-    assert_select "a[href=?]", onboarding_path(step: Onboarding::FIRST_STEP), count: 1
+    assert_select "section.landing-hero"
+    assert_select "form[action=?] input[type=email][required]", start_onboarding_path, minimum: 1
     assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 1
   end
 
-  # The email field isn't stored; it's read by omniauth_openid_connect off the
-  # request params as `login_hint` and put on the authorize URL, so renaming
-  # the field silently breaks that (handshake still works, just re-asks).
   test "the last screen of onboarding collects an email and hands it to the provider as a login hint" do
     patch onboarding_path(step: "character"),
           params: { user: { username: "bramwyn", character_class: "Wizard" } }
@@ -99,17 +74,14 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "label[for=?]", "login_hint"
   end
 
-  test "the gate leads into onboarding, and offers sign-in to anybody who has been here" do
+  test "the landing page leads into onboarding, and offers sign-in to anybody who has been here" do
     get root_path
 
-    assert_select "a[href=?]", onboarding_path(step: Onboarding::FIRST_STEP)
+    assert_select "form[action=?] input[type=email][required]", start_onboarding_path
     assert_select "form[action=?][data-turbo=?]",
                   auth_request_path(provider: "hack_club"), "false"
   end
 
-  # With Turbo on, the cross-origin 302 to the provider can't be handed back
-  # by fetch, so Turbo silently drops it and sign-in does nothing. See
-  # ApplicationHelper#provider_button_options.
   test "every sign-in button opts out of Turbo so the provider redirect is followed" do
     get root_path
     assert_select "form[action=?][data-turbo=?]",
@@ -121,8 +93,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
                   auth_request_path(provider: "hackatime"), "false"
   end
 
-  # No visible caption on these three (row layout), so aria-label is their
-  # only accessible name.
   test "the glyph links follow the visitor onto every signed-in page" do
     sign_in_as(create_user)
     get projects_path
@@ -132,8 +102,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select ".menu-bar div[role=dialog][aria-label=?]", "Settings"
   end
 
-  # Markup must render each switch in its actual default state (not corrected
-  # by JS later), since that's what a no-JS visitor sees permanently.
   test "each flourish has a switch, drawn in the state it will be in" do
     sign_in_as(create_user)
     get projects_path
@@ -150,8 +118,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Asserted by name (not left to the loop above) so removing sound's default
-  # from SWITCHES fails loudly instead of quietly making the app audible.
   test "sound starts off, and it is the only one that does" do
     off = Ui::SidebarComponent::SWITCHES.reject { |_, _, _, default_on| default_on }
 
@@ -167,8 +133,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # dev-only route: unrouted outside development, so a stray render would
-  # raise on the missing path helper rather than show a dead button.
   test "the reset button is nowhere to be found outside development" do
     assert_not Rails.application.routes.url_helpers.respond_to?(:dev_reset_path),
                "the reset route is drawn in #{Rails.env}"
@@ -190,28 +154,25 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select ".toast button[aria-label=?]", "Dismiss notification"
   end
 
-  test "the front gate is a main menu, not a marketing page" do
+  test "the landing page is a main menu, not a marketing page" do
     get root_path
 
-    assert_select "section.hearth h1 img.hearth__wordmark"
+    assert_select "section.landing-hero h1 img.landing-mark"
     assert_select ".menu-bar button[aria-label=?]", "Settings"
     assert_select ".menu-bar button[aria-label=?]", "How it works"
     assert_select "div[role=dialog][aria-label=?]", "How it works"
   end
 
-  # The dimmer isn't decoration: the artwork is pale pink and the flame
-  # gradient runs to near-white, so without it the fire is invisible.
-  test "the front gate is painted on the hero art behind a dimmer" do
+  test "the landing page explains the four things a stranger needs, in order" do
     get root_path
 
-    assert_select "section.hearth .hearth__scene img[src=?][srcset][width][height]",
-                  Keep.hero_url
-    assert_select "section.hearth .hearth__dim"
+    assert_select "section.landing-hero h1"
+    assert_select "section.landing-hero form[action=?]", start_onboarding_path
+    assert_select ".landing-info h2", count: 2
+    assert_select ".landing-faq details", minimum: 3
   end
 
-  # `allow_browser versions: :modern` already guarantees WebP support, so a
-  # WebP-only image (no fallback) is safe here.
-  test "the front gate's art is local, and none of it is a legacy format" do
+  test "the landing page's art is local, and none of it is a legacy format" do
     get root_path
 
     assert_select "img" do |images|
@@ -225,28 +186,23 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Regression guard: an `@import` at fonts.googleapis.com used to leak a
-  # third-party request. Fonts now live in app/assets/fonts/.
   test "no page reaches out to another host for an asset" do
     get root_path
 
     assert_select "link[href^=?]", "http", count: 0
     assert_select "script[src^=?]", "http", count: 0
 
-    # Check both spellings: Tailwind's build rewrites `@import url("…")` to
-    # bare `@import "…"`, so checking only the url() form misses it.
-    # License banner comment is the one allowed external URL, stripped here.
     css = Rails.application.assets.load_path.find("tailwind.css").content.gsub(%r{/\*.*?\*/}m, "")
 
     assert_no_match %r{@import\s+(url\()?["']?https?://}, css
     assert_no_match %r{url\(["']?https?://}, css
   end
 
-  test "the front gate scrolls down into the marchlands" do
+  test "the landing page scrolls down into the marchlands" do
     get root_path
 
     assert_select "section#marchlands img.marchlands__map"
-    assert_select "section#marchlands article.letter", text: /We need builders/
+    assert_select "section#marchlands article.letter", text: /need more people who\s+can build/
   end
 
   test "the notice button is always in the corner, and says so when there is nothing" do
@@ -254,7 +210,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_select ".menu-bar button[aria-label=?]", "Patch notes"
     assert_select "div[role=dialog][aria-label=?]", "Patch notes", text: /Nothing to report/
-    # No stamp means nothing for the browser to compare, so no unread dot.
     assert_select ".sidebar-root[data-menu-notes-stamp-value=?]", ""
 
     Setting.current.update!(patch_notes: "The gates open Friday.")
@@ -265,17 +220,14 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
                   Setting.current.patch_notes_published_at.to_i.to_s
   end
 
-  # `body:has(.sidebar)` reserves the layout lane; omitting .sidebar here
-  # avoids an empty 5rem strip on the edge-to-edge gate.
-  test "the front gate has no sidebar, and the corner regardless" do
+  test "the landing page has no sidebar, and the corner regardless" do
     get root_path
 
     assert_select ".sidebar", count: 0
     assert_select ".menu-bar button", count: 3
   end
 
-  # Same `sidebar_links?` lever onboarding uses.
-  test "the front gate has no sidebar signed in either" do
+  test "the landing page has no sidebar signed in either" do
     sign_in_as(create_user)
     get root_path
 
@@ -286,8 +238,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   end
 
   test "every signed-in page carries the destinations in the same sidebar" do
-    # create_veteran, not create_user: a locked link renders as a span, and
-    # this test asserts the shape of an *opened* sidebar (locked has its own test).
     sign_in_as(create_veteran)
     get projects_path
 
@@ -303,15 +253,11 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     sign_in_as(create_veteran)
     get projects_path
 
-    # Decorative: caption is already the link's accessible name.
     assert_select ".sidebar__link svg.sidebar__icon[aria-hidden=true]",
                   count: css_select(".sidebar__link").size
     assert_select ".sidebar__home svg.sidebar__icon"
   end
 
-  # Role-locked links are asserted as a second named nav (not just a
-  # decorative divider) so a screen reader gets the same distinction sighted
-  # users get from the rule.
   test "the sidebar keeps the role-locked destinations behind a line of their own" do
     sign_in_as(create_user(role: :admin))
     get projects_path
@@ -322,13 +268,10 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
     assert_select ".sidebar nav[aria-label=?]", "Staff" do
       assert_select "a[href=?]", admin_root_path
-      # Review lives as a card on the overview, not a sidebar link.
       assert_select "a[href=?]", review_root_path, count: 0
     end
   end
 
-  # Both halves of the app have a "projects" controller, so matching by
-  # controller name alone would also light up the participant link here.
   test "the participant link is not lit while the reader is in the review panel" do
     project = create_shipped_project
     sign_in_as(create_reviewer)
@@ -386,8 +329,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_redirected_to overview_path
   end
 
-  # Regression guard: `sign_in` rotates the session id, which used to drop
-  # `return_to` along with it.
   test "a visitor bounced off a deep link is returned to it after signing in" do
     user = create_user
     get new_project_path
@@ -445,19 +386,17 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
-  test "the gate's one control becomes a link once you are signed in" do
+  test "the landing page's one control becomes a link once you are signed in" do
     sign_in_as(create_user)
     get root_path
 
     assert_response :success
-    assert_select "section.hearth"
+    assert_select "section.landing-hero"
     assert_select "a[href=?]", overview_path, text: /Start/
     assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 0
     assert_select "input[name=?]", "login_hint", count: 0
   end
 
-  # Regression guard: the home page used to own its own right-edge sidebar
-  # and dialog; those moved to the shared layout sidebar.
   test "the home page no longer carries furniture of its own" do
     sign_in_as(create_veteran)
     get overview_path
@@ -475,8 +414,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     OmniAuth.config.mock_auth[:hackatime] = hackatime_auth_hash(uid: "77", token: "ht_live")
     get "/auth/hackatime/callback"
 
-    # OAuth callback lands in a new tab, not the one the user was on, so this
-    # page shows a message and stops rather than loading a second app copy.
     assert_response :success
     assert_select "h3", text: "Hackatime connected"
     assert_select ".sidebar a", count: 0

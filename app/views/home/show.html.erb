@@ -1,72 +1,184 @@
 <% content_for :title, "#{Keep::NAME} · #{Keep::TAGLINE}" %>
 
-<section class="hearth" data-controller="hearth">
-  <div class="hearth__scene" aria-hidden="true">
-    <%= image_tag Keep.hero_url, alt: "",
-          srcset: Keep.hero_srcset, sizes: "100vw",
-          width: Keep::HERO_WIDTH, height: Keep::HERO_HEIGHT,
-          fetchpriority: "high", decoding: "async" %>
-  </div>
-  <div class="hearth__dim" aria-hidden="true"></div>
-  <div class="hearth__glow" aria-hidden="true"></div>
-  <div class="hearth__scrim" aria-hidden="true"></div>
-  <pre class="hearth__flames" data-hearth-target="canvas" aria-hidden="true"></pre>
-  <pre class="hearth__sparks" data-hearth-target="sparks" aria-hidden="true"></pre>
+<svg hidden aria-hidden="true">
+  <% %i[star coin flag trophy].each do |name| %>
+    <symbol id="landing-sym-<%= name %>" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="<%= Ui::IconComponent::PATHS.fetch(name) %>" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  <% end %>
+</svg>
 
-  <div class="hearth__panel">
-    <h1>
-      <%= image_tag Keep::LOGO_URL, alt: "hack club Voyage", class: "hearth__wordmark",
-            width: 1344, height: 576, fetchpriority: "high" %>
-    </h1>
+<section class="landing-hero">
+  <div class="landing-hero__art" aria-hidden="true"></div>
 
-    <p class="hearth__motto"><%= Keep::TAGLINE %></p>
-
-    <div class="mt-10">
-      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Start", icon: :play, burst: 2,
-            href: signed_in? ? overview_path : onboarding_path(step: Onboarding::FIRST_STEP)) %>
-    </div>
-
-    <% unless signed_in? %>
-      <p class="mt-4">
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-              label: "I already have an account",
-              **provider_button_options("hack_club")) %>
-      </p>
-    <% end %>
-
-    <% if submissions_locked? %>
-      <p class="mt-7 max-w-md">
-        <%= render Ui::BadgeComponent.new(settings.default_locked_message, tone: :red, icon: "🔒",
-              class: "!whitespace-normal") %>
-      </p>
+  <div class="landing-login">
+    <% if signed_in? %>
+      <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Go in", icon: :arrow_right, href: overview_path) %>
+    <% else %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "I already have an account",
+            **provider_button_options("hack_club")) %>
     <% end %>
   </div>
 
+  <div class="landing-drift" aria-hidden="true">
+    <% art = (@reel.map(&:screenshot) + @prizes.map(&:picture)).first(8) %>
+    <% 3.times do |column| %>
+      <div class="landing-drift__column <%= "landing-drift__column--back" if column.odd? %>" style="--i: <%= column %>">
+        <% 2.times do %>
+          <% (art.presence || [ nil ] * 4).each do |picture| %>
+            <div class="landing-drift__tile"><% if picture %><%= image_tag picture, alt: "", loading: "lazy" %><% end %></div>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <p class="landing-top">A free Hack Club programme, for anyone 18 or under.</p>
+
+  <h1 class="landing-hero__mark">
+    <%= image_tag Keep::LOGO_URL, alt: "hack club Voyage", class: "landing-mark",
+          width: 1344, height: 576, fetchpriority: "high" %>
+  </h1>
+
+  <p class="landing-top landing-top--gold"><%= Keep::TAGLINE %></p>
+
+  <% if signed_in? %>
+    <p class="mt-4">
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Start", icon: :play, burst: 2, href: overview_path) %>
+    </p>
+  <% else %>
+    <%= render "home/signup", id: "email" %>
+  <% end %>
+
+  <% if submissions_locked? %>
+    <p class="mt-4">
+      <%= render Ui::BadgeComponent.new(settings.default_locked_message, tone: :red, icon: "🔒",
+            class: "!whitespace-normal") %>
+    </p>
+  <% end %>
+
+  <a href="#landing-build" class="landing-scroll-hint" aria-label="Scroll down">
+    <%= render Ui::IconComponent.new(:chevron_down) %>
+  </a>
 </section>
 
-<section class="marchlands" id="marchlands">
+<section class="landing-info landing-info--build" aria-labelledby="landing-build" data-controller="reveal">
+  <div class="landing-info__fade" aria-hidden="true"></div>
+  <%= render "home/moving_background", icons: %i[star coin] %>
+
+  <div class="landing-info__content">
+    <div class="landing-info__copy">
+      <h2 id="landing-build" class="headline">Build a project</h2>
+      <p>
+        Aldren, Lord of the Marchlands, is looking for builders: a game, an
+        app, a gadget, anything real that works.
+        <mark class="landing-hl" data-reveal-target="mark">We call each one a project.</mark>
+        Pick a class, grab your first quest off the board, and keep Hackatime
+        running while you build. It is a free timer, and the hours it tracks
+        are what Aldren pays for.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<% if @reel.any? %>
+  <%= render "home/band", label: "Shipped lately", items: @reel, tilt: "left" %>
+<% end %>
+
+<div class="landing-divider">
+  <p class="sr-only"><%= Keep::TAGLINE %></p>
+  <div class="landing-divider__band" data-controller="nudge">
+    <div class="landing-jumpy" aria-hidden="true">
+      <% Keep::TAGLINE.split(" ").zip(%w[ash birch cinder]).each_with_index do |(word, key), i| %>
+        <div class="landing-jumpy__item" style="--i: <%= i %>" data-nudge-target="sticker">
+          <%= image_tag Onboarding.portrait_url(key), alt: "", width: 96, height: 96 %>
+          <p><%= word %></p>
+        </div>
+      <% end %>
+    </div>
+    <p class="landing-divider__count headline">
+      <% if @voyagers.positive? %>Join <%= number_with_delimiter(@voyagers) %> other <%= "voyager".pluralize(@voyagers) %><% else %>Be the first voyager<% end %>
+    </p>
+  </div>
+</div>
+
+<section class="landing-info landing-info--ship" aria-labelledby="landing-ship" data-controller="reveal">
+  <%= render "home/moving_background", icons: %i[flag trophy] %>
+
+  <div class="landing-info__content">
+    <div class="landing-info__copy">
+      <h2 id="landing-ship" class="headline">Ship it, earn coins</h2>
+      <p>
+        When your project works, send it to Aldren.
+        <mark class="landing-hl" data-reveal-target="mark">We call that shipping it.</mark>
+        A reviewer, a real person, checks it and either approves it or sends
+        it back with a reason. Approval pays you in coins, which raise your
+        rank from Stranger toward Legend. Spend coins on prizes: stickers,
+        hardware, and gear from Marla's shop, mailed to your door.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<% if @prizes.any? %>
+  <%= render "home/band", label: "Prizes", items: @prizes, tilt: "right" %>
+<% end %>
+
+<section class="marchlands" id="marchlands" aria-labelledby="landing-faq-title"
+         data-controller="spotlight" data-action="pointermove->spotlight#move pointerleave->spotlight#leave">
   <%= image_tag Keep::MAP_URL, alt: "", aria: { hidden: true },
         loading: "lazy", decoding: "async", class: "marchlands__map",
         width: Keep::MAP_WIDTH, height: Keep::MAP_HEIGHT %>
   <div class="marchlands__scrim" aria-hidden="true"></div>
+  <div class="marchlands__lantern" aria-hidden="true" data-spotlight-target="glow"></div>
 
-  <article class="letter plate">
-    <p class="letter__lead">To anyone reading this,</p>
+  <div class="marchlands__grid">
+    <article class="letter plate">
+      <p class="letter__lead">To whoever finds this letter,</p>
+      <p class="letter__body">
+        The Marchlands are four regions, Kiveria, Fiverlisia, Wathamia, and
+        Gaton, and all four need more people who can build. Bring me real
+        things that work: a game, an app, a website. I have no use for
+        another sword.
+      </p>
+      <p class="letter__body">
+        Finish one and send it to me. A reviewer will check it and pay you in
+        coins. Spend them at Marla's shop on stickers, hardware, and other
+        gear, sent wherever you are. Then come find your region on the map.
+        Each one holds a campaign, a string of quests that ends in a gem.
+      </p>
+      <p class="letter__sign">
+        Aldren
+        <small>Lord of the Marchlands</small>
+      </p>
+    </article>
 
-    <p class="letter__body">
-      We need builders. Not soldiers. Builders. People who make real things
-      that work, like an app, a game, or a website. We call each one a project.
-    </p>
-
-    <p class="letter__body">
-      Finish a project and send it to me. We call that shipping it. A reviewer
-      checks it, then pays you in coins. Spend coins on prizes, like stickers,
-      hardware, and gear, sent to your door.
-    </p>
-
-    <p class="letter__sign">
-      Aldren
-      <small>Lord of the Marchlands</small>
-    </p>
-  </article>
+    <div class="landing-faq plate">
+      <h2 id="landing-faq-title" class="landing-faq__title">Questions</h2>
+      <% [ [ "Who can join?", "Anyone in Hack Club who is 18 or under. Signing up takes about a minute." ],
+           [ "Does it cost anything?", "No. You build things, and we pay you in coins for the ones that ship." ],
+           [ "What counts as a project?", "Something you build that actually works: a game, an app, a website, a piece of hardware. Copying a tutorial line by line does not count." ],
+           [ "How do coins work?", "Ship a project and a reviewer pays you coins for the hours you tracked in Hackatime. Post a devlog while you wait, and an approved one pays a little more." ],
+           [ "What can I get with coins?", "Stickers, hardware, and gear from Marla's shop. Prices depend on where you live, and everything gets mailed to you." ] ].each do |question, answer| %>
+        <details>
+          <summary><%= question %></summary>
+          <p><%= answer %></p>
+        </details>
+      <% end %>
+    </div>
+  </div>
 </section>
+
+<% unless signed_in? %>
+  <section class="landing-outro" aria-label="Sign up" data-controller="nudge">
+    <% [ [ "top-6 left-[6%]", 0 ], [ "top-10 right-[7%]", 1 ], [ "bottom-8 left-[18%] hidden sm:block", 2 ],
+         [ "bottom-12 right-[20%] hidden sm:block", 3 ] ].each do |place, i| %>
+      <%= render Ui::IconComponent.new(:star, class: "landing-hero__sparkle #{place}", style: "--i: #{i}",
+            fill: "currentColor", data: { nudge_target: "sticker" }) %>
+    <% end %>
+    <p class="landing-top landing-top--gold">Aldren's still waiting on you.</p>
+    <%= render "home/signup", id: "email-again" %>
+  </section>
+<% end %>

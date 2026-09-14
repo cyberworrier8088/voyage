@@ -3,7 +3,7 @@
 require "test_helper"
 
 class OnboardingStartTest < ActionDispatch::IntegrationTest
-  test "the gate asks a stranger for an email and keeps it for the sign-in step" do
+  test "the landing page asks a stranger for an email and keeps it for the sign-in step" do
     get root_path
     assert_select "form[action='#{start_onboarding_path}'] input[type=email][required]"
 
@@ -17,7 +17,7 @@ class OnboardingStartTest < ActionDispatch::IntegrationTest
     assert_select "input[name=login_hint][value='bram@example.com']"
   end
 
-  test "an empty or broken email sends them back to the gate" do
+  test "an empty or broken email sends them back to the landing page" do
     post start_onboarding_path, params: { email: "not-an-email" }
     assert_redirected_to root_path
     assert_equal "Add your email to start.", flash[:alert]
