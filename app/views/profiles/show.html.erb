@@ -54,7 +54,7 @@
             <%= link_to public_project_path(@user.username, project),
                   class: "plate lift block overflow-hidden", data: { controller: "press" } do %>
               <article>
-                <div class="aspect-[16/9] overflow-hidden rounded-t-[calc(var(--radius-plate)-var(--line))] border-b-[length:var(--line)] border-ink-900 bg-ground-100">
+                <div class="plate__art">
                   <% if project.screenshot_viewable? %>
                     <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
                           loading: "lazy", class: "h-full w-full object-cover" %>

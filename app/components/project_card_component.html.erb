@@ -1,10 +1,10 @@
 <%= link_to(href || project_path(project),
       class: "group plate lift block overflow-hidden", data: { controller: "press" }) do %>
-  <div class="aspect-[16/9] overflow-hidden rounded-t-[calc(var(--radius-plate)-var(--line))] border-b-[length:var(--line)] border-ink-900 bg-ground-100">
+  <div class="plate__art">
     <% if screenshot_ready? %>
       <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
             loading: "lazy",
-            class: "plate__art h-full w-full object-cover transition-transform " \
+            class: "h-full w-full object-cover transition-transform " \
                    "duration-(--dur-travel) group-hover:scale-[1.04] " \
                    "group-focus-visible:scale-[1.04]" %>
     <% else %>

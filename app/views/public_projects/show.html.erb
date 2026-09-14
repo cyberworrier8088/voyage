@@ -12,7 +12,7 @@
 
   <div class="space-y-6">
     <article class="plate overflow-hidden">
-      <div class="aspect-[16/9] overflow-hidden rounded-t-[calc(var(--radius-plate)-var(--line))] border-b-[length:var(--line)] border-ink-900 bg-ground-100">
+      <div class="plate__art">
         <% if @project.screenshot_viewable? %>
           <%= image_tag @project.screenshot, alt: "Screenshot of #{@project.title}",
                 loading: "lazy", class: "h-full w-full object-cover" %>

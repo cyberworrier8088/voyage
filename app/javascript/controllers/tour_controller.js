@@ -24,6 +24,10 @@ export default class extends Controller {
     // Tracks which step `draw` last wrote text for, so scroll/resize redraws
     // don't re-announce the same step and steal focus every frame.
     this.said = null
+    // Late layout shifts (fonts, images, frames) move the target without a
+    // scroll or resize, so the page and the current target are watched too.
+    this.watcher = new ResizeObserver(this.schedule)
+    this.watcher.observe(document.documentElement)
     this.element.hidden = false
     this.draw()
 
@@ -47,6 +51,8 @@ export default class extends Controller {
 
   disconnect() {
     cancelAnimationFrame(this.frame)
+    document.documentElement.classList.remove("tour-locked")
+    this.watcher?.disconnect()
     removeEventListener("resize", this.schedule)
     removeEventListener("scroll", this.schedule, { capture: true })
     document.removeEventListener("keydown", this.onKeydown)
@@ -144,22 +150,17 @@ export default class extends Controller {
   draw = () => {
     const step = this.steps[this.index]
     const { PAD } = this.constructor
+    const arrived = this.said !== this.index
 
-    // `block: "nearest"`, not "center": on a one-window-tall page, "center"
-    // would scroll an already-visible target off its own bottom edge.
-    if (this.offscreen(step.node)) step.node.scrollIntoView({ block: "nearest", inline: "nearest" })
-    const box = step.node?.getBoundingClientRect()
+    // Scrolled into view only when the step changes; a scroll redraw must
+    // follow the target, not drag it back.
+    if (arrived && this.offscreen(step.node)) step.node.scrollIntoView({ block: "nearest", inline: "nearest" })
+    const box = step.node?.isConnected ? step.node.getBoundingClientRect() : null
+    if (arrived) this.watch(step.node)
 
     this.ringTarget.hidden = !box
     this.element.classList.toggle("tour--whole", !box)
-    if (box) {
-      Object.assign(this.ringTarget.style, {
-        top: `${box.top - PAD}px`,
-        left: `${box.left - PAD}px`,
-        width: `${box.width + PAD * 2}px`,
-        height: `${box.height + PAD * 2}px`
-      })
-    }
+    if (box) this.ring(box)
 
     this.say(step)
     this.backTarget.hidden = this.index === 0
@@ -169,7 +170,41 @@ export default class extends Controller {
     this.element.classList.toggle("tour--open", this.open)
     this.syncNext()
 
-    this.place(step.place, box)
+    const clean = this.place(step.place, box, this.avoid(step, box))
+
+    // Nothing clears the target where the page sits: move the target to the
+    // top of the window to make room underneath, then place again.
+    if (!clean && arrived && this.fits(box)) {
+      scrollBy({ top: box.top - PAD - EDGE, behavior: "instant" })
+      const moved = step.node.getBoundingClientRect()
+      this.ring(moved)
+      this.place(step.place, moved, this.avoid(step, moved))
+    }
+
+    this.pin(box)
+  }
+
+  ring(box) {
+    const { PAD } = this.constructor
+
+    Object.assign(this.ringTarget.style, {
+      top: `${box.top - PAD}px`,
+      left: `${box.left - PAD}px`,
+      width: `${box.width + PAD * 2}px`,
+      height: `${box.height + PAD * 2}px`
+    })
+  }
+
+  // The window stays put while a step is up, so scrolling can't skip past
+  // it; a target taller than the window keeps scrolling so it can be read.
+  pin(box) {
+    document.documentElement.classList.toggle("tour-locked", this.fits(box))
+  }
+
+  fits(box) {
+    const { PAD } = this.constructor
+
+    return !box || box.height + PAD * 2 <= innerHeight
   }
 
   // Writes step text once per step change and focuses the card (a named
@@ -186,71 +221,77 @@ export default class extends Controller {
     if (!this.held) this.cardTarget.focus({ preventScroll: true })
   }
 
+  watch(node) {
+    if (this.watched) this.watcher.unobserve(this.watched)
+    this.watched = node?.isConnected ? node : null
+    if (this.watched) this.watcher.observe(this.watched)
+  }
+
   offscreen(node) {
-    if (!node) return false
+    if (!node?.isConnected) return false
 
     const box = node.getBoundingClientRect()
     return box.top < 0 || box.bottom > innerHeight
   }
 
-  // Tries each side in order and takes the first that clears the target
-  // (clamped to viewport); if none clear it, picks the side covering the
-  // least of the target rather than clamping onto the target itself.
-  place(side, box) {
+  // What the card must not sit on: the fields a step asks for when it has
+  // them, otherwise the target itself.
+  avoid(step, box) {
+    const { GAP } = this.constructor
+    const nodes = (step.require || []).map((selector) => document.querySelector(selector)).filter(Boolean)
+    const groups = nodes.map((node) => node.parentElement?.querySelector("label") ? node.parentElement : node)
+    const boxes = groups.length ? groups.map((node) => node.getBoundingClientRect()) : (box ? [ box ] : [])
+
+    return boxes.map((b) => ({ top: b.top - GAP, left: b.left - GAP, bottom: b.bottom + GAP, right: b.right + GAP }))
+  }
+
+  // Tries the asked-for side, its opposite, then the rest; each position is
+  // clamped to the viewport and the first that clears every avoided box
+  // wins. If none clear, the one covering the least is used.
+  place(side, box, avoid) {
     const { GAP } = this.constructor
     const card = this.cardTarget.getBoundingClientRect()
-
-    if (!box) {
-      this.cardTarget.style.top = `${(innerHeight - card.height) / 2}px`
-      this.cardTarget.style.left = `${(innerWidth - card.width) / 2}px`
-      return
-    }
-
-    const attempt = (where) => {
-      let top, left
-
-      if (where === "right") { top = box.top; left = box.right + GAP }
-      else if (where === "left") { top = box.top; left = box.left - card.width - GAP }
-      else if (where === "top") { top = box.top - card.height - GAP; left = box.left }
-      else { top = box.bottom + GAP; left = box.left }
-
-      return {
-        top: clamp(top, card.height, innerHeight),
-        left: clamp(left, card.width, innerWidth)
-      }
-    }
-
-    // Does the card at this position sit on the target (gap included)?
-    const covers = (at) => at.top < box.bottom + GAP && at.top + card.height > box.top - GAP &&
-                           at.left < box.right + GAP && at.left + card.width > box.left - GAP
-
-    // How much of the target the card would sit on, for ranking the positions
-    // when none of them are clean.
-    const covered = (at) => {
-      const height = Math.min(at.top + card.height, box.bottom + GAP) -
-                     Math.max(at.top, box.top - GAP)
-      const width = Math.min(at.left + card.width, box.right + GAP) -
-                    Math.max(at.left, box.left - GAP)
-      return Math.max(0, height) * Math.max(0, width)
-    }
-
     const set = (at) => {
       this.cardTarget.style.top = `${at.top}px`
       this.cardTarget.style.left = `${at.left}px`
     }
 
-    const sides = [ ...new Set([side, "bottom", "top", "right", "left"]) ]
+    if (!box) {
+      set({ top: (innerHeight - card.height) / 2, left: (innerWidth - card.width) / 2 })
+      return true
+    }
+
+    const positions = {
+      right: () => ({ top: box.top, left: box.right + GAP }),
+      left: () => ({ top: box.top, left: box.left - card.width - GAP }),
+      top: () => ({ top: box.top - card.height - GAP, left: box.left }),
+      bottom: () => ({ top: box.bottom + GAP, left: box.left })
+    }
+    const opposite = { right: "left", left: "right", top: "bottom", bottom: "top" }
+    const order = [ ...new Set([ side, opposite[side], "bottom", "right", "left", "top" ].filter((s) => positions[s])) ]
+
+    const overlap = (at) => avoid.reduce((sum, b) => {
+      const height = Math.min(at.top + card.height, b.bottom) - Math.max(at.top, b.top)
+      const width = Math.min(at.left + card.width, b.right) - Math.max(at.left, b.left)
+      return sum + Math.max(0, height) * Math.max(0, width)
+    }, 0)
+
     let best = null
 
-    for (const where of sides) {
-      const at = attempt(where)
-      if (!covers(at)) return set(at)
+    for (const where of order) {
+      const raw = positions[where]()
+      const at = { top: clamp(raw.top, card.height, innerHeight), left: clamp(raw.left, card.width, innerWidth) }
+      const area = overlap(at)
 
-      const area = covered(at)
+      if (area === 0) {
+        set(at)
+        return true
+      }
       if (!best || area < best.area) best = { ...at, area }
     }
 
     set(best)
+    return false
   }
 
   // --- Leaving -----------------------------------------------------------
@@ -259,6 +300,7 @@ export default class extends Controller {
   // closes regardless of whether the request succeeds, so a failed POST
   // can't lock the screen.
   finish() {
+    document.documentElement.classList.remove("tour-locked")
     this.element.remove()
     this.markSeen().then(() => this.redrawBoard())
   }
