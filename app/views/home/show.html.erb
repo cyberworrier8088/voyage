@@ -22,7 +22,7 @@
     <p class="hearth__motto"><%= Keep::TAGLINE %></p>
 
     <div class="mt-10">
-      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Start!", icon: :play, burst: 2,
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Start", icon: :play, burst: 2,
             href: signed_in? ? overview_path : onboarding_path(step: Onboarding::FIRST_STEP)) %>
     </div>
 
@@ -55,12 +55,13 @@
 
     <p class="letter__body">
       We need builders. Not soldiers. Builders. People who make real things
-      that work.
+      that work, like an app, a game, or a website. We call each one a project.
     </p>
 
     <p class="letter__body">
-      Bring me what you have built and I will pay you in coins. You can spend
-      them on prizes you will not find anywhere else.
+      Finish a project and send it to me. We call that shipping it. A reviewer
+      checks it, then pays you in coins. Spend coins on prizes, like stickers,
+      hardware, and gear, sent to your door.
     </p>
 
     <p class="letter__sign">

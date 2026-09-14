@@ -28,19 +28,19 @@
           class: "review-reviews") do |panel| %>
       <%= render Ui::TimelineComponent.new(events: @events, recent: 5, filterable: true,
             reviewable: true,
-            empty_message: "Nothing yet. This submission has not even been shipped.") %>
+            empty_message: "Nothing yet. It hasn't even shipped.") %>
 
       <% panel.with_footer do %>
         <% unless @project.decidable_by?(current_user) %>
           <p class="mb-4 text-xs text-ink-500">
             <% if @project.flagged? %>
-              Flagged for an admin, so it is out of the queue and an admin decides it.
+              It's flagged for an admin, so only an admin can decide it.
             <% elsif @project.approved? %>
-              Approved, and that is the end of the line.
+              Approved. There's nothing left to decide.
             <% elsif @project.rejected? %>
-              Sent back. It returns to the queue as soon as the participant ships again.
+              Sent back. It returns to the queue once the participant ships again.
             <% else %>
-              Not shipped yet, so there is nothing to decide.
+              It hasn't shipped yet, so there's nothing to decide.
             <% end %>
             You can still comment on it.
           </p>

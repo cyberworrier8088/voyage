@@ -31,7 +31,7 @@
   <%= render Ui::PanelComponent.new(tone: :warning, class: "mb-6") do %>
     <p class="text-sm font-semibold text-red-700">
       Taken down <%= time_ago_in_words(@project.deleted_at) %> ago. The
-      participant cannot see or edit it. Nothing has been erased.
+      participant cannot see or edit it, and everything is still there.
     </p>
   <% end %>
 <% end %>

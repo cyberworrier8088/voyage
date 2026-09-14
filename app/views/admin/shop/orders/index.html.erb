@@ -63,7 +63,6 @@
   <%= render Ui::PagerComponent.new(paged: @orders, noun: "order") %>
 <% else %>
   <%= render Ui::PanelComponent.new(padded: false) do %>
-    <%= render Ui::EmptyStateComponent.new(title: "No orders here yet",
-          description: "Orders land on this list the moment they are placed.") %>
+    <%= render Ui::EmptyStateComponent.new(title: "No orders here yet") %>
   <% end %>
 <% end %>

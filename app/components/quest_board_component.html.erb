@@ -5,7 +5,7 @@
       <%= render Ui::BadgeComponent.new("#{finished}/#{board.length}", tone: :gold) %>
     </div>
 
-    <ul class="quests__list">
+    <ul class="quests__list" tabindex="0" aria-label="Quests">
       <% board.each do |task| %>
         <li>
           <%= tag.send(task.link? ? :a : :div, **card_attrs(task)) do %>
@@ -20,9 +20,9 @@
 
               <span class="quests__foot">
                 <% if task.complete? %>
-                  <span class="text-green-700">Done!</span>
+                  <span class="text-green-700">Done</span>
                 <% elsif close?(task) %>
-                  <span class="text-red-600">One to go!</span>
+                  <span class="text-red-600">One to go</span>
                 <% else %>
                   <span><%= task.counted %> of <%= task.target %></span>
                 <% end %>

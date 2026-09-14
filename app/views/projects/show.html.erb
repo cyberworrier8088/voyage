@@ -50,10 +50,10 @@
     <p class="text-sm font-semibold text-red-700">
       <% if @project.user.last_name_incomplete? %>
         Submitting is locked until your Hack Club account has your full last
-        name — see the banner at the top of the page.
+        name. Check the banner at the top of the page.
       <% else %>
-        Submitting is locked until your identity is verified — see the banner at
-        the top of the page.
+        Submitting is locked until your identity is verified. Check the banner
+        at the top of the page.
       <% end %>
     </p>
   <% end %>
@@ -112,8 +112,7 @@
   <%= render "projects/devlogs", project: @project, devlog: @devlog %>
 
   <% if @project.shared_events.any? %>
-    <%= render Ui::PanelComponent.new(title: "History", id: "history", accent: :grape,
-          subtitle: "Your submissions, updates and reviews.") do %>
+    <%= render Ui::PanelComponent.new(title: "History", id: "history", accent: :grape) do %>
       <%= render Ui::TimelineComponent.new(events: @project.shared_events,
             empty_message: "Nothing here yet.") %>
     <% end %>

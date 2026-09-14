@@ -2,8 +2,6 @@
 
 require "application_system_test_case"
 
-# Motion/animation assertions that only a browser can see (Stimulus controllers,
-# CSS animations, focus rings), which all render as valid HTML even when broken.
 class GameFeelTest < ApplicationSystemTestCase
   setup do
     Setting.current.update!(default_hackatime_start_on: Date.new(2026, 6, 1))
@@ -166,12 +164,10 @@ class GameFeelTest < ApplicationSystemTestCase
     page.evaluate_script("getComputedStyle(arguments[0])[arguments[1]]", element, property)
   end
 
-  # The focus ring is the last layer of the box shadow, in the focus colour.
   def ringed?(element)
-    computed(element, "boxShadow").include?(token("--color-blue-500"))
+    computed(element, "boxShadow").include?(token("--color-blue-600"))
   end
 
-  # Vertical travel in px: negative is up, positive is down.
   def lift_of(element)
     page.evaluate_script(<<~JS, element)
       (function (el) {

@@ -18,7 +18,7 @@
     <div class="mt-5">
       <%= render Ui::DefinitionListComponent.new do |list| %>
         <% list.with_row(label: "Verification") do %>
-          <%= @user.verification_status.presence || "—" %>
+          <%= @user.verification_status.presence || "nothing recorded" %>
           <span class="ml-2 text-xs font-medium text-ink-500">
             From Hack Club Auth. Not editable here.
           </span>
@@ -65,8 +65,8 @@
       <%= render Ui::FieldComponent.new(form: f, name: :ship_override, as: :check_box,
             label: "May submit without verification",
             hint: "Lets them ship while unverified. Voyage's own flag, like aged out: " \
-                  "sign-in never touches it, and it does not mark them verified — " \
-                  "the warning banner stays until Hack Club Auth verifies them.") %>
+                  "sign-in never touches it, and it doesn't mark them verified, so the " \
+                  "warning banner stays until Hack Club Auth verifies them.") %>
 
       <%= render Ui::FieldComponent.new(form: f, name: :aged_out, as: :check_box,
             label: "Aged out",
@@ -77,8 +77,7 @@
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Counting window", accent: :green,
-        subtitle: "When this user's Hackatime time starts counting.") do %>
+  <%= render Ui::PanelComponent.new(title: "Counting window", accent: :green) do %>
     <div class="max-w-sm">
       <%= render Ui::FieldComponent.new(form: f, name: :hackatime_start_on, as: :date_field,
             label: "Start date override",

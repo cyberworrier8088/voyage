@@ -2,12 +2,10 @@
 
 require "application_system_test_case"
 
-# The signed-in home screen: the map, and the sidebar down its side.
 class OverviewTest < ApplicationSystemTestCase
   setup do
     Setting.current.update!(default_hackatime_start_on: Date.new(2026, 6, 1))
     @maker = create_user(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER")
-    # Grants unlock Inventory/Leaderboard so the sidebar links are live to test.
     LedgerEntry.grant!(user: @maker, kind: :shipped)
     LedgerEntry.grant!(user: @maker, kind: :approved)
   end
@@ -17,7 +15,7 @@ class OverviewTest < ApplicationSystemTestCase
     visit overview_path
 
     assert_selector ".overview h1", text: "The Marchlands"
-    assert_no_selector "section.hearth"
+    assert_no_selector "section.gate-hero"
     assert_selector ".sidebar nav[aria-label='Main']"
 
     screenshot "25-overview"
@@ -47,8 +45,6 @@ class OverviewTest < ApplicationSystemTestCase
     assert_selector ".overview h1", text: "The Marchlands"
   end
 
-  # A caption wider than its link gets clipped by the card's `clip-path`
-  # without the DOM ever showing it — the longest of the three was doing this.
   test "no link has its name cut off" do
     sign_in_as(@maker)
     visit overview_path
@@ -69,7 +65,6 @@ class OverviewTest < ApplicationSystemTestCase
 
   private
 
-  # Case-insensitive: CSS renders the caption in small caps, and Capybara reads rendered text.
   def open_the_sidebar(name)
     find(".sidebar__link", text: /#{name}/i).click
   end

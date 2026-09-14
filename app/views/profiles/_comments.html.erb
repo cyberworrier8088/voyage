@@ -1,13 +1,12 @@
 <%# locals: (user:, comments:) %>
 <div id="comments">
-  <%= render Ui::PanelComponent.new(title: "Comments", accent: :pink,
-        subtitle: "What people have left on this page.") do %>
+  <%= render Ui::PanelComponent.new(title: "Comments", accent: :pink) do %>
     <% if signed_in? && current_user.onboarded? %>
       <%= form_with url: profile_comments_path(username: user.username), method: :post,
             class: "mb-6" do %>
         <label class="sr-only" for="note_body">Leave a comment</label>
         <%= render Ui::InputComponent.new(name: :body, as: :text_area, id: "note_body", rows: 2,
-              maxlength: 500, placeholder: "Say something nice! Markdown works.") %>
+              maxlength: 500, placeholder: "Say something nice. Markdown works.") %>
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p class="text-xs text-ink-500">

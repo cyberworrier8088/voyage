@@ -16,7 +16,7 @@
       <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 6,
             label: "What did you build?",
             hint: "At least #{Devlog::BODY_MIN} characters. A reviewer will read this.",
-            placeholder: "What did you build? What was hard or surprising?",
+            placeholder: "e.g. \"Got the login page working today, the hardest part was matching the design\"",
             data: { markdown_toolbar_target: "field" }) %>
 
       <%= render Ui::FieldComponent.new(form: f, name: :media, as: :file_field,

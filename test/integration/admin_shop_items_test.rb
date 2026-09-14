@@ -115,6 +115,6 @@ class AdminShopItemsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "table", count: 0
-    assert_select "p", text: /Nothing in the catalogue matches/
+    assert_select "h3", text: /Nothing matches/
   end
 end

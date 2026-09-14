@@ -2,7 +2,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Admin", title: "Overview",
-      description: admin? ? "Everyone signed up, and everything they have shipped." :
+      description: admin? ? "Everyone who's signed up, and what they've shipped." :
                             "The way into the review queue.") %>
 
 <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -64,8 +64,7 @@
       <% end %>
     </div>
   <% else %>
-    <%= render Ui::EmptyStateComponent.new(title: "No projects yet",
-          description: "Nobody has shipped anything yet.") %>
+    <%= render Ui::EmptyStateComponent.new(title: "No projects yet") %>
   <% end %>
 <% end %>
 <% end %>

@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module Ui
-  # Sidebar, menu bar and account pill. One component/Stimulus scope so
-  # `menu_controller.js` can close one panel when another opens.
   class SidebarComponent < BaseComponent
     class Link < Data.define(:label, :icon, :href, :active, :gated, :lock)
       def initialize(label:, icon:, href:, active: false, gated: false, lock: nil) = super
@@ -102,8 +100,6 @@ module Ui
     def notes_stamp = settings.patch_notes_published_at&.to_i
 
     SWITCHES = [
-      [ "hearth", "Animate the fire",
-        "Off leaves the fire on the front page but stops it moving.", true ],
       [ "typing", "Type out dialogue",
         "Off puts each line of onboarding on screen whole.", true ],
       [ "transitions", "Screen transitions",

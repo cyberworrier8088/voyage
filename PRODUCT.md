@@ -85,9 +85,10 @@ from a provider leaves its column null and nothing breaks.
 
 The program is **Voyage**, tagline **"Build. Battle. Repeat."** Every
 user-visible name lives in `config/initializers/branding.rb` (`Keep::`), so
-renaming the site is a change to that file, not a grep. The world is fixed , 
-**Aldren, Lord of the Marchlands**, with a fantasy/RPG register throughout.
-Voice is in-world but never twee, never at the cost of clarity: an empty
+renaming the site is a change to that file, not a grep. The world is fixed:
+**Aldren, Lord of the Marchlands**, and Marla at the shop counter, but the
+voice talking to you is plain and warm: second person, no hype, the setting
+stays in names and captions rather than in how anything is explained. An empty
 state admits nothing has landed there yet, error copy says the true thing
 first. Committed assets in `public/` are the wordmark, the hero art and the
 map; UI type is **Fredoka**, self-hosted from `app/assets/fonts/`.

@@ -21,7 +21,7 @@
     <div class="flex min-h-dvh min-w-0 flex-col">
       <div class="h-1.5 w-full bg-grape-600"></div>
 
-      <main class="<%= page_column_classes(width: "max-w-6xl") %>">
+      <main class="<%= page_column_classes %>">
         <% unless current_page?(admin_root_path) %>
           <p class="mb-4">
             <%= link_to "← Back to the admin panel", admin_root_path, class: "link link--quiet text-xs" %>
@@ -32,7 +32,7 @@
         <%= yield %>
       </main>
 
-      <footer class="<%= page_footer_classes(width: "max-w-6xl") %>">
+      <footer class="<%= page_footer_classes %>">
         <div class="rule mb-4"></div>
         <p class="page-footer">
           <%= link_to "Back to home", overview_path, class: "link" %>

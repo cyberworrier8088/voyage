@@ -37,7 +37,7 @@
           Order notes (optional)
         </label>
         <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note", rows: 2,
-              maxlength: 500, placeholder: "Anything the fulfillers should know.", class: "mt-1.5") %>
+              maxlength: 500, placeholder: "e.g. \"I need a medium instead of a small\"", class: "mt-1.5") %>
         <div class="mt-3">
           <%= render Ui::ButtonComponent.new(:gold, size: :sm, type: :submit, full_width: true, burst: 3,
                 label: "Claim #{campaign.reward_item.name}") %>

@@ -38,7 +38,7 @@
 
     <% if @orders.any? %>
       <%= render Ui::PanelComponent.new(padded: false) do %>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto" tabindex="0">
           <table class="table">
             <thead class="caps-label">
               <tr>
@@ -82,8 +82,7 @@
       <%= render Ui::PagerComponent.new(paged: @orders, noun: "order") %>
     <% else %>
       <%= render Ui::PanelComponent.new(padded: false) do %>
-        <%= render Ui::EmptyStateComponent.new(title: "No orders here",
-              description: "Orders land on this list the moment they are placed.") %>
+        <%= render Ui::EmptyStateComponent.new(title: "No orders here") %>
       <% end %>
     <% end %>
   </div>

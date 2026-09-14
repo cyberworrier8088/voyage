@@ -35,7 +35,7 @@ class DevlogTest < ActiveSupport::TestCase
     devlog = write_devlog
 
     assert_not devlog.persisted?
-    assert_match(/first devlog opens once this submission has 3 hours/,
+    assert_match(/first devlog opens once this project has 3 hours/,
                  devlog.errors.full_messages.join)
   end
 
@@ -96,7 +96,7 @@ class DevlogTest < ActiveSupport::TestCase
     devlog = Devlog.new(project: @project, user: create_user, body: "Trying to log on somebody else's work here.")
 
     assert_not devlog.valid?
-    assert_match(/your own submission/, devlog.errors.full_messages.join)
+    assert_match(/your own project/, devlog.errors.full_messages.join)
   end
 
   test "a devlog has to say something" do

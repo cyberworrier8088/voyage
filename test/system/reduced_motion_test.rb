@@ -2,9 +2,6 @@
 
 require "application_system_test_case"
 
-# Its own file/browser because `prefers-reduced-motion` is a Firefox launch
-# pref, not something togglable from inside a running page. Asserts that
-# animation is removed while the state it signaled is preserved.
 class ReducedMotionTest < ApplicationSystemTestCase
   driven_by :headless_firefox_still
 
@@ -39,6 +36,28 @@ class ReducedMotionTest < ApplicationSystemTestCase
     assert ringed?(card), "reduced motion took the focus ring with it"
 
     screenshot "24-reduced-motion"
+  end
+
+  test "every added effect collapses to an instant state" do
+    sign_in_as(@maker)
+
+    assert_equal "none", computed(find(".toast", match: :first), "animationName"), "the toast still slides in"
+    assert_equal "none", computed(find(".account__coins"), "animationName"), "the coin tally still pops"
+
+    ShopItem.create!(name: "Sticker sheet", tier: :micro, kind: :fun, stock: 5)
+      .shop_item_regions.create!(region: :usa, hours: 4)
+    ShopItem.create!(name: "Soldering iron", tier: :micro, kind: :tools, stock: 5)
+      .shop_item_regions.create!(region: :usa, hours: 4)
+    visit shop_path
+    all(".shop-book__tab")[1].click
+    panel = find("[data-tabs-target=panel]:not([hidden])", match: :first)
+    assert_equal "none", computed(panel, "animationName"), "the tab panel still rises"
+
+    visit projects_path
+    key = find(".key", match: :first)
+    page.driver.browser.action.move_to(key.native).click_and_hold.perform
+    assert_equal "none", computed(key, "transform"), "the press still squashes"
+    page.driver.browser.action.release.perform
   end
 
   test "a pressed key still drops, with no spring after it" do
@@ -94,7 +113,7 @@ class ReducedMotionTest < ApplicationSystemTestCase
 
   def ringed?(element)
     hex = page.evaluate_script(
-      "getComputedStyle(document.documentElement).getPropertyValue('--color-blue-500').trim()"
+      "getComputedStyle(document.documentElement).getPropertyValue('--color-blue-600').trim()"
     )
     channels = hex.delete("#").scan(/../).map { |pair| pair.to_i(16) }
     computed(element, "boxShadow").include?("rgb(#{channels.join(', ')})")

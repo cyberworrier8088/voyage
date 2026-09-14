@@ -1,8 +1,7 @@
 <% content_for :title, "Review" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Review", title: "The queue",
-      description: "Longest wait first. Open one, read the trail, then decide.") do |header| %>
+      eyebrow: "Review", title: "The queue") do |header| %>
   <% if admin? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, href: review_unified_reviews_path,
@@ -72,8 +71,7 @@
       subtitle: "Ordered by how long they have been waiting.",
       padded: @queue.empty?) do %>
   <% if @queue.empty? %>
-    <%= render Ui::EmptyStateComponent.new(title: "Nothing is waiting",
-          description: "Every submission that has been shipped has been dealt with.") %>
+    <%= render Ui::EmptyStateComponent.new(title: "Nothing is waiting") %>
   <% else %>
     <%= render "review/projects/table", projects: @queue, waiting: true %>
   <% end %>

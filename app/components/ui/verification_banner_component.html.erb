@@ -1,11 +1,12 @@
 <div class="verify-banner" role="status">
   <span aria-hidden="true">⚠</span>
   <p class="verify-banner__text">
-    Your identity isn't verified yet
     <% if user.ship_override? %>
-      — an organizer has cleared you to submit in the meantime, but please still
+      Your identity isn't verified yet. An organizer has cleared you to submit
+      in the meantime, but please still
     <% else %>
-      — you won't be able to submit projects until it is.
+      Your identity isn't verified yet. You won't be able to submit projects
+      until it is.
     <% end %>
     <%= link_to "Verify at #{verify_host}", verify_url, class: "verify-banner__link",
           target: "_blank", rel: "noopener" %>.

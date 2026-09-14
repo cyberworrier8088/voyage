@@ -133,7 +133,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     # A step opens only on the beat directly behind it, said once.
     assert_select ".scene__line[data-side=you]", count: 1
     assert_select ".scene__line[data-side=you]",
-                  text: /They call me @bramwyn\. I am a Wizard from .+\./
+                  text: /I'm @bramwyn, a Wizard from .+\./
   end
 
   test "the step you are on is not replayed as something you already said" do
@@ -319,7 +319,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     get onboarding_path(step: "first_project")
 
-    assert_select ".scene__line[data-side=you]", text: /They call me @bramwyn\. I am a Wizard from .+\./
+    assert_select ".scene__line[data-side=you]", text: /I'm @bramwyn, a Wizard from .+\./
   end
 
   test "a stranger is refused the same answers a signed-in newcomer is" do

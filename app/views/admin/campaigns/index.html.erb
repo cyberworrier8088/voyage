@@ -2,7 +2,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Admin", title: "Campaigns",
-      description: "One quest chain per map region. A draft keeps its region locked.") do |header| %>
+      description: "One quest chain per map region; a draft keeps its region locked.") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "New campaign", icon: :plus,
           href: new_admin_campaign_path) %>
@@ -11,7 +11,7 @@
 
 <%= render Ui::PanelComponent.new(padded: false) do %>
   <% if @campaigns.any? %>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" tabindex="0">
       <table class="table">
         <thead class="caps-label">
           <tr>
@@ -46,7 +46,6 @@
       </table>
     </div>
   <% else %>
-    <%= render Ui::EmptyStateComponent.new(title: "No campaigns yet",
-          description: "Create one per map region. Regions without a published campaign stay locked.") %>
+    <%= render Ui::EmptyStateComponent.new(title: "No campaigns yet") %>
   <% end %>
 <% end %>

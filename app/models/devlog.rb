@@ -82,11 +82,11 @@ class Devlog < ApplicationRecord
   # Reason the next devlog is blocked, or nil if the slot is open. Shared by
   # the form (why not?) and the validation (may I?) so they can't drift.
   def self.gate(project)
-    return "This submission is closed, so there is nothing left to devlog." unless project.devloggable?
+    return "This project is closed, so there's nothing left to devlog." unless project.devloggable?
 
     short = PROJECT_MINIMUM_SECONDS - project.counted_seconds
     if short.positive?
-      return "The first devlog opens once this submission has #{spell(PROJECT_MINIMUM_SECONDS)} " \
+      return "The first devlog opens once this project has #{spell(PROJECT_MINIMUM_SECONDS)} " \
              "of tracked time on it, which is #{spell(short)} away."
     end
 
@@ -216,7 +216,7 @@ class Devlog < ApplicationRecord
   def must_be_the_project_owner
     return if project.blank? || user.blank?
 
-    errors.add(:base, "You can only write a devlog on your own submission.") if project.user_id != user_id
+    errors.add(:base, "You can only write a devlog on your own project.") if project.user_id != user_id
   end
 
   # Enforced at the model level, not just the controller, so the gate holds

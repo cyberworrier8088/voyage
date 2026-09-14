@@ -1,8 +1,6 @@
 <% content_for :title, "Users" %>
 
-<%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Admin", title: "Users",
-      description: "Everyone who has signed in, and what we know about them.") %>
+<%= render Ui::PageHeaderComponent.new(eyebrow: "Admin", title: "Users") %>
 
 <%= render Ui::PanelComponent.new(class: "mb-6") do %>
   <%= form_with url: admin_users_path, method: :get, class: "flex flex-wrap items-end gap-3" do %>
@@ -23,7 +21,7 @@
 
 <%= render Ui::PanelComponent.new(padded: false) do %>
   <% if @users.any? %>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" tabindex="0">
       <table class="table">
         <thead class="caps-label">
           <tr>

@@ -75,10 +75,13 @@
     <div class="space-y-2">
       <%= f.fields_for :shop_item_sources do |sf| %>
         <div class="flex flex-wrap items-center gap-2">
+          <%= sf.label :region, "Region", class: "sr-only" %>
           <%= render Ui::InputComponent.new(form: sf, name: :region, as: :select,
-                choices: ShopItemRegion::LABELS.invert.to_a, class: "w-40") %>
-          <%= render Ui::InputComponent.new(form: sf, name: :vendor, placeholder: "Vendor", class: "w-48") %>
-          <%= render Ui::InputComponent.new(form: sf, name: :url, placeholder: "https://…", class: "flex-1") %>
+                choices: ShopItemRegion::LABELS.invert.to_a, class: "w-full sm:w-40") %>
+          <%= sf.label :vendor, "Vendor", class: "sr-only" %>
+          <%= render Ui::InputComponent.new(form: sf, name: :vendor, placeholder: "Vendor", class: "w-full sm:w-48") %>
+          <%= sf.label :url, "Link", class: "sr-only" %>
+          <%= render Ui::InputComponent.new(form: sf, name: :url, placeholder: "https://…", class: "w-full sm:flex-1") %>
           <label class="flex items-center gap-2 text-xs font-semibold">
             <%= render Ui::InputComponent.new(form: sf, name: :_destroy, as: :check_box) %> Remove
           </label>
@@ -91,12 +94,14 @@
         subtitle: "Choices the buyer makes that do not change the price, like a colour.") do %>
     <%= f.fields_for :shop_item_options do |of| %>
       <div class="mb-4 space-y-2 border-b-2 border-dashed border-ink-300 pb-4">
+        <%= of.label :name, "Option name", class: "sr-only" %>
         <%= render Ui::InputComponent.new(form: of, name: :name, placeholder: "Option name (e.g. Colour)",
-              class: "w-64") %>
+              class: "w-full sm:w-64") %>
         <%= of.fields_for :shop_option_values do |vf| %>
-          <div class="ml-6 flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3 sm:ml-6">
+            <%= vf.label :label, "Value", class: "sr-only" %>
             <%= render Ui::InputComponent.new(form: vf, name: :label, placeholder: "Value (e.g. Space Gray)",
-                  class: "w-56") %>
+                  class: "w-full sm:w-56") %>
             <label class="flex items-center gap-2 text-xs font-semibold">
               <%= render Ui::InputComponent.new(form: vf, name: :available, as: :check_box) %> Available
             </label>

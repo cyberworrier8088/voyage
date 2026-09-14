@@ -38,8 +38,8 @@ module Notices
       Notice.deliver(
         user: user, category: :welcome, path: routes.overview_path,
         text: "Welcome to #{Keep::NAME}, #{user.display_name}. " \
-              "Your first act is to ship something: start a submission, " \
-              "put a screenshot on it, and ship it to a reviewer."
+              "First thing to do is ship something: start a submission, " \
+              "add a screenshot, and send it to a reviewer."
       )
     end
 
@@ -51,12 +51,12 @@ module Notices
 
       lead = if approved
         held = project.integrity_blocking?
-        "Your submission #{project.title.inspect} was approved." +
-          (held ? " The integrity check on the time tracked has not finished, " \
-                  "so nothing is paid out yet. You will hear when it has." : "")
+        "Your submission #{project.title.inspect} was approved!" +
+          (held ? " The integrity check on your tracked time is still running, " \
+                  "so the payout is not in yet. You will hear as soon as it clears." : "")
       else
-        "Your submission #{project.title.inspect} was rejected. " \
-        "It is not finished with, it is back in your hands."
+        "Your submission #{project.title.inspect} was rejected, but it is not done for. " \
+        "It is back in your hands so you can fix it up and send it again."
       end
 
       Notice.deliver(
@@ -76,7 +76,7 @@ module Notices
 
       lead = "The approval on #{project.title.inspect} was reverted after a second look" +
              (taken.any? ? ", and #{taken.to_sentence} went back with it." : ".") +
-             " It is back in your hands: you can edit it and ship it again."
+             " It is back in your hands, you can edit it and ship it again."
 
       Notice.deliver(
         user: project.user, category: :verdict, path: routes.project_path(project),
@@ -90,7 +90,7 @@ module Notices
     def integrity_passed(project)
       Notice.deliver(
         user: project.user, category: :verdict, path: routes.project_path(project),
-        text: "#{project.title.inspect} passed the integrity check: the time tracked " \
+        text: "#{project.title.inspect} passed the integrity check, the time tracked " \
               "against it looks legitimate. A reviewer still has to read the work itself."
       )
     end
@@ -122,8 +122,8 @@ module Notices
       Notice.deliver(
         user: review.reviewer, category: :reviewer,
         path: routes.review_project_path(review.project),
-        text: "Your review of #{review.project.title.inspect} was returned by an admin. " \
-              "The approval stands; the justification needs a rewrite.\n\n" \
+        text: "Your review of #{review.project.title.inspect} was sent back by an admin. " \
+              "The approval stands, but the justification needs a rewrite.\n\n" \
               "The reason given:\n>#{quote(review_return.reason)}"
       )
     end
@@ -136,7 +136,7 @@ module Notices
 
       Notice.deliver(
         user: user, category: category, path: path,
-        text: "An admin reviewing #{project.title.inspect} writes:\n>#{quote(text)}"
+        text: "An admin looking at #{project.title.inspect} wrote you this:\n>#{quote(text)}"
       )
     end
 
@@ -148,13 +148,13 @@ module Notices
     def devlog(devlog, approved:, note: nil, paid: false, extra: [])
       anchor = devlog.event&.anchor
       lead = if approved && paid
-        "Your devlog on #{devlog.project.title.inspect} was approved, and the coins are yours."
+        "Your devlog on #{devlog.project.title.inspect} was approved, and the coins are yours!"
       elsif approved
-        "Your devlog on #{devlog.project.title.inspect} was approved. Its coins land " \
-        "with the submission, once a reviewer has approved that too."
+        "Your devlog on #{devlog.project.title.inspect} was approved. The coins land " \
+        "with the submission once a reviewer approves that too."
       else
         "Your devlog on #{devlog.project.title.inspect} was rejected. " \
-        "Nothing was taken away, and the next one can go in as soon as you have the hours."
+        "Nothing was taken away, and you can write the next one as soon as you have the hours."
       end
 
       Notice.deliver(
@@ -176,8 +176,8 @@ module Notices
 
       Notice.deliver(
         user: entry.user, category: :grant, path: path,
-        text: "#{entry.coins} coins were added to your standing.\n\n" \
-              "The reason given:\n>#{quote(entry.reason)}"
+        text: "You were given #{entry.coins} coins.\n\n" \
+              "Here is why:\n>#{quote(entry.reason)}"
       )
     end
 
@@ -188,12 +188,13 @@ module Notices
     def order_placed(order)
       Notice.deliver(
         user: order.user, category: :shop, path: routes.inventory_path,
-        text: "Order ##{order.id} placed: #{order.quantity} × #{order.item_name} "               "for #{order.price_line}. It ships once it's fulfilled."
+        text: "Order ##{order.id} is placed: #{order.quantity} × #{order.item_name} " \
+              "for #{order.price_line}. It ships once someone fulfills it."
       )
     end
 
     def order_fulfilled(order)
-      lead = "Order ##{order.id} fulfilled: #{order.quantity} × #{order.item_name} " \
+      lead = "Order ##{order.id} is fulfilled: #{order.quantity} × #{order.item_name} " \
              "is on its way."
 
       Notice.deliver(
@@ -205,7 +206,7 @@ module Notices
     def order_refunded(order)
       Notice.deliver(
         user: order.user, category: :shop, path: routes.inventory_path,
-        text: "Order ##{order.id} refunded: #{order.price_line} " \
+        text: "Order ##{order.id} is refunded: #{order.price_line} " \
               "is back in your purse."
       )
     end
@@ -218,7 +219,7 @@ module Notices
       Notice.deliver(
         user: enrollment.user, category: :campaign,
         path: routes.map_region_path(campaign.region_id),
-        text: [ "Campaign step done on #{campaign.title}: #{step.descriptor}",
+        text: [ "You finished a step on #{campaign.title}: #{step.descriptor}",
                 next_step&.then { |n| "Next: #{n.descriptor}" } ].compact.join("\n\n")
       )
     end
@@ -230,9 +231,9 @@ module Notices
       won << "the #{campaign.badge_name} badge" if campaign.badge_name.present?
 
       lead = "You have beaten #{campaign.title}" +
-             (won.any? ? ", and #{won.to_sentence} are yours." : ".")
+             (won.any? ? ", and #{won.to_sentence} are yours!" : "!")
       merch = campaign.reward_item&.then do |item|
-        "#{item.name} is waiting on the region page: claim it there, or pass on it."
+        "#{item.name} is waiting on the region page, claim it there or pass on it."
       end
 
       Notice.deliver(
@@ -243,14 +244,13 @@ module Notices
     end
 
     # --- Streaks -------------------------------------------------------------
-    # The only two messages allowed guilt, kept in-world (Aldren, not the
-    # site, is disappointed) and one line, since the information sentence
-    # must stand on its own if the joke doesn't land.
+    # The only two messages with any edge to them, and even then just one
+    # line, since the information sentence must stand on its own either way.
 
     def streak_at_risk(user)
       Notice.deliver(
         user: user, category: :streak, path: routes.overview_path,
-        text: "Aldren notes that the forges have been cold today.\n\n" \
+        text: "You have not logged any tracked time today.\n\n" \
               "Your streak is at #{user.streak_days} #{'day'.pluralize(user.streak_days)}. " \
               "Any tracked work today keeps it going."
       )
@@ -259,10 +259,9 @@ module Notices
     def streak_ended(user, was:)
       Notice.deliver(
         user: user, category: :streak, path: routes.overview_path,
-        text: "Aldren has crossed a day off the wall.\n\n" \
-              "Your streak of #{was} #{'day'.pluralize(was)} has ended. " \
+        text: "Your streak of #{was} #{'day'.pluralize(was)} just ended. " \
               "Nothing you earned during it was taken back, and the next one starts " \
-              "the next day you put work in."
+              "the next day you put in work."
       )
     end
 
@@ -279,7 +278,7 @@ module Notices
       lines = []
 
       if user.rank != before.rank
-        lines << "You are #{user.rank} now."
+        lines << "You're #{user.rank} now."
       end
 
       earned = user.badges.reject { |badge| before.badge_keys.include?(badge.key) }

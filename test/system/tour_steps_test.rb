@@ -2,8 +2,6 @@
 
 require "application_system_test_case"
 
-# Walks every step of every tour, screenshots each, and checks the card sits
-# in the viewport beside what it points at rather than on top of it.
 class TourStepsTest < ApplicationSystemTestCase
   test "the home walk keeps its card clear of each target" do
     maker = create_veteran(name: "Cornifer", email: "cornifer@example.com",
@@ -45,6 +43,30 @@ class TourStepsTest < ApplicationSystemTestCase
     page.driver.browser.manage.window.resize_to(1400, 1100)
   end
 
+  # Headless Firefox will not shrink below 500px, so the phone walk runs the
+  # page inside a phone-sized iframe.
+  test "the new project walk keeps clear of the fields on a phone" do
+    maker = create_user(name: "Hornet", email: "hornet@example.com", slack_id: "U0HORNET",
+                        tour_seen_at: nil)
+    sign_in_as(maker)
+    visit root_path
+    page.execute_script(<<~JS, new_project_path(idea: "yes"))
+      document.body.innerHTML = ""
+      const frame = document.createElement("iframe")
+      frame.id = "phone"
+      frame.style.cssText = "width:375px;height:812px;border:0;display:block"
+      frame.addEventListener("load", () => { frame.dataset.ready = "1" }, { once: true })
+      frame.src = arguments[0]
+      document.body.appendChild(frame)
+    JS
+    assert_selector "#phone[data-ready='1']", visible: :all
+
+    within_frame("phone") do
+      assert_selector ".tour__card", text: Ui::TourComponent::FORM_STEPS.first[:title]
+      walk("new-project-phone", steps_shown)
+    end
+  end
+
   test "the devlog walk keeps its card clear of the updates" do
     maker = create_veteran(name: "Cornifer", email: "cornifer@example.com",
                            slack_id: "U0MAPMAKER", tour_seen_at: 1.day.ago, devlog_tour_seen_at: nil)
@@ -76,8 +98,6 @@ class TourStepsTest < ApplicationSystemTestCase
     end
   end
 
-  # Scripted scrolling still works under the pin, so the pin is judged by
-  # the overflow the page presents to wheel and keyboard scrolling.
   def assert_pinned(label)
     locked, overflow, fits = page.evaluate_script(<<~JS)
       (() => {
@@ -107,8 +127,6 @@ class TourStepsTest < ApplicationSystemTestCase
     JS
   end
 
-  # The controller redraws on the next animation frame after a scroll, so
-  # the measurement waits for the ring to catch up before judging it.
   def check_placement(label)
     report = nil
     50.times do
@@ -138,8 +156,10 @@ class TourStepsTest < ApplicationSystemTestCase
         const ring = document.querySelector(".tour__ring").getBoundingClientRect()
         const target = step.node ? step.node.getBoundingClientRect() : null
         const ringOff = target ? Math.abs(ring.top + 8 - target.top) + Math.abs(ring.left + 8 - target.left) : 0
+        const bar = document.querySelector(".sidebar__stack")?.getBoundingClientRect()
+        const floor = bar && bar.bottom >= innerHeight - 1 && bar.top > innerHeight / 2 ? bar.top : innerHeight
         return { hits, ringOff, inView: card.top >= 0 && card.left >= 0 &&
-                 card.right <= innerWidth && card.bottom <= innerHeight, target: step.target }
+                 card.right <= innerWidth && card.bottom <= floor, target: step.target }
       })()
     JS
   end

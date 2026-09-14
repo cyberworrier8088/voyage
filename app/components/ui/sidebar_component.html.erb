@@ -130,8 +130,8 @@
             <%= account_face %>
           <% end %>
         <% else %>
-          <span class="account__who account__who--waiting"
-                title="Your page is being set up." aria-label="<%= account_aria %>">
+          <span class="account__who account__who--waiting" title="Your page is being set up.">
+            <span class="sr-only"><%= account_aria %></span>
             <%= account_face %>
           </span>
         <% end %>

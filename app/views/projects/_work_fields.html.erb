@@ -1,18 +1,17 @@
 <%# locals: (f:) %>
 <div class="space-y-5">
   <%= render Ui::FieldComponent.new(form: f, name: :title, required: true,
-        placeholder: "What did you build?", maxlength: 120,
+        placeholder: "e.g. \"Discord bot that tracks our club's attendance\"", maxlength: 120,
         data: { draft_keeper_target: "field" }) %>
 
   <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6,
         required: true,
-        placeholder: "What is it, how does it work, what was hard about it?",
+        placeholder: "e.g. \"A Chrome extension that mutes spoilers on Twitter. The hard part was parsing tweets without a proper API.\"",
         hint: "Reviewers read this first.",
         data: { draft_keeper_target: "field" }) %>
 
   <div class="grid gap-5 sm:grid-cols-2">
-    <%# Not `required`: a draft is allowed to be missing them, and shipping is
-        not. See Project#missing_to_ship. %>
+    <%# Not required here: drafts can lack these; shipping enforces it (see Project#missing_to_ship). %>
     <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository URL",
           placeholder: "https://github.com/you/thing", hint: "Needed to ship.") %>
     <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo URL",

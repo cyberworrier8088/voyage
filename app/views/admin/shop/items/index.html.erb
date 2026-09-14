@@ -1,7 +1,6 @@
 <% content_for :title, "Shop items" %>
 
-<%= render Ui::PageHeaderComponent.new(eyebrow: "Shop", title: "Items",
-      description: "What the shop sells, and what it costs in each region.") do |header| %>
+<%= render Ui::PageHeaderComponent.new(eyebrow: "Shop", title: "Items") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:primary, href: new_admin_shop_item_path,
           label: "New item", icon: :plus) %>
@@ -73,7 +72,7 @@
 
 <%= render Ui::PanelComponent.new(padded: false) do %>
   <% if @items.any? %>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" tabindex="0">
       <table class="table table--tight min-w-200">
         <thead class="caps-label">
           <tr>
@@ -118,7 +117,6 @@
       </table>
     </div>
   <% else %>
-    <%= render Ui::EmptyStateComponent.new(title: "Nothing matches",
-          description: "Nothing in the catalogue matches that.") %>
+    <%= render Ui::EmptyStateComponent.new(title: "Nothing matches") %>
   <% end %>
 <% end %>

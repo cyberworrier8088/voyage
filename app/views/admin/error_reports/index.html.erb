@@ -2,8 +2,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Admin", title: "Errors",
-      description: "Jobs and integrations that failed. The same failure twice is one row " \
-                   "with a count on it.") do |header| %>
+      description: "Jobs and integrations that failed. A repeat failure is one row with a count.") do |header| %>
   <% if @reports.any? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, href: destroy_all_admin_error_reports_path,

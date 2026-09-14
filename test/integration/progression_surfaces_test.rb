@@ -3,8 +3,6 @@
 require "test_helper"
 
 class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
-  # --- The reviewer queue ---------------------------------------------------
-
   test "a reviewer sees how far along the participant is" do
     project = create_shipped_project
     project.user.badges.find_by!(key: "first_ship").pin!
@@ -37,8 +35,6 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /5 ships/
   end
 
-  # --- The standings --------------------------------------------------------
-
   test "the standings show your own records and no ranking of anyone" do
     project = create_shipped_project
     sign_in_as(project.user)
@@ -56,14 +52,10 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
     get leaderboard_path
 
     assert_select "body", text: /The boards are not up yet/
-    assert_select "body", text: /has not been settled/
+    assert_select "body", text: /have not decided what they will measure/
     assert_no_match(/\b1st\b|\bRank #/, response.body, "nothing here ranks anybody")
   end
 
-  # --- Honest surfaces ------------------------------------------------------
-
-  # Sidebar and inventory legitimately mention prices, so only <main> is
-  # checked here — profile/leaderboard themselves must never price anything.
   test "no progression surface implies a shop or a price" do
     user = create_shipped_project.user
     user.update!(username: "bramric")

@@ -10,7 +10,7 @@ class DevlogsController < ApplicationController
     @devlog = @project.devlogs.new(devlog_params)
 
     if @devlog.save
-      redirect_to @project, notice: "Devlog posted. It's reviewed with the submission."
+      redirect_to @project, notice: "Devlog posted. It's reviewed with the project."
     else
       # Re-render with the text still in the box — a devlog can be 2000 chars,
       # too much to lose to a redirect + flash.

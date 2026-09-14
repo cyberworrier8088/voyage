@@ -1,8 +1,7 @@
 <% content_for :title, "Unified DB reviews" %>
 
 <%= render Ui::PageHeaderComponent.new(eyebrow: "Review", title: "Unified DB reviews",
-      description: "The second pass over exported approval rounds. Airtable holds the " \
-                   "record; open one to read it in full.") do |header| %>
+      description: "The second pass over exported rounds. Open one to read the full Airtable record.") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:ghost, href: review_root_path, label: "Back to the queue") %>
   <% end %>
@@ -16,7 +15,7 @@
 <% if @stats %>
   <%= render Ui::PanelComponent.new(title: "Reviewers", class: "mb-6", padded: false, accent: :sky,
         subtitle: "Everyone who can review, busiest first. Decisions are approvals plus rejections.") do %>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" tabindex="0">
       <table class="table table--tight">
         <thead>
           <tr class="caps-label">
@@ -57,10 +56,9 @@
 
 <%= render Ui::PanelComponent.new(title: "Exported rounds", padded: @reviews.empty?) do %>
   <% if @reviews.empty? %>
-    <%= render Ui::EmptyStateComponent.new(title: "Nothing here",
-          description: "No exported rounds are in this state.") %>
+    <%= render Ui::EmptyStateComponent.new(title: "Nothing here") %>
   <% else %>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" tabindex="0">
       <table class="table table--tight">
         <thead>
           <tr class="caps-label">

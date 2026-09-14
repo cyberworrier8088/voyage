@@ -32,7 +32,6 @@
   </ol>
 <% else %>
   <%= render Ui::PanelComponent.new(padded: false) do %>
-    <%= render Ui::EmptyStateComponent.new(title: "Nothing has changed yet",
-          description: "Edits to this item will be listed here.") %>
+    <%= render Ui::EmptyStateComponent.new(title: "Nothing has changed yet") %>
   <% end %>
 <% end %>

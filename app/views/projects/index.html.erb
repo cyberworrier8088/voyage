@@ -2,8 +2,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Your work",
-      title: "Projects",
-      description: "Everything you have built and submitted.") do |header| %>
+      title: "Projects") do |header| %>
   <% if !submissions_locked? && current_user.can_start_projects? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:primary, href: new_project_path, label: "New project", icon: :plus) %>
@@ -33,8 +32,7 @@
   <%= render Ui::PanelComponent.new(padded: false) do %>
     <%= render Ui::EmptyStateComponent.new(
           glyph: "✦",
-          title: "No projects yet",
-          description: "Your first project will show up here. Build something and share it!") do |empty| %>
+          title: "No projects yet") do |empty| %>
       <% if !submissions_locked? && current_user.can_start_projects? %>
         <% empty.with_action do %>
           <%= render Ui::ButtonComponent.new(:primary, href: new_project_path, label: "Start a project") %>

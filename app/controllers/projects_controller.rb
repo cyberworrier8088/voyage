@@ -82,7 +82,7 @@ class ProjectsController < ApplicationController
   def update
     if @project.update(project_params)
       HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
-      redirect_to @project, notice: "Submission updated."
+      redirect_to @project, notice: "Project updated."
     else
       @available_hackatime_projects = available_hackatime_projects
       render :edit, status: :unprocessable_content
@@ -93,9 +93,9 @@ class ProjectsController < ApplicationController
   # submission don't dangle.
   def destroy
     if @project.delete_by!(actor: current_user, reason: "Withdrawn by the owner.")
-      redirect_to projects_path, notice: "Submission withdrawn.", status: :see_other
+      redirect_to projects_path, notice: "Project withdrawn.", status: :see_other
     else
-      redirect_to @project, alert: "Approved submissions can't be withdrawn.", status: :see_other
+      redirect_to @project, alert: "Approved projects can't be withdrawn.", status: :see_other
     end
   end
 
@@ -112,7 +112,7 @@ class ProjectsController < ApplicationController
     if @project.ship!(actor: current_user, tags: ship_params)
       redirect_to @project, notice: "Shipped. A reviewer will take it from here."
     else
-      redirect_to @project, alert: "That submission is already with the reviewers."
+      redirect_to @project, alert: "That project is already with the reviewers."
     end
   rescue ActiveRecord::RecordInvalid => e
     # Most likely the round closing between render and button press.
@@ -163,7 +163,7 @@ class ProjectsController < ApplicationController
   def require_owner_editable!
     return if @project.owner_editable?
 
-    redirect_to @project, alert: "Approved submissions can't be changed."
+    redirect_to @project, alert: "Approved projects can't be changed."
   end
 
   def block_when_locked

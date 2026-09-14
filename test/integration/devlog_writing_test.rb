@@ -23,7 +23,7 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".project-devlogs"
-    assert_select ".devlog-gate", text: /first devlog opens once this submission has 3 hours/
+    assert_select ".devlog-gate", text: /first devlog opens once this project has 3 hours/
     assert_select ".devlog-post", false, "no box until the submission has the hours"
   end
 

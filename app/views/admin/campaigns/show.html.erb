@@ -19,7 +19,7 @@
               href: unpublish_admin_campaign_path(@campaign), method: :post,
               form: { data: { turbo_confirm: "Lock the region and freeze everyone's progress?" } }) %>
       <% else %>
-        <%= render Ui::BadgeComponent.new("Draft — region locked", tone: :neutral) %>
+        <%= render Ui::BadgeComponent.new("Draft, region locked", tone: :neutral) %>
         <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Publish",
               href: publish_admin_campaign_path(@campaign), method: :post) %>
       <% end %>
@@ -33,7 +33,7 @@
 
   <%= render Ui::PanelComponent.new(title: "Steps", padded: false, accent: :gold) do %>
     <% if @campaign.steps.any? %>
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" tabindex="0">
         <table class="table">
           <thead class="caps-label">
             <tr>

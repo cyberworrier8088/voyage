@@ -28,26 +28,26 @@ scenes:
     lines:
       - speaker: shopkeeper
         text: >-
-          Hey {{ name }}, come in. Everything here costs coins, and you earn
-          coins by building things.
+          Hey {{ name }}, come on in. Everything here costs coins, and you earn
+          those by building stuff.
       - speaker: shopkeeper
         text: >-
-          Pick your region at the top. Prices change by region because shipping
-          costs are different. Click anything you like to see more.
+          Pick your region up top, prices shift a bit by region since shipping
+          is not the same everywhere. Click around, see what catches your eye.
     choices:
       - say: What are coins worth?
         reply: >-
-          Whatever you built to earn them. Mostly hours spent coding. Your rank
-          stays the same when you spend coins. Only your coin balance goes down.
+          Whatever you built to earn them, mostly hours spent coding. Spending
+          coins does not touch your rank, only your balance goes down.
       - say: Where do these come from?
         reply: >-
-          We check vendors for each region. If something cannot ship to you, it
-          will not show up in your region. We only list what we can actually
-          send you.
+          We check with vendors per region first. If something cannot ship to
+          you, it will not even show up. We only list what we can actually
+          get to you.
       - say: Can I change my mind?
         reply: >-
-          After you buy, your coins are held until staff either send your order
-          or refund you. Your inventory shows where every order has got to.
-          Nothing just disappears.
+          Once you buy, your coins sit on hold until staff ship your order or
+          refund you. Check your inventory to see where it is at. Nothing just
+          vanishes.
       - say: Just browsing.
-        reply: Take your time. Just ask if you need help.
+        reply: Take your time, I am not going anywhere. Ask if you need a hand.

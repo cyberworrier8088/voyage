@@ -24,6 +24,7 @@
               class: "w-44", data: { action: "change->submit-on-change#submit" }) %>
         <noscript><%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Go") %></noscript>
       <% end %>
+      <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
       </div>
     </div>
 
@@ -52,10 +53,10 @@
           <% if @by_price.any? %>
           <section data-tabs-target="panel" data-kind="all" role="tabpanel"
                    id="category-panel-all" aria-labelledby="category-tab-all" class="shop-category">
-            <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <ul class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery" %>">
               <% @by_price.each do |item| %>
-                <li><%= render "shop/item_card", item: item, region: @region,
-                          coins_held: @coins_held %></li>
+                <li><%= render list_view("gallery") == "list" ? "shop/item_rows" : "shop/item_card",
+                          item: item, region: @region, coins_held: @coins_held %></li>
               <% end %>
             </ul>
           </section>
@@ -65,10 +66,10 @@
             <section data-tabs-target="panel" data-kind="<%= key %>" role="tabpanel" hidden
                      id="category-panel-<%= key %>" aria-labelledby="category-tab-<%= key %>"
                      class="shop-category">
-              <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              <ul class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery" %>">
                 <% items.each do |item| %>
-                  <li><%= render "shop/item_card", item: item, region: @region,
-                            coins_held: @coins_held %></li>
+                  <li><%= render list_view("gallery") == "list" ? "shop/item_rows" : "shop/item_card",
+                            item: item, region: @region, coins_held: @coins_held %></li>
                 <% end %>
               </ul>
             </section>
