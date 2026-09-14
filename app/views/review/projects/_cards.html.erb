@@ -1,0 +1,23 @@
+<%# locals: (projects:, waiting:) %>
+<div class="collection collection--gallery">
+  <% projects.each do |project| %>
+    <%= link_to review_project_path(project), class: "plate lift block" do %>
+      <div class="plate__body">
+        <p class="caps-label"><%= project.user.display_name %></p>
+        <h3 class="mt-1 font-display text-base font-bold leading-tight"><%= project.title %></h3>
+        <p class="mt-1 text-xs text-ink-500"><%= pluralize(project.hackatime_links.size, "linked project") %></p>
+        <% if project.project_type.present? %>
+          <p class="mt-1 flex flex-wrap gap-1"><%= project_tag_badges(project) %></p>
+        <% end %>
+        <div class="mt-2 flex flex-wrap items-center gap-1.5">
+          <%= render Ui::BadgeComponent.new("#{project.counted_hours}h", tone: :sky) %>
+          <% if waiting %>
+            <span class="text-xs font-semibold text-ink-700"><%= waiting_for(project) %></span>
+          <% else %>
+            <%= status_badge(project) %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+</div>

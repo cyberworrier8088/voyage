@@ -1,0 +1,7 @@
+<div <%= tag.attributes(**merge_attrs("view-switch", @options)) %> role="group" aria-label="Show as">
+  <% VIEWS.each do |view, spec| %>
+    <%= render Ui::ButtonComponent.new(current?(view) ? :primary : :ghost, size: :sm, icon: spec[:icon],
+          label: spec[:label], href: url_for_view(view),
+          aria: { current: (current?(view) ? "true" : nil) }, data: { turbo_action: "replace" }) %>
+  <% end %>
+</div>

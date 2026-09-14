@@ -1,0 +1,5 @@
+<div class="collection collection--gallery">
+  <% @projects.each do |project| %>
+    <%= render ProjectCardComponent.new(project: project) %>
+  <% end %>
+</div>

@@ -1,0 +1,30 @@
+<%# locals: (order:) %>
+<div class="plate plate--sunken p-4">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <p class="text-sm">
+      <span class="caps-label">Order #<%= order.id %></span>
+      <strong><%= order.item_name %></strong> × <%= order.quantity %>
+      <span class="font-bold text-gold-700"><%= order.price_line %></span>
+    </p>
+    <p class="text-xs text-ink-500">
+      <%= ShopItemRegion::LABELS.fetch(order.region) %> ·
+      <%= time_ago_in_words(order.created_at) %> ago
+    </p>
+  </div>
+
+  <% if order.option_values.any? %>
+    <p class="mt-1 text-xs text-ink-700"><%= order.option_values.join(" · ") %></p>
+  <% end %>
+
+  <div class="mt-2 flex flex-wrap items-center gap-3">
+    <%= render Ui::BadgeComponent.new(order.status.humanize,
+          tone: order.placed? ? :gold : (order.fulfilled? ? :green : :red)) %>
+    <% if order.user_note.present? %>
+      <p class="text-xs text-ink-700">Your note: <%= order.user_note %></p>
+    <% end %>
+  </div>
+
+  <% if order.external_note.present? %>
+    <p class="mt-2 text-xs text-ink-700">Note from the shop: <%= order.external_note %></p>
+  <% end %>
+</div>

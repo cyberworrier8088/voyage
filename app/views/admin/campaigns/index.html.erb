@@ -4,48 +4,19 @@
       eyebrow: "Admin", title: "Campaigns",
       description: "One quest chain per map region; a draft keeps its region locked.") do |header| %>
   <% header.with_action do %>
+    <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
+  <% end %>
+  <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "New campaign", icon: :plus,
           href: new_admin_campaign_path) %>
   <% end %>
 <% end %>
 
-<%= render Ui::PanelComponent.new(padded: false) do %>
+<%= render Ui::PanelComponent.new(padded: list_view("list") == "gallery") do %>
   <% if @campaigns.any? %>
-    <div class="overflow-x-auto" tabindex="0">
-      <table class="table">
-        <thead class="caps-label">
-          <tr>
-            <th>Campaign</th>
-            <th>Region</th>
-            <th>State</th>
-            <th class="text-right">Steps</th>
-            <th class="text-right">Started</th>
-            <th class="text-right">Completed</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @campaigns.each do |campaign| %>
-            <tr class="lift">
-              <td>
-                <%= link_to campaign.title, admin_campaign_path(campaign), class: "link" %>
-              </td>
-              <td class="text-ink-700"><%= campaign.region_name %></td>
-              <td>
-                <% if campaign.published? %>
-                  <%= render Ui::BadgeComponent.new("Published", tone: :green) %>
-                <% else %>
-                  <%= render Ui::BadgeComponent.new("Draft", tone: :neutral) %>
-                <% end %>
-              </td>
-              <td class="tally text-right text-ink-700"><%= campaign.steps.size %></td>
-              <td class="tally text-right text-ink-700"><%= campaign.started_count %></td>
-              <td class="tally text-right text-ink-700"><%= campaign.completed_count %></td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+    <%= render list_view("list") == "gallery" ? "cards" : "rows", campaigns: @campaigns %>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(title: "No campaigns yet") %>
   <% end %>
 <% end %>
+<%= render Ui::PagerComponent.new(paged: @campaigns, noun: "campaign") %>

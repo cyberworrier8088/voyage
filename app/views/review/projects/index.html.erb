@@ -2,6 +2,9 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Review", title: "The queue") do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
+  <% end %>
   <% if admin? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, href: review_unified_reviews_path,
@@ -14,7 +17,7 @@
   <%= render Ui::StatComponent.new(label: "Waiting", value: @queue.total) %>
   <%= render Ui::StatComponent.new(label: "Flagged", value: @flagged.total, tone: :red,
         hint: "for an admin") %>
-  <%= render Ui::StatComponent.new(label: "Sent back", value: @returned.total, tone: :sky,
+  <%= render Ui::StatComponent.new(label: "Rejected", value: @returned.total, tone: :sky,
         hint: "with the participant") %>
   <%= render Ui::StatComponent.new(label: "Approved", value: @approved.total, tone: :green) %>
 </div>
@@ -50,7 +53,7 @@
         <li class="text-sm">
           <%= link_to review_return.hour_review.project.title,
                 review_project_path(review_return.hour_review.project), class: "link" %>
-          <span class="text-ink-500">— <%= review_return.reason %></span>
+          <span class="text-ink-500">· <%= review_return.reason %></span>
         </li>
       <% end %>
     </ul>
@@ -61,35 +64,36 @@
   <%= render Ui::PanelComponent.new(title: "Flagged for an admin", class: "mt-6", accent: :red,
         subtitle: admin? ? "Yours to decide. Nobody else can." :
                            "Out of the queue below. Only an admin can decide these.",
-        padded: false) do %>
-    <%= render "review/projects/table", projects: @flagged, waiting: false %>
+        padded: list_view("list") == "gallery") do %>
+    <%= render "review/projects/#{list_view("list") == "gallery" ? "cards" : "table"}", projects: @flagged, waiting: false %>
   <% end %>
   <%= render Ui::PagerComponent.new(paged: @flagged, noun: "flagged submission", label: "Flagged pages") %>
 <% end %>
 
 <%= render Ui::PanelComponent.new(title: "Waiting for a reviewer", class: "mt-6", accent: :gold,
       subtitle: "Ordered by how long they have been waiting.",
-      padded: @queue.empty?) do %>
+      padded: @queue.empty? || list_view("list") == "gallery") do %>
   <% if @queue.empty? %>
     <%= render Ui::EmptyStateComponent.new(title: "Nothing is waiting") %>
   <% else %>
-    <%= render "review/projects/table", projects: @queue, waiting: true %>
+    <%= render "review/projects/#{list_view("list") == "gallery" ? "cards" : "table"}", projects: @queue, waiting: true %>
   <% end %>
 <% end %>
 <%= render Ui::PagerComponent.new(paged: @queue, noun: "submission", label: "Queue pages") %>
 
 <% if @returned.any? %>
-  <%= render Ui::PanelComponent.new(title: "Sent back", class: "mt-6", accent: :sky,
-        subtitle: "Waiting on the participant to fix something and ship again.", padded: false) do %>
-    <%= render "review/projects/table", projects: @returned, waiting: false %>
+  <%= render Ui::PanelComponent.new(title: "Rejected", class: "mt-6", accent: :sky,
+        subtitle: "Waiting on the participant to fix something and ship again.",
+        padded: list_view("list") == "gallery") do %>
+    <%= render "review/projects/#{list_view("list") == "gallery" ? "cards" : "table"}", projects: @returned, waiting: false %>
   <% end %>
-  <%= render Ui::PagerComponent.new(paged: @returned, noun: "submission", label: "Sent back pages") %>
+  <%= render Ui::PagerComponent.new(paged: @returned, noun: "submission", label: "Rejected pages") %>
 <% end %>
 
 <% if @approved.any? %>
   <%= render Ui::PanelComponent.new(title: "Approved", class: "mt-6", accent: :green,
-        subtitle: "Recently active first.", padded: false) do %>
-    <%= render "review/projects/table", projects: @approved, waiting: false %>
+        subtitle: "Recently active first.", padded: list_view("list") == "gallery") do %>
+    <%= render "review/projects/#{list_view("list") == "gallery" ? "cards" : "table"}", projects: @approved, waiting: false %>
   <% end %>
   <%= render Ui::PagerComponent.new(paged: @approved, noun: "submission", label: "Approved pages") %>
 <% end %>

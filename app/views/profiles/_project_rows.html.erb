@@ -1,0 +1,12 @@
+<%# locals: (project:, user:) %>
+<%= link_to public_project_path(user.username, project),
+      class: "plate lift flex flex-wrap items-center justify-between gap-3 p-4",
+      data: { controller: "press" } do %>
+  <span class="font-display text-base font-bold leading-tight"><%= project.title %></span>
+  <span class="flex flex-wrap items-center gap-3">
+    <%= render Ui::BadgeComponent.new("#{project.counted_hours}h", tone: :green, icon: "⌛") %>
+    <% if project.shipped_at.present? %>
+      <span class="text-xs text-ink-500">Shipped <%= time_ago_in_words(project.shipped_at) %> ago</span>
+    <% end %>
+  </span>
+<% end %>

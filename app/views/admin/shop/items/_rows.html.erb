@@ -1,0 +1,45 @@
+<%# locals: (items:, region:) %>
+<div class="overflow-x-auto" tabindex="0">
+  <table class="table table--tight min-w-200">
+    <thead class="caps-label">
+      <tr>
+        <th>Item</th>
+        <th>Tier</th>
+        <th>Kind</th>
+        <th><%= region ? "Price here" : "Price from" %></th>
+        <th>Regions</th>
+        <th>Stock</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% items.each do |item| %>
+        <% coins = item.list_price(region) %>
+        <tr class="lift">
+          <td>
+            <%= link_to item.name, admin_shop_item_path(item), class: "link" %>
+            <% if item.featured? %>
+              <span class="text-gold-600" title="Featured">★</span>
+            <% end %>
+          </td>
+          <td class="text-ink-700"><%= item.tier.humanize %></td>
+          <td class="text-ink-700"><%= item.kind_label %></td>
+          <td class="text-ink-700">
+            <% if coins.nil? %>
+              <span class="text-ink-500">Nowhere</span>
+            <% else %>
+              <%= pluralize(coins, "coin") %>
+              <% if item.gemmed? %>
+                <span class="shop-gem-price">+ <%= pluralize(item.gem_cost, "gem") %></span>
+              <% end %>
+            <% end %>
+          </td>
+          <td class="tally text-ink-700"><%= item.available_regions.size %> of <%= ShopItemRegion.regions.size %></td>
+          <td class="tally text-ink-700"><%= item.unlimited_stock? ? "∞" : item.stock %></td>
+          <td><%= render Ui::BadgeComponent.new(item.status.humanize,
+                tone: item.active? ? :green : (item.hidden? ? :neutral : :red)) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

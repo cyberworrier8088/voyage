@@ -1,0 +1,24 @@
+<%# locals: (project:, user:) %>
+<%= link_to public_project_path(user.username, project),
+      class: "plate lift block overflow-hidden", data: { controller: "press" } do %>
+  <article>
+    <div class="plate__art">
+      <% if project.screenshot_viewable? %>
+        <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
+              loading: "lazy", class: "h-full w-full object-cover" %>
+      <% else %>
+        <div class="flex h-full items-center justify-center text-4xl text-ink-300"
+             aria-hidden="true">✦</div>
+      <% end %>
+    </div>
+
+    <div class="p-4">
+      <h3 class="font-display text-lg font-bold leading-tight"><%= project.title %></h3>
+      <p class="mt-2 line-clamp-2 text-sm text-ink-700"><%= project.description %></p>
+    </div>
+
+    <div class="plate__strip flex flex-wrap items-center gap-1.5 !py-2.5">
+      <%= render Ui::BadgeComponent.new("#{project.counted_hours}h", tone: :green, icon: "⌛") %>
+    </div>
+  </article>
+<% end %>

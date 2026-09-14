@@ -3,6 +3,9 @@
 <%= render Ui::PageHeaderComponent.new(eyebrow: "Review", title: "Unified DB reviews",
       description: "The second pass over exported rounds. Open one to read the full Airtable record.") do |header| %>
   <% header.with_action do %>
+    <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
+  <% end %>
+  <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:ghost, href: review_root_path, label: "Back to the queue") %>
   <% end %>
   <% header.with_action do %>
@@ -21,7 +24,7 @@
           <tr class="caps-label">
             <th>Reviewer</th>
             <th class="text-right">Approved</th>
-            <th class="text-right">Sent back</th>
+            <th class="text-right">Rejected</th>
             <th class="text-right">Reverted</th>
             <th class="text-right">Returned</th>
             <th class="text-right">Open returns</th>
@@ -54,44 +57,11 @@
   <% end %>
 </nav>
 
-<%= render Ui::PanelComponent.new(title: "Exported rounds", padded: @reviews.empty?) do %>
+<%= render Ui::PanelComponent.new(title: "Exported rounds", padded: @reviews.empty? || list_view("list") == "gallery") do %>
   <% if @reviews.empty? %>
     <%= render Ui::EmptyStateComponent.new(title: "Nothing here") %>
   <% else %>
-    <div class="overflow-x-auto" tabindex="0">
-      <table class="table table--tight">
-        <thead>
-          <tr class="caps-label">
-            <th>Submission</th>
-            <th>Submitter</th>
-            <th>Reviewer</th>
-            <th class="text-right">Hours</th>
-            <th>Approved</th>
-            <th>State</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @reviews.each do |review| %>
-            <tr class="lift">
-              <td class="font-bold"><%= review.project.title %></td>
-              <td><%= user_link(review.project.user) %></td>
-              <td><%= review.reviewer&.display_name || "unattributed" %></td>
-              <td class="tally text-right"><%= review.approved_hours %>h</td>
-              <td class="text-xs text-ink-500">
-                <%= time_ago_in_words(review.created_at) %> ago
-              </td>
-              <% state, tone = unified_review_state(review) %>
-              <td><%= render Ui::BadgeComponent.new(state, tone: tone) %></td>
-              <td class="text-right">
-                <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open",
-                      href: review_unified_review_path(review)) %>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+    <%= render list_view("list") == "gallery" ? "cards" : "rows", reviews: @reviews %>
   <% end %>
 <% end %>
 <%= render Ui::PagerComponent.new(paged: @reviews, noun: "round", label: "Round pages") %>

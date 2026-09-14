@@ -10,7 +10,7 @@
         image_alt: "@#{@user.username}, #{@user.rank} of #{Keep::NAME}" %>
 <% end %>
 
-<% if @user.suspended? %>
+<% if @user.suspended? && (@owner || admin?) %>
   <%= render Ui::PanelComponent.new(tone: :warning, class: "mb-4") do %>
     <p class="text-sm font-semibold text-red-700">
       This account has been suspended by the <%= Keep::NAME %> team.
@@ -47,35 +47,18 @@
       <% end %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Shipped", subtitle: "Approved work only.", accent: :green) do %>
+    <%= render Ui::PanelComponent.new(title: "Shipped", subtitle: "Approved work only.", accent: :green) do |panel| %>
       <% if @projects.any? %>
-        <div class="grid gap-4 sm:grid-cols-2">
+        <% panel.with_action do %>
+          <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
+        <% end %>
+        <div class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery" %>">
           <% @projects.each do |project| %>
-            <%= link_to public_project_path(@user.username, project),
-                  class: "plate lift block overflow-hidden", data: { controller: "press" } do %>
-              <article>
-                <div class="plate__art">
-                  <% if project.screenshot_viewable? %>
-                    <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
-                          loading: "lazy", class: "h-full w-full object-cover" %>
-                  <% else %>
-                    <div class="flex h-full items-center justify-center text-4xl text-ink-300"
-                         aria-hidden="true">✦</div>
-                  <% end %>
-                </div>
-
-                <div class="p-4">
-                  <h3 class="font-display text-lg font-bold leading-tight"><%= project.title %></h3>
-                  <p class="mt-2 line-clamp-2 text-sm text-ink-700"><%= project.description %></p>
-                </div>
-
-                <div class="plate__strip flex flex-wrap items-center gap-1.5 !py-2.5">
-                  <%= render Ui::BadgeComponent.new("#{project.counted_hours}h", tone: :green, icon: "⌛") %>
-                </div>
-              </article>
-            <% end %>
+            <%= render "profiles/#{list_view("gallery") == "list" ? "project_rows" : "project_cards"}",
+                  project: project, user: @user %>
           <% end %>
         </div>
+        <%= render Ui::PagerComponent.new(paged: @projects, noun: "project") %>
       <% else %>
         <p class="text-sm text-ink-500">
           No approved projects yet.
@@ -97,7 +80,7 @@
         <div class="min-w-0">
           <p class="font-display text-xl font-bold leading-tight">@<%= @user.username %></p>
           <p class="mt-1 flex flex-wrap items-baseline gap-x-3 text-sm">
-            <% if (slack = slack_profile_url(@user)) %>
+            <% if signed_in? && (slack = slack_profile_url(@user)) %>
               <%= link_to "Slack ↗", slack, target: "_blank", rel: "noopener", class: "link text-xs" %>
             <% end %>
             <% if @user.profile_visible? %>
@@ -137,7 +120,7 @@
         </div>
         <div class="kv">
           <dt class="caps-label">Shipped</dt>
-          <dd class="kv__value tally"><%= @projects.size %></dd>
+          <dd class="kv__value tally"><%= @projects.total %></dd>
         </div>
         <div class="kv">
           <dt class="caps-label">Here since</dt>

@@ -2,6 +2,7 @@
 
 <%= render Ui::HudComponent.new(title: "Fulfilment") do %>
   <div class="space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
     <nav class="flex flex-wrap gap-2" aria-label="Status">
       <% statuses = { "" => "All", "placed" => "Waiting", "fulfilled" => "Fulfilled", "refunded" => "Refunded" } %>
       <% statuses.each do |key, label| %>
@@ -10,6 +11,8 @@
               aria: { current: (params[:status].to_s == key ? "page" : nil) } %>
       <% end %>
     </nav>
+    <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
+    </div>
 
     <%= render Ui::PanelComponent.new do %>
       <%= form_with url: fulfilment_root_path, method: :get, class: "flex flex-wrap items-end gap-3" do %>
@@ -37,47 +40,8 @@
     <% end %>
 
     <% if @orders.any? %>
-      <%= render Ui::PanelComponent.new(padded: false) do %>
-        <div class="overflow-x-auto" tabindex="0">
-          <table class="table">
-            <thead class="caps-label">
-              <tr>
-                <th>Order</th>
-                <th>Placed</th>
-                <th>Item</th>
-                <th>Buyer</th>
-                <th>Region</th>
-                <th>Quantity</th>
-                <th>Cost</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% @orders.each do |order| %>
-                <tr class="lift">
-                  <td>
-                    <%= link_to "##{order.id}", fulfilment_order_path(order), class: "link" %>
-                  </td>
-                  <td class="text-ink-700"><%= time_ago_in_words(order.created_at) %> ago</td>
-                  <td>
-                    <%= link_to order.item_name, fulfilment_order_path(order), class: "link" %>
-                    <% if order.option_values.any? %>
-                      <p class="text-xs text-ink-500"><%= order.option_values.join(" · ") %></p>
-                    <% end %>
-                  </td>
-                  <td><%= user_link(order.user) %></td>
-                  <td class="text-ink-700"><%= ShopItemRegion::LABELS.fetch(order.region) %></td>
-                  <td class="tally text-ink-700"><%= order.quantity %></td>
-                  <td class="font-bold text-gold-700"><%= order.price_line %></td>
-                  <td>
-                    <%= render Ui::BadgeComponent.new(order.status.humanize,
-                          tone: order.placed? ? :gold : (order.fulfilled? ? :green : :red)) %>
-                  </td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
-        </div>
+      <%= render Ui::PanelComponent.new(padded: list_view("list") == "gallery") do %>
+        <%= render list_view("list") == "gallery" ? "cards" : "rows", orders: @orders %>
       <% end %>
       <%= render Ui::PagerComponent.new(paged: @orders, noun: "order") %>
     <% else %>

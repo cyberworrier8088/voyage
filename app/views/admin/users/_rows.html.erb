@@ -1,0 +1,46 @@
+<%# locals: (users:) %>
+<div class="overflow-x-auto" tabindex="0">
+  <table class="table">
+    <thead class="caps-label">
+      <tr>
+        <th>User</th>
+        <th>Slack ID</th>
+        <th>Counting from</th>
+        <th>Hackatime</th>
+        <th class="text-right">Projects</th>
+        <th><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% users.each do |user| %>
+        <tr class="lift">
+          <td>
+            <div class="flex items-center gap-2">
+              <%= link_to user.display_name, admin_user_path(user), class: "link" %>
+              <%= role_badge(user) %>
+              <% if user.ysws_eligible? %><%= render Ui::BadgeComponent.new("Eligible", tone: :green) %><% end %>
+            </div>
+            <p class="text-xs text-ink-500"><%= user.email.presence || "no email" %></p>
+          </td>
+          <td class="font-mono text-xs text-ink-700"><%= user.slack_id.presence || "no Slack ID" %></td>
+          <td>
+            <span class="font-semibold"><%= short_date(user.counting_start_on) %></span>
+            <% if user.inherits_start_date? %>
+              <span class="ml-1 text-xs text-ink-500">(default)</span>
+            <% end %>
+          </td>
+          <td>
+            <%= render Ui::BadgeComponent.new(
+                  user.hackatime_connected? ? "Connected" : "Not linked",
+                  tone: user.hackatime_connected? ? :green : :neutral) %>
+          </td>
+          <td class="tally text-right font-semibold"><%= user.projects_count %></td>
+          <td class="text-right">
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Edit",
+                  href: edit_admin_user_path(user)) %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

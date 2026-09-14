@@ -1,0 +1,36 @@
+<%# locals: (users:) %>
+<div class="collection collection--gallery">
+  <% users.each do |user| %>
+    <div class="plate">
+      <div class="plate__body">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <%= link_to user.display_name, admin_user_path(user), class: "link font-bold" %>
+          <%= role_badge(user) %>
+          <% if user.ysws_eligible? %><%= render Ui::BadgeComponent.new("Eligible", tone: :green) %><% end %>
+        </div>
+        <p class="mt-0.5 text-xs text-ink-500"><%= user.email.presence || "no email" %></p>
+
+        <%= render Ui::DefinitionListComponent.new do |list| %>
+          <% list.with_row(label: "Slack ID", value: user.slack_id.presence, mono: true) %>
+          <% list.with_row(label: "Counting from") do %>
+            <%= short_date(user.counting_start_on) %>
+            <% if user.inherits_start_date? %>
+              <span class="ml-1 text-xs text-ink-500">(default)</span>
+            <% end %>
+          <% end %>
+          <% list.with_row(label: "Hackatime") do %>
+            <%= render Ui::BadgeComponent.new(
+                  user.hackatime_connected? ? "Connected" : "Not linked",
+                  tone: user.hackatime_connected? ? :green : :neutral) %>
+          <% end %>
+          <% list.with_row(label: "Projects", value: user.projects_count) %>
+        <% end %>
+
+        <div class="mt-3">
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Edit",
+                href: edit_admin_user_path(user)) %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

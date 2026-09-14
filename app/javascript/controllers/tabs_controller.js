@@ -1,9 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// One row of tabs over a stack of panels already in the page — nothing is
-// fetched. Tab and panel are paired by a data attribute named by `key`
-// (`data-ship` for the review sidebar, `data-kind` for the shop; defaults to
-// "ship"). A mismatched key fails silently: no panel matches, all hide.
 export default class extends Controller {
   static targets = ["tab", "panel"]
   static values = {
@@ -18,7 +14,6 @@ export default class extends Controller {
     this.#show(this.#name(event.currentTarget))
   }
 
-  // Arrow keys walk the row, Home/End jump to the ends — standard tablist keyboard behavior.
   move(event) {
     const last = this.tabTargets.length - 1
     const here = this.tabTargets.indexOf(event.currentTarget)
@@ -40,7 +35,14 @@ export default class extends Controller {
 
   #show(name) {
     this.panelTargets.forEach((panel) => {
-      panel.hidden = this.#name(panel) !== name
+      const shown = this.#name(panel) === name
+      if (shown && panel.hidden) {
+        panel.classList.remove("is-arriving")
+        void panel.offsetWidth
+        panel.classList.add("is-arriving")
+        panel.addEventListener("animationend", () => panel.classList.remove("is-arriving"), { once: true })
+      }
+      panel.hidden = !shown
     })
 
     this.tabTargets.forEach((tab) => {

@@ -1,0 +1,33 @@
+<%# locals: (items:, region:) %>
+<div class="collection collection--gallery">
+  <% items.each do |item| %>
+    <% coins = item.list_price(region) %>
+    <%= link_to admin_shop_item_path(item), class: "plate lift block" do %>
+      <div class="plate__body">
+        <p class="caps-label"><%= item.tier.humanize %> · <%= item.kind_label %></p>
+        <h3 class="mt-1 font-display text-base font-bold leading-tight">
+          <%= item.name %>
+          <% if item.featured? %>
+            <span class="text-gold-600" title="Featured">★</span>
+          <% end %>
+        </h3>
+        <p class="mt-2 text-sm text-ink-700">
+          <% if coins.nil? %>
+            <span class="text-ink-500">Priced nowhere</span>
+          <% else %>
+            <%= pluralize(coins, "coin") %>
+            <% if item.gemmed? %>
+              <span class="shop-gem-price">+ <%= pluralize(item.gem_cost, "gem") %></span>
+            <% end %>
+          <% end %>
+        </p>
+        <div class="mt-2 flex flex-wrap gap-1.5">
+          <%= render Ui::BadgeComponent.new(item.status.humanize,
+                tone: item.active? ? :green : (item.hidden? ? :neutral : :red)) %>
+          <%= render Ui::BadgeComponent.new("#{item.available_regions.size} of #{ShopItemRegion.regions.size} regions", tone: :sky) %>
+          <%= render Ui::BadgeComponent.new(item.unlimited_stock? ? "Unlimited stock" : "#{item.stock} in stock", tone: :neutral) %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+</div>

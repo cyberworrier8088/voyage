@@ -1,17 +1,12 @@
 # frozen_string_literal: true
 
 module Admin
-  # Dismiss is not delete — the row reopens if the same failure recurs.
-  # Super admins only: a report's backtrace/URL/record is a map of internals
-  # that plain admins shouldn't see (they just see error counts on the dashboard).
+  # Super admins only: a report's backtrace/URL/record is a map of internals that plain admins shouldn't see.
   class ErrorReportsController < BaseController
     before_action :require_super_admin!
 
-    PAGE = 100
-
     def index
-      @open_count = ErrorReport.open.count
-      @reports = ErrorReport.open.newest_first.limit(PAGE)
+      @reports = paginate(ErrorReport.open.newest_first, per: 25)
       @dismissed = ErrorReport.where.not(dismissed_at: nil).newest_first.limit(20)
     end
 

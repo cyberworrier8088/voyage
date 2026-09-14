@@ -2,7 +2,11 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Admin", title: "Submissions",
-      description: "Every submission, drafts included.") %>
+      description: "Every submission, drafts included.") do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
+  <% end %>
+<% end %>
 
 <%= render Ui::PanelComponent.new(class: "mb-6") do %>
   <%= form_with url: admin_projects_path, method: :get, class: "flex flex-wrap items-end gap-3" do %>
@@ -16,11 +20,7 @@
 <% end %>
 
 <% if @projects.any? %>
-  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-    <% @projects.each do |project| %>
-      <%= render ProjectCardComponent.new(project: project, href: admin_project_path(project), show_owner: true) %>
-    <% end %>
-  </div>
+  <%= render list_view("gallery") == "list" ? "rows" : "cards", projects: @projects %>
   <%= render Ui::PagerComponent.new(paged: @projects, noun: "submission") %>
 <% else %>
   <%= render Ui::PanelComponent.new(padded: false) do %>

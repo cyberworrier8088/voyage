@@ -2,6 +2,9 @@
 
 <%= render Ui::PageHeaderComponent.new(eyebrow: "Shop", title: "Items") do |header| %>
   <% header.with_action do %>
+    <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
+  <% end %>
+  <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:primary, href: new_admin_shop_item_path,
           label: "New item", icon: :plus) %>
   <% end %>
@@ -63,60 +66,18 @@
 <% end %>
 
 <p class="mb-3 text-xs font-semibold text-ink-500">
-  <%= pluralize(@items.size, "item") %> of <%= @total %><%=
+  <%= pluralize(@items.total, "item") %> of <%= @total %><%=
     ", priced for #{ShopItemRegion::LABELS.fetch(@region)}" if @region %>.
   <% if request.query_parameters.any? %>
     <%= link_to "Clear the filters", admin_shop_items_path, class: "link" %>
   <% end %>
 </p>
 
-<%= render Ui::PanelComponent.new(padded: false) do %>
+<%= render Ui::PanelComponent.new(padded: list_view("list") == "gallery") do %>
   <% if @items.any? %>
-    <div class="overflow-x-auto" tabindex="0">
-      <table class="table table--tight min-w-200">
-        <thead class="caps-label">
-          <tr>
-            <th>Item</th>
-            <th>Tier</th>
-            <th>Kind</th>
-            <th><%= @region ? "Price here" : "Price from" %></th>
-            <th>Regions</th>
-            <th>Stock</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @items.each do |item| %>
-            <% coins = item.list_price(@region) %>
-            <tr class="lift">
-              <td>
-                <%= link_to item.name, admin_shop_item_path(item), class: "link" %>
-                <% if item.featured? %>
-                  <span class="text-gold-600" title="Featured">★</span>
-                <% end %>
-              </td>
-              <td class="text-ink-700"><%= item.tier.humanize %></td>
-              <td class="text-ink-700"><%= item.kind_label %></td>
-              <td class="text-ink-700">
-                <% if coins.nil? %>
-                  <span class="text-ink-500">Nowhere</span>
-                <% else %>
-                  <%= pluralize(coins, "coin") %>
-                  <% if item.gemmed? %>
-                    <span class="shop-gem-price">+ <%= pluralize(item.gem_cost, "gem") %></span>
-                  <% end %>
-                <% end %>
-              </td>
-              <td class="tally text-ink-700"><%= item.available_regions.size %> of <%= ShopItemRegion.regions.size %></td>
-              <td class="tally text-ink-700"><%= item.unlimited_stock? ? "∞" : item.stock %></td>
-              <td><%= render Ui::BadgeComponent.new(item.status.humanize,
-                    tone: item.active? ? :green : (item.hidden? ? :neutral : :red)) %></td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+    <%= render list_view("list") == "gallery" ? "cards" : "rows", items: @items, region: @region %>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(title: "Nothing matches") %>
   <% end %>
 <% end %>
+<%= render Ui::PagerComponent.new(paged: @items, noun: "item") %>

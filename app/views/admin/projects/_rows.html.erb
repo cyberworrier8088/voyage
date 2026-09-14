@@ -1,0 +1,19 @@
+<%# locals: (projects:) %>
+<div class="collection collection--list">
+  <% projects.each do |project| %>
+    <%= link_to admin_project_path(project),
+          class: "plate lift flex flex-wrap items-center justify-between gap-3 p-4",
+          data: { controller: "press" } do %>
+      <span class="min-w-0">
+        <span class="block font-display text-base font-bold leading-tight"><%= project.title %></span>
+        <span class="block text-xs text-ink-500"><%= project.user.display_name %></span>
+      </span>
+      <span class="flex flex-wrap items-center gap-3">
+        <%= status_badge(project) %>
+        <%= render Ui::BadgeComponent.new("#{project.counted_hours}h",
+              tone: project.counted_hours.positive? ? :green : :neutral, icon: "⌛") %>
+        <span class="text-xs text-ink-500">Updated <%= time_ago_in_words(project.updated_at) %> ago</span>
+      </span>
+    <% end %>
+  <% end %>
+</div>

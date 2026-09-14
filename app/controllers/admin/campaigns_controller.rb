@@ -1,13 +1,11 @@
 # frozen_string_literal: true
 
 module Admin
-  # Campaign back office: steps, lore and the reward set edited from one
-  # form. Publishing is what unlocks the region on the map.
   class CampaignsController < BaseController
     before_action :set_campaign, only: %i[show edit update destroy publish unpublish]
 
     def index
-      @campaigns = Campaign.order(:region_id).includes(:steps)
+      @campaigns = paginate(Campaign.order(:region_id).includes(:steps), per: 24)
     end
 
     def show

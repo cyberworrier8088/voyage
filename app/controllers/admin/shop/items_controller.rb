@@ -2,13 +2,9 @@
 
 module Admin
   module Shop
-    # Catalogue back office: region prices, sources, options and sales edited
-    # from one form; every save records a version.
     class ItemsController < BaseController
       before_action :set_item, only: %i[show edit update destroy sale end_sale versions]
 
-      # Whitelists for the filter/sort query params — a hand-typed `?sort=...`
-      # value not in these hashes falls through to the default.
       SHOWING = {
         "" => "Everything",
         "featured" => "Featured",
@@ -29,7 +25,7 @@ module Admin
       def index
         @region = params[:region] if ShopItemRegion.regions.key?(params[:region])
         @total = ::ShopItem.count
-        @items = sorted(filtered(::ShopItem.with_region_data))
+        @items = paginate(sorted(filtered(::ShopItem.with_region_data)), per: 48)
       end
 
       def show
@@ -39,8 +35,6 @@ module Admin
 
       def new
         @item = ::ShopItem.new
-        # Blank rows for every region tab, plus one source/option, so a new
-        # item form has something to fill in without JS-driven row adding.
         ShopItemRegion.regions.each_key { |key| @item.shop_item_regions.build(region: key) }
         @item.shop_item_sources.build
         @item.shop_item_options.build.shop_option_values.build
@@ -82,8 +76,7 @@ module Admin
       end
 
       def destroy
-        # Belt-and-suspenders: the association is restrict_with_error too, so
-        # this only guards against a 500 on a crafted request.
+        # Belt-and-suspenders: the association is restrict_with_error too; this only guards against a 500.
         if @item.shop_orders.any?
           return redirect_to admin_shop_item_path(@item),
                              alert: "It has orders on record, so it can't be removed. " \
@@ -94,8 +87,6 @@ module Admin
         redirect_to admin_shop_items_path, status: :see_other, notice: "Item removed."
       end
 
-      # A flash sale: one price for a window. Ending one early just closes the
-      # window; it stays in the history either way.
       def sale
         @sale = @item.shop_sales.create!(sale_params)
         @item.record_version!(actor: current_user, diff: {
@@ -146,8 +137,6 @@ module Admin
         case params[:sort]
         when "name" then items.order(:name)
         when "newest" then items.order(created_at: :desc, id: :desc)
-        # NULL stock means unlimited, so it sorts to the end, not wherever
-        # the database defaults NULLs to.
         when "stock" then items.order(Arel.sql("stock ASC NULLS LAST"), :name)
         when "cheapest" then by_price(items, descending: false)
         when "dearest" then by_price(items, descending: true)
@@ -155,15 +144,12 @@ module Admin
         end
       end
 
-      # Price isn't a column (hours * rate, sale-overridable, per-region), so
-      # sorting it means replicating ShopItem's own pricing rules in SQL —
-      # done here in Ruby instead, since the catalogue is small and preloaded.
-      # An item with no price anywhere sorts to the bottom either direction.
       def by_price(items, descending:)
-        items.to_a.sort_by do |item|
+        ids = items.to_a.sort_by do |item|
           coins = item.list_price(@region)
           [ coins.nil? ? 1 : 0, coins.nil? ? 0 : (descending ? -coins : coins), item.name ]
-        end
+        end.map(&:id)
+        items.in_order_of(:id, ids)
       end
 
       def item_params
@@ -180,8 +166,6 @@ module Admin
         params.expect(shop_sale: [ :coins, :label, :starts_at, :ends_at ])
       end
 
-      # Regions arrive as `regions[<key>]` with available/hours/reason. Returns
-      # a diff of what changed, merged into the version trail by the caller.
       def apply_regions!
         submitted = params.expect(shop_item: [ { regions: Hash } ])[:regions].to_h
         changes = {}
@@ -218,8 +202,6 @@ module Admin
         changes.compact
       end
 
-      # A failed save re-renders the form, and only the regions the admin
-      # ticked exist as rows: build the rest so every tab is still on show.
       def fill_missing_regions
         ShopItemRegion.regions.each_key do |key|
           @item.shop_item_regions.build(region: key) if @item.region_row(key).nil?

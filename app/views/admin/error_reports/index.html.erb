@@ -3,6 +3,9 @@
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Admin", title: "Errors",
       description: "Jobs and integrations that failed. A repeat failure is one row with a count.") do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
+  <% end %>
   <% if @reports.any? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, href: destroy_all_admin_error_reports_path,
@@ -11,14 +14,15 @@
   <% end %>
 <% end %>
 
-<%= render Ui::PanelComponent.new(title: "Open", accent: :red,
-      subtitle: (("the newest #{@reports.size} of #{@open_count}" if @open_count > @reports.size))) do %>
+<%= render Ui::PanelComponent.new(title: "Open", accent: :red) do %>
   <% if @reports.any? %>
-    <%= render "admin/error_reports/list", reports: @reports, dismissable: true %>
+    <%= render "admin/error_reports/#{list_view("list") == "gallery" ? "cards" : "list"}",
+          reports: @reports, dismissable: true %>
   <% else %>
     <p class="text-sm text-ink-500">Nothing has failed.</p>
   <% end %>
 <% end %>
+<%= render Ui::PagerComponent.new(paged: @reports, noun: "report") %>
 
 <% if @dismissed.any? %>
   <div class="mt-6">

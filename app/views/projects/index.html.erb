@@ -3,6 +3,9 @@
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Your work",
       title: "Projects") do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
+  <% end %>
   <% if !submissions_locked? && current_user.can_start_projects? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:primary, href: new_project_path, label: "New project", icon: :plus) %>
@@ -23,11 +26,8 @@
 <% end %>
 
 <% if @projects.any? %>
-  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-    <% @projects.each do |project| %>
-      <%= render ProjectCardComponent.new(project: project) %>
-    <% end %>
-  </div>
+  <%= render list_view("gallery") == "gallery" ? "gallery" : "rows" %>
+  <%= render Ui::PagerComponent.new(paged: @projects, noun: "project") %>
 <% else %>
   <%= render Ui::PanelComponent.new(padded: false) do %>
     <%= render Ui::EmptyStateComponent.new(
