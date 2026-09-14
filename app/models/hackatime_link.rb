@@ -4,7 +4,7 @@
 # projects by name rather than by id, so the name is the key.
 #
 # `counted_seconds` is a cache of time logged on or after the owning user's
-# start date, never a lifetime total. See RESEARCH.md for how that window is
+# start date, never a lifetime total. See docs/integrations.md for how that window is
 # applied and what is unverified about it.
 class HackatimeLink < ApplicationRecord
   include Hours

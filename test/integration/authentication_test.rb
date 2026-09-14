@@ -3,7 +3,7 @@
 require "test_helper"
 
 class AuthenticationTest < ActionDispatch::IntegrationTest
-  # Pinned to a value verified against the real client id (RESEARCH.md §2):
+  # Pinned to a value verified against the real client id (docs/integrations.md):
   # Doorkeeper rejects the whole auth request with `invalid_scope` if this is
   # wrong, and the suite has no network to re-probe it. Tests the default
   # (not HACK_CLUB_OIDC_SCOPES, which HACKCLUB_SCOPES can override per env).

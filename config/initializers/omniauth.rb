@@ -6,7 +6,7 @@ require Rails.root.join("lib/canonical_host")
 # Scopes for Hack Club Auth. A scope not registered with Doorkeeper makes it
 # refuse the *whole* request with `invalid_scope` (no partial grant) — probe
 # registration via the token endpoint's `client_credentials` grant (400 =
-# refused, 422 = accepted); RESEARCH.md §2 has the script.
+# refused, 422 = accepted); docs/integrations.md has the script.
 #
 # Registered != useful: `name` requires `scope: :profile` to actually return
 # anything (tick `profile` at https://auth.hackclub.com/developer_apps, then

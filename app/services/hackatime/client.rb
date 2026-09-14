@@ -2,7 +2,7 @@
 
 module Hackatime
   # The Hackatime REST API, scoped to one user's token. Endpoints and
-  # parameter names are in RESEARCH.md §3.
+  # parameter names are in docs/integrations.md.
   #
   # Every method is date-window aware: the project list reports lifetime totals
   # by default, which is exactly what a YSWS program must not pay out on.
@@ -27,7 +27,7 @@ module Hackatime
     end
 
     # The docs do not say whether this endpoint honours `start_date`
-    # (RESEARCH.md flags it as the one unverified contract), so it is sent
+    # (docs/integrations.md flags it as the one unverified contract), so it is sent
     # anyway and cross-checked against /hours in `#windowed`.
     def projects(start_date: nil, include_archived: false)
       params = { include_archived: include_archived }

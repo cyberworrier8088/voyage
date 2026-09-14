@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Fraud
-  # Joe's YSWS API, scoped to one event. See JOE.md for the full surface; only
+  # Joe's YSWS API, scoped to one event. See docs/integrations.md for the full surface; only
   # the half this app needs is here, which is creating a project and reading
   # back what happened to it.
   #

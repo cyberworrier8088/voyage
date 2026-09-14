@@ -8,7 +8,7 @@ module Hackatime
     Result = Data.define(:ok, :error, :consistent, :account_seconds) do
       def ok? = ok
       # False means per-project numbers may be lifetime totals, not windowed
-      # ones. Surfaced in the admin panel; see RESEARCH.md §3.
+      # ones. Surfaced in the admin panel; see docs/integrations.md.
       def suspect_window? = ok && !consistent
     end
 

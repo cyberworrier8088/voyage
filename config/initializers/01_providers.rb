@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Provider configuration, mirrors RESEARCH.md.
+# Provider configuration, mirrors docs/integrations.md.
 #
 # `01_` prefix forces load order: initializers run alphabetically and
 # omniauth.rb reads these values while building the middleware stack.
