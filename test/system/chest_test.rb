@@ -19,5 +19,12 @@ class ChestTest < ApplicationSystemTestCase
     assert_equal "off", page.evaluate_script("localStorage.getItem('keep:chest')")
     click_button "Close"
     assert_no_selector ".chest-modal", visible: :visible
+    assert_selector ".alerts__item:focus", visible: :all
+
+    find(".alerts__item", text: /approved/).click
+    assert_selector ".chest-modal[role=dialog]", visible: :visible
+    assert_selector ".chest__after", visible: :visible, wait: 5
+    find(".chest-modal").send_keys(:escape)
+    assert_no_selector ".chest-modal", visible: :visible
   end
 end

@@ -15,7 +15,7 @@ Rails.application.configure do
     policy.img_src          :self, :data, :blob
     policy.font_src         :self
     policy.media_src        :self, :data
-    policy.connect_src      :self
+    policy.connect_src      :self, Rails.application.config.app_url.sub(/\Ahttps?/, config.force_ssl ? "wss" : "ws")
     policy.form_action      :self, *auth_hosts
     policy.frame_ancestors  :self
     policy.base_uri         :self

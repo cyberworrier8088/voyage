@@ -1,7 +1,11 @@
 <% content_for :title, "Home · #{Keep::NAME}" %>
 
-<div class="overview">
-  <div class="overview__hail">
+<div class="overview" data-controller="explore cursors"
+     data-action="explore:enter->cursors#start explore:leave->cursors#stop keydown.esc@window->explore#leave keydown@window->cursors#key"
+     data-cursors-name-value="<%= current_user.display_name %>"
+     data-cursors-portrait-value="<%= current_user.portrait_url %>"
+     data-cursors-tone-value="<%= MapCursorsChannel::TONES[current_user.id % MapCursorsChannel::TONES.size] %>">
+  <div class="overview__hail" data-explore-target="aside">
     <h1 class="headline overview__title">The Marchlands</h1>
 
     <div class="plate hail-card mt-4">
@@ -22,9 +26,10 @@
     </div>
   </div>
 
-  <div class="overview__stage">
+  <div class="overview__stage" data-explore-target="stage" data-cursors-target="stage"
+       data-action="click->explore#enterFromMap">
     <svg class="overview__stage-svg" viewBox="<%= WorldMap::VIEW_BOX %>" role="group"
-         preserveAspectRatio="xMidYMid slice" aria-label="World map">
+         preserveAspectRatio="xMidYMid slice" aria-label="World map" data-cursors-target="map">
       <image href="/map2.svg" x="0" y="0" width="1648" height="814" />
 
       <% @regions.each do |region| %>
@@ -43,9 +48,22 @@
         <% end %>
       <% end %>
     </svg>
+    <div class="map-cursors" data-cursors-target="layer" aria-hidden="true"></div>
   </div>
 
-  <div class="overview__boards">
+  <div class="overview__explore" data-explore-target="controls" hidden>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :button, label: "Leave the map",
+          icon: :arrow_left, data: { action: "explore#leave" }) %>
+    <span class="chip chip--gold text-sm" data-cursors-target="count" hidden></span>
+    <div class="emote-bar" role="group" aria-label="React on the map" data-cursors-target="emotes">
+      <% MapCursorsChannel::EMOTES.each_with_index do |emote, i| %>
+        <button type="button" class="key key--secondary emote-bar__key" data-action="cursors#emote"
+                data-cursors-index-param="<%= i %>" aria-label="React with <%= emote %>, key <%= i + 1 %>"><%= emote %></button>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="overview__boards" data-explore-target="aside">
     <%= render QuestBoardComponent.new(user: current_user) %>
     <%= render NoticeboardComponent.new %>
   </div>

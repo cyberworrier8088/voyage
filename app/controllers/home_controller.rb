@@ -25,6 +25,4 @@ class HomeController < ApplicationController
   def sidebar_links? = !landing?
 
   def full_bleed? = true
-
-  def footer? = landing?
 end

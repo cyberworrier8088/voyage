@@ -20,7 +20,9 @@ export default class extends Controller {
     this.launchTarget.hidden = true
     this.alertTarget.hidden = true
     this.remember()
-    const first = this.panelTarget.querySelector("[autofocus], .scene__caret, button, [href], input")
+    const stage = this.panelTarget.querySelector(".shop-stage") || this.panelTarget
+    const first = stage.querySelector(".scene__caret, .choice, button, [href], input") ||
+      this.panelTarget.querySelector("button")
     ;(first || this.panelTarget).focus()
   }
 

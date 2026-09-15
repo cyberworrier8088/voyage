@@ -31,12 +31,6 @@
         <%= yield %>
       </main>
 
-      <% if footer? %>
-        <footer class="<%= page_footer_classes %>">
-          <div class="rule mb-4"></div>
-          <p class="page-footer"><%= Keep::NAME %>. <%= Keep::TAGLINE %></p>
-        </footer>
-      <% end %>
     </div>
 
     <%= render Ui::SidebarComponent.new(current_user: current_user, settings: settings,

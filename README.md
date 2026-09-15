@@ -50,7 +50,7 @@ real environment variables. Anything marked *credential* is read from
 | `FRAUD_API_KEY`, `FRAUD_EVENT_ID` | *credential (key).* Joe (the integrity check) API key, scoped to one programme; also the default webhook token. |
 | `FRAUD_WEBHOOK_TOKEN`, `FRAUD_WEBHOOK_DISABLED` | Overrides the inbound webhook secret, or closes that route instead of leaving it open. |
 | `BOOTSTRAP_ADMIN_HCA_IDS` / `_EMAILS` | Identities promoted to super admin on first sign-in. |
-| `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY` / `_DETERMINISTIC_KEY` / `_KEY_DERIVATION_SALT` | *credential (`active_record_encryption`).* Keys for the Hackatime tokens stored encrypted. Development and test derive stand-ins when neither source has them; production must set them. |
+| `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY` / `_DETERMINISTIC_KEY` / `_KEY_DERIVATION_SALT` | *credential (`active_record_encryption`).* Keys for the Hackatime tokens stored encrypted. Development and test derive stand-ins when neither source has them; every other environment refuses to boot without all three. |
 | `APP_HOSTS`, `CANONICAL_HOST_REDIRECT` | Extra hostnames this deployment answers on; redirect mismatched origins (proxy-only). |
 | `TRUSTED_PROXIES` | IPs/CIDRs allowed to set `X-Forwarded-For`; the rate limiter keys on the result. |
 | `TELESCREEN_URL`, `UNIFIED_DB_URL_PREFIX` | Where an admin reads raw time tracking, and how an Airtable record id becomes a link. |
@@ -81,6 +81,8 @@ outbound HTTP is stubbed with WebMock, credentials forced blank in test.
   the in-process `:async` adapter; neither survives a redeploy otherwise.
 - Set `TRUSTED_PROXIES` to exactly the proxies in front of the app, or the
   rate limiter's IP buckets are wrong in either direction.
+- Shared cursors on the home map go over Action Cable; `config/cable.yml`
+  expects `REDIS_URL` in production (development runs in-process).
 - Nothing schedules `AirtableSyncJob` or `StreakSweepJob`; put both on a cron
   (half-hourly and daily are the intended cadences).
 

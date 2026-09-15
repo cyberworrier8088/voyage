@@ -17,10 +17,9 @@
         <%= tag.div(
               class: class_names("relative h-56 overflow-hidden border-b-[length:var(--line)] border-ink-900 bg-ground-100",
                                  "sm:h-auto sm:border-b-0 sm:border-r-[length:var(--line)]",
-                                 "shop-foil" => @item.gemmed?),
-              data: @item.gemmed? ? { controller: "holo",
-                                      action: "pointermove->holo#move pointerleave->holo#rest " \
-                                              "blur->holo#rest" } : {}) do %>
+                                 "shop-tilt", "shop-foil" => @item.gemmed?),
+              data: { controller: "holo", holo_tilt_value: 8,
+                      action: "pointermove->holo#move pointerleave->holo#rest blur->holo#rest" }) do %>
           <%= image_tag @item.picture,
                 alt: @item.pictured? ? @item.name : "No picture of #{@item.name} yet",
                 class: class_names("absolute inset-0 h-full w-full",
@@ -40,7 +39,7 @@
           </div>
 
           <% if @item.description.present? %>
-            <p class="text-sm leading-relaxed text-ink-700"><%= @item.description %></p>
+            <div class="devlog-body text-sm leading-relaxed text-ink-700"><%= MarkdownText.render(@item.description) %></div>
           <% end %>
 
           <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">

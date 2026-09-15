@@ -44,10 +44,11 @@ module Ui
       end
     end
 
-    def initialize(background_url:, npc:, you:, open: false)
+    def initialize(background_url:, npc:, you:, open: false, repeat: false)
       @background_url = background_url
       @npc = npc
       @you = you
+      @repeat = repeat
       @open = open
     end
 
@@ -69,7 +70,7 @@ module Ui
 
     def wrapper_attrs
       { class: "scene",
-        data: { controller: "scene", scene_open_value: open,
+        data: { controller: "scene", scene_open_value: open, scene_repeat_value: @repeat,
                 scene_you_value: you.name, scene_npc_value: npc.name,
                 action: "click->scene#advance" } }
     end

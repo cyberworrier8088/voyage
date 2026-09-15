@@ -118,8 +118,12 @@ module Ui
 
     def panels = current_user ? PANELS : PANELS.reject { |panel, _, _| panel == "alerts" }
 
+    # Every unread row is shown (up to a cap), since opening the panel marks them all read.
     def notifications
-      @notifications ||= current_user ? current_user.notifications.newest_first.limit(20).to_a : []
+      return [] unless current_user
+
+      @notifications ||= current_user.notifications.newest_first.includes(:subject)
+                                     .limit([ 20, [ unread_count, 100 ].min ].max).select(&:showable?)
     end
 
     def unread_count = @unread_count ||= current_user ? current_user.notifications.unread.count : 0

@@ -10,9 +10,13 @@ Rails.application.configure do
 
   %i[primary_key deterministic_key key_derivation_salt].each do |name|
     value = stored[name].presence || ENV["ACTIVE_RECORD_ENCRYPTION_#{name.to_s.upcase}"].presence
-    if value.blank? && !Rails.env.production?
+    if value.blank? && Rails.env.local?
       value = Digest::SHA256.hexdigest("#{Rails.application.class.module_parent_name}-#{Rails.env}-#{name}")[0, 32]
     end
-    config.active_record.encryption.public_send(:"#{name}=", value) if value.present?
+    if value.blank?
+      raise "Set active_record_encryption.#{name} in the credentials or ACTIVE_RECORD_ENCRYPTION_#{name.to_s.upcase}: " \
+            "the Hackatime tokens are stored encrypted and there is no fallback outside development and test."
+    end
+    config.active_record.encryption.public_send(:"#{name}=", value)
   end
 end

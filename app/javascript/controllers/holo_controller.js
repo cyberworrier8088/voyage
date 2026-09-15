@@ -26,10 +26,12 @@ export default class extends Controller {
   rest() {
     if (this.frame) cancelAnimationFrame(this.frame)
     this.frame = null
+    this.element.classList.remove("is-live")
     this.#set({ px: 50, py: 50, rx: 0, ry: 0, holo: 0 })
   }
 
   #paint(x, y) {
+    this.element.classList.add("is-live")
     this.#set({
       px: (x * 100).toFixed(2),
       py: (y * 100).toFixed(2),

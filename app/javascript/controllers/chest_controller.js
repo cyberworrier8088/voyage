@@ -13,7 +13,9 @@ export default class extends Controller {
   }
 
   open(event) {
-    const p = event.params
+    const d = event.currentTarget.dataset
+    const p = { title: d.title, verdict: d.verdict, coins: Number(d.coins), paid: d.paid === "1",
+                hours: Number(d.hours), gem: d.gem === "1", note: d.note, href: d.href }
     this.opener = event.currentTarget
     this.clear()
     this.approved = p.verdict === "approved"
@@ -37,7 +39,6 @@ export default class extends Controller {
     this.rootTarget.setAttribute("role", "dialog")
     this.rootTarget.setAttribute("aria-modal", "true")
     this.rootTarget.setAttribute("data-controller", "modal")
-    this.rootTarget.focus()
     this.target = { coins: Number(p.coins) || 0, hours: Number(p.hours) || 0 }
     if (!this.approved || !enabled(SETTINGS.chest) || reducedMotion()) return this.finish()
     this.play()

@@ -99,7 +99,7 @@
         <%= render Ui::SceneComponent.new(
               background_url: @script.background_url("counter"),
               npc: keeper,
-              you: @script.character(:you)) do |stage| %>
+              you: @script.character(:you), repeat: true) do |stage| %>
           <% stage.play @script.scene("welcome"), name: current_user.display_name %>
         <% end %>
       </div>

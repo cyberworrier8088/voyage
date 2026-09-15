@@ -12,7 +12,7 @@ class ApplicationController < ActionController::Base
   before_action :set_current_actor
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
-                :submissions_locked?, :sidebar_links?, :full_bleed?, :footer?, :curtain?
+                :submissions_locked?, :sidebar_links?, :full_bleed?, :curtain?
 
   private
 
@@ -20,7 +20,6 @@ class ApplicationController < ActionController::Base
 
   def full_bleed? = false
 
-  def footer? = true
 
   def curtain? = true
 

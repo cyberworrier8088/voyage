@@ -15,6 +15,17 @@ class ShopDockTest < ApplicationSystemTestCase
     assert_text "come on in"
     assert_no_selector ".shop-dock__launch", visible: :visible
 
+    within("#shop_dock_panel") do
+      6.times { break if has_selector?(".choice", wait: 0.6); find(".scene__lines").click }
+      assert_selector ".choice", text: "Just browsing."
+      click_button "What are coins worth?"
+      6.times { break if has_text?("Your rank stays put", wait: 0.6); find(".scene__lines").click }
+      assert_text "Your rank stays put"
+      6.times { break if has_selector?(".choice.is-said", wait: 0.6); find(".scene__lines").click }
+      assert_selector ".choice.is-said", text: "What are coins worth?"
+      assert_selector ".choice", text: "Just browsing."
+    end
+
     find(".shop-dock__close").click
     assert_no_selector "#shop_dock_panel", visible: :visible
     assert_selector ".shop-dock__launch[aria-expanded='false']"

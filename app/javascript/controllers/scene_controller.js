@@ -4,7 +4,7 @@ import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
 export default class extends Controller {
   static targets = ["line", "lines", "speaker", "caret", "modal", "backdrop", "box", "choice",
                     "choices", "crier"]
-  static values = { open: Boolean, you: String, npc: String }
+  static values = { open: Boolean, repeat: Boolean, you: String, npc: String }
 
   static SPEED = 62
 
@@ -54,7 +54,7 @@ export default class extends Controller {
     if (this.typing) return this.settle()
 
     if (this.index >= this.lineTargets.length - 1) {
-      return this.hasChoicesTarget && !this.chosen ? this.ask() : this.finish()
+      return this.hasChoicesTarget && (!this.chosen || this.repeatValue) ? this.ask() : this.finish()
     }
 
     this.index += 1
@@ -64,7 +64,8 @@ export default class extends Controller {
   ask() {
     this.choicesTarget.hidden = false
     if (this.hasCaretTarget) this.caretTarget.hidden = true
-    this.focusChoice(0)
+    const fresh = this.choiceTargets.findIndex(choice => !choice.classList.contains("is-said"))
+    this.focusChoice(fresh < 0 ? 0 : fresh)
   }
 
   pick(event) {
@@ -73,6 +74,7 @@ export default class extends Controller {
     const chosen = event.currentTarget
     this.chosen = true
     this.choicesTarget.hidden = true
+    if (this.repeatValue) chosen.classList.add("is-said")
 
     // A radio group has no single id to set .value on, so the matching option is found by data-choice-field/value and checked instead.
     const radio = chosen.dataset.field &&

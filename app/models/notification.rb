@@ -23,7 +23,7 @@ class Notification < ApplicationRecord
 
   def self.review!(project, reason:, gem: false)
     outcome = Outcome.for(project)
-    review = project.hour_reviews.live.order(:created_at).last
+    review = project.hour_reviews.live.order(:created_at, :id).last
     approved = project.approved?
     record!(
       user: project.user, kind: :review, subject: project,
@@ -45,4 +45,12 @@ class Notification < ApplicationRecord
   end
 
   def read? = read_at.present?
+
+  # A row whose subject has gone, or been taken down, would only link to a 404.
+  def showable?
+    return true if subject_type.blank?
+    return false if subject.nil?
+
+    !(subject.respond_to?(:deleted?) && subject.deleted?)
+  end
 end

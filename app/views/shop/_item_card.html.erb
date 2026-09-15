@@ -7,8 +7,8 @@
                          "shop-card--featured" => item.featured?,
                          "shop-card--gemmed" => item.gemmed?,
                          "shop-card--dear" => dear),
-      data: { turbo_frame: "_top", controller: item.gemmed? ? "holo press" : "press" }.merge(
-        item.gemmed? ? { action: "pointermove->holo#move pointerleave->holo#rest blur->holo#rest" } : {}) do %>
+      data: { turbo_frame: "_top", controller: "holo press", holo_tilt_value: 10,
+              action: "pointermove->holo#move pointerleave->holo#rest blur->holo#rest" } do %>
   <div class="shop-card__art">
     <% if item.gemmed? %>
       <span class="shop-card__galaxy" aria-hidden="true"></span>
@@ -29,6 +29,9 @@
   </div>
   <div class="p-2.5">
     <p class="shop-card__name text-sm font-bold"><%= item.name %></p>
+    <% if item.description.present? %>
+      <p class="shop-card__blurb"><%= CGI.unescapeHTML(strip_tags(MarkdownText.render(item.description))).squish %></p>
+    <% end %>
     <p class="text-sm font-semibold text-gold-700">
       <%= pluralize(coins, "coin") %>
       <% if item.gemmed? %>
