@@ -8,6 +8,8 @@ class Project < ApplicationRecord
   SCREENSHOT_MAX_BYTES = 10.megabytes
 
   belongs_to :user
+  has_many :assignments, class_name: "ProjectAssignment", dependent: :destroy
+  has_many :assigned_reviewers, through: :assignments, source: :reviewer
   has_many :hackatime_links, dependent: :destroy
   has_many :hour_reviews, dependent: :destroy
   has_many :events, -> { oldest_first }, class_name: "ProjectEvent", dependent: :destroy,
@@ -47,6 +49,8 @@ class Project < ApplicationRecord
   scope :awaiting_review, -> { submitted.unflagged.order(:shipped_at) }
   scope :flagged, -> { where.not(flagged_at: nil).order(:flagged_at) }
   scope :unflagged, -> { where(flagged_at: nil) }
+  scope :assigned_to, ->(user) { where(id: ProjectAssignment.where(reviewer_id: user.id).select(:project_id)) }
+  scope :not_assigned_to, ->(user) { where.not(id: ProjectAssignment.where(reviewer_id: user.id).select(:project_id)) }
   scope :reviewed, -> { where(status: [ :approved, :rejected ]) }
 
   scope :not_draft, -> { where.not(status: :draft) }
@@ -361,6 +365,35 @@ class Project < ApplicationRecord
     true
   end
 
+  # --- Tagging a reviewer ------------------------------------------------
+
+  # Replaces the tagged set with `reviewers`, one event per person added or
+  # removed. Not a claim: any reviewer can still decide it. Only the queue
+  # changes — a tagged reviewer sees it in their own list first.
+  def retag!(actor:, reviewers:)
+    wanted = reviewers.select(&:can_review?).index_by(&:id)
+    current = assignments.includes(:reviewer).index_by(&:reviewer_id)
+
+    transaction do
+      current.each_value do |assignment|
+        next if wanted.key?(assignment.reviewer_id)
+
+        assignment.destroy!
+        tag_event!(actor, :unassigned, assignment.reviewer)
+      end
+
+      wanted.each_value do |reviewer|
+        next if current.key?(reviewer.id)
+
+        assignments.create!(reviewer: reviewer)
+        tag_event!(actor, :assigned, reviewer)
+      end
+    end
+
+    assignments.reset
+    assigned_reviewers.reset
+  end
+
   def comment!(actor:, body:, internal:)
     event = events.create!(actor: actor, kind: :commented, body: body,
                            visibility: internal ? :internal : :shared)
@@ -461,6 +494,14 @@ class Project < ApplicationRecord
 
     release_reward!(announce: false) if verdict == :approved
   end
+
+  # The name is copied in so a renamed or deleted account still reads as it
+  # did at the time.
+  def tag_event!(actor, kind, reviewer)
+    events.create!(actor: actor, kind: kind, visibility: :internal,
+                   details: { "reviewer_id" => reviewer.id, "reviewer_name" => reviewer.display_name })
+  end
+
 
   def record_hours(review, reviewer)
     review.project = self

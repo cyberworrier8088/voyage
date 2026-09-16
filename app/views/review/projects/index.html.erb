@@ -13,7 +13,8 @@
   <% end %>
 <% end %>
 
-<div class="grid gap-4 sm:grid-cols-4">
+<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+  <%= render Ui::StatComponent.new(label: "Tagged for you", value: @assigned_to_me.total, tone: :sky) %>
   <%= render Ui::StatComponent.new(label: "Waiting", value: @queue.total) %>
   <%= render Ui::StatComponent.new(label: "Flagged", value: @flagged.total, tone: :red,
         hint: "for an admin") %>
@@ -58,6 +59,15 @@
       <% end %>
     </ul>
   <% end %>
+<% end %>
+
+<% if @assigned_to_me.any? %>
+  <%= render Ui::PanelComponent.new(title: "Tagged for you", class: "mt-6", accent: :sky,
+        subtitle: "Someone asked you to look at these. Anyone can still decide them.",
+        padded: false) do %>
+    <%= render "review/projects/table", projects: @assigned_to_me, waiting: true %>
+  <% end %>
+  <%= render Ui::PagerComponent.new(paged: @assigned_to_me, noun: "tagged submission", label: "Tagged pages") %>
 <% end %>
 
 <% if @flagged.any? %>

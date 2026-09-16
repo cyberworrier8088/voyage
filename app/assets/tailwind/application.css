@@ -1239,6 +1239,22 @@
     gap: 0.5rem;
   }
 
+  .tag-picker {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 0.5rem);
+    z-index: 30;
+    width: min(20rem, 100%);
+    padding: 0.85rem 1rem 1rem;
+    animation: pop-in var(--dur-travel) linear both;
+    transform-origin: top left;
+  }
+
+  .tag-picker__list {
+    max-height: 14rem;
+    overflow-y: auto;
+  }
+
   .menu-panel {
     position: absolute;
     right: 0;

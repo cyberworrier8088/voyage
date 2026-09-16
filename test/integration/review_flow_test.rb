@@ -11,6 +11,8 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
       [ :get, review_project_lapses_path(project) ],
       [ :post, review_project_comments_path(project), { project_event: { body: "Let me in" } } ],
       [ :post, review_project_flag_path(project), { project_event: { body: "Let me in" } } ],
+      [ :patch, review_project_assignment_path(project),
+        { assignment: { reviewer_ids: [ create_reviewer.id ] } } ],
       [ :post, review_project_decision_path(project),
         { review_decision: { verdict: "approve", message: "Mine now", justification: "Because" } } ],
       [ :patch, review_project_devlog_path(project, create_devlog(project)),
@@ -266,6 +268,152 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     get project_path(project)
     assert_no_match "Second pair of eyes please.", response.body
   end
+
+  # --- Tagging a reviewer -------------------------------------------------
+
+  test "a reviewer can tag several people at once, and the trail records each" do
+    project = create_shipped_project
+    quill = create_reviewer(username: "quill")
+    wren = create_user(admin: true, username: "wren")
+    sign_in_as create_reviewer
+
+    patch review_project_assignment_path(project), params: {
+      assignment: { reviewer_ids: [ "", quill.id, wren.id ] }
+    }
+
+    assert_redirected_to review_project_path(project)
+    assert_equal [ quill, wren ].sort_by(&:id), project.reload.assigned_reviewers.sort_by(&:id)
+    assert project.submitted?
+
+    events = project.events.reload.last(2)
+    assert events.all?(&:assigned?)
+    assert events.all?(&:internal?)
+    assert_equal [ quill.id, wren.id ].sort, events.map { |event| event.details["reviewer_id"] }.sort
+
+    follow_redirect!
+    assert_select "body", text: /tagged @quill for review/
+    assert_select "body", text: /tagged @wren for review/
+    assert_select "body", text: /Tagged for @quill/
+    assert_select "body", text: /Tagged for @wren/
+  end
+
+  test "the picker lists every reviewer and admin with the tagged ones ticked" do
+    project = create_shipped_project
+    quill = create_reviewer(username: "quill")
+    create_user(admin: true, username: "wren")
+    create_user(username: "nobody")
+    project.retag!(actor: create_reviewer, reviewers: [ quill ])
+
+    sign_in_as create_reviewer
+    get review_project_path(project)
+
+    assert_select "[data-controller=tag-picker] button[aria-label='Tag reviewers']"
+    assert_select "[data-controller=tag-picker] input[type=search]"
+    assert_select "[data-controller=tag-picker] input[type=checkbox][value=?][checked]", quill.id.to_s
+    assert_select "[data-controller=tag-picker] li", text: /@wren/
+    assert_select "[data-controller=tag-picker] li", text: /@nobody/, count: 0
+  end
+
+  test "a tagged submission sits at the top of that reviewer's queue and out of the rest" do
+    tagged = create_shipped_project(title: "Handed over")
+    create_shipped_project(title: "Ordinary")
+    me = create_reviewer
+    tagged.retag!(actor: create_reviewer, reviewers: [ me, create_reviewer ])
+
+    sign_in_as me
+    get review_root_path
+
+    assert_select "section", text: /Tagged for you/ do
+      assert_select "a", text: "Handed over"
+      assert_select "a", text: "Ordinary", count: 0
+    end
+    assert_select "section", text: /Waiting for a reviewer/ do
+      assert_select "a", text: "Handed over", count: 0
+      assert_select "a", text: "Ordinary"
+    end
+  end
+
+  test "another reviewer still sees a tagged submission in the queue, marked with the tag" do
+    project = create_shipped_project(title: "Handed over")
+    project.retag!(actor: create_reviewer,
+                   reviewers: [ create_reviewer(username: "quill"), create_reviewer(username: "wren") ])
+
+    sign_in_as create_reviewer
+    get review_root_path
+
+    assert_select "body", text: /Tagged for you/, count: 0
+    assert_select "section", text: /Waiting for a reviewer/ do
+      assert_select "a", text: "Handed over"
+      assert_select "p", text: "Tagged for @quill and @wren"
+    end
+  end
+
+  test "saving a changed set writes one event per person added or removed" do
+    project = create_shipped_project
+    quill = create_reviewer(username: "quill")
+    wren = create_reviewer(username: "wren")
+    kept = create_reviewer(username: "kept")
+    project.retag!(actor: create_reviewer, reviewers: [ quill, kept ])
+    sign_in_as create_reviewer
+
+    assert_difference -> { project.events.count }, 2 do
+      patch review_project_assignment_path(project),
+            params: { assignment: { reviewer_ids: [ kept.id, wren.id ] } }
+    end
+
+    assert_equal [ kept, wren ].sort_by(&:id), project.reload.assigned_reviewers.sort_by(&:id)
+    follow_redirect!
+    assert_select "body", text: /removed the tag for @quill/
+    assert_select "body", text: /tagged @wren for review/
+    assert_select "body", text: /Tagged @wren\. Untagged @quill\./
+  end
+
+  test "saving the same set writes nothing" do
+    project = create_shipped_project
+    tagged = create_reviewer
+    project.retag!(actor: create_reviewer, reviewers: [ tagged ])
+    sign_in_as create_reviewer
+
+    assert_no_difference -> { project.events.count } do
+      patch review_project_assignment_path(project), params: { assignment: { reviewer_ids: [ tagged.id ] } }
+    end
+    assert_equal [ tagged ], project.reload.assigned_reviewers.to_a
+  end
+
+  test "a participant cannot be tagged" do
+    project = create_shipped_project
+    sign_in_as create_reviewer
+
+    patch review_project_assignment_path(project),
+          params: { assignment: { reviewer_ids: [ create_user.id ] } }
+
+    assert_empty project.reload.assigned_reviewers
+    assert_equal 1, project.events.reload.count
+  end
+
+  test "an empty set removes every tag" do
+    project = create_shipped_project
+    project.retag!(actor: create_reviewer, reviewers: [ create_reviewer(username: "quill") ])
+    sign_in_as create_reviewer
+
+    patch review_project_assignment_path(project), params: { assignment: { reviewer_ids: [ "" ] } }
+
+    assert_empty project.reload.assigned_reviewers
+    assert project.events.reload.last.unassigned?
+    follow_redirect!
+    assert_select "body", text: /removed the tag for @quill/
+  end
+
+  test "a tag never reaches the participant" do
+    project = create_shipped_project
+    project.retag!(actor: create_reviewer, reviewers: [ create_reviewer(username: "quill") ])
+
+    sign_in_as project.user
+    get project_path(project)
+    assert_no_match "quill", response.body
+  end
+
+  # --- Deciding -----------------------------------------------------------
 
   test "a reviewer can leave an internal note" do
     project = create_shipped_project

@@ -96,6 +96,8 @@ Rails.application.routes.draw do
       resources :comments, only: [ :create ]
       resource :lapses, only: [ :show ]
       resource :flag, only: [ :create, :destroy ]
+      # The tagged reviewers, replaced as a set; any reviewer may change it.
+      resource :assignment, only: [ :update ]
       resource :decision, only: [ :create ]
       resources :devlogs, only: [ :update ] do
         member { delete :undo }

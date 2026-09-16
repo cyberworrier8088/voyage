@@ -15,6 +15,10 @@
           <td>
             <%= link_to project.title, review_project_path(project), class: "link" %>
             <p class="text-xs text-ink-500"><%= pluralize(project.hackatime_links.size, "linked project") %></p>
+            <% others = project.assigned_reviewers.reject { |reviewer| reviewer.id == current_user.id } %>
+            <% if others.any? %>
+              <p class="text-xs text-ink-500">Tagged for <%= others.map(&:display_name).to_sentence %></p>
+            <% end %>
             <% if project.project_type.present? %>
               <p class="mt-1 flex flex-wrap gap-1"><%= project_tag_badges(project) %></p>
             <% end %>

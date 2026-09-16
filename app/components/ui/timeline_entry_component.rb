@@ -17,7 +17,9 @@ module Ui
       "deleted" => { glyph: "⊘", tone: :red, verb: "took this down" },
       "restored" => { glyph: "↺", tone: :green, verb: "put this back" },
       "reverted" => { glyph: "⊘", tone: :red, verb: "reverted the approval" },
-      "returned" => { glyph: "↩", tone: :red, verb: "returned this to the reviewer" }
+      "returned" => { glyph: "↩", tone: :red, verb: "returned this to the reviewer" },
+      "assigned" => { glyph: "@", tone: :sky, verb: "tagged a reviewer" },
+      "unassigned" => { glyph: "@", tone: :neutral, verb: "removed the reviewer tag" }
     }.freeze
 
     FALLBACK = { glyph: "·", tone: :neutral, verb: "did something" }.freeze
@@ -112,9 +114,19 @@ module Ui
     def field_label(field) = field.humanize.sub(/\burl\b/i, "URL")
 
     def headline
+      return assignment_headline if event.assigned? || event.unassigned?
       return entry[:verb] unless event.edited?
 
       "changed #{diff_rows.map { |field, _| field_label(field).downcase }.to_sentence}"
+    end
+
+    # The name is read from `details`, written with the event, so a renamed or
+    # deleted account still reads as it did at the time.
+    def assignment_headline
+      name = event.details&.dig("reviewer_name")
+      return entry[:verb] if name.blank?
+
+      event.assigned? ? "tagged #{name} for review" : "removed the tag for #{name}"
     end
   end
 end

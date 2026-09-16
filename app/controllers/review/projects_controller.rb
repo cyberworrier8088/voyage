@@ -6,8 +6,13 @@ module Review
 
     def index
       tagged = tag_filtered(scope)
-      @queue = paginate(tagged.awaiting_review)
-      @flagged = paginate(tagged.submitted.flagged, param: :flagged_page)
+      # Submissions tagged for this reviewer come first, and only here, so the
+      # lists below never repeat them.
+      @assigned_to_me = paginate(tagged.submitted.assigned_to(current_user).order(:shipped_at),
+                                 param: :tagged_page)
+      @queue = paginate(tagged.awaiting_review.not_assigned_to(current_user))
+      # Visible to every reviewer, but only an admin can act on it.
+      @flagged = paginate(tagged.submitted.flagged.not_assigned_to(current_user), param: :flagged_page)
       @returned = paginate(tagged.rejected.order(updated_at: :desc), param: :returned_page)
       @approved = paginate(tagged.approved.order(updated_at: :desc), param: :approved_page)
       @returns_to_me = ReviewReturn.open.newest_first
@@ -29,7 +34,7 @@ module Review
 
     def scope
       Project.not_draft
-             .includes(:user, :hackatime_links, screenshot_attachment: :blob)
+             .includes(:user, :assigned_reviewers, :hackatime_links, screenshot_attachment: :blob)
     end
 
     def set_project = @project = scope.find(params[:id])

@@ -341,6 +341,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_050000) do
     t.index ["user_id"], name: "index_profile_comments_on_user_id"
   end
 
+  create_table "project_assignments", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "project_id", null: false
+    t.integer "reviewer_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "reviewer_id"], name: "index_project_assignments_on_project_id_and_reviewer_id", unique: true
+    t.index ["project_id"], name: "index_project_assignments_on_project_id"
+    t.index ["reviewer_id"], name: "index_project_assignments_on_reviewer_id"
+  end
+
   create_table "project_events", force: :cascade do |t|
     t.integer "actor_id"
     t.text "body"
@@ -619,6 +629,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_050000) do
   add_foreign_key "notifications", "users"
   add_foreign_key "profile_comments", "users"
   add_foreign_key "profile_comments", "users", column: "author_id"
+  add_foreign_key "project_assignments", "projects"
+  add_foreign_key "project_assignments", "users", column: "reviewer_id", on_delete: :cascade
   add_foreign_key "project_events", "projects"
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"

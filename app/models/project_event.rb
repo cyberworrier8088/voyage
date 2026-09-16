@@ -20,7 +20,9 @@ class ProjectEvent < ApplicationRecord
     unflagged: 11,   # put back in the standard queue by an admin
     hours: 12,       # the hours an approval covered, with the reasoning as the body
     reverted: 13,    # an admin took the approval back, with the reason as the body
-    returned: 14     # sent back to the reviewer to fix, with the reason as the body
+    returned: 14,    # sent back to the reviewer to fix, with the reason as the body
+    assigned: 15,    # tagged for a reviewer, with the reviewer in `details`
+    unassigned: 16   # the tag removed
   }, validate: true
 
   # Named `shared`/`internal` (not `public`/`public?`) to avoid colliding with Object#public.
