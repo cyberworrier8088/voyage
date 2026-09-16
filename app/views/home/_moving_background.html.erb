@@ -1,15 +1,17 @@
 <% columns ||= 12; rows ||= 8; icons ||= %i[star coin] %>
-<% step = 96; scroll = rows * step %>
+<% step = 96; height = rows * step * 2; column_id = "landing-column-#{icons.join('-')}" %>
 <div class="landing-moving" aria-hidden="true">
+  <svg hidden>
+    <symbol id="<%= column_id %>" viewBox="0 0 64 <%= height %>">
+      <% (rows * 2).times do |row| %>
+        <use href="#landing-sym-<%= icons[row % icons.size] %>" class="landing-moving__icon"
+             x="0" y="<%= row * step %>" width="64" height="64" style="--r: <%= row % rows %>"></use>
+      <% end %>
+    </symbol>
+  </svg>
   <% columns.times do |column| %>
-    <div class="landing-moving__column">
-      <div class="landing-moving__track" style="--scroll: <%= scroll %>px">
-        <% 2.times do %>
-          <% rows.times do |row| %>
-            <svg class="landing-moving__icon" style="--c: <%= column %>; --r: <%= row %>"><use href="#landing-sym-<%= icons[(column + row) % icons.size] %>"></use></svg>
-          <% end %>
-        <% end %>
-      </div>
-    </div>
+    <svg class="landing-moving__track" viewBox="0 0 64 <%= height %>" width="64" height="<%= height %>">
+      <use href="#<%= column_id %>"></use>
+    </svg>
   <% end %>
 </div>

@@ -1,0 +1,34 @@
+# frozen_string_literal: true
+
+# The buyer's view of where an order is: placed, then either fulfilled or refunded, with the date of each.
+class OrderProgressComponent < Ui::BaseComponent
+  STEPS = {
+    placed: { glyph: "✓", glyph_class: "chip--gold", label: "Placed", label_class: "font-bold" },
+    fulfilled: { glyph: "⚑", glyph_class: "chip--green", label: "Fulfilled", label_class: "font-bold" },
+    refunded: { glyph: "↩", glyph_class: "chip--red", label: "Refunded", label_class: "font-bold" },
+    pending: { glyph: "…", glyph_class: "order-progress__glyph--pending", label: "Awaiting fulfilment",
+               label_class: "font-semibold text-ink-500" }
+  }.freeze
+
+  def initialize(order:)
+    @order = order
+  end
+
+  private
+
+  attr_reader :order
+
+  def steps
+    @steps ||= [
+      STEPS[:placed].merge(at: order.created_at, last: false),
+      closing_step.merge(last: true)
+    ]
+  end
+
+  def closing_step
+    return STEPS[:fulfilled].merge(at: order.fulfilled_at, note: order.external_note.presence) if order.fulfilled?
+    return STEPS[:refunded].merge(at: order.refunded_at) if order.refunded?
+
+    STEPS[:pending]
+  end
+end

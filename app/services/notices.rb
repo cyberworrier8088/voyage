@@ -145,7 +145,7 @@ module Notices
 
     def order_placed(order)
       Notice.deliver(
-        user: order.user, category: :shop, path: routes.inventory_path,
+        user: order.user, category: :shop, path: routes.shop_order_path(order),
         text: "Order ##{order.id} is placed: #{order.quantity} × #{order.item_name} " \
               "for #{order.price_line}. It ships once someone fulfills it."
       )
@@ -156,14 +156,14 @@ module Notices
              "is on its way."
 
       Notice.deliver(
-        user: order.user, category: :shop, path: routes.inventory_path,
+        user: order.user, category: :shop, path: routes.shop_order_path(order),
         text: [ lead, order.external_note.presence&.then { |n| quote(n) } ].compact.join("\n\n")
       )
     end
 
     def order_refunded(order)
       Notice.deliver(
-        user: order.user, category: :shop, path: routes.inventory_path,
+        user: order.user, category: :shop, path: routes.shop_order_path(order),
         text: "Order ##{order.id} is refunded: #{order.price_line} " \
               "is back in your purse."
       )

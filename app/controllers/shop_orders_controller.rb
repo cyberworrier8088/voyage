@@ -3,6 +3,20 @@
 # Trusts nothing shown by ShopItemsController#show: region, price, stock and balance are all
 # judged again inside the locked transaction in ShopOrder.place.
 class ShopOrdersController < ApplicationController
+  # A stable link for an order: the buyer lands on the inventory page it sits on, and a
+  # fulfiller opening someone else's order lands on the fulfilment view instead.
+  def show
+    order = current_user.shop_orders.find_by(id: params[:id])
+
+    if order
+      redirect_to inventory_path(page: page_of(order), anchor: helpers.dom_id(order))
+    elsif current_user.can_fulfil?
+      redirect_to fulfilment_order_path(params[:id])
+    else
+      raise ActiveRecord::RecordNotFound
+    end
+  end
+
   def create
     item = ShopItem.find(params[:item_id])
     region = params[:region].presence_in(ShopItemRegion::LABELS.keys)
@@ -22,5 +36,13 @@ class ShopOrdersController < ApplicationController
       redirect_to shop_item_path(item, region: region),
                   alert: order.errors.full_messages.to_sentence
     end
+  end
+
+  private
+
+  # Matches ShopOrder.newest_first, so the anchor is on the page the redirect lands on.
+  def page_of(order)
+    newer = current_user.shop_orders.where("(created_at, id) > (?, ?)", order.created_at, order.id).count
+    newer / Paged::DEFAULT_PER + 1
   end
 end

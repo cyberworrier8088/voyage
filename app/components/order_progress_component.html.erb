@@ -1,0 +1,25 @@
+<ol class="order-progress" aria-label="Order progress">
+  <% steps.each do |step| %>
+    <li class="timeline-entry flex gap-3">
+      <div class="flex flex-col items-center">
+        <span class="timeline-entry__glyph chip <%= step[:glyph_class] %>" aria-hidden="true"><%= step[:glyph] %></span>
+        <% unless step[:last] %>
+          <span class="timeline-entry__line" aria-hidden="true"></span>
+        <% end %>
+      </div>
+
+      <div class="min-w-0 flex-1 <%= step[:last] ? "pb-0" : "pb-4" %>">
+        <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+          <span class="<%= step[:label_class] %>"><%= step[:label] %></span>
+          <% if (at = step[:at]) %>
+            <time datetime="<%= at.iso8601 %>" title="<%= l at, format: :long %>"
+                  class="text-xs text-ink-500"><%= helpers.short_date(at) %> · <%= time_ago_in_words(at) %> ago</time>
+          <% end %>
+        </p>
+        <% if step[:note] %>
+          <blockquote class="mt-1 text-xs leading-relaxed text-ink-700">Note from the shop: <%= step[:note] %></blockquote>
+        <% end %>
+      </div>
+    </li>
+  <% end %>
+</ol>

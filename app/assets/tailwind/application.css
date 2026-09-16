@@ -1718,7 +1718,7 @@
     background-image:
       radial-gradient(ellipse at center, rgb(31 26 46 / 0) 55%, rgb(31 26 46 / 0.4) 100%),
       linear-gradient(to bottom, rgb(31 26 46 / 0.1) 30%, var(--landing-dark) 100%),
-      url("/hero-1800.webp");
+      url("/hero-1200.webp");
     background-size: cover;
     background-position: center top;
     filter: saturate(1.2);
@@ -1807,6 +1807,12 @@
   }
   @media (max-width: 40rem) {
     .landing-drift__column--back { display: none; }
+  }
+  @media (min-width: 64rem) {
+    .landing-hero__art { background-image:
+      radial-gradient(ellipse at center, rgb(31 26 46 / 0) 55%, rgb(31 26 46 / 0.4) 100%),
+      linear-gradient(to bottom, rgb(31 26 46 / 0.1) 30%, var(--landing-dark) 100%),
+      url("/hero-1800.webp"); }
   }
   .landing-login {
     position: absolute;
@@ -1912,56 +1918,43 @@
     inset: 0;
     z-index: -1;
     display: flex;
+    align-items: flex-start;
     gap: 32px;
     overflow: hidden;
     opacity: 0.22;
     pointer-events: none;
   }
-  .landing-moving__column {
-    flex: 0 0 64px;
-    width: 64px;
-    height: 100%;
-    overflow: hidden;
-    display: flex;
-  }
   .landing-moving__track {
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
+    flex: none;
+    width: 64px;
+    height: auto;
+    color: var(--landing-icon, var(--color-ink-300));
     will-change: transform;
     animation: bg-scroll-up var(--dur-drift) linear infinite;
   }
-  .landing-moving__column:nth-child(even) .landing-moving__track {
+  .landing-moving__track:nth-child(odd) {
     animation-name: bg-scroll-down;
   }
   .landing-moving__icon {
-    flex: none;
-    width: 64px;
-    height: 64px;
-    color: var(--landing-icon, var(--color-ink-300));
-    transform-origin: center;
-    animation: pulse-scale-bg var(--dur-jump) var(--ease-pop) infinite;
-    animation-delay: calc((var(--c) * 150ms + var(--r) * 100ms) * -1);
+    animation: twinkle var(--dur-jump) ease-in-out infinite;
+    animation-delay: calc(var(--r) * -300ms);
   }
   @keyframes bg-scroll-up {
-    to { transform: translateY(calc(-1 * var(--scroll))); }
+    to { transform: translateY(-50%); }
   }
   @keyframes bg-scroll-down {
-    from { transform: translateY(calc(-1 * var(--scroll))); }
+    from { transform: translateY(-50%); }
     to { transform: translateY(0); }
   }
-  @keyframes pulse-scale-bg {
-    0% { transform: scale(0.5); }
-    40% { transform: scale(1.05); }
-    60% { transform: scale(0.95); }
-    80% { transform: scale(1.02); }
-    100% { transform: scale(0.5); }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
   }
   @media (max-width: 40rem) {
-    .landing-moving__column:nth-child(n + 6) { display: none; }
+    .landing-moving__track:nth-child(n + 7) { display: none; }
   }
   @media (max-width: 64rem) {
-    .landing-moving__column:nth-child(n + 10) { display: none; }
+    .landing-moving__track:nth-child(n + 11) { display: none; }
   }
   .landing-info__content {
     position: relative;
@@ -3017,6 +3010,20 @@
     flex: 1;
     border-radius: 999px;
     background-color: var(--color-ink-300);
+  }
+
+  .plate--sunken:target {
+    --plate-edge: var(--color-gold-500);
+    box-shadow: 0 0 0 3px var(--color-gold-100);
+  }
+
+  .order-progress .timeline-entry__line {
+    min-height: 0.75rem;
+  }
+
+  .order-progress__glyph--pending {
+    border-style: dashed;
+    color: var(--color-ink-500);
   }
 
   .scene {

@@ -48,7 +48,7 @@ module Fulfilment
           user: @order.user, kind: :delivery, subject: @order,
           title: "Your #{@order.item_name} is on its way",
           body: @order.external_note.presence,
-          path: inventory_path(anchor: helpers.dom_id(@order))
+          path: shop_order_path(@order)
         )
         ShopTransactionJob.perform_later(@order.id)
         redirect_to fulfilment_order_path(@order), notice: "Marked fulfilled."

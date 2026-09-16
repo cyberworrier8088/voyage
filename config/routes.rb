@@ -49,7 +49,7 @@ Rails.application.routes.draw do
 
   resource :shop, only: :show, controller: "shop"
   resources :shop_items, only: :show, path: "shop/items"
-  resources :shop_orders, only: [ :create ], path: "shop/orders"
+  resources :shop_orders, only: [ :create, :show ], path: "shop/orders"
 
   resource :inventory, only: :show, controller: "inventory"
   post "notifications/read", to: "notifications#read", as: :read_notifications

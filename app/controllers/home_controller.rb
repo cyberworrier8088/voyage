@@ -9,7 +9,9 @@ class HomeController < ApplicationController
                    .includes(:user, screenshot_attachment: :blob).limit(12)
                    .select(&:screenshot_viewable?)
     @prizes = ShopItem.active.featured_first.includes(image_attachment: :blob).limit(8).select(&:pictured?)
-    @voyagers = User.where(suspended_at: nil, onboarding_step: :done).count
+    @voyagers = Rails.cache.fetch("landing/voyagers", expires_in: 5.minutes) do
+      User.where(suspended_at: nil, onboarding_step: :done).count
+    end
   end
 
   def overview

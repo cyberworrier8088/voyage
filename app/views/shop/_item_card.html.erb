@@ -30,7 +30,7 @@
   <div class="p-2.5">
     <p class="shop-card__name text-sm font-bold"><%= item.name %></p>
     <% if item.description.present? %>
-      <p class="shop-card__blurb"><%= CGI.unescapeHTML(strip_tags(MarkdownText.render(item.description))).squish %></p>
+      <p class="shop-card__blurb"><%= item.blurb %></p>
     <% end %>
     <p class="text-sm font-semibold text-gold-700">
       <%= pluralize(coins, "coin") %>

@@ -2,29 +2,30 @@
 <div class="plate plate--sunken p-4" id="<%= dom_id(order) %>">
   <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
     <p class="text-sm">
-      <span class="caps-label">Order #<%= order.id %></span>
+      <%= link_to "Order ##{order.id}", shop_order_path(order), class: "caps-label link link--quiet" %>
       <strong><%= order.item_name %></strong> × <%= order.quantity %>
       <span class="font-bold text-gold-700"><%= order.price_line %></span>
     </p>
-    <p class="text-xs text-ink-500">
-      <%= ShopItemRegion::LABELS.fetch(order.region) %> ·
-      <%= time_ago_in_words(order.created_at) %> ago
-    </p>
+    <div class="flex flex-wrap items-baseline gap-x-3">
+      <%= render "inventory/order_links", order: order %>
+      <p class="text-xs text-ink-500"><%= ShopItemRegion::LABELS.fetch(order.region) %></p>
+    </div>
   </div>
 
   <% if order.option_values.any? %>
     <p class="mt-1 text-xs text-ink-700"><%= order.option_values.join(" · ") %></p>
   <% end %>
 
-  <div class="mt-2 flex flex-wrap items-center gap-3">
-    <%= render Ui::BadgeComponent.new(order.status.humanize,
-          tone: order.placed? ? :gold : (order.fulfilled? ? :green : :red)) %>
-    <% if order.user_note.present? %>
-      <p class="text-xs text-ink-700">Your note: <%= order.user_note %></p>
-    <% end %>
+  <div class="mt-3 flex flex-wrap items-start gap-x-6 gap-y-3">
+    <div class="flex flex-wrap items-center gap-3">
+      <%= render Ui::BadgeComponent.new(order.status.humanize,
+            tone: order.placed? ? :gold : (order.fulfilled? ? :green : :red)) %>
+      <% if order.user_note.present? %>
+        <p class="text-xs text-ink-700">Your note: <%= order.user_note %></p>
+      <% end %>
+    </div>
+    <div class="min-w-[16rem] flex-1">
+      <%= render OrderProgressComponent.new(order: order) %>
+    </div>
   </div>
-
-  <% if order.external_note.present? %>
-    <p class="mt-2 text-xs text-ink-700">Note from the shop: <%= order.external_note %></p>
-  <% end %>
 </div>

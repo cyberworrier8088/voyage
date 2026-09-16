@@ -146,6 +146,15 @@ class ShopItem < ApplicationRecord
                                             :stock, :status, :featured, :gem_cost,
                                             :fulfilment_instructions)
 
+  # Rendered markdown flattened to text, cached per version since every card on the shop page shows it.
+  def blurb
+    return "" if description.blank?
+
+    Rails.cache.fetch([ "shop-item-blurb", cache_key_with_version ]) do
+      CGI.unescapeHTML(ActionController::Base.helpers.strip_tags(MarkdownText.render(description))).squish
+    end
+  end
+
   private
 
   # Same-origin path only; a scheme or leading `//` means another host, blocked by CSP.

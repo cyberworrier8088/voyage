@@ -1,0 +1,10 @@
+<%# locals: (order:) %>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"
+     data-controller="share" data-share-url-value="<%= shop_order_url(order) %>">
+  <button type="button" data-action="share#copyLink" class="link link--quiet"
+          aria-label="Copy a link to order #<%= order.id %>">Copy link</button>
+  <% if current_user.can_fulfil? %>
+    <%= link_to "Fulfilment ↗", fulfilment_order_path(order), class: "link link--quiet" %>
+  <% end %>
+  <span role="status" aria-live="polite" class="font-semibold text-green-700" data-share-target="status"></span>
+</div>
