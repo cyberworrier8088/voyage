@@ -4,7 +4,8 @@ module PageWalk
   PUBLIC = {
     "landing" => -> { root_path },
     "profile-public" => -> { profile_path("cornifer") },
-    "project-public" => -> { public_project_path("cornifer", @shipped) }
+    "project-public" => -> { public_project_path("cornifer", @shipped) },
+    "docs-public" => -> { docs_path }
   }.freeze
 
   PARTICIPANT = {
@@ -22,7 +23,9 @@ module PageWalk
     "profile-own" => -> { profile_path("cornifer") },
     "projects-rows" => -> { projects_path(view: "list") },
     "inventory-gallery" => -> { inventory_path(view: "gallery") },
-    "shop-rows" => -> { shop_path(view: "list") }
+    "shop-rows" => -> { shop_path(view: "list") },
+    "docs" => -> { docs_path },
+    "doc" => -> { doc_path(@doc) }
   }.freeze
 
   STAFF = {
@@ -47,6 +50,9 @@ module PageWalk
     "admin-shop-item" => -> { admin_shop_item_path(@item) },
     "admin-shop-item-edit" => -> { edit_admin_shop_item_path(@item) },
     "admin-shop-orders" => -> { admin_shop_orders_path },
+    "admin-docs" => -> { admin_docs_path },
+    "admin-doc-new" => -> { new_admin_doc_path },
+    "admin-doc-edit" => -> { edit_admin_doc_path(@doc) },
     "review-queue-gallery" => -> { review_root_path(view: "gallery") },
     "fulfilment-gallery" => -> { fulfilment_root_path(view: "gallery") },
     "admin-users-gallery" => -> { admin_users_path(view: "gallery") },
@@ -92,6 +98,13 @@ module PageWalk
     @order = ShopOrder.create!(user: @maker, shop_item: @item, item_name: @item.name,
                                quantity: 1, status: :placed, region: "usa",
                                unit_coins: 26, total_coins: 26, unit_gems: 0, total_gems: 0)
+    @doc = Doc.create!(title: "Shipping a project", heading: "Getting started", published: true,
+                       public_access: true, updated_by: @admin,
+                       body: "# Shipping a project\n\nA ship is a finished thing someone else can run.\n\n" \
+                             "## What to include\n\n- A screenshot of it running\n- A link to the code\n" \
+                             "- A devlog or two\n\n> Reviewers read the devlogs first.")
+    Doc.create!(title: "Reading a devlog", heading: "Reviewing", published: true, audience: :reviewers,
+                body: "Look for the running thing before the code.")
   rescue StandardError => e
     raise "the page walk's world could not be built: #{e.class}: #{e.message}"
   end

@@ -1,0 +1,31 @@
+<% content_for :title, "#{@doc.title} · Docs · #{Keep::NAME}" %>
+
+<%= render "docs/header", title: @doc.title, description: @doc.heading %>
+
+<div class="doc-layout">
+  <%= render "docs/nav", sections: @sections, current: @doc %>
+
+  <article class="plate doc">
+    <div class="doc__meta">
+      <p class="text-xs text-ink-500">
+        <%= link_to "Docs", docs_path, class: "link link--quiet" %> ·
+        <%= link_to @doc.heading, docs_path(anchor: @doc.heading.parameterize), class: "link link--quiet" %> ·
+        updated <%= short_date(@doc.updated_at) %>
+      </p>
+      <div class="flex flex-wrap items-center gap-2">
+        <% unless @doc.everyone? %>
+          <%= render Ui::BadgeComponent.new("For #{@doc.audience_label.downcase}", tone: :grape) %>
+        <% end %>
+        <% if @doc.draft? %>
+          <%= render Ui::BadgeComponent.new("Draft, only admins see this", tone: :gold) %>
+        <% end %>
+        <% if admin? %>
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Edit", icon: :pencil,
+                href: edit_admin_doc_path(@doc)) %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="doc-body"><%= MarkdownText.render_document(@doc.body) %></div>
+  </article>
+</div>

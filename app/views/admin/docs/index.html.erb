@@ -1,0 +1,57 @@
+<% content_for :title, "Docs" %>
+
+<%= render Ui::PageHeaderComponent.new(
+      eyebrow: "Admin", title: "Docs",
+      description: "Guides for participants, reviewers and fulfillers. A draft is only visible to admins.") do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Read the docs", href: docs_path) %>
+  <% end %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "New doc", icon: :plus, href: new_admin_doc_path) %>
+  <% end %>
+<% end %>
+
+<%= render Ui::PanelComponent.new(padded: @docs.empty?) do %>
+  <% if @docs.any? %>
+    <div class="overflow-x-auto" tabindex="0">
+      <table class="table">
+        <thead class="caps-label">
+          <tr>
+            <th>Heading</th>
+            <th>Doc</th>
+            <th>Audience</th>
+            <th>Visibility</th>
+            <th>State</th>
+            <th class="text-right">Order</th>
+            <th class="text-right">Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @docs.each do |doc| %>
+            <tr class="lift">
+              <td class="text-ink-700"><%= doc.heading %></td>
+              <td>
+                <%= link_to doc.title, edit_admin_doc_path(doc), class: "link" %>
+                <span class="block text-xs text-ink-500">/docs/<%= doc.slug %></span>
+              </td>
+              <td><%= render Ui::BadgeComponent.new(doc.audience_label, tone: doc.everyone? ? :neutral : :grape) %></td>
+              <td class="text-ink-700"><%= doc.public_access? ? "Public" : "Signed in" %></td>
+              <td>
+                <%= render Ui::BadgeComponent.new(doc.published? ? "Published" : "Draft",
+                      tone: doc.published? ? :green : :gold) %>
+              </td>
+              <td class="tally text-right text-ink-700"><%= doc.position %></td>
+              <td class="text-right text-xs text-ink-500">
+                <%= short_date(doc.updated_at) %>
+                <% if doc.updated_by %><span class="block">by <%= doc.updated_by.display_name %></span><% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "No docs yet",
+          description: "Write the first one. Docs for everyone can also be made public.") %>
+  <% end %>
+<% end %>

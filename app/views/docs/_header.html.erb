@@ -1,0 +1,10 @@
+<%# locals: (title:, description: nil) %>
+<%= render Ui::PageHeaderComponent.new(title: title, description: description) do |header| %>
+  <% header.with_action do %>
+    <% if signed_in? %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Home", icon: :arrow_left, href: overview_path) %>
+    <% else %>
+      <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Sign in", icon: :arrow_right, href: root_path) %>
+    <% end %>
+  <% end %>
+<% end %>

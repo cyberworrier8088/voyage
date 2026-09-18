@@ -144,28 +144,32 @@ module Notices
     end
 
     def order_placed(order)
+      lead = "Order ##{order.id} is placed: #{order_summary(order)} for #{order.price_line}, " \
+             "shipping to #{ShopItemRegion::LABELS.fetch(order.region)}. It ships once someone fulfills it."
+
       Notice.deliver(
         user: order.user, category: :shop, path: routes.shop_order_path(order),
-        text: "Order ##{order.id} is placed: #{order.quantity} × #{order.item_name} " \
-              "for #{order.price_line}. It ships once someone fulfills it."
+        text: [ lead, order.user_note.presence&.then { |n| "Your note on the order:\n>#{quote(n)}" } ]
+              .compact.join("\n\n")
       )
     end
 
+    # The fulfiller's note is where tracking numbers and carrier details land, so it goes out in full.
     def order_fulfilled(order)
-      lead = "Order ##{order.id} is fulfilled: #{order.quantity} × #{order.item_name} " \
-             "is on its way."
+      lead = "Order ##{order.id} is fulfilled: #{order_summary(order)} is on its way."
 
       Notice.deliver(
         user: order.user, category: :shop, path: routes.shop_order_path(order),
-        text: [ lead, order.external_note.presence&.then { |n| quote(n) } ].compact.join("\n\n")
+        text: [ lead, order.external_note.presence&.then { |n| "The fulfiller wrote:\n>#{quote(n)}" } ]
+              .compact.join("\n\n")
       )
     end
 
     def order_refunded(order)
       Notice.deliver(
         user: order.user, category: :shop, path: routes.shop_order_path(order),
-        text: "Order ##{order.id} is refunded: #{order.price_line} " \
-              "is back in your purse."
+        text: "Order ##{order.id} is refunded: #{order_summary(order)} will not ship, " \
+              "and #{order.price_line} is back in your purse."
       )
     end
 
@@ -240,5 +244,10 @@ module Notices
     end
 
     def quote(text) = text.to_s.strip.gsub("\n", "\n>")
+
+    def order_summary(order)
+      options = order.option_values.any? ? " (#{order.option_values.join(', ')})" : ""
+      "#{order.quantity} × #{order.item_name}#{options}"
+    end
   end
 end

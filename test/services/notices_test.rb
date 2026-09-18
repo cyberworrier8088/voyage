@@ -95,4 +95,47 @@ class NoticesTest < ActiveSupport::TestCase
 
     assert_empty messages_from { Notices.welcome(user) }
   end
+
+  def create_order(**attrs)
+    user = create_user
+    item = ShopItem.create!(name: "Trail cap", status: :hidden)
+    ShopOrder.create!({ user: user, shop_item: item, item_name: item.name, quantity: 2, status: :placed,
+                        region: "usa", unit_coins: 60, total_coins: 120, unit_gems: 0, total_gems: 0,
+                        option_values: [ "Large", "Moss" ] }.merge(attrs))
+  end
+
+  test "a placed order says what, where, for how much, and carries the buyer's note" do
+    order = create_order(user_note: "Leave it at the front desk.")
+    sent = messages_from { Notices.order_placed(order) }.sole
+
+    assert_equal "shop", sent[:category]
+    assert_equal "/shop/orders/#{order.id}", sent[:path]
+    assert_includes sent[:text], "2 × Trail cap (Large, Moss) for 120 coins"
+    assert_includes sent[:text], "shipping to USA"
+    assert_includes sent[:text], "Your note on the order:\n>Leave it at the front desk."
+  end
+
+  test "a fulfilled order carries the fulfiller's note in full" do
+    order = create_order(status: :fulfilled, fulfilled_at: Time.current,
+                         external_note: "Shipped via USPS.\nTracking: 9400 1234 5678")
+    sent = messages_from { Notices.order_fulfilled(order) }.sole
+
+    assert_includes sent[:text], "Order ##{order.id} is fulfilled: 2 × Trail cap (Large, Moss) is on its way."
+    assert_includes sent[:text], "The fulfiller wrote:\n>Shipped via USPS.\n>Tracking: 9400 1234 5678"
+  end
+
+  test "a fulfilled order without a note is just the good news" do
+    order = create_order(status: :fulfilled, fulfilled_at: Time.current)
+    sent = messages_from { Notices.order_fulfilled(order) }.sole
+
+    assert_not_includes sent[:text], "wrote"
+  end
+
+  test "a refunded order names what will not ship and what came back" do
+    order = create_order(status: :refunded, refunded_at: Time.current)
+    sent = messages_from { Notices.order_refunded(order) }.sole
+
+    assert_includes sent[:text], "2 × Trail cap (Large, Moss) will not ship"
+    assert_includes sent[:text], "120 coins is back in your purse"
+  end
 end

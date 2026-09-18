@@ -41,7 +41,9 @@ module ApplicationHelper
       Link.new(label: "Inventory", icon: :archive_box, href: inventory_path,
               active: controller_name == "inventory"),
       Link.new(label: "Leaderboard", icon: :trophy, href: leaderboard_path,
-              active: controller_name == "leaderboard", lock: lock_for(:leaderboard))
+              active: controller_name == "leaderboard", lock: lock_for(:leaderboard)),
+      Link.new(label: "Docs", icon: :book_open, href: docs_path,
+              active: controller_name == "docs" && !admin_area?)
     ]
     links << Link.new(label: "Admin", icon: :shield, href: admin_root_path,
                     active: admin_area? || review_area?, gated: true) if can_review?
@@ -63,6 +65,7 @@ module ApplicationHelper
       { label: "Projects", glyph: "✉", href: admin_projects_path },
       { label: "Shop", glyph: "◈", href: admin_shop_items_path },
       { label: "Campaigns", glyph: "⚑", href: admin_campaigns_path },
+      { label: "Docs", glyph: "☰", href: admin_docs_path },
       ({ label: "Errors", glyph: "⚠", href: admin_error_reports_path } if current_user.super_admin?),
       { label: "Config", glyph: "⚙", href: admin_config_path }
     ].compact

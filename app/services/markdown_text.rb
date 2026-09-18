@@ -21,13 +21,26 @@ class MarkdownText
     lax_spacing: true
   }.freeze
 
+  # Docs are long-form: a lone newline is a soft wrap, and headings get ids so a section can be linked to.
+  DOCUMENT_OPTIONS = OPTIONS.merge(hard_wrap: false, with_toc_data: true).freeze
+
   def self.parser
     @parser ||= Redcarpet::Markdown.new(Redcarpet::Render::HTML.new(**OPTIONS), **EXTENSIONS)
+  end
+
+  def self.document_parser
+    @document_parser ||= Redcarpet::Markdown.new(Redcarpet::Render::HTML.new(**DOCUMENT_OPTIONS), **EXTENSIONS)
   end
 
   def self.render(text)
     return "".html_safe if text.blank?
 
     parser.render(text.to_s).html_safe
+  end
+
+  def self.render_document(text)
+    return "".html_safe if text.blank?
+
+    document_parser.render(text.to_s).html_safe
   end
 end

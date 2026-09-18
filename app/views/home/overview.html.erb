@@ -4,7 +4,7 @@
      data-action="explore:enter->cursors#start explore:leave->cursors#stop keydown.esc@window->explore#leave keydown@window->cursors#key"
      data-cursors-name-value="<%= current_user.display_name %>"
      data-cursors-portrait-value="<%= current_user.portrait_url %>"
-     data-cursors-tone-value="<%= MapCursorsChannel::TONES[current_user.id % MapCursorsChannel::TONES.size] %>">
+     data-cursors-tone-value="<%= MapParty.tone_for(current_user) %>">
   <div class="overview__hail" data-explore-target="aside">
     <h1 class="headline overview__title">The Marchlands</h1>
 
@@ -56,7 +56,7 @@
           icon: :arrow_left, data: { action: "explore#leave" }) %>
     <span class="chip chip--gold text-sm" data-cursors-target="count" hidden></span>
     <div class="emote-bar" role="group" aria-label="React on the map" data-cursors-target="emotes">
-      <% MapCursorsChannel::EMOTES.each_with_index do |emote, i| %>
+      <% MapParty::EMOTES.each_with_index do |emote, i| %>
         <button type="button" class="key key--secondary emote-bar__key" data-action="cursors#emote"
                 data-cursors-index-param="<%= i %>" aria-label="React with <%= emote %>, key <%= i + 1 %>"><%= emote %></button>
       <% end %>

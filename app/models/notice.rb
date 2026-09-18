@@ -31,7 +31,7 @@ module Notice
     ),
     Category.new(
       key: "shop", name: "Shop orders",
-      hint: "When an order of yours is placed."
+      hint: "When an order of yours is placed, fulfilled, or refunded."
     ),
     Category.new(
       key: "campaign", name: "Campaigns",

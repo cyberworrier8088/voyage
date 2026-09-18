@@ -52,6 +52,7 @@ Rails.application.routes.draw do
   resources :shop_orders, only: [ :create, :show ], path: "shop/orders"
 
   resource :inventory, only: :show, controller: "inventory"
+  resources :docs, only: [ :index, :show ], param: :slug
   post "notifications/read", to: "notifications#read", as: :read_notifications
   resource :leaderboard, only: :show, controller: "leaderboard"
 
@@ -136,6 +137,7 @@ Rails.application.routes.draw do
     resources :error_reports, only: [ :index, :destroy ] do
       collection { delete :destroy_all }
     end
+    resources :docs, except: :show
 
     namespace :shop do
       resources :items do

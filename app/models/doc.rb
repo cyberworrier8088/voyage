@@ -1,0 +1,69 @@
+# frozen_string_literal: true
+
+class Doc < ApplicationRecord
+  # Who a doc is written for. Admins read every audience; everyone else reads the audiences their role earns.
+  enum :audience, { everyone: 0, reviewers: 1, fulfillers: 2, admins: 3 }, validate: true, default: :everyone
+
+  AUDIENCE_LABELS = {
+    "everyone" => "Everyone",
+    "reviewers" => "Reviewers",
+    "fulfillers" => "Fulfillers",
+    "admins" => "Admins"
+  }.freeze
+
+  SLUG_FORMAT = /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/
+
+  belongs_to :updated_by, class_name: "User", optional: true
+
+  before_validation :assign_slug
+
+  validates :title, presence: true, length: { maximum: 120 }
+  validates :heading, presence: true, length: { maximum: 80 }
+  validates :slug, presence: true, uniqueness: true, length: { maximum: 120 },
+                   format: { with: SLUG_FORMAT, message: "can only have lowercase letters, numbers and dashes" }
+  validates :body, presence: true
+  validates :position, numericality: { only_integer: true }
+  validate :public_docs_are_for_everyone
+
+  scope :published, -> { where(published: true) }
+  scope :in_order, -> { order(:heading, :position, :title) }
+
+  # A signed-out visitor reads only public docs; admins also read drafts so they can proof them in place.
+  def self.visible_to(user)
+    return in_order.published.where(public_access: true, audience: :everyone) if user.nil?
+    return in_order if user.admin?
+
+    audiences = [ :everyone ]
+    audiences << :reviewers if user.can_review?
+    audiences << :fulfillers if user.can_fulfil?
+    in_order.published.where(audience: audiences)
+  end
+
+  def self.headings = distinct.order(:heading).pluck(:heading)
+
+  def to_param = slug
+
+  def audience_label = AUDIENCE_LABELS.fetch(audience)
+
+  def draft? = !published?
+
+  EXCERPT_LENGTH = 160
+
+  # The first paragraph that isn't a heading, so the index card says what the doc is about.
+  def excerpt
+    line = body.to_s.lines.map(&:strip).find { |l| l.present? && !l.start_with?("#") }
+    line.to_s.gsub(/[*_`>#\[\]]/, "").truncate(EXCERPT_LENGTH)
+  end
+
+  private
+
+  def assign_slug
+    self.slug = slug.presence&.strip&.downcase || title.to_s.parameterize.truncate(120, omission: "")
+  end
+
+  def public_docs_are_for_everyone
+    return unless public_access? && !everyone?
+
+    errors.add(:public_access, "can only be set on a doc for everyone")
+  end
+end

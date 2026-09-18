@@ -1,0 +1,58 @@
+<%# locals: (doc:) %>
+<%= form_with model: doc, url: doc.persisted? ? admin_doc_path(doc) : admin_docs_path,
+      class: "space-y-6", data: { controller: "markdown-toolbar" } do |f| %>
+  <%= render Ui::ErrorsComponent.new(doc) %>
+
+  <%= render Ui::PanelComponent.new(title: "The doc", accent: :sky) do %>
+    <div class="space-y-5">
+      <div class="grid gap-5 sm:grid-cols-2">
+        <%= render Ui::FieldComponent.new(form: f, name: :title, required: true, maxlength: 120) %>
+        <%= render Ui::FieldComponent.new(form: f, name: :heading, required: true, maxlength: 80,
+              list: "doc-headings", autocomplete: "off",
+              hint: "The section it's filed under. Docs are grouped and sorted by heading.") %>
+      </div>
+      <datalist id="doc-headings">
+        <% Doc.headings.each do |heading| %><option value="<%= heading %>"><% end %>
+      </datalist>
+
+      <%= render "projects/markdown_bar" %>
+      <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 18, required: true,
+            label: "Body", hint: "Markdown. Use ## for sections inside the doc; each one gets a link anchor.",
+            class: "font-mono text-sm", data: { markdown_toolbar_target: "field" }) %>
+    </div>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Who reads it", accent: :gold) do %>
+    <div class="space-y-5">
+      <div class="grid gap-5 sm:grid-cols-3">
+        <%= render Ui::FieldComponent.new(form: f, name: :audience, as: :select,
+              choices: Doc::AUDIENCE_LABELS.map { |key, label| [ label, key ] },
+              hint: "Reviewers and fulfillers see their own docs plus everyone's. Admins see all.") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :position, as: :number_field, label: "Order",
+              hint: "Lower comes first within its heading. Ties sort by title.") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :slug, maxlength: 120,
+              hint: "The address under /docs. Left blank, it comes from the title.") %>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <%= render Ui::FieldComponent.new(form: f, name: :public_access, as: :check_box,
+              label: "Public: readable without signing in",
+              hint: "Only for a doc for everyone.") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :published, as: :check_box,
+              label: "Published",
+              hint: "Unticked keeps it a draft only admins can see.") %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: doc.persisted? ? "Save doc" : "Create doc") %>
+    <%= render Ui::ButtonComponent.new(:ghost, href: admin_docs_path, label: "Cancel") %>
+    <% if doc.persisted? %>
+      <span class="ml-auto">
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Remove", method: :delete,
+              href: admin_doc_path(doc),
+              form: { data: { turbo_confirm: "Remove #{doc.title}? Anyone with the link loses it." } }) %>
+      </span>
+    <% end %>
+  </div>
+<% end %>

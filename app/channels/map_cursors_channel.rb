@@ -2,8 +2,7 @@
 
 class MapCursorsChannel < ApplicationCable::Channel
   STREAM = "map_cursors"
-  TONES = %w[gold sky grape pink green red].freeze
-  EMOTES = %w[👋 🎉 🔥 ❤️ 😂].freeze
+  EMOTES = MapParty::EMOTES
   EMOTE_COOLDOWN = 1.5
   MOVE_EVERY = 0.025
   HELLO_EVERY = 3
@@ -57,7 +56,7 @@ class MapCursorsChannel < ApplicationCable::Channel
   def broadcast(payload)
     ActionCable.server.broadcast(STREAM, payload.merge(
       id: @tag, name: current_user.display_name, portrait: current_user.portrait_url,
-      tone: TONES[current_user.id % TONES.size]
+      tone: MapParty.tone_for(current_user)
     ))
   end
 end

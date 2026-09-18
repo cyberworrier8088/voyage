@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_15_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_16_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -165,6 +165,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_15_010000) do
     t.index ["status", "created_at"], name: "index_devlogs_on_status_and_created_at"
     t.index ["user_id", "created_at"], name: "index_devlogs_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_devlogs_on_user_id"
+  end
+
+  create_table "docs", force: :cascade do |t|
+    t.integer "audience", default: 0, null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.string "heading", null: false
+    t.integer "position", default: 0, null: false
+    t.boolean "public_access", default: false, null: false
+    t.boolean "published", default: false, null: false
+    t.string "slug", null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "updated_by_id"
+    t.index ["heading", "position", "title"], name: "index_docs_on_heading_and_position_and_title"
+    t.index ["slug"], name: "index_docs_on_slug", unique: true
+    t.index ["updated_by_id"], name: "index_docs_on_updated_by_id"
   end
 
   create_table "error_reports", force: :cascade do |t|
@@ -562,6 +579,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_15_010000) do
   add_foreign_key "devlogs", "projects"
   add_foreign_key "devlogs", "users"
   add_foreign_key "devlogs", "users", column: "reviewer_id"
+  add_foreign_key "docs", "users", column: "updated_by_id"
   add_foreign_key "follows", "users"
   add_foreign_key "former_usernames", "users"
   add_foreign_key "hackatime_links", "projects"
