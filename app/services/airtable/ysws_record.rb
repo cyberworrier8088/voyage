@@ -19,9 +19,9 @@ module Airtable
       end
 
       def patch_justification!(review, reasoning:)
-        justification = YswsRow.new(review, reviewer_reasoning: reasoning).justification
+        row = YswsRow.new(review, reviewer_reasoning: reasoning)
         client.update_record(table: config.ysws_table, id: review.airtable_record_id,
-                             fields: { YswsRow::JUSTIFICATION_FIELD => justification })
+                             fields: { YswsRow::TECHNICAL_FIELD => row.technical_features })
       end
 
       def config = Rails.application.config.airtable

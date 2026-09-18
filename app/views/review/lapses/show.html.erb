@@ -1,0 +1,37 @@
+<%= turbo_frame_tag "review_lapses" do %>
+  <% if @project.user.hackatime_user_id.blank? %>
+    <p class="text-sm text-ink-500">Lapse files timelapses under a Hackatime account, and this participant has not connected one.</p>
+  <% elsif @project.hackatime_links.empty? %>
+    <p class="text-sm text-ink-500">No Hackatime projects are linked, so there is nothing to look up on Lapse.</p>
+  <% elsif !@result.ok? %>
+    <p class="text-sm text-red-700">Lapse could not be reached: <%= @result.error %>. Open the tab again to retry.</p>
+  <% elsif @result.timelapses.empty? %>
+    <p class="text-sm text-ink-500">
+      Nothing on Lapse for <%= @project.hackatime_links.map(&:hackatime_project_name).to_sentence %>.
+    </p>
+  <% else %>
+    <ol class="review-lapses">
+      <% @result.timelapses.each do |timelapse| %>
+        <li class="review-lapses__item plate plate--sunken">
+          <% if timelapse.processing? %>
+            <div class="review-lapses__pending">Still processing on Lapse.</div>
+          <% else %>
+            <video src="<%= timelapse.playback_url %>" controls preload="metadata"
+                   <%= tag.attributes(poster: timelapse.thumbnail_url) if timelapse.thumbnail_url %>
+                   class="review-lapses__video"></video>
+          <% end %>
+          <div class="review-lapses__meta">
+            <p class="font-semibold"><%= timelapse.name.presence || "Untitled timelapse" %></p>
+            <p class="text-xs text-ink-500">
+              <time datetime="<%= timelapse.created_at.iso8601 %>"><%= short_date(timelapse.created_at) %></time>
+              · <%= distance_of_time_in_words(timelapse.duration.seconds) %>
+              <% if timelapse.hackatime_project.present? %>· <%= timelapse.hackatime_project %><% end %>
+              <% if timelapse.visibility == "UNLISTED" %>· unlisted<% end %>
+            </p>
+            <%= link_to "Open on Lapse ↗", timelapse.url, target: "_blank", rel: "noopener", class: "link text-xs" %>
+          </div>
+        </li>
+      <% end %>
+    </ol>
+  <% end %>
+<% end %>

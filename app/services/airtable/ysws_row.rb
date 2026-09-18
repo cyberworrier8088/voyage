@@ -4,7 +4,17 @@ module Airtable
   # Written once per round, never updated: a reship is a new row pointing back at the last one.
   class YswsRow
     HOURS_FIELD = "Optional - Override Hours Spent"
-    JUSTIFICATION_FIELD = "Optional - Override Hours Spent Justification"
+    # Left blank on purpose: when it is empty the base's own formula assembles the unified
+    # justification from the per-topic fields below.
+    OVERRIDE_JUSTIFICATION_FIELD = "Optional - Override Hours Spent Justification"
+
+    HACKATIME_ID_FIELD = "Justification - Submitter Hackatime ID"
+    HACKATIME_PROJECTS_FIELD = "Justification - Hackatime Project Name(s) + Date Range(s)"
+    LAPSE_LINKS_FIELD = "Justification - Lapse Links, comma-separated"
+    TECHNICAL_FIELD = "Justification - Specific Technical Features"
+    DEFLATION_FIELD = "Justification - Deflation Justification"
+    ADDITIONAL_FIELD = "Justification - Additional Justification"
+    DUPLICATE_FIELD = "Optional - Override Duplicate Justification"
 
     SUBMISSION_FIELDS = {
       "Code URL" => :repo_url,
@@ -20,7 +30,7 @@ module Airtable
       "Address (Line 2)" => :address_line_2,
       "City" => :city,
       "State / Province" => :state,
-      "Zip / Postal Code" => :postal_code,
+      "ZIP / Postal Code" => :postal_code,
       "Country" => :country
     }.freeze
 
@@ -34,10 +44,21 @@ module Airtable
     end
 
     def fields
+      { HOURS_FIELD => review.approved_hours }
+        .merge(justification_fields).merge(submission_fields).merge(participant_fields)
+        .merge(screenshot_field).compact
+    end
+
+    def justification_fields
       {
-        HOURS_FIELD => review.approved_hours,
-        JUSTIFICATION_FIELD => justification
-      }.merge(submission_fields).merge(participant_fields).merge(screenshot_field).compact
+        HACKATIME_ID_FIELD => user.hackatime_user_id.presence,
+        HACKATIME_PROJECTS_FIELD => hackatime_projects_with_dates,
+        LAPSE_LINKS_FIELD => lapse_links,
+        TECHNICAL_FIELD => technical_features,
+        DEFLATION_FIELD => deflation,
+        ADDITIONAL_FIELD => additional,
+        DUPLICATE_FIELD => duplicate_justification
+      }
     end
 
     # Blank cells are dropped, not written: avoids overwriting a hand-filled cell with "" when a value is missing.
@@ -56,31 +77,97 @@ module Airtable
       { "Screenshot" => [ { url: url(routes.rails_blob_path(project.screenshot, only_path: true)) } ] }
     end
 
-    def justification
-      [ submission, hours, ship_review, integrity_check, references ].join("\n\n")
+    # What the reviewer wrote about the work itself; corrected text from a returned review replaces it.
+    def technical_features
+      text = (@reviewer_reasoning || review.justification).to_s.strip
+      text.presence || "Nothing written by the reviewer."
     end
 
     private
 
     attr_reader :review, :project, :user
 
+    # The format the base asks for: "name M/D/YYYY-M/D/YYYY, name2 M/D/YYYY-M/D/YYYY".
+    def hackatime_projects_with_dates
+      names = project.hackatime_links.map(&:hackatime_project_name)
+      return nil if names.empty?
+
+      range = "#{short(window_start)}-#{short(window_end)}"
+      names.map { |name| "#{name} #{range}" }.join(", ")
+    end
+
+    def deflation
+      [ "Tracked: #{review.window_hours}h this ship, #{review.tracked_hours}h in total",
+        deflation_line, adjustment_line, "Approved: #{review.approved_hours}h" ].join("\n")
+    end
+
+    # Timelapses made inside this round's window. A Lapse outage must not stop the export, so a
+    # failed lookup leaves the cell empty.
+    def lapse_links
+      Lapse::ProjectTimelapses.call(project).timelapses
+           .select { |t| t.created_at.to_date.between?(window_start, window_end) }
+           .sort_by(&:created_at).map(&:url).join(", ").presence
+    end
+
+    # A reship names every ship before it, with the round's admin page and the unified record the
+    # earlier row was submitted as, so the duplicate check can be answered without a hunt.
+    def duplicate_justification
+      return nil unless ship_events.size > 1
+
+      lines = ship_events[0...-1].each_with_index.map do |event, index|
+        "Ship #{index + 1}: #{earlier_ship_reference(event, ship_events[index + 1])}"
+      end
+      [ "This is a reship (overall ship ##{ship_events.size} of this project). Previous ships:",
+        *lines ].join("\n")
+    end
+
+    def earlier_ship_reference(ship_event, next_ship_event)
+      earlier = project.hour_reviews.where(created_at: ship_event.created_at...next_ship_event.created_at)
+                       .where.not(airtable_record_id: nil).order(:created_at).last
+      return "not approved, nothing exported" if earlier.nil?
+
+      "#{url(routes.review_unified_review_path(earlier))} #{unified_record_id_for(earlier)}"
+    end
+
+    def unified_record_id_for(earlier)
+      YswsRecord.fetch(earlier).unified_record_value || "#{earlier.airtable_record_id} (not yet submitted to Unified)"
+    rescue Client::Error => e
+      Rails.logger.warn("[airtable] could not read record #{earlier.airtable_record_id}: #{e.message}")
+      "#{earlier.airtable_record_id} (unified record id unavailable)"
+    end
+
+    def additional
+      [ submission, ship_review, integrity_check, references ].join("\n\n")
+    end
+
+    # A first ship counts from the programme's start date (admin settings); a reship counts from
+    # the previous ship, so two rounds never claim the same days. Both are read off this round's
+    # own ship events, never the project's current state, so a row for an earlier round stays true.
+    def window_start
+      (previous_ship&.created_at || Setting.current.default_hackatime_start_on || project.created_at).to_date
+    end
+
+    def window_end = (this_ship&.created_at || review.created_at).to_date
+
+    def ship_events
+      @ship_events ||= project.events.where(kind: %i[shipped reshipped])
+                              .where(created_at: ..(approval&.created_at || review.created_at))
+                              .reorder(:created_at, :id).to_a
+    end
+
+    def this_ship = ship_events.last
+
+    def previous_ship = ship_events[-2]
+
+    def short(date) = date ? date.strftime("%-m/%-d/%Y") : "unknown"
+
     def submission
       block("SUBMISSION", [
-        "Submitted: #{stamp(project.shipped_at)}",
-        "Reship: #{project.shipped_before? ? "yes" : "no"}",
+        "Submitted: #{stamp(this_ship&.created_at || project.shipped_at)}",
+        "Reship: #{ship_events.size > 1 ? "yes" : "no"}",
         previous_line,
         "Submitter: #{named(user.display_name, user.slack_id)}",
         "Hackatime projects: #{hackatime_names}"
-      ])
-    end
-
-    def hours
-      block("HOURS", [
-        "Tracked: #{review.window_hours}h this ship, #{review.tracked_hours}h in total",
-        deflation_line,
-        adjustment_line,
-        "Approved: #{review.approved_hours}h",
-        *reviewer_text("REVIEWER REASONING", @reviewer_reasoning || review.justification)
       ])
     end
 
@@ -141,7 +228,9 @@ module Airtable
     end
 
     def approval
-      @approval ||= project.events.where(kind: :approved).order(:created_at).last
+      @approval ||= project.events.where(kind: :approved).order(:created_at)
+                           .find { |event| event.details&.dig("hour_review_id") == review.id } ||
+                    project.events.where(kind: :approved).order(:created_at).last
     end
 
     def previous_line
@@ -163,12 +252,6 @@ module Airtable
 
     def block(heading, lines)
       [ "[#{heading}]", *lines.compact ].join("\n")
-    end
-
-    def reviewer_text(heading, text)
-      return [ "[#{heading}] nothing written" ] if text.blank?
-
-      [ "", "[#{heading}]", text.to_s.strip, "[END #{heading}]" ]
     end
 
     def integrity_line

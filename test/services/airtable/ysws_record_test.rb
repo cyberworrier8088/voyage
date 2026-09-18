@@ -54,16 +54,14 @@ module Airtable
       end
     end
 
-    test "patch_justification! rewrites the whole templated justification" do
+    test "patch_justification! replaces only the technical features field" do
       stub_airtable(record_url, { id: "recExp", fields: {} })
 
       with_ysws { YswsRecord.patch_justification!(@review, reasoning: "Corrected reasoning.") }
 
       assert_requested(:patch, record_url) do |request|
-        justification = JSON.parse(request.body).dig("fields", YswsRow::JUSTIFICATION_FIELD)
-        justification.include?("[REVIEWER REASONING]\nCorrected reasoning.\n[END REVIEWER REASONING]") &&
-          justification.include?("[SHIP REVIEW]") &&
-          justification.include?("/review/unified_reviews/#{@review.id}")
+        fields = JSON.parse(request.body)["fields"]
+        fields == { YswsRow::TECHNICAL_FIELD => "Corrected reasoning." }
       end
     end
 

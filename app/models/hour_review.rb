@@ -13,7 +13,6 @@ class HourReview < ApplicationRecord
   validates :approved_seconds, :tracked_seconds, :previous_tracked_seconds,
             :ai_seconds, :previous_ai_seconds, :computed_seconds,
             numericality: { greater_than_or_equal_to: 0, only_integer: true }
-  validates :justification, length: { maximum: 200 }
   # Only when the reviewer moved the number: an approval that takes the computed figure is its own explanation.
   validates :justification, presence: {
     message: "is needed when the hours are changed from the computed figure"

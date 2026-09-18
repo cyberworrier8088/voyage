@@ -50,7 +50,7 @@ module Airtable
       assert_equal "Above the well", fields["Address (Line 2)"]
       assert_equal "Dirtmouth", fields["City"]
       assert_equal "Hallownest", fields["State / Province"]
-      assert_equal "9000", fields["Zip / Postal Code"]
+      assert_equal "9000", fields["ZIP / Postal Code"]
       assert_equal "AU", fields["Country"]
       assert_equal "2008-02-11", fields["Birthday"]
       assert_match %r{/rails/active_storage/}, fields["Screenshot"].first[:url]
@@ -68,6 +68,7 @@ module Airtable
     end
 
     test "an approved round is written with its hours and the reviewer's line" do
+      Setting.current.update!(default_hackatime_start_on: Date.new(2026, 7, 1))
       review = approve!
       review.update!(approved_seconds: 8 * 3600, justification: "Two hours are unaccounted for.")
       stub_airtable(ysws_url, { "records" => [ { "id" => "rec1" } ] })
@@ -76,17 +77,23 @@ module Airtable
 
       assert_requested :post, ysws_url do |request|
         fields = JSON.parse(request.body).dig("records", 0, "fields")
-        justification = fields["Optional - Override Hours Spent Justification"]
+        additional = fields["Justification - Additional Justification"]
+        deflation = fields["Justification - Deflation Justification"]
 
         fields["Optional - Override Hours Spent"] == 8.0 &&
-          justification.include?("[REVIEWER REASONING]\nTwo hours are unaccounted for." \
-                                 "\n[END REVIEWER REASONING]") &&
-          justification.include?("Reviewer: #{@reviewer.display_name} (UR1)") &&
-          justification.include?("Submitter: #{@project.user.display_name} (U9)") &&
-          justification.include?("Hackatime projects: alpha") &&
-          justification.include?("[SHIP REVIEW]") &&
-          justification.include?("AI deflation: 3.0h tracked as AI coding reduced to 1.0h") &&
-          justification.include?("Reviewer adjustment: 8.0h of 10.0h reviewed approved (-2.0h)")
+          fields.key?("Optional - Override Hours Spent Justification") == false &&
+          fields["Justification - Specific Technical Features"] == "Two hours are unaccounted for." &&
+          fields["Justification - Hackatime Project Name(s) + Date Range(s)"]
+            .start_with?("alpha 7/1/2026-") &&
+          fields.key?("Justification - Alternate Tracking Method") == false &&
+          fields.key?("Justification - Lapse Links, comma-separated") == false &&
+          fields.key?("Optional - Override Duplicate Justification") == false &&
+          additional.include?("Reviewer: #{@reviewer.display_name} (UR1)") &&
+          additional.include?("Submitter: #{@project.user.display_name} (U9)") &&
+          additional.include?("Hackatime projects: alpha") &&
+          additional.include?("[SHIP REVIEW]") &&
+          deflation.include?("AI deflation: 3.0h tracked as AI coding reduced to 1.0h") &&
+          deflation.include?("Reviewer adjustment: 8.0h of 10.0h reviewed approved (-2.0h)")
       end
       assert_equal "rec1", review.reload.airtable_record_id
       assert review.exported?
@@ -100,16 +107,39 @@ module Airtable
 
       assert_requested :post, ysws_url do |request|
         template = JSON.parse(request.body)
-                       .dig("records", 0, "fields", "Optional - Override Hours Spent Justification")
+                       .dig("records", 0, "fields", "Justification - Additional Justification")
         template.include?("/projects/#{@project.id}") &&
           template.include?("/review/projects/#{@project.id}") &&
           template.match?(/Decided: \d{4}-\d\d-\d\dT/)
       end
     end
 
-    test "a reship's row points back at the round before it" do
+    test "a reship's row points back at the round before it and names it as a duplicate" do
       first = approve!
       first.update!(airtable_record_id: "recOld", exported_at: Time.current)
+      @project.update!(status: :rejected)
+      @project.hackatime_links.sole.update!(counted_seconds: 20 * 3600)
+      @project.reload.ship!(actor: @project.user)
+      second = approve!
+      stub_airtable(ysws_url, { "records" => [ { "id" => "rec2" } ] })
+      stub_airtable("#{ysws_url}/recOld", { id: "recOld", fields: { "Automation - YSWS Record ID" => "recUNI1" } })
+
+      with_ysws { YswsExport.call(second) }
+
+      assert_requested :post, ysws_url do |request|
+        fields = JSON.parse(request.body).dig("records", 0, "fields")
+        first_ship = @project.ship_history.first.shipped_at.strftime("%-m/%-d/%Y")
+
+        fields["Justification - Additional Justification"].include?("Previous round: recOld") &&
+          fields["Justification - Hackatime Project Name(s) + Date Range(s)"].start_with?("alpha #{first_ship}-") &&
+          fields["Optional - Override Duplicate Justification"] ==
+            "This is a reship (overall ship #2 of this project). Previous ships:\n" \
+            "Ship 1: http://localhost:3000/review/unified_reviews/#{first.id} recUNI1"
+      end
+    end
+
+    test "a reship whose earlier round was never exported still says so" do
+      approve!
       @project.update!(status: :rejected)
       @project.hackatime_links.sole.update!(counted_seconds: 20 * 3600)
       @project.reload.ship!(actor: @project.user)
@@ -119,10 +149,47 @@ module Airtable
       with_ysws { YswsExport.call(second) }
 
       assert_requested :post, ysws_url do |request|
-        JSON.parse(request.body)
-            .dig("records", 0, "fields", "Optional - Override Hours Spent Justification")
-            .include?("Previous round: recOld")
+        JSON.parse(request.body).dig("records", 0, "fields", "Optional - Override Duplicate Justification")
+            .end_with?("Ship 1: not approved, nothing exported")
       end
+    end
+
+    test "timelapses Lapse tied to the Hackatime project inside the window become links" do
+      Setting.current.update!(default_hackatime_start_on: 10.days.ago.to_date)
+      @project.user.update!(hackatime_user_id: "4821")
+      shipped = @project.shipped_at
+      stub_request(:get, "https://api.lapse.hackclub.com/api/hackatime/timelapsesForProject")
+        .with(query: { hackatimeUserId: "4821", projectKey: "alpha" })
+        .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                   body: { ok: true, data: { count: 3, timelapses: [
+                     { id: "tl-late", createdAt: (shipped + 3.days).to_f * 1000, visibility: "PUBLIC" },
+                     { id: "tl-two", createdAt: (shipped - 1.day).to_f * 1000, visibility: "UNLISTED" },
+                     { id: "tl-one", createdAt: (shipped - 2.days).to_f * 1000, visibility: "PUBLIC" }
+                   ] } }.to_json)
+      review = approve!
+      stub_airtable(ysws_url, { "records" => [ { "id" => "rec1" } ] })
+
+      with_ysws { YswsExport.call(review) }
+
+      assert_requested :post, ysws_url do |request|
+        JSON.parse(request.body).dig("records", 0, "fields", "Justification - Lapse Links, comma-separated") ==
+          "https://lapse.hackclub.com/timelapse/tl-one, https://lapse.hackclub.com/timelapse/tl-two"
+      end
+    end
+
+    test "a Lapse outage leaves the links cell empty rather than blocking the export" do
+      @project.user.update!(hackatime_user_id: "4821")
+      stub_request(:get, "https://api.lapse.hackclub.com/api/hackatime/timelapsesForProject")
+        .with(query: hash_including({})).to_return(status: 502, body: "bad gateway")
+      review = approve!
+      stub_airtable(ysws_url, { "records" => [ { "id" => "rec1" } ] })
+
+      with_ysws { YswsExport.call(review) }
+
+      assert_requested :post, ysws_url do |request|
+        JSON.parse(request.body).dig("records", 0, "fields").key?("Justification - Lapse Links, comma-separated") == false
+      end
+      assert review.reload.exported?
     end
 
     test "an unadjusted round says so and carries nothing the reviewer did not write" do
@@ -132,13 +199,12 @@ module Airtable
       with_ysws { YswsExport.call(review) }
 
       assert_requested :post, ysws_url do |request|
-        justification = JSON.parse(request.body)
-                            .dig("records", 0, "fields",
-                                 "Optional - Override Hours Spent Justification")
+        fields = JSON.parse(request.body).dig("records", 0, "fields")
 
-        justification.include?("Reviewer adjustment: none, approved for the full 10.0h") &&
-          justification.include?("[REVIEWER REASONING] nothing written") &&
-          justification.exclude?("Nice work.")
+        fields["Justification - Deflation Justification"]
+          .include?("Reviewer adjustment: none, approved for the full 10.0h") &&
+          fields["Justification - Specific Technical Features"] == "Nothing written by the reviewer." &&
+          fields.values.grep(String).none? { |value| value.include?("Nice work.") }
       end
     end
 
@@ -155,8 +221,7 @@ module Airtable
 
       assert_requested :post, ysws_url do |request|
         justification = JSON.parse(request.body)
-                            .dig("records", 0, "fields",
-                                 "Optional - Override Hours Spent Justification")
+                            .dig("records", 0, "fields", "Justification - Additional Justification")
 
         justification.include?("[INTEGRITY CHECK]\nOutcome: passed, trust score 91") &&
           justification.include?("Completed: 2026-08-19T10:00:00Z") &&

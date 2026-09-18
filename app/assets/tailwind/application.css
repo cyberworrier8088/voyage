@@ -3272,6 +3272,40 @@
     }
   }
 
+  .review-lapses {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .review-lapses__item {
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .review-lapses__video {
+    display: block;
+    width: 100%;
+    max-height: 24rem;
+    background-color: var(--color-ink-900);
+  }
+
+  .review-lapses__pending {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 8rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-500);
+    background-color: var(--color-ground-100);
+  }
+
+  .review-lapses__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.75rem 1rem;
+  }
+
   .devlog-body {
     font-size: var(--text-sm);
     line-height: 1.65;

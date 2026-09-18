@@ -8,6 +8,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
       [ :get, review_root_path ],
       [ :get, review_projects_path ],
       [ :get, review_project_path(project) ],
+      [ :get, review_project_lapses_path(project) ],
       [ :post, review_project_comments_path(project), { project_event: { body: "Let me in" } } ],
       [ :post, review_project_flag_path(project), { project_event: { body: "Let me in" } } ],
       [ :post, review_project_decision_path(project),

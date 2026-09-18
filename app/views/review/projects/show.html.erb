@@ -25,10 +25,31 @@
     <% end %>
 
     <%= render Ui::PanelComponent.new(title: "Reviews", subtitle: devlog_wait(@project), accent: :grape,
-          class: "review-reviews") do |panel| %>
-      <%= render Ui::TimelineComponent.new(events: @events, recent: 5, filterable: true,
-            reviewable: true,
-            empty_message: "Nothing yet. It hasn't even shipped.") %>
+          class: "review-reviews", data: { controller: "tabs", tabs_key_value: "pane" }) do |panel| %>
+      <div class="review-tabs mb-4 !p-0" role="tablist" aria-label="Reviews and Lapse">
+        <button type="button" role="tab" data-pane="reviews" id="pane-tab-reviews"
+                aria-controls="pane-panel-reviews" aria-selected="true" tabindex="0"
+                class="review-tabs__tab is-current"
+                data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Reviews</button>
+        <button type="button" role="tab" data-pane="lapses" id="pane-tab-lapses"
+                aria-controls="pane-panel-lapses" aria-selected="false" tabindex="-1"
+                class="review-tabs__tab"
+                data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Lapses</button>
+      </div>
+
+      <div role="tabpanel" data-pane="reviews" id="pane-panel-reviews" aria-labelledby="pane-tab-reviews"
+           data-tabs-target="panel">
+        <%= render Ui::TimelineComponent.new(events: @events, recent: 5, filterable: true,
+              reviewable: true,
+              empty_message: "Nothing yet. It hasn't even shipped.") %>
+      </div>
+
+      <div role="tabpanel" data-pane="lapses" id="pane-panel-lapses" aria-labelledby="pane-tab-lapses"
+           data-tabs-target="panel" hidden>
+        <%= turbo_frame_tag "review_lapses", src: review_project_lapses_path(@project), loading: "lazy" do %>
+          <p class="text-sm text-ink-500">Looking on Lapse…</p>
+        <% end %>
+      </div>
 
       <% panel.with_footer do %>
         <% unless @project.decidable_by?(current_user) %>
