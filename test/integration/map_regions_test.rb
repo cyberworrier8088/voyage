@@ -31,10 +31,10 @@ class MapRegionsTest < ActionDispatch::IntegrationTest
     get map_region_path(1)
 
     assert_response :success
-    assert_select "a[href=?]", overview_path, text: /Back to the map/
+    assert_select "a[href=?]", overview_path(view: "map"), text: /Back to the map/
     assert_select "h3", text: campaign.title
     assert_select "button.map-trail__node", count: campaign.steps.count + 1
-    assert_select "svg[data-map-zoom-narrow-value]"
+    assert_select "a.map-region[data-explore-narrow-param][data-explore-frame-param]"
     assert_select ".map-trail__popover", text: /Ship a project/
     assert_select "a[href=?]", profile_path(walker.username)
     assert_select "ol.campaign-steps li", count: campaign.steps.count

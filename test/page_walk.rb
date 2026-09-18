@@ -76,6 +76,8 @@ module PageWalk
     @maker = create_veteran(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER",
                             username: "cornifer", tagline: "Mapping the parts nobody walks twice.",
                             bio: "I draw maps of places that keep moving.")
+    @maker.update!(hackatime_user_id: "u-42", hackatime_username: "cornifer", hackatime_access_token: "tok",
+                   hackatime_token_expires_at: 1.day.from_now)
     @reviewer = create_reviewer(name: "Elderbug", email: "elderbug@example.com", username: "elderbug")
 
     @project = create_project(user: @maker, title: "Wayward Compass",

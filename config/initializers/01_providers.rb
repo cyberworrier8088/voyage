@@ -14,6 +14,14 @@ Rails.application.config.hackatime.client_secret = ENV["HACKATIME_CLIENT_SECRET"
 Rails.application.config.hackatime.base_url =
   ENV.fetch("HACKATIME_URL", "https://hackatime.hackclub.com").chomp("/")
 
+Rails.application.config.lapse = ActiveSupport::OrderedOptions.new
+Rails.application.config.lapse.client_id = ENV["LAPSE_CLIENT_ID"].presence
+Rails.application.config.lapse.client_secret = ENV["LAPSE_CLIENT_SECRET"].presence
+Rails.application.config.lapse.base_url =
+  ENV.fetch("LAPSE_API_URL", "https://api.lapse.hackclub.com").chomp("/")
+Rails.application.config.lapse.site_url =
+  ENV.fetch("LAPSE_URL", "https://lapse.hackclub.com").chomp("/")
+
 Rails.application.config.slack = ActiveSupport::OrderedOptions.new
 Rails.application.config.slack.base_url =
   ENV.fetch("SLACK_API_URL", "https://slack.com/api").chomp("/")

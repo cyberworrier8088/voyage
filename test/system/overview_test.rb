@@ -66,6 +66,6 @@ class OverviewTest < ApplicationSystemTestCase
   private
 
   def open_the_sidebar(name)
-    find(".sidebar__link", text: /#{name}/i).click
+    find(".sidebar__link", text: /#{name}/i, visible: :all).click
   end
 end

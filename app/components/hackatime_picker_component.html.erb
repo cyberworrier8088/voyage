@@ -12,7 +12,7 @@
         <%= render Ui::ButtonComponent.new(:sky, size: :sm, type: :submit,
               label: "Connect Hackatime", class: "hackatime-connect",
               form_id: HackatimePickerComponent::CONNECT_FORM_ID,
-              data: { action: "hackatime-watch#start" }) %>
+              data: { action: "connect-watch#start" }) %>
       <% else %>
         <p class="text-sm text-ink-700">
           This person hasn't connected Hackatime. You can still remove any

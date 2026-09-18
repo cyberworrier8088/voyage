@@ -27,6 +27,25 @@ module V2
     # could get logged. See lib/webhook_token_in_path.rb.
     config.middleware.insert_before Rails::Rack::Logger, WebhookTokenInPath
 
+    # Hackatime tokens are encrypted at rest. Keys come from the credentials file, then the
+    # environment; development and test fall back to keys derived from the app name so a
+    # clone without the master key can still connect Hackatime. Production gets no fallback:
+    # a missing key must fail rather than encrypt with a guessable one. This lives here rather
+    # than in an initializer because a gem can load Active Record during Bundler.require,
+    # and the encryption railtie then reads these keys before config/initializers runs.
+    stored = Rails.application.credentials.active_record_encryption || {}
+    %i[primary_key deterministic_key key_derivation_salt].each do |name|
+      value = stored[name].presence || ENV["ACTIVE_RECORD_ENCRYPTION_#{name.to_s.upcase}"].presence
+      if value.blank? && Rails.env.local?
+        value = Digest::SHA256.hexdigest("#{module_parent_name}-#{Rails.env}-#{name}")[0, 32]
+      end
+      if value.blank?
+        raise "Set active_record_encryption.#{name} in the credentials or ACTIVE_RECORD_ENCRYPTION_#{name.to_s.upcase}: " \
+              "the Hackatime tokens are stored encrypted and there is no fallback outside development and test."
+      end
+      config.active_record.encryption.public_send(:"#{name}=", value)
+    end
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

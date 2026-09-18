@@ -26,12 +26,12 @@ class GameFeelTest < ApplicationSystemTestCase
     settle_the_screen
 
     assert ringed?(card), "the focus ring on a card is not being painted"
-    assert_operator lift_of(card), :<, 0, "a focused card should lift like a hovered one"
+    assert_equal 0, lift_of(card), "a focused card should stay put"
 
     screenshot "22-card-focused"
   end
 
-  test "a key that has the keyboard wears the focus ring and lifts" do
+  test "a key that has the keyboard wears the focus ring and stays put" do
     sign_in_as(@maker)
     visit projects_path
 
@@ -42,7 +42,7 @@ class GameFeelTest < ApplicationSystemTestCase
     settle_the_screen
 
     assert ringed?(key), "the focus ring on a key is not being painted"
-    assert_operator lift_of(key), :<, 0, "a focused key should lift"
+    assert_equal 0, lift_of(key), "a focused key should stay put"
   end
 
   test "pressing a key drops it onto its shadow and the spring plays on release" do

@@ -237,6 +237,16 @@ module ActionDispatch
       )
     end
 
+    def lapse_auth_hash(uid: "lp_9", token: "lp_token", expires_at: 30.days.from_now.to_i, **info)
+      OmniAuth::AuthHash.new(
+        provider: "lapse",
+        uid: uid,
+        info: { handle: "cornifer", name: "Cornifer" }.merge(info),
+        credentials: { token: token, expires_at: expires_at },
+        extra: { raw_info: { "id" => uid } }
+      )
+    end
+
     def hackatime_auth_hash(uid: "42", token: "ht_token", expires_at: 1.hour.from_now.to_i, **info)
       OmniAuth::AuthHash.new(
         provider: "hackatime",

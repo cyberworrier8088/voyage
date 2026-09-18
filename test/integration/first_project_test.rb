@@ -69,7 +69,7 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     get new_project_path
 
     assert_select "#project_screenshot", count: 0
-    assert_select ".time-tracked", text: /Optional/
+    assert_select ".time-tracked .plate__subtitle", text: /Optional/
   end
 
   test "every later form has the screenshot back" do
@@ -78,7 +78,7 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     get new_project_path
 
     assert_select "#project_screenshot"
-    assert_select ".time-tracked", text: /Optional/, count: 0
+    assert_select ".time-tracked .plate__subtitle", text: /Optional/, count: 0
   end
 
   test "saving the first one lands on the project and says to ship it when it is finished" do
@@ -180,7 +180,7 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     get new_project_path(idea: "yes")
 
     assert_select "form##{HackatimePickerComponent::CONNECT_FORM_ID}[target=_blank]"
-    assert_select "[data-controller='hackatime-watch']"
+    assert_select "[data-controller='connect-watch']", count: 2
     assert_select "turbo-frame#hackatime_picker"
   end
 

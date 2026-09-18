@@ -1,5 +1,5 @@
 <%# locals: (available:, selected:) %>
-<%= turbo_frame_tag "hackatime_picker", data: { hackatime_watch_target: "frame" } do %>
+<%= turbo_frame_tag "hackatime_picker", data: { connect_watch_target: "frame" } do %>
   <%= render HackatimePickerComponent.new(
         available: available,
         selected: selected,

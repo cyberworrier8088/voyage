@@ -112,5 +112,32 @@
         An admin sets this. Hours logged before that date don't count.
       </p>
     <% end %>
+
+    <%= render Ui::PanelComponent.new(
+          title: "Lapse", accent: :sky,
+          subtitle: current_user.lapse_connected? ? "Connected." : "Not connected. Recommended if you are building hardware.") do |panel| %>
+      <% panel.with_action do %>
+        <% if current_user.lapse_connected? %>
+          <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: lapse_connection_path,
+                method: :delete, label: "Disconnect") %>
+        <% else %>
+          <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Lapse",
+                **provider_button_options("lapse")) %>
+        <% end %>
+      <% end %>
+
+      <% if current_user.lapse_connected? %>
+        <dl>
+          <div class="kv">
+            <dt class="caps-label">Account</dt>
+            <dd class="kv__value">@<%= current_user.lapse_handle.presence || current_user.lapse_user_id %></dd>
+          </div>
+        </dl>
+      <% end %>
+      <p class="mt-3 text-xs text-ink-500">
+        Lapse records a timelapse of your work. It matters most for hardware projects, since
+        Hackatime only sees code editors.
+      </p>
+    <% end %>
   </div>
 <% end %>

@@ -28,13 +28,18 @@
         subtitle: first ? "Optional. You can link this later." :
                           "Link the Hackatime projects you built this in.",
         class: "time-tracked") do %>
-    <div data-controller="hackatime-watch"
-         data-hackatime-watch-status-url-value="<%= hackatime_status_path %>"
-         data-hackatime-watch-picker-url-value="<%= hackatime_picker_path %>">
+    <div data-controller="connect-watch"
+         data-connect-watch-status-url-value="<%= hackatime_status_path %>"
+         data-connect-watch-frame-url-value="<%= hackatime_picker_path %>">
       <%= render "projects/hackatime_picker",
             available: available_hackatime_projects,
             selected: project.hackatime_links.reject(&:marked_for_destruction?)
                              .map(&:hackatime_project_name) %>
+    </div>
+    <div class="mt-5" data-controller="connect-watch"
+         data-connect-watch-status-url-value="<%= lapse_status_path %>"
+         data-connect-watch-frame-url-value="<%= lapse_link_path %>">
+      <%= render "projects/lapse_link" %>
     </div>
   <% end %>
 
@@ -56,6 +61,11 @@
 <% unless current_user.hackatime_connected? %>
   <%= form_with(**provider_form_options("hackatime"), html: { target: "_blank" },
                 id: HackatimePickerComponent::CONNECT_FORM_ID) do %>
+  <% end %>
+<% end %>
+
+<% unless current_user.lapse_connected? %>
+  <%= form_with(**provider_form_options("lapse"), html: { target: "_blank" }, id: "lapse_connect") do %>
   <% end %>
 <% end %>
 

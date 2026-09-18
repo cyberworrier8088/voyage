@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require Rails.root.join("lib/omniauth/strategies/hackatime")
+require Rails.root.join("lib/omniauth/strategies/lapse")
 require Rails.root.join("lib/canonical_host")
 
 HACK_CLUB_OIDC_DEFAULT_SCOPES = %w[openid email verification_status].freeze
@@ -11,6 +12,7 @@ HACK_CLUB_OIDC_SCOPES =
 
 hca = Rails.application.config.hack_club_auth
 hackatime = Rails.application.config.hackatime
+lapse = Rails.application.config.lapse
 app_url = Rails.application.config.app_url
 
 # Must run before OmniAuth or sign-in fails as csrf_detected.
@@ -40,6 +42,17 @@ Rails.application.config.middleware.use OmniAuth::Builder do
              token_url: "/oauth/token"
            },
            redirect_uri: "#{app_url}/auth/hackatime/callback"
+
+  provider :lapse,
+           lapse.client_id,
+           lapse.client_secret,
+           client_options: {
+             site: lapse.base_url,
+             authorize_url: "/api/auth/authorize",
+             token_url: "/api/auth/token",
+             auth_scheme: :request_body
+           },
+           redirect_uri: "#{app_url}/auth/lapse/callback"
 end
 
 # Request phase must be a POST with a CSRF token, stopping a third-party page from kicking a user through a login flow.

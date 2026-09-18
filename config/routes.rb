@@ -4,14 +4,18 @@ Rails.application.routes.draw do
   get "/home", to: "home#overview", as: :overview
 
   post "/auth/:provider", to: "sessions#passthru", as: :auth_request,
-       constraints: { provider: /hack_club|hackatime/ }
+       constraints: { provider: /hack_club|hackatime|lapse/ }
   match "/auth/hack_club/callback", to: "sessions#create", via: [ :get, :post ]
   match "/auth/hackatime/callback", to: "hackatime_connections#create", via: [ :get, :post ]
+  match "/auth/lapse/callback", to: "lapse_connections#create", via: [ :get, :post ]
   match "/auth/failure", to: "sessions#failure", via: [ :get, :post ]
   delete "/sign_out", to: "sessions#destroy", as: :sign_out
   delete "/hackatime", to: "hackatime_connections#destroy", as: :hackatime_connection
   get "/hackatime/status", to: "hackatime_connections#status", as: :hackatime_status
   get "/hackatime/picker", to: "hackatime_connections#picker", as: :hackatime_picker
+  delete "/lapse", to: "lapse_connections#destroy", as: :lapse_connection
+  get "/lapse/status", to: "lapse_connections#status", as: :lapse_status
+  get "/lapse/link", to: "lapse_connections#link", as: :lapse_link
 
   post "/onboarding/start", to: "onboarding#start", as: :start_onboarding
   get "/onboarding/:step", to: "onboarding#show", as: :onboarding,

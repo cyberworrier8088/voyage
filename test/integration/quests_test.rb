@@ -15,7 +15,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_select ".sidebar a[href=?]", leaderboard_path, count: 0
 
     assert_select ".sidebar__link--locked", text: /Leaderboard/ do
-      assert_select ".sidebar__lock", text: "Get one approved"
+      assert_select ".sidebar__link--locked[title=?]", "Get one approved"
     end
   end
 

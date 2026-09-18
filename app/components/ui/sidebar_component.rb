@@ -180,8 +180,7 @@ module Ui
       tag.span(class: "#{link_classes} sidebar__link--locked",
                title: link.lock, aria: { label: "#{link.label}. #{link.lock}" }) do
         link_icon(:lock) +
-          tag.span(caption(link.label), class: "sidebar__name") +
-          tag.span(link.lock, class: "sidebar__lock")
+          tag.span(caption(link.label), class: "sidebar__name")
       end
     end
 

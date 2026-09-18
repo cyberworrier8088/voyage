@@ -1,0 +1,19 @@
+<%= turbo_frame_tag "lapse_link", data: { connect_watch_target: "frame" } do %>
+  <p class="caps-label mb-1.5">Lapse recordings</p>
+  <div class="plate plate--sunken flex flex-wrap items-center justify-between gap-3 p-4">
+    <% if current_user.lapse_connected? %>
+      <p class="text-sm text-ink-700">
+        Connected as <span class="font-semibold">@<%= current_user.lapse_handle.presence || "you" %></span>.
+      </p>
+      <%= render Ui::BadgeComponent.new("Linked", tone: :green) %>
+    <% else %>
+      <p class="max-w-prose text-sm text-ink-700">
+        Lapse records a timelapse of your screen while you work. Optional, but recommended if you
+        are building hardware, since Hackatime cannot see it.
+      </p>
+      <%= render Ui::ButtonComponent.new(:sky, size: :sm, type: :submit, label: "Connect Lapse",
+            class: "lapse-connect", form_id: "lapse_connect",
+            data: { action: "connect-watch#start" }) %>
+    <% end %>
+  </div>
+<% end %>

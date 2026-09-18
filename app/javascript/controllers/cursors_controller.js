@@ -3,18 +3,25 @@ import { consumer } from "cable"
 
 export default class extends Controller {
   static targets = ["stage", "map", "layer", "count", "emotes"]
-  static values = { name: String, portrait: String, tone: String }
+  static values = {
+    name: String, portrait: String, tone: String,
+    always: Boolean, reactions: { type: Boolean, default: true },
+    mapWidth: { type: Number, default: 1648 }, mapHeight: { type: Number, default: 814 }
+  }
   static SEND_EVERY = 40
   static STALE_AFTER = 30000
-  static EMOTE_COOLDOWN = 1500
+  static EMOTE_COOLDOWN = 600
   static EMOTE_LIFE = 2200
 
   connect() {
     this.others = new Map()
     this.onMove = (event) => this.track(event)
     this.onLeave = () => { if (this.self) this.self.hidden = true }
-    this.onResize = () => this.place()
+    this.onResize = () => { this.box = null; this.schedule() }
+    this.onAnyMove = (event) => { this.pointer = { x: event.clientX, y: event.clientY, pointerType: event.pointerType } }
+    this.element.addEventListener("pointermove", this.onAnyMove)
     this.listen()
+    if (this.alwaysValue) this.start()
   }
 
   hello() {
@@ -23,6 +30,7 @@ export default class extends Controller {
 
   disconnect() {
     this.stop()
+    this.element.removeEventListener("pointermove", this.onAnyMove)
     this.subscription?.unsubscribe()
     this.subscription = null
   }
@@ -43,8 +51,8 @@ export default class extends Controller {
     this.listen()
     this.hello()
     if (this.last) this.send(this.last)
-    this.stageTarget.addEventListener("pointermove", this.onMove)
-    this.stageTarget.addEventListener("pointerleave", this.onLeave)
+    this.element.addEventListener("pointermove", this.onMove)
+    this.element.addEventListener("pointerleave", this.onLeave)
     window.addEventListener("resize", this.onResize)
     window.addEventListener("scroll", this.onResize, { passive: true })
     this.sweep = setInterval(() => this.expire(), 5000)
@@ -52,16 +60,19 @@ export default class extends Controller {
     this.self.classList.add("map-cursor--self")
     this.self.hidden = true
     this.layerTarget.appendChild(this.self)
+    if (this.pointer) this.track({ clientX: this.pointer.x, clientY: this.pointer.y, pointerType: this.pointer.pointerType })
   }
 
   stop() {
     if (!this.inside) return
     this.inside = false
-    this.stageTarget.removeEventListener("pointermove", this.onMove)
-    this.stageTarget.removeEventListener("pointerleave", this.onLeave)
+    this.element.removeEventListener("pointermove", this.onMove)
+    this.element.removeEventListener("pointerleave", this.onLeave)
     window.removeEventListener("resize", this.onResize)
     window.removeEventListener("scroll", this.onResize)
     clearInterval(this.sweep)
+    this.clear()
+    this.box = null
     this.others.forEach(other => other.node.remove())
     this.others.clear()
     this.self?.remove()
@@ -82,10 +93,12 @@ export default class extends Controller {
     return node
   }
 
+  // Off the map but still on the page (the reaction strip, the leave key) the cursor stays where
+  // it was, so a reaction fired from the strip still plays beside it.
   track(event) {
-    this.follow(event)
     const point = this.toMap(event.clientX, event.clientY)
     if (!point) return
+    this.follow(event)
     this.last = { ...point, pointer: event.pointerType === "touch" ? "touch" : "mouse" }
     const now = performance.now()
     if (now - (this.sentAt || 0) < this.constructor.SEND_EVERY) return
@@ -96,9 +109,13 @@ export default class extends Controller {
   follow(event) {
     if (!this.self) return
     if (event.pointerType === "touch") return
-    const box = this.stageTarget.getBoundingClientRect()
+    const box = this.stageBox()
     this.self.hidden = false
     this.self.style.transform = `translate(${(event.clientX - box.left).toFixed(1)}px, ${(event.clientY - box.top).toFixed(1)}px)`
+  }
+
+  stageBox() {
+    return this.box ||= this.stageTarget.getBoundingClientRect()
   }
 
   send(point) {
@@ -121,7 +138,16 @@ export default class extends Controller {
     other.y = message.y
     other.seen = Date.now()
     other.node.classList.toggle("map-cursor--touch", message.pointer === "touch")
-    this.placeOne(other)
+    this.schedule()
+  }
+
+  // Positions are written once per frame, however many messages arrived, from one layout read.
+  schedule() {
+    if (this.frame) return
+    this.frame = requestAnimationFrame(() => {
+      this.frame = null
+      this.place()
+    })
   }
 
   add(message) {
@@ -147,7 +173,7 @@ export default class extends Controller {
   }
 
   emote(event) {
-    if (!this.inside || this.cooling || !this.subscription) return
+    if (!this.inside || !this.reactionsValue || this.cooling || !this.subscription) return
     const index = Number(event.params?.index ?? event)
     const point = this.last || { x: 0.5, y: 0.5 }
     this.subscription.perform("emote", { index, x: point.x, y: point.y })
@@ -170,16 +196,20 @@ export default class extends Controller {
   }
 
   showEmote(message) {
+    if (!this.reactionsValue) return
     const bubble = document.createElement("span")
     bubble.className = "map-emote"
-    bubble.textContent = message.emote
+    const image = document.createElement("img")
+    image.src = message.emote
+    image.alt = message.label || ""
+    bubble.appendChild(image)
     const holder = message.id === this.me ? this.self : this.others.get(message.id)?.node
     if (this.inside && holder) {
       holder.appendChild(bubble)
     } else {
       const client = this.toClient(message.x, message.y)
       if (!client) return
-      const box = this.stageTarget.getBoundingClientRect()
+      const box = this.stageBox()
       bubble.classList.add("map-emote--ambient")
       bubble.style.transform = `translate(${(client.x - box.left).toFixed(1)}px, ${(client.y - box.top).toFixed(1)}px)`
       this.layerTarget.appendChild(bubble)
@@ -195,23 +225,22 @@ export default class extends Controller {
   }
 
   place() {
-    this.others.forEach(other => this.placeOne(other))
-  }
-
-  placeOne(other) {
-    const client = this.toClient(other.x, other.y)
-    if (!client) return
-    const box = this.stageTarget.getBoundingClientRect()
-    other.node.style.transform = `translate(${(client.x - box.left).toFixed(1)}px, ${(client.y - box.top).toFixed(1)}px)`
+    const matrix = this.mapTarget.getScreenCTM()
+    if (!matrix) return
+    this.box = this.stageTarget.getBoundingClientRect()
+    const box = this.box
+    this.others.forEach(other => {
+      const client = new DOMPoint(other.x * this.mapWidthValue, other.y * this.mapHeightValue).matrixTransform(matrix)
+      other.node.style.transform = `translate(${(client.x - box.left).toFixed(1)}px, ${(client.y - box.top).toFixed(1)}px)`
+    })
   }
 
   toMap(clientX, clientY) {
     const matrix = this.mapTarget.getScreenCTM()
     if (!matrix) return null
     const point = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse())
-    const box = this.mapTarget.viewBox.baseVal
-    const x = (point.x - box.x) / box.width
-    const y = (point.y - box.y) / box.height
+    const x = point.x / this.mapWidthValue
+    const y = point.y / this.mapHeightValue
     if (x < 0 || x > 1 || y < 0 || y > 1) return null
     return { x: Number(x.toFixed(4)), y: Number(y.toFixed(4)) }
   }
@@ -219,7 +248,11 @@ export default class extends Controller {
   toClient(x, y) {
     const matrix = this.mapTarget.getScreenCTM()
     if (!matrix) return null
-    const box = this.mapTarget.viewBox.baseVal
-    return new DOMPoint(box.x + x * box.width, box.y + y * box.height).matrixTransform(matrix)
+    return new DOMPoint(x * this.mapWidthValue, y * this.mapHeightValue).matrixTransform(matrix)
+  }
+
+  clear() {
+    if (this.frame) cancelAnimationFrame(this.frame)
+    this.frame = null
   }
 }

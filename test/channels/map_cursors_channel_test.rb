@@ -45,7 +45,7 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
         perform :emote, index: 2, x: 0.5, y: 0.5
       end
     end
-    assert_equal MapParty::EMOTES[1], last_sent["emote"]
+    assert_equal MapParty.emotes[1][:url], last_sent["emote"]
   end
 
   test "hello asks the room to re-send, once every few seconds at most" do

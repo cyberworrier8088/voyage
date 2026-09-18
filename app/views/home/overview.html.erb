@@ -1,7 +1,10 @@
 <% content_for :title, "Home · #{Keep::NAME}" %>
 
-<div class="overview" data-controller="explore cursors"
-     data-action="explore:enter->cursors#start explore:leave->cursors#stop keydown.esc@window->explore#leave keydown@window->cursors#key"
+<div class="overview <%= "overview--explored overview--region" if @focus_region %>" data-controller="explore cursors"
+     data-action="explore:enter->cursors#start explore:leave->cursors#stop keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
+     data-explore-map-zoom-outlet=".map-stage__zoom"
+     data-explore-focus-value="<%= @focus_region&.dig("id") %>"
+     data-explore-home-title-value="<%= "Home · #{Keep::NAME}" %>"
      data-cursors-name-value="<%= current_user.display_name %>"
      data-cursors-portrait-value="<%= current_user.portrait_url %>"
      data-cursors-tone-value="<%= MapParty.tone_for(current_user) %>">
@@ -10,7 +13,7 @@
 
     <div class="plate hail-card mt-4">
       <p class="text-sm font-semibold leading-relaxed text-ink-700">
-        Welcome back, <%= current_user.name %>.
+        Welcome back, <%= current_user.display_name %>.
       </p>
 
       <%= render EndDateComponent.new(ends_on: settings.program_ends_on,
@@ -28,39 +31,62 @@
 
   <div class="overview__stage" data-explore-target="stage" data-cursors-target="stage"
        data-action="click->explore#enterFromMap">
-    <svg class="overview__stage-svg" viewBox="<%= WorldMap::VIEW_BOX %>" role="group"
-         preserveAspectRatio="xMidYMid slice" aria-label="World map" data-cursors-target="map">
-      <image href="/map2.svg" x="0" y="0" width="1648" height="814" />
+    <div class="map-stage__zoom" data-controller="map-zoom" data-map-zoom-near-value="/map2-2x.webp" data-map-zoom-far-value="/map2-4x.webp">
+      <svg class="overview__stage-svg" viewBox="<%= WorldMap::VIEW_BOX %>" role="group"
+           preserveAspectRatio="xMidYMid slice" aria-label="World map" data-cursors-target="map" data-map-zoom-target="map">
+        <image href="/map2-2x.webp" x="0" y="0" width="1648" height="814" data-map-zoom-target="art" />
 
-      <% @regions.each do |region| %>
-        <% if @unlocked_region_ids.include?(region["id"]) %>
-          <%= link_to map_region_path(region["id"]), class: "map-region", aria: { label: region["fullName"] } do %>
-            <% region["polygons"].each do |polygon| %>
-              <polygon points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
+        <% @regions.each do |region| %>
+          <% panel = @map_panels.find { |p| p.region == region } %>
+          <% if panel %>
+            <%= link_to map_region_path(region["id"]), class: "map-region", aria: { label: region["fullName"] },
+                  data: { action: "explore#focus", explore_region_param: region["id"], explore_title_param: region["fullName"],
+                          explore_frame_param: panel.frame, explore_narrow_param: panel.narrow,
+                          explore_bounds_param: panel.bounds } do %>
+              <% region["polygons"].each do |polygon| %>
+                <polygon points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
+              <% end %>
             <% end %>
+          <% else %>
+            <g class="map-region map-region--dim map-region--locked" aria-hidden="true">
+              <% region["polygons"].each do |polygon| %>
+                <polygon points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
+              <% end %>
+            </g>
           <% end %>
-        <% else %>
-          <g class="map-region map-region--dim map-region--locked" aria-hidden="true">
-            <% region["polygons"].each do |polygon| %>
-              <polygon points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
-            <% end %>
-          </g>
         <% end %>
+      </svg>
+
+      <% @map_panels.each do |panel| %>
+        <div class="map-trail-frame" data-map-zoom-target="trail" data-region="<%= panel.region["id"] %>" hidden>
+          <%= render CampaignTrailComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
+                users_by_step: panel.users_by_step, finishers: panel.finishers, points: panel.points,
+                view_box: panel.frame) %>
+        </div>
       <% end %>
-    </svg>
+    </div>
     <div class="map-cursors" data-cursors-target="layer" aria-hidden="true"></div>
   </div>
+
+  <% @map_panels.each do |panel| %>
+    <%= render "home/region_panel", panel: panel, active_enrollment: @active_enrollment %>
+  <% end %>
 
   <div class="overview__explore" data-explore-target="controls" hidden>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :button, label: "Leave the map",
           icon: :arrow_left, data: { action: "explore#leave" }) %>
     <span class="chip chip--gold text-sm" data-cursors-target="count" hidden></span>
-    <div class="emote-bar" role="group" aria-label="React on the map" data-cursors-target="emotes">
-      <% MapParty::EMOTES.each_with_index do |emote, i| %>
-        <button type="button" class="key key--secondary emote-bar__key" data-action="cursors#emote"
-                data-cursors-index-param="<%= i %>" aria-label="React with <%= emote %>, key <%= i + 1 %>"><%= emote %></button>
-      <% end %>
-    </div>
+  </div>
+
+  <div class="emote-bar" role="group" aria-label="React on the map" data-explore-target="bar"
+       data-cursors-target="emotes" hidden>
+    <% MapParty.emotes.each_with_index do |emote, i| %>
+      <button type="button" class="key key--secondary emote-bar__key" data-action="cursors#emote"
+              data-cursors-index-param="<%= i %>" aria-label="React with <%= emote[:name].tr('_', ' ') %>, key <%= i + 1 %>">
+        <%= image_tag emote[:url], alt: "", class: "emote-bar__img", loading: "lazy", skip_pipeline: true %>
+        <kbd class="emote-bar__digit" aria-hidden="true"><%= i + 1 %></kbd>
+      </button>
+    <% end %>
   </div>
 
   <div class="overview__boards" data-explore-target="aside">

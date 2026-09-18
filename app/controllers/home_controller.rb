@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class HomeController < ApplicationController
+  include MapCampaigns
+
   skip_before_action :require_authentication!, only: :show
 
   def show
@@ -16,8 +18,7 @@ class HomeController < ApplicationController
 
   def overview
     @locked = submissions_locked?
-    @regions = WorldMap::STATES
-    @unlocked_region_ids = Campaign.published.pluck(:region_id).to_set
+    load_map_campaigns
   end
 
   private

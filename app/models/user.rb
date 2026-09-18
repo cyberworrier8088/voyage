@@ -35,6 +35,7 @@ class User < ApplicationRecord
 
   encrypts :hackatime_access_token
   encrypts :hackatime_refresh_token
+  encrypts :lapse_access_token
 
   validates :hca_id, presence: true, uniqueness: true
 
@@ -234,6 +235,8 @@ class User < ApplicationRecord
 
   def counted_hours = hours(counted_seconds)
 
+  def hackatime_linked? = hackatime_user_id.present? || hackatime_access_token.present?
+
   def hackatime_connected?
     hackatime_access_token.present? && !hackatime_token_expired?
   end
@@ -288,6 +291,14 @@ class User < ApplicationRecord
     end
 
     share_card
+  end
+
+  def lapse_connected?
+    lapse_access_token.present? && (lapse_token_expires_at.nil? || lapse_token_expires_at > Time.current)
+  end
+
+  def disconnect_lapse!
+    update!(lapse_access_token: nil, lapse_token_expires_at: nil)
   end
 
   def disconnect_hackatime!

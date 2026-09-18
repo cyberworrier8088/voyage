@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_16_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_18_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -525,6 +525,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_16_010000) do
     t.string "hackatime_user_id"
     t.string "hackatime_username"
     t.string "hca_id", null: false
+    t.text "lapse_access_token"
+    t.string "lapse_handle"
+    t.datetime "lapse_token_expires_at"
+    t.string "lapse_user_id"
     t.string "last_name"
     t.integer "longest_streak_days", default: 0, null: false
     t.json "muted_notices", default: [], null: false

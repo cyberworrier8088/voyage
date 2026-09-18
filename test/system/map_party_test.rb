@@ -35,7 +35,18 @@ class MapPartyTest < ApplicationSystemTestCase
       click_button "Leave the map"
       assert_no_selector ".overview--explored"
       assert_no_selector ".map-cursor__name"
+      assert_no_match(/view=map/, current_url)
     end
+  end
+
+  test "coming back from a region lands on the map itself" do
+    ash = create_veteran(name: "Ash", email: "ash@example.com", username: "ash")
+    campaign = create_published_campaign(region_id: 1)
+    sign_in_as(ash)
+    visit map_region_path(campaign.region_id)
+    click_link "Back to the map"
+    assert_selector ".overview--explored"
+    assert_selector ".overview__hail[inert]", visible: :all
   end
 
   test "a newcomer sees who is already on the map, and their own cursor wears their face" do
@@ -103,11 +114,19 @@ class MapPartyTest < ApplicationSystemTestCase
       sleep 0.3
       find(".emote-bar__key", match: :first).click
       assert_selector ".emote-bar.is-cooling"
-      assert_selector ".map-cursor--self .map-emote", text: "👋"
+      assert_selector ".map-cursor--self .map-emote img[alt=yay]", visible: :visible
+      page.execute_script(<<~JS)
+        const stage = document.querySelector('.overview__stage')
+        const box = stage.getBoundingClientRect()
+        stage.dispatchEvent(new PointerEvent('pointermove', {
+          clientX: box.left + box.width * 0.3, clientY: box.top + box.height * 0.3, bubbles: true, pointerType: 'mouse'
+        }))
+      JS
+      assert_selector ".map-cursor--self .map-emote img[alt=yay]", visible: :visible
     end
 
     using_session(:ash) do
-      assert_selector ".map-cursor .map-emote", text: "👋", wait: 5
+      assert_selector ".map-cursor .map-emote img[alt=yay]", wait: 5
       sleep 0.4
       page.save_screenshot("/home/phthallo/.claude/jobs/f62a17cf/tmp/emote.png")
       click_button "Leave the map"
@@ -120,7 +139,7 @@ class MapPartyTest < ApplicationSystemTestCase
     end
 
     using_session(:ash) do
-      assert_selector ".map-emote--ambient", text: "👋", wait: 5
+      assert_selector ".map-emote--ambient img[alt=yay]", wait: 5
       sleep 0.4
       page.save_screenshot("/home/phthallo/.claude/jobs/f62a17cf/tmp/emote_ambient.png")
     end

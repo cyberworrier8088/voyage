@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["frame"]
-  static values = { statusUrl: String, pickerUrl: String }
+  static values = { statusUrl: String, frameUrl: String }
 
   static EVERY = 3000
   static UNTIL = 10 * 60 * 1000
@@ -42,7 +42,7 @@ export default class extends Controller {
   arrived() {
     this.stop()
     this.frameTarget.addEventListener("turbo:frame-load", this.announce, { once: true })
-    this.frameTarget.src = this.pickerUrlValue
+    this.frameTarget.src = this.frameUrlValue
   }
 
   announce = () => {

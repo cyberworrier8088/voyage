@@ -2,8 +2,7 @@
 
 class MapCursorsChannel < ApplicationCable::Channel
   STREAM = "map_cursors"
-  EMOTES = MapParty::EMOTES
-  EMOTE_COOLDOWN = 1.5
+  EMOTE_COOLDOWN = 0.5
   MOVE_EVERY = 0.025
   HELLO_EVERY = 3
 
@@ -42,13 +41,14 @@ class MapCursorsChannel < ApplicationCable::Channel
   # The cooldown is enforced here as well as in the browser, so a tampered client cannot flood the map.
   def emote(data)
     index = data["index"].to_i
-    return unless index.between?(0, EMOTES.size - 1)
+    emotes = MapParty.emotes
+    return unless index.between?(0, emotes.size - 1)
     return if @last_emote && Time.current - @last_emote < EMOTE_COOLDOWN
 
     x = data["x"].to_f.clamp(0, 1)
     y = data["y"].to_f.clamp(0, 1)
     @last_emote = Time.current
-    broadcast(type: "emote", emote: EMOTES[index], x: x.round(4), y: y.round(4))
+    broadcast(type: "emote", emote: emotes[index][:url], label: emotes[index][:name], x: x.round(4), y: y.round(4))
   end
 
   private
