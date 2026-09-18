@@ -7,7 +7,8 @@ class DevlogComment < ApplicationRecord
   belongs_to :devlog
   belongs_to :author, class_name: "User"
 
-  validates :body, presence: true, length: { maximum: 500 }
+  validates :body, presence: { message: "is empty. Write something before you send it." },
+            length: { maximum: 500 }
   validate :the_page_is_readable, on: :create
 
   after_create_commit -> {

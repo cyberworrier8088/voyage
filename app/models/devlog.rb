@@ -29,7 +29,9 @@ class Devlog < ApplicationRecord
 
   has_one_attached :media
 
-  validates :body, presence: true, length: { minimum: BODY_MIN, maximum: BODY_MAX }
+  validates :body, presence: { message: "is empty. Say what you got done." },
+            length: { minimum: BODY_MIN, maximum: BODY_MAX,
+                      too_short: "needs at least %{count} characters, so a reviewer can tell what changed" }
   validates :link, allow_blank: true, length: { maximum: 2_000 },
             format: { with: HttpUrl::FORMAT, message: HttpUrl::MESSAGE }
   validates :review_note, allow_blank: true, length: { maximum: NOTE_MAX }

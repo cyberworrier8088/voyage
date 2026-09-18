@@ -77,7 +77,7 @@
   <% if @items.any? %>
     <%= render list_view("list") == "gallery" ? "cards" : "rows", items: @items, region: @region %>
   <% else %>
-    <%= render Ui::EmptyStateComponent.new(title: "Nothing matches") %>
+    <%= render Ui::EmptyStateComponent.new(title: "Nothing matches these filters") %>
   <% end %>
 <% end %>
 <%= render Ui::PagerComponent.new(paged: @items, noun: "item") %>

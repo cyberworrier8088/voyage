@@ -31,7 +31,7 @@
   <%= project_tag_badges(@project) %>
   <p class="text-sm font-semibold text-ink-700">
     <% if @project.draft? %>
-      Only you can see this. Submit it when you're ready.
+      Only you can see this.
     <% elsif @project.submitted? %>
       With the reviewers since <%= short_date(@project.shipped_at) %>.
     <% elsif @project.rejected? %>

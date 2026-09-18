@@ -9,7 +9,8 @@
   <% if @reports.any? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, href: destroy_all_admin_error_reports_path,
-            method: :delete, label: "Dismiss all") %>
+            method: :delete, label: "Dismiss all",
+            form: { data: { turbo_confirm: "Dismiss every report here? They cannot be brought back." } }) %>
     <% end %>
   <% end %>
 <% end %>

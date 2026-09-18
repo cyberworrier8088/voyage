@@ -3,7 +3,7 @@
 class ActivityDay < ApplicationRecord
   belongs_to :user
 
-  # prefix: :day is load-bearing — without it, `frozen: 2` would silently override Object#frozen?.
+  # Without prefix: :day, `frozen: 2` would silently override Object#frozen?.
   enum :source, { tracked: 0, act: 1, frozen: 2 },
        prefix: :day, validate: true, default: :tracked
 

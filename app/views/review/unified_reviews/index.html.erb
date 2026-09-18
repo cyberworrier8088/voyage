@@ -59,7 +59,7 @@
 
 <%= render Ui::PanelComponent.new(title: "Exported rounds", padded: @reviews.empty? || list_view("list") == "gallery") do %>
   <% if @reviews.empty? %>
-    <%= render Ui::EmptyStateComponent.new(title: "Nothing here") %>
+    <%= render Ui::EmptyStateComponent.new(title: "No rounds waiting") %>
   <% else %>
     <%= render list_view("list") == "gallery" ? "cards" : "rows", reviews: @reviews %>
   <% end %>

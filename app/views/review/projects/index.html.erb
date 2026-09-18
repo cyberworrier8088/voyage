@@ -74,7 +74,7 @@
       subtitle: "Ordered by how long they have been waiting.",
       padded: @queue.empty? || list_view("list") == "gallery") do %>
   <% if @queue.empty? %>
-    <%= render Ui::EmptyStateComponent.new(title: "Nothing is waiting") %>
+    <%= render Ui::EmptyStateComponent.new(title: "The queue is clear") %>
   <% else %>
     <%= render "review/projects/#{list_view("list") == "gallery" ? "cards" : "table"}", projects: @queue, waiting: true %>
   <% end %>

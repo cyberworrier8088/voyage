@@ -30,7 +30,7 @@ class NextStepComponent < Ui::BaseComponent
 
   def rework(project)
     {
-      body: "#{project.title} was rejected. Fix what the reviewer said, then submit it again.",
+      body: "#{project.title} was rejected. Fix it and submit it again.",
       label: "Open #{project.title}",
       href: helpers.project_path(project),
       variant: :primary
@@ -39,9 +39,9 @@ class NextStepComponent < Ui::BaseComponent
 
   def finish(project)
     body = if Devlog.open_for?(project)
-      "#{project.title} is still a draft. You can post an update, or submit it when you're ready."
+      "#{project.title} is still a draft. You can post an update on it."
     else
-      "#{project.title} is still a draft. Submit it when you're ready."
+      "#{project.title} is still a draft."
     end
 
     {
@@ -56,7 +56,7 @@ class NextStepComponent < Ui::BaseComponent
     return nil if projects.any?
 
     {
-      body: "Nothing started yet. Begin with whatever you are building.",
+      body: "Whatever you are already building counts.",
       label: "Start a submission",
       href: helpers.new_project_path,
       variant: :primary
@@ -67,7 +67,7 @@ class NextStepComponent < Ui::BaseComponent
     return nil unless in_review?
 
     {
-      body: "Everything you have is with the reviewers. Start something new while you wait.",
+      body: "Start something new.",
       label: "Start another submission",
       href: helpers.new_project_path,
       variant: :secondary
@@ -76,7 +76,7 @@ class NextStepComponent < Ui::BaseComponent
 
   def another
     {
-      body: "All caught up. Start another project to earn more coins.",
+      body: "Another project earns more coins.",
       label: "Start another submission",
       href: helpers.new_project_path,
       variant: :primary
@@ -88,7 +88,7 @@ class NextStepComponent < Ui::BaseComponent
 
     {
       body: "You're over 18, so you can't start new projects. " \
-            "You can still finish what you started and spend your coins.",
+            "You can finish what you started and spend your coins.",
       label: "Your inventory",
       href: helpers.inventory_path,
       variant: :secondary

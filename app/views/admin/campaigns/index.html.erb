@@ -16,7 +16,12 @@
   <% if @campaigns.any? %>
     <%= render list_view("list") == "gallery" ? "cards" : "rows", campaigns: @campaigns %>
   <% else %>
-    <%= render Ui::EmptyStateComponent.new(title: "No campaigns yet") %>
+    <%= render Ui::EmptyStateComponent.new(title: "No campaigns yet") do |empty| %>
+      <% empty.with_action do %>
+        <%= render Ui::ButtonComponent.new(:primary, size: :sm, href: new_admin_campaign_path,
+              label: "Make one") %>
+      <% end %>
+    <% end %>
   <% end %>
 <% end %>
 <%= render Ui::PagerComponent.new(paged: @campaigns, noun: "campaign") %>

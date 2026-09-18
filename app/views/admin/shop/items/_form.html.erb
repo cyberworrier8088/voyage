@@ -12,7 +12,7 @@
               hint: "The price band the catalogue priced it in.") %>
         <%= render Ui::FieldComponent.new(form: f, name: :kind, as: :select,
               choices: ShopItem.kinds.keys.map { |k| [ ShopItem::KIND_LABELS.fetch(k, k.humanize), k ] },
-              hint: "The category it belongs to in the shop. A re-import sets this back.") %>
+              hint: "A re-import sets this back.") %>
       </div>
       <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 3,
             hint: "What the participant reads on the item's page.") %>

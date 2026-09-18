@@ -51,3 +51,4 @@ JOE.md
 
 # Local gem install (bundle config path vendor/bundle)
 /vendor/bundle
+*.gem

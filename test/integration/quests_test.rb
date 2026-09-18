@@ -243,7 +243,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
     get overview_path
 
     assert_select ".next-step a[href=?]", new_project_path
-    assert_select ".next-step__body", text: /Nothing started yet/
+    assert_select ".next-step__body", text: /Whatever you are already building/
   end
 
   test "work that was rejected outranks everything else on offer" do
@@ -271,7 +271,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
     get overview_path
 
-    assert_select ".next-step__body", text: /with the reviewers/
+    assert_select ".next-step__body", text: /Start something new/
     assert_select ".next-step a[href=?]", new_project_path
   end
 

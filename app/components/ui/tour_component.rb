@@ -44,12 +44,11 @@ module Ui
         body: "Press Create to make your first project." }
     ].freeze
 
-    SHIP_STEP = { target: ".project-ship", title: "Submit when you're ready", place: "bottom",
-                  body: "Press this to ship your project. A reviewer, a real person, will check it." }.freeze
+    SHIP_STEP = { target: ".project-ship", title: "Submit it", place: "bottom",
+                  body: "A reviewer, a real person, checks it." }.freeze
 
     LINKS_STEP = { target: ".project-links-wanted", title: "Two links to add", place: "bottom",
-                   body: "Add a GitHub link and a live demo so a reviewer can check your work. " \
-                         "Then you can submit." }.freeze
+                   body: "Add a GitHub link and a live demo so a reviewer can check your work." }.freeze
 
     SHOW_STEPS = [
       { target: ".project-status", title: "Your project's page", place: "bottom",

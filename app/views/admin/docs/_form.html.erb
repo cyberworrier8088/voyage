@@ -9,7 +9,7 @@
         <%= render Ui::FieldComponent.new(form: f, name: :title, required: true, maxlength: 120) %>
         <%= render Ui::FieldComponent.new(form: f, name: :heading, required: true, maxlength: 80,
               list: "doc-headings", autocomplete: "off",
-              hint: "The section it's filed under. Docs are grouped and sorted by heading.") %>
+              hint: "Docs are grouped and sorted by heading.") %>
       </div>
       <datalist id="doc-headings">
         <% Doc.headings.each do |heading| %><option value="<%= heading %>"><% end %>

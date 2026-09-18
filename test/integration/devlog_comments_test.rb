@@ -63,6 +63,6 @@ class DevlogCommentsTest < ActionDispatch::IntegrationTest
 
     post devlog_comments_path(@devlog), params: { body: "" }, headers: { "HTTP_REFERER" => feed_url }
     assert_redirected_to feed_url(anchor: dom_id(@devlog))
-    assert_match(/Body can't be blank/, flash[:alert])
+    assert_match(/Write something before you send it/, flash[:alert])
   end
 end
