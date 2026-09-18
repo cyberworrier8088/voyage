@@ -3,8 +3,6 @@
       namespace: "flag", class: "space-y-3" do |f| %>
   <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 3,
         label: "Internal note",
-        hint: "Reviewers and admins only. The submission stays in the queue and the " \
-              "participant is told nothing.",
         placeholder: "e.g. \"this looks like a reskin of an old project, can someone check the repo history\"") %>
 
   <div class="flex justify-end">

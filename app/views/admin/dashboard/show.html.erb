@@ -15,7 +15,7 @@
 </div>
 
 <% if admin? %>
-<%= render Ui::PanelComponent.new(title: "The programme so far", class: "mb-6", accent: :sky) do %>
+<%= render Ui::PanelComponent.new(title: "The program so far", class: "mb-6", accent: :sky) do %>
   <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
     <% [ [ "Users", @user_count, "#{@admin_count} #{'admin'.pluralize(@admin_count)}" ],
          [ "Projects", @project_count, nil ],

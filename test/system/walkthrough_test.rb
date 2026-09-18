@@ -119,13 +119,14 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "12-review-queue"
 
     click_through "Wayward Compass", to: "Wayward Compass"
+    assert_text "shipped this again"
+    assert_no_text "rejected this"
+    find("summary", text: /show the earlier ships/i).click
     assert_text "shipped this"
     assert_text "rejected this"
-    assert_text "shipped this again"
-    find("summary", text: /show previous/i).click
     assert_text "Commit history looks thin"
     assert_no_text "wayward-compass.example.com/play"
-    uncheck "Hide non-ship events"
+    check "Edits"
     assert_text "wayward-compass.example.com/play"
     screenshot "13-review-submission"
 

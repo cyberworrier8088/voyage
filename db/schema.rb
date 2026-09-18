@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_18_040000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_18_050000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -250,6 +250,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_040000) do
     t.boolean "ai_reduced", default: true, null: false
     t.integer "ai_seconds", default: 0, null: false
     t.string "airtable_record_id"
+    t.text "alternate_tracking"
     t.integer "approved_seconds", default: 0, null: false
     t.integer "computed_seconds", default: 0, null: false
     t.datetime "created_at", null: false

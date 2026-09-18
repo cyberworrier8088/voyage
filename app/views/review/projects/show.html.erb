@@ -26,7 +26,7 @@
 
     <%= render Ui::PanelComponent.new(title: "Reviews", subtitle: devlog_wait(@project), accent: :grape,
           class: "review-reviews", data: { controller: "tabs", tabs_key_value: "pane" }) do |panel| %>
-      <div class="review-tabs mb-4 !p-0" role="tablist" aria-label="Reviews and Lapse">
+      <div class="review-tabs mb-4 !p-0" role="tablist" aria-label="Reviews and Lapses">
         <button type="button" role="tab" data-pane="reviews" id="pane-tab-reviews"
                 aria-controls="pane-panel-reviews" aria-selected="true" tabindex="0"
                 class="review-tabs__tab is-current"
@@ -39,21 +39,22 @@
 
       <div role="tabpanel" data-pane="reviews" id="pane-panel-reviews" aria-labelledby="pane-tab-reviews"
            data-tabs-target="panel">
-        <%= render Ui::TimelineComponent.new(events: @events, recent: 5, filterable: true,
-              reviewable: true,
+        <%= render Ui::TimelineComponent.new(events: @events, recent: 5, since: @last_reship_at,
+              filterable: true, reviewable: true,
               empty_message: "Nothing yet. It hasn't even shipped.") %>
       </div>
 
       <div role="tabpanel" data-pane="lapses" id="pane-panel-lapses" aria-labelledby="pane-tab-lapses"
            data-tabs-target="panel" hidden>
-        <%= turbo_frame_tag "review_lapses", src: review_project_lapses_path(@project), loading: "lazy" do %>
+        <%= turbo_frame_tag "review_lapses", src: review_project_lapses_path(@project), loading: "lazy",
+              aria: { live: "polite" } do %>
           <p class="text-sm text-ink-500">Looking on Lapse…</p>
         <% end %>
       </div>
 
       <% panel.with_footer do %>
         <% unless @project.decidable_by?(current_user) %>
-          <p class="mb-4 text-xs text-ink-500">
+          <p class="mb-4 text-sm font-semibold text-ink-700">
             <% if @project.flagged? %>
               It's flagged for an admin, so only an admin can decide it.
             <% elsif @project.approved? %>

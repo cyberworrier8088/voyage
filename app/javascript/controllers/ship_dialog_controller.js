@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "type", "platforms", "platform", "problem"]
+  static targets = ["dialog", "type", "platforms", "platform", "problem", "elsewhere", "elsewhereChoice"]
 
   connect() {
     this.dialogTarget.hidden = true
@@ -9,6 +9,14 @@ export default class extends Controller {
     this.dialogTarget.setAttribute("role", "dialog")
     this.dialogTarget.setAttribute("aria-modal", "true")
     this.typeChanged()
+    this.elsewhereChanged()
+  }
+
+  elsewhereChanged() {
+    if (!this.hasElsewhereTarget) return
+
+    const yes = this.elsewhereChoiceTargets.some((radio) => radio.checked && radio.value === "true")
+    this.elsewhereTarget.hidden = !yes
   }
 
   open(event) {

@@ -86,6 +86,7 @@ module Airtable
           fields["Justification - Hackatime Project Name(s) + Date Range(s)"]
             .start_with?("alpha 7/1/2026-") &&
           fields.key?("Justification - Alternate Tracking Method") == false &&
+          fields["GitHub Username"] == "maker" &&
           fields.key?("Justification - Lapse Links, comma-separated") == false &&
           fields.key?("Optional - Override Duplicate Justification") == false &&
           additional.include?("Reviewer: #{@reviewer.display_name} (UR1)") &&
@@ -135,6 +136,19 @@ module Airtable
           fields["Optional - Override Duplicate Justification"] ==
             "This is a reship (overall ship #2 of this project). Previous ships:\n" \
             "Ship 1: http://localhost:3000/review/unified_reviews/#{first.id} recUNI1"
+      end
+    end
+
+    test "what the reviewer typed for alternate tracking goes into its own column" do
+      review = approve!
+      review.update!(alternate_tracking: "Lapse timelapses of the soldering, about 6h.")
+      stub_airtable(ysws_url, { "records" => [ { "id" => "rec1" } ] })
+
+      with_ysws { YswsExport.call(review) }
+
+      assert_requested :post, ysws_url do |request|
+        fields = JSON.parse(request.body).dig("records", 0, "fields")
+        fields["Justification - Alternate Tracking Method"] == "Lapse timelapses of the soldering, about 6h."
       end
     end
 

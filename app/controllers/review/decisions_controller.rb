@@ -24,7 +24,8 @@ module Review
     def decision_params
       params.expect(review_decision: [ :verdict, :message, :justification,
                                        :approved_hours, :ai_reduced,
-                                       :hours_justification, :high_quality, :hardware_override,
+                                       :hours_justification, :alternate_tracking,
+                                       :high_quality, :hardware_override,
                                        { hardware_checks: {}, hardware_not_applicable: {} } ])
             .to_h.symbolize_keys
     end

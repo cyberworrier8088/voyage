@@ -22,6 +22,22 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
 
   def last_review = @project.hour_reviews.newest_first.first
 
+  test "the reviewer's alternate tracking answer is kept on the round" do
+    approve(alternate_tracking: "Lapse timelapses, about 6h.")
+    assert_equal "Lapse timelapses, about 6h.", last_review.alternate_tracking
+  end
+
+  test "an approval needs the tracking method when nothing is on Hackatime" do
+    @project.hackatime_links.delete_all
+    approve
+    assert_response :unprocessable_entity
+    assert_select "body", text: /how the hours were tracked/
+
+    approve(alternate_tracking: "Lapse only.")
+    assert_redirected_to review_project_path(@project)
+    assert_equal "Lapse only.", last_review.alternate_tracking
+  end
+
   test "the panel shows the AI split and leaves what it counts for to the verdict" do
     get review_project_path(@project)
 
@@ -147,9 +163,12 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /Fraud review: not sent/
   end
 
-  test "the hours box is hidden and switched off until the verdict is an approval" do
+  test "the page opens on the approval, and the hours box is hidden and off for any other kind" do
     get review_project_path(@project)
+    assert_select "select[name=review_kind] option[selected][value=approve]"
+    assert_select "[data-review-form-target='hours']:not([hidden])"
 
+    get review_project_path(@project, review_kind: "comment")
     assert_select "[data-review-form-target='hours'][hidden]"
     assert_select "input[disabled][name='review_decision[approved_hours]']"
     assert_select "input[disabled][name='review_decision[ai_reduced]']"
@@ -231,7 +250,12 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
 
     get review_project_path(@project)
 
-    assert_select ".review-tabs__tab", count: 3
+    assert_select "summary", text: /Show the earlier ships \(2\)/
+    assert_select "details li[data-kind=shipped]"
+    assert_select "details li[data-kind=rejected]"
+    assert_select "ol > li[data-kind=reshipped]"
+
+    assert_select ".review-evidence .review-tabs__tab", count: 3
     assert_select "[role=tabpanel][data-ship='1']" do
       assert_select "span", text: "Rejected"
       assert_select "p", text: /The demo 404s./
@@ -285,7 +309,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
   test "a first ship is the ship tab and the overall one" do
     get review_project_path(@project)
 
-    assert_select ".review-tabs__tab", count: 2
+    assert_select ".review-evidence .review-tabs__tab", count: 2
     assert_select "[role=tabpanel][data-ship='overall'][hidden]" do
       assert_select "dt", text: "Approved"
     end

@@ -3,8 +3,6 @@
       namespace: "unflag", class: "space-y-3" do |f| %>
   <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 3,
         label: "Internal note",
-        hint: "Optional. Reviewers and admins only. The submission rejoins the standard " \
-              "queue and any reviewer can decide it again.",
         placeholder: "e.g. \"typo already fixed in the latest commit, does not need a second look\"") %>
 
   <div class="flex justify-end">

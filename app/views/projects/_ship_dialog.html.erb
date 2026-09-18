@@ -52,21 +52,25 @@
       </fieldset>
 
       <fieldset class="space-y-2">
-        <legend class="caps-label mb-1.5">Other programmes</legend>
-        <p class="text-sm text-ink-700">Have you sent this project to another YSWS or Hack Club programme?</p>
+        <legend class="caps-label mb-1.5">Other programs</legend>
+        <p class="text-sm text-ink-700">Have you submitted this project to another YSWS or Hack Club program?</p>
         <div class="flex flex-wrap gap-4">
           <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
             <%= render Ui::InputComponent.new(form: f, name: :submitted_elsewhere, as: :radio_button,
-                  value: "false", checked: project.submitted_elsewhere == false) %> No
+                  value: "false", checked: project.submitted_elsewhere == false,
+                  data: { ship_dialog_target: "elsewhereChoice", action: "ship-dialog#elsewhereChanged" }) %> No
           </label>
           <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
             <%= render Ui::InputComponent.new(form: f, name: :submitted_elsewhere, as: :radio_button,
-                  value: "true", checked: project.submitted_elsewhere == true) %> Yes
+                  value: "true", checked: project.submitted_elsewhere == true,
+                  data: { ship_dialog_target: "elsewhereChoice", action: "ship-dialog#elsewhereChanged" }) %> Yes
           </label>
         </div>
-        <%= f.label :elsewhere_programs, "Which ones, if yes", class: "caps-label mt-2 block" %>
-        <%= render Ui::InputComponent.new(form: f, name: :elsewhere_programs, value: project.elsewhere_programs,
-              maxlength: 200, placeholder: "e.g. \"Boba Drops\" or \"Athena, the same repo\"") %>
+        <div data-ship-dialog-target="elsewhere" <%= "hidden" unless project.submitted_elsewhere == true %>>
+          <%= f.label :elsewhere_programs, "Which ones", class: "caps-label mt-2 block" %>
+          <%= render Ui::InputComponent.new(form: f, name: :elsewhere_programs, value: project.elsewhere_programs,
+                maxlength: 200, placeholder: "e.g. \"Boba Drops\" or \"Athena, the same repo\"") %>
+        </div>
       </fieldset>
 
       <div class="flex flex-wrap justify-end gap-3">

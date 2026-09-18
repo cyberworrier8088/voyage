@@ -1055,6 +1055,7 @@
     --gutter-top: 5rem;
     --gutter-bottom: 6rem;
     --corner-drop: 3.75rem;
+    --account-pill: 3.9rem;
 
     --pop-from: 0.92;
     --pop-near: 0.985;
@@ -3025,10 +3026,11 @@
   }
 
   .feed-card__blurb {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     margin-top: 0.4rem;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     font-size: var(--text-sm);
     color: var(--color-ink-700);
   }
@@ -3171,6 +3173,11 @@
   .feed-card__quiet {
     font-size: var(--text-sm);
     color: var(--color-ink-500);
+  }
+
+  /* The labelled Count / Send back keys still have to clear the 44px tap minimum. */
+  .devlog-answer .key {
+    min-height: 44px;
   }
 
   .devlog-card__when {
@@ -3483,6 +3490,12 @@
     font-size: var(--text-xs);
     font-weight: 700;
     color: var(--color-gold-700);
+  }
+
+  .doc-cards {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   }
 
   .doc-card {
@@ -4352,7 +4365,7 @@
   }
 
   .shop-book {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
@@ -5227,6 +5240,13 @@
   .page-column {
     padding: var(--gutter-top) var(--gutter-x) var(--gutter-bottom);
   }
+
+  /* Keeps a header's buttons out from under the fixed corner keys when the title stands alone. */
+  @media (width >= 40rem) {
+    .page-header__row--actions {
+      min-height: calc(var(--corner-drop) + 0.5rem);
+    }
+  }
   .page-column--footer {
     padding-top: 0;
   }
@@ -5270,9 +5290,10 @@
 
   @media (width < 94rem) {
     body:has(.account):not(:has(.overview, .shop-screen)) {
-      padding-bottom: 4rem;
+      padding-bottom: calc(var(--account-pill) + 2rem);
     }
   }
+
 
   @media (width < 40rem) {
     :root {
@@ -5307,7 +5328,7 @@
     }
     .sidebar__link {
       width: auto;
-      min-width: 3rem;
+      min-width: 2.5rem;
       flex: 1 1 0;
       padding: 0.45rem 0.15rem 0.4rem;
     }

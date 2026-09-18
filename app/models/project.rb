@@ -62,7 +62,7 @@ class Project < ApplicationRecord
   validates :project_type, presence: { message: "is needed to ship: software or hardware" }, on: :ship
   validate :platforms_must_be_known
   validate :software_must_name_a_platform, on: :ship
-  validates :elsewhere_programs, presence: { message: "is needed: say which programme you sent it to" },
+  validates :elsewhere_programs, presence: { message: "is needed: say which program you submitted it to" },
             on: :ship, if: :submitted_elsewhere
   before_validation { self.platforms = [] if hardware? }
 

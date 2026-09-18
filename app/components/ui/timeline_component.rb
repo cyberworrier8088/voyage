@@ -3,13 +3,29 @@
 module Ui
   # Access control is the caller's job, not this component's: it never filters for privacy itself.
   class TimelineComponent < BaseComponent
-    KEPT_KINDS = %w[shipped reshipped devlogged approved rejected reverted commented].freeze
+    Group = Data.define(:key, :label, :kinds, :on)
 
-    def initialize(events:, empty_message: "Nothing has happened yet.", recent: nil,
+    # What happened to the work, then what staff did about it, then the paper trail. Edits are
+    # off until asked for: they are the noisiest kind and rarely what a reviewer came to read.
+    GROUPS = [
+      Group.new(key: "ships", label: "Ships and updates", on: true,
+                kinds: %w[shipped reshipped devlogged approved rejected reverted]),
+      Group.new(key: "admin", label: "Admin", on: true,
+                kinds: %w[commented justified flagged unflagged returned hours]),
+      Group.new(key: "edits", label: "Edits", on: false,
+                kinds: %w[edited deleted restored])
+    ].freeze
+
+    KEPT_KINDS = GROUPS.select(&:on).flat_map(&:kinds).freeze
+
+    # `since:` folds everything before that moment (a reship: the earlier rounds); `recent:` folds
+    # by count instead. An update still waiting for an answer is never folded either way.
+    def initialize(events:, empty_message: "Nothing has happened yet.", recent: nil, since: nil,
                    filterable: false, reviewable: false)
       @events = events
       @empty_message = empty_message
       @recent = recent
+      @since = since
       @filterable = filterable
       @reviewable = reviewable
     end
@@ -26,7 +42,7 @@ module Ui
       return {} unless filterable?
 
       { data: { controller: "timeline-filter",
-                timeline_filter_keep_value: KEPT_KINDS.to_json } }
+                timeline_filter_groups_value: GROUPS.to_h { |g| [ g.key, g.kinds ] }.to_json } }
     end
 
     def events = @loaded ||= @events.to_a
@@ -57,10 +73,34 @@ module Ui
       @latest_answered_devlog_id = project && Devlog.latest_answered_id_for(project)
     end
 
-    def folded? = @recent.present? && events.size > @recent
+    def folded? = older_events.any?
 
-    def older_events = folded? ? events[0...-@recent] : []
+    def fold_label = @since.present? ? "Show the earlier ships" : "Show previous"
 
-    def recent_events = folded? ? events.last(@recent) : events
+    def older_events
+      @older_events ||= if @since.present?
+        events.select { |event| event.created_at < @since }.reject { |event| pending_devlog?(event) }
+      elsif @recent.present? && events.size > @recent
+        events[0...-@recent].reject { |event| pending_devlog?(event) }
+      else
+        []
+      end
+    end
+
+    def recent_events = events - older_events
+
+    def pending_devlog?(event)
+      event.devlogged? && devlogs[event.details&.dig("devlog_id")]&.pending?
+    end
+
+    def first_pending_anchor
+      return nil unless reviewable?
+
+      events.find { |event| pending_devlog?(event) }&.anchor
+    end
+
+    def pending_count = reviewable? ? events.count { |event| pending_devlog?(event) } : 0
+
+    def groups = GROUPS
   end
 end

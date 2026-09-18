@@ -14,7 +14,9 @@ module Airtable
     TECHNICAL_FIELD = "Justification - Specific Technical Features"
     DEFLATION_FIELD = "Justification - Deflation Justification"
     ADDITIONAL_FIELD = "Justification - Additional Justification"
+    ALTERNATE_TRACKING_FIELD = "Justification - Alternate Tracking Method"
     DUPLICATE_FIELD = "Optional - Override Duplicate Justification"
+    GITHUB_FIELD = "GitHub Username"
 
     SUBMISSION_FIELDS = {
       "Code URL" => :repo_url,
@@ -57,6 +59,7 @@ module Airtable
         TECHNICAL_FIELD => technical_features,
         DEFLATION_FIELD => deflation,
         ADDITIONAL_FIELD => additional,
+        ALTERNATE_TRACKING_FIELD => review.alternate_tracking.presence,
         DUPLICATE_FIELD => duplicate_justification
       }
     end
@@ -64,6 +67,11 @@ module Airtable
     # Blank cells are dropped, not written: avoids overwriting a hand-filled cell with "" when a value is missing.
     def submission_fields
       SUBMISSION_FIELDS.transform_values { |attribute| project.public_send(attribute).presence }
+        .merge(GITHUB_FIELD => github_username)
+    end
+
+    def github_username
+      project.repo_url.to_s[%r{\Ahttps?://(?:www\.)?github\.com/([A-Za-z0-9-]+)(?:/|\z)}i, 1]
     end
 
     def participant_fields
@@ -140,7 +148,7 @@ module Airtable
       [ submission, ship_review, integrity_check, references ].join("\n\n")
     end
 
-    # A first ship counts from the programme's start date (admin settings); a reship counts from
+    # A first ship counts from the program's start date (admin settings); a reship counts from
     # the previous ship, so two rounds never claim the same days. Both are read off this round's
     # own ship events, never the project's current state, so a row for an earlier round stays true.
     def window_start

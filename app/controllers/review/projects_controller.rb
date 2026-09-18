@@ -19,8 +19,10 @@ module Review
     def show
       @decision = ReviewDecision.new(project: @project, reviewer: current_user)
       @events = @project.events.includes(:actor)
+      @last_reship_at = @project.events.where(kind: :reshipped).maximum(:created_at)
       @open_return = open_return_for(@project)
-      @active_kind = params[:review_kind].presence_in(%w[comment approve reject flag unflag]) || "comment"
+      @active_kind = params[:review_kind].presence_in(%w[comment approve reject flag unflag]) ||
+                     (@project.decidable_by?(current_user) ? "approve" : "comment")
     end
 
     private

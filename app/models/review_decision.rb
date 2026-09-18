@@ -22,7 +22,7 @@ class ReviewDecision
   }.freeze
 
   attr_accessor :project, :reviewer, :verdict, :message, :justification
-  attr_accessor :approved_hours, :hours_justification
+  attr_accessor :approved_hours, :hours_justification, :alternate_tracking
   attr_writer :ai_reduced, :high_quality
   attr_writer :hardware_checks, :hardware_not_applicable, :hardware_override
 
@@ -39,6 +39,11 @@ class ReviewDecision
 
   validate :hours_must_be_within_the_window, if: :approving?
   validate :moved_hours_must_be_justified, if: :approving?
+  validates :alternate_tracking, length: { maximum: 5_000 }
+  # The unified export has a column for it, and the reviewer is the one person who can answer.
+  validates :alternate_tracking, presence: {
+    message: "is needed: no Hackatime project is linked, so say how the hours were tracked"
+  }, if: -> { approving? && project&.hackatime_links&.none? }
   validate :hardware_must_be_confirmed, if: :hardware_gated?
 
   validate :project_must_be_open
@@ -84,6 +89,7 @@ class ReviewDecision
     @hour_review ||= project.next_hour_review(reviewer: reviewer, ai_reduced: ai_reduced?).tap do |review|
       review.approved_seconds = typed_seconds(review) || review.computed_seconds
       review.justification = hours_justification.presence
+      review.alternate_tracking = alternate_tracking.presence
     end
   end
 

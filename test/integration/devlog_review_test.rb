@@ -39,7 +39,10 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     assert_select ".devlog-answer button[value=approve]"
     assert_select ".devlog-answer button[value=reject]"
     assert_select "[data-controller=timeline-filter] input[checked][data-timeline-filter-target=toggle]"
-    assert_select "label", text: /Hide non-ship events/
+    assert_select "label", text: /Ships and updates/
+    assert_select "label", text: /Admin/
+    assert_select "label", text: /Edits/
+    assert_select ".timeline-pending a", text: /1 update waiting for your answer/
     assert_select "li[data-kind=devlogged]"
   end
 
@@ -248,12 +251,19 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
   test "the filter keeps the verdicts and the reviewer comments, not the paperwork" do
     get review_project_path(@project)
 
-    kept = Ui::TimelineComponent::KEPT_KINDS
+    groups = Ui::TimelineComponent::GROUPS.index_by(&:key)
 
-    assert_includes kept, "approved"
-    assert_includes kept, "rejected"
-    assert_includes kept, "commented"
-    assert_not_includes kept, "edited"
-    assert_select "[data-timeline-filter-keep-value=?]", kept.to_json
+    assert groups["ships"].on
+    assert groups["admin"].on
+    assert_not groups["edits"].on
+    assert_includes groups["ships"].kinds, "approved"
+    assert_includes groups["admin"].kinds, "commented"
+    assert_includes groups["admin"].kinds, "flagged"
+    assert_includes groups["edits"].kinds, "edited"
+    assert_not_includes Ui::TimelineComponent::KEPT_KINDS, "edited"
+
+    assert_select "[data-timeline-filter-target=toggle][data-group=ships][checked]"
+    assert_select "[data-timeline-filter-target=toggle][data-group=admin][checked]"
+    assert_select "[data-timeline-filter-target=toggle][data-group=edits]:not([checked])"
   end
 end
