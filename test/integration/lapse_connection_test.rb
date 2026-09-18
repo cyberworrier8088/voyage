@@ -76,22 +76,17 @@ class LapseConnectionTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#lapse_link", text: /Connected as @mapmaker/
   end
 
-  test "settings offer connect or disconnect, and the profile panel shows the handle to the owner" do
-    user = create_veteran(name: "Cornifer", email: "cornifer@example.com", username: "cornifer")
-    user.update!(hackatime_user_id: "u-42", hackatime_access_token: "tok", hackatime_token_expires_at: 1.day.from_now)
+  test "settings offer connect or disconnect" do
+    user = create_user
     sign_in_as(user)
 
     get profile_settings_path
     assert_select "form[action=?]", auth_request_path(provider: "lapse")
-    get profile_path("cornifer")
-    assert_select "dd", text: /Not linked/
 
     user.update!(lapse_user_id: "lp_9", lapse_handle: "mapmaker", lapse_access_token: "lp_live",
                  lapse_token_expires_at: 30.days.from_now)
     get profile_settings_path
     assert_select "form[action=?] button", lapse_connection_path, text: "Disconnect"
     assert_select "dd", text: "@mapmaker"
-    get profile_path("cornifer")
-    assert_select "dd", text: /@mapmaker/
   end
 end

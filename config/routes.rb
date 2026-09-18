@@ -32,12 +32,17 @@ Rails.application.routes.draw do
 
   resources :profile_comments, only: %i[create destroy], path: "u/:username/notes"
 
-  # Nested under the owner's namespace so the opted-out-profile 404 rule carries over.
-  get "/u/:username/p/:id", to: "public_projects#show", as: :public_project,
-      constraints: { username: Usernames::SEGMENT }
-  resources :project_comments, only: %i[create destroy], path: "u/:username/p/:project_id/comments"
+  get "/u/:username/p/:id", to: redirect("/projects/%{id}"), constraints: { username: Usernames::SEGMENT }
 
   resources :follows, only: %i[create destroy]
+
+  resources :devlogs, only: [] do
+    resources :comments, only: %i[create destroy], controller: "devlog_comments"
+    resource :like, only: %i[create destroy]
+  end
+
+  get "/feed", to: "feed#show", as: :feed
+  get "/feed/for-you", to: "feed#for_you", as: :for_you_feed
 
   resources :campaign_enrollments, only: :create do
     member do

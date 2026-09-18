@@ -6,8 +6,7 @@ class HomeController < ApplicationController
   skip_before_action :require_authentication!, only: :show
 
   def show
-    @reel = Project.approved.newest_first.joins(:user).where(users: { profile_public: true })
-                   .where.not(users: { username: nil })
+    @reel = Project.approved.newest_first.publicly_listed
                    .includes(:user, screenshot_attachment: :blob).limit(12)
                    .select(&:screenshot_viewable?)
     @prizes = ShopItem.active.featured_first.includes(image_attachment: :blob).limit(8).select(&:pictured?)

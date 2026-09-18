@@ -42,7 +42,7 @@ class FollowsTest < ActionDispatch::IntegrationTest
   test "you cannot unfollow with somebody else's follow id" do
     sign_in_as @visitor
     other = create_user(username: "maplebrook")
-    follow = Follow.create!(user: other, followable: @followed)
+    follow = Follow.create!(follower: other, followable: @followed)
 
     delete follow_path(follow)
     assert_response :not_found

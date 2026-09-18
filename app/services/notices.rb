@@ -132,6 +132,13 @@ module Notices
       )
     end
 
+    def mention(user, by:, path:)
+      Notice.deliver(
+        user: user, category: :mention, path: path,
+        text: "#{by.display_name} mentioned you in #{Keep::NAME}."
+      )
+    end
+
     def grant(entry)
       path = entry.user.username.presence&.then { |name| routes.profile_path(name) } ||
              routes.overview_path

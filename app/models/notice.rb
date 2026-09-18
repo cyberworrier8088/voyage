@@ -40,6 +40,10 @@ module Notice
     Category.new(
       key: "reviewer", name: "Reviewer messages",
       hint: "When an admin returns a review to you, or writes to you about one."
+    ),
+    Category.new(
+      key: "mention", name: "Mentions",
+      hint: "When someone mentions you in a devlog or a comment."
     )
   ].freeze
 

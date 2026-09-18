@@ -36,6 +36,8 @@ module ApplicationHelper
     links = [
       Link.new(label: "Projects", icon: :folder, href: projects_path,
               active: controller_name == "projects" && !admin_area? && !review_area?),
+      Link.new(label: "Feed", icon: :newspaper, href: feed_path,
+              active: controller_name == "feed"),
       Link.new(label: "Shop", icon: :shopping_bag, href: shop_path,
               active: controller_path == "shop"),
       Link.new(label: "Inventory", icon: :archive_box, href: inventory_path,

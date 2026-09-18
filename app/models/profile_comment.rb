@@ -2,6 +2,8 @@
 
 # Users here are minors, so the page owner must be able to remove a comment without going through staff — hence removable_by? below.
 class ProfileComment < ApplicationRecord
+  include Mentioning
+
   belongs_to :user
   belongs_to :author, class_name: "User"
 
@@ -20,6 +22,10 @@ class ProfileComment < ApplicationRecord
 
     someone == author || someone == user || someone.can_review?
   end
+
+  def mention_author = author
+
+  def mention_path = Notification.routes.profile_path(user.username, anchor: "profile_comment_#{id}")
 
   private
 

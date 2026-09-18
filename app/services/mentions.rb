@@ -1,0 +1,45 @@
+# frozen_string_literal: true
+
+# Mentions are resolved against real usernames at write time, so a later rename or a made-up
+# name never turns into a link.
+module Mentions
+  PATTERN = /(?<![\w@\/])@(#{Usernames::HTML_PATTERN})(?![\w-])/
+
+  def self.names_in(text)
+    text.to_s.scan(PATTERN).flatten.map { |name| Usernames.normalize(name) }.compact.uniq
+  end
+
+  def self.users_in(text)
+    names = names_in(text)
+    return User.none if names.empty?
+
+    User.where(username: names)
+  end
+
+  # The body is markdown filtered of HTML, so the link has to be written as markdown too.
+  def self.link(text, users)
+    return text.to_s if users.blank?
+
+    by_name = users.index_by(&:username)
+    text.to_s.gsub(PATTERN) do |match|
+      user = by_name[Usernames.normalize(Regexp.last_match(1))]
+      user ? "[@#{user.username}](#{routes.profile_path(user.username)})" : match
+    end
+  end
+
+  def self.record!(record, text:, author:)
+    users_in(text).where.not(id: author&.id).find_each do |user|
+      next unless record.mention!(user)
+
+      path = record.mention_path
+      Notification.record!(
+        user: user, actor: author, kind: :mention, subject: record,
+        title: "#{author.display_name} mentioned you",
+        body: text.to_s.truncate(140), path: path
+      )
+      Notices.mention(user, by: author, path: path)
+    end
+  end
+
+  def self.routes = Rails.application.routes.url_helpers
+end

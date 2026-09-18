@@ -1,0 +1,41 @@
+<% content_for :title, "Feed · #{Keep::NAME}" %>
+
+<div class="feed-page mx-auto w-full max-w-2xl">
+  <%= render Ui::PageHeaderComponent.new(
+        title: "Feed",
+        description: "What everyone is building. Follow a project or like a devlog to keep it in For you.") %>
+
+  <nav class="mb-6 flex flex-wrap gap-2" aria-label="Feed">
+    <%= link_to "Explore", feed_path, class: class_names("tab", "is-current" => @tab == :explore),
+          aria: { current: @tab == :explore ? "page" : nil } %>
+    <%= link_to "For you", for_you_feed_path, class: class_names("tab", "is-current" => @tab == :for_you),
+          aria: { current: @tab == :for_you ? "page" : nil } %>
+  </nav>
+
+  <% if @projects.any? %>
+    <div class="space-y-6">
+      <% @projects.each do |project| %>
+        <%= render FeedCardComponent.new(
+              project: project, devlog: @latest_devlogs[project.id], viewer: current_user,
+              activity: @activity, following: @followed_ids.include?(project.id),
+              follower_count: @follower_counts.fetch(project.id, 0)) %>
+      <% end %>
+    </div>
+
+    <div class="mt-8">
+      <%= render Ui::PagerComponent.new(paged: @projects, noun: "project") %>
+    </div>
+  <% elsif @tab == :for_you %>
+    <%= render Ui::EmptyStateComponent.new(
+          title: "Nothing here yet",
+          description: "Follow a project or like a devlog and it shows up here.", glyph: "♥") do |empty| %>
+      <% empty.with_action do %>
+        <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Explore", href: feed_path) %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(
+          title: "Nobody has started anything yet",
+          description: "The first project to be made shows up here.") %>
+  <% end %>
+</div>

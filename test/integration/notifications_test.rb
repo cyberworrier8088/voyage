@@ -40,14 +40,14 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     assert_equal 1, owner.notifications.count
   end
 
-  test "a comment on your own project stays quiet, and only your own rows are marked read" do
+  test "a comment on your own devlog stays quiet, and only your own rows are marked read" do
     owner = create_veteran(name: "Cornifer", email: "cornifer@example.com", username: "cornifer")
-    project = create_shipped_project(user: owner)
+    devlog = create_devlog(create_shipped_project(user: owner))
     other = create_veteran(name: "Quirrel", email: "quirrel@example.com", username: "quirrel")
     Notification.record!(user: other, kind: :streak, title: "Your 2-day streak is at risk", path: "/home")
 
     sign_in_as(owner)
-    post project_comments_path(username: owner.username, project_id: project.id), params: { body: "Note to self." }
+    post devlog_comments_path(devlog), params: { body: "Note to self." }
     assert_equal 0, owner.notifications.count
 
     post read_notifications_path

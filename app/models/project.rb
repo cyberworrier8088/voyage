@@ -13,8 +13,8 @@ class Project < ApplicationRecord
   has_many :events, -> { oldest_first }, class_name: "ProjectEvent", dependent: :destroy,
            inverse_of: :project
   has_many :devlogs, -> { oldest_first }, dependent: :destroy, inverse_of: :project
+  acts_as_followable
   has_many :follower_follows, class_name: "Follow", as: :followable, dependent: :destroy
-  has_many :project_comments, dependent: :destroy
   has_one_attached :screenshot
 
   accepts_nested_attributes_for :hackatime_links, allow_destroy: true
@@ -75,6 +75,28 @@ class Project < ApplicationRecord
 
   scope :newest_first, -> { order(created_at: :desc) }
 
+  # The feed puts work with something to read first: the newest devlog wins, then a filled-out
+  # project (demo, screenshot, a real description) beats a bare one, then newest.
+  FEED_DESCRIPTION_MIN = 80
+
+  scope :publicly_listed, -> {
+    joins(:user).where(users: { profile_public: true }).where.not(users: { username: nil })
+  }
+
+  scope :for_feed, -> {
+    publicly_listed
+      .joins("LEFT JOIN (SELECT project_id, MAX(created_at) AS at FROM devlogs GROUP BY project_id) " \
+             "latest_devlogs ON latest_devlogs.project_id = projects.id")
+      .joins("LEFT JOIN active_storage_attachments screenshots ON screenshots.record_type = 'Project' " \
+             "AND screenshots.record_id = projects.id AND screenshots.name = 'screenshot'")
+      .select("projects.*, latest_devlogs.at AS latest_devlog_at, " \
+              "(CASE WHEN COALESCE(projects.demo_url, '') <> '' THEN 1 ELSE 0 END " \
+              " + CASE WHEN screenshots.id IS NULL THEN 0 ELSE 1 END " \
+              " + CASE WHEN LENGTH(projects.description) >= #{FEED_DESCRIPTION_MIN} THEN 1 ELSE 0 END) " \
+              "AS completeness")
+      .order(Arel.sql("latest_devlogs.at DESC NULLS LAST, completeness DESC, projects.created_at DESC, projects.id DESC"))
+  }
+
   before_save { @screenshot_replaced = persisted? && attachment_changes.key?("screenshot") }
 
   after_update :record_edit
@@ -82,7 +104,9 @@ class Project < ApplicationRecord
 
   def shippable? = (draft? || rejected?) && !deleted?
 
-  def publicly_viewable? = approved? && !deleted? && user.profile_visible?
+  # Any kept project of a visible owner is public, whatever its review status; the review
+  # verdict itself is never shown outside the owner's and reviewers' pages.
+  def publicly_viewable? = !deleted? && user.profile_visible?
 
   def missing_to_ship
     [ ("a repository URL" if repo_url.blank?), ("a demo URL" if demo_url.blank?) ].compact

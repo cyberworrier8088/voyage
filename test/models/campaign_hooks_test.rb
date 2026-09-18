@@ -33,16 +33,16 @@ class CampaignHooksTest < ActiveSupport::TestCase
     assert_equal page, enrollment.step_actions.sole.subject
   end
 
-  test "a project comment feeds the step" do
+  test "a devlog comment feeds the step" do
     campaign = campaign_with_step(:comment_on_project)
     author = create_user(username: "bramric")
     enrollment = CampaignEnrollment.start!(user: author, campaign: campaign)
 
     owner = create_user(username: "cornifer")
     project = create_project(user: owner)
-    project.update!(status: :approved)
+    devlog = create_devlog(project)
 
-    ProjectComment.create!(project: project, author: author, body: "Neat build.")
+    DevlogComment.create!(devlog: devlog, author: author, body: "Neat build.")
     assert_equal project, enrollment.step_actions.sole.subject
   end
 

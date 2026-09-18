@@ -1,0 +1,55 @@
+<div class="<%= compact ? "space-y-3" : "space-y-4" %>">
+  <% if can_write? %>
+    <%= form_with url: form_url, method: :post, class: compact ? "mb-2" : "mb-6" do %>
+      <label class="sr-only" for="<%= field_id %>">Leave a comment</label>
+      <%= render Ui::InputComponent.new(name: :body, as: :text_area, id: field_id, rows: 2,
+            maxlength: 500, placeholder: "Say something nice. Markdown works, and @name mentions someone.") %>
+
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs text-ink-500">
+          Signed as @<%= viewer.username %>. 500 characters.
+        </p>
+        <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Comment", type: :submit, burst: 1) %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if comments.any? %>
+    <% if hidden_count.positive? && more_href %>
+      <p class="text-xs text-ink-500">
+        <%= link_to "#{pluralize(hidden_count, 'earlier comment')} on the project page", more_href, class: "link" %>
+      </p>
+    <% end %>
+    <ol class="<%= compact ? "space-y-3" : "space-y-4" %>">
+      <% comments.each do |comment| %>
+        <li class="flex gap-3" id="<%= helpers.dom_id(comment) %>">
+          <%= image_tag comment.author.portrait_url, alt: "", loading: "lazy",
+                class: "avatar h-8 w-8 shrink-0" %>
+
+          <div class="min-w-0 flex-1">
+            <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+              <%= helpers.user_link(comment.author) %>
+              <time datetime="<%= comment.created_at.iso8601 %>"
+                    title="<%= comment.created_at.strftime("%-d %B %Y at %H:%M") %>"
+                    class="text-xs text-ink-500"><%= time_ago_in_words(comment.created_at) %> ago</time>
+            </p>
+
+            <div class="devlog-body mt-1 text-sm"><%= body_html(comment) %></div>
+          </div>
+
+          <% if comment.removable_by?(viewer) %>
+            <div class="shrink-0 self-start">
+              <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Remove",
+                    href: remove_path.call(comment), method: :delete,
+                    form: { data: { turbo_confirm: "Take this comment off the page?" } }) %>
+            </div>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="text-sm text-ink-500">
+      Nothing yet. Be the first.
+    </p>
+  <% end %>
+</div>

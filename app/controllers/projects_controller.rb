@@ -6,7 +6,9 @@ class ProjectsController < ApplicationController
   AGED_OUT_MESSAGE = "You're over 18, so you can't start new projects. " \
                      "You can still finish and submit what you've started, and spend your coins."
 
-  before_action :set_project, only: %i[show edit update destroy refresh ship]
+  # The project page is public: the owner gets their own view, everyone else the public one.
+  skip_before_action :require_authentication!, only: :show
+  before_action :set_project, only: %i[edit update destroy refresh ship]
   before_action :block_when_locked, only: %i[new create edit update destroy ship]
   before_action :block_when_aged_out, only: %i[new create]
   before_action :require_owner_editable!, only: %i[edit update destroy]
@@ -20,6 +22,9 @@ class ProjectsController < ApplicationController
   end
 
   def show
+    @project = Project.find_by(id: params[:id])
+    return show_public unless own_page?
+
     @outcome = Outcome.for(@project)
     @celebrate = @outcome.present? && @project.outcome_seen_key != @outcome.key
     @project.update_column(:outcome_seen_key, @outcome.key) if @celebrate
@@ -135,6 +140,17 @@ class ProjectsController < ApplicationController
   # Scoping through current_user is the whole authorization story here.
   def set_project
     @project = current_user.projects.find(params[:id])
+  end
+
+  def own_page? = signed_in? && current_user.onboarded? && @project&.user == current_user
+
+  # 404 rather than 403 for a hidden owner's project: whether it exists is not the requester's business.
+  def show_public
+    raise ActionController::RoutingError, "Not Found" unless @project&.publicly_viewable?
+
+    @devlogs = @project.devlogs.newest_first.with_attached_media.to_a
+    @activity = DevlogActivity.for(@devlogs, viewer: current_user)
+    render :public
   end
 
   # An approved submission is the record of what was approved; editing it would orphan the reviewer's justification.

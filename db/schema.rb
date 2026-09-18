@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_18_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_18_040000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -147,6 +147,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_020000) do
     t.index ["reward_item_id"], name: "index_campaigns_on_reward_item_id"
   end
 
+  create_table "devlog_comments", force: :cascade do |t|
+    t.bigint "author_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.bigint "devlog_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_devlog_comments_on_author_id"
+    t.index ["devlog_id", "created_at"], name: "index_devlog_comments_on_devlog_id_and_created_at"
+    t.index ["devlog_id"], name: "index_devlog_comments_on_devlog_id"
+  end
+
   create_table "devlogs", force: :cascade do |t|
     t.text "body", null: false
     t.integer "covered_seconds", default: 0, null: false
@@ -206,10 +217,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_020000) do
     t.datetime "created_at", null: false
     t.bigint "followable_id", null: false
     t.string "followable_type", null: false
-    t.bigint "user_id", null: false
+    t.bigint "follower_id", null: false
+    t.string "follower_type", null: false
     t.index ["followable_type", "followable_id"], name: "index_follows_on_followable"
-    t.index ["user_id", "followable_type", "followable_id"], name: "index_follows_on_user_id_and_followable_type_and_followable_id", unique: true
-    t.index ["user_id"], name: "index_follows_on_user_id"
+    t.index ["follower_type", "follower_id", "followable_type", "followable_id"], name: "index_follows_on_follower_and_followable", unique: true
+    t.index ["follower_type", "follower_id"], name: "index_follows_on_follower"
   end
 
   create_table "former_usernames", force: :cascade do |t|
@@ -277,6 +289,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_020000) do
     t.index ["user_id"], name: "index_ledger_entries_on_user_id"
   end
 
+  create_table "likes", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "likeable_id", null: false
+    t.string "likeable_type", null: false
+    t.bigint "liker_id", null: false
+    t.string "liker_type", null: false
+    t.index ["likeable_type", "likeable_id"], name: "index_likes_on_likeable"
+    t.index ["liker_type", "liker_id", "likeable_type", "likeable_id"], name: "index_likes_on_liker_and_likeable", unique: true
+    t.index ["liker_type", "liker_id"], name: "index_likes_on_liker"
+  end
+
+  create_table "mentions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "mentionable_id", null: false
+    t.string "mentionable_type", null: false
+    t.bigint "mentioner_id", null: false
+    t.string "mentioner_type", null: false
+    t.index ["mentionable_type", "mentionable_id"], name: "index_mentions_on_mentionable"
+    t.index ["mentioner_type", "mentioner_id", "mentionable_type", "mentionable_id"], name: "index_mentions_on_mentioner_and_mentionable", unique: true
+    t.index ["mentioner_type", "mentioner_id"], name: "index_mentions_on_mentioner"
+  end
+
   create_table "notifications", force: :cascade do |t|
     t.string "body"
     t.datetime "created_at", null: false
@@ -304,17 +338,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_020000) do
     t.index ["author_id"], name: "index_profile_comments_on_author_id"
     t.index ["user_id", "created_at"], name: "index_profile_comments_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_profile_comments_on_user_id"
-  end
-
-  create_table "project_comments", force: :cascade do |t|
-    t.bigint "author_id", null: false
-    t.text "body", null: false
-    t.datetime "created_at", null: false
-    t.bigint "project_id", null: false
-    t.datetime "updated_at", null: false
-    t.index ["author_id"], name: "index_project_comments_on_author_id"
-    t.index ["project_id", "created_at"], name: "index_project_comments_on_project_id_and_created_at"
-    t.index ["project_id"], name: "index_project_comments_on_project_id"
   end
 
   create_table "project_events", force: :cascade do |t|
@@ -580,11 +603,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_020000) do
   add_foreign_key "campaign_step_completions", "campaign_steps"
   add_foreign_key "campaign_steps", "campaigns"
   add_foreign_key "campaigns", "shop_items", column: "reward_item_id"
+  add_foreign_key "devlog_comments", "devlogs"
+  add_foreign_key "devlog_comments", "users", column: "author_id"
   add_foreign_key "devlogs", "projects"
   add_foreign_key "devlogs", "users"
   add_foreign_key "devlogs", "users", column: "reviewer_id"
   add_foreign_key "docs", "users", column: "updated_by_id"
-  add_foreign_key "follows", "users"
   add_foreign_key "former_usernames", "users"
   add_foreign_key "hackatime_links", "projects"
   add_foreign_key "hour_reviews", "projects"
@@ -594,8 +618,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_020000) do
   add_foreign_key "notifications", "users"
   add_foreign_key "profile_comments", "users"
   add_foreign_key "profile_comments", "users", column: "author_id"
-  add_foreign_key "project_comments", "projects"
-  add_foreign_key "project_comments", "users", column: "author_id"
   add_foreign_key "project_events", "projects"
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"

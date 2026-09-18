@@ -1,143 +1,147 @@
 <% content_for :title, "Your page · #{Keep::NAME}" %>
 
 <%= render Ui::HudComponent.new(title: "Your page") do %>
-  <div class="mx-auto max-w-xl space-y-6">
-    <%= render Ui::PanelComponent.new(title: "What your page says", accent: :sky) do %>
-      <%= form_with model: current_user, url: profile_settings_path, method: :patch do |f| %>
-        <%= hidden_field_tag :profile_public, current_user.profile_public? ? "1" : "0" %>
+  <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div class="space-y-6">
+      <%= render Ui::PanelComponent.new(title: "What your page says", accent: :sky) do %>
+        <%= form_with model: current_user, url: profile_settings_path, method: :patch do |f| %>
+          <%= hidden_field_tag :profile_public, current_user.profile_public? ? "1" : "0" %>
 
-        <div class="space-y-4">
-          <%= render Ui::FieldComponent.new(form: f, name: :tagline, label: "Tagline",
-                maxlength: 120, placeholder: "Building a browser extension that yells at me to stop scrolling.") %>
+          <div class="space-y-4">
+            <%= render Ui::FieldComponent.new(form: f, name: :tagline, label: "Tagline",
+                  maxlength: 120, placeholder: "Building a browser extension that yells at me to stop scrolling.") %>
 
-          <%= render Ui::FieldComponent.new(form: f, name: :bio, as: :text_area, rows: 8,
-                label: "About you", maxlength: 2000,
-                hint: "Up to 2000 characters.") %>
-        </div>
+            <%= render Ui::FieldComponent.new(form: f, name: :bio, as: :text_area, rows: 8,
+                  label: "About you", maxlength: 2000,
+                  hint: "Up to 2000 characters.") %>
+          </div>
 
-        <div class="mt-4">
-          <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Save page", type: :submit) %>
-        </div>
+          <div class="mt-4">
+            <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Save page", type: :submit) %>
+          </div>
+        <% end %>
       <% end %>
-    <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Visibility", accent: :green) do %>
-      <%= form_with url: profile_settings_path, method: :patch do %>
-        <%= render "shared/profile_public_field", checked: current_user.profile_public? %>
+      <%= render Ui::PanelComponent.new(title: "Shipping", accent: :gold,
+            subtitle: "Only staff fulfilling an order of yours see any of this.") do %>
+        <% address = [ current_user.address_line_1, current_user.address_line_2,
+                       [ current_user.city, current_user.state, current_user.postal_code ].compact_blank.join(", "),
+                       current_user.country ].compact_blank %>
+        <p class="caps-label">Prizes ship to</p>
+        <% if address.any? %>
+          <p class="mt-1 text-sm font-semibold leading-relaxed"><%= safe_join(address, tag.br) %></p>
+        <% else %>
+          <p class="mt-1 text-sm text-ink-500">No address yet. It comes from your Hack Club account.</p>
+        <% end %>
+        <p class="mt-2 text-xs text-ink-500">
+          Wrong? Fix it on your Hack Club account and sign in again.
+        </p>
 
-        <p class="mt-3 text-sm text-ink-500">
-          <% if current_user.profile_visible? %>
-            Anybody with the link can read it.
+        <%= form_with model: current_user, url: profile_settings_path, method: :patch, class: "mt-4" do |f| %>
+          <%= hidden_field_tag :profile_public, current_user.profile_public? ? "1" : "0" %>
+          <%= render Ui::FieldComponent.new(form: f, name: :phone, label: "Phone",
+                placeholder: "+1 555 000 0000",
+                hint: "For the courier, if a prize needs one.") %>
+          <div class="mt-3">
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save phone", type: :submit) %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="space-y-6">
+      <%= render Ui::PanelComponent.new(title: "Address", accent: :grape) do %>
+        <% if current_user.username.present? %>
+          <p class="break-all font-display text-lg font-bold text-blue-600">
+            <%= profile_url(current_user.username) %>
+          </p>
+          <p class="mt-2 text-sm text-ink-500">
+            Set when you finished signing up, and fixed after that so a link you
+            have shared keeps working. Ask staff if it has to change.
+          </p>
+          <div class="mt-4">
+            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Go to my page",
+                  href: profile_path(current_user.username)) %>
+          </div>
+        <% else %>
+          <p class="text-sm text-ink-500">
+            Still being set up. Reload in a moment.
+          </p>
+        <% end %>
+      <% end %>
+
+      <%= render Ui::PanelComponent.new(title: "Visibility", accent: :green) do %>
+        <%= form_with url: profile_settings_path, method: :patch do %>
+          <%= render "shared/profile_public_field", checked: current_user.profile_public? %>
+
+          <p class="mt-3 text-sm text-ink-500">
+            <% if current_user.profile_visible? %>
+              Anybody with the link can read it.
+            <% else %>
+              Hidden. The address is a 404 for everybody but you.
+            <% end %>
+          </p>
+
+          <div class="mt-4">
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save visibility", type: :submit) %>
+          </div>
+        <% end %>
+      <% end %>
+
+      <%= render Ui::PanelComponent.new(
+            title: "Hackatime", accent: :pink,
+            subtitle: current_user.hackatime_connected? ? "Connected. Hours are attached automatically." : "Not connected.") do |panel| %>
+        <% panel.with_action do %>
+          <% if current_user.hackatime_connected? %>
+            <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: hackatime_connection_path,
+                  method: :delete, label: "Disconnect") %>
           <% else %>
-            Hidden. The address is a 404 for everybody but you.
+            <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Hackatime",
+                  **provider_button_options("hackatime")) %>
           <% end %>
-        </p>
-
-        <div class="mt-4">
-          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save visibility", type: :submit) %>
-        </div>
-      <% end %>
-    <% end %>
-
-    <%= render Ui::PanelComponent.new(title: "Shipping", accent: :gold,
-          subtitle: "Only staff fulfilling an order of yours see any of this.") do %>
-      <% address = [ current_user.address_line_1, current_user.address_line_2,
-                     [ current_user.city, current_user.state, current_user.postal_code ].compact_blank.join(", "),
-                     current_user.country ].compact_blank %>
-      <p class="caps-label">Prizes ship to</p>
-      <% if address.any? %>
-        <p class="mt-1 text-sm font-semibold leading-relaxed"><%= safe_join(address, tag.br) %></p>
-      <% else %>
-        <p class="mt-1 text-sm text-ink-500">No address yet. It comes from your Hack Club account.</p>
-      <% end %>
-      <p class="mt-2 text-xs text-ink-500">
-        Wrong? Fix it on your Hack Club account and sign in again.
-      </p>
-
-      <%= form_with model: current_user, url: profile_settings_path, method: :patch, class: "mt-4" do |f| %>
-        <%= hidden_field_tag :profile_public, current_user.profile_public? ? "1" : "0" %>
-        <%= render Ui::FieldComponent.new(form: f, name: :phone, label: "Phone",
-              placeholder: "+1 555 000 0000",
-              hint: "For the courier, if a prize needs one.") %>
-        <div class="mt-3">
-          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save phone", type: :submit) %>
-        </div>
-      <% end %>
-    <% end %>
-
-    <%= render Ui::PanelComponent.new(title: "Address", accent: :grape) do %>
-      <% if current_user.username.present? %>
-        <p class="break-all font-display text-lg font-bold text-blue-600">
-          <%= profile_url(current_user.username) %>
-        </p>
-        <p class="mt-2 text-sm text-ink-500">
-          Set when you finished signing up, and fixed after that so a link you
-          have shared keeps working. Ask staff if it has to change.
-        </p>
-        <div class="mt-4">
-          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Go to my page",
-                href: profile_path(current_user.username)) %>
-        </div>
-      <% else %>
-        <p class="text-sm text-ink-500">
-          Still being set up. Reload in a moment.
-        </p>
-      <% end %>
-    <% end %>
-
-    <%= render Ui::PanelComponent.new(
-          title: "Hackatime", accent: :pink,
-          subtitle: current_user.hackatime_connected? ? "Connected. Hours are attached automatically." : "Not connected.") do |panel| %>
-      <% panel.with_action do %>
-        <% if current_user.hackatime_connected? %>
-          <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: hackatime_connection_path,
-                method: :delete, label: "Disconnect") %>
-        <% else %>
-          <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Hackatime",
-                **provider_button_options("hackatime")) %>
         <% end %>
-      <% end %>
 
-      <dl class="grid gap-x-8 sm:grid-cols-2">
-        <div class="kv">
-          <dt class="caps-label">Counting from</dt>
-          <dd class="kv__value"><%= short_date(current_user.counting_start_on) %></dd>
-        </div>
-        <div class="kv !border-t-0">
-          <dt class="caps-label">Projects available</dt>
-          <dd class="kv__value"><%= @available_hackatime_projects.size %></dd>
-        </div>
-      </dl>
-      <p class="mt-3 text-xs text-ink-500">
-        An admin sets this. Hours logged before that date don't count.
-      </p>
-    <% end %>
-
-    <%= render Ui::PanelComponent.new(
-          title: "Lapse", accent: :sky,
-          subtitle: current_user.lapse_connected? ? "Connected." : "Not connected. Recommended if you are building hardware.") do |panel| %>
-      <% panel.with_action do %>
-        <% if current_user.lapse_connected? %>
-          <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: lapse_connection_path,
-                method: :delete, label: "Disconnect") %>
-        <% else %>
-          <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Lapse",
-                **provider_button_options("lapse")) %>
-        <% end %>
-      <% end %>
-
-      <% if current_user.lapse_connected? %>
-        <dl>
+        <dl class="grid gap-x-8 sm:grid-cols-2">
           <div class="kv">
-            <dt class="caps-label">Account</dt>
-            <dd class="kv__value">@<%= current_user.lapse_handle.presence || current_user.lapse_user_id %></dd>
+            <dt class="caps-label">Counting from</dt>
+            <dd class="kv__value"><%= short_date(current_user.counting_start_on) %></dd>
+          </div>
+          <div class="kv !border-t-0">
+            <dt class="caps-label">Projects available</dt>
+            <dd class="kv__value"><%= @available_hackatime_projects.size %></dd>
           </div>
         </dl>
+        <p class="mt-3 text-xs text-ink-500">
+          An admin sets this. Hours logged before that date don't count.
+        </p>
       <% end %>
-      <p class="mt-3 text-xs text-ink-500">
-        Lapse records a timelapse of your work. It matters most for hardware projects, since
-        Hackatime only sees code editors.
-      </p>
-    <% end %>
+
+      <%= render Ui::PanelComponent.new(
+            title: "Lapse", accent: :sky,
+            subtitle: current_user.lapse_connected? ? "Connected." : "Not connected. Recommended if you are building hardware.") do |panel| %>
+        <% panel.with_action do %>
+          <% if current_user.lapse_connected? %>
+            <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: lapse_connection_path,
+                  method: :delete, label: "Disconnect") %>
+          <% else %>
+            <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Lapse",
+                  **provider_button_options("lapse")) %>
+          <% end %>
+        <% end %>
+
+        <% if current_user.lapse_connected? %>
+          <dl>
+            <div class="kv">
+              <dt class="caps-label">Account</dt>
+              <dd class="kv__value">@<%= current_user.lapse_handle.presence || current_user.lapse_user_id %></dd>
+            </div>
+          </dl>
+        <% end %>
+        <p class="mt-3 text-xs text-ink-500">
+          Lapse records a timelapse of your work. It matters most for hardware projects, since
+          Hackatime only sees code editors.
+        </p>
+      <% end %>
+    </div>
   </div>
 <% end %>

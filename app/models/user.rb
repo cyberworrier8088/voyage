@@ -19,14 +19,19 @@ class User < ApplicationRecord
   has_many :shop_orders, dependent: :restrict_with_error
 
   has_many :campaign_enrollments, dependent: :destroy
-  has_many :follows, dependent: :destroy
+  acts_as_follower
+  acts_as_followable
+  acts_as_liker
+  acts_as_mentionable
+  has_many :follows, as: :follower, dependent: :destroy
   has_many :follower_follows, class_name: "Follow", as: :followable, dependent: :destroy
+  has_many :likes, as: :liker, dependent: :destroy
 
   has_many :profile_comments, dependent: :destroy
   has_many :notifications, dependent: :destroy
-  has_many :authored_project_comments, class_name: "ProjectComment", foreign_key: :author_id,
-           dependent: :destroy, inverse_of: :author
   has_many :authored_profile_comments, class_name: "ProfileComment", foreign_key: :author_id,
+           dependent: :destroy, inverse_of: :author
+  has_many :authored_devlog_comments, class_name: "DevlogComment", foreign_key: :author_id,
            dependent: :destroy, inverse_of: :author
 
   has_one_attached :share_card
@@ -234,8 +239,6 @@ class User < ApplicationRecord
   def counted_seconds = HackatimeLink.where(project: projects).sum(:counted_seconds)
 
   def counted_hours = hours(counted_seconds)
-
-  def hackatime_linked? = hackatime_user_id.present? || hackatime_access_token.present?
 
   def hackatime_connected?
     hackatime_access_token.present? && !hackatime_token_expired?

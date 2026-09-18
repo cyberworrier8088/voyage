@@ -2,8 +2,7 @@
 <% shippable_now = @project.ready_to_ship? && !submissions_locked? && @project.user.can_ship? %>
 
 <div <%= tag.attributes(data: { controller: "ship-dialog" }) if shippable_now %>>
-<%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Project", title: @project.title) do |header| %>
+<%= render Ui::PageHeaderComponent.new(title: @project.title) do |header| %>
   <% if shippable_now %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:primary, href: "#ship",
@@ -59,64 +58,23 @@
   <% end %>
 </div>
 
-<div class="space-y-6">
-  <% if @celebrate %>
-    <%= render OutcomeComponent.new(project: @project, celebrate: @celebrate) %>
-  <% end %>
+<div class="project-page">
+  <%= render ProjectSheetComponent.new(project: @project, viewer: current_user, owner: true) %>
 
-  <%= render Ui::PanelComponent.new(title: "The project", padded: false, accent: :sky,
-        class: "project-summary") do |panel| %>
-    <% panel.with_action do %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-            href: refresh_project_path(@project), method: :post, label: "Refresh", icon: :arrow_path) %>
+  <div class="project-page__main">
+    <% if @celebrate %>
+      <%= render OutcomeComponent.new(project: @project, celebrate: @celebrate) %>
     <% end %>
 
-    <div class="grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-      <% if @project.screenshot_viewable? %>
-        <div class="border-b-[length:var(--line)] border-ink-900 bg-ground-100 md:h-full md:border-b-0 md:border-r-[length:var(--line)]">
-          <%= render "projects/screenshot", project: @project %>
-        </div>
+    <%= render "projects/devlogs", project: @project, devlog: @devlog %>
+
+    <% if @project.shared_events.any? %>
+      <%= render Ui::PanelComponent.new(title: "History", id: "history", accent: :grape) do %>
+        <%= render Ui::TimelineComponent.new(events: @project.shared_events,
+              empty_message: "Nothing here yet.") %>
       <% end %>
-
-      <div class="p-5 sm:p-6 <%= "md:col-span-2" unless @project.screenshot_viewable? %>">
-        <div class="whitespace-pre-line text-sm leading-relaxed text-ink-700"><%= @project.description %></div>
-
-        <div class="mt-5 grid gap-x-8 gap-y-5 border-t-2 border-dashed border-ink-300 pt-4 lg:grid-cols-2">
-          <div>
-            <p class="caps-label">Time tracked</p>
-            <div class="mt-2">
-              <%= render "projects/hackatime_hours", project: @project,
-                    empty: "No Hackatime projects linked yet.", tally_class: "mb-3 text-3xl" %>
-            </div>
-            <% if @project.approved_seconds.positive? %>
-              <p class="mt-3 border-t-2 border-dashed border-ink-300 pt-3 text-sm text-ink-700">
-                <span class="font-bold text-green-700"><%= @project.approved_hours %>h</span>
-                approved by a reviewer.
-                <% if @project.approved? && !@project.reward_released? %>
-                  <span class="text-ink-500">The coins are still being
-                  counted out, they'll arrive once the final checks clear.</span>
-                <% end %>
-              </p>
-            <% end %>
-          </div>
-
-          <div>
-            <%= render "projects/evidence", project: @project,
-                  dates: [ [ "Submitted", @project.created_at ] ] %>
-          </div>
-        </div>
-      </div>
-    </div>
-  <% end %>
-
-  <%= render "projects/devlogs", project: @project, devlog: @devlog %>
-
-  <% if @project.shared_events.any? %>
-    <%= render Ui::PanelComponent.new(title: "History", id: "history", accent: :grape) do %>
-      <%= render Ui::TimelineComponent.new(events: @project.shared_events,
-            empty_message: "Nothing here yet.") %>
     <% end %>
-  <% end %>
+  </div>
 </div>
 
 <% if shippable_now %>

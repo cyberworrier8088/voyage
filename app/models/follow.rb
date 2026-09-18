@@ -1,35 +1,32 @@
 # frozen_string_literal: true
 
-class Follow < ApplicationRecord
+class Follow < Socialization::ActiveRecordStores::Follow
   FOLLOWABLE_TYPES = %w[User Project].freeze
 
-  belongs_to :user
-  belongs_to :followable, polymorphic: true
-
   validates :followable_type, inclusion: { in: FOLLOWABLE_TYPES }
-  validates :followable_id, uniqueness: { scope: %i[user_id followable_type] }
+  validates :followable_id, uniqueness: { scope: %i[follower_type follower_id followable_type] }
   validate :not_own_thing
   # A page nobody can read shouldn't be followable either — same rule as ProfileComment#the_page_is_readable.
   validate :the_target_is_visible, on: :create
 
   after_create_commit -> {
     kind = followable_type == "Project" ? :follow_project : :follow_user
-    Campaigns::Progress.record!(user: user, kind: kind, subject: followable)
+    Campaigns::Progress.record!(user: follower, kind: kind, subject: followable)
   }
 
   def self.following?(user, followable)
     return false if user.blank?
 
-    exists?(user:, followable:)
+    follows?(user, followable)
   end
 
   private
 
   def not_own_thing
-    return if user.blank? || followable.blank?
+    return if follower.blank? || followable.blank?
 
     owner = followable.is_a?(Project) ? followable.user : followable
-    errors.add(:base, "You can't follow your own #{followable_type.downcase}.") if user == owner
+    errors.add(:base, "You can't follow your own #{followable_type.downcase}.") if follower == owner
   end
 
   def the_target_is_visible

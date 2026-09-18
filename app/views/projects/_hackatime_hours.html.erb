@@ -1,9 +1,11 @@
-<%# locals: (project:, empty:, tally_class: "mb-4 text-4xl", shown: 4) %>
-<p class="tally font-display font-bold text-gold-700 <%= tally_class %>"><%= project.counted_hours %>h</p>
+<%# locals: (project:, empty:, tally_class: "mb-4 text-4xl", shown: 4, tally: true, list_class: "space-y-2") %>
+<% if tally %>
+  <p class="tally font-display font-bold text-gold-700 <%= tally_class %>"><%= project.counted_hours %>h</p>
+<% end %>
 
 <% links = project.hackatime_links.sort_by { |link| -link.counted_seconds.to_i } %>
 <% if links.any? %>
-  <ul class="hackatime-hours__open space-y-2">
+  <ul class="hackatime-hours__open <%= list_class %>">
     <% links.first(shown).each do |link| %>
       <%= render "projects/hackatime_link", link: link %>
     <% end %>
@@ -15,7 +17,7 @@
       <summary class="caps-label cursor-pointer hover:text-ink-900 focus-visible:text-ink-900">
         Show <%= rest.size %> more
       </summary>
-      <ul class="hackatime-hours__more mt-2 space-y-2">
+      <ul class="hackatime-hours__more mt-2 <%= list_class %>">
         <% rest.each do |link| %>
           <%= render "projects/hackatime_link", link: link %>
         <% end %>

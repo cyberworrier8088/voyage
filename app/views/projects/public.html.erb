@@ -1,0 +1,33 @@
+<% content_for :title, "#{@project.title} · #{Keep::NAME}" %>
+
+<div>
+  <%= render Ui::PageHeaderComponent.new(title: @project.title) do |header| %>
+    <% header.with_action do %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "← Profile",
+            href: profile_path(@project.user.username)) %>
+    <% end %>
+  <% end %>
+
+  <div class="project-page">
+    <%= render ProjectSheetComponent.new(project: @project, viewer: current_user, owner: false) %>
+
+    <div class="project-page__main">
+    <%= render Ui::PanelComponent.new(title: "Devlogs", accent: :sky) do %>
+      <% if @devlogs.any? %>
+        <div class="space-y-6">
+          <% @devlogs.each do |devlog| %>
+            <%= render DevlogCardComponent.new(devlog: devlog, viewer: current_user, activity: @activity,
+                  project_page: project_path(@project),
+                  open_comments: true) %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="project-page__empty">
+          <%= render Ui::EmptyStateComponent.new(title: "No devlogs yet",
+                description: "Follow the project and the first one will land in your feed.", glyph: "✎") %>
+        </div>
+      <% end %>
+    <% end %>
+    </div>
+  </div>
+</div>

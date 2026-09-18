@@ -1,0 +1,34 @@
+<article class="plate feed-card" id="<%= helpers.dom_id(project) %>">
+  <div class="feed-card__head">
+    <%= link_to profile_path(project.user.username), class: "feed-card__portrait", data: { controller: "press" },
+          aria: { label: project.user.display_name } do %>
+      <%= image_tag project.user.portrait_url, alt: "", loading: "lazy", class: "avatar h-11 w-11" %>
+    <% end %>
+
+    <div class="feed-card__about">
+      <p class="feed-card__line">
+        <%= link_to project.title, project_page, class: "feed-card__title" %>
+        <span class="feed-card__by">by <%= helpers.user_link(project.user) %></span>
+      </p>
+      <p class="feed-card__line feed-card__meta">
+        <%= render Ui::BadgeComponent.new("#{hours}h tracked", tone: hours.positive? ? :green : :neutral, icon: "⌛") %>
+        <%= render ProjectLinksComponent.new(project: project) %>
+      </p>
+      <p class="feed-card__blurb"><%= project.description %></p>
+    </div>
+
+    <div class="feed-card__follow">
+      <%= render FollowButtonComponent.new(viewer: viewer, followable: project,
+            following: following, follower_count: follower_count) %>
+    </div>
+  </div>
+
+  <div class="feed-card__devlog">
+    <% if devlog %>
+      <%= render DevlogCardComponent.new(devlog: devlog, viewer: viewer, activity: activity,
+            project_page: project_page, clip: true) %>
+    <% else %>
+      <p class="feed-card__quiet">No devlogs yet. <%= link_to "Open the project", project_page, class: "link" %></p>
+    <% end %>
+  </div>
+</article>

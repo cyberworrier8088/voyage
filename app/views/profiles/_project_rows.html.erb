@@ -1,5 +1,5 @@
 <%# locals: (project:, user:) %>
-<%= link_to public_project_path(user.username, project),
+<%= link_to project_path(project),
       class: "plate lift flex flex-wrap items-center justify-between gap-3 p-4",
       data: { controller: "press" } do %>
   <span class="font-display text-base font-bold leading-tight"><%= project.title %></span>

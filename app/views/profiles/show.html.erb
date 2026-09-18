@@ -66,7 +66,16 @@
       <% end %>
     <% end %>
 
-    <%= render "profiles/comments", user: @user, comments: @comments %>
+    <div id="comments">
+      <%= render Ui::PanelComponent.new(title: "Comments", accent: :pink) do %>
+        <%= render CommentsComponent.new(
+              comments: @comments, viewer: current_user,
+              form_url: profile_comments_path(username: @user.username),
+              remove_path: ->(comment) { profile_comment_path(comment, username: @user.username) },
+              field_id: "note_body",
+              mentioned: ->(comment) { @mentioned.fetch(comment.id, []) }) %>
+      <% end %>
+    </div>
   </div>
 
   <div class="order-1 space-y-6 lg:order-2">
@@ -136,52 +145,6 @@
             subtitle: "Newest first. Coins only ever go up.") do %>
         <%= render LedgerComponent.new(entries: @ledger_entries,
               empty_message: "Nothing yet. Submit a project and this will fill up.") %>
-      <% end %>
-    <% end %>
-
-    <% if (@owner || admin?) && @user.hackatime_linked? %>
-      <%= render Ui::PanelComponent.new(tone: :sunken, title: "Hackatime", accent: :pink,
-            subtitle: @user.hackatime_connected? ? "Linked. Only you and staff see this." : "Linked, but the connection has lapsed.") do |panel| %>
-        <dl>
-          <div class="kv">
-            <dt class="caps-label">Account</dt>
-            <dd class="kv__value">
-              <% if @user.hackatime_username.present? %>@<%= @user.hackatime_username %><% else %>Linked<% end %>
-              <% if admin? && @user.hackatime_user_id.present? %>
-                <span class="ml-1 font-mono text-xs text-ink-500">#<%= @user.hackatime_user_id %></span>
-              <% end %>
-            </dd>
-          </div>
-          <div class="kv">
-            <dt class="caps-label">Counting from</dt>
-            <dd class="kv__value"><%= short_date(@user.counting_start_on) %></dd>
-          </div>
-          <div class="kv">
-            <dt class="caps-label">Projects linked</dt>
-            <dd class="kv__value tally"><%= @user.hackatime_links.count %></dd>
-          </div>
-          <div class="kv">
-            <dt class="caps-label">Hours counted</dt>
-            <dd class="kv__value tally text-green-700"><%= @user.counted_hours %></dd>
-          </div>
-          <div class="kv">
-            <dt class="caps-label">Lapse</dt>
-            <dd class="kv__value">
-              <% if @user.lapse_connected? %>@<%= @user.lapse_handle.presence || @user.lapse_user_id %><% else %>Not linked<% end %>
-            </dd>
-          </div>
-        </dl>
-        <% panel.with_footer do %>
-          <div class="flex flex-wrap gap-2">
-            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open Hackatime",
-                  href: Rails.application.config.hackatime.base_url, target: "_blank", rel: "noopener") %>
-            <% if @owner %>
-              <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
-                    label: @user.hackatime_connected? ? "Manage in settings" : "Reconnect in settings",
-                    href: profile_settings_path) %>
-            <% end %>
-          </div>
-        <% end %>
       <% end %>
     <% end %>
 

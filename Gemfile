@@ -54,6 +54,10 @@ gem "faraday"
 # as markup.
 gem "redcarpet", "~> 3.6"
 
+# Follows, likes and mentions are the gem's polymorphic join rows; the rules about who may
+# follow or like what stay in the app's own models.
+gem "socialization", "~> 3.0"
+
 # Reading the prize catalogue spreadsheet. An .xlsx is a zip of XML, so this
 # plus REXML from the standard library is the whole parser; `require: false`
 # because only the catalogue import task ever loads it.

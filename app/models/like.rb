@@ -1,0 +1,22 @@
+# frozen_string_literal: true
+
+class Like < Socialization::ActiveRecordStores::Like
+  LIKEABLE_TYPES = %w[Devlog].freeze
+
+  validates :likeable_type, inclusion: { in: LIKEABLE_TYPES }
+  validates :likeable_id, uniqueness: { scope: %i[liker_type liker_id likeable_type] }
+  validate :not_own_thing
+  validate :the_target_is_visible, on: :create
+
+  private
+
+  def not_own_thing
+    return if liker.blank? || likeable.blank?
+
+    errors.add(:base, "You can't like your own devlog.") if liker == likeable.user
+  end
+
+  def the_target_is_visible
+    errors.add(:base, "That page is not available.") unless likeable&.project&.publicly_viewable?
+  end
+end

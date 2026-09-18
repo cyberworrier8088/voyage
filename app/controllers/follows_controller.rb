@@ -4,15 +4,10 @@ class FollowsController < ApplicationController
   throttle to: 10, within: 1.minute, only: :create, with: -> { head :too_many_requests }
 
   def create
-    followable = find_followable
-    follow = current_user.follows.new(followable: followable)
-
-    if follow.save
-      redirect_back fallback_location: overview_path
-    else
-      redirect_back fallback_location: overview_path,
-                    alert: follow.errors.full_messages.to_sentence
-    end
+    current_user.follow!(find_followable)
+    redirect_back fallback_location: overview_path
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_back fallback_location: overview_path, alert: e.record.errors.full_messages.to_sentence
   rescue ActiveRecord::RecordNotUnique
     redirect_back fallback_location: overview_path
   end

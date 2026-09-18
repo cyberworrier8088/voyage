@@ -5,7 +5,7 @@ class CampaignStep < ApplicationRecord
     "ship_project" => "Ship a project",
     "write_devlogs" => "Write devlogs",
     "comment_on_profile" => "Comment on someone's profile",
-    "comment_on_project" => "Comment on someone's project",
+    "comment_on_project" => "Comment on someone's devlog",
     "follow_user" => "Follow a user",
     "follow_project" => "Follow a project"
   }.freeze

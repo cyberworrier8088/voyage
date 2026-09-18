@@ -3,10 +3,15 @@
 class Devlog < ApplicationRecord
   include Hours
   include AttachedMedia
+  include Mentioning
+
+  acts_as_likeable
 
   belongs_to :project
   belongs_to :user
   belongs_to :reviewer, class_name: "User", optional: true
+  has_many :devlog_comments, dependent: :destroy
+  has_many :likes, as: :likeable, dependent: :destroy
 
   BODY_MAX = 2_000
   BODY_MIN = 40
@@ -50,6 +55,12 @@ class Devlog < ApplicationRecord
   end
 
   def covered_hours = hours(covered_seconds)
+
+  def mention_author = user
+
+  def mention_path
+    Notification.routes.project_path(project, anchor: "devlog_#{id}")
+  end
 
   def self.seconds_since_last(user)
     user.counted_seconds - (where(user: user).maximum(:seconds_at) || 0)

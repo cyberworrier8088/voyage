@@ -10,7 +10,7 @@
           <% cards.each_with_index do |thing, i| %>
             <% twin = pass == 1 || i >= shown.size %>
             <% if thing.is_a?(Project) %>
-              <%= link_to public_project_path(thing.user.username, thing), class: "landing-reel__card plate",
+              <%= link_to project_path(thing), class: "landing-reel__card plate",
                     style: "--i: #{i}", tabindex: (twin ? -1 : 0), aria: { hidden: twin }, data: { controller: "press" } do %>
                 <%= image_tag thing.screenshot, alt: "", loading: "lazy" %>
                 <p><%= thing.title %> <span class="landing-reel__by"><%= thing.user.display_name %></span></p>
