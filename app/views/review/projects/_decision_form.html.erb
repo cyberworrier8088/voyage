@@ -5,13 +5,23 @@
   <%= f.hidden_field :verdict, value: (%w[approve reject].include?(verdict) ? verdict : "reject"),
         data: { review_form_target: "verdict" } %>
 
+  <div class="flex flex-wrap gap-2" data-review-form-target="rejectionTemplates"
+       <%= "hidden" unless verdict == "reject" %>>
+    <% ReviewDecision::REJECTION_TEMPLATES.each do |key, template| %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: template[:label],
+            data: { template: template[:text], key: key, action: "review-form#applyTemplate" }) %>
+    <% end %>
+  </div>
+
   <div class="grid gap-3 md:grid-cols-2">
     <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3,
           label: "User comment",
-          placeholder: "e.g. \"Ran the demo, read the last 20 commits, the hours line up.\"") %>
+          placeholder: "e.g. \"Ran the demo, read the last 20 commits, the hours line up.\"",
+          data: { review_form_target: "message" }) %>
 
     <%= render Ui::FieldComponent.new(form: f, name: :justification, as: :text_area, rows: 3,
           label: "Internal note",
+          hint: ("This is a reship: say what changed since the last ship." if project.ship_history.size > 1),
           placeholder: "e.g. \"commits match the hours claimed, nothing looks off\"") %>
   </div>
 
@@ -33,9 +43,24 @@
               data-review-form-target="hardware" <%= "hidden" unless verdict == "approve" %>>
       <legend class="caps-label">Hardware checklist</legend>
 
+      <div class="space-y-1.5 border-b-2 border-dashed border-ink-300 pb-3">
+        <p class="text-xs text-ink-500">Does it have any of these?</p>
+        <% ReviewDecision::HARDWARE_COMPONENTS.each do |key, label| %>
+          <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+            <%= render Ui::InputComponent.new(name: "review_decision[hardware_components][]", as: :check_box,
+                  value: key, checked: decision.hardware_component?(key), id: "hardware_component_#{key}",
+                  data: { review_form_target: "hardwareComponent", component: key,
+                          action: "change->review-form#hardwareComponentChanged" }) %>
+            <%= label %>
+          </label>
+        <% end %>
+      </div>
+
       <% ReviewDecision::HARDWARE_CHECKS.each do |key, check| %>
         <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1"
-             data-review-form-target="hardwareItem">
+             data-review-form-target="hardwareItem"
+             <%= tag.attributes(data: { component: check[:component] }) if check[:component] %>
+             <%= "hidden" if check[:component] && !decision.hardware_component?(check[:component]) %>>
           <label class="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-sm font-semibold">
             <%= render Ui::InputComponent.new(name: "review_decision[hardware_checks][#{key}]", as: :check_box,
                   value: "1", checked: decision.hardware_checked?(key), id: "hardware_check_#{key}",

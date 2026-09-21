@@ -4,13 +4,15 @@ export default class extends Controller {
   static targets = [
     "kind", "pane", "verdict", "button", "hours", "hoursFields",
     "hoursInput", "aiToggle", "justification", "internal", "quality",
-    "hardware", "hardwareItem", "hardwareOverride", "hardwareError"
+    "hardware", "hardwareItem", "hardwareComponent", "hardwareOverride", "hardwareError",
+    "rejectionTemplates", "message"
   ]
   static values = { defaultHours: Number }
 
   connect() {
     this.show()
     this.hoursMoved()
+    this.hardwareComponentChanged()
   }
 
   hoursMoved() {
@@ -28,7 +30,7 @@ export default class extends Controller {
     if (this.hasHardwareOverrideTarget && this.hardwareOverrideTarget.checked) return
 
     const missing = this.hardwareItemTargets.filter((row) =>
-      !Array.from(row.querySelectorAll("input[type=checkbox]")).some((box) => box.checked)
+      !row.hidden && !Array.from(row.querySelectorAll("input[type=checkbox]")).some((box) => box.checked)
     )
     if (missing.length === 0) return
 
@@ -39,6 +41,41 @@ export default class extends Controller {
 
   hardwareChanged() {
     if (this.hasHardwareErrorTarget) this.hardwareErrorTarget.hidden = true
+  }
+
+  // A component-gated row only shows, and only counts toward the checklist, once its component is picked.
+  hardwareComponentChanged() {
+    if (!this.hasHardwareComponentTarget) return
+
+    const picked = this.hardwareComponentTargets.filter((box) => box.checked).map((box) => box.dataset.component)
+
+    this.hardwareItemTargets.forEach((row) => {
+      const component = row.dataset.component
+      if (!component) return
+
+      const show = picked.includes(component)
+      row.hidden = !show
+      row.querySelectorAll("input[type=checkbox]").forEach((box) => {
+        box.disabled = !show
+        if (!show) box.checked = false
+      })
+    })
+
+    this.hardwareChanged()
+  }
+
+  applyTemplate(event) {
+    const text = event.currentTarget.dataset.template
+    const current = this.messageTarget.value.trim()
+    const templates = [ ...this.rejectionTemplatesTarget.querySelectorAll("[data-template]") ]
+    const alreadyATemplate = templates.some((button) => button.dataset.template === current)
+
+    if (current && current !== text && !alreadyATemplate) {
+      if (!window.confirm("Replace what's already written in the comment box?")) return
+    }
+
+    this.messageTarget.value = text
+    this.messageTarget.focus()
   }
 
   show() {
@@ -62,6 +99,7 @@ export default class extends Controller {
       element.hidden = kind !== "approve"
       element.disabled = kind !== "approve"
     })
+    this.rejectionTemplatesTargets.forEach((element) => { element.hidden = kind !== "reject" })
     // Disabled, not just hidden: a hidden-but-enabled invalid input blocks submission of an unrelated verdict.
     this.hoursFieldsTargets.forEach((element) => { element.disabled = kind !== "approve" })
 

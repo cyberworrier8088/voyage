@@ -109,6 +109,43 @@ class ShipElsewhereTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /Also sent to: Boba Drops/
   end
 
+  test "the ship dialog asks about tutorials" do
+    maker = create_user(name: "Quirrel", email: "quirrel@example.com", username: "quirrel")
+    project = create_project(user: maker)
+    sign_in_as(maker)
+
+    get project_path(project)
+
+    assert_select "#ship input[type=radio][name='project[used_tutorial]']", count: 2
+    assert_select "#ship input[name='project[tutorial_links][]']"
+  end
+
+  test "shipping stores the tutorial links, dropping blank rows, and shows them to the reviewer" do
+    maker = create_user(name: "Sly", email: "sly@example.com", username: "sly")
+    project = create_project(user: maker)
+    sign_in_as(maker)
+
+    post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ],
+                                                          tutorial_links: [ "https://example.com/tutorial", "" ] } }
+    assert_predicate project.reload, :submitted?
+    assert_equal %w[https://example.com/tutorial], project.tutorial_links
+
+    sign_in_as(create_reviewer(name: "Iselda", email: "iselda@example.com", username: "iselda"))
+    get review_project_path(project)
+    assert_select "p", text: /Built with a tutorial/
+    assert_select "a[href='https://example.com/tutorial']"
+  end
+
+  test "a tutorial link that is not a URL does not ship" do
+    maker = create_user(name: "Tiso", email: "tiso@example.com", username: "tiso")
+    project = create_project(user: maker)
+    sign_in_as(maker)
+
+    post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ],
+                                                          tutorial_links: [ "javascript:alert(1)" ] } }
+    assert_predicate project.reload, :draft?
+  end
+
   test "saying yes without naming the programme does not ship" do
     maker = create_user(name: "Hornet", email: "hornet@example.com", username: "hornet")
     project = create_project(user: maker)

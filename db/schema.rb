@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_18_050000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_21_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -387,6 +387,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_050000) do
     t.integer "status", default: 0, null: false
     t.boolean "submitted_elsewhere"
     t.string "title", null: false
+    t.string "tutorial_links", default: [], null: false, array: true
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["deleted_at", "status"], name: "index_projects_on_deleted_at_and_status"

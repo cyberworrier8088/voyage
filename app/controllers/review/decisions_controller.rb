@@ -26,7 +26,8 @@ module Review
                                        :approved_hours, :ai_reduced,
                                        :hours_justification, :alternate_tracking,
                                        :high_quality, :hardware_override,
-                                       { hardware_checks: {}, hardware_not_applicable: {} } ])
+                                       { hardware_checks: {}, hardware_not_applicable: {},
+                                         hardware_components: [] } ])
             .to_h.symbolize_keys
     end
 

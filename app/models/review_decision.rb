@@ -6,25 +6,46 @@ class ReviewDecision
 
   VERDICTS = %w[approve reject].freeze
 
+  HARDWARE_COMPONENTS = {
+    "pcb" => "Has a PCB",
+    "cad" => "Has CAD or 3D-printed parts"
+  }.freeze
+
+  # `unless` names the case in which a check can be marked as not applying. `component` means the
+  # check only applies when that HARDWARE_COMPONENTS key was picked, in place of a not-applicable box.
   HARDWARE_CHECKS = {
     "readme_render" => { label: "The README includes a render of the hardware", unless: nil },
-    "bill_of_materials" => { label: "There is an itemised bill of materials, with a cost and a " \
+    "bill_of_materials" => { label: "An itemised bill of materials is included, with a cost and a " \
                                     "description for every item", unless: nil },
-    "render_picture" => { label: "There is a picture of the render", unless: nil },
-    "schematic_picture" => { label: "There is a picture of the schematic",
+    "render_picture" => { label: "A picture of the render is included", unless: nil },
+    "schematic_picture" => { label: "A picture of the schematic (or wiring diagram) is included",
                              unless: "not a PCB project" },
-    "pcb_files" => { label: "All the PCB files needed to make it are included",
-                     unless: "not a PCB project" },
+    "pcb_files" => { label: "All the PCB files needed to make it are included", component: "pcb" },
     "firmware" => { label: "The firmware files are included",
                     unless: "needs no firmware to be used" },
     "cad_files" => { label: "The CAD files are in a modifiable format, such as STEP",
-                     unless: "has no CAD parts" }
+                     component: "cad" }
+  }.freeze
+
+  # Starting text for the user comment on a rejection; the reviewer can still edit it.
+  REJECTION_TEMPLATES = {
+    "no_readme" => { label: "No README",
+                     text: "There's no README explaining what this project is or how to run it. " \
+                           "Add one and resubmit." },
+    "high_ai_use" => { label: "High AI use",
+                       text: "This looks like it was built mostly by AI, with little of your own " \
+                             "work on top of it. Add more of your own implementation and resubmit." },
+    "tutorial" => { label: "Too close to a tutorial",
+                    text: "This project follows a tutorial or template too closely, without enough " \
+                          "original work added on top. Build out more of your own ideas and resubmit." },
+    "broken_link" => { label: "Repo/demo link 404s",
+                       text: "The repository or demo link doesn't load (404). Fix the link and resubmit." }
   }.freeze
 
   attr_accessor :project, :reviewer, :verdict, :message, :justification
   attr_accessor :approved_hours, :hours_justification, :alternate_tracking
   attr_writer :ai_reduced, :high_quality
-  attr_writer :hardware_checks, :hardware_not_applicable, :hardware_override
+  attr_writer :hardware_checks, :hardware_not_applicable, :hardware_override, :hardware_components
 
   validates :verdict, inclusion: { in: VERDICTS, message: "must be approve or reject" }
 
@@ -64,12 +85,16 @@ class ReviewDecision
 
   def hardware_not_applicable?(key) = boolean(@hardware_not_applicable.to_h[key.to_s])
 
+  def hardware_component?(key) = Array(@hardware_components).map(&:to_s).include?(key.to_s)
+
   # The box is only rendered for admins, but the param is checked against the reviewer rather than trusted to match.
   def hardware_overridden? = boolean(@hardware_override) && !!reviewer&.admin?
 
   def hardware_missing
     HARDWARE_CHECKS.reject do |key, check|
-      hardware_checked?(key) || (check[:unless] && hardware_not_applicable?(key))
+      hardware_checked?(key) ||
+        (check[:unless] && hardware_not_applicable?(key)) ||
+        (check[:component] && !hardware_component?(check[:component]))
     end.keys
   end
 
@@ -77,12 +102,15 @@ class ReviewDecision
     return {} unless hardware_gated?
 
     checks = HARDWARE_CHECKS.keys.index_with do |key|
+      check = HARDWARE_CHECKS[key]
       if hardware_checked?(key) then "confirmed"
-      elsif HARDWARE_CHECKS[key][:unless] && hardware_not_applicable?(key) then "not_applicable"
+      elsif check[:unless] && hardware_not_applicable?(key) then "not_applicable"
+      elsif check[:component] && !hardware_component?(check[:component]) then "not_applicable"
       else "unconfirmed"
       end
     end
-    { "hardware_checks" => checks, "hardware_override" => hardware_overridden? }
+    { "hardware_checks" => checks, "hardware_components" => Array(@hardware_components),
+      "hardware_override" => hardware_overridden? }
   end
 
   def hour_review

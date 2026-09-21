@@ -61,6 +61,7 @@ class Project < ApplicationRecord
   validates :description, presence: true, length: { maximum: 5_000 }
   validates :repo_url, :demo_url, allow_blank: true,
             format: { with: HttpUrl::FORMAT, message: HttpUrl::MESSAGE }
+  validate :tutorial_links_must_be_urls
   validates :screenshot, presence: true, unless: :the_work_only?
   validates :repo_url, :demo_url, presence: { message: "is needed to ship" }, on: :ship
   validates :project_type, presence: { message: "is needed to ship: software or hardware" }, on: :ship
@@ -171,6 +172,13 @@ class Project < ApplicationRecord
 
   def platform_labels = platforms.map { |key| PLATFORMS.fetch(key, key) }
 
+  # Blank rows are dropped so an empty extra link box posts nothing.
+  def tutorial_links=(value)
+    super(Array(value).map(&:to_s).map(&:strip).reject(&:blank?).uniq)
+  end
+
+  def used_tutorial? = tutorial_links.any?
+
   def ship!(actor:, tags: nil)
     return false unless shippable?
     # Gated and paid on the owner, not `actor` — an admin shipping on someone's behalf still hands in and pays that person's work.
@@ -180,7 +188,8 @@ class Project < ApplicationRecord
       transaction do
         kind = shipped_before? ? :reshipped : :shipped
         assign_attributes(tags.to_h.with_indifferent_access
-                              .slice(:project_type, :platforms, :submitted_elsewhere, :elsewhere_programs))
+                              .slice(:project_type, :platforms, :submitted_elsewhere, :elsewhere_programs,
+                                     :tutorial_links))
         assign_attributes(status: :submitted, shipped_at: Time.current)
         save!(context: :ship)
         events.create!(actor: actor, kind: kind, visibility: :shared)
@@ -594,6 +603,11 @@ class Project < ApplicationRecord
   def platforms_must_be_known
     unknown = platforms - PLATFORMS.keys
     errors.add(:platforms, "has options that don't exist: #{unknown.join(', ')}") if unknown.any?
+  end
+
+  def tutorial_links_must_be_urls
+    bad = tutorial_links.reject { |link| link.match?(HttpUrl::FORMAT) }
+    errors.add(:tutorial_links, "must be http:// or https:// URLs: #{bad.join(', ')}") if bad.any?
   end
 
   def software_must_name_a_platform

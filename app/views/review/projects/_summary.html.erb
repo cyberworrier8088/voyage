@@ -134,6 +134,14 @@
           <% end %>
         </p>
       <% end %>
+      <% if project.used_tutorial? %>
+        <p class="mt-2 text-xs font-semibold text-ink-700">
+          Built with a tutorial:
+          <% project.tutorial_links.each do |link| %>
+            <%= render Ui::ExternalLinkComponent.new(link, label: link.delete_prefix("https://").delete_prefix("http://")) %>
+          <% end %>
+        </p>
+      <% end %>
 
       <% if blurb_clamps?(project.description) %>
         <details class="review-blurb">

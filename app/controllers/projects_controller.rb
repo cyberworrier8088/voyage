@@ -134,7 +134,8 @@ class ProjectsController < ApplicationController
   def suggested_title = idea_answer == "no" ? "Personal website" : nil
 
   def ship_params
-    params.fetch(:project, {}).permit(:project_type, :submitted_elsewhere, :elsewhere_programs, platforms: []).to_h
+    params.fetch(:project, {}).permit(:project_type, :submitted_elsewhere, :elsewhere_programs,
+                                      platforms: [], tutorial_links: []).to_h
   end
 
   # Scoping through current_user is the whole authorization story here.

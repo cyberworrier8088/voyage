@@ -26,8 +26,10 @@ class HardwareReviewTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "fieldset[data-review-form-target='hardware']"
     assert_select "input[name='review_decision[hardware_checks][bill_of_materials]']"
-    assert_select "input[name='review_decision[hardware_not_applicable][pcb_files]']"
+    assert_select "input[name='review_decision[hardware_not_applicable][schematic_picture]']"
     assert_select "input[name='review_decision[hardware_not_applicable][bill_of_materials]']", count: 0
+    assert_select "input[name='review_decision[hardware_components][]'][value='pcb']"
+    assert_select "input[name='review_decision[hardware_components][]'][value='cad']"
     assert_select "#hardware_override", count: 0
     assert_select ".review-evidence", text: /Hardware/
 
@@ -43,19 +45,19 @@ class HardwareReviewTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     assert_not @project.reload.approved?
     assert_select "p[data-review-form-target='hardwareError']:not([hidden])",
-                  text: /7 checks left/
+                  text: /5 checks left/
     assert_select "textarea[name='review_decision[justification]']", text: "Build looks complete."
     assert_select "textarea[name='review_decision[message]']", text: "Approved."
   end
 
   test "a partly ticked checklist is refused and keeps what was ticked" do
     approve(hardware_checks: { "readme_render" => "1", "bill_of_materials" => "1" },
-            hardware_not_applicable: { "cad_files" => "1" })
+            hardware_not_applicable: { "schematic_picture" => "1" })
 
     assert_response :unprocessable_content
-    assert_select "p[data-review-form-target='hardwareError']", text: /4 checks left/
+    assert_select "p[data-review-form-target='hardwareError']", text: /2 checks left/
     assert_select "#hardware_check_readme_render[checked]"
-    assert_select "#hardware_na_cad_files[checked]"
+    assert_select "#hardware_na_schematic_picture[checked]"
     assert_select "#hardware_check_render_picture[checked]", count: 0
   end
 
@@ -77,7 +79,38 @@ class HardwareReviewTest < ActionDispatch::IntegrationTest
     assert @project.reload.approved?
     recorded = @project.events.find_by(kind: :approved).details["hardware_checks"]
     assert_equal "confirmed", recorded["bill_of_materials"]
+    assert_equal "not_applicable", recorded["schematic_picture"]
+  end
+
+  test "a component-gated check is only required once its component is picked" do
+    required = ALL_CHECKS.except(*CONDITIONAL, "pcb_files", "cad_files")
+    not_applicable = CONDITIONAL.index_with { "1" }
+
+    approve(hardware_checks: required, hardware_not_applicable: not_applicable)
+
+    assert @project.reload.approved?
+    recorded = @project.events.find_by(kind: :approved).details["hardware_checks"]
     assert_equal "not_applicable", recorded["pcb_files"]
+    assert_equal "not_applicable", recorded["cad_files"]
+  end
+
+  test "picking a component requires that component's check" do
+    required = ALL_CHECKS.except(*CONDITIONAL, "pcb_files", "cad_files")
+    not_applicable = CONDITIONAL.index_with { "1" }
+
+    approve(hardware_checks: required, hardware_not_applicable: not_applicable,
+            hardware_components: [ "pcb" ])
+
+    assert_response :unprocessable_content
+    assert_not @project.reload.approved?
+
+    approve(hardware_checks: required.merge("pcb_files" => "1"), hardware_not_applicable: not_applicable,
+            hardware_components: [ "pcb" ])
+
+    assert @project.reload.approved?
+    recorded = @project.events.find_by(kind: :approved).details["hardware_checks"]
+    assert_equal "confirmed", recorded["pcb_files"]
+    assert_equal "not_applicable", recorded["cad_files"]
   end
 
   test "an unconditional check cannot be waved through as not applying" do
