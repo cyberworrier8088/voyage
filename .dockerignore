@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env*
+!.env.example
+/config/master.key
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/storage/*
+!/storage/.keep
+/node_modules
+/test
+/docs
+*.md
+*.gif
+*.xlsx
