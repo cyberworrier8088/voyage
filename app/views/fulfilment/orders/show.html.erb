@@ -36,6 +36,14 @@
             <% end %>
           <% end %>
 
+          <% if @order.region_mismatch? %>
+            <p class="mt-4 text-sm font-semibold text-red-700" role="alert">
+              Placed in the <%= ShopItemRegion::LABELS.fetch(@order.region) %> shop, but the address on file is in
+              <%= ShopItemRegion::LABELS.fetch(@order.home_region) %>. Check the buyer's note for an alternate
+              <%= ShopItemRegion::LABELS.fetch(@order.region) %> address before sourcing, and refund if there is none.
+            </p>
+          <% end %>
+
           <% if @order.user_note.present? %>
             <p class="mt-4 text-sm text-ink-700">Buyer's note: <%= @order.user_note %></p>
           <% end %>

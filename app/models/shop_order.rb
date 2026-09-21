@@ -38,6 +38,14 @@ class ShopOrder < ApplicationRecord
       order.errors.add(:base, "At least one, please.")
       return order
     end
+    # The browsing region is the buyer's pick, so an order outside their address's region needs an alternate address in the note.
+    if order.region_mismatch? && order.user_note.blank?
+      home = ShopItemRegion::LABELS.fetch(order.home_region)
+      order.errors.add(:base, "Your address on file is in #{home}, but this order is priced for " \
+                              "#{ShopItemRegion::LABELS.fetch(region)}. Put the alternate shipping address " \
+                              "in the order note, or switch back to the #{home} shop.")
+      return order
+    end
 
     unit_coins = item.price_in(region)
     total_coins = unit_coins * order.quantity
@@ -98,6 +106,11 @@ class ShopOrder < ApplicationRecord
           .map(&:label)
   end
   private_class_method :option_labels
+
+  def home_region = ShopItemRegion.region_for_country(user.country)
+
+  # Read live off the address, not stored, so the fulfilment page keeps flagging the order if the address changes later.
+  def region_mismatch? = region != home_region
 
   def price_line
     line = "#{total_coins} #{'coin'.pluralize(total_coins)}"

@@ -131,4 +131,30 @@ class ShopOrderTest < ActiveSupport::TestCase
     assert order.refund!(actor: nil)
     assert_equal 1, @user.reload.spendable_gems
   end
+
+  test "buying outside the home region is refused without an alternate address" do
+    @user.update!(country: "Germany")
+
+    order = ShopOrder.place(user: @user, item: @item, region: "usa", quantity: 1)
+
+    assert_not order.persisted?
+    assert_match(/alternate shipping address/, order.errors.full_messages.to_sentence)
+  end
+
+  test "buying outside the home region goes through with a note, and flags for fulfilment" do
+    @user.update!(country: "Germany")
+
+    order = ShopOrder.place(user: @user, item: @item, region: "usa", quantity: 1,
+                            user_note: "Ship to my cousin: 1 Main St, Springfield, USA")
+
+    assert order.persisted?
+    assert order.region_mismatch?
+  end
+
+  test "an unmapped or blank country counts as the USA region" do
+    order = ShopOrder.place(user: @user, item: @item, region: "usa", quantity: 1)
+
+    assert order.persisted?
+    assert_not order.region_mismatch?
+  end
 end

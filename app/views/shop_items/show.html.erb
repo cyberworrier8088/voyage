@@ -170,8 +170,15 @@
       <div data-checkout-target="step">
         <p class="caps-label">Step 1 of 3</p>
         <label for="user_note" class="caps-label mt-2 block">
-          Order notes (optional)
+          Order notes (<%= @region == @home_region ? "optional" : "required" %>)
         </label>
+        <% if @region != @home_region %>
+          <p class="mt-1 text-sm font-semibold text-red-700">
+            Your address on file is in <%= ShopItemRegion::LABELS.fetch(@home_region) %>.
+            To order from the <%= ShopItemRegion::LABELS.fetch(@region) %> shop, put the alternate
+            <%= ShopItemRegion::LABELS.fetch(@region) %> shipping address here. Without one the order is refused.
+          </p>
+        <% end %>
         <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note", rows: 2,
               maxlength: 500, placeholder: "e.g. \"Leave it with my building's front desk\" or \"I'm away until the 20th, ship after that\".", class: "mt-1.5", html_form: "shop_order_form") %>
         <div class="mt-3 flex justify-end">
