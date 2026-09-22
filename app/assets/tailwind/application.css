@@ -1137,7 +1137,35 @@
 
   @media (width >= 40rem) {
     body:has(.sidebar__logo) {
-      --gutter-top: 4.5rem;
+      --gutter-top: 6.5rem;
+    }
+
+    .sidebar__logo {
+      position: relative;
+      width: auto;
+      margin: 1.1rem 0 0;
+      padding: 0.5rem 1.5rem 0.5rem 1rem;
+      border: var(--line) solid var(--color-ink-900);
+      border-left: 0;
+      border-radius: 0 0.6rem 0.6rem 0;
+      background-color: var(--color-paper-50);
+      background-image: linear-gradient(to right, transparent 55%, rgb(35 19 57 / 0.1));
+      box-shadow: 0 3px 0 rgb(35 19 57 / 0.25);
+    }
+
+    .sidebar .sidebar__logo img {
+      width: 9rem;
+    }
+
+    .sidebar__logo::after {
+      content: "";
+      position: absolute;
+      inset: -0.5rem -0.85rem -0.5rem auto;
+      width: 1.35rem;
+      border: var(--line) solid var(--color-ink-900);
+      border-radius: 999px;
+      background-image: linear-gradient(to right, var(--color-paper-200), var(--color-paper-50) 45%, var(--color-paper-200));
+      box-shadow: 0 3px 0 rgb(35 19 57 / 0.25);
     }
   }
 
@@ -2660,7 +2688,7 @@
   .overview--explored .overview__stage { cursor: default; }
   .overview__explore {
     position: fixed;
-    top: calc(var(--corner-drop) + 0.5rem);
+    top: calc(var(--gutter-top) - 0.5rem);
     left: calc(var(--sidebar-lane) + var(--gutter-x));
     z-index: 5;
     display: flex;
