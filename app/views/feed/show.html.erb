@@ -1,10 +1,10 @@
 <% content_for :title, "Feed · #{Keep::NAME}" %>
 
-<div class="feed-page mx-auto w-full max-w-2xl">
-  <%= render Ui::PageHeaderComponent.new(
-        title: "Feed",
-        description: "What everyone is building. Follow a project or like a devlog to keep it in For you.") %>
+<%= render Ui::PageHeaderComponent.new(
+      title: "Feed",
+      description: "What everyone is building. Follow a project or like a devlog to keep it in For you.") %>
 
+<div class="feed-page w-full max-w-2xl">
   <nav class="mb-6 flex flex-wrap gap-2" aria-label="Feed">
     <%= link_to "Explore", feed_path, class: class_names("tab", "is-current" => @tab == :explore),
           aria: { current: @tab == :explore ? "page" : nil } %>

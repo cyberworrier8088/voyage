@@ -1,5 +1,5 @@
 <%= tag.header(class: "page-header mb-8") do %>
-  <div class="page-header__row <%= "page-header__row--actions" if actions? %> flex flex-wrap items-end justify-between gap-4">
+  <div class="page-header__row <%= "page-header__row--actions" if actions? %> flex flex-wrap items-start justify-between gap-4">
     <div class="min-w-0">
       <% if eyebrow.present? %>
         <p class="mb-3"><%= render Ui::BadgeComponent.new(eyebrow, tone: :gold) %></p>
