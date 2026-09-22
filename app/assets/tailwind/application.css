@@ -1153,8 +1153,9 @@
     flex-direction: column;
     align-items: center;
     gap: 0.6rem;
+    flex: 1 1 auto;
     min-height: 0;
-    margin: 0.5rem 0 auto;
+    margin: 0.5rem 0 0;
     padding: var(--sidebar-float);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -2530,7 +2531,7 @@
 
   @media (width < 40rem) {
     .overview__hail {
-      margin-top: var(--corner-drop);
+      margin-top: calc(var(--corner-drop) + 1rem);
     }
   }
 
@@ -2566,7 +2567,7 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    margin-top: var(--corner-drop);
+    margin-top: calc(var(--corner-drop) + 1rem);
     margin-bottom: calc(var(--corner-drop) + 1.5rem);
   }
 
@@ -2619,7 +2620,7 @@
       pointer-events: auto;
     }
 
-    .quests { flex: none; }
+    .quests { flex: 0 1 auto; }
     .noticeboard { flex: 1 1 auto; }
 
     .quests__list,
