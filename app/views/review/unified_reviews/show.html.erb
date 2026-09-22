@@ -2,7 +2,8 @@
 
 <%= render Ui::PageHeaderComponent.new(eyebrow: "Unified DB review", title: @review.project.title) do |header| %>
   <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:ghost, href: review_unified_reviews_path, label: "Back to the list") %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the list",
+          icon: :arrow_left, href: review_unified_reviews_path) %>
   <% end %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, href: review_project_path(@review.project),

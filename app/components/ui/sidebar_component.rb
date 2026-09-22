@@ -112,7 +112,7 @@ module Ui
     PANELS = [
       [ "notes", "!", "Patch notes" ],
       [ "alerts", :notification, "Notifications" ],
-      [ "settings", :menu, "Settings" ]
+      [ "settings", :cog, "Settings" ]
     ].freeze
 
     def panels = current_user ? PANELS : PANELS.reject { |panel, _, _| panel == "alerts" }

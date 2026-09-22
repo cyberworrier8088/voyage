@@ -4,20 +4,16 @@ module Ui
   class TourComponent < BaseComponent
     HOME_STEPS = [
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
-        body: "Build something real and earn coins for it. Spend the coins " \
-              "on prizes here. It plays like an RPG." },
+        body: "In the world of Voyage, you'll help <PLACEHOLDER> by building technical projects." \
+              "Collaborate with other voyagers, complete quests for NPCs and trade your winnings for prizes in the Voyage shop." },
       { target: ".quests__task--first", title: "That's one done", place: "left",
-        body: "You've already finished your first quest. Each one pays out coins." },
+        body: "You've already finished your first quest - the tutorial! Each quest you complete also earns you coins." },
       { target: ".quests", title: "Your quests", place: "left",
-        body: "Finish more of these to earn more coins." },
+        body: "Finish more of these to get more coins." },
       { target: ".sidebar", title: "Getting around", place: "right",
-        body: "Your projects, the feed, the shop and your inventory live here." },
+        body: "Use these to navigate around Voyage." },
       { target: ".noticeboard", title: "What everyone's up to", place: "left",
         body: "See what everyone else is building here." },
-      { target: ".account", title: "Your profile", place: "right",
-        body: "This is public by default. Send the link to anyone you want to show your work to." },
-      { target: ".menu-bar", title: "Settings and updates", place: "left",
-        body: "News, help and your settings are in these three buttons." },
       { target: ".next-step", title: "Ever unsure what to do?", place: "bottom",
         body: "Check here. It'll always tell you what's next for you." }
     ].freeze
@@ -31,42 +27,39 @@ module Ui
       { target: ".the-work", title: "Name it", place: "bottom",
         require: [ "#project_title", "#project_description" ],
         hint: "Add a title and description first.",
-        body: "A name and a short description are enough to start. It doesn't need to be final." },
+        body: "A name and a short description are enough to start - it doesn't need to be final!" },
       { target: ".time-tracked", title: "What is Hackatime?", place: "left",
-        body: "Hackatime is an editor plugin that tracks how long you spend coding. Your hours " \
-              "show up here on their own." },
+        body: "We track the time you spend building using a plugin called Hackatime.." },
       { target: ".hackatime-connect", title: "Connect Hackatime", place: "left", hold: true,
         body: "Click here to connect your Hackatime account to Voyage." },
       { target: ".hackatime-list", title: "Pick your Hackatime projects", place: "left", open: true,
-        body: "Once you start coding, your projects will appear in this list." },
-      { target: ".project-submit", title: "You're done", place: "left", hold: true,
+        body: "Once you install Hackatime and start coding, your projects will appear in this list." },
+      { target: ".project-submit", title: "You're done!", place: "left", hold: true,
         body: "Press Create to make your first project." }
     ].freeze
 
-    SHIP_STEP = { target: ".project-ship", title: "Submit it", place: "bottom",
-                  body: "A reviewer, a real person, checks it." }.freeze
+    SHIP_STEP = { target: ".project-ship", title: "Ship your project!", place: "bottom",
+                  body: "Ship your project when it's in a demoable state! A real human reviewer will check over it." }.freeze
 
-    LINKS_STEP = { target: ".project-links-wanted", title: "Two links to add", place: "bottom",
-                   body: "Add a GitHub link and a live demo so a reviewer can check your work." }.freeze
+    LINKS_STEP = { target: ".project-links-wanted", title: "Open sourcing your project", place: "bottom",
+                   body: "Add a GitHub link (or other Git host) and a live demo so a reviewer can actually test out your work." }.freeze
 
     SHOW_STEPS = [
       { target: ".project-status", title: "Your project's page", place: "bottom",
-        body: "Come back here any time to edit it. Nobody else can see it yet." },
+        body: "Come back here any time to edit it." },
       SHIP_STEP,
-      { target: ".sidebar__logo", title: "One more thing", place: "right", hold: true,
+      { target: ".sidebar__logo", title: "Next up!", place: "right", hold: true,
         body: "Click here to go home." }
     ].freeze
 
     DEVLOG_STEPS = [
       { target: ".project-devlogs", title: "Project updates", place: "left",
-        body: "Optional, but each approved one earns coins. " \
-              "Write a few lines about what you built." },
-      { target: ".project-devlogs", title: "One every eight hours", place: "left",
-        body: "You can post an update after 3 hours on a project, then every 8 hours. " \
-              "More hours don't earn more. They just unlock the next update sooner." },
-      { target: ".project-devlogs", title: "Paid together", place: "left",
-        body: "You get the coins when your project is approved. " \
-              "Nothing is taken away if an update is rejected." }
+        body: "Devlogging means journalling about your progress on your project. It's fully optional!" \
+              "Write a few paragraphs about what you built, bugs you ran into, and show off what it looks like!" },
+      { target: ".project-devlogs", title: "Project updates", place: "left",
+        body: "You can post an update after 3 hours on a project, then once every 8 hours. " },
+      { target: ".project-devlogs", title: "Project updates", place: "left",
+        body: "You'll get coins for every approved devlog! Again, devlogging is optional." }
     ].freeze
 
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze

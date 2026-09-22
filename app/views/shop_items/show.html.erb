@@ -4,7 +4,8 @@
       data: { controller: "till checkout", till_unit_value: @unit_coins.to_i,
               till_gems_value: @unit_gems.to_i } do %>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <%= link_to "← Back to the shop", shop_path(region: @region), class: "link link--quiet text-xs" %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the shop",
+          icon: :arrow_left, href: shop_path(region: @region)) %>
     <% if admin? %>
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
             href: edit_admin_shop_item_path(@item), label: "Edit this item") %>

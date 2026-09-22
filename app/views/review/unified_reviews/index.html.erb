@@ -6,7 +6,8 @@
     <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
   <% end %>
   <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:ghost, href: review_root_path, label: "Back to the queue") %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the queue",
+          icon: :arrow_left, href: review_root_path) %>
   <% end %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary,

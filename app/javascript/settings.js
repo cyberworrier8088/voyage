@@ -2,10 +2,11 @@ export const SETTINGS = {
   typing: "keep:typing",
   transitions: "keep:transitions",
   sound: "keep:sound",
-  chest: "keep:chest"
+  chest: "keep:chest",
+  sidebar: "keep:sidebar"
 }
 
-const DEFAULT_OFF = new Set()
+const DEFAULT_OFF = new Set([SETTINGS.sidebar])
 
 export const SETTINGS_CHANGED = "keep:settings-changed"
 

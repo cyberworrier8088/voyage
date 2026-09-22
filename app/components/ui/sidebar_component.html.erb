@@ -2,10 +2,19 @@
      data-menu-notes-stamp-value="<%= notes_stamp %>"
      data-menu-read-url-value="<%= current_user ? helpers.read_notifications_path : "" %>">
   <% if current_user && links.any? %>
-    <div class="sidebar">
+    <div class="sidebar" data-controller="sidebar">
       <%= link_to overview_path, class: "sidebar__logo", aria: { label: "Home" }, data: { controller: "press" } do %>
-        <%= image_tag Keep::LOGO_URL, alt: "", width: 1600, height: 456 %>
+        <%= image_tag "/icon.png", alt: "", width: 512, height: 512, class: "sidebar__logo-mark" %>
+        <span class="sidebar__logo-crop">
+          <%= image_tag Keep::LOGO_URL, alt: "", width: 1600, height: 456 %>
+        </span>
       <% end %>
+
+      <button type="button" class="sidebar__pin tap-target" aria-pressed="false"
+              aria-label="Keep the sidebar open" title="Keep the sidebar open"
+              data-sidebar-target="pin" data-action="sidebar#pin">
+        <%= render Ui::IconComponent.new(:pin, class: "sidebar__pin-icon") %>
+      </button>
 
       <div class="sidebar__stack">
         <nav class="sidebar__group" aria-label="Main">

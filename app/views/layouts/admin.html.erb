@@ -26,7 +26,8 @@
       <main id="main" tabindex="-1" class="<%= page_column_classes %>">
         <% unless current_page?(admin_root_path) %>
           <p class="mb-4">
-            <%= link_to "← Back to the admin panel", admin_root_path, class: "link link--quiet text-xs" %>
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the admin panel",
+                  icon: :arrow_left, href: admin_root_path) %>
           </p>
         <% end %>
 

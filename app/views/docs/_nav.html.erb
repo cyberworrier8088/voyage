@@ -1,16 +1,18 @@
 <%# locals: (sections:, current: nil) %>
 <nav class="doc-nav" aria-label="Docs">
-  <% sections.each do |heading, docs| %>
-    <p class="caps-label doc-nav__heading"><%= heading %></p>
-    <ul class="doc-nav__list">
-      <% docs.each do |doc| %>
-        <li>
-          <%= link_to doc.title, doc_path(doc),
-                class: class_names("doc-nav__link", "doc-nav__link--here": doc == current),
-                aria: { current: doc == current ? "page" : nil } %>
-          <% if doc.draft? %><span class="doc-nav__flag">Draft</span><% end %>
-        </li>
-      <% end %>
-    </ul>
-  <% end %>
+  <div class="doc-nav__sheet">
+    <% sections.each do |heading, docs| %>
+      <p class="caps-label doc-nav__heading"><%= heading %></p>
+      <ul class="doc-nav__list">
+        <% docs.each do |doc| %>
+          <li>
+            <%= link_to doc.title, doc_path(doc),
+                  class: class_names("doc-nav__link", "doc-nav__link--here": doc == current),
+                  aria: { current: doc == current ? "page" : nil } %>
+            <% if doc.draft? %><span class="doc-nav__flag">Draft</span><% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
 </nav>
