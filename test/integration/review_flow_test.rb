@@ -149,6 +149,19 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_match "github.com/hackclub/voyage", response.body
   end
 
+  test "an admin changing the links on a queued submission refetches its hours" do
+    project = create_shipped_project(hackatime_names: %w[alpha])
+    record_ship_hours(project, seconds: 3600)
+
+    sign_in_as create_user(admin: true)
+    patch admin_project_path(project), params: { project: { hackatime_project_names: %w[alpha beta] } }
+
+    snapshot = project.reload.current_ship_snapshot
+    assert_equal %w[alpha beta], snapshot.link_names
+    assert_not snapshot.fetched?
+    assert_enqueued_with job: ShipSnapshotFetchJob, args: [ snapshot.id ]
+  end
+
   test "only the five most recent updates are on screen, the rest behind a fold" do
     project = create_shipped_project
     reviewer = create_reviewer
@@ -579,6 +592,22 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
 
     patch project_path(project), params: { project: { title: "Sneaky rename" } }
     assert_equal "A Thing", project.reload.title
+  end
+
+  test "a submission in the queue is read-only for its owner until it is decided" do
+    project = create_shipped_project(hackatime_names: %w[alpha])
+    sign_in_as project.user
+
+    get edit_project_path(project)
+    assert_redirected_to project_path(project)
+    assert_match(/being reviewed/, flash[:alert])
+
+    patch project_path(project), params: { project: { hackatime_project_names: %w[alpha beta] } }
+    assert_equal %w[alpha], project.reload.hackatime_links.map(&:hackatime_project_name)
+
+    project.reject!(reviewer: create_reviewer, reason: "Not yet.")
+    patch project_path(project), params: { project: { title: "Renamed" } }
+    assert_equal "Renamed", project.reload.title
   end
 
   test "shipping is refused once the round has closed" do

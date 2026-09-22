@@ -56,12 +56,6 @@
             </dd>
           </div>
           <div class="flex items-baseline justify-between gap-4">
-            <dt class="text-xs text-ink-500">Reviewed</dt>
-            <dd class="tally font-semibold">
-              <%= past ? "#{past.window_hours}h" : "not recorded" %>
-            </dd>
-          </div>
-          <div class="flex items-baseline justify-between gap-4">
             <dt class="text-xs text-ink-500">Approved</dt>
             <dd class="tally font-bold text-gold-700"><%= past ? past.approved_hours : 0 %>h</dd>
           </div>
@@ -78,7 +72,7 @@
             <p class="text-xs leading-relaxed text-ink-500">
               AI coding
               <span class="font-semibold text-ink-900">
-                <%= past.window_ai_hours %>h · <%= (past.ai_share * 100).round %>%
+                <%= past.ai_hours %>h · <%= (past.ai_share * 100).round %>%
               </span>
               of the reviewed time<%= ", counted at a third" if past.ai_reduced %>.
             </p>
@@ -163,14 +157,13 @@
           <dt class="text-xs text-ink-500">Shipped</dt>
           <dd class="font-semibold"><%= short_date(project.shipped_at) || "never" %></dd>
         </div>
-        <% if project.hackatime_links.any? %>
+        <% linked = review.ship_snapshot ? review.ship_snapshot.link_names.any? : project.hackatime_links.any? %>
+        <% if linked %>
           <div class="flex items-baseline justify-between gap-4">
             <dt class="text-xs text-ink-500">This ship</dt>
-            <dd class="tally font-bold text-gold-700"><%= review.window_hours %>h</dd>
-          </div>
-          <div class="flex items-baseline justify-between gap-4">
-            <dt class="text-xs text-ink-500">Tracked</dt>
-            <dd class="tally font-semibold"><%= review.tracked_hours %>h</dd>
+            <dd class="tally font-bold text-gold-700">
+              <%= review.ship_snapshot&.fetched? ? "#{review.tracked_hours}h" : "not fetched" %>
+            </dd>
           </div>
         <% end %>
         <div class="flex items-baseline justify-between gap-4">
@@ -181,14 +174,12 @@
         </div>
       </dl>
 
-      <% unless project.hackatime_links.any? %>
-        <p class="text-xs text-ink-500">No Hackatime linked, so nothing backs the hours.</p>
-      <% end %>
-
-      <% if project.hackatime_links.any? %>
+      <% if linked %>
         <div class="border-t-2 border-dashed border-ink-300 pt-2">
           <%= render HoursBreakdownComponent.new(project: project, review: review) %>
         </div>
+      <% else %>
+        <p class="text-xs text-ink-500">No Hackatime linked, so nothing backs the hours.</p>
       <% end %>
 
       <%= render "projects/integrity", project: project, verdict: false %>
@@ -226,7 +217,7 @@
       </div>
       <div class="flex items-baseline justify-between gap-4">
         <dt class="text-xs text-ink-500">Reviewed</dt>
-        <dd class="tally font-semibold"><%= project.reviewed_window_hours %>h</dd>
+        <dd class="tally font-semibold"><%= project.reviewed_hours %>h</dd>
       </div>
       <div class="flex items-baseline justify-between gap-4">
         <dt class="text-xs text-ink-500">Approved</dt>

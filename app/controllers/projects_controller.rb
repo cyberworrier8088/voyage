@@ -154,11 +154,14 @@ class ProjectsController < ApplicationController
     render :public
   end
 
-  # An approved submission is the record of what was approved; editing it would orphan the reviewer's justification.
   def require_owner_editable!
     return if @project.owner_editable?
 
-    redirect_to @project, alert: "Approved projects can't be changed."
+    redirect_to @project, alert: if @project.approved?
+      "Approved projects can't be changed."
+    else
+      "A project can't be changed while it's being reviewed."
+    end
   end
 
   def block_when_locked

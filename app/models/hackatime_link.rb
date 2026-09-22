@@ -13,6 +13,7 @@ class HackatimeLink < ApplicationRecord
             uniqueness: { scope: :project_id, case_sensitive: false,
                           message: "is already linked to this project" }
   validates :counted_seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true }
+  validate :not_linked_to_another_project
 
   scope :stale, ->(older_than: 15.minutes.ago) {
     where(counted_at: nil).or(where(counted_at: ...older_than))
@@ -31,4 +32,20 @@ class HackatimeLink < ApplicationRecord
   def ai_share = counted_seconds.zero? ? 0.0 : (ai_seconds.to_i.to_f / counted_seconds)
 
   def never_counted? = counted_at.nil?
+
+  private
+
+  # The same Hackatime time must not be paid out through two projects.
+  def not_linked_to_another_project
+    return if project.nil? || hackatime_project_name.blank?
+
+    other = HackatimeLink.joins(:project)
+                         .where(projects: { user_id: project.user_id, deleted_at: nil })
+                         .where.not(project_id: project.id)
+                         .where("LOWER(hackatime_project_name) = ?", hackatime_project_name.downcase)
+                         .includes(:project).first
+    return if other.nil?
+
+    errors.add(:hackatime_project_name, "is already linked to #{other.project.title}")
+  end
 end

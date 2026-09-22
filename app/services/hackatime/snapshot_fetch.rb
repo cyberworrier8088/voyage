@@ -1,0 +1,57 @@
+# frozen_string_literal: true
+
+module Hackatime
+  # Fills a ship snapshot from Hackatime's stats endpoint, one windowed total per linked project
+  # plus its AI-coding share. All or nothing: a failed call leaves the snapshot unfetched with the error on it.
+  class SnapshotFetch
+    Result = Data.define(:ok, :error) do
+      def ok? = ok
+    end
+
+    def self.call(...) = new(...).call
+
+    def initialize(snapshot)
+      @snapshot = snapshot
+      @user = snapshot.project.user
+    end
+
+    def call
+      if @snapshot.link_names.empty?
+        @snapshot.record_fetch!([])
+        return Result.new(ok: true, error: nil)
+      end
+      return failure("#{@user.display_name} has not connected Hackatime") unless @user.hackatime_connected?
+      return failure("no Hackatime account id on file") if @user.hackatime_user_id.blank?
+
+      rows = @snapshot.link_names.map do |name|
+        { "name" => name, "seconds" => seconds_for(name), "ai_seconds" => seconds_for(name, ai: true) }
+      end
+      @snapshot.record_fetch!(rows)
+      Result.new(ok: true, error: nil)
+    rescue Client::Unauthorized => e
+      @user.disconnect_hackatime!
+      failure(e.message)
+    rescue Client::Error => e
+      failure(e.message)
+    end
+
+    private
+
+    def seconds_for(name, ai: false)
+      total = client.stats_seconds(@user.hackatime_user_id, projects: [ name ],
+                                   categories: ai ? HackatimeLink::AI_CATEGORIES : nil,
+                                   start_date: @snapshot.window_start_at,
+                                   end_date: @snapshot.window_end_at)
+      raise Client::Error, "Hackatime answered without a total for #{name}" if total.nil?
+
+      total
+    end
+
+    def client = @client ||= Client.new(@user.hackatime_access_token)
+
+    def failure(message)
+      @snapshot.update!(fetch_error: message)
+      Result.new(ok: false, error: message)
+    end
+  end
+end

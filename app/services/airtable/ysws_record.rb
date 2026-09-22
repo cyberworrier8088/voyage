@@ -24,6 +24,11 @@ module Airtable
                              fields: { YswsRow::TECHNICAL_FIELD => row.technical_features })
       end
 
+      def patch_hours!(review)
+        client.update_record(table: config.ysws_table, id: review.airtable_record_id,
+                             fields: { YswsRow::HOURS_FIELD => review.approved_hours })
+      end
+
       def config = Rails.application.config.airtable
 
       def client = Client.new(base_id: config.ysws_base_id)

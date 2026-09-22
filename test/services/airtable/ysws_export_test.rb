@@ -7,9 +7,8 @@ module Airtable
     include ActiveJob::TestHelper
 
     setup do
-      @project = create_shipped_project(user: create_user(slack_id: "U9"))
-      @project.hackatime_links.create!(hackatime_project_name: "alpha",
-                                       counted_seconds: 12 * 3600, ai_seconds: 3 * 3600)
+      @project = create_shipped_project(user: create_user(slack_id: "U9"), hackatime_names: %w[alpha])
+      record_ship_hours(@project, seconds: 12 * 3600, ai_seconds: 3 * 3600)
       @reviewer = create_reviewer(slack_id: "UR1")
     end
 
@@ -68,7 +67,7 @@ module Airtable
     end
 
     test "an approved round is written with its hours and the reviewer's line" do
-      Setting.current.update!(default_hackatime_start_on: Date.new(2026, 7, 1))
+      @project.current_ship_snapshot.update!(window_start_at: Time.zone.local(2026, 7, 1))
       review = approve!
       review.update!(approved_seconds: 8 * 3600, justification: "Two hours are unaccounted for.")
       stub_airtable(ysws_url, { "records" => [ { "id" => "rec1" } ] })
@@ -100,6 +99,19 @@ module Airtable
       assert review.exported?
     end
 
+    test "the date range starts at the person's own start date when an admin set one" do
+      Setting.current.update!(default_hackatime_start_on: Date.new(2026, 5, 1))
+      user = create_user(slack_id: "U9", hackatime_start_on: Date.new(2026, 8, 1))
+      @project = create_shipped_project(user: user, hackatime_names: %w[alpha])
+      record_ship_hours(@project, seconds: 3600)
+      shipped = @project.shipped_at.strftime("%-m/%-d/%Y")
+
+      fields = YswsRow.for(approve!)
+
+      assert_equal "alpha 8/1/2026-#{shipped}",
+                   fields["Justification - Hackatime Project Name(s) + Date Range(s)"]
+    end
+
     test "the row carries both links back into Voyage" do
       review = approve!
       stub_airtable(ysws_url, { "records" => [ { "id" => "rec1" } ] })
@@ -119,8 +131,8 @@ module Airtable
       first = approve!
       first.update!(airtable_record_id: "recOld", exported_at: Time.current)
       @project.update!(status: :rejected)
-      @project.hackatime_links.sole.update!(counted_seconds: 20 * 3600)
       @project.reload.ship!(actor: @project.user)
+      record_ship_hours(@project, seconds: 20 * 3600)
       second = approve!
       stub_airtable(ysws_url, { "records" => [ { "id" => "rec2" } ] })
       stub_airtable("#{ysws_url}/recOld", { id: "recOld", fields: { "Automation - YSWS Record ID" => "recUNI1" } })
@@ -155,8 +167,8 @@ module Airtable
     test "a reship whose earlier round was never exported still says so" do
       approve!
       @project.update!(status: :rejected)
-      @project.hackatime_links.sole.update!(counted_seconds: 20 * 3600)
       @project.reload.ship!(actor: @project.user)
+      record_ship_hours(@project, seconds: 20 * 3600)
       second = approve!
       stub_airtable(ysws_url, { "records" => [ { "id" => "rec2" } ] })
 
@@ -169,7 +181,7 @@ module Airtable
     end
 
     test "timelapses Lapse tied to the Hackatime project inside the window become links" do
-      Setting.current.update!(default_hackatime_start_on: 10.days.ago.to_date)
+      @project.current_ship_snapshot.update!(window_start_at: 10.days.ago)
       @project.user.update!(hackatime_user_id: "4821")
       shipped = @project.shipped_at
       stub_request(:get, "https://api.lapse.hackclub.com/api/hackatime/timelapsesForProject")

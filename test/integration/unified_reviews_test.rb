@@ -154,6 +154,52 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_not ReviewReturn.exists?
   end
 
+  def corrected_project
+    project = create_shipped_project(hackatime_names: %w[alpha])
+    record_ship_hours(project, seconds: 10 * 3600)
+    project.approve!(reviewer: @reviewer, message: "Good.", justification: nil,
+                     hours: project.next_hour_review(reviewer: @reviewer))
+    project.reload.hour_reviews.sole.tap do |review|
+      review.update!(airtable_record_id: "recExp", exported_at: Time.current)
+    end
+  end
+
+  test "an admin corrects the approved hours with a reason, and Airtable gets the new figure" do
+    review = corrected_project
+    stub_airtable(record_url, { id: "recExp", fields: {} })
+
+    sign_in_as(@admin)
+    with_ysws do
+      post correct_hours_review_unified_review_path(review), params: { approved_hours: "4", reason: "  " }
+      assert_equal "A correction needs a reason.", flash[:alert]
+      assert_equal 10.0, review.reload.approved_hours
+
+      post correct_hours_review_unified_review_path(review),
+           params: { approved_hours: "4", reason: "Typed 10 for 1.0." }
+    end
+
+    assert_redirected_to review_unified_review_path(review)
+    assert_equal 4.0, review.reload.approved_hours
+    assert_equal @admin, review.corrected_by
+    assert_requested :patch, record_url do |request|
+      JSON.parse(request.body).dig("fields", "Optional - Override Hours Spent") == 4.0
+    end
+  end
+
+  test "a correction Airtable refuses changes nothing here" do
+    review = corrected_project
+    stub_airtable(record_url, {}, status: 503)
+
+    sign_in_as(@admin)
+    with_ysws do
+      post correct_hours_review_unified_review_path(review),
+           params: { approved_hours: "4", reason: "Typed 10 for 1.0." }
+    end
+
+    assert_match(/Airtable could not be updated/, flash[:alert])
+    assert_equal 10.0, review.reload.approved_hours
+  end
+
   test "a reverted round cannot be submitted to the Unified DB" do
     @review.update!(reverted_at: Time.current, reverted_by_id: @admin.id)
 

@@ -9,10 +9,7 @@ class ProjectRevertTest < ActiveSupport::TestCase
   end
 
   def approve_with_hours(project, seconds: 10 * 3600)
-    link = project.hackatime_links.first ||
-           project.hackatime_links.create!(hackatime_project_name: "thing")
-    link.update!(counted_seconds: [ link.counted_seconds, seconds ].max)
-    project.reload
+    record_ship_hours(project, seconds: seconds)
     project.approve!(reviewer: @reviewer, message: "Good.", justification: "Checked.",
                      hours: project.next_hour_review(reviewer: @reviewer))
     project.reload
@@ -89,16 +86,17 @@ class ProjectRevertTest < ActiveSupport::TestCase
     assert_equal before, user.reload.coins
   end
 
-  test "the next round after a revert covers only time tracked since it" do
-    project = approve_with_hours(create_shipped_project, seconds: 10 * 3600)
+  test "the next round after a revert covers the reverted round's window again" do
+    project = approve_with_hours(create_shipped_project(hackatime_names: %w[thing]), seconds: 10 * 3600)
+    reverted = project.current_ship_snapshot
     project.revert!(actor: @admin, reason: "Hours look wrong.")
-    project.reload.hackatime_links.first.update!(counted_seconds: 16 * 3600)
+
+    project.reload.ship!(actor: project.user)
     project.reload
 
     assert_equal 0, project.approved_seconds
-    round = project.next_hour_review(reviewer: @reviewer)
-
-    assert_equal 6 * 3600, round.window_seconds
+    assert_equal reverted.window_start_at, project.current_ship_snapshot.window_start_at
+    assert_equal project.shipped_at, project.current_ship_snapshot.window_end_at
   end
 
   test "a re-approval after a revert pays again, exactly once" do

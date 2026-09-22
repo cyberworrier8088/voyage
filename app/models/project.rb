@@ -12,6 +12,7 @@ class Project < ApplicationRecord
   has_many :assigned_reviewers, through: :assignments, source: :reviewer
   has_many :hackatime_links, dependent: :destroy
   has_many :hour_reviews, dependent: :destroy
+  has_many :ship_snapshots, dependent: :destroy
   has_many :events, -> { oldest_first }, class_name: "ProjectEvent", dependent: :destroy,
            inverse_of: :project
   has_many :devlogs, -> { oldest_first }, dependent: :destroy, inverse_of: :project
@@ -184,6 +185,7 @@ class Project < ApplicationRecord
     # Gated and paid on the owner, not `actor` — an admin shipping on someone's behalf still hands in and pays that person's work.
     return false unless user.can_ship?
 
+    snapshot = nil
     Notices.standing_change(user, alone: true) do
       transaction do
         kind = shipped_before? ? :reshipped : :shipped
@@ -193,10 +195,12 @@ class Project < ApplicationRecord
         assign_attributes(status: :submitted, shipped_at: Time.current)
         save!(context: :ship)
         events.create!(actor: actor, kind: kind, visibility: :shared)
+        snapshot = ShipSnapshot.open!(self, at: shipped_at)
         LedgerEntry.grant!(user: user, kind: kind, source: self)
       end
     end
 
+    ShipSnapshotFetchJob.perform_later(snapshot.id)
     HackatimeRefreshJob.perform_later(id)
     FraudSubmissionJob.perform_later(id)
     Campaigns::Progress.record!(user: user, kind: :ship_project, subject: self)
@@ -217,29 +221,35 @@ class Project < ApplicationRecord
 
   def tracked_seconds = hackatime_links.sum(&:counted_seconds)
 
-  def ai_tracked_seconds = hackatime_links.sum { |link| link.ai_seconds.to_i }
-
-  def ai_split_known? = hackatime_links.any? { |link| link.ai_seconds.present? }
-
-  # High-water mark of reviewed time, so a reship can't be paid twice for the same hours.
-  def reviewed_seconds = hour_reviews.maximum(:tracked_seconds).to_i
-  def reviewed_ai_seconds = hour_reviews.maximum(:ai_seconds).to_i
+  def tracked_hours = hours(tracked_seconds)
 
   def approved_seconds = hour_reviews.live.sum(:approved_seconds)
   def approved_hours = hours(approved_seconds)
 
-  def reviewed_window_seconds = hour_reviews.sum(&:window_seconds)
-  def reviewed_window_hours = hours(reviewed_window_seconds)
-
-  def tracked_hours = hours(tracked_seconds)
+  def reviewed_seconds = hour_reviews.live.sum(:tracked_seconds)
+  def reviewed_hours = hours(reviewed_seconds)
 
   def last_hour_review = hour_reviews.newest_first.first
 
+  def current_ship_snapshot = ship_snapshots.newest_first.first
+
+  # A round starts where the last approved one ended, so a reverted round's hours come back up for
+  # review. Rounds approved before snapshots existed counted up to the approval itself.
+  def next_window_start_at
+    last = hour_reviews.live.newest_first.first
+    return last.ship_snapshot.window_end_at if last&.ship_snapshot
+    return last.created_at if last
+
+    start_on = user.counting_start_on
+    start_on ? start_on.in_time_zone.beginning_of_day : created_at
+  end
+
   def next_hour_review(reviewer: nil, ai_reduced: true)
+    snapshot = current_ship_snapshot
     review = HourReview.new(
-      project: self, reviewer: reviewer,
-      tracked_seconds: tracked_seconds, previous_tracked_seconds: reviewed_seconds,
-      ai_seconds: ai_tracked_seconds, previous_ai_seconds: reviewed_ai_seconds,
+      project: self, reviewer: reviewer, ship_snapshot: snapshot,
+      tracked_seconds: snapshot&.tracked_seconds.to_i,
+      ai_seconds: snapshot&.window_ai_seconds.to_i,
       ai_reduced: ai_reduced
     )
     review.recompute
@@ -423,7 +433,7 @@ class Project < ApplicationRecord
 
   def last_decided_at = events.where(kind: [ :approved, :rejected ]).maximum(:created_at)
 
-  def owner_editable? = !approved? && !deleted?
+  def owner_editable? = shippable?
 
   def deleted? = deleted_at.present?
 
@@ -524,14 +534,14 @@ class Project < ApplicationRecord
   end
 
   def hours_entry_body(review)
-    lines = [ "Approved for #{review.approved_hours}h of #{review.window_hours}h tracked this ship." ]
+    lines = [ "Approved for #{review.approved_hours}h of #{review.tracked_hours}h tracked this ship." ]
 
     if review.window_ai_seconds.positive?
       lines << if review.ai_reduced
-        "#{review.window_ai_hours}h of that is AI coding, counted at a third, " \
+        "#{review.ai_hours}h of that is AI coding, counted at a third, " \
         "so #{review.ai_deduction_hours}h came off."
       else
-        "#{review.window_ai_hours}h of that is AI coding, counted in full: the " \
+        "#{review.ai_hours}h of that is AI coding, counted in full: the " \
         "reduction was switched off."
       end
     end

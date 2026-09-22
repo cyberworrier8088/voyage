@@ -74,6 +74,17 @@ module ActiveSupport
       project.reload
     end
 
+    # Fills the current ship's snapshot as a fetch would, one row per linked name.
+    def record_ship_hours(project, seconds:, ai_seconds: 0, names: nil)
+      snapshot = project.current_ship_snapshot
+      names ||= snapshot.link_names.presence || [ "thing" ]
+      rows = names.each_with_index.map do |name, i|
+        { "name" => name, "seconds" => i.zero? ? seconds : 0, "ai_seconds" => i.zero? ? ai_seconds : 0 }
+      end
+      snapshot.record_fetch!(rows)
+      project.reload
+    end
+
     def create_devlog(project, body: "Wired the ledger up to the coins page and fixed the streak count.",
                       **attrs)
       link = project.hackatime_links.first ||

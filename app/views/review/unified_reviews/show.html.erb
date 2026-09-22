@@ -73,6 +73,9 @@
         <% list.with_row(label: "Submitter", value: @review.project.user.display_name) %>
         <% list.with_row(label: "Reviewer", value: @review.reviewer&.display_name || "unattributed") %>
         <% list.with_row(label: "Approved hours", value: "#{@review.approved_hours}h") %>
+        <% if @review.corrected? %>
+          <% list.with_row(label: "Corrected", value: "#{@review.corrected_at.to_fs(:long)}: #{@review.correction_reason}") %>
+        <% end %>
         <% list.with_row(label: "Approved", value: @review.created_at.to_fs(:long)) %>
         <% list.with_row(label: "Exported", value: @review.exported_at&.to_fs(:long)) %>
         <% list.with_row(label: "Airtable record", value: @review.airtable_record_id, mono: true) %>
@@ -92,6 +95,25 @@
         <blockquote class="border-l-[length:var(--line)] border-red-500 pl-3 text-sm text-ink-700">
           <%= @review.open_return.reason %>
         </blockquote>
+      <% end %>
+    <% end %>
+
+    <% if @review.correctable? %>
+      <%= render Ui::PanelComponent.new(title: "Correct the hours", padded: true, accent: :gold,
+            subtitle: "Changes the approved hours here and in Airtable, up to the " \
+                      "#{@review.tracked_hours}h tracked this ship. Coins are not affected.") do %>
+        <%= form_with url: correct_hours_review_unified_review_path(@review), class: "space-y-3" do |f| %>
+          <%= render Ui::FieldComponent.new(form: f, name: :approved_hours, as: :number_field,
+                step: 0.1, min: 0, max: @review.tracked_hours, label: "Approved hours",
+                value: @review.approved_hours) %>
+          <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2,
+                label: "Reason", hint: "Kept on the round and in the admin log.",
+                placeholder: "e.g. \"the reviewer typed 14 for 1.4\"") %>
+          <div class="flex justify-end">
+            <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Correct",
+                  data: { turbo_confirm: "Change the approved hours for this round?" }) %>
+          </div>
+        <% end %>
       <% end %>
     <% end %>
 

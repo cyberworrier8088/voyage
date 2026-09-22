@@ -97,7 +97,7 @@ module Airtable
 
     # The format the base asks for: "name M/D/YYYY-M/D/YYYY, name2 M/D/YYYY-M/D/YYYY".
     def hackatime_projects_with_dates
-      names = project.hackatime_links.map(&:hackatime_project_name)
+      names = linked_names
       return nil if names.empty?
 
       range = "#{short(window_start)}-#{short(window_end)}"
@@ -105,7 +105,7 @@ module Airtable
     end
 
     def deflation
-      [ "Tracked: #{review.window_hours}h this ship, #{review.tracked_hours}h in total",
+      [ "Tracked: #{review.tracked_hours}h this ship",
         deflation_line, adjustment_line, "Approved: #{review.approved_hours}h" ].join("\n")
     end
 
@@ -148,14 +148,23 @@ module Airtable
       [ submission, ship_review, integrity_check, references ].join("\n\n")
     end
 
-    # A first ship counts from the program's start date (admin settings); a reship counts from
-    # the previous ship, so two rounds never claim the same days. Both are read off this round's
+    # The exact window the hours were fetched for. Rounds from before snapshots fall back to their
     # own ship events, never the project's current state, so a row for an earlier round stays true.
     def window_start
-      (previous_ship&.created_at || Setting.current.default_hackatime_start_on || project.created_at).to_date
+      return review.ship_snapshot.window_start_at.to_date if review.ship_snapshot
+
+      (previous_ship&.created_at || user.counting_start_on || project.created_at).to_date
     end
 
-    def window_end = (this_ship&.created_at || review.created_at).to_date
+    def window_end
+      return review.ship_snapshot.window_end_at.to_date if review.ship_snapshot
+
+      (this_ship&.created_at || review.created_at).to_date
+    end
+
+    def linked_names
+      review.ship_snapshot ? review.ship_snapshot.link_names : project.hackatime_links.map(&:hackatime_project_name)
+    end
 
     def ship_events
       @ship_events ||= project.events.where(kind: %i[shipped reshipped])
@@ -209,14 +218,14 @@ module Airtable
 
       unless review.ai_reduced
         return "AI deflation: none, the reviewer switched the reduction off and " \
-               "#{review.window_ai_hours}h of AI coding counted in full"
+               "#{review.ai_hours}h of AI coding counted in full"
       end
 
       kept = (review.window_ai_seconds - review.ai_deduction_seconds) / 3600.0
 
-      "AI deflation: #{review.window_ai_hours}h tracked as AI coding reduced to " \
+      "AI deflation: #{review.ai_hours}h tracked as AI coding reduced to " \
       "#{kept.round(1)}h, leaving #{review.computed_hours}h of the " \
-      "#{review.window_hours}h tracked"
+      "#{review.tracked_hours}h tracked"
     end
 
     def adjustment_line
@@ -249,10 +258,7 @@ module Airtable
       "Previous round: #{earlier.airtable_record_id} (#{earlier.approved_hours}h approved)"
     end
 
-    def hackatime_names
-      names = project.hackatime_links.map(&:hackatime_project_name)
-      names.any? ? names.join(", ") : "none linked"
-    end
+    def hackatime_names = linked_names.any? ? linked_names.join(", ") : "none linked"
 
     def reviewer_name = review.reviewer&.display_name || "unattributed"
 
