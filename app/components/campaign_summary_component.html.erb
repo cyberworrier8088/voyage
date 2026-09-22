@@ -1,18 +1,18 @@
 <%= tag.div(**wrapper_attrs) do %>
   <% if enrollment&.reward_pending? %>
-    <p class="caps-label text-red-600">Reward waiting</p>
+    <p class="caps-label text-grape-600">Reward waiting</p>
     <p class="mt-1 text-sm text-ink-700">
       You finished <%= campaign.title %>.
       <%= link_to "Claim your reward", map_region_path(campaign.region_id), class: "link" %>.
     </p>
   <% elsif enrollment %>
-    <p class="caps-label text-red-600">Your campaign</p>
+    <p class="caps-label text-grape-600">Your campaign</p>
     <p class="mt-1 text-sm text-ink-700">
       <%= link_to campaign.title, map_region_path(campaign.region_id), class: "link" %>
       · step <%= step_number %> of <%= campaign.steps.size %> in <%= campaign.region_name %>
     </p>
   <% else %>
-    <p class="caps-label text-red-600">Campaigns</p>
+    <p class="caps-label text-grape-600">Campaigns</p>
     <ul class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink-700">
       <% campaigns.each do |open_campaign| %>
         <li>

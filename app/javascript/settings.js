@@ -5,7 +5,7 @@ export const SETTINGS = {
   chest: "keep:chest"
 }
 
-const DEFAULT_OFF = new Set([ SETTINGS.sound ])
+const DEFAULT_OFF = new Set()
 
 export const SETTINGS_CHANGED = "keep:settings-changed"
 

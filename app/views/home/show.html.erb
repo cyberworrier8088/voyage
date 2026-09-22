@@ -37,7 +37,7 @@
 
   <h1 class="landing-hero__mark">
     <%= image_tag Keep::LOGO_URL, alt: "hack club Voyage", class: "landing-mark",
-          width: 1344, height: 576, fetchpriority: "high" %>
+          width: 1600, height: 456, fetchpriority: "high" %>
   </h1>
 
   <p class="landing-top landing-top--gold"><%= Keep::TAGLINE %></p>
@@ -182,3 +182,5 @@
     <%= render "home/signup", id: "email-again" %>
   </section>
 <% end %>
+
+<%= render "home/footer" %>

@@ -11,6 +11,7 @@ cast:
     name: You
     portrait: /portraits/unknown.svg
     side: you
+    voice: talk
 
 backgrounds:
   counter: /backgrounds/workbench.svg

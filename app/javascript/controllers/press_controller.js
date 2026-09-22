@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { burst } from "sparks"
 import { reducedMotion } from "settings"
+import { preload, press } from "sound"
 
 export default class extends Controller {
   static values = {
@@ -12,6 +13,7 @@ export default class extends Controller {
   static SPRUNG = "is-sprung"
 
   connect() {
+    preload("press")
     this.element.addEventListener("pointerdown", this.down)
     this.element.addEventListener("pointerup", this.release)
     this.element.addEventListener("pointercancel", this.up)
@@ -37,6 +39,7 @@ export default class extends Controller {
     if (this.disabled) return
 
     this.element.classList.add(this.constructor.PRESSED)
+    press()
   }
 
   up = () => {
@@ -54,6 +57,7 @@ export default class extends Controller {
     if (event.repeat || !this.pressKey(event)) return
 
     this.element.classList.add(this.constructor.PRESSED)
+    press()
   }
 
   keyup = (event) => {

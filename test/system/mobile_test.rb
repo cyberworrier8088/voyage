@@ -55,7 +55,7 @@ class MobileTest < ApplicationSystemTestCase
       assert_selector ".overview h1", text: "The Marchlands"
       assert_holds_its_width "the overview"
       assert_reachable "Finish Wayward Compass"
-      [ "Inventory", "Leaderboard" ].each { |name| assert_reachable name }
+      assert_reachable "Inventory"
     end
     screenshot "m10-overview"
 
@@ -174,7 +174,7 @@ class MobileTest < ApplicationSystemTestCase
     pick_up_the_phone
 
     on_phone(overview_path) do
-      %w[Projects Inventory Leaderboard].each do |name|
+      %w[Projects Inventory].each do |name|
         assert_selector ".sidebar .sidebar__name", text: /#{name}/i, visible: true
       end
       assert_holds_its_width "the overview beside the sidebar"

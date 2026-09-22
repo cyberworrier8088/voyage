@@ -11,11 +11,10 @@ module Ui
       { target: ".quests", title: "Your quests", place: "left",
         body: "Finish more of these to earn more coins." },
       { target: ".sidebar", title: "Getting around", place: "right",
-        body: "Your projects, inventory and the leaderboard live here. The leaderboard " \
-              "unlocks once a submission of yours is approved." },
+        body: "Your projects, the feed, the shop and your inventory live here." },
       { target: ".noticeboard", title: "What everyone's up to", place: "left",
         body: "See what everyone else is building here." },
-      { target: ".account", title: "Your profile", place: "left",
+      { target: ".account", title: "Your profile", place: "right",
         body: "This is public by default. Send the link to anyone you want to show your work to." },
       { target: ".menu-bar", title: "Settings and updates", place: "left",
         body: "News, help and your settings are in these three buttons." },
@@ -54,7 +53,7 @@ module Ui
       { target: ".project-status", title: "Your project's page", place: "bottom",
         body: "Come back here any time to edit it. Nobody else can see it yet." },
       SHIP_STEP,
-      { target: ".sidebar__home", title: "One more thing", place: "right", hold: true,
+      { target: ".sidebar__logo", title: "One more thing", place: "right", hold: true,
         body: "Click here to go home." }
     ].freeze
 

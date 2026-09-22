@@ -1,0 +1,38 @@
+<footer class="landing-footer" aria-label="About Hack Club">
+  <div class="landing-footer__grid">
+    <div class="landing-footer__brand">
+      <%= link_to root_path, class: "landing-footer__logo" do %>
+        <%= image_tag Keep::LOGO_URL, alt: "hack club Voyage", width: 1600, height: 456, loading: "lazy", decoding: "async" %>
+      <% end %>
+      <p class="landing-footer__made">Made with ♥︎ by teenagers, for teenagers at Hack Club</p>
+    </div>
+
+    <nav class="landing-footer__links" aria-label="Hack Club">
+      <ul>
+        <li><%= link_to "Hack Club", "https://hackclub.com" %></li>
+        <li><%= link_to "Slack", "https://hackclub.com/slack/" %></li>
+        <li><%= link_to "Clubs", "https://hackclub.com/clubs/" %></li>
+        <li><%= link_to "Hackathons", "https://hackathons.hackclub.com" %></li>
+        <li><%= link_to "Report a bug", "https://forms.hackclub.com/bounty" %></li>
+      </ul>
+    </nav>
+
+    <div class="landing-footer__about">
+      <p>
+        Hack Club is a 501(c)(3) nonprofit and network of 100k+ technical high schoolers.
+        We believe you learn best by building, so we're creating community and providing
+        grants so you can make awesome projects. In the past few years, we've
+        <%= link_to "sent 30 teen hackers hiking the Pacific Crest Trail", "https://www.youtube.com/watch?v=ufMUJ9D1fi8" %>,
+        <%= link_to "hosted a hackathon for the worst ideas", "https://www.youtube.com/watch?v=8iM1W8kXrQA" %>, and
+        <%= link_to "ran the largest hardware hackathon at GitHub HQ", "https://www.youtube.com/watch?v=kaEFv7e49mo" %>.
+      </p>
+      <p>
+        Read about Hack Club in
+        <%= link_to "The Wall Street Journal", "https://www.wsj.com/articles/teen-hackers-try-to-convince-parents-they-are-up-to-good-11569922200" %>,
+        <%= link_to "CBS News", "https://www.cbsnews.com/sanfrancisco/news/hack-club-hosts-teen-coders-san-francisco/" %>, and
+        <%= link_to "NASA.gov", "https://www.nasa.gov/learning-resources/space-out-this-summer-with-variety-of-nasa-stem-activities/" %>,
+        or watch us <%= link_to "on stage with AMD CEO Lisa Su at CES", "https://www.youtube.com/live/UbfAhFxDomE?t=7033" %>.
+      </p>
+    </div>
+  </div>
+</footer>

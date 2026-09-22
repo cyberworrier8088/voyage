@@ -4,7 +4,8 @@
     <title><%= content_for(:title).presence || "Admin" %> · <%= Keep::NAME %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
-    <meta name="theme-color" content="#e7e2f4">
+    <meta name="theme-color" content="#e4def0">
+    <%= sound_meta_tags %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= yield :head %>
@@ -15,13 +16,14 @@
   </head>
 
   <body class="antialiased">
+    <a href="#main" class="skip-link">Skip to content</a>
     <%= render Ui::SidebarComponent.new(current_user: current_user, settings: settings,
           links: sidebar_links) %>
 
     <div class="flex min-h-dvh min-w-0 flex-col">
       <div class="h-1.5 w-full bg-grape-600"></div>
 
-      <main class="<%= page_column_classes %>">
+      <main id="main" tabindex="-1" class="<%= page_column_classes %>">
         <% unless current_page?(admin_root_path) %>
           <p class="mb-4">
             <%= link_to "← Back to the admin panel", admin_root_path, class: "link link--quiet text-xs" %>

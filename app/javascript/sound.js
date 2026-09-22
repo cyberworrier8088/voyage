@@ -18,6 +18,83 @@ function audio() {
   return context
 }
 
+const buffers = new Map()
+const loading = new Map()
+
+function load(ctx, name) {
+  if (buffers.has(name)) return Promise.resolve(buffers.get(name))
+  if (loading.has(name)) return loading.get(name)
+
+  const url = document.querySelector(`meta[name="sound-${name}"]`)?.content
+  if (!url) return Promise.resolve(null)
+
+  const request = fetch(url)
+    .then((response) => response.arrayBuffer())
+    .then((bytes) => ctx.decodeAudioData(bytes))
+    .then((buffer) => {
+      buffers.set(name, buffer)
+      return buffer
+    })
+    .catch(() => null)
+    .finally(() => loading.delete(name))
+
+  loading.set(name, request)
+  return request
+}
+
+export function preload(...names) {
+  if (!wanted()) return
+
+  const ctx = audio()
+  if (!ctx) return
+
+  names.forEach((name) => load(ctx, name))
+}
+
+// A clip that isn't decoded yet is skipped, not queued: a late blip plays on the wrong letter.
+function play(name, { volume = 1, rate = 1 } = {}) {
+  if (!wanted()) return
+
+  const ctx = audio()
+  if (!ctx) return
+
+  if (ctx.state === "suspended") ctx.resume()
+
+  const buffer = buffers.get(name)
+  if (!buffer) return load(ctx, name)
+
+  const source = ctx.createBufferSource()
+  const gain = ctx.createGain()
+
+  source.buffer = buffer
+  source.playbackRate.value = rate
+  gain.gain.value = volume
+  source.connect(gain).connect(ctx.destination)
+  source.start()
+  source.onended = () => {
+    source.disconnect()
+    gain.disconnect()
+  }
+}
+
+export function press() {
+  play("press", { volume: 0.35 })
+}
+
+// A speaker without a clip of their own gets the shared blip at a pitch hashed from their name.
+export function voice(speaker = "", sample = null) {
+  if (sample) return { sample, rate: 1 }
+
+  let hash = 0
+  for (const char of speaker) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
+
+  return { sample: "blip", rate: 0.85 + (hash % 40) / 100 }
+}
+
+export function blip({ sample, rate }) {
+  play(sample, { volume: 0.5, rate: rate * (1 + (Math.random() - 0.5) * 0.06) })
+}
+
 const TIERS = {
   1: [ 523.25 ],
   2: [ 523.25, 659.25 ],

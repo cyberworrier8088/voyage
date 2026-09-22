@@ -52,7 +52,7 @@
     <div class="space-y-6">
       <%= render Ui::PanelComponent.new(title: "Address", accent: :grape) do %>
         <% if current_user.username.present? %>
-          <p class="break-all font-display text-lg font-bold text-blue-600">
+          <p class="break-all font-display text-lg font-bold text-blue-700">
             <%= profile_url(current_user.username) %>
           </p>
           <p class="mt-2 text-sm text-ink-500">

@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="description" content="<%= Keep::TAGLINE %>">
-    <meta name="theme-color" content="#e7e2f4">
+    <meta name="theme-color" content="#e4def0">
+    <%= sound_meta_tags %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -24,10 +25,11 @@
   </head>
 
   <body class="antialiased">
+    <a href="#main" class="skip-link">Skip to content</a>
     <div class="flex min-h-dvh min-w-0 flex-col">
       <%= render Ui::VerificationBannerComponent.new(user: current_user) %>
       <%= render Ui::LastNameBannerComponent.new(user: current_user) %>
-      <main class="<%= full_bleed? ? "w-full" : page_column_classes %>">
+      <main id="main" tabindex="-1" class="<%= full_bleed? ? "w-full" : page_column_classes %>">
         <%= yield %>
       </main>
 

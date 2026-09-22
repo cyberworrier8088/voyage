@@ -2,10 +2,8 @@
 
 module Ui
   class SidebarComponent < BaseComponent
-    class Link < Data.define(:label, :icon, :href, :active, :gated, :lock)
-      def initialize(label:, icon:, href:, active: false, gated: false, lock: nil) = super
-
-      def locked? = lock.present?
+    class Link < Data.define(:label, :icon, :href, :active, :gated)
+      def initialize(label:, icon:, href:, active: false, gated: false) = super
     end
 
     def initialize(current_user:, settings:, links: [])
@@ -66,13 +64,13 @@ module Ui
       "#{helpers.pluralize(gems, 'gem')} earned."
     end
 
-    def streak_tally = tally("streak", :sun, streak, streak_hint)
+    def streak_tally = tally("streak", :sun, streak, streak_hint, "day streak")
 
     def coin_tally = tally("coins", :coin, coins, coins_hint)
 
     def gem_tally = tally("gems", :gem, gems, gems_hint)
 
-    def tally(name, glyph, count, sentence)
+    def tally(name, glyph, count, sentence, label = nil)
       id = "account-note-#{name}"
 
       safe_join([
@@ -83,7 +81,8 @@ module Ui
                            tally_amount_value: count }) do
           safe_join([ render(IconComponent.new(glyph, class: "account__glyph")),
                       tag.span(number_with_delimiter(count), class: "tally",
-                               data: { tally_target: "count" }) ], " ")
+                               data: { tally_target: "count" }),
+                      (tag.span(label, class: "account__label") if label) ].compact, " ")
         end,
         tag.div(sentence, id: id, popover: true, class: "plate account__note")
       ])
@@ -105,15 +104,15 @@ module Ui
       [ "transitions", "Screen transitions",
         "Off drops the wipe and the loading screen between pages.", true ],
       [ "sound", "Sound",
-        "A short chime when something you did lands. Off unless you turn it on.", false ],
+        "Button clicks, dialogue blips, and a chime when a review comes back.", true ],
       [ "chest", "Reward chest",
         "The chest that opens when a review comes back. Off shows the result at once.", true ]
     ].freeze
 
     PANELS = [
       [ "notes", "!", "Patch notes" ],
-      [ "alerts", :bell, "Notifications" ],
-      [ "settings", :cog, "Settings" ]
+      [ "alerts", :notification, "Notifications" ],
+      [ "settings", :menu, "Settings" ]
     ].freeze
 
     def panels = current_user ? PANELS : PANELS.reject { |panel, _, _| panel == "alerts" }
@@ -156,7 +155,6 @@ module Ui
 
     CAPTION_BREAKS = {
       "Projects" => %w[Pro jects],
-      "Leaderboard" => %w[Leader board],
       "Inventory" => %w[Inven tory],
       "Fulfilment" => %w[Fulfil ment]
     }.freeze
@@ -167,20 +165,10 @@ module Ui
     end
 
     def render_link(link)
-      return render_locked_link(link) if link.locked?
-
       link_to link.href, class: link_classes(link.active),
                         aria: { current: link.active ? "page" : nil },
                         data: { controller: "press" } do
         link_icon(link.icon) + tag.span(caption(link.label), class: "sidebar__name")
-      end
-    end
-
-    def render_locked_link(link)
-      tag.span(class: "#{link_classes} sidebar__link--locked",
-               title: link.lock, aria: { label: "#{link.label}. #{link.lock}" }) do
-        link_icon(:lock) +
-          tag.span(caption(link.label), class: "sidebar__name")
       end
     end
 

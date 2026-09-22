@@ -11,17 +11,18 @@ module Ui
     renders_many :choices, "ChoiceComponent"
 
     class LineComponent < BaseComponent
-      attr_reader :speaker, :side, :background_url
+      attr_reader :speaker, :side, :background_url, :voice
 
-      def initialize(speaker:, side: :npc, background_url: nil)
+      def initialize(speaker:, side: :npc, background_url: nil, voice: nil)
         @speaker = speaker
         @side = side == :you ? :you : :npc
         @background_url = background_url
+        @voice = voice
       end
 
       def call
         tag.div(class: "scene__line", hidden: false, data: {
-          scene_target: "line", speaker: speaker, side: side, background: background_url
+          scene_target: "line", speaker: speaker, side: side, background: background_url, voice: voice
         }.compact) do
           tag.span(speaker, class: "scene__line-speaker") + tag.div(content, class: "scene__line-body")
         end
@@ -54,7 +55,7 @@ module Ui
 
     def play(scene, **bindings)
       scene.lines(**bindings).each do |line|
-        with_line(speaker: line.speaker.name, side: line.side,
+        with_line(speaker: line.speaker.name, side: line.side, voice: line.speaker.voice,
                   background_url: line.background_url) { line.text }
       end
 
@@ -72,6 +73,7 @@ module Ui
       { class: "scene",
         data: { controller: "scene", scene_open_value: open, scene_repeat_value: @repeat,
                 scene_you_value: you.name, scene_npc_value: npc.name,
+                scene_you_voice_value: you.voice, scene_npc_voice_value: npc.voice,
                 action: "click->scene#advance" } }
     end
 

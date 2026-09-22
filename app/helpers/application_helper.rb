@@ -5,26 +5,10 @@ module ApplicationHelper
 
   Link = Ui::SidebarComponent::Link
 
-  # Locks are display-only: routes stay open regardless, this just gates the UI.
-  LOCKS = {
-    leaderboard: [ "Get one approved", :approved ]
-  }.freeze
+  SOUNDS = { press: "press.mp3", blip: "blip.ogg", talk: "talk.ogg" }.freeze
 
-  LOCK_KINDS = LOCKS.values.map(&:last).freeze
-
-  def lock_for(page)
-    words, kind = LOCKS.fetch(page)
-    words unless unlocked_lock_kinds.include?(kind)
-  end
-
-  def unlocked_lock_kinds
-    @unlocked_lock_kinds ||=
-      if signed_in?
-        LedgerEntry.where(user: current_user, kind: LOCK_KINDS).distinct.pluck(:kind)
-                   .map(&:to_sym)
-      else
-        []
-      end
+  def sound_meta_tags
+    safe_join(SOUNDS.map { |name, file| tag.meta(name: "sound-#{name}", content: asset_path(file)) }, "\n")
   end
 
   def page_column_classes(width: "max-w-7xl")
@@ -38,16 +22,14 @@ module ApplicationHelper
               active: controller_name == "projects" && !admin_area? && !review_area?),
       Link.new(label: "Feed", icon: :newspaper, href: feed_path,
               active: controller_name == "feed"),
-      Link.new(label: "Shop", icon: :shopping_bag, href: shop_path,
+      Link.new(label: "Shop", icon: :shop, href: shop_path,
               active: controller_path == "shop"),
       Link.new(label: "Inventory", icon: :archive_box, href: inventory_path,
               active: controller_name == "inventory"),
-      Link.new(label: "Leaderboard", icon: :trophy, href: leaderboard_path,
-              active: controller_name == "leaderboard", lock: lock_for(:leaderboard)),
-      Link.new(label: "Docs", icon: :book_open, href: docs_path,
+      Link.new(label: "Docs", icon: :docs, href: docs_path,
               active: controller_name == "docs" && !admin_area?)
     ]
-    links << Link.new(label: "Admin", icon: :shield, href: admin_root_path,
+    links << Link.new(label: "Admin", icon: :admin, href: admin_root_path,
                     active: admin_area? || review_area?, gated: true) if can_review?
     links << Link.new(label: "Fulfilment", icon: :paper_airplane, href: fulfilment_root_path,
                     active: controller_path.start_with?("fulfilment"),
