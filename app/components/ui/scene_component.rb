@@ -2,8 +2,14 @@
 
 module Ui
   class SceneComponent < BaseComponent
+    FOCUS = %w[left right].freeze
+
     renders_many :lines, "LineComponent"
     renders_one :prompt
+    # Art placed over the backdrop, behind the scrim and sprites.
+    renders_one :figure
+    # A short form the scene ends on, inside the dialogue box rather than a panel over it.
+    renders_one :ask
     # Separate slot: nesting the dice inside the step's <form> would be invalid HTML.
     renders_one :alert
     renders_one :aside
@@ -11,42 +17,56 @@ module Ui
     renders_many :choices, "ChoiceComponent"
 
     class LineComponent < BaseComponent
-      attr_reader :speaker, :side, :background_url, :voice
+      attr_reader :speaker, :side, :background_url, :voice, :focus, :hold_at, :menu
 
-      def initialize(speaker:, side: :npc, background_url: nil, voice: nil)
+      def initialize(speaker:, side: :npc, background_url: nil, voice: nil, focus: nil, hold_at: nil, menu: nil)
         @speaker = speaker
         @side = side == :you ? :you : :npc
         @background_url = background_url
         @voice = voice
+        @focus = focus.to_s if FOCUS.include?(focus.to_s)
+        @hold_at = hold_at
+        @menu = menu
       end
 
       def call
         tag.div(class: "scene__line", hidden: false, data: {
-          scene_target: "line", speaker: speaker, side: side, background: background_url, voice: voice
+          scene_target: "line", speaker: speaker, side: side, background: background_url, voice: voice,
+          focus: focus, hold_at: hold_at, menu: menu
         }.compact) do
           tag.span(speaker, class: "scene__line-speaker") + tag.div(content, class: "scene__line-body")
         end
       end
     end
 
+    # A choice with a menu name is offered after the line carrying that name; one without closes the scene.
+    # `submit` names a form the scene submits once it ends after this pick.
     class ChoiceComponent < BaseComponent
-      def initialize(say:, reply: nil, field: nil, value: nil)
+      attr_reader :menu
+
+      def initialize(say:, reply: nil, field: nil, value: nil, menu: nil, submit: nil)
         @say = say
         @reply = reply
         @field = field
         @value = value
+        @menu = menu
+        @submit = submit
       end
 
       def call
         tag.button(@say, type: :button, class: "choice", role: "menuitem", tabindex: -1,
                    data: { scene_target: "choice",
                            action: "click->scene#pick keydown->scene#navigate",
-                           say: @say, reply: @reply, field: @field, value: @value }.compact)
+                           say: @say, reply: @reply, field: @field, value: @value, submit: @submit }.compact)
       end
     end
 
-    def initialize(background_url:, npc:, you:, open: false, repeat: false)
+    def initialize(background_url:, npc:, you:, open: false, repeat: false, focus: nil, fade_in: false,
+                   ambience: nil)
       @background_url = background_url
+      @focus = focus.to_s if FOCUS.include?(focus.to_s)
+      @fade_in = fade_in && !open
+      @ambience = ambience
       @npc = npc
       @you = you
       @repeat = repeat
@@ -54,24 +74,37 @@ module Ui
     end
 
     def play(scene, **bindings)
-      scene.lines(**bindings).each do |line|
+      scene.lines(**bindings).each_with_index do |line, index|
+        choices = line.choices
+        menu = "line-#{index}" if choices.any?
         with_line(speaker: line.speaker.name, side: line.side, voice: line.speaker.voice,
-                  background_url: line.background_url) { line.text }
+                  background_url: line.background_url, focus: line.focus, hold_at: line.hold_at,
+                  menu: menu) { line.text }
+        choices.each { |choice| offer(choice, menu: menu) }
       end
 
-      scene.choices(**bindings).each do |choice|
-        with_choice(say: choice.say, reply: choice.reply,
-                    field: choice.field, value: choice.value)
-      end
+      scene.choices(**bindings).each { |choice| offer(choice) }
     end
 
     private
 
-    attr_reader :background_url, :npc, :you, :open
+    def offer(choice, menu: nil)
+      with_choice(say: choice.say, reply: choice.reply, field: choice.field, value: choice.value, menu: menu,
+                  submit: choice.submit)
+    end
+
+    def menus = choices.group_by(&:menu)
+
+    attr_reader :background_url, :npc, :you, :open, :focus, :fade_in, :ambience
+
+    def video_backdrop? = background_url.end_with?(".mp4")
+
+    def backdrop_poster = background_url.delete_suffix(".mp4") + ".jpg"
 
     def wrapper_attrs
-      { class: "scene",
+      { class: class_names("scene", "scene--film": video_backdrop?),
         data: { controller: "scene", scene_open_value: open, scene_repeat_value: @repeat,
+                scene_fade_in_value: fade_in, scene_ambience_value: ambience, focus: focus,
                 scene_you_value: you.name, scene_npc_value: npc.name,
                 scene_you_voice_value: you.voice, scene_npc_voice_value: npc.voice,
                 action: "click->scene#advance" } }

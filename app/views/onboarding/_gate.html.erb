@@ -1,18 +1,10 @@
-<%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_taken",
+<%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_claim",
       recap: false, open: true } do |scene| %>
-  <% scene.with_prompt do %>
-    <h1 class="mb-3 font-display text-2xl font-bold leading-tight">
-      One thing first
-    </h1>
-    <p class="mb-6 text-sm leading-relaxed text-ink-700">
-      We need to know who you are so we can send prizes. Sign in with Hack Club
-      to continue. Your name and class are already saved.
-    </p>
-
+  <% scene.with_ask do %>
     <%= form_with **provider_form_options("hack_club"), class: "space-y-3" do |form| %>
-      <%= form.label :login_hint, "Your email", class: "caps-label block" %>
       <%= render Ui::InputComponent.new(form: form, name: :login_hint, as: :email_field,
-            value: applicant.email, required: true, autocomplete: "email", placeholder: "you@example.com") %>
+            value: applicant.email, required: true, autocomplete: "email", placeholder: "you@example.com",
+            aria: { label: "Your email" }) %>
       <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
             label: "Take the quest") %>
     <% end %>

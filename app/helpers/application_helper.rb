@@ -5,10 +5,14 @@ module ApplicationHelper
 
   Link = Ui::SidebarComponent::Link
 
-  SOUNDS = { press: "press.mp3", blip: "blip.ogg", talk: "talk.ogg" }.freeze
+  SOUNDS = { press: "press.mp3", blip: "blip.ogg", talk: "talk.ogg", train: "train.mp3" }.freeze
 
+  # A sound whose file is not in the load path is left out rather than raising on every page.
   def sound_meta_tags
-    safe_join(SOUNDS.map { |name, file| tag.meta(name: "sound-#{name}", content: asset_path(file)) }, "\n")
+    tags = SOUNDS.filter_map do |name, file|
+      tag.meta(name: "sound-#{name}", content: asset_path(file)) if Rails.application.assets.load_path.find(file)
+    end
+    safe_join(tags, "\n")
   end
 
   def page_column_classes(width: "max-w-7xl")

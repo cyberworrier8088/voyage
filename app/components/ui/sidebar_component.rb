@@ -103,8 +103,6 @@ module Ui
         "Off puts each line of onboarding on screen whole.", true ],
       [ "transitions", "Screen transitions",
         "Off drops the wipe and the loading screen between pages.", true ],
-      [ "sound", "Sound",
-        "Button clicks, dialogue blips, and a chime when a review comes back.", true ],
       [ "chest", "Reward chest",
         "The chest that opens when a review comes back. Off shows the result at once.", true ]
     ].freeze

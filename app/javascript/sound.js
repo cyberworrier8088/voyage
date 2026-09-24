@@ -1,4 +1,4 @@
-import { SETTINGS, chosen } from "settings"
+import { SETTINGS, SETTINGS_CHANGED, chosen, volume } from "settings"
 
 // Not enabled(), which also folds in reduced-motion: an explicit sound
 // setting shouldn't be overridden by an inferred motion preference.
@@ -7,6 +7,7 @@ function wanted() {
 }
 
 let context = null
+let master = null
 
 function audio() {
   if (context) return context
@@ -15,8 +16,15 @@ function audio() {
   if (!Ctor) return null
 
   context = new Ctor()
+  master = context.createGain()
+  master.gain.value = volume()
+  master.connect(context.destination)
   return context
 }
+
+window.addEventListener(SETTINGS_CHANGED, () => {
+  if (master) master.gain.value = volume()
+})
 
 const buffers = new Map()
 const loading = new Map()
@@ -52,13 +60,14 @@ export function preload(...names) {
 }
 
 // A clip that isn't decoded yet is skipped, not queued: a late blip plays on the wrong letter.
-function play(name, { volume = 1, rate = 1 } = {}) {
+function play(name, { level = 1, rate = 1 } = {}) {
   if (!wanted()) return
 
   const ctx = audio()
   if (!ctx) return
 
-  if (ctx.state === "suspended") ctx.resume()
+  // A source started on a suspended context is queued, and every queued one fires at once on resume.
+  if (ctx.state !== "running") return ctx.resume()
 
   const buffer = buffers.get(name)
   if (!buffer) return load(ctx, name)
@@ -68,8 +77,8 @@ function play(name, { volume = 1, rate = 1 } = {}) {
 
   source.buffer = buffer
   source.playbackRate.value = rate
-  gain.gain.value = volume
-  source.connect(gain).connect(ctx.destination)
+  gain.gain.value = level
+  source.connect(gain).connect(master)
   source.start()
   source.onended = () => {
     source.disconnect()
@@ -78,7 +87,94 @@ function play(name, { volume = 1, rate = 1 } = {}) {
 }
 
 export function press() {
-  play("press", { volume: 0.35 })
+  play("press", { level: 0.35 })
+}
+
+const AMBIENCE_FADE = 1.5
+let ambient = null
+let resuming = false
+
+// A context created before any gesture stays suspended until one; play() resumes on its own calls,
+// a bed started on connect needs the next pointer or key press.
+function resumeOnGesture(ctx) {
+  if (resuming || ctx.state !== "suspended") return
+
+  resuming = true
+  const resume = () => {
+    resuming = false
+    window.removeEventListener("pointerdown", resume)
+    window.removeEventListener("keydown", resume)
+    ctx.resume()
+  }
+  window.addEventListener("pointerdown", resume)
+  window.addEventListener("keydown", resume)
+}
+
+function ramp(gain, to, seconds) {
+  const now = audio().currentTime
+  gain.gain.cancelScheduledValues(now)
+  gain.gain.setValueAtTime(gain.gain.value, now)
+  gain.gain.linearRampToValueAtTime(to, now + seconds)
+}
+
+// A looping bed under a scene. Asking for the bed already playing, or fading out, brings it back up
+// in place, so a Turbo visit between two scenes sharing one does not restart it.
+export function ambience(name, { level = 0.8 } = {}) {
+  if (!wanted()) return
+
+  if (ambient?.name === name) {
+    clearTimeout(ambient.stopping)
+    ambient.stopping = null
+    ramp(ambient.gain, level, AMBIENCE_FADE)
+    return
+  }
+
+  const ctx = audio()
+  if (!ctx) return
+
+  silence()
+  const gain = ctx.createGain()
+  gain.gain.value = 0
+  gain.connect(master)
+  const bed = { name, gain, source: null, stopping: null }
+  ambient = bed
+
+  load(ctx, name).then((buffer) => {
+    if (!buffer || ambient !== bed) return
+
+    const source = ctx.createBufferSource()
+    source.buffer = buffer
+    source.loop = true
+    source.connect(gain)
+    source.start()
+    bed.source = source
+    ramp(gain, level, AMBIENCE_FADE)
+  })
+
+  resumeOnGesture(ctx)
+}
+
+export function hush(seconds = AMBIENCE_FADE) {
+  if (ambient) ramp(ambient.gain, 0, seconds)
+}
+
+export function silence({ fade = false } = {}) {
+  if (!ambient) return
+
+  if (fade) {
+    if (ambient.stopping) return
+
+    hush()
+    ambient.stopping = setTimeout(silence, AMBIENCE_FADE * 1000)
+    return
+  }
+
+  const { source, gain, stopping } = ambient
+  ambient = null
+  clearTimeout(stopping)
+  try { source?.stop() } catch {}
+  source?.disconnect()
+  gain.disconnect()
 }
 
 // A speaker without a clip of their own gets the shared blip at a pitch hashed from their name.
@@ -92,7 +188,7 @@ export function voice(speaker = "", sample = null) {
 }
 
 export function blip({ sample, rate }) {
-  play(sample, { volume: 0.5, rate: rate * (1 + (Math.random() - 0.5) * 0.06) })
+  play(sample, { level: 0.5, rate: rate * (1 + (Math.random() - 0.5) * 0.06) })
 }
 
 const TIERS = {
@@ -128,7 +224,7 @@ export function chime(tier = 1) {
     gain.gain.linearRampToValueAtTime(0.09, at + 0.012)
     gain.gain.exponentialRampToValueAtTime(0.0001, at + LENGTH)
 
-    oscillator.connect(gain).connect(ctx.destination)
+    oscillator.connect(gain).connect(master)
     oscillator.start(at)
     oscillator.stop(at + LENGTH)
     oscillator.onended = () => {

@@ -4,7 +4,7 @@ module Onboarding
   CLASSES = [
     [ "Fighter", "Goes straight at it, and keeps going after it stops being fun." ],
     [ "Ranger", "Scouts the problem first. Rarely surprised by the same thing twice." ],
-    [ "Wizard", "Reads the documentation. Then reads the source, because it was wrong." ],
+    [ "Maker", "Reads the documentation. Then reads the source, because it was wrong." ],
     [ "Monk", "Practises the dull part until it stops being dull." ]
   ].freeze
 

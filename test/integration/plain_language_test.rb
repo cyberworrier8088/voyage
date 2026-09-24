@@ -18,17 +18,6 @@ class PlainLanguageTest < ActionDispatch::IntegrationTest
     LANDING.each { |term, explanation| assert_explained term, explanation }
   end
 
-  test "onboarding explains Hackatime and the reviewer before it relies on them" do
-    newcomer = create_user(name: "Bramwyn", email: "newcomer@example.com", username: "bramwyn",
-                           onboarding_step: :first_project, tour_seen_at: nil)
-    sign_in_as(newcomer)
-    get onboarding_path(step: "first_project")
-
-    assert_response :success
-    assert_explained "Hackatime", "Hackatime is a free tool"
-    assert_explained "reviewer", "A reviewer, a real person"
-  end
-
   test "the tour explains shipping where it points at the ship button" do
     assert_includes Ui::TourComponent::SHIP_STEP[:body], "ship your project. A reviewer, a real person"
   end

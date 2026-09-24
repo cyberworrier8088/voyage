@@ -22,7 +22,7 @@ class DialogueTest < ActiveSupport::TestCase
     keeper = script.character(:keeper)
 
     assert_equal "The Keeper", keeper.name
-    assert_equal "/portraits/aldren.svg", keeper.portrait
+    assert_equal "/portraits/aldren.png", keeper.portrait
     assert_equal :npc, keeper.side
     assert_equal "The Keeper, waiting", keeper.alt
   end
@@ -37,6 +37,12 @@ class DialogueTest < ActiveSupport::TestCase
     lines = scene.lines(name: "Bramwyn")
 
     assert_equal "/backgrounds/hall.svg", scene.background_url
+    assert_equal "left", scene.focus
+    assert scene.fade_in?
+    assert_equal "talk", scene.ambience
+    assert_nil script.scene("silence").focus
+    assert_nil script.scene("silence").ambience
+    assert_not script.scene("silence").fade_in?
     assert_equal [ "The Keeper", "Someone" ], lines.map { |line| line.speaker.name }
     assert_equal [ :npc, :you ], lines.map(&:side)
     assert_equal "Well met, <strong>Bramwyn</strong>.", lines.first.text
@@ -46,7 +52,18 @@ class DialogueTest < ActiveSupport::TestCase
     lines = script.scene("meeting").lines(name: "x")
 
     assert_nil lines.first.background_url
+    assert_nil lines.first.focus
+    assert_nil lines.first.hold_at
     assert_equal "/backgrounds/workbench.svg", lines.second.background_url
+    assert_equal "right", lines.second.focus
+    assert_equal 0.6, lines.second.hold_at
+  end
+
+  test "a line may offer answers of its own, and one without offers none" do
+    lines = script.scene("meeting").lines(name: "x")
+
+    assert_equal [ "Am I?", "Hm." ], lines.first.choices.map(&:say)
+    assert_empty lines.second.choices
   end
 
   test "a scene with nothing in it plays as nothing rather than failing" do
@@ -60,7 +77,7 @@ class DialogueTest < ActiveSupport::TestCase
     assert_equal "I brought a lantern.", choice.say
     assert_equal "So you did.", choice.reply
     assert_equal "user_character_class", choice.field
-    assert_equal "Wizard", choice.value
+    assert_equal "Maker", choice.value
     assert_nil script.scene("meeting").choices(thing: "x").second.reply
   end
 

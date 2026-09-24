@@ -1,8 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
-import { SETTINGS, chosen, choose, read, write } from "settings"
+import { SETTINGS, chosen, choose, read, write, volume, setVolume } from "settings"
+import { press } from "sound"
 
 export default class extends Controller {
-  static targets = ["panel", "button", "dot", "switch", "count"]
+  static targets = ["panel", "button", "dot", "switch", "count", "volume"]
   static values = {
     notesStamp: String,
     readUrl: String
@@ -110,5 +111,16 @@ export default class extends Controller {
       const key = SETTINGS[box.dataset.menuSettingParam]
       if (key) box.checked = chosen(key)
     })
+
+    if (this.hasVolumeTarget) this.volumeTarget.value = Math.round(volume() * 100)
+  }
+
+  setVolume(event) {
+    setVolume(Number(event.currentTarget.value) / 100)
+  }
+
+  // Fires once the drag ends, so the click is heard at the level just chosen.
+  previewVolume() {
+    press()
   }
 }

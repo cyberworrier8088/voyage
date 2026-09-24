@@ -148,6 +148,17 @@
             </span>
           </label>
         <% end %>
+
+        <label class="block text-sm font-semibold">
+          <span>Sound volume</span>
+          <span class="mt-0.5 block text-xs font-medium text-ink-500">
+            Button clicks, dialogue blips, train noise, and a chime when a review comes back.
+          </span>
+          <input type="range" name="volume" min="0" max="100" step="5" value="100"
+                 class="volume-slider mt-2"
+                 data-menu-target="volume"
+                 data-action="input->menu#setVolume change->menu#previewVolume">
+        </label>
       </div>
 
       <% if current_user %>

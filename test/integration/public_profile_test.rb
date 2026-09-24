@@ -5,7 +5,7 @@ require "test_helper"
 class PublicProfileTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user(username: "bramric",
-                        character_class: "Wizard", guild: "Thorn",
+                        character_class: "Maker", guild: "Thorn",
                         email: "bram@example.com", name: "Real Name")
   end
 
@@ -108,7 +108,7 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
 
     assert_no_match(/bram@example\.com/, description)
     assert_no_match(/Real Name/, description)
-    assert_match(/Wizard of Thorn/, description)
+    assert_match(/Maker of Thorn/, description)
   end
 
   test "a suspended account's page still shows, with a banner saying so" do

@@ -40,7 +40,7 @@ class UsernameAssignmentTest < ActionDispatch::IntegrationTest
   end
 
   test "the last screen of onboarding offers the page and its opt-out" do
-    user = create_newcomer(onboarding_step: :first_project)
+    user = create_newcomer(onboarding_step: :first_project, username: "bramric")
     sign_in_as(user)
     post accept_onboarding_path(step: "first_project")
 

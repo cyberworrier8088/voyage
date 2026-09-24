@@ -12,7 +12,7 @@ title: The tavern
 cast:
   keeper:
     name: The Keeper
-    portrait: /portraits/aldren.svg   # a file in public/
+    portrait: /portraits/aldren.png   # a file in public/
     alt: "{{ name }}, pouring"        # optional; omit for decorative art
     side: npc                         # npc (left) or you (right)
     voice: talk                       # optional; a key from ApplicationHelper::SOUNDS for the typing blip
@@ -22,22 +22,32 @@ cast:
     side: you
 
 backgrounds:
-  bar: /backgrounds/hall.svg
+  bar: /backgrounds/workbench.svg
+  train: /backgrounds/train.mp4   # an .mp4 plays as a muted loop, with train.jpg as its poster
 
 scenes:
   arrival:
     background: bar
+    focus: left                       # optional; left or right edge of a wide backdrop
+    fade_in: true                     # optional; opens from black and holds the first line back a moment
+    ambience: train                   # optional; a key from ApplicationHelper::SOUNDS looped under the scene
     lines:
       - speaker: keeper
         text: You look like you have walked a way, <strong>{{ name }}</strong>.
       - speaker: you
         background: workbench        # optional; moves the scene from here on
+        focus: right                 # optional; pans a wide backdrop to that edge from here on
+        hold_at: 0.1                 # optional; once a video backdrop next passes that second, it slows to a stop
         text: Further than I meant to.
+        choices:                     # optional; offered after this line, then the next line plays whichever is picked
+          - say: I lost track.
+          - say: Who is asking?
     choices:                          # optional; shown after the last line
       - say: A drink, then.
         reply: Sit down before you fall down.
         field: user_calling           # optional: DOM id of a form field to fill
         value: Wayfinder
+        submit: calling               # optional: DOM id of a form submitted once the scene ends
 ```
 
 `beats` (single lines the app reaches for on its own) and `fragments` (sentences
@@ -49,13 +59,19 @@ it picks between) are both optional. See `onboarding.yml`.
 <% script = Dialogue.scenario("tavern").starring(you: { name: "@#{current_user.username}" }) %>
 <% cutscene = script.scene("arrival") %>
 
-<%= render Ui::SceneComponent.new(background_url: cutscene.background_url,
+<%= render Ui::SceneComponent.new(background_url: cutscene.background_url, focus: cutscene.focus,
+      fade_in: cutscene.fade_in?, ambience: cutscene.ambience,
       npc: script.character(:keeper), you: script.character(:you)) do |stage| %>
   <% stage.play cutscene, name: "@#{current_user.username}" %>
 
-  <%# optional: what the scene asks for once the talking is done %>
+  <%# optional: what the scene asks for once the talking is done, in a panel over the scene %>
   <% stage.with_prompt do %>
     <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Onward", href: root_path) %>
+  <% end %>
+
+  <%# or, for a short form, inside the dialogue box itself (takes precedence over the panel) %>
+  <% stage.with_ask do %>
+    <%= form_with url: root_path do |f| %><%= f.text_field :name %><% end %>
   <% end %>
 <% end %>
 ```

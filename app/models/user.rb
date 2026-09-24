@@ -51,7 +51,7 @@ class User < ApplicationRecord
                                           "and has to start with a letter or a digit" },
                        length: { in: Usernames::MIN_LENGTH..Usernames::MAX_LENGTH },
                        uniqueness: true, allow_nil: true
-  validates :username, presence: true, on: :character_step
+  validates :username, presence: true, on: :first_project_step
   validate :username_is_not_spoken_for
 
   enum :role, { participant: 0, reviewer: 1, admin: 2, super_admin: 3, fulfiller: 4 },

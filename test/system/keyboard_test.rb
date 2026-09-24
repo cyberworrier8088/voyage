@@ -19,22 +19,28 @@ class KeyboardTest < ApplicationSystemTestCase
     activate
     play_by_keys
 
+    assert_selector ".choice", count: 4, visible: true
+    assert page.evaluate_script("document.activeElement.matches('.choice')"), "the first class should hold focus"
+    press :arrow_down
+    press :arrow_down
+    activate
+    assert_selector "input[data-choice-field=user_character_class][value=Maker]:checked", visible: :all
+
+    # The caret taps past the reply, which submits the class form, then on through the offer to its answers.
+    play_by_keys
+    assert_current_path onboarding_path(step: "first_project")
+    assert_selector ".choice", count: 2, visible: true
+    assert page.evaluate_script("document.activeElement.matches('.choice')"), "the first answer should hold focus"
+    activate
+    play_by_keys if has_selector?(".scene__caret", wait: 2)
+    assert_no_selector ".choice", visible: true, wait: 5
     tab_to "#user_username"
     press "bramwyn"
-    tab_to "button[data-action='character#next']"
-    activate "button[data-action='character#next']"
-
-    tab_to "input[type=radio]"
     tab_to "button[type=submit]"
     activate "button[type=submit]"
-    assert_current_path onboarding_path(step: "first_project")
+    assert_no_selector "#user_username", wait: 5
 
     play_by_keys
-    tab_to ".scene__modal .key--primary"
-    activate ".scene__modal .key--primary"
-    assert_no_selector ".scene__modal .key--ghost", wait: 5
-
-    play_by_keys if has_selector?(".scene__caret", wait: 2)
     tab_to ".key--primary"
     activate ".key--primary"
 
@@ -60,7 +66,7 @@ class KeyboardTest < ApplicationSystemTestCase
 
   def play_by_keys(limit: 24)
     limit.times do
-      return if has_selector?("[data-scene-target=modal], [data-scene-target=choices]", wait: 0.4)
+      return if has_selector?("[data-scene-target=modal], [data-scene-target=ask], [data-scene-target=choices]", wait: 0.4)
 
       assert_selector ".scene__caret", visible: true, wait: 15
       tab_to ".scene__caret"

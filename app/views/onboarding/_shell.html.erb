@@ -4,10 +4,18 @@
 
 <%= render Ui::SceneComponent.new(
       background_url: script_scene.background_url,
+      focus: script_scene.focus,
+      fade_in: script_scene.fade_in?,
+      ambience: script_scene.ambience,
       npc: script.character(:aldren),
       you: script.character(:you),
       open: local_assigns[:open] || you.errors.any? ||
             answer_line(you, step).present?) do |stage| %>
+
+  <% stage.with_figure do %>
+    <%= image_tag "/figures/purple.gif", alt: "", class: "scene__figure scene__figure--seat-left" %>
+    <%= image_tag "/figures/green.gif", alt: "", class: "scene__figure scene__figure--seat-right" %>
+  <% end %>
 
   <% stage.with_hud do %>
     <ol class="plate scene__progress" aria-label="Progress">
@@ -32,7 +40,7 @@
 
   <%= yield stage %>
 
-  <% if you.errors.any? %>
+  <% if you.errors.any? && !stage.ask? %>
     <% stage.with_alert do %>
       <%= render Ui::ErrorsComponent.new(you) %>
     <% end %>

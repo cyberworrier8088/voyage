@@ -3,7 +3,7 @@ title: A rehearsal
 cast:
   keeper:
     name: The Keeper
-    portrait: /portraits/aldren.svg
+    portrait: /portraits/aldren.png
     alt: "{{ name }}, waiting"
     side: npc
   you:
@@ -22,16 +22,24 @@ backgrounds:
 scenes:
   meeting:
     background: hall
+    focus: left
+    fade_in: true
+    ambience: talk
     lines:
       - speaker: keeper
         text: Well met, <strong>{{ name }}</strong>.
+        choices:
+          - say: Am I?
+          - say: Hm.
       - speaker: you
         background: workbench
+        focus: right
+        hold_at: 0.6
         text: And you.
     choices:
       - say: I brought {{ thing }}.
         field: user_character_class
-        value: Wizard
+        value: Maker
         reply: So you did.
       - say: Nothing to say.
 

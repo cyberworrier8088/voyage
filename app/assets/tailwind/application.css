@@ -1452,6 +1452,14 @@
     font-weight: 700;
   }
 
+  .volume-slider {
+    display: block;
+    width: 100%;
+    height: 1.25rem;
+    accent-color: var(--color-gold-600);
+    cursor: pointer;
+  }
+
   .sidebar__slot {
     position: relative;
     display: flex;
@@ -4009,21 +4017,138 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
+    container-type: inline-size;
     height: 100dvh;
     display: flex;
     flex-direction: column;
     gap: clamp(0.75rem, 2.5vh, 2rem);
-    padding: clamp(0.75rem, 2vh, 1.25rem) clamp(0.75rem, 3vw, 3rem) clamp(0.75rem, 3vw, 2.5rem);
+    --pad-bottom: clamp(0.75rem, 3vw, 2.5rem);
+    --stage-top: 0px;
+    --stage-height: 100dvh;
+    /* Picked from public/figures/green.gif, the NPC's art. */
+    --npc-tone: #1b8254;
+    --npc-tone-light: #57a754;
+    padding: clamp(0.75rem, 2vh, 1.25rem) clamp(0.75rem, 3vw, 3rem) var(--pad-bottom);
   }
 
   .scene__bg {
     position: absolute;
     z-index: 0;
-    inset: 0;
+    top: var(--stage-top);
+    left: 0;
     width: 100%;
-    height: 100%;
+    height: var(--stage-height);
     object-fit: cover;
     object-position: center;
+    transition: object-position 2.4s var(--ease-key);
+  }
+
+  .scene--measured .scene__bg {
+    transition: object-position 2.4s var(--ease-key), height 0.4s var(--ease-key);
+  }
+
+  .scene[data-focus="left"] .scene__bg {
+    object-position: 12% 50%;
+  }
+
+  .scene[data-focus="right"] .scene__bg {
+    object-position: 88% 50%;
+  }
+
+  /* Placed in the 3000x1000 frame of the backdrop, following its cover scaling and pan. */
+  .scene__figure {
+    --unit: max(calc(100cqw / 3000), calc(var(--stage-height) / 1000));
+    --pan: 0.5;
+    --x: 0;
+    --y: 0;
+    --w: 0;
+    position: absolute;
+    z-index: 0;
+    left: calc((100cqw - 3000 * var(--unit)) * var(--pan) + var(--x) * var(--unit));
+    top: calc(var(--stage-top) + (var(--stage-height) - 1000 * var(--unit)) / 2 + var(--y) * var(--unit));
+    width: calc(var(--w) * var(--unit));
+    pointer-events: none;
+  }
+
+  .scene--measured .scene__figure {
+    transition: left 2.4s var(--ease-key), top 0.4s var(--ease-key), width 0.4s var(--ease-key);
+  }
+
+  .scene[data-focus="left"] .scene__figure { --pan: 0.12; }
+  .scene[data-focus="right"] .scene__figure { --pan: 0.88; }
+
+  .scene__figure--seat-left {
+    --x: 752;
+    --y: 540;
+    --w: 319;
+  }
+
+  .scene__figure--seat-right {
+    --x: 1133;
+    --y: 500;
+    --w: 150;
+  }
+
+  /* The backdrop and figures fit between the bars, so the bottom bar hides nothing of them. */
+  .scene--film {
+    --bar-top: clamp(3.5rem, 12dvh, 8rem);
+    --bar-bottom: max(var(--bar-top), calc(var(--box-height, 0px) + var(--pad-bottom) + 1rem));
+    --stage-top: var(--bar-top);
+    --stage-height: calc(100dvh - var(--bar-top) - var(--bar-bottom));
+  }
+
+  .scene--film::before,
+  .scene--film::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    background: black;
+    pointer-events: none;
+  }
+
+  .scene--measured.scene--film::before,
+  .scene--measured.scene--film::after {
+    transition: height 0.4s var(--ease-key);
+  }
+
+  .scene--film::before {
+    top: 0;
+    height: var(--bar-top);
+  }
+
+  .scene--film::after {
+    bottom: 0;
+    height: var(--bar-bottom);
+  }
+
+  .scene__curtain {
+    position: absolute;
+    z-index: 6;
+    inset: 0;
+    background: black;
+    pointer-events: none;
+  }
+
+  .scene--revealing .scene__curtain {
+    animation: scene-fade-in 2.4s var(--ease-key) 0.4s both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene__curtain {
+      display: none;
+    }
+  }
+
+  .scene--waiting .scene__box {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @keyframes scene-fade-in {
+    from { opacity: 1; }
+    to { opacity: 0; }
   }
 
   .scene__scrim {
@@ -4096,7 +4221,7 @@
   .scene__sprite--npc,
   .scene__sprite--you {
     display: none;
-    bottom: clamp(13rem, 27dvh, 19rem);
+    bottom: calc(100% + 1rem);
     width: clamp(5.5rem, 11vw, 8.5rem);
     aspect-ratio: 1;
     border: var(--line) solid var(--color-ink-900);
@@ -4106,13 +4231,11 @@
   }
 
   .scene__sprite--npc {
-    z-index: 3;
-    left: clamp(1rem, 6vw, 6rem);
+    left: clamp(0.25rem, 3vw, 3rem);
   }
 
   .scene__sprite--you {
-    z-index: 1;
-    right: clamp(1rem, 6vw, 6rem);
+    right: clamp(0.25rem, 3vw, 3rem);
   }
 
   .scene[data-side="npc"] .scene__sprite--you,
@@ -4132,6 +4255,7 @@
     padding: 1.1rem 1.4rem 1.9rem;
     background-image: linear-gradient(180deg, var(--color-gold-100), var(--color-paper-100) 40%);
     user-select: none;
+    transition: opacity 0.6s var(--ease-key), visibility 0s;
   }
 
   .scene__box::before {
@@ -4166,7 +4290,7 @@
     padding: 0.25rem 0.9rem;
     border: var(--line-thin) solid var(--color-ink-900);
     border-radius: 999px;
-    background-color: var(--color-grape-600);
+    background-color: var(--npc-tone);
     font-family: var(--font-display);
     font-size: var(--text-sm);
     font-weight: 700;
@@ -4188,6 +4312,12 @@
     margin-top: 0.9rem;
   }
 
+  .scene__ask {
+    margin-top: 1rem;
+    user-select: auto;
+    cursor: auto;
+  }
+
   .scene--js .scene__line + .scene__line {
     margin-top: 0;
   }
@@ -4200,7 +4330,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: var(--tracking-caps);
-    color: var(--color-grape-600);
+    color: var(--npc-tone);
   }
 
   .scene--js .scene__line-speaker {
@@ -4222,7 +4352,7 @@
     width: 1.5rem;
     height: 1.5rem;
     line-height: 1;
-    color: var(--color-grape-600);
+    color: var(--npc-tone);
     stroke-width: 3;
     animation: scene-caret 0.9s var(--ease-key) infinite;
   }
@@ -4273,7 +4403,8 @@
     display: flex;
   }
 
-  .scene--js .scene__choices[hidden] {
+  .scene--js .scene__choices[hidden],
+  .scene__choices-list[hidden] {
     display: none;
   }
 
@@ -4347,7 +4478,7 @@
   }
 
   .scene[data-typing] .scene__box::before {
-    border-color: var(--color-grape-500);
+    border-color: var(--npc-tone-light);
   }
 
   .curtain {

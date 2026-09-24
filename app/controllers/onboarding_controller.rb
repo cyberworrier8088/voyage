@@ -35,7 +35,7 @@ class OnboardingController < ApplicationController
     applicant.assign(step_params)
 
     if applicant.save(@step)
-      applicant.advance!
+      applicant.advance! unless @step == Onboarding::LAST_STEP
       redirect_to onboarding_path(applicant.step)
     else
       render @step, status: :unprocessable_content
@@ -82,6 +82,9 @@ class OnboardingController < ApplicationController
   end
 
   def step_params
-    @step == "character" ? params.expect(user: [ :username, :character_class ]) : {}
+    case @step
+    when "character" then params.expect(user: [ :character_class ])
+    when Onboarding::LAST_STEP then params.expect(user: [ :username ])
+    end
   end
 end

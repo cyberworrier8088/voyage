@@ -11,6 +11,7 @@ module Dialogue
     def reply = render(:reply)
     def field = @data[:field]
     def value = @data[:value]
+    def submit = @data[:submit]
 
     private
 

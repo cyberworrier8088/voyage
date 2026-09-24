@@ -5,7 +5,7 @@ require "test_helper"
 class ProfileNotesTest < ActionDispatch::IntegrationTest
   setup do
     @page = create_user(username: "bramric",
-                        character_class: "Wizard", guild: "Thorn")
+                        character_class: "Maker", guild: "Thorn")
     @visitor = create_user(username: "cornifer")
   end
 

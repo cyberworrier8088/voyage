@@ -4,7 +4,7 @@ require "test_helper"
 
 class ShareCardTest < ActiveSupport::TestCase
   setup do
-    @user = create_user(username: "bramric", character_class: "Wizard", guild: "Thorn")
+    @user = create_user(username: "bramric", character_class: "Maker", guild: "Thorn")
   end
 
   test "draws a PNG at the size the tags declare" do
