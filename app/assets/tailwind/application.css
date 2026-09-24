@@ -1469,9 +1469,168 @@
     font-weight: 700;
   }
 
+  .settings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .settings-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.25rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .settings-row--slider {
+    padding-left: 0.25rem;
+  }
+
+  .settings-row__label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .settings-row__value {
+    flex: none;
+    min-width: 3ch;
+    text-align: right;
+    font-size: var(--text-xs);
+    color: var(--color-ink-500);
+  }
+
+  .hint__button {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    color: var(--color-ink-500);
+    cursor: help;
+  }
+
+  .hint__button:hover,
+  .hint__button:focus-visible {
+    color: var(--color-ink-900);
+    background-color: var(--color-gold-100);
+    outline: none;
+  }
+
+  .hint__button .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .hint__bubble {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 0.25rem);
+    z-index: 1;
+    padding: 0.5rem 0.65rem;
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: 0.5rem;
+    background-color: var(--color-paper-50);
+    box-shadow: 0 3px 0 var(--color-ink-900);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--color-ink-700);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-swap) var(--ease-key),
+      visibility var(--dur-swap);
+  }
+
+  /* The panel body scrolls, so a bubble above the first row would be clipped. */
+  .settings-row:first-child .hint__bubble {
+    top: calc(100% + 0.25rem);
+    bottom: auto;
+  }
+
+  .hint:hover .hint__bubble,
+  .hint__button:focus-visible + .hint__bubble {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .tick.switch {
+    width: 2.6rem;
+    height: 1.5rem;
+    justify-items: start;
+    padding: 0.15rem;
+    border-radius: 999px;
+    transition:
+      background-color var(--dur-swap) var(--ease-key),
+      transform var(--dur-tap) var(--ease-key),
+      box-shadow var(--dur-tap) var(--ease-key);
+  }
+
+  .tick.switch::before {
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 999px;
+    background-color: var(--color-ink-900);
+    transform: translateX(0);
+    transition: transform var(--dur-swap) var(--ease-pop);
+  }
+
+  .tick.switch:checked::before {
+    transform: translateX(1.1rem);
+  }
+
+  .settings-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.25rem;
+    padding: 0 0.25rem;
+    border-radius: 0.5rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink-900);
+  }
+
+  .settings-link:hover,
+  .settings-link:focus-visible {
+    background-color: var(--color-gold-100);
+    outline: none;
+  }
+
+  .settings-link__icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-ink-500);
+  }
+
+  .settings-dev summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .settings-dev summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .settings-dev summary::before {
+    content: "▸ ";
+  }
+
+  .settings-dev[open] summary::before {
+    content: "▾ ";
+  }
+
   .volume-slider {
     display: block;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     height: 1.25rem;
     accent-color: var(--color-gold-600);
     cursor: pointer;

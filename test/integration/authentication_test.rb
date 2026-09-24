@@ -106,24 +106,20 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     sign_in_as(create_user)
     get projects_path
 
-    Ui::SidebarComponent::SWITCHES.each do |key, label, _, default_on|
+    Ui::SidebarComponent::SWITCHES.each do |key, label, _|
       # Must use `message:` kwarg, not a trailing string — assert_select reads
       # a bare trailing String as required element text, not a failure message.
-      assert_select "input[type=checkbox][name=?][data-menu-setting-param=?]",
+      assert_select "input[type=checkbox][role=switch][name=?][data-menu-setting-param=?][checked=checked]",
                     key, key, message: "no switch for #{label.inspect}"
-
-      assert_select "input[type=checkbox][name=?][checked=checked]", key,
-                    count: default_on ? 1 : 0,
-                    message: "#{label.inspect} should start #{default_on ? "on" : "off"}"
     end
   end
 
-  test "sound is a volume slider, not a switch" do
+  test "sound has a switch and a volume slider" do
     sign_in_as(create_user)
     get projects_path
 
     assert_select "input[type=range][name=volume][data-menu-target=volume]", count: 1
-    assert_select "input[type=checkbox][name=sound]", count: 0
+    assert_select "input[type=checkbox][name=sound]", count: 1
   end
 
   test "the curtain is switched off" do

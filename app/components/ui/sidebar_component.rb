@@ -99,12 +99,14 @@ module Ui
     def notes_stamp = settings.patch_notes_published_at&.to_i
 
     SWITCHES = [
-      [ "typing", "Type out dialogue",
-        "Off puts each line of onboarding on screen whole.", true ],
-      [ "transitions", "Screen transitions",
-        "Off drops the wipe and the loading screen between pages.", true ],
-      [ "chest", "Reward chest",
-        "The chest that opens when a review comes back. Off shows the result at once.", true ]
+      [ "typing", "Dialogue typing",
+        "Types dialogue lines one character at a time." ],
+      [ "transitions", "Page transitions",
+        "Plays the loading screen transition between pages." ],
+      [ "chest", "Reward chest animation",
+        "Opens a chest when a review is returned instead of showing the result at once." ],
+      [ "sound", "Sound",
+        "Button SFX/other website audio." ]
     ].freeze
 
     PANELS = [

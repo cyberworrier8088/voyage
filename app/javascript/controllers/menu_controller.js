@@ -3,7 +3,7 @@ import { SETTINGS, chosen, choose, read, write, volume, setVolume } from "settin
 import { press } from "sound"
 
 export default class extends Controller {
-  static targets = ["panel", "button", "dot", "switch", "count", "volume"]
+  static targets = ["panel", "button", "dot", "switch", "count", "volume", "volumeLabel"]
   static values = {
     notesStamp: String,
     readUrl: String
@@ -101,7 +101,14 @@ export default class extends Controller {
     const key = SETTINGS[event.params.setting]
     if (!key) return
 
-    choose(key, event.currentTarget.checked)
+    const on = event.currentTarget.checked
+    choose(key, on)
+
+    if (key !== SETTINGS.sound) return
+
+    // Switching sound back on from a slider left at zero would otherwise stay silent.
+    if (on && volume() === 0) setVolume(1)
+    this.syncVolume()
   }
 
   // Reflects the stored setting, not the effective behavior, or the box would lie once
@@ -112,11 +119,23 @@ export default class extends Controller {
       if (key) box.checked = chosen(key)
     })
 
-    if (this.hasVolumeTarget) this.volumeTarget.value = Math.round(volume() * 100)
+    this.syncVolume()
+  }
+
+  syncVolume() {
+    if (!this.hasVolumeTarget) return
+
+    const percent = Math.round(volume() * 100)
+    this.volumeTarget.value = percent
+    if (this.hasVolumeLabelTarget) this.volumeLabelTarget.textContent = `${percent}%`
   }
 
   setVolume(event) {
     setVolume(Number(event.currentTarget.value) / 100)
+
+    const soundSwitch = this.switchTargets.find((box) => box.dataset.menuSettingParam === "sound")
+    if (soundSwitch) soundSwitch.checked = chosen(SETTINGS.sound)
+    this.syncVolume()
   }
 
   // Fires once the drag ends, so the click is heard at the level just chosen.
