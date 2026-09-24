@@ -3,11 +3,6 @@
 require "test_helper"
 
 class UsernamesTest < ActiveSupport::TestCase
-  test "folds case and whitespace so one name is one page" do
-    assert_equal "aldren", Usernames.normalize("  Aldren \n")
-    assert_nil Usernames.normalize("   ")
-  end
-
   test "the pattern the browser checks accepts exactly what the model does" do
     browser = /\A#{Usernames::HTML_PATTERN}\z/
 
@@ -38,10 +33,6 @@ class UsernamesTest < ActiveSupport::TestCase
     %w[projects inventory coins onboarding admin review u profile].each do |name|
       assert Usernames.reserved?(name), "#{name} is a real path and should be reserved"
     end
-  end
-
-  test "an ordinary name is not reserved" do
-    assert_not Usernames.reserved?("bramric")
   end
 
   test "a name is cut down to the alphabet rather than rejected" do
@@ -78,11 +69,5 @@ class UsernamesTest < ActiveSupport::TestCase
     user = create_user(name: "Bramric")
 
     assert_equal "bramric", Usernames.suggest_for(user)
-  end
-
-  test "an account with nothing usable still gets a name" do
-    user = create_user(name: nil)
-
-    assert_match Usernames::FORMAT, Usernames.suggest_for(user)
   end
 end

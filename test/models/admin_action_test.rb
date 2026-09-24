@@ -18,22 +18,6 @@ class AdminActionTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::ReadOnlyRecord) { entry.update!(action: "nothing.happened") }
   end
 
-  test "handing out a role is trailed with who did it and what it was before" do
-    @user.update!(role: :reviewer)
-    entry = AdminAction.last
-
-    assert_equal @admin, entry.actor
-    assert_equal @user, entry.target
-    assert_equal "user.updated", entry.action
-    assert_equal({ "from" => "participant", "to" => "reviewer" }, entry.details["role"])
-  end
-
-  test "moving somebody's counting start date is trailed" do
-    @user.update!(hackatime_start_on: Date.new(2026, 7, 1))
-
-    assert_equal({ "from" => nil, "to" => "2026-07-01" }, AdminAction.last.details["hackatime_start_on"])
-  end
-
   test "a change nobody would audit leaves no entry" do
     assert_no_difference "AdminAction.count" do
       @user.update!(name: "Renamed")

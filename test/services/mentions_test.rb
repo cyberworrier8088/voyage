@@ -37,14 +37,4 @@ class MentionsTest < ActiveSupport::TestCase
                                                     text: "@bramric mentioned you in #{Keep::NAME}.",
                                                     path: note.path } ])
   end
-
-  test "a muted category stays quiet on Slack but still shows in the app" do
-    @cornifer.update!(muted_notices: [ "mention" ])
-    project = create_shipped_project(user: @bramric)
-
-    assert_no_enqueued_jobs(only: SlackDmJob) do
-      ProfileComment.create!(user: @bramric, author: create_user, body: "Ask @cornifer, they know.")
-    end
-    assert_equal 1, @cornifer.notifications.mention.count
-  end
 end

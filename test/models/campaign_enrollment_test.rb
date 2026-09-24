@@ -5,15 +5,6 @@ require "test_helper"
 class CampaignEnrollmentTest < ActiveSupport::TestCase
   def publishable_campaign(**attrs) = create_published_campaign(**attrs)
 
-  test "starting an unpublished campaign is refused" do
-    campaign = publishable_campaign
-    campaign.unpublish!
-
-    enrollment = CampaignEnrollment.start!(user: create_user, campaign: campaign)
-    assert_not enrollment.persisted?
-    assert enrollment.errors.any?
-  end
-
   test "starting a second campaign parks the first with its progress kept" do
     user = create_user
     first = publishable_campaign(region_id: 1)

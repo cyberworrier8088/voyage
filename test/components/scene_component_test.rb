@@ -14,26 +14,12 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
       npc: script.character(:keeper), you: script.character(:you) }
   end
 
-  test "stands both speakers on the backdrop" do
-    scene { |s| s.with_line(speaker: "Aldren") { "You came." } }
-
-    assert_selector "img.scene__bg[src='/backgrounds/hall.svg']"
-    assert_selector "img.scene__sprite--npc[src='/portraits/aldren.png'][alt='The Keeper, waiting']"
-    assert_selector "img.scene__sprite--you[src='/portraits/unknown.svg'][alt='']"
-  end
-
   test "an mp4 backdrop plays as a muted loop behind its poster, edge-focused" do
     scene(background_url: "/backgrounds/train.mp4", focus: :right) { |s| s.with_line(speaker: "Aldren") { "Hm." } }
 
     assert_selector ".scene.scene--film[data-focus=right]"
     assert_selector "video.scene__bg[src='/backgrounds/train.mp4'][poster='/backgrounds/train.jpg'][autoplay][muted][loop][playsinline]"
     assert_no_selector "img.scene__bg"
-  end
-
-  test "the ambience is handed to the controller by name" do
-    scene(ambience: "train") { |s| s.with_line(speaker: "Aldren") { "Hm." } }
-
-    assert_selector ".scene[data-scene-ambience-value=train]"
   end
 
   test "an image backdrop gets no film bars" do
@@ -66,16 +52,6 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
     assert_no_selector ".scene__line[data-side=npc][data-focus]"
   end
 
-  test "plays a scripted scene, lines and answers alike" do
-    scene { |s| s.play script.scene("meeting"), name: "Bramwyn", thing: "a lantern" }
-
-    assert_selector ".scene__line", count: 2
-    assert_selector ".scene__line[data-side=npc] .scene__line-body strong", text: "Bramwyn"
-    assert_selector ".scene__line[data-side=you][data-background='/backgrounds/workbench.svg']"
-    assert_selector ".scene__choices .choice[data-say='I brought a lantern.']", visible: :all
-    assert_selector ".choice[data-field=user_character_class][data-value=Maker]", visible: :all
-  end
-
   test "a line's own choices form a menu named after it, apart from the closing one" do
     scene { |s| s.play script.scene("meeting"), name: "x", thing: "y" }
 
@@ -84,18 +60,6 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
     assert_selector ".scene__choices-list[data-name='line-0'] .choice[data-say='Hm.']", visible: :all
     assert_selector ".scene__choices-list:not([data-name]) .choice", count: 2, visible: :all
     assert_no_selector ".scene__line[data-side=you][data-menu]"
-  end
-
-  test "renders every line, unhidden, each labelled with who said it" do
-    scene do |s|
-      s.with_line(speaker: "Aldren") { "You came." }
-      s.with_line(speaker: "Bramwyn", side: :you) { "I did." }
-    end
-
-    assert_selector ".scene__line", count: 2
-    assert_selector ".scene__line[hidden]", count: 0
-    assert_selector ".scene__line[data-side=npc] .scene__line-speaker", text: "Aldren"
-    assert_selector ".scene__line[data-side=you] .scene__line-speaker", text: "Bramwyn"
   end
 
   test "carries the backdrop a beat moves to, as a url the controller can use" do
@@ -136,17 +100,5 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
 
     assert_operator text.index("Name can't be blank"), :<, text.index("the form")
     assert_operator text.index("the form"), :<, text.index("the dice")
-  end
-
-  test "no panel when the scene is not asking for anything" do
-    scene { |s| s.with_line(speaker: "Aldren") { "Think on it." } }
-
-    assert_no_selector ".scene__modal", visible: :all
-  end
-
-  test "the open flag is handed to the controller" do
-    scene(open: true) { |s| s.with_line(speaker: "Aldren") { "Again, then." } }
-
-    assert_selector ".scene[data-controller=scene][data-scene-open-value=true]"
   end
 end

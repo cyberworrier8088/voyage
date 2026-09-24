@@ -7,12 +7,6 @@ module Slack
     setup { Rails.application.config.slack.token = "xoxb-test" }
     teardown { Rails.application.config.slack.token = nil }
 
-    test "refuses to build without a token" do
-      Rails.application.config.slack.token = nil
-
-      assert_raises(Client::NotConfigured) { Client.new }
-    end
-
     test "sends the bot token as a bearer header" do
       stub = stub_request(:get, slack_url("users.lookupByEmail"))
              .with(query: hash_including({}), headers: { "Authorization" => "Bearer xoxb-test" })

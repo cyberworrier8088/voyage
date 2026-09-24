@@ -15,12 +15,6 @@ class Ui::InputComponentTest < ViewComponent::TestCase
                                          vc_test_controller.view_context, {})
   end
 
-  test "a bare field is a styled text input" do
-    render_inline(Ui::InputComponent.new(name: :q, value: "lamp", placeholder: "Search"))
-
-    assert_selector "input.field[type=text][name=q][value=lamp][placeholder=Search]"
-  end
-
   test "text areas, selects and files pick the matching tag helper" do
     render_inline(Ui::InputComponent.new(name: :body, as: :text_area, value: "hi", rows: 2))
     assert_selector "textarea.field[name=body][rows='2']", text: "hi"

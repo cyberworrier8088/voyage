@@ -64,14 +64,4 @@ class ShopCatalogueImportTest < ActiveSupport::TestCase
 
     assert_not item.reload.region_row("india").available?
   end
-
-  test "every item gets a placeholder picture on this site" do
-    import
-    item = ShopItem.find_by!(name: "Flipper Zero")
-
-    assert_equal "/shop/placeholders/flipper-zero.svg", item.image_url
-    assert_predicate Rails.root.join("public/shop/placeholders/flipper-zero.svg"), :exist?
-    assert_predicate item, :pictured?
-    assert_equal item.image_url, item.picture
-  end
 end

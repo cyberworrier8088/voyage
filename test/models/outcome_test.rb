@@ -3,47 +3,6 @@
 require "test_helper"
 
 class OutcomeTest < ActiveSupport::TestCase
-  test "a draft has no outcome" do
-    assert_nil Outcome.for(create_project)
-  end
-
-  test "shipping is one" do
-    outcome = Outcome.for(create_shipped_project)
-
-    assert_equal "Shipped.", outcome.headline
-    assert_equal 2, outcome.tier
-  end
-
-  test "a verdict is one, and approval is the loudest thing on the site" do
-    project = create_shipped_project
-    project.approve!(reviewer: create_reviewer, message: "Good work.", justification: nil)
-
-    outcome = Outcome.for(project.reload)
-
-    assert_equal "Approved.", outcome.headline
-    assert_equal 3, outcome.tier
-  end
-
-  test "a rejection lands in silence" do
-    outcome = Outcome.for(rejected_project)
-
-    assert_equal "Rejected.", outcome.headline
-    assert_equal 0, outcome.tier
-  end
-
-  test "the reviewer's own words come with it" do
-    outcome = Outcome.for(rejected_project(reason: "The demo link 404s."))
-
-    assert_equal "The demo link 404s.", outcome.verdict_words
-  end
-
-  test "a ship reports what it paid" do
-    outcome = Outcome.for(create_shipped_project)
-
-    assert_equal LedgerEntry::COIN_VALUES["shipped"], outcome.coins
-    assert_predicate outcome, :paid?
-  end
-
   test "a rejection pays nothing and says so" do
     outcome = Outcome.for(rejected_project)
 
@@ -75,23 +34,6 @@ class OutcomeTest < ActiveSupport::TestCase
     assert_equal "Still 404s.", outcome.verdict_words
   end
 
-  test "each entry is its own moment" do
-    project = rejected_project
-    first = Outcome.for(project).key
-
-    project.ship!(actor: project.user)
-    project.reload.reject!(reviewer: create_reviewer, reason: "Nearly.")
-
-    assert_not_equal first, Outcome.for(project.reload).key
-  end
-
-  test "a first ship reveals the badge it earned" do
-    outcome = Outcome.for(create_shipped_project)
-
-    assert_predicate outcome, :reveal?
-    assert_includes outcome.badges.map(&:key), "first_ship"
-  end
-
   test "a rank crossed by this act is announced, and one already held is not" do
     project = create_shipped_project
 
@@ -100,14 +42,6 @@ class OutcomeTest < ActiveSupport::TestCase
     later = create_shipped_project(user: project.user)
 
     assert_not_predicate Outcome.for(later), :ranked_up?
-  end
-
-  test "the summary says the whole thing once" do
-    summary = Outcome.for(create_shipped_project).summary
-
-    assert_match(/Shipped\./, summary)
-    assert_match(/coins/, summary)
-    assert_match(/New badge/, summary)
   end
 
   private

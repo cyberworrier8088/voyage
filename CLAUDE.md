@@ -10,6 +10,12 @@ Rails 8.1 app for Hack Club: members sign in with Hack Club Auth, create a chara
 - Tailwind v4: layer order is `theme < base < components < utilities`, and unlayered CSS beats every layer. Check which layer you are in before fighting specificity.
 - Tests: run the suite when a change touches logic, but only against the local test database. Never run tests, seeds, or destructive tasks against the dev database — it has real users in it. If a task would touch a non-test database, stop and ask.
 
+## Testing rules
+
+- Never write unit tests after you write code.
+- Highly prefer E2E tests (test/integration and test/system here) as the sole testing mechanism. Use them to verify complex features work. At the end of E2E tests, produce a verifiable and repeatable artifact (a screenshot under tmp/screenshots or a saved response body).
+- If you must test a system in isolation, first write down all the ways it could fail, then write the code.
+
 ## Working rules
 
 - Big changes go on a branch; when the work is done, offer the merge to main in the same turn. Don't leave branches hanging until the user asks "just get it on main".

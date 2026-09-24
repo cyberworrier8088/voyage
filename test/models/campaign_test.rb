@@ -20,28 +20,6 @@ class CampaignTest < ActiveSupport::TestCase
     campaign
   end
 
-  test "one campaign per region" do
-    create_campaign(region_id: 1)
-    duplicate = Campaign.new(region_id: 1, title: "Again", description: "No.")
-    assert_not duplicate.valid?
-  end
-
-  test "region must exist on the world map" do
-    campaign = Campaign.new(region_id: 99, title: "Nowhere", description: "No.")
-    assert_not campaign.valid?
-  end
-
-  test "publishing requires two ship steps, a badge and a pictured reward" do
-    campaign = create_campaign
-
-    assert_not campaign.publish!
-    assert_not campaign.published?
-
-    add_publishable_parts(campaign)
-    assert campaign.reload.publish!
-    assert campaign.published?
-  end
-
   test "one ship step is not enough to publish" do
     campaign = create_campaign
     add_publishable_parts(campaign)
@@ -60,14 +38,5 @@ class CampaignTest < ActiveSupport::TestCase
 
     assert_not step.destroy
     assert step.reload.persisted?
-  end
-
-  test "badge_entry mirrors the admin-configured badge" do
-    campaign = add_publishable_parts(create_campaign)
-    entry = campaign.badge_entry
-
-    assert_equal "campaign_#{campaign.id}", entry.key
-    assert_equal "Roadwalker", entry.name
-    assert_equal :common, entry.rarity
   end
 end

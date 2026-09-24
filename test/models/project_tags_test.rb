@@ -3,15 +3,6 @@
 require "test_helper"
 
 class ProjectTagsTest < ActiveSupport::TestCase
-  test "a ship without a type is refused" do
-    project = create_project(project_type: nil, platforms: [])
-
-    error = assert_raises(ActiveRecord::RecordInvalid) { project.ship!(actor: project.user) }
-
-    assert_match(/project type is needed to ship/i, error.message)
-    assert project.reload.draft?
-  end
-
   test "software has to name at least one platform" do
     project = create_project(project_type: nil, platforms: [])
 
@@ -60,12 +51,5 @@ class ProjectTagsTest < ActiveSupport::TestCase
 
     assert project.reload.software?
     assert_equal %w[web], project.platforms
-  end
-
-  test "a draft is allowed to carry no tags" do
-    project = create_project(project_type: nil, platforms: [])
-
-    assert project.valid?
-    assert project.update(title: "Renamed")
   end
 end

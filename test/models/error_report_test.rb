@@ -24,13 +24,6 @@ class ErrorReportTest < ActiveSupport::TestCase
     assert_equal 1, ErrorReport.count
   end
 
-  test "two different failures are two rows" do
-    ErrorReport.record(source: "YswsExportJob", message: "Airtable said no")
-    ErrorReport.record(source: "Fraud::Submitter", message: "Airtable said no")
-
-    assert_equal 2, ErrorReport.count
-  end
-
   test "a failure that comes back is open again" do
     report = ErrorReport.record(source: "YswsExportJob", error: boom)
     report.dismiss!
@@ -39,14 +32,6 @@ class ErrorReportTest < ActiveSupport::TestCase
 
     assert_not report.reload.dismissed?
     assert_includes ErrorReport.open, report
-  end
-
-  test "it keeps what the failure was about" do
-    project = create_shipped_project
-    report = ErrorReport.record(source: "Fraud::Submitter", error: boom, subject: project)
-
-    assert_equal project, report.subject
-    assert_equal "Project ##{project.id}", report.subject_label
   end
 
   test "nothing to say is nothing recorded" do

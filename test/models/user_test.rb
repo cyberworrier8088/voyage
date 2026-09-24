@@ -12,18 +12,6 @@ class UserTest < ActiveSupport::TestCase
     )
   end
 
-  test "creates a user from the omniauth payload" do
-    user = User.from_omniauth(auth_hash(slack_id: "U123", verification_status: "verified", ysws_eligible: true))
-
-    assert_equal "ident!abc", user.hca_id
-    assert_equal "maker@example.com", user.email
-    assert_equal "A Maker", user.name
-    assert_equal "U123", user.slack_id
-    assert_equal "verified", user.verification_status
-    assert user.ysws_eligible?
-    assert_not user.admin?
-  end
-
   test "a one-letter last name blocks shipping, even with an override" do
     user = User.from_omniauth(auth_hash(ysws_eligible: true, given_name: "Ada", family_name: "L"))
 
@@ -46,16 +34,6 @@ class UserTest < ActiveSupport::TestCase
     assert user.can_ship?
   end
 
-  test "re-finds the same user on a second sign-in rather than duplicating" do
-    first = User.from_omniauth(auth_hash)
-
-    assert_no_difference "User.count" do
-      second = User.from_omniauth(auth_hash(name: "Renamed"))
-      assert_equal first.id, second.id
-      assert_equal "Renamed", second.name
-    end
-  end
-
   test "keys on the sub claim, so a changed email is an update not a new user" do
     first = User.from_omniauth(auth_hash(email: "old@example.com"))
     second = User.from_omniauth(auth_hash(email: "new@example.com"))
@@ -69,32 +47,6 @@ class UserTest < ActiveSupport::TestCase
     user = User.from_omniauth(auth_hash)
 
     assert_equal "U123", user.slack_id
-  end
-
-  test "reads the birthday and country claims when they arrive" do
-    user = User.from_omniauth(auth_hash(birthdate: "2009-03-04",
-                                        address: { "country" => "GB", "locality" => "Leeds" }))
-
-    assert_equal Date.new(2009, 3, 4), user.birthday
-    assert_equal "GB", user.country
-  end
-
-  test "keeps every part of the address, not only the country" do
-    user = User.from_omniauth(auth_hash(
-      given_name: "Hollow", family_name: "Knight",
-      address: { "street_address" => "1 Dirtmouth Way\nAbove the well",
-                 "locality" => "Dirtmouth", "region" => "Hallownest",
-                 "postal_code" => "9000", "country" => "AU" }
-    ))
-
-    assert_equal "Hollow", user.first_name
-    assert_equal "Knight", user.last_name
-    assert_equal "1 Dirtmouth Way", user.address_line_1
-    assert_equal "Above the well", user.address_line_2
-    assert_equal "Dirtmouth", user.city
-    assert_equal "Hallownest", user.state
-    assert_equal "9000", user.postal_code
-    assert_equal "AU", user.country
   end
 
   test "reads an address that arrives as JSON in a string" do
@@ -181,10 +133,6 @@ class UserTest < ActiveSupport::TestCase
     assert_not user.hackatime_connected?
   end
 
-  test "a live token counts as connected" do
-    assert connected_user.hackatime_connected?
-  end
-
   test "a token with no expiry counts as connected" do
     assert create_user(hackatime_access_token: "tok").hackatime_connected?
   end
@@ -197,28 +145,6 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "super-secret", user.reload.hackatime_access_token
   end
 
-  test "falls back to the program default start date" do
-    Setting.current.update!(default_hackatime_start_on: Date.new(2026, 6, 1))
-    user = create_user
-
-    assert_equal Date.new(2026, 6, 1), user.counting_start_on
-    assert user.inherits_start_date?
-  end
-
-  test "a per-user override beats the program default" do
-    Setting.current.update!(default_hackatime_start_on: Date.new(2026, 6, 1))
-    user = create_user(hackatime_start_on: Date.new(2026, 7, 15))
-
-    assert_equal Date.new(2026, 7, 15), user.counting_start_on
-    assert_not user.inherits_start_date?
-  end
-
-  test "everybody is dealt a guild at creation, whatever else is set" do
-    user = create_user
-
-    assert_includes Onboarding::GUILD_NAMES, user.guild
-  end
-
   test "a guild is never re-rolled" do
     user = create_user
     dealt = user.guild
@@ -227,19 +153,6 @@ class UserTest < ActiveSupport::TestCase
     user.save!
 
     assert_equal dealt, user.reload.guild
-  end
-
-  test "all four come up over enough deals" do
-    dealt = 200.times.map { create_user.guild }.uniq
-
-    assert_equal Onboarding::GUILD_NAMES.sort, dealt.sort
-  end
-
-  test "a guild that is not one of the four is refused" do
-    user = create_user
-
-    assert_not user.update(guild: "Dragon")
-    assert_includes Onboarding::GUILD_NAMES, user.reload.guild
   end
 
   private

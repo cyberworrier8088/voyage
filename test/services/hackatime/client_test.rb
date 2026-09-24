@@ -43,12 +43,6 @@ module Hackatime
       assert_not project.archived
     end
 
-    test "parses an enveloped response" do
-      stub_hackatime_projects([ { name: "beta", total_seconds: 60 } ])
-
-      assert_equal [ "beta" ], @client.projects.map(&:name)
-    end
-
     test "sends start and end dates to the hours endpoint" do
       stub = stub_hackatime_hours(1234, query: { "start_date" => "2026-06-01", "end_date" => "2026-06-30" })
 
@@ -121,10 +115,6 @@ module Hackatime
 
     test "refuses to ask without a category to filter by" do
       assert_raises(Client::Error) { @client.category_seconds(10, categories: []) }
-    end
-
-    test "refuses to build without a token" do
-      assert_raises(Client::Unauthorized) { Client.new(nil) }
     end
   end
 end

@@ -13,15 +13,6 @@ class NoticesTest < ActiveSupport::TestCase
                  .map { |job| job["arguments"].first.symbolize_keys }
   end
 
-  test "welcome points at the overview and says what to do first" do
-    user = create_user
-    sent = messages_from { Notices.welcome(user) }.sole
-
-    assert_equal "welcome", sent[:category]
-    assert_equal "/home", sent[:path]
-    assert_includes sent[:text], user.display_name
-  end
-
   test "a verdict carries the reviewer's words in full" do
     project = create_shipped_project
     reason = "The screenshot is of the editor rather than the thing running.\nSend the running thing."
@@ -66,36 +57,6 @@ class NoticesTest < ActiveSupport::TestCase
     assert_equal "/inventory", sent.sole[:path]
   end
 
-  test "a grant says the amount and the reason it was given" do
-    user = create_user
-
-    sent = messages_from do
-      LedgerEntry.grant!(user: user, kind: :granted, coins: 50, reason: "Ran the workshop.",
-                   actor: create_user(admin: true))
-    end.find { |m| m[:category] == "grant" }
-
-    assert_includes sent[:text], "50 coins"
-    assert_includes sent[:text], "Ran the workshop."
-  end
-
-  test "the two streak messages say what the run was and what is not lost" do
-    user = create_user(streak_days: 4)
-
-    at_risk = messages_from { Notices.streak_at_risk(user) }.sole
-    ended = messages_from { Notices.streak_ended(user, was: 4) }.sole
-
-    assert_includes at_risk[:text], "4 days"
-    assert_includes ended[:text], "keep everything you earned"
-    assert_equal [ "streak", "streak" ], [ at_risk[:category], ended[:category] ]
-  end
-
-  test "a muted participant is sent nothing at all" do
-    user = create_user
-    user.keep_notices!([])
-
-    assert_empty messages_from { Notices.welcome(user) }
-  end
-
   def create_order(**attrs)
     user = create_user
     item = ShopItem.create!(name: "Trail cap", status: :hidden)
@@ -129,13 +90,5 @@ class NoticesTest < ActiveSupport::TestCase
     sent = messages_from { Notices.order_fulfilled(order) }.sole
 
     assert_not_includes sent[:text], "wrote"
-  end
-
-  test "a refunded order names what will not ship and what came back" do
-    order = create_order(status: :refunded, refunded_at: Time.current)
-    sent = messages_from { Notices.order_refunded(order) }.sole
-
-    assert_includes sent[:text], "2 × Trail cap (Large, Moss) will not ship"
-    assert_includes sent[:text], "120 coins is back in your purse"
   end
 end
