@@ -20,6 +20,11 @@ class AdminErrorsTest < ActionDispatch::IntegrationTest
 
     get admin_root_path
     assert_select "body", text: /Airtable said no/
+
+    sign_in_as create_user(admin: true)
+    get admin_root_path
+    assert_select "h2", text: "Errors", count: 0
+    assert_select "body", text: /1 open/, count: 0
   end
 
   test "dismissing puts it away without deleting it" do

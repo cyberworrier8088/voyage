@@ -38,7 +38,7 @@
     <%= render Ui::SidebarComponent.new(current_user: current_user, settings: settings,
           links: sidebar_links? ? sidebar_links : []) %>
     <%= render Ui::FlashComponent.new(flash) %>
-    <%= render Ui::PaletteComponent.new if current_user&.admin? %>
+    <%= render Ui::PaletteComponent.new(user: current_user) %>
 
     <%= render Ui::CurtainComponent.new if curtain? %>
   </body>

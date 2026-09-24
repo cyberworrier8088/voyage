@@ -2,6 +2,12 @@
 
 module Ui
   class PaletteComponent < BaseComponent
+    def initialize(user:)
+      @user = user
+    end
+
+    def render? = @user&.admin?
+
     private
 
     def pages
@@ -15,9 +21,9 @@ module Ui
         [ "Shop orders", helpers.admin_shop_orders_path ],
         [ "Fulfilment", helpers.fulfilment_root_path ],
         [ "Review queue", helpers.review_root_path ],
-        [ "Error reports", helpers.admin_error_reports_path ],
+        (@user.super_admin? ? [ "Error reports", helpers.admin_error_reports_path ] : nil),
         [ "Config", helpers.admin_config_path ]
-      ]
+      ].compact
     end
   end
 end

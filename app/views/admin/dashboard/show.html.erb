@@ -32,21 +32,15 @@
   </dl>
 <% end %>
 
-<% if @error_count.positive? %>
+<% if @errors&.any? %>
   <div class="mb-6">
     <%= render Ui::PanelComponent.new(
           title: "Errors", tone: :warning,
           subtitle: "#{@error_count} open. Newest first.") do %>
-      <% if @errors.any? %>
-        <%= render "admin/error_reports/list", reports: @errors, dismissable: false %>
-        <p class="mt-4">
-          <%= link_to "All errors", admin_error_reports_path, class: "link text-sm" %>
-        </p>
-      <% else %>
-        <p class="text-sm text-ink-500">
-          Only super admins can read the reports.
-        </p>
-      <% end %>
+      <%= render "admin/error_reports/list", reports: @errors, dismissable: false %>
+      <p class="mt-4">
+        <%= link_to "All errors", admin_error_reports_path, class: "link text-sm" %>
+      </p>
     <% end %>
   </div>
 <% end %>
