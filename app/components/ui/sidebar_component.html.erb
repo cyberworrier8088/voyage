@@ -82,6 +82,15 @@
       </div>
     <% end %>
 
+    <% if current_user && links.none? %>
+      <div class="sidebar__slot">
+        <%= render Ui::ButtonComponent.new(:secondary, size: :icon, href: helpers.sign_out_path, method: :delete,
+              aria: { label: "Sign out" }) do %>
+          <%= render Ui::IconComponent.new(:arrow_right_on_rectangle, class: "h-6 w-6") %>
+        <% end %>
+      </div>
+    <% end %>
+
     <%= panel "notes", "Patch notes" do %>
       <% if patch_notes? %>
         <div class="max-h-64 overflow-y-auto text-sm leading-relaxed text-ink-700">

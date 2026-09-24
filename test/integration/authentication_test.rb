@@ -103,7 +103,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_select ".sidebar", count: 0
     assert_select ".menu-bar button[aria-label=?]", "Settings"
-    assert_select ".account form[action=?]", sign_out_path
+    assert_select ".menu-bar form[action=?] button[aria-label=?]", sign_out_path, "Sign out"
   end
 
   test "signing in creates a user and starts them on onboarding" do
