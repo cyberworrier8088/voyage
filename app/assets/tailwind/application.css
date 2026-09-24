@@ -1554,6 +1554,17 @@
     bottom: auto;
   }
 
+  .hint--inline {
+    position: relative;
+    display: inline-flex;
+    align-self: center;
+  }
+
+  .hint--inline .hint__bubble {
+    right: auto;
+    width: 16rem;
+  }
+
   .hint:hover .hint__bubble,
   .hint__button:focus-visible + .hint__bubble {
     opacity: 1;

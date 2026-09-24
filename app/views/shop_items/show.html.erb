@@ -58,10 +58,6 @@
             <% end %>
           </div>
 
-          <% if @item.gemmed? %>
-            <p class="text-xs text-ink-500">Gems are rare. You win them from campaigns, chains of quests on the map.</p>
-          <% end %>
-
           <% total_line = capture do %><%= pluralize(@unit_coins, "coin") %><%=
                " and #{pluralize(@unit_gems, 'gem')}" if @item.gemmed? %><% end %>
           <% if !@item.active? %>
@@ -75,15 +71,33 @@
               </p>
             <% end %>
             <% if @blockers.include?(:coins) %>
-              <p class="text-sm font-semibold text-red-700">
-                Not enough coins: this costs <%= pluralize(@unit_coins, "coin") %> and you have
-                <%= pluralize(current_user.spendable_coins, "coin") %>.
+              <p class="flex items-center gap-1 text-sm font-semibold text-red-700">
+                Not enough coins.
+                <span class="hint hint--inline">
+                  <button type="button" class="hint__button" aria-label="About coins"
+                          aria-describedby="hint-coins">
+                    <%= render Ui::IconComponent.new(:info) %>
+                  </button>
+                  <span role="tooltip" id="hint-coins" class="hint__bubble">
+                    You have
+                    <%= pluralize(current_user.spendable_coins, "coin") %>. Shipped projects and approved devlogs earn coins when a reviewer approves them.
+                  </span>
+                </span>
               </p>
             <% end %>
             <% if @blockers.include?(:gems) %>
-              <p class="text-sm font-semibold text-red-700">
-                Not enough gems: this costs <%= pluralize(@unit_gems, "gem") %> and you have
-                <%= pluralize(current_user.spendable_gems, "gem") %>.
+              <p class="flex items-center gap-1 text-sm font-semibold text-red-700">
+                Not enough gems.
+                <span class="hint hint--inline">
+                  <button type="button" class="hint__button" aria-label="About gems"
+                          aria-describedby="hint-gems">
+                    <%= render Ui::IconComponent.new(:info) %>
+                  </button>
+                  <span role="tooltip" id="hint-gems" class="hint__bubble">
+                    You have
+                    <%= pluralize(current_user.spendable_gems, "gem") %>. Gems are rare. Earn them from completing quests or being awarded them by reviewers!
+                  </span>
+                </span>
               </p>
             <% end %>
             <% if @blockers.empty? %>

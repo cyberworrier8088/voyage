@@ -19,7 +19,7 @@ class PlainLanguageTest < ActionDispatch::IntegrationTest
   end
 
   test "the tour explains shipping where it points at the ship button" do
-    assert_includes Ui::TourComponent::SHIP_STEP[:body], "ship your project. A reviewer, a real person"
+    assert_includes Ui::TourComponent::SHIP_STEP[:body], "A real human reviewer will check over it"
   end
 
   test "a gem-priced item says what gems are" do

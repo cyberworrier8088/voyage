@@ -2,7 +2,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       title: "Feed",
-      description: "What everyone is building. Follow a project or like a devlog to keep it in For you.") %>
+      description: "See what other voyagers are building!") %>
 
 <div class="feed-page w-full max-w-2xl">
   <nav class="mb-6 flex flex-wrap gap-2" aria-label="Feed">
@@ -35,7 +35,7 @@
     <% end %>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(
-          title: "Nobody has started anything yet",
-          description: "The first project to be made shows up here.") %>
+          title: "Nothing here yet!",
+          description: "Projects made by other voyagers show up here :)") %>
   <% end %>
 </div>

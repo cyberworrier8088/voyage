@@ -34,12 +34,12 @@ class ShopItemPageTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /Not enough coins/, count: 0
   end
 
-  test "a short balance says what it costs and what they have" do
+  test "a short balance says there are not enough coins" do
     sign_in_as create_user(name: "Cornifer") # no coins earned
 
     get shop_item_path(@item, region: "usa")
 
-    assert_select "p", text: /Not enough coins: this costs 26 coins and you have 0 coins/
+    assert_select "p", text: /Not enough coins\./
     assert_select "p", text: /Out of stock/, count: 0
   end
 
