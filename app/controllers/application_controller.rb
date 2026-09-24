@@ -12,13 +12,15 @@ class ApplicationController < ActionController::Base
   before_action :set_current_actor
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
-                :submissions_locked?, :sidebar_links?, :full_bleed?, :curtain?
+                :submissions_locked?, :sidebar_links?, :full_bleed?, :page_width, :curtain?
 
   private
 
   def sidebar_links? = true
 
   def full_bleed? = false
+
+  def page_width = "max-w-7xl"
 
 
   def curtain? = false

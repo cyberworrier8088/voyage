@@ -29,7 +29,7 @@
     <div class="flex min-h-dvh min-w-0 flex-col">
       <%= render Ui::VerificationBannerComponent.new(user: current_user) %>
       <%= render Ui::LastNameBannerComponent.new(user: current_user) %>
-      <main id="main" tabindex="-1" class="<%= full_bleed? ? "w-full" : page_column_classes %>">
+      <main id="main" tabindex="-1" class="<%= full_bleed? ? "w-full" : page_column_classes(width: page_width) %>">
         <%= yield %>
       </main>
 
