@@ -179,12 +179,11 @@ module ApplicationHelper
 
   # No name, no email, no school: nothing that identifies the person behind the character.
   def profile_description(user)
-    parts = [ "#{user.rank} of #{Keep::NAME}." ]
-    parts << "#{pluralize(user.coins, 'coin')} earned"
+    parts = [ "#{pluralize(user.coins, 'coin')} earned" ]
     parts << "#{pluralize(user.projects.approved.count, 'submission')} approved"
     parts << "#{user.counted_hours} hours counted"
 
-    "#{parts.first} #{parts.drop(1).to_sentence}."
+    "#{parts.to_sentence.upcase_first}."
   end
 
   def hours(seconds) = "#{super}h"

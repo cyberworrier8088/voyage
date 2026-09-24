@@ -93,7 +93,7 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
   test "the page carries its own share card rather than the program's" do
     get profile_path("bramric")
 
-    assert_select "meta[property='og:title'][content=?]", "Bramric, Stranger of #{Keep::NAME}"
+    assert_select "meta[property='og:title'][content=?]", "@bramric · #{Keep::NAME}"
     assert_select "meta[property='og:url'][content=?]", profile_url("bramric")
     assert_select "meta[name='twitter:card'][content=summary_large_image]"
     assert_select "meta[property='og:image']" do |tags|
@@ -108,7 +108,7 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
 
     assert_no_match(/bram@example\.com/, description)
     assert_no_match(/Real Name/, description)
-    assert_match(/of #{Keep::NAME}\./, description)
+    assert_match(/coins? earned/, description)
     assert_no_match(/experienced/, description)
   end
 

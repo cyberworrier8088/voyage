@@ -1,13 +1,13 @@
 <% content_for :title, "@#{@user.username} · #{Keep::NAME}" %>
 <% content_for :open_graph do %>
   <%= render "shared/open_graph",
-        title: "@#{@user.username}, #{@user.rank} of #{Keep::NAME}",
+        title: "@#{@user.username} · #{Keep::NAME}",
         description: profile_description(@user),
         url: profile_url(@user.username),
         image: profile_card_path(@user.username, v: @card_digest),
         image_width: ShareCard::WIDTH,
         image_height: ShareCard::HEIGHT,
-        image_alt: "@#{@user.username}, #{@user.rank} of #{Keep::NAME}" %>
+        image_alt: "@#{@user.username} on #{Keep::NAME}" %>
 <% end %>
 
 <% if @user.suspended? && (@owner || admin?) %>
@@ -18,7 +18,7 @@
   <% end %>
 <% end %>
 <%= render Ui::PageHeaderComponent.new(title: "@#{@user.username}",
-      description: @user.tagline.presence || "#{@user.rank} of #{Keep::NAME}.") do |header| %>
+      description: @user.tagline) do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
           label: signed_in? ? "Home" : "What is #{Keep::NAME}?",
