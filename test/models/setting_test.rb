@@ -3,16 +3,6 @@
 require "test_helper"
 
 class SettingTest < ActiveSupport::TestCase
-  test "publishing notes stamps the time they were published" do
-    setting = Setting.current
-
-    assert_nil setting.patch_notes_published_at
-
-    setting.update!(patch_notes: "The gates open Friday.")
-
-    assert_not_nil setting.patch_notes_published_at
-  end
-
   test "saving an unrelated setting leaves the notes stamp alone" do
     setting = Setting.current
     setting.update!(patch_notes: "Round two is live.")

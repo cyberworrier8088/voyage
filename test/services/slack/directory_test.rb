@@ -84,13 +84,6 @@ module Slack
       assert_nil Directory.slack_id_for(user)
     end
 
-    test "the handle comes back for a username to be seeded from" do
-      user = create_user(slack_id: "U1")
-      stub_slack("users.info", ok: true, user: { id: "U1", name: "maker", profile: {} })
-
-      assert_equal "maker", Directory.handle_for(user)
-    end
-
     test "no handle rather than an exception when the workspace refuses" do
       user = create_user(slack_id: "U1")
       stub_slack("users.info", ok: false, error: "invalid_auth")

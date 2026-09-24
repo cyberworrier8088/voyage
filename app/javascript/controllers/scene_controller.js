@@ -1,14 +1,19 @@
 import { Controller } from "@hotwired/stimulus"
-import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
-import { blip, preload, press, voice } from "sound"
+import { SETTINGS, SETTINGS_CHANGED, chosen, enabled } from "settings"
+import { ambience, blip, hush, preload, press, silence, voice } from "sound"
 
 export default class extends Controller {
-  static targets = ["line", "lines", "speaker", "caret", "modal", "backdrop", "box", "choice",
-                    "choices", "crier"]
-  static values = { open: Boolean, repeat: Boolean, you: String, npc: String,
-                    youVoice: String, npcVoice: String }
+  static targets = ["line", "lines", "speaker", "caret", "modal", "ask", "backdrop", "box", "choice",
+                    "choices", "menu", "crier"]
+  static values = { open: Boolean, repeat: Boolean, fadeIn: Boolean, ambience: String, you: String,
+                    npc: String, youVoice: String, npcVoice: String, submit: String }
 
   static SPEED = 62
+  static OPENING_DELAY = 3200
+  static LOAD_PATIENCE = 4000
+  static HOLD_WINDOW = 1
+  static BRAKE_MS = 3000
+  static MIN_RATE = 0.1
   static BLIP_GAP = 55
   static BLIP_ON = /[\p{L}\p{N}]/u
 
@@ -19,26 +24,57 @@ export default class extends Controller {
     this.index = 0
     this.finished = false
     this.chosen = false
-    this.initialBackground = this.hasBackdropTarget ? this.backdropTarget.src : null
+    this.picked = null
+    this.initialBackground = this.hasBackdropTarget ? this.backdropTarget.getAttribute("src") : null
+    this.initialFocus = this.element.dataset.focus
+    this.stillness = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (this.stillness && this.hasVideoBackdrop) this.backdropTarget.pause()
     this.typed = []
     window.addEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
     preload("press", "blip", ...new Set([ this.youVoiceValue, this.npcVoiceValue ].filter(Boolean)))
+    this.measureBox()
 
     if (this.openValue) {
       this.index = this.lineTargets.length - 1
       this.paint({ type: false })
-      this.finish({ focus: false })
+      this.finish({ focus: this.hasAskTarget })
     } else {
       if (this.hasModalTarget) this.modalTarget.hidden = true
-      this.paint()
+      if (this.hasAskTarget) this.askTarget.hidden = true
+      if (this.fadeInValue && !this.stillness) {
+        if (this.hasCaretTarget) this.caretTarget.hidden = true
+        this.element.classList.add("scene--waiting")
+        this.lineTargets.forEach((line) => (line.hidden = true))
+        this.opening = true
+        this.reveal()
+      } else {
+        this.paint()
+      }
     }
   }
 
   disconnect() {
     window.removeEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
+    this.boxWatcher?.disconnect()
+    this.boxWatcher = null
+    cancelAnimationFrame(this.measured)
+    this.measured = null
+    this.element.classList.remove("scene--measured")
+    this.element.style.removeProperty("--box-height")
     // Turbo caches the DOM as-is; reset it on disconnect so a cached page doesn't come back mid-type with dialogue hidden.
     this.typingLine = null
     this.settle()
+    clearTimeout(this.opening)
+    clearTimeout(this.loading)
+    this.element.classList.remove("scene--revealing", "scene--waiting")
+    clearTimeout(this.popTimer)
+    this.popping = false
+    delete this.element.dataset.pop
+    delete this.element.dataset.side
+    this.release()
+    silence({ fade: true })
+    if (this.initialFocus) this.element.dataset.focus = this.initialFocus
+    else delete this.element.dataset.focus
 
     this.element.classList.remove("scene--js")
     this.lineTargets.forEach((line) => {
@@ -46,42 +82,85 @@ export default class extends Controller {
       else line.hidden = false
     })
     if (this.hasModalTarget) this.modalTarget.hidden = false
+    if (this.hasAskTarget) this.askTarget.hidden = false
     if (this.hasChoicesTarget) this.choicesTarget.hidden = true
-    if (this.hasBackdropTarget && this.initialBackground) {
-      this.backdropTarget.src = this.initialBackground
-    }
+    this.hurry()
+    this.choiceTargets.forEach((choice) => (choice.hidden = false))
+    this.menuTargets.forEach((menu) => {
+      menu.hidden = false
+      delete menu.dataset.said
+    })
+    if (this.hasBackdropTarget && this.initialBackground) this.setBackdrop(this.initialBackground)
   }
 
   advance(event) {
-    if (event?.target?.closest?.("[data-scene-target='modal'], [data-scene-target='choices']")) return
-    if (this.finished) return
+    if (event?.target?.closest?.("[data-scene-target='modal'], [data-scene-target='ask'], [data-scene-target='choices']")) return
+    if (this.finished || this.popping) return
+    if (this.opening) return this.open()
 
     press()
     if (this.typing) return this.settle()
 
+    const name = this.lineTargets[this.index]?.dataset.menu
+    const menu = name && this.menuFor(name)
+    if (menu && !menu.dataset.said) return this.ask(menu)
+
     if (this.index >= this.lineTargets.length - 1) {
-      return this.hasChoicesTarget && (!this.chosen || this.repeatValue) ? this.ask() : this.finish()
+      const closing = this.menuFor()
+      return closing && (!this.chosen || this.repeatValue) ? this.ask(closing) : this.finish()
     }
 
     this.index += 1
     this.paint()
   }
 
-  ask() {
+  // Without a name, the menu that closes the scene.
+  menuFor(name) {
+    return this.menuTargets.find((menu) => (menu.dataset.name || undefined) === name)
+  }
+
+  get menuChoices() {
+    return this.choiceTargets.filter((choice) => this.menu?.contains(choice) && !choice.hidden)
+  }
+
+  ask(menu) {
+    this.menu = menu
+    this.menuTargets.forEach((other) => (other.hidden = other !== menu))
     this.choicesTarget.hidden = false
     if (this.hasCaretTarget) this.caretTarget.hidden = true
-    const fresh = this.choiceTargets.findIndex(choice => !choice.classList.contains("is-said"))
+    this.delay(menu)
+    const fresh = this.menuChoices.findIndex(choice => !choice.classList.contains("is-said"))
     this.focusChoice(fresh < 0 ? 0 : fresh)
+  }
+
+  // An answer with data-after joins the menu only once that many seconds have passed without a pick.
+  delay(menu) {
+    this.hurry()
+    this.choiceTargets
+      .filter((choice) => menu.contains(choice) && choice.dataset.after)
+      .forEach((choice) => {
+        choice.hidden = true
+        this.delays.push(setTimeout(() => (choice.hidden = false), Number(choice.dataset.after) * 1000))
+      })
+  }
+
+  hurry() {
+    this.delays?.forEach(clearTimeout)
+    this.delays = []
   }
 
   pick(event) {
     event.stopPropagation()
     press()
+    this.hurry()
 
     const chosen = event.currentTarget
-    this.chosen = true
+    this.picked = chosen
     this.choicesTarget.hidden = true
+    if (this.menu?.dataset.name) this.menu.dataset.said = "true"
+    else this.chosen = true
     if (this.repeatValue) chosen.classList.add("is-said")
+    this.cursor = this.lineTargets[this.index]
 
     // A radio group has no single id to set .value on, so the matching option is found by data-choice-field/value and checked instead.
     const radio = chosen.dataset.field &&
@@ -101,6 +180,8 @@ export default class extends Controller {
     }
 
     if (this.hasCaretTarget) this.caretTarget.hidden = false
+    // Hiding the menu drops focus to the body; the caret takes it back once the answer is typed.
+    this.refocus = true
     this.index += 1
     this.paint()
   }
@@ -113,8 +194,9 @@ export default class extends Controller {
     event.preventDefault()
     event.stopPropagation()
 
-    const count = this.choiceTargets.length
-    const here = this.choiceTargets.indexOf(event.currentTarget)
+    const choices = this.menuChoices
+    const count = choices.length
+    const here = choices.indexOf(event.currentTarget)
 
     if (step === "first") return this.focusChoice(0)
     if (step === "last") return this.focusChoice(count - 1)
@@ -124,10 +206,11 @@ export default class extends Controller {
 
   // Roving tabindex: one tab stop for the menu, arrows move within it.
   focusChoice(index) {
-    this.choiceTargets.forEach((choice, i) => {
+    const choices = this.menuChoices
+    choices.forEach((choice, i) => {
       choice.tabIndex = i === index ? 0 : -1
     })
-    this.choiceTargets[index]?.focus()
+    choices[index]?.focus()
   }
 
   write({ side, speaker, voice, text }) {
@@ -149,7 +232,9 @@ export default class extends Controller {
     body.textContent = text
 
     line.append(label, body)
-    this.linesTarget.append(line)
+    // Placed right after the line that asked, not at the end, so a mid-scene answer plays before the script resumes.
+    this.cursor.after(line)
+    this.cursor = line
   }
 
   paint({ type = true } = {}) {
@@ -157,6 +242,32 @@ export default class extends Controller {
     if (!line) return
 
     this.settle()
+    const side = line.dataset.side || "npc"
+    const bubble = this.element.classList.contains("scene--bubble") && !this.stillness
+    if (bubble && this.element.dataset.side && this.element.dataset.side !== side) return this.pop(line, type)
+
+    this.show(line, type)
+  }
+
+  // The bubble shrinks away over the last speaker before it grows back over the next one.
+  pop(line, type) {
+    this.popping = true
+    if (this.hasCaretTarget) this.caretTarget.hidden = true
+    this.element.dataset.pop = "out"
+    const popped = (event) => {
+      if (event && event.target !== this.boxTarget) return
+      this.boxTarget.removeEventListener("animationend", popped)
+      clearTimeout(this.popTimer)
+      this.popping = false
+      this.element.dataset.pop = "in"
+      this.show(line, type)
+    }
+    this.boxTarget.addEventListener("animationend", popped)
+    // A box that is not painting (an unshown dock) never fires animationend.
+    this.popTimer = setTimeout(popped, 400)
+  }
+
+  show(line, type) {
     this.lineTargets.forEach((other, i) => (other.hidden = i !== this.index))
     this.element.dataset.side = line.dataset.side || "npc"
 
@@ -196,7 +307,7 @@ export default class extends Controller {
     this.typedAt = null
     this.shown = 0
     this.blippedAt = -Infinity
-    this.voice = voice(line.dataset.speaker, line.dataset.voice)
+    this.voice = voice(line.dataset.character || line.dataset.speaker, line.dataset.voice)
     this.start()
     return true
   }
@@ -220,6 +331,18 @@ export default class extends Controller {
   unwatch() {
     this.watcher?.disconnect()
     this.watcher = null
+  }
+
+  // The bottom letterbox bar grows to hold the whole dialogue box, whose height changes with its content.
+  measureBox() {
+    if (!this.hasBoxTarget || !("ResizeObserver" in window)) return
+
+    this.boxWatcher = new ResizeObserver(([ entry ]) => {
+      this.element.style.setProperty("--box-height", `${entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height}px`)
+      // Transitions start after the first measurement has painted, or figures slide in from unmeasured positions.
+      this.measured ||= requestAnimationFrame(() => requestAnimationFrame(() => this.element.classList.add("scene--measured")))
+    })
+    this.boxWatcher.observe(this.boxTarget)
   }
 
   tick = (now) => {
@@ -264,33 +387,154 @@ export default class extends Controller {
     }
 
     const asking = this.hasChoicesTarget && !this.choicesTarget.hidden
-    if (this.hasCaretTarget && !this.finished && !asking) this.caretTarget.hidden = false
+    if (this.hasCaretTarget && !this.finished && !asking) {
+      this.caretTarget.hidden = false
+      if (this.refocus) this.caretTarget.focus()
+    }
+    this.refocus = false
   }
 
   onSettingsChanged = () => {
     if (this.typing && !enabled(SETTINGS.typing)) this.settle()
+    if (!this.ambienceValue) return
+
+    if (chosen(SETTINGS.sound)) {
+      if (!this.held) ambience(this.ambienceValue)
+    } else {
+      silence()
+    }
   }
 
   // Uses the last backdrop set by any prior line up to this index, so jumping straight to the end still lands on the right backdrop.
+  // The ambience starts here rather than on connect: a scene opened on a line that holds the video
+  // (the sign-in gate, a re-rendered last step) is a stopped train, and stays silent.
   repaintBackdrop() {
     if (!this.hasBackdropTarget) return
+
+    const holdAt = this.latest("holdAt")
+    this.held = holdAt !== undefined
+    if (this.ambienceValue && !this.held) ambience(this.ambienceValue)
 
     const seen = this.lineTargets
       .slice(0, this.index + 1)
       .map((line) => line.dataset.background)
       .filter(Boolean)
 
-    this.backdropTarget.src = seen.at(-1) || this.initialBackground
+    this.setBackdrop(seen.at(-1) || this.initialBackground)
+
+    const focus = this.latest("focus") || this.initialFocus
+    if (focus) this.element.dataset.focus = focus
+    else delete this.element.dataset.focus
+
+    if (this.held) this.hold(Number(holdAt))
+  }
+
+  latest(key) {
+    return this.lineTargets.slice(0, this.index + 1).map((line) => line.dataset[key]).filter(Boolean).at(-1)
+  }
+
+  // Reassigning an unchanged src restarts a video backdrop from its first frame.
+  setBackdrop(url) {
+    if (this.backdropTarget.getAttribute("src") !== url) this.backdropTarget.src = url
+  }
+
+  get hasVideoBackdrop() {
+    return this.hasBackdropTarget && this.backdropTarget.tagName === "VIDEO"
+  }
+
+  // Lets the loop run until it next passes the given second, then eases it to a stop from there.
+  // Registered even before autoplay has begun: timeupdate simply starts firing once it does.
+  hold(at) {
+    if (!this.hasVideoBackdrop || this.holding || this.stillness) return
+
+    const video = this.backdropTarget
+    this.holding = () => {
+      if (video.currentTime < at || video.currentTime > at + this.constructor.HOLD_WINDOW) return
+      video.removeEventListener("timeupdate", this.holding)
+      this.brake(video)
+    }
+    video.addEventListener("timeupdate", this.holding)
+  }
+
+  // A hidden tab runs no animation frames, so a timer pauses the video at the mark regardless.
+  brake(video) {
+    hush(this.constructor.BRAKE_MS / 1000)
+    const started = performance.now()
+    const stop = () => {
+      cancelAnimationFrame(this.braking)
+      clearTimeout(this.stopping)
+      video.pause()
+    }
+    const step = (now) => {
+      const progress = Math.min(1, (now - started) / this.constructor.BRAKE_MS)
+      if (progress >= 1) return stop()
+
+      video.playbackRate = Math.max(this.constructor.MIN_RATE, (1 - progress) ** 2)
+      this.braking = requestAnimationFrame(step)
+    }
+    this.braking = requestAnimationFrame(step)
+    this.stopping = setTimeout(stop, this.constructor.BRAKE_MS)
+  }
+
+  release() {
+    if (!this.holding) return
+
+    const video = this.backdropTarget
+    video.removeEventListener("timeupdate", this.holding)
+    cancelAnimationFrame(this.braking)
+    clearTimeout(this.stopping)
+    this.holding = null
+    video.playbackRate = 1
+    if (!this.stillness) video.play()?.catch(() => {})
+  }
+
+  // The curtain lifts only once the backdrop has a frame to show; a fade over a video still
+  // loading reveals nothing. The dialogue box follows once the fade has ended.
+  reveal() {
+    const curtain = this.element.querySelector(".scene__curtain")
+    curtain?.addEventListener("animationend", () => this.open(), { once: true })
+
+    const begin = () => {
+      clearTimeout(this.loading)
+      if (this.element.classList.contains("scene--revealing")) return
+
+      this.element.classList.add("scene--revealing")
+      this.opening = setTimeout(() => this.open(), this.constructor.OPENING_DELAY)
+    }
+
+    if (this.hasVideoBackdrop && this.backdropTarget.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+      this.backdropTarget.addEventListener("loadeddata", begin, { once: true })
+      this.loading = setTimeout(begin, this.constructor.LOAD_PATIENCE)
+    } else {
+      begin()
+    }
+  }
+
+  open() {
+    if (!this.opening) return
+
+    clearTimeout(this.opening)
+    this.opening = null
+    this.element.classList.remove("scene--waiting")
+    if (this.hasCaretTarget) this.caretTarget.hidden = false
+    this.paint()
   }
 
   finish({ focus = true } = {}) {
     this.settle()
     this.finished = true
+    this.hurry()
     if (this.hasCaretTarget) this.caretTarget.hidden = true
     if (this.hasChoicesTarget) this.choicesTarget.hidden = true
-    if (!this.hasModalTarget) return
 
-    this.modalTarget.hidden = false
-    if (focus) this.modalTarget.querySelector("input, select, textarea, button, a")?.focus()
+    const submit = this.picked?.dataset.submit || this.submitValue
+    const form = submit && document.getElementById(submit)
+    if (form) return form.requestSubmit()
+
+    const panel = this.hasAskTarget ? this.askTarget : this.hasModalTarget ? this.modalTarget : null
+    if (!panel) return
+
+    panel.hidden = false
+    if (focus) panel.querySelector("input:not([type=hidden]), select, textarea, button, a")?.focus()
   }
 }

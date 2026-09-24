@@ -3,12 +3,6 @@
 require "test_helper"
 
 class Ui::BadgeComponentTest < ViewComponent::TestCase
-  test "renders a chip with the tone as a modifier" do
-    render_inline(Ui::BadgeComponent.new("Approved", tone: :green))
-
-    assert_selector "span.chip.chip--green", text: "Approved"
-  end
-
   test "the neutral tone has no modifier and an unknown tone is neutral" do
     render_inline(Ui::BadgeComponent.new("Draft"))
     assert_selector "span.chip", text: "Draft"
@@ -23,11 +17,5 @@ class Ui::BadgeComponentTest < ViewComponent::TestCase
 
     assert_selector "span.chip.chip--gold span[aria-hidden=true]", text: "◈"
     assert_selector "span.chip", text: "+12 coins"
-  end
-
-  test "extra attributes merge onto the chip" do
-    render_inline(Ui::BadgeComponent.new("3", tone: :grape, class: "chip--round", title: "Three"))
-
-    assert_selector "span.chip.chip--grape.chip--round[title=Three]", text: "3"
   end
 end

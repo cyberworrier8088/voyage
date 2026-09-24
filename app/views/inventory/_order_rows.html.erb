@@ -1,31 +1,41 @@
 <%# locals: (order:) %>
-<div class="plate plate--sunken p-4" id="<%= dom_id(order) %>">
-  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+<% stage = order.placed? ? 1 : 2 %>
+<% tone = order.placed? ? :gold : (order.fulfilled? ? :green : :red) %>
+<article class="order-line" id="<%= dom_id(order) %>" data-status="<%= order.status %>" data-filter-target="row">
+  <div class="order-line__tile" aria-hidden="true">
+    <% if order.shop_item&.pictured? %>
+      <%= image_tag order.shop_item.picture, alt: "", loading: "lazy", class: "order-line__picture" %>
+    <% else %>
+      <span class="order-line__glyph">◈</span>
+    <% end %>
+    <span class="order-line__cost"><%= order.price_line %></span>
+  </div>
+
+  <div class="min-w-0">
     <p class="text-sm">
       <%= link_to "Order ##{order.id}", shop_order_path(order), class: "caps-label link link--quiet" %>
-      <strong><%= order.item_name %></strong> × <%= order.quantity %>
-      <span class="font-bold text-gold-700"><%= order.price_line %></span>
+      <strong class="font-display text-base"><%= order.item_name %></strong> × <%= order.quantity %>
     </p>
-    <div class="flex flex-wrap items-baseline gap-x-3">
-      <%= render "inventory/order_links", order: order %>
-      <p class="text-xs text-ink-500"><%= ShopItemRegion::LABELS.fetch(order.region) %></p>
-    </div>
-  </div>
+    <% if order.option_values.any? %>
+      <p class="mt-0.5 text-xs text-ink-700"><%= order.option_values.join(" · ") %></p>
+    <% end %>
 
-  <% if order.option_values.any? %>
-    <p class="mt-1 text-xs text-ink-700"><%= order.option_values.join(" · ") %></p>
-  <% end %>
-
-  <div class="mt-3 flex flex-wrap items-start gap-x-6 gap-y-3">
-    <div class="flex flex-wrap items-center gap-3">
-      <%= render Ui::BadgeComponent.new(order.status.humanize,
-            tone: order.placed? ? :gold : (order.fulfilled? ? :green : :red)) %>
-      <% if order.user_note.present? %>
-        <p class="text-xs text-ink-700">Your note: <%= order.user_note %></p>
-      <% end %>
+    <div class="order-line__bar">
+      <%= render Ui::MeterComponent.new(value: stage, max: 2, tone: tone, label: "Order progress") %>
+      <span class="order-line__bar-label"><%= order.status.humanize %></span>
     </div>
-    <div class="min-w-[16rem] flex-1">
+
+    <div class="order-line__progress">
       <%= render OrderProgressComponent.new(order: order) %>
     </div>
+
+    <% if order.user_note.present? %>
+      <p class="mt-2 text-xs text-ink-700">Your note: <%= order.user_note %></p>
+    <% end %>
   </div>
-</div>
+
+  <div class="order-line__side">
+    <p class="order-line__kind"><%= ShopItemRegion::LABELS.fetch(order.region) %></p>
+    <%= render "inventory/order_links", order: order %>
+  </div>
+</article>

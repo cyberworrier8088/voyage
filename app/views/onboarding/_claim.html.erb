@@ -1,0 +1,19 @@
+<%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_taken" } do |scene| %>
+  <% scene.with_ask do %>
+    <%= form_with model: applicant.record, scope: :user,
+          url: onboarding_path(step: Onboarding::LAST_STEP), method: :patch, class: "space-y-3" do |f| %>
+
+      <% if applicant.record.errors.any? %>
+        <%= render Ui::ErrorsComponent.new(applicant.record) %>
+      <% end %>
+
+      <div class="field-group">
+        <span class="field-group__prefix" aria-hidden="true"><%= profile_host %>/@</span>
+        <%= render Ui::InputComponent.new(form: f, name: :username, placeholder: "orpheus", required: true,
+              autocapitalize: "none", spellcheck: "false", aria: { label: "What should I call you?" }) %>
+      </div>
+
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "Continue") %>
+    <% end %>
+  <% end %>
+<% end %>

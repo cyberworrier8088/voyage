@@ -20,9 +20,9 @@
     <%# An update posted after the rejection already covers it. %>
     <% if project.shipped_before? && project.devlogs_this_round.empty? %>
       <p class="rounded-md border-2 border-dashed border-ink-300 p-3 text-sm text-ink-700">
-        This is a reship, and reviewers won't know what changed since last time unless you say so.
+        Reviewers won't know what changed since last time.
         <%= link_to "Post an update", "#devlogs", class: "link", data: { action: "ship-dialog#close" } %>
-        explaining what's different, or add it to the description.
+        saying what's different, or add it to the description.
       </p>
     <% end %>
 

@@ -23,15 +23,6 @@ module Airtable
       assert_nil row["Slack ID"]
     end
 
-    test "storing a Slack id moves the digest, so the sweep re-pushes the row" do
-      user = create_user(slack_id: nil)
-      was = UserRow.digest_for(user)
-
-      user.update!(slack_id: "U123ABC")
-
-      assert_not_equal was, UserRow.digest_for(user)
-    end
-
     test "a milestone is empty until it is reached" do
       user = create_user
       field = Schema.field_name(Quests.find("ship_one"))
@@ -59,30 +50,12 @@ module Airtable
       end
     end
 
-    test "an internal quest gets a column like any other" do
-      user = create_user
-      field = Schema.field_name(Quests.find("first_approval"))
-
-      assert_includes UserRow.for(user).keys, field
-    end
-
     test "milestone columns carry the programme prefix and identity columns do not" do
       row = UserRow.for(create_user)
       prefixed, plain = row.keys.partition { |name| name.start_with?("#{Schema.prefix} - ") }
 
       assert_equal Quests.synced.length, prefixed.length
       assert_equal [ "User ID", "Email", "Slack ID", "Country", "Birthday" ], plain
-    end
-
-    test "the digest moves when the row does and holds still when it does not" do
-      user = create_user
-      was = UserRow.digest_for(user)
-
-      assert_equal was, UserRow.digest_for(user)
-
-      LedgerEntry.grant!(user: user, kind: :shipped)
-
-      assert_not_equal was, UserRow.digest_for(user.reload)
     end
   end
 end

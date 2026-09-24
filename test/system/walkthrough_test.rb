@@ -28,7 +28,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "01-home"
 
     scroll_to find("section#marchlands"), align: :top
-    assert_selector "section#marchlands article.letter", text: "Aldren"
+    assert_selector "section#marchlands article.letter", text: "Cecil"
     sleep 0.3
     screenshot "01b-home-marchlands"
 
@@ -153,98 +153,6 @@ class WalkthroughTest < ApplicationSystemTestCase
     screenshot "16-submission-history"
   end
 
-  test "walks a newcomer through onboarding" do
-    newcomer = create_newcomer(name: nil, email: "newcomer@example.com")
-
-    sign_in_as(newcomer)
-
-    assert_selector ".scene__name", text: /Aldren, Lord of the Marchlands/i
-    assert_text "You came. Good"
-    assert_no_text "who am I talking to"
-    assert_no_selector "img[alt^='Portrait:']"
-    screenshot "17-onboarding-scene"
-
-    assert_no_selector ".scene[data-typing]"
-    assert_selector ".scene__caret", visible: true
-
-    assert_selector "img.scene__sprite--npc[src='#{Onboarding.script.character(:aldren).portrait}']"
-    assert_selector "img.scene__sprite--you[src='#{Onboarding.script.character(:you).portrait}']"
-
-    play_the_scene
-    assert_selector ".choice", count: 4
-    assert_equal "An adventurer. From a long way east of here.", focused_text,
-                 "the first answer should already have the keyboard"
-    screenshot "17b-onboarding-answers"
-
-    press :arrow_down
-    press :arrow_down
-    assert_equal "I forge things. Weapons, mostly.", focused_text
-    press :arrow_up
-    assert_equal "A sword-for-hire. The pay sounded good.", focused_text
-    press :arrow_down
-
-    press :enter
-    assert_selector ".scene[data-side=you]"
-    assert_text "I forge things. Weapons, mostly."
-    assert_no_selector ".choice", visible: true
-    screenshot "17c-onboarding-answered"
-
-    find(".scene__lines").click
-    assert_text "A maker."
-    assert_selector ".scene[data-side=npc]"
-
-    play_the_scene
-    assert_selector "h1", text: "Claim your profile link"
-    assert_no_selector "img[alt^='Portrait:']"
-    screenshot "17d-onboarding-character"
-
-    fill_in "Username", with: "bramwyn"
-    click_on "Next"
-
-    assert_selector "h1", text: "What kind of adventurer are you?"
-    assert_selector "input[data-choice-field=user_character_class][value=Wizard]:checked",
-                    visible: :all
-    screenshot "18-onboarding-class"
-
-    submit_step "Next: the quest", to: "first_project"
-
-    assert_selector ".scene__name", text: /@bramwyn/i
-    assert_selector ".scene[data-side=you]"
-
-    backdrop = find(".scene__bg")[:src]
-    play_the_scene
-    assert_text "Will you take it?"
-    assert_no_text "prizes found nowhere else in these lands"
-    assert_not_equal backdrop, find(".scene__bg")[:src],
-                     "the scene should have moved rooms by the end of the brief"
-    assert_selector "h1", text: "Your first quest"
-    assert_no_selector "input[type=file]"
-    assert_no_field "Title"
-    screenshot "20-onboarding-quest"
-
-    click_until("I'm not sure I can build anything") { has_no_button?("I'll take it", wait: 3) }
-    play_to_text "Will you take it?"
-    play_the_scene
-    assert_selector "h1", text: "Still yours to take"
-    screenshot "20b-onboarding-wavering"
-
-    assert_equal "bramwyn", newcomer.reload.username
-    assert_not newcomer.onboarded?, "onboarding should not end before the last step"
-
-    click_until("I'll take it") { has_no_button?("I'll take it", wait: 3) }
-    play_to_text "I will show you around once you are set up"
-    play_the_scene
-    assert_selector "h1", text: "The quest is yours"
-    screenshot "20c-onboarding-taken"
-
-    click_through "Let's go", to: "Your first project"
-    assert newcomer.reload.onboarded?, "the closing click should finish onboarding"
-
-    visit projects_path
-    assert_selector "h1", text: "Projects"
-    screenshot "21-onboarding-done"
-  end
-
   test "shows the locked state to participants" do
     Setting.lock!("The gates are locked until the next round.")
 
@@ -264,51 +172,5 @@ class WalkthroughTest < ApplicationSystemTestCase
     end
 
     assert_selector "h1", text: to
-  end
-
-  def submit_step(label, to:, tries: 3)
-    tries.times do
-      click_on label, match: :first
-      return if has_current_path?(onboarding_path(step: to), wait: 3)
-    rescue Capybara::ElementNotFound
-      break
-    end
-
-    assert_current_path onboarding_path(step: to)
-  end
-
-  def play_the_scene(limit: 24)
-    play_until(limit: limit) do
-      has_selector?("[data-scene-target=modal], [data-scene-target=choices]", wait: 0.4)
-    end
-
-    assert_selector "[data-scene-target=modal], [data-scene-target=choices]"
-  end
-
-  def play_to_text(text, limit: 24)
-    play_until(limit: limit) { has_text?(text, wait: 0.4) }
-
-    assert_text text
-  end
-
-  def play_until(limit:)
-    limit.times do
-      return if yield
-
-      find(".scene__lines").click
-    end
-  end
-
-  def press(*keys) = page.driver.browser.action.send_keys(*keys).perform
-
-  def focused_text = page.evaluate_script("document.activeElement.textContent").to_s.strip
-
-  def click_until(label, tries: 3)
-    tries.times do
-      click_on label, match: :first
-      return if yield
-    end
-
-    flunk "#{label.inspect} never took effect"
   end
 end

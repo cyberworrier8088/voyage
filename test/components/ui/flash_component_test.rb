@@ -19,7 +19,7 @@ class Ui::FlashComponentTest < ViewComponent::TestCase
     assert_selector ".toast-stack[role=status][aria-live=polite] .toast", count: 2
     assert_selector ".toast.toast--alert[role=alert]", count: 1
     assert_no_selector ".toast.toast--success[role=alert]"
-    assert_selector ".toast.toast--success.plate[data-controller=toast] .toast__text", text: "Saved"
+    assert_selector ".toast.toast--success.parchment[data-controller=toast] .toast__text", text: "Saved"
     assert_selector ".toast.toast--alert .toast__text", text: "Nope"
     assert_selector ".toast button.toast__dismiss[data-action='toast#dismiss'][aria-label='Dismiss notification']",
                     count: 2

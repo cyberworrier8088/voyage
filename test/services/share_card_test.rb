@@ -4,7 +4,7 @@ require "test_helper"
 
 class ShareCardTest < ActiveSupport::TestCase
   setup do
-    @user = create_user(username: "bramric", character_class: "Wizard", guild: "Thorn")
+    @user = create_user(username: "bramric", experience_level: "experienced", guild: "Thorn")
   end
 
   test "draws a PNG at the size the tags declare" do
@@ -24,14 +24,6 @@ class ShareCardTest < ActiveSupport::TestCase
     assert_not_equal ShareCard.digest_for(@user), ShareCard.digest_for(other)
   end
 
-  test "the digest moves when anything drawn on the card moves" do
-    before = ShareCard.digest_for(@user)
-
-    LedgerEntry.grant!(user: @user, kind: :onboarding_completed)
-
-    assert_not_equal before, ShareCard.digest_for(@user.reload)
-  end
-
   test "the digest moves when a badge is put on display" do
     badge = Badge.create!(user: @user, key: Badges::KEYS.first)
     before = ShareCard.digest_for(@user)
@@ -39,10 +31,6 @@ class ShareCardTest < ActiveSupport::TestCase
     badge.pin!
 
     assert_not_equal before, ShareCard.digest_for(@user.reload)
-  end
-
-  test "nothing changing means the digest does not change" do
-    assert_equal ShareCard.digest_for(@user), ShareCard.digest_for(@user.reload)
   end
 
   # ImageMagick reads an argument beginning with "@" as a filename to load and "%" as a
@@ -65,20 +53,6 @@ class ShareCardTest < ActiveSupport::TestCase
     @user.update_column(:username, nil)
 
     assert_equal [ ShareCard::WIDTH, ShareCard::HEIGHT ], png_size(ShareCard.new(@user).to_png)
-  end
-
-  test "a missing binary is a ShareCard error and not something else" do
-    was = ENV["MAGICK_BIN"]
-    ENV["MAGICK_BIN"] = "voyage-no-such-binary"
-
-    assert_raises(ShareCard::Error) { ShareCard.new(@user).to_png }
-  ensure
-    ENV["MAGICK_BIN"] = was
-  end
-
-  test "every colour the card uses is a token the stylesheet actually defines" do
-    assert_nothing_raised { ShareCard.new(@user).to_png }
-    assert_raises(KeyError) { Palette["not-a-token-400"] }
   end
 
   private

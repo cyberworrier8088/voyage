@@ -5,7 +5,7 @@ module Onboarding
     KEY = "onboarding_answers"
 
     # Guild and portrait are rolled here (not at account creation) so the sheet can't change between what was shown and what gets saved.
-    ANSWERS = %w[username character_class portrait guild].freeze
+    ANSWERS = %w[username experience_level portrait guild].freeze
 
     attr_reader :record
 

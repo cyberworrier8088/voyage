@@ -1,8 +1,7 @@
 <% content_for :title, "#{@item.name} · Shop" %>
 
-<%= tag.div class: "page-column mx-auto w-full max-w-3xl px-4 pb-24 pt-20 sm:px-8",
-      data: { controller: "till checkout", till_unit_value: @unit_coins.to_i,
-              till_gems_value: @unit_gems.to_i } do %>
+<%= tag.div data: { controller: "till checkout", till_unit_value: @unit_coins.to_i,
+                    till_gems_value: @unit_gems.to_i } do %>
   <div class="flex flex-wrap items-center justify-between gap-3">
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the shop",
           icon: :arrow_left, href: shop_path(region: @region)) %>

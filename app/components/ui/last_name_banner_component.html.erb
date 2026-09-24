@@ -1,11 +1,10 @@
 <div data-controller="dialog">
-  <div class="verify-banner" role="status">
-    <span aria-hidden="true">⚠</span>
+  <div class="verify-banner parchment" role="status">
     <p class="verify-banner__text">
       Your last name on <%= profile_host %> is a single letter.
-      You won't be able to submit projects until it's your full name.
-      <button type="button" class="verify-banner__link" data-action="dialog#open">Why?</button>
+      You can't submit projects until it's your full name.
     </p>
+    <%= render Ui::ButtonComponent.new(:leaf, label: "Why?", type: :button, data: { action: "dialog#open" }) %>
   </div>
 
   <div class="gate" hidden aria-labelledby="last-name-dialog-title" data-dialog-target="panel"

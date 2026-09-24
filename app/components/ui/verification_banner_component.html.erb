@@ -1,15 +1,11 @@
-<div class="verify-banner" role="status">
-  <span aria-hidden="true">⚠</span>
+<div class="verify-banner parchment" role="status">
   <p class="verify-banner__text">
     <% if user.ship_override? %>
-      Your identity isn't verified yet. An organizer has cleared you to submit
-      in the meantime, but please still
+      Your identity isn't verified yet. An organizer has cleared you to submit in the meantime.
     <% else %>
-      Your identity isn't verified yet. You won't be able to submit projects
-      until it is.
+      Your identity isn't verified yet. You can't submit projects until it is.
     <% end %>
-    <%= link_to "Verify at #{verify_host}", verify_url, class: "verify-banner__link",
-          target: "_blank", rel: "noopener" %>.
-    This message disappears once you're verified (it updates when you next sign in).
   </p>
+  <%= render Ui::ButtonComponent.new(:leaf, label: "Verify at #{verify_host}", href: verify_url,
+        target: "_blank", rel: "noopener") %>
 </div>

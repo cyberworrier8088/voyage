@@ -1,30 +1,23 @@
 <%# locals: (wavering:) %>
 <%= render layout: "shell", locals: {
       step: Onboarding::LAST_STEP,
-      scene: wavering ? "quest_wavering" : "quest_offer",
-      recap: !wavering } do |scene| %>
-  <% scene.with_prompt do %>
-    <h1 class="mb-3 font-display text-2xl font-bold leading-tight">
-      <%= wavering ? "Still yours to take" : "Your first quest" %>
-    </h1>
-    <p class="mb-6 text-sm leading-relaxed text-ink-700">
-      <% if wavering %>
-        You do not have to know what you are making yet, and you do not have to
-        finish it today. Ask for help whenever you want it.
-      <% else %>
-        Build one project. You pick what it is, and you can change your mind
-        as often as you like.
-      <% end %>
-    </p>
+      scene: wavering ? "quest_wavering" : "quest_offer" } do |scene| %>
+  <% scene.with_choice(say: "I'm ready!", submit: "accept-quest") %>
+  <% scene.with_choice(say: "I'm not sure...", submit: "waver") unless wavering %>
 
+  <%# Submitted by the choice picked in the dialogue; shown only without JS. %>
+  <% scene.with_ask do %>
     <div class="space-y-3">
-      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "I'll take it", burst: 2,
-            href: accept_onboarding_path(step: Onboarding::LAST_STEP), method: :post) %>
+      <%= form_with url: accept_onboarding_path(step: Onboarding::LAST_STEP), id: "accept-quest" do %>
+        <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "I'll take it", burst: 2) %>
+      <% end %>
 
       <% unless wavering %>
-        <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
-              label: "I'm not sure I can build anything",
-              href: onboarding_path(step: Onboarding::LAST_STEP, say: "nervous")) %>
+        <%= form_with url: onboarding_path(step: Onboarding::LAST_STEP), method: :get, id: "waver" do %>
+          <%= hidden_field_tag :say, "nervous" %>
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :submit,
+                label: "I'm not sure") %>
+        <% end %>
       <% end %>
     </div>
   <% end %>

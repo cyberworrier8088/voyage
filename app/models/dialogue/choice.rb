@@ -11,6 +11,9 @@ module Dialogue
     def reply = render(:reply)
     def field = @data[:field]
     def value = @data[:value]
+    def submit = @data[:submit]
+    # Seconds after the menu opens before this answer is offered.
+    def after = @data[:after]
 
     private
 

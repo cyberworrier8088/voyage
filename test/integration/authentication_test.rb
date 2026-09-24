@@ -62,16 +62,16 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   end
 
   test "the last screen of onboarding collects an email and hands it to the provider as a login hint" do
-    patch onboarding_path(step: "character"),
-          params: { user: { username: "bramwyn", character_class: "Wizard" } }
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
     post accept_onboarding_path(step: "first_project")
+    patch onboarding_path(step: "first_project"), params: { user: { username: "bramwyn" } }
     get onboarding_path(step: "first_project")
 
     assert_select "form[action=?][data-turbo=?]",
                   auth_request_path(provider: "hack_club"), "false" do
       assert_select "input[type=email][name=?][required]", "login_hint"
     end
-    assert_select "label[for=?]", "login_hint"
+    assert_select "input[name=login_hint][aria-label]"
   end
 
   test "the landing page leads into onboarding, and offers sign-in to anybody who has been here" do
@@ -118,19 +118,19 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "sound starts off, and it is the only one that does" do
-    off = Ui::SidebarComponent::SWITCHES.reject { |_, _, _, default_on| default_on }
-
-    assert_equal [ "sound" ], off.map(&:first)
-  end
-
-  test "the curtain is on every page, and says nothing to anyone reading aloud" do
+  test "sound is a volume slider, not a switch" do
     sign_in_as(create_user)
     get projects_path
 
-    assert_select ".curtain[data-controller=curtain][aria-hidden=true]" do
-      assert_select ".curtain__errand"
-    end
+    assert_select "input[type=range][name=volume][data-menu-target=volume]", count: 1
+    assert_select "input[type=checkbox][name=sound]", count: 0
+  end
+
+  test "the curtain is switched off" do
+    sign_in_as(create_user)
+    get projects_path
+
+    assert_select ".curtain", count: 0
   end
 
   test "the reset button is nowhere to be found outside development" do

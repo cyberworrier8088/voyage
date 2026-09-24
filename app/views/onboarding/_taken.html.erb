@@ -1,22 +1,9 @@
-<%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_taken",
-      recap: false } do |scene| %>
-  <% scene.with_prompt do %>
-    <h1 class="mb-3 font-display text-2xl font-bold leading-tight">
-      The quest is yours
-    </h1>
-    <p class="mb-6 text-sm leading-relaxed text-ink-700">
-      It's on your board now, with no deadline. Aldren will help you get started.
-    </p>
-
-    <%= form_with url: finish_onboarding_path(step: Onboarding::LAST_STEP), method: :post,
-          class: "space-y-4" do %>
-      <div class="plate plate--sunken px-4 py-3">
-        <%= render "shared/profile_public_field", checked: true,
-              hint: "Change this any time under Your page, in settings." %>
-      </div>
-
-      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Let's go", burst: 3,
-            type: :submit) %>
+<%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_done", submit: "finish",
+      bindings: { username: current_user.username } } do |scene| %>
+  <%# Submitted once the line is read; shown only without JS. %>
+  <% scene.with_ask do %>
+    <%= form_with url: finish_onboarding_path(step: Onboarding::LAST_STEP), method: :post, id: "finish" do %>
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Let's go", burst: 3, type: :submit) %>
     <% end %>
   <% end %>
 <% end %>

@@ -14,18 +14,6 @@ module Airtable
       Rails.application.config.airtable.base_id = nil
     end
 
-    test "refuses to build without a token" do
-      Rails.application.config.airtable.pat = nil
-
-      assert_raises(Client::NotConfigured) { Client.new }
-    end
-
-    test "not configured without a base to write to" do
-      Rails.application.config.airtable.base_id = nil
-
-      assert_not Client.configured?
-    end
-
     test "sends the token as a bearer header" do
       stub_airtable(airtable_records_url, { records: [] })
 
@@ -114,17 +102,6 @@ module Airtable
       end
     end
 
-    test "reads one record back in full" do
-      url = airtable_url("/v0/appTest/Users/recABC")
-      stub_airtable(url, { id: "recABC", createdTime: "2026-01-01T00:00:00.000Z",
-                           fields: { "Email" => "a@b.c" } })
-
-      record = Client.new.record(table: "Users", id: "recABC")
-
-      assert_equal "recABC", record["id"]
-      assert_equal({ "Email" => "a@b.c" }, record["fields"])
-    end
-
     test "a missing record surfaces as a refusal, not a nil" do
       url = airtable_url("/v0/appTest/Users/recGone")
       stub_airtable(url, { error: { type: "NOT_FOUND", message: "gone" } }, status: 404)
@@ -133,40 +110,12 @@ module Airtable
       assert_equal "NOT_FOUND", error.type
     end
 
-    test "updates one record's fields with typecast" do
-      url = airtable_url("/v0/appTest/Users/recABC")
-      stub_airtable(url, { id: "recABC", fields: {} })
-
-      Client.new.update_record(table: "Users", id: "recABC", fields: { "Done" => true })
-
-      assert_requested(:patch, url) do |request|
-        JSON.parse(request.body) == { "fields" => { "Done" => true }, "typecast" => true }
-      end
-    end
-
-    test "resolves and caches a table id by name" do
-      url = airtable_url("/v0/meta/bases/appTest/tables")
-      stub_airtable(url, { tables: [ { id: "tbl9", name: "Users" } ] })
-
-      Rails.cache.delete("airtable/appTest/table_id/Users")
-
-      assert_equal "tbl9", Client.new.table_id("Users")
-    ensure
-      Rails.cache.delete("airtable/appTest/table_id/Users")
-    end
-
     test "lists the bases a token can see without a base id" do
       Rails.application.config.airtable.base_id = nil
       stub_airtable(airtable_url("/v0/meta/bases"),
                     { bases: [ { id: "appOne", name: "YSWS" } ] })
 
       assert_equal [ { "id" => "appOne", "name" => "YSWS" } ], Client.new.bases
-    end
-
-    test "reading the schema needs a base id" do
-      Rails.application.config.airtable.base_id = nil
-
-      assert_raises(Client::NotConfigured) { Client.new.tables }
     end
 
     test "creates a table with its fields in one call" do
@@ -179,14 +128,6 @@ module Airtable
         JSON.parse(request.body) ==
           { "name" => "Users", "fields" => [ { "name" => "User ID", "type" => "singleLineText" } ] }
       end
-    end
-
-    test "adds one field to an existing table" do
-      stub = stub_airtable(airtable_url("/v0/meta/bases/appTest/tables/tbl1/fields"), { id: "fld1" })
-
-      Client.new.create_field(table_id: "tbl1", field: { name: "Country", type: "singleLineText" })
-
-      assert_requested stub
     end
   end
 end

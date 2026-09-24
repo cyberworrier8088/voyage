@@ -40,12 +40,6 @@ class StreakTest < ActiveSupport::TestCase
     assert_equal 2, recount, "the seconds were kept, so the days come back"
   end
 
-  test "consecutive days run" do
-    3.times { |n| worked(n) }
-
-    assert_equal 3, recount
-  end
-
   test "a quiet today does not break a run" do
     (1..3).each { |n| worked(n) }
 

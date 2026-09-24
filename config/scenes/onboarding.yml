@@ -2,108 +2,155 @@
 title: Onboarding
 
 cast:
-  aldren:
-    name: Aldren, Lord of the Marchlands
-    portrait: /portraits/aldren.svg
+  cecil:
+    name: Cecil
+    portrait: /portraits/cecil.png
     alt: "{{ name }}, waiting on your answer"
     side: npc
   you:
     name: You
-    portrait: /portraits/unknown.svg
+    portrait: /portraits/purple.png
     side: you
     voice: talk
 
 backgrounds:
-  hall: /backgrounds/hall.svg
-  workbench: /backgrounds/workbench.svg
-  hours: /backgrounds/hours.svg
-  reward: /backgrounds/reward.svg
+  train: /backgrounds/train.mp4
 
 scenes:
   character:
-    background: hall
+    background: train
+    ambience: train
+    focus: left
+    fade_in: true
     lines:
-      - speaker: aldren
-        text: You came. Good, I was half expecting to be talking to myself out here.
-
-      - speaker: aldren
+      - speaker: cecil
+        as: "???"
+        text: Hey, you! You're finally awake!
+      - speaker: cecil
+        as: "???"
+        text: You're trying to get to that island over there, right? Good luck with that.
+        choices:
+          - say: Wait, who are you?
+          - say: Hmm, what is this again?
+      - speaker: you
         text: >-
-          I do not need another sword. I need something people actually
-          <strong>build</strong>, real, with their own hands.
+          ...can you explain more? I sat down and I think I fell asleep for a bit long...
 
-      - speaker: aldren
+      - speaker: cecil
+        text: Oh! I'm sorry. I'm Cecil.
+
+      - speaker: cecil
         text: >-
-          Build me one and I will pay you in coins for prizes. So. Who are you?
+          You're on your grand VOYAGE right now. It's a rite of passage for any young inventor nowadays.
+        choices:
+          - say: I can't quite remember my name right now... But it's nice to meet you, Cecil.
+          - say: Hi sorry I'm dad ( ͡° ͜ʖ ͡°)
+            after: 3
+
+      - speaker: you
+        text: Remind me again what a Voyage is?
+
+      - speaker: cecil
+        text: The world of &lt;ISLAND NAME&gt; needs builders!
+
+      - speaker: cecil
+        text: >-
+          Every year, we send our most talented teens to help out the island villagers by building
+          technical projects, like websites, apps, hardware, and more for them.
+
+      - speaker: cecil
+        text: >-
+          Complete their quests, and in return, they'll give you COINS to trade for awesome prizes -
+          laptops, iPads and more!
+
+      - speaker: cecil
+        text: Making something with hardware? Some villagers will also fund your quests to build your things IRL.
+
+      - speaker: cecil
+        text: What kind of builder are you?
 
     choices:
-      - say: An adventurer. From a long way east of here.
-        field: user_character_class
-        value: Ranger
-        reply: East. You came all this way anyway. I like that.
+      - say: I'm very experienced!
+        field: user_experience_level
+        value: experienced
+        submit: character
+        reply: The villagers look forward to seeing what you make!
 
-      - say: A sword-for-hire. The pay sounded good.
-        field: user_character_class
-        value: Fighter
-        reply: Honest, at least. I pay for finished work.
+      - say: I'm kind of new to coding and hardware.
+        field: user_experience_level
+        value: beginner
+        submit: character
+        reply: >-
+          The villagers look forward to seeing what you make! They'll be here to help out every step of the way.
 
-      - say: I forge things. Weapons, mostly.
-        field: user_character_class
-        value: Wizard
-        reply: A maker. That is exactly what I am short on around here.
-
-      - say: "I'm unemployed. This seemed like a good use of my time."
-        reply: "Then your week is wide open, and I have got a long table to fill."
+      - say: "Honestly? I'm completely free this week and this seemed like a good use of it."
+        field: user_experience_level
+        value: unsure
+        submit: character
+        reply: >-
+          The villagers look forward to seeing what you make! They'll be here to help out every step of the way.
 
   quest_offer:
-    background: hall
+    background: train
+    ambience: train
+    focus: left
     lines:
-      - speaker: aldren
-        background: workbench
+      - speaker: cecil
         text: >-
-          Your first quest is small: build one project. A tool, a game,
-          whatever, just make it
-          <strong>work</strong>.
+          The islanders like seeing high quality, interesting and unique projects. Impress them for more gifts!
+          Your VOYAGE will last three months.
 
-      - speaker: aldren
-        background: hours
-        text: >-
-          I need to see your hours. Hackatime is a free tool that tracks your
-          coding hours. The screenshot and hours can come later.
-
-      - speaker: aldren
-        background: reward
-        text: >-
-          A reviewer, a real person, will look at what you build. Get approved
-          and you earn coins for prizes. If it needs work, you will hear
-          exactly what to fix.
-
-      - speaker: aldren
-        text: So. Will you take it?
+      - speaker: cecil
+        focus: right
+        hold_at: 0.1
+        text: This is our stop. Are you ready?
 
   quest_wavering:
-    background: hall
+    background: train
+    ambience: train
+    focus: right
     lines:
-      - speaker: aldren
+      - speaker: you
+        hold_at: 0.1
+        text: I'm not sure...
+
+      - speaker: cecil
+        text: Don't worry. Everyone starts off somewhere!
+
+      - speaker: cecil
         text: >-
-          Everyone starts with a first project. That is just how it goes.
-      - speaker: aldren
-        text: >-
-          You will get stuck, that is part of it. When you do, ask. People in
-          Slack answer questions all day, even the small ones.
-      - speaker: aldren
-        text: >-
-          Small counts. A page or a script is enough. Take your time, change
-          your mind whenever you want. So. Will you take it?
+          We have a massive community in our online Slack - an online chat room of past voyagers.
+          They'd love to help you out if you run into trouble.
+
+      - speaker: cecil
+        text: Take your time, learn new things, and have fun! So. Are you ready?
 
   quest_taken:
-    background: hall
+    background: train
+    ambience: train
+    focus: right
     lines:
-      - speaker: aldren
+      - speaker: cecil
+        hold_at: 0.1
         text: >-
-          Good. Let us get moving. I will show you around once you are set up.
+          Good. Grab your things, the doors are opening. Tell me though, who are *you*?
 
-beats:
-  character_answered:
-    speaker: you
-    text: "I'm {{ name }}, a {{ character_class }} from {{ guild }}."
+  quest_claim:
+    background: train
+    ambience: train
+    focus: right
+    lines:
+      - speaker: cecil
+        hold_at: 0.1
+        text: >-
+          You're nearly done! If you want to claim that username, you'll need to sign up to VOYAGE with
+          Hack Club Auth first.
 
+  quest_done:
+    background: train
+    ambience: train
+    focus: right
+    lines:
+      - speaker: cecil
+        hold_at: 0.1
+        text: It's nice to meet you, <strong>@{{ username }}</strong>! Let's go.

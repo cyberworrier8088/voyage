@@ -37,7 +37,7 @@ otherwise have abandoned, and a reviewer judging it fairly and quickly.
 
 Every YSWS platform is a form with a review queue behind it. Voyage's
 difference is that **the program is played rather than filled in.** The
-premise is diegetic: Aldren, Lord of the Marchlands, has written asking for
+premise is diegetic: Cecil has written asking for
 people who can build, and the app is the world that letter came from. Signing
 up is a character sheet, onboarding is a visual-novel scene scripted in YAML
 rather than a wizard, and the home screen is a map with your business hung
@@ -86,7 +86,7 @@ from a provider leaves its column null and nothing breaks.
 The program is **Voyage**, tagline **"Build. Battle. Repeat."** Every
 user-visible name lives in `config/initializers/branding.rb` (`Keep::`), so
 renaming the site is a change to that file, not a grep. The world is fixed:
-**Aldren, Lord of the Marchlands**, and Marla at the shop counter, but the
+**Cecil**, and Marla at the shop counter, but the
 voice talking to you is plain and warm: second person, no hype, the setting
 stays in names and captions rather than in how anything is explained. An empty
 state admits nothing has landed there yet, error copy says the true thing

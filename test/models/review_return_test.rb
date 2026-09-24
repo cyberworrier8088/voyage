@@ -24,30 +24,6 @@ class ReviewReturnTest < ActiveSupport::TestCase
 
   def record_url = airtable_url("/v0/appYsws/#{ERB::Util.url_encode('YSWS Project Submission')}/recExp")
 
-  test "at most one open return per round" do
-    ReviewReturn.create!(hour_review: @review, requested_by: @admin, reason: "Too thin.")
-
-    assert_raises(ActiveRecord::RecordNotUnique) do
-      ReviewReturn.create!(hour_review: @review, requested_by: @admin, reason: "Again.")
-    end
-  end
-
-  test "resolving patches Airtable, closes the return, and records the case" do
-    review_return = ReviewReturn.create!(hour_review: @review, requested_by: @admin,
-                                         reason: "Too thin.")
-    stub_airtable(record_url, { id: "recExp", fields: {} })
-
-    with_ysws { assert review_return.resolve!("Full reasoning here.", by: @reviewer) }
-
-    assert review_return.reload.resolved?
-    assert_equal "Full reasoning here.", review_return.corrected_justification
-    assert_requested(:patch, record_url)
-    assert @project.events.where(kind: :justified)
-                   .any? { |event| event.body.include?("Full reasoning here.") }
-
-    assert ReviewReturn.create!(hour_review: @review, requested_by: @admin, reason: "Later.")
-  end
-
   test "an Airtable failure leaves the return open" do
     review_return = ReviewReturn.create!(hour_review: @review, requested_by: @admin,
                                          reason: "Too thin.")

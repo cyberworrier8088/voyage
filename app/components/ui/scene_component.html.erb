@@ -1,15 +1,26 @@
 <%= tag.div(**wrapper_attrs) do %>
-  <img class="scene__bg" src="<%= background_url %>" alt="" data-scene-target="backdrop">
+  <% if video_backdrop? %>
+    <video class="scene__bg" src="<%= background_url %>" poster="<%= backdrop_poster %>"
+           autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"
+           data-scene-target="backdrop"></video>
+  <% else %>
+    <img class="scene__bg" src="<%= background_url %>" alt="" data-scene-target="backdrop">
+  <% end %>
+  <%= figure if figure? %>
   <div class="scene__scrim" aria-hidden="true"></div>
+  <% if fade_in %>
+    <div class="scene__curtain" aria-hidden="true"></div>
+    <noscript><style>.scene__curtain { display: none; }</style></noscript>
+  <% end %>
 
   <% if hud? %>
     <div class="scene__hud"><%= hud %></div>
   <% end %>
 
-  <img class="scene__sprite scene__sprite--npc" src="<%= npc.portrait %>" alt="<%= npc.alt %>">
-  <img class="scene__sprite scene__sprite--you" src="<%= you.portrait %>" alt="<%= you.alt %>">
-
   <div class="scene__box plate" data-scene-target="box">
+    <img class="scene__sprite scene__sprite--npc" src="<%= npc.portrait %>" alt="<%= npc.alt %>">
+    <img class="scene__sprite scene__sprite--you" src="<%= you.portrait %>" alt="<%= you.alt %>">
+
     <div class="scene__plate">
       <span class="scene__name" data-scene-target="speaker"><%= first_speaker %></span>
     </div>
@@ -22,11 +33,20 @@
 
   <p class="sr-only" role="status" data-scene-target="crier"></p>
 
+  <% if ask? %>
+    <div class="scene__ask" data-scene-target="ask">
+      <div class="scene__ask-inner plate"><%= ask %></div>
+    </div>
+  <% end %>
+
   <% if choices.any? %>
     <div class="scene__choices" data-scene-target="choices" hidden>
-      <div class="scene__choices-list" role="menu" aria-label="What you say">
-        <%= safe_join(choices) %>
-      </div>
+      <% menus.each do |name, offered| %>
+        <div class="scene__choices-list" role="menu" aria-label="What you say"
+             data-scene-target="menu" <%= tag.attributes(data: { name: name }) if name %>>
+          <%= safe_join(offered) %>
+        </div>
+      <% end %>
     </div>
   <% end %>
 

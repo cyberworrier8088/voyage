@@ -15,5 +15,4 @@ class ProjectCardComponent < Ui::BaseComponent
 
   def hours = project.counted_hours
 
-  def screenshot_ready? = project.screenshot_viewable?
 end

@@ -1,32 +1,76 @@
 <% content_for :title, "Inventory · #{Keep::NAME}" %>
 
-<%= render Ui::HudComponent.new(title: "Inventory") do %>
-  <div class="space-y-6">
-    <%= render Ui::PanelComponent.new(title: "Badges", accent: :gold) do %>
+<div class="inventory-book" data-controller="tabs" data-tabs-key-value="tab">
+  <header class="inventory-book__bar">
+    <h1 class="headline inventory-book__title">Inventory</h1>
+
+    <div class="inventory-book__tabs" role="tablist" aria-label="Inventory sections">
+      <button type="button" role="tab" data-tabs-target="tab" data-tab="badges"
+              id="inventory-tab-badges" aria-controls="inventory-panel-badges"
+              aria-selected="true" tabindex="0"
+              data-action="tabs#select keydown->tabs#move" class="inventory-book__tab is-current">
+        Badges
+      </button>
+      <button type="button" role="tab" data-tabs-target="tab" data-tab="orders"
+              id="inventory-tab-orders" aria-controls="inventory-panel-orders"
+              aria-selected="false" tabindex="-1"
+              data-action="tabs#select keydown->tabs#move" class="inventory-book__tab">
+        Orders
+        <% if @awaiting.positive? %>
+          <span class="inventory-book__count" aria-label="<%= pluralize(@awaiting, "order") %> awaiting fulfilment"><%= @awaiting %></span>
+        <% end %>
+      </button>
+    </div>
+
+    <div class="inventory-book__tools">
+      <p class="inventory-book__balance" aria-label="<%= pluralize(@coins, "coin") %><%= " and #{pluralize(@gems, 'gem')}" if @gems.positive? %> to spend">
+        <span aria-hidden="true">◈</span> <%= @coins %>
+        <% if @gems.positive? %>
+          <span class="inventory-book__gems"><span aria-hidden="true">◆</span> <%= @gems %></span>
+        <% end %>
+      </p>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Home", icon: :arrow_left, href: overview_path) %>
+    </div>
+  </header>
+
+  <div class="inventory-book__page">
+    <section data-tabs-target="panel" data-tab="badges" role="tabpanel"
+             id="inventory-panel-badges" aria-labelledby="inventory-tab-badges" class="inventory-book__panel">
+      <p class="inventory-book__lead">Ship projects and keep streaks going to fill the shelf.</p>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <% @entries.each do |entry| %>
           <%= render BadgeSlotComponent.new(entry: entry, badge: @held[entry.key],
                 pinnable: @held.key?(entry.key)) %>
         <% end %>
       </div>
-    <% end %>
+    </section>
 
-    <%= render Ui::PanelComponent.new(title: "Orders", accent: :sky) do |panel| %>
+    <section data-tabs-target="panel" data-tab="orders" role="tabpanel" hidden
+             id="inventory-panel-orders" aria-labelledby="inventory-tab-orders" class="inventory-book__panel"
+             data-controller="filter">
+      <p class="inventory-book__lead">
+        Spend coins in the <%= link_to "shop", shop_path, class: "link" %>. Orders and their fulfilment show up here.
+      </p>
+
       <% if @orders.any? %>
-        <% panel.with_action do %>
-          <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
-        <% end %>
-        <div class="collection collection--<%= list_view("list") == "gallery" ? "gallery" : "list" %>">
-          <% @orders.each do |order| %>
-            <%= render "inventory/#{list_view("list") == "gallery" ? "order_cards" : "order_rows"}", order: order %>
+        <div class="inventory-book__filters" role="group" aria-label="Show orders">
+          <% [ [ "all", "All" ], [ "placed", "Placed" ], [ "fulfilled", "Fulfilled" ], [ "refunded", "Refunded" ] ].each do |key, label| %>
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: label, type: :button,
+                  class: class_names("inventory-book__filter", "is-current": key == "all"),
+                  aria: { pressed: key == "all" }, data: { filter: key, filter_target: "tab", action: "filter#select" }) %>
           <% end %>
+        </div>
+
+        <div class="inventory-book__orders">
+          <% @orders.each do |order| %>
+            <%= render "inventory/order_rows", order: order %>
+          <% end %>
+          <p class="text-sm text-ink-500" data-filter-target="empty" hidden>No orders on this page match.</p>
         </div>
         <%= render Ui::PagerComponent.new(paged: @orders, noun: "order") %>
       <% else %>
-        <p class="text-sm text-ink-500">
-          Nothing ordered yet. <%= link_to "Browse the shop", shop_path, class: "link" %>.
-        </p>
+        <p class="text-sm text-ink-500">Nothing ordered yet.</p>
       <% end %>
-    <% end %>
+    </section>
   </div>
-<% end %>
+</div>

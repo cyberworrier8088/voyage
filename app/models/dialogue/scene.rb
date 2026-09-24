@@ -10,6 +10,12 @@ module Dialogue
 
     def background_url = @scenario.background_url(@data[:background])
 
+    def focus = @data[:focus]
+
+    def fade_in? = @data[:fade_in] == true
+
+    def ambience = @data[:ambience]
+
     def lines(**bindings)
       Array(@data[:lines]).map { |line| Line.new(@scenario, line, bindings) }
     end

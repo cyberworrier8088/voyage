@@ -70,8 +70,7 @@
 
     <% if @project.shared_events.any? %>
       <%= render Ui::PanelComponent.new(title: "History", id: "history", accent: :grape) do %>
-        <%= render Ui::TimelineComponent.new(events: @project.shared_events,
-              empty_message: "Nothing here yet.") %>
+        <%= render Ui::TimelineComponent.new(events: @project.shared_events) %>
       <% end %>
     <% end %>
   </div>

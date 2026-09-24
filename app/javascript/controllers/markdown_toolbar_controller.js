@@ -3,6 +3,13 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["field"]
 
+  submitShortcut(event) {
+    if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return
+
+    event.preventDefault()
+    this.fieldTarget.form?.requestSubmit()
+  }
+
   // execCommand preserves the browser's native undo stack (Ctrl+Z); deprecated
   // but still the only API that does this.
   write(text) {

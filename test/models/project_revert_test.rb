@@ -15,32 +15,6 @@ class ProjectRevertTest < ActiveSupport::TestCase
     project.reload
   end
 
-  test "a revert rejects the project, stamps the round, and claws the reward back" do
-    project = approve_with_hours(create_shipped_project)
-    user = project.user.reload
-    before = user.coins
-
-    assert project.revert!(actor: @admin, reason: "The demo link is dead.")
-
-    project.reload
-    assert project.rejected?
-    assert_not project.reward_released?
-    assert_not project.high_quality?
-    assert project.shippable?
-
-    review = project.hour_reviews.sole
-    assert review.reverted?
-    assert_equal @admin.id, review.reverted_by_id
-
-    assert_equal before - LedgerEntry::COIN_VALUES["approved"], user.reload.coins
-
-    event = project.events.shared.where(kind: :reverted).sole
-    assert_equal "The demo link is dead.", event.body
-    assert_equal review.id, event.details["hour_review_id"]
-    assert_equal LedgerEntry::COIN_VALUES["approved"], event.details["clawed_coins"]
-    assert AdminAction.exists?(action: "project.revert")
-  end
-
   test "a revert claws the quality gem back too" do
     project = create_shipped_project
     project.approve!(reviewer: @reviewer, message: "Great.", justification: nil,

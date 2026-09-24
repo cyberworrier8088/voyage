@@ -10,9 +10,9 @@ class OnboardingStartTest < ActionDispatch::IntegrationTest
     post start_onboarding_path, params: { email: "bram@example.com" }
     assert_redirected_to onboarding_path(step: Onboarding::FIRST_STEP)
 
-    patch onboarding_path(step: "character"),
-          params: { user: { username: "bramwyn", character_class: "Wizard", portrait: "cinder" } }
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
     post accept_onboarding_path(step: Onboarding::LAST_STEP)
+    patch onboarding_path(step: Onboarding::LAST_STEP), params: { user: { username: "bramwyn" } }
     get onboarding_path(step: Onboarding::LAST_STEP)
     assert_select "input[name=login_hint][value='bram@example.com']"
   end

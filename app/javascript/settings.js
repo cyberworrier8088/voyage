@@ -44,6 +44,25 @@ export function choose(key, on) {
   window.dispatchEvent(new CustomEvent(SETTINGS_CHANGED))
 }
 
+export const VOLUME = "keep:volume"
+
+// 0 to 1. `keep:sound` stays the on/off flag so every chosen(SETTINGS.sound) check still holds;
+// 0 turns it off, anything above turns it on.
+export function volume() {
+  if (!chosen(SETTINGS.sound)) return 0
+
+  const stored = Number.parseFloat(read(VOLUME))
+  if (Number.isNaN(stored)) return 1
+
+  return Math.min(1, Math.max(0, stored))
+}
+
+export function setVolume(level) {
+  const clamped = Math.min(1, Math.max(0, Number(level) || 0))
+  write(VOLUME, String(clamped))
+  choose(SETTINGS.sound, clamped > 0)
+}
+
 export function reducedMotion() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
 }

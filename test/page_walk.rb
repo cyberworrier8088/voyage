@@ -21,7 +21,6 @@ module PageWalk
     "profile-settings" => -> { profile_settings_path },
     "profile-own" => -> { profile_path("cornifer") },
     "projects-rows" => -> { projects_path(view: "list") },
-    "inventory-gallery" => -> { inventory_path(view: "gallery") },
     "shop-rows" => -> { shop_path(view: "list") },
     "docs" => -> { docs_path },
     "doc" => -> { doc_path(@doc) },

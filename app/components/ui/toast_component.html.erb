@@ -1,4 +1,4 @@
-<div class="toast toast--<%= tone %> plate" data-controller="toast"<%= tag.attributes(role: "alert") if tone == :alert %>>
+<div class="toast toast--<%= tone %> parchment" data-controller="toast"<%= tag.attributes(role: "alert") if tone == :alert %>>
   <span class="toast__glyph" aria-hidden="true"><%= render Ui::IconComponent.new(glyph) %></span>
   <span class="toast__text"><%= message %></span>
   <% if dismissible? %>

@@ -43,4 +43,12 @@ class MarkdownText
 
     document_parser.render(text.to_s).html_safe
   end
+
+  def self.document_headings(text)
+    return [] if text.blank?
+
+    Nokogiri::HTML5.fragment(render_document(text)).css("h2, h3").map do |node|
+      { level: node.name.delete_prefix("h").to_i, id: node["id"], text: node.text.strip }
+    end
+  end
 end

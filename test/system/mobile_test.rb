@@ -147,11 +147,11 @@ class MobileTest < ApplicationSystemTestCase
     pick_up_the_phone
 
     on_phone(onboarding_path(step: Onboarding::STEPS.first)) do
-      assert_selector ".scene__name", text: /Aldren/i
+      assert_selector ".scene__name", text: "???", wait: 10
       assert_holds_its_width "the stage"
 
       assert_no_selector ".scene__sprite--npc", visible: true
-      assert_text "You came. Good"
+      assert_text "You're finally awake"
 
       assert_within_the_viewport find(".scene__lines"), "the text box"
     end
@@ -159,7 +159,13 @@ class MobileTest < ApplicationSystemTestCase
 
     on_phone(onboarding_path(step: Onboarding::STEPS.first)) do
       play_the_scene
-      assert_selector ".choice", count: 4
+      assert_selector ".choice", count: 2
+      first(".choice").click
+      play_the_scene
+      assert_selector ".choice", minimum: 1
+      first(".choice").click
+      play_the_scene
+      assert_selector ".choice", count: 3
       all(".choice").each_with_index do |choice, index|
         assert_operator choice.native.size.height, :>=, TAP,
                         "answer #{index + 1} is too small to tap"
@@ -350,11 +356,11 @@ class MobileTest < ApplicationSystemTestCase
 
   def play_the_scene(limit: 24)
     limit.times do
-      break if has_selector?("[data-scene-target=modal], [data-scene-target=choices]", wait: 0.4)
+      break if has_selector?("[data-scene-target=modal], [data-scene-target=ask], [data-scene-target=choices]", wait: 0.4)
 
-      find(".scene__lines").click
+      find(".scene__lines", wait: 10).click
     end
 
-    assert_selector "[data-scene-target=modal], [data-scene-target=choices]"
+    assert_selector "[data-scene-target=modal], [data-scene-target=ask], [data-scene-target=choices]"
   end
 end

@@ -5,7 +5,7 @@ require "test_helper"
 class ShareCardDeliveryTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user(username: "bramric",
-                        character_class: "Wizard", guild: "Thorn")
+                        experience_level: "experienced", guild: "Thorn")
   end
 
   test "a stranger with no session gets the picture" do

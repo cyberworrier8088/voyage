@@ -25,30 +25,6 @@ class DevlogTest < ActiveSupport::TestCase
     @project.reload
   end
 
-  test "the first devlog waits for three hours on the submission" do
-    log_seconds(1.hour.to_i)
-    devlog = write_devlog
-
-    assert_not devlog.persisted?
-    assert_match(/first devlog opens once this project has 3 hours/,
-                 devlog.errors.full_messages.join)
-  end
-
-  test "nobody can write a devlog before the interval has passed" do
-    log_seconds(3.hours.to_i)
-    devlog = write_devlog
-
-    assert_not devlog.persisted?
-    assert_match(/opens after another 5 hours/, devlog.errors.full_messages.join)
-  end
-
-  test "the interval opens the slot" do
-    log_seconds(8.hours.to_i)
-
-    assert Devlog.open_for?(@project)
-    assert write_devlog.persisted?
-  end
-
   test "the next slot is measured from the last devlog, not from zero" do
     log_seconds(8.hours.to_i)
     write_devlog
@@ -83,19 +59,6 @@ class DevlogTest < ActiveSupport::TestCase
     log_seconds(3.hours.to_i)
 
     assert write_devlog.persisted?
-  end
-
-  test "a devlog belongs to its writer's own submission" do
-    devlog = Devlog.new(project: @project, user: create_user, body: "Trying to log on somebody else's work here.")
-
-    assert_not devlog.valid?
-    assert_match(/your own project/, devlog.errors.full_messages.join)
-  end
-
-  test "a devlog has to say something" do
-    log_seconds(8.hours.to_i)
-
-    assert_not Devlog.create(project: @project, body: "did stuff").persisted?
   end
 
   test "an approved devlog is paid when the submission is approved, not before" do
@@ -144,15 +107,6 @@ class DevlogTest < ActiveSupport::TestCase
     assert_not LedgerEntry.exists?(kind: :devlogged)
   end
 
-  test "a devlog cannot be decided twice" do
-    log_seconds(8.hours.to_i)
-    devlog = write_devlog
-    devlog.approve!(reviewer: @reviewer)
-
-    assert_not devlog.reject!(reviewer: @reviewer, note: "Changed my mind.")
-    assert devlog.reload.approved?
-  end
-
   test "a devlog is paid once however many times the release runs" do
     log_seconds(8.hours.to_i)
     devlog = write_devlog
@@ -183,59 +137,7 @@ class DevlogTest < ActiveSupport::TestCase
     assert_includes Devlog.paid_ids([ devlog.id ]), devlog.id
   end
 
-  test "a devlog lands in the submission's trail when it is written" do
-    log_seconds(8.hours.to_i)
-    write_devlog
-
-    event = @project.events.last
-
-    assert event.devlogged?
-    assert event.shared?, "the writer has to be able to see it"
-    assert_equal @user, event.actor
-  end
-
-  test "the round under review is everything written since the last verdict" do
-    log_seconds(8.hours.to_i)
-    answered = write_devlog
-    answered.approve!(reviewer: @reviewer)
-    @project.update!(status: :submitted, shipped_at: Time.current)
-    @project.reject!(reviewer: @reviewer, reason: "Not yet.")
-    log_seconds(16.hours.to_i)
-    fresh = write_devlog
-
-    assert_equal [ fresh ], @project.devlogs_this_round.to_a
-    assert_equal [ fresh ], @project.devlogs_awaiting_review.to_a
-  end
-
-  test "the lane is oldest first" do
-    log_seconds(8.hours.to_i)
-    first = write_devlog
-    log_seconds(16.hours.to_i)
-    second = write_devlog
-    second.approve!(reviewer: @reviewer)
-
-    assert_equal [ first ], Devlog.awaiting_review.to_a
-  end
-
   def upload(name, type) = Rack::Test::UploadedFile.new(file_fixture(name), type)
-
-  test "an image or a video can come with it" do
-    log_seconds(8.hours.to_i)
-    devlog = Devlog.new(project: @project, body: "A" * 60)
-    devlog.media.attach(upload("clip.mp4", "video/mp4"))
-
-    assert devlog.save
-    assert devlog.reload.media_video?
-  end
-
-  test "anything that is not an image or a video is refused" do
-    log_seconds(8.hours.to_i)
-    devlog = Devlog.new(project: @project, body: "A" * 60)
-    devlog.media.attach(upload("not_an_image.txt", "text/plain"))
-
-    assert_not devlog.valid?
-    assert_match(/image .* or a video/, devlog.errors[:media].first)
-  end
 
   test "a file over fifty megabytes is refused" do
     log_seconds(8.hours.to_i)

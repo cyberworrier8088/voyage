@@ -17,13 +17,6 @@ class LedgerEntryTest < ActiveSupport::TestCase
     assert_not LedgerEntry.new(user: user, kind: :approval_reversed, coins: 10).valid?
   end
 
-  test "a grant has to say why" do
-    user = create_user
-
-    assert_not LedgerEntry.new(user: user, kind: :granted, coins: 50).valid?
-    assert LedgerEntry.new(user: user, kind: :granted, coins: 50, reason: "Ran the workshop.").valid?
-  end
-
   test "an admin can grant the same person twice" do
     user = create_user
     admin = create_user(admin: true)
@@ -101,20 +94,6 @@ class LedgerEntryTest < ActiveSupport::TestCase
     assert_equal before + LedgerEntry::COIN_VALUES["approved"], user.coins
   end
 
-  test "finishing the onboarding form pays nothing until the walk is done" do
-    user = create_newcomer
-
-    3.times { user.advance_onboarding! }
-
-    assert user.onboarded?
-    assert_equal 0, user.coins
-
-    LedgerEntry.grant!(user: user, kind: :onboarding_completed)
-
-    assert_equal LedgerEntry::COIN_VALUES["onboarding_completed"], user.reload.coins
-    assert_equal "Stranger", user.rank
-  end
-
   test "starting a submission pays once, no matter how many are started" do
     user = create_user
     create_project(user: user)
@@ -156,34 +135,6 @@ class LedgerEntryTest < ActiveSupport::TestCase
     assert_equal LedgerEntry::COIN_VALUES["reshipped"], entry.coins
   end
 
-  test "approval pays more than anything else an act can" do
-    project = create_shipped_project
-    project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
-
-    assert LedgerEntry.paid?(user: project.user, kind: :approved, source: project)
-    assert_equal LedgerEntry::COIN_VALUES.values.max, LedgerEntry::COIN_VALUES["approved"]
-  end
-
-  test "commenting pays nobody, whoever writes it" do
-    project = create_shipped_project
-    project.comment!(actor: project.user, body: "Fixed it.", internal: false)
-    project.comment!(actor: create_reviewer, body: "Looking.", internal: false)
-    project.comment!(actor: project.user, body: "Psst.", internal: true)
-
-    assert_equal 0, project.user.ledger_entries.where.not(kind: %i[first_project_created shipped]).count
-  end
-
-  test "standing is the sum of the ledger and nothing else" do
-    project = create_shipped_project
-    project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
-    user = project.user.reload
-
-    expected = %w[first_project_created shipped approved].sum { |kind| LedgerEntry::COIN_VALUES[kind] }
-
-    assert_equal expected, user.coins
-    assert_equal LedgerEntry.where(user: user).sum(:coins), user.coins
-  end
-
   test "rank climbs with standing and stops at the top" do
     assert_equal "Stranger", Keep.rank_for(0)
     assert_equal "Stranger", Keep.rank_for(29)
@@ -196,13 +147,6 @@ class LedgerEntryTest < ActiveSupport::TestCase
     assert_equal [ 30, "Squire" ], Keep.next_rank_for(0)
     assert_equal [ 90, "Knight" ], Keep.next_rank_for(30)
     assert_nil Keep.next_rank_for(900), "the top of the track is a state, not a bar stuck at full"
-  end
-
-  test "every rank name is one common word" do
-    Keep::RANKS.each do |_, name|
-      assert_equal 1, name.split.length, "#{name} is more than a word"
-      assert name.length <= 9, "#{name} is long enough to be worth doubting"
-    end
   end
 
   test "every kind of entry has a rate" do

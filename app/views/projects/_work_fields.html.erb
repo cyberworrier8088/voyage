@@ -1,4 +1,4 @@
-<%# locals: (f:) %>
+<%# locals: (f:, screenshot: false) %>
 <div class="space-y-5">
   <%= render Ui::FieldComponent.new(form: f, name: :title, required: true,
         placeholder: "e.g. \"Discord bot that tracks our club's attendance\"", maxlength: 120,
@@ -17,4 +17,11 @@
     <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo URL",
           placeholder: "https://your-thing.example", hint: "Needed to ship.") %>
   </div>
+
+  <% if screenshot %>
+    <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field, label: "Screenshot",
+          accept: Project::SCREENSHOT_TYPES.join(","),
+          hint: f.object.screenshot_viewable? ? "Choosing a new file replaces the current one." :
+                                              "PNG, JPEG, GIF, WebP or AVIF, up to 10 MB. Needed to ship.") %>
+  <% end %>
 </div>

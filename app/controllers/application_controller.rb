@@ -23,7 +23,7 @@ class ApplicationController < ActionController::Base
   def page_width = "max-w-7xl"
 
 
-  def curtain? = true
+  def curtain? = false
 
   def current_user
     return @current_user if defined?(@current_user)

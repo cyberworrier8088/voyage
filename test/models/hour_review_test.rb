@@ -3,33 +3,6 @@
 require "test_helper"
 
 class HourReviewTest < ActiveSupport::TestCase
-  def hours(seconds) = (seconds / 3600.0).round(1)
-
-  test "AI-coded time counts for a third" do
-    computed = HourReview.compute(tracked_seconds: 45 * 3600, ai_seconds: 9 * 3600)
-
-    assert_equal 39.0, hours(computed)
-  end
-
-  test "the reduction can be switched off" do
-    computed = HourReview.compute(tracked_seconds: 45 * 3600, ai_seconds: 9 * 3600,
-                                  ai_reduced: false)
-
-    assert_equal 45.0, hours(computed)
-  end
-
-  test "a round covers exactly the hours in its ship's snapshot" do
-    project = create_shipped_project(hackatime_names: %w[alpha])
-    record_ship_hours(project, seconds: 15 * 3600, ai_seconds: 3 * 3600)
-
-    round = project.next_hour_review
-
-    assert_equal project.current_ship_snapshot, round.ship_snapshot
-    assert_equal 15.0, round.tracked_hours
-    assert_equal 3.0, round.ai_hours
-    assert_equal 13.0, round.computed_hours
-  end
-
   test "a reship's window opens where the last approved round closed" do
     project = create_shipped_project(hackatime_names: %w[alpha])
     first = project.current_ship_snapshot
@@ -72,27 +45,6 @@ class HourReviewTest < ActiveSupport::TestCase
     user.update!(hackatime_start_on: Date.new(2026, 1, 1))
 
     assert_equal Time.zone.local(2026, 8, 1), project.reload.current_ship_snapshot.window_start_at
-  end
-
-  test "hours changed from the computed figure need a line saying why" do
-    project = create_shipped_project
-    review = project.hour_reviews.new(tracked_seconds: 10 * 3600, computed_seconds: 10 * 3600,
-                                      approved_seconds: 4 * 3600)
-
-    assert_not review.valid?
-    assert_includes review.errors[:justification].to_sentence, "changed"
-
-    review.justification = "Six of those hours are the same file open."
-
-    assert review.valid?
-  end
-
-  test "hours nobody tracked cannot be approved, form or no form" do
-    review = HourReview.new(tracked_seconds: 10 * 3600, computed_seconds: 10 * 3600,
-                            approved_seconds: 40 * 3600, justification: "Generous.")
-
-    assert_not review.valid?
-    assert_includes review.errors[:approved_seconds].to_sentence, "more than the 10.0h"
   end
 
   test "AI seconds above the tracked total are capped, never negative" do

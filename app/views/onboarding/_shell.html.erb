@@ -1,13 +1,21 @@
 <% script_scene = script.scene(scene) %>
 <% you = applicant.record %>
-<% said = last_answer(you, before: step) if local_assigns.fetch(:recap, true) %>
 
 <%= render Ui::SceneComponent.new(
       background_url: script_scene.background_url,
-      npc: script.character(:aldren),
+      focus: script_scene.focus,
+      fade_in: script_scene.fade_in?,
+      ambience: script_scene.ambience,
+      npc: script.character(:cecil),
       you: script.character(:you),
-      open: local_assigns[:open] || you.errors.any? ||
-            answer_line(you, step).present?) do |stage| %>
+      bubble: true,
+      submit: local_assigns[:submit],
+      open: local_assigns[:open] || you.errors.any? || answered?(you, step)) do |stage| %>
+
+  <% stage.with_figure do %>
+    <%= image_tag "/figures/purple.gif", alt: "", class: "scene__figure scene__figure--seat-left" %>
+    <%= image_tag "/figures/green.gif", alt: "", class: "scene__figure scene__figure--seat-right" %>
+  <% end %>
 
   <% stage.with_hud do %>
     <ol class="plate scene__progress" aria-label="Progress">
@@ -24,15 +32,11 @@
     </ol>
   <% end %>
 
-  <% if said %>
-    <% stage.with_line(speaker: said.speaker.name, side: said.side, voice: said.speaker.voice) { said.text } %>
-  <% end %>
-
   <% stage.play script_scene, **local_assigns.fetch(:bindings, {}) %>
 
   <%= yield stage %>
 
-  <% if you.errors.any? %>
+  <% if you.errors.any? && !stage.ask? %>
     <% stage.with_alert do %>
       <%= render Ui::ErrorsComponent.new(you) %>
     <% end %>

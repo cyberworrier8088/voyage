@@ -74,7 +74,7 @@ module Quests
   # Finishing the walkthrough is what finishes onboarding — same act.
   COMPLETE_TUTORIAL = Task.new(
     key: "complete_tutorial", name: "Complete the tutorial",
-    line: "Let Aldren walk you round the app. It takes a minute, and it pays.",
+    line: "Let Cecil walk you round the app. It takes a minute, and it pays.",
     glyph: "◈", coins: LedgerEntry::COIN_VALUES.fetch("onboarding_completed"), target: 1,
     airtable_field: "voyageOnboardingCompleted",
     done: ->(user) { LedgerEntry.where(user: user, kind: :onboarding_completed).count },

@@ -39,24 +39,26 @@ class UsernameAssignmentTest < ActionDispatch::IntegrationTest
     assert_nothing_raised { AssignUsernameJob.perform_now(user_id: 0) }
   end
 
-  test "the last screen of onboarding offers the page and its opt-out" do
-    user = create_newcomer(onboarding_step: :first_project)
+  test "the last screen of onboarding greets the claimed name and submits the finish" do
+    user = create_newcomer(onboarding_step: :first_project, username: "bramric")
     sign_in_as(user)
     post accept_onboarding_path(step: "first_project")
 
     get onboarding_path(step: "first_project")
 
-    assert_select "input[type=checkbox][name=profile_public][checked]"
-    assert_select "input[type=hidden][name=profile_public][value='0']"
+    assert_select ".scene[data-scene-submit-value=finish]"
+    assert_select ".scene__line-body", text: /@bramric/
+    assert_select ".scene__ask form#finish[action=?]", finish_onboarding_path(step: "first_project")
+    assert_select "input[name=profile_public]", count: 0
   end
 
-  test "unticking it on onboarding means no page" do
+  test "finishing onboarding leaves the page public by default" do
     user = create_newcomer(onboarding_step: :first_project)
     sign_in_as(user)
     post accept_onboarding_path(step: "first_project")
 
-    post finish_onboarding_path(step: "first_project"), params: { profile_public: "0" }
+    post finish_onboarding_path(step: "first_project")
 
-    assert_not user.reload.profile_public?
+    assert_predicate user.reload, :profile_public?
   end
 end

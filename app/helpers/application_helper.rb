@@ -5,10 +5,14 @@ module ApplicationHelper
 
   Link = Ui::SidebarComponent::Link
 
-  SOUNDS = { press: "press.mp3", blip: "blip.ogg", talk: "talk.ogg" }.freeze
+  SOUNDS = { press: "press.mp3", blip: "blip.ogg", talk: "talk.ogg", train: "train.mp3" }.freeze
 
+  # A sound whose file is not in the load path is left out rather than raising on every page.
   def sound_meta_tags
-    safe_join(SOUNDS.map { |name, file| tag.meta(name: "sound-#{name}", content: asset_path(file)) }, "\n")
+    tags = SOUNDS.filter_map do |name, file|
+      tag.meta(name: "sound-#{name}", content: asset_path(file)) if Rails.application.assets.load_path.find(file)
+    end
+    safe_join(tags, "\n")
   end
 
   def page_column_classes(width: "max-w-7xl")
@@ -117,6 +121,12 @@ module ApplicationHelper
     "approved" => [ "Approved", :green ]
   }.freeze
 
+  def project_screenshot_tag(project, **options)
+    return image_tag(project.screenshot, alt: "Screenshot of #{project.title}", **options) if project.screenshot_viewable?
+
+    image_tag("screenshot_placeholder.svg", alt: "", width: 1600, height: 1000, **options)
+  end
+
   def status_badge(project)
     label, tone = STATUS_BADGES.fetch(project.status, [ project.status.humanize, :neutral ])
     render Ui::BadgeComponent.new(label, tone: tone)
@@ -169,7 +179,7 @@ module ApplicationHelper
 
   # No name, no email, no school: nothing that identifies the person behind the character.
   def profile_description(user)
-    parts = [ "#{user.character_class} of #{user.guild}." ]
+    parts = [ "#{user.rank} of #{Keep::NAME}." ]
     parts << "#{pluralize(user.coins, 'coin')} earned"
     parts << "#{pluralize(user.projects.approved.count, 'submission')} approved"
     parts << "#{user.counted_hours} hours counted"
