@@ -87,6 +87,6 @@ class LapseConnectionTest < ActionDispatch::IntegrationTest
                  lapse_token_expires_at: 30.days.from_now)
     get profile_settings_path
     assert_select "form[action=?] button", lapse_connection_path, text: "Disconnect"
-    assert_select "dd", text: "@mapmaker"
+    assert_select ".plate__subtitle", text: "Connected as @mapmaker."
   end
 end

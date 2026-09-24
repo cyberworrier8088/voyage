@@ -50,26 +50,6 @@
     </div>
 
     <div class="space-y-6">
-      <%= render Ui::PanelComponent.new(title: "Address", accent: :grape) do %>
-        <% if current_user.username.present? %>
-          <p class="break-all font-display text-lg font-bold text-blue-700">
-            <%= profile_url(current_user.username) %>
-          </p>
-          <p class="mt-2 text-sm text-ink-500">
-            Set when you finished signing up, and fixed after that so a link you
-            have shared keeps working. Ask staff if it has to change.
-          </p>
-          <div class="mt-4">
-            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Go to my page",
-                  href: profile_path(current_user.username)) %>
-          </div>
-        <% else %>
-          <p class="text-sm text-ink-500">
-            Still being set up. Reload in a moment.
-          </p>
-        <% end %>
-      <% end %>
-
       <%= render Ui::PanelComponent.new(title: "Visibility", accent: :green) do %>
         <%= form_with url: profile_settings_path, method: :patch do %>
           <%= render "shared/profile_public_field", checked: current_user.profile_public? %>
@@ -90,7 +70,7 @@
 
       <%= render Ui::PanelComponent.new(
             title: "Hackatime", accent: :pink,
-            subtitle: current_user.hackatime_connected? ? "Connected. Hours are attached automatically." : "Not connected.") do |panel| %>
+            subtitle: current_user.hackatime_connected? ? "Connected. Your coding hours are being tracked!" : "Not connected. Link your Hackatime account to track time spent coding!") do |panel| %>
         <% panel.with_action do %>
           <% if current_user.hackatime_connected? %>
             <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: hackatime_connection_path,
@@ -104,7 +84,7 @@
 
       <%= render Ui::PanelComponent.new(
             title: "Lapse", accent: :sky,
-            subtitle: current_user.lapse_connected? ? "Connected." : "Not connected. Recommended if you are building hardware.") do |panel| %>
+            subtitle: current_user.lapse_connected? ? "Connected as @#{current_user.lapse_handle.presence || current_user.lapse_user_id}." : "Not connected. Link your Lapse account to timelapse time spent on hardware, art, etc!") do |panel| %>
         <% panel.with_action do %>
           <% if current_user.lapse_connected? %>
             <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: lapse_connection_path,
@@ -114,19 +94,6 @@
                   **provider_button_options("lapse")) %>
           <% end %>
         <% end %>
-
-        <% if current_user.lapse_connected? %>
-          <dl>
-            <div class="kv">
-              <dt class="caps-label">Account</dt>
-              <dd class="kv__value">@<%= current_user.lapse_handle.presence || current_user.lapse_user_id %></dd>
-            </div>
-          </dl>
-        <% end %>
-        <p class="mt-3 text-xs text-ink-500">
-          Lapse records a timelapse of your work. It matters most for hardware projects, since
-          Hackatime only sees code editors.
-        </p>
       <% end %>
     </div>
   </div>

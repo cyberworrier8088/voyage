@@ -65,11 +65,10 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     assert_select "input[name=profile_public]", count: 0
   end
 
-  test "the address is shown but cannot be edited" do
+  test "the username cannot be edited" do
     get profile_settings_path
 
     assert_select "input[name=username]", count: 0
-    assert_select "body", text: /#{Regexp.escape(profile_url("bramric"))}/
   end
 
   test "a username parameter is ignored, however it arrives" do

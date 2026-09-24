@@ -15,7 +15,9 @@
     </header>
   <% end %>
 
-  <div class="<%= body_classes %>"><%= content %></div>
+  <% if content.present? %>
+    <div class="<%= body_classes %>"><%= content %></div>
+  <% end %>
 
   <% if footer? %>
     <div class="plate__strip"><%= footer %></div>
