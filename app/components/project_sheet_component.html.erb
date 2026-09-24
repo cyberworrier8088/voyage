@@ -1,9 +1,7 @@
 <aside class="plate project-sheet project-summary" aria-label="About this project">
-  <% if project.screenshot_viewable? %>
-    <div class="project-sheet__shot">
-      <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}", loading: "lazy" %>
-    </div>
-  <% end %>
+  <div class="project-sheet__shot">
+    <%= helpers.project_screenshot_tag(project, loading: "lazy") %>
+  </div>
 
   <div class="project-sheet__body">
     <% unless owner %>
@@ -43,7 +41,7 @@
       <div class="project-sheet__hours-head">
         <p class="caps-label">Hackatime</p>
         <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
-              href: refresh_project_path(project), method: :post, label: "Refresh", icon: :arrow_path) %>
+              href: refresh_project_path(project), method: :post, label: "Refresh hours", icon: :arrow_path) %>
       </div>
       <%= render "projects/hackatime_hours", project: project, tally: false,
             empty: "No Hackatime projects linked yet." %>

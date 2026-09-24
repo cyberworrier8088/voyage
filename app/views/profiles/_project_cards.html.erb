@@ -3,13 +3,7 @@
       class: "plate lift block overflow-hidden", data: { controller: "press" } do %>
   <article>
     <div class="plate__art">
-      <% if project.screenshot_viewable? %>
-        <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
-              loading: "lazy", class: "h-full w-full object-cover" %>
-      <% else %>
-        <div class="flex h-full items-center justify-center text-4xl text-ink-300"
-             aria-hidden="true">✦</div>
-      <% end %>
+      <%= project_screenshot_tag(project, loading: "lazy", class: "h-full w-full object-cover") %>
     </div>
 
     <div class="p-4">

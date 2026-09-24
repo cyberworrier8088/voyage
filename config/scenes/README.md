@@ -15,6 +15,7 @@ cast:
     portrait: /portraits/aldren.svg   # a file in public/
     alt: "{{ name }}, pouring"        # optional; omit for decorative art
     side: npc                         # npc (left) or you (right)
+    voice: talk                       # optional; a key from ApplicationHelper::SOUNDS for the typing blip
   you:
     name: You
     portrait: /portraits/unknown.svg

@@ -1,8 +1,6 @@
 <% content_for :title, "Your projects" %>
 
-<%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Your work",
-      title: "Projects") do |header| %>
+<%= render Ui::PageHeaderComponent.new(title: "Projects") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
   <% end %>

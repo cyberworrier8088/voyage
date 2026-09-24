@@ -22,7 +22,7 @@
                 <% if task.complete? %>
                   <span class="text-green-700">Done</span>
                 <% elsif close?(task) %>
-                  <span class="text-red-600">One to go</span>
+                  <span class="text-grape-600">One to go</span>
                 <% else %>
                   <span><%= task.counted %> of <%= task.target %></span>
                 <% end %>

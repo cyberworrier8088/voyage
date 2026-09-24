@@ -115,7 +115,8 @@ class Project < ApplicationRecord
   def publicly_viewable? = !deleted? && user.profile_visible?
 
   def missing_to_ship
-    [ ("a repository URL" if repo_url.blank?), ("a demo URL" if demo_url.blank?) ].compact
+    [ ("a screenshot" unless screenshot.attached?), ("a repository URL" if repo_url.blank?),
+      ("a demo URL" if demo_url.blank?) ].compact
   end
 
   def ready_to_ship? = shippable? && missing_to_ship.empty?

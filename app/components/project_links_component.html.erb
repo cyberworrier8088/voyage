@@ -1,6 +1,6 @@
 <span class="project-links">
   <% links.each do |url, label, icon| %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: icon, href: url,
+    <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: icon, href: url, class: "tap-target",
           target: "_blank", rel: "noopener noreferrer", title: label, aria: { label: "#{label} (opens in a new tab)" }) %>
   <% end %>
 </span>

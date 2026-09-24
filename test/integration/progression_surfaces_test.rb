@@ -35,33 +35,12 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /5 ships/
   end
 
-  test "the standings show your own records and no ranking of anyone" do
-    project = create_shipped_project
-    sign_in_as(project.user)
-
-    get leaderboard_path
-
-    assert_response :success
-    assert_select "body", text: /Your own records/
-    assert_select "body", text: /Longest streak/
-  end
-
-  test "the boards say they are not up rather than showing an invented one" do
-    sign_in_as(create_user)
-
-    get leaderboard_path
-
-    assert_select "body", text: /The boards are not up yet/
-    assert_select "body", text: /have not decided what they will measure/
-    assert_no_match(/\b1st\b|\bRank #/, response.body, "nothing here ranks anybody")
-  end
-
   test "no progression surface implies a shop or a price" do
     user = create_shipped_project.user
     user.update!(username: "bramric")
     sign_in_as(user)
 
-    [ profile_path(user.username), leaderboard_path ].each do |path|
+    [ profile_path(user.username) ].each do |path|
       get path
 
       assert_response :success
@@ -75,7 +54,7 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
     user = create_user(username: "bramric")
     sign_in_as(user)
 
-    [ profile_path(user.username), inventory_path, leaderboard_path ].each do |path|
+    [ profile_path(user.username), inventory_path ].each do |path|
       get path
 
       assert_no_match(/\bprize|reward\b/i, response.body, "#{path} promises something undecided")

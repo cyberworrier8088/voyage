@@ -1,12 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
 import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
+import { blip, preload, press, voice } from "sound"
 
 export default class extends Controller {
   static targets = ["line", "lines", "speaker", "caret", "modal", "backdrop", "box", "choice",
                     "choices", "crier"]
-  static values = { open: Boolean, repeat: Boolean, you: String, npc: String }
+  static values = { open: Boolean, repeat: Boolean, you: String, npc: String,
+                    youVoice: String, npcVoice: String }
 
   static SPEED = 62
+  static BLIP_GAP = 55
+  static BLIP_ON = /[\p{L}\p{N}]/u
 
   connect() {
     if (this.lineTargets.length === 0) return
@@ -18,6 +22,7 @@ export default class extends Controller {
     this.initialBackground = this.hasBackdropTarget ? this.backdropTarget.src : null
     this.typed = []
     window.addEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
+    preload("press", "blip", ...new Set([ this.youVoiceValue, this.npcVoiceValue ].filter(Boolean)))
 
     if (this.openValue) {
       this.index = this.lineTargets.length - 1
@@ -51,6 +56,7 @@ export default class extends Controller {
     if (event?.target?.closest?.("[data-scene-target='modal'], [data-scene-target='choices']")) return
     if (this.finished) return
 
+    press()
     if (this.typing) return this.settle()
 
     if (this.index >= this.lineTargets.length - 1) {
@@ -70,6 +76,7 @@ export default class extends Controller {
 
   pick(event) {
     event.stopPropagation()
+    press()
 
     const chosen = event.currentTarget
     this.chosen = true
@@ -88,9 +95,9 @@ export default class extends Controller {
       field.dispatchEvent(new Event("change", { bubbles: true }))
     }
 
-    this.write({ side: "you", speaker: this.youValue, text: chosen.dataset.say })
+    this.write({ side: "you", speaker: this.youValue, voice: this.youVoiceValue, text: chosen.dataset.say })
     if (chosen.dataset.reply) {
-      this.write({ side: "npc", speaker: this.npcValue, text: chosen.dataset.reply })
+      this.write({ side: "npc", speaker: this.npcValue, voice: this.npcVoiceValue, text: chosen.dataset.reply })
     }
 
     if (this.hasCaretTarget) this.caretTarget.hidden = false
@@ -123,13 +130,14 @@ export default class extends Controller {
     this.choiceTargets[index]?.focus()
   }
 
-  write({ side, speaker, text }) {
+  write({ side, speaker, voice, text }) {
     const line = document.createElement("div")
     line.className = "scene__line"
     line.dataset.sceneTarget = "line"
     line.dataset.sceneWritten = "true"
     line.dataset.side = side
     line.dataset.speaker = speaker
+    if (voice) line.dataset.voice = voice
     line.hidden = true
 
     const label = document.createElement("span")
@@ -186,8 +194,32 @@ export default class extends Controller {
 
     this.typingLine = line
     this.typedAt = null
-    this.frame = requestAnimationFrame(this.tick)
+    this.shown = 0
+    this.blippedAt = -Infinity
+    this.voice = voice(line.dataset.speaker, line.dataset.voice)
+    this.start()
     return true
+  }
+
+  // A scene inside a closed panel (the shop dock) waits until it is shown, so typing and blips don't run unseen.
+  start() {
+    if (this.element.checkVisibility?.() ?? this.element.offsetParent !== null) {
+      this.frame = requestAnimationFrame(this.tick)
+      return
+    }
+
+    this.watcher = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+
+      this.unwatch()
+      this.frame = requestAnimationFrame(this.tick)
+    })
+    this.watcher.observe(this.element)
+  }
+
+  unwatch() {
+    this.watcher?.disconnect()
+    this.watcher = null
   }
 
   tick = (now) => {
@@ -195,15 +227,23 @@ export default class extends Controller {
 
     const wanted = Math.floor(((now - this.typedAt) / 1000) * this.constructor.SPEED)
     let left = wanted
+    let fresh = ""
 
     for (const { node, text } of this.typed) {
       if (left <= 0) {
         node.data = ""
         continue
       }
+      fresh += text.slice(Math.max(0, this.shown - (wanted - left)), left)
       node.data = text.slice(0, left)
       left -= text.length
     }
+
+    if (now - this.blippedAt >= this.constructor.BLIP_GAP && this.constructor.BLIP_ON.test(fresh)) {
+      blip(this.voice)
+      this.blippedAt = now
+    }
+    this.shown = wanted
 
     if (left > 0) return this.settle()
 
@@ -212,6 +252,7 @@ export default class extends Controller {
 
   settle() {
     cancelAnimationFrame(this.frame)
+    this.unwatch()
     this.typed?.forEach(({ node, text }) => (node.data = text))
     this.typed = []
     this.typing = false

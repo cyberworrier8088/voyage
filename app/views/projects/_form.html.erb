@@ -6,22 +6,7 @@
   <%= render Ui::ErrorsComponent.new(project, heading: true) %>
 
   <%= render Ui::PanelComponent.new(title: "The work", accent: :sky, class: "the-work") do %>
-    <%= render "projects/work_fields", f: f %>
-  <% end %>
-
-  <% unless first %>
-    <%= render Ui::PanelComponent.new(title: "Screenshot", accent: :pink,
-          subtitle: "One image: PNG, JPEG, GIF, WebP or AVIF, up to 10MB.") do %>
-      <% if project.screenshot.attachment&.persisted? %>
-        <div class="mb-4 overflow-hidden rounded-field border-[length:var(--line)] border-ink-900">
-          <%= image_tag project.screenshot, alt: "Current screenshot", class: "max-h-64 w-full object-cover" %>
-        </div>
-        <p class="mb-2 text-xs text-ink-500">Choosing a new file replaces this one.</p>
-      <% end %>
-
-      <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field,
-            label: "Image file", accept: Project::SCREENSHOT_TYPES.join(",")) %>
-    <% end %>
+    <%= render "projects/work_fields", f: f, screenshot: !first %>
   <% end %>
 
   <%= render Ui::PanelComponent.new(title: "Time tracked", accent: :green,

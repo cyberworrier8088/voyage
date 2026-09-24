@@ -3,7 +3,7 @@
 require "test_helper"
 
 class OverviewTest < ActionDispatch::IntegrationTest
-  DESTINATIONS = %w[Inventory Leaderboard].freeze
+  DESTINATIONS = %w[Inventory].freeze
 
   setup do
     @user = create_veteran(name: "Cornifer")
@@ -19,17 +19,17 @@ class OverviewTest < ActionDispatch::IntegrationTest
     assert_select ".overview__hail", text: /Cornifer/
   end
 
-  test "the sidebar opens the three pages, by name and by address" do
+  test "the sidebar opens the pages, by name and by address" do
     get overview_path
 
-    DESTINATIONS.zip([ inventory_path, leaderboard_path ]).each do |name, path|
+    DESTINATIONS.zip([ inventory_path ]).each do |name, path|
       assert_select ".sidebar nav a[href=?]", path do
         assert_select ".sidebar__name", text: name
       end
     end
   end
 
-  test "the sidebar is three plain links to three real pages" do
+  test "the sidebar is plain links to real pages" do
     get overview_path
 
     assert_select ".sidebar a[data-turbo-frame]", count: 0
@@ -38,7 +38,7 @@ class OverviewTest < ActionDispatch::IntegrationTest
   end
 
   test "each destination stands on its own as a page" do
-    [ inventory_path, leaderboard_path ].zip(DESTINATIONS).each do |path, name|
+    [ inventory_path ].zip(DESTINATIONS).each do |path, name|
       get path
 
       assert_response :success
@@ -48,10 +48,10 @@ class OverviewTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the overview and the three are behind the sign-in gate like everything else" do
+  test "the overview and its destinations are behind the sign-in gate like everything else" do
     delete sign_out_path
 
-    [ overview_path, inventory_path, leaderboard_path ].each do |path|
+    [ overview_path, inventory_path ].each do |path|
       get path
 
       assert_redirected_to root_path

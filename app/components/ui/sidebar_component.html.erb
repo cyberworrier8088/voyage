@@ -2,15 +2,21 @@
      data-menu-notes-stamp-value="<%= notes_stamp %>"
      data-menu-read-url-value="<%= current_user ? helpers.read_notifications_path : "" %>">
   <% if current_user && links.any? %>
-    <div class="sidebar">
+    <div class="sidebar" data-controller="sidebar">
+      <%= link_to overview_path, class: "sidebar__logo", aria: { label: "Home" }, data: { controller: "press" } do %>
+        <%= image_tag "/icon.png", alt: "", width: 512, height: 512, class: "sidebar__logo-mark" %>
+        <span class="sidebar__logo-crop">
+          <%= image_tag Keep::LOGO_URL, alt: "", width: 1600, height: 456 %>
+        </span>
+      <% end %>
+
+      <button type="button" class="sidebar__pin tap-target" aria-pressed="false"
+              aria-label="Keep the sidebar open" title="Keep the sidebar open"
+              data-sidebar-target="pin" data-action="sidebar#pin">
+        <%= render Ui::IconComponent.new(:pin, class: "sidebar__pin-icon") %>
+      </button>
+
       <div class="sidebar__stack">
-        <%= link_to overview_path, class: "#{link_classes} sidebar__home", data: { controller: "press" } do %>
-          <%= link_icon(:home) %>
-          <span class="sidebar__name"><%= Keep::NAME %></span>
-        <% end %>
-
-        <div class="sidebar__rule" aria-hidden="true"></div>
-
         <nav class="sidebar__group" aria-label="Main">
           <% open_links.each do |link| %>
             <%= render_link(link) %>
@@ -26,6 +32,39 @@
             <% end %>
           </nav>
         <% end %>
+      </div>
+
+      <div class="account">
+        <div class="account__pill plate">
+          <% if named? %>
+            <%= link_to account_href, class: "#{link_classes} account__who",
+                  aria: { label: account_aria }, data: { controller: "press" } do %>
+              <%= account_face %>
+            <% end %>
+          <% else %>
+            <span class="#{link_classes} account__who account__who--waiting" title="Your page is being set up.">
+              <span class="sr-only"><%= account_aria %></span>
+              <%= account_face %>
+            </span>
+          <% end %>
+
+          <div class="account__more">
+            <div class="account__more-inner">
+              <%= streak_tally %>
+              <div class="account__wealth">
+                <%= coin_tally %>
+                <%= gem_tally %>
+              </div>
+
+              <%= helpers.button_to helpers.sign_out_path, method: :delete,
+                    class: "account__out tap-target", form_class: "account__out-form",
+                    aria: { label: "Sign out" } do %>
+                <%= render Ui::IconComponent.new(:arrow_right_on_rectangle, class: "account__glyph") %>
+                <span class="account__label">Sign out</span>
+              <% end %>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   <% end %>
@@ -184,29 +223,6 @@
                   data: { action: "chest#close" }) %>
           </div>
         </div>
-      </div>
-    </div>
-
-    <div class="account">
-      <div class="account__pill plate">
-        <% if named? %>
-          <%= link_to account_href, class: "account__who tap-target",
-                aria: { label: account_aria } do %>
-            <%= account_face %>
-          <% end %>
-        <% else %>
-          <span class="account__who account__who--waiting" title="Your page is being set up.">
-            <span class="sr-only"><%= account_aria %></span>
-            <%= account_face %>
-          </span>
-        <% end %>
-
-        <%= streak_tally %>
-        <%= coin_tally %>
-        <%= gem_tally %>
-
-        <%= helpers.button_to "Sign out", helpers.sign_out_path, method: :delete,
-              class: "account__out", form_class: "account__out-form" %>
       </div>
     </div>
   <% end %>

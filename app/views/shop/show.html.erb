@@ -4,10 +4,8 @@
   <% categories = @items.group_by(&:kind) %>
 
   <div class="shop-screen__top">
-    <div class="shop-screen__bar">
-      <h1 class="headline text-3xl">Shop</h1>
-
-      <div class="flex flex-wrap items-center gap-4">
+    <%= render Ui::PageHeaderComponent.new(title: "Shop") do |header| %>
+      <% header.with_action do %>
         <%= link_to inventory_path, class: "chip chip--gold text-sm",
               aria: { label: "Your purse: #{pluralize(@coins_held, 'coin')}#{
                 " and #{pluralize(@gems_held, 'gem')}" if @gems_held.positive?}. See your orders in the inventory." } do %>
@@ -15,18 +13,23 @@
             <span class="shop-gem-price">· ◆ <%= pluralize(@gems_held, "gem") %></span>
           <% end %>
         <% end %>
-
-      <%= form_with url: shop_path, method: :get, class: "flex items-center gap-2",
-            data: { controller: "submit-on-change", turbo_frame: "shop_book" } do %>
-        <label for="shop_region" class="caps-label">Region</label>
-        <%= render Ui::InputComponent.new(name: :region, as: :select, id: "shop_region",
-              choices: ShopItemRegion::LABELS.invert.to_a.sort_by(&:last), selected: @region,
-              class: "w-44", data: { action: "change->submit-on-change#submit" }) %>
-        <noscript><%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Go") %></noscript>
       <% end %>
-      <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
-      </div>
-    </div>
+
+      <% header.with_action do %>
+        <%= form_with url: shop_path, method: :get, class: "flex items-center gap-2",
+              data: { controller: "submit-on-change", turbo_frame: "shop_book" } do %>
+          <label for="shop_region" class="caps-label">Region</label>
+          <%= render Ui::InputComponent.new(name: :region, as: :select, id: "shop_region",
+                choices: ShopItemRegion::LABELS.invert.to_a.sort_by(&:last), selected: @region,
+                class: "w-44", data: { action: "change->submit-on-change#submit" }) %>
+          <noscript><%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Go") %></noscript>
+        <% end %>
+      <% end %>
+
+      <% header.with_action do %>
+        <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
+      <% end %>
+    <% end %>
 
     <turbo-frame id="shop_book" data-turbo-action="advance">
     <div class="shop-book" data-controller="tabs" data-tabs-key-value="kind">

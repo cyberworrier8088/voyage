@@ -63,7 +63,6 @@ Rails.application.routes.draw do
   resource :inventory, only: :show, controller: "inventory"
   resources :docs, only: [ :index, :show ], param: :slug
   post "notifications/read", to: "notifications#read", as: :read_notifications
-  resource :leaderboard, only: :show, controller: "leaderboard"
 
   get "/map", to: redirect("/home")
   resources :map_regions, only: [ :show ], param: :id, path: "map"

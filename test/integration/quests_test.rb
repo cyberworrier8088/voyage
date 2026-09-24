@@ -8,51 +8,11 @@ class QuestsTest < ActionDispatch::IntegrationTest
     sign_in_as(@user)
   end
 
-  test "a locked link is drawn, is not a link, and says what opens it" do
-    get overview_path
-
-    assert_select ".sidebar__link--locked", 1
-    assert_select ".sidebar a[href=?]", leaderboard_path, count: 0
-
-    assert_select ".sidebar__link--locked", text: /Leaderboard/ do
-      assert_select ".sidebar__link--locked[title=?]", "Get one approved"
-    end
-  end
-
-  test "inventory is never locked" do
+  test "the sidebar links to inventory and submissions" do
     get overview_path
 
     assert_select ".sidebar a[href=?]", inventory_path
-    assert_select ".sidebar__link--locked", text: /Inventory/, count: 0
-  end
-
-  test "the act that opens a link is announced, not only shown" do
-    get overview_path
-
-    assert_select ".sidebar__link--locked[aria-label=?]", "Leaderboard. Get one approved"
-  end
-
-  test "submissions is never locked" do
-    get overview_path
-
     assert_select ".sidebar nav a[href=?]", projects_path
-  end
-
-  test "an approval opens the link it said it would" do
-    get overview_path
-    assert_select ".sidebar a[href=?]", leaderboard_path, count: 0
-
-    LedgerEntry.grant!(user: @user, kind: :approved)
-    get overview_path
-
-    assert_select ".sidebar a[href=?]", leaderboard_path
-    assert_select ".sidebar__link--locked", text: /Leaderboard/, count: 0
-  end
-
-  test "a locked link does not gate the page behind it" do
-    get leaderboard_path
-
-    assert_response :success
   end
 
   test "the board offers a handful of acts, each with what it pays" do

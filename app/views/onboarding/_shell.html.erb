@@ -25,7 +25,7 @@
   <% end %>
 
   <% if said %>
-    <% stage.with_line(speaker: said.speaker.name, side: said.side) { said.text } %>
+    <% stage.with_line(speaker: said.speaker.name, side: said.side, voice: said.speaker.voice) { said.text } %>
   <% end %>
 
   <% stage.play script_scene, **local_assigns.fetch(:bindings, {}) %>

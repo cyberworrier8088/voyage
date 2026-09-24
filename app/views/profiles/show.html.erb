@@ -17,9 +17,7 @@
     </p>
   <% end %>
 <% end %>
-<%= render Ui::PageHeaderComponent.new(
-      eyebrow: [ @user.guild, @user.character_class ].compact_blank.join(" · "),
-      title: "@#{@user.username}",
+<%= render Ui::PageHeaderComponent.new(title: "@#{@user.username}",
       description: @user.tagline.presence || "#{@user.rank} of #{Keep::NAME}.") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
@@ -124,15 +122,7 @@
           <dd class="kv__value tally text-green-700"><%= pluralize(@user.streak_days, "day") %></dd>
         </div>
         <div class="kv">
-          <dt class="caps-label">Hours counted</dt>
-          <dd class="kv__value tally text-green-700"><%= @user.counted_hours %></dd>
-        </div>
-        <div class="kv">
-          <dt class="caps-label">Shipped</dt>
-          <dd class="kv__value tally"><%= @projects.total %></dd>
-        </div>
-        <div class="kv">
-          <dt class="caps-label">Here since</dt>
+          <dt class="caps-label">Join date</dt>
           <dd class="kv__value"><%= short_date(@user.created_at.to_date) %></dd>
         </div>
       </dl>
@@ -141,10 +131,9 @@
     <%= render StandingComponent.new(user: @user) %>
 
     <% if @owner %>
-      <%= render Ui::PanelComponent.new(tone: :sunken, title: "Recent gains",
-            subtitle: "Newest first. Coins only ever go up.") do %>
+      <%= render Ui::PanelComponent.new(tone: :sunken, title: "Recent activity") do %>
         <%= render LedgerComponent.new(entries: @ledger_entries,
-              empty_message: "Nothing yet. Submit a project and this will fill up.") %>
+              empty_message: "@#{@user.username} hasn't done anything yet!") %>
       <% end %>
     <% end %>
 
