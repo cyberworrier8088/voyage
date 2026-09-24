@@ -15,7 +15,7 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
   end
 
   test "an mp4 backdrop plays as a muted loop behind its poster, edge-focused" do
-    scene(background_url: "/backgrounds/train.mp4", focus: :right) { |s| s.with_line(speaker: "Aldren") { "Hm." } }
+    scene(background_url: "/backgrounds/train.mp4", focus: :right) { |s| s.with_line(speaker: "Cecil") { "Hm." } }
 
     assert_selector ".scene.scene--film[data-focus=right]"
     assert_selector "video.scene__bg[src='/backgrounds/train.mp4'][poster='/backgrounds/train.jpg'][autoplay][muted][loop][playsinline]"
@@ -23,23 +23,23 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
   end
 
   test "an image backdrop gets no film bars" do
-    scene { |s| s.with_line(speaker: "Aldren") { "Hm." } }
+    scene { |s| s.with_line(speaker: "Cecil") { "Hm." } }
 
     assert_no_selector ".scene--film"
   end
 
   test "an unknown focus is dropped rather than rendered" do
-    scene(focus: "sideways") { |s| s.with_line(speaker: "Aldren") { "Hm." } }
+    scene(focus: "sideways") { |s| s.with_line(speaker: "Cecil") { "Hm." } }
 
     assert_no_selector ".scene[data-focus]"
   end
 
   test "a fade-in draws the curtain, except when the panel is already open" do
-    scene(fade_in: true) { |s| s.with_line(speaker: "Aldren") { "Hm." } }
+    scene(fade_in: true) { |s| s.with_line(speaker: "Cecil") { "Hm." } }
 
     assert_selector ".scene[data-scene-fade-in-value=true] .scene__curtain"
 
-    scene(fade_in: true, open: true) { |s| s.with_line(speaker: "Aldren") { "Hm." } }
+    scene(fade_in: true, open: true) { |s| s.with_line(speaker: "Cecil") { "Hm." } }
 
     assert_no_selector ".scene__curtain"
     assert_selector ".scene[data-scene-fade-in-value=false]"
@@ -64,8 +64,8 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
 
   test "carries the backdrop a beat moves to, as a url the controller can use" do
     scene do |s|
-      s.with_line(speaker: "Aldren") { "Here." }
-      s.with_line(speaker: "Aldren", background_url: "/backgrounds/workbench.svg") { "And here." }
+      s.with_line(speaker: "Cecil") { "Here." }
+      s.with_line(speaker: "Cecil", background_url: "/backgrounds/workbench.svg") { "And here." }
     end
 
     assert_selector ".scene__line[data-background='/backgrounds/workbench.svg']"
@@ -75,21 +75,21 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
   test "the nameplate opens on whoever speaks first" do
     scene do |s|
       s.with_line(speaker: "Bramwyn", side: :you) { "My name is Bramwyn." }
-      s.with_line(speaker: "Aldren") { "Well met." }
+      s.with_line(speaker: "Cecil") { "Well met." }
     end
 
     assert_selector ".scene__name", text: "Bramwyn"
   end
 
   test "an unknown side is the npc" do
-    scene { |s| s.with_line(speaker: "Aldren", side: :nobody) { "Hm." } }
+    scene { |s| s.with_line(speaker: "Cecil", side: :nobody) { "Hm." } }
 
     assert_selector ".scene__line[data-side=npc]"
   end
 
   test "the panel holds what the server refused, the form, and the dice, in that order" do
     scene do |s|
-      s.with_line(speaker: "Aldren") { "Well?" }
+      s.with_line(speaker: "Cecil") { "Well?" }
       s.with_alert { "Name can't be blank" }
       s.with_prompt { "the form" }
       s.with_aside { "the dice" }

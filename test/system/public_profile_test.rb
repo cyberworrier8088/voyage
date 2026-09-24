@@ -5,7 +5,7 @@ require "application_system_test_case"
 class PublicProfileSystemTest < ApplicationSystemTestCase
   setup do
     @maker = create_user(username: "bramric",
-                         character_class: "Maker", guild: "Thorn",
+                         experience_level: "experienced", guild: "Thorn",
                          name: "Real Name", email: "real@example.com")
   end
 

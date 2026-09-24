@@ -10,6 +10,8 @@ module Dialogue
 
     def speaker = @scenario.character(@data[:speaker])
 
+    def name = @data[:as] || speaker.name
+
     def side = speaker.side
 
     def text = Dialogue.render(@data[:text], @bindings)

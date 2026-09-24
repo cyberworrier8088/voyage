@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 module Onboarding
-  CLASSES = [
-    [ "Fighter", "Goes straight at it, and keeps going after it stops being fun." ],
-    [ "Ranger", "Scouts the problem first. Rarely surprised by the same thing twice." ],
-    [ "Maker", "Reads the documentation. Then reads the source, because it was wrong." ],
-    [ "Monk", "Practises the dull part until it stops being dull." ]
-  ].freeze
+  # Self-reported during onboarding; never shown on a profile.
+  EXPERIENCE_LEVELS = {
+    "experienced" => "Very experienced",
+    "beginner" => "Kind of new to coding and hardware",
+    "unsure" => "Free this week and giving it a go"
+  }.freeze
 
   GUILDS = [
     [ "Ember", "Keeps the forge lit." ],
@@ -33,7 +33,6 @@ module Onboarding
   FIRST_STEP = STEPS.first
   LAST_STEP = STEPS.last
 
-  CLASS_NAMES = CLASSES.map(&:first).freeze
   GUILD_NAMES = GUILDS.map(&:first).freeze
 
   def self.random_guild = GUILD_NAMES.sample

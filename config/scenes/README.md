@@ -12,7 +12,7 @@ title: The tavern
 cast:
   keeper:
     name: The Keeper
-    portrait: /portraits/aldren.png   # a file in public/
+    portrait: /portraits/cecil.png   # a file in public/
     alt: "{{ name }}, pouring"        # optional; omit for decorative art
     side: npc                         # npc (left) or you (right)
     voice: talk                       # optional; a key from ApplicationHelper::SOUNDS for the typing blip
@@ -35,6 +35,7 @@ scenes:
       - speaker: keeper
         text: You look like you have walked a way, <strong>{{ name }}</strong>.
       - speaker: you
+        as: "???"                    # optional; the name shown for this line instead of the speaker's
         background: workbench        # optional; moves the scene from here on
         focus: right                 # optional; pans a wide backdrop to that edge from here on
         hold_at: 0.1                 # optional; once a video backdrop next passes that second, it slows to a stop

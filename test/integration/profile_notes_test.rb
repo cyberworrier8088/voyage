@@ -5,7 +5,7 @@ require "test_helper"
 class ProfileNotesTest < ActionDispatch::IntegrationTest
   setup do
     @page = create_user(username: "bramric",
-                        character_class: "Maker", guild: "Thorn")
+                        experience_level: "experienced", guild: "Thorn")
     @visitor = create_user(username: "cornifer")
   end
 
@@ -108,7 +108,7 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
   end
 
   test "the line above the name carries no separator when there is one word" do
-    @page.update_columns(character_class: nil)
+    @page.update_columns(tagline: nil)
 
     get profile_path("bramric")
 

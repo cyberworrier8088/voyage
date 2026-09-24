@@ -147,7 +147,7 @@ class MobileTest < ApplicationSystemTestCase
     pick_up_the_phone
 
     on_phone(onboarding_path(step: Onboarding::STEPS.first)) do
-      assert_selector ".scene__name", text: /Aldren/i, wait: 10
+      assert_selector ".scene__name", text: "???", wait: 10
       assert_holds_its_width "the stage"
 
       assert_no_selector ".scene__sprite--npc", visible: true
@@ -162,7 +162,10 @@ class MobileTest < ApplicationSystemTestCase
       assert_selector ".choice", count: 2
       first(".choice").click
       play_the_scene
-      assert_selector ".choice", count: 4
+      assert_selector ".choice", minimum: 1
+      first(".choice").click
+      play_the_scene
+      assert_selector ".choice", count: 3
       all(".choice").each_with_index do |choice, index|
         assert_operator choice.native.size.height, :>=, TAP,
                         "answer #{index + 1} is too small to tap"

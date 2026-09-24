@@ -62,7 +62,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   end
 
   test "the last screen of onboarding collects an email and hands it to the provider as a login hint" do
-    patch onboarding_path(step: "character"), params: { user: { character_class: "Maker" } }
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
     post accept_onboarding_path(step: "first_project")
     patch onboarding_path(step: "first_project"), params: { user: { username: "bramwyn" } }
     get onboarding_path(step: "first_project")
@@ -126,13 +126,11 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "input[type=checkbox][name=sound]", count: 0
   end
 
-  test "the curtain is on every page, and says nothing to anyone reading aloud" do
+  test "the curtain is switched off" do
     sign_in_as(create_user)
     get projects_path
 
-    assert_select ".curtain[data-controller=curtain][aria-hidden=true]" do
-      assert_select ".curtain__errand"
-    end
+    assert_select ".curtain", count: 0
   end
 
   test "the reset button is nowhere to be found outside development" do

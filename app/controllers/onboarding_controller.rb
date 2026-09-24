@@ -50,7 +50,6 @@ class OnboardingController < ApplicationController
   def finish
     return redirect_to onboarding_path(@step) unless applicant.accepted?
 
-    current_user.update!(profile_public: ActiveModel::Type::Boolean.new.cast(params[:profile_public]) || false)
     current_user.advance_onboarding!
     Onboarding::Applicant.clear(session)
     redirect_to new_project_path, notice: "Quest taken. Time to start it."
@@ -83,7 +82,7 @@ class OnboardingController < ApplicationController
 
   def step_params
     case @step
-    when "character" then params.expect(user: [ :character_class ])
+    when "character" then params.expect(user: [ :experience_level ])
     when Onboarding::LAST_STEP then params.expect(user: [ :username ])
     end
   end

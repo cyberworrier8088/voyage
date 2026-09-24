@@ -6,7 +6,7 @@ export default class extends Controller {
   static targets = ["line", "lines", "speaker", "caret", "modal", "ask", "backdrop", "box", "choice",
                     "choices", "menu", "crier"]
   static values = { open: Boolean, repeat: Boolean, fadeIn: Boolean, ambience: String, you: String,
-                    npc: String, youVoice: String, npcVoice: String }
+                    npc: String, youVoice: String, npcVoice: String, submit: String }
 
   static SPEED = 62
   static OPENING_DELAY = 3200
@@ -67,6 +67,10 @@ export default class extends Controller {
     clearTimeout(this.opening)
     clearTimeout(this.loading)
     this.element.classList.remove("scene--revealing", "scene--waiting")
+    clearTimeout(this.popTimer)
+    this.popping = false
+    delete this.element.dataset.pop
+    delete this.element.dataset.side
     this.release()
     silence({ fade: true })
     if (this.initialFocus) this.element.dataset.focus = this.initialFocus
@@ -80,6 +84,8 @@ export default class extends Controller {
     if (this.hasModalTarget) this.modalTarget.hidden = false
     if (this.hasAskTarget) this.askTarget.hidden = false
     if (this.hasChoicesTarget) this.choicesTarget.hidden = true
+    this.hurry()
+    this.choiceTargets.forEach((choice) => (choice.hidden = false))
     this.menuTargets.forEach((menu) => {
       menu.hidden = false
       delete menu.dataset.said
@@ -89,7 +95,7 @@ export default class extends Controller {
 
   advance(event) {
     if (event?.target?.closest?.("[data-scene-target='modal'], [data-scene-target='ask'], [data-scene-target='choices']")) return
-    if (this.finished) return
+    if (this.finished || this.popping) return
     if (this.opening) return this.open()
 
     press()
@@ -114,7 +120,7 @@ export default class extends Controller {
   }
 
   get menuChoices() {
-    return this.choiceTargets.filter((choice) => this.menu?.contains(choice))
+    return this.choiceTargets.filter((choice) => this.menu?.contains(choice) && !choice.hidden)
   }
 
   ask(menu) {
@@ -122,13 +128,31 @@ export default class extends Controller {
     this.menuTargets.forEach((other) => (other.hidden = other !== menu))
     this.choicesTarget.hidden = false
     if (this.hasCaretTarget) this.caretTarget.hidden = true
+    this.delay(menu)
     const fresh = this.menuChoices.findIndex(choice => !choice.classList.contains("is-said"))
     this.focusChoice(fresh < 0 ? 0 : fresh)
+  }
+
+  // An answer with data-after joins the menu only once that many seconds have passed without a pick.
+  delay(menu) {
+    this.hurry()
+    this.choiceTargets
+      .filter((choice) => menu.contains(choice) && choice.dataset.after)
+      .forEach((choice) => {
+        choice.hidden = true
+        this.delays.push(setTimeout(() => (choice.hidden = false), Number(choice.dataset.after) * 1000))
+      })
+  }
+
+  hurry() {
+    this.delays?.forEach(clearTimeout)
+    this.delays = []
   }
 
   pick(event) {
     event.stopPropagation()
     press()
+    this.hurry()
 
     const chosen = event.currentTarget
     this.picked = chosen
@@ -218,6 +242,32 @@ export default class extends Controller {
     if (!line) return
 
     this.settle()
+    const side = line.dataset.side || "npc"
+    const bubble = this.element.classList.contains("scene--bubble") && !this.stillness
+    if (bubble && this.element.dataset.side && this.element.dataset.side !== side) return this.pop(line, type)
+
+    this.show(line, type)
+  }
+
+  // The bubble shrinks away over the last speaker before it grows back over the next one.
+  pop(line, type) {
+    this.popping = true
+    if (this.hasCaretTarget) this.caretTarget.hidden = true
+    this.element.dataset.pop = "out"
+    const popped = (event) => {
+      if (event && event.target !== this.boxTarget) return
+      this.boxTarget.removeEventListener("animationend", popped)
+      clearTimeout(this.popTimer)
+      this.popping = false
+      this.element.dataset.pop = "in"
+      this.show(line, type)
+    }
+    this.boxTarget.addEventListener("animationend", popped)
+    // A box that is not painting (an unshown dock) never fires animationend.
+    this.popTimer = setTimeout(popped, 400)
+  }
+
+  show(line, type) {
     this.lineTargets.forEach((other, i) => (other.hidden = i !== this.index))
     this.element.dataset.side = line.dataset.side || "npc"
 
@@ -257,7 +307,7 @@ export default class extends Controller {
     this.typedAt = null
     this.shown = 0
     this.blippedAt = -Infinity
-    this.voice = voice(line.dataset.speaker, line.dataset.voice)
+    this.voice = voice(line.dataset.character || line.dataset.speaker, line.dataset.voice)
     this.start()
     return true
   }
@@ -473,10 +523,12 @@ export default class extends Controller {
   finish({ focus = true } = {}) {
     this.settle()
     this.finished = true
+    this.hurry()
     if (this.hasCaretTarget) this.caretTarget.hidden = true
     if (this.hasChoicesTarget) this.choicesTarget.hidden = true
 
-    const form = this.picked?.dataset.submit && document.getElementById(this.picked.dataset.submit)
+    const submit = this.picked?.dataset.submit || this.submitValue
+    const form = submit && document.getElementById(submit)
     if (form) return form.requestSubmit()
 
     const panel = this.hasAskTarget ? this.askTarget : this.hasModalTarget ? this.modalTarget : null

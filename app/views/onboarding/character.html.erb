@@ -13,10 +13,10 @@
 
       <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "Next: the quest") %>
 
-      <div class="sr-only" role="radiogroup" aria-label="Class">
-        <% Onboarding::CLASS_NAMES.each do |name| %>
-          <%= f.radio_button :character_class, name, data: { choice_field: "user_character_class" } %>
-          <%= f.label :character_class, name, value: name %>
+      <div class="sr-only" role="radiogroup" aria-label="Experience">
+        <% Onboarding::EXPERIENCE_LEVELS.each do |value, label| %>
+          <%= f.radio_button :experience_level, value, data: { choice_field: "user_experience_level" } %>
+          <%= f.label :experience_level, label, value: value %>
         <% end %>
       </div>
     <% end %>

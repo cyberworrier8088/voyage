@@ -27,15 +27,17 @@
 
     <div class="scene__lines" data-scene-target="lines"><%= safe_join(lines) %></div>
 
-    <% if ask? %>
-      <div class="scene__ask" data-scene-target="ask"><%= ask %></div>
-    <% end %>
-
     <button type="button" class="scene__caret tap-target" data-scene-target="caret"
             aria-label="Continue"><%= render Ui::IconComponent.new(:chevron_down, class: "h-full w-full") %></button>
   </div>
 
   <p class="sr-only" role="status" data-scene-target="crier"></p>
+
+  <% if ask? %>
+    <div class="scene__ask" data-scene-target="ask">
+      <div class="scene__ask-inner plate"><%= ask %></div>
+    </div>
+  <% end %>
 
   <% if choices.any? %>
     <div class="scene__choices" data-scene-target="choices" hidden>

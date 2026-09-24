@@ -1,10 +1,9 @@
 <%# locals: (wavering:) %>
 <%= render layout: "shell", locals: {
       step: Onboarding::LAST_STEP,
-      scene: wavering ? "quest_wavering" : "quest_offer",
-      recap: !wavering } do |scene| %>
-  <% scene.with_choice(say: "I'll take it.", submit: "accept-quest") %>
-  <% scene.with_choice(say: "I'm not sure I can build anything.", submit: "waver") unless wavering %>
+      scene: wavering ? "quest_wavering" : "quest_offer" } do |scene| %>
+  <% scene.with_choice(say: "I'm ready!", submit: "accept-quest") %>
+  <% scene.with_choice(say: "I'm not sure...", submit: "waver") unless wavering %>
 
   <%# Submitted by the choice picked in the dialogue; shown only without JS. %>
   <% scene.with_ask do %>
@@ -17,7 +16,7 @@
         <%= form_with url: onboarding_path(step: Onboarding::LAST_STEP), method: :get, id: "waver" do %>
           <%= hidden_field_tag :say, "nervous" %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :submit,
-                label: "I'm not sure I can build anything") %>
+                label: "I'm not sure") %>
         <% end %>
       <% end %>
     </div>

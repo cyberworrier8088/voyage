@@ -8,7 +8,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     sign_in_as(@newcomer)
   end
 
-  def aldren = Onboarding.script.character(:aldren)
+  def cecil = Onboarding.script.character(:cecil)
 
   test "a newcomer is held at onboarding wherever they try to go" do
     [ projects_path, new_project_path, root_path ].each do |path|
@@ -48,17 +48,24 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_redirected_to onboarding_path(step: "character")
   end
 
-  test "every step is played on a stage, with Aldren standing on it" do
+  test "every step is played on a stage, with Cecil standing on it" do
     Onboarding::STEPS.each do |step|
       @newcomer.update_column(:onboarding_step, User.onboarding_steps[step])
       get onboarding_path(step: step)
 
       assert_select ".scene" do
         assert_select ".scene__bg[src^=?]", "/backgrounds/"
-        assert_select "img.scene__sprite--npc[src=?]", aldren.portrait
+        assert_select "img.scene__sprite--npc[src=?]", cecil.portrait
       end
-      assert_select ".scene__line[data-side=npc][data-speaker=?]", aldren.name
+      assert_select ".scene__line[data-side=npc][data-speaker=?]", cecil.name
     end
+  end
+
+  test "Cecil is a stranger until he introduces himself" do
+    get onboarding_path(step: "character")
+
+    assert_select ".scene__line:first-child[data-speaker=?][data-character=?]", "???", cecil.name
+    assert_select ".scene__line[data-speaker=?][data-character]", cecil.name, count: 0
   end
 
   test "the whole scene is on the page before any JavaScript runs" do
@@ -66,24 +73,24 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     assert_select ".scene__line", minimum: 2
     assert_select ".scene__line[hidden]", count: 0
-    assert_select ".scene__line .scene__line-speaker", text: /#{aldren.name}/
+    assert_select ".scene__line .scene__line-speaker", text: /#{cecil.name}/
   end
 
   test "the first step offers you something to say back" do
     get onboarding_path(step: "character")
 
-    assert_select ".scene__choices [role=menu]:not([data-name]) .choice", count: 4
-    assert_select "input[data-choice-field=user_character_class]", count: Onboarding::CLASS_NAMES.size
+    assert_select ".scene__choices [role=menu]:not([data-name]) .choice", count: 3
+    assert_select "input[data-choice-field=user_experience_level]", count: Onboarding::EXPERIENCE_LEVELS.size
 
     css_select(".choice[data-value]").each do |choice|
-      assert_includes Onboarding::CLASS_NAMES, choice["data-value"]
+      assert_includes Onboarding::EXPERIENCE_LEVELS.keys, choice["data-value"]
     end
   end
 
   test "every answer fills a class in, since the form no longer asks for one" do
     get onboarding_path(step: "character")
 
-    assert_select ".scene__choices [role=menu]:not([data-name]) .choice[data-field]", count: 4
+    assert_select ".scene__choices [role=menu]:not([data-name]) .choice[data-field]", count: 3
   end
 
   test "the answers are hidden until the controller shows them" do
@@ -92,48 +99,31 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select ".scene__choices[hidden]"
   end
 
-  test "the class form sits inside the dialogue box, not a panel over it" do
+  test "the class form sits beside the dialogue box, not in a panel over it" do
     get onboarding_path(step: "character")
 
-    assert_select ".scene__box .scene__ask" do
+    assert_select ".scene__ask" do
       assert_select "form[action=?]", onboarding_path(step: "character")
-      assert_select "input[data-choice-field=user_character_class]", count: Onboarding::CLASS_NAMES.size
+      assert_select "input[data-choice-field=user_experience_level]", count: Onboarding::EXPERIENCE_LEVELS.size
     end
     assert_select ".scene__modal", count: 0
     assert_select "img.scene__sprite--you[src=?]", Onboarding.script.character(:you).portrait
   end
 
   test "once you have said who you are, the reply side is you" do
-    @newcomer.update!(username: "bramwyn", character_class: "Maker",
+    @newcomer.update!(username: "bramwyn", experience_level: "experienced",
                       portrait: "cinder", onboarding_step: :first_project)
-    get onboarding_path(step: "first_project")
+    get onboarding_path(step: "first_project", say: "nervous")
 
     assert_select "img.scene__sprite--you[src=?]", Onboarding.portrait_url("cinder")
     assert_select ".scene__line[data-side=you][data-speaker=?]", "@bramwyn"
-  end
-
-  test "what you have already told him opens the scene, in the right voices" do
-    @newcomer.update!(username: "bramwyn", character_class: "Maker",
-                      portrait: "cinder", onboarding_step: :first_project)
-    get onboarding_path(step: "first_project")
-
-    assert_select ".scene__lines > .scene__line:first-child[data-side=you]",
-                  text: /I'm a Maker from .+\./
-  end
-
-  test "the step you are on is not replayed as something you already said" do
-    @newcomer.update!(username: "bramwyn", character_class: "Maker",
-                      portrait: "cinder")
-    get onboarding_path(step: "character")
-
-    assert_select ".scene__line[data-side=you]", text: /I'm a Maker/, count: 0
   end
 
   test "the character step asks for a class, and not a username or a face" do
     get onboarding_path(step: "character")
 
     assert_response :success
-    assert_select "input[name=?]", "user[character_class]", count: Onboarding::CLASS_NAMES.size
+    assert_select "input[name=?]", "user[experience_level]", count: Onboarding::EXPERIENCE_LEVELS.size
     assert_select "input[name=?]", "user[username]", count: 0
     assert_select "input[name=?]", "user[portrait]", count: 0
   end
@@ -142,7 +132,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     dealt = @newcomer.portrait
 
     patch onboarding_path(step: "character"), params: { user: {
-      username: "bramwyn", character_class: "Maker", portrait: "quill"
+      username: "bramwyn", experience_level: "experienced", portrait: "quill"
     } }
 
     @newcomer.reload
@@ -152,27 +142,27 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   end
 
   test "a completed character advances to the quest" do
-    patch onboarding_path(step: "character"), params: { user: { character_class: "Maker" } }
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
 
     assert_redirected_to onboarding_path(step: "first_project")
     @newcomer.reload
 
-    assert_equal "Maker", @newcomer.character_class
+    assert_equal "experienced", @newcomer.experience_level
     assert @newcomer.onboarding_first_project?
   end
 
   test "a character with no class does not advance" do
-    patch onboarding_path(step: "character"), params: { user: { character_class: "" } }
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "" } }
 
     assert_response :unprocessable_content
     assert @newcomer.reload.onboarding_character?
   end
 
   test "a class that is not on the list is refused" do
-    patch onboarding_path(step: "character"), params: { user: { character_class: "Dragon" } }
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "wizard" } }
 
     assert_response :unprocessable_content
-    assert_nil @newcomer.reload.character_class
+    assert_nil @newcomer.reload.experience_level
   end
 
   test "taking the quest asks for a username before anything else" do
@@ -181,7 +171,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     get onboarding_path(step: "first_project")
 
-    assert_select ".scene__box .scene__ask form[action=?]", onboarding_path(step: "first_project") do
+    assert_select ".scene__ask form[action=?]", onboarding_path(step: "first_project") do
       assert_select "input[name=?]", "user[username]"
     end
     assert_select "form[action=?]", finish_onboarding_path(step: "first_project"), count: 0
@@ -309,20 +299,22 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     delete sign_out_path
 
     assert_no_difference "User.count" do
-      patch onboarding_path(step: "character"), params: { user: { character_class: "Maker" } }
+      patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
     end
 
     assert_redirected_to onboarding_path(step: "first_project")
 
+    assert_equal "experienced", session[Onboarding::Applicant::KEY]["experience_level"]
+
     get onboarding_path(step: "first_project")
 
-    assert_select ".scene__line[data-side=you]", text: /I'm a Maker from .+\./
+    assert_response :success
   end
 
   test "a stranger is refused the same answers a signed-in newcomer is" do
     delete sign_out_path
 
-    patch onboarding_path(step: "character"), params: { user: { character_class: "Dragon" } }
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "wizard" } }
 
     assert_response :unprocessable_content
     get onboarding_path(step: "first_project")
@@ -332,7 +324,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   test "taking the quest asks a stranger for a username, then for the account" do
     delete sign_out_path
-    patch onboarding_path(step: "character"), params: { user: { character_class: "Maker" } }
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
 
     assert_no_difference "User.count" do
       post accept_onboarding_path(step: "first_project")
@@ -363,7 +355,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   test "a stranger cannot claim a username somebody else holds" do
     create_user(username: "hornet")
     delete sign_out_path
-    patch onboarding_path(step: "character"), params: { user: { character_class: "Maker" } }
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
     post accept_onboarding_path(step: "first_project")
 
     patch onboarding_path(step: "first_project"), params: { user: { username: "hornet" } }
@@ -376,7 +368,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   test "finishing without an account is refused outright" do
     delete sign_out_path
-    patch onboarding_path(step: "character"), params: { user: { character_class: "Maker" } }
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
     post accept_onboarding_path(step: "first_project")
     patch onboarding_path(step: "first_project"), params: { user: { username: "bramwyn" } }
 
@@ -387,7 +379,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   test "the answers land on the account that comes back from the handshake" do
     delete sign_out_path
-    patch onboarding_path(step: "character"), params: { user: { character_class: "Maker" } }
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
     post accept_onboarding_path(step: "first_project")
     patch onboarding_path(step: "first_project"), params: { user: { username: "bramwyn" } }
 
@@ -398,7 +390,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     user = User.find_by(hca_id: "ident!stranger")
 
     assert_equal "bramwyn", user.username
-    assert_equal "Maker", user.character_class
+    assert_equal "experienced", user.experience_level
     assert_predicate user, :onboarding_first_project?
     assert_redirected_to onboarding_path(step: "first_project")
     follow_redirect!
@@ -407,9 +399,9 @@ class OnboardingTest < ActionDispatch::IntegrationTest
   end
 
   test "a stale way in cannot overwrite an account that already has a sheet" do
-    established = create_user(username: "hornet", character_class: "Ranger")
+    established = create_user(username: "hornet", experience_level: "beginner")
     delete sign_out_path
-    patch onboarding_path(step: "character"), params: { user: { character_class: "Maker" } }
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
     post accept_onboarding_path(step: "first_project")
     patch onboarding_path(step: "first_project"), params: { user: { username: "bramwyn" } }
 

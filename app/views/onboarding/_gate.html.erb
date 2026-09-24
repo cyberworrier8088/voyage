@@ -1,12 +1,11 @@
-<%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_claim",
-      recap: false, open: true } do |scene| %>
+<%= render layout: "shell", locals: { step: Onboarding::LAST_STEP, scene: "quest_claim" } do |scene| %>
   <% scene.with_ask do %>
     <%= form_with **provider_form_options("hack_club"), class: "space-y-3" do |form| %>
       <%= render Ui::InputComponent.new(form: form, name: :login_hint, as: :email_field,
             value: applicant.email, required: true, autocomplete: "email", placeholder: "you@example.com",
             aria: { label: "Your email" }) %>
       <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
-            label: "Take the quest") %>
+            label: "Continue") %>
     <% end %>
   <% end %>
 <% end %>

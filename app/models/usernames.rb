@@ -14,7 +14,7 @@ module Usernames
   STAFF = %w[
     admin admins administrator staff team mod mods moderator moderators
     official support help helpdesk security root sysop owner owners
-    hackclub hack-club voyage keep aldren reviewer reviewers
+    hackclub hack-club voyage keep cecil reviewer reviewers
   ].freeze
 
   SITE = %w[

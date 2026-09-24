@@ -21,7 +21,7 @@ class ApplicationController < ActionController::Base
   def full_bleed? = false
 
 
-  def curtain? = true
+  def curtain? = false
 
   def current_user
     return @current_user if defined?(@current_user)

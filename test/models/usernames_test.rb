@@ -24,7 +24,7 @@ class UsernamesTest < ActiveSupport::TestCase
   end
 
   test "staff-sounding names are reserved" do
-    %w[admin staff moderator support official aldren].each do |name|
+    %w[admin staff moderator support official cecil].each do |name|
       assert Usernames.reserved?(name), "#{name} should be reserved"
     end
   end

@@ -64,7 +64,7 @@ class User < ApplicationRecord
        prefix: :onboarding, validate: true, default: :character
 
   with_options on: :character_step do
-    validates :character_class, inclusion: { in: Onboarding::CLASS_NAMES }
+    validates :experience_level, inclusion: { in: Onboarding::EXPERIENCE_LEVELS.keys }
     validates :portrait, inclusion: { in: Onboarding::PORTRAITS }
   end
 
