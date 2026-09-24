@@ -100,20 +100,6 @@
                   **provider_button_options("hackatime")) %>
           <% end %>
         <% end %>
-
-        <dl class="grid gap-x-8 sm:grid-cols-2">
-          <div class="kv">
-            <dt class="caps-label">Counting from</dt>
-            <dd class="kv__value"><%= short_date(current_user.counting_start_on) %></dd>
-          </div>
-          <div class="kv !border-t-0">
-            <dt class="caps-label">Projects available</dt>
-            <dd class="kv__value"><%= @available_hackatime_projects.size %></dd>
-          </div>
-        </dl>
-        <p class="mt-3 text-xs text-ink-500">
-          An admin sets this. Hours logged before that date don't count.
-        </p>
       <% end %>
 
       <%= render Ui::PanelComponent.new(

@@ -45,7 +45,7 @@ scenes:
         choices:
           - say: I can't quite remember my name right now... But it's nice to meet you, Cecil.
           - say: Hi sorry I'm dad ( ͡° ͜ʖ ͡°)
-            after: 3
+            after: 5
 
       - speaker: you
         text: Remind me again what a Voyage is?
@@ -55,7 +55,7 @@ scenes:
 
       - speaker: cecil
         text: >-
-          Every year, we send our most talented teens to help out the island villagers by building
+          Every year, we send our most talented teens to help the island villagers out by building
           technical projects, like websites, apps, hardware, and more for them.
 
       - speaker: cecil
@@ -119,7 +119,7 @@ scenes:
 
       - speaker: cecil
         text: >-
-          We have a massive community in our online Slack - an online chat room of past voyagers.
+          We have a massive community in our online Slack, which you'll be added to soon - an online chat room of past voyagers.
           They'd love to help you out if you run into trouble.
 
       - speaker: cecil
@@ -133,7 +133,7 @@ scenes:
       - speaker: cecil
         hold_at: 0.1
         text: >-
-          Good. Grab your things, the doors are opening. Tell me though, who are *you*?
+          Good. Grab your things, the doors are opening. Tell me though, who are *you*, in the world of Voyage?
 
   quest_claim:
     background: train

@@ -1,13 +1,13 @@
 <%# locals: (f:, screenshot: false) %>
 <div class="space-y-5">
   <%= render Ui::FieldComponent.new(form: f, name: :title, required: true,
-        placeholder: "e.g. \"Discord bot that tracks our club's attendance\"", maxlength: 120,
+        placeholder: "e.g. \"Discord bot\"", maxlength: 120,
         data: { draft_keeper_target: "field" }) %>
 
   <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6,
         required: true,
-        placeholder: "e.g. \"A Chrome extension that mutes spoilers on Twitter. The hard part was parsing tweets without a proper API.\"",
-        hint: "Reviewers read this first.",
+        placeholder: "e.g. \"A Discord bot for tracking attendance at my school's Hack Club!\"",
+        hint: "Explain your project or what you want to make!",
         data: { draft_keeper_target: "field" }) %>
 
   <div class="grid gap-5 sm:grid-cols-2">
