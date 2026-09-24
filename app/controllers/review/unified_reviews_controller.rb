@@ -84,6 +84,29 @@ module Review
       redirect_to review_unified_review_path(@review), alert: "This round is already returned."
     end
 
+    def correct_hours
+      reason = params[:reason].to_s.strip
+      hours = params[:approved_hours].to_s.strip
+      return redirect_to review_unified_review_path(@review),
+                         alert: "A correction needs a reason." if reason.blank?
+      return redirect_to review_unified_review_path(@review),
+                         alert: "That reason is too long." if reason.length > 2_000
+      return redirect_to review_unified_review_path(@review),
+                         alert: "The hours have to be a number." unless hours.match?(/\A\d+(\.\d+)?\z/)
+      return redirect_to review_unified_review_path(@review),
+                         alert: "A reverted or submitted round cannot be corrected." unless @review.correctable?
+
+      if @review.correct_hours!(seconds: (hours.to_f * 3600).round, by: current_user, reason: reason)
+        redirect_to review_unified_review_path(@review), notice: "Hours corrected, in Airtable too."
+      else
+        redirect_to review_unified_review_path(@review),
+                    alert: @review.errors.full_messages.to_sentence.presence || "That could not be saved."
+      end
+    rescue Airtable::Client::Error
+      redirect_to review_unified_review_path(@review),
+                  alert: "Airtable could not be updated, so nothing was changed. Try again."
+    end
+
     def message
       text = params[:text].to_s.strip
       return redirect_to review_unified_review_path(@review),

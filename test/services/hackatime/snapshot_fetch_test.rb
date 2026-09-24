@@ -1,0 +1,93 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+module Hackatime
+  class SnapshotFetchTest < ActiveSupport::TestCase
+    include ActiveJob::TestHelper
+
+    def stats_stub(query, seconds)
+      stub_request(:get, %r{/api/v1/users/42/stats})
+        .with(query: hash_including(query))
+        .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                   body: { total_seconds: seconds }.to_json)
+    end
+
+    test "fetches each linked project for the ship's exact window, AI split included" do
+      user = connected_user(hackatime_start_on: Date.new(2026, 7, 1))
+      project = create_shipped_project(user: user, hackatime_names: %w[alpha beta])
+      snapshot = project.current_ship_snapshot
+      bounds = { "start_date" => "2026-07-01T00:00:00Z", "end_date" => snapshot.window_end_at.utc.iso8601 }
+      stats_stub(bounds.merge("filter_by_project" => "alpha"), 7200)
+      stats_stub(bounds.merge("filter_by_project" => "alpha", "filter_by_category" => "ai coding"), 1800)
+      stats_stub(bounds.merge("filter_by_project" => "beta"), 600)
+      stats_stub(bounds.merge("filter_by_project" => "beta", "filter_by_category" => "ai coding"), 0)
+
+      assert SnapshotFetch.call(snapshot).ok?
+
+      snapshot.reload
+      assert snapshot.fetched?
+      assert_equal 7800, snapshot.tracked_seconds
+      assert_equal 1800, snapshot.ai_seconds
+      assert_equal [ { "name" => "alpha", "seconds" => 7200, "ai_seconds" => 1800 },
+                     { "name" => "beta", "seconds" => 600, "ai_seconds" => 0 } ], snapshot.links
+    end
+
+    test "a failed call leaves the snapshot unfetched with the error on it" do
+      user = connected_user
+      project = create_shipped_project(user: user, hackatime_names: %w[alpha])
+      stub_request(:get, %r{/api/v1/users/42/stats}).with(query: hash_including({}))
+                                                     .to_return(status: 503)
+
+      result = SnapshotFetch.call(project.current_ship_snapshot)
+
+      assert_not result.ok?
+      snapshot = project.current_ship_snapshot.reload
+      assert_not snapshot.fetched?
+      assert snapshot.failed?
+      assert_equal 0, snapshot.tracked_seconds
+    end
+
+    test "an answer without a total is a failure, not zero hours" do
+      user = connected_user
+      project = create_shipped_project(user: user, hackatime_names: %w[alpha])
+      stub_request(:get, %r{/api/v1/users/42/stats}).with(query: hash_including({}))
+                                                     .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                                                                body: { data: {} }.to_json)
+
+      assert_not SnapshotFetch.call(project.current_ship_snapshot).ok?
+      assert_not project.current_ship_snapshot.reload.fetched?
+    end
+
+    test "a ship with no links is fetched as zero without calling Hackatime" do
+      project = create_shipped_project(user: create_user)
+
+      assert SnapshotFetch.call(project.current_ship_snapshot).ok?
+      assert project.current_ship_snapshot.reload.fetched?
+      assert_not_requested :get, %r{/api/v1/users/}
+    end
+
+    test "without a Hackatime account id nothing is fetched" do
+      user = connected_user(hackatime_user_id: nil)
+      project = create_shipped_project(user: user, hackatime_names: %w[alpha])
+
+      result = SnapshotFetch.call(project.current_ship_snapshot)
+
+      assert_not result.ok?
+      assert_match(/account id/, result.error)
+    end
+
+    test "shipping enqueues the fetch and the job records a failure for the dashboard" do
+      user = connected_user
+      project = create_project(user: user, hackatime_names: %w[alpha])
+
+      assert_enqueued_with(job: ShipSnapshotFetchJob) { project.ship!(actor: user) }
+
+      stub_request(:get, %r{/api/v1/users/42/stats}).with(query: hash_including({}))
+                                                     .to_return(status: 503)
+      ShipSnapshotFetchJob.perform_now(project.reload.current_ship_snapshot.id)
+
+      assert ErrorReport.exists?(source: "ShipSnapshotFetchJob")
+    end
+  end
+end

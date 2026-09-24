@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# `tracked_seconds` and `ai_seconds` are this round's window only, copied from the ship snapshot.
 class HourReview < ApplicationRecord
   include Hours
 
@@ -8,15 +9,17 @@ class HourReview < ApplicationRecord
 
   belongs_to :project
   belongs_to :reviewer, class_name: "User", optional: true
+  belongs_to :ship_snapshot, optional: true
+  belongs_to :corrected_by, class_name: "User", optional: true
   has_many :review_returns, dependent: :destroy
 
-  validates :approved_seconds, :tracked_seconds, :previous_tracked_seconds,
-            :ai_seconds, :previous_ai_seconds, :computed_seconds,
+  validates :approved_seconds, :tracked_seconds, :ai_seconds, :computed_seconds,
             numericality: { greater_than_or_equal_to: 0, only_integer: true }
   # Only when the reviewer moved the number: an approval that takes the computed figure is its own explanation.
   validates :justification, presence: {
     message: "is needed when the hours are changed from the computed figure"
-  }, if: :adjusted?
+  }, if: -> { adjusted? && !corrected? }
+  validates :correction_reason, presence: true, if: :corrected?
 
   # Nobody approves hours that were never tracked, enforced here so a console cannot get around it.
   validate :approved_within_the_window
@@ -25,22 +28,19 @@ class HourReview < ApplicationRecord
   scope :live, -> { where(reverted_at: nil) }
   scope :reverted, -> { where.not(reverted_at: nil) }
 
-  # Never negative: Hackatime can report less than it did before when a project is renamed away.
-  def window_seconds = [ tracked_seconds - previous_tracked_seconds, 0 ].max
+  def window_ai_seconds = [ ai_seconds, tracked_seconds ].min
 
-  def window_ai_seconds = [ [ ai_seconds - previous_ai_seconds, 0 ].max, window_seconds ].min
+  def typed_seconds = tracked_seconds - window_ai_seconds
 
-  def typed_seconds = window_seconds - window_ai_seconds
-
-  def self.compute(window_seconds:, window_ai_seconds:, ai_reduced: true)
-    kept_ai = ai_reduced ? (window_ai_seconds * AI_SHARE).round : window_ai_seconds
-    (window_seconds - window_ai_seconds) + kept_ai
+  def self.compute(tracked_seconds:, ai_seconds:, ai_reduced: true)
+    ai = [ ai_seconds, tracked_seconds ].min
+    kept_ai = ai_reduced ? (ai * AI_SHARE).round : ai
+    (tracked_seconds - ai) + kept_ai
   end
 
   def recompute
     self.computed_seconds = self.class.compute(
-      window_seconds: window_seconds, window_ai_seconds: window_ai_seconds,
-      ai_reduced: ai_reduced
+      tracked_seconds: tracked_seconds, ai_seconds: ai_seconds, ai_reduced: ai_reduced
     )
   end
 
@@ -56,23 +56,52 @@ class HourReview < ApplicationRecord
 
   def unified_submitted? = unified_submitted_at.present?
 
+  def corrected? = corrected_at.present?
+
+  def correctable? = !reverted? && !unified_submitted?
+
   # At most one, held by the partial unique index.
   def open_return = review_returns.open.first
 
+  # Airtable is patched before the row changes: a failed patch leaves nothing to reconcile.
+  def correct_hours!(seconds:, by:, reason:)
+    raise ArgumentError, "a correction needs a reason" if reason.blank?
+    return false unless correctable?
+
+    was = approved_seconds
+    assign_attributes(approved_seconds: seconds, corrected_at: Time.current, corrected_by: by,
+                      correction_reason: reason)
+    unless valid?
+      restore_attributes
+      return false
+    end
+
+    Airtable::YswsRecord.patch_hours!(self) if exported?
+
+    transaction do
+      save!
+      project.events.create!(actor: by, kind: :hours, visibility: :internal,
+                             body: "Corrected from #{hours(was)}h to #{approved_hours}h: #{reason}")
+      AdminAction.record(actor: by, target: project, action: "hour_review.correct",
+                         changes: { "hour_review_id" => id, "reason" => reason,
+                                    "approved_seconds" => { "from" => was, "to" => seconds } })
+    end
+    true
+  end
+
   def approved_hours = hours(approved_seconds)
-  def window_hours = hours(window_seconds)
-  def window_ai_hours = hours(window_ai_seconds)
   def tracked_hours = hours(tracked_seconds)
+  def ai_hours = hours(window_ai_seconds)
   def computed_hours = hours(computed_seconds)
   def ai_deduction_hours = hours(ai_deduction_seconds)
 
-  def ai_share = window_seconds.zero? ? 0.0 : (window_ai_seconds.to_f / window_seconds)
+  def ai_share = tracked_seconds.zero? ? 0.0 : (window_ai_seconds.to_f / tracked_seconds)
 
   private
 
   def approved_within_the_window
-    return if approved_seconds.to_i <= window_seconds
+    return if approved_seconds.to_i <= tracked_seconds
 
-    errors.add(:approved_seconds, "is more than the #{window_hours}h tracked since the last review")
+    errors.add(:approved_seconds, "is more than the #{tracked_hours}h tracked this ship")
   end
 end

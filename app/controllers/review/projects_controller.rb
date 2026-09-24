@@ -2,7 +2,10 @@
 
 module Review
   class ProjectsController < BaseController
-    before_action :set_project, only: :show
+    before_action :set_project, only: %i[show fetch_hours]
+
+    throttle to: 6, within: 1.minute, only: :fetch_hours, by: -> { current_user.id },
+             with: -> { redirect_to review_project_path(params[:id]), alert: "Easy now. Try again in a moment." }
 
     def index
       tagged = tag_filtered(scope)
@@ -28,6 +31,18 @@ module Review
       @open_return = open_return_for(@project)
       @active_kind = params[:review_kind].presence_in(%w[comment approve reject flag unflag]) ||
                      (@project.decidable_by?(current_user) ? "approve" : "comment")
+    end
+
+    def fetch_hours
+      snapshot = @project.current_ship_snapshot
+      return redirect_to review_project_path(@project), alert: "This project has no ship to fetch hours for." if snapshot.nil?
+
+      result = snapshot.fetch!
+      if result.ok?
+        redirect_to review_project_path(@project), notice: "Hackatime hours fetched."
+      else
+        redirect_to review_project_path(@project), alert: "Could not fetch: #{result.error}"
+      end
     end
 
     private

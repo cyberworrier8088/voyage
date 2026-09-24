@@ -6,9 +6,8 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   setup do
-    @project = create_shipped_project
-    @project.hackatime_links.create!(hackatime_project_name: "alpha",
-                                     counted_seconds: 12 * 3600, ai_seconds: 3 * 3600)
+    @project = create_shipped_project(hackatime_names: %w[alpha])
+    record_ship_hours(@project, seconds: 12 * 3600, ai_seconds: 3 * 3600)
     @reviewer = create_reviewer
     sign_in_as @reviewer
   end
@@ -28,7 +27,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
   end
 
   test "an approval needs the tracking method when nothing is on Hackatime" do
-    @project.hackatime_links.delete_all
+    @project = create_shipped_project
     approve
     assert_response :unprocessable_entity
     assert_select "body", text: /how the hours were tracked/
@@ -36,6 +35,40 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     approve(alternate_tracking: "Lapse only.")
     assert_redirected_to review_project_path(@project)
     assert_equal "Lapse only.", last_review.alternate_tracking
+  end
+
+  test "an approval waits until the ship's hours have been fetched" do
+    @project = create_shipped_project(hackatime_names: %w[alpha])
+    approve
+    assert_response :unprocessable_entity
+    assert_select "body", text: /have not been fetched/
+
+    @project.current_ship_snapshot.update!(fetch_error: "Hackatime request failed")
+    approve
+    assert_select "body", text: /Hackatime request failed/
+
+    record_ship_hours(@project, seconds: 3600)
+    approve
+    assert_redirected_to review_project_path(@project)
+    assert_equal 1.0, last_review.approved_hours
+  end
+
+  test "a reviewer can fetch the hours again for the same window" do
+    snapshot = @project.current_ship_snapshot
+    @project.user.update!(hackatime_user_id: "42", hackatime_access_token: "tok",
+                          hackatime_token_expires_at: 1.hour.from_now)
+    stub = stub_request(:get, %r{/api/v1/users/42/stats})
+           .with(query: hash_including("start_date" => snapshot.window_start_at.utc.iso8601,
+                                       "end_date" => snapshot.window_end_at.utc.iso8601))
+           .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                      body: { total_seconds: 1800 }.to_json)
+
+    post fetch_hours_review_project_path(@project)
+
+    assert_redirected_to review_project_path(@project)
+    assert_requested stub, times: 2
+    assert_equal 1800, snapshot.reload.tracked_seconds
+    assert_equal 1800, snapshot.ai_seconds
   end
 
   test "the panel shows the AI split and leaves what it counts for to the verdict" do
@@ -59,7 +92,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
 
     assert_select "select[data-hours-filter-target='select']", count: 0
 
-    @project.hackatime_links.create!(hackatime_project_name: "beta", counted_seconds: 3600)
+    record_ship_hours(@project, seconds: 12 * 3600, ai_seconds: 3 * 3600, names: %w[alpha beta])
     get review_project_path(@project)
 
     assert_select "select[data-hours-filter-target='select'] option", count: 3
@@ -69,7 +102,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     approve
 
     assert_equal 10.0, last_review.approved_hours
-    assert_equal 3.0, last_review.window_ai_hours
+    assert_equal 3.0, last_review.ai_hours
     assert last_review.ai_reduced
   end
 
@@ -113,12 +146,17 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_not last_review.ai_reduced
   end
 
-  test "shipping recounts the hours so a reviewer reads them as at hand-in" do
-    project = create_project(user: create_user)
+  test "shipping records the window and fetches it so a reviewer reads the hours as at hand-in" do
+    project = create_project(user: create_user, hackatime_names: %w[alpha])
 
-    assert_enqueued_with job: HackatimeRefreshJob do
+    assert_enqueued_with job: ShipSnapshotFetchJob do
       project.ship!(actor: project.user)
     end
+
+    snapshot = project.reload.current_ship_snapshot
+    assert_equal %w[alpha], snapshot.link_names
+    assert_equal project.shipped_at, snapshot.window_end_at
+    assert_not snapshot.fetched?
   end
 
   test "hours beyond what was tracked are refused" do
@@ -129,12 +167,12 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
   end
 
   test "a reship is only reviewed for the hours nobody has reviewed yet" do
-    @project.hackatime_links.sole.update!(counted_seconds: 45 * 3600, ai_seconds: 0)
+    record_ship_hours(@project, seconds: 45 * 3600)
     approve(approved_hours: "30", hours_justification: "15h is not in the commits.")
 
     @project.reload.update!(status: :rejected)
-    @project.hackatime_links.sole.update!(counted_seconds: 60 * 3600)
     @project.reload.ship!(actor: @project.user)
+    record_ship_hours(@project, seconds: 15 * 3600)
 
     get review_project_path(@project)
 
@@ -264,7 +302,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
   end
 
   test "the pre-filled hours are approved even when they round past the window" do
-    @project.hackatime_links.first.update!(counted_seconds: 111_900, ai_seconds: 0)
+    record_ship_hours(@project, seconds: 111_900)
 
     approve(approved_hours: "31.1")
 
@@ -273,7 +311,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
   end
 
   test "the pre-filled hours need no justification when they round down" do
-    @project.hackatime_links.first.update!(counted_seconds: 6_979, ai_seconds: 0)
+    record_ship_hours(@project, seconds: 6_979)
 
     approve(approved_hours: "1.9")
 
@@ -292,18 +330,18 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
   test "a past ship keeps the hours it was decided on" do
     approve(approved_hours: "10.0")
     @project.reload.update!(status: :draft)
-    @project.hackatime_links.first.update!(counted_seconds: 20 * 3600)
     @project.ship!(actor: @project.user)
+    record_ship_hours(@project, seconds: 20 * 3600)
 
     get review_project_path(@project)
 
     assert_select "[role=tabpanel][data-ship='1']" do
       assert_select "dt", text: "Tracked"
       assert_select "dd", text: "12.0h"
-      assert_select "dt", text: "Reviewed"
       assert_select "dt", text: "Approved"
       assert_select "dd", text: "10.0h"
     end
+    assert_select "[role=tabpanel][data-ship='2'] dd", text: "20.0h"
   end
 
   test "a first ship is the ship tab and the overall one" do

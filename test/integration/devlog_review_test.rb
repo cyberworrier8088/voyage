@@ -5,6 +5,7 @@ require "test_helper"
 class DevlogReviewTest < ActionDispatch::IntegrationTest
   setup do
     @project = create_shipped_project(hackatime_names: %w[thing])
+    record_ship_hours(@project, seconds: 3600)
     @devlog = create_devlog(@project)
     @reviewer = create_reviewer
     sign_in_as(@reviewer)
@@ -102,6 +103,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     @project.reject!(reviewer: @reviewer, reason: "Send it back once more.")
     stale = create_devlog(@project)
     @project.reload.ship!(actor: @project.user)
+    record_ship_hours(@project, seconds: 3600)
 
     assert_equal [ stale ], @project.devlogs_this_round.to_a
 

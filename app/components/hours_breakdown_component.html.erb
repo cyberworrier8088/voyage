@@ -1,43 +1,63 @@
 <%= tag.div(class: "space-y-2", data: { controller: "hours-filter" }) do %>
-  <% if reshipped? %>
+  <% if snapshot.nil? %>
+    <p class="text-xs text-ink-500">No hours were recorded for this ship.</p>
+  <% else %>
     <p class="text-xs text-ink-500">
-      <%= total_hours %>h tracked in total, <%= hours(project.reviewed_seconds) %>h
-      already approved.
+      Counted <%= window %><% if fetched? %>, fetched <%= helpers.short_date(snapshot.fetched_at) %>.<% else %>.<% end %>
     </p>
-  <% end %>
 
-  <p class="text-xs leading-relaxed text-ink-500">
-    <% if split_known? %>
-      AI coding
-      <span class="font-semibold text-ink-900" data-hours-filter-target="aiSummary">
-        <%= total_ai_hours %>h · <%= total_share %>%
-      </span>
-      of the tracked time.
-    <% else %>
-      Hackatime reported no activity split, so none of the time counts as AI coding.
-    <% end %>
-  </p>
-
-  <% if links.any? %>
-    <% if filterable? %>
-      <%= render Ui::InputComponent.new(name: "hours_project", as: :select,
-            choices: [ [ "All #{links.size} projects", "" ] ] + rows.map { |row| [ row[:name], row[:name] ] },
-            class: "text-xs", aria: { label: "Narrow to one project" },
-            data: { hours_filter_target: "select", action: "hours-filter#filter" }) %>
-    <% end %>
-
-    <ul class="space-y-1">
-      <% rows.each do |row| %>
-        <li class="flex items-baseline justify-between gap-2 text-xs"
-            data-hours-filter-target="row" data-name="<%= row[:name] %>"
-            data-seconds="<%= row[:seconds] %>" data-ai-seconds="<%= row[:ai_seconds] %>">
-          <span class="truncate font-semibold"><%= row[:name] %></span>
-          <span class="shrink-0 text-ink-500">
-            <span class="tally font-semibold text-ink-900"><%= row[:hours] %>h</span><% if row[:known] %>
-              · <%= row[:ai_hours] %>h AI<% end %>
-          </span>
-        </li>
+    <% if fetched? %>
+      <% if reshipped? %>
+        <p class="text-xs text-ink-500"><%= project.approved_hours %>h already approved in earlier ships.</p>
       <% end %>
-    </ul>
+
+      <p class="text-xs leading-relaxed text-ink-500">
+        AI coding
+        <span class="font-semibold text-ink-900" data-hours-filter-target="aiSummary">
+          <%= review.ai_hours %>h · <%= total_share %>%
+        </span>
+        of the tracked time.
+      </p>
+    <% else %>
+      <p class="text-xs font-semibold text-red-700" role="status">
+        <% if snapshot.failed? %>
+          The Hackatime fetch failed: <%= snapshot.fetch_error %>
+        <% else %>
+          The Hackatime hours have not been fetched yet.
+        <% end %>
+      </p>
+    <% end %>
+
+    <% if rows.any? %>
+      <% if filterable? %>
+        <%= render Ui::InputComponent.new(name: "hours_project", as: :select,
+              choices: [ [ "All #{rows.size} projects", "" ] ] + rows.map { |row| [ row[:name], row[:name] ] },
+              class: "text-xs", aria: { label: "Narrow to one project" },
+              data: { hours_filter_target: "select", action: "hours-filter#filter" }) %>
+      <% end %>
+
+      <ul class="space-y-1">
+        <% rows.each do |row| %>
+          <li class="flex items-baseline justify-between gap-2 text-xs"
+              data-hours-filter-target="row" data-name="<%= row[:name] %>"
+              data-seconds="<%= row[:seconds] %>" data-ai-seconds="<%= row[:ai_seconds] %>">
+            <span class="truncate font-semibold"><%= row[:name] %></span>
+            <span class="shrink-0 text-ink-500">
+              <% if fetched? %>
+                <span class="tally font-semibold text-ink-900"><%= row[:hours] %>h</span>
+                · <%= row[:ai_hours] %>h AI
+              <% else %>
+                not fetched
+              <% end %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <%= helpers.form_with url: helpers.fetch_hours_review_project_path(project), class: "pt-1" do %>
+      <%= render Ui::ButtonComponent.new(:secondary, type: :submit,
+            label: fetched? ? "Fetch again" : "Fetch Hackatime hours") %>
+    <% end %>
   <% end %>
 <% end %>

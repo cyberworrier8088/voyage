@@ -47,12 +47,20 @@ module Hackatime
     end
 
     def category_seconds(account, categories:, projects: [], start_date: nil)
-      raise Error, "no Hackatime account id" if account.blank?
       raise Error, "no categories to filter by" if Array(categories).empty?
 
-      params = { total_seconds: true, filter_by_category: Array(categories).join(",") }
+      stats_seconds(account, categories: categories, projects: projects, start_date: start_date)
+    end
+
+    # Bounds are inclusive; a Time is sent to the second, a Date as that whole day.
+    def stats_seconds(account, projects: [], categories: nil, start_date: nil, end_date: nil)
+      raise Error, "no Hackatime account id" if account.blank?
+
+      params = { total_seconds: true }
+      params[:filter_by_category] = Array(categories).join(",") if categories.present?
       params[:filter_by_project] = Array(projects).join(",") if projects.present?
-      params[:start_date] = start_date.to_date.iso8601 if start_date.present?
+      params[:start_date] = bound(start_date) if start_date.present?
+      params[:end_date] = bound(end_date) if end_date.present?
 
       body = get("/api/v1/users/#{ERB::Util.url_encode(account.to_s)}/stats", params)
       body = body.with_indifferent_access if body.is_a?(Hash)
@@ -75,6 +83,8 @@ module Hackatime
     end
 
     private
+
+    def bound(value) = value.respond_to?(:hour) ? value.utc.iso8601 : value.to_date.iso8601
 
     def extract_projects(body)
       case body

@@ -64,7 +64,8 @@ class ReviewDecision
   # The unified export has a column for it, and the reviewer is the one person who can answer.
   validates :alternate_tracking, presence: {
     message: "is needed: no Hackatime project is linked, so say how the hours were tracked"
-  }, if: -> { approving? && project&.hackatime_links&.none? }
+  }, if: -> { approving? && project && linked_names.none? }
+  validate :hours_must_be_fetched, if: :approving?
   validate :hardware_must_be_confirmed, if: :hardware_gated?
 
   validate :project_must_be_open
@@ -123,10 +124,13 @@ class ReviewDecision
 
   def default_seconds
     @default_seconds ||= HourReview.compute(
-      window_seconds: hour_review.window_seconds,
-      window_ai_seconds: hour_review.window_ai_seconds
+      tracked_seconds: hour_review.tracked_seconds, ai_seconds: hour_review.ai_seconds
     )
   end
+
+  def snapshot = project&.current_ship_snapshot
+
+  def linked_names = snapshot ? snapshot.link_names : project.hackatime_links.map(&:hackatime_project_name)
 
   def save
     return false unless valid?
@@ -157,7 +161,7 @@ class ReviewDecision
 
     seconds = (approved_hours.to_f * 3600).round
     return review.computed_seconds if same_tenth?(seconds, review.computed_seconds)
-    return review.window_seconds if same_tenth?(seconds, review.window_seconds)
+    return review.tracked_seconds if same_tenth?(seconds, review.tracked_seconds)
 
     seconds
   end
@@ -183,10 +187,19 @@ class ReviewDecision
 
     if approved_hours.to_s !~ /\A\d+(\.\d+)?\z/
       errors.add(:approved_hours, "has to be a number of hours")
-    elsif hour_review.approved_seconds > hour_review.window_seconds
+    elsif hour_review.approved_seconds > hour_review.tracked_seconds
       errors.add(:approved_hours,
-                 "is more than the #{hour_review.window_hours}h tracked since the last ship")
+                 "is more than the #{hour_review.tracked_hours}h tracked since the last ship")
     end
+  end
+
+  # An unfetched snapshot reads as 0h, which must not be approved by accident.
+  def hours_must_be_fetched
+    return if project.blank? || linked_names.none?
+    return if snapshot&.fetched?
+
+    errors.add(:base, "The Hackatime hours for this ship have not been fetched" \
+                      "#{snapshot&.failed? ? " (#{snapshot.fetch_error})" : ""}. Fetch them first.")
   end
 
   def moved_hours_must_be_justified

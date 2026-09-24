@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_21_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_22_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -253,15 +253,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_100000) do
     t.text "alternate_tracking"
     t.integer "approved_seconds", default: 0, null: false
     t.integer "computed_seconds", default: 0, null: false
+    t.datetime "corrected_at"
+    t.bigint "corrected_by_id"
+    t.text "correction_reason"
     t.datetime "created_at", null: false
     t.datetime "exported_at"
     t.text "justification"
-    t.integer "previous_ai_seconds", default: 0, null: false
-    t.integer "previous_tracked_seconds", default: 0, null: false
     t.integer "project_id", null: false
     t.datetime "reverted_at"
     t.bigint "reverted_by_id"
     t.integer "reviewer_id"
+    t.bigint "ship_snapshot_id"
     t.integer "tracked_seconds", default: 0, null: false
     t.datetime "unified_submitted_at"
     t.bigint "unified_submitted_by_id"
@@ -269,6 +271,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_100000) do
     t.index ["project_id", "created_at"], name: "index_hour_reviews_on_project_id_and_created_at"
     t.index ["project_id"], name: "index_hour_reviews_on_project_id"
     t.index ["reviewer_id"], name: "index_hour_reviews_on_reviewer_id"
+    t.index ["ship_snapshot_id"], name: "index_hour_reviews_on_ship_snapshot_id"
   end
 
   create_table "ledger_entries", force: :cascade do |t|
@@ -428,6 +431,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_21_100000) do
     t.boolean "submissions_locked", default: false, null: false
     t.datetime "updated_at", null: false
     t.index ["singleton"], name: "index_settings_on_singleton", unique: true
+  end
+
+  create_table "ship_snapshots", force: :cascade do |t|
+    t.integer "ai_seconds"
+    t.date "counting_start_on"
+    t.datetime "created_at", null: false
+    t.text "fetch_error"
+    t.datetime "fetched_at"
+    t.jsonb "links", default: [], null: false
+    t.integer "project_id", null: false
+    t.integer "tracked_seconds", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.datetime "window_end_at", null: false
+    t.datetime "window_start_at", null: false
+    t.index ["project_id", "created_at"], name: "index_ship_snapshots_on_project_id_and_created_at"
   end
 
   create_table "shop_item_options", force: :cascade do |t|

@@ -3,43 +3,38 @@
 class HoursBreakdownComponent < Ui::BaseComponent
   include Hours
 
-  def initialize(project:, review: nil)
+  def initialize(project:, review:)
     @project = project
     @review = review
   end
 
   private
 
-  attr_reader :project
+  attr_reader :project, :review
 
-  def review = @review ||= project.next_hour_review
+  def snapshot = review.ship_snapshot
 
-  def links = @links ||= project.hackatime_links.to_a
-
-  def filterable? = links.size > 1
+  def fetched? = snapshot&.fetched? || false
 
   def rows
-    links.map do |link|
-      { name: link.hackatime_project_name,
-        seconds: link.counted_seconds,
-        ai_seconds: link.ai_seconds.to_i,
-        known: link.ai_split_known?,
-        hours: link.counted_hours,
-        ai_hours: link.ai_hours,
-        share: percent(link.ai_share) }
+    Array(snapshot&.links).map do |link|
+      seconds = link["seconds"].to_i
+      ai_seconds = [ link["ai_seconds"].to_i, seconds ].min
+      { name: link["name"], seconds: seconds, ai_seconds: ai_seconds,
+        hours: hours(seconds), ai_hours: hours(ai_seconds),
+        share: seconds.zero? ? 0 : percent(ai_seconds.to_f / seconds) }
     end
   end
 
-  def total_hours = hours(project.tracked_seconds)
-  def total_ai_hours = hours(project.ai_tracked_seconds)
+  def filterable? = rows.size > 1
 
-  def total_share
-    project.tracked_seconds.zero? ? 0 : percent(project.ai_tracked_seconds.to_f / project.tracked_seconds)
+  def total_share = percent(review.ai_share)
+
+  def reshipped? = project.approved_seconds.positive?
+
+  def window
+    "#{helpers.short_date(snapshot.window_start_at)} to #{helpers.short_date(snapshot.window_end_at)}"
   end
-
-  def split_known? = project.ai_split_known?
-
-  def reshipped? = project.reviewed_seconds.positive?
 
   def percent(share) = (share * 100).round
 end

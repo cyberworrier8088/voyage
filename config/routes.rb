@@ -93,6 +93,7 @@ Rails.application.routes.draw do
   namespace :review do
     root "projects#index"
     resources :projects, only: [ :index, :show ] do
+      member { post :fetch_hours }
       resources :comments, only: [ :create ]
       resource :lapses, only: [ :show ]
       resource :flag, only: [ :create, :destroy ]
@@ -109,6 +110,7 @@ Rails.application.routes.draw do
         post :revert
         post :return_review
         post :message
+        post :correct_hours
       end
     end
     resources :returns, only: [ :update ]
