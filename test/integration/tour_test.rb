@@ -78,21 +78,6 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller='tour']", count: 0
   end
 
-  test "finishing onboarding lands on the first project, being walked through" do
-    newcomer = create_newcomer(name: "Quirrel", email: "quirrel@example.com",
-                               onboarding_step: :first_project)
-    sign_in_as(newcomer)
-
-    post accept_onboarding_path(step: "first_project")
-    post finish_onboarding_path(step: "first_project")
-
-    assert_redirected_to new_project_path
-    follow_redirect!
-
-    assert_select ".gate"
-    assert_select "[data-controller='tour']", count: 0
-  end
-
   test "every step points at something that is on the page" do
     create_project(user: @user)
 

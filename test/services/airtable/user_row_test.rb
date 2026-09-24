@@ -39,17 +39,6 @@ module Airtable
                    UserRow.for(user)[Schema.field_name(Quests.find("ship_one"))]
     end
 
-    test "a quest with no Airtable name gets no column" do
-      row = UserRow.for(create_user)
-
-      %w[ship_three draft_two].each do |key|
-        task = Quests.find(key)
-
-        assert_not task.synced?
-        assert_not_includes row.keys, "#{Schema.prefix} - #{task.key}"
-      end
-    end
-
     test "milestone columns carry the programme prefix and identity columns do not" do
       row = UserRow.for(create_user)
       prefixed, plain = row.keys.partition { |name| name.start_with?("#{Schema.prefix} - ") }

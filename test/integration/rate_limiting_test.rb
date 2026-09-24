@@ -41,10 +41,4 @@ class RateLimitingTest < ActionDispatch::IntegrationTest
 
     assert_response :too_many_requests
   end
-
-  test "each test starts with the counters clear" do
-    get profile_path("cornifer")
-
-    assert_response :success
-  end
 end

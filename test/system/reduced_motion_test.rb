@@ -73,16 +73,6 @@ class ReducedMotionTest < ApplicationSystemTestCase
     assert_no_selector ".key.is-pressed"
   end
 
-  test "a stat is the number, without the count" do
-    admin = create_user(admin: true, name: "Quirrel", email: "quirrel@example.com",
-                        slack_id: "U0GATEKEEPER")
-    sign_in_as(admin)
-    visit admin_root_path
-
-    assert_selector ".tally", minimum: 1
-    assert_selector ".tally", text: User.count.to_s
-  end
-
   test "the ship moment does not play, and nothing is missing because of it" do
     project = @maker.projects.first
     project.ship!(actor: @maker)

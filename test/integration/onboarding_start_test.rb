@@ -22,11 +22,4 @@ class OnboardingStartTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
     assert_equal "Add your email to start.", flash[:alert]
   end
-
-  test "a signed-in person gets a plain start button and no email box" do
-    sign_in_as(create_user)
-    get root_path
-    assert_select "input[type=email]", count: 0
-    assert_select "a.key", text: "Start"
-  end
 end

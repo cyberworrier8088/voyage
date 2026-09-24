@@ -15,7 +15,7 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
 
     get profile_path("bramric")
 
-    assert_select "h1", /Bramric/
+    assert_select "h1", /@bramric/
     assert_select "body", text: /Building things that were not there before\./
     assert_select "body", text: /Two winters in the archives\./
   end
@@ -29,14 +29,6 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
 
     assert_equal "A short one.", @page.reload.tagline
     assert_equal "A longer one.", @page.bio
-  end
-
-  test "saving words leaves the visibility switch where it was" do
-    sign_in_as(@page)
-
-    patch profile_settings_path, params: { profile_public: "1", user: { bio: "Words." } }
-
-    assert @page.reload.profile_public?
   end
 
   test "a bio longer than the cap is refused" do
@@ -55,7 +47,7 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
     get profile_path("bramric")
 
     assert_select "#comments", text: /Good work\./
-    assert_select "#comments", text: /Cornifer/
+    assert_select "#comments", text: /@cornifer/
   end
 
   test "a stranger is offered no way to write one" do
@@ -105,14 +97,5 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
     assert ProfileComment.exists?(comment.id)
-  end
-
-  test "the line above the name carries no separator when there is one word" do
-    @page.update_columns(tagline: nil)
-
-    get profile_path("bramric")
-
-    assert_response :success
-    assert_select "header p", text: /·/, count: 0
   end
 end

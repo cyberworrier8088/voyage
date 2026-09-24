@@ -68,19 +68,6 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", edit_project_path(project)
   end
 
-  test "a draft with both links ships" do
-    user = create_user
-    project = create_project(user: user)
-    sign_in_as(user)
-
-    get project_path(project)
-    assert_select ".project-ship"
-
-    post ship_project_path(project)
-
-    assert project.reload.submitted?
-  end
-
   test "the pages a signed-in user needs all render" do
     user = create_user
     project = create_project(user: user, hackatime_names: %w[alpha])

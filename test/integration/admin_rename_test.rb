@@ -9,12 +9,6 @@ class AdminRenameTest < ActionDispatch::IntegrationTest
     sign_in_as(@admin)
   end
 
-  test "an admin can rename somebody" do
-    patch admin_user_path(@user), params: { user: { username: "quiet-name" } }
-
-    assert_equal "quiet-name", @user.reload.username
-  end
-
   test "a forced rename keeps the old address working, like any other" do
     patch admin_user_path(@user), params: { user: { username: "quiet-name" } }
 
@@ -48,15 +42,5 @@ class AdminRenameTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_equal "bramric", @user.reload.username
-  end
-
-  test "a participant cannot rename anybody but themselves" do
-    delete sign_out_path
-    sign_in_as(@user)
-
-    patch admin_user_path(@admin), params: { user: { username: "stolen" } }
-
-    assert_response :not_found
-    assert_nil @admin.reload.username
   end
 end

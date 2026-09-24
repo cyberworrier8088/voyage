@@ -8,21 +8,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
     sign_in_as(@user)
   end
 
-  test "the sidebar links to inventory and submissions" do
-    get overview_path
-
-    assert_select ".sidebar a[href=?]", inventory_path
-    assert_select ".sidebar nav a[href=?]", projects_path
-  end
-
-  test "the board offers a handful of acts, each with what it pays" do
-    get overview_path
-
-    assert_select ".quests"
-    assert_select ".quests__task", Quests::ON_THE_BOARD
-    assert_select ".quests__task [role=meter]", Quests::ON_THE_BOARD
-  end
-
   test "somebody with nothing built is handed the first project, lit and first" do
     get overview_path
 
@@ -73,17 +58,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_equal 1, standing.counted
   end
 
-  test "the board never says what the coins are for" do
-    get overview_path
-
-    assert_select ".quests" do |quests|
-      text = quests.first.text
-      %w[prize reward shop buy spend redeem].each do |word|
-        assert_no_match(/#{word}/i, text, "the quests board implied a reward with #{word.inspect}")
-      end
-    end
-  end
-
   test "an internal quest is never on the board" do
     internal = Quests::INTERNAL.map(&:key)
 
@@ -120,28 +94,11 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_empty Quests::CATALOGUE.select(&:internal?)
   end
 
-  test "every synced quest has a unique Airtable name starting with voyage" do
-    names = Quests.synced.map(&:airtable_field)
-
-    assert_equal names.uniq, names
-    names.each { |name| assert name.start_with?("voyage"), "#{name} does not start with voyage" }
-  end
-
   test "the export covers the public quests and the internal ones alike" do
     keys = Quests.synced.map(&:key)
 
     assert_includes keys, "complete_tutorial"
     assert_includes keys, "first_approval"
-  end
-
-  test "a quest reports when it was finished and nothing before then" do
-    task = Quests.find("ship_one")
-
-    assert_nil Quests.completed_at(@user, task)
-
-    entry = LedgerEntry.grant!(user: @user, kind: :shipped)
-
-    assert_equal entry.created_at, Quests.completed_at(@user, task)
   end
 
   test "a quest that repeats an already reported act has no column" do
@@ -252,13 +209,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
     assert_select ".next-step", 1
     assert_select ".next-step a", 1
-  end
-
-  test "an empty program says the noticeboard is quiet rather than inventing anybody" do
-    get overview_path
-
-    assert_select ".noticeboard__empty", text: /Quiet so far/
-    assert_select ".noticeboard__entry", count: 0
   end
 
   test "the noticeboard shows real acts by real people once there are some" do

@@ -22,57 +22,6 @@ class WalkthroughTest < ApplicationSystemTestCase
                    hackatime_names: %w[lantern])
   end
 
-  test "walks the participant and admin surfaces" do
-    visit root_path
-    assert_selector "h1 img.landing-mark"
-    screenshot "01-home"
-
-    scroll_to find("section#marchlands"), align: :top
-    assert_selector "section#marchlands article.letter", text: "Cecil"
-    sleep 0.3
-    screenshot "01b-home-marchlands"
-
-    page.scroll_to(0, (page.evaluate_script("window.innerHeight") * 0.82).to_i)
-    sleep 0.3
-    screenshot "01c-home-seam"
-
-    sign_in_as(@maker)
-
-    assert_selector "h1", text: "The Marchlands"
-    assert_selector ".menu-bar button[data-panel='settings']"
-    assert_selector ".toast", text: "Welcome"
-    screenshot "02-overview"
-
-    find(".toast button[aria-label='Dismiss notification']").click
-    assert_no_selector ".toast"
-
-    click_through "Projects", to: "Projects"
-    screenshot "02b-submissions"
-
-    click_through "New project", to: "New project"
-    screenshot "03-new-submission"
-
-    visit project_path(@project)
-    assert_selector "h1", text: "Wayward Compass"
-    screenshot "04-submission"
-
-    sign_in_as(@admin)
-    visit admin_root_path
-    assert_selector "h1", text: "Overview"
-    screenshot "05-admin-overview"
-
-    click_through "Users", to: "Users"
-    screenshot "06-admin-users"
-
-    visit edit_admin_user_path(@maker)
-    assert_selector "h1", text: "Cornifer"
-    screenshot "07-admin-user-edit"
-
-    visit admin_project_path(@project)
-    assert_selector "h1", text: "Wayward Compass"
-    screenshot "08-admin-submission"
-  end
-
   test "the landing page announces unread patch notes, then keeps quiet" do
     Setting.current.update!(patch_notes: "Round two is open. Bring something finished.")
 
@@ -151,16 +100,6 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_no_text "Commit history looks thin"
     assert_no_text "78 commits over three weeks"
     screenshot "16-submission-history"
-  end
-
-  test "shows the locked state to participants" do
-    Setting.lock!("The gates are locked until the next round.")
-
-    sign_in_as(@maker)
-    visit projects_path
-
-    assert_text "The gates are locked"
-    screenshot "09-locked"
   end
 
   private

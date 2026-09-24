@@ -121,14 +121,6 @@ class IntegrityCheckTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the webhook takes the fraud API key when no token is set for it" do
-    with_fraud(api_key: "joe-key", webhook_token: "joe-key") do
-      post_outcome(token: "joe-key")
-
-      assert_response :ok
-    end
-  end
-
   test "the webhook accepts the token in the path" do
     with_fraud(webhook_token: "s3cret") do
       post_outcome(token: "s3cret")

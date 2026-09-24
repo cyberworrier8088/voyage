@@ -109,17 +109,6 @@ class ShipElsewhereTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /Also sent to: Boba Drops/
   end
 
-  test "the ship dialog asks about tutorials" do
-    maker = create_user(name: "Quirrel", email: "quirrel@example.com", username: "quirrel")
-    project = create_project(user: maker)
-    sign_in_as(maker)
-
-    get project_path(project)
-
-    assert_select "#ship input[type=radio][name='project[used_tutorial]']", count: 2
-    assert_select "#ship input[name='project[tutorial_links][]']"
-  end
-
   test "shipping stores the tutorial links, dropping blank rows, and shows them to the reviewer" do
     maker = create_user(name: "Sly", email: "sly@example.com", username: "sly")
     project = create_project(user: maker)

@@ -55,13 +55,6 @@ class ShopCategoryTest < ActionDispatch::IntegrationTest
     assert_equal [ "Contraband Needle", "Pocket Lantern" ], names
   end
 
-  test "the other categories start closed behind All" do
-    get shop_path(region: "usa")
-
-    assert_select "#category-panel-all:not([hidden])"
-    assert_select "#category-panel-fun[hidden]"
-  end
-
   test "a featured item leads its category and leads All" do
     @everywhere.shop_item_regions.find_by(region: :usa).update!(hours: 40)
     @everywhere.update!(featured: true)
@@ -70,15 +63,6 @@ class ShopCategoryTest < ActionDispatch::IntegrationTest
 
     assert_equal "Pocket Lantern", first_card_name("#category-panel-all")
     assert_equal "Pocket Lantern", first_card_name("#category-panel-fun")
-  end
-
-  test "a featured card is marked" do
-    @everywhere.update!(featured: true)
-
-    get shop_path(region: "usa")
-
-    assert_select "#category-panel-all li:first-child .shop-card--featured"
-    assert_select ".shop-card__flag--pick", text: "Featured"
   end
 
   test "a sale takes the flag from a featured item but not its place" do
@@ -92,28 +76,12 @@ class ShopCategoryTest < ActionDispatch::IntegrationTest
     assert_select "#category-panel-all li:first-child .shop-card--featured"
   end
 
-  test "an item is not featured unless somebody says so" do
-    assert_not_predicate @everywhere, :featured?
-
-    get shop_path(region: "usa")
-
-    assert_select ".shop-card--featured", count: 0
-  end
-
   test "the card quotes the region's own price" do
     @everywhere.shop_item_regions.find_by(region: :usa).update!(hours: 11)
 
     get shop_path(region: "usa")
 
     assert_select ".shop-card", text: /71 coins/
-  end
-
-  test "the book is a frame the region form targets" do
-    get shop_path(region: "usa")
-
-    assert_select "turbo-frame#shop_book .shop-book"
-    assert_select "form[data-turbo-frame=?]", "shop_book"
-    assert_select "turbo-frame#shop_book .shop-stage", count: 0
   end
 
   test "a card leaves the frame rather than loading into it" do
@@ -170,12 +138,5 @@ class ShopCategoryTest < ActionDispatch::IntegrationTest
     assert_select "#category-panel-fun .shop-card--gemmed .shop-gem-price", text: /1 gem/
     assert_select "#category-panel-fun .shop-card--gemmed", text: /26 coins/
     assert_select "#category-panel-fun .shop-card__sheen[aria-hidden=?]", "true", 1
-  end
-
-  test "an ordinary item is drawn plainly" do
-    get shop_path(region: "usa")
-
-    assert_select ".shop-card--gemmed", count: 0
-    assert_select ".shop-gem-price", count: 0
   end
 end

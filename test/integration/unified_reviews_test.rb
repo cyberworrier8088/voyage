@@ -45,6 +45,10 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
         public_send(verb, path, params: params)
         assert_response :not_found, "#{verb.upcase} #{path} should 404 for #{user.role}"
       end
+
+      get user == @reviewer ? review_root_path : overview_path
+      assert_response :success
+      assert_select "a", text: "Unified DB reviews", count: 0
     end
   end
 

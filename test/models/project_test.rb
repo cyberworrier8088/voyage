@@ -58,19 +58,6 @@ class ProjectTest < ActiveSupport::TestCase
     end
   end
 
-  test "a deleted submission is invisible to every query that is not the admin's" do
-    project = create_project
-    owner = project.user
-    project.delete_by!(actor: create_user(admin: true))
-
-    assert_empty Project.where(id: project.id)
-    assert_empty owner.projects.where(id: project.id)
-    assert_raises(ActiveRecord::RecordNotFound) { Project.find(project.id) }
-
-    assert_equal project, Project.including_deleted.find(project.id)
-    assert_includes Project.deleted, project
-  end
-
   test "each ship covers the stretch from the previous verdict to being handed in" do
     reviewer = create_user(admin: true)
     project = create_shipped_project

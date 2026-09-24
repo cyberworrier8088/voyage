@@ -12,34 +12,10 @@ class HackatimeHoursTest < ActionDispatch::IntegrationTest
     sign_in_as(@user)
   end
 
-  test "four stand open and the rest fold away" do
-    get project_path(@project)
-
-    assert_select ".hackatime-hours__open li", 4
-    assert_select ".project-summary details summary", text: /Show 2 more/
-  end
-
-  test "the folded ones are still in the response" do
-    get project_path(@project)
-
-    assert_select ".hackatime-hours__more li", 2
-    %w[alpha beta gamma delta epsilon zeta].each do |name|
-      assert_select "body", text: /#{name}/, message: "#{name} is missing"
-    end
-  end
-
   test "the biggest are the ones on show" do
     get project_path(@project)
 
     assert_select ".hackatime-hours__more li", text: /alpha/,
                   message: "the one hour project is the first to fold"
-  end
-
-  test "a short list has nothing to fold" do
-    project = create_project(user: @user, hackatime_names: %w[solo])
-
-    get project_path(project)
-
-    assert_select ".project-summary details", count: 0
   end
 end

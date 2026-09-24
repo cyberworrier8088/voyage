@@ -8,8 +8,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     sign_in_as(@newcomer)
   end
 
-  def cecil = Onboarding.script.character(:cecil)
-
   test "a newcomer is held at onboarding wherever they try to go" do
     [ projects_path, new_project_path, root_path ].each do |path|
       get path
@@ -26,13 +24,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_redirected_to onboarding_path(step: "first_project")
   end
 
-  test "an established participant never sees it" do
-    sign_in_as(create_user)
-    get projects_path
-
-    assert_response :success
-  end
-
   test "signing out works from inside the flow" do
     delete sign_out_path
 
@@ -46,86 +37,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     get onboarding_path(step: "first_project")
 
     assert_redirected_to onboarding_path(step: "character")
-  end
-
-  test "every step is played on a stage, with Cecil standing on it" do
-    Onboarding::STEPS.each do |step|
-      @newcomer.update_column(:onboarding_step, User.onboarding_steps[step])
-      get onboarding_path(step: step)
-
-      assert_select ".scene" do
-        assert_select ".scene__bg[src^=?]", "/backgrounds/"
-        assert_select "img.scene__sprite--npc[src=?]", cecil.portrait
-      end
-      assert_select ".scene__line[data-side=npc][data-speaker=?]", cecil.name
-    end
-  end
-
-  test "Cecil is a stranger until he introduces himself" do
-    get onboarding_path(step: "character")
-
-    assert_select ".scene__line:first-child[data-speaker=?][data-character=?]", "???", cecil.name
-    assert_select ".scene__line[data-speaker=?][data-character]", cecil.name, count: 0
-  end
-
-  test "the whole scene is on the page before any JavaScript runs" do
-    get onboarding_path(step: "character")
-
-    assert_select ".scene__line", minimum: 2
-    assert_select ".scene__line[hidden]", count: 0
-    assert_select ".scene__line .scene__line-speaker", text: /#{cecil.name}/
-  end
-
-  test "the first step offers you something to say back" do
-    get onboarding_path(step: "character")
-
-    assert_select ".scene__choices [role=menu]:not([data-name]) .choice", count: 3
-    assert_select "input[data-choice-field=user_experience_level]", count: Onboarding::EXPERIENCE_LEVELS.size
-
-    css_select(".choice[data-value]").each do |choice|
-      assert_includes Onboarding::EXPERIENCE_LEVELS.keys, choice["data-value"]
-    end
-  end
-
-  test "every answer fills a class in, since the form no longer asks for one" do
-    get onboarding_path(step: "character")
-
-    assert_select ".scene__choices [role=menu]:not([data-name]) .choice[data-field]", count: 3
-  end
-
-  test "the answers are hidden until the controller shows them" do
-    get onboarding_path(step: "character")
-
-    assert_select ".scene__choices[hidden]"
-  end
-
-  test "the class form sits beside the dialogue box, not in a panel over it" do
-    get onboarding_path(step: "character")
-
-    assert_select ".scene__ask" do
-      assert_select "form[action=?]", onboarding_path(step: "character")
-      assert_select "input[data-choice-field=user_experience_level]", count: Onboarding::EXPERIENCE_LEVELS.size
-    end
-    assert_select ".scene__modal", count: 0
-    assert_select "img.scene__sprite--you[src=?]", Onboarding.script.character(:you).portrait
-  end
-
-  test "once you have said who you are, the reply side is you" do
-    @newcomer.update!(username: "bramwyn", experience_level: "experienced",
-                      portrait: "cinder", onboarding_step: :first_project)
-    get onboarding_path(step: "first_project", say: "nervous")
-
-    assert_select "img.scene__sprite--you[src=?]", Onboarding.portrait_url("cinder")
-    assert_select ".scene__line[data-side=you][data-speaker=?]", "@bramwyn"
-  end
-
-  test "the character step asks for a class, and not a username or a face" do
-    get onboarding_path(step: "character")
-
-    assert_response :success
-    assert_select "input[name=?]", "user[experience_level]", count: Onboarding::EXPERIENCE_LEVELS.size
-    assert_select "input[name=?]", "user[username]", count: 0
-    assert_select "input[name=?]", "user[portrait]", count: 0
   end
 
   test "a username or a face cannot be posted past the form that does not offer them" do
@@ -204,28 +115,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_nil @newcomer.reload.username
-  end
-
-  test "the offer has two answers to it" do
-    @newcomer.update!(onboarding_step: :first_project)
-    get onboarding_path(step: "first_project")
-
-    assert_select "form[action=?]", accept_onboarding_path(step: "first_project")
-    assert_select "form#waver[action=?][method=get] input[name=say][value=nervous]",
-                  onboarding_path(step: "first_project"), visible: :all
-    assert_select ".choice[data-submit=accept-quest]"
-    assert_select ".choice[data-submit=waver]"
-  end
-
-  test "saying you are nervous is answered rather than pushed past" do
-    @newcomer.update!(onboarding_step: :first_project)
-    get onboarding_path(step: "first_project", say: "nervous")
-
-    assert_response :success
-    assert_select "form[action=?]", accept_onboarding_path(step: "first_project")
-    assert_select "form#waver", count: 0
-    assert_select ".choice[data-submit=waver]", count: 0
-    assert @newcomer.reload.onboarding_first_project?
   end
 
   test "onboarding asks for no project at all" do

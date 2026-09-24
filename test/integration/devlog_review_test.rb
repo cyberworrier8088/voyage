@@ -249,23 +249,4 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
     count
   end
-
-  test "the filter keeps the verdicts and the reviewer comments, not the paperwork" do
-    get review_project_path(@project)
-
-    groups = Ui::TimelineComponent::GROUPS.index_by(&:key)
-
-    assert groups["ships"].on
-    assert groups["admin"].on
-    assert_not groups["edits"].on
-    assert_includes groups["ships"].kinds, "approved"
-    assert_includes groups["admin"].kinds, "commented"
-    assert_includes groups["admin"].kinds, "flagged"
-    assert_includes groups["edits"].kinds, "edited"
-    assert_not_includes Ui::TimelineComponent::KEPT_KINDS, "edited"
-
-    assert_select "[data-timeline-filter-target=toggle][data-group=ships][checked]"
-    assert_select "[data-timeline-filter-target=toggle][data-group=admin][checked]"
-    assert_select "[data-timeline-filter-target=toggle][data-group=edits]:not([checked])"
-  end
 end

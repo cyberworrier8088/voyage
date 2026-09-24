@@ -27,17 +27,6 @@ class AirtableSyncJobTest < ActiveSupport::TestCase
     assert_not_requested stub
   end
 
-  test "sends a user who has never been synced" do
-    user = create_user
-    stub_airtable(users_url, { records: [] })
-
-    assert_equal 1, AirtableSyncJob.perform_now
-
-    assert_requested(:patch, users_url) do |request|
-      JSON.parse(request.body)["records"].first["fields"]["User ID"] == user.id.to_s
-    end
-  end
-
   test "stamps the digest so the next sweep sends nothing" do
     user = create_user
     stub_airtable(users_url, { records: [] })

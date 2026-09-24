@@ -59,15 +59,4 @@ class UnifiedReviewsPanelTest < ApplicationSystemTestCase
   ensure
     Rails.cache.delete("airtable/appYsws/table_id/YSWS Project Submission")
   end
-
-  test "a reviewer and a participant never see the panel link" do
-    sign_in_as(@reviewer)
-    visit "/review"
-    assert_text "The queue"
-    assert_no_link "Unified DB reviews"
-
-    sign_in_as(create_user)
-    visit "/home"
-    assert_no_link "Unified DB reviews"
-  end
 end

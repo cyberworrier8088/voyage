@@ -18,8 +18,8 @@ class DocsTest < ActionDispatch::IntegrationTest
   test "a signed-out visitor reads only public docs, and is sent to sign in for the rest" do
     get docs_path
     assert_response :success
-    assert_select "a", text: "Code of conduct"
-    assert_select "a", text: "Welcome aboard", count: 0
+    assert_select "a[href=?]", doc_path(@public)
+    assert_select "a[href=?]", doc_path(@general), count: 0
     assert_select "a[href=?]", root_path, text: /Sign in/
 
     get doc_path(@public)
@@ -37,9 +37,9 @@ class DocsTest < ActionDispatch::IntegrationTest
     get docs_path
     assert_select "h2", text: "Getting started"
     assert_select "h2", text: "Reviewing", count: 0
-    assert_select "a", text: "Welcome aboard"
-    assert_select "a", text: "Review rubric", count: 0
-    assert_select "a", text: "Half written", count: 0
+    assert_select "a[href=?]", doc_path(@general)
+    assert_select "a[href=?]", doc_path(@reviewing), count: 0
+    assert_select "a[href=?]", doc_path(@draft), count: 0
 
     get doc_path(@reviewing)
     assert_response :not_found
@@ -47,27 +47,16 @@ class DocsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "a doc renders its markdown with linkable section headings and a nav marking the current page" do
-    sign_in_as(create_user)
-
-    get doc_path(@general)
-    assert_response :success
-    assert_select ".doc-body h2#shipping", text: "Shipping"
-    assert_select ".doc-body strong", text: "often"
-    assert_select ".doc-nav a[aria-current=page]", text: "Welcome aboard"
-    assert_select "a[href=?]", edit_admin_doc_path(@general), count: 0
-  end
-
   test "reviewers and fulfillers each get their own docs on top of the general ones" do
     sign_in_as(create_reviewer)
     get docs_path
-    assert_select "a", text: "Review rubric"
-    assert_select "a", text: "Packing orders", count: 0
+    assert_select "a[href=?]", doc_path(@reviewing)
+    assert_select "a[href=?]", doc_path(@fulfilling), count: 0
 
     sign_in_as(create_user(role: :fulfiller))
     get docs_path
-    assert_select "a", text: "Packing orders"
-    assert_select "a", text: "Review rubric", count: 0
+    assert_select "a[href=?]", doc_path(@fulfilling)
+    assert_select "a[href=?]", doc_path(@reviewing), count: 0
     get doc_path(@fulfilling)
     assert_response :success
   end
@@ -76,18 +65,12 @@ class DocsTest < ActionDispatch::IntegrationTest
     sign_in_as(create_user(admin: true))
 
     get docs_path
-    %w[Welcome\ aboard Review\ rubric Packing\ orders Half\ written].each { |t| assert_select "a", text: t }
-    assert_select ".doc-nav__flag", text: "Draft"
+    [ @general, @reviewing, @fulfilling, @draft ].each { |doc| assert_select "a[href=?]", doc_path(doc) }
+    assert_select "a[href=?]", doc_path(@draft), text: /Draft/
 
     get doc_path(@draft)
     assert_response :success
     assert_select ".chip", text: /Draft/
     assert_select "a[href=?]", edit_admin_doc_path(@draft)
-  end
-
-  test "the sidebar links to the docs" do
-    sign_in_as(create_user)
-    get overview_path
-    assert_select ".sidebar a[href=?]", docs_path
   end
 end

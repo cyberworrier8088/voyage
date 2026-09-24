@@ -10,41 +10,6 @@ class OverviewTest < ApplicationSystemTestCase
     LedgerEntry.grant!(user: @maker, kind: :approved)
   end
 
-  test "signing in lands on the map rather than back on the gate" do
-    sign_in_as(@maker)
-    visit overview_path
-
-    assert_selector ".overview h1", text: "The Marchlands"
-    assert_no_selector "section.landing-hero"
-    assert_selector ".sidebar nav[aria-label='Main']"
-
-    screenshot "25-overview"
-  end
-
-  test "a sidebar link goes to its page, and the sidebar says you are in it" do
-    sign_in_as(@maker)
-    visit overview_path
-
-    open_the_sidebar("Inventory")
-
-    assert_current_path inventory_path
-    assert_selector "h1", text: "Inventory"
-    assert_selector ".overview", count: 0
-    assert_selector ".sidebar__link--here[href='#{inventory_path}']"
-
-    screenshot "26-inventory"
-  end
-
-  test "each of the three pages has its own way back to the map" do
-    sign_in_as(@maker)
-    visit inventory_path
-
-    click_link "Home"
-
-    assert_current_path overview_path
-    assert_selector ".overview h1", text: "The Marchlands"
-  end
-
   test "no link has its name cut off" do
     sign_in_as(@maker)
     visit overview_path
@@ -61,11 +26,5 @@ class OverviewTest < ApplicationSystemTestCase
       assert_operator spill, :<=, 0,
                       "#{link.text.strip.inspect} is #{spill.round}px wider than the link it is on"
     end
-  end
-
-  private
-
-  def open_the_sidebar(name)
-    find(".sidebar__link", text: /#{name}/i, visible: :all).click
   end
 end

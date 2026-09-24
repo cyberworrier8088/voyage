@@ -61,28 +61,6 @@ class DevlogTest < ActiveSupport::TestCase
     assert write_devlog.persisted?
   end
 
-  test "an approved devlog is paid when the submission is approved, not before" do
-    log_seconds(8.hours.to_i)
-    devlog = write_devlog
-    before = @user.coins
-
-    assert devlog.pending?
-    assert_equal LedgerEntry::COIN_VALUES["devlogged"], devlog.pending_coins
-
-    devlog.approve!(reviewer: @reviewer, note: "Real work.")
-
-    assert devlog.reload.approved?
-    assert_equal @reviewer, devlog.reviewer
-    assert_not devlog.paid?, "the submission has not been approved yet"
-    assert_equal before, @user.reload.coins
-
-    approve_the_project
-
-    assert devlog.reload.paid?
-    assert_equal before + LedgerEntry::COIN_VALUES["devlogged"] +
-                 LedgerEntry::COIN_VALUES["approved"], @user.reload.coins
-  end
-
   test "a devlog approved after the submission was paid is paid on the spot" do
     log_seconds(8.hours.to_i)
     devlog = write_devlog

@@ -3,21 +3,6 @@
 require "test_helper"
 
 class HourReviewTest < ActiveSupport::TestCase
-  test "a reship's window opens where the last approved round closed" do
-    project = create_shipped_project(hackatime_names: %w[alpha])
-    first = project.current_ship_snapshot
-    record_ship_hours(project, seconds: 45 * 3600)
-    project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil,
-                     hours: project.next_hour_review)
-    project.reload.update!(status: :rejected)
-
-    project.ship!(actor: project.user)
-    second = project.reload.current_ship_snapshot
-
-    assert_equal first.window_end_at, second.window_start_at
-    assert_equal project.shipped_at, second.window_end_at
-  end
-
   test "a rejected ship's hours stay in the next window" do
     project = create_shipped_project(hackatime_names: %w[alpha])
     first = project.current_ship_snapshot

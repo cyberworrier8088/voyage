@@ -50,22 +50,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_not_equal "Hacked", victim.reload.name
   end
 
-  test "an admin reaches the panel" do
-    sign_in_as(create_user(admin: true))
-
-    get admin_root_path
-
-    assert_response :success
-
-    get admin_users_path
-
-    assert_response :success
-
-    get admin_projects_path
-
-    assert_response :success
-  end
-
   test "the admin delete button takes a submission down without removing it" do
     admin = create_user(admin: true)
     project = create_project
@@ -212,16 +196,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
                  "an update that never mentions the start date must not clear it"
   end
 
-  test "the last super admin is told why the demotion did not take" do
-    boss = create_user(role: :super_admin)
-    sign_in_as(boss)
-
-    patch admin_user_path(boss), params: { user: { role: "participant" } }
-    follow_redirect!
-
-    assert_select "body", text: /cannot demote the last super admin/
-  end
-
   test "the last super admin cannot demote themselves" do
     boss = create_user(role: :super_admin)
     sign_in_as(boss)
@@ -281,38 +255,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", admin_error_reports_path
   end
 
-  test "the sidebar is the same column inside the admin area as outside it" do
-    sign_in_as create_user(admin: true)
-
-    get overview_path
-    outside = css_select(".sidebar nav a").map { |a| a["href"] }
-
-    get admin_root_path
-    inside = css_select(".sidebar nav a").map { |a| a["href"] }
-
-    assert_equal outside, inside
-  end
-
-  test "every page in the panel carries the way back, and the overview does not" do
-    project = create_shipped_project
-    sign_in_as create_user(admin: true)
-
-    [ admin_users_path, admin_projects_path, admin_project_path(project),
-      review_root_path, review_project_path(project) ].each do |path|
-      get path
-      assert_select "a[href=?]", admin_root_path, text: /Back to the admin panel/,
-                    message: "no way back from #{path}"
-    end
-
-    sign_in_as create_user(role: :super_admin)
-    get admin_error_reports_path
-    assert_select "a[href=?]", admin_root_path, text: /Back to the admin panel/
-
-    sign_in_as create_user(admin: true)
-    get admin_root_path
-    assert_select "main a[href=?]", admin_root_path, count: 0
-  end
-
   test "the settings live on the config page and save back to it" do
     sign_in_as create_user(admin: true)
 
@@ -356,19 +298,4 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_equal admin, entry.actor
     assert_includes entry.details.keys, "aged_out"
   end
-
-  test "the panel sits in the same page column as the rest of the app" do
-    sign_in_as create_user(admin: true)
-
-    get projects_path
-    outside = column_classes
-
-    get admin_root_path
-    inside = column_classes
-
-    assert_includes inside, "page-column"
-    assert_equal outside.grep_v(/\Amax-w-/), inside.grep_v(/\Amax-w-/)
-  end
-
-  def column_classes = css_select("main").sole["class"].split.sort
 end

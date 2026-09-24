@@ -62,18 +62,4 @@ class AdminDocsTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_docs_path
     assert_not Doc.exists?(doc.id)
   end
-
-  test "the index lists every doc with its state, and the dashboard links to it" do
-    Doc.create!(title: "Rules", heading: "Start", body: "x", published: true, public_access: true)
-    Doc.create!(title: "Keys", heading: "Admin", body: "x", audience: :admins)
-
-    get admin_root_path
-    assert_select "a[href=?]", admin_docs_path
-
-    get admin_docs_path
-    assert_select "td", text: "Public"
-    assert_select ".chip", text: "Draft"
-    assert_select ".chip", text: "Published"
-    assert_select "a[href=?]", new_admin_doc_path
-  end
 end

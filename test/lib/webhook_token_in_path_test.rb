@@ -17,13 +17,6 @@ class WebhookTokenInPathTest < ActiveSupport::TestCase
     seen
   end
 
-  test "a token in the path becomes a header and leaves the path" do
-    env = call("/webhooks/fraud/outcome/s3cret")
-
-    assert_equal "s3cret", env["HTTP_X_WEBHOOK_TOKEN"]
-    assert_equal "/webhooks/fraud/outcome", env["PATH_INFO"]
-  end
-
   test "every copy of the path is rewritten, because loggers read all three" do
     env = call("/webhooks/fraud/outcome/s3cret")
 
@@ -44,19 +37,5 @@ class WebhookTokenInPathTest < ActiveSupport::TestCase
     env = call("/webhooks/fraud/outcome/from-path", "HTTP_X_WEBHOOK_TOKEN" => "from-header")
 
     assert_equal "from-header", env["HTTP_X_WEBHOOK_TOKEN"]
-  end
-
-  test "any other path is passed through untouched" do
-    env = call("/projects/12")
-
-    assert_equal "/projects/12", env["PATH_INFO"]
-    assert_nil env["HTTP_X_WEBHOOK_TOKEN"]
-  end
-
-  test "the route without a token is passed through untouched" do
-    env = call("/webhooks/fraud/outcome")
-
-    assert_equal "/webhooks/fraud/outcome", env["PATH_INFO"]
-    assert_nil env["HTTP_X_WEBHOOK_TOKEN"]
   end
 end

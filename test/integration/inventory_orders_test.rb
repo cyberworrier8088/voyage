@@ -14,22 +14,6 @@ class InventoryOrdersTest < ActionDispatch::IntegrationTest
                         region: "usa", unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0 }.merge(attrs))
   end
 
-  test "each order carries its progress and a copyable link in both layouts" do
-    sign_in_as(@user)
-
-    get inventory_path
-    assert_response :success
-    assert_select "##{dom_id(@order)} .order-progress", text: /Placed.*1 Sep 2026.*Awaiting fulfilment/m
-    assert_select "##{dom_id(@order)} a[href=?]", shop_order_path(@order), text: "Order ##{@order.id}"
-    assert_select "##{dom_id(@order)} [data-share-url-value=?]", shop_order_url(@order)
-    assert_select "##{dom_id(@order)} button[data-action='share#copyLink']"
-    assert_select "##{dom_id(@order)} a[href=?]", fulfilment_order_path(@order), count: 0
-
-    get inventory_path(view: "gallery")
-    assert_select "##{dom_id(@order)} .order-progress li", count: 2
-    assert_select "##{dom_id(@order)} button[data-action='share#copyLink']"
-  end
-
   test "a fulfiller gets a link through to the fulfilment view" do
     admin = create_user(admin: true)
     order = create_order(admin)

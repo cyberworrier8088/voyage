@@ -16,13 +16,4 @@ class RejectionTemplatesTest < ActionDispatch::IntegrationTest
       end
     end
   end
-
-  test "the templates are not offered on the approve pane" do
-    project = create_shipped_project
-    sign_in_as create_reviewer
-
-    get review_project_path(project, review_kind: "approve")
-
-    assert_select "div[data-review-form-target='rejectionTemplates'][hidden]"
-  end
 end

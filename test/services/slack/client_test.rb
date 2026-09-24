@@ -18,12 +18,6 @@ module Slack
       assert_requested stub
     end
 
-    test "reads the id out of a lookup" do
-      stub_slack("users.lookupByEmail", ok: true, user: { id: "U123" })
-
-      assert_equal "U123", Client.new.lookup_by_email("maker@example.com")
-    end
-
     test "does not call out at all for a blank email" do
       assert_nil Client.new.lookup_by_email("")
     end

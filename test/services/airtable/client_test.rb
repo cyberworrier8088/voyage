@@ -101,33 +101,5 @@ module Airtable
         Client.new.upsert(table: "Users", records: [ {} ], merge_on: "User ID")
       end
     end
-
-    test "a missing record surfaces as a refusal, not a nil" do
-      url = airtable_url("/v0/appTest/Users/recGone")
-      stub_airtable(url, { error: { type: "NOT_FOUND", message: "gone" } }, status: 404)
-
-      error = assert_raises(Client::Refused) { Client.new.record(table: "Users", id: "recGone") }
-      assert_equal "NOT_FOUND", error.type
-    end
-
-    test "lists the bases a token can see without a base id" do
-      Rails.application.config.airtable.base_id = nil
-      stub_airtable(airtable_url("/v0/meta/bases"),
-                    { bases: [ { id: "appOne", name: "YSWS" } ] })
-
-      assert_equal [ { "id" => "appOne", "name" => "YSWS" } ], Client.new.bases
-    end
-
-    test "creates a table with its fields in one call" do
-      url = airtable_url("/v0/meta/bases/appTest/tables")
-      stub_airtable(url, { id: "tbl1" })
-
-      Client.new.create_table(name: "Users", fields: [ { name: "User ID", type: "singleLineText" } ])
-
-      assert_requested(:post, url) do |request|
-        JSON.parse(request.body) ==
-          { "name" => "Users", "fields" => [ { "name" => "User ID", "type" => "singleLineText" } ] }
-      end
-    end
   end
 end

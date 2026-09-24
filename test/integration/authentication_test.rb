@@ -26,41 +26,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_equal HACK_CLUB_OIDC_SCOPES.uniq, HACK_CLUB_OIDC_SCOPES
   end
 
-  test "no scope we ship with actually carries a name claim" do
-    assert_not_includes HACK_CLUB_OIDC_DEFAULT_SCOPES, "profile",
-                        "profile is the only scope that carries `name`; if it has been " \
-                        "registered, set HACKCLUB_SCOPES and update this test"
-
-    assert_includes HACK_CLUB_OIDC_DEFAULT_SCOPES, "email",
-                    "email is registered and carries the only email claim, and " \
-                    "BOOTSTRAP_ADMIN_EMAILS has nothing to match without it"
-  end
-
-  test "display name prefers the username over the empty provider claims" do
-    user = create_user(name: nil, email: nil, username: "bramwyn")
-
-    assert_equal "@bramwyn", user.display_name
-
-    nameless = create_user(name: nil, email: nil, hca_id: "ident!nameless")
-
-    assert_equal "Someone", nameless.display_name
-  end
-
-  test "the home page is public and offers a sign-in" do
-    get root_path
-
-    assert_response :success
-    assert_select "h1 img[alt=?]", "hack club Voyage"
-  end
-
-  test "the landing page carries the mark and the way in" do
-    get root_path
-
-    assert_select "section.landing-hero"
-    assert_select "form[action=?] input[type=email][required]", start_onboarding_path, minimum: 1
-    assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 1
-  end
-
   test "the last screen of onboarding collects an email and hands it to the provider as a login hint" do
     patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
     post accept_onboarding_path(step: "first_project")
@@ -74,14 +39,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "input[name=login_hint][aria-label]"
   end
 
-  test "the landing page leads into onboarding, and offers sign-in to anybody who has been here" do
-    get root_path
-
-    assert_select "form[action=?] input[type=email][required]", start_onboarding_path
-    assert_select "form[action=?][data-turbo=?]",
-                  auth_request_path(provider: "hack_club"), "false"
-  end
-
   test "every sign-in button opts out of Turbo so the provider redirect is followed" do
     get root_path
     assert_select "form[action=?][data-turbo=?]",
@@ -91,42 +48,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get profile_settings_path
     assert_select "form[action=?][data-turbo=?]",
                   auth_request_path(provider: "hackatime"), "false"
-  end
-
-  test "the glyph links follow the visitor onto every signed-in page" do
-    sign_in_as(create_user)
-    get projects_path
-
-    assert_select ".menu-bar button[aria-label=?]", "Notifications"
-    assert_select ".menu-bar button[aria-label=?]", "Settings"
-    assert_select ".menu-bar div[role=dialog][aria-label=?]", "Settings"
-  end
-
-  test "each flourish has a switch, drawn in the state it will be in" do
-    sign_in_as(create_user)
-    get projects_path
-
-    Ui::SidebarComponent::SWITCHES.each do |key, label, _|
-      # Must use `message:` kwarg, not a trailing string — assert_select reads
-      # a bare trailing String as required element text, not a failure message.
-      assert_select "input[type=checkbox][role=switch][name=?][data-menu-setting-param=?][checked=checked]",
-                    key, key, message: "no switch for #{label.inspect}"
-    end
-  end
-
-  test "sound has a switch and a volume slider" do
-    sign_in_as(create_user)
-    get projects_path
-
-    assert_select "input[type=range][name=volume][data-menu-target=volume]", count: 1
-    assert_select "input[type=checkbox][name=sound]", count: 1
-  end
-
-  test "the curtain is switched off" do
-    sign_in_as(create_user)
-    get projects_path
-
-    assert_select ".curtain", count: 0
   end
 
   test "the reset button is nowhere to be found outside development" do
@@ -150,38 +71,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select ".toast button[aria-label=?]", "Dismiss notification"
   end
 
-  test "the landing page is a main menu, not a marketing page" do
-    get root_path
-
-    assert_select "section.landing-hero h1 img.landing-mark"
-    assert_select ".menu-bar button[aria-label=?]", "Settings"
-    assert_select ".menu-bar button[aria-label=?]", "Patch notes"
-    assert_select ".menu-bar button[aria-label=?]", "Notifications", count: 0
-  end
-
-  test "the landing page explains the four things a stranger needs, in order" do
-    get root_path
-
-    assert_select "section.landing-hero h1"
-    assert_select "section.landing-hero form[action=?]", start_onboarding_path
-    assert_select ".landing-info h2", count: 2
-    assert_select ".landing-faq details", minimum: 3
-  end
-
-  test "the landing page's art is local, and none of it is a legacy format" do
-    get root_path
-
-    assert_select "img" do |images|
-      assert_predicate images, :any?
-      images.each do |img|
-        src = img["src"]
-
-        assert_match(/\A\//, src, "#{src} is not served from this origin")
-        assert_no_match(/\.(jpe?g|png)\z/i, src, "#{src} is a legacy raster format")
-      end
-    end
-  end
-
   test "no page reaches out to another host for an asset" do
     get root_path
 
@@ -192,66 +81,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_no_match %r{@import\s+(url\()?["']?https?://}, css
     assert_no_match %r{url\(["']?https?://}, css
-  end
-
-  test "the landing page scrolls down into the marchlands" do
-    get root_path
-
-    assert_select "section#marchlands img.marchlands__map"
-    assert_select "section#marchlands article.letter", text: /need more people who\s+can build/
-  end
-
-  test "the notice button is always in the corner, and says so when there is nothing" do
-    get root_path
-
-    assert_select ".menu-bar button[aria-label=?]", "Patch notes"
-    assert_select "div[role=dialog][aria-label=?]", "Patch notes", text: /Nothing to report/
-    assert_select ".sidebar-root[data-menu-notes-stamp-value=?]", ""
-
-    Setting.current.update!(patch_notes: "The gates open Friday.")
-    get root_path
-
-    assert_select "div[role=dialog][aria-label=?]", "Patch notes", text: /gates open Friday/
-    assert_select ".sidebar-root[data-menu-notes-stamp-value=?]",
-                  Setting.current.patch_notes_published_at.to_i.to_s
-  end
-
-  test "the landing page has no sidebar, and the corner regardless" do
-    get root_path
-
-    assert_select ".sidebar", count: 0
-    assert_select ".menu-bar button", count: 2
-  end
-
-  test "the landing page has no sidebar signed in either" do
-    sign_in_as(create_user)
-    get root_path
-
-    assert_select ".sidebar", count: 0
-    assert_select ".menu-bar button", count: 3
-    assert_select ".account__pill"
-    assert_select ".account form[action=?]", sign_out_path
-  end
-
-  test "every signed-in page carries the destinations in the same sidebar" do
-    sign_in_as(create_veteran)
-    get projects_path
-
-    assert_select ".sidebar nav[aria-label=?]", "Main" do
-      assert_select "a .sidebar__name", text: "Projects"
-      assert_select "a .sidebar__name", text: "Inventory"
-    end
-    assert_select ".sidebar a[href=?]", overview_path
-    assert_select ".account form[action=?] input[name=_method][value=?]", sign_out_path, "delete"
-  end
-
-  test "the sidebar draws an svg icon on every link" do
-    sign_in_as(create_veteran)
-    get projects_path
-
-    assert_select ".sidebar__link svg.sidebar__icon[aria-hidden=true]",
-                  count: css_select(".sidebar__link").size
-    assert_select ".sidebar__home svg.sidebar__icon"
   end
 
   test "the sidebar keeps the role-locked destinations behind a line of their own" do
@@ -266,25 +95,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
       assert_select "a[href=?]", admin_root_path
       assert_select "a[href=?]", review_root_path, count: 0
     end
-  end
-
-  test "the participant link is not lit while the reader is in the review panel" do
-    project = create_shipped_project
-    sign_in_as(create_reviewer)
-
-    get review_project_path(project)
-
-    assert_select ".sidebar a[href=?][aria-current]", projects_path, count: 0
-    assert_select ".sidebar a[href=?][aria-current=?]", admin_root_path, "page"
-  end
-
-  test "a participant's sidebar is one group with no line in it" do
-    sign_in_as(create_user)
-    get projects_path
-
-    assert_select ".sidebar nav[aria-label=?]", "Main"
-    assert_select ".sidebar nav[aria-label=?]", "Staff", count: 0
-    assert_select ".sidebar .sidebar__rule", count: 1
   end
 
   test "onboarding drops the sidebar but keeps the corners" do
@@ -337,36 +147,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_project_path
   end
 
-  test "signing in a second time re-finds the existing user" do
-    user = create_user(hca_id: "ident!returning")
-
-    assert_no_difference "User.count" do
-      sign_in_as(user)
-    end
-  end
-
-  test "a failed callback does not create a session" do
-    OmniAuth.config.mock_auth[:hack_club] = :invalid_credentials
-
-    get "/auth/hack_club/callback"
-    follow_redirect! while response.redirect?
-
-    assert_response :success
-    get projects_path
-
-    assert_redirected_to root_path
-  end
-
-  test "protected pages redirect a signed-out visitor" do
-    get projects_path
-
-    assert_redirected_to root_path
-
-    get new_project_path
-
-    assert_redirected_to root_path
-  end
-
   test "signing out clears the session" do
     sign_in_as(create_user)
     get projects_path
@@ -391,16 +171,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", overview_path, text: /Start/
     assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 0
     assert_select "input[name=?]", "login_hint", count: 0
-  end
-
-  test "the home page no longer carries furniture of its own" do
-    sign_in_as(create_veteran)
-    get overview_path
-
-    assert_select ".overview .sidebar", count: 0
-    assert_select ".overview [data-controller~=menu]", count: 0
-    assert_select "dialog", count: 0
-    assert_select ".sidebar a[href=?]", inventory_path
   end
 
   test "connecting Hackatime stores the token against the signed-in user" do

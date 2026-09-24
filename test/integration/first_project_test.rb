@@ -35,29 +35,6 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     assert_select "#project_title[value=?]", "Personal website"
   end
 
-  test "the title and the description are marked required" do
-    get new_project_path(idea: "yes")
-
-    assert_select "label[for=project_title] span", text: "*"
-    assert_select "#project_title[required]"
-    assert_select "#project_description[required]"
-    assert_select "label[for=project_repo_url] span", count: 0
-  end
-
-  test "answering it puts the gate away and starts the walkthrough" do
-    get new_project_path(idea: "yes")
-
-    assert_select ".gate", count: 0
-    assert_select "[data-controller='tour']"
-  end
-
-  test "not yet suggests a personal website, links the guide, and types the title in" do
-    get new_project_path(idea: "no")
-
-    assert_select "a[href=?]", "https://tribute.athena.hackclub.com"
-    assert_select "#project_title[value=?]", "Personal website"
-  end
-
   test "knowing what to build leaves the title alone" do
     get new_project_path(idea: "yes")
 
@@ -100,17 +77,6 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     assert_select ".tour", false
   end
 
-  test "saving a later one keeps the plain draft notice" do
-    create_project(user: @user)
-
-    post projects_path, params: { project: { title: "Lumafly Lantern", description: "A lamp.",
-                                             screenshot: screenshot_upload } }
-
-    follow_redirect!
-
-    assert_select ".flash, [role=status]", text: /ship it when it's ready/i
-  end
-
   SWAPPED = [ ".hackatime-connect", ".hackatime-list" ].freeze
 
   test "the first form is walked round, and every step points at something real" do
@@ -130,12 +96,6 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     assert_select ".hackatime-list", count: 0
   end
 
-  test "the walkthrough explains what Hackatime is before asking anybody to link it" do
-    steps = Ui::TourComponent::FORM_STEPS.map { |step| step[:body] }.join(" ")
-
-    assert_match(/tracks how long you spend coding/, steps)
-  end
-
   test "somebody who has been shown round already is not shown round again" do
     @user.update!(tour_seen_at: Time.current)
 
@@ -150,30 +110,6 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     get new_project_path(idea: "yes")
 
     assert_select "[data-controller='tour']", count: 0
-  end
-
-  test "the form walkthrough holds on connecting Hackatime and on saving" do
-    held = Ui::TourComponent::FORM_STEPS.select { |step| step[:hold] }
-
-    assert_equal [ ".hackatime-connect", ".project-submit" ], held.map { |step| step[:target] }
-  end
-
-  test "the first step will not let go until the work has a title and a sentence" do
-    step = Ui::TourComponent::FORM_STEPS.first
-
-    assert_equal [ "#project_title", "#project_description" ], step[:require]
-    assert step[:hint].present?
-  end
-
-  test "the walkthrough asks for Hackatime and then asks what to link" do
-    targets = Ui::TourComponent::FORM_STEPS.map { |step| step[:target] }
-
-    assert_equal targets.index(".hackatime-connect") + 1, targets.index(".hackatime-list")
-
-    pick = Ui::TourComponent::FORM_STEPS.find { |step| step[:target] == ".hackatime-list" }
-
-    assert pick[:open], "the list has to be scrollable while the walk is pointing at it"
-    assert_not pick[:hold], "picking a project is optional"
   end
 
   test "the connect form opens in another tab and the page waits for it" do

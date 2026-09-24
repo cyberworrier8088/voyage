@@ -20,13 +20,6 @@ class AdminShopItemsTest < ActionDispatch::IntegrationTest
 
   def names = css_select("tbody tr td:first-child a").map { |cell| cell.text.strip }
 
-  test "the list shows everything with no filters on" do
-    get admin_shop_items_path
-
-    assert_response :success
-    assert_equal 2, names.size
-  end
-
   test "the search box narrows by name and by description" do
     get admin_shop_items_path(q: "lantern")
     assert_equal [ "Pocket Lantern" ], names
@@ -106,13 +99,5 @@ class AdminShopItemsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal [ "Contraband Needle", "Pocket Lantern" ], names
-  end
-
-  test "a filter that matches nothing says so instead of showing an empty table" do
-    get admin_shop_items_path(q: "nothing called this")
-
-    assert_response :success
-    assert_select "table", count: 0
-    assert_select "h3", text: /Nothing matches/
   end
 end

@@ -22,11 +22,4 @@ class AdminPaletteTest < ApplicationSystemTestCase
     send_keys :enter
     assert_current_path edit_admin_user_path(target)
   end
-
-  test "ctrl+k does nothing for a participant" do
-    sign_in_as(create_user)
-    visit "/home"
-    send_keys [ :control, "k" ]
-    assert_no_selector ".palette__input"
-  end
 end

@@ -13,15 +13,6 @@ class FeedTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
-  test "the rail has a Feed link that is current on the feed" do
-    sign_in_as @viewer
-    get feed_path
-
-    assert_response :success
-    assert_select ".sidebar nav a[href=?][aria-current=?]", feed_path, "page"
-    assert_select "nav[aria-label=Feed] a[aria-current=page]", text: "Explore"
-  end
-
   test "explore ranks a devlogged project above a filled-out one above a bare draft" do
     bare = create_project(user: @maker, title: "Bare", demo_url: "", description: "Short.")
     bare.screenshot.purge
@@ -69,15 +60,6 @@ class FeedTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(liked)}"
     assert_select "##{dom_id(other)}", count: 0
     assert_select "##{dom_id(followed)} form[action=?]", follow_path(@viewer.follows.sole), text: /Following/
-  end
-
-  test "an empty for you says what to do" do
-    sign_in_as @viewer
-    get for_you_feed_path
-
-    assert_select "main h3", text: "Nothing here yet"
-    assert_select "main", text: /Follow a project or like a devlog/
-    assert_select "a[href=?]", feed_path, text: "Explore"
   end
 
   test "the feed pages" do

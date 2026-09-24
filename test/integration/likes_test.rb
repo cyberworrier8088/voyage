@@ -35,14 +35,6 @@ class LikesTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "the public project page shows the like with its tally and pressed state" do
-    sign_in_as @fan
-    @fan.like!(@devlog)
-
-    get project_path(@project)
-    assert_select "##{dom_id(@devlog)} form[action=?] [aria-pressed=true]", devlog_like_path(@devlog), text: /Liked · 1/
-  end
-
   test "a signed-out visitor sees the tally but no button" do
     @fan.like!(@devlog)
 

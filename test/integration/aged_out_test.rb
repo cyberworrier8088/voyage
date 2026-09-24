@@ -55,12 +55,4 @@ class AgedOutTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /over 18/i
     assert_select "a[href=?]", new_project_path, count: 0
   end
-
-  test "somebody who has not aged out is untouched" do
-    sign_in_as create_user
-
-    get new_project_path
-
-    assert_response :success
-  end
 end

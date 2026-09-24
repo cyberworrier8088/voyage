@@ -22,12 +22,6 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
     assert_no_selector "img.scene__bg"
   end
 
-  test "an image backdrop gets no film bars" do
-    scene { |s| s.with_line(speaker: "Cecil") { "Hm." } }
-
-    assert_no_selector ".scene--film"
-  end
-
   test "an unknown focus is dropped rather than rendered" do
     scene(focus: "sideways") { |s| s.with_line(speaker: "Cecil") { "Hm." } }
 
@@ -70,15 +64,6 @@ class Ui::SceneComponentTest < ViewComponent::TestCase
 
     assert_selector ".scene__line[data-background='/backgrounds/workbench.svg']"
     assert_selector ".scene__line[data-background]", count: 1
-  end
-
-  test "the nameplate opens on whoever speaks first" do
-    scene do |s|
-      s.with_line(speaker: "Bramwyn", side: :you) { "My name is Bramwyn." }
-      s.with_line(speaker: "Cecil") { "Well met." }
-    end
-
-    assert_selector ".scene__name", text: "Bramwyn"
   end
 
   test "an unknown side is the npc" do

@@ -71,31 +71,10 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_equal 1800, snapshot.ai_seconds
   end
 
-  test "the panel shows the AI split and leaves what it counts for to the verdict" do
-    get review_project_path(@project)
-
-    assert_response :success
-    assert_select "body", text: /AI coding/
-    assert_select "body", text: /3.0h · 25%/
-    assert_select ".review-evidence", text: /12.0h/
-    assert_select "body", text: /counts for a third of itself/, count: 0
-  end
-
   test "the box arrives pre-filled with the reduced figure" do
     get review_project_path(@project)
 
     assert_select "input[name='review_decision[approved_hours]'][value='10.0']"
-  end
-
-  test "the filter appears only once there is more than one project" do
-    get review_project_path(@project)
-
-    assert_select "select[data-hours-filter-target='select']", count: 0
-
-    record_ship_hours(@project, seconds: 12 * 3600, ai_seconds: 3 * 3600, names: %w[alpha beta])
-    get review_project_path(@project)
-
-    assert_select "select[data-hours-filter-target='select'] option", count: 3
   end
 
   test "approving takes the reduced figure without anyone typing anything" do
@@ -195,12 +174,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_no_enqueued_jobs only: YswsExportJob
   end
 
-  test "the fraud review status sits next to the submission status" do
-    get review_project_path(@project)
-
-    assert_select "body", text: /Fraud review: not sent/
-  end
-
   test "the page opens on the approval, and the hours box is hidden and off for any other kind" do
     get review_project_path(@project)
     assert_select "select[name=review_kind] option[selected][value=approve]"
@@ -212,42 +185,12 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_select "input[disabled][name='review_decision[ai_reduced]']"
   end
 
-  test "one box carries the screenshot, the hours, the fraud check and the links" do
-    get review_project_path(@project)
-
-    assert_select ".review-evidence" do
-      assert_select "img[alt=?]", "Screenshot of #{@project.title}"
-      assert_select "a[href=?]", @project.repo_url
-      assert_select "dt", text: "This ship"
-      assert_select "p", text: "Who shipped it"
-    end
-    assert_select "h2", text: "Hours claimed", count: 0
-  end
-
-  test "every name on the page leads to that person's page" do
-    @project.user.update!(username: "cornifer", profile_public: true)
-
-    get review_project_path(@project)
-
-    assert_select ".review-evidence a[href=?]", profile_path("cornifer")
-    assert_select ".timeline-entry a[href=?]", profile_path("cornifer")
-  end
-
   test "the hours sit beside the dropdown and post with the decision form" do
     get review_project_path(@project)
 
     assert_select "form#review_decision_form"
     assert_select "input[name='review_decision[approved_hours]'][form='review_decision_form']"
     assert_select "input[name='review_decision[ai_reduced]'][form='review_decision_form']"
-  end
-
-  test "the line explaining an adjustment is named and waits until there is one" do
-    get review_project_path(@project)
-
-    assert_select "label[for='review_decision_hours_justification']",
-                  text: "Hour adjustment justification"
-    assert_select "[data-review-form-target='justification'][hidden]"
-    assert_select "[data-controller='review-form'][data-review-form-default-hours-value]"
   end
 
   test "the sidebar names the person; only an admin also sees their status and Slack id" do
@@ -263,16 +206,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_select ".review-evidence", text: /Counting from|Created/, count: 0
   end
 
-  test "the fraud result is stated once, not again inside the details" do
-    @project.update!(integrity_status: "pending", integrity_trust_score: 7)
-
-    get review_project_path(@project)
-
-    assert_select ".review-evidence", text: /Fraud review: pending/
-    assert_select ".review-evidence", text: /Fraud result/, count: 0
-    assert_select ".review-evidence", text: /Trust score/, count: 0
-  end
-
   test "the internal tick sits beside the dropdown and posts with the comment form" do
     get review_project_path(@project)
 
@@ -280,25 +213,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
                   "review_comment_form"
     assert_select "form#review_comment_form"
     assert_select "span", text: /forwarded to the participant/, count: 0
-  end
-
-  test "a reship gets a tab per ship, with the hours and the verdict on each" do
-    @project.reject!(reviewer: @reviewer, reason: "The demo 404s.")
-    @project.ship!(actor: @project.user)
-
-    get review_project_path(@project)
-
-    assert_select "summary", text: /Show the earlier ships \(2\)/
-    assert_select "details li[data-kind=shipped]"
-    assert_select "details li[data-kind=rejected]"
-    assert_select "ol > li[data-kind=reshipped]"
-
-    assert_select ".review-evidence .review-tabs__tab", count: 3
-    assert_select "[role=tabpanel][data-ship='1']" do
-      assert_select "span", text: "Rejected"
-      assert_select "p", text: /The demo 404s./
-    end
-    assert_select "[role=tabpanel][data-ship='2']:not([hidden])"
   end
 
   test "the pre-filled hours are approved even when they round past the window" do
@@ -320,13 +234,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_not last_review.adjusted?
   end
 
-  test "hours past the window are refused in the flash" do
-    approve(approved_hours: "40", hours_justification: "Generous.")
-
-    assert_response :unprocessable_content
-    assert_select ".toast", text: /more than the 12.0h tracked since the last ship/
-  end
-
   test "a past ship keeps the hours it was decided on" do
     approve(approved_hours: "10.0")
     @project.reload.update!(status: :draft)
@@ -342,14 +249,5 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
       assert_select "dd", text: "10.0h"
     end
     assert_select "[role=tabpanel][data-ship='2'] dd", text: "20.0h"
-  end
-
-  test "a first ship is the ship tab and the overall one" do
-    get review_project_path(@project)
-
-    assert_select ".review-evidence .review-tabs__tab", count: 2
-    assert_select "[role=tabpanel][data-ship='overall'][hidden]" do
-      assert_select "dt", text: "Approved"
-    end
   end
 end

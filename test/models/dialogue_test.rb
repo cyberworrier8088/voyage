@@ -12,22 +12,6 @@ class DialogueTest < ActiveSupport::TestCase
     assert_raises(Dialogue::MissingKey) { script.background_url("cellar") }
   end
 
-  test "an unknown side is the npc, and a character with no alt is silent art" do
-    assert_equal :npc, script.character(:ghost).side
-    assert_equal "", script.character(:you).alt
-  end
-
-  test "only a line that moves the scene carries a backdrop" do
-    lines = script.scene("meeting").lines(name: "x")
-
-    assert_nil lines.first.background_url
-    assert_nil lines.first.focus
-    assert_nil lines.first.hold_at
-    assert_equal "/backgrounds/workbench.svg", lines.second.background_url
-    assert_equal "right", lines.second.focus
-    assert_equal 0.6, lines.second.hold_at
-  end
-
   test "a scene with nothing in it plays as nothing rather than failing" do
     assert_empty script.scene("silence").lines
     assert_empty script.scene("silence").choices

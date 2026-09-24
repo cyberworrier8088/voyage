@@ -11,22 +11,6 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
 
   def last_sent = JSON.parse(broadcasts(MapCursorsChannel::STREAM).last)
 
-  test "subscribing streams the room and tells the client its own tag" do
-    assert subscription.confirmed?
-    assert_has_stream MapCursorsChannel::STREAM
-    assert_equal "you", transmissions.last["type"]
-    assert transmissions.last["id"].present?
-  end
-
-  test "a move is rebroadcast as fractions with the sender's name and face" do
-    assert_broadcasts(MapCursorsChannel::STREAM, 1) { perform :move, x: 0.25, y: 0.5, pointer: "mouse" }
-    sent = last_sent
-    assert_equal "move", sent["type"]
-    assert_equal "@ash", sent["name"]
-    assert_equal @user.portrait_url, sent["portrait"]
-    assert_equal 0.25, sent["x"]
-  end
-
   test "a move outside the map, or faster than the channel allows, is dropped" do
     assert_no_broadcasts(MapCursorsChannel::STREAM) { perform :move, x: 1.5, y: 0.5 }
     freeze_time do

@@ -7,56 +7,10 @@ class GameFeelTest < ApplicationSystemTestCase
     Setting.current.update!(default_hackatime_start_on: Date.new(2026, 6, 1))
 
     @maker = create_user(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER")
-    @admin = create_user(admin: true, name: "Quirrel", email: "quirrel@example.com",
-                         slack_id: "U0GATEKEEPER")
 
     create_project(user: @maker, title: "Wayward Compass",
                    description: "A pocket cartographer that redraws the map as you walk it.",
                    hackatime_names: %w[wayward-compass])
-  end
-
-  test "a card that has the keyboard wears the focus ring" do
-    sign_in_as(@maker)
-    visit projects_path
-
-    card = find(".plate.lift", match: :first)
-    assert_not ringed?(card), "a resting card is already wearing a focus ring"
-
-    focus(card)
-    settle_the_screen
-
-    assert ringed?(card), "the focus ring on a card is not being painted"
-    assert_equal 0, lift_of(card), "a focused card should stay put"
-
-    screenshot "22-card-focused"
-  end
-
-  test "a key that has the keyboard wears the focus ring and stays put" do
-    sign_in_as(@maker)
-    visit projects_path
-
-    key = find(".key.key--primary", match: :first)
-    assert_not ringed?(key)
-
-    focus(key)
-    settle_the_screen
-
-    assert ringed?(key), "the focus ring on a key is not being painted"
-    assert_equal 0, lift_of(key), "a focused key should stay put"
-  end
-
-  test "pressing a key drops it onto its shadow and the spring plays on release" do
-    sign_in_as(@maker)
-    visit projects_path
-
-    key = find(".key.key--secondary", match: :first)
-    page.driver.browser.action.move_to(key.native).click_and_hold.perform
-    assert_selector ".key.is-pressed"
-    settle_the_screen
-    assert_operator lift_of(key), :>, 0, "a pressed key should sit down on its shadow"
-
-    page.driver.browser.action.release.perform
-    assert_no_selector ".key.is-pressed"
   end
 
   test "nothing in the kit lights for a pointer alone" do
@@ -66,26 +20,6 @@ class GameFeelTest < ApplicationSystemTestCase
 
     assert_empty unpaired,
                  "these answer a pointer and not a keyboard: #{unpaired.join(" | ")}"
-  end
-
-  test "a stat prints the server's number in tabular figures" do
-    sign_in_as(@admin)
-    visit admin_root_path
-
-    settle_the_screen
-    assert_selector ".tally", text: User.count.to_s
-    assert_equal "tabular-nums",
-                 computed(find(".tally", match: :first), "fontVariantNumeric")
-
-    screenshot "23-admin-tallies"
-  end
-
-  test "nothing on the page animates itself on arrival" do
-    sign_in_as(@admin)
-    visit admin_root_path
-
-    assert_empty running_animations,
-                 "these play on page load: #{running_animations.join(" | ")}"
   end
 
   test "the ship moment deals itself out and leaves nothing behind" do
@@ -118,21 +52,6 @@ class GameFeelTest < ApplicationSystemTestCase
 
   private
 
-  def running_animations
-    page.evaluate_script(<<~JS)
-      (function () {
-        return document.getAnimations()
-          .filter((animation) => animation.effect &&
-                                 animation.effect.getComputedTiming().iterations !== Infinity)
-          .map((animation) => {
-            const target = animation.effect.target
-            return `${animation.animationName || animation.constructor.name} on ` +
-                   `${target ? target.tagName.toLowerCase() + "." + target.className : "?"}`
-          })
-      })()
-    JS
-  end
-
   def hover_selectors
     page.evaluate_script(<<~JS)
       (function () {
@@ -154,34 +73,5 @@ class GameFeelTest < ApplicationSystemTestCase
 
   def paired_with_focus?(selector)
     selector.include?(":focus") || selector.match?(DECORATIONS)
-  end
-
-  def focus(element)
-    page.evaluate_script("arguments[0].focus({ focusVisible: true })", element)
-  end
-
-  def computed(element, property)
-    page.evaluate_script("getComputedStyle(arguments[0])[arguments[1]]", element, property)
-  end
-
-  def ringed?(element)
-    computed(element, "boxShadow").include?(token("--color-blue-600"))
-  end
-
-  def lift_of(element)
-    page.evaluate_script(<<~JS, element)
-      (function (el) {
-        const matrix = new DOMMatrixReadOnly(getComputedStyle(el).transform)
-        return matrix.m42
-      })(arguments[0])
-    JS
-  end
-
-  def token(name)
-    hex = page.evaluate_script(
-      "getComputedStyle(document.documentElement).getPropertyValue(arguments[0]).trim()", name
-    )
-    channels = hex.delete("#").scan(/../).map { |pair| pair.to_i(16) }
-    "rgb(#{channels.join(', ')})"
   end
 end

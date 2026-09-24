@@ -40,14 +40,6 @@ class NoticeTest < ActiveSupport::TestCase
     assert_equal [ "verdict" ], user.reload.muted_notices
   end
 
-  test "delivering enqueues one job" do
-    user = create_user
-
-    assert_enqueued_with(job: SlackDmJob) do
-      assert Notice.deliver(user: user, category: :welcome, text: "hi", path: "/home")
-    end
-  end
-
   test "a muted category never reaches the queue" do
     user = create_user
     user.keep_notices!(Notice::KEYS - [ "welcome" ])

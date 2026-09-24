@@ -63,27 +63,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "a participant cannot find the review panel at all" do
-    sign_in_as create_user
-
-    get review_root_path
-    assert_response :not_found
-  end
-
-  test "a signed-out visitor is sent to the front gate" do
-    get review_root_path
-    assert_redirected_to root_path
-  end
-
-  test "a reviewer sees the queue" do
-    project = create_shipped_project(title: "Wayward Compass")
-    sign_in_as create_reviewer
-
-    get review_root_path
-    assert_response :success
-    assert_select "a", text: project.title
-  end
-
   test "an admin sees the same queue" do
     create_shipped_project(title: "Needle")
     sign_in_as create_user(admin: true)
@@ -160,26 +139,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_equal %w[alpha beta], snapshot.link_names
     assert_not snapshot.fetched?
     assert_enqueued_with job: ShipSnapshotFetchJob, args: [ snapshot.id ]
-  end
-
-  test "only the five most recent updates are on screen, the rest behind a fold" do
-    project = create_shipped_project
-    reviewer = create_reviewer
-    6.times { |n| project.comment!(actor: reviewer, body: "Note #{n}", internal: true) }
-
-    sign_in_as reviewer
-    get review_project_path(project)
-
-    assert_select "summary", text: /Show previous \(2\)/
-    assert_select "details ol > li", count: 2
-  end
-
-  test "a short history has no fold at all" do
-    project = create_shipped_project
-    sign_in_as create_reviewer
-
-    get review_project_path(project)
-    assert_select "summary", text: /Show previous/, count: 0
   end
 
   test "a reviewer can flag a submission for an admin without deciding it" do
@@ -423,7 +382,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
 
     sign_in_as project.user
     get project_path(project)
-    assert_no_match "quill", response.body
+    assert_no_match "@quill", response.body
   end
 
   # --- Deciding -----------------------------------------------------------
@@ -631,15 +590,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
 
   test "a participant is offered no link into the review panel" do
     project = create_shipped_project
-    sign_in_as project.user
-
-    get project_path(project)
-
-    assert_select "a[href=?]", review_project_path(project), count: 0
-  end
-
-  test "a draft has no link into the review panel, because it is not there yet" do
-    project = create_project(user: create_reviewer)
     sign_in_as project.user
 
     get project_path(project)

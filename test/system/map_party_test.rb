@@ -128,7 +128,7 @@ class MapPartyTest < ApplicationSystemTestCase
     using_session(:ash) do
       assert_selector ".map-cursor .map-emote img[alt=yay]", wait: 5
       sleep 0.4
-      page.save_screenshot("/home/phthallo/.claude/jobs/f62a17cf/tmp/emote.png")
+      screenshot "map-emote"
       click_button "Leave the map"
       assert_no_selector ".overview--explored"
     end
@@ -141,7 +141,7 @@ class MapPartyTest < ApplicationSystemTestCase
     using_session(:ash) do
       assert_selector ".map-emote--ambient img[alt=yay]", wait: 5
       sleep 0.4
-      page.save_screenshot("/home/phthallo/.claude/jobs/f62a17cf/tmp/emote_ambient.png")
+      screenshot "map-emote-ambient"
     end
   end
 end

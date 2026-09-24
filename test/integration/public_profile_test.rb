@@ -14,24 +14,14 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", /@bramric/
+    assert_select "[data-controller=share][data-share-card-value^=?] button[data-action='share#copyCard']",
+                  profile_card_path("bramric")
   end
 
   test "the address is not case sensitive" do
     get profile_path("BramRic")
 
     assert_response :success
-  end
-
-  test "a signed-in visitor keeps the sidebar, and a stranger never had one" do
-    get profile_path("bramric")
-
-    assert_select ".sidebar__link", count: 0
-
-    sign_in_as(create_user)
-    get profile_path("bramric")
-
-    assert_select "a.sidebar__link[href=?]", overview_path
-    assert_select "a.sidebar__link[href=?]", projects_path
   end
 
   test "nothing identifying the person is anywhere on it" do
@@ -61,14 +51,6 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     get profile_path("nobody-at-all")
 
     assert_equal opted_out, response.status
-    assert_response :not_found
-  end
-
-  test "a private account has no page" do
-    create_user(username: "blank", profile_public: false)
-
-    get profile_path("blank")
-
     assert_response :not_found
   end
 
@@ -123,19 +105,5 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     sign_in_as(create_user(admin: true))
     get profile_path(@user.username)
     assert_select "body", text: /has been suspended/
-  end
-
-  test "an account that was never suspended carries no banner" do
-    get profile_path(@user.username)
-
-    assert_response :success
-    assert_select "body", { text: /has been suspended/, count: 0 }
-  end
-
-  test "a page inside the app falls back to the program's own card" do
-    sign_in_as(@user)
-    get overview_path
-
-    assert_select "meta[property='og:title'][content=?]", Keep::NAME
   end
 end

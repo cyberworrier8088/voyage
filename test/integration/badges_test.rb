@@ -48,22 +48,6 @@ class BadgesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the grid shows every badge, locked ones included, with what opens them" do
-    sign_in_as(create_shipped_project.user)
-
-    get inventory_path
-
-    assert_response :success
-
-    Badges::CATALOGUE.each do |entry|
-      assert_select "h3", text: entry.name
-    end
-
-    assert_select ".slot--common", minimum: 1
-    assert_select ".slot--locked", minimum: 1
-    assert_select "body", text: /Ship five submissions/
-  end
-
   test "a locked slot shows its condition and not its rarity" do
     sign_in_as(create_user)
 

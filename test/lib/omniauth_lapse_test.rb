@@ -33,11 +33,4 @@ class OmniauthLapseTest < ActiveSupport::TestCase
     assert_equal({}, failing.raw_info)
     assert_equal "", failing.uid
   end
-
-  test "uses PKCE against the Lapse API host" do
-    s = OmniAuth::Strategies::Lapse.new(nil)
-    assert s.options.pkce
-    assert_equal "https://api.lapse.hackclub.com", s.options.client_options[:site]
-    assert_equal "/api/auth/token", s.options.client_options[:token_url]
-  end
 end

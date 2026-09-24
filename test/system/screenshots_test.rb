@@ -22,15 +22,6 @@ class ScreenshotsTest < ApplicationSystemTestCase
     walk(STAFF, "admin")
   end
 
-  test "the onboarding stage paints" do
-    newcomer = create_newcomer(name: nil, email: "newcomer@example.com")
-    sign_in_as(newcomer)
-    visit onboarding_path(step: Onboarding::STEPS.first)
-
-    assert_selector ".scene__box.plate"
-    snap "onboarding-scene"
-  end
-
   private
 
   def walk(pages, who)

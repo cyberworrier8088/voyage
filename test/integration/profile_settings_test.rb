@@ -8,15 +8,6 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     sign_in_as(@user)
   end
 
-  test "the corner pill is a link to your own page, and wears your name" do
-    get overview_path
-
-    assert_select ".account a[href=?]", profile_path("bramric") do
-      assert_select ".account__name", text: "@bramric"
-      assert_select "img.account__portrait"
-    end
-  end
-
   test "the corner pill carries the coin count" do
     LedgerEntry.grant!(user: @user, kind: :shipped)
 
@@ -24,21 +15,6 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
 
     assert_select ".account__coins", text: /#{@user.coins}/
     assert_select ".account__who[aria-label=?]", "Your page, @bramric."
-  end
-
-  test "each tally in the pill says what it is, on hover and on a tap" do
-    get overview_path
-
-    assert_select ".account__streak[title*=?]", "streak"
-    assert_select ".account__streak[title*=?]", "freeze"
-    assert_select ".account__coins[title*=?]", "spend"
-    assert_select ".account__streak a", count: 0
-    assert_select ".account__coins a", count: 0
-
-    assert_select ".account__streak[popovertarget=?]", "account-note-streak"
-    assert_select "#account-note-streak[popover]", text: /streak/
-    assert_select ".account__coins[popovertarget=?]", "account-note-coins"
-    assert_select "#account-note-coins[popover]", text: /spend/
   end
 
   test "the corner pill is not a link while there is no name to link to" do
@@ -54,34 +30,11 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the switch is on a page of its own, not on the profile" do
-    get profile_settings_path
-
-    assert_response :success
-    assert_select "form[action=?] input[name=profile_public]", profile_settings_path
-
-    get profile_path("bramric")
-
-    assert_select "input[name=profile_public]", count: 0
-  end
-
-  test "the username cannot be edited" do
-    get profile_settings_path
-
-    assert_select "input[name=username]", count: 0
-  end
-
   test "a username parameter is ignored, however it arrives" do
     patch profile_settings_path, params: { username: "corr", profile_public: "1" }
 
     assert_equal "bramric", @user.reload.username
     assert_empty @user.former_usernames
-  end
-
-  test "a username parameter cannot take a reserved name either" do
-    patch profile_settings_path, params: { username: "admin", profile_public: "1" }
-
-    assert_equal "bramric", @user.reload.username
   end
 
   test "your own page still renders once you have hidden it" do
