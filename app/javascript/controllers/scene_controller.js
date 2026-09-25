@@ -263,7 +263,7 @@ export default class extends Controller {
       this.show(line, type)
     }
     this.boxTarget.addEventListener("animationend", popped)
-    // A box that is not painting (an unshown dock) never fires animationend.
+    // A box that is not painting (a hidden panel) never fires animationend.
     this.popTimer = setTimeout(popped, 400)
   }
 
@@ -312,7 +312,7 @@ export default class extends Controller {
     return true
   }
 
-  // A scene inside a closed panel (the shop dock) waits until it is shown, so typing and blips don't run unseen.
+  // A scene inside a closed panel waits until it is shown, so typing and blips don't run unseen.
   start() {
     if (this.element.checkVisibility?.() ?? this.element.offsetParent !== null) {
       this.frame = requestAnimationFrame(this.tick)
