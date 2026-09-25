@@ -18,7 +18,7 @@ class ShopOrdersController < ApplicationController
   end
 
   def create
-    item = ShopItem.find(params[:item_id])
+    item = ShopItem.listed.find(params[:item_id])
     region = params[:region].presence_in(ShopItemRegion::LABELS.keys)
 
     order = ShopOrder.place(user: current_user, item: item, region: region,

@@ -4,7 +4,7 @@ class ShopItemsController < ApplicationController
   include ShopRegionSelection
 
   def show
-    @item = ShopItem.includes(shop_item_options: :shop_option_values).find(params[:id])
+    @item = viewable_items.includes(shop_item_options: :shop_option_values).find(params[:id])
     @region = chosen_region
     @home_region = ShopItemRegion.region_for_country(current_user.country)
     @row = @item.region_row(@region)
@@ -25,6 +25,9 @@ class ShopItemsController < ApplicationController
   end
 
   private
+
+  # Fulfillers still need hidden items: a campaign reward order links here from the fulfilment view.
+  def viewable_items = current_user.can_fulfil? ? ShopItem.all : ShopItem.listed
 
   def blockers
     reasons = []

@@ -12,7 +12,7 @@ class ShopController < ApplicationController
     @region = chosen_region
     @coins_held = current_user.spendable_coins
     @gems_held = current_user.spendable_gems
-    @items = ShopItem.order(:kind).featured_first.gemmed_first.order(:tier, :name)
+    @items = ShopItem.listed.order(:kind).featured_first.gemmed_first.order(:tier, :name)
                      .with_region_data
                      .select { |item| item.region_row(@region)&.available? }
     @by_price = @items.sort_by { |item| [ item.featured? ? 0 : 1, item.price_in(@region), item.name ] }
