@@ -33,7 +33,8 @@ class SlackDrop < ApplicationRecord
   # Returns true for the one message that crosses the threshold; the conditional reset settles concurrent events.
   def self.count_message!
     Setting.current
-    since, until_drop = Setting.connection.select_rows(<<~SQL.squish).first
+    # exec_query, not select_rows: the query cache would replay a select_rows UPDATE instead of running it.
+    since, until_drop = Setting.connection.exec_query(<<~SQL.squish).rows.first
       UPDATE settings SET slack_messages_since_drop = slack_messages_since_drop + 1
       WHERE singleton = #{Setting::SINGLETON}
       RETURNING slack_messages_since_drop, slack_messages_until_drop
