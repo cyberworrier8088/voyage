@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_25_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_25_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -427,6 +427,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_110000) do
     t.datetime "patch_notes_published_at"
     t.date "program_ends_on"
     t.integer "singleton", default: 0, null: false
+    t.integer "slack_messages_since_drop", default: 0, null: false
+    t.integer "slack_messages_until_drop", default: 300, null: false
     t.integer "streak_threshold_seconds", default: 900, null: false
     t.boolean "submissions_locked", default: false, null: false
     t.datetime "updated_at", null: false
@@ -556,6 +558,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_110000) do
     t.index ["shop_item_id"], name: "index_shop_sales_on_shop_item_id"
   end
 
+  create_table "slack_drops", force: :cascade do |t|
+    t.string "channel_id", null: false
+    t.datetime "claimed_at"
+    t.bigint "claimed_by_id"
+    t.integer "coins", null: false
+    t.datetime "created_at", null: false
+    t.integer "kind", null: false
+    t.string "message_ts"
+    t.bigint "slack_huddle_id"
+    t.text "text"
+    t.string "thread_ts"
+    t.datetime "updated_at", null: false
+    t.index ["claimed_by_id"], name: "index_slack_drops_on_claimed_by_id"
+    t.index ["slack_huddle_id"], name: "index_slack_drops_on_slack_huddle_id"
+  end
+
+  create_table "slack_huddles", force: :cascade do |t|
+    t.string "channel_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "ended_at"
+    t.datetime "next_drop_at"
+    t.jsonb "participants", default: {}, null: false
+    t.string "room_id", null: false
+    t.string "thread_ts", null: false
+    t.datetime "updated_at", null: false
+    t.index ["room_id"], name: "index_slack_huddles_on_room_id", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "address_first_name"
     t.string "address_last_name"
@@ -600,6 +630,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_110000) do
     t.boolean "ship_override", default: false, null: false
     t.datetime "slack_checked_at"
     t.boolean "slack_dms", default: true, null: false
+    t.datetime "slack_drops_disabled_at"
     t.string "slack_id"
     t.string "state"
     t.datetime "streak_computed_at"
@@ -670,4 +701,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_110000) do
   add_foreign_key "shop_orders", "users", column: "fulfilled_by_id"
   add_foreign_key "shop_orders", "users", column: "refunded_by_id"
   add_foreign_key "shop_sales", "shop_items"
+  add_foreign_key "slack_drops", "slack_huddles"
+  add_foreign_key "slack_drops", "users", column: "claimed_by_id"
 end

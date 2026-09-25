@@ -30,6 +30,13 @@ Rails.application.config.slack.token =
     Rails.application.credentials.dig(:slack, :bot_token).presence ||
       ENV["SLACK_BOT_TOKEN"].presence
   end
+# Blank refuses every inbound Slack request, so drops stay off until it is set.
+Rails.application.config.slack.signing_secret =
+  unless Rails.env.test?
+    Rails.application.credentials.dig(:slack, :signing_secret).presence ||
+      ENV["SLACK_SIGNING_SECRET"].presence
+  end
+Rails.application.config.slack.drops_channel_id = ENV["SLACK_DROPS_CHANNEL_ID"].presence
 
 Rails.application.config.airtable = ActiveSupport::OrderedOptions.new
 Rails.application.config.airtable.base_url =

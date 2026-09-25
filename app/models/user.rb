@@ -184,6 +184,8 @@ class User < ApplicationRecord
 
   def unsuspend! = update_column(:suspended_at, nil)
 
+  def slack_drops_disabled? = slack_drops_disabled_at.present?
+
   def role_label = role.humanize
 
   def display_name = username.present? ? "@#{username}" : (name.presence || "Someone")

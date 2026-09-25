@@ -62,6 +62,23 @@
         <%= render Ui::ButtonComponent.new(:danger, label: "Suspend account",
               method: :post, href: suspend_admin_user_path(@user)) %>
       <% end %>
+
+      <div class="mt-5 border-t border-ink-200 pt-4">
+        <% if @user.slack_drops_disabled? %>
+          <p class="mb-3 text-sm text-ink-700">
+            Slack coin drops disabled <%= time_ago_in_words(@user.slack_drops_disabled_at) %> ago.
+            Pressing a drop's claim button tells them so.
+          </p>
+          <%= render Ui::ButtonComponent.new(:secondary, label: "Enable Slack drops",
+                method: :post, href: enable_drops_admin_user_path(@user)) %>
+        <% else %>
+          <p class="mb-3 text-sm text-ink-700">
+            They can claim Cecil's coin drops in Slack. Disable this if they misuse it.
+          </p>
+          <%= render Ui::ButtonComponent.new(:secondary, label: "Disable Slack drops",
+                method: :post, href: disable_drops_admin_user_path(@user)) %>
+        <% end %>
+      </div>
     <% end %>
 
     <% if current_user.super_admin? %>

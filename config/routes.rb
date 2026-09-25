@@ -87,6 +87,8 @@ Rails.application.routes.draw do
 
   # Token is optional in the path; WebhookTokenInPath lifts it into a header before the path is logged.
   post "webhooks/fraud/outcome(/:token)", to: "webhooks/fraud#outcome", as: :fraud_webhook
+  post "webhooks/slack/events", to: "webhooks/slack#events", as: :slack_events_webhook
+  post "webhooks/slack/interactions", to: "webhooks/slack#interactions", as: :slack_interactions_webhook
 
   # Own namespace, not a corner of /admin: a reviewer isn't an admin.
   namespace :review do
@@ -142,6 +144,8 @@ Rails.application.routes.draw do
       member do
         post :suspend
         post :unsuspend
+        post :disable_drops
+        post :enable_drops
       end
       resources :coin_adjustments, only: [ :create ]
     end

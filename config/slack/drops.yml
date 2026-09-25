@@ -1,0 +1,43 @@
+# Cecil's lines for Slack coin drops. `%{coins}` is the drop's value; `%{user}` (claimed only) is a Slack mention.
+
+huddle_drop:
+  - "Oh! I think someone dropped a coin pouch in here. %{coins} coins, first to grab it keeps it."
+  - "I was tidying the train carriage and found %{coins} coins under a seat. Anyone who's been here a while want them?"
+  - "The villagers asked me to pass these along to whoever's been building with us. %{coins} coins, up for grabs!"
+  - "Psst. I've got %{coins} coins burning a hole in my pocket. Fastest hands in the huddle wins."
+  - "Nice to see you all still working. Here, %{coins} coins for whoever claims them first."
+  - "A villager left %{coins} coins at the station with a note: \"for the builders in the huddle.\" That's you!"
+  - "I found %{coins} coins while counting the luggage. Finders keepers, as long as you're quick."
+  - "Break time! I brought %{coins} coins. First to claim them takes them home."
+  - "The island's been hearing good things about this huddle. They sent %{coins} coins. Go on, grab them."
+  - "Don't tell the conductor, but I've got %{coins} spare coins. First one to reach them wins."
+  - "Is that a coin on the floor? It's %{coins} coins! Whoever picks them up first can keep them."
+  - "You've all been at it for a while. Here's %{coins} coins for whoever's paying attention."
+
+messages_drop:
+  - "It's lively in here today! I dropped %{coins} coins somewhere in the channel. First to find them keeps them."
+  - "All this chatter shook %{coins} coins loose from my bag. Anyone want them?"
+  - "The villagers have been listening in, and they liked what they heard. %{coins} coins for whoever's quickest!"
+  - "Hey, you! Yes, you. There's %{coins} coins here with nobody's name on them. Yet."
+  - "I've been reading along the whole time. Here's %{coins} coins as thanks for the company."
+  - "A seagull just flew past and dropped %{coins} coins in the channel. Don't ask me where it got them."
+  - "This many messages deserves a reward. %{coins} coins, first come first served."
+  - "The train's making a quick stop to hand out %{coins} coins. Grab them before we leave!"
+  - "I found %{coins} coins between the pages of my notebook. First to claim them gets them."
+  - "Somebody here earned these, I'm sure of it. %{coins} coins for the fastest claim!"
+  - "Surprise delivery from the island: %{coins} coins, one lucky voyager."
+  - "I can't carry all these coins. %{coins} of them are yours, if you're first."
+
+claimed:
+  - "%{user} got there first! Enjoy the %{coins} coins."
+  - "Well caught, %{user}! That's %{coins} coins in your pocket."
+  - "%{user} snatched them up. %{coins} coins, and I didn't even see your hands move."
+  - "The villagers say thank you, %{user}. Spend those %{coins} coins well!"
+  - "Congratulations, %{user}! The %{coins} coins are yours."
+  - "%{user} was quickest. Everyone else, keep your eyes open for the next one."
+  - "Sold to %{user} for the low, low price of one click. %{coins} coins!"
+  - "%{user} wins this round. %{coins} coins closer to that prize you've been eyeing."
+  - "I knew you'd be first, %{user}. Here are your %{coins} coins."
+  - "Nice reflexes, %{user}! %{coins} coins added to your purse."
+  - "%{user} claims the prize! Don't spend all %{coins} coins in one place."
+  - "And the %{coins} coins go to... %{user}! Well done."

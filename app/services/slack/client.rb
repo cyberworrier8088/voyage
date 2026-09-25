@@ -71,13 +71,33 @@ module Slack
       nil
     end
 
-    def post_message(channel:, text:, blocks: nil)
+    def post_message(channel:, text:, blocks: nil, thread_ts: nil)
       body = { channel: channel, text: text }
       body[:blocks] = blocks if blocks.present?
+      body[:thread_ts] = thread_ts if thread_ts.present?
       body[:unfurl_links] = false
       body[:unfurl_media] = false
 
       call(:post, "chat.postMessage", **body)["ts"]
+    end
+
+    def post_ephemeral(channel:, user:, text:, thread_ts: nil)
+      body = { channel: channel, user: user, text: text }
+      body[:thread_ts] = thread_ts if thread_ts.present?
+
+      call(:post, "chat.postEphemeral", **body)
+    end
+
+    def update_message(channel:, ts:, text:, blocks: nil)
+      body = { channel: channel, ts: ts, text: text }
+      body[:blocks] = blocks if blocks.present?
+
+      call(:post, "chat.update", **body)
+    end
+
+    def message(channel:, ts:)
+      call(:get, "conversations.history", channel: channel, latest: ts, oldest: ts,
+                                          inclusive: true, limit: 1)["messages"]&.first
     end
 
     private

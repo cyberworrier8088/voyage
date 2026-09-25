@@ -5,7 +5,7 @@ module Admin
     throttle to: 120, within: 1.minute, only: %i[index], by: -> { current_user.id },
              with: -> { head :too_many_requests }
 
-    before_action :set_user, only: %i[show edit update suspend unsuspend]
+    before_action :set_user, only: %i[show edit update suspend unsuspend disable_drops enable_drops]
 
     def index
       users = User.left_joins(:projects)
@@ -49,6 +49,18 @@ module Admin
       @user.unsuspend!
       AdminAction.record(actor: current_user, target: @user, action: "user.unsuspended")
       redirect_to admin_user_path(@user), notice: "Suspension lifted."
+    end
+
+    def disable_drops
+      @user.update_column(:slack_drops_disabled_at, Time.current)
+      AdminAction.record(actor: current_user, target: @user, action: "user.drops_disabled")
+      redirect_to admin_user_path(@user), notice: "They can no longer claim Slack coin drops."
+    end
+
+    def enable_drops
+      @user.update_column(:slack_drops_disabled_at, nil)
+      AdminAction.record(actor: current_user, target: @user, action: "user.drops_enabled")
+      redirect_to admin_user_path(@user), notice: "They can claim Slack coin drops again."
     end
 
     def update

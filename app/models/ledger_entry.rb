@@ -18,7 +18,8 @@ class LedgerEntry < ApplicationRecord
     campaign_completed: 10,
     approval_reversed: 11,
     quality_reversed: 12,
-    devlog_reversed: 13
+    devlog_reversed: 13,
+    slack_drop: 14
   }, validate: true
 
   REVERSALS = {
@@ -39,7 +40,8 @@ class LedgerEntry < ApplicationRecord
     "campaign_completed" => 0,
     "approval_reversed" => 0,
     "quality_reversed" => 0,
-    "devlog_reversed" => 0
+    "devlog_reversed" => 0,
+    "slack_drop" => SlackDrop::COINS
   }.freeze
 
   GEM_VALUES = {
