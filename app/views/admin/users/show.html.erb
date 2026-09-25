@@ -64,6 +64,33 @@
       <% end %>
     <% end %>
 
+    <% if current_user.super_admin? %>
+      <%= render Ui::PanelComponent.new(title: "Coins", accent: :gold,
+            subtitle: "#{@user.coins} earned · #{@user.spendable_coins} to spend") do %>
+        <%= form_with scope: :adjustment, url: admin_user_coin_adjustments_path(@user), class: "space-y-4" do |f| %>
+          <%= render Ui::FieldComponent.new(form: f, name: :coins, as: :number_field, label: "Adjustment",
+                required: true, step: 1, hint: "Negative to take coins away.") %>
+          <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2,
+                required: true, maxlength: 500, hint: "They see this in their ledger and in the notice.") %>
+          <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Adjust coins") %>
+        <% end %>
+
+        <% if @adjustments.any? %>
+          <ul class="mt-4 space-y-2 text-sm">
+            <% @adjustments.each do |entry| %>
+              <li>
+                <strong class="<%= entry.coins.negative? ? "text-red-700" : "text-gold-700" %>"><%= "%+d" % entry.coins %></strong>
+                <%= entry.reason %>
+                <span class="text-xs text-ink-500">
+                  · <%= entry.actor&.display_name || "system" %>, <%= time_ago_in_words(entry.created_at) %> ago
+                </span>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      <% end %>
+    <% end %>
+
     <%= render Ui::PanelComponent.new(title: "Hackatime", accent: :green,
           tone: @user.hackatime_connected? ? :success : :default) do %>
       <%= render Ui::DefinitionListComponent.new do |list| %>

@@ -57,6 +57,7 @@ class LedgerEntry < ApplicationRecord
   validates :coins, :gems, numericality: { greater_than_or_equal_to: 0 },
             unless: -> { reversal? || granted? }
   validates :coins, :gems, numericality: { less_than_or_equal_to: 0 }, if: :reversal?
+  validates :coins, numericality: { other_than: 0 }, if: :granted?
   validates :reason, presence: true, if: :granted?
   validates :reason, length: { maximum: 500 }, allow_blank: true
 

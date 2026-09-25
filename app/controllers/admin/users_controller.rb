@@ -31,6 +31,9 @@ module Admin
     def show
       @projects = @user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: :blob)
       @orders = @user.shop_orders.newest_first.includes(:shop_item).limit(10)
+      return unless current_user.super_admin?
+
+      @adjustments = @user.ledger_entries.granted.newest_first.includes(:actor).limit(5)
     end
 
     def edit

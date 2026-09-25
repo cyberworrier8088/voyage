@@ -142,11 +142,12 @@ module Notices
     def grant(entry)
       path = entry.user.username.presence&.then { |name| routes.profile_path(name) } ||
              routes.overview_path
+      amount = "#{entry.coins.abs} #{'coin'.pluralize(entry.coins.abs)}"
+      lead = entry.coins.negative? ? "Your balance went down by #{amount}." : "You got #{amount}."
 
       Notice.deliver(
         user: entry.user, category: :grant, path: path,
-        text: "You got #{entry.coins} coins.\n\n" \
-              "Here is why:\n>#{quote(entry.reason)}"
+        text: "#{lead}\n\nHere is why:\n>#{quote(entry.reason)}"
       )
     end
 

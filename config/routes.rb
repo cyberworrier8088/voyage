@@ -143,6 +143,7 @@ Rails.application.routes.draw do
         post :suspend
         post :unsuspend
       end
+      resources :coin_adjustments, only: [ :create ]
     end
     resources :projects, only: [ :index, :show, :edit, :update, :destroy ] do
       member { post :restore }
