@@ -54,7 +54,7 @@
 
       <% if @orders.any? %>
         <div class="inventory-book__filters" role="group" aria-label="Show orders">
-          <% [ [ "all", "All" ], [ "placed", "Placed" ], [ "fulfilled", "Fulfilled" ], [ "refunded", "Refunded" ] ].each do |key, label| %>
+          <% [ [ "all", "All" ], [ "placed", "Awaiting" ], [ "fulfilled", "Fulfilled" ], [ "refunded", "Refunded" ] ].each do |key, label| %>
             <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: label, type: :button,
                   class: class_names("inventory-book__filter", "is-current": key == "all"),
                   aria: { pressed: key == "all" }, data: { filter: key, filter_target: "tab", action: "filter#select" }) %>

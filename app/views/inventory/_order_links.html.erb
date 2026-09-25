@@ -4,7 +4,7 @@
   <% if current_user.can_fulfil? %>
     <%= link_to "Fulfilment ↗", fulfilment_order_path(order), class: "link link--quiet" %>
   <% end %>
-  <%= render Ui::ButtonComponent.new(:leaf, size: :sm, label: "Copy link", type: :button,
+  <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Copy link", type: :button,
         data: { action: "share#copyLink" }, aria: { label: "Copy a link to order ##{order.id}" }) %>
   <span role="status" aria-live="polite" class="basis-full text-right font-semibold text-green-700" data-share-target="status"></span>
 </div>

@@ -8,6 +8,7 @@ export default class extends Controller {
 
   connect() {
     this.#roving()
+    this.#revealHashTarget()
   }
 
   select(event) {
@@ -52,6 +53,18 @@ export default class extends Controller {
     })
 
     this.#roving()
+  }
+
+  // The browser can't scroll to an anchor inside a hidden panel, so open that panel first.
+  #revealHashTarget() {
+    let id
+    try { id = decodeURIComponent(window.location.hash.slice(1)) } catch { return }
+    const target = id && document.getElementById(id)
+    const panel = target && this.panelTargets.find((p) => p.contains(target))
+    if (!panel) return
+
+    this.#show(this.#name(panel))
+    target.scrollIntoView({ block: "center" })
   }
 
   // Roving tabindex: only the open tab is a Tab stop; arrows move within the row.
