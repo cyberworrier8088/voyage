@@ -151,32 +151,37 @@ module Notices
     end
 
     def order_placed(order)
-      lead = "Order ##{order.id} is placed: #{order_summary(order)} for #{order.price_line}, " \
-             "shipping to #{ShopItemRegion::LABELS.fetch(order.region)}. It ships once someone fulfills it."
+      path = routes.shop_order_path(order)
+      lead = "You ordered #{order_summary(order)}.\n" \
+             "You can keep track of its progress in <#{path}|your inventory>."
 
       Notice.deliver(
-        user: order.user, category: :shop, path: routes.shop_order_path(order),
-        text: [ lead, order.user_note.presence&.then { |n| "Your note on the order:\n>#{quote(n)}" } ]
-              .compact.join("\n\n")
+        user: order.user, category: :shop, path: path, link_label: "View order",
+        title: "Order ##{order.id} placed",
+        text: [ lead, order.user_note.presence&.then { |n| "*Your note on the order*\n>#{quote(n)}" } ]
+              .compact.join("\n\n"),
+        fields: { "Total" => order.price_line, "Shop region" => ShopItemRegion::LABELS.fetch(order.region) }
       )
     end
 
     # The fulfiller's note is where tracking numbers and carrier details land, so it goes out in full.
     def order_fulfilled(order)
-      lead = "Order ##{order.id} is fulfilled: #{order_summary(order)} is on its way."
-
       Notice.deliver(
-        user: order.user, category: :shop, path: routes.shop_order_path(order),
-        text: [ lead, order.external_note.presence&.then { |n| "The fulfiller wrote:\n>#{quote(n)}" } ]
+        user: order.user, category: :shop, path: routes.shop_order_path(order), link_label: "View order",
+        title: "Order ##{order.id} is on its way",
+        text: [ "#{order_summary(order)} has been fulfilled and is on its way to you.",
+                order.external_note.presence&.then { |n| "*The fulfiller wrote*\n>#{quote(n)}" } ]
               .compact.join("\n\n")
       )
     end
 
     def order_refunded(order)
       Notice.deliver(
-        user: order.user, category: :shop, path: routes.shop_order_path(order),
-        text: "Order ##{order.id} is refunded: #{order_summary(order)} will not ship, " \
-              "and #{order.price_line} is back in your purse."
+        user: order.user, category: :shop, path: routes.shop_order_path(order), link_label: "View order",
+        title: "Order ##{order.id} refunded",
+        text: "#{order_summary(order)} was refunded.\n" \
+              "#{order.price_line} #{order.total_coins == 1 && order.total_gems.zero? ? 'was' : 'were'} " \
+              "refunded to your balance."
       )
     end
 
@@ -250,11 +255,14 @@ module Notices
       lines
     end
 
-    def quote(text) = text.to_s.strip.gsub("\n", "\n>")
+    def quote(text) = escape(text.to_s.strip).gsub("\n", "\n>")
+
+    # Slack mrkdwn reads `<...>` as a link or mention, so user-written text escapes these three.
+    def escape(text) = text.to_s.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;")
 
     def order_summary(order)
       options = order.option_values.any? ? " (#{order.option_values.join(', ')})" : ""
-      "#{order.quantity} × #{order.item_name}#{options}"
+      escape("#{order.quantity} × #{order.item_name}#{options}")
     end
   end
 end

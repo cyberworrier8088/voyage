@@ -71,9 +71,19 @@ class NoticesTest < ActiveSupport::TestCase
 
     assert_equal "shop", sent[:category]
     assert_equal "/shop/orders/#{order.id}", sent[:path]
-    assert_includes sent[:text], "2 × Trail cap (Large, Moss) for 120 coins"
-    assert_includes sent[:text], "shipping to USA"
-    assert_includes sent[:text], "Your note on the order:\n>Leave it at the front desk."
+    assert_equal "Order ##{order.id} placed", sent[:title]
+    assert_includes sent[:text], "You ordered 2 × Trail cap (Large, Moss)."
+    assert_includes sent[:text], "<#{sent[:path]}|your inventory>"
+    assert_not_includes sent[:text], "ships once"
+    assert_equal({ "Total" => "120 coins", "Shop region" => "USA" }, sent[:fields].except("_aj_symbol_keys"))
+    assert_includes sent[:text], "*Your note on the order*\n>Leave it at the front desk."
+  end
+
+  test "a buyer's note can't inject Slack links or mentions" do
+    order = create_order(user_note: "<!channel> see <https://x.example|here> & thanks")
+    sent = messages_from { Notices.order_placed(order) }.sole
+
+    assert_includes sent[:text], "&lt;!channel&gt; see &lt;https://x.example|here&gt; &amp; thanks"
   end
 
   test "a fulfilled order carries the fulfiller's note in full" do
@@ -81,8 +91,9 @@ class NoticesTest < ActiveSupport::TestCase
                          external_note: "Shipped via USPS.\nTracking: 9400 1234 5678")
     sent = messages_from { Notices.order_fulfilled(order) }.sole
 
-    assert_includes sent[:text], "Order ##{order.id} is fulfilled: 2 × Trail cap (Large, Moss) is on its way."
-    assert_includes sent[:text], "The fulfiller wrote:\n>Shipped via USPS.\n>Tracking: 9400 1234 5678"
+    assert_equal "Order ##{order.id} is on its way", sent[:title]
+    assert_includes sent[:text], "2 × Trail cap (Large, Moss) has been fulfilled"
+    assert_includes sent[:text], "*The fulfiller wrote*\n>Shipped via USPS.\n>Tracking: 9400 1234 5678"
   end
 
   test "a fulfilled order without a note is just the good news" do

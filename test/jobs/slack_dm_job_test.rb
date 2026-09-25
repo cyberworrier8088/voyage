@@ -41,6 +41,22 @@ class SlackDmJobTest < ActiveSupport::TestCase
     assert_includes body["text"], "#{Rails.application.config.app_url}/home"
   end
 
+  test "blocks carry a header, one section per paragraph, fields, and a button back" do
+    body = posted_body do
+      run_job(title: "Order #1 placed", text: "First.\nStill first.\n\nSee <\/inventory|your inventory>.",
+              fields: { "Total" => "120 coins" }, link_label: "View order")
+    end
+    app_url = Rails.application.config.app_url
+
+    assert_equal %w[header section section section actions], body["blocks"].map { |b| b["type"] }
+    assert_equal "Order #1 placed", body["blocks"][0]["text"]["text"]
+    assert_equal "First.\nStill first.", body["blocks"][1]["text"]["text"]
+    assert_equal "See <#{app_url}/inventory|your inventory>.", body["blocks"][2]["text"]["text"]
+    assert_equal "*Total*\n120 coins", body["blocks"][3]["fields"].sole["text"]
+    button = body["blocks"][4]["elements"].sole
+    assert_equal [ "View order", "#{app_url}/home" ], [ button["text"]["text"], button["url"] ]
+  end
+
   test "an already absolute path is not prefixed twice" do
     body = posted_body { run_job(path: "https://elsewhere.example/thing") }
 

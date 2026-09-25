@@ -7,7 +7,7 @@
     <%= render Ui::PageHeaderComponent.new(title: "Shop") do |header| %>
       <% header.with_action do %>
         <%= link_to inventory_path, class: "chip chip--gold text-sm",
-              aria: { label: "Your purse: #{pluralize(@coins_held, 'coin')}#{
+              aria: { label: "Your balance:#{pluralize(@coins_held, 'coin')}#{
                 " and #{pluralize(@gems_held, 'gem')}" if @gems_held.positive?}. See your orders in the inventory." } do %>
           <span aria-hidden="true">◈</span> <%= pluralize(@coins_held, "coin") %><% if @gems_held.positive? %>
             <span class="shop-gem-price">· ◆ <%= pluralize(@gems_held, "gem") %></span>

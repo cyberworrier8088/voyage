@@ -62,11 +62,13 @@ module Notice
   end
 
   # `path`, never a full URL: the host is resolved in the job, so a console caller can't accidentally bake in localhost.
-  def self.deliver(user:, category:, text:, path:)
+  # `fields` is label => value, shown side by side under the text.
+  def self.deliver(user:, category:, text:, path:, title: nil, fields: {}, link_label: nil)
     return false unless wanted?(user, category)
     raise ArgumentError, "a notice needs a link back" if path.blank?
 
-    SlackDmJob.perform_later(user_id: user.id, category: category.to_s, text: text, path: path)
+    extras = { title: title, fields: fields.transform_keys(&:to_s), link_label: link_label }.compact_blank
+    SlackDmJob.perform_later(user_id: user.id, category: category.to_s, text: text, path: path, **extras)
     true
   end
 end
