@@ -3,11 +3,11 @@
     <%= form_with url: form_url, method: :post, class: compact ? "mb-2" : "mb-6" do %>
       <label class="sr-only" for="<%= field_id %>">Leave a comment</label>
       <%= render Ui::InputComponent.new(name: :body, as: :text_area, id: field_id, rows: 2,
-            maxlength: 500, placeholder: "Say something nice. Markdown works, and @name mentions someone.") %>
+            maxlength: 500, placeholder: "Say something nice! This supports markdown :)") %>
 
       <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
         <p class="text-xs text-ink-500">
-          Signed as @<%= viewer.username %>. 500 characters.
+          500 characters.
         </p>
         <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Comment", type: :submit, burst: 1) %>
       </div>
@@ -41,7 +41,7 @@
             <div class="shrink-0 self-start">
               <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Remove",
                     href: remove_path.call(comment), method: :delete,
-                    form: { data: { turbo_confirm: "Take this comment off the page?" } }) %>
+                    form: { data: { turbo_confirm: "Remove this comment from this page?" } }) %>
             </div>
           <% end %>
         </li>

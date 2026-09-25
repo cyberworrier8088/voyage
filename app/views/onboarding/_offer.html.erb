@@ -9,7 +9,7 @@
   <% scene.with_ask do %>
     <div class="space-y-3">
       <%= form_with url: accept_onboarding_path(step: Onboarding::LAST_STEP), id: "accept-quest" do %>
-        <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "I'll take it", burst: 2) %>
+        <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "I'm ready!", burst: 2) %>
       <% end %>
 
       <% unless wavering %>

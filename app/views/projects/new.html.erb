@@ -3,47 +3,43 @@
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: @first ? "Your first quest" : "New project",
       title: @first ? "Your first project" : "New project",
-      description: @first ? "A name and a sentence is enough to start." :
-                            "Title, description, a screenshot, and your Hackatime projects.") %>
+      description: @first ? "Explain your project idea! It doesn't need to be final." : nil) %>
 
 <% if @gate %>
   <div class="gate" role="dialog" aria-modal="true" aria-labelledby="idea-gate-title"
        data-controller="modal">
     <div class="plate gate__panel">
       <% if @idea == "no" %>
-        <%= render Ui::BadgeComponent.new("Then build this", tone: :gold) %>
-        <h2 id="idea-gate-title" class="mt-3 font-display text-2xl font-bold">
+        <h2 id="idea-gate-title" class="font-display text-2xl font-bold">
           A personal website
         </h2>
         <p class="mt-3 text-sm leading-relaxed text-ink-700">
-          A page about you and the things you make. It is useful to have, and you
-          can keep adding to it forever.
+          A personal website is a website about you and the things you've done.
         </p>
         <p class="mt-3 text-sm leading-relaxed text-ink-700">
-          <%= link_to "This guide", "https://tribute.athena.hackclub.com",
-                class: "link", target: "_blank", rel: "noopener" %>
-          walks you through it. We have filled the title in for you.
+          Not sure how to make a website? Try reading
+          <%= link_to "this guide", "https://tribute.athena.hackclub.com",
+                class: "link", target: "_blank", rel: "noopener" %>.
         </p>
 
         <div class="mt-6 flex flex-wrap gap-3">
-          <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Got it, start here",
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Got it!",
                 href: new_project_path(idea: "no", ack: "1")) %>
-          <%= render Ui::ButtonComponent.new(:ghost, size: :lg, label: "Actually, I have an idea",
+          <%= render Ui::ButtonComponent.new(:ghost, size: :lg, label: "I have my own idea!",
                 href: new_project_path(idea: "yes")) %>
         </div>
       <% else %>
-        <%= render Ui::BadgeComponent.new("Before you start", tone: :gold) %>
-        <h2 id="idea-gate-title" class="mt-3 font-display text-2xl font-bold">
-          Do you know what you want to build?
+        <h2 id="idea-gate-title" class="font-display text-2xl font-bold">
+          Do you know what project you want to make?
         </h2>
         <p class="mt-3 text-sm leading-relaxed text-ink-700">
-          Either answer is fine. If you are stuck, we have a suggestion.
+          It's okay if not!
         </p>
 
         <div class="mt-6 flex flex-wrap gap-3">
-          <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Yes, I know what I'm making",
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Yes!",
                 href: new_project_path(idea: "yes")) %>
-          <%= render Ui::ButtonComponent.new(:secondary, size: :lg, label: "Not yet",
+          <%= render Ui::ButtonComponent.new(:secondary, size: :lg, label: "Not yet :(",
                 href: new_project_path(idea: "no")) %>
         </div>
       <% end %>
@@ -54,11 +50,11 @@
 <% if @first && @idea == "no" %>
   <div class="mb-6">
     <%= render Ui::PanelComponent.new(tone: :sunken) do %>
-      <p class="font-display text-lg font-bold text-grape-600">Build a personal website.</p>
+      <p class="font-display text-lg font-bold text-grape-600">Make a personal website!</p>
       <p class="mt-2 text-sm leading-relaxed text-ink-700">
         <%= link_to "This guide", "https://tribute.athena.hackclub.com",
               class: "link", target: "_blank", rel: "noopener" %>
-        walks you through it. Change the title to whatever you like.
+        will walk you through making one!
       </p>
     <% end %>
   </div>

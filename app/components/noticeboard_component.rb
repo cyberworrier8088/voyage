@@ -12,7 +12,7 @@ class NoticeboardComponent < Ui::BaseComponent
     "shipped" => "shipped something",
     "approved" => "had a submission approved",
     "devlogged" => "had a devlog approved",
-    "reshipped" => "sent a submission back in",
+    "reshipped" => "reshipped a project",
     "onboarding_completed" => "joined"
   }.freeze
 

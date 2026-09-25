@@ -3,7 +3,7 @@
   <% list.with_row(label: "Repository") do %>
     <%= render Ui::ExternalLinkComponent.new(project.repo_url) %>
   <% end %>
-  <% list.with_row(label: "Demo") do %>
+  <% list.with_row(label: "Playable URL") do %>
     <%= render Ui::ExternalLinkComponent.new(project.demo_url) %>
   <% end %>
   <% dates.each do |label, date| %>

@@ -22,25 +22,25 @@ scenes:
     lines:
       - speaker: shopkeeper
         text: >-
-          Hey {{ name }}, come on in. Everything here costs coins, and you earn
-          those by building stuff.
+          Hey {{ name }}, come on in! I've got lots of stuff to sell if you have
+          coins and gems for me.
       - speaker: shopkeeper
         text: >-
-          Pick your region up top, prices shift a bit by region since shipping
-          is not the same everywhere. Click around, see what catches your eye.
+          You can change your region up top. Prices might vary per region, since
+          some items cost more in different countries.
     choices:
-      - say: What are coins worth?
+      - say: What are coins?
         reply: >-
-          Whatever you built to earn them, mostly hours spent coding. Spending
-          them only lowers your balance. Your rank stays put.
-      - say: Where do these come from?
+          Coins are how you buy my shop items! You can get them from shipping
+          projects, writing devlogs, and a few more secret places.
+      - say: Where are prizes shipped from?
         reply: >-
-          We check with vendors per region first. If something cannot ship to
-          you, it will not even show up.
-      - say: Can I change my mind?
+          All over! We try to ship locally whenever possible. Some prizes are
+          also shipped from Hack Club HQ, in Vermont, USA.
+      - say: Can I be refunded?
         reply: >-
-          Once you buy, your coins sit on hold until staff ship your order or
-          refund you. Check your inventory to see where it is at. Nothing just
-          vanishes.
+          All orders are final! We generally don't refund orders unless
+          exceptional circumstances apply.
       - say: Just browsing.
-        reply: Take your time, I am not going anywhere. Ask if you need a hand.
+        reply: >-
+          Take your time! Ask me if you need a hand :)

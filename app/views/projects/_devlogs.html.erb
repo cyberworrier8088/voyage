@@ -1,6 +1,6 @@
 <%# locals: (project:, devlog:) %>
 <%= render Ui::PanelComponent.new(title: "Updates", accent: :gold,
-      subtitle: "Optional. Each approved one pays " \
+      subtitle: "Optional. Approved devlogs earn " \
                 "#{LedgerEntry::COIN_VALUES['devlogged']} coins once the project passes review.",
       class: "project-devlogs", id: "devlogs") do %>
   <% gate = Devlog.gate(project) %>
@@ -15,8 +15,8 @@
 
       <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 6,
             label: "What did you build?",
-            hint: "At least #{Devlog::BODY_MIN} characters. A reviewer will read this.",
-            placeholder: "e.g. \"Got the login page working today, the hardest part was matching the design\"",
+            hint: "At least #{Devlog::BODY_MIN} characters. Describe what you've built, changed or fixed since your last update!",
+            placeholder: "Got the login page working today! The hardest part was probably getting it to work on the actual website, and not locally.",
             data: { markdown_toolbar_target: "field", action: "keydown->markdown-toolbar#submitShortcut" }) %>
 
       <%= render Ui::FieldComponent.new(form: f, name: :media, as: :file_field,
@@ -26,11 +26,11 @@
             accept: Devlog::MEDIA_TYPES.join(",")) %>
 
       <%= render Ui::FieldComponent.new(form: f, name: :link, as: :url_field,
-            label: "Link", hint: "Optional. Somewhere to see it running.",
+            label: "Link", hint: "Optional. Add a link to your project's progress at this stage e.g GitHub release, demo video.",
             placeholder: "https://…") %>
 
       <div class="flex justify-end">
-        <%= render Ui::ButtonComponent.new(:gold, type: :submit, label: "Post update", icon: :pencil, burst: 1,
+        <%= render Ui::ButtonComponent.new(:gold, type: :submit, label: "Post devlog", icon: :pencil, burst: 1,
               class: "devlog-post") %>
       </div>
     <% end %>

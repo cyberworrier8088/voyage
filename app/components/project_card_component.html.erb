@@ -21,7 +21,7 @@
 
   <div class="plate__strip flex flex-wrap items-center gap-1.5 !py-2.5">
     <% if project.deleted? %>
-      <%= render Ui::BadgeComponent.new("Taken down", tone: :red, icon: "⊘") %>
+      <%= render Ui::BadgeComponent.new("Deleted", tone: :red, icon: "⊘") %>
     <% end %>
     <%= helpers.status_badge(project) %>
     <%= render Ui::BadgeComponent.new("#{hours}h", tone: hours.positive? ? :green : :neutral, icon: "⌛") %>

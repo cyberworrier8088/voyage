@@ -43,7 +43,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     assert_select "label", text: /Ships and updates/
     assert_select "label", text: /Admin/
     assert_select "label", text: /Edits/
-    assert_select ".timeline-pending a", text: /1 update waiting for your answer/
+    assert_select ".timeline-pending a", text: /1 devlog waiting for a review/
     assert_select "li[data-kind=devlogged]"
   end
 
@@ -68,7 +68,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
   test "a devlog goes back only with a reason" do
     patch review_project_devlog_path(@project, @devlog), params: { verdict: "reject" }
 
-    assert_equal "Rejecting a devlog needs a reason, so the writer knows what was wrong.", flash[:alert]
+    assert_equal "A reason is required for a devlog rejection.", flash[:alert]
     assert @devlog.reload.pending?
 
     patch review_project_devlog_path(@project, @devlog),
@@ -141,7 +141,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     patch review_project_devlog_path(@project, @devlog),
           params: { verdict: "reject", devlog: { review_note: "Changed my mind." } }
 
-    assert_equal "That devlog has already been answered.", flash[:alert]
+    assert_equal "That devlog has already been reviewed.", flash[:alert]
     assert @devlog.reload.approved?
   end
 
@@ -175,7 +175,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     patch review_project_devlog_path(@project, @devlog),
           params: { verdict: "approve", devlog: { review_note: "a" * 501 } }
 
-    assert_equal "A note on a devlog stops at 500 characters.", flash[:alert]
+    assert_equal "Devlog comments can only be 500 characters.", flash[:alert]
     assert @devlog.reload.pending?
   end
 
@@ -183,7 +183,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     patch review_project_devlog_path(@project, @devlog),
           params: { verdict: "reject", devlog: "nonsense" }
 
-    assert_equal "Rejecting a devlog needs a reason, so the writer knows what was wrong.", flash[:alert]
+    assert_equal "A reason is required for a devlog rejection.", flash[:alert]
     assert @devlog.reload.pending?
   end
 

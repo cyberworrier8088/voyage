@@ -14,7 +14,7 @@ class ProfileSettingsController < ApplicationController
     unless current_user.save
       return redirect_to profile_settings_path,
                          alert: current_user.errors.full_messages.to_sentence.presence ||
-                                "That did not save."
+                                "Failed to save."
     end
 
     redirect_to profile_settings_path, notice: "Saved."

@@ -28,7 +28,7 @@
   <% elsif @tab == :for_you %>
     <%= render Ui::EmptyStateComponent.new(
           title: "Nothing here yet",
-          description: "Follow a project or like a devlog and it shows up here.", glyph: "♥") do |empty| %>
+          description: "Follow a project or like a devlog to get started!", glyph: "♥") do |empty| %>
       <% empty.with_action do %>
         <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Explore", href: feed_path) %>
       <% end %>

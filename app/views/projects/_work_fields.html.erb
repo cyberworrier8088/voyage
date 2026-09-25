@@ -13,15 +13,15 @@
   <div class="grid gap-5 sm:grid-cols-2">
     <%# Not required here: drafts can lack these; shipping enforces it (see Project#missing_to_ship). %>
     <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository URL",
-          placeholder: "https://github.com/you/thing", hint: "Needed to ship.") %>
+          placeholder: "https://github.com/you/thing", hint: "Source code of your project. Required for shipping.") %>
     <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo URL",
-          placeholder: "https://your-thing.example", hint: "Needed to ship.") %>
+          placeholder: "https://your-thing.com", hint: "Somewhere where someone can test or download your project. Required for shipping.") %>
   </div>
 
   <% if screenshot %>
     <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field, label: "Screenshot",
           accept: Project::SCREENSHOT_TYPES.join(","),
-          hint: f.object.screenshot_viewable? ? "Choosing a new file replaces the current one." :
+          hint: f.object.screenshot_viewable? ? "Choosing a new file will replace the current one!" :
                                               "PNG, JPEG, GIF, WebP or AVIF, up to 10 MB. Needed to ship.") %>
   <% end %>
 </div>

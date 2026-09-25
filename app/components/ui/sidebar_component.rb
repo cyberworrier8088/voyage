@@ -44,18 +44,17 @@ module Ui
     def streak_hint
       minutes = (settings.streak_threshold_seconds / 60.0).round
       "#{helpers.pluralize(streak, 'day')} streak. Track #{helpers.pluralize(minutes, 'minute')} " \
-        "in a day to keep it going. Today still counts until midnight. #{freeze_hint}"
+        "in a day to keep it going! #{freeze_hint}"
     end
 
     def freeze_hint
-      return "No freezes left. The next missed day will break your streak." if freezes.zero?
+      return "No streak freezes left." if freezes.zero?
 
-      "You have #{helpers.pluralize(freezes, 'freeze')}. " \
-        "Each one saves your streak if you miss a day."
+      "You have #{helpers.pluralize(freezes, 'streak freeze')}."
     end
 
     def coins_hint
-      "#{helpers.pluralize(coins, 'coin')} earned. They are yours to spend."
+      "#{helpers.pluralize(coins, 'coin')} earned."
     end
 
     def gems_hint

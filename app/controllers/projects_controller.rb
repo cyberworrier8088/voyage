@@ -14,7 +14,7 @@ class ProjectsController < ApplicationController
   before_action :require_owner_editable!, only: %i[edit update destroy]
 
   throttle to: 6, within: 1.minute, only: :refresh,
-           with: -> { redirect_to projects_path, alert: "Easy now. Try again in a moment." }
+           with: -> { redirect_to projects_path, alert: "Try again in a moment." }
 
   def index
     @projects = paginate(current_user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: :blob),
@@ -54,7 +54,7 @@ class ProjectsController < ApplicationController
       HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
       if first
         redirect_to @project,
-                    notice: "Saved. Build it, then ship it here when it's finished."
+                    notice: "Saved. Ship your project here when it's finished!"
       else
         redirect_to @project, notice: "Draft saved. Ship it when it's ready."
       end
@@ -83,27 +83,27 @@ class ProjectsController < ApplicationController
   end
 
   def destroy
-    if @project.delete_by!(actor: current_user, reason: "Withdrawn by the owner.")
-      redirect_to projects_path, notice: "Project withdrawn.", status: :see_other
+    if @project.delete_by!(actor: current_user, reason: "Deleted by the owner.")
+      redirect_to projects_path, notice: "Project deleted.", status: :see_other
     else
-      redirect_to @project, alert: "Approved projects can't be withdrawn.", status: :see_other
+      redirect_to @project, alert: "Approved projects can't be deleted.", status: :see_other
     end
   end
 
   def ship
     if @project.user.last_name_incomplete?
       return redirect_to @project, alert: "Your Hack Club account needs your full last name " \
-                                          "before you can submit. The banner up top explains."
+                                          "before you can submit. See the banner at the top of the page."
     end
     unless @project.user.can_ship?
-      return redirect_to @project, alert: "Your identity isn't verified yet, so you " \
-                                          "can't submit. The banner up top has the link."
+      return redirect_to @project, alert: "Your identity needs to be verified before you can submit. " \
+                                          "See the banner at the top of the page."
     end
 
     if @project.ship!(actor: current_user, tags: ship_params)
-      redirect_to @project, notice: "Shipped. A reviewer will take it from here."
+      redirect_to @project, notice: "Shipped! It's now in the review queue."
     else
-      redirect_to @project, alert: "That project is already with the reviewers."
+      redirect_to @project, alert: "That project is already in the review queue!"
     end
   rescue ActiveRecord::RecordInvalid => e
     redirect_to @project, alert: e.record.errors.full_messages.to_sentence
@@ -160,7 +160,7 @@ class ProjectsController < ApplicationController
     redirect_to @project, alert: if @project.approved?
       "Approved projects can't be changed."
     else
-      "A project can't be changed while it's being reviewed."
+      "A project can't be edited while it's being reviewed. Please contact a site admin if you need to do so."
     end
   end
 

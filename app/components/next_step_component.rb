@@ -30,7 +30,7 @@ class NextStepComponent < Ui::BaseComponent
 
   def rework(project)
     {
-      body: "#{project.title} was rejected. Fix it and submit it again.",
+      body: "#{project.title} was rejected. Fix it and ship it again!",
       label: "Open #{project.title}",
       href: helpers.project_path(project),
       variant: :primary
@@ -39,7 +39,7 @@ class NextStepComponent < Ui::BaseComponent
 
   def finish(project)
     body = if Devlog.open_for?(project)
-      "#{project.title} is still a draft. You can post an update on it."
+      "#{project.title} is still a draft! You can still post a devlog :)"
     else
       "#{project.title} is still a draft."
     end
@@ -56,7 +56,7 @@ class NextStepComponent < Ui::BaseComponent
     return nil if projects.any?
 
     {
-      body: "Whatever you are already building counts.",
+      body: "Start something new!",
       label: "Start a submission",
       href: helpers.new_project_path,
       variant: :primary
@@ -76,7 +76,7 @@ class NextStepComponent < Ui::BaseComponent
 
   def another
     {
-      body: "Another project earns more coins.",
+      body: "Start something new!",
       label: "Start another submission",
       href: helpers.new_project_path,
       variant: :primary

@@ -9,20 +9,20 @@ module Review
       if @devlog.user_id == current_user.id && !current_user.can_review_own_work?
         return refuse("You cannot review your own devlog.")
       end
-      return refuse("That devlog has already been answered.") unless @devlog.pending?
+      return refuse("That devlog has already been reviewed.") unless @devlog.pending?
       if note.to_s.length > Devlog::NOTE_MAX
-        return refuse("A note on a devlog stops at #{Devlog::NOTE_MAX} characters.")
+        return refuse("Devlog comments can only be #{Devlog::NOTE_MAX} characters.")
       end
 
       approving? ? approve_it : reject_it
     end
 
     def undo
-      return refuse("That answer can no longer be undone.") unless @devlog.undoable?
-      return refuse("Only the reviewer who answered it can undo it.") unless admin? || @devlog.reviewer_id == current_user.id
+      return refuse("This devlog comment can no longer be undone.") unless @devlog.undoable?
+      return refuse("Only the reviewer who left the devlog comment can undo it.") unless admin? || @devlog.reviewer_id == current_user.id
 
       @devlog.unreview!
-      done("Answer undone. The devlog is waiting again.")
+      done("Devlog comment undone.")
     end
 
     private
@@ -42,14 +42,14 @@ module Review
 
     def approve_it
       @devlog.approve!(reviewer: current_user, note: note)
-      done("Approved. Its coins land when the submission is approved.")
+      done("Approved.")
     end
 
     def reject_it
-      return refuse("Rejecting a devlog needs a reason, so the writer knows what was wrong.") if note.blank?
+      return refuse("A reason is required for a devlog rejection.") if note.blank?
 
       @devlog.reject!(reviewer: current_user, note: note)
-      done("Rejected, with your reason attached.")
+      done("Rejected.")
     end
 
     def done(message) = redirect_to back_to_the_row, notice: message

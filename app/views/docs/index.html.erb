@@ -1,13 +1,13 @@
 <% content_for :title, "Docs · #{Keep::NAME}" %>
 
 <%= render "docs/header", title: "Docs",
-      description: signed_in? ? "How #{Keep::NAME} works, and what is expected of you." :
-                                "The guidelines everyone can read. Sign in for the rest." %>
+      description: signed_in? ? "Guidelines and documentation for #{Keep::NAME}!" :
+                                "Public-facing guidelines and documentation for #{Keep::NAME}, a Hack Club YSWS program!" %>
 
 <% if @docs.empty? %>
   <%= render Ui::PanelComponent.new do %>
-    <%= render Ui::EmptyStateComponent.new(title: "Nothing written yet",
-          description: signed_in? ? "Docs will show up here as they are published." : "Sign in to see more.") %>
+    <%= render Ui::EmptyStateComponent.new(title: "No docs yet",
+          description: signed_in? ? "No docs yet" : "Sign in to see more.") %>
   <% end %>
 <% else %>
   <div class="space-y-8">

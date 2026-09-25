@@ -36,7 +36,7 @@
   <div class="inventory-book__page">
     <section data-tabs-target="panel" data-tab="badges" role="tabpanel"
              id="inventory-panel-badges" aria-labelledby="inventory-tab-badges" class="inventory-book__panel">
-      <p class="inventory-book__lead">Ship projects and keep streaks going to fill the shelf.</p>
+      <p class="inventory-book__lead">Ship projects and keep your streaks going to fill these shelves!</p>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <% @entries.each do |entry| %>
           <%= render BadgeSlotComponent.new(entry: entry, badge: @held[entry.key],
@@ -49,7 +49,7 @@
              id="inventory-panel-orders" aria-labelledby="inventory-tab-orders" class="inventory-book__panel"
              data-controller="filter">
       <p class="inventory-book__lead">
-        Spend coins in the <%= link_to "shop", shop_path, class: "link" %>. Orders and their fulfilment show up here.
+        Track your orders here.
       </p>
 
       <% if @orders.any? %>

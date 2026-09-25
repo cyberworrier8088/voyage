@@ -1,5 +1,3 @@
-<% content_for :title, "Take the quest" %>
-
 <% if !applicant.accepted? %>
   <%= render "offer", wavering: params[:say] == "nervous" %>
 <% elsif applicant.record.username.blank? %>

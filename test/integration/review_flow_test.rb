@@ -335,7 +335,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
 
     assert_equal [ kept, wren ].sort_by(&:id), project.reload.assigned_reviewers.sort_by(&:id)
     follow_redirect!
-    assert_select "body", text: /removed the tag for @quill/
+    assert_select "body", text: /untagged @quill/
     assert_select "body", text: /tagged @wren for review/
     assert_select "body", text: /Tagged @wren\. Untagged @quill\./
   end
@@ -373,7 +373,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_empty project.reload.assigned_reviewers
     assert project.events.reload.last.unassigned?
     follow_redirect!
-    assert_select "body", text: /removed the tag for @quill/
+    assert_select "body", text: /untagged @quill/
   end
 
   test "a tag never reaches the participant" do
@@ -465,7 +465,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     sign_in_as project.user
     get project_path(project)
     assert_match "The demo link 404s.", response.body
-    assert_match "submit it again", response.body
+    assert_match "Reship your project", response.body
   end
 
   test "a full approval closes the submission" do

@@ -5,21 +5,21 @@ module Ui
     ENTRY = {
       "shipped" => { glyph: "⚑", tone: :gold, verb: "shipped this" },
       "reshipped" => { glyph: "⚑", tone: :gold, verb: "shipped this again" },
-      "commented" => { glyph: "✎", tone: :grape, verb: "commented" },
-      "devlogged" => { glyph: "✎", tone: :gold, verb: "wrote an update" },
+      "commented" => { glyph: "✎", tone: :grape, verb: "left a private comment" },
+      "devlogged" => { glyph: "✎", tone: :gold, verb: "wrote a devlog" },
       "rejected" => { glyph: "✖", tone: :red, verb: "rejected this" },
       "approved" => { glyph: "✔", tone: :green, verb: "approved this" },
-      "justified" => { glyph: "⚖", tone: :grape, verb: "recorded the case for the decision" },
+      "justified" => { glyph: "⚖", tone: :grape, verb: "recorded a justification" },
       "flagged" => { glyph: "⚠", tone: :red, verb: "flagged this for an admin" },
       "unflagged" => { glyph: "↩", tone: :neutral, verb: "put this back in the queue" },
       "hours" => { glyph: "⧗", tone: :grape, verb: "set the hours this was approved for" },
       "edited" => { glyph: "±", tone: :neutral, verb: "changed" },
-      "deleted" => { glyph: "⊘", tone: :red, verb: "took this down" },
-      "restored" => { glyph: "↺", tone: :green, verb: "put this back" },
+      "deleted" => { glyph: "⊘", tone: :red, verb: "deleted this project" },
+      "restored" => { glyph: "↺", tone: :green, verb: "restored this project" },
       "reverted" => { glyph: "⊘", tone: :red, verb: "reverted the approval" },
-      "returned" => { glyph: "↩", tone: :red, verb: "returned this to the reviewer" },
+      "returned" => { glyph: "↩", tone: :red, verb: "spotchecked and returned this to the reviewer" },
       "assigned" => { glyph: "@", tone: :sky, verb: "tagged a reviewer" },
-      "unassigned" => { glyph: "@", tone: :neutral, verb: "removed the reviewer tag" }
+      "unassigned" => { glyph: "@", tone: :neutral, verb: "untagged a reviewer" }
     }.freeze
 
     FALLBACK = { glyph: "·", tone: :neutral, verb: "did something" }.freeze
@@ -126,7 +126,7 @@ module Ui
       name = event.details&.dig("reviewer_name")
       return entry[:verb] if name.blank?
 
-      event.assigned? ? "tagged #{name} for review" : "removed the tag for #{name}"
+      event.assigned? ? "tagged #{name} for review" : "untagged #{name}"
     end
   end
 end

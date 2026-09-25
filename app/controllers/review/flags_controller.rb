@@ -8,7 +8,7 @@ module Review
     def create
       if @project.flag!(actor: current_user, body: body)
         redirect_to review_project_path(@project),
-                    notice: "Flagged. It's on the admins' list now."
+                    notice: "Flagged for admin."
       else
         redirect_to review_project_path(@project), alert: "A flag needs a reason."
       end

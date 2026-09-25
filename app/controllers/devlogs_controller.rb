@@ -8,7 +8,7 @@ class DevlogsController < ApplicationController
     @devlog = @project.devlogs.new(devlog_params)
 
     if @devlog.save
-      redirect_to @project, notice: "Devlog posted. It's reviewed with the project."
+      redirect_to @project, notice: "Devlog posted."
     else
       @tour = false
       @devlog_tour = false

@@ -33,10 +33,10 @@
     <% end %>
   </div>
 
-  <p class="landing-top">A free Hack Club program, for anyone 18 or under.</p>
+  <p class="landing-top">A free Hack Club program - for teenagers 13-18.</p>
 
   <h1 class="landing-hero__mark">
-    <%= image_tag Keep::LOGO_URL, alt: "hack club Voyage", class: "landing-mark",
+    <%= image_tag Keep::LOGO_URL, alt: "Hack Club Voyage", class: "landing-mark",
           width: 1600, height: 456, fetchpriority: "high" %>
   </h1>
 
@@ -70,12 +70,9 @@
     <div class="landing-info__copy">
       <h2 id="landing-build" class="headline">Build a project</h2>
       <p>
-        Cecil is looking for builders: a game, an
-        app, a gadget, anything real that works.
-        <mark class="landing-hl" data-reveal-target="mark">We call each one a project.</mark>
-        Pick a class, grab your first quest off the board, and keep Hackatime
-        running while you build. It is a free timer, and the hours it tracks
-        are what Cecil pays for.
+        Learn to code, create and build the technical projects you've always wanted to in the land of Hack Club's Voyage.
+        The land of Voyage is looking for builders - ship any project, from websites, hardware, games and more, and earn real prizes in return!
+        Complete quests with your friends and explore &lt;&lt;ISLAND NAME&gt;&gt; to win laptops, iPads, 3D printers, drawing tablets and more.
       </p>
     </div>
 
@@ -110,12 +107,8 @@
     <div class="landing-info__copy">
       <h2 id="landing-ship" class="headline">Ship it, earn coins</h2>
       <p>
-        When your project works, send it to Cecil.
-        <mark class="landing-hl" data-reveal-target="mark">We call that shipping it.</mark>
-        A reviewer, a real person, checks it and either approves it or sends
-        it back with a reason. Approval pays you in coins, which raise your
-        rank from Stranger toward Legend. Spend coins on prizes: stickers,
-        hardware, and gear from Marla's shop, mailed to your door.
+        No experience required! Build your own projects, or follow one of our handy guides.
+        Ship your project for the world to see and trade the coins you earn from sharing your project for awesome prizes - available anywhere in the world.
       </p>
     </div>
 
@@ -138,16 +131,10 @@
     <article class="letter plate">
       <p class="letter__lead">To whoever finds this letter,</p>
       <p class="letter__body">
-        The Marchlands are four regions, Kiveria, Fiverlisia, Wathamia, and
-        Gaton, and all four need more people who can build. Bring me real
-        things that work: a game, an app, a website. I have no use for
-        another sword.
+        The islanders of &lt;&lt;ISLAND NAME&gt;&gt; needs builders. Travel across our lands, complete our quests and bring us real projects that work, and we will reward you handsomely.
       </p>
       <p class="letter__body">
-        Finish one and send it to me. A reviewer will check it and pay you in
-        coins. Spend them at Marla's shop on stickers, hardware, and other
-        gear, sent wherever you are. Then come find your region on the map.
-        Each one holds a campaign, a string of quests that ends in a gem.
+        Spend your hard-earned coins on stickers, hardware and other gear mailed all over the world.
       </p>
       <p class="letter__sign">
         Cecil
@@ -156,11 +143,11 @@
 
     <div class="landing-faq plate">
       <h2 id="landing-faq-title" class="landing-faq__title">Questions</h2>
-      <% [ [ "Who can join?", "Anyone in Hack Club who is 18 or under. Signing up takes about a minute." ],
-           [ "Does it cost anything?", "No. You build things, and we pay you in coins for the ones that ship." ],
-           [ "What counts as a project?", "Something you build that actually works: a game, an app, a website, a piece of hardware. Copying a tutorial line by line does not count." ],
-           [ "How do coins work?", "Ship a project and a reviewer pays you coins for the hours you tracked in Hackatime. Post a devlog while you wait, and an approved one pays a little more." ],
-           [ "What can I get with coins?", "Stickers, hardware, and gear from Marla's shop. Prices depend on where you live, and everything gets mailed to you." ] ].each do |question, answer| %>
+      <% [ [ "Who can join?", "Anyone in the world, as long as you're 13-18 years old!" ],
+           [ "Does it cost anything?", "No! Participating in Hack Club's Voyage is completely free and we cover costs and shipping for prizes. You may run into customs fees if your country imposes them outside of the US." ],
+           [ "What counts as a project?", "All kinds of technical projects count as long as they're open source (on a site like GitHub). If you're unsure what this is, our guides will walk you through it." ],
+           [ "How do I get prizes?", "Once you ship your project, a human will test it and review it to make sure it works. You'll receive coins - which can be used to buy the prizes - once they've confirmed this." ],
+           [ "What can I get with coins?", "See the prize carousel above! The Voyage shop offers everything from plushies to keyboards to Macbooks, and we're always adding more." ] ].each do |question, answer| %>
         <details>
           <summary><%= question %></summary>
           <p><%= answer %></p>
@@ -177,7 +164,7 @@
       <%= render Ui::IconComponent.new(:star, class: "landing-hero__sparkle #{place}", style: "--i: #{i}",
             fill: "currentColor", data: { nudge_target: "sticker" }) %>
     <% end %>
-    <p class="landing-top landing-top--gold">Cecil's still waiting on you.</p>
+    <p class="landing-top landing-top--gold">Start your Voyage now!</p>
     <%= render "home/signup", id: "email-again" %>
   </section>
 <% end %>

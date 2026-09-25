@@ -33,7 +33,7 @@ class CampaignMapTest < ApplicationSystemTestCase
     enrollment = user.campaign_enrollments.sole
     assert enrollment.reload.completed?
     visit current_path
-    assert_text "Claim Road patch and it ships like any shop order"
+    assert_text "You've earned Road patch - it'll ship like a standard shop order"
     fill_in "user_note", with: "Green, please."
     click_on "Claim Road patch"
     assert_text "ships once it's fulfilled"

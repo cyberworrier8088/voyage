@@ -4,13 +4,10 @@
   <div class="plate gate__panel space-y-4">
     <div class="flex items-start justify-between gap-4">
       <div>
-        <%= render Ui::BadgeComponent.new("Before it goes to the reviewers", tone: :gold) %>
+        <%= render Ui::BadgeComponent.new("Pre-ship checklist", tone: :gold) %>
         <h2 id="ship-title" class="mt-3 font-display text-2xl font-bold">
           What kind of project is this?
         </h2>
-        <p class="mt-1 text-sm text-ink-700">
-          Reviewers check hardware and software differently, so say which this is.
-        </p>
       </div>
       <%= render Ui::ButtonComponent.new(:ghost, size: :icon, type: :button,
             icon: :x_mark, data: { action: "ship-dialog#close" },
@@ -20,9 +17,7 @@
     <%# An update posted after the rejection already covers it. %>
     <% if project.shipped_before? && project.devlogs_this_round.empty? %>
       <p class="rounded-md border-2 border-dashed border-ink-300 p-3 text-sm text-ink-700">
-        Reviewers won't know what changed since last time.
-        <%= link_to "Post an update", "#devlogs", class: "link", data: { action: "ship-dialog#close" } %>
-        saying what's different, or add it to the description.
+        Write a summary of what changed since your last ship of this project.
       </p>
     <% end %>
 
@@ -78,7 +73,7 @@
         <div data-ship-dialog-target="elsewhere" <%= "hidden" unless project.submitted_elsewhere == true %>>
           <%= f.label :elsewhere_programs, "Which ones", class: "caps-label mt-2 block" %>
           <%= render Ui::InputComponent.new(form: f, name: :elsewhere_programs, value: project.elsewhere_programs,
-                maxlength: 200, placeholder: "e.g. \"Boba Drops\" or \"Athena, the same repo\"") %>
+                maxlength: 200, placeholder: "e.g. \"Boba Drops\" or \"Stardance\"") %>
         </div>
       </fieldset>
 
@@ -98,7 +93,7 @@
           </label>
         </div>
         <div class="space-y-2" data-ship-dialog-target="tutorialLinks" <%= "hidden" if project.tutorial_links.empty? %>>
-          <span class="caps-label mt-2 block">Links</span>
+          <span class="caps-label mt-2 block">Add links to any tutorials or guides you used.</span>
           <% (project.tutorial_links.presence || [ nil ]).each do |link| %>
             <div class="flex gap-2" data-ship-dialog-target="tutorialLinkRow">
               <%= render Ui::InputComponent.new(name: "project[tutorial_links][]", as: :url_field, value: link, id: nil,
@@ -120,7 +115,7 @@
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, icon: :plus, label: "Add another link",
                 data: { action: "ship-dialog#addTutorialLink" }) %>
           <p class="text-sm font-semibold text-red-700" data-ship-dialog-target="tutorialProblem" hidden role="alert">
-            Add at least one link, or switch this to "No".
+            Add at least one link!
           </p>
         </div>
       </fieldset>

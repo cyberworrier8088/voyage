@@ -5,7 +5,7 @@
     <% if pending_count.positive? && first_pending_anchor %>
       <p class="timeline-pending mb-4">
         <%= render Ui::ButtonComponent.new(:gold, size: :sm, href: "##{first_pending_anchor}",
-              label: "#{pluralize(pending_count, 'update')} waiting for your answer") %>
+              label: "#{pluralize(pending_count, 'devlog')} waiting for a review") %>
       </p>
     <% end %>
 

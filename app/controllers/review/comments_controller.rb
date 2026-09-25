@@ -15,7 +15,7 @@ module Review
       if event.save
         redirect_to review_project_path(project), notice: notice_for(event)
       else
-        redirect_to review_project_path(project), alert: "A comment needs something in it."
+        redirect_to review_project_path(project), alert: "Comment cannot be empty."
       end
     end
 
@@ -23,9 +23,9 @@ module Review
 
     def notice_for(event)
       if event.internal?
-        "Internal note added. The participant cannot see it."
+        "Internal comment added."
       else
-        "Comment added, and it is visible to the participant."
+        "Public comment added."
       end
     end
   end

@@ -11,7 +11,7 @@ class ReshipHintTest < ActionDispatch::IntegrationTest
 
     get project_path(project)
 
-    assert_select "#ship", text: /reviewers won't know what changed/i, count: 0
+    assert_select "#ship", text: /write a summary of what changed/i, count: 0
   end
 
   test "a reship with no update since the rejection is hinted to post one" do
@@ -21,7 +21,7 @@ class ReshipHintTest < ActionDispatch::IntegrationTest
 
     get project_path(project)
 
-    assert_select "#ship", text: /reviewers won't know what changed/i
+    assert_select "#ship", text: /write a summary of what changed/i
     assert_select "#ship a[href='#devlogs']", text: "Post an update"
   end
 
@@ -33,7 +33,7 @@ class ReshipHintTest < ActionDispatch::IntegrationTest
 
     get project_path(project)
 
-    assert_select "#ship", text: /reviewers won't know what changed/i, count: 0
+    assert_select "#ship", text: /write a summary of what changed/i, count: 0
   end
 
   test "a reviewer sees no reship reminder on a project's first ship" do

@@ -2,7 +2,7 @@
   <% if enrollment&.reward_pending? %>
     <p class="caps-label text-grape-600">Reward waiting</p>
     <p class="mt-1 text-sm text-ink-700">
-      You finished <%= campaign.title %>.
+      You finished <%= campaign.title %>!
       <%= link_to "Claim your reward", map_region_path(campaign.region_id), class: "link" %>.
     </p>
   <% elsif enrollment %>

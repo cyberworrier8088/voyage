@@ -8,8 +8,7 @@
       <%= render Ui::BadgeComponent.new("Linked", tone: :green) %>
     <% else %>
       <p class="max-w-prose text-sm text-ink-700">
-        Lapse records a timelapse of your screen while you work. Optional, but recommended if you
-        are building hardware, since Hackatime cannot see it.
+        Not connected. Link your Lapse account to timelapse time spent on hardware, art, etc!
       </p>
       <%= render Ui::ButtonComponent.new(:sky, size: :sm, type: :submit, label: "Connect Lapse",
             class: "lapse-connect", form_id: "lapse_connect",

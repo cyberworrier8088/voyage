@@ -3,7 +3,7 @@
 <%= render Ui::HudComponent.new(title: "Your page") do %>
   <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <div class="space-y-6">
-      <%= render Ui::PanelComponent.new(title: "What your page says", accent: :sky) do %>
+      <%= render Ui::PanelComponent.new(title: "Your bio", accent: :sky) do %>
         <%= form_with model: current_user, url: profile_settings_path, method: :patch do |f| %>
           <%= hidden_field_tag :profile_public, current_user.profile_public? ? "1" : "0" %>
 
@@ -23,7 +23,7 @@
       <% end %>
 
       <%= render Ui::PanelComponent.new(title: "Shipping", accent: :gold,
-            subtitle: "Only staff fulfilling an order of yours see any of this.") do %>
+            subtitle: "Only fulfilment staff and site admins from Voyage HQ can see your address.") do %>
         <% address = [ current_user.address_line_1, current_user.address_line_2,
                        [ current_user.city, current_user.state, current_user.postal_code ].compact_blank.join(", "),
                        current_user.country ].compact_blank %>
@@ -31,19 +31,19 @@
         <% if address.any? %>
           <p class="mt-1 text-sm font-semibold leading-relaxed"><%= safe_join(address, tag.br) %></p>
         <% else %>
-          <p class="mt-1 text-sm text-ink-500">No address yet. It comes from your Hack Club account.</p>
+          <p class="mt-1 text-sm text-ink-500">No address yet. Set it in your Hack Club Auth account.</p>
         <% end %>
         <p class="mt-2 text-xs text-ink-500">
-          Wrong? Fix it on your Hack Club account and sign in again.
+          Wrong? Fix it on your Hack Club Auth account and sign in again?
         </p>
 
         <%= form_with model: current_user, url: profile_settings_path, method: :patch, class: "mt-4" do |f| %>
           <%= hidden_field_tag :profile_public, current_user.profile_public? ? "1" : "0" %>
           <%= render Ui::FieldComponent.new(form: f, name: :phone, label: "Phone",
                 placeholder: "+1 555 000 0000",
-                hint: "For the courier, if a prize needs one.") %>
+                hint: "Required for prize deliveries!") %>
           <div class="mt-3">
-            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save phone", type: :submit) %>
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save phone number", type: :submit) %>
           </div>
         <% end %>
       <% end %>

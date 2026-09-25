@@ -5,13 +5,13 @@
                                         draft_keeper_key_value: "voyage:new-project" } do |f| %>
   <%= render Ui::ErrorsComponent.new(project, heading: true) %>
 
-  <%= render Ui::PanelComponent.new(title: "The work", accent: :sky, class: "the-work") do %>
+  <%= render Ui::PanelComponent.new(title: "Your project", accent: :sky, class: "the-work") do %>
     <%= render "projects/work_fields", f: f, screenshot: !first %>
   <% end %>
 
   <%= render Ui::PanelComponent.new(title: "Time tracked", accent: :green,
         subtitle: first ? "Optional. You can link this later." :
-                          "Link the Hackatime projects you built this in.",
+                          "Link the Hackatime projects associated with your project.",
         class: "time-tracked") do %>
     <div data-controller="connect-watch"
          data-connect-watch-status-url-value="<%= hackatime_status_path %>"
@@ -36,7 +36,7 @@
 
     <% if project.persisted? %>
       <div class="ml-auto">
-        <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Withdraw",
+        <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Delete",
               form_id: "withdraw_project") %>
       </div>
     <% end %>
@@ -56,5 +56,5 @@
 
 <% if project.persisted? %>
   <%= form_with(url: project_path(project), method: :delete, id: "withdraw_project",
-                data: { turbo_confirm: "Withdraw this project for good?" }) { } %>
+                data: { turbo_confirm: "Are you sure you want to delete this project?" }) { } %>
 <% end %>

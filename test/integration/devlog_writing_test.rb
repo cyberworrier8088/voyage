@@ -40,7 +40,7 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
 
     assert_select ".project-devlogs", text: /off-by-one/, count: 0
     assert_select ".timeline-entry", text: /off-by-one/
-    assert_select ".devlog-verdict", text: /Waiting on a reviewer/
+    assert_select ".devlog-verdict", text: /Unreviewed/
     assert @project.events.reload.last.devlogged?
   end
 

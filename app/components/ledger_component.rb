@@ -14,7 +14,7 @@ class LedgerComponent < Ui::BaseComponent
     "approval_reversed" => { glyph: "⊘", tone: :red, text: "An approval was reverted" },
     "quality_reversed" => { glyph: "⊘", tone: :red, text: "A quality bonus was reverted" },
     "devlog_reversed" => { glyph: "⊘", tone: :red, text: "A devlog payout was reverted" },
-    "slack_drop" => { glyph: "✚", tone: :gold, text: "Caught a coin drop in Slack" }
+    "slack_drop" => { glyph: "✚", tone: :gold, text: "Caught a coin event in Slack" }
   }.freeze
 
   FALLBACK = { glyph: "·", tone: :neutral, text: "Something happened" }.freeze

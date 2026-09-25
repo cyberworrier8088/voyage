@@ -23,10 +23,9 @@
     </div>
   <% elsif enrollment.reward_pending? %>
     <div class="plate plate--sunken mt-5 p-4">
-      <p class="caps-label text-grape-600">Your reward is ready</p>
+      <p class="caps-label text-grape-600">Your reward is ready!</p>
       <p class="mt-1 text-sm text-ink-700">
-        Claim <%= campaign.reward_item.name %> and it ships like any shop order,
-        or pass on it.
+        Congratulations on completing this campaign! You've earned <%= campaign.reward_item.name %> - it'll ship like a standard shop order.
       </p>
       <%= form_with url: claim_reward_campaign_enrollment_path(enrollment), method: :post,
             class: "mt-3" do %>
@@ -34,7 +33,7 @@
           Order notes (optional)
         </label>
         <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note", rows: 2,
-              maxlength: 500, placeholder: "e.g. \"I need a medium instead of a small\"", class: "mt-1.5") %>
+              maxlength: 500, placeholder: "e.g. \"Please give it to my building's front desk\"", class: "mt-1.5") %>
         <div class="mt-3">
           <%= render Ui::ButtonComponent.new(:gold, size: :sm, type: :submit, full_width: true, burst: 3,
                 label: "Claim #{campaign.reward_item.name}") %>

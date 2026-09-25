@@ -52,7 +52,6 @@ class CampaignEnrollmentsController < ApplicationController
       enrollment.update!(reward_declined_at: Time.current)
     end
 
-    redirect_to map_region_path(enrollment.campaign.region_id),
-                notice: "No merch, then. The gems and badge are already yours."
+    redirect_to map_region_path(enrollment.campaign.region_id)
   end
 end

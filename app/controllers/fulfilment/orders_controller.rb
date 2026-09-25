@@ -46,14 +46,14 @@ module Fulfilment
         Notices.order_fulfilled(@order)
         Notification.record!(
           user: @order.user, kind: :delivery, subject: @order,
-          title: "Your #{@order.item_name} is on its way",
+          title: "Your #{@order.item_name} was marked as fulfilled!",
           body: @order.external_note.presence,
           path: shop_order_path(@order)
         )
         ShopTransactionJob.perform_later(@order.id)
         redirect_to fulfilment_order_path(@order), notice: "Marked fulfilled."
       else
-        redirect_to fulfilment_order_path(@order), alert: "Only a waiting order can be fulfilled."
+        redirect_to fulfilment_order_path(@order), alert: "Only a pending order can be fulfilled."
       end
     end
 
@@ -61,9 +61,9 @@ module Fulfilment
       if @order.refund!(actor: current_user)
         Notices.order_refunded(@order)
         ShopTransactionJob.perform_later(@order.id)
-        redirect_to fulfilment_order_path(@order), notice: "Refunded. The coins are back."
+        redirect_to fulfilment_order_path(@order), notice: "Refunded. Coins have been restored to the user's balance."
       else
-        redirect_to fulfilment_order_path(@order), alert: "Only a waiting order can be refunded."
+        redirect_to fulfilment_order_path(@order), alert: "Only a pending order can be refunded!"
       end
     end
 

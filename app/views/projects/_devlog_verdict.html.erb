@@ -7,7 +7,7 @@
   <% when "rejected" %>
     <%= render Ui::BadgeComponent.new("Rejected", tone: :red) %>
   <% else %>
-    <%= render Ui::BadgeComponent.new("Waiting on a reviewer", tone: :neutral) %>
+    <%= render Ui::BadgeComponent.new("Unreviewed", tone: :neutral) %>
   <% end %>
 
   <% if devlog.reviewed_at.present? %>
@@ -18,7 +18,7 @@
   <% end %>
 
   <% if paid %>
-    <span class="text-xs font-bold text-gold-700"><%= devlog.pending_coins %> coins paid</span>
+    <span class="text-xs font-bold text-gold-700">+<%= devlog.pending_coins %> coins</span>
   <% end %>
 
   <%= undo if undo %>

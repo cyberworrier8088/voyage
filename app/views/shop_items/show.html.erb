@@ -154,8 +154,7 @@
       <div class="p-6">
         <h1 class="font-display text-2xl font-bold"><%= @item.name %></h1>
         <p class="mt-3 text-sm text-ink-700">
-          This doesn't ship to <%= ShopItemRegion::LABELS.fetch(@region) %>.
-          <%= link_to "Try another region", shop_path, class: "link" %>.
+          Unfortunately, this doesn't currently ship to <%= ShopItemRegion::LABELS.fetch(@region) %>.
         </p>
       </div>
     <% end %>
@@ -201,8 +200,8 @@
           </p>
           <% if @region != @home_region %>
             <p class="mt-2 text-sm font-semibold text-red-700">
-              Your address on file is in <%= ShopItemRegion::LABELS.fetch(@home_region) %>, so this order ships to the
-              <%= region_label %> address you give in the next step instead.
+              Your address on file is in <%= ShopItemRegion::LABELS.fetch(@home_region) %> and you have selected <%= region_label %>.
+              If this is intentional, add the <%= region_label %> address you wish to ship this to in the next step.
             </p>
           <% end %>
           <p class="mt-2 text-xs text-ink-500">
@@ -229,13 +228,13 @@
         </label>
         <% if @region != @home_region %>
           <p class="mt-1 text-sm font-semibold text-red-700">
-            Your address on file is in <%= ShopItemRegion::LABELS.fetch(@home_region) %>.
-            To order from the <%= ShopItemRegion::LABELS.fetch(@region) %> shop, put the alternate
-            <%= ShopItemRegion::LABELS.fetch(@region) %> shipping address here. Without one the order is refused.
+            Your current address is in <%= ShopItemRegion::LABELS.fetch(@home_region) %>.
+            To order from the <%= ShopItemRegion::LABELS.fetch(@region) %> shop, add your alternate
+            <%= ShopItemRegion::LABELS.fetch(@region) %> shipping address here. Your order will be rejected without this!
           </p>
         <% end %>
         <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note", rows: 2,
-              maxlength: 500, placeholder: "e.g. \"Leave it with my building's front desk\" or\"I'm away until the 20th, ship after that\".", class: "mt-1.5", html_form: "shop_order_form") %>
+              maxlength: 500, placeholder: "e.g. \"Please leave it at my building's front desk\"", class: "mt-1.5", html_form: "shop_order_form") %>
         <div class="mt-3 flex items-center justify-between">
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button,
               label: "Back", data: { action: "checkout#back" }) %>
@@ -265,7 +264,7 @@
         <p class="mt-2 text-sm">
           Shipping <span data-till-target="count">1</span> ×
           <%= @item.name %> to <%= region_label %>.
-          Your order will be cancelled if your region differs from this.
+          Your order will be rejected if your region differs from this and you have not provided an alternate shipping address.
         </p>
         <label for="region_confirm" class="caps-label mt-3 block">
           Type "<%= region_label %>" to confirm this is your region

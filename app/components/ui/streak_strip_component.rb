@@ -51,9 +51,9 @@ module Ui
       day = on == today ? "Today" : on.strftime("%a %-d %b")
 
       case state(on)
-      when :kept then "#{day}: kept."
-      when :frozen then "#{day}: covered by a freeze."
-      when :open then "#{day}: still open until midnight."
+      when :kept then "#{day}: safe!"
+      when :frozen then "#{day}: saved by a streak freeze"
+      when :open then "#{day}: in progress!"
       else "#{day}: missed."
       end
     end

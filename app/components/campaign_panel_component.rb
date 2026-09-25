@@ -26,8 +26,7 @@ class CampaignPanelComponent < Ui::BaseComponent
   def switch_confirmation
     return nil unless elsewhere
 
-    "This parks your progress in #{elsewhere.campaign.title}. It's kept, " \
-      "and you can switch back any time."
+    "Switching campaigns will save your progress. You can change your active campaign at any time."
   end
 
   def reward_summary
@@ -41,7 +40,7 @@ class CampaignPanelComponent < Ui::BaseComponent
   def status_badge
     return [ "Completed", :green ] if enrollment&.completed?
     return [ "Active", :gold ] if enrollment&.active?
-    return [ "Parked", :neutral ] if enrollment&.parked?
+    return [ "Paused", :neutral ] if enrollment&.parked?
 
     nil
   end

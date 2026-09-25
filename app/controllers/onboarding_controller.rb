@@ -52,7 +52,7 @@ class OnboardingController < ApplicationController
 
     current_user.advance_onboarding!
     Onboarding::Applicant.clear(session)
-    redirect_to new_project_path, notice: "Quest taken. Time to start it."
+    redirect_to new_project_path, notice: "Quest accepted!"
   end
 
   private
@@ -77,7 +77,7 @@ class OnboardingController < ApplicationController
     return if signed_in?
 
     session[:return_to] = onboarding_path(@step)
-    redirect_to root_path, alert: "Sign in with Hack Club to take the quest. Prizes need somewhere to go."
+    redirect_to root_path, alert: "Sign in with Hack Club Auth to continue on Voyage!"
   end
 
   def step_params

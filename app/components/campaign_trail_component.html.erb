@@ -75,7 +75,7 @@
       <% if finishers.any? %>
         <%= render AvatarStackComponent.new(users: finishers, limit: 5) %>
       <% end %>
-      <span><%= pluralize(campaign.completed_count, "voyager") %> finished this campaign.</span>
+      <span><%= pluralize(campaign.completed_count, "voyager") %> <%= campaign.completed_count == 1 ? "has" : "have" %> beaten this campaign!</span>
     </div>
 
     <div class="map-trail__close">

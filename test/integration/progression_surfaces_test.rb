@@ -21,7 +21,7 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
 
     get review_project_path(create_shipped_project)
 
-    assert_select "body", text: /First time through/
+    assert_select "body", text: /First ship\./
   end
 
   test "somebody several ships in is not" do
@@ -31,7 +31,7 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
 
     get review_project_path(user.projects.first)
 
-    assert_select "body", text: /First time through/, count: 0
+    assert_select "body", text: /First ship\./, count: 0
     assert_select "body", text: /5 ships/
   end
 end

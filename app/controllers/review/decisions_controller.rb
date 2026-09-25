@@ -33,9 +33,9 @@ module Review
 
     def notice_for(decision)
       if decision.approving?
-        "Approved. The participant can read your note."
+        "Approved."
       else
-        "Rejected, with your reason attached."
+        "Rejected."
       end
     end
   end
