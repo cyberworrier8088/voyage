@@ -24,7 +24,10 @@ class ShopOrder < ApplicationRecord
                  expected_unit_coins: nil, expected_unit_gems: nil)
     region_row = item.region_row(region)
     order = new(user: user, shop_item: item, item_name: item.name, region: region,
-                quantity: quantity.to_i, status: :placed, user_note: user_note.presence)
+                quantity: quantity.to_i, status: :placed, user_note: user_note.presence,
+                shipping_name: user.shipping_name)
+    # Blank for an order outside the home region: that one ships to the alternate address in the note.
+    order.shipping_address = user.address_lines.join("\n").presence unless order.region_mismatch?
 
     if region_row.nil? || !region_row.available?
       order.errors.add(:base, "That item does not ship to your region.")
@@ -44,6 +47,11 @@ class ShopOrder < ApplicationRecord
       order.errors.add(:base, "Your address on file is in #{home}, but this order is priced for " \
                               "#{ShopItemRegion::LABELS.fetch(region)}. Put the alternate shipping address " \
                               "in the order note, or switch back to the #{home} shop.")
+      return order
+    end
+    if !order.region_mismatch? && order.shipping_address.blank?
+      order.errors.add(:base, "There's no shipping address on your Hack Club Auth account. Add one, " \
+                              "then sign out and back in so it shows up here.")
       return order
     end
 

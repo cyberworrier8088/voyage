@@ -36,6 +36,13 @@ module ActiveSupport
       stub_hackatime_projects([])
       stub_hackatime_hours(0)
       stub_hackatime_ai_seconds(0)
+      stub_hca_me(status: 401)
+    end
+
+    def stub_hca_me(identity = {}, status: 200)
+      stub_request(:get, "#{Rails.application.config.hack_club_auth.base_url}/api/v1/me")
+        .to_return(status: status, body: { identity: identity }.to_json,
+                   headers: { "Content-Type" => "application/json" })
     end
 
     teardown do

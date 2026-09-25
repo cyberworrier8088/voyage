@@ -108,6 +108,8 @@ class User < ApplicationRecord
       user.country = address[:country] || user.country
     end
 
+    user.assign_hca_profile(HackClubAuth::Me.fetch(auth.dig(:credentials, :token)))
+
     user.role = :super_admin if user.new_record? && bootstrap_admin?(user)
 
     user.save!
@@ -189,6 +191,28 @@ class User < ApplicationRecord
   def postal_first_name = first_name.presence || name.to_s.split.first
 
   def postal_last_name = last_name.presence || name.to_s.split[1..]&.join(" ").presence
+
+  # HCA leaves out `addresses` when it has none or no scope to share them, so a missing key keeps what we had.
+  def assign_hca_profile(identity)
+    addresses = Array(identity&.dig("addresses")).grep(Hash)
+    address = addresses.find { |a| a["primary"] } || addresses.first
+    return if address.nil?
+
+    self.address_first_name = address["first_name"].presence
+    self.address_last_name = address["last_name"].presence
+  end
+
+  def shipping_name
+    [ address_first_name, address_last_name ].compact_blank.join(" ").presence ||
+      [ first_name, last_name ].compact_blank.join(" ").presence || name
+  end
+
+  def address_lines
+    [ address_line_1, address_line_2, [ city, state, postal_code ].compact_blank.join(", "), country ]
+      .compact_blank
+  end
+
+  def address_on_file? = address_line_1.present?
 
   def onboarded? = onboarding_done?
 

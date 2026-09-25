@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_24_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_25_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -526,6 +526,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_24_100000) do
     t.datetime "refunded_at"
     t.bigint "refunded_by_id"
     t.integer "region", null: false
+    t.text "shipping_address"
+    t.string "shipping_name"
     t.bigint "shop_item_id", null: false
     t.integer "status", default: 0, null: false
     t.integer "total_coins", null: false
@@ -555,6 +557,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_24_100000) do
   end
 
   create_table "users", force: :cascade do |t|
+    t.string "address_first_name"
+    t.string "address_last_name"
     t.string "address_line_1"
     t.string "address_line_2"
     t.boolean "aged_out", default: false, null: false
