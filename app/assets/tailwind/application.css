@@ -499,6 +499,28 @@
   .plate--accent-pink { --plate-accent: var(--color-pink-500); }
   .plate--accent-blue { --plate-accent: var(--color-blue-500); }
   .plate--accent-grape { --plate-accent: var(--color-grape-500); }
+  .plate--accent-plain { --plate-accent: var(--color-paper-100); }
+
+  .plate--accent-plain .plate__head {
+    background-image: none;
+  }
+
+  .plate--accent-plain .plate__title {
+    color: var(--color-ink-900);
+    -webkit-text-stroke: 0;
+  }
+
+  .plate--dense .plate__head {
+    padding: 0.4rem 1rem;
+  }
+
+  .plate--dense .plate__title {
+    font-size: var(--text-base);
+  }
+
+  .plate--dense .plate__body {
+    padding: 0.85rem 1rem;
+  }
 
   .plate__head {
     display: flex;
@@ -6260,6 +6282,21 @@
     font-size: var(--text-sm);
     font-weight: 600;
     text-align: right;
+  }
+
+  .kv-list--inline .kv {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.4rem 0;
+  }
+
+  .kv-list--inline .kv:first-child { padding-top: 0; }
+  .kv-list--inline .kv:last-child { padding-bottom: 0; }
+
+  .kv-list--inline .kv__value {
+    text-align: left;
+    overflow-wrap: anywhere;
   }
 
   .kv__value--empty {

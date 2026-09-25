@@ -6,16 +6,17 @@ module Ui
     renders_one :footer
 
     TONES = %i[default sunken warning success ink].freeze
-    ACCENTS = %i[grape gold sky green red pink blue].freeze
+    ACCENTS = %i[grape gold sky green red pink blue plain].freeze
 
     def initialize(title: nil, subtitle: nil, tone: :default, accent: :grape, padded: true,
-                   scrolls: false, **options)
+                   scrolls: false, dense: false, **options)
       @title = title
       @subtitle = subtitle
       @tone = TONES.include?(tone) ? tone : :default
       @accent = ACCENTS.include?(accent) ? accent : :grape
       @padded = padded
       @scrolls = scrolls
+      @dense = dense
       @options = options
     end
 
@@ -27,7 +28,7 @@ module Ui
 
     def wrapper_attrs
       merge_attrs([ "plate overflow-hidden", ("plate--#{@tone}" unless @tone == :default),
-                    ("plate--accent-#{@accent}" unless @accent == :grape) ], @options)
+                    ("plate--accent-#{@accent}" unless @accent == :grape), ("plate--dense" if @dense) ], @options)
     end
 
     def body_classes
