@@ -34,8 +34,12 @@ module Ui
       end
     end
 
+    def initialize(inline: false)
+      @inline = inline
+    end
+
     def call
-      tag.dl { safe_join(rows) }
+      tag.dl(class: ("kv-list--inline" if @inline)) { safe_join(rows) }
     end
   end
 end

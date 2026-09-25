@@ -53,6 +53,7 @@ module ApplicationHelper
       { label: "Projects", glyph: "✉", href: admin_projects_path },
       { label: "Shop", glyph: "◈", href: admin_shop_items_path },
       { label: "Campaigns", glyph: "⚑", href: admin_campaigns_path },
+      { label: "Slack drops", glyph: "✚", href: admin_slack_drops_path },
       { label: "Docs", glyph: "☰", href: admin_docs_path },
       ({ label: "Errors", glyph: "⚠", href: admin_error_reports_path } if current_user.super_admin?),
       { label: "Config", glyph: "⚙", href: admin_config_path }

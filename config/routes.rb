@@ -152,6 +152,7 @@ Rails.application.routes.draw do
     resources :projects, only: [ :index, :show, :edit, :update, :destroy ] do
       member { post :restore }
     end
+    resources :slack_drops, only: [ :index ]
     resources :error_reports, only: [ :index, :destroy ] do
       collection { delete :destroy_all }
     end

@@ -1,10 +1,10 @@
 <% content_for :title, "Shop · #{Keep::NAME}" %>
 
-<div class="shop-screen">
+<div class="shop-screen" style="--shop-backdrop: url('<%= @script.background_url("counter") %>')">
   <% categories = @items.group_by(&:kind) %>
 
   <div class="shop-screen__top">
-    <%= render Ui::PageHeaderComponent.new(title: "Shop") do |header| %>
+    <%= render Ui::PageHeaderComponent.new(title: "Shop", dense: true) do |header| %>
       <% header.with_action do %>
         <%= link_to inventory_path, class: "chip chip--gold text-sm",
               aria: { label: "Your balance:#{pluralize(@coins_held, 'coin')}#{
@@ -86,26 +86,12 @@
     </turbo-frame>
   </div>
 
-  <% keeper = @script.character(:shopkeeper) %>
-  <div class="shop-dock" data-controller="dock" data-dock-key-value="shop-<%= keeper.key %>">
-    <button type="button" class="shop-dock__launch" data-dock-target="launch" data-action="dock#open"
-            aria-expanded="false" aria-controls="shop_dock_panel" aria-label="Talk to <%= keeper.name %>">
-      <%= image_tag keeper.portrait, alt: "", class: "shop-dock__face", width: 96, height: 96 %>
-      <span class="shop-dock__alert" data-dock-target="alert" aria-hidden="true">!</span>
-    </button>
-    <div class="shop-dock__panel" id="shop_dock_panel" data-dock-target="panel" role="dialog"
-         aria-label="<%= keeper.name %>" tabindex="-1" hidden>
-      <button type="button" class="shop-dock__close key key--secondary key--icon tap-target" data-action="dock#close" aria-label="Minimise">
-        <%= render Ui::IconComponent.new(:chevron_down) %>
-      </button>
-      <div class="shop-stage">
-        <%= render Ui::SceneComponent.new(
-              background_url: @script.background_url("counter"),
-              npc: keeper,
-              you: @script.character(:you), repeat: true) do |stage| %>
-          <% stage.play @script.scene("welcome"), name: current_user.display_name %>
-        <% end %>
-      </div>
-    </div>
+  <div class="shop-stage">
+    <%= render Ui::SceneComponent.new(
+          background_url: @script.background_url("counter"),
+          npc: @script.character(:shopkeeper),
+          you: @script.character(:you), repeat: true) do |stage| %>
+      <% stage.play @script.scene("welcome"), name: current_user.display_name %>
+    <% end %>
   </div>
 </div>

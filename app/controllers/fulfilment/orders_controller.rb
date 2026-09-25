@@ -27,6 +27,7 @@ module Fulfilment
     def show
       @sources = @order.shop_item.shop_item_sources.select { |s| s.region == @order.region }
       @region_row = @order.shop_item.region_row(@order.region)
+      @next_order = ShopOrder.placed.where.not(id: @order.id).order(:created_at, :id).first unless @order.placed?
     end
 
     # admin_note is internal; the buyer never sees it.

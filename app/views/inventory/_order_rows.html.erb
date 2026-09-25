@@ -1,6 +1,6 @@
 <%# locals: (order:) %>
-<% stage = order.placed? ? 1 : 2 %>
-<% tone = order.placed? ? :gold : (order.fulfilled? ? :green : :red) %>
+<% status_label, status_tone = { "placed" => [ "Awaiting", :gold ], "fulfilled" => [ "Fulfilled", :green ],
+                                 "refunded" => [ "Refunded", :red ] }.fetch(order.status) %>
 <article class="order-line" id="<%= dom_id(order) %>" data-status="<%= order.status %>" data-filter-target="row">
   <div class="order-line__tile" aria-hidden="true">
     <% if order.shop_item&.pictured? %>
@@ -12,18 +12,16 @@
   </div>
 
   <div class="min-w-0">
-    <p class="text-sm">
-      <%= link_to "Order ##{order.id}", shop_order_path(order), class: "caps-label link link--quiet" %>
-      <strong class="font-display text-base"><%= order.item_name %></strong> × <%= order.quantity %>
-    </p>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <p class="text-sm">
+        <%= link_to "Order ##{order.id}", shop_order_path(order), class: "caps-label link link--quiet" %>
+        <strong class="font-display text-base"><%= order.item_name %></strong> × <%= order.quantity %>
+      </p>
+      <%= render Ui::BadgeComponent.new(status_label, tone: status_tone) %>
+    </div>
     <% if order.option_values.any? %>
       <p class="mt-0.5 text-xs text-ink-700"><%= order.option_values.join(" · ") %></p>
     <% end %>
-
-    <div class="order-line__bar">
-      <%= render Ui::MeterComponent.new(value: stage, max: 2, tone: tone, label: "Order progress") %>
-      <span class="order-line__bar-label"><%= order.status.humanize %></span>
-    </div>
 
     <div class="order-line__progress">
       <%= render OrderProgressComponent.new(order: order) %>
@@ -35,7 +33,7 @@
   </div>
 
   <div class="order-line__side">
-    <p class="order-line__kind"><%= ShopItemRegion::LABELS.fetch(order.region) %></p>
+    <p class="order-line__kind">Region <strong><%= ShopItemRegion::LABELS.fetch(order.region) %></strong></p>
     <%= render "inventory/order_links", order: order %>
   </div>
 </article>

@@ -1,116 +1,117 @@
 <% content_for :title, "Order ##{@order.id} · Fulfilment" %>
+<% region_label = ShopItemRegion::LABELS.fetch(@order.region) %>
+<%# Rendered in whichever column is shorter: the Fulfil panel makes the left one taller while the order is placed. %>
+<% internal_note = capture do %>
+  <%= render Ui::PanelComponent.new(title: "Internal note", accent: :plain, dense: true) do %>
+    <%= form_with model: @order, url: fulfilment_order_path(@order), method: :patch, class: "space-y-2" do |f| %>
+      <%= f.label :admin_note, "Internal note", class: "sr-only" %>
+      <%= render Ui::InputComponent.new(form: f, name: :admin_note, as: :text_area, rows: 2,
+            value: @order.admin_note, maxlength: 2_000,
+            placeholder: "e.g. \"ordered from Amazon, confirmation #12345\"") %>
+      <div class="flex flex-wrap items-center gap-3">
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Save note") %>
+        <p class="text-xs text-ink-500">The buyer never sees this.</p>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
 
 <%= render Ui::HudComponent.new(title: "Order ##{@order.id}") do %>
-  <div class="space-y-6">
+  <div class="space-y-3">
     <p>
       <%= link_to "← All orders", fulfilment_root_path, class: "link link--quiet text-xs" %>
     </p>
 
-    <div class="grid gap-6 lg:grid-cols-2">
-      <div class="space-y-6">
-        <%= render Ui::PanelComponent.new(title: "The order", accent: :gold) do %>
-          <%= render Ui::DefinitionListComponent.new do |list| %>
-            <% list.with_row(label: "Status") do %>
-              <%= render Ui::BadgeComponent.new(@order.status.humanize,
-                    tone: @order.placed? ? :gold : (@order.fulfilled? ? :green : :red)) %>
-            <% end %>
-            <% list.with_row(label: "Item") do %>
-              <%= link_to @order.item_name, shop_item_path(@order.shop_item, region: @order.region), class: "link" %>
-            <% end %>
-            <% list.with_row(label: "Quantity", value: @order.quantity) %>
-            <% list.with_row(label: "Paid", value: @order.price_line) %>
-            <% if @order.option_values.any? %>
-              <% list.with_row(label: "Options", value: @order.option_values.join(" · ")) %>
-            <% end %>
-            <% list.with_row(label: "Placed", value: "#{time_ago_in_words(@order.created_at)} ago") %>
-            <% if @order.fulfilled? %>
-              <% list.with_row(label: "Fulfilled",
-                    value: "#{time_ago_in_words(@order.fulfilled_at)} ago by #{@order.fulfilled_by&.display_name}") %>
-              <% if @order.external_note.present? %>
-                <% list.with_row(label: "Note to buyer", value: @order.external_note) %>
-              <% end %>
-            <% end %>
-            <% if @order.refunded? %>
-              <% list.with_row(label: "Refunded",
-                    value: "#{time_ago_in_words(@order.refunded_at)} ago by #{@order.refunded_by&.display_name}") %>
-            <% end %>
-          <% end %>
-
-          <% if @order.region_mismatch? %>
-            <p class="mt-4 text-sm font-semibold text-red-700" role="alert">
-              Placed in the <%= ShopItemRegion::LABELS.fetch(@order.region) %> shop, but the address on file is in
-              <%= ShopItemRegion::LABELS.fetch(@order.home_region) %>. Check the buyer's note for an alternate
-              <%= ShopItemRegion::LABELS.fetch(@order.region) %> address before sourcing, and refund if there is none.
-            </p>
-          <% end %>
-
-          <% if @order.user_note.present? %>
-            <p class="mt-4 text-sm text-ink-700">Buyer's note: <%= @order.user_note %></p>
-          <% end %>
-
-          <% if @order.placed? %>
-            <%= form_with model: @order, url: fulfil_fulfilment_order_path(@order), method: :post,
-                  class: "mt-4 space-y-2" do |f| %>
-              <%= f.label :external_note, "Note to the buyer (optional)", class: "caps-label block" %>
-              <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
-                    maxlength: 500, placeholder: "e.g. \"ships Monday via USPS, tracking to follow\"") %>
-              <div class="flex flex-wrap items-center gap-3">
-                <%= render Ui::ButtonComponent.new(:leaf, size: :sm, type: :submit, label: "Mark fulfilled", burst: 2, tone: :green) %>
-                <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-                      href: refund_fulfilment_order_path(@order), method: :post, label: "Refund",
-                      data: { turbo_confirm: "Refund #{@order.price_line} to #{@order.user.display_name}?" }) %>
-              </div>
-            <% end %>
-          <% end %>
-        <% end %>
-
-        <%= render Ui::PanelComponent.new(title: "Internal note", accent: :grape,
-              subtitle: "The buyer never sees this.") do %>
-          <%= form_with model: @order, url: fulfilment_order_path(@order), method: :patch,
-                class: "flex flex-wrap items-center gap-2" do |f| %>
-            <%= render Ui::InputComponent.new(form: f, name: :admin_note, value: @order.admin_note,
-                  maxlength: 2_000, placeholder: "e.g. \"ordered from Amazon, confirmation #12345\"", class: "flex-1") %>
-            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :submit, label: "Save note") %>
-          <% end %>
-        <% end %>
-      </div>
-
-      <div class="space-y-6">
-        <%= render Ui::PanelComponent.new(title: "The buyer", accent: :sky) do %>
-          <%= render Ui::DefinitionListComponent.new do |list| %>
-            <% list.with_row(label: "Name") do %>
-              <%= user_link(@order.user) %>
-            <% end %>
-            <% list.with_row(label: "Email", value: @order.user.email, mono: true) %>
-            <% list.with_row(label: "Slack ID", value: @order.user.slack_id, mono: true) %>
-            <% list.with_row(label: "Phone", value: @order.user.phone) %>
-          <% end %>
-
-          <% address = [ @order.user.address_line_1, @order.user.address_line_2,
-                         [ @order.user.city, @order.user.state, @order.user.postal_code ].compact_blank.join(", "),
-                         @order.user.country ].compact_blank %>
-          <div class="mt-4">
-            <p class="caps-label">Ships to</p>
-            <% if address.any? %>
-              <p class="mt-1 text-sm font-semibold leading-relaxed">
-                <%= safe_join(address, tag.br) %>
+    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div class="space-y-4">
+        <% unless @order.placed? %>
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-dashed border-ink-300 px-4 py-2">
+            <% if @next_order %>
+              <p class="text-sm font-semibold">
+                This order is <%= @order.status %>. Next waiting: <%= @next_order.item_name %> for <%= @next_order.user.display_name %>.
               </p>
+              <%= render Ui::ButtonComponent.new(:leaf, size: :sm, href: fulfilment_order_path(@next_order),
+                    label: "Next order →") %>
             <% else %>
-              <p class="mt-1 text-sm font-semibold text-red-700">
-                No address on file. Ask them in Slack before buying anything.
-              </p>
+              <p class="text-sm font-semibold">This order is <%= @order.status %>. No other orders are waiting.</p>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: fulfilment_root_path,
+                    label: "All orders") %>
             <% end %>
           </div>
         <% end %>
 
-        <%= render Ui::PanelComponent.new(title: "Sourcing", accent: :green,
-              subtitle: "For #{ShopItemRegion::LABELS.fetch(@order.region)}, the region the order was placed in.") do %>
+        <%= render Ui::PanelComponent.new(title: "Ship to", accent: :plain, dense: true) do %>
+          <%# Orders placed before checkout confirmed an address have no shipping_name and fall back to the live address. %>
+          <% address = @order.shipping_name ? @order.shipping_address.to_s.split("\n") : @order.user.address_lines %>
+          <% if @order.region_mismatch? %>
+            <p class="mb-3 text-sm font-semibold text-red-700" role="alert">
+              Placed in the <%= region_label %> shop, but the address on file is in
+              <%= ShopItemRegion::LABELS.fetch(@order.home_region) %>. Check the buyer's note for an alternate
+              <%= region_label %> address before sourcing, and refund if there is none.
+            </p>
+          <% end %>
+
+          <% if @order.shipping_name && address.empty? %>
+            <p class="text-sm font-semibold"><%= @order.shipping_name %></p>
+            <p class="mt-1 text-sm font-semibold text-red-700">
+              At the <%= region_label %> address in the order notes, not the address on file.
+            </p>
+          <% elsif address.any? %>
+            <div data-controller="clipboard" data-clipboard-done-value="Address copied"
+                 class="flex flex-wrap items-start justify-between gap-3">
+              <address data-clipboard-target="source" class="text-sm font-semibold not-italic leading-snug">
+                <%= safe_join([ @order.shipping_name || @order.user.shipping_name, *address ], tag.br) %>
+              </address>
+              <div class="flex items-center gap-2">
+                <span data-clipboard-target="status" class="text-xs text-ink-500" aria-live="polite"></span>
+                <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Copy address",
+                      data: { action: "clipboard#copy" }) %>
+              </div>
+            </div>
+            <% if @order.shipping_name %>
+              <p class="mt-1 text-xs text-ink-500">Confirmed by the buyer at checkout.</p>
+            <% end %>
+          <% else %>
+            <p class="text-sm font-semibold text-red-700">
+              No address on file. Ask them in Slack before buying anything.
+            </p>
+          <% end %>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-ink-300 pt-3"
+               data-controller="clipboard" data-clipboard-done-value="Phone copied">
+            <p class="text-sm">
+              <span class="caps-label mr-2">Phone</span>
+              <% if @order.user.phone.present? %>
+                <span data-clipboard-target="source" class="font-semibold"><%= @order.user.phone %></span>
+              <% else %>
+                <span class="text-ink-500">None on file</span>
+              <% end %>
+            </p>
+            <% if @order.user.phone.present? %>
+              <div class="flex items-center gap-2">
+                <span data-clipboard-target="status" class="text-xs text-ink-500" aria-live="polite"></span>
+                <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Copy phone",
+                      data: { action: "clipboard#copy" }) %>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="mt-3 border-t border-dashed border-ink-300 pt-3">
+            <p class="caps-label">Buyer's note</p>
+            <% if @order.user_note.present? %>
+              <p class="mt-1 whitespace-pre-line text-sm leading-relaxed"><%= @order.user_note %></p>
+            <% else %>
+              <p class="mt-1 text-sm text-ink-500">None.</p>
+            <% end %>
+          </div>
+        <% end %>
+
+        <%= render Ui::PanelComponent.new(title: "Source for #{region_label}", accent: :plain, dense: true) do %>
           <% if @sources.any? %>
             <ul class="space-y-2">
               <% @sources.each do |source| %>
-                <li class="text-sm">
-                  <span class="font-semibold"><%= source.vendor %></span>
-                  <%= link_to source.url, source.url, class: "link break-all", target: "_blank", rel: "noopener" %>
+                <li class="text-sm font-semibold">
+                  <%= render Ui::ExternalLinkComponent.new(source.url, label: "#{source.vendor} ↗") %>
                 </li>
               <% end %>
             </ul>
@@ -128,7 +129,7 @@
           <% end %>
 
           <% if @order.shop_item.fulfilment_instructions.present? %>
-            <div class="mt-4">
+            <div class="mt-3">
               <p class="caps-label">Fulfilment instructions</p>
               <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink-700">
                 <%= @order.shop_item.fulfilment_instructions %>
@@ -136,6 +137,69 @@
             </div>
           <% end %>
         <% end %>
+
+        <% if @order.placed? %>
+          <%= render Ui::PanelComponent.new(title: "Fulfil", accent: :green, dense: true) do %>
+            <%= form_with model: @order, url: fulfil_fulfilment_order_path(@order), method: :post,
+                  id: "fulfil_form", class: "space-y-2" do |f| %>
+              <%= f.label :external_note, "Note to the buyer (optional)", class: "caps-label block" %>
+              <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
+                    maxlength: 500, placeholder: "e.g. \"ships Monday via USPS, tracking to follow\"") %>
+            <% end %>
+            <%# Outside the fulfil form: Refund is its own form, and browsers drop nested forms. %>
+            <div class="mt-2 flex flex-wrap items-center gap-3">
+              <%= render Ui::ButtonComponent.new(:leaf, size: :sm, type: :submit, form_id: "fulfil_form",
+                    label: "Mark fulfilled", burst: 2, tone: :green) %>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+                    href: refund_fulfilment_order_path(@order), method: :post, label: "Refund",
+                    data: { turbo_confirm: "Refund #{@order.price_line} to #{@order.user.display_name}?" }) %>
+            </div>
+          <% end %>
+        <% end %>
+
+        <%= internal_note unless @order.placed? %>
+      </div>
+
+      <div class="space-y-4">
+        <%= render Ui::PanelComponent.new(title: "Order", accent: :plain, dense: true) do %>
+          <%= render Ui::DefinitionListComponent.new(inline: true) do |list| %>
+            <% list.with_row(label: "Status") do %>
+              <%= render Ui::BadgeComponent.new(@order.status.humanize,
+                    tone: @order.placed? ? :gold : (@order.fulfilled? ? :green : :red)) %>
+            <% end %>
+            <% list.with_row(label: "Item") do %>
+              <%= link_to @order.item_name, shop_item_path(@order.shop_item, region: @order.region), class: "link" %>
+            <% end %>
+            <% list.with_row(label: "Quantity", value: @order.quantity) %>
+            <% list.with_row(label: "Paid", value: @order.price_line) %>
+            <% if @order.option_values.any? %>
+              <% list.with_row(label: "Options", value: @order.option_values.join(" · ")) %>
+            <% end %>
+            <% [ [ "Placed", @order.created_at, nil ],
+                 ([ "Fulfilled", @order.fulfilled_at, @order.fulfilled_by ] if @order.fulfilled?),
+                 ([ "Refunded", @order.refunded_at, @order.refunded_by ] if @order.refunded?) ].compact.each do |label, at, actor| %>
+              <% list.with_row(label: label) do %>
+                <time datetime="<%= at.iso8601 %>" title="<%= l at, format: :long %>"><%= time_ago_in_words(at) %> ago</time>
+                <% if actor %>by <%= user_link(actor) %><% end %>
+              <% end %>
+            <% end %>
+            <% if @order.fulfilled? && @order.external_note.present? %>
+              <% list.with_row(label: "Note to buyer", value: @order.external_note) %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <%= render Ui::PanelComponent.new(title: "Buyer", accent: :plain, dense: true) do %>
+          <%= render Ui::DefinitionListComponent.new(inline: true) do |list| %>
+            <% list.with_row(label: "Name") do %>
+              <%= user_link(@order.user) %>
+            <% end %>
+            <% list.with_row(label: "Email", value: @order.user.email, mono: true) %>
+            <% list.with_row(label: "Slack ID", value: @order.user.slack_id, mono: true) %>
+          <% end %>
+        <% end %>
+
+        <%= internal_note if @order.placed? %>
       </div>
     </div>
   </div>

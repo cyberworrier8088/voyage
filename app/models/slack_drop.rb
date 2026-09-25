@@ -59,7 +59,16 @@ class SlackDrop < ApplicationRecord
     end
   end
 
+  scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+
   def claimed? = claimed_at.present?
+
+  def permalink
+    return nil if message_ts.blank?
+
+    url = "#{Rails.application.config.slack.workspace_url}/archives/#{channel_id}/p#{message_ts.delete('.')}"
+    thread_ts.present? ? "#{url}?thread_ts=#{thread_ts}&cid=#{channel_id}" : url
+  end
 
   # Returns nil when `slack_id` won the drop, otherwise the reason to show them.
   def claim(slack_id)
