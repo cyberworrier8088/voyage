@@ -1,0 +1,76 @@
+<div class="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+  <div class="space-y-6">
+    <% if @received_invitations.any? %>
+      <%= render Ui::PanelComponent.new(title: "Invitations for you", accent: :gold) do %>
+        <ul class="space-y-3">
+          <% @received_invitations.each do |invitation| %>
+            <li class="flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-sm font-semibold"><%= invitation.circuit.name %></p>
+                <p class="text-xs text-ink-500">
+                  from <%= user_link(invitation.inviter) %>,
+                  <% if invitation.expired? %>
+                    expired <%= time_ago_in_words(invitation.expires_at) %> ago. Ask them for a new one, or use the code.
+                  <% else %>
+                    open for <%= distance_of_time_in_words(Time.current, invitation.expires_at) %> more
+                  <% end %>
+                </p>
+              </div>
+              <% if invitation.expired? %>
+                <%= render Ui::BadgeComponent.new("Expired", tone: :red) %>
+              <% else %>
+                <div class="flex gap-2">
+                  <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Accept",
+                        href: accept_circuit_invitation_path(invitation), method: :post) %>
+                  <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Decline",
+                        href: decline_circuit_invitation_path(invitation), method: :post) %>
+                </div>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <p class="mt-3 text-xs text-ink-500"><%= Circuit.needed_line(@days_left, settings) %></p>
+      <% end %>
+    <% end %>
+
+    <% unless current_user.hackatime_connected? %>
+      <%= render Ui::PanelComponent.new(tone: :warning, title: "Connect Hackatime first",
+            subtitle: "A circuit counts your tracked hours, so it needs to see them.") do |panel| %>
+        <% panel.with_action do %>
+          <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Hackatime",
+                **provider_button_options("hackatime")) %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      <%= render Ui::PanelComponent.new(title: "Form a circuit", accent: :sky,
+            subtitle: "You get a code to hand round.") do %>
+        <%= form_with url: circuit_path, method: :post, scope: :circuit, class: "space-y-4" do |f| %>
+          <%= render Ui::FieldComponent.new(form: f, name: :name, label: "Name", required: true,
+                placeholder: "The Night Shift", maxlength: 60) %>
+          <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Form it",
+                disabled: !current_user.hackatime_connected?) %>
+        <% end %>
+      <% end %>
+
+      <%= render Ui::PanelComponent.new(title: "Join with a code", accent: :green,
+            subtitle: "Six letters from someone already in one.") do %>
+        <%= form_with url: join_circuit_path, method: :post, class: "space-y-4" do %>
+          <div>
+            <%= label_tag :code, "Code", class: "caps-label mb-1.5 block" %>
+            <%= render Ui::InputComponent.new(name: :code, placeholder: "ABC123", autocomplete: "off",
+                  required: true, class: "uppercase tracking-widest", maxlength: 8) %>
+          </div>
+          <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Join",
+                disabled: !current_user.hackatime_connected?) %>
+        <% end %>
+        <p class="mt-3 text-xs text-ink-500"><%= Circuit.needed_line(@days_left, settings) %></p>
+      <% end %>
+    </div>
+  </div>
+
+  <%= render Ui::PanelComponent.new(title: "How it works", tone: :sunken) do %>
+    <%= render "circuits/how" %>
+  <% end %>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_25_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_25_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -145,6 +145,73 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_120000) do
     t.datetime "updated_at", null: false
     t.index ["region_id"], name: "index_campaigns_on_region_id", unique: true
     t.index ["reward_item_id"], name: "index_campaigns_on_reward_item_id"
+  end
+
+  create_table "circuit_invitations", force: :cascade do |t|
+    t.bigint "circuit_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "expires_at", null: false
+    t.bigint "invitee_id", null: false
+    t.bigint "inviter_id", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["circuit_id", "invitee_id"], name: "index_circuit_invitations_one_pending_per_invitee", unique: true, where: "(status = 0)"
+    t.index ["circuit_id"], name: "index_circuit_invitations_on_circuit_id"
+    t.index ["invitee_id"], name: "index_circuit_invitations_on_invitee_id"
+    t.index ["inviter_id"], name: "index_circuit_invitations_on_inviter_id"
+  end
+
+  create_table "circuit_memberships", force: :cascade do |t|
+    t.bigint "circuit_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "joined_at", null: false
+    t.datetime "left_at"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["circuit_id"], name: "index_circuit_memberships_on_circuit_id"
+    t.index ["user_id"], name: "index_circuit_memberships_on_user_id"
+    t.index ["user_id"], name: "index_circuit_memberships_one_active_per_user", unique: true, where: "(left_at IS NULL)"
+  end
+
+  create_table "circuit_week_members", force: :cascade do |t|
+    t.datetime "approved_at"
+    t.integer "approved_seconds", default: 0, null: false
+    t.jsonb "breakdown", default: [], null: false
+    t.bigint "circuit_week_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "left_at"
+    t.datetime "logged_at"
+    t.integer "logged_seconds", default: 0, null: false
+    t.datetime "refreshed_at"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["circuit_week_id", "user_id"], name: "index_circuit_week_members_on_circuit_week_id_and_user_id", unique: true
+    t.index ["circuit_week_id"], name: "index_circuit_week_members_on_circuit_week_id"
+    t.index ["user_id"], name: "index_circuit_week_members_on_user_id"
+  end
+
+  create_table "circuit_weeks", force: :cascade do |t|
+    t.bigint "circuit_id", null: false
+    t.integer "coins_per_member", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "settled_at"
+    t.date "starts_on", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["circuit_id", "starts_on"], name: "index_circuit_weeks_on_circuit_id_and_starts_on", unique: true
+    t.index ["circuit_id"], name: "index_circuit_weeks_on_circuit_id"
+  end
+
+  create_table "circuits", force: :cascade do |t|
+    t.integer "best_streak", default: 0, null: false
+    t.integer "completed_weeks_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.integer "current_streak", default: 0, null: false
+    t.datetime "dissolved_at"
+    t.string "join_code", null: false
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.index ["join_code"], name: "index_circuits_on_join_code", unique: true
   end
 
   create_table "devlog_comments", force: :cascade do |t|
@@ -419,6 +486,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_120000) do
   end
 
   create_table "settings", force: :cascade do |t|
+    t.integer "circuit_coins_per_member", default: 5, null: false
+    t.integer "circuit_threshold_seconds", default: 18000, null: false
     t.datetime "created_at", null: false
     t.date "default_hackatime_start_on"
     t.integer "devlog_interval_seconds", default: 28800, null: false
@@ -668,6 +737,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_120000) do
   add_foreign_key "campaign_step_completions", "campaign_steps"
   add_foreign_key "campaign_steps", "campaigns"
   add_foreign_key "campaigns", "shop_items", column: "reward_item_id"
+  add_foreign_key "circuit_invitations", "circuits"
+  add_foreign_key "circuit_invitations", "users", column: "invitee_id"
+  add_foreign_key "circuit_invitations", "users", column: "inviter_id"
+  add_foreign_key "circuit_memberships", "circuits"
+  add_foreign_key "circuit_memberships", "users"
+  add_foreign_key "circuit_week_members", "circuit_weeks"
+  add_foreign_key "circuit_week_members", "users"
+  add_foreign_key "circuit_weeks", "circuits"
   add_foreign_key "devlog_comments", "devlogs"
   add_foreign_key "devlog_comments", "users", column: "author_id"
   add_foreign_key "devlogs", "projects"

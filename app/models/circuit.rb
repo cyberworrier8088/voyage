@@ -1,0 +1,149 @@
+# frozen_string_literal: true
+
+# A small group that keeps a shared weekly streak: everyone logs the threshold hours, everyone's
+# hours get approved, everyone gets paid. Weeks run Monday to Sunday in UTC.
+class Circuit < ApplicationRecord
+  class Refused < StandardError; end
+
+  MIN_SIZE = 2
+  MAX_SIZE = 5
+  # No 0/O or 1/I, since the code is read out loud and typed in.
+  CODE_ALPHABET = %w[A B C D E F G H J K L M N P Q R S T U V W X Y Z 2 3 4 5 6 7 8 9].freeze
+  CODE_LENGTH = 6
+
+  has_many :memberships, class_name: "CircuitMembership", dependent: :destroy
+  has_many :active_memberships, -> { active.order(:joined_at) }, class_name: "CircuitMembership",
+           inverse_of: :circuit
+  has_many :members, through: :active_memberships, source: :user
+  has_many :invitations, class_name: "CircuitInvitation", dependent: :destroy
+  has_many :weeks, class_name: "CircuitWeek", dependent: :destroy
+
+  validates :name, presence: true, length: { maximum: 60 }
+  validates :join_code, presence: true, uniqueness: true
+
+  before_validation :assign_join_code, on: :create
+
+  scope :active, -> { where(dissolved_at: nil) }
+  scope :by_streak, -> { order(current_streak: :desc, best_streak: :desc, completed_weeks_count: :desc, id: :asc) }
+
+  def self.normalize_code(code) = code.to_s.strip.upcase.delete("- ")
+
+  # The mid-week warning, worded the same on the invite form, the join screen and the flash.
+  def self.needed_line(days_left, setting = Setting.current)
+    "You'll need #{setting.circuit_threshold_hours}h by Sunday, #{days_left} #{'day'.pluralize(days_left)} left this week."
+  end
+
+  def self.form!(user, name:)
+    raise Refused, "Connect Hackatime first: a circuit counts your tracked hours." unless user.hackatime_connected?
+    raise Refused, "You're already in a circuit. Leave it before starting another." if user.circuit
+
+    transaction do
+      circuit = create!(name: name)
+      circuit.memberships.create!(user: user, joined_at: Time.current)
+      circuit
+    end
+  rescue ActiveRecord::RecordNotUnique
+    raise Refused, "You're already in a circuit. Leave it before starting another."
+  end
+
+  def self.join_by_code!(user, code)
+    circuit = active.find_by(join_code: normalize_code(code))
+    raise Refused, "No circuit has that code. Check it with whoever gave it to you." if circuit.nil?
+
+    circuit.admit!(user)
+    circuit
+  end
+
+  def forming? = active_memberships.size < MIN_SIZE
+
+  def full? = active_memberships.size >= MAX_SIZE
+
+  def dissolved? = dissolved_at.present?
+
+  def member?(user) = user.present? && active_memberships.any? { |m| m.user_id == user.id }
+
+  def seats_left = [ MAX_SIZE - active_memberships.size, 0 ].max
+
+  def admit!(user)
+    raise Refused, "This circuit has dissolved." if dissolved?
+    raise Refused, "Connect Hackatime first: a circuit counts your tracked hours." unless user.hackatime_connected?
+    raise Refused, "You're already in a circuit. Leave it before joining another." if user.circuit
+    raise Refused, "This circuit is full: #{MAX_SIZE} is the most it holds." if full?
+
+    transaction do
+      memberships.create!(user: user, joined_at: Time.current)
+      active_memberships.reset
+      # Joining mid-week counts straight away, so the new member gets a row on this week.
+      current_week!
+    end
+  rescue ActiveRecord::RecordNotUnique
+    raise Refused, "You're already in a circuit. Leave it before joining another."
+  end
+
+  def leave!(user)
+    transaction do
+      membership = active_memberships.find_by(user: user)
+      return false if membership.nil?
+
+      now = Time.current
+      membership.update!(left_at: now)
+      weeks.open.find_by(starts_on: CircuitWeek.current_starts_on)&.members&.find_by(user: user)&.update!(left_at: now)
+      active_memberships.reset
+
+      if forming?
+        # Back to forming: a week with fewer than two people in it doesn't count for anyone.
+        weeks.open.destroy_all
+        update!(dissolved_at: now) if active_memberships.empty?
+      end
+    end
+    true
+  end
+
+  # The week the clock is on right now, created on the first read after Monday.
+  def current_week!(now = Time.current)
+    return nil if forming? || dissolved?
+
+    week = weeks.find_or_create_by!(starts_on: CircuitWeek.monday_of(now))
+    active_memberships.each do |membership|
+      week.members.find_or_create_by!(user_id: membership.user_id)
+    end
+    week
+  rescue ActiveRecord::RecordNotUnique
+    retry
+  end
+
+  def current_week = weeks.find_by(starts_on: CircuitWeek.current_starts_on)
+
+  def pending_weeks_count = weeks.pending.count
+
+  def streak_label
+    pending = pending_weeks_count
+    pending.positive? ? "#{current_streak} (+#{pending} pending)" : current_streak.to_s
+  end
+
+  # Counted back from the latest ended week: completed weeks add one, pending weeks are skipped,
+  # a missed week is where it stops. The streak belongs to the circuit, so member changes don't reset it.
+  def recount_streak!
+    streak = 0
+    weeks.ended.newest_first.each do |week|
+      next if week.pending?
+      break if week.missed?
+
+      streak += 1
+    end
+
+    update!(current_streak: streak, best_streak: [ best_streak, streak ].max,
+            completed_weeks_count: weeks.completed.count)
+  end
+
+  private
+
+  def assign_join_code
+    return if join_code.present?
+
+    self.join_code = loop do
+      code = Array.new(CODE_LENGTH) { CODE_ALPHABET.sample }.join
+      break code unless Circuit.exists?(join_code: code)
+    end
+  end
+end

@@ -44,6 +44,10 @@ module Notice
     Category.new(
       key: "mention", name: "Mentions",
       hint: "When someone mentions you in a devlog or a comment."
+    ),
+    Category.new(
+      key: "circuit", name: "Circuits",
+      hint: "When you're invited to a circuit, your week turns gold, or the circuit gets paid."
     )
   ].freeze
 

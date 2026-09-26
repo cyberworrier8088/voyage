@@ -67,6 +67,16 @@ Rails.application.routes.draw do
   get "/map", to: redirect("/home")
   resources :map_regions, only: [ :show ], param: :id, path: "map"
 
+  resource :circuit, only: %i[show create destroy], controller: "circuits" do
+    post :join
+  end
+  resources :circuit_invitations, only: %i[create destroy] do
+    member do
+      post :accept
+      post :decline
+    end
+  end
+
   resource :tour, only: :create
   resource :quest_board, only: :show, controller: "quests"
 
@@ -153,6 +163,7 @@ Rails.application.routes.draw do
       member { post :restore }
     end
     resources :slack_drops, only: [ :index ]
+    resources :circuits, only: [ :index ]
     resources :error_reports, only: [ :index, :destroy ] do
       collection { delete :destroy_all }
     end

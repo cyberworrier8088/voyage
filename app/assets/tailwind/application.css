@@ -6531,3 +6531,101 @@
     }
   }
 }
+
+@layer components {
+  .ring {
+    margin: 0 auto;
+    max-width: 24rem;
+  }
+
+  .ring__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .ring__edge {
+    stroke: var(--color-ink-300);
+    stroke-width: 6;
+    stroke-linecap: round;
+    transition: stroke var(--dur-swap) var(--ease-key);
+  }
+
+  .ring__edge--blue { stroke: var(--color-blue-500); }
+  .ring__edge--gold { stroke: var(--color-gold-500); }
+
+  .ring__halo {
+    fill: none;
+    stroke: var(--color-ink-300);
+    stroke-width: 4;
+    transition: stroke var(--dur-swap) var(--ease-key);
+  }
+
+  .ring__node--blue .ring__halo { stroke: var(--color-blue-500); }
+  .ring__node--gold .ring__halo { stroke: var(--color-gold-500); }
+
+  .ring__disc {
+    fill: var(--color-paper-50);
+    stroke: var(--color-ink-900);
+    stroke-width: 3;
+  }
+
+  .ring__name {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    fill: var(--color-ink-900);
+  }
+
+  .ring__hours {
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--color-ink-500);
+  }
+
+  .ring__node--blue .ring__hours { fill: var(--color-blue-700); }
+  .ring__node--gold .ring__hours { fill: var(--color-gold-700); }
+
+  .ring__list {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .ring__row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: var(--line-thin) dashed var(--color-ink-300);
+    border-radius: var(--radius-plate-sm);
+  }
+
+  .ring__row[data-state="blue"] { border-color: var(--color-blue-500); }
+  .ring__row[data-state="gold"] { border-color: var(--color-gold-500); }
+
+  .ring__code {
+    font-family: var(--font-mono);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+  }
+
+  .ring__dots {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+
+  .ring__dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 999px;
+    background: var(--color-ink-300);
+    border: 2px solid var(--color-ink-900);
+  }
+
+  .ring__dot--blue { background: var(--color-blue-500); }
+  .ring__dot--gold { background: var(--color-gold-500); }
+  .ring__dot--left { background: transparent; border-style: dashed; }
+}

@@ -1,0 +1,21 @@
+<% content_for :title, "#{@circuit ? @circuit.name : 'Circuit'} · #{Keep::NAME}" %>
+
+<%= render Ui::PageHeaderComponent.new(
+      eyebrow: "Circuit", title: @circuit ? @circuit.name : "Circuit",
+      description: @circuit ? "Everyone logs #{@threshold_hours}h a week, everyone gets approved, everyone gets paid." :
+                              "A small group that keeps a weekly streak together.") do |header| %>
+  <% if @circuit %>
+    <% header.with_action do %>
+      <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Leave circuit", href: circuit_path,
+            method: :delete, form: { data: { turbo_confirm: "Leave #{@circuit.name}? Coins from finished weeks stay yours, but this week's payout goes on without you." } }) %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<% if @circuit.nil? %>
+  <%= render "circuits/none" %>
+<% elsif @circuit.forming? %>
+  <%= render "circuits/forming" %>
+<% else %>
+  <%= render "circuits/ring" %>
+<% end %>

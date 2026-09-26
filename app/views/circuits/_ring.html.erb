@@ -1,0 +1,58 @@
+<div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+  <%= render Ui::StatComponent.new(label: "Streak", value: @circuit.streak_label, tone: :gold,
+        hint: "consecutive weeks") %>
+  <%= render Ui::StatComponent.new(label: "Best streak", value: @circuit.best_streak, tone: :neutral) %>
+  <%= render Ui::StatComponent.new(label: "Weeks completed", value: @circuit.completed_weeks_count, tone: :green) %>
+  <%= render Ui::StatComponent.new(label: "If everyone goes gold", value: @week ? "#{@week.payout_each} coins" : "—",
+        tone: :sky, hint: "each") %>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+  <div class="space-y-6">
+    <%= render Ui::PanelComponent.new(title: @week ? @week.label : "This week", accent: :gold,
+          subtitle: "Ends Sunday, #{pluralize(@days_left, 'day')} left. Hours refresh every 15 minutes.") do %>
+      <%= render CircuitRingComponent.new(members: @members, threshold_hours: @threshold_hours) %>
+    <% end %>
+
+    <%= render Ui::PanelComponent.new(title: "Past weeks", padded: false, accent: :plain) do %>
+      <% if @past_weeks.any? %>
+        <div class="overflow-x-auto" tabindex="0">
+          <table class="table table--tight">
+            <thead class="caps-label">
+              <tr>
+                <th>Week</th>
+                <th>Result</th>
+                <th>Members</th>
+                <th class="text-right">Coins each</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @past_weeks.each do |week| %>
+                <tr>
+                  <td class="whitespace-nowrap text-sm"><%= week.label %></td>
+                  <td><%= circuit_week_badge(week) %></td>
+                  <td class="text-sm">
+                    <%= circuit_member_dots(week) %>
+                    <span class="sr-only"><%= circuit_members_sentence(week) %></span>
+                  </td>
+                  <td class="tally text-right font-semibold"><%= week.completed? ? week.payout_each : "—" %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <%= render Ui::EmptyStateComponent.new(title: "No finished weeks yet",
+              description: "The first one closes Sunday night.") %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="space-y-6">
+    <%= render "circuits/code" if @circuit.seats_left.positive? || @sent_invitations.any? %>
+
+    <%= render Ui::PanelComponent.new(title: "How it works", tone: :sunken) do %>
+      <%= render "circuits/how" %>
+    <% end %>
+  </div>
+</div>

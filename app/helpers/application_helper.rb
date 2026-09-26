@@ -30,6 +30,8 @@ module ApplicationHelper
               active: controller_path == "shop"),
       Link.new(label: "Inventory", icon: :archive_box, href: inventory_path,
               active: controller_name == "inventory"),
+      Link.new(label: "Circuit", icon: :circuit, href: circuit_path,
+              active: controller_name == "circuits" && !admin_area?),
       Link.new(label: "Docs", icon: :docs, href: docs_path,
               active: controller_name == "docs" && !admin_area?)
     ]
@@ -54,6 +56,7 @@ module ApplicationHelper
       { label: "Shop", glyph: "◈", href: admin_shop_items_path },
       { label: "Campaigns", glyph: "⚑", href: admin_campaigns_path },
       { label: "Slack drops", glyph: "✚", href: admin_slack_drops_path },
+      { label: "Circuits", glyph: "◎", href: admin_circuits_path },
       { label: "Docs", glyph: "☰", href: admin_docs_path },
       ({ label: "Errors", glyph: "⚠", href: admin_error_reports_path } if current_user.super_admin?),
       { label: "Config", glyph: "⚙", href: admin_config_path }

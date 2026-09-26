@@ -1,0 +1,182 @@
+# frozen_string_literal: true
+
+module Circuits
+  # Works out who is gold for a week and pays the week out once everyone is. A member is gold when the
+  # week's hours, scaled by each covering review's approved share, reach the threshold. Runs from the
+  # approval, revert and correction hooks, and from the circuit page for weeks still pending.
+  class Settle
+    def self.call(...) = new(...).call
+
+    # Every non-open week the project's owner is counted in; the caller's action must not fail on this.
+    def self.for_project(project)
+      CircuitWeek.joins(:members)
+                 .where(circuit_week_members: { user_id: project.user_id, left_at: nil })
+                 .where(status: [ :pending, :completed ]).distinct.find_each { |week| call(week) }
+    rescue StandardError => e
+      ErrorReport.record(source: "circuits.settle", error: e, subject: project)
+    end
+
+    # Ends an open week: one last look at the hours, the rate pinned, then blue-or-not decides it.
+    def self.close!(week)
+      return unless week.open? && week.ended?
+
+      week.counted_members.each do |member|
+        Refresh.call(member, force: true) if member.refreshed_at.nil? || member.refreshed_at < week.ends_at
+      end
+
+      week.with_lock do
+        return unless week.open?
+
+        counted = week.counted_members.to_a
+        # Nobody left to keep it with: the week never counted.
+        if counted.size < Circuit::MIN_SIZE
+          week.destroy!
+          return
+        end
+
+        week.update!(coins_per_member: Setting.current.circuit_coins_per_member,
+                     status: counted.all?(&:logged?) ? :pending : :missed)
+      end
+
+      call(week) if week.pending?
+      week.circuit.recount_streak!
+    end
+
+    def initialize(week)
+      @week = week
+      @newly_gold = []
+      @paid = {}
+    end
+
+    def call
+      return false unless @week.pending? || @week.completed?
+      # The round is over: whatever was still waiting on a review stays that way.
+      return false if @week.pending? && round_over?
+
+      threshold = Setting.current.circuit_threshold_seconds
+
+      @week.transaction do
+        @week.lock!
+        members = @week.counted_members.to_a
+        members.each { |member| settle_member(member, threshold) }
+
+        if members.all?(&:gold?)
+          complete!(members) unless @week.completed?
+        elsif @week.completed?
+          @week.update!(status: :pending)
+        end
+        @week.update!(settled_at: Time.current)
+      end
+
+      @week.circuit.recount_streak!
+      announce
+      true
+    end
+
+    private
+
+    def round_over?
+      ends_on = Setting.current.program_ends_on
+      ends_on.present? && ends_on < Date.current
+    end
+
+    def settle_member(member, threshold)
+      approved = approved_seconds_for(member)
+      return if approved.nil?
+
+      was_gold = member.gold?
+      gold = approved >= threshold
+      member.update!(approved_seconds: approved, approved_at: gold ? (member.approved_at || Time.current) : nil)
+
+      @newly_gold << member if gold && !was_gold
+      claw_back(member) if was_gold && !gold
+    end
+
+    def complete!(members)
+      @week.update!(status: :completed)
+      coins = @week.coins_per_member * members.size
+      members.each do |member|
+        entry = LedgerEntry.grant!(user: member.user, kind: :circuit_completed, source: @week, coins: coins)
+        @paid[member] = entry.coins if entry
+      end
+    end
+
+    # Only this member's bonus comes back; teammates keep theirs.
+    def claw_back(member)
+      grant = LedgerEntry.where(user: member.user, kind: :circuit_completed, source: @week)
+                         .order(:generation).last
+      return if grant.nil?
+
+      LedgerEntry.reverse!(grant, actor: nil,
+                           reason: "Hours for the #{@week.label_in_sentence} no longer cover the circuit.")
+    end
+
+    # Nil when Hackatime could not say, so the member keeps their last known standing.
+    def approved_seconds_for(member)
+      member.breakdown.sum do |row|
+        seconds = row["seconds"].to_i
+        next 0 if seconds.zero?
+
+        project = Project.including_deleted.find_by(id: row["project_id"])
+        next 0 if project.nil?
+
+        reviews = project.hour_reviews.live.where.not(ship_snapshot_id: nil).includes(:ship_snapshot)
+                         .select { |review| overlaps?(review.ship_snapshot) }
+        reviews.sum { |review| covered_seconds(member, row, review) * share(review) }
+      end.round
+    rescue Hackatime::Client::Unauthorized
+      member.user.disconnect_hackatime!
+      nil
+    rescue Hackatime::Client::Error => e
+      Rails.logger.info("[circuits] coverage for #{member.user.display_name} not settled: #{e.message}")
+      nil
+    end
+
+    def share(review) = review.tracked_seconds.zero? ? 0.0 : review.approved_seconds.fdiv(review.tracked_seconds)
+
+    def overlaps?(snapshot)
+      snapshot.window_start_at < @week.ends_at && snapshot.window_end_at > @week.starts_at
+    end
+
+    # A snapshot that spans the whole week covers every second already counted; a partial one needs its
+    # own look-up, kept on the row so the same window is never fetched twice.
+    def covered_seconds(member, row, review)
+      snapshot = review.ship_snapshot
+      return row["seconds"].to_i if snapshot.window_start_at <= @week.starts_at && snapshot.window_end_at >= @week.ends_at
+
+      cached = row.dig("windows", review.id.to_s)
+      return cached.to_i if cached
+
+      from = [ snapshot.window_start_at, @week.starts_at ].max
+      to = [ snapshot.window_end_at, @week.ends_at - 1.second ].min
+      seconds = Refresh.new(member).seconds_for(row["names"], from: from, to: to)
+      row["windows"] = (row["windows"] || {}).merge(review.id.to_s => seconds)
+      member.update!(breakdown: member.breakdown)
+      seconds
+    end
+
+    def announce
+      @newly_gold.each do |member|
+        next if @paid.key?(member)
+
+        Notification.record!(
+          user: member.user, kind: :circuit, subject: @week.circuit,
+          title: "You're gold for the #{@week.label_in_sentence}",
+          body: "Your approved hours cover the week. The coins land once the whole circuit is gold.",
+          path: Notification.routes.circuit_path
+        )
+        Notices.circuit_gold(member)
+      end
+
+      @paid.each do |member, coins|
+        Notification.record!(
+          user: member.user, kind: :circuit, subject: @week.circuit,
+          title: "#{@week.circuit.name} finished the #{@week.label_in_sentence}",
+          body: "Everyone's hours are approved: #{coins} #{'coin'.pluralize(coins)} are yours.",
+          path: Notification.routes.circuit_path
+        )
+        Notices.circuit_completed(member, coins: coins)
+      end
+    end
+  end
+end

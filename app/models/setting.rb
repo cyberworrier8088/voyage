@@ -5,6 +5,8 @@ class Setting < ApplicationRecord
   SINGLETON = 0
 
   validates :singleton, inclusion: { in: [ SINGLETON ] }, uniqueness: true
+  validates :circuit_coins_per_member, numericality: { greater_than_or_equal_to: 0, only_integer: true }
+  validates :circuit_threshold_seconds, numericality: { greater_than: 0, only_integer: true }
 
   before_save :stamp_patch_notes, if: :patch_notes_changed?
 
@@ -31,6 +33,12 @@ class Setting < ApplicationRecord
   end
 
   def patch_notes? = patch_notes.present?
+
+  def circuit_threshold_hours = (circuit_threshold_seconds / 3600.0).round(1)
+
+  def circuit_threshold_hours=(value)
+    self.circuit_threshold_seconds = (value.to_f * 3600).round
+  end
 
   private
 

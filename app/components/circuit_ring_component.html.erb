@@ -1,0 +1,49 @@
+<figure class="ring">
+  <svg class="ring__svg" viewBox="0 0 <%= size %> <%= size %>" role="img" aria-label="<%= summary %>">
+    <defs>
+      <% nodes.each do |node| %>
+        <clipPath id="ring-clip-<%= node.member.id %>">
+          <circle cx="<%= node.x %>" cy="<%= node.y %>" r="<%= node_radius - 4 %>" />
+        </clipPath>
+      <% end %>
+    </defs>
+
+    <% edges.each do |a, b| %>
+      <line class="ring__edge ring__edge--<%= edge_state(a, b) %>"
+            x1="<%= a.x %>" y1="<%= a.y %>" x2="<%= b.x %>" y2="<%= b.y %>" />
+    <% end %>
+
+    <% nodes.each do |node| %>
+      <g class="ring__node ring__node--<%= node.state %>" data-member="<%= node.member.user.username %>">
+        <circle class="ring__halo" cx="<%= node.x %>" cy="<%= node.y %>" r="<%= node_radius + 6 %>" />
+        <circle class="ring__disc" cx="<%= node.x %>" cy="<%= node.y %>" r="<%= node_radius %>" />
+        <image href="<%= node.member.user.portrait_url %>" clip-path="url(#ring-clip-<%= node.member.id %>)"
+               x="<%= node.x - node_radius + 4 %>" y="<%= node.y - node_radius + 4 %>"
+               width="<%= (node_radius - 4) * 2 %>" height="<%= (node_radius - 4) * 2 %>"
+               preserveAspectRatio="xMidYMid slice" />
+        <text class="ring__name" x="<%= node.x %>" y="<%= node.y + node_radius + 18 %>" text-anchor="middle">
+          @<%= node.member.user.username %>
+        </text>
+        <text class="ring__hours" x="<%= node.x %>" y="<%= node.y + node_radius + 34 %>" text-anchor="middle">
+          <%= hours_line(node.member) %>
+        </text>
+      </g>
+    <% end %>
+  </svg>
+
+  <figcaption class="sr-only"><%= summary %></figcaption>
+</figure>
+
+<ul class="ring__list" aria-label="Members this week">
+  <% nodes.each do |node| %>
+    <li class="ring__row" data-state="<%= node.state %>">
+      <%= image_tag node.member.user.portrait_url, alt: "", loading: "lazy", class: "avatar h-9 w-9 shrink-0" %>
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-semibold"><%= helpers.user_link(node.member.user) %></p>
+        <p class="text-xs text-ink-500"><%= hours_line(node.member) %></p>
+      </div>
+      <%= render Ui::BadgeComponent.new(state_label(node.state),
+            tone: { gold: :gold, blue: :sky, grey: :neutral, left: :neutral }.fetch(node.state)) %>
+    </li>
+  <% end %>
+</ul>

@@ -25,7 +25,8 @@ module PageWalk
     "docs" => -> { docs_path },
     "doc" => -> { doc_path(@doc) },
     "feed" => -> { feed_path },
-    "feed-for-you" => -> { for_you_feed_path }
+    "feed-for-you" => -> { for_you_feed_path },
+    "circuit" => -> { circuit_path }
   }.freeze
 
   STAFF = {
@@ -57,7 +58,8 @@ module PageWalk
     "fulfilment-gallery" => -> { fulfilment_root_path(view: "gallery") },
     "admin-users-gallery" => -> { admin_users_path(view: "gallery") },
     "admin-projects-rows" => -> { admin_projects_path(view: "list") },
-    "admin-shop-items-gallery" => -> { admin_shop_items_path(view: "gallery") }
+    "admin-shop-items-gallery" => -> { admin_shop_items_path(view: "gallery") },
+    "admin-circuits" => -> { admin_circuits_path }
   }.freeze
 
   def forget_list_view

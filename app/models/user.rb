@@ -29,6 +29,8 @@ class User < ApplicationRecord
 
   has_many :profile_comments, dependent: :destroy
   has_many :notifications, dependent: :destroy
+  has_many :circuit_memberships, dependent: :restrict_with_error
+  has_many :circuit_invitations, foreign_key: :invitee_id, dependent: :destroy, inverse_of: :invitee
   has_many :authored_profile_comments, class_name: "ProfileComment", foreign_key: :author_id,
            dependent: :destroy, inverse_of: :author
   has_many :authored_devlog_comments, class_name: "DevlogComment", foreign_key: :author_id,
@@ -265,6 +267,8 @@ class User < ApplicationRecord
   def counted_seconds = HackatimeLink.where(project: projects).sum(:counted_seconds)
 
   def counted_hours = hours(counted_seconds)
+
+  def circuit = circuit_memberships.active.first&.circuit
 
   def hackatime_connected?
     hackatime_access_token.present? && !hackatime_token_expired?

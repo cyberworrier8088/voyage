@@ -3,7 +3,7 @@
 module Admin
   class SettingsController < BaseController
     SETTING_FIELDS = %w[default_hackatime_start_on program_ends_on locked_message patch_notes
-                        submissions_locked].freeze
+                        submissions_locked circuit_coins_per_member circuit_threshold_seconds].freeze
 
     def update
       setting = Setting.current
@@ -11,9 +11,9 @@ module Admin
       if setting.update(settings_params)
         changes = AdminAction.diff(setting, SETTING_FIELDS)
         log(setting, "settings.updated", changes) if changes.any?
-        redirect_to admin_config_path, notice: "Settings saved."
+        redirect_to back_path, notice: "Settings saved."
       else
-        redirect_to admin_config_path, alert: "Could not save settings."
+        redirect_to back_path, alert: setting.errors.full_messages.to_sentence.presence || "Could not save settings."
       end
     end
 
@@ -35,9 +35,11 @@ module Admin
       AdminAction.record(actor: current_user, target: setting, action: action, changes: changes)
     end
 
+    def back_path = params[:return_to] == "circuits" ? admin_circuits_path : admin_config_path
+
     def settings_params
       params.expect(setting: [ :default_hackatime_start_on, :program_ends_on, :locked_message,
-                               :patch_notes ])
+                               :patch_notes, :circuit_coins_per_member, :circuit_threshold_hours ])
     end
   end
 end

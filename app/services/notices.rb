@@ -234,6 +234,36 @@ module Notices
       )
     end
 
+    def circuit_invited(invitation)
+      circuit = invitation.circuit
+      Notice.deliver(
+        user: invitation.invitee, category: :circuit, path: routes.circuit_path,
+        text: "#{invitation.inviter.display_name} invited you to their circuit, #{escape(circuit.name)}. " \
+              "Everyone in it logs #{Setting.current.circuit_threshold_hours}h a week, and when every " \
+              "week's hours are approved the whole circuit gets paid. The invite is open for " \
+              "#{CircuitInvitation::EXPIRY.inspect}."
+      )
+    end
+
+    def circuit_gold(member)
+      week = member.circuit_week
+      Notice.deliver(
+        user: member.user, category: :circuit, path: routes.circuit_path,
+        text: "Your hours for the #{week.label_in_sentence} in #{escape(week.circuit.name)} are approved: " \
+              "you're gold. The coins land once the rest of the circuit is too."
+      )
+    end
+
+    def circuit_completed(member, coins:)
+      week = member.circuit_week
+      Notice.deliver(
+        user: member.user, category: :circuit, path: routes.circuit_path,
+        text: "#{escape(week.circuit.name)} finished the #{week.label_in_sentence}: everyone's hours are " \
+              "approved, and #{coins} #{'coin'.pluralize(coins)} are yours. " \
+              "The circuit's streak is at #{week.circuit.current_streak}."
+      )
+    end
+
     private
 
     def deliver_standing(user, lines)

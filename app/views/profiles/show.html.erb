@@ -130,6 +130,34 @@
 
     <%= render StandingComponent.new(user: @user) %>
 
+    <% if @circuit %>
+      <%= render Ui::PanelComponent.new(title: "Circuit", subtitle: @circuit.name, accent: :gold) do |panel| %>
+        <ul class="flex flex-wrap gap-2" aria-label="Members">
+          <% @circuit.members.each do |member| %>
+            <li class="flex items-center gap-1.5 text-sm">
+              <%= image_tag member.portrait_url, alt: "", loading: "lazy", class: "avatar h-7 w-7" %>
+              <%= user_link(member) %>
+            </li>
+          <% end %>
+        </ul>
+        <dl class="mt-4 border-t-2 border-dashed border-ink-300 pt-2">
+          <div class="kv">
+            <dt class="caps-label">Streak</dt>
+            <dd class="kv__value tally text-gold-700"><%= pluralize(@circuit.current_streak, "week") %><%= " (+#{@circuit.pending_weeks_count} pending)" if @circuit.pending_weeks_count.positive? %></dd>
+          </div>
+          <div class="kv">
+            <dt class="caps-label">Best</dt>
+            <dd class="kv__value tally"><%= pluralize(@circuit.best_streak, "week") %></dd>
+          </div>
+        </dl>
+        <% if @owner %>
+          <% panel.with_footer do %>
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open the circuit", href: circuit_path) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
     <% if @owner %>
       <%= render Ui::PanelComponent.new(tone: :sunken, title: "Recent activity") do %>
         <%= render LedgerComponent.new(entries: @ledger_entries,

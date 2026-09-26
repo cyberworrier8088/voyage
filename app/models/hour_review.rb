@@ -86,6 +86,7 @@ class HourReview < ApplicationRecord
                          changes: { "hour_review_id" => id, "reason" => reason,
                                     "approved_seconds" => { "from" => was, "to" => seconds } })
     end
+    Circuits::Settle.for_project(project)
     true
   end
 

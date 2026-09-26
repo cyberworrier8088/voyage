@@ -345,6 +345,7 @@ class Project < ApplicationRecord
 
     Notices.reverted(self, reason: reason, coins: -reversals.sum(&:coins),
                      gems: -reversals.sum(&:gems), extra: extra)
+    Circuits::Settle.for_project(self)
     if review&.exported?
       ErrorReport.record(source: "project.revert", subject: self,
                          message: "Reverted round was already exported to Airtable as " \
@@ -513,6 +514,7 @@ class Project < ApplicationRecord
     end
 
     release_reward!(announce: false) if verdict == :approved
+    Circuits::Settle.for_project(self) if verdict == :approved
   end
 
   # The name is copied in so a renamed or deleted account still reads as it

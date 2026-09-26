@@ -145,6 +145,12 @@ module ActiveSupport
       )
     end
 
+    def create_circuit(*users, name: "The Night Shift")
+      circuit = Circuit.create!(name: name)
+      users.each { |user| circuit.memberships.create!(user: user, joined_at: Time.current) }
+      circuit
+    end
+
     def hackatime_url(path) = "#{Rails.application.config.hackatime.base_url}#{path}"
 
     def stub_hackatime_projects(projects, query: hash_including({}))

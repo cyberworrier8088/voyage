@@ -37,6 +37,8 @@ class ProfilesController < ApplicationController
     @projects = paginate(user.projects.approved.newest_first
                     .includes(:hackatime_links, screenshot_attachment: :blob), per: 12)
     @card_digest = ShareCard.digest_for(user)
+    @circuit = user.circuit
+    @circuit = nil if @circuit&.forming?
     @comments = user.profile_comments.newest_first.includes(:author)
     @mentioned = Mention.where(mentioner: @comments.to_a).includes(:mentionable)
                         .group_by(&:mentioner_id).transform_values { |rows| rows.map(&:mentionable).compact }

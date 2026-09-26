@@ -1,0 +1,102 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class CircuitPayoutTest < ActionDispatch::IntegrationTest
+  setup do
+    @ada = connected_user(name: "Ada", username: "ada", hackatime_start_on: 60.days.ago.to_date)
+    @bex = connected_user(name: "Bex", username: "bex", hackatime_start_on: 60.days.ago.to_date)
+    @circuit = create_circuit(@ada, @bex)
+
+    @ada_project = create_shipped_project(user: @ada, hackatime_names: %w[alpha])
+    @bex_project = create_shipped_project(user: @bex, hackatime_names: %w[beta])
+    record_ship_hours(@ada_project, seconds: 10 * 3600)
+    record_ship_hours(@bex_project, seconds: 10 * 3600)
+
+    # A week that ended with both members blue and is waiting on their ships being approved.
+    @week = @circuit.weeks.create!(starts_on: CircuitWeek.current_starts_on - 14, status: :pending,
+                                   coins_per_member: 5)
+    { @ada => @ada_project, @bex => @bex_project }.each do |user, project|
+      @week.members.create!(
+        user: user, logged_seconds: 6 * 3600, logged_at: 1.week.ago, refreshed_at: 1.week.ago,
+        breakdown: [ { "project_id" => project.id, "names" => project.hackatime_links.map(&:hackatime_project_name),
+                       "seconds" => 6 * 3600 } ]
+      )
+    end
+
+    @reviewer = create_reviewer
+    sign_in_as @reviewer
+  end
+
+  def approve(project, hours: nil)
+    params = { verdict: "approve", message: "Approved.", justification: "Commits check out." }
+    params.merge!(approved_hours: hours, hours_justification: "Some of it was setup.") if hours
+    post review_project_decision_path(project), params: { review_decision: params }
+    assert_redirected_to review_project_path(project)
+  end
+
+  def member(user) = @week.members.find_by(user: user).reload
+
+  test "approval turns a member gold, the second approval pays the week out, a revert claws one back" do
+    approve(@ada_project)
+
+    assert member(@ada).gold?
+    assert_equal 6 * 3600, member(@ada).approved_seconds
+    assert_not member(@bex).gold?
+    assert @week.reload.pending?
+    assert_equal 0, LedgerEntry.circuit_completed.count
+    assert_equal "You're gold for the week of #{@week.starts_on.strftime('%-d %b')}",
+                 @ada.notifications.circuit.last.title
+
+    approve(@bex_project)
+
+    assert @week.reload.completed?
+    assert_equal [ 10, 10 ], LedgerEntry.circuit_completed.where(source: @week).pluck(:coins)
+    assert_equal 10, @ada.reload.coins - LedgerEntry.where(user: @ada).where.not(kind: :circuit_completed).sum(:coins)
+    assert_equal 1, @circuit.reload.current_streak
+    assert_equal 1, @circuit.completed_weeks_count
+    assert_match(/finished the week/, @bex.notifications.circuit.last.title)
+
+    admin = create_user(admin: true)
+    @ada_project.reload.revert!(actor: admin, reason: "The hours were not theirs.")
+
+    assert_not member(@ada).gold?
+    assert member(@bex).gold?
+    assert_equal(-10, LedgerEntry.circuit_reversed.where(user: @ada, source: @week).sum(:coins))
+    assert_equal 0, LedgerEntry.circuit_reversed.where(user: @bex).count
+    assert @week.reload.pending?
+    assert_equal 0, @circuit.reload.current_streak
+    assert_equal 1, @circuit.best_streak
+  end
+
+  test "hours approved at a lower share can leave a member short of gold" do
+    approve(@ada_project, hours: 4)
+
+    assert_not member(@ada).gold?
+    # 6h logged this week, 4 of 10 tracked hours approved: 2.4h counts.
+    assert_equal 8640, member(@ada).approved_seconds
+  end
+
+  test "a snapshot that covers only part of the week looks up the covered hours" do
+    @ada_project.current_ship_snapshot.update!(window_start_at: @week.starts_at + 3.days)
+    stub_request(:get, %r{/api/v1/users/42/stats})
+      .with(query: hash_including("start_date" => (@week.starts_at + 3.days).utc.iso8601))
+      .to_return(status: 200, body: { total_seconds: 5 * 3600 }.to_json,
+                 headers: { "Content-Type" => "application/json" })
+
+    approve(@ada_project)
+
+    assert member(@ada).gold?
+    assert_equal 5 * 3600, member(@ada).approved_seconds
+    assert_equal 5 * 3600, member(@ada).breakdown.first.dig("windows", @ada_project.hour_reviews.live.first.id.to_s)
+  end
+
+  test "pending weeks stop settling once the round is over" do
+    Setting.current.update!(program_ends_on: Date.yesterday)
+    approve(@ada_project)
+    approve(@bex_project)
+
+    assert @week.reload.pending?
+    assert_equal 0, LedgerEntry.circuit_completed.count
+  end
+end

@@ -19,13 +19,16 @@ class LedgerEntry < ApplicationRecord
     approval_reversed: 11,
     quality_reversed: 12,
     devlog_reversed: 13,
-    slack_drop: 14
+    slack_drop: 14,
+    circuit_completed: 15,
+    circuit_reversed: 16
   }, validate: true
 
   REVERSALS = {
     "approved" => "approval_reversed",
     "high_quality" => "quality_reversed",
-    "devlogged" => "devlog_reversed"
+    "devlogged" => "devlog_reversed",
+    "circuit_completed" => "circuit_reversed"
   }.freeze
 
   COIN_VALUES = {
@@ -41,7 +44,9 @@ class LedgerEntry < ApplicationRecord
     "approval_reversed" => 0,
     "quality_reversed" => 0,
     "devlog_reversed" => 0,
-    "slack_drop" => SlackDrop::COINS
+    "slack_drop" => SlackDrop::COINS,
+    "circuit_completed" => 0,
+    "circuit_reversed" => 0
   }.freeze
 
   GEM_VALUES = {

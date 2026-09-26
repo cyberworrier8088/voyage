@@ -85,7 +85,8 @@ outbound HTTP is stubbed with WebMock, credentials forced blank in test.
 - Shared cursors on the home map go over Action Cable; `config/cable.yml`
   expects `REDIS_URL` in production (development runs in-process).
 - Nothing schedules `AirtableSyncJob` or `StreakSweepJob`; put both on a cron
-  (half-hourly and daily are the intended cadences).
+  (half-hourly and daily are the intended cadences). Circuits need no cron:
+  weeks open, refresh and close on page reads, and settle from the approval hooks.
 
 ## More
 
