@@ -72,7 +72,7 @@ class CircuitsTest < ApplicationSystemTestCase
     sign_in_as(@bex)
     visit circuit_path
     assert_selector ".circuit-ring__node", count: 2
-    click_on "About"
+    assert_no_button "Delete circuit"
     accept_confirm { click_on "Leave circuit" }
 
     assert_field "Start a circuit"
@@ -80,6 +80,51 @@ class CircuitsTest < ApplicationSystemTestCase
     sign_in_as(@ada)
     visit circuit_path
     assert_selector ".circuit-ring__seat", count: 4, visible: :all
+  end
+
+  test "the last member deletes the circuit and its open invitations close" do
+    circuit = create_circuit(@ada)
+    circuit.invitations.create!(inviter: @ada, invitee: @bex, expires_at: 2.days.from_now)
+
+    sign_in_as(@ada)
+    visit circuit_path
+    assert_no_button "Leave circuit"
+    screenshot "circuit-delete-button"
+    accept_confirm { click_on "Delete circuit" }
+
+    assert_text "Deleted The Night Shift"
+    assert_field "Start a circuit"
+    assert circuit.reload.dissolved?
+    assert circuit.invitations.all?(&:cancelled?)
+
+    sign_in_as(@bex)
+    visit circuit_path
+    assert_no_selector "[aria-label='Invitations for you']"
+  end
+
+  test "other people see a member's circuit and streak on their profile" do
+    circuit = create_circuit(@ada, @bex)
+    week = circuit.weeks.create!(starts_on: CircuitWeek.current_starts_on - 7, status: :completed,
+                                 coins_per_member: 5, settled_at: Time.current)
+    [ @ada, @bex ].each { |u| week.members.create!(user: u, approved_at: Time.current, logged_at: Time.current) }
+    circuit.recount_streak!
+    create_circuit(@cai, name: "Solo Run")
+
+    sign_in_as(@cai)
+    visit profile_path(username: "ada")
+    within("[data-testid=profile-circuit]") do
+      assert_text "The Night Shift"
+      assert_text "@bex"
+      assert_text "1 week"
+    end
+    screenshot "circuit-on-profile"
+
+    sign_in_as(@ada)
+    visit profile_path(username: "cai")
+    within("[data-testid=profile-circuit]") do
+      assert_text "Solo Run"
+      assert_text "0 weeks"
+    end
   end
 
   test "the ring colours members grey, blue and gold" do

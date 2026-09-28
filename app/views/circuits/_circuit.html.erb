@@ -51,4 +51,14 @@
       <%= render "circuits/#{name}" %>
     </section>
   <% end %>
+
+  <div class="flex justify-end">
+    <% if @circuit.sole_member?(current_user) %>
+      <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Delete circuit", href: circuit_path,
+            method: :delete, form: { data: { turbo_confirm: "Delete #{@circuit.name}? You're the only member, so it closes for good and any open invitations are withdrawn." } }) %>
+    <% else %>
+      <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Leave circuit", href: circuit_path,
+            method: :delete, form: { data: { turbo_confirm: "Leave #{@circuit.name}? Coins from finished weeks stay yours, but this week's payout goes on without you." } }) %>
+    <% end %>
+  </div>
 </div>

@@ -36,8 +36,10 @@ class CircuitsController < ApplicationController
 
   def destroy
     circuit = current_user.circuit
+    deleting = circuit&.sole_member?(current_user)
     if circuit&.leave!(current_user)
-      redirect_to circuit_path, notice: "You left #{circuit.name}. Your coins from finished weeks stay yours."
+      notice = deleting ? "Deleted #{circuit.name}." : "You left #{circuit.name}. Your coins from finished weeks stay yours."
+      redirect_to circuit_path, notice: notice
     else
       redirect_to circuit_path, alert: "You're not in a circuit."
     end

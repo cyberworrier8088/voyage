@@ -62,6 +62,8 @@ class Circuit < ApplicationRecord
 
   def member?(user) = user.present? && active_memberships.any? { |m| m.user_id == user.id }
 
+  def sole_member?(user) = member?(user) && active_memberships.size == 1
+
   def seats_left = [ MAX_SIZE - active_memberships.size, 0 ].max
 
   def admit!(user)
@@ -93,7 +95,10 @@ class Circuit < ApplicationRecord
       if forming?
         # Back to forming: a week with fewer than two people in it doesn't count for anyone.
         weeks.open.destroy_all
-        update!(dissolved_at: now) if active_memberships.empty?
+        if active_memberships.empty?
+          update!(dissolved_at: now)
+          invitations.pending.update_all(status: :cancelled, updated_at: now)
+        end
       end
     end
     true
