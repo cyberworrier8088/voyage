@@ -52,3 +52,6 @@ JOE.md
 # Local gem install (bundle config path vendor/bundle)
 /vendor/bundle
 *.gem
+
+# Personal working files kept beside the repo
+/local/
