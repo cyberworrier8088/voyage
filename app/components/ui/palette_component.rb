@@ -21,7 +21,6 @@ module Ui
         [ "Shop orders", helpers.admin_shop_orders_path ],
         [ "Fulfilment", helpers.fulfilment_root_path ],
         [ "Review queue", helpers.review_root_path ],
-        (@user.super_admin? ? [ "Error reports", helpers.admin_error_reports_path ] : nil),
         [ "Config", helpers.admin_config_path ]
       ].compact
     end

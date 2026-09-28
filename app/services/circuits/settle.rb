@@ -13,7 +13,7 @@ module Circuits
                  .where(circuit_week_members: { user_id: project.user_id, left_at: nil })
                  .where(status: [ :pending, :completed ]).distinct.find_each { |week| call(week) }
     rescue StandardError => e
-      ErrorReport.record(source: "circuits.settle", error: e, subject: project)
+      Sentry.capture_exception(e, extra: { project_id: project.id })
     end
 
     # Ends an open week: one last look at the hours, the rate pinned, then blue-or-not decides it.

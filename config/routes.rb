@@ -164,9 +164,6 @@ Rails.application.routes.draw do
     end
     resources :slack_drops, only: [ :index ]
     resources :circuits, only: [ :index ]
-    resources :error_reports, only: [ :index, :destroy ] do
-      collection { delete :destroy_all }
-    end
     resources :docs, except: :show
 
     namespace :shop do

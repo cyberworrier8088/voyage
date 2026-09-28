@@ -13,8 +13,7 @@ class AirtableSyncJob < ApplicationJob
       Rails.logger.warn("[airtable] rate limited, retrying in #{error.retry_after}s")
       retry_job wait: error.retry_after.seconds
     else
-      ErrorReport.record(source: self.class.name, error: error,
-                         message: "sweep still rate limited after #{MAX_RATE_LIMIT_RETRIES} tries")
+      Sentry.capture_exception(error, extra: { tries: MAX_RATE_LIMIT_RETRIES })
     end
   end
 

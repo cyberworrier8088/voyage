@@ -10,7 +10,7 @@ class StreakSweepJob < ApplicationJob
       sweep(user)
     rescue StandardError => e
       Rails.logger.warn("[streaks] sweep failed for user #{user.id}: #{e.message}")
-      ErrorReport.record(source: self.class.name, error: e, subject: user)
+      Sentry.capture_exception(e, extra: { user_id: user.id })
     end
   end
 

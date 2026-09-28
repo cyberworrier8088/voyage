@@ -347,9 +347,9 @@ class Project < ApplicationRecord
                      gems: -reversals.sum(&:gems), extra: extra)
     Circuits::Settle.for_project(self)
     if review&.exported?
-      ErrorReport.record(source: "project.revert", subject: self,
-                         message: "Reverted round was already exported to Airtable as " \
-                                  "#{review.airtable_record_id}; the external row needs manual cleanup.")
+      Sentry.capture_message("Reverted round was already exported to Airtable as " \
+                             "#{review.airtable_record_id}; the external row needs manual cleanup.",
+                             extra: { project_id: id })
     end
     true
   end

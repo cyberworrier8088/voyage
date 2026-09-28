@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_25_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_28_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -260,24 +260,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_130000) do
     t.index ["heading", "position", "title"], name: "index_docs_on_heading_and_position_and_title"
     t.index ["slug"], name: "index_docs_on_slug", unique: true
     t.index ["updated_by_id"], name: "index_docs_on_updated_by_id"
-  end
-
-  create_table "error_reports", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.text "details"
-    t.datetime "dismissed_at"
-    t.string "fingerprint", null: false
-    t.datetime "first_seen_at", null: false
-    t.datetime "last_seen_at", null: false
-    t.text "message", null: false
-    t.integer "occurrences", default: 1, null: false
-    t.string "source", null: false
-    t.integer "subject_id"
-    t.string "subject_type"
-    t.datetime "updated_at", null: false
-    t.index ["dismissed_at", "last_seen_at"], name: "index_error_reports_on_dismissed_at_and_last_seen_at"
-    t.index ["fingerprint"], name: "index_error_reports_on_fingerprint", unique: true
-    t.index ["subject_type", "subject_id"], name: "index_error_reports_on_subject"
   end
 
   create_table "follows", force: :cascade do |t|

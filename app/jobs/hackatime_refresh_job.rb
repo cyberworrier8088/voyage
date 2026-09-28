@@ -14,6 +14,6 @@ class HackatimeRefreshJob < ApplicationJob
     result = Hackatime::Refresher.call(project)
     return if result.ok?
 
-    ErrorReport.record(source: self.class.name, message: result.error, subject: project)
+    Sentry.capture_message(result.error, extra: { project_id: project.id })
   end
 end

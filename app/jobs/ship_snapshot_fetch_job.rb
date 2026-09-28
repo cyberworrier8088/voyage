@@ -10,6 +10,6 @@ class ShipSnapshotFetchJob < ApplicationJob
     result = snapshot.fetch!
     return if result.ok?
 
-    ErrorReport.record(source: self.class.name, message: result.error, subject: snapshot.project)
+    Sentry.capture_message(result.error, extra: { project_id: snapshot.project_id })
   end
 end

@@ -7,10 +7,7 @@ class ShopTransactionJob < ApplicationJob
   discard_on ActiveRecord::RecordNotFound
 
   retry_on Airtable::Client::Error, wait: :polynomially_longer, attempts: 5 do |job, error|
-    ErrorReport.record(
-      source: job.class.name, error: error,
-      subject: ShopOrder.find_by(id: job.arguments.first)
-    )
+    Sentry.capture_exception(error, extra: { shop_order_id: job.arguments.first })
   end
 
   discard_on Airtable::Client::NotConfigured do |_job, error|

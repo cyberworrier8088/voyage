@@ -19,9 +19,7 @@ class AssignUsernameJob < ApplicationJob
       Rails.logger.info("[usernames] retrying suggestion for user #{user_id}: #{e.message}")
       retry_job wait: 5.seconds
     else
-      ErrorReport.record(source: self.class.name, error: e,
-                         message: "no username assigned after #{MAX_TRIES} attempts",
-                         subject: user)
+      Sentry.capture_exception(e, extra: { user_id: user_id, tries: MAX_TRIES })
     end
   end
 end

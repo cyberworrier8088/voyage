@@ -43,7 +43,6 @@ module PageWalk
     "admin-project" => -> { admin_project_path(@project) },
     "admin-project-edit" => -> { edit_admin_project_path(@project) },
     "admin-config" => -> { admin_config_path },
-    "admin-errors" => -> { admin_error_reports_path },
     "admin-campaigns" => -> { admin_campaigns_path },
     "admin-campaign" => -> { admin_campaign_path(@campaign) },
     "admin-campaign-edit" => -> { edit_admin_campaign_path(@campaign) },

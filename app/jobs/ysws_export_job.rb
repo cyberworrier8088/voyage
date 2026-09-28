@@ -6,12 +6,9 @@ class YswsExportJob < ApplicationJob
 
   discard_on ActiveRecord::RecordNotFound
 
-  # Reports to the admin dashboard on final failure: nothing on the participant's side reveals a dropped export.
+  # Reported on final failure: nothing on the participant's side reveals a dropped export.
   retry_on Airtable::Client::Error, wait: :polynomially_longer, attempts: 5 do |job, error|
-    ErrorReport.record(
-      source: job.class.name, error: error,
-      subject: HourReview.find_by(id: job.arguments.first)
-    )
+    Sentry.capture_exception(error, extra: { hour_review_id: job.arguments.first })
   end
 
   def perform(hour_review_id)

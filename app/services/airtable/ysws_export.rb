@@ -29,12 +29,7 @@ module Airtable
         begin
           review.update!(airtable_record_id: record_id, exported_at: Time.current)
         rescue ActiveRecord::Error => e
-          ErrorReport.record(
-            source: self.class.name, error: e,
-            message: "Airtable row #{record_id} written for hour review #{review.id}, " \
-                     "but the review was not marked exported",
-            subject: review
-          )
+          Sentry.capture_exception(e, extra: { hour_review_id: review.id, airtable_record_id: record_id })
         end
 
         record_id

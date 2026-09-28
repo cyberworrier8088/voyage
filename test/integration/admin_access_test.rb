@@ -137,19 +137,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /Only a super admin can change someone.s role/
   end
 
-  test "error reports answer to a super admin and not to an ordinary admin" do
-    ErrorReport.record(source: "Test", message: "something broke")
-    assert ErrorReport.open.any?
-
-    sign_in_as(create_user(admin: true))
-    get admin_error_reports_path
-    assert_response :redirect, "an ordinary admin is bounced off the error board"
-
-    sign_in_as(create_user(role: :super_admin))
-    get admin_error_reports_path
-    assert_response :success
-    assert_select "body", text: /something broke/
-  end
 
   test "suspending a user stamps the account and lifts cleanly" do
     user = create_user
@@ -248,11 +235,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     [ admin_users_path, admin_projects_path, review_root_path ].each do |path|
       assert_select "a[href=?]", path
     end
-    assert_select "a[href=?]", admin_error_reports_path, count: 0
-
-    sign_in_as create_user(role: :super_admin)
-    get admin_root_path
-    assert_select "a[href=?]", admin_error_reports_path
   end
 
   test "the settings live on the config page and save back to it" do

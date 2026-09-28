@@ -58,9 +58,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
 
     get admin_users_path
     assert_response :not_found
-
-    get admin_error_reports_path
-    assert_response :not_found
   end
 
   test "an admin sees the same queue" do

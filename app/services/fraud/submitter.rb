@@ -14,11 +14,8 @@ module Fraud
       return skip("Joe is not configured") unless Client.configured?
       return skip("no code or demo link to send") if code_link.blank?
       if submitter.blank?
-        ErrorReport.record(source: "Fraud::Submitter",
-                           message: "#{project.user.display_name} has no Hackatime id, " \
-                                    "so #{project.title.inspect} cannot be sent for its " \
-                                    "integrity check",
-                           subject: project)
+        Sentry.capture_message("Project has no Hackatime id, so it cannot be sent for its integrity check",
+                               extra: { project_id: project.id, user_id: project.user_id })
         return skip("no Hackatime id to identify the submitter with")
       end
 
@@ -36,7 +33,7 @@ module Fraud
     rescue Client::Error => e
       # Never fatal to the ship: a missed integrity check is admin-chaseable, a failed ship isn't.
       Rails.logger.warn("[fraud] could not send project #{project.id}: #{e.message}")
-      ErrorReport.record(source: "Fraud::Submitter", error: e, subject: project)
+      Sentry.capture_exception(e, extra: { project_id: project.id })
       nil
     end
 

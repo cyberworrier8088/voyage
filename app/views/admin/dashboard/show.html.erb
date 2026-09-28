@@ -32,19 +32,6 @@
   </dl>
 <% end %>
 
-<% if @errors&.any? %>
-  <div class="mb-6">
-    <%= render Ui::PanelComponent.new(
-          title: "Errors", tone: :warning,
-          subtitle: "#{@error_count} open. Newest first.") do %>
-      <%= render "admin/error_reports/list", reports: @errors, dismissable: false %>
-      <p class="mt-4">
-        <%= link_to "All errors", admin_error_reports_path, class: "link text-sm" %>
-      </p>
-    <% end %>
-  </div>
-<% end %>
-
 <%= render Ui::PanelComponent.new(title: "Latest projects", class: "mt-6", accent: :gold,
       padded: @recent_projects.empty?) do |panel| %>
   <% panel.with_action do %>

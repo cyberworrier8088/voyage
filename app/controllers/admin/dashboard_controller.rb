@@ -14,10 +14,6 @@ module Admin
       @connected_count = User.where.not(hackatime_access_token: nil).count
       @recent_projects = Project.newest_first.limit(6).includes(:user, screenshot_attachment: :blob)
       @counted_seconds = HackatimeLink.sum(:counted_seconds)
-      if current_user.super_admin?
-        @error_count = ErrorReport.open.count
-        @errors = ErrorReport.open.newest_first.limit(5)
-      end
     end
   end
 end

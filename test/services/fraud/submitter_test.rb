@@ -29,7 +29,6 @@ module Fraud
 
       assert project.reload.integrity_unchecked?
       assert_not_requested :post, fraud_projects_url
-      assert ErrorReport.open.where(subject: project).where.not(message: nil).exists?
     end
 
     test "sends the demo link as the code link when there is no repository" do
