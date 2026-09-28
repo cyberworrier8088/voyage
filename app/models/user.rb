@@ -5,6 +5,9 @@ class User < ApplicationRecord
 
   self.ignored_columns += %w[profile_public]
 
+  HACKATIME_BANNED_LEVEL = "red"
+  HACKATIME_TRUST_RECHECK = 1.hour
+
   # restrict_with_error: nothing here is ever hard-deleted, so a cascade can't erase a submission, ledger entry, or audit trail.
   has_many :projects, dependent: :restrict_with_error
   has_many :hackatime_links, through: :projects
@@ -189,6 +192,30 @@ class User < ApplicationRecord
   def unsuspend! = update_column(:suspended_at, nil)
 
   def slack_drops_disabled? = slack_drops_disabled_at.present?
+
+  def hackatime_banned? = hackatime_trust_level == HACKATIME_BANNED_LEVEL
+
+  def hackatime_ban_overridden? = hackatime_ban_overridden_at.present?
+
+  def hackatime_restricted? = hackatime_banned? && !hackatime_ban_overridden?
+
+  def hackatime_trust_stale?
+    hackatime_connected? &&
+      (hackatime_trust_checked_at.nil? || hackatime_trust_checked_at < HACKATIME_TRUST_RECHECK.ago)
+  end
+
+  # An override covers one ban; once Hackatime lifts it, a later ban needs a fresh decision.
+  def record_hackatime_trust!(level)
+    return if level.blank?
+
+    attributes = { hackatime_trust_level: level, hackatime_trust_checked_at: Time.current }
+    attributes[:hackatime_ban_overridden_at] = nil unless level == HACKATIME_BANNED_LEVEL
+    update_columns(attributes)
+  end
+
+  def override_hackatime_ban! = update_column(:hackatime_ban_overridden_at, Time.current)
+
+  def clear_hackatime_ban_override! = update_column(:hackatime_ban_overridden_at, nil)
 
   def role_label = role.humanize
 

@@ -22,6 +22,12 @@ module Hackatime
       get("/api/v1/authenticated/me")
     end
 
+    # Hackatime still answers /me for a banned account, while its other endpoints refuse it.
+    def trust_level
+      body = me
+      body.dig("trust_factor", "trust_level").presence if body.is_a?(Hash)
+    end
+
     def projects(start_date: nil, include_archived: false)
       params = { include_archived: include_archived }
       params[:start_date] = start_date.to_date.iso8601 if start_date.present?

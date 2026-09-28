@@ -44,6 +44,12 @@
             <%= render Ui::BadgeComponent.new("Yes", tone: :red) %>
           <% end %>
         <% end %>
+        <% if @user.hackatime_banned? %>
+          <% list.with_row(label: "Hackatime") do %>
+            <%= render Ui::BadgeComponent.new(@user.hackatime_ban_overridden? ? "Banned, overridden" : "Banned",
+                  tone: @user.hackatime_ban_overridden? ? :grape : :red) %>
+          <% end %>
+        <% end %>
       <% end %>
     <% end %>
 
@@ -61,6 +67,26 @@
         </p>
         <%= render Ui::ButtonComponent.new(:danger, label: "Suspend account",
               method: :post, href: suspend_admin_user_path(@user)) %>
+      <% end %>
+
+      <% if @user.hackatime_banned? %>
+        <div class="mt-5 border-t border-ink-200 pt-4">
+          <% if @user.hackatime_ban_overridden? %>
+            <p class="mb-3 text-sm text-ink-700">
+              Banned on Hackatime, overridden <%= time_ago_in_words(@user.hackatime_ban_overridden_at) %> ago.
+              They can use the site and spend coins.
+            </p>
+            <%= render Ui::ButtonComponent.new(:danger, label: "Remove override",
+                  method: :post, href: clear_hackatime_ban_override_admin_user_path(@user)) %>
+          <% else %>
+            <p class="mb-3 text-sm text-ink-700">
+              Banned on Hackatime. Every page shows them a ban notice, and they can't
+              submit, review or spend coins.
+            </p>
+            <%= render Ui::ButtonComponent.new(:secondary, label: "Override ban",
+                  method: :post, href: override_hackatime_ban_admin_user_path(@user)) %>
+          <% end %>
+        </div>
       <% end %>
 
       <div class="mt-5 border-t border-ink-200 pt-4">

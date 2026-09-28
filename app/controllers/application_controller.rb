@@ -8,6 +8,7 @@ class ApplicationController < ActionController::Base
   allow_browser versions: :modern
 
   before_action :require_authentication!
+  before_action :require_hackatime_standing!
   before_action :require_onboarding!
   before_action :set_current_actor
 
@@ -56,6 +57,25 @@ class ApplicationController < ActionController::Base
     session[:return_to] = request.fullpath if request.get? || request.head?
     redirect_to root_path, alert: "Sign in to continue."
   end
+
+  # Runs even where require_authentication! is skipped, so public pages close to a banned account too.
+  def require_hackatime_standing!
+    return unless signed_in?
+
+    queue_hackatime_trust_check if current_user.hackatime_trust_stale?
+    return unless current_user.hackatime_restricted?
+    return if hackatime_restriction_exempt?
+
+    redirect_to hackatime_restriction_path, status: :see_other
+  end
+
+  # Stamped before the job runs so concurrent requests don't each queue one.
+  def queue_hackatime_trust_check
+    current_user.update_column(:hackatime_trust_checked_at, Time.current)
+    HackatimeTrustCheckJob.perform_later(current_user.id)
+  end
+
+  def hackatime_restriction_exempt? = false
 
   def require_onboarding!
     return unless signed_in?

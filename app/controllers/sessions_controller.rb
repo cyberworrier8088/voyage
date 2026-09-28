@@ -9,6 +9,8 @@ class SessionsController < ApplicationController
 
   def onboarding_exempt? = true
 
+  def hackatime_restriction_exempt? = true
+
   def passthru
     redirect_to root_path, alert: "#{params[:provider].to_s.titleize} sign-in is not configured on this server."
   end

@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   delete "/hackatime", to: "hackatime_connections#destroy", as: :hackatime_connection
   get "/hackatime/status", to: "hackatime_connections#status", as: :hackatime_status
   get "/hackatime/picker", to: "hackatime_connections#picker", as: :hackatime_picker
+  get "/restricted", to: "hackatime_restrictions#show", as: :hackatime_restriction
   delete "/lapse", to: "lapse_connections#destroy", as: :lapse_connection
   get "/lapse/status", to: "lapse_connections#status", as: :lapse_status
   get "/lapse/link", to: "lapse_connections#link", as: :lapse_link
@@ -156,6 +157,8 @@ Rails.application.routes.draw do
         post :unsuspend
         post :disable_drops
         post :enable_drops
+        post :override_hackatime_ban
+        post :clear_hackatime_ban_override
       end
       resources :coin_adjustments, only: [ :create ]
     end

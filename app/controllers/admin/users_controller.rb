@@ -5,7 +5,8 @@ module Admin
     throttle to: 120, within: 1.minute, only: %i[index], by: -> { current_user.id },
              with: -> { head :too_many_requests }
 
-    before_action :set_user, only: %i[show edit update suspend unsuspend disable_drops enable_drops]
+    before_action :set_user, only: %i[show edit update suspend unsuspend disable_drops enable_drops
+                                      override_hackatime_ban clear_hackatime_ban_override]
 
     def index
       users = User.left_joins(:projects)
@@ -61,6 +62,18 @@ module Admin
       @user.update_column(:slack_drops_disabled_at, nil)
       AdminAction.record(actor: current_user, target: @user, action: "user.drops_enabled")
       redirect_to admin_user_path(@user), notice: "They can claim Slack coin drops again."
+    end
+
+    def override_hackatime_ban
+      @user.override_hackatime_ban!
+      AdminAction.record(actor: current_user, target: @user, action: "user.hackatime_ban_overridden")
+      redirect_to admin_user_path(@user), notice: "They can use the site despite their Hackatime ban."
+    end
+
+    def clear_hackatime_ban_override
+      @user.clear_hackatime_ban_override!
+      AdminAction.record(actor: current_user, target: @user, action: "user.hackatime_ban_override_cleared")
+      redirect_to admin_user_path(@user), notice: "Override removed."
     end
 
     def update

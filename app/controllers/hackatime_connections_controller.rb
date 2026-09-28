@@ -7,6 +7,9 @@ class HackatimeConnectionsController < ApplicationController
   # Exempt so the callback can land mid-onboarding, otherwise require_onboarding! would bounce it first.
   def onboarding_exempt? = true
 
+  # Reconnecting is how a banned account picks up a lifted ban once its old token is gone.
+  def hackatime_restriction_exempt? = action_name == "create"
+
   def create
     auth = request.env["omniauth.auth"]
     return render(:create, status: :bad_request) if auth.blank?
@@ -21,6 +24,7 @@ class HackatimeConnectionsController < ApplicationController
       hackatime_token_expires_at: (Time.at(credentials[:expires_at]).utc if credentials[:expires_at]),
       hackatime_username: info[:github_username].presence
     )
+    current_user.record_hackatime_trust!(info.dig(:trust_factor, :trust_level))
 
     @connected = true
     render :create

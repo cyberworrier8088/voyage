@@ -1,0 +1,20 @@
+<% content_for :title, "Account restricted" %>
+
+<div class="flex min-h-[60vh] items-center justify-center">
+  <%= render Ui::PanelComponent.new(padded: false) do %>
+    <%= render Ui::EmptyStateComponent.new(
+          glyph: "✕",
+          title: "Account restricted",
+          description: "Hackatime has banned this account, so projects, the shop and your coins are " \
+                       "locked. If the ban is lifted, reconnect Hackatime to update your status. " \
+                       "If you think this is a mistake, contact the #{Keep::NAME} team.") do |state| %>
+      <% state.with_action do %>
+        <div class="flex flex-wrap justify-center gap-3">
+          <%= render Ui::ButtonComponent.new(:sky, label: "Reconnect Hackatime",
+                **provider_button_options("hackatime")) %>
+          <%= render Ui::ButtonComponent.new(:ghost, label: "Sign out", href: sign_out_path, method: :delete) %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,129 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class HackatimeBanTest < ActionDispatch::IntegrationTest
+  test "connecting a banned Hackatime account locks the site behind a banner" do
+    user = sign_in_as(create_veteran)
+
+    OmniAuth.config.mock_auth[:hackatime] =
+      hackatime_auth_hash(trust_factor: { trust_level: "red", trust_value: 1 })
+    get "/auth/hackatime/callback"
+    assert user.reload.hackatime_restricted?
+
+    [ overview_path, profile_settings_path, projects_path, shop_path, root_path ].each do |path|
+      get path
+      assert_redirected_to hackatime_restriction_path, "#{path} should be closed to a banned account"
+    end
+
+    follow_redirect!
+    assert_response :forbidden
+    assert_select "[role=alert]", text: /banned on Hackatime/
+    assert_select "form[action='#{sign_out_path}']"
+
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/hackatime_ban_restricted.html"), response.body)
+  end
+
+  test "a banned account can't spend coins it already has" do
+    item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun)
+    item.shop_item_regions.create!(region: :usa, hours: 1)
+    buyer = create_veteran(address_line_1: "1 Crossroads Way", country: "US",
+                           hackatime_trust_level: "red")
+    sign_in_as(buyer)
+
+    post shop_orders_path, params: { item_id: item.id, region: "usa", quantity: 1, address_confirm: "1" }
+
+    assert_redirected_to hackatime_restriction_path
+    assert_response :see_other
+    assert_empty buyer.shop_orders
+  end
+
+  test "a banned account can still sign out" do
+    sign_in_as(create_user(hackatime_trust_level: "red"))
+
+    delete sign_out_path
+
+    assert_redirected_to root_path
+    get overview_path
+    assert_redirected_to root_path, "signed out, so bounced to sign in rather than the ban page"
+  end
+
+  test "an admin override lets a banned user back in, and clearing it locks them out again" do
+    user = create_user(hackatime_trust_level: "red")
+    admin = create_user(admin: true)
+
+    sign_in_as(admin)
+    get admin_user_path(user)
+    assert_select "body", text: /Banned on Hackatime/
+
+    post override_hackatime_ban_admin_user_path(user)
+    assert user.reload.hackatime_ban_overridden?
+    assert AdminAction.exists?(actor: admin, target: user, action: "user.hackatime_ban_overridden")
+
+    sign_in_as(user)
+    get overview_path
+    assert_response :success
+    assert_select "[role=alert]", text: /banned on Hackatime/, count: 0
+
+    sign_in_as(admin)
+    post clear_hackatime_ban_override_admin_user_path(user)
+    assert_not user.reload.hackatime_ban_overridden?
+    assert AdminAction.exists?(actor: admin, target: user, action: "user.hackatime_ban_override_cleared")
+
+    sign_in_as(user)
+    get overview_path
+    assert_redirected_to hackatime_restriction_path
+  end
+
+  test "a stale trust level is re-checked in the background and a ban takes effect" do
+    user = create_user(hackatime_access_token: "ht_live", hackatime_user_id: "42")
+    stub_hackatime_me("red")
+
+    perform_enqueued_jobs(only: HackatimeTrustCheckJob) { sign_in_as(user) }
+
+    assert_equal "red", user.reload.hackatime_trust_level
+    assert_not_nil user.hackatime_trust_checked_at
+
+    get overview_path
+    assert_redirected_to hackatime_restriction_path
+  end
+
+  test "a lifted ban unlocks the account and drops the old override" do
+    user = create_user(hackatime_access_token: "ht_live", hackatime_trust_level: "red",
+                       hackatime_ban_overridden_at: 1.day.ago, hackatime_trust_checked_at: 2.hours.ago)
+    stub_hackatime_me("blue")
+
+    perform_enqueued_jobs(only: HackatimeTrustCheckJob) { sign_in_as(user) }
+
+    get overview_path
+    assert_response :success
+    user.reload
+    assert_equal "blue", user.hackatime_trust_level
+    assert_nil user.hackatime_ban_overridden_at, "a later ban needs a fresh override"
+    assert_not user.hackatime_restricted?
+  end
+
+  test "a refresh refused by Hackatime records the ban before disconnecting" do
+    user = create_user(hackatime_access_token: "ht_live", hackatime_trust_checked_at: Time.current)
+    project = create_project(user: user, hackatime_names: [ "thing" ])
+    stub_request(:get, hackatime_url("/api/v1/authenticated/projects"))
+      .with(query: hash_including({})).to_return(status: 403)
+    stub_hackatime_me("red")
+
+    HackatimeRefreshJob.perform_now(project.id)
+
+    user.reload
+    assert_equal "red", user.hackatime_trust_level
+    assert_not user.hackatime_connected?
+  end
+
+  private
+
+  def stub_hackatime_me(level)
+    stub_request(:get, hackatime_url("/api/v1/authenticated/me"))
+      .to_return(status: 200,
+                 body: { id: 42, trust_factor: { trust_level: level, trust_value: 1 } }.to_json,
+                 headers: { "Content-Type" => "application/json" })
+  end
+end

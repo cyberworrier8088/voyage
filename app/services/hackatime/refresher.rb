@@ -31,6 +31,7 @@ module Hackatime
       Result.new(ok: true, error: nil, consistent: data[:consistent],
                  account_seconds: data[:account_seconds])
     rescue Client::Unauthorized => e
+      record_trust_level
       @user.disconnect_hackatime!
       failure(e.message)
     rescue Client::Error => e
@@ -51,6 +52,13 @@ module Hackatime
       link.update!(ai_seconds: seconds, ai_counted_at: Time.current)
     rescue Client::Error => e
       Rails.logger.info("[hackatime] no category split for #{link.hackatime_project_name}: #{e.message}")
+    end
+
+    # The token is about to be dropped, so this is the last chance to learn whether the refusal was a ban.
+    def record_trust_level
+      @user.record_hackatime_trust!(client.trust_level)
+    rescue Client::Error
+      nil
     end
 
     def client = @client ||= Client.new(@user.hackatime_access_token)

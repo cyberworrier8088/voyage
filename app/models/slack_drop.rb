@@ -113,6 +113,8 @@ class SlackDrop < ApplicationRecord
                   url: Rails.application.config.app_url, link_label: "Sign up for #{Keep::NAME}")
     elsif user.slack_drops_disabled? || user.suspended?
       Refusal.new(text: "An admin has disabled your ability to collect drops.")
+    elsif user.hackatime_restricted?
+      Refusal.new(text: "Your account is banned on Hackatime, so you can't collect drops.")
     elsif !user.identity_verified?
       Refusal.new(text: "Only verified #{Keep::NAME} members can collect drops. " \
                         "Verify your identity, then try the next one.",
