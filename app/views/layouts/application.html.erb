@@ -33,7 +33,7 @@
         <%= render Ui::VerificationBannerComponent.new(user: current_user) %>
         <%= render Ui::LastNameBannerComponent.new(user: current_user) %>
       <% end %>
-      <main id="main" tabindex="-1" class="<%= full_bleed? ? "w-full" : page_column_classes(width: page_width) %>">
+      <main id="main" tabindex="-1" class="<%= full_bleed? ? "w-full" : page_column_classes %>">
         <%= yield %>
       </main>
 

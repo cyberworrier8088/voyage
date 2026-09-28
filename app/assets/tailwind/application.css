@@ -130,6 +130,14 @@
 
   body {
     min-height: 100dvh;
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  body,
+  .top-bar {
     background-color: var(--color-ground-200);
     background-image:
       radial-gradient(ellipse 70% 50% at 8% 0%, rgb(255 255 255 / 0.75), transparent 60%),
@@ -137,10 +145,6 @@
       repeating-conic-gradient(var(--color-ground-100) 0 25%, transparent 0 50%);
     background-size: auto, auto, 56px 56px;
     background-attachment: fixed;
-    color: var(--color-ink-900);
-    font-family: var(--font-sans);
-    font-weight: 500;
-    line-height: 1.5;
   }
 
   h1, h2, h3, h4 {
@@ -856,7 +860,7 @@
 
   .toast-stack {
     position: fixed;
-    top: 4.5rem;
+    top: calc(var(--top-bar) + 0.75rem);
     right: 1rem;
     z-index: 30;
     display: flex;
@@ -1160,6 +1164,7 @@
     --gutter-top: 5rem;
     --gutter-bottom: 6rem;
     --corner-drop: 3.75rem;
+    --top-bar: calc(var(--corner-drop) + 1.5rem);
 
     --pop-from: 0.92;
     --pop-near: 0.985;
@@ -1207,32 +1212,52 @@
     }
 
     .sidebar__logo {
+      --logo-roll: 1.5rem;
+      --logo-cap: 0.9rem;
+      --logo-top: 0.9rem;
+      --logo-height: 3rem;
+
       position: relative;
       width: auto;
-      margin: 1.1rem 0 0;
-      padding: 0.5rem 0.9rem 0.5rem 1rem;
-      border: var(--line) solid var(--color-ink-900);
-      border-left: 0;
-      border-radius: 0 0.6rem 0.6rem 0;
+      margin: var(--logo-top) 0 calc(var(--top-bar) - var(--logo-top) - var(--logo-height));
+      padding: 0 1.4rem 0 1rem;
+      border-block: var(--line) solid var(--color-ink-900);
+      border-radius: 0;
       background-color: var(--color-paper-50);
-      background-image: linear-gradient(to right, transparent 55%, color-mix(in srgb, var(--color-ink-900) 10%, transparent));
-      box-shadow: 0 3px 0 color-mix(in srgb, var(--color-ink-900) 25%, transparent);
+      background-image: linear-gradient(to right, transparent 70%, color-mix(in srgb, var(--color-ink-900) 8%, transparent));
     }
 
-    .sidebar .sidebar__logo-crop img {
-      width: 9rem;
+    .sidebar .sidebar__logo img {
+      width: 8.25rem;
       max-width: none;
     }
 
+    .sidebar__logo::before,
     .sidebar__logo::after {
       content: "";
       position: absolute;
-      inset: -0.5rem -0.85rem -0.5rem auto;
-      width: 1.35rem;
       border: var(--line) solid var(--color-ink-900);
       border-radius: 999px;
-      background-image: linear-gradient(to right, var(--color-paper-200), var(--color-paper-50) 45%, var(--color-paper-200));
-      box-shadow: 0 3px 0 color-mix(in srgb, var(--color-ink-900) 25%, transparent);
+      background-color: var(--scroll-fill);
+      background-image:
+        linear-gradient(to right, rgb(255 255 255 / 0.4) calc(var(--line) + 2px), transparent 0),
+        linear-gradient(to left, color-mix(in srgb, var(--scroll-fill) 72%, var(--color-ink-900)) calc(var(--line) + 2px), transparent 0);
+      box-shadow: 0 var(--drop-key) 0 var(--color-ink-900);
+    }
+
+    .sidebar__logo::after {
+      --scroll-fill: var(--color-paper-100);
+
+      inset: -0.35rem calc(0.5rem - var(--logo-roll)) -0.35rem auto;
+      width: var(--logo-roll);
+    }
+
+    .sidebar__logo::before {
+      --scroll-fill: var(--color-gold-500);
+
+      z-index: -1;
+      inset: -0.8rem calc(0.5rem - (var(--logo-roll) + var(--logo-cap)) / 2) -0.8rem auto;
+      width: var(--logo-cap);
     }
   }
 
@@ -1240,10 +1265,6 @@
     display: block;
     width: 100%;
     height: auto;
-  }
-
-  .sidebar__logo-mark {
-    display: none;
   }
 
   .sidebar__pin {
@@ -1299,35 +1320,7 @@
     .sidebar .sidebar__logo {
       display: flex;
       align-items: center;
-      height: 3.6rem;
-    }
-
-    .sidebar .sidebar__logo-mark,
-    .sidebar__logo-crop {
-      display: block;
-      flex: none;
-      overflow: hidden;
-      transition: width var(--dur-swap) var(--ease-key), opacity var(--dur-swap) var(--ease-key);
-    }
-
-    .sidebar .sidebar__logo-mark {
-      width: 2.4rem;
-      height: 2.4rem;
-    }
-
-    .sidebar__logo-crop {
-      width: 0;
-      opacity: 0;
-    }
-
-    .sidebar:is(:hover, .is-open, :focus-within) .sidebar__logo-mark {
-      width: 0;
-      opacity: 0;
-    }
-
-    .sidebar:is(:hover, .is-open, :focus-within) .sidebar__logo-crop {
-      width: 9rem;
-      opacity: 1;
+      height: var(--logo-height);
     }
   }
 
@@ -1453,6 +1446,19 @@
     z-index: 40;
     display: flex;
     gap: 0.5rem;
+  }
+
+  .top-bar {
+    display: none;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 40;
+    height: var(--top-bar);
+    border-bottom: var(--line) solid var(--color-ground-300);
+  }
+
+  body:has(main.page-column) .top-bar {
+    display: block;
   }
 
   .tag-picker {
@@ -3667,7 +3673,7 @@
 
     .project-sheet {
       position: sticky;
-      top: 1.5rem;
+      top: calc(var(--top-bar) + 1rem);
     }
   }
 
@@ -4084,7 +4090,7 @@
     .doc-nav {
       order: 1;
       position: sticky;
-      top: 4.5rem;
+      top: calc(var(--top-bar) + 1rem);
     }
 
     .doc-nav__body {
@@ -4214,7 +4220,7 @@
     font-family: var(--font-display);
     font-weight: 700;
     line-height: 1.25;
-    scroll-margin-top: 1.5rem;
+    scroll-margin-top: calc(var(--top-bar) + 1rem);
   }
 
   .doc-body h1 { font-size: 1.75rem; }
@@ -6322,14 +6328,7 @@
 
 
   .page-column {
-    padding: var(--gutter-top) var(--gutter-x) var(--gutter-bottom);
-  }
-
-  /* Signed-out pages have a short top gutter, so their header actions would sit under the corner keys. */
-  @media (width >= 40rem) {
-    body:not(:has(.sidebar__logo)) .page-header__row--actions {
-      padding-top: max(0px, calc(var(--corner-drop) + 0.5rem - var(--gutter-top)));
-    }
+    padding: max(var(--gutter-top), calc(var(--top-bar) + 1rem)) var(--gutter-x) var(--gutter-bottom);
   }
   .page-column--footer {
     padding-top: 0;
@@ -6524,9 +6523,9 @@
   @media (width >= 64rem) {
     .review-evidence {
       position: sticky;
-      top: calc(var(--corner-drop) + 1rem);
+      top: calc(var(--top-bar) + 1rem);
       align-self: start;
-      max-height: calc(100dvh - var(--corner-drop) - 5.5rem);
+      max-height: calc(100dvh - var(--top-bar) - 4.5rem);
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: thin;

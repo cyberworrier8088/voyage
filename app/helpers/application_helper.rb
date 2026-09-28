@@ -15,8 +15,8 @@ module ApplicationHelper
     safe_join(tags, "\n")
   end
 
-  def page_column_classes(width: "max-w-7xl")
-    "page-column w-full #{width}"
+  def page_column_classes
+    "page-column w-full"
   end
   def sidebar_links
     return [] unless signed_in?
@@ -193,7 +193,7 @@ module ApplicationHelper
 
   def short_date(date) = date.present? ? date.to_date.strftime("%-d %b %Y") : "—"
 
-  def page_footer_classes(width: "max-w-7xl")
-    "page-column page-column--footer mt-auto w-full #{width}"
+  def page_footer_classes
+    "page-column page-column--footer mt-auto w-full"
   end
 end

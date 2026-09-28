@@ -20,8 +20,6 @@ class DocsController < ApplicationController
 
   private
 
-  def page_width = "max-w-[100rem]"
-
   def load_docs
     @docs = Doc.visible_to(current_user).to_a
     @sections = @docs.group_by(&:heading)

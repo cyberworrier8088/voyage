@@ -1,13 +1,11 @@
 <div class="sidebar-root" data-controller="menu chest"
      data-menu-notes-stamp-value="<%= notes_stamp %>"
      data-menu-read-url-value="<%= current_user ? helpers.read_notifications_path : "" %>">
+  <div class="top-bar" aria-hidden="true"></div>
   <% if current_user && links.any? %>
     <div class="sidebar" data-controller="sidebar">
       <%= link_to overview_path, class: "sidebar__logo", aria: { label: "Home" }, data: { controller: "press" } do %>
-        <%= image_tag "/icon.png", alt: "", width: 512, height: 512, class: "sidebar__logo-mark" %>
-        <span class="sidebar__logo-crop">
-          <%= image_tag Keep::LOGO_URL, alt: "", width: 1600, height: 456 %>
-        </span>
+        <%= image_tag Keep::LOGO_URL, alt: "", width: 1600, height: 456 %>
       <% end %>
 
       <button type="button" class="sidebar__pin tap-target" aria-pressed="false"
