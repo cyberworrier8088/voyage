@@ -1,0 +1,7 @@
+section text, markdown: true
+
+context [
+  mrkdwn_text("✅ Claimed by <@#{drop.claimed_by.slack_id}> " \
+              "<!date^#{drop.claimed_at.to_i}^{time}|#{drop.claimed_at.utc.strftime('%H:%M UTC')}> " \
+              "for 🪙 #{drop.coins} coins")
+]

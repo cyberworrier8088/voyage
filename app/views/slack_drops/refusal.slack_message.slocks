@@ -1,0 +1,3 @@
+section "⚠️ #{refusal.text}", markdown: true
+
+actions [ button(refusal.link_label, "open_link", url: refusal.url) ] if refusal.url

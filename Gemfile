@@ -49,6 +49,9 @@ gem "omniauth-rails_csrf_protection"
 # Talking to the Hackatime REST API.
 gem "faraday"
 
+# Slack Block Kit messages are written as .slocks view templates.
+gem "slocks", "~> 0.1.2"
+
 # Devlogs are written in markdown. Rendered with HTML filtered out rather than
 # sanitised after the fact, so nothing a participant types can reach a reviewer
 # as markup.

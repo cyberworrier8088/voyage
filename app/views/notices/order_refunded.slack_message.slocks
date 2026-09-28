@@ -1,0 +1,4 @@
+header "💸 Order ##{order.id} refunded"
+
+section "*#{slack_order_summary(order)}* was refunded.", markdown: true,
+        fields: [ mrkdwn_text("*Returned to your balance*\n#{order.price_line}") ]

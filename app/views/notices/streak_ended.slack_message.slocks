@@ -1,0 +1,3 @@
+header "🧊 Streak ended"
+
+section "Your streak of *#{slack_amount(was, 'day')}* just ended. Start a new one today!", markdown: true

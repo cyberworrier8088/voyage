@@ -32,14 +32,16 @@ module Notice
     KEYS.include?(category.to_s)
   end
 
-  # `path`, never a full URL: the host is resolved in the job, so a console caller can't accidentally bake in localhost.
-  # `fields` is label => value, shown side by side under the text.
-  def self.deliver(user:, category:, text:, path:, title: nil, fields: {}, link_label: nil)
+  # Renders app/views/notices/<template>.slack_message.slocks with `locals`, then the shared footer linking to `path`.
+  def self.deliver(user:, category:, template:, path:, link_label: nil, **locals)
     return false unless wanted?(user, category)
     raise ArgumentError, "a notice needs a link back" if path.blank?
 
-    extras = { title: title, fields: fields.transform_keys(&:to_s), link_label: link_label }.compact_blank
-    SlackDmJob.perform_later(user_id: user.id, category: category.to_s, text: text, path: path, **extras)
+    blocks = Slack::Blocks.render("notices/#{template}", user: user, **locals) +
+             Slack::Blocks.render("notices/footer", path: path, category: find(category),
+                                                    link_label: link_label || "Open it in #{Keep::NAME}")
+    SlackDmJob.perform_later(user_id: user.id, category: category.to_s,
+                             text: Slack::Blocks.fallback(blocks), blocks: blocks)
     true
   end
 end

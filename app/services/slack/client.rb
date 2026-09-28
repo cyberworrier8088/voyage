@@ -81,8 +81,9 @@ module Slack
       call(:post, "chat.postMessage", **body)["ts"]
     end
 
-    def post_ephemeral(channel:, user:, text:, thread_ts: nil)
+    def post_ephemeral(channel:, user:, text:, blocks: nil, thread_ts: nil)
       body = { channel: channel, user: user, text: text }
+      body[:blocks] = blocks if blocks.present?
       body[:thread_ts] = thread_ts if thread_ts.present?
 
       call(:post, "chat.postEphemeral", **body)

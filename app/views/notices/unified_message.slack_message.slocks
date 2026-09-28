@@ -1,0 +1,4 @@
+header "💬 Message from an admin"
+
+section "An admin reviewing #{slack_title(project)} sent you this:", markdown: true
+section slack_quote(message), markdown: true

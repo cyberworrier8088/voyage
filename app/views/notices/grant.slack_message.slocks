@@ -1,0 +1,11 @@
+amount = slack_amount(entry.coins.abs, "coin")
+
+if entry.coins.negative?
+  header "🪙 Balance adjusted"
+  section "Your balance went down by *#{amount}*.", markdown: true
+else
+  header "🪙 Coins received"
+  section "You got *#{amount}*.", markdown: true
+end
+
+section slack_quote(entry.reason, label: "Reason given"), markdown: true

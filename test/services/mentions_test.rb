@@ -33,8 +33,9 @@ class MentionsTest < ActiveSupport::TestCase
     assert_equal devlog, note.subject
     assert_equal "@bramric mentioned you", note.title
     assert_includes note.path, "#devlog_#{devlog.id}"
-    assert_enqueued_with(job: SlackDmJob, args: [ { user_id: @cornifer.id, category: "mention",
-                                                    text: "@bramric mentioned you in #{Keep::NAME}.",
-                                                    path: note.path } ])
+    dm = enqueued_jobs.select { |job| job["job_class"] == "SlackDmJob" }.last["arguments"].first
+    assert_equal [ @cornifer.id, "mention" ], dm.values_at("user_id", "category")
+    assert_includes dm["text"], "*@bramric* mentioned you in #{Keep::NAME}."
+    assert_includes dm["text"], "#{Rails.application.config.app_url}#{note.path}"
   end
 end

@@ -30,8 +30,9 @@ module Webhooks
       slack_id = payload.dig("user", "id")
       refusal = drop.claim(slack_id)
       if refusal
-        SlackEphemeralJob.perform_later(channel: drop.channel_id, user: slack_id, text: refusal,
-                                        thread_ts: drop.thread_ts)
+        blocks = Slack::Blocks.render("slack_drops/refusal", refusal: refusal)
+        SlackEphemeralJob.perform_later(channel: drop.channel_id, user: slack_id, text: Slack::Blocks.fallback(blocks),
+                                        blocks: blocks, thread_ts: drop.thread_ts)
       end
       head :ok
     rescue JSON::ParserError

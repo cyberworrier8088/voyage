@@ -1,0 +1,3 @@
+header "💬 You were mentioned"
+
+section "*#{slack_escape(by.display_name)}* mentioned you in #{Keep::NAME}.", markdown: true

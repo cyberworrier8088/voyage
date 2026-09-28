@@ -1,0 +1,4 @@
+header "🧭 Campaign step done"
+
+section "You finished a step on *#{slack_escape(campaign.title)}*: #{slack_escape(step.descriptor)}", markdown: true
+section "*Next:* #{slack_escape(next_step.descriptor)}", markdown: true if next_step

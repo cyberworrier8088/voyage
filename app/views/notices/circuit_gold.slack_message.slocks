@@ -1,0 +1,5 @@
+header "🥇 Your week is gold"
+
+section "Your hours for the #{week.label_in_sentence} in *#{slack_escape(week.circuit.name)}* are approved: " \
+        "you're gold.", markdown: true
+context [ mrkdwn_text("⏳ The coins land once the rest of the circuit is too.") ]

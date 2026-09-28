@@ -45,13 +45,13 @@ class NoticeTest < ActiveSupport::TestCase
     user.keep_notices!(Notice::KEYS - [ "welcome" ])
 
     assert_no_enqueued_jobs only: SlackDmJob do
-      assert_not Notice.deliver(user: user, category: :welcome, text: "hi", path: "/home")
+      assert_not Notice.deliver(user: user, category: :welcome, template: :welcome, path: "/home")
     end
   end
 
   test "a notice with nowhere to go is a bug and says so" do
     assert_raises(ArgumentError) do
-      Notice.deliver(user: create_user, category: :welcome, text: "hi", path: nil)
+      Notice.deliver(user: create_user, category: :welcome, template: :welcome, path: nil)
     end
   end
 end

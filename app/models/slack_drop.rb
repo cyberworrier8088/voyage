@@ -8,6 +8,10 @@ class SlackDrop < ApplicationRecord
   COUNTED_SUBTYPES = [ nil, "thread_broadcast", "file_share" ].freeze
   LINES = YAML.load_file(Rails.root.join("config/slack/drops.yml")).freeze
 
+  Refusal = Data.define(:text, :url, :link_label) do
+    def initialize(text:, url: nil, link_label: nil) = super
+  end
+
   enum :kind, { huddle: 0, messages: 1 }, validate: true
 
   belongs_to :slack_huddle, optional: true
@@ -70,7 +74,7 @@ class SlackDrop < ApplicationRecord
     thread_ts.present? ? "#{url}?thread_ts=#{thread_ts}&cid=#{channel_id}" : url
   end
 
-  # Returns nil when `slack_id` won the drop, otherwise the reason to show them.
+  # Returns nil when `slack_id` won the drop, otherwise a Refusal to show them.
   def claim(slack_id)
     return already_claimed if claimed?
 
@@ -94,38 +98,27 @@ class SlackDrop < ApplicationRecord
 
   def congratulation(slack_id) = format(self.class.lines(:claimed).sample, user: "<@#{slack_id}>", coins: coins)
 
-  def blocks(text)
-    [
-      { type: "section", text: { type: "mrkdwn", text: text } },
-      { type: "actions", elements: [
-        { type: "button", action_id: CLAIM_ACTION, value: id.to_s, style: "primary",
-          text: { type: "plain_text", text: "Claim #{coins} coins" } }
-      ] }
-    ]
-  end
+  def blocks(text) = Slack::Blocks.render("slack_drops/open", drop: self, text: text)
 
-  def claimed_blocks(text)
-    [
-      { type: "section", text: { type: "mrkdwn", text: text } },
-      { type: "context", elements: [ { type: "mrkdwn", text: "Claimed by <@#{claimed_by.slack_id}>." } ] }
-    ]
-  end
+  def claimed_blocks(text) = Slack::Blocks.render("slack_drops/claimed", drop: self, text: text)
 
   private
 
-  def already_claimed = "Someone already claimed this drop. Keep an eye out for the next one!"
+  def already_claimed = Refusal.new(text: "Someone already claimed this drop. Keep an eye out for the next one!")
 
   def refusal_for(user, slack_id)
     if user.nil?
-      "You don't have an account on #{URI(Rails.application.config.app_url).host}. " \
-        "Sign up at #{Rails.application.config.app_url} to collect drops."
+      Refusal.new(text: "You don't have an account on #{URI(Rails.application.config.app_url).host}. " \
+                        "Sign up to collect drops.",
+                  url: Rails.application.config.app_url, link_label: "Sign up for #{Keep::NAME}")
     elsif user.slack_drops_disabled? || user.suspended?
-      "An admin has disabled your ability to collect drops."
+      Refusal.new(text: "An admin has disabled your ability to collect drops.")
     elsif !user.identity_verified?
-      "Only verified Voyage members can collect drops. Verify your identity at " \
-        "#{Rails.application.config.hack_club_auth.base_url}, then try the next one."
+      Refusal.new(text: "Only verified #{Keep::NAME} members can collect drops. " \
+                        "Verify your identity, then try the next one.",
+                  url: Rails.application.config.hack_club_auth.base_url, link_label: "Verify your identity")
     elsif huddle? && !slack_huddle.present_for?(slack_id, SlackHuddle::MIN_PRESENCE)
-      "You haven't been in the huddle for more than five minutes."
+      Refusal.new(text: "You haven't been in the huddle for more than five minutes.")
     end
   end
 end

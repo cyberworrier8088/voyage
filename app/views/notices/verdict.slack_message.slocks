@@ -1,0 +1,14 @@
+if approved
+  header "✅ Submission approved"
+  section "Your submission #{slack_title(project)} was approved!", markdown: true
+  if held
+    context [ mrkdwn_text("⏳ Your project is still undergoing an integrity check. " \
+                          "You will be notified as soon as it is reviewed!") ]
+  end
+else
+  header "↩️ Submission rejected"
+  section "Your submission #{slack_title(project)} was rejected. Fix it and reship it!", markdown: true
+end
+
+section slack_quote(reason, label: "The reviewer wrote"), markdown: true if reason.present?
+section slack_lines(extra), markdown: true if extra.any?

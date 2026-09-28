@@ -1,0 +1,11 @@
+header "🛒 Order ##{order.id} placed"
+
+section "Your order for *#{slack_order_summary(order)}* was successfully placed! " \
+        "You can keep track of its progress in #{slack_link(shop_order_path(order), 'your inventory')}.",
+        markdown: true,
+        fields: [
+          mrkdwn_text("*Total*\n#{order.price_line}"),
+          mrkdwn_text("*Shop region*\n#{ShopItemRegion::LABELS.fetch(order.region)}")
+        ]
+
+section slack_quote(order.user_note, label: "Your note on the order"), markdown: true if order.user_note.present?

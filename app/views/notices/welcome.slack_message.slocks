@@ -1,0 +1,5 @@
+header "👋 Welcome to #{Keep::NAME}"
+
+section "Welcome to #{Keep::NAME}, *#{slack_escape(user.display_name)}*. " \
+        "First thing to do is ship something: put together a submission " \
+        "with a screenshot, then send it to a reviewer.", markdown: true

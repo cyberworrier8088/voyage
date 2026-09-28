@@ -24,7 +24,7 @@ class AdminCoinAdjustmentsTest < ActionDispatch::IntegrationTest
     assert_equal({ "coins" => { "from" => 50, "to" => 30 } },
                  AdminAction.newest_first.first.details)
     dm = enqueued_jobs.select { |job| job["job_class"] == "SlackDmJob" }.last["arguments"].first
-    assert_match(/went down by 20 coins/, dm["text"])
+    assert_match(/went down by \*20 coins\*/, dm["text"])
 
     follow_redirect!
     assert_select "body", text: /Duplicate payout\./

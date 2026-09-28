@@ -10,7 +10,15 @@ class NoticesTest < ActiveSupport::TestCase
     yield
     enqueued_jobs.drop(already)
                  .select { |job| job["job_class"] == "SlackDmJob" }
-                 .map { |job| job["arguments"].first.symbolize_keys }
+                 .map { |job| with_parts(ActiveJob::Arguments.deserialize(job["arguments"]).first) }
+  end
+
+  def with_parts(args)
+    blocks = args[:blocks]
+    button = blocks.select { |b| b["type"] == "actions" }.flat_map { |b| b["elements"] }.find { |e| e["url"] }
+    fields = blocks.flat_map { |b| Array(b["fields"]) }.to_h { |f| f["text"].split("\n", 2) }
+    args.merge(path: button["url"].delete_prefix(Rails.application.config.app_url),
+               title: blocks.find { |b| b["type"] == "header" }&.dig("text", "text"), fields: fields)
   end
 
   test "a verdict carries the reviewer's words in full" do
@@ -71,11 +79,11 @@ class NoticesTest < ActiveSupport::TestCase
 
     assert_equal "shop", sent[:category]
     assert_equal "/shop/orders/#{order.id}", sent[:path]
-    assert_equal "Order ##{order.id} placed", sent[:title]
-    assert_includes sent[:text], "You ordered 2 × Trail cap (Large, Moss)."
-    assert_includes sent[:text], "<#{sent[:path]}|your inventory>"
+    assert_equal "🛒 Order ##{order.id} placed", sent[:title]
+    assert_includes sent[:text], "Your order for *2 × Trail cap (Large, Moss)* was successfully placed!"
+    assert_includes sent[:text], "<#{Rails.application.config.app_url}#{sent[:path]}|your inventory>"
     assert_not_includes sent[:text], "ships once"
-    assert_equal({ "Total" => "120 coins", "Shop region" => "USA" }, sent[:fields].except("_aj_symbol_keys"))
+    assert_equal({ "*Total*" => "120 coins", "*Shop region*" => "USA" }, sent[:fields])
     assert_includes sent[:text], "*Your note on the order*\n>Leave it at the front desk."
   end
 
@@ -91,8 +99,8 @@ class NoticesTest < ActiveSupport::TestCase
                          external_note: "Shipped via USPS.\nTracking: 9400 1234 5678")
     sent = messages_from { Notices.order_fulfilled(order) }.sole
 
-    assert_equal "Order ##{order.id} is on its way", sent[:title]
-    assert_includes sent[:text], "2 × Trail cap (Large, Moss) has been fulfilled"
+    assert_equal "📦 Order ##{order.id} is on its way", sent[:title]
+    assert_includes sent[:text], "*2 × Trail cap (Large, Moss)* has been fulfilled"
     assert_includes sent[:text], "*The fulfiller wrote*\n>Shipped via USPS.\n>Tracking: 9400 1234 5678"
   end
 
