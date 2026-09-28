@@ -10,6 +10,9 @@ module Review
         return refuse("You cannot review your own devlog.")
       end
       return refuse("That devlog has already been reviewed.") unless @devlog.pending?
+      unless @project.decidable?
+        return refuse("Devlogs are reviewed with the submission. This one waits until the project is shipped again.")
+      end
       if note.to_s.length > Devlog::NOTE_MAX
         return refuse("Devlog comments can only be #{Devlog::NOTE_MAX} characters.")
       end

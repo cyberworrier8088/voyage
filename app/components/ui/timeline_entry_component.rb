@@ -71,7 +71,7 @@ module Ui
     end
 
     def answerable?
-      return false unless @reviewable && devlog&.pending?
+      return false unless @reviewable && devlog&.answerable?
 
       reader = helpers.current_user
       return false if reader.blank? || !reader.can_review?

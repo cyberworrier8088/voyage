@@ -98,7 +98,7 @@ class Devlog < ApplicationRecord
 
   # Coins land with the whole submission, except when it was already paid out; then this pays directly and notifies once.
   def approve!(reviewer:, note: nil)
-    return false unless pending?
+    return false unless answerable?
 
     entry = nil
     extra = Notices.standing_change(user) do
@@ -114,13 +114,16 @@ class Devlog < ApplicationRecord
   end
 
   def reject!(reviewer:, note:)
-    return false unless pending?
+    return false unless answerable?
 
     update!(status: :rejected, reviewer: reviewer, reviewed_at: Time.current,
             review_note: note.presence)
     Notices.devlog(self, approved: false, note: note)
     true
   end
+
+  # Devlogs are reviewed as part of a submission, so they stay pending until the project is shipped or reshipped.
+  def answerable? = pending? && project.decidable?
 
   # Only undoes the most recently answered devlog, and never one already paid — see #undoable?.
   def unreview!

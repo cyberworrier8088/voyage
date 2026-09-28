@@ -114,6 +114,26 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     assert_equal 2, LedgerEntry.where(kind: :devlogged).count
   end
 
+  test "a devlog written after a rejection waits for the reship" do
+    @devlog.approve!(reviewer: @reviewer)
+    @project.reject!(reviewer: @reviewer, reason: "Send it back once more.")
+    waiting = create_devlog(@project)
+
+    get review_project_path(@project)
+    assert_select "##{waiting.event.anchor} .devlog-answer", count: 0
+
+    patch review_project_devlog_path(@project, waiting), params: { verdict: "approve" }
+    assert_match(/waits until the project is shipped again/, flash[:alert])
+    assert waiting.reload.pending?
+
+    @project.reload.ship!(actor: @project.user)
+    get review_project_path(@project)
+    assert_select "##{waiting.event.anchor} .devlog-answer"
+
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/devlog_waits_for_reship.html"), response.body)
+  end
+
   test "a reviewer cannot answer a devlog on their own submission" do
     mine = create_shipped_project(user: @reviewer, hackatime_names: %w[mine])
     devlog = create_devlog(mine)

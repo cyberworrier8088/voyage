@@ -19,8 +19,12 @@ class DevlogTest < ActiveSupport::TestCase
     Devlog.create(project: @project, body: body)
   end
 
-  def approve_the_project
+  def submit_the_project
     @project.update!(status: :submitted, shipped_at: Time.current)
+  end
+
+  def approve_the_project
+    submit_the_project
     @project.approve!(reviewer: @reviewer, message: "Good work.", justification: "It is real.")
     @project.reload
   end
@@ -41,13 +45,14 @@ class DevlogTest < ActiveSupport::TestCase
     log_seconds(20.hours.to_i)
     approve_the_project
 
-    assert_match(/closed/, Devlog.gate(@project))
+    assert_match(/cannot devlog to this project/, Devlog.gate(@project))
     assert_not write_devlog.persisted?
   end
 
   test "more hours never mean more coins" do
     log_seconds(70.hours.to_i)
     devlog = write_devlog
+    submit_the_project
     devlog.approve!(reviewer: @reviewer)
     approve_the_project
 
@@ -61,21 +66,23 @@ class DevlogTest < ActiveSupport::TestCase
     assert write_devlog.persisted?
   end
 
-  test "a devlog approved after the submission was paid is paid on the spot" do
+  test "a devlog stays pending until the project is submitted" do
     log_seconds(8.hours.to_i)
     devlog = write_devlog
-    approve_the_project
-    before = @user.reload.coins
 
-    devlog.approve!(reviewer: @reviewer)
+    assert_not devlog.approve!(reviewer: @reviewer)
+    assert_not devlog.reject!(reviewer: @reviewer, note: "Too early.")
+    assert devlog.reload.pending?
 
-    assert devlog.reload.paid?
-    assert_equal before + LedgerEntry::COIN_VALUES["devlogged"], @user.reload.coins
+    submit_the_project
+
+    assert devlog.reload.approve!(reviewer: @reviewer)
   end
 
   test "a rejected devlog pays nothing, even once the submission is approved" do
     log_seconds(8.hours.to_i)
     devlog = write_devlog
+    submit_the_project
     before = @user.coins
 
     assert devlog.reject!(reviewer: @reviewer, note: "This is the submission, not a devlog.")
@@ -88,6 +95,7 @@ class DevlogTest < ActiveSupport::TestCase
   test "a devlog is paid once however many times the release runs" do
     log_seconds(8.hours.to_i)
     devlog = write_devlog
+    submit_the_project
     devlog.approve!(reviewer: @reviewer)
     approve_the_project
 
@@ -100,6 +108,7 @@ class DevlogTest < ActiveSupport::TestCase
   test "a clawed-back devlog payout can be paid again" do
     log_seconds(8.hours.to_i)
     devlog = write_devlog
+    submit_the_project
     devlog.approve!(reviewer: @reviewer)
     approve_the_project
     entry = LedgerEntry.find_by(kind: :devlogged, source: devlog)
