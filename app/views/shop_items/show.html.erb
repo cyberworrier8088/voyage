@@ -128,7 +128,7 @@
               <div class="flex items-center gap-3">
                 <label for="quantity" class="caps-label">Quantity</label>
                 <%= render Ui::InputComponent.new(name: :quantity, as: :number_field, value: 1,
-                      min: 1, max: @max_quantity, id: "quantity", class: "w-20",
+                      min: 1, max: @max_quantity, step: 1, required: true, id: "quantity", class: "w-20",
                       data: { till_target: "qty", action: "input->till#total" }) %>
                 <span class="text-xs text-ink-500">
                   up to <%= @max_quantity %> · you have <%= pluralize(current_user.spendable_coins, "coin") %><%=
