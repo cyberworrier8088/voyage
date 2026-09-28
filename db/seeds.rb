@@ -25,7 +25,7 @@ makers = [
   User.find_or_initialize_by(hca_id: "ident!seed-#{attrs[:email].split('@').first}").tap do |user|
     user.assign_attributes(attrs.merge(verification_status: "verified", ysws_eligible: true))
     if user.new_record?
-      user.assign_attributes(Onboarding.random_character.merge(onboarding_step: :done))
+      user.assign_attributes(username: attrs[:name].downcase, onboarding_step: :done)
     end
     user.save!
   end
@@ -58,6 +58,8 @@ makers.each do |user|
     project.description = description
     project.repo_url = "https://github.com/hackclub/#{title.parameterize}"
     project.demo_url = "https://#{title.parameterize}.example.com"
+    project.project_type = :software
+    project.platforms = %w[web]
     project.bypass_submission_lock = true
     project.screenshot.attach(seeded_screenshot) if !project.screenshot.attached? && seeded_screenshot
     project.save!
