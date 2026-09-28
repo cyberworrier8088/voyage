@@ -29,9 +29,9 @@ class Devlog < ApplicationRecord
 
   has_one_attached :media
 
-  validates :body, presence: { message: "is empty. Say what you got done." },
+  validates :body, presence: { message: "is empty. Try writing a bit about what you completed!" },
             length: { minimum: BODY_MIN, maximum: BODY_MAX,
-                      too_short: "needs at least %{count} characters, so a reviewer can tell what changed" }
+                      too_short: "needs at least %{count} characters" }
   validates :link, allow_blank: true, length: { maximum: 2_000 },
             format: { with: HttpUrl::FORMAT, message: HttpUrl::MESSAGE }
   validates :review_note, allow_blank: true, length: { maximum: NOTE_MAX }
@@ -75,16 +75,16 @@ class Devlog < ApplicationRecord
   end
 
   def self.gate(project)
-    return "This project is closed, so there's nothing left to devlog." unless project.devloggable?
+    return "You cannot devlog to this project currently." unless project.devloggable?
 
     short = PROJECT_MINIMUM_SECONDS - project.counted_seconds
     if short.positive?
-      return "The first devlog opens once this project has #{spell(PROJECT_MINIMUM_SECONDS)} " \
-             "of tracked time on it, which is #{spell(short)} away."
+      return "You can start devlogging once you have #{spell(PROJECT_MINIMUM_SECONDS)} tracked " \
+             "(#{spell(short)} to go)."
     end
 
     wait = seconds_remaining(project.user)
-    return "The next devlog opens after another #{spell(wait)} of tracked time." if wait.positive?
+    return "The next devlog can be made after #{spell(wait)} of tracked time." if wait.positive?
 
     nil
   end
@@ -192,7 +192,7 @@ class Devlog < ApplicationRecord
   def must_be_the_project_owner
     return if project.blank? || user.blank?
 
-    errors.add(:base, "You can only write a devlog on your own project.") if project.user_id != user_id
+    errors.add(:base, "You can only devlog on your own project.") if project.user_id != user_id
   end
 
   def the_slot_must_be_open

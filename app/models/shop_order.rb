@@ -70,8 +70,8 @@ class ShopOrder < ApplicationRecord
     # Refuse if the price moved since the page loaded, instead of silently charging the new price.
     if (expected_unit_coins.present? && expected_unit_coins.to_i != unit_coins) ||
        (expected_unit_gems.present? && expected_unit_gems.to_i != order.unit_gems)
-      order.errors.add(:base, "The price changed while you were deciding. It's now " \
-                              "#{order.each_line} each. Check the new price and try again.")
+      order.errors.add(:base, "The price for this item changed while you were checking out! " \
+                              "It's now #{order.each_line} each.")
       return order
     end
 
@@ -83,21 +83,21 @@ class ShopOrder < ApplicationRecord
         next
       end
       if user.spendable_coins < total_coins
-        order.errors.add(:base, "That would cost #{total_coins} coins, and you have " \
-                                "#{user.spendable_coins} to spend.")
+        order.errors.add(:base, "That would cost #{total_coins} coins. You only have " \
+                                "#{user.spendable_coins} coins.")
         next
       end
       if order.total_gems.positive? && user.spendable_gems < order.total_gems
         gems = order.total_gems
-        order.errors.add(:base, "That would cost #{gems} #{'gem'.pluralize(gems)}, " \
-                                "and you have #{user.spendable_gems}.")
+        order.errors.add(:base, "That would cost #{gems} #{'gem'.pluralize(gems)}. You only have " \
+                                "#{user.spendable_gems} #{'gem'.pluralize(user.spendable_gems)}.")
         next
       end
 
       # take_from_stock! is the concurrency-safe stock check; a lost race rolls back so nothing is held against an order that never happened.
       item.take_from_stock!(order.quantity) or
         begin
-          order.errors.add(:base, "It just sold out under you.")
+          order.errors.add(:base, "This item just went out of stock!")
           raise ActiveRecord::Rollback
         end
       order.option_values = option_labels(item, option_value_ids)

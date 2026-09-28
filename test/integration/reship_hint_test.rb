@@ -22,7 +22,6 @@ class ReshipHintTest < ActionDispatch::IntegrationTest
     get project_path(project)
 
     assert_select "#ship", text: /write a summary of what changed/i
-    assert_select "#ship a[href='#devlogs']", text: "Post an update"
   end
 
   test "a reship with an update posted since the rejection gets no hint" do

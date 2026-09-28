@@ -36,7 +36,7 @@ claimed:
   - "Congratulations, %{user}! The %{coins} coins are yours."
   - "%{user} was quickest. Everyone else, keep your eyes open for the next one."
   - "Sold to %{user} for the low, low price of one click. %{coins} coins!"
-  - "%{user} wins this round. %{coins} coins closer to that prize you've been eyeing."
+  - "%{user} wins this time! %{coins} coins closer to that prize you've been eyeing."
   - "I knew you'd be first, %{user}. Here are your %{coins} coins."
   - "Nice reflexes, %{user}! %{coins} coins added to your purse."
   - "%{user} claims the prize! Don't spend all %{coins} coins in one place."

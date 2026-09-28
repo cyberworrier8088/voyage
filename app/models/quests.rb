@@ -3,7 +3,7 @@
 module Quests
   Task = Data.define(:key, :name, :line, :glyph, :coins, :target, :done, :at,
                      :route, :internal, :airtable_field) do
-    def initialize(route: nil, internal: false, airtable_field: nil, at: nil, **) = super
+    def initialize(line: nil, route: nil, internal: false, airtable_field: nil, at: nil, **) = super
 
     def link? = route.present?
 
@@ -26,7 +26,7 @@ module Quests
   CATALOGUE = [
     Task.new(
       key: "ship_one", name: "Ship something",
-      line: "Ship a project so a reviewer can look at it.",
+      line: "Create a project and ship it!",
       glyph: "⚑", coins: LedgerEntry::COIN_VALUES.fetch("shipped"), target: 1,
       airtable_field: "voyageShippedFirstProject",
       done: ->(user) { LedgerEntry.where(user: user, kind: :shipped).count },
@@ -34,7 +34,7 @@ module Quests
     ),
     Task.new(
       key: "devlog_one", name: "Write a devlog",
-      line: "Post one devlog and get it approved.",
+      line: "Write one devlog for a project, submit your project for review and have it approved.",
       glyph: "✎", coins: LedgerEntry::COIN_VALUES.fetch("devlogged"), target: 1,
       airtable_field: "voyageWroteDevlog",
       done: ->(user) { LedgerEntry.where(user: user, kind: :devlogged).count },
@@ -42,19 +42,18 @@ module Quests
     ),
     Task.new(
       key: "draft_two", name: "Start a second project",
-      line: "Have two projects on the go at once.",
+      line: "Have two projects created at once.",
       glyph: "☰", coins: LedgerEntry::COIN_VALUES.fetch("first_project_created"), target: 2,
       done: ->(user) { user.projects.count }
     ),
     Task.new(
       key: "ship_three", name: "Ship three projects",
-      line: "Ship three of them before the round closes.",
+      line: "Ship three projects!",
       glyph: "⚔", coins: LedgerEntry::COIN_VALUES.fetch("shipped") * 3, target: 3,
       done: ->(user) { LedgerEntry.where(user: user, kind: :shipped).count }
     ),
     Task.new(
-      key: "revise_one", name: "Fix one and send it back",
-      line: "Rework a project that was rejected, then ship it again.",
+      key: "revise_one", name: "Reship a rejected project",
       glyph: "⟲", coins: LedgerEntry::COIN_VALUES.fetch("reshipped"), target: 1,
       airtable_field: "voyageReshipped",
       done: ->(user) { LedgerEntry.where(user: user, kind: :reshipped).count },
@@ -64,7 +63,7 @@ module Quests
 
   FIRST_PROJECT = Task.new(
     key: "first_project", name: "Make your first project",
-    line: "Start it with a name and a sentence. Everything else can come later.",
+    line: "Start your first project!",
     glyph: "✦", coins: LedgerEntry::COIN_VALUES.fetch("first_project_created"), target: 1,
     airtable_field: "voyageFirstProject",
     done: ->(user) { user.projects.count },

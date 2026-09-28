@@ -2,53 +2,20 @@
 
 module Notice
   # `key` is stored in users.muted_notices, so renaming one needs a migration.
-  Category = Data.define(:key, :name, :hint)
+  Category = Data.define(:key, :name)
 
   CATALOGUE = [
-    Category.new(
-      key: "welcome", name: "Welcome",
-      hint: "Once, when you arrive."
-    ),
-    Category.new(
-      key: "verdict", name: "Reviews",
-      hint: "When a submission is approved or rejected."
-    ),
-    Category.new(
-      key: "devlog", name: "Devlogs",
-      hint: "When a devlog is counted, or is not."
-    ),
-    Category.new(
-      key: "standing", name: "Badges and ranks",
-      hint: "When you earn a badge or cross a rank."
-    ),
-    Category.new(
-      key: "grant", name: "Admin grants",
-      hint: "When someone hands you coins, and why."
-    ),
-    Category.new(
-      key: "streak", name: "Streaks",
-      hint: "When a streak is about to end, and when it has."
-    ),
-    Category.new(
-      key: "shop", name: "Shop orders",
-      hint: "When an order of yours is placed, fulfilled, or refunded."
-    ),
-    Category.new(
-      key: "campaign", name: "Campaigns",
-      hint: "When you clear a campaign step, and when you beat one."
-    ),
-    Category.new(
-      key: "reviewer", name: "Reviewer messages",
-      hint: "When an admin returns a review to you, or writes to you about one."
-    ),
-    Category.new(
-      key: "mention", name: "Mentions",
-      hint: "When someone mentions you in a devlog or a comment."
-    ),
-    Category.new(
-      key: "circuit", name: "Circuits",
-      hint: "When you're invited to a circuit, your week turns gold, or the circuit gets paid."
-    )
+    Category.new(key: "welcome", name: "Welcome"),
+    Category.new(key: "verdict", name: "Reviews"),
+    Category.new(key: "devlog", name: "Devlogs"),
+    Category.new(key: "standing", name: "Badges and ranks"),
+    Category.new(key: "grant", name: "Admin grants"),
+    Category.new(key: "streak", name: "Streaks"),
+    Category.new(key: "shop", name: "Shop orders"),
+    Category.new(key: "campaign", name: "Campaigns"),
+    Category.new(key: "reviewer", name: "Reviewer messages"),
+    Category.new(key: "mention", name: "Mentions"),
+    Category.new(key: "circuit", name: "Circuits")
   ].freeze
 
   KEYS = CATALOGUE.map(&:key).freeze

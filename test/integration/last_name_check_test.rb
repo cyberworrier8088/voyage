@@ -39,7 +39,7 @@ class LastNameCheckTest < ActionDispatch::IntegrationTest
     get project_path(project)
 
     assert_select ".project-ship", count: 0
-    assert_select "body", text: /full last name/i
+    assert_select "body", text: /until it's your full name/i
   end
 
   test "the next sign-in with a full name clears it" do

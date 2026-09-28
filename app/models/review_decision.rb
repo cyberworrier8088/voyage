@@ -63,7 +63,7 @@ class ReviewDecision
   validates :alternate_tracking, length: { maximum: 5_000 }
   # The unified export has a column for it, and the reviewer is the one person who can answer.
   validates :alternate_tracking, presence: {
-    message: "is needed: no Hackatime project is linked, so say how the hours were tracked"
+    message: "is needed: no Hackatime project is linked so an alternative hour justification must be listed."
   }, if: -> { approving? && project && linked_names.none? }
   validate :hours_must_be_fetched, if: :approving?
   validate :hardware_must_be_confirmed, if: :hardware_gated?
@@ -148,7 +148,7 @@ class ReviewDecision
     errors.add(:base, if project.reload.decidable?
       e.record.errors.full_messages.to_sentence.presence || "That could not be saved."
     else
-      "This submission has already been decided."
+      "This submission has already been reviewed."
     end)
     false
   end

@@ -126,7 +126,7 @@
     <%= render Ui::PanelComponent.new(title: "Remove", tone: :warning) do %>
       <% if @item.shop_orders.exists? %>
         <p class="text-sm text-ink-700">
-          It has orders on it, so it stays. Mark it hidden instead if it must not be seen.
+          This item has been ordered, so it cannot be deleted. You can mark it as hidden instead.
         </p>
       <% else %>
         <%= render Ui::ButtonComponent.new(:danger, size: :sm,

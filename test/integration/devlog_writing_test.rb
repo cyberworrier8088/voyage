@@ -21,7 +21,7 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".project-devlogs"
-    assert_select ".devlog-gate", text: /first devlog opens once this project has 3 hours/
+    assert_select ".devlog-gate", text: /start devlogging once you have 3 hours tracked/
     assert_select ".devlog-post", false, "no box until the submission has the hours"
   end
 
@@ -61,7 +61,7 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
 
     get project_path(@project)
 
-    assert_select ".devlog-gate", text: /opens after another 8 hours/
+    assert_select ".devlog-gate", text: /can be made after 8 hours of tracked time/
     assert_select ".devlog-post", false
   end
 

@@ -233,7 +233,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
 
     delete undo_review_project_devlog_path(@project, @devlog)
 
-    assert_equal "That answer can no longer be undone.", flash[:alert]
+    assert_equal "This devlog comment can no longer be undone.", flash[:alert]
     assert @devlog.reload.approved?
     get review_project_path(@project)
     assert_select "form[action=?]", undo_review_project_devlog_path(@project, @devlog), count: 0
@@ -248,7 +248,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
 
     delete undo_review_project_devlog_path(@project, @devlog)
 
-    assert_equal "That answer can no longer be undone.", flash[:alert]
+    assert_equal "This devlog comment can no longer be undone.", flash[:alert]
     assert @devlog.reload.approved?
   end
 

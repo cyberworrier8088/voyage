@@ -5,7 +5,7 @@ module Onboarding
   EXPERIENCE_LEVELS = {
     "experienced" => "Very experienced",
     "beginner" => "Kind of new to coding and hardware",
-    "unsure" => "Free this week and giving it a go"
+    "unsure" => "Unsure"
   }.freeze
 
   GUILDS = [

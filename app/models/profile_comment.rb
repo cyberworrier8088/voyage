@@ -7,7 +7,7 @@ class ProfileComment < ApplicationRecord
   belongs_to :user
   belongs_to :author, class_name: "User"
 
-  validates :body, presence: { message: "is empty. Write something before you send it." },
+  validates :body, presence: { message: "is empty." },
             length: { maximum: 500 }
   # A page nobody can read shouldn't be writable either, or a hidden page becomes a private inbox.
   validate :the_page_is_readable, on: :create

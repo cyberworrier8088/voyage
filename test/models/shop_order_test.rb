@@ -119,7 +119,7 @@ class ShopOrderTest < ActiveSupport::TestCase
     order = ShopOrder.place(user: @user, item: @item, region: "usa", quantity: 1)
 
     assert_not order.persisted?
-    assert_match(/cost 2 gems, and you have 0/, order.errors.full_messages.to_sentence)
+    assert_match(/cost 2 gems\. You only have 0 gems/, order.errors.full_messages.to_sentence)
     assert_no_match(/coins/, order.errors.full_messages.to_sentence)
   end
 

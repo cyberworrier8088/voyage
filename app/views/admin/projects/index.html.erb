@@ -2,7 +2,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       eyebrow: "Admin", title: "Submissions",
-      description: "Every submission, drafts included.") do |header| %>
+      description: "All submissions (including drafts)") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
   <% end %>

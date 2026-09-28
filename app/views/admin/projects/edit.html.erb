@@ -6,7 +6,7 @@
 <%= form_with model: @project, url: admin_project_path(@project), method: :patch, class: "space-y-6" do |f| %>
   <%= render Ui::ErrorsComponent.new(@project) %>
 
-  <%= render Ui::PanelComponent.new(title: "The work", accent: :sky) do %>
+  <%= render Ui::PanelComponent.new(title: "Project", accent: :sky) do %>
     <div class="space-y-5">
       <%= render Ui::FieldComponent.new(form: f, name: :title, maxlength: 120) %>
       <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6) %>
@@ -27,8 +27,7 @@
           label: "Replace image", accept: Project::SCREENSHOT_TYPES.join(",")) %>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Hackatime projects", accent: :green,
-        subtitle: "What the hours are counted from. Ticking a different set recounts them.") do %>
+  <%= render Ui::PanelComponent.new(title: "Hackatime projects", accent: :green) do %>
     <%= render HackatimePickerComponent.new(
           available: @available_hackatime_projects,
           selected: @project.hackatime_links.map(&:hackatime_project_name),

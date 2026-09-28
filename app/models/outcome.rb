@@ -4,18 +4,16 @@ class Outcome
   OCCASIONS = {
     "submitted" => {
       kinds: %w[shipped reshipped], tier: 2, glyph: "⚑", tone: :gold,
-      headline: "Shipped.",
-      line: "It is out of your hands and into the queue."
+      headline: "Shipped."
     },
     "approved" => {
       kinds: %w[approved], tier: 3, glyph: "✔", tone: :green,
-      headline: "Approved.",
-      line: "A reviewer read the whole thing and signed it off."
+      headline: "Approved."
     },
     "rejected" => {
       kinds: [], tier: 0, glyph: "↺", tone: :red,
       headline: "Rejected.",
-      line: "A reviewer has asked for changes. This is a step in the process, not the end of it."
+      line: "The reviewer has requested changes. See the project for feedback!"
     }
   }.freeze
 
@@ -80,7 +78,7 @@ class Outcome
   def rung = @rung ||= Keep.rung_for(coins_total)
 
   def summary
-    parts = [ "#{headline} #{line}" ]
+    parts = [ [ headline, line ].compact.join(" ") ]
     parts << "This earned #{coins} coins." if paid?
     parts << "You are #{rank} now." if ranked_up?
     parts << "New badge: #{badges.map(&:name).to_sentence}." if badges.any?

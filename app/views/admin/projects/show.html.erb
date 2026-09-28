@@ -15,14 +15,13 @@
   <% if @project.deleted? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, href: restore_admin_project_path(@project),
-            method: :post, label: "Put it back") %>
+            method: :post, label: "Restore project") %>
     <% end %>
   <% elsif @project.deletable? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:danger, href: admin_project_path(@project), method: :delete,
-            form: { data: { turbo_confirm: "Take this submission down? It stays here, marked " \
-                                           "deleted, and you can put it back." } },
-            label: "Take it down") %>
+            form: { data: { turbo_confirm: "Delete this submission? This action can be reversed." } },
+            label: "Delete this project") %>
     <% end %>
   <% end %>
 <% end %>
@@ -30,8 +29,7 @@
 <% if @project.deleted? %>
   <%= render Ui::PanelComponent.new(tone: :warning, class: "mb-6") do %>
     <p class="text-sm font-semibold text-red-700">
-      Taken down <%= time_ago_in_words(@project.deleted_at) %> ago. The
-      participant cannot see or edit it, and everything is still there.
+      Deleted <%= time_ago_in_words(@project.deleted_at) %> ago. This is visible only to admins.
     </p>
   <% end %>
 <% end %>

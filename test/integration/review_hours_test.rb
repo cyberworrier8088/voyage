@@ -30,7 +30,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     @project = create_shipped_project
     approve
     assert_response :unprocessable_entity
-    assert_select "body", text: /how the hours were tracked/
+    assert_select "body", text: /alternative hour justification must be listed/
 
     approve(alternate_tracking: "Lapse only.")
     assert_redirected_to review_project_path(@project)

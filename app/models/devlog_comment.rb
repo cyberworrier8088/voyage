@@ -7,7 +7,7 @@ class DevlogComment < ApplicationRecord
   belongs_to :devlog
   belongs_to :author, class_name: "User"
 
-  validates :body, presence: { message: "is empty. Write something before you send it." },
+  validates :body, presence: { message: "is empty." },
             length: { maximum: 500 }
   validate :the_page_is_readable, on: :create
 
@@ -34,6 +34,6 @@ class DevlogComment < ApplicationRecord
   private
 
   def the_page_is_readable
-    errors.add(:base, "That page is not accepting notes.") unless devlog&.project&.publicly_viewable?
+    errors.add(:base, "You cannot leave a comment on this project.") unless devlog&.project&.publicly_viewable?
   end
 end

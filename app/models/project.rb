@@ -68,7 +68,7 @@ class Project < ApplicationRecord
   validates :project_type, presence: { message: "is needed to ship: software or hardware" }, on: :ship
   validate :platforms_must_be_known
   validate :software_must_name_a_platform, on: :ship
-  validates :elsewhere_programs, presence: { message: "is needed: say which program you submitted it to" },
+  validates :elsewhere_programs, presence: { message: "is needed: list which other programs this project was submitted to" },
             on: :ship, if: :submitted_elsewhere
   before_validation { self.platforms = [] if hardware? }
 
@@ -542,7 +542,7 @@ class Project < ApplicationRecord
     if review.window_ai_seconds.positive?
       lines << if review.ai_reduced
         "#{review.ai_hours}h of that is AI coding, counted at a third, " \
-        "so #{review.ai_deduction_hours}h came off."
+        "so #{review.ai_deduction_hours}h were removed."
       else
         "#{review.ai_hours}h of that is AI coding, counted in full: the " \
         "reduction was switched off."

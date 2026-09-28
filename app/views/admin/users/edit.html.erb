@@ -40,9 +40,7 @@
         <div class="max-w-sm">
           <%= render Ui::FieldComponent.new(form: f, name: :role, as: :select,
                 choices: User.roles.keys.map { |role| [ role.humanize, role ] },
-                label: "Role",
-                hint: "Reviewer opens the review panel. Admin adds every user and submission. " \
-                      "Super admin adds this control, and is the only role that can hand out roles.") %>
+                label: "Role") %>
         </div>
       <% else %>
         <%= render Ui::DefinitionListComponent.new do |list| %>
@@ -65,10 +63,8 @@
 
       <%= render Ui::FieldComponent.new(form: f, name: :aged_out, as: :check_box,
             label: "Aged out",
-            hint: "For somebody who turned 19 during the round. They can still finish and " \
-                  "ship what they already had, and still spend what they earned. They " \
-                  "cannot start anything new. Voyage's own flag: it changes nothing about " \
-                  "their verification.") %>
+            hint: "For somebody who turned 19 during the program. Will enable them to ship " \
+                  "and spend what they already have.") %>
     </div>
   <% end %>
 

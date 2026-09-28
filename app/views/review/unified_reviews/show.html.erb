@@ -108,11 +108,11 @@
                 step: 0.1, min: 0, max: @review.tracked_hours, label: "Approved hours",
                 value: @review.approved_hours) %>
           <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2,
-                label: "Reason", hint: "Kept on the round and in the admin log.",
+                label: "Reason", hint: "This information is logged.",
                 placeholder: "e.g. \"the reviewer typed 14 for 1.4\"") %>
           <div class="flex justify-end">
             <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Correct",
-                  data: { turbo_confirm: "Change the approved hours for this round?" }) %>
+                  data: { turbo_confirm: "Change the approved hours for this ship?" }) %>
           </div>
         <% end %>
       <% end %>
@@ -124,14 +124,13 @@
               subtitle: "Ticks the checkbox in Airtable; an automation forwards the record.") do %>
           <%= form_with url: submit_review_unified_review_path(@review) do %>
             <%= render Ui::ButtonComponent.new(:leaf, type: :submit, label: "Submit to Unified DB",
-                  data: { turbo_confirm: "Submit this round to the Unified YSWS DB?" }) %>
+                  data: { turbo_confirm: "Submit this ship to the Unified YSWS DB?" }) %>
           <% end %>
         <% end %>
       <% end %>
 
       <%= render Ui::PanelComponent.new(title: "Revert the approval", padded: true, accent: :red,
-            subtitle: "Rejects the submission and claws the coins back. The submitter reads " \
-                      "the reason, and spent coins can leave them negative.") do %>
+            subtitle: "Rejects the submission and reverts awarded coins.") do %>
         <%= form_with url: revert_review_unified_review_path(@review), class: "space-y-3" do |f| %>
           <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,
                 label: "Reason", hint: "The submitter reads this.",
