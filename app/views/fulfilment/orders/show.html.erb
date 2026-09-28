@@ -16,11 +16,9 @@
   <% end %>
 <% end %>
 
-<%= render Ui::HudComponent.new(title: "Order ##{@order.id}") do %>
+<%= render Ui::HudComponent.new(title: "Order ##{@order.id}",
+      back_label: "All orders", back_href: fulfilment_root_path) do %>
   <div class="space-y-3">
-    <p>
-      <%= link_to "← All orders", fulfilment_root_path, class: "link link--quiet text-xs" %>
-    </p>
 
     <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div class="space-y-4">

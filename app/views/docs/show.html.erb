@@ -20,7 +20,7 @@
           <%= render Ui::BadgeComponent.new("Draft, only admins see this", tone: :gold) %>
         <% end %>
         <% if admin? %>
-          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Edit", icon: :pencil,
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Edit doc", icon: :pencil,
                 href: edit_admin_doc_path(@doc)) %>
         <% end %>
       </div>

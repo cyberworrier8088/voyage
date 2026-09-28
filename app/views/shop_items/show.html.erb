@@ -61,17 +61,17 @@
           <% total_line = capture do %><%= pluralize(@unit_coins, "coin") %><%=
                " and #{pluralize(@unit_gems, 'gem')}" if @item.gemmed? %><% end %>
           <% if !@item.active? %>
-            <p class="text-sm font-semibold text-red-700">
+            <p class="text-sm font-semibold text-ink-900">
               This is <%= @item.status.humanize.downcase %> right now and can't be bought.
             </p>
           <% elsif @max_quantity.zero? %>
             <% if @blockers.include?(:stock) %>
-              <p class="text-sm font-semibold text-red-700">
+              <p class="text-sm font-semibold text-ink-900">
                 Out of stock.
               </p>
             <% end %>
             <% if @blockers.include?(:coins) %>
-              <p class="flex items-center gap-1 text-sm font-semibold text-red-700">
+              <p class="flex items-center gap-1 text-sm font-semibold text-ink-900">
                 Not enough coins.
                 <span class="hint hint--inline">
                   <button type="button" class="hint__button" aria-label="About coins"
@@ -86,7 +86,7 @@
               </p>
             <% end %>
             <% if @blockers.include?(:gems) %>
-              <p class="flex items-center gap-1 text-sm font-semibold text-red-700">
+              <p class="flex items-center gap-1 text-sm font-semibold text-ink-900">
                 Not enough gems.
                 <span class="hint hint--inline">
                   <button type="button" class="hint__button" aria-label="About gems"
@@ -101,7 +101,7 @@
               </p>
             <% end %>
             <% if @blockers.empty? %>
-              <p class="text-sm font-semibold text-red-700">
+              <p class="text-sm font-semibold text-ink-900">
                 This isn't priced for <%= ShopItemRegion::LABELS.fetch(@region) %> yet.
               </p>
             <% end %>
@@ -186,7 +186,7 @@
         <p class="caps-label">Step 1 of 4</p>
         <p class="caps-label mt-2">Shipping address</p>
         <% if !current_user.address_on_file? && @region == @home_region %>
-          <p class="mt-1 text-sm font-semibold text-red-700">
+          <p class="mt-1 text-sm font-semibold text-ink-900">
             There's no shipping address on your Hack Club Auth account.
             <%= link_to "Add one", Rails.application.config.hack_club_auth.base_url, class: "link",
                   target: "_blank", rel: "noopener" %>, then sign out and back in so it shows up here.
@@ -199,7 +199,7 @@
             <% end %>
           </p>
           <% if @region != @home_region %>
-            <p class="mt-2 text-sm font-semibold text-red-700">
+            <p class="mt-2 text-sm font-semibold text-ink-900">
               Your address on file is in <%= ShopItemRegion::LABELS.fetch(@home_region) %> and you have selected <%= region_label %>.
               If this is intentional, add the <%= region_label %> address you wish to ship this to in the next step.
             </p>
@@ -227,7 +227,7 @@
           Order notes (<%= @region == @home_region ? "optional" : "required" %>)
         </label>
         <% if @region != @home_region %>
-          <p class="mt-1 text-sm font-semibold text-red-700">
+          <p class="mt-1 text-sm font-semibold text-ink-900">
             Your current address is in <%= ShopItemRegion::LABELS.fetch(@home_region) %>.
             To order from the <%= ShopItemRegion::LABELS.fetch(@region) %> shop, add your alternate
             <%= ShopItemRegion::LABELS.fetch(@region) %> shipping address here. Your order will be rejected without this!

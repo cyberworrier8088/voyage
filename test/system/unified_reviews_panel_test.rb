@@ -47,7 +47,7 @@ class UnifiedReviewsPanelTest < ApplicationSystemTestCase
       assert_selector "a", text: "Airtable record ↗"
       screenshot "unified-reviews-record"
 
-      fill_in "Reason", with: "The demo link is dead.", match: :first
+      fill_in "revert_reason", with: "The demo link is dead."
       accept_confirm { click_on "Revert" }
 
       assert_text "Approval reverted; the submitter has the reason."

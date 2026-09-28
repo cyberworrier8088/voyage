@@ -64,7 +64,7 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".project-ship", count: 0
-    assert_select "body", text: /Needs a repository URL before you can submit/
+    assert_select "body", text: /Needs a repository URL before you can ship/
     assert_select "a[href=?]", edit_project_path(project)
   end
 

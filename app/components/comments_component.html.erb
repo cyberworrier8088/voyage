@@ -39,7 +39,7 @@
 
           <% if comment.removable_by?(viewer) %>
             <div class="shrink-0 self-start">
-              <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Remove",
+              <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Remove comment",
                     href: remove_path.call(comment), method: :delete,
                     form: { data: { turbo_confirm: "Remove this comment from this page?" } }) %>
             </div>

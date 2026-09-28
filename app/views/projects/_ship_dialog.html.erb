@@ -124,7 +124,7 @@
         <%= render Ui::ButtonComponent.new(:ghost, type: :button, label: "Cancel",
               data: { action: "ship-dialog#close" }) %>
         <%= render Ui::ButtonComponent.new(:primary, type: :submit, burst: 2,
-              icon: :flag, label: project.shipped_before? ? "Submit again" : "Submit for review") %>
+              icon: :flag, label: project.shipped_before? ? "Reship" : "Ship") %>
       </div>
     <% end %>
   </div>

@@ -21,7 +21,12 @@ class TourTest < ApplicationSystemTestCase
     visit new_project_path(idea: "yes")
     fill_in "Title", with: "Personal website"
     fill_in "Description", with: "A page about me."
-    click_on "Create"
+    page.execute_script(<<~JS)
+      const tour = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector(".tour"), "tour")
+      tour.move(tour.steps.length - 1)
+    JS
+    assert_selector ".tour__card", text: Ui::TourComponent::FORM_STEPS.last[:title]
+    click_on "Create project"
 
     assert_selector ".tour__card", text: Ui::TourComponent::SHOW_STEPS.first[:title]
 
@@ -31,7 +36,7 @@ class TourTest < ApplicationSystemTestCase
     assert_no_selector ".tour__card button", text: "Skip"
     assert_no_selector ".tour__card button", text: "Next"
 
-    find(".sidebar__home").click
+    find(".sidebar__logo").click
 
     assert_selector ".overview h1", text: "The Marchlands"
     assert_selector ".tour__card", text: first_step[:title]

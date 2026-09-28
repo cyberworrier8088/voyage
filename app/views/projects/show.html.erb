@@ -6,13 +6,13 @@
   <% if shippable_now %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:primary, href: "#ship",
-            icon: :flag, label: @project.shipped_before? ? "Submit again" : "Submit",
+            icon: :flag, label: @project.shipped_before? ? "Reship" : "Ship",
             class: "project-ship", data: { action: "ship-dialog#open" }) %>
     <% end %>
   <% end %>
   <% if @project.owner_editable? && !submissions_locked? %>
     <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:secondary, href: edit_project_path(@project), label: "Edit") %>
+      <%= render Ui::ButtonComponent.new(:secondary, href: edit_project_path(@project), label: "Edit project") %>
     <% end %>
   <% end %>
   <% if can_review? && !@project.draft? %>
@@ -22,31 +22,26 @@
     <% end %>
   <% end %>
   <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:ghost, href: projects_path, label: "All projects") %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: projects_path,
+          icon: :arrow_left, label: "All projects") %>
   <% end %>
 <% end %>
 
 <div class="project-status mb-6 flex flex-wrap items-center gap-3">
   <%= status_badge(@project) %>
   <%= project_tag_badges(@project) %>
-  <p class="text-sm font-semibold text-ink-700">
-    <% if @project.draft? %>
-      This project is currently a draft.
-    <% elsif @project.submitted? %>
-      In review since <%= short_date(@project.shipped_at) %>
-    <% elsif @project.rejected? %>
-      Reship your project once you've fixed what the reviewer requested!
-    <% else %>
-      Your project has been approved!
-    <% end %>
-  </p>
+  <% if @project.submitted? %>
+    <p class="text-sm font-semibold text-ink-700">In review since <%= short_date(@project.shipped_at) %></p>
+  <% elsif @project.rejected? %>
+    <p class="text-sm font-semibold text-ink-700">Reship your project once you've fixed what the reviewer requested!</p>
+  <% end %>
   <% if @project.shippable? && @project.missing_to_ship.any? %>
-    <p class="project-links-wanted text-sm font-semibold text-red-700">
-      Needs <%= @project.missing_to_ship.to_sentence %> before you can submit.
+    <p class="project-links-wanted text-sm font-semibold text-ink-900">
+      Needs <%= @project.missing_to_ship.to_sentence %> before you can ship.
     </p>
   <% end %>
   <% if @project.shippable? && !@project.user.can_ship? %>
-    <p class="text-sm font-semibold text-red-700">
+    <p class="text-sm font-semibold text-ink-900">
       <% if @project.user.last_name_incomplete? %>
         Shipping is locked until your Hack Club Auth account has your correct personal details. Refer to the banner at the top of the page!
       <% else %>

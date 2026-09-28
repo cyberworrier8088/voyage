@@ -13,9 +13,11 @@
   <div class="grid gap-5 sm:grid-cols-2">
     <%# Not required here: drafts can lack these; shipping enforces it (see Project#missing_to_ship). %>
     <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository URL",
-          placeholder: "https://github.com/you/thing", hint: "Source code of your project. Required for shipping.") %>
+          placeholder: "https://github.com/you/thing", inputmode: "url", spellcheck: false, autocapitalize: "off",
+          hint: "Source code of your project. Required for shipping.") %>
     <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo URL",
-          placeholder: "https://your-thing.com", hint: "Somewhere where someone can test or download your project. Required for shipping.") %>
+          placeholder: "https://your-thing.com", inputmode: "url", spellcheck: false, autocapitalize: "off",
+          hint: "Somewhere where someone can test or download your project. Required for shipping.") %>
   </div>
 
   <% if screenshot %>

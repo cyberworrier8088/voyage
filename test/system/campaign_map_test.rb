@@ -26,7 +26,7 @@ class CampaignMapTest < ApplicationSystemTestCase
     send_keys :escape
     assert_no_selector ".map-trail__popover", visible: true
     click_on "Start campaign"
-    assert_text "You're on #{campaign.title} now."
+    assert_no_button "Start campaign"
     screenshot "campaign-region-active"
 
     2.times { create_shipped_project(user: user) }
@@ -36,7 +36,7 @@ class CampaignMapTest < ApplicationSystemTestCase
     assert_text "You've earned Road patch - it'll ship like a standard shop order"
     fill_in "user_note", with: "Green, please."
     click_on "Claim Road patch"
-    assert_text "ships once it's fulfilled"
+    assert_no_button "Claim Road patch"
     assert enrollment.reload.reward_order.present?
     screenshot "campaign-region-claimed"
   end

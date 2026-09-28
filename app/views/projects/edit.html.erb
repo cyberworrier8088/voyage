@@ -1,6 +1,10 @@
 <% content_for :title, "Editing #{@project.title}" %>
 
-<%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Edit", title: @project.title) %>
+<%= render Ui::PageHeaderComponent.new(eyebrow: "Edit", title: @project.title) do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: project_path(@project),
+          icon: :arrow_left, label: "Project") %>
+  <% end %>
+<% end %>
 
 <%= render "form", project: @project, available_hackatime_projects: @available_hackatime_projects %>

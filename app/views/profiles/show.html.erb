@@ -29,16 +29,14 @@
 
 <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
   <div class="order-2 space-y-6 lg:order-1">
-    <%= render Ui::PanelComponent.new(title: "About", accent: :sky) do |panel| %>
-      <% if @user.bio.present? %>
-        <div class="whitespace-pre-line text-sm leading-relaxed text-ink-700"><%= @user.bio %></div>
-      <% else %>
-        <p class="text-sm text-ink-500">
-          This user hasn't filled out their bio yet.
-        </p>
-        <% if @owner %>
+    <% if @user.bio.present? || @owner %>
+      <%= render Ui::PanelComponent.new(title: "About", accent: :sky) do |panel| %>
+        <% if @user.bio.present? %>
+          <div class="whitespace-pre-line text-sm leading-relaxed text-ink-700"><%= @user.bio %></div>
+        <% else %>
+          <p class="text-sm text-ink-500">Your bio is empty. Visitors don't see this panel until you write one.</p>
           <% panel.with_footer do %>
-            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Write something",
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Write a bio",
                   href: profile_settings_path) %>
           <% end %>
         <% end %>
@@ -85,8 +83,7 @@
         <%= image_tag @user.portrait_url, alt: "", loading: "lazy",
               class: "avatar h-16 w-16 shrink-0 !border-[length:var(--line)]" %>
         <div class="min-w-0">
-          <p class="font-display text-xl font-bold leading-tight">@<%= @user.username %></p>
-          <p class="mt-1 flex flex-wrap items-baseline gap-x-3 text-sm">
+          <p class="flex flex-wrap items-baseline gap-x-3 text-sm">
             <% if signed_in? && (slack = slack_profile_url(@user)) %>
               <%= link_to "Slack ↗", slack, target: "_blank", rel: "noopener", class: "link text-xs" %>
             <% end %>
@@ -117,10 +114,12 @@
       </div>
 
       <dl class="mt-5 border-t-2 border-dashed border-ink-300 pt-2">
-        <div class="kv">
-          <dt class="caps-label">Streak</dt>
-          <dd class="kv__value tally text-green-700"><%= pluralize(@user.streak_days, "day") %></dd>
-        </div>
+        <% if @user.streak_days.positive? %>
+          <div class="kv">
+            <dt class="caps-label">Streak</dt>
+            <dd class="kv__value tally text-green-700"><%= pluralize(@user.streak_days, "day") %></dd>
+          </div>
+        <% end %>
         <div class="kv">
           <dt class="caps-label">Join date</dt>
           <dd class="kv__value"><%= short_date(@user.created_at.to_date) %></dd>

@@ -103,7 +103,8 @@
       <%= render Ui::PanelComponent.new(title: "Correct the hours", padded: true, accent: :gold,
             subtitle: "Changes the approved hours here and in Airtable, up to the " \
                       "#{@review.tracked_hours}h tracked this ship. Coins are not affected.") do %>
-        <%= form_with url: correct_hours_review_unified_review_path(@review), class: "space-y-3" do |f| %>
+        <%= form_with url: correct_hours_review_unified_review_path(@review), namespace: "correct",
+                      class: "space-y-3" do |f| %>
           <%= render Ui::FieldComponent.new(form: f, name: :approved_hours, as: :number_field,
                 step: 0.1, min: 0, max: @review.tracked_hours, label: "Approved hours",
                 value: @review.approved_hours) %>
@@ -131,7 +132,8 @@
 
       <%= render Ui::PanelComponent.new(title: "Revert the approval", padded: true, accent: :red,
             subtitle: "Rejects the submission and reverts awarded coins.") do %>
-        <%= form_with url: revert_review_unified_review_path(@review), class: "space-y-3" do |f| %>
+        <%= form_with url: revert_review_unified_review_path(@review), namespace: "revert",
+                      class: "space-y-3" do |f| %>
           <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,
                 label: "Reason", hint: "The submitter reads this.",
                 placeholder: "e.g. \"the Hackatime project is empty, the hours don't check out\"") %>
@@ -145,7 +147,8 @@
       <% if @review.open_return.nil? %>
         <%= render Ui::PanelComponent.new(title: "Return to the reviewer", padded: true, accent: :gold,
               subtitle: "The approval stands; the reviewer rewrites the justification.") do %>
-          <%= form_with url: return_review_review_unified_review_path(@review), class: "space-y-3" do |f| %>
+          <%= form_with url: return_review_review_unified_review_path(@review), namespace: "return",
+                        class: "space-y-3" do |f| %>
             <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,
                   label: "Reason", hint: "The reviewer reads this.",
                   placeholder: "e.g. \"the justification doesn't mention the AI-reduced hours\"") %>
@@ -173,7 +176,7 @@
         <%= render Ui::FieldComponent.new(form: f, name: :text, as: :text_area, rows: 3,
               label: "Message") %>
         <div class="flex justify-end">
-          <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Send") %>
+          <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Send message") %>
         </div>
       <% end %>
     <% end %>

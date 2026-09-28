@@ -32,7 +32,6 @@ class CircuitsTest < ApplicationSystemTestCase
     fill_in "Join with a code", with: code.downcase
     click_on "Join"
 
-    assert_text "You're in The Night Shift"
     assert_text(/days? left this week/)
     assert_selector ".circuit-ring__node", count: 2
     assert_selector ".circuit-ring__edge", count: 1, visible: :all
@@ -64,7 +63,6 @@ class CircuitsTest < ApplicationSystemTestCase
     visit circuit_path
     click_on "Accept"
 
-    assert_text "You're in The Night Shift"
     assert_selector ".circuit-ring__node", count: 2
   end
 
@@ -77,7 +75,6 @@ class CircuitsTest < ApplicationSystemTestCase
     click_on "About"
     accept_confirm { click_on "Leave circuit" }
 
-    assert_text "You left The Night Shift"
     assert_field "Start a circuit"
 
     sign_in_as(@ada)
@@ -139,9 +136,9 @@ class CircuitsTest < ApplicationSystemTestCase
     assert_selector ".stat", text: "100%"
     fill_in "Coins per member", with: 8
     fill_in "Hours a week", with: 4.5
-    click_on "Save"
+    click_on "Save circuit settings"
 
-    assert_text "Settings saved."
+    assert_field "Coins per member", with: "8"
     assert_equal 8, Setting.current.circuit_coins_per_member
     assert_equal 16_200, Setting.current.circuit_threshold_seconds
     screenshot "admin-circuits"

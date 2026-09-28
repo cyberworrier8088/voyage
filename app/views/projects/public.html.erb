@@ -3,7 +3,7 @@
 <div>
   <%= render Ui::PageHeaderComponent.new(title: @project.title) do |header| %>
     <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "← Profile",
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Profile", icon: :arrow_left,
             href: profile_path(@project.user.username)) %>
     <% end %>
   <% end %>

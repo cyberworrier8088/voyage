@@ -31,10 +31,10 @@ class ReviewDecision
   REJECTION_TEMPLATES = {
     "no_readme" => { label: "No README",
                      text: "There's no README explaining what this project is or how to run it. " \
-                           "Add one and resubmit." },
+                           "Add one and reship." },
     "high_ai_use" => { label: "High AI use",
                        text: "This looks like it was built mostly by AI, with little of your own " \
-                             "work on top of it. Add more of your own implementation and resubmit." },
+                             "work on top of it. Add more of your own implementation and reship." },
     "tutorial" => { label: "Too close to a tutorial",
                     text: "This project follows a tutorial or template too closely, without enough " \
                           "original work added on top. Build out more of your own ideas and resubmit." },

@@ -42,9 +42,11 @@ module Ui
       render InputComponent.new(form: form, name: name, as: as, invalid: errors?, **options)
     end
 
-    def error_id = "#{form.object_name}_#{name}_error"
+    def id_prefix = [ form.options[:namespace], form.object_name.presence ].compact.join("_")
 
-    def hint_id = "#{form.object_name}_#{name}_hint"
+    def error_id = "#{id_prefix}_#{name}_error"
+
+    def hint_id = "#{id_prefix}_#{name}_hint"
 
     def described_by
       ids = [ (error_id if errors?), (hint_id if hint.present?) ].compact

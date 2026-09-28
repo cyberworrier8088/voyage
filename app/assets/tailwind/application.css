@@ -6487,6 +6487,7 @@
       flex: none;
       display: flex;
       min-width: 0;
+      height: 2.6rem;
       border-radius: 999px;
       box-shadow: none;
     }
@@ -6494,6 +6495,7 @@
     .account__more-inner,
     .account__wealth {
       display: contents;
+      opacity: 1;
     }
     .account__name,
     .account__label {

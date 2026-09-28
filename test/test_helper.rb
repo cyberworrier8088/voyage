@@ -24,7 +24,8 @@ Dialogue.paths << Rails.root.join("test/fixtures/scenes")
 
 module ActiveSupport
   class TestCase
-    parallelize(workers: :number_of_processors)
+    # More than four headless Firefox instances starve each other and system tests time out.
+    parallelize(workers: 4)
 
     setup do
       OmniAuth.config.mock_auth.clear

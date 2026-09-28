@@ -138,7 +138,7 @@ export default class extends Controller {
 
     const clean = this.place(step.place, box, this.avoid(step, box))
 
-    if (!clean && arrived && this.fits(box)) {
+    if (!clean && this.fits(box)) {
       scrollBy({ top: box.top - PAD - EDGE, behavior: "instant" })
       const moved = step.node.getBoundingClientRect()
       this.ring(moved)
@@ -182,8 +182,10 @@ export default class extends Controller {
     this.countTarget.textContent = `${this.index + 1} of ${this.steps.length}`
     this.hintTarget.textContent = step.hint || ""
 
-    // Focuses the card except for held steps, where focus must stay on the page target.
-    if (!this.held) this.cardTarget.focus({ preventScroll: true })
+    // The card sits after the page in tab order, so a step that asks for typing focuses its first empty field instead.
+    const empty = this.required.find((field) => field.value.trim() === "")
+    if (empty) empty.focus({ preventScroll: true })
+    else if (!this.held) this.cardTarget.focus({ preventScroll: true })
   }
 
   watch(node) {

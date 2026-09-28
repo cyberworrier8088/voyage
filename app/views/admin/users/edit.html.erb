@@ -11,7 +11,7 @@
         subtitle: "These come from Hack Club Auth and are overwritten on next sign-in unless the claim is missing.") do %>
     <div class="grid gap-5 sm:grid-cols-2">
       <%= render Ui::FieldComponent.new(form: f, name: :name) %>
-      <%= render Ui::FieldComponent.new(form: f, name: :email) %>
+      <%= render Ui::FieldComponent.new(form: f, name: :email, as: :email_field, spellcheck: false) %>
       <%= render Ui::FieldComponent.new(form: f, name: :slack_id, label: "Slack ID") %>
     </div>
 

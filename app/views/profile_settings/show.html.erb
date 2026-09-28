@@ -15,7 +15,7 @@
           </div>
 
           <div class="mt-4">
-            <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Save page", type: :submit) %>
+            <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Save bio", type: :submit) %>
           </div>
         <% end %>
       <% end %>
@@ -26,17 +26,17 @@
                        [ current_user.city, current_user.state, current_user.postal_code ].compact_blank.join(", "),
                        current_user.country ].compact_blank %>
         <p class="caps-label">Prizes ship to</p>
+        <% hca = link_to("Hack Club Auth account", Rails.configuration.hack_club_auth.base_url,
+                         target: "_blank", rel: "noopener", class: "link") %>
         <% if address.any? %>
           <p class="mt-1 text-sm font-semibold leading-relaxed"><%= safe_join(address, tag.br) %></p>
+          <p class="mt-2 text-xs text-ink-500">Wrong? Fix it on your <%= hca %> and sign in again.</p>
         <% else %>
-          <p class="mt-1 text-sm text-ink-500">No address yet. Set it in your Hack Club Auth account.</p>
+          <p class="mt-1 text-sm text-ink-500">No address yet. Set it in your <%= hca %>, then sign in again.</p>
         <% end %>
-        <p class="mt-2 text-xs text-ink-500">
-          Wrong? Fix it on your Hack Club Auth account and sign in again?
-        </p>
 
         <%= form_with model: current_user, url: profile_settings_path, method: :patch, class: "mt-4" do |f| %>
-          <%= render Ui::FieldComponent.new(form: f, name: :phone, label: "Phone",
+          <%= render Ui::FieldComponent.new(form: f, name: :phone, as: :telephone_field, label: "Phone", autocomplete: "tel",
                 placeholder: "+1 555 000 0000",
                 hint: "Required for prize deliveries!") %>
           <div class="mt-3">

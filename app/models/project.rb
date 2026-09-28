@@ -635,7 +635,7 @@ class Project < ApplicationRecord
     return if user.nil? || user.can_start_projects?
 
     errors.add(:base, "You're over 18, so you can't start new projects. " \
-                      "You can still finish and submit what you've started.")
+                      "You can still finish and ship what you've started.")
   end
 
   def submissions_must_be_unlocked

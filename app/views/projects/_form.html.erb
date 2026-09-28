@@ -30,13 +30,13 @@
 
   <div class="project-submit flex flex-wrap items-center gap-3">
     <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, burst: 1,
-          label: project.persisted? ? "Save changes" : "Create") %>
+          label: project.persisted? ? "Save changes" : "Create project") %>
     <%= render Ui::ButtonComponent.new(:ghost,
           href: project.persisted? ? project_path(project) : projects_path, label: "Cancel") %>
 
     <% if project.persisted? %>
       <div class="ml-auto">
-        <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Delete",
+        <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Delete project",
               form_id: "withdraw_project") %>
       </div>
     <% end %>
@@ -56,5 +56,5 @@
 
 <% if project.persisted? %>
   <%= form_with(url: project_path(project), method: :delete, id: "withdraw_project",
-                data: { turbo_confirm: "Are you sure you want to delete this project?" }) { } %>
+                data: { turbo_confirm: "Delete “#{project.title_was}” and its devlogs? This can't be undone." }) { } %>
 <% end %>

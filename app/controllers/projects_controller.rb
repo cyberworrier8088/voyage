@@ -4,7 +4,7 @@ class ProjectsController < ApplicationController
   include HackatimeProjects
 
   AGED_OUT_MESSAGE = "You're over 18, so you can't start new projects. " \
-                     "You can still finish and submit what you've started, and spend your coins."
+                     "You can still finish and ship what you've started, and spend your coins."
 
   # The project page is public: the owner gets their own view, everyone else the public one.
   skip_before_action :require_authentication!, only: :show
@@ -93,10 +93,10 @@ class ProjectsController < ApplicationController
   def ship
     if @project.user.last_name_incomplete?
       return redirect_to @project, alert: "Your Hack Club account needs your full last name " \
-                                          "before you can submit. See the banner at the top of the page."
+                                          "before you can ship. See the banner at the top of the page."
     end
     unless @project.user.can_ship?
-      return redirect_to @project, alert: "Your identity needs to be verified before you can submit. " \
+      return redirect_to @project, alert: "Your identity needs to be verified before you can ship. " \
                                           "See the banner at the top of the page."
     end
 

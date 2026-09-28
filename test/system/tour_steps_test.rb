@@ -24,7 +24,7 @@ class TourStepsTest < ApplicationSystemTestCase
 
     fill_in "Title", with: "Personal website"
     fill_in "Description", with: "A page about me."
-    click_on "Create"
+    click_on "Create project"
 
     assert_selector ".tour__card", text: Ui::TourComponent::SHOW_STEPS.first[:title]
     walk("project", Ui::TourComponent::SHOW_STEPS.size)

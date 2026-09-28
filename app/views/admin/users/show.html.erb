@@ -2,10 +2,11 @@
 
 <%= render Ui::PageHeaderComponent.new(eyebrow: "User", title: @user.display_name) do |header| %>
   <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:primary, href: edit_admin_user_path(@user), label: "Edit") %>
+    <%= render Ui::ButtonComponent.new(:primary, href: edit_admin_user_path(@user), label: "Edit user") %>
   <% end %>
   <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:ghost, href: admin_users_path, label: "All users") %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: admin_users_path,
+          icon: :arrow_left, label: "All users") %>
   <% end %>
 <% end %>
 

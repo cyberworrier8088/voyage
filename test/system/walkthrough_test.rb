@@ -57,6 +57,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     Current.actor = nil
 
     @project.ship!(actor: @maker)
+    record_ship_hours(@project, seconds: 11.5.hours.to_i)
     @project.comment!(actor: second, internal: true, body: "Demo works now. Firefox and Chrome both fine.")
     @project.comment!(actor: reviewer, internal: false, body: "Thanks for the quick turnaround.")
 

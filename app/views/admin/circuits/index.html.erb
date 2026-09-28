@@ -70,7 +70,7 @@
       <%= render Ui::FieldComponent.new(form: f, name: :circuit_threshold_hours, as: :number_field,
             label: "Hours a week", min: 0.5, step: 0.5,
             hint: "Logged hours for blue, approved hours for gold.") %>
-      <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Save") %>
+      <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Save circuit settings") %>
     <% end %>
   <% end %>
 </div>

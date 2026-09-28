@@ -1,7 +1,7 @@
 <%= render Ui::PageHeaderComponent.new(title: title, description: subtitle) do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-          label: "Home", icon: :arrow_left, href: helpers.overview_path) %>
+          label: back_label, icon: :arrow_left, href: back_href) %>
   <% end %>
 <% end %>
 

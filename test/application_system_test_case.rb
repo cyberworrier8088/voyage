@@ -7,16 +7,6 @@ module MobileViewport
   HEIGHT = 844
 end
 
-# `prefers-reduced-motion` is an OS-level pref Firefox reads at launch, so it can't
-# be toggled from inside a running page, hence a separate driver rather than a setup block.
-Capybara.register_driver :headless_firefox_still do |app|
-  options = Selenium::WebDriver::Firefox::Options.new
-  options.add_argument("-headless")
-  options.add_preference("ui.prefersReducedMotion", 1)
-
-  Capybara::Selenium::Driver.new(app, browser: :firefox, options: options)
-end
-
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_firefox, screen_size: [ 1400, 1100 ]
 

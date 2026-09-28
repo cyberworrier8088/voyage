@@ -2,11 +2,12 @@
 
 <%= render Ui::PageHeaderComponent.new(eyebrow: "Shop", title: @item.name) do |header| %>
   <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:ghost, href: admin_shop_items_path, label: "All items") %>
+    <%= render Ui::ButtonComponent.new(:secondary, href: edit_admin_shop_item_path(@item),
+          label: "Edit item") %>
   <% end %>
   <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:secondary, href: edit_admin_shop_item_path(@item),
-          label: "Edit") %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: admin_shop_items_path,
+          icon: :arrow_left, label: "All items") %>
   <% end %>
 <% end %>
 

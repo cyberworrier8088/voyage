@@ -11,8 +11,10 @@
       <%= render Ui::FieldComponent.new(form: f, name: :title, maxlength: 120) %>
       <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6) %>
       <div class="grid gap-5 sm:grid-cols-2">
-        <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository URL") %>
-        <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo URL") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository URL",
+              inputmode: "url", spellcheck: false, autocapitalize: "off") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo URL",
+              inputmode: "url", spellcheck: false, autocapitalize: "off") %>
       </div>
     </div>
   <% end %>

@@ -81,7 +81,7 @@
           <%= sf.label :vendor, "Vendor", class: "sr-only" %>
           <%= render Ui::InputComponent.new(form: sf, name: :vendor, placeholder: "Vendor", class: "w-full sm:w-48") %>
           <%= sf.label :url, "Link", class: "sr-only" %>
-          <%= render Ui::InputComponent.new(form: sf, name: :url, placeholder: "https://…", class: "w-full sm:flex-1") %>
+          <%= render Ui::InputComponent.new(form: sf, name: :url, placeholder: "https://…", inputmode: "url", spellcheck: false, class: "w-full sm:flex-1") %>
           <label class="flex items-center gap-2 text-xs font-semibold">
             <%= render Ui::InputComponent.new(form: sf, name: :_destroy, as: :check_box) %> Remove
           </label>
