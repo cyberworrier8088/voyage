@@ -28,7 +28,7 @@ class Circuit < ApplicationRecord
 
   def self.normalize_code(code) = code.to_s.strip.upcase.delete("- ")
 
-  # The mid-week warning, worded the same on the invite form, the join screen and the flash.
+  # The mid-week warning shared by the invite form, the join screen and the flash.
   def self.needed_line(days_left, setting = Setting.current)
     "You'll need #{setting.circuit_threshold_hours}h by Sunday, #{days_left} #{'day'.pluralize(days_left)} left this week."
   end

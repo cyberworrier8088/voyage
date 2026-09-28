@@ -1,0 +1,6 @@
+<%= render "circuits/how" %>
+
+<div class="mt-4 flex justify-end border-t-2 border-dashed border-ink-300 pt-3">
+  <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Leave circuit", href: circuit_path,
+        method: :delete, form: { data: { turbo_confirm: "Leave #{@circuit.name}? Coins from finished weeks stay yours, but this week's payout goes on without you." } }) %>
+</div>

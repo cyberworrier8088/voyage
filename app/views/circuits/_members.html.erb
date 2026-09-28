@@ -1,0 +1,11 @@
+<ul class="circuit-members" aria-label="Members this week">
+  <% @members.each do |member| %>
+    <li class="circuit-members__row" data-state="<%= member.state %>">
+      <%= image_tag member.user.portrait_url, alt: "", loading: "lazy", class: "avatar h-7 w-7 shrink-0" %>
+      <span class="min-w-0 flex-1 truncate text-sm font-semibold"><%= user_link(member.user) %></span>
+      <span class="text-xs text-ink-500"><%= circuit_hours_line(member, @threshold_hours) %></span>
+      <%= circuit_member_badge(member) %>
+    </li>
+  <% end %>
+</ul>
+<p class="mt-2 text-xs text-ink-500">Hours refresh every 15 minutes.</p>

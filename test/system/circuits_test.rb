@@ -19,25 +19,25 @@ class CircuitsTest < ApplicationSystemTestCase
   test "a maker forms a circuit and a friend joins by code" do
     sign_in_as(@ada)
     visit circuit_path
-    fill_in "Name", with: "The Night Shift"
-    click_on "Form it"
+    fill_in "Start a circuit", with: "The Night Shift"
+    click_on "Start"
 
-    assert_text "Still forming"
+    assert_selector ".circuit-ring__seat", count: 4, visible: :all
     code = find("[data-testid=join-code]").text
     assert_match(/\A[A-Z2-9]{6}\z/, code)
     screenshot "circuit-forming"
 
     sign_in_as(@bex)
     visit circuit_path
-    fill_in "Code", with: code.downcase
+    fill_in "Join with a code", with: code.downcase
     click_on "Join"
 
     assert_text "You're in The Night Shift"
-    assert_text "days left this week"
-    assert_selector ".ring__node", count: 2
-    assert_selector ".ring__edge", count: 1, visible: :all
-    assert_selector ".ring__row", text: "@ada"
-    assert_selector ".ring__row", text: "@bex"
+    assert_text(/days? left this week/)
+    assert_selector ".circuit-ring__node", count: 2
+    assert_selector ".circuit-ring__edge", count: 1, visible: :all
+    assert_selector ".circuit-members__row", text: "@ada"
+    assert_selector ".circuit-members__row", text: "@bex"
     screenshot "circuit-ring"
   end
 
@@ -48,12 +48,11 @@ class CircuitsTest < ApplicationSystemTestCase
     sign_in_as(@bex)
     visit circuit_path
 
-    within(".plate", text: "Invitations for you") do
+    within("[aria-label='Invitations for you']") do
       assert_text "The Night Shift"
       assert_text "Expired"
       assert_no_button "Accept"
     end
-    assert_text "Ask them for a new one"
     screenshot "circuit-invite-expired"
   end
 
@@ -66,7 +65,7 @@ class CircuitsTest < ApplicationSystemTestCase
     click_on "Accept"
 
     assert_text "You're in The Night Shift"
-    assert_selector ".ring__node", count: 2
+    assert_selector ".circuit-ring__node", count: 2
   end
 
   test "leaving puts the circuit back to forming" do
@@ -74,15 +73,16 @@ class CircuitsTest < ApplicationSystemTestCase
 
     sign_in_as(@bex)
     visit circuit_path
-    assert_selector ".ring__node", count: 2
+    assert_selector ".circuit-ring__node", count: 2
+    click_on "About"
     accept_confirm { click_on "Leave circuit" }
 
     assert_text "You left The Night Shift"
-    assert_text "Form a circuit"
+    assert_field "Start a circuit"
 
     sign_in_as(@ada)
     visit circuit_path
-    assert_text "Still forming"
+    assert_selector ".circuit-ring__seat", count: 4, visible: :all
   end
 
   test "the ring colours members grey, blue and gold" do
@@ -105,17 +105,19 @@ class CircuitsTest < ApplicationSystemTestCase
     sign_in_as(@cai)
     visit circuit_path
 
-    assert_selector ".ring__node--blue", count: 1
-    assert_selector ".ring__node--gold", count: 1
-    assert_selector ".ring__node--grey", count: 1
-    assert_selector ".ring__edge--blue", count: 1, visible: :all
-    assert_selector ".ring__edge--grey", count: 2, visible: :all
-    assert_selector ".ring__row[data-state=gold]", text: "5.0h approved"
-    assert_selector ".ring__row[data-state=grey]", text: "2.0h of 5.0h"
+    assert_selector ".circuit-ring__node--blue", count: 1
+    assert_selector ".circuit-ring__node--gold", count: 1
+    assert_selector ".circuit-ring__node--grey", count: 1
+    assert_selector ".circuit-ring__edge--blue", count: 1, visible: :all
+    assert_selector ".circuit-ring__edge--grey", count: 2, visible: :all
+    assert_selector ".circuit-members__row[data-state=gold]", text: "5.0h approved"
+    assert_selector ".circuit-members__row[data-state=grey]", text: "2.0h of 5.0h"
+    assert_text "15 coins each"
+    screenshot "circuit-ring-states"
+
+    click_on "History"
     assert_text "Completed"
     assert_text "Missed"
-    assert_text "15 coins"
-    screenshot "circuit-ring-states"
   end
 
   test "an admin sees the stats and changes the payout" do

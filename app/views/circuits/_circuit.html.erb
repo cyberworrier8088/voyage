@@ -1,0 +1,54 @@
+<% forming = @circuit.forming? %>
+<% pending = forming ? 0 : @circuit.pending_weeks_count %>
+<% tabs = forming ? %w[invite about] : [ "members", ("invite" if @circuit.seats_left.positive? || @sent_invitations.any?), "history", "about" ].compact %>
+<% labels = { "members" => "Members", "invite" => "Invite", "history" => "History", "about" => "About" } %>
+
+<div class="circuit-page" data-controller="tabs" data-tabs-key-value="tab">
+  <section class="circuit-sky <%= 'circuit-sky--forming' if forming %>">
+    <header class="circuit-sky__head">
+      <h1 class="circuit-sky__title min-w-0"><%= @circuit.name %></h1>
+      <% unless forming %>
+        <p class="circuit-sky__streak">
+          <span class="circuit-sky__streak-count tally"><%= @circuit.current_streak %></span>
+          <span>week streak<%= tag.span(", +#{pending} pending", class: "circuit-sky__muted") if pending.positive? %></span>
+        </p>
+      <% end %>
+    </header>
+
+    <% if forming %>
+      <%= render CircuitRingComponent.new(members: @circuit.members.map { |user| CircuitWeekMember.new(user: user) },
+            threshold_hours: @threshold_hours, empty_seats: Circuit::MAX_SIZE - 1) %>
+      <div class="circuit-sky__code" data-controller="clipboard" data-clipboard-done-value="Code copied">
+        <p class="circuit-sky__muted">Join code</p>
+        <div class="mt-2 flex items-center justify-center gap-3">
+          <span class="circuit-sky__code-value" data-testid="join-code" data-clipboard-target="source"><%= @circuit.join_code %></span>
+          <button type="button" class="circuit-sky__copy" data-action="clipboard#copy">Copy</button>
+        </div>
+        <p data-clipboard-target="status" class="circuit-sky__muted mt-1 min-h-4 text-xs" aria-live="polite"></p>
+      </div>
+    <% else %>
+      <%= render CircuitRingComponent.new(members: @members, threshold_hours: @threshold_hours) %>
+      <p class="circuit-sky__line circuit-sky__muted">
+        <%= pluralize(@days_left, "day") %> left · <%= @week ? @week.payout_each : 0 %> coins each
+      </p>
+    <% end %>
+  </section>
+
+  <div class="circuit-tabs" role="tablist" aria-label="Circuit sections">
+    <% tabs.each_with_index do |name, i| %>
+      <button type="button" role="tab" class="tab <%= 'is-current' if i.zero? %>" data-tabs-target="tab" data-tab="<%= name %>"
+              id="circuit-tab-<%= name %>" aria-controls="circuit-panel-<%= name %>"
+              aria-selected="<%= i.zero? %>" tabindex="<%= i.zero? ? 0 : -1 %>"
+              data-action="tabs#select keydown->tabs#move">
+        <%= labels.fetch(name) %>
+      </button>
+    <% end %>
+  </div>
+
+  <% tabs.each_with_index do |name, i| %>
+    <section class="circuit-panel" data-tabs-target="panel" data-tab="<%= name %>" role="tabpanel"
+             id="circuit-panel-<%= name %>" aria-labelledby="circuit-tab-<%= name %>" <%= "hidden" unless i.zero? %>>
+      <%= render "circuits/#{name}" %>
+    </section>
+  <% end %>
+</div>

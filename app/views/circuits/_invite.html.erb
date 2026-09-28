@@ -1,0 +1,35 @@
+<% unless @circuit.forming? %>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1" data-controller="clipboard" data-clipboard-done-value="Code copied">
+    <span class="caps-label">Join code</span>
+    <span class="circuit-code" data-testid="join-code" data-clipboard-target="source"><%= @circuit.join_code %></span>
+    <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Copy", data: { action: "clipboard#copy" }) %>
+    <span data-clipboard-target="status" class="text-xs text-ink-500" aria-live="polite"></span>
+    <span class="ml-auto text-xs text-ink-500"><%= pluralize(@circuit.seats_left, "seat") %> left</span>
+  </div>
+<% end %>
+
+<% if @circuit.seats_left.positive? %>
+  <%= form_with url: circuit_invitations_path, method: :post, class: @circuit.forming? ? nil : "mt-3" do %>
+    <%= label_tag :username, "Or invite by username", class: "sr-only" %>
+    <div class="flex gap-2">
+      <%= render Ui::InputComponent.new(name: :username, placeholder: "@username",
+            autocomplete: "off", required: true, class: "min-w-0 flex-1") %>
+      <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Invite") %>
+    </div>
+  <% end %>
+<% end %>
+
+<% if @sent_invitations.any? %>
+  <ul class="mt-3 space-y-1 text-sm">
+    <% @sent_invitations.each do |invitation| %>
+      <li class="flex items-center justify-between gap-2">
+        <span>
+          <%= user_link(invitation.invitee) %>
+          <span class="text-xs text-ink-500">· expires in <%= distance_of_time_in_words(Time.current, invitation.expires_at) %></span>
+        </span>
+        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Withdraw",
+              href: circuit_invitation_path(invitation), method: :delete) %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

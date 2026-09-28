@@ -1,0 +1,29 @@
+<p class="text-sm text-ink-700">
+  Best streak <strong><%= pluralize(@circuit.best_streak, "week") %></strong> ·
+  <strong><%= pluralize(@circuit.completed_weeks_count, "week") %></strong> completed
+</p>
+
+<% if @past_weeks.any? %>
+  <div class="mt-2 overflow-x-auto" tabindex="0">
+    <table class="table table--tight">
+      <thead class="sr-only">
+        <tr><th>Week</th><th>Result</th><th>Members</th><th>Coins each</th></tr>
+      </thead>
+      <tbody>
+        <% @past_weeks.each do |week| %>
+          <tr>
+            <td class="whitespace-nowrap text-sm"><%= week.label %></td>
+            <td><%= circuit_week_badge(week) %></td>
+            <td class="text-sm">
+              <%= circuit_member_dots(week) %>
+              <span class="sr-only"><%= circuit_members_sentence(week) %></span>
+            </td>
+            <td class="tally whitespace-nowrap text-right text-sm font-semibold"><%= week.completed? ? "#{week.payout_each} coins" : "—" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="mt-2 text-sm text-ink-500">No finished weeks yet.</p>
+<% end %>
