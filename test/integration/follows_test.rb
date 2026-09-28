@@ -31,14 +31,6 @@ class FollowsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "a hidden profile 404s rather than confirming it exists" do
-    sign_in_as @visitor
-    hidden = create_user(profile_public: false, username: "quietone")
-
-    post follows_path, params: { followable_type: "User", followable_id: hidden.id }
-    assert_response :not_found
-  end
-
   test "you cannot unfollow with somebody else's follow id" do
     sign_in_as @visitor
     other = create_user(username: "maplebrook")

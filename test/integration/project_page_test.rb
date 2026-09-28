@@ -27,21 +27,6 @@ class ProjectPageTest < ActionDispatch::IntegrationTest
     assert_select "main", text: /Not enough here|Rejected|Submitted|Pending/, count: 0
   end
 
-  test "a hidden profile's project 404s like the profile does" do
-    @owner.update!(profile_public: false)
-
-    get project_path(@project)
-    assert_response :not_found
-  end
-
-  test "the owner still sees their own project while hidden" do
-    @owner.update!(profile_public: false)
-    sign_in_as @owner
-
-    get project_path(@project)
-    assert_response :success
-  end
-
   test "the old profile-nested address redirects permanently to the project page" do
     get "/u/bramric/p/#{@project.id}"
     assert_redirected_to project_path(@project)
@@ -62,11 +47,4 @@ class ProjectPageTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(devlog)}.devlog-card form[action=?]", devlog_comments_path(devlog)
   end
 
-  test "a project nobody can see 404s for a stranger" do
-    other = create_project(user: create_user(username: "quiet", profile_public: false))
-    sign_in_as create_user(username: "cornifer")
-
-    get project_path(other)
-    assert_response :not_found
-  end
 end

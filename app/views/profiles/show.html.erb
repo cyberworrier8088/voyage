@@ -164,18 +164,5 @@
               empty_message: "@#{@user.username} hasn't done anything yet!") %>
       <% end %>
     <% end %>
-
-    <% if @owner && !@user.profile_visible? %>
-      <%= render Ui::PanelComponent.new(tone: :sunken) do |panel| %>
-        <p class="text-sm font-semibold text-red-700">
-          Hidden. This address is a 404 for everybody but you.
-        </p>
-        <% panel.with_footer do %>
-          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Your page settings",
-                href: profile_settings_path) %>
-        <% end %>
-      <% end %>
-    <% end %>
-
   </div>
 </div>

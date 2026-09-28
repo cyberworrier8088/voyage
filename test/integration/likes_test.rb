@@ -27,14 +27,6 @@ class LikesTest < ActionDispatch::IntegrationTest
     assert_not @fan.likes?(@devlog)
   end
 
-  test "a devlog on a hidden profile 404s rather than confirming it exists" do
-    sign_in_as @fan
-    @owner.update!(profile_public: false)
-
-    post devlog_like_path(@devlog)
-    assert_response :not_found
-  end
-
   test "a signed-out visitor sees the tally but no button" do
     @fan.like!(@devlog)
 

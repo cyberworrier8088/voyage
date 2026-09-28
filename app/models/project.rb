@@ -86,7 +86,7 @@ class Project < ApplicationRecord
   FEED_DESCRIPTION_MIN = 80
 
   scope :publicly_listed, -> {
-    joins(:user).where(users: { profile_public: true }).where.not(users: { username: nil })
+    joins(:user).where.not(users: { username: nil })
   }
 
   scope :for_feed, -> {

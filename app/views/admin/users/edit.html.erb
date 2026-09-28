@@ -27,15 +27,10 @@
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Public page", accent: :pink,
-        subtitle: "The one page in this app a stranger can read. " \
-                  "Renaming keeps the old address pointing here.") do %>
+  <%= render Ui::PanelComponent.new(title: "Public page", accent: :pink) do %>
     <div class="grid gap-5 sm:grid-cols-2">
       <%= render Ui::FieldComponent.new(form: f, name: :username, label: "Name in the address",
             hint: @user.username.present? ? "Now at /u/#{@user.username}." : "No page yet.") %>
-      <%= render Ui::FieldComponent.new(form: f, name: :profile_public, as: :check_box,
-            label: "Readable by anybody",
-            hint: "Off makes the address a 404, the same answer a name nobody has ever used gets.") %>
     </div>
   <% end %>
 

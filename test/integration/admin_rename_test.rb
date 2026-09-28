@@ -20,19 +20,12 @@ class AdminRenameTest < ActionDispatch::IntegrationTest
     assert_redirected_to profile_path("quiet-name")
   end
 
-  test "an admin can take a page down entirely" do
-    patch admin_user_path(@user), params: { user: { profile_public: "0" } }
-
-    assert_not @user.reload.profile_public?
-  end
-
-  test "both are written to the paper trail" do
-    patch admin_user_path(@user), params: { user: { username: "quiet-name", profile_public: "0" } }
+  test "a rename is written to the paper trail" do
+    patch admin_user_path(@user), params: { user: { username: "quiet-name" } }
 
     changes = AdminAction.where(target: @user, action: "user.updated").last.details
 
     assert_equal %w[bramric quiet-name], [ changes["username"]["from"], changes["username"]["to"] ]
-    assert_equal "false", changes["profile_public"]["to"]
   end
 
   test "a rename to a name that is taken is refused rather than swallowed" do

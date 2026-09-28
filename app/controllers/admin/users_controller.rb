@@ -89,7 +89,7 @@ module Admin
       permitted = params.expect(user: [ :name, :email, :slack_id, :aged_out,
                                         :ysws_eligible, :ship_override, :role,
                                         :hackatime_start_on, :hackatime_user_id,
-                                        :username, :profile_public ])
+                                        :username ])
 
       if permitted.key?(:hackatime_start_on) && permitted[:hackatime_start_on].blank?
         permitted[:hackatime_start_on] = nil

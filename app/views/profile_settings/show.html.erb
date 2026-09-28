@@ -5,8 +5,6 @@
     <div class="space-y-6">
       <%= render Ui::PanelComponent.new(title: "Your bio", accent: :sky) do %>
         <%= form_with model: current_user, url: profile_settings_path, method: :patch do |f| %>
-          <%= hidden_field_tag :profile_public, current_user.profile_public? ? "1" : "0" %>
-
           <div class="space-y-4">
             <%= render Ui::FieldComponent.new(form: f, name: :tagline, label: "Tagline",
                   maxlength: 120, placeholder: "Building a browser extension that yells at me to stop scrolling.") %>
@@ -38,7 +36,6 @@
         </p>
 
         <%= form_with model: current_user, url: profile_settings_path, method: :patch, class: "mt-4" do |f| %>
-          <%= hidden_field_tag :profile_public, current_user.profile_public? ? "1" : "0" %>
           <%= render Ui::FieldComponent.new(form: f, name: :phone, label: "Phone",
                 placeholder: "+1 555 000 0000",
                 hint: "Required for prize deliveries!") %>
@@ -50,24 +47,6 @@
     </div>
 
     <div class="space-y-6">
-      <%= render Ui::PanelComponent.new(title: "Visibility", accent: :green) do %>
-        <%= form_with url: profile_settings_path, method: :patch do %>
-          <%= render "shared/profile_public_field", checked: current_user.profile_public? %>
-
-          <p class="mt-3 text-sm text-ink-500">
-            <% if current_user.profile_visible? %>
-              Anybody with the link can read it.
-            <% else %>
-              Hidden. The address is a 404 for everybody but you.
-            <% end %>
-          </p>
-
-          <div class="mt-4">
-            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save visibility", type: :submit) %>
-          </div>
-        <% end %>
-      <% end %>
-
       <%= render Ui::PanelComponent.new(
             title: "Hackatime", accent: :pink,
             subtitle: current_user.hackatime_connected? ? "Connected. Your coding hours are being tracked!" : "Not connected. Link your Hackatime account to track time spent coding!") do |panel| %>

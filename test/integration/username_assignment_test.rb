@@ -38,14 +38,4 @@ class UsernameAssignmentTest < ActionDispatch::IntegrationTest
   test "an account that went away between enqueue and run is not an error" do
     assert_nothing_raised { AssignUsernameJob.perform_now(user_id: 0) }
   end
-
-  test "finishing onboarding leaves the page public by default" do
-    user = create_newcomer(onboarding_step: :first_project)
-    sign_in_as(user)
-    post accept_onboarding_path(step: "first_project")
-
-    post finish_onboarding_path(step: "first_project")
-
-    assert_predicate user.reload, :profile_public?
-  end
 end

@@ -29,9 +29,8 @@ class FeedTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(bare)}", text: /No devlogs yet/
   end
 
-  test "a hidden owner's projects and taken-down projects stay out" do
+  test "taken-down projects stay out" do
     shown = create_project(user: @maker, title: "Shown")
-    hidden = create_project(user: create_user(username: "quiet", profile_public: false), title: "Hidden")
     gone = create_project(user: @maker, title: "Gone")
     gone.update!(deleted_at: Time.current)
 
@@ -39,7 +38,6 @@ class FeedTest < ActionDispatch::IntegrationTest
     get feed_path
 
     assert_select "##{dom_id(shown)}"
-    assert_select "##{dom_id(hidden)}", count: 0
     assert_select "##{dom_id(gone)}", count: 0
   end
 

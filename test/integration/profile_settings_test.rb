@@ -31,50 +31,25 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
   end
 
   test "a username parameter is ignored, however it arrives" do
-    patch profile_settings_path, params: { username: "corr", profile_public: "1" }
+    patch profile_settings_path, params: { username: "corr" }
 
     assert_equal "bramric", @user.reload.username
     assert_empty @user.former_usernames
   end
 
-  test "your own page still renders once you have hidden it" do
-    patch profile_settings_path, params: { profile_public: "0" }
-    get profile_path("bramric")
+  test "there is no way to hide the page" do
+    get profile_settings_path
 
     assert_response :success
-    assert_select "a[href=?]", profile_settings_path
-    assert_select "[data-controller=share]", count: 0
+    assert_select "input[name=profile_public]", count: 0
+    assert_select "main", text: /Visibility/, count: 0
   end
 
-  test "hiding it still hides it from everybody else" do
-    patch profile_settings_path, params: { profile_public: "0" }
-    delete sign_out_path
-
-    get profile_path("bramric")
-
-    assert_response :not_found
-  end
-
-  test "the switch goes both ways" do
-    patch profile_settings_path, params: { profile_public: "0" }
-
-    assert_not @user.reload.profile_public?
-
-    patch profile_settings_path, params: { profile_public: "1" }
-
-    assert_predicate @user.reload, :profile_public?
-  end
-
-  test "signed out, there is no switch to reach" do
+  test "signed out, the settings page is unreachable" do
     delete sign_out_path
 
     get profile_settings_path
 
     assert_redirected_to root_path
-
-    patch profile_settings_path, params: { profile_public: "0" }
-
-    assert_redirected_to root_path
-    assert_predicate @user.reload, :profile_public?
   end
 end

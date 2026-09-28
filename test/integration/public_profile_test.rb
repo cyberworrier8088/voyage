@@ -43,17 +43,6 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_no_match(/Still In Review/, response.body)
   end
 
-  test "an opted-out page is indistinguishable from a name nobody has" do
-    @user.update!(profile_public: false)
-    get profile_path("bramric")
-    opted_out = response.status
-
-    get profile_path("nobody-at-all")
-
-    assert_equal opted_out, response.status
-    assert_response :not_found
-  end
-
   test "a name that has been renamed away from still finds the page" do
     @user.rename!("corr")
 
@@ -61,15 +50,6 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to profile_path("corr")
     assert_equal 301, response.status
-  end
-
-  test "an old name stops redirecting once the page is switched off" do
-    @user.rename!("corr")
-    @user.update!(profile_public: false)
-
-    get profile_path("bramric")
-
-    assert_response :not_found
   end
 
   test "the page carries its own share card rather than the program's" do

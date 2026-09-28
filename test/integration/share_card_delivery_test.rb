@@ -60,17 +60,6 @@ class ShareCardDeliveryTest < ActionDispatch::IntegrationTest
     assert_match(/bramric/, response.headers["Content-Disposition"])
   end
 
-  test "an opted-out card is indistinguishable from a name nobody has" do
-    @user.update!(profile_public: false)
-    get profile_card_path("bramric")
-    opted_out = response.status
-
-    get profile_card_path("nobody-at-all")
-
-    assert_equal opted_out, response.status
-    assert_response :not_found
-  end
-
   test "an old name finds the card at the new address" do
     @user.rename!("corr")
 

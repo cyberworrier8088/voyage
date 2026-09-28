@@ -8,7 +8,6 @@ class ProfileSettingsController < ApplicationController
   end
 
   def update
-    current_user.profile_public = public_switch
     current_user.assign_attributes(words_params)
 
     unless current_user.save
@@ -24,11 +23,5 @@ class ProfileSettingsController < ApplicationController
 
   def words_params
     params.fetch(:user, {}).permit(:tagline, :bio, :phone)
-  end
-
-  # An unchecked checkbox submits nothing, so the hidden field beside it is
-  # what makes "off" reach the server at all.
-  def public_switch
-    ActiveModel::Type::Boolean.new.cast(params[:profile_public]) || false
   end
 end

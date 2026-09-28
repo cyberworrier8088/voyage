@@ -23,9 +23,7 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
   test "both are saved from the settings page" do
     sign_in_as(@page)
 
-    patch profile_settings_path, params: {
-      profile_public: "1", user: { tagline: "A short one.", bio: "A longer one." }
-    }
+    patch profile_settings_path, params: { user: { tagline: "A short one.", bio: "A longer one." } }
 
     assert_equal "A short one.", @page.reload.tagline
     assert_equal "A longer one.", @page.bio
@@ -34,7 +32,7 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
   test "a bio longer than the cap is refused" do
     sign_in_as(@page)
 
-    patch profile_settings_path, params: { profile_public: "1", user: { bio: "x" * 2001 } }
+    patch profile_settings_path, params: { user: { bio: "x" * 2001 } }
 
     assert_nil @page.reload.bio
   end
@@ -55,17 +53,6 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
 
     assert_select "#comments textarea", count: 0
     assert_select "#comments", text: /Nothing yet/
-  end
-
-  test "a hidden page takes no notes at all" do
-    @page.update!(profile_public: false)
-    sign_in_as(@visitor)
-
-    assert_no_difference -> { ProfileComment.count } do
-      post profile_comments_path(username: "bramric"), params: { body: "Hello?" }
-    end
-
-    assert_response :not_found
   end
 
   test "an empty note is refused rather than saved blank" do

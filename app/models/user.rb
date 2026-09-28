@@ -3,6 +3,8 @@
 class User < ApplicationRecord
   include Hours
 
+  self.ignored_columns += %w[profile_public]
+
   # restrict_with_error: nothing here is ever hard-deleted, so a cascade can't erase a submission, ledger entry, or audit trail.
   has_many :projects, dependent: :restrict_with_error
   has_many :hackatime_links, through: :projects
@@ -292,7 +294,7 @@ class User < ApplicationRecord
   end
 
   # Failing any check here is a 404, not a refusal, so this can't be used to enumerate accounts.
-  def profile_visible? = username.present? && profile_public?
+  def profile_visible? = username.present?
 
   # Old usernames are never freed — a reused name would let old shared links start pointing at a stranger.
   def rename!(to)
