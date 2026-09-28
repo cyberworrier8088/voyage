@@ -4,7 +4,7 @@
 <% labels = { "members" => "Members", "invite" => "Invite", "history" => "History", "about" => "About" } %>
 
 <div class="circuit-page" data-controller="tabs" data-tabs-key-value="tab">
-  <section class="circuit-sky <%= 'circuit-sky--forming' if forming %>">
+  <section class="circuit-sky <%= 'circuit-sky--forming' if forming %>" data-controller="sky">
     <header class="circuit-sky__head">
       <h1 class="circuit-sky__title min-w-0"><%= @circuit.name %></h1>
       <% unless forming %>

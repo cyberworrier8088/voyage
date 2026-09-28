@@ -155,6 +155,7 @@ class CircuitsTest < ApplicationSystemTestCase
     assert_selector ".circuit-members__row[data-state=gold]", text: "5.0h approved"
     assert_selector ".circuit-members__row[data-state=grey]", text: "2.0h of 5.0h"
     assert_text "15 coins each"
+    assert_selector ".circuit-sky.has-shader > canvas.circuit-sky__canvas"
     screenshot "circuit-ring-states"
 
     click_on "History"
