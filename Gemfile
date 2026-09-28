@@ -66,6 +66,11 @@ gem "socialization", "~> 3.0"
 # because only the catalogue import task ever loads it.
 gem "rubyzip", require: false
 
+# Error reporting, tracing and profiling. stackprof must load before sentry-ruby.
+gem "stackprof"
+gem "sentry-ruby"
+gem "sentry-rails"
+
 # Local secrets live in .env, never in the repo.
 gem "dotenv-rails", groups: [ :development, :test ]
 
