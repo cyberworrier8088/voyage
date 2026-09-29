@@ -1,0 +1,75 @@
+<%# locals: (project:, run:) %>
+<% pending = run.nil? || (run.in_progress? && !run.stalled?) %>
+<section class="space-y-2 rounded-md border-2 border-ink-300 p-3" aria-labelledby="checks-title" aria-live="polite"
+         data-controller="check-run"
+         data-check-run-submit-value="<%= run.nil? %>"
+         data-check-run-poll-value="<%= pending %>"
+         data-check-run-blocking-value="<%= pending || run.blocking_failures.any? %>">
+  <div class="flex items-center justify-between gap-2">
+    <h3 id="checks-title" class="caps-label">Automated checks</h3>
+    <% if run && !pending %>
+      <%= button_to "Check again", project_checks_path(project, rerun: 1), class: "link text-xs" %>
+    <% end %>
+  </div>
+
+  <% if run.nil? %>
+    <%= form_with url: project_checks_path(project), method: :post, data: { check_run_target: "form" } do %>
+      <p class="text-sm text-ink-700">Checking your repository and demo link…</p>
+    <% end %>
+  <% elsif pending %>
+    <p class="text-sm text-ink-700">Checking your repository and demo link… this takes a few seconds.</p>
+  <% elsif run.errored? || run.stalled? %>
+    <p class="text-sm text-ink-700">
+      The checks couldn't finish. You can still ship; a reviewer will check these things by hand.
+    </p>
+  <% else %>
+    <% blocking = run.blocking_failures %>
+    <% warnings = run.warnings %>
+    <% if blocking.any? %>
+      <div class="space-y-1" role="alert">
+        <p class="text-sm font-semibold text-red-700">Fix these, then check again:</p>
+        <ul class="space-y-1">
+          <% blocking.each do |result| %>
+            <li class="text-sm"><span class="font-semibold"><%= result.label %>.</span> <%= result.message %></li>
+          <% end %>
+        </ul>
+        <p class="text-xs text-ink-500">Think one of these is wrong? Ask a reviewer; they can let it through.</p>
+      </div>
+    <% end %>
+
+    <% if warnings.any? %>
+      <fieldset class="space-y-1">
+        <legend class="text-sm font-semibold text-gold-700">
+          Reviewers often reject projects for these. Fix them, or tick each one to ship anyway:
+        </legend>
+        <% warnings.each do |result| %>
+          <label class="flex cursor-pointer items-start gap-2 text-sm">
+            <input type="checkbox" class="tick mt-0.5" form="ship-form" required
+                   name="project[acknowledged_checks][]" value="<%= result.key %>">
+            <span>
+              <span class="font-semibold"><%= result.label %>.</span> <%= result.message %>
+              <% if result.evidence.any? %>
+                <span class="block break-all text-xs text-ink-500"><%= result.evidence.join(", ") %></span>
+              <% end %>
+            </span>
+          </label>
+        <% end %>
+        <p class="text-xs text-ink-500">
+          Shipping past a warning means your project may be rejected for it, unless it's a false positive.
+        </p>
+      </fieldset>
+    <% end %>
+
+    <% rest = run.owner_results.reject(&:failed?) %>
+    <details class="text-sm">
+      <summary class="cursor-pointer text-ink-700">
+        <%= pluralize(rest.count(&:passed?), "check") %> passed<% if rest.any? { |r| !r.passed? } %>, <%= rest.count { |r| !r.passed? } %> not run<% end %>
+      </summary>
+      <ul class="mt-1 space-y-0.5 text-xs text-ink-700">
+        <% rest.each do |result| %>
+          <li><%= result.passed? ? "✔" : "–" %> <%= result.label %><% if result.message.present? %>: <%= result.message %><% end %></li>
+        <% end %>
+      </ul>
+    </details>
+  <% end %>
+</section>

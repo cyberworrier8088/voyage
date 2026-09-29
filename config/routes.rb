@@ -97,6 +97,7 @@ Rails.application.routes.draw do
       post :ship
     end
     resources :devlogs, only: [ :create ]
+    resource :checks, only: [ :show, :create ], controller: "project_checks"
   end
 
   # Token is optional in the path; WebhookTokenInPath lifts it into a header before the path is logged.
@@ -111,6 +112,9 @@ Rails.application.routes.draw do
       member { post :fetch_hours }
       resources :comments, only: [ :create ]
       resource :lapses, only: [ :show ]
+      # Drafts too: a reviewer can let a false positive through before the owner ships.
+      resource :checks, only: [ :show, :create ]
+      resource :check_override, only: [ :create ]
       resource :flag, only: [ :create, :destroy ]
       # The tagged reviewers, replaced as a set; any reviewer may change it.
       resource :assignment, only: [ :update ]

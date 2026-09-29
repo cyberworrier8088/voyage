@@ -33,6 +33,7 @@ module ActiveSupport
       ActiveStorage::Current.url_options = { host: "example.com" }
 
       Rails.application.config.rate_limit_store.clear
+      SafeHttp.resolver = ->(_host) { [ "93.184.216.34" ] }
 
       stub_hackatime_projects([])
       stub_hackatime_hours(0)
@@ -105,7 +106,7 @@ module ActiveSupport
       Devlog.create!(project: project, body: body, **attrs)
     end
 
-    def create_project(user: nil, hackatime_names: [], **attrs)
+    def create_project(user: nil, hackatime_names: [], checks_passed: true, **attrs)
       project = Project.new({ title: "A Thing", description: "It does things.",
                               repo_url: "https://github.com/maker/a-thing",
                               demo_url: "https://a-thing.example",
@@ -115,7 +116,46 @@ module ActiveSupport
       hackatime_names.each { |name| project.hackatime_links.build(hackatime_project_name: name) }
       project.bypass_submission_lock = true
       project.save!
+      record_check_run(project) if checks_passed
       project
+    end
+
+    def record_check_run(project, results: [])
+      project.check_runs.create!(repo_url: project.repo_url, demo_url: project.demo_url, status: :done,
+                                 results: results.map(&:to_h), started_at: Time.current, finished_at: Time.current)
+    end
+
+    def github_url(path) = "#{Rails.application.config.github.base_url}#{path}"
+
+    def stub_github_json(path, body, status: 200, query: hash_including({}), headers: {})
+      stub_request(:get, github_url(path)).with(query: query)
+        .to_return(status: status, body: body.to_json,
+                   headers: { "Content-Type" => "application/json" }.merge(headers))
+    end
+
+    # A public repo with the given README and files; readme: nil answers 404.
+    def stub_github_repo(full_name, readme:, paths:, releases: [], commits: 12, fork: false)
+      stub_github_json("/repos/#{full_name}",
+                       { "full_name" => full_name, "size" => 42, "default_branch" => "main", "fork" => fork,
+                         "parent" => (fork ? { "full_name" => "someone/original",
+                                               "html_url" => "https://github.com/someone/original" } : nil) })
+      if readme
+        stub_request(:get, github_url("/repos/#{full_name}/readme"))
+          .to_return(status: 200, body: readme, headers: { "Content-Type" => "text/plain" })
+      else
+        stub_github_json("/repos/#{full_name}/readme", { "message" => "Not Found" }, status: 404)
+      end
+      stub_github_json("/repos/#{full_name}/git/trees/main",
+                       { "tree" => paths.map { |p| { "path" => p, "type" => "blob" } }, "truncated" => false })
+      stub_github_json("/repos/#{full_name}/releases", releases)
+      commit = { "sha" => "abc1234def", "commit" => { "committer" => { "date" => "2026-09-01T12:00:00Z" } } }
+      stub_github_json("/repos/#{full_name}/commits", [ commit ],
+                       headers: { "Link" => "<#{github_url("/repos/#{full_name}/commits")}?per_page=1&page=#{commits}>; rel=\"last\"" })
+    end
+
+    def stub_page(url, status: 200, body: "<html>ok</html>", headers: {})
+      stub_request(:get, url).to_return(status: status, body: body,
+                                        headers: { "Content-Type" => "text/html" }.merge(headers))
     end
 
     def screenshot_upload(filename: "screenshot.png", type: "image/png")

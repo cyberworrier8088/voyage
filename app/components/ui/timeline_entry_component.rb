@@ -19,7 +19,8 @@ module Ui
       "reverted" => { glyph: "⊘", tone: :red, verb: "reverted the approval" },
       "returned" => { glyph: "↩", tone: :red, verb: "spotchecked and returned this to the reviewer" },
       "assigned" => { glyph: "@", tone: :sky, verb: "tagged a reviewer" },
-      "unassigned" => { glyph: "@", tone: :neutral, verb: "untagged a reviewer" }
+      "unassigned" => { glyph: "@", tone: :neutral, verb: "untagged a reviewer" },
+      "checks_overridden" => { glyph: "✔", tone: :grape, verb: "overrode failed automated checks" }
     }.freeze
 
     FALLBACK = { glyph: "·", tone: :neutral, verb: "did something" }.freeze

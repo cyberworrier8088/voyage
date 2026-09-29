@@ -7,6 +7,7 @@ class ShipSnapshot < ApplicationRecord
 
   belongs_to :project
   has_many :hour_reviews, dependent: :nullify
+  has_one :check_run, class_name: "ProjectCheckRun", dependent: :nullify
 
   validates :tracked_seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validates :ai_seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true },

@@ -11,7 +11,8 @@ module Ui
       Group.new(key: "ships", label: "Ships and updates", on: true,
                 kinds: %w[shipped reshipped devlogged approved rejected reverted]),
       Group.new(key: "admin", label: "Admin", on: true,
-                kinds: %w[commented justified flagged unflagged returned hours assigned unassigned]),
+                kinds: %w[commented justified flagged unflagged returned hours assigned unassigned
+                          checks_overridden]),
       Group.new(key: "edits", label: "Edits", on: false,
                 kinds: %w[edited deleted restored])
     ].freeze

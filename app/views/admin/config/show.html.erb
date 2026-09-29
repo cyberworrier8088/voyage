@@ -31,6 +31,22 @@
   <% end %>
 
   <%= render Ui::PanelComponent.new(
+        title: "Automated checks", accent: :red,
+        subtitle: settings.project_checks_blocking? ? "Hard failures block shipping." : "Every failure is a warning.") do %>
+    <%= form_with model: settings, url: admin_settings_path, method: :patch,
+          scope: :setting, class: "space-y-3" do |f| %>
+      <label class="flex items-center gap-2 text-sm font-semibold">
+        <%= f.check_box :project_checks_blocking, class: "tick" %>
+        Block shipping on hard failures (missing README, dead demo link, private repo)
+      </label>
+      <p class="text-xs text-ink-500">
+        Turn this off if the checks start rejecting good projects; participants will see warnings instead.
+      </p>
+      <%= render Ui::ButtonComponent.new(:secondary, type: :submit, size: :sm, label: "Save") %>
+    <% end %>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(
         title: "Hackatime period", accent: :green) do %>
     <%= form_with model: settings, url: admin_settings_path, method: :patch,
           scope: :setting, class: "space-y-4" do |f| %>

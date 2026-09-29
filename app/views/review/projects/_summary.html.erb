@@ -186,6 +186,14 @@
     </div>
 
     <div class="space-y-2">
+      <p class="flex items-baseline justify-between gap-2">
+        <span class="caps-label">Automated checks</span>
+        <%= link_to "Details", review_project_checks_path(project), class: "link text-xs" %>
+      </p>
+      <%= render "review/checks/results", run: project.current_ship_snapshot&.check_run, project: project %>
+    </div>
+
+    <div class="space-y-2">
       <p class="caps-label">Who shipped it</p>
 
       <p class="flex flex-wrap items-baseline gap-x-2 text-xs text-ink-500">
