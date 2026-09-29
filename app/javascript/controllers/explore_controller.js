@@ -31,7 +31,7 @@ export default class extends Controller {
   }
 
   linkFor(region) {
-    return this.element.querySelector(`a.map-region[data-explore-region-param="${region}"]`)
+    return this.element.querySelector(`a[data-explore-region-param="${region}"]`)
   }
 
   enter({ animate = true, address = true } = {}) {
@@ -80,6 +80,7 @@ export default class extends Controller {
     this.controlsTarget.hidden = this.depth !== "map"
     this.barTarget.hidden = this.depth === null
     this.panelTargets.forEach((panel) => { panel.hidden = !(inRegion && panel.dataset.region === this.region?.id) })
+    this.dispatch("depth", { detail: { region: this.region?.id ?? null } })
   }
 
   address(path) {

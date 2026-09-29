@@ -12,6 +12,10 @@ module WorldMap
   HOME_ART = { "href" => "/map3/home.webp", "x" => 583.73, "y" => 326.13,
                "width" => 314.4, "height" => 294.67, "layer" => 3 }.freeze
 
+  # The jetty islet in public/map3/fishing-islet.svg, framed with room on its left for the reel.
+  FISHING_FRAME = "150 918 640 480"
+  FISHING_BOUNDS = "470 1077 704 1240"
+
   # The art pieces overlap, so they are drawn back to front; a region later in the list also wins clicks on the overlap.
   def self.layers
     (STATES.map { |state| [ state["art"], state ] } + [ [ HOME_ART, nil ] ]).sort_by { |art, _| art["layer"] }

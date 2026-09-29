@@ -1,7 +1,8 @@
 <% content_for :title, "Home · #{Keep::NAME}" %>
 
-<div class="overview overview--explored <%= "overview--region" if @focus_region %>" data-controller="explore cursors"
-     data-action="explore:enter->cursors#start keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
+<div class="overview overview--explored <%= "overview--region" if @focus_region %>" data-controller="explore cursors fishing"
+     data-fishing-cast-url-value="<%= fishing_cast_path %>" data-fishing-reel-url-value="<%= fishing_reel_path %>"
+     data-action="explore:enter->cursors#start explore:depth->fishing#depth keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
      data-explore-map-zoom-outlet=".map-stage__zoom"
      data-explore-focus-value="<%= @focus_region&.dig("id") %>"
      data-explore-home-title-value="<%= "Home · #{Keep::NAME}" %>"
@@ -14,6 +15,14 @@
     <div class="map-stage__zoom" data-controller="map-zoom">
       <svg class="overview__stage-svg" viewBox="<%= WorldMap::VIEW_BOX %>" role="group"
            preserveAspectRatio="xMidYMid meet" aria-label="World map" data-cursors-target="map" data-map-zoom-target="map" data-water-target="map">
+        <image class="map-islets" href="/map3/islets.svg" x="0" y="0" width="<%= WorldMap::WIDTH.to_i %>" height="<%= WorldMap::HEIGHT.to_i %>" aria-hidden="true" />
+        <%= link_to map_region_path("fishing"), class: "map-fishing", aria: { label: "Go fishing at the jetty" },
+              data: { action: "explore#focus", explore_region_param: "fishing", explore_title_param: "The jetty",
+                      explore_frame_param: WorldMap::FISHING_FRAME, explore_narrow_param: WorldMap::FISHING_FRAME,
+                      explore_bounds_param: WorldMap::FISHING_BOUNDS } do %>
+          <image class="map-islets" href="/map3/fishing-islet.svg" x="0" y="0" width="<%= WorldMap::WIDTH.to_i %>" height="<%= WorldMap::HEIGHT.to_i %>" />
+          <path class="map-fishing__hit" d="M520,1135 a92,58 0 1,0 184,0 a92,58 0 1,0 -184,0 M520,1150 L470,1240 L560,1240 Z" />
+        <% end %>
         <% WorldMap.layers.each do |art, region| %>
           <% art_tag = tag.image(class: "map-art", href: art["href"], x: art["x"], y: art["y"], width: art["width"], height: art["height"]) %>
           <% panel = region && @map_panels.find { |p| p.region == region } %>
@@ -42,6 +51,7 @@
                 view_box: panel.frame) %>
         </div>
       <% end %>
+      <%= render "home/fishing_spot" %>
     </div>
     <div class="map-grain" aria-hidden="true"></div>
     <div class="map-cursors" data-cursors-target="layer" aria-hidden="true"></div>
@@ -50,6 +60,7 @@
   <% @map_panels.each do |panel| %>
     <%= render "home/region_panel", panel: panel, active_enrollment: @active_enrollment %>
   <% end %>
+  <%= render "home/fishing", records: @fish_records %>
 
   <div class="overview__explore" data-explore-target="controls" hidden>
     <span class="chip chip--gold text-sm" data-cursors-target="count" hidden></span>

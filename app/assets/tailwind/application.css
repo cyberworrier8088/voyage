@@ -6358,6 +6358,266 @@
     transition: filter var(--dur-swap) var(--ease-key);
   }
 
+  .map-islets {
+    pointer-events: none;
+    filter: saturate(0.45) brightness(0.92);
+    transition: filter var(--dur-swap) var(--ease-key);
+  }
+
+  .map-fishing {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .map-fishing__hit {
+    fill: transparent;
+  }
+
+  .overview:not(.overview--region) .map-fishing:is(:hover, :focus-visible) .map-islets {
+    filter: brightness(1.05) drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px var(--color-gold-300));
+  }
+
+  .overview--region .map-fishing {
+    pointer-events: none;
+  }
+
+  .fishing-spot > * {
+    position: absolute;
+    pointer-events: none;
+  }
+  .fishing-spot > .fishing-spot__water {
+    inset: 0;
+    pointer-events: auto;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    outline: none;
+  }
+  .fishing__status {
+    margin-top: 0.5rem;
+    font-weight: 700;
+  }
+  .fishing__power {
+    left: 64%;
+    top: 36%;
+    display: block;
+    width: 0.9rem;
+    height: 16%;
+    overflow: hidden;
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 0.3rem;
+    background-color: var(--color-paper-50);
+  }
+  .fishing__power-fill {
+    position: absolute;
+    inset: 0;
+    transform: scaleY(0);
+    transform-origin: bottom;
+    background: linear-gradient(to top, #d9644f, var(--color-gold-500), #70be56);
+  }
+  .fishing__alert {
+    left: 62%;
+    top: 50%;
+    transform: translate(-50%, -100%);
+    animation: fishing-alert 0.3s var(--ease-key) infinite alternate;
+    padding: 0.15rem 0.9rem 0.3rem;
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: var(--color-paper-50);
+    box-shadow: 0 4px 0 var(--color-ink-900);
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--color-gold-500);
+    -webkit-text-stroke: 2px var(--color-ink-900);
+  }
+  @keyframes fishing-alert {
+    to { transform: translate(-50%, -115%); }
+  }
+  .fishing__result {
+    left: 57%;
+    top: 26%;
+    transform: translateX(-50%);
+    box-shadow: 0 4px 0 var(--color-ink-900);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.75rem 1.25rem;
+    border: var(--line-thin) solid var(--color-ink-900);
+    border-radius: 0.75rem;
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-900);
+  }
+  .fishing__result-fish {
+    width: 4.5rem;
+    height: 2.75rem;
+  }
+  .fishing__result-name {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 800;
+  }
+  .fishing__result-weight {
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+  .fishing__result-tags {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-grape-600);
+  }
+  .fishing__water {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .fishing__line {
+    fill: none;
+    stroke: #fdfaf1;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    opacity: 0.9;
+  }
+  .fishing__bobber.is-bobbing .fishing__bobber-float {
+    animation: fishing-bob 1.2s ease-in-out infinite alternate;
+  }
+  .fishing__bobber.is-nibbling .fishing__bobber-float {
+    animation: fishing-dip 0.2s ease-in-out infinite alternate;
+  }
+  @keyframes fishing-bob {
+    to { transform: translateY(1.5px); }
+  }
+  @keyframes fishing-dip {
+    to { transform: translateY(4px); }
+  }
+  .fishing__reel {
+    left: 42%;
+    top: 18%;
+    display: block;
+    height: 42%;
+    aspect-ratio: 52 / 157;
+  }
+  .fishing__reel-body {
+    position: absolute;
+    inset: 0;
+    display: block;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 4px 0 rgb(35 19 57 / 0.45));
+  }
+  .fishing__frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .fishing__track,
+  .fishing__progress {
+    position: absolute;
+    top: 3.5%;
+    display: block;
+    height: 93%;
+    overflow: hidden;
+  }
+  .fishing__track {
+    left: 29.8%;
+    width: 25%;
+    background: linear-gradient(to bottom, #cfeafb, #8cc3ea 60%, #5f9fd3);
+  }
+  .fishing__bar {
+    position: absolute;
+    inset: 0 0 auto;
+    border-block: 2px solid #c9f59a;
+    background-color: #7fd13b;
+  }
+  .fishing__fish {
+    position: absolute;
+    top: 0;
+    left: 4%;
+    width: 92%;
+    height: auto;
+    aspect-ratio: 34 / 20;
+  }
+  .fishing__progress {
+    left: 56.7%;
+    width: 15.4%;
+    background-color: #3b1f0d;
+  }
+  .fishing__progress-fill {
+    position: absolute;
+    inset: 0;
+    transform: scaleY(0.3);
+    transform-origin: bottom;
+    background-color: hsl(var(--progress-hue, 36deg) 85% 52%);
+  }
+  .fishing__handle {
+    position: absolute;
+    left: 5.4%;
+    top: 89.2%;
+    width: 17%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .fishing__perfect {
+    position: absolute;
+    left: 50%;
+    top: -1.5rem;
+    transform: translateX(-50%);
+    animation: fishing-perfect 1.5s ease-out forwards;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 800;
+    white-space: nowrap;
+    color: var(--color-gold-500);
+    -webkit-text-stroke: 1.5px var(--color-ink-900);
+  }
+  @keyframes fishing-perfect {
+    from { transform: translate(-50%, 0.5rem) scale(0.6); }
+    20% { transform: translate(-50%, 0) scale(1.1); }
+    to { transform: translate(-50%, -0.5rem) scale(1); opacity: 0; }
+  }
+  .fishing__help {
+    margin-top: 0.5rem;
+    font-size: var(--text-xs);
+    color: var(--color-ink-500);
+  }
+  .fishing__records {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: var(--line-thin) dashed var(--color-ink-300);
+  }
+  .fishing__record-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: 0.25rem 1rem;
+    margin-top: 0.4rem;
+  }
+  .fishing__record {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--text-xs);
+  }
+  .fishing__record-fish {
+    width: 1.5rem;
+    height: 1rem;
+    flex: none;
+  }
+  .fishing__record-name {
+    font-weight: 700;
+  }
+  .fishing__record-weight {
+    margin-left: auto;
+    color: var(--color-ink-500);
+  }
+  .fishing__empty {
+    margin-top: 0.4rem;
+    font-size: var(--text-xs);
+    color: var(--color-ink-500);
+  }
+
   .map-region {
     cursor: pointer;
     outline: none;

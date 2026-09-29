@@ -112,7 +112,7 @@ export default class extends Controller {
 
   // The full map is fitted inside the stage; this transform shows the frame fitted there instead.
   frameTransform([x, y, w, h]) {
-    const { width: W, height: H } = this.element.getBoundingClientRect()
+    const { offsetWidth: W, offsetHeight: H } = this.element
     const k = Math.min(W / FULL[2], H / FULL[3])
     const ox = (W - FULL[2] * k) / 2
     const oy = (H - FULL[3] * k) / 2
@@ -123,7 +123,7 @@ export default class extends Controller {
   }
 
   zoomTransform(s, shiftX) {
-    const { width: W, height: H } = this.element.getBoundingClientRect()
+    const { offsetWidth: W, offsetHeight: H } = this.element
     return `translate(${(W * ((1 - s) / 2 + shiftX)).toFixed(2)}px, ${(H * (1 - s) / 2).toFixed(2)}px) scale(${s})`
   }
 

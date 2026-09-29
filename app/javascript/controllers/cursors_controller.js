@@ -112,7 +112,7 @@ export default class extends Controller {
   follow(event) {
     if (!this.self) return
     if (event.pointerType === "touch") return
-    if (event.target.closest?.(".home-book, .map-panel, .map-trail__popover, .map-trail__node")) {
+    if (event.target.closest?.(".home-book, .map-panel, .map-trail__popover, .map-trail__node, .fishing-spot")) {
       this.self.hidden = true
       return
     }
