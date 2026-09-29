@@ -82,7 +82,37 @@ module Github
                   latest_at: commit_time(latest), first_at: commit_time(first))
     end
 
+    Contributor = Data.define(:login, :commits, :additions, :deletions)
+    STATS_ATTEMPTS = 3
+
+    # Default branch only. GitHub answers 202 while it builds the stats; after STATS_ATTEMPTS the plain
+    # contributors list is used, which has commit counts but no line counts (additions and deletions are nil).
+    def contributors(repo)
+      STATS_ATTEMPTS.times do |attempt|
+        response = request("/repos/#{repo.full_name}/stats/contributors")
+        return [] if response.status.in?([ 204, 404 ])
+        return contributor_stats(response.body) if response.status == 200 && response.body.is_a?(Array)
+
+        raise_unless_ok(response) unless response.status == 202
+        sleep(retry_delay * (attempt + 1))
+      end
+
+      Array(get_json("/repos/#{repo.full_name}/contributors", per_page: 100)).map do |row|
+        Contributor.new(login: row["login"].to_s, commits: row["contributions"].to_i, additions: nil, deletions: nil)
+      end
+    end
+
     private
+
+    def retry_delay = Rails.env.test? ? 0 : 1
+
+    def contributor_stats(rows)
+      rows.map do |row|
+        weeks = Array(row["weeks"])
+        Contributor.new(login: row.dig("author", "login").to_s, commits: row["total"].to_i,
+                        additions: weeks.sum { |w| w["a"].to_i }, deletions: weeks.sum { |w| w["d"].to_i })
+      end
+    end
 
     def commit_time(row)
       value = row.dig("commit", "committer", "date") || row.dig("commit", "author", "date")

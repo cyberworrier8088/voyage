@@ -134,7 +134,14 @@ module ActiveSupport
     end
 
     # A public repo with the given README and files; readme: nil answers 404.
-    def stub_github_repo(full_name, readme:, paths:, releases: [], commits: 12, fork: false)
+    # contributors: login => [commits, additions, deletions]; the owner alone by default.
+    def stub_github_repo(full_name, readme:, paths:, releases: [], commits: 12, fork: false, contributors: nil)
+      contributors ||= { full_name.split("/").first => [ commits, 500, 20 ] }
+      stub_github_json("/repos/#{full_name}/stats/contributors",
+                       contributors.map { |login, (count, added, deleted)|
+                         { "author" => { "login" => login }, "total" => count,
+                           "weeks" => [ { "w" => 0, "a" => added, "d" => deleted, "c" => count } ] }
+                       })
       stub_github_json("/repos/#{full_name}",
                        { "full_name" => full_name, "size" => 42, "default_branch" => "main", "fork" => fork,
                          "parent" => (fork ? { "full_name" => "someone/original",

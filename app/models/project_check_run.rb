@@ -72,7 +72,9 @@ class ProjectCheckRun < ApplicationRecord
   def blocking_failures = hard_failures.select { |result| blocking?(result) }
 
   # Hard failures turn into warnings when overridden or when blocking is switched off.
-  def warnings = failures.reject(&:info?).reject { |result| blocking?(result) }
+  def warnings = failures.select { |result| (result.hard? || result.soft?) && !blocking?(result) }
+
+  def suggestions = failures.select(&:suggestion?)
 
   def unacknowledged(acknowledged) = warnings.reject { |result| Array(acknowledged).include?(result.key) }
 

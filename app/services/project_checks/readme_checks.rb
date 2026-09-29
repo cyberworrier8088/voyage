@@ -3,9 +3,9 @@
 module ProjectChecks
   class ReadmeChecks < Check
     check :readme_present, :hard
-    check :readme_substance, :soft
+    check :readme_length, :soft
     check :readme_setup, :soft
-    check :readme_visual, :soft
+    check :readme_visual, :suggestion
     check :readme_links, :soft
 
     MIN_WORDS = 150
@@ -28,15 +28,15 @@ module ProjectChecks
                                "project is, how to use it, and shows a screenshot.")
     end
 
-    def readme_substance
+    def readme_length
       words = prose(ctx.readme!).scan(/[[:alpha:]][[:alnum:]'’-]*/).size
       if words < MIN_WORDS
-        return failure(:readme_substance, "Your README is #{words} words. Say what the project does, why you " \
-                                          "made it and how to use it; aim for at least #{MIN_WORDS} words.",
+        return failure(:readme_length, "Your README is short (#{words} words). Say what the project does, why " \
+                                       "you made it and how to use it; aim for at least #{MIN_WORDS} words.",
                        evidence: [ "#{words} words" ])
       end
 
-      pass(:readme_substance, "#{words} words.")
+      pass(:readme_length, "#{words} words.")
     end
 
     def readme_setup
@@ -48,9 +48,15 @@ module ProjectChecks
     end
 
     def readme_visual
-      return pass(:readme_visual) if ctx.readme!.match?(VISUAL)
+      severity = project.hardware? ? :hard : nil
+      return pass(:readme_visual, severity: severity) if ctx.readme!.match?(VISUAL)
 
-      failure(:readme_visual, "The README has no screenshot, GIF or video. Add one so people can see the " \
+      if project.hardware?
+        return failure(:readme_visual, "The README has no picture of the hardware. Add a render or a photo " \
+                                       "of the build.", severity: severity)
+      end
+
+      failure(:readme_visual, "The README has no screenshot, GIF or video. Adding one lets people see the " \
                               "project without running it.")
     end
 

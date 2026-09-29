@@ -50,6 +50,8 @@ module ProjectChecks
 
     def commits = @commits ||= repo! && @github.commits(github_repo)
 
+    def contributors = @contributors ||= repo! && @github.contributors(github_repo)
+
     def demo_response
       return @demo_response if defined?(@demo_response)
 

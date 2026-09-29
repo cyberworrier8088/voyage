@@ -7,6 +7,7 @@ module ProjectChecks
     check :fork_of, :info
     check :duplicate_repo, :info
     check :committed_binaries, :info
+    check :contributors, :info
 
     FEW_COMMITS = 3
     BINARIES = %w[exe dll msi apk ipa dmg pkg jar scr com appimage deb rpm].freeze
@@ -54,7 +55,39 @@ module ProjectChecks
                                    "source builds them.", evidence: binaries.first(10))
     end
 
+    # The submitter's GitHub login isn't stored, so the repository owner stands in for them.
+    def contributors
+      people = ctx.contributors.reject { |c| c.login.blank? || c.login.end_with?("[bot]") }
+      return pass(:contributors, "No contributor data from GitHub.") if people.empty?
+
+      owner = ctx.github_repo.owner.downcase
+      people = people.sort_by { |c| [ c.login.downcase == owner ? 0 : 1, -c.commits ] }
+      lines = people.all?(&:additions)
+      evidence = people.first(10).map { |c| contribution(c, people, lines) }
+      return pass(:contributors, "Only #{people.first.login} has committed.", evidence: evidence) if people.one?
+
+      submitter = people.find { |c| c.login.downcase == owner }
+      summary = if submitter
+        "#{people.size} people committed. #{submitter.login} (the repository owner) made " \
+          "#{share(submitter.commits, people.sum(&:commits))} of the commits" \
+          "#{" and #{share(changed(submitter), people.sum { |c| changed(c) })} of the changed lines" if lines}."
+      else
+        "#{people.size} people committed, and the repository owner (#{ctx.github_repo.owner}) isn't one of them."
+      end
+      failure(:contributors, "#{summary}#{' Line counts weren\'t ready on GitHub.' unless lines}", evidence: evidence)
+    end
+
     private
+
+    def contribution(person, people, lines)
+      text = "#{person.login}: #{person.commits} #{'commit'.pluralize(person.commits)} " \
+             "(#{share(person.commits, people.sum(&:commits))})"
+      lines ? "#{text}, +#{person.additions}/−#{person.deletions} lines" : text
+    end
+
+    def changed(person) = person.additions.to_i + person.deletions.to_i
+
+    def share(part, total) = total.zero? ? "0%" : "#{(100.0 * part / total).round}%"
 
     def normalized(url)
       if (repo = Github::Client.parse_repo_url(url))

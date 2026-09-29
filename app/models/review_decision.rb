@@ -42,7 +42,8 @@ class ReviewDecision
                        text: "The repository or demo link doesn't load (404). Fix the link and resubmit." }
   }.freeze
 
-  AUTOMATED_HARDWARE_CHECKS = { "bill_of_materials" => "hardware_bom", "pcb_files" => "hardware_pcb",
+  AUTOMATED_HARDWARE_CHECKS = { "readme_render" => "readme_visual",
+                                "bill_of_materials" => "hardware_bom", "pcb_files" => "hardware_pcb",
                                 "firmware" => "hardware_firmware", "cad_files" => "hardware_cad" }.freeze
   AUTOMATED_REJECTIONS = { "no_readme" => %w[readme_present],
                            "broken_link" => %w[repo_public demo_reachable readme_links] }.freeze
