@@ -56,6 +56,7 @@ Rails.application.routes.draw do
       constraints: { username: Usernames::SEGMENT }, format: false
 
   resource :profile_settings, only: [ :show, :update ], path: "profile"
+  resource :settings, only: [ :show, :update ]
 
   resource :shop, only: :show, controller: "shop"
   resources :shop_items, only: :show, path: "shop/items"

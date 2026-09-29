@@ -1,6 +1,6 @@
 <% content_for :title, @user.display_name %>
 
-<%= render Ui::PageHeaderComponent.new(eyebrow: "User", title: @user.display_name) do |header| %>
+<%= render Ui::PageHeaderComponent.new(title: @user.display_name) do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:primary, href: edit_admin_user_path(@user), label: "Edit user") %>
   <% end %>

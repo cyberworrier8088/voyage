@@ -1,6 +1,6 @@
 <% content_for :title, "Editing #{@project.title}" %>
 
-<%= render Ui::PageHeaderComponent.new(eyebrow: "Edit submission", title: @project.title,
+<%= render Ui::PageHeaderComponent.new(title: "Edit #{@project.title}",
       description: "Admin edits bypass the submission lock.") %>
 
 <%= form_with model: @project, url: admin_project_path(@project), method: :patch, class: "space-y-6" do |f| %>

@@ -1,29 +1,27 @@
 <%# locals: (f:, screenshot: false) %>
 <div class="space-y-5">
   <%= render Ui::FieldComponent.new(form: f, name: :title, required: true,
-        placeholder: "e.g. \"Discord bot\"", maxlength: 120,
+        placeholder: "Tide clock", maxlength: 120,
         data: { draft_keeper_target: "field" }) %>
 
   <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6,
         required: true,
-        placeholder: "e.g. \"A Discord bot for tracking attendance at my school's Hack Club!\"",
-        hint: "Explain your project or what you want to make!",
+        placeholder: "An e-ink clock that shows the local tide chart, built on an ESP32.",
         data: { draft_keeper_target: "field" }) %>
 
   <div class="grid gap-5 sm:grid-cols-2">
     <%# Not required here: drafts can lack these; shipping enforces it (see Project#missing_to_ship). %>
-    <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository URL",
-          placeholder: "https://github.com/you/thing", inputmode: "url", spellcheck: false, autocapitalize: "off",
-          hint: "Source code of your project. Required for shipping.") %>
-    <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo URL",
-          placeholder: "https://your-thing.com", inputmode: "url", spellcheck: false, autocapitalize: "off",
-          hint: "Somewhere where someone can test or download your project. Required for shipping.") %>
+    <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository", note: "needed to ship",
+          placeholder: "https://github.com/orpheus/tide-clock", inputmode: "url", spellcheck: false,
+          autocapitalize: "off") %>
+    <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo link", note: "needed to ship",
+          placeholder: "https://tide-clock.vercel.app", inputmode: "url", spellcheck: false,
+          autocapitalize: "off") %>
   </div>
 
   <% if screenshot %>
     <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field, label: "Screenshot",
-          accept: Project::SCREENSHOT_TYPES.join(","),
-          hint: f.object.screenshot_viewable? ? "Choosing a new file will replace the current one!" :
-                                              "PNG, JPEG, GIF, WebP or AVIF, up to 10 MB. Needed to ship.") %>
+          note: "needed to ship", accept: Project::SCREENSHOT_TYPES.join(","),
+          hint: ("PNG, JPEG, GIF, WebP or AVIF, up to 10 MB." unless f.object.screenshot_viewable?)) %>
   <% end %>
 </div>

@@ -1,7 +1,7 @@
 <% content_for :title, "Campaigns" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Admin", title: "Campaigns",
+      title: "Campaigns",
       description: "One quest chain per map region; a draft keeps its region locked.") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>

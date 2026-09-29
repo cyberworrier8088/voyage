@@ -15,7 +15,7 @@ class HardwareReviewTest < ActionDispatch::IntegrationTest
   def approve(**extra)
     post review_project_decision_path(@project), params: {
       review_decision: { verdict: "approve", message: "Approved.",
-                         justification: "Build looks complete.",
+                         justification: "Build looks complete.", technical_features: "Custom PCB.",
                          alternate_tracking: "Lapse timelapses of the build." }.merge(extra)
     }
   end
@@ -156,7 +156,7 @@ class HardwareReviewTest < ActionDispatch::IntegrationTest
     software = create_shipped_project
     post review_project_decision_path(software), params: {
       review_decision: { verdict: "approve", message: "Approved.", justification: "Fine.",
-                         alternate_tracking: "Read the commits by hand." }
+                         technical_features: "A CLI.", alternate_tracking: "Read the commits by hand." }
     }
 
     assert software.reload.approved?

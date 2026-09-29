@@ -21,8 +21,8 @@ uniform float hasShore;
 
 const float PI = 3.14159265;
 const vec3 INTERSECTION_COLOR = vec3(0.56, 0.82, 0.78);
-const vec3 WATER_COLOR = vec3(0.24, 0.47, 0.60);
-const vec3 FOG_COLOR = vec3(0.16, 0.31, 0.44);
+const vec3 WATER_COLOR = vec3(0.18, 0.54, 0.59);
+const vec3 FOG_COLOR = vec3(0.11, 0.29, 0.35);
 const vec3 LINE_COLOR = vec3(0.58, 0.75, 0.80);
 const vec3 FOAM_COLOR = vec3(0.96, 0.96, 0.92);
 const float INTERSECTION_THRESHOLD = 0.16;

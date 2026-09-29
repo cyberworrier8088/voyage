@@ -1,6 +1,6 @@
 <% content_for :title, "Unified DB reviews" %>
 
-<%= render Ui::PageHeaderComponent.new(eyebrow: "Review", title: "Unified DB reviews",
+<%= render Ui::PageHeaderComponent.new(title: "Unified DB reviews",
       description: "The second pass over exported rounds. Open one to read the full Airtable record.") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>

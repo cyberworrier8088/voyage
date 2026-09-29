@@ -9,8 +9,8 @@ export default class extends Controller {
   static targets = ["map", "trail"]
 
   connect() {
-    this.onResize = () => this.layoutTrail()
-    window.addEventListener("resize", this.onResize)
+    this.resizeObserver = new ResizeObserver(() => this.layoutTrail())
+    this.resizeObserver.observe(this.element)
     this.state ||= "map"
   }
 
@@ -20,7 +20,7 @@ export default class extends Controller {
   }
 
   disconnect() {
-    window.removeEventListener("resize", this.onResize)
+    this.resizeObserver.disconnect()
   }
 
   get instant() {

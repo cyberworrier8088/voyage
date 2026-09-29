@@ -27,7 +27,7 @@
   </div>
 
   <%= render Ui::FieldComponent.new(form: sf, name: :descriptor, maxlength: 200,
-        hint: "Shown on the trail node (e.g. Ship a project).") %>
+        placeholder: "Ship a project") %>
   <%= render Ui::FieldComponent.new(form: sf, name: :lore_after, as: :text_area, rows: 2,
         label: "Lore after this step",
         hint: "Shown on the trail between this step and the next. Optional.") %>

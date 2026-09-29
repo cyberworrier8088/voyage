@@ -96,6 +96,7 @@ export default class extends Controller {
   // Off the map but still on the page (the reaction strip, the leave key) the cursor stays where
   // it was, so a reaction fired from the strip still plays beside it.
   track(event) {
+    this.box = null
     const box = this.stageBox()
     const onStage = event.clientX >= box.left && event.clientX <= box.right &&
       event.clientY >= box.top && event.clientY <= box.bottom

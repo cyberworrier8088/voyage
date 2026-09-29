@@ -1,6 +1,6 @@
 <% content_for :title, "Unified DB · #{@review.project.title}" %>
 
-<%= render Ui::PageHeaderComponent.new(eyebrow: "Unified DB review", title: @review.project.title) do |header| %>
+<%= render Ui::PageHeaderComponent.new(title: @review.project.title) do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the list",
           icon: :arrow_left, href: review_unified_reviews_path) %>
@@ -110,7 +110,7 @@
                 value: @review.approved_hours) %>
           <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2,
                 label: "Reason", hint: "This information is logged.",
-                placeholder: "e.g. \"the reviewer typed 14 for 1.4\"") %>
+                placeholder: "The reviewer typed 14 for 1.4") %>
           <div class="flex justify-end">
             <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Correct",
                   data: { turbo_confirm: "Change the approved hours for this ship?" }) %>
@@ -136,7 +136,7 @@
                       class: "space-y-3" do |f| %>
           <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,
                 label: "Reason", hint: "The submitter reads this.",
-                placeholder: "e.g. \"the Hackatime project is empty, the hours don't check out\"") %>
+                placeholder: "The Hackatime project is empty, the hours don't check out") %>
           <div class="flex justify-end">
             <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Revert",
                   data: { turbo_confirm: "Revert this approval and claw the reward back?" }) %>
@@ -151,7 +151,7 @@
                         class: "space-y-3" do |f| %>
             <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,
                   label: "Reason", hint: "The reviewer reads this.",
-                  placeholder: "e.g. \"the justification doesn't mention the AI-reduced hours\"") %>
+                  placeholder: "The justification doesn't mention the AI-reduced hours") %>
             <div class="flex justify-end">
               <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Return") %>
             </div>

@@ -1,7 +1,6 @@
 <% content_for :title, "History · #{@item.name}" %>
 
-<%= render Ui::PageHeaderComponent.new(eyebrow: "Shop", title: "History",
-      description: @item.name) do |header| %>
+<%= render Ui::PageHeaderComponent.new(title: "#{@item.name} history") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: admin_shop_item_path(@item),
           icon: :arrow_left, label: @item.name) %>

@@ -15,7 +15,8 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
   def approve(**hours)
     post review_project_decision_path(@project), params: {
       review_decision: { verdict: "approve", message: "Approved.",
-                         justification: "Commits check out." }.merge(hours)
+                         justification: "Commits check out.",
+                         technical_features: "A parser." }.merge(hours)
     }
   end
 

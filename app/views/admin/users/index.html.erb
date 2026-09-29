@@ -1,6 +1,6 @@
 <% content_for :title, "Users" %>
 
-<%= render Ui::PageHeaderComponent.new(eyebrow: "Admin", title: "Users") do |header| %>
+<%= render Ui::PageHeaderComponent.new(title: "Users") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
   <% end %>

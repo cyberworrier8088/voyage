@@ -82,6 +82,7 @@ class WalkthroughTest < ApplicationSystemTestCase
 
     select "Approval", from: "review_kind"
     fill_in "review_decision[message]", with: "Approved. The incremental redraw is clever work."
+    fill_in "review_decision[technical_features]", with: "Incremental canvas redraw, undo history."
     click_on "Approve"
     assert_text "internal case for approving"
     assert_field "review_decision[message]", with: "Approved. The incremental redraw is clever work."
