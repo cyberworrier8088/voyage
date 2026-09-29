@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_29_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -325,6 +325,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_29_120000) do
     t.bigint "reverted_by_id"
     t.integer "reviewer_id"
     t.bigint "ship_snapshot_id"
+    t.text "technical_features"
     t.integer "tracked_seconds", default: 0, null: false
     t.datetime "unified_submitted_at"
     t.bigint "unified_submitted_by_id"

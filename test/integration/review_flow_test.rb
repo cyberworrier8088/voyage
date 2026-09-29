@@ -187,7 +187,8 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
 
     sign_in_as create_user(admin: true)
     post review_project_decision_path(project), params: {
-      review_decision: { verdict: "approve", message: "Checked.", justification: "Commits check out.", alternate_tracking: "Read the commits by hand." }
+      review_decision: { verdict: "approve", message: "Checked.", justification: "Commits check out.", alternate_tracking: "Read the commits by hand.",
+                         technical_features: "A parser." }
     }
 
     assert project.reload.approved?
@@ -470,7 +471,8 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     sign_in_as create_reviewer
 
     post review_project_decision_path(project), params: {
-      review_decision: { verdict: "approve", message: "Approved.", justification: "Commits check out.", alternate_tracking: "Read the commits by hand." }
+      review_decision: { verdict: "approve", message: "Approved.", justification: "Commits check out.", alternate_tracking: "Read the commits by hand.",
+                         technical_features: "A parser." }
     }
 
     assert project.reload.approved?
@@ -497,7 +499,8 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     sign_in_as boss
 
     post review_project_decision_path(project), params: {
-      review_decision: { verdict: "approve", message: "Mine is great.", justification: "By me.", alternate_tracking: "Read the commits by hand." }
+      review_decision: { verdict: "approve", message: "Mine is great.", justification: "By me.", alternate_tracking: "Read the commits by hand.",
+                         technical_features: "A parser." }
     }
 
     assert project.reload.approved?
@@ -612,7 +615,8 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
 
     post review_project_decision_path(project), params: {
       review_decision: { verdict: "approve", message: "Lovely.", justification: "Read it all.",
-                         high_quality: "1", alternate_tracking: "Read the commits by hand." }
+                         high_quality: "1", alternate_tracking: "Read the commits by hand.",
+                         technical_features: "A parser." }
     }
 
     assert project.reload.approved?
@@ -626,7 +630,8 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     sign_in_as create_reviewer
 
     post review_project_decision_path(project), params: {
-      review_decision: { verdict: "approve", message: "Fine.", justification: "Read it all.", alternate_tracking: "Read the commits by hand." }
+      review_decision: { verdict: "approve", message: "Fine.", justification: "Read it all.", alternate_tracking: "Read the commits by hand.",
+                         technical_features: "A parser." }
     }
 
     assert project.reload.approved?

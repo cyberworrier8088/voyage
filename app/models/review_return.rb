@@ -26,6 +26,8 @@ class ReviewReturn < ApplicationRecord
 
     transaction do
       update!(corrected_justification: text, resolved_at: Time.current)
+      # Skips HourReview validations: the round is already approved and exported.
+      hour_review.update_column(:technical_features, text)
       hour_review.project.events.create!(
         actor: by, kind: :justified, visibility: :internal,
         body: "Corrected after a return: #{text}"

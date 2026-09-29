@@ -85,9 +85,9 @@ module Airtable
       { "Screenshot" => [ { url: url(routes.rails_blob_path(project.screenshot, only_path: true)) } ] }
     end
 
-    # What the reviewer wrote about the work itself; corrected text from a returned review replaces it.
+    # Corrected text from a returned review replaces it.
     def technical_features
-      text = (@reviewer_reasoning || review.justification).to_s.strip
+      text = (@reviewer_reasoning || review.technical_features).to_s.strip
       text.presence || "Nothing written by the reviewer."
     end
 
@@ -235,7 +235,8 @@ module Airtable
       end
 
       "Reviewer adjustment: #{review.approved_hours}h of #{review.computed_hours}h reviewed " \
-      "approved (#{format("%+.1f", review.manual_adjustment_seconds / 3600.0)}h)"
+      "approved (#{format("%+.1f", review.manual_adjustment_seconds / 3600.0)}h)" \
+      "#{": #{review.justification.strip}" if review.justification.present?}"
     end
 
     def integrity_reason_line

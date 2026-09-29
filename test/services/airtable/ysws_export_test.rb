@@ -69,7 +69,8 @@ module Airtable
     test "an approved round is written with its hours and the reviewer's line" do
       @project.current_ship_snapshot.update!(window_start_at: Time.zone.local(2026, 7, 1))
       review = approve!
-      review.update!(approved_seconds: 8 * 3600, justification: "Two hours are unaccounted for.")
+      review.update!(approved_seconds: 8 * 3600, justification: "Two hours are unaccounted for.",
+                     technical_features: "Incremental canvas redraw.")
       stub_airtable(ysws_url, { "records" => [ { "id" => "rec1" } ] })
 
       with_ysws { YswsExport.call(review) }
@@ -81,7 +82,7 @@ module Airtable
 
         fields["Optional - Override Hours Spent"] == 8.0 &&
           fields.key?("Optional - Override Hours Spent Justification") == false &&
-          fields["Justification - Specific Technical Features"] == "Two hours are unaccounted for." &&
+          fields["Justification - Specific Technical Features"] == "Incremental canvas redraw." &&
           fields["Justification - Hackatime Project Name(s) + Date Range(s)"]
             .start_with?("alpha 7/1/2026-") &&
           fields.key?("Justification - Alternate Tracking Method") == false &&
@@ -93,7 +94,8 @@ module Airtable
           additional.include?("Hackatime projects: alpha") &&
           additional.include?("[SHIP REVIEW]") &&
           deflation.include?("AI deflation: 3.0h tracked as AI coding reduced to 1.0h") &&
-          deflation.include?("Reviewer adjustment: 8.0h of 10.0h reviewed approved (-2.0h)")
+          deflation.include?("Reviewer adjustment: 8.0h of 10.0h reviewed approved (-2.0h): " \
+                             "Two hours are unaccounted for.")
       end
       assert_equal "rec1", review.reload.airtable_record_id
       assert review.exported?

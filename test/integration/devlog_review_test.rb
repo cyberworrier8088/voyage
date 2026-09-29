@@ -14,7 +14,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
   def decide(verdict: "approve", **attrs)
     post review_project_decision_path(@project), params: {
       review_decision: { verdict: verdict, message: "Read it.", justification: "It is real.",
-                         **attrs }
+                         technical_features: "A game loop.", **attrs }
     }
   end
 
