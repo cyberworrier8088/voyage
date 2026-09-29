@@ -18,12 +18,10 @@ class SettingsPanelTest < ApplicationSystemTestCase
       assert_text "HELP"
       assert_no_text "Button SFX"
       assert_no_link "Your page settings"
+      assert_link "All settings"
       assert_link "Replay the tutorial"
       assert_link "Explain updates again"
-
-      find("button[aria-label='About dialogue typing']").hover
-      assert_selector "#hint-typing", text: "one character at a time", visible: true
-      screenshot "12-settings-hint-first"
+      assert_no_selector "#setting-typing"
 
       find("button[aria-label='About sound']").hover
       assert_selector "#hint-sound", text: "Button SFX", visible: true

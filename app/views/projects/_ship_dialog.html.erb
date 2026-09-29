@@ -14,19 +14,19 @@
             aria: { label: "Cancel and close" }) %>
     </div>
 
-    <%# An update posted after the rejection already covers it. %>
-    <% if project.shipped_before? && project.devlogs_this_round.empty? %>
-      <p class="rounded-md border-2 border-dashed border-ink-300 p-3 text-sm text-ink-700">
-        Write a summary of what changed since your last ship of this project.
-      </p>
-    <% end %>
-
     <%= turbo_frame_tag "project_checks", src: project_checks_path(project), loading: :lazy do %>
       <p class="text-sm text-ink-700">Checking your repository and demo link…</p>
     <% end %>
 
     <%= form_with url: ship_project_path(project), scope: :project, id: "ship-form", class: "space-y-4",
           data: { action: "submit->ship-dialog#guard" } do |f| %>
+      <% if project.shipped_before? %>
+        <%= render Ui::FieldComponent.new(form: f, name: :reship_summary, as: :text_area, rows: 3,
+              label: "What's new since your last ship?", required: true, maxlength: 5_000,
+              hint: "Reviewers read this to see what you added.",
+              placeholder: "Added online multiplayer and a replay system") %>
+      <% end %>
+
       <fieldset class="space-y-2">
         <legend class="caps-label mb-1.5">Type</legend>
         <% Project.project_types.each_key do |type| %>
@@ -77,7 +77,7 @@
         <div data-ship-dialog-target="elsewhere" <%= "hidden" unless project.submitted_elsewhere == true %>>
           <%= f.label :elsewhere_programs, "Which ones", class: "caps-label mt-2 block" %>
           <%= render Ui::InputComponent.new(form: f, name: :elsewhere_programs, value: project.elsewhere_programs,
-                maxlength: 200, placeholder: "e.g. \"Boba Drops\" or \"Stardance\"") %>
+                maxlength: 200, placeholder: "Boba Drops") %>
         </div>
       </fieldset>
 

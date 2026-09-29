@@ -61,7 +61,7 @@ class FishingSystemTest < ApplicationSystemTestCase
 
     assert_selector ".fishing__result", visible: :visible, wait: 10
     assert_selector ".fishing__result-tags", text: "Perfect"
-    assert_selector ".fishing__record", count: 1
+    assert_selector ".fishing__record.is-caught", count: 1
     screenshot "fishing-caught"
 
     fish = @angler.fish_catches.sole

@@ -314,11 +314,12 @@ class User < ApplicationRecord
 
   def inherits_start_date? = hackatime_start_on.nil?
 
-  def muted_notices = super.to_a.map(&:to_s) & Notice::KEYS
+  # Mutes saved before a category became required are ignored rather than rewritten.
+  def muted_notices = super.to_a.map(&:to_s) & Notice::OPTIONAL_KEYS
 
   def keep_notices!(wanted)
     wanted = Array(wanted).map(&:to_s)
-    update!(muted_notices: Notice::KEYS - wanted)
+    update!(muted_notices: Notice::OPTIONAL_KEYS - wanted)
   end
 
   # Failing any check here is a 404, not a refusal, so this can't be used to enumerate accounts.

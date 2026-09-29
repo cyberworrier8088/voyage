@@ -97,17 +97,6 @@ module Ui
 
     def notes_stamp = settings.patch_notes_published_at&.to_i
 
-    SWITCHES = [
-      [ "typing", "Dialogue typing",
-        "Types dialogue lines one character at a time." ],
-      [ "transitions", "Page transitions",
-        "Plays the loading screen transition between pages." ],
-      [ "chest", "Reward chest animation",
-        "Opens a chest when a review is returned instead of showing the result at once." ],
-      [ "sound", "Sound",
-        "Button SFX/other website audio." ]
-    ].freeze
-
     PANELS = [
       [ "notes", "!", "Patch notes" ],
       [ "alerts", :notification, "Notifications" ],

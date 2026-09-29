@@ -2,56 +2,67 @@
 
 require "test_helper"
 
-# Hint text on a reship: the shipper is nudged to explain what changed, and
-# the reviewer is reminded to look for that explanation in the justification.
 class ReshipHintTest < ActionDispatch::IntegrationTest
-  test "a first-time ship gets no reship hint" do
+  SHIP_TAGS = { project_type: "software", platforms: %w[web] }.freeze
+
+  def approve(project, features)
+    record_ship_hours(project, seconds: 5 * 3600)
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "approve", message: "Approved.", justification: "Commits check out.",
+                         alternate_tracking: "Read the commits by hand.", technical_features: features }
+    }
+    assert project.reload.approved?
+  end
+
+  test "a first ship asks for no reship note" do
     project = create_project(project_type: nil, platforms: [])
     sign_in_as(project.user)
 
     get project_path(project)
 
-    assert_select "#ship", text: /write a summary of what changed/i, count: 0
+    assert_select "#ship textarea[name='project[reship_summary]']", count: 0
   end
 
-  test "a reship with no update since the rejection is hinted to post one" do
+  test "a reship is refused without a note and keeps the note when given" do
     project = create_shipped_project
     project.reject!(reviewer: create_reviewer, reason: "Not yet.")
     sign_in_as(project.user)
 
     get project_path(project)
+    assert_select "#ship textarea[name='project[reship_summary]'][required]"
 
-    assert_select "#ship", text: /write a summary of what changed/i
+    post ship_project_path(project), params: { project: SHIP_TAGS.merge(reship_summary: " ") }
+    assert project.reload.rejected?
+    assert_match(/what's new since your last ship/i, flash[:alert])
+
+    post ship_project_path(project), params: { project: SHIP_TAGS.merge(reship_summary: "Added multiplayer.") }
+    assert project.reload.submitted?
+    assert_equal "Added multiplayer.", project.reship_note
   end
 
-  test "a reship with an update posted since the rejection gets no hint" do
+  test "a reship approval adds the new features after the earlier approved ones" do
     project = create_shipped_project
-    project.reject!(reviewer: create_reviewer, reason: "Not yet.")
-    create_devlog(project)
-    sign_in_as(project.user)
+    reviewer = create_reviewer
+    sign_in_as reviewer
+    approve(project, "Canvas renderer with undo history.")
 
-    get project_path(project)
+    # Approved projects have no reship path yet, so reopen it the way a rejection would.
+    project.update_columns(status: Project.statuses[:rejected])
+    sign_in_as project.user
+    post ship_project_path(project), params: { project: SHIP_TAGS.merge(reship_summary: "Added multiplayer.") }
+    assert project.reload.submitted?
 
-    assert_select "#ship", text: /write a summary of what changed/i, count: 0
-  end
-
-  test "a reviewer sees no reship reminder on a project's first ship" do
-    project = create_shipped_project
-    sign_in_as create_reviewer
-
+    sign_in_as reviewer
     get review_project_path(project, review_kind: "approve")
+    File.write(Rails.root.join("tmp/screenshots/reship-review-form.html").tap { |p| p.dirname.mkpath },
+               response.body)
+    assert_select "dd", text: "Added multiplayer."
+    assert_select "dd", text: "Canvas renderer with undo history."
+    assert_select "label", text: /New technical features since the last ship/
 
-    assert_select "p", text: /say what changed since the last ship/i, count: 0
-  end
+    approve(project, "WebSocket lobby with rollback netcode.")
 
-  test "a reviewer is reminded to note what changed on a reship" do
-    project = create_shipped_project
-    project.reject!(reviewer: create_reviewer, reason: "Not yet.")
-    project.reload.ship!(actor: project.user)
-    sign_in_as create_reviewer
-
-    get review_project_path(project, review_kind: "approve")
-
-    assert_select "p", text: /say what changed since the last ship/i
+    assert_equal "Canvas renderer with undo history.\n\nNew in ship 2: WebSocket lobby with rollback netcode.",
+                 project.hour_reviews.newest_first.first.technical_features
   end
 end

@@ -62,7 +62,7 @@ class LapseConnectionTest < ActionDispatch::IntegrationTest
 
     assert_select "turbo-frame#lapse_link .lapse-connect", text: "Connect Lapse"
     assert_select "form#lapse_connect[action=?][target=_blank]", auth_request_path(provider: "lapse")
-    assert_select "turbo-frame#lapse_link", text: /timelapse time spent on hardware/
+    assert_select "turbo-frame#lapse_link", text: /count time on hardware/
 
     user.update!(lapse_user_id: "lp_9", lapse_handle: "mapmaker", lapse_access_token: "lp_live",
                  lapse_token_expires_at: 30.days.from_now)

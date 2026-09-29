@@ -49,7 +49,7 @@ class ReviewDecision
                            "broken_link" => %w[repo_public demo_reachable readme_links] }.freeze
 
   attr_accessor :project, :reviewer, :verdict, :message, :justification
-  attr_accessor :approved_hours, :hours_justification, :alternate_tracking
+  attr_accessor :approved_hours, :hours_justification, :alternate_tracking, :technical_features
   attr_writer :ai_reduced, :high_quality
   attr_writer :hardware_checks, :hardware_not_applicable, :hardware_override, :hardware_components
 
@@ -66,7 +66,10 @@ class ReviewDecision
 
   validate :hours_must_be_within_the_window, if: :approving?
   validate :moved_hours_must_be_justified, if: :approving?
-  validates :alternate_tracking, length: { maximum: 5_000 }
+  validates :alternate_tracking, :technical_features, length: { maximum: 5_000 }
+  validates :technical_features, presence: {
+    message: "are needed: they fill the Specific Technical Features field in Airtable"
+  }, if: :approving?
   # The unified export has a column for it, and the reviewer is the one person who can answer.
   validates :alternate_tracking, presence: {
     message: "is needed: no Hackatime project is linked so an alternative hour justification must be listed."
@@ -137,7 +140,23 @@ class ReviewDecision
       review.approved_seconds = typed_seconds(review) || review.computed_seconds
       review.justification = hours_justification.presence
       review.alternate_tracking = alternate_tracking.presence
+      review.technical_features = combined_technical_features
     end
+  end
+
+  # From the last approved round that is still standing; a reverted round's features were never accepted.
+  def previous_technical_features
+    return @previous_technical_features if defined?(@previous_technical_features)
+
+    @previous_technical_features = project.hour_reviews.live.where.not(technical_features: nil)
+                                          .newest_first.pick(:technical_features)
+  end
+
+  def combined_technical_features
+    added = technical_features.to_s.strip.presence
+    return added if previous_technical_features.blank? || added.nil?
+
+    "#{previous_technical_features}\n\nNew in ship #{project.ship_history.size}: #{added}"
   end
 
   def default_seconds

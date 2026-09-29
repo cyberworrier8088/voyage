@@ -144,24 +144,8 @@
     <%= panel "settings", "Settings" do %>
       <p class="caps-label mb-2">Playback</p>
       <ul class="settings-list">
-        <% SWITCHES.each do |key, label, hint| %>
-          <li class="settings-row">
-            <span class="settings-row__label">
-              <label for="setting-<%= key %>"><%= label %></label>
-              <span class="hint">
-                <button type="button" class="hint__button" aria-label="About <%= label.downcase %>"
-                        aria-describedby="hint-<%= key %>">
-                  <%= render Ui::IconComponent.new(:info) %>
-                </button>
-                <span role="tooltip" id="hint-<%= key %>" class="hint__bubble"><%= hint %></span>
-              </span>
-            </span>
-            <%= render Ui::InputComponent.new(name: key, as: :check_box, checked: true,
-                  id: "setting-#{key}", class: "switch", role: "switch",
-                  data: { menu_target: "switch", menu_setting_param: key,
-                          action: "menu#toggleSetting" }) %>
-          </li>
-        <% end %>
+        <%= helpers.playback_switch("sound", data: { menu_target: "switch", menu_setting_param: "sound",
+                                                     action: "menu#toggleSetting" }) %>
         <li class="settings-row settings-row--slider">
           <input type="range" name="volume" min="0" max="100" step="5" value="100"
                  aria-label="Sound volume" class="volume-slider"
@@ -172,6 +156,11 @@
       </ul>
 
       <% if current_user %>
+        <div class="mt-3">
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, full_width: true, icon: :cog,
+                label: "All settings", href: helpers.settings_path) %>
+        </div>
+
         <p class="caps-label mt-5 mb-2">Help</p>
         <ul class="settings-list">
           <li>

@@ -23,7 +23,7 @@ const between = (min, max) => min + Math.floor(Math.random() * (max - min))
 export default class extends Controller {
   static targets = ["stage", "status", "power", "powerFill", "alert", "result", "resultFish", "resultName",
     "resultWeight", "resultTags", "reel", "reelBody", "track", "bar", "fish", "progress", "handle", "perfect",
-    "line", "bobber", "records", "empty"]
+    "line", "bobber", "records", "caught"]
   static values = { castUrl: String, reelUrl: String }
 
   disconnect() {
@@ -369,20 +369,14 @@ export default class extends Controller {
   }
 
   remember(key, species, grams, color) {
-    let item = this.recordsTarget.querySelector(`[data-species="${key}"]`)
-    if (!item) {
-      item = document.createElement("li")
-      item.className = "fishing__record"
-      item.dataset.species = key
-      item.style.setProperty("--fish-color", color)
-      item.innerHTML = `<svg class="fishing__record-fish" aria-hidden="true"><use href="#fishing-fish" /></svg>
-        <span class="fishing__record-name"></span><span class="fishing__record-weight"></span>`
-      item.querySelector(".fishing__record-name").textContent = species
-      this.recordsTarget.append(item)
-    }
-    item.dataset.grams = grams
+    const item = this.recordsTarget.querySelector(`[data-species="${key}"]`)
+    if (!item) return
+
+    item.classList.add("is-caught")
+    item.style.setProperty("--fish-color", color)
+    item.querySelector(".fishing__record-name").textContent = species
     item.querySelector(".fishing__record-weight").textContent = this.weight(grams)
-    this.emptyTarget.hidden = true
+    if (this.hasCaughtTarget) this.caughtTarget.textContent = this.recordsTarget.querySelectorAll(".is-caught").length
   }
 
   placeBobber(x, y) {

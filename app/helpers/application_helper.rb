@@ -5,7 +5,8 @@ module ApplicationHelper
 
   Link = Ui::SidebarComponent::Link
 
-  SOUNDS = { press: "press.mp3", blip: "blip.ogg", talk: "talk.ogg", train: "train.mp3" }.freeze
+  SOUNDS = { press: "press.mp3", blip: "blip.ogg", talk: "talk.ogg", train: "train.mp3",
+             waves: "waves.mp3", lightwaves: "lightwaves.mp3" }.freeze
 
   # A sound whose file is not in the load path is left out rather than raising on every page.
   def sound_meta_tags

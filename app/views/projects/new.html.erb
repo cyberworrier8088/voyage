@@ -1,16 +1,8 @@
 <% content_for :title, @first ? "Your first project" : "New project" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: @first ? "Your first quest" : "New project",
       title: @first ? "Your first project" : "New project",
-      description: @first ? "Explain your project idea! It doesn't need to be final." : nil) do |header| %>
-  <% unless @first %>
-    <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: projects_path,
-            icon: :arrow_left, label: "All projects") %>
-    <% end %>
-  <% end %>
-<% end %>
+      back: (projects_path unless @first), back_label: "All projects") %>
 
 <% if @gate %>
   <div class="gate" role="dialog" aria-modal="true" aria-labelledby="idea-gate-title"

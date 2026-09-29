@@ -3,16 +3,18 @@
      data-explore-target="panel" data-region="<%= panel.region["id"] %>" hidden>
   <div class="plate map-panel__card">
     <div class="plate-scroll map-panel__scroll">
-      <div class="flex items-center justify-between gap-3">
+      <div class="map-panel__top">
+        <h2 id="map-region-title-<%= panel.region["id"] %>" class="map-panel__title" tabindex="-1"
+            data-explore-target="heading">
+          <%= panel.region["name"] %>
+        </h2>
         <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the map",
               icon: :arrow_left, href: overview_path,
-              data: { action: "explore#unfocus" }) %>
+              data: { action: "explore#unfocus" }, class: "shrink-0") %>
+      </div>
+      <div class="mt-3">
         <%= render Ui::BadgeComponent.new(panel.region["formName"], tone: :sky) %>
       </div>
-      <h2 id="map-region-title-<%= panel.region["id"] %>" class="mt-3 font-display text-2xl font-bold" tabindex="-1"
-          data-explore-target="heading">
-        <%= panel.region["name"] %>
-      </h2>
       <div class="mt-4">
         <%= render CampaignPanelComponent.new(campaign: panel.campaign,
               enrollment: panel.enrollment, active_enrollment: active_enrollment) %>

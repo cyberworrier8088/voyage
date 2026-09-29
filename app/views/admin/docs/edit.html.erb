@@ -1,6 +1,6 @@
 <% content_for :title, "Edit #{@doc.title}" %>
 
-<%= render Ui::PageHeaderComponent.new(eyebrow: "Admin · Docs", title: "Edit #{@doc.title}") do |header| %>
+<%= render Ui::PageHeaderComponent.new(title: "Edit #{@doc.title}") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "View", href: doc_path(@doc)) %>
   <% end %>

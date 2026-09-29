@@ -29,7 +29,8 @@ class CircuitPayoutTest < ActionDispatch::IntegrationTest
   end
 
   def approve(project, hours: nil)
-    params = { verdict: "approve", message: "Approved.", justification: "Commits check out." }
+    params = { verdict: "approve", message: "Approved.", justification: "Commits check out.",
+               technical_features: "A parser." }
     params.merge!(approved_hours: hours, hours_justification: "Some of it was setup.") if hours
     post review_project_decision_path(project), params: { review_decision: params }
     assert_redirected_to review_project_path(project)

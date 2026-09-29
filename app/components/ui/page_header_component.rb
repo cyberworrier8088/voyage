@@ -4,15 +4,16 @@ module Ui
   class PageHeaderComponent < BaseComponent
     renders_many :actions
 
-    def initialize(title:, eyebrow: nil, description: nil, dense: false)
+    def initialize(title:, description: nil, back: nil, back_label: "Back", dense: false)
       @title = title
-      @eyebrow = eyebrow
       @description = description
+      @back = back
+      @back_label = back_label
       @dense = dense
     end
 
     private
 
-    attr_reader :title, :eyebrow, :description, :dense
+    attr_reader :title, :description, :back, :back_label, :dense
   end
 end

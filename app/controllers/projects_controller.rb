@@ -100,11 +100,16 @@ class ProjectsController < ApplicationController
                                           "See the banner at the top of the page."
     end
 
+    summary = params.dig(:project, :reship_summary).to_s.strip
+    if @project.shipped_before? && summary.blank?
+      return redirect_to @project, alert: "Write what's new since your last ship before reshipping."
+    end
+
     run = @project.check_runs.newest_first.first
     problem = check_problem(run)
     return redirect_to @project, alert: problem if problem
 
-    if @project.ship!(actor: current_user, tags: ship_params, check_run: run,
+    if @project.ship!(actor: current_user, tags: ship_params, summary: summary, check_run: run,
                       acknowledged_checks: acknowledged_checks & run.warnings.map(&:key))
       redirect_to @project, notice: "Shipped! It's now in the review queue."
     else

@@ -1,7 +1,7 @@
 <% content_for :title, "Docs" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Admin", title: "Docs",
+      title: "Docs",
       description: "Guides for participants, reviewers and fulfillers. A draft is only visible to admins.") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Read the docs", href: docs_path) %>

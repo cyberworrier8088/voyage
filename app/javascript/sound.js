@@ -117,38 +117,88 @@ function ramp(gain, to, seconds) {
   gain.gain.linearRampToValueAtTime(to, now + seconds)
 }
 
-// A looping bed under a scene. Asking for the bed already playing, or fading out, brings it back up
-// in place, so a Turbo visit between two scenes sharing one does not restart it.
+const LOOP_OVERLAP = 3
+const LOOK_AHEAD = 5
+const beds = new Map()
+
+// Each pass is started before the previous one ends and the two overlap, so the loop point is
+// crossfaded instead of cut.
+function schedulePass(ctx, bed, buffer, at, first) {
+  const overlap = Math.min(LOOP_OVERLAP, buffer.duration / 4)
+  const end = at + buffer.duration
+  const source = ctx.createBufferSource()
+  const envelope = ctx.createGain()
+
+  source.buffer = buffer
+  envelope.gain.setValueAtTime(first ? 1 : 0, at)
+  if (!first) envelope.gain.linearRampToValueAtTime(1, at + overlap)
+  envelope.gain.setValueAtTime(1, end - overlap)
+  envelope.gain.linearRampToValueAtTime(0, end)
+  source.connect(envelope).connect(bed.gain)
+  source.start(at)
+  bed.sources.add(source)
+  source.onended = () => {
+    bed.sources.delete(source)
+    source.disconnect()
+    envelope.disconnect()
+  }
+
+  const next = end - overlap
+  bed.timer = setTimeout(() => schedulePass(ctx, bed, buffer, next, false),
+    Math.max(0, (next - ctx.currentTime - LOOK_AHEAD) * 1000))
+}
+
+function stopBed(bed) {
+  clearTimeout(bed.timer)
+  clearTimeout(bed.stopping)
+  bed.sources.forEach((source) => {
+    try { source.stop() } catch {}
+    source.disconnect()
+  })
+  bed.sources.clear()
+  bed.gain.disconnect()
+  if (beds.get(bed.name) === bed) beds.delete(bed.name)
+  if (ambient === bed) ambient = null
+}
+
+function fadeOut(bed, seconds = AMBIENCE_FADE) {
+  if (bed.stopping) return
+
+  ramp(bed.gain, 0, seconds)
+  bed.stopping = setTimeout(() => stopBed(bed), seconds * 1000)
+}
+
+// A looping bed under a scene. Switching beds crossfades the old one out under the new one; asking
+// for a bed that is playing or still fading out brings it back up in place instead of restarting it.
 export function ambience(name, { level = 0.8 } = {}) {
   if (!wanted()) return
-
-  if (ambient?.name === name) {
-    clearTimeout(ambient.stopping)
-    ambient.stopping = null
-    ramp(ambient.gain, level, AMBIENCE_FADE)
-    return
-  }
 
   const ctx = audio()
   if (!ctx) return
 
-  silence()
+  if (ambient && ambient.name !== name) fadeOut(ambient)
+
+  const existing = beds.get(name)
+  if (existing) {
+    clearTimeout(existing.stopping)
+    existing.stopping = null
+    ambient = existing
+    ramp(existing.gain, level, AMBIENCE_FADE)
+    return
+  }
+
   const gain = ctx.createGain()
   gain.gain.value = 0
   gain.connect(master)
-  const bed = { name, gain, source: null, stopping: null }
+  const bed = { name, gain, sources: new Set(), timer: null, stopping: null }
+  beds.set(name, bed)
   ambient = bed
 
   load(ctx, name).then((buffer) => {
-    if (!buffer || ambient !== bed) return
+    if (!buffer || beds.get(name) !== bed) return
 
-    const source = ctx.createBufferSource()
-    source.buffer = buffer
-    source.loop = true
-    source.connect(gain)
-    source.start()
-    bed.source = source
-    ramp(gain, level, AMBIENCE_FADE)
+    schedulePass(ctx, bed, buffer, ctx.currentTime, true)
+    if (!bed.stopping) ramp(gain, level, AMBIENCE_FADE)
   })
 
   resumeOnGesture(ctx)
@@ -159,22 +209,12 @@ export function hush(seconds = AMBIENCE_FADE) {
 }
 
 export function silence({ fade = false } = {}) {
-  if (!ambient) return
-
   if (fade) {
-    if (ambient.stopping) return
-
-    hush()
-    ambient.stopping = setTimeout(silence, AMBIENCE_FADE * 1000)
+    if (ambient) fadeOut(ambient)
     return
   }
 
-  const { source, gain, stopping } = ambient
-  ambient = null
-  clearTimeout(stopping)
-  try { source?.stop() } catch {}
-  source?.disconnect()
-  gain.disconnect()
+  beds.forEach(stopBed)
 }
 
 // A speaker without a clip of their own gets the shared blip at a pitch hashed from their name.

@@ -182,7 +182,12 @@ class Project < ApplicationRecord
 
   def used_tutorial? = tutorial_links.any?
 
-  def ship!(actor:, tags: nil, check_run: nil, acknowledged_checks: [])
+  def reship_note
+    last = events.where(kind: %i[shipped reshipped]).reorder(:created_at, :id).last
+    last.body if last&.reshipped?
+  end
+
+  def ship!(actor:, tags: nil, summary: nil, check_run: nil, acknowledged_checks: [])
     return false unless shippable?
     # Gated and paid on the owner, not `actor` — an admin shipping on someone's behalf still hands in and pays that person's work.
     return false unless user.can_ship?
@@ -197,7 +202,8 @@ class Project < ApplicationRecord
         assign_attributes(status: :submitted, shipped_at: Time.current)
         save!(context: :ship)
         details = check_run ? { "check_run_id" => check_run.id, "acknowledged_checks" => acknowledged_checks } : nil
-        events.create!(actor: actor, kind: kind, visibility: :shared, details: details)
+        events.create!(actor: actor, kind: kind, visibility: :shared, details: details,
+                       body: (summary.to_s.strip.presence if kind == :reshipped))
         snapshot = ShipSnapshot.open!(self, at: shipped_at)
         check_run&.update!(ship_snapshot: snapshot)
         LedgerEntry.grant!(user: user, kind: kind, source: self)

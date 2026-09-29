@@ -7,7 +7,7 @@
       <%= f.label :admin_note, "Internal note", class: "sr-only" %>
       <%= render Ui::InputComponent.new(form: f, name: :admin_note, as: :text_area, rows: 2,
             value: @order.admin_note, maxlength: 2_000,
-            placeholder: "e.g. \"ordered from Amazon, confirmation #12345\"") %>
+            placeholder: "Ordered from Amazon, confirmation #12345") %>
       <div class="flex flex-wrap items-center gap-3">
         <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Save note") %>
         <p class="text-xs text-ink-500">The buyer never sees this.</p>
@@ -142,7 +142,7 @@
                   id: "fulfil_form", class: "space-y-2" do |f| %>
               <%= f.label :external_note, "Note to the buyer (optional)", class: "caps-label block" %>
               <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
-                    maxlength: 500, placeholder: "e.g. \"ships Monday via USPS, tracking to follow\"") %>
+                    maxlength: 500, placeholder: "Ships Monday via USPS, tracking to follow") %>
             <% end %>
             <%# Outside the fulfil form: Refund is its own form, and browsers drop nested forms. %>
             <div class="mt-2 flex flex-wrap items-center gap-3">
