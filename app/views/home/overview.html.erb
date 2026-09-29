@@ -12,6 +12,7 @@
   <div class="overview__stage" data-explore-target="stage" data-cursors-target="stage" data-controller="water"
        data-water-shore-value="/map3/shore.png" data-water-width-value="<%= WorldMap::WIDTH %>"
        data-water-height-value="<%= WorldMap::HEIGHT %>">
+    <div class="map-grain" aria-hidden="true"></div>
     <div class="map-stage__zoom" data-controller="map-zoom">
       <svg class="overview__stage-svg" viewBox="<%= WorldMap::VIEW_BOX %>" role="group"
            preserveAspectRatio="xMidYMid meet" aria-label="World map" data-cursors-target="map" data-map-zoom-target="map" data-water-target="map">
@@ -53,7 +54,6 @@
       <% end %>
       <%= render "home/fishing_spot" %>
     </div>
-    <div class="map-grain" aria-hidden="true"></div>
     <div class="map-cursors" data-cursors-target="layer" aria-hidden="true"></div>
   </div>
 
