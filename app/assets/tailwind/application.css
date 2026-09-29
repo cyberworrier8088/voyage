@@ -517,7 +517,6 @@
     color: var(--color-paper-50);
   }
 
-  .letter.plate,
   .scene__box.plate,
   .tour__bubble.plate {
     --plate-edge: var(--color-ink-900);
@@ -2339,28 +2338,18 @@
   .landing-outro {
     --landing-dark: var(--color-ink-900);
   }
+  .landing-hero .landing-moving {
+    --landing-icon: var(--color-gold-300);
+    z-index: -2;
+    opacity: 0.14;
+  }
   .landing-hero__art {
     position: absolute;
     inset: 0;
     z-index: -1;
     background-image:
-      radial-gradient(ellipse at center, rgb(35 19 57 / 0) 55%, color-mix(in srgb, var(--color-ink-900) 40%, transparent) 100%),
-      linear-gradient(to bottom, color-mix(in srgb, var(--color-ink-900) 10%, transparent) 30%, var(--landing-dark) 100%),
-      url("/hero-1200.webp");
-    background-size: cover;
-    background-position: center top;
-    filter: saturate(1.2);
-    will-change: transform;
-  }
-  @supports (animation-timeline: scroll()) {
-    .landing-hero__art {
-      animation: hero-sink linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
-  }
-  @keyframes hero-sink {
-    to { transform: translateY(28%); }
+      radial-gradient(ellipse 70% 55% at 50% 42%, color-mix(in srgb, var(--color-grape-600) 55%, transparent), transparent 70%),
+      linear-gradient(to bottom, transparent 60%, var(--landing-dark));
   }
   .landing-scroll-hint {
     position: absolute;
@@ -2383,65 +2372,6 @@
   @keyframes bob {
     50% { transform: translateY(6px); }
   }
-  .landing-drift {
-    position: absolute;
-    inset: 0 0 52% 0;
-    z-index: -1;
-    display: flex;
-    justify-content: space-between;
-    gap: 2rem;
-    padding: 0 5vw;
-    overflow: hidden;
-    mask-image: linear-gradient(to bottom, #000 55%, transparent);
-    pointer-events: none;
-  }
-  .landing-drift__column {
-    flex: 0 0 clamp(7rem, 16vw, 13rem);
-    align-self: flex-start;
-    display: flex;
-    flex-direction: column;
-    will-change: transform;
-    animation: drift-up var(--dur-drift) linear infinite;
-    animation-delay: calc(var(--i) * var(--dur-drift) / -3);
-  }
-  .landing-drift__column--back {
-    flex-basis: clamp(5rem, 12vw, 10rem);
-    margin-top: 4rem;
-    opacity: 0.6;
-    animation-name: drift-down;
-  }
-  .landing-drift__tile {
-    flex: none;
-    aspect-ratio: 4 / 3;
-    margin-bottom: 1.25rem;
-    overflow: hidden;
-    border: var(--line) solid var(--color-ink-900);
-    border-radius: var(--radius-plate-sm);
-    background: rgb(255 255 255 / 0.35);
-    box-shadow: 0.3rem 0.3rem 0 rgb(0 0 0 / 0.35);
-    transform: rotate(calc(var(--i) * 1.5deg - 1.5deg));
-  }
-  .landing-drift__tile img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  @keyframes drift-up {
-    to { transform: translateY(-50%); }
-  }
-  @keyframes drift-down {
-    from { transform: translateY(-50%); }
-    to { transform: translateY(0); }
-  }
-  @media (max-width: 40rem) {
-    .landing-drift__column--back { display: none; }
-  }
-  @media (min-width: 64rem) {
-    .landing-hero__art { background-image:
-      radial-gradient(ellipse at center, rgb(35 19 57 / 0) 55%, color-mix(in srgb, var(--color-ink-900) 40%, transparent) 100%),
-      linear-gradient(to bottom, color-mix(in srgb, var(--color-ink-900) 10%, transparent) 30%, var(--landing-dark) 100%),
-      url("/hero-1800.webp"); }
-  }
   .landing-login {
     position: absolute;
     top: 1.25rem;
@@ -2454,12 +2384,13 @@
     font-size: clamp(1rem, 2.4vw, 1.3rem);
     text-shadow: -1px 0 0 var(--color-ink-900), 1px 0 0 var(--color-ink-900), 0 -1px 0 var(--color-ink-900), 0 1px 0 var(--color-ink-900);
   }
-  .landing-top--gold {
-    color: var(--color-gold-300);
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: clamp(1.5rem, 4.5vw, 2.6rem);
-    letter-spacing: 0.01em;
+  .landing-top--tagline {
+    color: var(--color-paper-50);
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-variant-ligatures: none;
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    text-shadow: 0 3px 0 var(--color-grape-700);
   }
   .landing-hero__mark {
     margin: 0;
@@ -2472,20 +2403,6 @@
     max-height: 30dvh;
     filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.45));
   }
-  @keyframes sparkle-hover {
-    to { transform: translateY(-15px); }
-  }
-  .landing-hero__sparkle {
-    position: absolute;
-    z-index: 1;
-    width: clamp(2rem, 6vw, 4.5rem);
-    height: auto;
-    color: var(--color-gold-300);
-    filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.4));
-    animation: sparkle-hover var(--dur-float) ease-in-out infinite alternate;
-    animation-delay: calc(var(--i) * 150ms);
-    transition: translate var(--dur-travel) var(--ease-pop);
-  }
   .landing-ticket {
     --plate-fill: var(--color-paper-50);
     display: flex;
@@ -2494,10 +2411,11 @@
     width: min(100%, 32rem);
     margin-top: 1.25rem;
     padding: 0.6rem 0.6rem 0.6rem 0.75rem;
-    box-shadow: 0.4rem 0.4rem 0 var(--color-ink-900);
+    border: 0;
+    background-image: var(--grain);
+    box-shadow: var(--shadow-shine), 0 var(--drop-plate) 0 var(--color-ground-300), var(--shadow-lift);
     text-align: left;
     transform: rotate(-1deg);
-    transition: transform var(--dur-swap) var(--ease-pop), box-shadow var(--dur-swap) var(--ease-pop);
   }
   .landing-ticket::before {
     content: "";
@@ -2506,14 +2424,10 @@
     left: 1.5rem;
     width: 5rem;
     height: 1.4rem;
-    border: var(--line-thin) solid var(--color-ink-900);
     border-radius: 4px;
-    background-color: var(--color-gold-500);
+    background-color: var(--color-gold-300);
+    box-shadow: 0 3px 0 var(--color-gold-400);
     transform: rotate(-3deg);
-  }
-  .landing-ticket:focus-within {
-    transform: rotate(-1deg) translateY(-4px);
-    box-shadow: 0.5rem 0.7rem 0 var(--color-ink-900);
   }
   .landing-ticket__field {
     flex: 1;
@@ -2528,11 +2442,11 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    padding: 5rem var(--gutter-x) 6rem;
+    padding: 3.5rem var(--gutter-x) 5rem;
     color: var(--color-ink-900);
   }
   .landing-info--build { --landing-icon: var(--color-blue-800); background-color: var(--color-paper-100); }
-  .landing-info--ship { --landing-icon: var(--color-grape-400); background-color: var(--color-grape-100); padding-top: 7rem; }
+  .landing-info--ship { --landing-icon: var(--color-grape-400); background-color: var(--color-grape-100); padding-top: 6rem; }
   .landing-hl {
     position: relative;
     isolation: isolate;
@@ -2554,14 +2468,6 @@
   }
   .landing-hl.is-seen::before {
     transform: scaleX(1);
-  }
-  .landing-info__fade {
-    position: absolute;
-    inset: 0 0 auto 0;
-    z-index: 0;
-    height: var(--line);
-    background: var(--color-ink-900);
-    pointer-events: none;
   }
   .landing-moving {
     position: absolute;
@@ -2621,10 +2527,42 @@
   }
   .landing-info h2 {
     margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 6vw, 4.5rem);
-    font-weight: 700;
+    font-size: clamp(2rem, 4.5vw, 3rem);
     text-wrap: balance;
+  }
+  .landing-info__doll {
+    order: 1;
+    align-self: flex-end;
+    width: min(22rem, 60vw);
+    height: auto;
+    margin-top: 1.5rem;
+    pointer-events: none;
+  }
+  .landing-info--ship .landing-info__doll { align-self: flex-start; }
+  @media (max-width: 63.99rem) {
+    .landing-info {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 0;
+    }
+  }
+  @media (min-width: 64rem) {
+    .landing-info__doll {
+      position: absolute;
+      bottom: 0;
+      right: max(0rem, 50% - 42rem);
+      width: min(30rem, 40vw);
+      margin: 0;
+    }
+    .landing-info--ship .landing-info__doll {
+      right: auto;
+      left: max(0rem, 50% - 42rem);
+    }
+    .landing-info--ship .landing-info__copy {
+      justify-self: end;
+      justify-items: end;
+      text-align: right;
+    }
   }
   .landing-info__copy > p {
     color: var(--color-ink-700);
@@ -2632,6 +2570,10 @@
     font-size: clamp(1.05rem, 1.6vw, 1.25rem);
     font-weight: 500;
     line-height: 1.55;
+  }
+  .landing-info__copy > .landing-info__lead {
+    color: var(--color-ink-900);
+    font-weight: 700;
   }
   .landing-divider {
     position: relative;
@@ -2643,12 +2585,13 @@
   .landing-divider__band {
     width: 110%;
     margin-left: -5%;
+    --band-edge: var(--color-blue-800);
+
     padding: 2.5rem 8% 2rem;
-    border-top: var(--line) solid var(--color-ink-900);
-    border-bottom: var(--line) solid var(--color-ink-900);
-    background: var(--color-blue-800);
+    background-color: var(--color-blue-600);
+    background-image: var(--grain);
     transform: rotate(-2.5deg);
-    box-shadow: 0 0.6rem 0 var(--color-ink-900);
+    box-shadow: var(--shadow-shine), 0 var(--drop-plate) 0 var(--band-edge), var(--shadow-lift);
   }
   .landing-jumpy {
     display: flex;
@@ -2682,9 +2625,10 @@
   }
   .landing-divider__count {
     margin: 1rem 0 0;
-    font-family: var(--font-display);
+    color: var(--color-ink-900);
     font-size: clamp(1.25rem, 3vw, 2rem);
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     text-align: center;
   }
   @keyframes jump-up {
@@ -2696,17 +2640,17 @@
 
   .landing-divider--reel { z-index: 2; margin: -2rem 0 -2.5rem; }
   .landing-divider__band--reel {
-    padding: 1.25rem 0 1.5rem;
-    background: var(--color-blue-100);
+    --band-edge: #a9cde0;
+
+    padding: 1.25rem 0 1.75rem;
+    background-color: var(--color-blue-100);
   }
   .landing-divider__band--left { transform: rotate(1.5deg); }
   .landing-divider__band--right { transform: rotate(-1.5deg); }
   .landing-reel__label {
     margin: 0 0 0.75rem;
     padding-inline: calc(5% + var(--gutter-x));
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 4vw, 2.6rem);
-    font-weight: 700;
+    font-size: clamp(1.6rem, 3.5vw, 2.25rem);
   }
   .landing-reel {
     overflow: hidden;
@@ -2728,45 +2672,43 @@
   .landing-reel__card {
     flex: none;
     width: 13rem;
-    padding: 0.4rem 0.4rem 0.6rem;
-    box-shadow: 0.3rem 0.3rem 0 var(--color-ink-900);
+    margin-bottom: 5px;
+    overflow: hidden;
+    border: 0;
+    background-image: var(--grain);
+    box-shadow: var(--shadow-shine), 0 5px 0 var(--color-ground-300), var(--shadow-lift-sm);
     color: var(--color-ink-900);
-    font-size: 0.85rem;
-    font-weight: 700;
+    font-size: var(--text-sm);
+    font-weight: 600;
     text-align: center;
     text-decoration: none;
     rotate: calc((var(--i) - 3) * 0.8deg);
+    transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+  }
+  a.landing-reel__card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-shine), 0 7px 0 var(--color-ground-300), var(--shadow-lift);
+  }
+  a.landing-reel__card:active,
+  a.landing-reel__card.is-pressed {
+    transform: translateY(5px);
+    box-shadow: inset 0 2px 3px rgb(35 19 57 / 0.18);
   }
   .landing-reel__card:focus-visible {
-    outline: none;
-    box-shadow: 0.3rem 0.3rem 0 var(--color-ink-900), 0 0 0 4px var(--color-paper-50), 0 0 0 7px var(--color-blue-600);
+    outline: 3px solid var(--color-blue-700);
+    outline-offset: 4px;
   }
   .landing-reel__card img {
     width: 100%;
     aspect-ratio: 16 / 10;
     object-fit: cover;
-    border: var(--line-thin) solid var(--color-ink-900);
-    border-radius: calc(var(--radius-plate) - var(--line) - 0.2rem);
   }
-  .landing-reel__card p { margin: 0.4rem 0 0; line-height: 1.25; }
-  .landing-reel__by { display: block; font-weight: 600; color: var(--color-ink-500); }
-  .landing-reel__card--prize { --plate-fill: var(--color-paper-50); }
-  .marchlands__lantern {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 1;
-    width: 36rem;
-    height: 36rem;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgb(231 205 101 / 0.6) 0%, rgb(231 205 101 / 0.22) 35%, transparent 70%);
-    mix-blend-mode: screen;
-    opacity: 0;
-    transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 50%));
-    transition: opacity var(--dur-swap) var(--ease-key), transform var(--dur-swap) ease-out;
-    pointer-events: none;
+  .landing-reel__card p { margin: 0; padding: 0.5rem 0.6rem 0.65rem; line-height: 1.25; }
+  .landing-reel__by { display: block; font-weight: 500; color: var(--color-ink-700); }
+  .landing-reel__card--prize {
+    background-color: var(--color-paper-50);
+    box-shadow: 0 0 0 1.5px var(--color-soft-border);
   }
-  .marchlands.is-lit .marchlands__lantern { opacity: 1; }
   .marchlands__grid {
     position: relative;
     z-index: 2;
@@ -2780,6 +2722,12 @@
   @media (min-width: 64rem) {
     .marchlands__grid { grid-template-columns: 1fr 1fr; }
   }
+  .landing-faq,
+  .letter {
+    border: 0;
+    background-image: var(--grain);
+    box-shadow: var(--shadow-shine), 0 var(--drop-plate) 0 var(--color-ground-300), var(--shadow-lift);
+  }
   .landing-faq {
     display: grid;
     gap: 0.35rem;
@@ -2789,10 +2737,7 @@
   }
   .landing-faq__title {
     margin: 0 0 0.5rem;
-    font-family: var(--font-display);
     font-size: var(--text-2xl);
-    font-weight: 700;
-    line-height: 1.15;
   }
   .landing-faq details {
     padding: 0.55rem 0;
@@ -2821,8 +2766,8 @@
     animation: blink 1s steps(1) infinite;
   }
   .landing-faq summary:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--color-blue-800);
+    outline: 3px solid var(--color-blue-700);
+    outline-offset: 4px;
   }
   .landing-faq details p {
     margin: 0.35rem 0 0.25rem 1.1rem;
@@ -2852,9 +2797,6 @@
     text-align: center;
   }
   @media (prefers-reduced-motion: reduce) {
-    .landing-hero__art,
-    .landing-drift__column,
-    .landing-hero__sparkle,
     .landing-scroll-hint,
     .landing-moving__track,
     .landing-moving__icon,
@@ -2864,8 +2806,8 @@
     .landing-faq details[open] > p {
       animation: none !important;
     }
-    .landing-hl::before,
-    .marchlands__lantern { transition: none; }
+    .landing-hl::before { transition: none; }
+    .landing-reel__card { transform: none !important; }
   }
 
   .landing-footer {
@@ -2947,16 +2889,6 @@
       repeating-radial-gradient(circle at 50% 120%, transparent 0 34px, rgb(255 255 255 / 0.18) 34px 38px);
   }
 
-  .marchlands__map {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: saturate(1.1);
-  }
-
   .marchlands__scrim {
     position: absolute;
     inset: 0;
@@ -2966,14 +2898,13 @@
 
   .letter {
     --plate-fill: var(--color-paper-100);
-    --plate-edge: var(--color-ink-900);
 
     position: relative;
     z-index: 2;
     width: min(32rem, calc(100vw - 3rem));
     padding: 2.25rem 2.25rem 2rem;
     transform: rotate(-2deg);
-    background-image: linear-gradient(180deg, var(--color-gold-100), var(--color-paper-100) 30%);
+    background-image: var(--grain), linear-gradient(180deg, var(--color-gold-100), var(--color-paper-100) 30%);
     @media (width >= 64rem) {
       transform: translateX(-18%) rotate(-2deg);
     }
@@ -2987,10 +2918,9 @@
     width: 7rem;
     height: 1.6rem;
     transform: translateX(-50%) rotate(2deg);
-    border: var(--line-thin) solid var(--color-ink-900);
     border-radius: 4px;
-    background-color: var(--color-gold-500);
-    opacity: 0.9;
+    background-color: var(--color-gold-300);
+    box-shadow: 0 3px 0 var(--color-gold-400);
   }
 
   .letter__lead {
@@ -3065,7 +2995,8 @@
 
   .overview__stage.has-water { animation: none; }
 
-  .overview__stage > .map-water {
+  .overview__stage > .map-water,
+  .marchlands > .water-ripples {
     position: absolute;
     inset: 0;
     width: 100%;

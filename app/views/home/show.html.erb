@@ -10,6 +10,7 @@
 
 <section class="landing-hero">
   <div class="landing-hero__art" aria-hidden="true"></div>
+  <%= render "home/moving_background", icons: %i[coin star flag] %>
 
   <div class="landing-login">
     <% if signed_in? %>
@@ -20,27 +21,13 @@
     <% end %>
   </div>
 
-  <div class="landing-drift" aria-hidden="true">
-    <% art = (@reel.map(&:screenshot) + @prizes.map(&:picture)).first(6) %>
-    <% 3.times do |column| %>
-      <div class="landing-drift__column <%= "landing-drift__column--back" if column.odd? %>" style="--i: <%= column %>">
-        <% 2.times do %>
-          <% (art.presence || [ nil ] * 4).each do |picture| %>
-            <div class="landing-drift__tile"><% if picture %><%= image_tag picture, alt: "", loading: "lazy", decoding: "async" %><% end %></div>
-          <% end %>
-        <% end %>
-      </div>
-    <% end %>
-  </div>
-
-  <p class="landing-top">A free Hack Club program - for teenagers 13-18.</p>
-
   <h1 class="landing-hero__mark">
     <%= image_tag Keep::LOGO_URL, alt: "Hack Club Voyage", class: "landing-mark",
           width: 1600, height: 456, fetchpriority: "high" %>
   </h1>
 
-  <p class="landing-top landing-top--gold"><%= Keep::TAGLINE %></p>
+  <p class="landing-top landing-top--tagline"><%= Keep::TAGLINE %></p>
+  <p class="landing-top">A free Hack Club program for teenagers 13–18.</p>
 
   <% if signed_in? %>
     <p class="mt-4">
@@ -63,14 +50,16 @@
 </section>
 
 <section class="landing-info landing-info--build" aria-labelledby="landing-build" data-controller="reveal">
-  <div class="landing-info__fade" aria-hidden="true"></div>
   <%= render "home/moving_background", icons: %i[star coin] %>
+  <%= image_tag "looking.gif", alt: "", class: "landing-info__doll", width: 2000, height: 1000, loading: "lazy" %>
 
   <div class="landing-info__content">
     <div class="landing-info__copy">
-      <h2 id="landing-build" class="headline">Build a project</h2>
-      <p>
+      <h2 id="landing-build" class="headline">Build awesome projects</h2>
+      <p class="landing-info__lead">
         Learn to code, create and build the technical projects you've always wanted to in the land of Hack Club's Voyage.
+      </p>
+      <p>
         The land of Voyage is looking for builders - ship any project, from websites, hardware, games and more, and earn real prizes in return!
         Complete quests with your friends and explore &lt;&lt;ISLAND NAME&gt;&gt; to win laptops, iPads, 3D printers, drawing tablets and more.
       </p>
@@ -80,7 +69,7 @@
 </section>
 
 <% if @reel.any? %>
-  <%= render "home/band", label: "Shipped lately", items: @reel, tilt: "left" %>
+  <%= render "home/band", label: "Created lately", items: @reel, tilt: "left" %>
 <% end %>
 
 <div class="landing-divider">
@@ -94,7 +83,7 @@
         </div>
       <% end %>
     </div>
-    <p class="landing-divider__count headline">
+    <p class="landing-divider__count">
       <% if @voyagers.positive? %>Join <%= number_with_delimiter(@voyagers) %> other <%= "voyager".pluralize(@voyagers) %><% else %>Be the first voyager<% end %>
     </p>
   </div>
@@ -102,13 +91,14 @@
 
 <section class="landing-info landing-info--ship" aria-labelledby="landing-ship" data-controller="reveal">
   <%= render "home/moving_background", icons: %i[flag trophy] %>
+  <%= image_tag "pagedoll.gif", alt: "", class: "landing-info__doll", width: 1900, height: 1000, loading: "lazy" %>
 
   <div class="landing-info__content">
     <div class="landing-info__copy">
-      <h2 id="landing-ship" class="headline">Ship it, earn coins</h2>
+      <h2 id="landing-ship" class="headline">Earn cool prizes</h2>
       <p>
         No experience required! Build your own projects, or follow one of our handy guides.
-        Ship your project for the world to see and trade the coins you earn from sharing your project for awesome prizes - available anywhere in the world.
+        Ship your project for the world to see, and trade the coins you earn from sharing your project for awesome prizes - available anywhere in the world.
       </p>
     </div>
 
@@ -120,12 +110,8 @@
 <% end %>
 
 <section class="marchlands" id="marchlands" aria-labelledby="landing-faq-title"
-         data-controller="spotlight" data-action="pointermove->spotlight#move pointerleave->spotlight#leave">
-  <%= image_tag Keep::MAP_URL, alt: "", aria: { hidden: true },
-        loading: "lazy", decoding: "async", class: "marchlands__map",
-        width: Keep::MAP_WIDTH, height: Keep::MAP_HEIGHT %>
+         data-controller="water-ripples" data-action="pointermove->water-ripples#move pointerdown->water-ripples#press">
   <div class="marchlands__scrim" aria-hidden="true"></div>
-  <div class="marchlands__lantern" aria-hidden="true" data-spotlight-target="glow"></div>
 
   <div class="marchlands__grid">
     <article class="letter plate">
@@ -142,7 +128,7 @@
     </article>
 
     <div class="landing-faq plate">
-      <h2 id="landing-faq-title" class="landing-faq__title">Questions</h2>
+      <h2 id="landing-faq-title" class="landing-faq__title headline">Questions</h2>
       <% [ [ "Who can join?", "Anyone in the world, as long as you're 13-18 years old!" ],
            [ "Does it cost anything?", "No! Participating in Hack Club's Voyage is completely free and we cover costs and shipping for prizes. You may run into customs fees if your country imposes them outside of the US." ],
            [ "What counts as a project?", "All kinds of technical projects count as long as they're open source (on a site like GitHub). If you're unsure what this is, our guides will walk you through it." ],
@@ -158,13 +144,8 @@
 </section>
 
 <% unless signed_in? %>
-  <section class="landing-outro" aria-label="Sign up" data-controller="nudge">
-    <% [ [ "top-6 left-[6%]", 0 ], [ "top-10 right-[7%]", 1 ], [ "bottom-8 left-[18%] hidden sm:block", 2 ],
-         [ "bottom-12 right-[20%] hidden sm:block", 3 ] ].each do |place, i| %>
-      <%= render Ui::IconComponent.new(:star, class: "landing-hero__sparkle #{place}", style: "--i: #{i}",
-            fill: "currentColor", data: { nudge_target: "sticker" }) %>
-    <% end %>
-    <p class="landing-top landing-top--gold">Start your Voyage now!</p>
+  <section class="landing-outro" aria-label="Sign up">
+    <p class="landing-top landing-top--tagline">Start your Voyage now!</p>
     <%= render "home/signup", id: "email-again" %>
   </section>
 <% end %>
