@@ -1,6 +1,6 @@
 <% content_for :title, @project.title %>
 
-<%= render Ui::PageHeaderComponent.new(eyebrow: "Submission", title: @project.title) do |header| %>
+<%= render Ui::PageHeaderComponent.new(title: @project.title) do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:primary, href: edit_admin_project_path(@project), label: "Edit project") %>
   <% end %>

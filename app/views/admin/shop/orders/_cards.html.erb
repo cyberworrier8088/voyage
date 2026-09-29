@@ -37,7 +37,7 @@
       <%= form_with model: order, url: admin_shop_order_path(order), method: :patch,
             class: "mt-3 flex flex-wrap items-center gap-2" do |f| %>
         <%= render Ui::InputComponent.new(form: f, name: :admin_note, value: order.admin_note,
-              maxlength: 2_000, placeholder: "e.g. \"ordered from Amazon, confirmation #12345\"", class: "min-w-0 flex-1",
+              maxlength: 2_000, placeholder: "Ordered from Amazon, confirmation #12345", class: "min-w-0 flex-1",
               aria: { label: "Internal note" }) %>
         <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :submit, label: "Save note") %>
       <% end %>

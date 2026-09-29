@@ -1,6 +1,6 @@
 <% content_for :title, "Shop orders" %>
 
-<%= render Ui::PageHeaderComponent.new(eyebrow: "Shop", title: "Orders",
+<%= render Ui::PageHeaderComponent.new(title: "Orders",
       description: "Fulfilled and refunded orders stay on the list, marked.") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>

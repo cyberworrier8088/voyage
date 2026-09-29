@@ -1,7 +1,7 @@
 <% content_for :title, @campaign.title %>
 
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Admin · #{@campaign.region_name}", title: @campaign.title,
+      title: @campaign.title,
       description: @campaign.description) do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Edit campaign",

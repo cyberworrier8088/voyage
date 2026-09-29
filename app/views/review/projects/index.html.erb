@@ -1,7 +1,7 @@
 <% content_for :title, "Review" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      eyebrow: "Review", title: "The queue") do |header| %>
+      title: "The queue") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
   <% end %>

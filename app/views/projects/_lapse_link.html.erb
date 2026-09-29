@@ -8,7 +8,7 @@
       <%= render Ui::BadgeComponent.new("Linked", tone: :green) %>
     <% else %>
       <p class="max-w-prose text-sm text-ink-700">
-        Not connected. Link your Lapse account to timelapse time spent on hardware, art, etc!
+        Not connected. Use Lapse to count time on hardware and art.
       </p>
       <%= render Ui::ButtonComponent.new(:sky, size: :sm, type: :submit, label: "Connect Lapse",
             class: "lapse-connect", form_id: "lapse_connect",

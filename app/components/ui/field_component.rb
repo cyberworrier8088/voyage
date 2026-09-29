@@ -2,7 +2,7 @@
 
 module Ui
   class FieldComponent < BaseComponent
-    def initialize(form:, name:, as: :text_field, label: nil, hint: nil, required: false,
+    def initialize(form:, name:, as: :text_field, label: nil, hint: nil, note: nil, required: false,
                    html_form: nil, **input_options)
       @form = form
       @html_form = html_form
@@ -10,13 +10,14 @@ module Ui
       @as = as
       @label = label
       @hint = hint
+      @note = note
       @required = required
       @input_options = input_options
     end
 
     private
 
-    attr_reader :form, :name, :as, :hint
+    attr_reader :form, :name, :as, :hint, :note
 
     def required? = @required
 

@@ -23,7 +23,7 @@
   <% end %>
 
   <% if connected? || (!connectable? && orphaned.any?) %>
-    <p class="mb-2 text-xs text-ink-500"><%= window_note %></p>
+    <p class="mb-2 text-sm text-ink-700"><%= window_note %></p>
 
     <% if any? || orphaned.any? %>
       <div class="hackatime-list plate plate--sunken max-h-72 space-y-1 overflow-y-auto p-2">
@@ -49,7 +49,7 @@
         <% end %>
       </div>
     <% else %>
-      <div class="plate plate--sunken p-4 text-sm text-ink-500">
+      <div class="plate plate--sunken p-4 text-sm text-ink-700">
         No Hackatime projects yet. Start coding and they will show up here.
       </div>
     <% end %>

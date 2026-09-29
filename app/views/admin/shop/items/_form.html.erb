@@ -95,12 +95,12 @@
     <%= f.fields_for :shop_item_options do |of| %>
       <div class="mb-4 space-y-2 border-b-2 border-dashed border-ink-300 pb-4">
         <%= of.label :name, "Option name", class: "sr-only" %>
-        <%= render Ui::InputComponent.new(form: of, name: :name, placeholder: "Option name (e.g. Colour)",
+        <%= render Ui::InputComponent.new(form: of, name: :name, placeholder: "Option name, like Colour",
               class: "w-full sm:w-64") %>
         <%= of.fields_for :shop_option_values do |vf| %>
           <div class="flex flex-wrap items-center gap-3 sm:ml-6">
             <%= vf.label :label, "Value", class: "sr-only" %>
-            <%= render Ui::InputComponent.new(form: vf, name: :label, placeholder: "Value (e.g. Space Gray)",
+            <%= render Ui::InputComponent.new(form: vf, name: :label, placeholder: "Value, like Space Gray",
                   class: "w-full sm:w-56") %>
             <label class="flex items-center gap-2 text-xs font-semibold">
               <%= render Ui::InputComponent.new(form: vf, name: :available, as: :check_box) %> Available
