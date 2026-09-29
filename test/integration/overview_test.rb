@@ -15,8 +15,8 @@ class OverviewTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".overview svg.overview__stage-svg"
-    assert_select ".overview__hail h1", text: "The Marchlands"
-    assert_select ".overview__hail", text: /Cornifer/
+    assert_select ".home-book h1", text: "The Marchlands"
+    assert_select ".home-book", text: /Cornifer/
   end
 
   test "the sidebar opens the pages, by name and by address" do

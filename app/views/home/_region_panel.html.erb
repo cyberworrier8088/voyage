@@ -5,7 +5,7 @@
     <div class="plate-scroll map-panel__scroll">
       <p class="mb-3">
         <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the map",
-              icon: :arrow_left, href: overview_path(view: "map"),
+              icon: :arrow_left, href: overview_path,
               data: { action: "explore#unfocus" }) %>
       </p>
       <%= render Ui::BadgeComponent.new(panel.region["formName"], tone: :sky) %>

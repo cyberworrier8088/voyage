@@ -1,58 +1,36 @@
 <% content_for :title, "Home · #{Keep::NAME}" %>
 
-<div class="overview <%= "overview--explored overview--region" if @focus_region %>" data-controller="explore cursors"
-     data-action="explore:enter->cursors#start explore:leave->cursors#stop keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
+<div class="overview overview--explored <%= "overview--region" if @focus_region %>" data-controller="explore cursors"
+     data-action="explore:enter->cursors#start keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
      data-explore-map-zoom-outlet=".map-stage__zoom"
      data-explore-focus-value="<%= @focus_region&.dig("id") %>"
      data-explore-home-title-value="<%= "Home · #{Keep::NAME}" %>"
      data-cursors-name-value="<%= current_user.display_name %>"
      data-cursors-portrait-value="<%= current_user.portrait_url %>"
      data-cursors-tone-value="<%= MapParty.tone_for(current_user) %>">
-  <div class="overview__hail" data-explore-target="aside">
-    <h1 class="headline overview__title">The Marchlands</h1>
-
-    <div class="plate hail-card mt-4">
-      <p class="text-sm font-semibold leading-relaxed text-ink-700">
-        Welcome back, <%= current_user.display_name %>.
-      </p>
-
-      <%= render EndDateComponent.new(ends_on: settings.program_ends_on,
-            today: current_user.today) %>
-
-      <%= render NextStepComponent.new(user: current_user, locked: @locked,
-            class: "mt-5 border-t-2 border-dashed border-ink-300 pt-4") %>
-
-      <%= render CampaignSummaryComponent.new(user: current_user,
-            class: "mt-5 border-t-2 border-dashed border-ink-300 pt-4") %>
-
-      <%= render Ui::StreakStripComponent.new(user: current_user, class: "mt-5") %>
-    </div>
-  </div>
-
-  <div class="overview__stage" data-explore-target="stage" data-cursors-target="stage"
-       data-action="click->explore#enterFromMap">
-    <div class="map-stage__zoom" data-controller="map-zoom" data-map-zoom-near-value="/map2-2x.webp" data-map-zoom-far-value="/map2-4x.webp">
+  <div class="overview__stage" data-explore-target="stage" data-cursors-target="stage" data-controller="water"
+       data-water-shore-value="/map3/shore.png" data-water-width-value="<%= WorldMap::WIDTH %>"
+       data-water-height-value="<%= WorldMap::HEIGHT %>">
+    <div class="map-stage__zoom" data-controller="map-zoom">
       <svg class="overview__stage-svg" viewBox="<%= WorldMap::VIEW_BOX %>" role="group"
-           preserveAspectRatio="xMidYMid slice" aria-label="World map" data-cursors-target="map" data-map-zoom-target="map">
-        <image href="/map2-2x.webp" x="0" y="0" width="1648" height="814" data-map-zoom-target="art" />
-
-        <% @regions.each do |region| %>
-          <% panel = @map_panels.find { |p| p.region == region } %>
+           preserveAspectRatio="xMidYMid meet" aria-label="World map" data-cursors-target="map" data-map-zoom-target="map" data-water-target="map">
+        <% WorldMap.layers.each do |art, region| %>
+          <% art_tag = tag.image(class: "map-art", href: art["href"], x: art["x"], y: art["y"], width: art["width"], height: art["height"]) %>
+          <% panel = region && @map_panels.find { |p| p.region == region } %>
           <% if panel %>
             <%= link_to map_region_path(region["id"]), class: "map-region", aria: { label: region["fullName"] },
                   data: { action: "explore#focus", explore_region_param: region["id"], explore_title_param: region["fullName"],
                           explore_frame_param: panel.frame, explore_narrow_param: panel.narrow,
                           explore_bounds_param: panel.bounds } do %>
+              <%= art_tag %>
               <% region["polygons"].each do |polygon| %>
                 <polygon points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
               <% end %>
             <% end %>
+          <% elsif region %>
+            <g class="map-region map-region--locked" aria-hidden="true"><%= art_tag %></g>
           <% else %>
-            <g class="map-region map-region--dim map-region--locked" aria-hidden="true">
-              <% region["polygons"].each do |polygon| %>
-                <polygon points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
-              <% end %>
-            </g>
+            <%= art_tag %>
           <% end %>
         <% end %>
       </svg>
@@ -65,6 +43,7 @@
         </div>
       <% end %>
     </div>
+    <div class="map-grain" aria-hidden="true"></div>
     <div class="map-cursors" data-cursors-target="layer" aria-hidden="true"></div>
   </div>
 
@@ -73,8 +52,6 @@
   <% end %>
 
   <div class="overview__explore" data-explore-target="controls" hidden>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :button, label: "Leave the map",
-          icon: :arrow_left, data: { action: "explore#leave" }) %>
     <span class="chip chip--gold text-sm" data-cursors-target="count" hidden></span>
   </div>
 
@@ -89,10 +66,7 @@
     <% end %>
   </div>
 
-  <div class="overview__boards" data-explore-target="aside">
-    <%= render QuestBoardComponent.new(user: current_user) %>
-    <%= render NoticeboardComponent.new %>
-  </div>
+  <%= render "home/book", locked: @locked, page: params[:book] %>
 </div>
 
 <%= render Ui::TourComponent.new(user: current_user, force: params[:tour].present?) %>

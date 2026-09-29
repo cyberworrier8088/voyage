@@ -26,7 +26,7 @@ module PageWalk
     "doc" => -> { doc_path(@doc) },
     "feed" => -> { feed_path },
     "feed-for-you" => -> { for_you_feed_path },
-    "circuit" => -> { circuit_path }
+    "circuit" => -> { overview_path(book: "circuit") }
   }.freeze
 
   STAFF = {

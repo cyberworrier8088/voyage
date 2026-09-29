@@ -6,7 +6,7 @@
 <div class="circuit-page" data-controller="tabs" data-tabs-key-value="tab">
   <section class="circuit-sky <%= 'circuit-sky--forming' if forming %>" data-controller="sky">
     <header class="circuit-sky__head">
-      <h1 class="circuit-sky__title min-w-0"><%= @circuit.name %></h1>
+      <h2 class="circuit-sky__title min-w-0"><%= @circuit.name %></h2>
       <% unless forming %>
         <p class="circuit-sky__streak">
           <span class="circuit-sky__streak-count tally"><%= @circuit.current_streak %></span>
@@ -34,31 +34,33 @@
     <% end %>
   </section>
 
-  <div class="circuit-tabs" role="tablist" aria-label="Circuit sections">
+  <div class="circuit-page__body">
+    <div class="circuit-tabs" role="tablist" aria-label="Circuit sections">
+      <% tabs.each_with_index do |name, i| %>
+        <button type="button" role="tab" class="tab <%= 'is-current' if i.zero? %>" data-tabs-target="tab" data-tab="<%= name %>"
+                id="circuit-tab-<%= name %>" aria-controls="circuit-panel-<%= name %>"
+                aria-selected="<%= i.zero? %>" tabindex="<%= i.zero? ? 0 : -1 %>"
+                data-action="tabs#select keydown->tabs#move">
+          <%= labels.fetch(name) %>
+        </button>
+      <% end %>
+    </div>
+
     <% tabs.each_with_index do |name, i| %>
-      <button type="button" role="tab" class="tab <%= 'is-current' if i.zero? %>" data-tabs-target="tab" data-tab="<%= name %>"
-              id="circuit-tab-<%= name %>" aria-controls="circuit-panel-<%= name %>"
-              aria-selected="<%= i.zero? %>" tabindex="<%= i.zero? ? 0 : -1 %>"
-              data-action="tabs#select keydown->tabs#move">
-        <%= labels.fetch(name) %>
-      </button>
+      <section class="circuit-panel" data-tabs-target="panel" data-tab="<%= name %>" role="tabpanel"
+               id="circuit-panel-<%= name %>" aria-labelledby="circuit-tab-<%= name %>" <%= "hidden" unless i.zero? %>>
+        <%= render "circuits/#{name}" %>
+      </section>
     <% end %>
-  </div>
 
-  <% tabs.each_with_index do |name, i| %>
-    <section class="circuit-panel" data-tabs-target="panel" data-tab="<%= name %>" role="tabpanel"
-             id="circuit-panel-<%= name %>" aria-labelledby="circuit-tab-<%= name %>" <%= "hidden" unless i.zero? %>>
-      <%= render "circuits/#{name}" %>
-    </section>
-  <% end %>
-
-  <div class="flex justify-end">
-    <% if @circuit.sole_member?(current_user) %>
-      <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Delete circuit", href: circuit_path,
-            method: :delete, form: { data: { turbo_confirm: "Delete #{@circuit.name}? You're the only member, so it closes for good and any open invitations are withdrawn." } }) %>
-    <% else %>
-      <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Leave circuit", href: circuit_path,
-            method: :delete, form: { data: { turbo_confirm: "Leave #{@circuit.name}? Coins from finished weeks stay yours, but this week's payout goes on without you." } }) %>
-    <% end %>
+    <div class="flex justify-end">
+      <% if @circuit.sole_member?(current_user) %>
+        <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Delete circuit", href: circuit_path,
+              method: :delete, form: { data: { turbo_confirm: "Delete #{@circuit.name}? You're the only member, so it closes for good and any open invitations are withdrawn." } }) %>
+      <% else %>
+        <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Leave circuit", href: circuit_path,
+              method: :delete, form: { data: { turbo_confirm: "Leave #{@circuit.name}? Coins from finished weeks stay yours, but this week's payout goes on without you." } }) %>
+      <% end %>
+    </div>
   </div>
 </div>

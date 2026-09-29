@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The home page has three depths in one document: the cards, the map, and a region's panel over
-// the zoomed map. The address and the title follow the depth through Turbo's
-// history, so reloads, bookmarks and the back button land on the same view.
+// The home page has two depths in one document: the map, and a region's panel over the zoomed
+// map. The address and the title follow the depth through Turbo's history, so reloads, bookmarks
+// and the back button land on the same view.
 export default class extends Controller {
   static targets = ["aside", "stage", "controls", "bar", "panel", "heading"]
   static outlets = ["map-zoom"]
@@ -11,7 +11,7 @@ export default class extends Controller {
   static REGION = "overview--region"
 
   connect() {
-    this.depth = "cards"
+    this.depth = null
   }
 
   // The zoom controller lives inside the stage and connects after this one; the opening depth
@@ -23,7 +23,7 @@ export default class extends Controller {
       const link = this.linkFor(this.focusValue)
       if (link) return this.focus({ currentTarget: link, initial: true })
     }
-    if (new URL(location.href).searchParams.get("view") === "map") this.enter({ animate: false, address: false })
+    this.enter({ animate: false, address: false })
   }
 
   disconnect() {
@@ -34,19 +34,13 @@ export default class extends Controller {
     return this.element.querySelector(`a.map-region[data-explore-region-param="${region}"]`)
   }
 
-  enterFromMap(event) {
-    if (event.target.closest("a, button")) return
-    if (this.depth !== "cards") return
-    this.enter()
-  }
-
   enter({ animate = true, address = true } = {}) {
-    if (this.depth === "cards") this.dispatch("enter")
+    if (this.depth === null) this.dispatch("enter")
     this.depth = "map"
     this.region = null
     this.sync()
     document.title = this.homeTitleValue
-    if (address) this.address("/home?view=map")
+    if (address) this.address("/home")
     this.mapZoomOutlet.map(animate)
   }
 
@@ -55,7 +49,8 @@ export default class extends Controller {
     const link = event.currentTarget
     const { exploreRegionParam: region, exploreFrameParam: frame, exploreNarrowParam: narrow,
             exploreTitleParam: title, exploreBoundsParam: bounds } = link.dataset
-    if (this.depth === "cards") this.dispatch("enter")
+    if (this.depth === "region" && this.region?.id === region) return
+    if (this.depth === null) this.dispatch("enter")
     this.depth = "region"
     this.region = { id: region, bounds: bounds.split(" ").map(Number), link, title }
     this.opener = link
@@ -73,30 +68,18 @@ export default class extends Controller {
     this.opener?.focus?.({ preventScroll: true })
   }
 
-  leave() {
-    if (this.depth === "cards") return
-    this.depth = "cards"
-    this.region = null
-    this.sync()
-    document.title = this.homeTitleValue
-    this.address("/home")
-    this.mapZoomOutlet.cards()
-    this.dispatch("leave")
-  }
-
   escape() {
-    if (this.depth === "region") return this.unfocus()
-    if (this.depth === "map") this.leave()
+    if (this.depth === "region") this.unfocus()
   }
 
   sync() {
-    const out = this.depth !== "cards"
-    this.element.classList.toggle(this.constructor.OPEN, out)
-    this.element.classList.toggle(this.constructor.REGION, this.depth === "region")
-    this.asideTargets.forEach((aside) => { aside.inert = out })
+    const inRegion = this.depth === "region"
+    this.element.classList.toggle(this.constructor.OPEN, this.depth !== null)
+    this.element.classList.toggle(this.constructor.REGION, inRegion)
+    this.asideTargets.forEach((aside) => { aside.inert = inRegion })
     this.controlsTarget.hidden = this.depth !== "map"
-    this.barTarget.hidden = !out
-    this.panelTargets.forEach((panel) => { panel.hidden = !(this.depth === "region" && panel.dataset.region === this.region?.id) })
+    this.barTarget.hidden = this.depth === null
+    this.panelTargets.forEach((panel) => { panel.hidden = !(inRegion && panel.dataset.region === this.region?.id) })
   }
 
   address(path) {
@@ -105,9 +88,10 @@ export default class extends Controller {
     window.Turbo ? window.Turbo.navigator.history.push(url) : history.pushState({}, "", url)
   }
 
-  // Turbo snapshots the page before caching it; a snapshot of a zoomed map would restore wrong.
+  // Turbo snapshots the page before caching it; a snapshot of a zoomed region would restore wrong.
   reset() {
-    this.depth = "cards"
+    if (this.depth === null) return
+    this.depth = "map"
     this.region = null
     this.sync()
   }

@@ -2,6 +2,7 @@
 
 class HomeController < ApplicationController
   include MapCampaigns
+  include CurrentCircuit
 
   skip_before_action :require_authentication!, only: :show
 
@@ -18,6 +19,7 @@ class HomeController < ApplicationController
   def overview
     @locked = submissions_locked?
     load_map_campaigns
+    load_current_circuit
   end
 
   private

@@ -6,7 +6,7 @@ export default class extends Controller {
   static values = {
     name: String, portrait: String, tone: String,
     always: Boolean, reactions: { type: Boolean, default: true },
-    mapWidth: { type: Number, default: 1648 }, mapHeight: { type: Number, default: 814 }
+    mapWidth: { type: Number, default: 1600 }, mapHeight: { type: Number, default: 1200 }
   }
   static SEND_EVERY = 40
   static STALE_AFTER = 30000
@@ -96,9 +96,12 @@ export default class extends Controller {
   // Off the map but still on the page (the reaction strip, the leave key) the cursor stays where
   // it was, so a reaction fired from the strip still plays beside it.
   track(event) {
+    const box = this.stageBox()
+    const onStage = event.clientX >= box.left && event.clientX <= box.right &&
+      event.clientY >= box.top && event.clientY <= box.bottom
+    if (onStage) this.follow(event)
     const point = this.toMap(event.clientX, event.clientY)
     if (!point) return
-    this.follow(event)
     this.last = { ...point, pointer: event.pointerType === "touch" ? "touch" : "mouse" }
     const now = performance.now()
     if (now - (this.sentAt || 0) < this.constructor.SEND_EVERY) return

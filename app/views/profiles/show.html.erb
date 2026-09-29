@@ -152,7 +152,7 @@
         </dl>
         <% if @owner %>
           <% panel.with_footer do %>
-            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open the circuit", href: circuit_path) %>
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open the circuit", href: overview_path(book: "circuit")) %>
           <% end %>
         <% end %>
       <% end %>

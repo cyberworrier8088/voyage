@@ -1,0 +1,69 @@
+<%# locals: (locked:, page: nil) %>
+<% pages = [ [ "home", "Home" ], [ "activity", "Activity" ], [ "circuit", "Circuit" ] ] %>
+<% open = pages.any? { |key, _| key == page } %>
+<% current = open ? page : "home" %>
+<div class="home-book-backdrop" aria-hidden="true"></div>
+<div class="home-book <%= "is-open" if open %>" data-controller="book" data-explore-target="aside"
+     data-action="keydown.esc@window->book#close click@window->book#closeFromOutside:capture tour:reveal->book#reveal">
+  <div class="home-book__spread" id="home-book-spread" data-book-target="spread" <%= "inert" unless open %>>
+    <div class="home-book__tabs" role="tablist" aria-label="Journal pages" aria-orientation="vertical">
+      <% pages.each do |key, name| %>
+        <button type="button" role="tab" id="home-book-tab-<%= key %>" aria-controls="home-book-page-<%= key %>"
+                aria-selected="<%= key == current %>" tabindex="<%= key == current ? 0 : -1 %>"
+                class="home-book__tab home-book__tab--<%= key %>" data-book-target="tab" data-page="<%= key %>"
+                data-action="book#select keydown->book#move"><%= name %></button>
+      <% end %>
+    </div>
+
+    <div class="home-book__pages" data-book-target="pages">
+      <section class="home-book__panel" id="home-book-page-home" role="tabpanel" aria-labelledby="home-book-tab-home"
+               data-book-target="panel" data-page="home" tabindex="-1" <%= "hidden" unless current == "home" %>>
+        <div class="home-book__two-pages">
+          <div>
+            <h1 class="headline overview__title">The Marchlands</h1>
+            <p class="mt-2 text-sm font-semibold leading-relaxed text-ink-700">
+              Welcome back, <%= current_user.display_name %>.
+            </p>
+
+            <%= render EndDateComponent.new(ends_on: settings.program_ends_on, today: current_user.today) %>
+
+            <%= render NextStepComponent.new(user: current_user, locked: locked,
+                  class: "mt-5 border-t-2 border-dashed border-ink-300 pt-4") %>
+
+            <%= render CampaignSummaryComponent.new(user: current_user,
+                  class: "mt-5 border-t-2 border-dashed border-ink-300 pt-4") %>
+
+            <%= render Ui::StreakStripComponent.new(user: current_user, class: "mt-5") %>
+          </div>
+
+          <div>
+            <%= render QuestBoardComponent.new(user: current_user) %>
+          </div>
+        </div>
+      </section>
+
+      <section class="home-book__panel" id="home-book-page-activity" role="tabpanel" aria-labelledby="home-book-tab-activity"
+               data-book-target="panel" data-page="activity" tabindex="-1" <%= "hidden" unless current == "activity" %>>
+        <%= render NoticeboardComponent.new %>
+      </section>
+
+      <section class="home-book__panel" id="home-book-page-circuit" role="tabpanel" aria-labelledby="home-book-tab-circuit"
+               data-book-target="panel" data-page="circuit" tabindex="-1" <%= "hidden" unless current == "circuit" %>>
+        <%= render @circuit ? "circuits/circuit" : "circuits/none" %>
+      </section>
+    </div>
+
+    <button type="button" class="home-book__ribbon" data-action="book#close" aria-label="Close the journal" title="Close">
+      <span aria-hidden="true">Close</span>
+    </button>
+  </div>
+
+  <button type="button" class="home-book__cover" data-book-target="cover" data-action="book#openFromCover"
+          aria-expanded="<%= open %>" aria-controls="home-book-spread">
+    <span class="home-book__face home-book__face--front">
+      <span class="home-book__label">The Marchlands</span>
+      <span class="home-book__hint">Open journal</span>
+    </span>
+    <span class="home-book__face home-book__face--back" aria-hidden="true"></span>
+  </button>
+</div>

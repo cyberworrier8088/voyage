@@ -4,18 +4,15 @@ module Ui
   class TourComponent < BaseComponent
     HOME_STEPS = [
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
-        body: "In the world of Voyage, you'll help <PLACEHOLDER> by building technical projects." \
-              "Collaborate with other voyagers, complete quests for NPCs and trade your winnings for prizes in the Voyage shop." },
+        body: "In the world of Voyage, you'll help <PLACEHOLDER> by building technical projects." },
+      { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
+        body: "Collaborate with other voyagers, complete quests for NPCs and trade your winnings for prizes in the Voyage shop." },
       { target: ".quests__task--first", title: "That's one done", place: "left",
         body: "You've already finished your first quest - the tutorial! Each quest you complete also earns you coins." },
-      { target: ".quests", title: "Your quests", place: "left",
-        body: "Finish more of these to get more coins." },
-      { target: ".sidebar", title: "Getting around", place: "right",
-        body: "Use these to navigate around Voyage." },
       { target: ".noticeboard", title: "What everyone's up to", place: "left",
         body: "See what everyone else is building here." },
       { target: ".next-step", title: "Ever unsure what to do?", place: "bottom",
-        body: "Check here. It'll always tell you what's next for you." }
+        body: "Come back home! This will tell you what you can do next." }
     ].freeze
 
     FIRST_QUEST_STEP = {
@@ -24,11 +21,10 @@ module Ui
     }.freeze
 
     FORM_STEPS = [
-      { target: ".the-work", title: "Name it", place: "bottom",
+      { target: ".the-work", title: "Create your project", place: "bottom",
         require: [ "#project_title", "#project_description" ],
-        hint: "Add a title and description first.",
         body: "A name and a short description are enough to start - it doesn't need to be final!" },
-      { target: ".time-tracked", title: "What is Hackatime?", place: "left",
+      { target: ".time-tracked", title: "Link your project to Hackatime", place: "left",
         body: "We track the time you spend building using a plugin called Hackatime.." },
       { target: ".hackatime-connect", title: "Connect Hackatime", place: "left", hold: true,
         body: "Click here to connect your Hackatime account to Voyage." },
@@ -90,6 +86,8 @@ module Ui
     def render? = @force || @user.public_send(SEEN_COLUMNS.fetch(@key)).nil?
 
     private
+
+    def guide = @guide ||= Onboarding.script.character(:cecil)
 
     def payload = @steps.to_json
 

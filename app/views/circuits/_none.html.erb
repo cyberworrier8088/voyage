@@ -3,74 +3,76 @@
 <div class="circuit-page">
   <section class="circuit-sky" data-controller="sky">
     <header class="circuit-sky__head">
-      <h1 class="circuit-sky__title min-w-0">Keep a streak together</h1>
+      <h2 class="circuit-sky__title min-w-0">Keep your streaks</h2>
     </header>
     <%= render CircuitRingComponent.new(members: [], threshold_hours: @threshold_hours, empty_seats: Circuit::MAX_SIZE) %>
     <p class="circuit-sky__line">
-      Everyone logs <%= @threshold_hours %>h a week and gets it approved, and the ring turns gold.
+     Earn coins for every week your group keeps its streak on Voyage - the larger the team, the larger the reward! 
     </p>
   </section>
 
-  <% unless connected %>
-    <div class="circuit-panel flex flex-wrap items-center justify-between gap-3">
-      <p class="text-sm font-semibold">A circuit counts your Hackatime hours.</p>
-      <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Hackatime", **provider_button_options("hackatime")) %>
-    </div>
-  <% end %>
+  <div class="circuit-page__body">
+    <% unless connected %>
+      <div class="circuit-panel flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm font-semibold">A circuit counts your Hackatime hours.</p>
+        <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Hackatime", **provider_button_options("hackatime")) %>
+      </div>
+    <% end %>
 
-  <% if @received_invitations.any? %>
-    <ul class="circuit-panel space-y-2" aria-label="Invitations for you">
-      <% @received_invitations.each do |invitation| %>
-        <li class="flex flex-wrap items-center justify-between gap-2">
-          <p class="min-w-0 text-sm">
-            <strong><%= invitation.circuit.name %></strong>
-            <span class="text-xs text-ink-500">
-              from <%= user_link(invitation.inviter) %> ·
-              <% if invitation.expired? %>
-                expired <%= time_ago_in_words(invitation.expires_at) %> ago
-              <% else %>
-                open for <%= distance_of_time_in_words(Time.current, invitation.expires_at) %> more
-              <% end %>
-            </span>
-          </p>
-          <% if invitation.expired? %>
-            <%= render Ui::BadgeComponent.new("Expired", tone: :red) %>
-          <% else %>
-            <div class="flex gap-2">
-              <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Accept",
-                    href: accept_circuit_invitation_path(invitation), method: :post, disabled: !connected) %>
-              <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Decline",
-                    href: decline_circuit_invitation_path(invitation), method: :post) %>
-            </div>
-          <% end %>
-        </li>
+    <% if @received_invitations.any? %>
+      <ul class="circuit-panel space-y-2" aria-label="Invitations for you">
+        <% @received_invitations.each do |invitation| %>
+          <li class="flex flex-wrap items-center justify-between gap-2">
+            <p class="min-w-0 text-sm">
+              <strong><%= invitation.circuit.name %></strong>
+              <span class="text-xs text-ink-500">
+                from <%= user_link(invitation.inviter) %> ·
+                <% if invitation.expired? %>
+                  expired <%= time_ago_in_words(invitation.expires_at) %> ago
+                <% else %>
+                  open for <%= distance_of_time_in_words(Time.current, invitation.expires_at) %> more
+                <% end %>
+              </span>
+            </p>
+            <% if invitation.expired? %>
+              <%= render Ui::BadgeComponent.new("Expired", tone: :red) %>
+            <% else %>
+              <div class="flex gap-2">
+                <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Accept",
+                      href: accept_circuit_invitation_path(invitation), method: :post, disabled: !connected) %>
+                <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Decline",
+                      href: decline_circuit_invitation_path(invitation), method: :post) %>
+              </div>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <div class="circuit-panel grid gap-3">
+      <%= form_with url: circuit_path, method: :post, scope: :circuit do |f| %>
+        <%= f.label :name, "Start a circuit", class: "caps-label mb-1 block" %>
+        <div class="flex gap-2">
+          <%= render Ui::InputComponent.new(name: "circuit[name]", id: "circuit_name", placeholder: "Name, like The Night Shift",
+                required: true, maxlength: 60, class: "min-w-0 flex-1") %>
+          <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Start", disabled: !connected) %>
+        </div>
       <% end %>
-    </ul>
-  <% end %>
 
-  <div class="circuit-panel grid gap-3 sm:grid-cols-2">
-    <%= form_with url: circuit_path, method: :post, scope: :circuit do |f| %>
-      <%= f.label :name, "Start a circuit", class: "caps-label mb-1 block" %>
-      <div class="flex gap-2">
-        <%= render Ui::InputComponent.new(name: "circuit[name]", id: "circuit_name", placeholder: "Name, like The Night Shift",
-              required: true, maxlength: 60, class: "min-w-0 flex-1") %>
-        <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Start", disabled: !connected) %>
-      </div>
-    <% end %>
+      <%= form_with url: join_circuit_path, method: :post do %>
+        <%= label_tag :code, "Join with a code", class: "caps-label mb-1 block" %>
+        <div class="flex gap-2">
+          <%= render Ui::InputComponent.new(name: :code, id: "code", placeholder: "ABC123", autocomplete: "off",
+                required: true, maxlength: 8, class: "min-w-0 flex-1 uppercase tracking-widest") %>
+          <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Join", disabled: !connected) %>
+        </div>
+      <% end %>
+      <p class="text-xs text-ink-500"><%= Circuit.needed_line(@days_left, settings) %></p>
+    </div>
 
-    <%= form_with url: join_circuit_path, method: :post do %>
-      <%= label_tag :code, "Join with a code", class: "caps-label mb-1 block" %>
-      <div class="flex gap-2">
-        <%= render Ui::InputComponent.new(name: :code, id: "code", placeholder: "ABC123", autocomplete: "off",
-              required: true, maxlength: 8, class: "min-w-0 flex-1 uppercase tracking-widest") %>
-        <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Join", disabled: !connected) %>
-      </div>
-    <% end %>
-    <p class="text-xs text-ink-500 sm:col-span-2"><%= Circuit.needed_line(@days_left, settings) %></p>
+    <details class="circuit-panel">
+      <summary class="cursor-pointer text-sm font-semibold">How it works</summary>
+      <div class="mt-3"><%= render "circuits/how" %></div>
+    </details>
   </div>
-
-  <details class="circuit-panel">
-    <summary class="cursor-pointer text-sm font-semibold">How it works</summary>
-    <div class="mt-3"><%= render "circuits/how" %></div>
-  </details>
 </div>

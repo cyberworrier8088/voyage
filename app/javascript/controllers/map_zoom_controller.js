@@ -1,18 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 
-const FULL = [0, 0, 1648, 814]
+const FULL = [0, 0, 1600, 1200]
 
-// One map for the cards, the map and any region. The view box stays on the full map while a
+// One map for the whole map and any region. The view box stays on the full map while a
 // zoom glides as a transform on this wrapper, then the region's frame is baked into the view box
 // so the trail can be laid out against it; leaving reverses the same two steps.
 export default class extends Controller {
-  static targets = ["map", "trail", "art"]
-  static values = { near: String, far: String }
+  static targets = ["map", "trail"]
 
   connect() {
     this.onResize = () => this.layoutTrail()
     window.addEventListener("resize", this.onResize)
-    this.state ||= "cards"
+    this.state ||= "map"
   }
 
   // An outlet can be called before its own connect() has run, so the query is made on first use.
@@ -30,19 +29,12 @@ export default class extends Controller {
 
   map(animate = true) {
     this.unbake()
-    this.glide(this.zoomTransform(1.08), animate)
+    this.glide(this.zoomTransform(0.86, -0.04), animate)
     this.state = "map"
-  }
-
-  cards() {
-    this.unbake()
-    this.glide("none", true)
-    this.state = "cards"
   }
 
   focus({ region, frame, narrow, animate = true }) {
     const box = this.parse(this.narrowQuery.matches && narrow ? narrow : frame)
-    this.warm()
     this.unbake()
     this.region = region
     this.frame = box
@@ -87,30 +79,13 @@ export default class extends Controller {
     this.baked = true
     this.trailTargets.forEach((trail) => { trail.hidden = this.region == null || trail.dataset.region !== String(region) })
     this.layoutTrail()
-    this.sharpen(true)
     this.dispatch("frame", { detail: { viewBox: box } })
-  }
-
-  // The map is a raster so every glide is a cheap composite; the finer raster only replaces it
-  // once a region is baked in, never mid-animation.
-  sharpen(close) {
-    if (!this.hasArtTarget || !this.farValue) return
-    const want = close && window.devicePixelRatio > 1 ? this.farValue : this.nearValue
-    if (this.artTarget.getAttribute("href") !== want) this.artTarget.setAttribute("href", want)
-  }
-
-  warm() {
-    if (this.farValue && !this.warmed) {
-      this.warmed = true
-      new Image().src = this.farValue
-    }
   }
 
   unbake() {
     if (!this.baked) return
-    this.sharpen(false)
     this.mapTarget.setAttribute("viewBox", FULL.join(" "))
-    this.mapTarget.setAttribute("preserveAspectRatio", "xMidYMid slice")
+    this.mapTarget.setAttribute("preserveAspectRatio", "xMidYMid meet")
     this.element.style.transition = "none"
     this.element.style.transform = this.frameTransform(this.frame)
     this.element.getBoundingClientRect()
@@ -135,10 +110,10 @@ export default class extends Controller {
     })
   }
 
-  // The full map is drawn to cover the stage; this transform shows the frame fitted inside it instead.
+  // The full map is fitted inside the stage; this transform shows the frame fitted there instead.
   frameTransform([x, y, w, h]) {
     const { width: W, height: H } = this.element.getBoundingClientRect()
-    const k = Math.max(W / FULL[2], H / FULL[3])
+    const k = Math.min(W / FULL[2], H / FULL[3])
     const ox = (W - FULL[2] * k) / 2
     const oy = (H - FULL[3] * k) / 2
     const s = Math.min(W / w, H / h) / k
@@ -147,9 +122,9 @@ export default class extends Controller {
     return `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(5)})`
   }
 
-  zoomTransform(s) {
+  zoomTransform(s, shiftX) {
     const { width: W, height: H } = this.element.getBoundingClientRect()
-    return `translate(${(W * (1 - s) / 2).toFixed(2)}px, ${(H * (1 - s) / 2).toFixed(2)}px) scale(${s})`
+    return `translate(${(W * ((1 - s) / 2 + shiftX)).toFixed(2)}px, ${(H * (1 - s) / 2).toFixed(2)}px) scale(${s})`
   }
 
   parse(text) {
