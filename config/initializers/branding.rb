@@ -4,10 +4,6 @@ module Keep
   NAME = "Voyage"
   TAGLINE = "Build. Battle. Repeat."
 
-  MAP_URL = "/map.svg"
-  MAP_WIDTH = 1873
-  MAP_HEIGHT = 975
-
   LOGO_URL = "/logo.webp"
 
   HERO_WIDTHS = [ 1200, 1800, 2360 ].freeze
