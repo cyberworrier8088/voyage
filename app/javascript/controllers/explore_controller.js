@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { ambience, silence } from "sound"
 
 // The home page has two depths in one document: the map, and a region's panel over the zoomed
 // map. The address and the title follow the depth through Turbo's history, so reloads, bookmarks
@@ -28,6 +29,7 @@ export default class extends Controller {
 
   disconnect() {
     this.reset()
+    silence({ fade: true })
   }
 
   linkFor(region) {
@@ -39,6 +41,7 @@ export default class extends Controller {
     this.depth = "map"
     this.region = null
     this.sync()
+    ambience("waves")
     document.title = this.homeTitleValue
     if (address) this.address("/home")
     this.mapZoomOutlet.map(animate)
@@ -55,6 +58,7 @@ export default class extends Controller {
     this.region = { id: region, bounds: bounds.split(" ").map(Number), link, title }
     this.opener = link
     this.sync()
+    ambience("lightwaves")
     document.title = `${title} · ${this.homeTitleValue.split(" · ").pop()}`
     if (event.initial !== true) this.address(`/map/${region}`)
     this.mapZoomOutlet.focus({ region, frame, narrow, animate: true })

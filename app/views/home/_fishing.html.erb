@@ -1,34 +1,54 @@
 <%# locals: (records:) %>
+<% best = records.index_by(&:species) %>
 <div class="map-panel map-panel--left" role="region" aria-labelledby="fishing-title"
      data-explore-target="panel" data-region="fishing" hidden>
   <div class="plate map-panel__card">
-    <div class="plate-scroll map-panel__scroll">
-      <div class="flex items-center justify-between gap-3">
+    <div class="plate-scroll map-panel__scroll" data-controller="tabs" data-tabs-key-value="pane">
+      <div class="map-panel__top">
+        <h2 id="fishing-title" class="map-panel__title" tabindex="-1" data-explore-target="heading">The jetty</h2>
         <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the map",
               icon: :arrow_left, href: overview_path,
-              data: { action: "explore#unfocus" }) %>
-        <%= render Ui::BadgeComponent.new("Fishing", tone: :sky) %>
+              data: { action: "explore#unfocus" }, class: "shrink-0") %>
       </div>
-      <h2 id="fishing-title" class="mt-3 font-display text-2xl font-bold" tabindex="-1" data-explore-target="heading">The jetty</h2>
       <p class="fishing__status" data-fishing-target="status" aria-live="polite">Hold on the water to cast, let go to throw.</p>
-      <p class="fishing__help">
-        Hold the mouse or space to charge a cast. When the <b>!</b> shows, click to hook the fish.
-        Then hold to lift the green bar and keep the fish inside it until the meter beside it fills.
-      </p>
 
-      <section class="fishing__records" aria-labelledby="fishing-records-title">
-        <h3 id="fishing-records-title" class="caps-label">Your heaviest</h3>
+      <div class="fishing__tabs" role="tablist" aria-label="Jetty sections">
+        <button type="button" role="tab" data-tabs-target="tab" data-pane="catches"
+                id="fishing-tab-catches" aria-controls="fishing-pane-catches" aria-selected="true" tabindex="0"
+                data-action="tabs#select keydown->tabs#move" class="fishing__tab is-current">
+          Catches <span class="fishing__tally"><span data-fishing-target="caught"><%= best.size %></span>/<%= Fish.all.size %></span>
+        </button>
+        <button type="button" role="tab" data-tabs-target="tab" data-pane="help"
+                id="fishing-tab-help" aria-controls="fishing-pane-help" aria-selected="false" tabindex="-1"
+                data-action="tabs#select keydown->tabs#move" class="fishing__tab">
+          How to fish
+        </button>
+      </div>
+
+      <div class="fishing__pane" data-tabs-target="panel" data-pane="catches" role="tabpanel"
+           id="fishing-pane-catches" aria-labelledby="fishing-tab-catches">
         <ol class="fishing__record-list" data-fishing-target="records">
-          <% records.each do |record| %>
-            <li class="fishing__record" data-species="<%= record.species %>" style="--fish-color: <%= record.fish.color %>">
+          <% Fish.all.each do |fish| %>
+            <% record = best[fish.key] %>
+            <li class="fishing__record <%= "is-caught" if record %>" data-species="<%= fish.key %>" style="--fish-color: <%= fish.color %>">
               <svg class="fishing__record-fish" aria-hidden="true"><use href="#fishing-fish" /></svg>
-              <span class="fishing__record-name"><%= record.fish.name %></span>
-              <span class="fishing__record-weight"><%= fish_weight(record.weight_grams) %></span>
+              <span class="fishing__record-name">
+                <% if record %><%= fish.name %><% else %><span aria-hidden="true">?</span><span class="sr-only">Not caught yet</span><% end %>
+              </span>
+              <span class="fishing__record-weight"><%= fish_weight(record.weight_grams) if record %></span>
             </li>
           <% end %>
         </ol>
-        <p class="fishing__empty" data-fishing-target="empty" <%= "hidden" if records.any? %>>Nothing caught yet.</p>
-      </section>
+      </div>
+
+      <div class="fishing__pane" data-tabs-target="panel" data-pane="help" role="tabpanel"
+           id="fishing-pane-help" aria-labelledby="fishing-tab-help" hidden>
+        <ol class="fishing__help">
+          <li>Hold the mouse or space to charge a cast, then let go.</li>
+          <li>When the <b>!</b> shows, click to hook the fish.</li>
+          <li>Hold to lift the green bar and keep the fish inside it until the meter beside it fills.</li>
+        </ol>
+      </div>
     </div>
   </div>
 </div>
