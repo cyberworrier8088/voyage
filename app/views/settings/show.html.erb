@@ -1,0 +1,43 @@
+<% content_for :title, "Settings · #{Keep::NAME}" %>
+
+<%= render Ui::HudComponent.new(title: "Settings") do %>
+  <div class="grid items-start gap-6 lg:grid-cols-2">
+    <%= render Ui::PanelComponent.new(title: "Slack DMs", accent: :gold,
+          subtitle: "Which site actions send you a Slack message.") do %>
+      <%= form_with url: settings_path, method: :patch do %>
+        <p class="caps-label mb-2">Message me about</p>
+        <%= hidden_field_tag "notices[]", "", id: nil %>
+        <ul class="settings-list">
+          <% Notice::OPTIONAL.each do |category| %>
+            <li class="settings-row">
+              <label for="notice-<%= category.key %>"><%= category.name %></label>
+              <%= render Ui::InputComponent.new(name: "notices[]", as: :check_box, value: category.key,
+                    checked: current_user.muted_notices.exclude?(category.key),
+                    id: "notice-#{category.key}", class: "switch", role: "switch") %>
+            </li>
+          <% end %>
+        </ul>
+
+        <div class="mt-4">
+          <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Save", type: :submit) %>
+        </div>
+      <% end %>
+
+      <p class="mt-5 text-xs leading-relaxed text-ink-500">
+        Always sent: <%= Notice::CATALOGUE.reject(&:optional).map { |c| c.name.downcase }.to_sentence %>.
+      </p>
+    <% end %>
+
+    <%= render Ui::PanelComponent.new(title: "Playback", accent: :sky,
+          subtitle: "Saved in this browser. Sound and volume are in the settings menu.") do %>
+      <ul class="settings-list" data-controller="playback-settings">
+        <% %w[typing transitions chest].each do |key| %>
+          <%= playback_switch(key, data: { playback_settings_target: "switch",
+                                           action: "playback-settings#toggle" }) %>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+
+  <%= image_tag "pagedoll.gif", alt: "", class: "pagedoll", width: 1900, height: 1000 %>
+<% end %>

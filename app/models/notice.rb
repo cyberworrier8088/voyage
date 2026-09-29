@@ -2,23 +2,27 @@
 
 module Notice
   # `key` is stored in users.muted_notices, so renaming one needs a migration.
-  Category = Data.define(:key, :name)
+  Category = Data.define(:key, :name, :optional) do
+    def initialize(key:, name:, optional: false) = super
+  end
 
   CATALOGUE = [
     Category.new(key: "welcome", name: "Welcome"),
     Category.new(key: "verdict", name: "Reviews"),
-    Category.new(key: "devlog", name: "Devlogs"),
-    Category.new(key: "standing", name: "Badges and ranks"),
+    Category.new(key: "devlog", name: "Devlogs", optional: true),
+    Category.new(key: "standing", name: "Badges and ranks", optional: true),
     Category.new(key: "grant", name: "Admin grants"),
-    Category.new(key: "streak", name: "Streaks"),
+    Category.new(key: "streak", name: "Streaks", optional: true),
     Category.new(key: "shop", name: "Shop orders"),
     Category.new(key: "campaign", name: "Campaigns"),
     Category.new(key: "reviewer", name: "Reviewer messages"),
     Category.new(key: "mention", name: "Mentions"),
-    Category.new(key: "circuit", name: "Circuits")
+    Category.new(key: "circuit", name: "Circuits", optional: true)
   ].freeze
 
   KEYS = CATALOGUE.map(&:key).freeze
+  OPTIONAL = CATALOGUE.select(&:optional).freeze
+  OPTIONAL_KEYS = OPTIONAL.map(&:key).freeze
   BY_KEY = CATALOGUE.index_by(&:key).freeze
 
   def self.find(key) = BY_KEY[key.to_s]

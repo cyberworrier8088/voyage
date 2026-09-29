@@ -1743,6 +1743,22 @@
     display: none;
   }
 
+  .pagedoll {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    display: none;
+    width: min(28rem, 40vw);
+    height: auto;
+    pointer-events: none;
+  }
+
+  @media (min-width: 64rem) {
+    .pagedoll {
+      display: block;
+    }
+  }
+
   .settings-dev summary::before {
     content: "▸ ";
   }
