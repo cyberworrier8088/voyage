@@ -1,7 +1,0 @@
-<% content_for :title, "#{@circuit ? @circuit.name : 'Circuit'} · #{Keep::NAME}" %>
-
-<% if @circuit.nil? %>
-  <%= render "circuits/none" %>
-<% else %>
-  <%= render "circuits/circuit" %>
-<% end %>

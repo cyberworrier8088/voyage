@@ -24,9 +24,10 @@
          data-map-x="<%= point[0] %>" data-map-y="<%= point[1] %>" hidden>
       <p class="caps-label">Step <%= index + 1 %> of <%= steps.length %></p>
       <p class="mt-1 text-sm font-bold leading-snug"><%= step.descriptor %></p>
-      <p class="mt-0.5 text-xs text-ink-500">
-        <%= step.kind_label %><%= " · #{step.requirement} needed" if counted?(step) %>
-      </p>
+      <% detail = [ kind_hint(step), ("#{step.requirement} needed" if counted?(step)) ].compact %>
+      <% if detail.any? %>
+        <p class="mt-0.5 text-xs text-ink-500"><%= detail.join(" · ") %></p>
+      <% end %>
 
       <% if state == :current && counted?(step) %>
         <div class="mt-2 flex items-center gap-2">

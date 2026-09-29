@@ -68,6 +68,9 @@ Rails.application.routes.draw do
   get "/map", to: redirect("/home")
   resources :map_regions, only: [ :show ], param: :id, path: "map"
 
+  post "fishing/cast", to: "fishing#cast", as: :fishing_cast
+  post "fishing/reel", to: "fishing#reel", as: :fishing_reel
+
   resource :circuit, only: %i[show create destroy], controller: "circuits" do
     post :join
   end

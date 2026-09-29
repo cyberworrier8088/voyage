@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class NoticeboardComponent < Ui::BaseComponent
-  LIMIT = 6
+  LIMIT = 16
 
   # `granted` deliberately absent: an admin grant is between them and the recipient,
   # not for a public feed.

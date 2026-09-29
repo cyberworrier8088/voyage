@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_28_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -260,6 +260,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_28_140000) do
     t.index ["heading", "position", "title"], name: "index_docs_on_heading_and_position_and_title"
     t.index ["slug"], name: "index_docs_on_slug", unique: true
     t.index ["updated_by_id"], name: "index_docs_on_updated_by_id"
+  end
+
+  create_table "fish_catches", force: :cascade do |t|
+    t.uuid "cast_id", null: false
+    t.datetime "created_at", null: false
+    t.boolean "perfect", default: false, null: false
+    t.string "species", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.integer "weight_grams", null: false
+    t.index ["cast_id"], name: "index_fish_catches_on_cast_id", unique: true
+    t.index ["user_id", "species", "weight_grams"], name: "index_fish_catches_on_user_id_and_species_and_weight_grams"
   end
 
   create_table "follows", force: :cascade do |t|
@@ -736,6 +748,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_28_140000) do
   add_foreign_key "devlogs", "users"
   add_foreign_key "devlogs", "users", column: "reviewer_id"
   add_foreign_key "docs", "users", column: "updated_by_id"
+  add_foreign_key "fish_catches", "users"
   add_foreign_key "former_usernames", "users"
   add_foreign_key "hackatime_links", "projects"
   add_foreign_key "hour_reviews", "projects"

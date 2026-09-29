@@ -130,7 +130,8 @@
     <%= render StandingComponent.new(user: @user) %>
 
     <% if @circuit %>
-      <%= render Ui::PanelComponent.new(title: "Circuit", subtitle: @circuit.name, accent: :gold) do |panel| %>
+      <%= render Ui::PanelComponent.new(title: "Circuit", subtitle: @circuit.forming? ? "#{@circuit.name} · forming" : @circuit.name,
+            accent: :gold, data: { testid: "profile-circuit" }) do |panel| %>
         <ul class="flex flex-wrap gap-2" aria-label="Members">
           <% @circuit.members.each do |member| %>
             <li class="flex items-center gap-1.5 text-sm">
@@ -151,7 +152,7 @@
         </dl>
         <% if @owner %>
           <% panel.with_footer do %>
-            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open the circuit", href: circuit_path) %>
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open the circuit", href: overview_path(book: "circuit")) %>
           <% end %>
         <% end %>
       <% end %>

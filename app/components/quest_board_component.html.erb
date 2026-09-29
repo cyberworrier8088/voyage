@@ -17,12 +17,16 @@
                 <span class="quests__line block"><%= task.line %></span>
               <% end %>
 
-              <%= render Ui::MeterComponent.new(value: task.counted, max: task.target,
-                    tone: tone(task), label: task.name, class: "quests__meter") %>
+              <% if task.target > 1 %>
+                <%= render Ui::MeterComponent.new(value: task.counted, max: task.target,
+                      tone: tone(task), label: task.name, class: "quests__meter") %>
+              <% end %>
 
               <span class="quests__foot">
                 <% if task.complete? %>
                   <span class="text-green-700">Done</span>
+                <% elsif task.target == 1 %>
+                  <span>Not done yet</span>
                 <% elsif close?(task) %>
                   <span class="text-grape-600">One to go</span>
                 <% else %>

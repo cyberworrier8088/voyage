@@ -8,16 +8,14 @@ class MapPartyTest < ApplicationSystemTestCase
     using_session(:ash) do
       sign_in_as(ash)
       visit overview_path
-      page.execute_script("document.querySelector('.overview__stage').click()")
       assert_selector ".overview--explored"
-      assert_selector ".overview__explore", visible: :visible
-      assert_selector ".overview__hail[inert]", visible: :all
+      assert_selector ".emote-bar", visible: :visible
+      assert_selector ".home-book:not([inert])"
     end
 
     using_session(:birch) do
       sign_in_as(birch)
       visit overview_path
-      page.execute_script("document.querySelector('.overview__stage').click()")
       assert_selector ".overview--explored"
       sleep 1
       page.execute_script(<<~JS)
@@ -32,10 +30,6 @@ class MapPartyTest < ApplicationSystemTestCase
     using_session(:ash) do
       assert_selector ".map-cursor__name", text: "@birch", wait: 10
       assert_selector "[data-cursors-target=count]", text: "1 other voyager on the map", wait: 5
-      click_button "Leave the map"
-      assert_no_selector ".overview--explored"
-      assert_no_selector ".map-cursor__name"
-      assert_no_match(/view=map/, current_url)
     end
   end
 
@@ -45,8 +39,30 @@ class MapPartyTest < ApplicationSystemTestCase
     sign_in_as(ash)
     visit map_region_path(campaign.region_id)
     click_link "Back to the map"
+    assert_no_selector ".map-panel", visible: :visible
+    assert_selector ".emote-bar", visible: :visible
+    assert_selector ".home-book:not([inert])"
+    assert_equal "/home", URI(current_url).request_uri
+  end
+
+  test "the own cursor follows the mouse over open water outside the map art" do
+    sign_in_as(create_veteran(name: "Ash", email: "ash@example.com", username: "ash"))
+    visit overview_path
     assert_selector ".overview--explored"
-    assert_selector ".overview__hail[inert]", visible: :all
+
+    x, y = page.evaluate_script(<<~JS)
+      (() => {
+        const box = document.querySelector('.overview__stage').getBoundingClientRect()
+        const map = document.querySelector('.overview__stage-svg').getBoundingClientRect()
+        return [Math.round(map.right + (box.right - map.right) / 2), Math.round(box.top + box.height * 0.3)]
+      })()
+    JS
+    page.driver.browser.action.move_to_location(x, y).perform
+
+    assert_selector ".map-cursor--self", visible: :visible, wait: 5
+    left = page.evaluate_script("document.querySelector('.map-cursor--self').getBoundingClientRect().left")
+    assert_in_delta x, left, 4
+    screenshot "map-cursor-water"
   end
 
   test "a newcomer sees who is already on the map, and their own cursor wears their face" do
@@ -56,7 +72,6 @@ class MapPartyTest < ApplicationSystemTestCase
     using_session(:birch) do
       sign_in_as(birch)
       visit overview_path
-      page.execute_script("document.querySelector('.overview__stage').click()")
       assert_selector ".overview--explored"
       sleep 1
       page.execute_script(<<~JS)
@@ -71,7 +86,6 @@ class MapPartyTest < ApplicationSystemTestCase
     using_session(:ash) do
       sign_in_as(ash)
       visit overview_path
-      page.execute_script("document.querySelector('.overview__stage').click()")
       assert_selector ".overview--explored"
       page.execute_script(<<~JS)
         const stage = document.querySelector('.overview__stage')
@@ -87,21 +101,19 @@ class MapPartyTest < ApplicationSystemTestCase
     end
   end
 
-  test "a reaction pops beside the sender's cursor, and shows faintly to whoever is only looking" do
+  test "a reaction pops beside the sender's cursor" do
     ash = create_veteran(name: "Ash", email: "ash@example.com", username: "ash")
     birch = create_veteran(name: "Birch", email: "birch@example.com", username: "birch")
 
     using_session(:ash) do
       sign_in_as(ash)
       visit overview_path
-      page.execute_script("document.querySelector('.overview__stage').click()")
       assert_selector ".overview--explored"
     end
 
     using_session(:birch) do
       sign_in_as(birch)
       visit overview_path
-      page.execute_script("document.querySelector('.overview__stage').click()")
       assert_selector ".overview--explored"
       sleep 1
       page.execute_script(<<~JS)
@@ -129,19 +141,6 @@ class MapPartyTest < ApplicationSystemTestCase
       assert_selector ".map-cursor .map-emote img[alt=yay]", wait: 5
       sleep 0.4
       screenshot "map-emote"
-      click_button "Leave the map"
-      assert_no_selector ".overview--explored"
-    end
-
-    using_session(:birch) do
-      assert_no_selector ".emote-bar.is-cooling", wait: 5
-      find(".emote-bar__key", match: :first).click
-    end
-
-    using_session(:ash) do
-      assert_selector ".map-emote--ambient img[alt=yay]", wait: 5
-      sleep 0.4
-      screenshot "map-emote-ambient"
     end
   end
 end

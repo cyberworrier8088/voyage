@@ -29,12 +29,18 @@ class CampaignPanelComponent < Ui::BaseComponent
     "Switching campaigns will save your progress. You can change your active campaign at any time."
   end
 
-  def reward_summary
+  def bonus_summary
     parts = []
-    parts << "#{campaign.gem_reward} gems" if campaign.gem_reward.positive?
+    parts << pluralize(campaign.gem_reward, "gem") if campaign.gem_reward.positive?
     parts << "the #{campaign.badge_name} badge" if campaign.badge_name.present?
-    parts << campaign.reward_item.name if campaign.reward_item
     parts.to_sentence
+  end
+
+  def reward_label
+    return "Your reward is ready!" if enrollment&.reward_pending?
+    return "Earned" if enrollment&.completed?
+
+    "Finish to earn"
   end
 
   def status_badge
@@ -45,7 +51,10 @@ class CampaignPanelComponent < Ui::BaseComponent
     nil
   end
 
-  STATE_MARKS = { done: "✓", current: "›", ahead: "·" }.freeze
-
-  def state_mark(state) = STATE_MARKS.fetch(state)
+  def step_detail(step, state)
+    count = if counted?(step)
+      state == :ahead ? "#{step.requirement} needed" : "#{progress_on(step)} of #{step.requirement}"
+    end
+    [ kind_hint(step), count ].compact.join(" · ")
+  end
 end

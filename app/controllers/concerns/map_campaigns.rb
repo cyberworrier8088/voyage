@@ -13,7 +13,7 @@ module MapCampaigns
   def load_map_campaigns
     @regions = WorldMap::STATES
     @active_enrollment = current_user.campaign_enrollments.active.includes(:campaign).first
-    campaigns = Campaign.published.includes(:steps).index_by(&:region_id)
+    campaigns = Campaign.published.includes(:steps, reward_item: { image_attachment: :blob }).index_by(&:region_id)
     @unlocked_region_ids = campaigns.keys.to_set
     @map_panels = @regions.filter_map do |region|
       campaign = campaigns[region["id"]] or next

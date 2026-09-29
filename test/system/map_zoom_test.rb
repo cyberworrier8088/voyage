@@ -8,25 +8,31 @@ class MapZoomTest < ApplicationSystemTestCase
     page.driver.browser.manage.window.resize_to(1280, 800)
   end
 
+  teardown do
+    page.driver.browser.manage.window.resize_to(1400, 1100)
+  end
+
   test "a region zooms in with its panel and reactions, and Escape walks back out" do
     visit "/map/#{@campaign.region_id}"
     assert_selector ".map-panel", visible: :visible
     assert_selector ".emote-bar", visible: :visible
-    assert_selector "svg.overview__stage-svg[viewBox^='150.53']"
+    assert_selector "svg.overview__stage-svg:not([viewBox='#{WorldMap::VIEW_BOX}'])"
     assert_no_selector ".map-panel__close"
 
     send_keys :escape
     assert_no_selector ".map-panel", visible: :visible
-    assert_selector "button", text: "Leave the map", visible: :visible
-    assert_match(/view=map/, current_url)
-    assert_equal "0 0 1648 814", page.evaluate_script("document.querySelector('.overview__stage-svg').getAttribute('viewBox')")
-    assert_selector "image[href='/map2-2x.webp']", visible: :all
+    assert_equal "/home", URI(current_url).request_uri
+    assert_equal WorldMap::VIEW_BOX, page.evaluate_script("document.querySelector('.overview__stage-svg').getAttribute('viewBox')")
+    assert_selector "image.map-art", count: WorldMap::STATES.size + 1, visible: :all
+    screenshot "map-art"
 
     page.execute_script("document.querySelector('a.map-region').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))")
     assert_selector ".map-panel", visible: :visible
     assert_match(%r{/map/1\z}, current_url)
     send_keys :escape
+    assert_no_selector ".map-panel", visible: :visible
     send_keys :escape
-    assert_no_selector ".overview--explored"
+    assert_selector ".overview--explored"
+    assert_selector ".emote-bar", visible: :visible
   end
 end

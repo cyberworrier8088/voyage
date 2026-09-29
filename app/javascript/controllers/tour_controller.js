@@ -1,20 +1,27 @@
 import { Controller } from "@hotwired/stimulus"
+import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
+import { blip, preload, voice } from "sound"
 
 const EDGE = 8
 const clamp = (value, size, extent) => Math.max(EDGE, Math.min(value, extent - size - EDGE))
 
 export default class extends Controller {
-  static targets = ["ring", "card", "title", "body", "count", "back", "next", "skip", "hint"]
-  static values = { steps: Array, seenUrl: String, boardUrl: String, seenOnOpen: Boolean }
+  static targets = ["ring", "card", "title", "body", "typed", "untyped", "count", "back", "next", "skip", "hint"]
+  static values = { steps: Array, seenUrl: String, boardUrl: String, seenOnOpen: Boolean, guide: String }
 
   static PAD = 8
   static GAP = 32
+  static SPEED = 62
+  static BLIP_GAP = 55
+  static BLIP_ON = /[\p{L}\p{N}]/u
 
   connect() {
     this.steps = this.resolve()
 
     if (this.steps.length === 0) return this.finish()
 
+    preload("blip")
+    this.voice = voice(this.guideValue)
     this.index = 0
     // Tracks which step `draw` last wrote text for, so scroll/resize redraws don't re-announce the same step and steal focus.
     this.said = null
@@ -28,6 +35,7 @@ export default class extends Controller {
     document.addEventListener("keydown", this.onKeydown)
     document.addEventListener("input", this.syncNext)
     document.addEventListener("tour:changed", this.rebuild)
+    addEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
 
     // Marks the tour seen as soon as it's shown, not only on finish, so leaving mid-tour doesn't show it again.
     if (this.seenOnOpenValue) this.markSeen()
@@ -35,13 +43,15 @@ export default class extends Controller {
 
   disconnect() {
     cancelAnimationFrame(this.frame)
-    document.documentElement.classList.remove("tour-locked")
+    cancelAnimationFrame(this.typingFrame)
+    document.documentElement.classList.remove("tour-locked", "tour-docked")
     this.watcher?.disconnect()
     removeEventListener("resize", this.schedule)
     removeEventListener("scroll", this.schedule, { capture: true })
     document.removeEventListener("keydown", this.onKeydown)
     document.removeEventListener("input", this.syncNext)
     document.removeEventListener("tour:changed", this.rebuild)
+    removeEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
   }
 
   resolve() {
@@ -63,6 +73,7 @@ export default class extends Controller {
   }
 
   next() {
+    if (this.typing) return this.settle()
     if (this.blocked) return
     if (this.index + 1 < this.steps.length) this.move(1)
     else this.finish()
@@ -78,7 +89,71 @@ export default class extends Controller {
   }
 
   onKeydown = (event) => {
-    if (event.key === "Escape" && !this.held) this.finish()
+    if (event.key === "Escape" && !this.held) return this.finish()
+
+    if (this.typing && (event.key === "Enter" || event.key === " ") && document.activeElement === this.cardTarget) {
+      event.preventDefault()
+      this.settle()
+    }
+  }
+
+  hurry(event) {
+    if (this.typing && !event.target.closest("button")) this.settle()
+  }
+
+  type(text) {
+    cancelAnimationFrame(this.typingFrame)
+    this.text = text
+    this.bodyTarget.textContent = text
+
+    if (!enabled(SETTINGS.typing) || text.length === 0) return this.settle()
+
+    this.typing = true
+    this.typedAt = null
+    this.shown = 0
+    this.blippedAt = -Infinity
+    this.typedTarget.textContent = ""
+    this.untypedTarget.textContent = text
+    this.element.classList.add("tour--typing")
+    this.typingFrame = requestAnimationFrame(this.tick)
+  }
+
+  tick = (now) => {
+    const { SPEED, BLIP_GAP, BLIP_ON } = this.constructor
+    if (this.typedAt === null) this.typedAt = now
+
+    const wanted = Math.min(this.text.length, Math.floor(((now - this.typedAt) / 1000) * SPEED))
+    const fresh = this.text.slice(this.shown, wanted)
+
+    this.typedTarget.textContent = this.text.slice(0, wanted)
+    this.untypedTarget.textContent = this.text.slice(wanted)
+    this.shown = wanted
+
+    if (now - this.blippedAt >= BLIP_GAP && BLIP_ON.test(fresh)) {
+      blip(this.voice)
+      this.blippedAt = now
+    }
+
+    if (wanted >= this.text.length) return this.settle()
+
+    this.typingFrame = requestAnimationFrame(this.tick)
+  }
+
+  settle() {
+    cancelAnimationFrame(this.typingFrame)
+    const wasTyping = this.typing
+
+    this.typing = false
+    this.typedTarget.textContent = this.text
+    this.untypedTarget.textContent = ""
+    this.element.classList.remove("tour--typing")
+
+    const ready = !this.nextTarget.hidden && !this.nextTarget.disabled
+    if (wasTyping && ready && document.activeElement === this.cardTarget) this.nextTarget.focus({ preventScroll: true })
+  }
+
+  onSettingsChanged = () => {
+    if (this.typing && !enabled(SETTINGS.typing)) this.settle()
   }
 
   get held() {
@@ -120,6 +195,7 @@ export default class extends Controller {
     const { PAD } = this.constructor
     const arrived = this.said !== this.index
 
+    if (arrived) step.node?.dispatchEvent(new CustomEvent("tour:reveal", { bubbles: true }))
     if (arrived && this.offscreen(step.node)) step.node.scrollIntoView({ block: "nearest", inline: "nearest" })
     const box = step.node?.isConnected ? step.node.getBoundingClientRect() : null
     if (arrived) this.watch(step.node)
@@ -178,7 +254,7 @@ export default class extends Controller {
     this.said = this.index
 
     this.titleTarget.textContent = step.title
-    this.bodyTarget.textContent = step.body
+    this.type(step.body)
     this.countTarget.textContent = `${this.index + 1} of ${this.steps.length}`
     this.hintTarget.textContent = step.hint || ""
 
@@ -203,7 +279,15 @@ export default class extends Controller {
     if (!node?.isConnected) return false
 
     const box = node.getBoundingClientRect()
-    return box.top < 0 || box.bottom > this.floor
+    return box.top < 0 || box.bottom > this.room
+  }
+
+  get docked() {
+    return matchMedia("(width < 48rem)").matches
+  }
+
+  get room() {
+    return this.docked ? this.floor - this.cardTarget.offsetHeight : this.floor
   }
 
   avoid(step, box) {
@@ -223,6 +307,22 @@ export default class extends Controller {
       this.cardTarget.style.left = `${at.left}px`
     }
 
+    const overlap = (at) => avoid.reduce((sum, b) => {
+      const height = Math.min(at.top + card.height, b.bottom) - Math.max(at.top, b.top)
+      const width = Math.min(at.left + card.width, b.right) - Math.max(at.left, b.left)
+      return sum + Math.max(0, height) * Math.max(0, width)
+    }, 0)
+
+    const html = document.documentElement
+    html.classList.toggle("tour-docked", this.docked)
+    html.style.setProperty("--tour-docked-height", `${card.height}px`)
+
+    if (this.docked) {
+      const at = { top: this.floor - card.height, left: 0 }
+      set(at)
+      return overlap(at) === 0
+    }
+
     if (!box) {
       set({ top: (this.floor - card.height) / 2, left: (innerWidth - card.width) / 2 })
       return true
@@ -236,12 +336,6 @@ export default class extends Controller {
     }
     const opposite = { right: "left", left: "right", top: "bottom", bottom: "top" }
     const order = [ ...new Set([ side, opposite[side], "bottom", "right", "left", "top" ].filter((s) => positions[s])) ]
-
-    const overlap = (at) => avoid.reduce((sum, b) => {
-      const height = Math.min(at.top + card.height, b.bottom) - Math.max(at.top, b.top)
-      const width = Math.min(at.left + card.width, b.right) - Math.max(at.left, b.left)
-      return sum + Math.max(0, height) * Math.max(0, width)
-    }, 0)
 
     let best = null
 
@@ -263,7 +357,7 @@ export default class extends Controller {
 
   // The overlay closes regardless of whether markSeen succeeds, so a failed request can't lock the screen.
   finish() {
-    document.documentElement.classList.remove("tour-locked")
+    document.documentElement.classList.remove("tour-locked", "tour-docked")
     this.element.remove()
     this.markSeen().then(() => this.redrawBoard())
   }
