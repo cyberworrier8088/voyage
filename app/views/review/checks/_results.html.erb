@@ -1,0 +1,33 @@
+<%# locals: (run:, project:) %>
+<% if run.nil? %>
+  <p class="text-sm text-ink-500">No checks have run on this project.</p>
+<% elsif run.in_progress? && !run.stalled? %>
+  <p class="text-sm text-ink-500">Checks are running. Refresh in a few seconds.</p>
+<% elsif run.errored? || run.stalled? %>
+  <p class="text-sm text-red-700">The checks didn't finish<%= ": #{run.error}" if run.error.present? %>. Check by hand.</p>
+<% else %>
+  <p class="mb-2 text-xs text-ink-500">
+    Ran <%= short_date(run.finished_at) %><%= " at #{run.commit_sha.first(7)}" if run.commit_sha %>.
+    <% unless run.matches?(project) %><span class="font-semibold text-red-700">The links have changed since.</span><% end %>
+    <% if run.overridden_keys.any? %>
+      Overridden by <%= run.overridden_by&.display_name || "a reviewer" %>: <%= run.override_reason %>
+    <% end %>
+  </p>
+  <ul class="space-y-1.5">
+    <% run.result_list.sort_by { |r| [ r.failed? ? 0 : 1, %w[hard soft info].index(r.severity) ] }.each do |result| %>
+      <li class="flex gap-2 text-sm">
+        <span class="w-4 shrink-0 text-center" aria-hidden="true"><%= { "pass" => "✔", "fail" => "✖", "skipped" => "–", "error" => "?" }[result.status] %></span>
+        <span class="min-w-0">
+          <span class="font-semibold <%= 'text-red-700' if result.failed? && result.hard? %>"><%= result.label %></span>
+          <span class="text-xs text-ink-500">
+            <%= result.severity %><%= ", #{result.status}" unless result.passed? || result.failed? %><%= ", overridden" if run.overridden?(result) %><%= ", acknowledged by the owner" if result.failed? && run.acknowledged_keys.include?(result.key) %>
+          </span>
+          <% if result.message.present? %><span class="block text-xs text-ink-700"><%= result.message %></span><% end %>
+          <% if result.evidence.any? %>
+            <span class="block break-all text-xs text-ink-500"><%= result.evidence.join(" · ") %></span>
+          <% end %>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

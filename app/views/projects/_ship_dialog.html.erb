@@ -14,7 +14,11 @@
             aria: { label: "Cancel and close" }) %>
     </div>
 
-    <%= form_with url: ship_project_path(project), scope: :project, class: "space-y-4",
+    <%= turbo_frame_tag "project_checks", src: project_checks_path(project), loading: :lazy do %>
+      <p class="text-sm text-ink-700">Checking your repository and demo link…</p>
+    <% end %>
+
+    <%= form_with url: ship_project_path(project), scope: :project, id: "ship-form", class: "space-y-4",
           data: { action: "submit->ship-dialog#guard" } do |f| %>
       <% if project.shipped_before? %>
         <%= render Ui::FieldComponent.new(form: f, name: :reship_summary, as: :text_area, rows: 3,

@@ -22,7 +22,8 @@ class ProjectEvent < ApplicationRecord
     reverted: 13,    # an admin took the approval back, with the reason as the body
     returned: 14,    # sent back to the reviewer to fix, with the reason as the body
     assigned: 15,    # tagged for a reviewer, with the reviewer in `details`
-    unassigned: 16   # the tag removed
+    unassigned: 16,  # the tag removed
+    checks_overridden: 17 # a reviewer let hard check failures through, with the reason as the body
   }, validate: true
 
   # Named `shared`/`internal` (not `public`/`public?`) to avoid colliding with Object#public.
@@ -43,5 +44,5 @@ class ProjectEvent < ApplicationRecord
   private
 
   def body_required? = commented? || decision? || justified? || flagged? || hours? ||
-                       reverted? || returned?
+                       reverted? || returned? || checks_overridden?
 end

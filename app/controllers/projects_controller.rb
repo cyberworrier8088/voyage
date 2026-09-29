@@ -105,7 +105,12 @@ class ProjectsController < ApplicationController
       return redirect_to @project, alert: "Write what's new since your last ship before reshipping."
     end
 
-    if @project.ship!(actor: current_user, tags: ship_params, summary: summary)
+    run = @project.check_runs.newest_first.first
+    problem = check_problem(run)
+    return redirect_to @project, alert: problem if problem
+
+    if @project.ship!(actor: current_user, tags: ship_params, summary: summary, check_run: run,
+                      acknowledged_checks: acknowledged_checks & run.warnings.map(&:key))
       redirect_to @project, notice: "Shipped! It's now in the review queue."
     else
       redirect_to @project, alert: "That project is already in the review queue!"
@@ -141,6 +146,18 @@ class ProjectsController < ApplicationController
   def ship_params
     params.fetch(:project, {}).permit(:project_type, :submitted_elsewhere, :elsewhere_programs,
                                       platforms: [], tutorial_links: []).to_h
+  end
+
+  def acknowledged_checks = Array(params.dig(:project, :acknowledged_checks)).map(&:to_s)
+
+  def check_problem(run)
+    if run.nil? || !run.usable_for?(@project)
+      "The automated checks haven't finished for your current links. Open the ship dialog again to run them."
+    elsif run.blocking_failures.any?
+      "Fix these before shipping: #{run.blocking_failures.map(&:label).to_sentence}."
+    elsif run.unacknowledged(acknowledged_checks).any?
+      "Tick the warnings you're shipping past: #{run.unacknowledged(acknowledged_checks).map(&:label).to_sentence}."
+    end
   end
 
   # Scoping through current_user is the whole authorization story here.

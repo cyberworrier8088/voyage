@@ -416,6 +416,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_29_190000) do
     t.index ["reviewer_id"], name: "index_project_assignments_on_reviewer_id"
   end
 
+  create_table "project_check_runs", force: :cascade do |t|
+    t.string "commit_sha"
+    t.datetime "created_at", null: false
+    t.string "demo_url"
+    t.text "error"
+    t.datetime "finished_at"
+    t.datetime "overridden_at"
+    t.bigint "overridden_by_id"
+    t.string "overridden_keys", default: [], null: false, array: true
+    t.text "override_reason"
+    t.bigint "project_id", null: false
+    t.string "repo_url"
+    t.jsonb "results", default: [], null: false
+    t.bigint "ship_snapshot_id"
+    t.datetime "started_at"
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "created_at"], name: "index_project_check_runs_on_project_id_and_created_at"
+    t.index ["ship_snapshot_id"], name: "index_project_check_runs_on_ship_snapshot_id", unique: true
+  end
+
   create_table "project_events", force: :cascade do |t|
     t.integer "actor_id"
     t.text "body"
@@ -490,6 +511,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_29_190000) do
     t.text "patch_notes"
     t.datetime "patch_notes_published_at"
     t.date "program_ends_on"
+    t.boolean "project_checks_blocking", default: true, null: false
     t.integer "singleton", default: 0, null: false
     t.integer "slack_messages_since_drop", default: 0, null: false
     t.integer "slack_messages_until_drop", default: 300, null: false
@@ -761,6 +783,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_29_190000) do
   add_foreign_key "profile_comments", "users", column: "author_id"
   add_foreign_key "project_assignments", "projects"
   add_foreign_key "project_assignments", "users", column: "reviewer_id", on_delete: :cascade
+  add_foreign_key "project_check_runs", "projects"
+  add_foreign_key "project_check_runs", "ship_snapshots"
+  add_foreign_key "project_check_runs", "users", column: "overridden_by_id", on_delete: :nullify
   add_foreign_key "project_events", "projects"
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"

@@ -13,6 +13,7 @@ class Project < ApplicationRecord
   has_many :hackatime_links, dependent: :destroy
   has_many :hour_reviews, dependent: :destroy
   has_many :ship_snapshots, dependent: :destroy
+  has_many :check_runs, class_name: "ProjectCheckRun", dependent: :destroy
   has_many :events, -> { oldest_first }, class_name: "ProjectEvent", dependent: :destroy,
            inverse_of: :project
   has_many :devlogs, -> { oldest_first }, dependent: :destroy, inverse_of: :project
@@ -186,7 +187,7 @@ class Project < ApplicationRecord
     last.body if last&.reshipped?
   end
 
-  def ship!(actor:, tags: nil, summary: nil)
+  def ship!(actor:, tags: nil, summary: nil, check_run: nil, acknowledged_checks: [])
     return false unless shippable?
     # Gated and paid on the owner, not `actor` — an admin shipping on someone's behalf still hands in and pays that person's work.
     return false unless user.can_ship?
@@ -200,9 +201,11 @@ class Project < ApplicationRecord
                                      :tutorial_links))
         assign_attributes(status: :submitted, shipped_at: Time.current)
         save!(context: :ship)
-        events.create!(actor: actor, kind: kind, visibility: :shared,
+        details = check_run ? { "check_run_id" => check_run.id, "acknowledged_checks" => acknowledged_checks } : nil
+        events.create!(actor: actor, kind: kind, visibility: :shared, details: details,
                        body: (summary.to_s.strip.presence if kind == :reshipped))
         snapshot = ShipSnapshot.open!(self, at: shipped_at)
+        check_run&.update!(ship_snapshot: snapshot)
         LedgerEntry.grant!(user: user, kind: kind, source: self)
       end
     end

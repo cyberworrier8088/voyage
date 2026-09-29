@@ -42,6 +42,11 @@ class ReviewDecision
                        text: "The repository or demo link doesn't load (404). Fix the link and resubmit." }
   }.freeze
 
+  AUTOMATED_HARDWARE_CHECKS = { "bill_of_materials" => "hardware_bom", "pcb_files" => "hardware_pcb",
+                                "firmware" => "hardware_firmware", "cad_files" => "hardware_cad" }.freeze
+  AUTOMATED_REJECTIONS = { "no_readme" => %w[readme_present],
+                           "broken_link" => %w[repo_public demo_reachable readme_links] }.freeze
+
   attr_accessor :project, :reviewer, :verdict, :message, :justification
   attr_accessor :approved_hours, :hours_justification, :alternate_tracking, :technical_features
   attr_writer :ai_reduced, :high_quality
@@ -90,6 +95,18 @@ class ReviewDecision
   def hardware_not_applicable?(key) = boolean(@hardware_not_applicable.to_h[key.to_s])
 
   def hardware_component?(key) = Array(@hardware_components).map(&:to_s).include?(key.to_s)
+
+  # A hint beside the reviewer's own tick, never a tick: the automated check only sees file names.
+  def automated_hardware_result(key)
+    check_key = AUTOMATED_HARDWARE_CHECKS[key.to_s]
+    check_key && check_results.find { |result| result.key == check_key }
+  end
+
+  def suggested_rejection?(key)
+    AUTOMATED_REJECTIONS.fetch(key.to_s, []).any? { |check_key| check_results.any? { |r| r.key == check_key && r.failed? } }
+  end
+
+  def check_results = @check_results ||= project&.current_ship_snapshot&.check_run&.result_list || []
 
   # The box is only rendered for admins, but the param is checked against the reviewer rather than trusted to match.
   def hardware_overridden? = boolean(@hardware_override) && !!reviewer&.admin?

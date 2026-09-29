@@ -1,0 +1,37 @@
+<% content_for :title, "Checks: #{@project.title}" %>
+
+<div class="mx-auto max-w-3xl space-y-3">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <div>
+      <h1 class="font-display text-2xl font-bold"><%= @project.title %></h1>
+      <p class="text-xs text-ink-500">
+        <%= @project.status.humanize %> · <%= user_link(@project.user) %>
+        <% unless @project.draft? %>· <%= link_to "Review page", review_project_path(@project), class: "link" %><% end %>
+      </p>
+    </div>
+    <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Run checks again",
+          href: review_project_checks_path(@project), method: :post) %>
+  </div>
+
+  <%= render Ui::PanelComponent.new(title: "Automated checks") do %>
+    <%= render "review/checks/results", run: @run, project: @project %>
+  <% end %>
+
+  <% if @run&.done? && @run.hard_failures.any? && (@project.user != current_user || current_user.can_review_own_work?) %>
+    <%= render Ui::PanelComponent.new(title: "Override hard failures", accent: :red,
+          subtitle: "Lets the owner ship past a false positive. Recorded on the project's timeline.") do %>
+      <%= form_with url: review_project_check_override_path(@project), method: :post, class: "space-y-2" do |f| %>
+        <% @run.hard_failures.each do |result| %>
+          <label class="flex items-center gap-2 text-sm">
+            <%= check_box_tag "keys[]", result.key, @run.overridden?(result), id: "override_#{result.key}",
+                  class: "tick", disabled: @run.overridden?(result) %>
+            <%= result.label %>
+          </label>
+        <% end %>
+        <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2, required: true,
+              maxlength: 1_000, label: "Why it's a false positive") %>
+        <%= render Ui::ButtonComponent.new(:danger, type: :submit, size: :sm, label: "Override") %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

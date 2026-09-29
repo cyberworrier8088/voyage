@@ -8,7 +8,8 @@
   <div class="flex flex-wrap gap-2" data-review-form-target="rejectionTemplates"
        <%= "hidden" unless verdict == "reject" %>>
     <% ReviewDecision::REJECTION_TEMPLATES.each do |key, template| %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: template[:label],
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+            label: decision.suggested_rejection?(key) ? "#{template[:label]} (failed a check)" : template[:label],
             data: { template: template[:text], key: key, action: "review-form#applyTemplate" }) %>
     <% end %>
   </div>
@@ -87,7 +88,14 @@
             <%= render Ui::InputComponent.new(name: "review_decision[hardware_checks][#{key}]", as: :check_box,
                   value: "1", checked: decision.hardware_checked?(key), id: "hardware_check_#{key}",
                   class: "mt-0.5", data: { action: "change->review-form#hardwareChanged" }) %>
-            <span><%= check[:label] %></span>
+            <span>
+              <%= check[:label] %>
+              <% if (automated = decision.automated_hardware_result(key)) %>
+                <span class="block text-xs font-normal <%= automated.failed? ? 'text-red-700' : 'text-ink-500' %>">
+                  Automated check: <%= automated.passed? ? "found" : automated.status == "fail" ? "not found" : "not run" %><%= " (#{automated.evidence.first(3).join(', ')})" if automated.evidence.any? %>
+                </span>
+              <% end %>
+            </span>
           </label>
           <% if check[:unless] %>
             <label class="flex cursor-pointer items-center gap-2 text-xs text-ink-500">
