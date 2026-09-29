@@ -15,7 +15,9 @@ module V2
     # gem's namespace is `OmniAuth`. Required explicitly from
     # config/initializers/omniauth.rb instead (needed anyway since the
     # middleware stack builds before autoloading is available).
-    config.autoload_lib(ignore: %w[assets tasks omniauth])
+    config.autoload_lib(ignore: %w[assets tasks omniauth active_storage])
+
+    config.x.storage_public_url = ENV.fetch("S3_PUBLIC_URL", "https://voyage.hackclub-assets.com")
 
     # Before ActionDispatch::Static so static files in public/ get gzipped too
     # (the map SVG is 793KB → 265KB gzipped, served on the home page). No
