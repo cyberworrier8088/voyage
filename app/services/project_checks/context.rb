@@ -52,6 +52,26 @@ module ProjectChecks
 
     def contributors = @contributors ||= repo! && @github.contributors(github_repo)
 
+    def commit_list = @commit_list ||= repo! && @github.commit_list(github_repo)
+
+    def commits_since?(time) = repo! && @github.commits_since?(github_repo, time)
+
+    MAX_FILES = 40
+    FILE_THREADS = 5
+
+    # path => text for the given paths (up to MAX_FILES, small files only). Missing files are left out.
+    def files(wanted)
+      @files ||= {}
+      fetch = wanted.reject { |path| @files.key?(path) || tree.sizes[path].to_i > Github::Client::RAW_MAX_BYTES }
+                    .first([ MAX_FILES - @files.size, 0 ].max)
+      ref = commits.latest_sha || repo!["default_branch"]
+      threads = fetch.each_slice((fetch.size / FILE_THREADS.to_f).ceil.clamp(1, MAX_FILES)).map do |slice|
+        Thread.new { Rails.application.executor.wrap { slice.to_h { |path| [ path, @github.raw_file(github_repo, ref, path) ] } } }
+      end
+      ActiveSupport::Dependencies.interlock.permit_concurrent_loads { threads.each { |t| @files.merge!(t.value) } }
+      @files.slice(*wanted).compact
+    end
+
     def demo_response
       return @demo_response if defined?(@demo_response)
 

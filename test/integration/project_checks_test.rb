@@ -197,6 +197,75 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     assert hardware["readme_visual"].failed? && hardware["readme_visual"].hard?
   end
 
+  test "missing project files, broken references and home-folder paths are warnings" do
+    godot = {
+      "project.godot" => "[application]\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/icon=\"res://icon.svg\"\n",
+      "scenes/main.tscn" => "[ext_resource type=\"Texture2D\" path=\"res://art/Player.png\" id=\"1\"]\n" \
+                            "[ext_resource type=\"Script\" path=\"res://scripts/player.gd\" id=\"2\"]\n",
+      "scripts/player.gd" => "var save_path = \"C:\\\\Users\\\\maker\\\\Desktop\\\\save.json\"\n" \
+                             "var enemy = load(\"res://art/enemy.png\")\nvar name = \"res://levels/%s.tscn\" % n\n",
+      "index.html" => "<link href=\"https://cdn.example.com/x.css\"><script src=\"js/app.js\"></script>" \
+                      "<img src=\"icon.svg\"><a href=\"#top\">top</a>"
+    }
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE + %w[icon.svg art/player.png], files: godot)
+    project = create_project(user: @owner, checks_passed: false)
+    sign_in_as(@owner)
+    run_checks(project)
+
+    results = project.check_runs.first.result_list.index_by(&:key)
+    assert results["project_files"].passed?
+    assert results["relative_paths"].failed? && results["relative_paths"].soft?
+    assert_equal [ "scenes/main.tscn: res://art/Player.png (the file is there with different capitalisation)",
+                   "scripts/player.gd: res://art/enemy.png", "index.html: js/app.js" ].sort,
+                 results["relative_paths"].evidence.sort
+    assert results["absolute_paths"].failed?
+    assert_match(/\Ascripts\/player\.gd:1: C:\\\\Users\\\\maker/, results["absolute_paths"].evidence.first)
+    assert_select "input[value=relative_paths]"
+    assert_select "input[value=absolute_paths]"
+    save_artifact("project_checks_structure.html")
+
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE + %w[player.gd main.tscn])
+    missing = check_results(create_project(user: create_user, checks_passed: false))["project_files"]
+    assert missing.failed?
+    assert_equal [ "project.godot" ], missing.evidence
+  end
+
+  test "commits made only in GitHub's web editor are a warning, and doc edits don't count" do
+    web = [ [ "Add files via upload", "web-flow" ], [ "Update main.py", "web-flow" ],
+            [ "Rename a.py to game.py", "web-flow" ], [ "Update README.md", "web-flow" ], [ "Initial commit", "web-flow" ] ]
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE, history: web)
+    result = check_results(create_project(user: create_user, checks_passed: false))["web_commits"]
+    assert result.failed? && result.soft?
+    assert_equal [ "Add files via upload", "Update main.py", "Rename a.py to game.py" ], result.evidence
+
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE, history: web + [ [ "add jump physics", "maker" ] ])
+    assert check_results(create_project(user: create_user, checks_passed: false))["web_commits"].passed?
+
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE, history: [ [ "Update README.md", "web-flow" ] ])
+    assert_nil check_results(create_project(user: create_user, checks_passed: false))["web_commits"]
+  end
+
+  test "no commits since the program started or since the last ship blocks shipping" do
+    Setting.current.update!(default_hackatime_start_on: 1.month.ago.to_date)
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE, commits_since: false)
+    fresh = check_results(create_project(user: create_user, checks_passed: false))["new_commits"]
+    assert fresh.failed? && fresh.hard?
+    assert_match(/no commits since the program started/, fresh.message)
+
+    project = create_project(user: @owner)
+    assert project.ship!(actor: @owner)
+    project.reject!(reviewer: create_reviewer, reason: "Add a demo video.")
+    sign_in_as(@owner)
+    run_checks(project, rerun: true)
+    assert_select "[role=alert]", text: /no commits since you last shipped/
+
+    assert_equal %w[new_commits], project.check_runs.newest_first.first.blocking_failures.map(&:key)
+
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE)
+    run_checks(project, rerun: true)
+    assert_select "[role=alert]", count: 0
+  end
+
   test "a hardware project without PCB files gets a warning" do
     project = create_project(user: @owner, checks_passed: false, project_type: :hardware, platforms: [])
     stub_github_repo(REPO, readme: GOOD_README + "\n## Bill of materials\n\n| part | cost |\n",
