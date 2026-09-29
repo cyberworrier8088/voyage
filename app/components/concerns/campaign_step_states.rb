@@ -21,4 +21,8 @@ module CampaignStepStates
   def progress_on(step) = enrollment ? enrollment.progress_on(step) : 0
 
   def counted?(step) = step.requirement > 1
+
+  def kind_hint(step)
+    step.kind_label unless step.kind_label.casecmp?(step.descriptor.strip)
+  end
 end

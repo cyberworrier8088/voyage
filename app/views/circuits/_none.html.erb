@@ -53,9 +53,9 @@
       <%= form_with url: circuit_path, method: :post, scope: :circuit do |f| %>
         <%= f.label :name, "Start a circuit", class: "caps-label mb-1 block" %>
         <div class="flex gap-2">
-          <%= render Ui::InputComponent.new(name: "circuit[name]", id: "circuit_name", placeholder: "Name, like The Night Shift",
+          <%= render Ui::InputComponent.new(name: "circuit[name]", id: "circuit_name", placeholder: "The Night Shift",
                 required: true, maxlength: 60, class: "min-w-0 flex-1") %>
-          <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Start", disabled: !connected) %>
+          <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Start", disabled: !connected, class: "w-20") %>
         </div>
       <% end %>
 
@@ -64,7 +64,7 @@
         <div class="flex gap-2">
           <%= render Ui::InputComponent.new(name: :code, id: "code", placeholder: "ABC123", autocomplete: "off",
                 required: true, maxlength: 8, class: "min-w-0 flex-1 uppercase tracking-widest") %>
-          <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Join", disabled: !connected) %>
+          <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Join", disabled: !connected, class: "w-20") %>
         </div>
       <% end %>
       <p class="text-xs text-ink-500"><%= Circuit.needed_line(@days_left, settings) %></p>

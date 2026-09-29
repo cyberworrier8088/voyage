@@ -33,7 +33,8 @@ class CampaignMapTest < ApplicationSystemTestCase
     enrollment = user.campaign_enrollments.sole
     assert enrollment.reload.completed?
     visit current_path
-    assert_text "You've earned Road patch - it'll ship like a standard shop order"
+    assert_selector ".campaign-panel__reward", text: /Your reward is ready!\s+Road patch\s+Ships like a standard shop order/i
+    screenshot "campaign-region-reward-ready"
     fill_in "user_note", with: "Green, please."
     click_on "Claim Road patch"
     assert_no_button "Claim Road patch"

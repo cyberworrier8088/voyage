@@ -112,6 +112,10 @@ export default class extends Controller {
   follow(event) {
     if (!this.self) return
     if (event.pointerType === "touch") return
+    if (event.target.closest?.(".home-book, .map-panel, .map-trail__popover, .map-trail__node")) {
+      this.self.hidden = true
+      return
+    }
     const box = this.stageBox()
     this.self.hidden = false
     this.self.style.transform = `translate(${(event.clientX - box.left).toFixed(1)}px, ${(event.clientY - box.top).toFixed(1)}px)`
