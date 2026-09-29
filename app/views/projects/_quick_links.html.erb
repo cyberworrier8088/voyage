@@ -1,10 +1,11 @@
 <%# locals: (project:, from: nil, to: nil) %>
 <div class="flex flex-wrap gap-2">
-  <% if project.repo_url.present? %>
+  <%# Rows saved before URL validation existed can hold javascript: hrefs. %>
+  <% if Ui::ExternalLinkComponent.safe_url?(project.repo_url) %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: project.repo_url,
           label: "Repository ↗", target: "_blank", rel: "noopener") %>
   <% end %>
-  <% if project.demo_url.present? %>
+  <% if Ui::ExternalLinkComponent.safe_url?(project.demo_url) %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: project.demo_url,
           label: "Demo ↗", target: "_blank", rel: "noopener") %>
   <% end %>
