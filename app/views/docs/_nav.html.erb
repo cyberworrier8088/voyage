@@ -1,31 +1,27 @@
 <%# locals: (sections:, current: nil) %>
 <nav class="doc-nav" aria-label="Docs">
-  <span class="doc-nav__roll" aria-hidden="true"></span>
-  <div class="doc-nav__sheet">
-    <div class="doc-nav__body">
-      <% sections.each do |heading, docs| %>
-        <p class="caps-label doc-nav__heading"><%= heading %></p>
-        <ul class="doc-nav__list">
-          <% docs.each do |doc| %>
-            <li>
-              <%= link_to doc.title, doc_path(doc),
-                    class: class_names("doc-nav__link", "doc-nav__link--here": doc == current),
-                    aria: { current: doc == current ? "page" : nil } %>
-              <% if doc.draft? %><span class="doc-nav__flag">Draft</span><% end %>
-              <% if doc == current && (headings = MarkdownText.document_headings(doc.body)).any? %>
-                <ol class="doc-nav__toc">
-                  <% headings.each do |heading| %>
-                    <li class="doc-nav__toc-item doc-nav__toc-item--h<%= heading[:level] %>">
-                      <%= link_to heading[:text], "##{heading[:id]}", class: "doc-nav__anchor" %>
-                    </li>
-                  <% end %>
-                </ol>
-              <% end %>
-            </li>
-          <% end %>
-        </ul>
-      <% end %>
-    </div>
+  <div class="doc-nav__body">
+    <% sections.each do |heading, docs| %>
+      <p class="caps-label doc-nav__heading"><%= heading %></p>
+      <ul class="doc-nav__list">
+        <% docs.each do |doc| %>
+          <li>
+            <%= link_to doc.title, doc_path(doc),
+                  class: class_names("doc-nav__link", "doc-nav__link--here": doc == current),
+                  aria: { current: doc == current ? "page" : nil } %>
+            <% if doc.draft? %><span class="doc-nav__flag">Draft</span><% end %>
+            <% if doc == current && (headings = MarkdownText.document_headings(doc.body)).any? %>
+              <ol class="doc-nav__toc">
+                <% headings.each do |heading| %>
+                  <li class="doc-nav__toc-item doc-nav__toc-item--h<%= heading[:level] %>">
+                    <%= link_to heading[:text], "##{heading[:id]}", class: "doc-nav__anchor" %>
+                  </li>
+                <% end %>
+              </ol>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
   </div>
-  <span class="doc-nav__roll" aria-hidden="true"></span>
 </nav>
