@@ -47,7 +47,8 @@ Rails.application.config.airtable.base_id = ENV["AIRTABLE_BASE_ID"].presence
 Rails.application.config.airtable.users_table = ENV.fetch("AIRTABLE_USERS_TABLE", "Users")
 Rails.application.config.airtable.transactions_table =
   ENV.fetch("AIRTABLE_TRANSACTIONS_TABLE", "Transactions")
-Rails.application.config.airtable.ysws_base_id = ENV["AIRTABLE_YSWS_BASE_ID"].presence
+Rails.application.config.airtable.ysws_base_id =
+  ENV["AIRTABLE_YSWS_BASE_ID"].presence || Rails.application.config.airtable.base_id
 Rails.application.config.airtable.ysws_table =
   ENV.fetch("AIRTABLE_YSWS_TABLE", "YSWS Project Submission")
 Rails.application.config.airtable.field_prefix = ENV.fetch("AIRTABLE_FIELD_PREFIX", "Loops")
