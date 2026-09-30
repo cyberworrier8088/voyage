@@ -17,7 +17,7 @@
           <td>
             <%= link_to campaign.title, admin_campaign_path(campaign), class: "link" %>
           </td>
-          <td class="text-ink-700"><%= campaign.region_name %></td>
+          <td class="whitespace-nowrap text-ink-700"><%= region_sigil(campaign.region, class: "me-1") %><%= campaign.region_name %></td>
           <td>
             <% if campaign.published? %>
               <%= render Ui::BadgeComponent.new("Published", tone: :green) %>

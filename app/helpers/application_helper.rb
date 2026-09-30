@@ -16,6 +16,13 @@ module ApplicationHelper
     safe_join(tags, "\n")
   end
 
+  def region_sigil(region, **options)
+    return unless region&.dig("sigil")
+
+    tag.span(class: token_list("sigil", options[:class]), aria: { hidden: true },
+             style: "--sigil: url(#{image_path("landing/#{region["sigil"]}.png")})")
+  end
+
   def page_column_classes
     "page-column w-full"
   end

@@ -1,16 +1,21 @@
 <% content_for :title, "#{Keep::NAME} · #{Keep::TAGLINE}" %>
 
-<svg hidden aria-hidden="true">
-  <% %i[star coin flag trophy].each do |name| %>
-    <symbol id="landing-sym-<%= name %>" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="<%= Ui::IconComponent::PATHS.fetch(name) %>" stroke-linecap="round" stroke-linejoin="round"/>
+<%# Not `hidden`: a mask inside a display:none SVG doesn't render. %>
+<% landing_icons = %w[merino-fields pyrospokes quicksand-island mount-blair ferris-city voyager] %>
+<svg class="absolute h-0 w-0" aria-hidden="true">
+  <% landing_icons.each do |name| %>
+    <mask id="landing-mask-<%= name %>" style="mask-type: alpha">
+      <image href="<%= image_path("landing/#{name}.png") %>" width="350" height="250"/>
+    </mask>
+    <symbol id="landing-sym-<%= name %>" viewBox="0 0 350 250">
+      <rect width="350" height="250" fill="currentColor" mask="url(#landing-mask-<%= name %>)"/>
     </symbol>
   <% end %>
 </svg>
 
 <section class="landing-hero">
   <div class="landing-hero__art" aria-hidden="true"></div>
-  <%= render "home/moving_background", icons: %i[coin star flag] %>
+  <%= render "home/moving_background", icons: landing_icons %>
 
   <div class="landing-login">
     <% if signed_in? %>
@@ -50,7 +55,7 @@
 </section>
 
 <section class="landing-info landing-info--build" aria-labelledby="landing-build" data-controller="reveal">
-  <%= render "home/moving_background", icons: %i[star coin] %>
+  <%= render "home/moving_background", icons: landing_icons.rotate(2) %>
   <%= image_tag "looking.gif", alt: "", class: "landing-info__doll", width: 2000, height: 1000, loading: "lazy" %>
 
   <div class="landing-info__content">
@@ -90,7 +95,7 @@
 </div>
 
 <section class="landing-info landing-info--ship" aria-labelledby="landing-ship" data-controller="reveal">
-  <%= render "home/moving_background", icons: %i[flag trophy] %>
+  <%= render "home/moving_background", icons: landing_icons.rotate(4) %>
   <%= image_tag "pagedoll.gif", alt: "", class: "landing-info__doll", width: 1900, height: 1000, loading: "lazy" %>
 
   <div class="landing-info__content">
@@ -110,7 +115,7 @@
 <% end %>
 
 <section class="marchlands" id="marchlands" aria-labelledby="landing-faq-title"
-         data-controller="water-ripples" data-action="pointermove->water-ripples#move pointerdown->water-ripples#press">
+         data-controller="water-ripples" data-action="pointermove->water-ripples#move pointerleave->water-ripples#leave pointerdown->water-ripples#press">
   <div class="marchlands__scrim" aria-hidden="true"></div>
 
   <div class="marchlands__grid">

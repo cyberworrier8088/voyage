@@ -3,7 +3,7 @@
   <% campaigns.each do |campaign| %>
     <%= link_to admin_campaign_path(campaign), class: "plate lift block" do %>
       <div class="plate__body">
-        <p class="caps-label"><%= campaign.region_name %></p>
+        <p class="caps-label"><%= region_sigil(campaign.region, class: "me-1") %><%= campaign.region_name %></p>
         <h3 class="mt-1 font-display text-base font-bold leading-tight"><%= campaign.title %></h3>
         <div class="mt-2 flex flex-wrap gap-1.5">
           <% if campaign.published? %>
