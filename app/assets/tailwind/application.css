@@ -796,6 +796,17 @@
     }
   }
 
+  main:has(.save-bar) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+  form:has(> .save-bar) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    row-gap: 1.5rem;
+  }
   .save-bar {
     position: sticky;
     bottom: 0;
@@ -804,7 +815,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
-    margin-top: 2rem;
+    margin-top: auto;
+    margin-bottom: calc(-1 * var(--gutter-bottom));
     padding: 1rem 1.25rem;
     border: 1.5px solid var(--color-soft-border);
     border-bottom: 0;
@@ -5884,11 +5896,6 @@
     box-shadow: var(--shadow-shine);
   }
 
-  .inventory-book__title {
-    padding-bottom: 0.75rem;
-    font-size: var(--text-xl);
-  }
-
   .inventory-book__tabs {
     display: flex;
     gap: 0.4rem;
@@ -5945,32 +5952,6 @@
     line-height: 1;
   }
 
-  .inventory-book__tools {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-left: auto;
-    padding-bottom: 0.75rem;
-  }
-
-  .inventory-book__balance {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.35rem 0.9rem;
-    border-radius: var(--radius-chip);
-    background-color: var(--color-paper-50);
-    font-family: var(--font-display);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-gold-700);
-  }
-
-  .inventory-book__gems {
-    color: var(--color-grape-600);
-  }
-
   .inventory-book__page {
     padding: 1.25rem;
     border: 1.5px solid var(--color-soft-border);
@@ -5982,13 +5963,6 @@
 
   .inventory-book__panel[hidden] {
     display: none;
-  }
-
-  .inventory-book__lead {
-    margin-bottom: 1rem;
-    font-family: var(--font-display);
-    font-weight: 700;
-    color: var(--color-ink-700);
   }
 
   .inventory-book__filters {

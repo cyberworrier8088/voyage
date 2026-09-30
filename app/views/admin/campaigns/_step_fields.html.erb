@@ -1,8 +1,8 @@
 <%# locals: (sf:) %>
-<div class="plate plate--sunken space-y-4 p-4" data-nested-form-row
+<div class="plate plate--sunken space-y-3 p-3" data-nested-form-row
      data-new-record="<%= sf.object.new_record? %>"
      <%= "hidden" if sf.object.marked_for_destruction? %>>
-  <div class="flex flex-wrap items-center justify-between gap-3">
+  <div class="flex flex-wrap items-center justify-between gap-2">
     <p class="caps-label">
       Step <span data-nested-form-number><%= sf.object.position %></span>
     </p>
@@ -10,25 +10,24 @@
     <%= sf.hidden_field :_destroy %>
     <div class="flex items-center gap-2">
       <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "↑ Up",
-            data: { action: "nested-form#moveUp" }) %>
+            data: { action: "nested-form#moveUp", nested_form_up: "" }) %>
       <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "↓ Down",
-            data: { action: "nested-form#moveDown" }) %>
+            data: { action: "nested-form#moveDown", nested_form_down: "" }) %>
       <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :button, label: "Remove",
             data: { action: "nested-form#remove" }) %>
     </div>
   </div>
 
-  <div class="grid gap-4 sm:grid-cols-[1fr_10rem]">
+  <div class="grid grid-cols-[1fr_6rem] gap-3">
     <%= render Ui::FieldComponent.new(form: sf, name: :kind, as: :select, label: "What to do",
           choices: CampaignStep::KIND_LABELS.map { |k, label| [ label, k ] },
-          include_blank: "Choose an act") %>
+          include_blank: "Choose an action") %>
     <%= render Ui::FieldComponent.new(form: sf, name: :requirement, as: :number_field, min: 1,
-          label: "How many times") %>
+          label: "Times") %>
   </div>
 
-  <%= render Ui::FieldComponent.new(form: sf, name: :descriptor, maxlength: 200,
-        placeholder: "Ship a project") %>
+  <%= render Ui::FieldComponent.new(form: sf, name: :descriptor, maxlength: 200, required: true,
+        label: "Step title", placeholder: "Ship your first game") %>
   <%= render Ui::FieldComponent.new(form: sf, name: :lore_after, as: :text_area, rows: 2,
-        label: "Lore after this step",
-        hint: "Shown on the trail between this step and the next. Optional.") %>
+        label: "Lore after this step", note: "optional") %>
 </div>
