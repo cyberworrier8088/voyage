@@ -24,7 +24,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.3"
+          cpus: "1"
           memory: 512M
     restart: unless-stopped
 
