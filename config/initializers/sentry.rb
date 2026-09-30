@@ -6,6 +6,10 @@ Sentry.init do |config|
 
   config.enabled_patches << :logger
 
-  config.traces_sample_rate = 1.0
-  config.profiles_sample_rate = 1.0
+  config.traces_sampler = lambda do |context|
+    path = context.dig(:env, "PATH_INFO").to_s
+    path.start_with?("/up", "/cable") ? 0.0 : 0.05
+  end
+  # Relative to sampled traces.
+  config.profiles_sample_rate = 0.1
 end
