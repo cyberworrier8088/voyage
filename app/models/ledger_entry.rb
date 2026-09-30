@@ -120,7 +120,8 @@ class LedgerEntry < ApplicationRecord
     return unless QUALIFYING.include?(kind.to_s)
 
     ActivityDay.record!(user: user, on: user.today, source: :act)
-    Streaks::Recount.call(user)
+    # grant! refreshes badges once the entry exists.
+    Streaks::Recount.call(user, refresh_badges: false)
   end
   private_class_method :mark_the_day
 

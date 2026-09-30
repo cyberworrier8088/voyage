@@ -4,10 +4,11 @@ module Streaks
   class Recount
     MAX_FREEZES = 2
 
-    def self.call(user) = new(user).call
+    def self.call(user, refresh_badges: true) = new(user, refresh_badges:).call
 
-    def initialize(user)
+    def initialize(user, refresh_badges: true)
       @user = user
+      @refresh_badges = refresh_badges
       @threshold = Setting.current.streak_threshold_seconds
       @start_on = user.counting_start_on
       @today = user.today
@@ -30,7 +31,7 @@ module Streaks
           streak_computed_at: Time.current
         )
 
-        Badges.refresh!(@user)
+        Badges.refresh!(@user) if @refresh_badges
 
         current
       end
