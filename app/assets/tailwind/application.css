@@ -4639,7 +4639,7 @@
     --pad-bottom: clamp(0.75rem, 3vw, 2.5rem);
     --stage-top: 0px;
     --stage-height: 100dvh;
-    /* Picked from public/figures/green.gif, the NPC's art. */
+    /* Picked from public/figures/cecil-front.gif, the NPC's art. */
     --npc-tone: #1b8254;
     --npc-tone-light: #57a754;
     padding: clamp(0.75rem, 2vh, 1.25rem) clamp(0.75rem, 3vw, 3rem) var(--pad-bottom);
@@ -4698,10 +4698,13 @@
   }
 
   .scene__figure--seat-right {
-    --x: 1133;
-    --y: 500;
-    --w: 150;
+    --x: 1092;
+    --y: 501;
+    --w: 292;
   }
+
+  .scene[data-side="you"] .scene__figure--front,
+  .scene:not([data-side="you"]) .scene__figure--looking { visibility: hidden; }
 
   /* The backdrop and figures fit between the bars, so the bottom bar hides nothing of them. */
   .scene--film {
