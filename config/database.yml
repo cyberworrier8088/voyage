@@ -1,6 +1,6 @@
 # PostgreSQL in every environment, so nothing reaches production having only
-# ever run against a different adapter. `podman compose up -d` (or docker)
-# starts one locally; see compose.yml.
+# ever run against a different adapter. `podman compose -f compose.dev.yml up -d`
+# (or docker) starts one locally.
 default: &default
   adapter: postgresql
   encoding: unicode
@@ -16,7 +16,8 @@ development:
   # too, and this deployment's .env carries a production DATABASE_URL. Without
   # an explicit url, Rails merges that in and every console session on this
   # machine talks to production. Development is the compose database, period.
-  url: <%= "postgresql://#{ENV.fetch("POSTGRES_USER", "voyage")}:#{ENV.fetch("POSTGRES_PASSWORD", "voyage")}" \
+  url: <%= "postgresql://#{ERB::Util.url_encode(ENV.fetch("POSTGRES_USER", "voyage"))}:" \
+         "#{ERB::Util.url_encode(ENV.fetch("POSTGRES_PASSWORD", "voyage"))}" \
          "@#{ENV.fetch("POSTGRES_HOST", "localhost")}:#{ENV.fetch("POSTGRES_PORT", 5432)}/voyage_development" %>
 
 # Warning: The database defined as "test" will be erased and
@@ -30,15 +31,19 @@ test:
   # at production and the suite would wipe it. A UrlConfig is skipped by that
   # merge. TEST_DATABASE_URL overrides for CI, per Rails convention.
   url: <%= ENV["TEST_DATABASE_URL"] ||
-           "postgresql://#{ENV.fetch("POSTGRES_USER", "voyage")}:#{ENV.fetch("POSTGRES_PASSWORD", "voyage")}" \
+           "postgresql://#{ERB::Util.url_encode(ENV.fetch("POSTGRES_USER", "voyage"))}:" \
+           "#{ERB::Util.url_encode(ENV.fetch("POSTGRES_PASSWORD", "voyage"))}" \
            "@#{ENV.fetch("POSTGRES_HOST", "localhost")}:#{ENV.fetch("POSTGRES_PORT", 5432)}/voyage_test" %>
 
-# DATABASE_URL carries the host, database, user and password, so nothing about
-# the production database is in the repo. Rails reads that variable on its own,
-# but naming it here means a deploy with it unset fails at boot rather than
-# quietly falling back to the development defaults above.
+# DATABASE_URL wins when set. Otherwise the URL is built from the POSTGRES_*
+# variables compose.yml sets, with no default password, so a deploy missing it
+# fails at boot rather than quietly falling back to the development defaults.
 production:
   adapter: postgresql
   encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  url: <%= ENV.fetch("DATABASE_URL") { nil } %>
+  url: <%= ENV["DATABASE_URL"].presence ||
+           "postgresql://#{ERB::Util.url_encode(ENV.fetch("POSTGRES_USER", "voyage"))}:" \
+           "#{ERB::Util.url_encode(ENV["POSTGRES_PASSWORD"].to_s)}" \
+           "@#{ENV.fetch("POSTGRES_HOST", "db")}:#{ENV.fetch("POSTGRES_PORT", 5432)}" \
+           "/#{ENV.fetch("POSTGRES_DB", "voyage_production")}" %>
