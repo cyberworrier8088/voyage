@@ -172,7 +172,7 @@ class ProjectsController < ApplicationController
   def show_public
     raise ActionController::RoutingError, "Not Found" unless @project&.publicly_viewable?
 
-    @devlogs = @project.devlogs.newest_first.with_attached_media.to_a
+    @devlogs = @project.devlogs.unscope(:order).newest_first.with_attached_media.to_a
     @activity = DevlogActivity.for(@devlogs, viewer: current_user)
     render :public
   end

@@ -27,6 +27,18 @@ class ProjectPageTest < ActionDispatch::IntegrationTest
     assert_select "main", text: /Not enough here|Rejected|Submitted|Pending/, count: 0
   end
 
+  test "the public page lists devlogs newest first" do
+    project = create_shipped_project(user: @owner)
+    create_devlog(project, body: "The older write-up about the first map and its region pins.")
+    create_devlog(project, body: "The newer write-up about the second map and its region pins.")
+      .update_column(:created_at, 1.hour.from_now)
+
+    get project_path(project)
+    bodies = css_select(".devlog-body").map(&:text)
+    assert_match(/newer write-up/, bodies.first)
+    assert_match(/older write-up/, bodies.last)
+  end
+
   test "the old profile-nested address redirects permanently to the project page" do
     get "/u/bramric/p/#{@project.id}"
     assert_redirected_to project_path(@project)
