@@ -19,12 +19,6 @@ module V2
 
     config.x.storage_public_url = ENV.fetch("S3_PUBLIC_URL", "https://voyage.hackclub-assets.com")
 
-    # Before ActionDispatch::Static so static files in public/ get gzipped too
-    # (the map SVG is 793KB → 265KB gzipped, served on the home page). No
-    # Thruster/proxy in front of Puma here, so the app can't assume gzip
-    # happens upstream.
-    config.middleware.insert_before ActionDispatch::Static, Rack::Deflater
-
     # Before the logger so the secret is stripped from the path before it
     # could get logged. See lib/webhook_token_in_path.rb.
     config.middleware.insert_before Rails::Rack::Logger, WebhookTokenInPath
