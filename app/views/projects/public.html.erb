@@ -2,10 +2,22 @@
 
 <div>
   <%= render Ui::PageHeaderComponent.new(title: @project.title) do |header| %>
+    <% if @preview %>
+      <% header.with_action do %>
+        <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Back to your view",
+              href: project_path(@project), class: "project-owner-view") %>
+      <% end %>
+    <% end %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Profile", icon: :arrow_left,
             href: profile_path(@project.user.username)) %>
     <% end %>
+  <% end %>
+
+  <% if @preview %>
+    <p class="project-preview-note mb-4 text-sm font-semibold text-ink-700">
+      This is how other people see your project.
+    </p>
   <% end %>
 
   <div class="project-page">

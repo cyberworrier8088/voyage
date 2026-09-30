@@ -47,4 +47,33 @@ class ProjectPageTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(devlog)}.devlog-card form[action=?]", devlog_comments_path(devlog)
   end
 
+  test "the owner can switch to the public view and back" do
+    project = create_shipped_project(user: @owner)
+    devlog = create_devlog(project)
+    stranger = create_user(username: "cornifer")
+    devlog.devlog_comments.create!(author: stranger, body: "Love the map pins.")
+
+    sign_in_as @owner
+    get project_path(project)
+    assert_select "a.project-public-view[href=?]", project_path(project, view: "public")
+    assert_select ".devlog-body", text: /Love the map pins/, count: 0
+
+    get project_path(project, view: "public")
+    assert_response :success
+    assert_select ".project-preview-note", text: /how other people see/
+    assert_select "a.project-owner-view[href=?]", project_path(project)
+    assert_select "##{dom_id(devlog)}.devlog-card .devlog-body", text: /Love the map pins/
+    assert_select "#history", count: 0
+
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/project_public_view.html"), response.body)
+  end
+
+  test "a stranger passing the public view param gets the normal public page" do
+    sign_in_as create_user(username: "cornifer")
+    get project_path(@project, view: "public")
+    assert_response :success
+    assert_select ".project-preview-note", count: 0
+    assert_select ".project-owner-view", count: 0
+  end
 end

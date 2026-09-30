@@ -22,6 +22,10 @@
     <% end %>
   <% end %>
   <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: project_path(@project, view: "public"),
+          label: "Public view", class: "project-public-view") %>
+  <% end %>
+  <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: projects_path,
           icon: :arrow_left, label: "All projects") %>
   <% end %>

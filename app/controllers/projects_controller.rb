@@ -23,7 +23,8 @@ class ProjectsController < ApplicationController
 
   def show
     @project = Project.find_by(id: params[:id])
-    return show_public unless own_page?
+    @preview = own_page? && params[:view] == "public"
+    return show_public if @preview || !own_page?
 
     @outcome = Outcome.for(@project)
     @celebrate = @outcome.present? && @project.outcome_seen_key != @outcome.key
