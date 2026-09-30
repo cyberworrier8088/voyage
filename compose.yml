@@ -1,16 +1,15 @@
-# Production runs web and redis from this file. web reads its env, including
-# DATABASE_URL, from .env.production only: nothing is interpolated from the
-# shell or .env, so a stray DATABASE_URL there never reaches it.
+# The production stack. Secrets come from .env.production locally, or from each
+# service's env on the host; POSTGRES_PASSWORD must be set for both web and db.
 #
-# Locally, the `local` profile adds a postgres for development, tests and web:
+#   podman compose up -d      (or docker compose)
 #
-#   podman compose --profile local up -d postgres   (just the dev database)
-#   podman compose --profile local up -d            (the full production stack)
-#
-# For the full stack locally, .env.production sets
-# DATABASE_URL=postgresql://voyage:voyage@postgres:5432/voyage_production.
-# The postgres credentials match the defaults in config/database.yml, so
-# nothing needs setting in .env to run the dev database.
+# The development database is compose.dev.yml.
+name: voyage
+
+x-postgres-env: &postgres-env
+  POSTGRES_USER: voyage
+  POSTGRES_DB: voyage_production
+
 services:
   web:
     build: .
@@ -20,13 +19,32 @@ services:
       - path: .env.production
         required: false
     environment:
+      <<: *postgres-env
+      POSTGRES_HOST: db
       REDIS_URL: redis://redis:6379/1
     depends_on:
+      db:
+        condition: service_healthy
       redis:
         condition: service_healthy
-      postgres:
-        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    env_file:
+      - path: .env.production
         required: false
+    environment:
+      <<: *postgres-env
+      # The volume root holds lost+found on some hosts, which initdb refuses.
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U voyage -d voyage_production" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
   redis:
@@ -40,22 +58,6 @@ services:
       retries: 10
     restart: unless-stopped
 
-  postgres:
-    profiles: [ local ]
-    image: postgres:17-alpine
-    environment:
-      POSTGRES_USER: voyage
-      POSTGRES_PASSWORD: voyage
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres:/var/lib/postgresql/data
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U voyage" ]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
 volumes:
-  postgres:
+  db:
   redis:

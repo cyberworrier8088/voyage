@@ -10,7 +10,7 @@ Minitest with Capybara for system tests.
 ## Local setup
 
 ```bash
-podman compose up -d   # or docker compose; postgres on :5432, same as production
+podman compose -f compose.dev.yml up -d   # or docker compose; postgres on :5432
 cp .env.example .env   # fill in what you need, see Environment below
 bin/setup               # gems, database, then starts the server on :3000
 bin/rails db:seed       # optional demo data, in another shell
@@ -39,7 +39,7 @@ real environment variables. Anything marked *credential* is read from
 | Variable | Meaning |
 |---|---|
 | `APP_URL` | Origin the app is reached on. Builds every OAuth redirect URI; production checks `Host` against it. |
-| `DATABASE_URL` | Production only; the Postgres connection string. |
+| `DATABASE_URL` | Production only; overrides the compose `db` service built from `POSTGRES_*`. |
 | `HACKCLUB_CLIENT_ID` / `_SECRET`, `HACKCLUB_AUTH_URL` | Hack Club Auth OAuth app credentials and issuer (defaults to production). |
 | `HACKCLUB_SCOPES` | Extra OIDC scopes, added to `openid email verification_status`. Only after the app is registered for them. |
 | `HACKATIME_CLIENT_ID` / `_SECRET`, `HACKATIME_URL` | Hackatime OAuth app credentials (mark it confidential) and base URL. |
@@ -56,7 +56,7 @@ real environment variables. Anything marked *credential* is read from
 | `TRUSTED_PROXIES` | IPs/CIDRs allowed to set `X-Forwarded-For`; the rate limiter keys on the result. |
 | `TELESCREEN_URL`, `UNIFIED_DB_URL_PREFIX` | Where an admin reads raw time tracking, and how an Airtable record id becomes a link. |
 | `MAGICK_BIN` | ImageMagick binary name/path, for the share-card PNG. |
-| `POSTGRES_HOST/_PORT/_USER/_PASSWORD` | Development/test only; `compose.yml` already matches the defaults. |
+| `POSTGRES_HOST/_PORT/_USER/_PASSWORD` | Development/test: `compose.dev.yml` already matches the defaults. Production: `POSTGRES_PASSWORD` is required on both `web` and `db` in `compose.yml`. |
 | `CSP_REPORT_ONLY` | Reports Content-Security-Policy violations instead of blocking them. |
 
 `SLACK_API_URL`, `AIRTABLE_API_URL` and `FRAUD_API_URL` override each
@@ -82,8 +82,8 @@ outbound HTTP is stubbed with WebMock, credentials forced blank in test.
   the in-process `:async` adapter; neither survives a redeploy otherwise.
 - Set `TRUSTED_PROXIES` to exactly the proxies in front of the app, or the
   rate limiter's IP buckets are wrong in either direction.
-- Shared cursors on the home map go over Action Cable; `config/cable.yml`
-  expects `REDIS_URL` in production (development runs in-process).
+- `compose.yml` is the production stack: `web`, `db` (Postgres) and `redis`
+  (Action Cable for the shared map cursors). Development runs cable in-process.
 - Nothing schedules `AirtableSyncJob` or `StreakSweepJob`; put both on a cron
   (half-hourly and daily are the intended cadences). Circuits need no cron:
   weeks open, refresh and close on page reads, and settle from the approval hooks.
