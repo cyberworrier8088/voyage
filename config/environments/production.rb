@@ -45,8 +45,9 @@ Rails.application.configure do
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 
-  # Replace the default in-process memory cache store with a durable alternative.
-  # config.cache_store = :mem_cache_store
+  # Shared across web replicas so rate limits and Circuits::Tick's write-once lock hold for the whole app.
+  # The default expiry keeps entries written without one from filling the Redis that Action Cable also uses.
+  config.cache_store = :redis_cache_store, { url: ENV["REDIS_URL"], expires_in: 1.week }
 
   config.active_job.queue_adapter = :solid_queue
 
