@@ -78,12 +78,12 @@ outbound HTTP is stubbed with WebMock, credentials forced blank in test.
 - Set `APP_URL`, the Slack token (or `SLACK_DISABLED=1`) and a fraud webhook
   token (or `FRAUD_WEBHOOK_DISABLED=1`); all three fail loudly at boot rather
   than silently at runtime.
-- Move attachments off `config.active_storage.service = :local` and jobs off
-  the in-process `:async` adapter; neither survives a redeploy otherwise.
+- Production jobs use Solid Queue, with tables in the primary database, and run
+  in the `jobs` service (`bin/jobs`).
 - Set `TRUSTED_PROXIES` to exactly the proxies in front of the app, or the
   rate limiter's IP buckets are wrong in either direction.
-- `compose.yml` is the production stack: `web`, `db` (Postgres) and `redis`
-  (Action Cable for the shared map cursors). Development runs cable in-process.
+- `compose.yml` is the production stack: `web`, `jobs` and `redis` (Action
+  Cable for the shared map cursors); Postgres is managed, via `DATABASE_URL`. Development runs cable in-process.
 - Nothing schedules `AirtableSyncJob` or `StreakSweepJob`; put both on a cron
   (half-hourly and daily are the intended cadences). Circuits need no cron:
   weeks open, refresh and close on page reads, and settle from the approval hooks.

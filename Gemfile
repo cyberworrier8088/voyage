@@ -19,6 +19,8 @@ gem "stimulus-rails"
 gem "tailwindcss-rails"
 # Action Cable 8.1's adapter requires redis < 6.
 gem "redis", ">= 4.0.1", "< 6"
+# Active Job backend; production runs it in the separate jobs service (compose.yml).
+gem "solid_queue"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
