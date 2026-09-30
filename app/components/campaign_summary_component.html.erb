@@ -9,7 +9,7 @@
     <p class="caps-label text-grape-600">Your campaign</p>
     <p class="mt-1 text-sm text-ink-700">
       <%= link_to campaign.title, map_region_path(campaign.region_id), class: "link" %>
-      · step <%= step_number %> of <%= campaign.steps.size %> in <%= campaign.region_name %>
+      · step <%= step_number %> of <%= campaign.steps.size %> in <%= helpers.region_sigil(campaign.region) %> <%= campaign.region_name %>
     </p>
   <% else %>
     <p class="caps-label text-grape-600">Campaigns</p>
@@ -17,7 +17,7 @@
       <% campaigns.each do |open_campaign| %>
         <li>
           <%= link_to open_campaign.title, map_region_path(open_campaign.region_id), class: "link" %>
-          <span class="text-ink-500">· <%= open_campaign.region_name %></span>
+          <span class="text-ink-500">· <%= helpers.region_sigil(open_campaign.region) %> <%= open_campaign.region_name %></span>
         </li>
       <% end %>
     </ul>

@@ -3,9 +3,9 @@
 <div class="map-panel map-panel--left" role="region" aria-labelledby="fishing-title"
      data-explore-target="panel" data-region="fishing" hidden>
   <div class="plate map-panel__card">
+    <h2 id="fishing-title" class="map-panel__title" tabindex="-1" data-explore-target="heading">The jetty</h2>
     <div class="plate-scroll map-panel__scroll" data-controller="tabs" data-tabs-key-value="pane">
-      <div class="map-panel__top">
-        <h2 id="fishing-title" class="map-panel__title" tabindex="-1" data-explore-target="heading">The jetty</h2>
+      <div class="map-panel__top map-panel__top--end">
         <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the map",
               icon: :arrow_left, href: overview_path,
               data: { action: "explore#unfocus" }, class: "shrink-0") %>
