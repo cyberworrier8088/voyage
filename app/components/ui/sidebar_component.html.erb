@@ -5,7 +5,7 @@
   <% if current_user && links.any? %>
     <div class="sidebar" data-controller="sidebar">
       <%= link_to overview_path, class: "sidebar__logo", aria: { label: "Home" }, data: { controller: "press" } do %>
-        <%= image_tag Keep::LOGO_URL, alt: "", width: 1600, height: 456 %>
+        <%= image_tag Keep::SMALL_LOGO_URL, alt: "", width: 480, height: 137 %>
       <% end %>
 
       <button type="button" class="sidebar__pin tap-target" aria-pressed="false"

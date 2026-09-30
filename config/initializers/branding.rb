@@ -5,6 +5,7 @@ module Keep
   TAGLINE = "Build. Battle. Repeat."
 
   LOGO_URL = "/logo.webp"
+  SMALL_LOGO_URL = "/logo-480.webp"
 
   HERO_WIDTHS = [ 1200, 1800, 2360 ].freeze
   HERO_WIDTH = HERO_WIDTHS.last
