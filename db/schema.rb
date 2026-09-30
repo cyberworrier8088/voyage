@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_30_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -238,7 +238,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_30_120000) do
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
-    t.index ["project_id"], name: "index_devlogs_on_project_id"
+    t.index ["project_id", "created_at"], name: "index_devlogs_on_project_id_and_created_at"
     t.index ["reviewer_id"], name: "index_devlogs_on_reviewer_id"
     t.index ["status", "created_at"], name: "index_devlogs_on_status_and_created_at"
     t.index ["user_id", "created_at"], name: "index_devlogs_on_user_id_and_created_at"
@@ -481,6 +481,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_30_120000) do
     t.index ["integrity_status"], name: "index_projects_on_integrity_status"
     t.index ["platforms"], name: "index_projects_on_platforms", using: :gin
     t.index ["project_type"], name: "index_projects_on_project_type"
+    t.index ["status", "created_at"], name: "index_kept_projects_on_status_and_created_at", where: "(deleted_at IS NULL)"
     t.index ["status", "flagged_at"], name: "index_projects_on_status_and_flagged_at"
     t.index ["status", "shipped_at"], name: "index_projects_on_status_and_shipped_at"
     t.index ["title"], name: "index_projects_on_title_trgm", opclass: :gin_trgm_ops, using: :gin
