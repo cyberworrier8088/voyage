@@ -23,7 +23,9 @@ class ShopItem < ApplicationRecord
   has_many :shop_item_versions, -> { newest_first }, dependent: :delete_all,
            inverse_of: :shop_item
 
-  has_one_attached :image
+  has_one_attached :image do |attachable|
+    attachable.variant :card, resize_to_limit: [ 800, 800 ], format: :webp, preprocessed: :image_resizable?
+  end
 
   accepts_nested_attributes_for :shop_item_sources, allow_destroy: true,
                                 reject_if: ->(attrs) { attrs["vendor"].blank? || attrs["url"].blank? }
@@ -33,7 +35,7 @@ class ShopItem < ApplicationRecord
   scope :listed, -> { where.not(status: :hidden) }
   scope :featured_first, -> { order(featured: :desc) }
   scope :gemmed_first, -> { order(Arel.sql("shop_items.gem_cost > 0 DESC")) }
-  scope :with_region_data, -> { includes(:shop_item_regions, :shop_sales, image_attachment: :blob) }
+  scope :with_region_data, -> { includes(:shop_item_regions, :shop_sales, image_attachment: AttachedMedia::DISPLAY_PRELOAD) }
 
   scope :named_like, ->(term) { where("name ILIKE :t OR description ILIKE :t", t: term) }
   scope :featured, -> { where(featured: true) }
@@ -64,8 +66,10 @@ class ShopItem < ApplicationRecord
 
   UNPICTURED = "/shop/unpictured.svg"
 
+  def image_resizable? = resizable_attachment?(:image)
+
   def picture
-    return attachment_for_display(:image) if image.attachment&.persisted?
+    return attachment_for_display(:image, :card) if image.attachment&.persisted?
     return image_url if local_image_url?
 
     UNPICTURED

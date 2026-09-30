@@ -75,4 +75,18 @@ class ShopItemPageTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /Out of stock/
     assert_select "p", text: /Not enough coins/
   end
+
+  test "the picture is served as a resized webp, not the upload" do
+    @item.image.attach(screenshot_upload)
+    sign_in_as create_user(name: "Cornifer")
+
+    get shop_item_path(@item, region: "usa")
+    src = css_select("img[alt='Pocket Lantern']").first["src"]
+    assert_match %r{/rails/active_storage/representations/}, src
+
+    get src
+    follow_redirect! while response.redirect?
+    assert_equal "image/webp", response.media_type
+    File.binwrite(Rails.root.join("tmp/screenshots/shop_item_card.webp"), response.body)
+  end
 end

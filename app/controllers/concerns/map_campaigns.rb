@@ -12,7 +12,7 @@ module MapCampaigns
   def load_map_campaigns
     @regions = WorldMap::STATES
     @active_enrollment = current_user.campaign_enrollments.active.includes(:campaign).first
-    campaigns = Campaign.published.includes(:steps, reward_item: { image_attachment: :blob }).index_by(&:region_id)
+    campaigns = Campaign.published.includes(:steps, reward_item: { image_attachment: AttachedMedia::DISPLAY_PRELOAD }).index_by(&:region_id)
     @unlocked_region_ids = campaigns.keys.to_set
     crowds = CampaignCrowds.for(campaigns.values.map(&:id))
     enrollments = current_user.campaign_enrollments.where(campaign_id: campaigns.values.map(&:id)).index_by(&:campaign_id)

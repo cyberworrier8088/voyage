@@ -5,7 +5,7 @@ class InventoryController < ApplicationController
     @held = current_user.badges.index_by(&:key)
     @entries = Badges::CATALOGUE + campaign_entries
     # Refunded orders stay listed (marked) as the buyer's spending record.
-    @orders = paginate(current_user.shop_orders.newest_first.includes(shop_item: { image_attachment: :blob }))
+    @orders = paginate(current_user.shop_orders.newest_first.includes(shop_item: { image_attachment: AttachedMedia::DISPLAY_PRELOAD }))
     @awaiting = current_user.shop_orders.placed.count
   end
 
