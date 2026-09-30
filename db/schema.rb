@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_30_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_30_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -349,6 +349,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_30_160000) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["actor_id"], name: "index_ledger_entries_on_actor_id"
+    t.index ["created_at", "id"], name: "index_ledger_entries_on_created_at_and_id"
     t.index ["source_type", "source_id"], name: "index_awards_on_source"
     t.index ["user_id", "created_at"], name: "index_ledger_entries_on_user_id_and_created_at"
     t.index ["user_id", "kind", "source_type", "source_id", "generation"], name: "index_awards_on_user_kind_source_and_generation", unique: true
