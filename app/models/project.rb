@@ -333,7 +333,8 @@ class Project < ApplicationRecord
 
         self.bypass_submission_lock = true
         update!(status: :rejected, high_quality: false, released_at: nil)
-        ship_snapshots.approved.newest_first.first&.update!(verdict: :reverted)
+        ship = ship_snapshots.approved.newest_first.first
+        ship&.update!(verdict: :reverted)
 
         review = hour_reviews.live.newest_first.first
         review&.update!(reverted_at: Time.current, reverted_by_id: actor.id)
@@ -341,6 +342,8 @@ class Project < ApplicationRecord
         # reverse! no-ops on an already-reversed grant, so passing every grant through here can't double-claw money.
         grants = LedgerEntry.where(user: user, kind: [ :approved, :high_quality ], source: self)
                             .or(LedgerEntry.where(user: user, kind: :devlogged, source: devlogs))
+        # Grants are only paid on release, so anything paid before this ship was shipped belongs to an earlier ship.
+        grants = grants.where(created_at: ship.created_at..) if ship
         reversals = grants.filter_map { |entry| LedgerEntry.reverse!(entry, actor: actor, reason: reason) }
 
         events.create!(actor: actor, kind: :reverted, visibility: :shared, body: reason,

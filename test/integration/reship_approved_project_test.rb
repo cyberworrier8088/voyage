@@ -92,4 +92,36 @@ class ReshipApprovedProjectTest < ActionDispatch::IntegrationTest
     approve
     assert devlog.reload.paid?
   end
+
+  test "reverting a reship takes back only that ship's coins" do
+    devlog = create_devlog(@project)
+    reship
+    sign_in_as @reviewer
+    devlog.approve!(reviewer: @reviewer)
+    record_ship_hours(@project, seconds: 4 * 3600)
+    approve
+    assert devlog.reload.paid?
+
+    user = @project.user.reload
+    before = user.coins
+    reship_review = @project.hour_reviews.live.newest_first.first
+    reship_review.update!(airtable_record_id: "recReship", exported_at: Time.current)
+
+    sign_in_as create_user(admin: true)
+    post revert_review_unified_review_path(reship_review), params: { reason: "The multiplayer is fake." }
+
+    @project.reload
+    assert @project.rejected?
+    assert_equal before - LedgerEntry::COIN_VALUES["devlogged"], user.reload.coins
+    assert LedgerEntry.paid?(user: user, kind: :approved, source: @project)
+    assert_equal %w[approved reverted], @project.ship_snapshots.order(:created_at).pluck(:verdict)
+    assert_equal({ "clawed_coins" => LedgerEntry::COIN_VALUES["devlogged"] },
+                 @project.events.where(kind: :reverted).sole.details.slice("clawed_coins"))
+
+    user.update!(username: "reshipper")
+    get profile_path("reshipper")
+    assert_select ".collection h3", count: 1
+    File.write(Rails.root.join("tmp/screenshots/reverted-reship-profile.html").tap { |p| p.dirname.mkpath },
+               response.body)
+  end
 end
