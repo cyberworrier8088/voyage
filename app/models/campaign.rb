@@ -39,7 +39,7 @@ class Campaign < ApplicationRecord
     Badges::Entry.new(
       key: badge_key,
       name: badge_name.presence || "#{title} Campaign",
-      condition: "Complete the #{title} campaign.",
+      condition: "Finish every step of #{title}.",
       rarity: badge_rarity.to_sym,
       glyph: badge_glyph.presence || "✦",
       earned: ->(user) { enrollments.completed.exists?(user: user) }

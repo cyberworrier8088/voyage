@@ -1,92 +1,91 @@
 <%# locals: (campaign:) %>
 <%= form_with model: campaign,
       url: campaign.persisted? ? admin_campaign_path(campaign) : admin_campaigns_path,
-      class: "space-y-6" do |f| %>
+      class: "project-form",
+      data: { controller: "dirty-form", action: "input->dirty-form#mark change->dirty-form#mark" } do |f| %>
   <%= render Ui::ErrorsComponent.new(campaign) %>
 
-  <%= render Ui::PanelComponent.new(title: "The campaign", accent: :sky) do %>
+  <div class="project-form__cols">
     <div class="space-y-5">
-      <div class="grid gap-5 sm:grid-cols-2">
-        <%= render Ui::FieldComponent.new(form: f, name: :title, required: true, maxlength: 120) %>
-        <%= render Ui::FieldComponent.new(form: f, name: :region_id, as: :select, label: "Region",
-              choices: WorldMap::STATES.map { |s| [ s["fullName"], s["id"] ] },
-              include_blank: "Choose a region",
-              hint: "One campaign per region. Publishing unlocks it on the map.") %>
-      </div>
-      <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 3,
-            required: true, hint: "What the region panel says about this campaign.") %>
-      <%= render Ui::FieldComponent.new(form: f, name: :lore, as: :text_area, rows: 5,
-            hint: "The area's story, shown above the trail. Optional.") %>
-    </div>
-  <% end %>
-
-  <%= render Ui::PanelComponent.new(title: "Steps", accent: :gold,
-        subtitle: "In trail order. Steps unlock one at a time.") do %>
-    <div data-controller="nested-form">
-      <template data-nested-form-target="template">
-        <%= f.fields_for :steps, CampaignStep.new, child_index: "NEW_RECORD" do |sf| %>
-          <%= render "step_fields", sf: sf %>
-        <% end %>
-      </template>
-
-      <div class="space-y-4" data-nested-form-target="rows">
-        <%= f.fields_for :steps do |sf| %>
-          <%= render "step_fields", sf: sf %>
-        <% end %>
-      </div>
-
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :button,
-              label: "Add step", icon: :plus, data: { action: "nested-form#add" }) %>
-        <p class="text-xs text-ink-500">
-          A step someone has already worked on can be edited but not removed.
-        </p>
-      </div>
-    </div>
-  <% end %>
-
-  <%= render Ui::PanelComponent.new(title: "Rewards", accent: :green,
-        subtitle: "Handed out once, when the final step is done.") do %>
-    <div class="space-y-5">
-      <%= render Ui::FieldComponent.new(form: f, name: :gem_reward, as: :number_field, min: 0,
-            label: "Gems", hint: "Premium currency for the shop's gemmed items.") %>
-
-      <div class="grid gap-5 sm:grid-cols-3">
-        <%= render Ui::FieldComponent.new(form: f, name: :badge_name, label: "Badge name",
-              hint: "Shown on the profile badge.") %>
-        <%= render Ui::FieldComponent.new(form: f, name: :badge_glyph, label: "Badge glyph",
-              maxlength: 4, hint: "One character or emoji.") %>
-        <%= render Ui::FieldComponent.new(form: f, name: :badge_rarity, as: :select,
-              label: "Badge rarity",
-              choices: Campaign::RARITIES.keys.map { |r| [ r.to_s.humanize, r ] }) %>
-      </div>
-
-      <div class="space-y-5 border-t-2 border-dashed border-ink-300 pt-5">
-        <p class="caps-label">Merch reward</p>
-        <% if campaign.reward_item&.image&.attachment&.persisted? %>
-          <div class="max-w-xs overflow-hidden rounded-field border-[length:var(--line-thin)] border-ink-900">
-            <%= image_tag campaign.reward_item.image,
-                  alt: "Current picture of #{campaign.reward_item.name}",
-                  class: "max-h-48 w-full object-cover" %>
+      <%= render Ui::PanelComponent.new(title: "The campaign", accent: :sky, dense: true) do %>
+        <div class="space-y-4">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <%= render Ui::FieldComponent.new(form: f, name: :title, required: true, maxlength: 120) %>
+            <%= render Ui::FieldComponent.new(form: f, name: :region_id, as: :select, label: "Region", required: true,
+                  choices: WorldMap::STATES.map { |s| [ s["fullName"], s["id"] ] },
+                  include_blank: "Choose a region",
+                  hint: "One campaign per region. Publishing unlocks it on the map.") %>
           </div>
-        <% end %>
-        <%= render Ui::FieldComponent.new(form: f, name: :merch_name, label: "Item name",
-              value: campaign.reward_item&.name, maxlength: 120) %>
-        <%= render Ui::FieldComponent.new(form: f, name: :merch_description, as: :text_area,
-              rows: 2, label: "Item description", value: campaign.reward_item&.description,
-              hint: "What the winner reads when claiming it.") %>
-        <%= render Ui::FieldComponent.new(form: f, name: :merch_image, as: :file_field,
-              label: "Picture", accept: ShopItem::IMAGE_TYPES.join(","),
-              hint: "Up to 5MB. Choosing a new file replaces the current one.") %>
-        <%= render Ui::FieldComponent.new(form: f, name: :merch_fulfilment_instructions,
-              as: :text_area, rows: 3, label: "Fulfilment instructions",
-              value: campaign.reward_item&.fulfilment_instructions,
-              hint: "For staff only: how to get one to the winner.") %>
-      </div>
-    </div>
-  <% end %>
+          <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 2,
+                required: true, hint: "Shown in the region panel.") %>
+          <%= render Ui::FieldComponent.new(form: f, name: :lore, as: :text_area, rows: 3, note: "optional",
+                hint: "Shown above the trail.") %>
+        </div>
+      <% end %>
 
-  <div class="flex items-center gap-3">
+      <%= render Ui::PanelComponent.new(title: "Steps", accent: :gold, dense: true,
+            subtitle: "In trail order, unlocked one at a time. A step someone has worked on can't be removed.") do %>
+        <div data-controller="nested-form">
+          <template data-nested-form-target="template">
+            <%= f.fields_for :steps, CampaignStep.new, child_index: "NEW_RECORD" do |sf| %>
+              <%= render "step_fields", sf: sf %>
+            <% end %>
+          </template>
+
+          <div class="space-y-3" data-nested-form-target="rows">
+            <%= f.fields_for :steps do |sf| %>
+              <%= render "step_fields", sf: sf %>
+            <% end %>
+          </div>
+
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :button, class: "mt-3",
+                label: "Add step", icon: :plus, data: { action: "nested-form#add" }) %>
+        </div>
+      <% end %>
+    </div>
+
+    <%= render Ui::PanelComponent.new(title: "Rewards", accent: :green, dense: true,
+          subtitle: "Given once, when the last step is done.") do %>
+      <div class="space-y-4">
+        <div class="grid grid-cols-[1fr_5rem] gap-4">
+          <%= render Ui::FieldComponent.new(form: f, name: :badge_name, label: "Badge name") %>
+          <%= render Ui::FieldComponent.new(form: f, name: :badge_glyph, label: "Glyph", maxlength: 4) %>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <%= render Ui::FieldComponent.new(form: f, name: :badge_rarity, as: :select, label: "Badge rarity",
+                choices: Campaign::RARITIES.keys.map { |r| [ r.to_s.humanize, r ] }) %>
+          <%= render Ui::FieldComponent.new(form: f, name: :gem_reward, as: :number_field, min: 0, label: "Gems") %>
+        </div>
+
+        <div class="space-y-4 border-t-2 border-dashed border-ink-300 pt-4">
+          <h3 class="font-display text-lg font-bold">Merch reward</h3>
+          <div class="flex items-end gap-3">
+            <% if campaign.reward_item&.image&.attachment&.persisted? %>
+              <%= image_tag campaign.reward_item.image,
+                    alt: "Current picture of #{campaign.reward_item.name}",
+                    class: "size-16 shrink-0 rounded-field border-[length:var(--line-thin)] border-ink-900 object-cover" %>
+            <% end %>
+            <div class="min-w-0 flex-1">
+              <%= render Ui::FieldComponent.new(form: f, name: :merch_name, label: "Item name",
+                    value: campaign.reward_item&.name, maxlength: 120) %>
+            </div>
+          </div>
+          <%= render Ui::FieldComponent.new(form: f, name: :merch_description, as: :text_area,
+                rows: 2, label: "Item description", value: campaign.reward_item&.description,
+                hint: "What the winner reads when claiming it.") %>
+          <%= render Ui::FieldComponent.new(form: f, name: :merch_image, as: :file_field,
+                label: "Picture", accept: ShopItem::IMAGE_TYPES.join(","),
+                hint: "Up to 5 MB. Replaces the current picture.") %>
+          <%= render Ui::FieldComponent.new(form: f, name: :merch_fulfilment_instructions,
+                as: :text_area, rows: 2, label: "Fulfilment instructions", note: "staff only",
+                value: campaign.reward_item&.fulfilment_instructions) %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="save-bar">
+    <span class="save-bar__status" data-dirty-form-target="status" hidden>Unsaved changes</span>
     <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
           label: campaign.persisted? ? "Save campaign" : "Create campaign") %>
     <%= render Ui::ButtonComponent.new(:ghost,

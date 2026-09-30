@@ -7,8 +7,6 @@ class InventoryController < ApplicationController
     # Refunded orders stay listed (marked) as the buyer's spending record.
     @orders = paginate(current_user.shop_orders.newest_first.includes(shop_item: { image_attachment: :blob }))
     @awaiting = current_user.shop_orders.placed.count
-    @coins = current_user.spendable_coins
-    @gems = current_user.spendable_gems
   end
 
   private
