@@ -12,7 +12,7 @@ Rails.application.configure do
     policy.style_src        :self
     # A nonce can't attach to an attribute; this doesn't weaken style-src on elements and can't run script.
     policy.style_src_attr   :unsafe_inline
-    policy.img_src          :self, :data, :blob, Rails.application.config.x.storage_public_url
+    policy.img_src          :self, :data, :blob, Rails.application.config.x.storage_public_url, "https://assets.hackclub.com"
     policy.font_src         :self
     policy.media_src        :self, :data, Rails.application.config.x.storage_public_url
     policy.connect_src      :self, Rails.application.config.app_url.sub(/\Ahttps?/, config.force_ssl ? "wss" : "ws")

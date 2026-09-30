@@ -17,6 +17,8 @@
   <div class="landing-hero__art" aria-hidden="true"></div>
   <%= render "home/moving_background", icons: landing_icons %>
 
+  <a href="https://hackclub.com/"><img style="position: absolute; top: 1.25rem; left: 0; border: 0; width: min(256px, 40vw); z-index: 999;" src="https://assets.hackclub.com/banners/2026.svg" alt="Hack Club"/></a>
+
   <div class="landing-login">
     <% if signed_in? %>
       <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Go in", icon: :arrow_right, href: overview_path) %>

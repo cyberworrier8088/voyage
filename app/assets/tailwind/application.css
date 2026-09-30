@@ -2430,8 +2430,8 @@
   }
   .landing-login {
     position: absolute;
-    top: 1.25rem;
-    left: var(--gutter-x);
+    top: 4.25rem;
+    right: 1rem;
     z-index: 2;
   }
   .landing-top {
