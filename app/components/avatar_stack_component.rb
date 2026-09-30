@@ -4,16 +4,18 @@
 class AvatarStackComponent < Ui::BaseComponent
   LIMIT = 8
 
-  def initialize(users:, limit: LIMIT)
+  # total: the full count when users holds only a sample of them.
+  def initialize(users:, limit: LIMIT, total: nil)
     @users = users
     @limit = limit
+    @total = total || users.size
   end
 
-  def render? = @users.any?
+  def render? = @total.positive?
 
   private
 
   def shown = @shown ||= @users.select(&:profile_visible?).first(@limit)
 
-  def overflow = @users.size - shown.size
+  def overflow = @total - shown.size
 end

@@ -35,6 +35,37 @@ class MapRegionsTest < ActionDispatch::IntegrationTest
     assert_select ".campaign-summary", text: /step 1 of 2/
   end
 
+  test "the trail counts everyone on each step and at the finish, drawing only visible profiles" do
+    campaign = create_published_campaign(region_id: 1)
+    first, second = campaign.steps.to_a
+    enroll = lambda do |user, done: [], status: :active|
+      enrollment = CampaignEnrollment.create!(user: user, campaign: campaign, started_at: Time.current, status: status)
+      done.each { |step| enrollment.step_completions.create!(campaign_step: step) }
+    end
+
+    enroll.call(create_user(username: "hornet"))
+    enroll.call(create_user(username: "quirrel"), status: :parked)
+    enroll.call(create_user(username: "zote").tap { |user| user.update_column(:username, nil) })
+    enroll.call(create_user(username: "cloth"), done: [ first ])
+    enroll.call(create_user(username: "tiso"), done: [ first, second ], status: :completed)
+
+    get map_region_path(1)
+
+    assert_select ".map-trail__popover", text: /3 voyagers are on this step/ do |popover|
+      assert_select popover, "a[href=?]", profile_path("hornet")
+      assert_select popover, "a[href=?]", profile_path("quirrel")
+      assert_select popover, "span", text: "+1"
+    end
+    assert_select ".map-trail__popover", text: /1 voyager is on this step/ do |popover|
+      assert_select popover, "a[href=?]", profile_path("cloth")
+    end
+    assert_select ".map-trail__popover", text: /1 voyager has beaten this campaign/ do |popover|
+      assert_select popover, "a[href=?]", profile_path("tiso")
+    end
+
+    File.write(Rails.root.join("tmp/screenshots/map_trail_crowds.html"), response.body)
+  end
+
   test "an unknown region 404s" do
     get map_region_path(99)
     assert_response :not_found

@@ -3,8 +3,7 @@
 module MapCampaigns
   extend ActiveSupport::Concern
 
-  Panel = Data.define(:region, :campaign, :enrollment, :users_by_step, :finishers, :points,
-                      :frame, :narrow, :side, :bounds)
+  Panel = Data.define(:region, :campaign, :enrollment, :crowds, :points, :frame, :narrow, :side, :bounds)
 
   private
 
@@ -15,33 +14,16 @@ module MapCampaigns
     @active_enrollment = current_user.campaign_enrollments.active.includes(:campaign).first
     campaigns = Campaign.published.includes(:steps, reward_item: { image_attachment: :blob }).index_by(&:region_id)
     @unlocked_region_ids = campaigns.keys.to_set
+    crowds = CampaignCrowds.for(campaigns.values.map(&:id))
+    enrollments = current_user.campaign_enrollments.where(campaign_id: campaigns.values.map(&:id)).index_by(&:campaign_id)
     @map_panels = @regions.filter_map do |region|
       campaign = campaigns[region["id"]] or next
-      users_by_step, finishers = trail_positions(campaign)
       side, frame = zoom_frame(region)
-      Panel.new(region: region, campaign: campaign,
-                enrollment: current_user.campaign_enrollments.find_by(campaign: campaign),
-                users_by_step: users_by_step, finishers: finishers,
+      Panel.new(region: region, campaign: campaign, enrollment: enrollments[campaign.id], crowds: crowds,
                 points: WorldMap.trail_points(region, campaign.steps.size + 1),
                 frame: frame, narrow: narrow_frame(region), side: side,
                 bounds: region_bounds(region).values_at(0, 2, 1, 3).join(" "))
     end
-  end
-
-  def trail_positions(campaign)
-    steps = campaign.steps.to_a
-    users_by_step = Hash.new { |hash, key| hash[key] = [] }
-    finishers = []
-    campaign.enrollments.includes(:user, :step_completions).find_each do |enrollment|
-      if enrollment.completed?
-        finishers << enrollment.user
-      else
-        done = enrollment.step_completions.map(&:campaign_step_id).to_set
-        step = steps.find { |s| done.exclude?(s.id) }
-        users_by_step[step.id] << enrollment.user if step
-      end
-    end
-    [ users_by_step, finishers ]
   end
 
   def region_bounds(region)

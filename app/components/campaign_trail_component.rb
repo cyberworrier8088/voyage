@@ -3,18 +3,19 @@
 class CampaignTrailComponent < Ui::BaseComponent
   include CampaignStepStates
 
-  def initialize(campaign:, enrollment:, users_by_step:, finishers:, points:, view_box:)
+  def initialize(campaign:, enrollment:, crowds:, points:, view_box:)
     @campaign = campaign
     @enrollment = enrollment
-    @users_by_step = users_by_step
-    @finishers = finishers
+    @crowds = crowds
     @points = points
     @view_box = view_box.split.map(&:to_f)
   end
 
   private
 
-  attr_reader :campaign, :enrollment, :users_by_step, :finishers, :points
+  attr_reader :campaign, :enrollment, :crowds, :points
+
+  def finishers = crowds.finished(campaign)
 
   def steps = @steps ||= campaign.steps.to_a
 
@@ -22,7 +23,7 @@ class CampaignTrailComponent < Ui::BaseComponent
 
   def finish_point = points.last
 
-  def users_on(step) = users_by_step.fetch(step.id, [])
+  def users_on(step) = crowds.on_step(step)
 
   def percent(point)
     vx, vy, vw, vh = @view_box

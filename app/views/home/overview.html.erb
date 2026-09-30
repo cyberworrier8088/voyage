@@ -48,7 +48,7 @@
       <% @map_panels.each do |panel| %>
         <div class="map-trail-frame" data-map-zoom-target="trail" data-region="<%= panel.region["id"] %>" hidden>
           <%= render CampaignTrailComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
-                users_by_step: panel.users_by_step, finishers: panel.finishers, points: panel.points,
+                crowds: panel.crowds, points: panel.points,
                 view_box: panel.frame) %>
         </div>
       <% end %>

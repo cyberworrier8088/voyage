@@ -41,7 +41,7 @@
 
       <div class="mt-2 flex items-center gap-2 text-xs font-semibold text-ink-500">
         <% if users_on(step).any? %>
-          <%= render AvatarStackComponent.new(users: users_on(step), limit: 5) %>
+          <%= render AvatarStackComponent.new(users: users_on(step).users, total: users_on(step).count, limit: 5) %>
           <span><%= pluralize(users_on(step).size, "voyager") %> <%= users_on(step).size == 1 ? "is" : "are" %> on this step.</span>
         <% else %>
           <span>Nobody is on this step yet.</span>
@@ -74,9 +74,9 @@
     <p class="caps-label">Finish</p>
     <div class="mt-1 flex items-center gap-2 text-sm font-semibold">
       <% if finishers.any? %>
-        <%= render AvatarStackComponent.new(users: finishers, limit: 5) %>
+        <%= render AvatarStackComponent.new(users: finishers.users, total: finishers.count, limit: 5) %>
       <% end %>
-      <span><%= pluralize(campaign.completed_count, "voyager") %> <%= campaign.completed_count == 1 ? "has" : "have" %> beaten this campaign!</span>
+      <span><%= pluralize(finishers.count, "voyager") %> <%= finishers.count == 1 ? "has" : "have" %> beaten this campaign!</span>
     </div>
 
     <div class="map-trail__close">
