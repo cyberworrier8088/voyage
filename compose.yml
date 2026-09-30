@@ -1,12 +1,47 @@
-# The development and test database. Production uses a managed one reached
-# through DATABASE_URL, not this.
+# Production runs web and redis from this file. web reads its env, including
+# DATABASE_URL, from .env.production only: nothing is interpolated from the
+# shell or .env, so a stray DATABASE_URL there never reaches it.
 #
-#   podman compose up -d      (or docker compose)
+# Locally, the `local` profile adds a postgres for development, tests and web:
 #
-# The credentials match the defaults in config/database.yml, so nothing needs
-# setting in .env to run locally.
+#   podman compose --profile local up -d postgres   (just the dev database)
+#   podman compose --profile local up -d            (the full production stack)
+#
+# For the full stack locally, .env.production sets
+# DATABASE_URL=postgresql://voyage:voyage@postgres:5432/voyage_production.
+# The postgres credentials match the defaults in config/database.yml, so
+# nothing needs setting in .env to run the dev database.
 services:
+  web:
+    build: .
+    ports:
+      - "3001:80"
+    env_file:
+      - path: .env.production
+        required: false
+    environment:
+      REDIS_URL: redis://redis:6379/1
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+        required: false
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
   postgres:
+    profiles: [ local ]
     image: postgres:17-alpine
     environment:
       POSTGRES_USER: voyage
@@ -23,3 +58,4 @@ services:
 
 volumes:
   postgres:
+  redis:
