@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Regenerate app/assets/data/map_states.json from public/map2.json.
+"""Regenerate app/assets/data/map_states.json from scripts/map2.json.
 
 Groups pack.cells by cell.state (skipping state 0, "Neutrals"), then merges
 each state's Voronoi cells into boundary polygons via edge cancellation:
 every directed edge shared by two cells of the same state appears once in
 each direction and cancels out; the surviving edges are chained into closed
-loops. Coordinates are map2.svg pixel space (viewBox 0 0 1648 814).
+loops. Coordinates are in the map's pixel space (viewBox 0 0 1648 814).
 
 Run from the repo root: python3 scripts/generate_map_states.py
 """
 import json
 from collections import defaultdict
 
-with open("public/map2.json") as f:
+with open("scripts/map2.json") as f:
     pack = json.load(f)["pack"]
 
 cells = pack["cells"]
