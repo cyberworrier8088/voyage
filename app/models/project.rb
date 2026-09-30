@@ -19,7 +19,9 @@ class Project < ApplicationRecord
   has_many :devlogs, -> { oldest_first }, dependent: :destroy, inverse_of: :project
   acts_as_followable
   has_many :follower_follows, class_name: "Follow", as: :followable, dependent: :destroy
-  has_one_attached :screenshot
+  has_one_attached :screenshot do |attachable|
+    attachable.variant :card, resize_to_limit: [ 960, 600 ], format: :webp, preprocessed: :screenshot_resizable?
+  end
 
   accepts_nested_attributes_for :hackatime_links, allow_destroy: true
 
@@ -479,6 +481,10 @@ class Project < ApplicationRecord
   def counted_hours = hours(counted_seconds)
 
   def screenshot_viewable? = screenshot.attachment&.persisted? || false
+
+  def screenshot_resizable? = resizable_attachment?(:screenshot)
+
+  def screenshot_card = attachment_for_display(:screenshot, :card)
 
   def screenshot_box
     return nil unless screenshot_viewable?

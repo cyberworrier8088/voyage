@@ -256,6 +256,8 @@ class User < ApplicationRecord
 
   def portrait_url
     if avatar.attached?
+      return avatar.url if avatar.service.public?
+
       return Rails.application.routes.url_helpers.rails_storage_proxy_path(avatar, only_path: true)
     end
 

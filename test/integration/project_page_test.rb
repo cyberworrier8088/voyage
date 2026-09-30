@@ -39,6 +39,18 @@ class ProjectPageTest < ActionDispatch::IntegrationTest
     assert_match(/older write-up/, bodies.last)
   end
 
+  test "the screenshot is served as a resized webp, not the upload" do
+    get project_path(@project)
+    src = css_select(".project-page img[alt^='Screenshot of']").first["src"]
+    assert_match %r{/rails/active_storage/representations/}, src
+
+    get src
+    follow_redirect! while response.redirect?
+    assert_response :success
+    assert_equal "image/webp", response.media_type
+    File.binwrite(Rails.root.join("tmp/screenshots/screenshot_card.webp"), response.body)
+  end
+
   test "the old profile-nested address redirects permanently to the project page" do
     get "/u/bramric/p/#{@project.id}"
     assert_redirected_to project_path(@project)

@@ -2,7 +2,7 @@
 <%# screenshot_box is nil until Active Storage's analyse job has run. %>
 <% if project.screenshot_viewable? %>
   <% box = project.screenshot_box %>
-  <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
+  <%= image_tag project.screenshot_card, alt: "Screenshot of #{project.title}",
         width: box&.first, height: box&.last,
         class: "block h-auto w-full md:h-full md:object-cover md:object-top" %>
 <% end %>

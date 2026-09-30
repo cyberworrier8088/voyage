@@ -12,8 +12,10 @@
       <video src="<%= url_for(devlog.media) %>" controls preload="metadata"
              class="max-h-96 w-full bg-ink-900"></video>
     <% else %>
-      <%= image_tag devlog.media, alt: "Attached to this update",
-            class: "max-h-96 w-full object-contain bg-ground-100" %>
+      <% box = devlog.media.blob.metadata.values_at("width", "height") %>
+      <%= image_tag devlog.media_for_display, alt: "Attached to this update", loading: "lazy",
+            width: box.first, height: box.last,
+            class: "h-auto max-h-96 w-full object-contain bg-ground-100" %>
     <% end %>
   </div>
 <% end %>

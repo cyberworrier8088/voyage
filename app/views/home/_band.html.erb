@@ -12,7 +12,7 @@
             <% if thing.is_a?(ShipSnapshot) %>
               <%= link_to project_path(thing.project), class: "landing-reel__card plate",
                     style: "--i: #{i}", tabindex: (twin ? -1 : 0), aria: { hidden: twin }, data: { controller: "press" } do %>
-                <%= image_tag thing.screenshot, alt: "", loading: "lazy" %>
+                <%= image_tag thing.screenshot_card, alt: "", loading: "lazy" %>
                 <p><%= thing.title %> <span class="landing-reel__by"><%= thing.project.user.display_name %></span></p>
               <% end %>
             <% else %>

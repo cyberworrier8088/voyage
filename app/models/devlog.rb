@@ -27,7 +27,9 @@ class Devlog < ApplicationRecord
 
   enum :status, { pending: 0, approved: 1, rejected: 2 }, validate: true, default: :pending
 
-  has_one_attached :media
+  has_one_attached :media do |attachable|
+    attachable.variant :display, resize_to_limit: [ 1200, 1200 ], format: :webp, preprocessed: :media_resizable?
+  end
 
   validates :body, presence: { message: "is empty. Try writing a bit about what you completed!" },
             length: { minimum: BODY_MIN, maximum: BODY_MAX,
@@ -167,6 +169,10 @@ class Devlog < ApplicationRecord
   def media_viewable? = media.attachment&.persisted? || false
 
   def media_video? = media_viewable? && media.blob.content_type.start_with?("video/")
+
+  def media_resizable? = resizable_attachment?(:media)
+
+  def media_for_display = attachment_for_display(:media, :display)
 
   def pending_coins = LedgerEntry::COIN_VALUES["devlogged"]
 

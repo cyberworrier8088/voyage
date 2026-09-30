@@ -108,7 +108,7 @@
         <% box = project.screenshot_box %>
         <%= link_to url_for(project.screenshot), target: "_blank", rel: "noopener",
               class: "block", title: "Open the screenshot full size" do %>
-          <%= image_tag project.screenshot, alt: "Screenshot of #{project.title}",
+          <%= image_tag project.screenshot_card, alt: "Screenshot of #{project.title}", loading: "lazy",
                 width: box&.first, height: box&.last,
                 class: "block h-24 w-full rounded-field border-[length:var(--line-thin)] border-ink-900 object-cover object-top" %>
         <% end %>

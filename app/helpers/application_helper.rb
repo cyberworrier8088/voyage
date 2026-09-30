@@ -131,7 +131,7 @@ module ApplicationHelper
   }.freeze
 
   def project_screenshot_tag(project, **options)
-    return image_tag(project.screenshot, alt: "Screenshot of #{project.title}", **options) if project.screenshot_viewable?
+    return image_tag(project.screenshot_card, alt: "Screenshot of #{project.title}", **options) if project.screenshot_viewable?
 
     image_tag("screenshot_placeholder.svg", alt: "", width: 1600, height: 1000, **options)
   end

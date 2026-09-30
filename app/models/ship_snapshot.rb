@@ -4,13 +4,16 @@
 # shipped, and the Hackatime time for the exact window between the ship before it and this one,
 # so neither a review nor a listing depends on what the project says later.
 class ShipSnapshot < ApplicationRecord
+  include AttachedMedia
   include Hours
 
   belongs_to :project
   has_many :hour_reviews, dependent: :nullify
   has_one :check_run, class_name: "ProjectCheckRun", dependent: :nullify
   # Shares the project's blob rather than copying it; a blob still attached here is never purged.
-  has_one_attached :screenshot
+  has_one_attached :screenshot do |attachable|
+    attachable.variant :card, resize_to_limit: [ 960, 600 ], format: :webp
+  end
 
   enum :verdict, { pending: 0, approved: 1, rejected: 2, reverted: 3 }, validate: true
 
@@ -40,6 +43,8 @@ class ShipSnapshot < ApplicationRecord
   def decide!(verdict, at: Time.current) = update!(verdict: verdict, decided_at: at)
 
   def screenshot_viewable? = screenshot.attachment&.persisted? || false
+
+  def screenshot_card = attachment_for_display(:screenshot, :card)
 
   def fetched? = fetched_at.present?
 
