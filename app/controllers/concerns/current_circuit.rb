@@ -11,7 +11,8 @@ module CurrentCircuit
     @threshold_hours = settings.circuit_threshold_hours
 
     if @circuit
-      @week = Circuits::Tick.call(@circuit)
+      @week = @circuit.current_week!
+      Circuits::Tick.queue(@circuit)
       @members = @week ? @week.counted_members.to_a : []
       @past_weeks = @circuit.weeks.ended.newest_first.includes(members: :user).limit(12)
       @sent_invitations = @circuit.invitations.live.newest_first.includes(:invitee, :inviter)
