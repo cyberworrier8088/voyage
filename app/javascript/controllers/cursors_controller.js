@@ -21,7 +21,7 @@ export default class extends Controller {
     this.onAnyMove = (event) => { this.pointer = { x: event.clientX, y: event.clientY, pointerType: event.pointerType } }
     this.element.addEventListener("pointermove", this.onAnyMove)
     this.listen()
-    if (this.alwaysValue) this.start()
+    if (this.alwaysValue || this.element.dataset.exploreDepth) this.start()
   }
 
   hello() {

@@ -84,6 +84,9 @@ export default class extends Controller {
     this.controlsTarget.hidden = this.depth !== "map"
     this.barTarget.hidden = this.depth === null
     this.panelTargets.forEach((panel) => { panel.hidden = !(inRegion && panel.dataset.region === this.region?.id) })
+    // Controllers load lazily and can connect after these events fire, so they read the state from here.
+    this.element.dataset.exploreDepth = this.depth ?? ""
+    this.element.dataset.exploreRegion = this.region?.id ?? ""
     this.dispatch("depth", { detail: { region: this.region?.id ?? null } })
   }
 

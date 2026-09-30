@@ -26,6 +26,11 @@ export default class extends Controller {
     "line", "bobber", "records", "caught"]
   static values = { castUrl: String, reelUrl: String }
 
+  connect() {
+    const region = this.element.dataset.exploreRegion
+    if (region) this.depth({ detail: { region } })
+  }
+
   disconnect() {
     this.stop()
   }

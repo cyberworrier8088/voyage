@@ -10,6 +10,7 @@ pin "sound"
 pin "@hotwired/turbo-rails", to: "turbo.min.js"
 pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
-pin_all_from "app/javascript/controllers", under: "controllers"
-pin "@rails/actioncable", to: "actioncable.esm.js"
-pin "cable"
+# Controllers load when their data-controller first appears (controllers/index.js), so none are preloaded.
+pin_all_from "app/javascript/controllers", under: "controllers", preload: false
+pin "@rails/actioncable", to: "actioncable.esm.js", preload: false
+pin "cable", preload: false
