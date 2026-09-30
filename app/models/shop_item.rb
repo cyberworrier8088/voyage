@@ -65,7 +65,7 @@ class ShopItem < ApplicationRecord
   UNPICTURED = "/shop/unpictured.svg"
 
   def picture
-    return image if image.attachment&.persisted?
+    return attachment_for_display(:image) if image.attachment&.persisted?
     return image_url if local_image_url?
 
     UNPICTURED

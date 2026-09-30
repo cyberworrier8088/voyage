@@ -49,7 +49,7 @@ module Review
 
     def scope
       Project.not_draft
-             .includes(:user, :assigned_reviewers, :hackatime_links, screenshot_attachment: :blob)
+             .includes(:user, :assigned_reviewers, :hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
     end
 
     def set_project = @project = scope.find(params[:id])

@@ -9,7 +9,7 @@ class HomeController < ApplicationController
   def show
     @reel = ShipSnapshot.listed.joins(project: :user).where.not(users: { username: nil })
                         .order(decided_at: :desc, id: :desc)
-                        .includes({ project: :user }, screenshot_attachment: :blob).limit(12)
+                        .includes({ project: :user }, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD).limit(12)
                         .select(&:screenshot_viewable?)
     @prizes = ShopItem.active.featured_first.includes(image_attachment: :blob).limit(8).select(&:pictured?)
     @voyagers = Rails.cache.fetch("landing/voyagers", expires_in: 5.minutes) do

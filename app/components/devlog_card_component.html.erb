@@ -12,7 +12,7 @@
     <% if devlog.media_viewable? %>
       <div class="devlog-media devlog-card__media">
         <% if devlog.media_video? %>
-          <video src="<%= url_for(devlog.media) %>" controls preload="metadata"></video>
+          <video src="<%= url_for(devlog.media_for_display) %>" controls preload="metadata"></video>
         <% else %>
           <%= image_tag devlog.media_for_display, alt: "Attached to this update", loading: "lazy" %>
         <% end %>

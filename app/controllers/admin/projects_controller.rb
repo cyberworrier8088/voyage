@@ -12,7 +12,7 @@ module Admin
 
     def index
       @projects = Project.including_deleted.newest_first
-                         .includes(:user, :hackatime_links, screenshot_attachment: :blob)
+                         .includes(:user, :hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
 
       if params[:q].present?
         @projects = @projects.joins(:user).where(

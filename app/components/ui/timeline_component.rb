@@ -51,7 +51,7 @@ module Ui
     def devlogs
       @devlogs ||= begin
         ids = events.filter_map { |event| event.details&.dig("devlog_id") if event.devlogged? }
-        Devlog.where(id: ids).includes(:project, :reviewer, media_attachment: :blob)
+        Devlog.where(id: ids).includes(:project, :reviewer, media_attachment: AttachedMedia::DISPLAY_PRELOAD)
                .index_by(&:id)
       end
     end

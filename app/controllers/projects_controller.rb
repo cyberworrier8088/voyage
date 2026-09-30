@@ -17,7 +17,7 @@ class ProjectsController < ApplicationController
            with: -> { redirect_to projects_path, alert: "Try again in a moment." }
 
   def index
-    @projects = paginate(current_user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: :blob),
+    @projects = paginate(current_user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD),
                          per: 24)
   end
 
@@ -172,7 +172,7 @@ class ProjectsController < ApplicationController
   def show_public
     raise ActionController::RoutingError, "Not Found" unless @project&.publicly_viewable?
 
-    @devlogs = @project.devlogs.unscope(:order).newest_first.with_attached_media.to_a
+    @devlogs = @project.devlogs.unscope(:order).newest_first.includes(media_attachment: AttachedMedia::DISPLAY_PRELOAD).to_a
     @activity = DevlogActivity.for(@devlogs, viewer: current_user)
     render :public
   end

@@ -9,7 +9,7 @@
 <% if devlog.media_viewable? %>
   <div class="devlog-media mt-3">
     <% if devlog.media_video? %>
-      <video src="<%= url_for(devlog.media) %>" controls preload="metadata"
+      <video src="<%= url_for(devlog.media_for_display) %>" controls preload="metadata"
              class="max-h-96 w-full bg-ink-900"></video>
     <% else %>
       <% box = devlog.media.blob.metadata.values_at("width", "height") %>

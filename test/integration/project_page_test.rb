@@ -51,6 +51,26 @@ class ProjectPageTest < ActionDispatch::IntegrationTest
     File.binwrite(Rails.root.join("tmp/screenshots/screenshot_card.webp"), response.body)
   end
 
+  test "on a public storage service the screenshot links straight to storage once its variant exists" do
+    service = ActiveStorage::Blob.service
+    service.define_singleton_method(:public?) { true }
+    service.define_singleton_method(:url) { |key, **| "https://storage.test/#{key}" }
+    begin
+      get project_path(@project)
+      assert_match %r{/rails/active_storage/representations/},
+        css_select(".project-page img[alt^='Screenshot of']").first["src"]
+
+      @project.screenshot.variant(:card).processed
+      get project_path(@project)
+      src = css_select(".project-page img[alt^='Screenshot of']").first["src"]
+      assert_equal "https://storage.test/#{@project.screenshot.variant(:card).key}", src
+
+      File.write(Rails.root.join("tmp/screenshots/screenshot_direct_src.txt"), src)
+    ensure
+      service.singleton_class.remove_method(:public?, :url)
+    end
+  end
+
   test "the old profile-nested address redirects permanently to the project page" do
     get "/u/bramric/p/#{@project.id}"
     assert_redirected_to project_path(@project)

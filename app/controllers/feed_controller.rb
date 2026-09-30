@@ -19,7 +19,7 @@ class FeedController < ApplicationController
 
   def render_feed(scope)
     @projects = paginate(scope.includes(:hackatime_links, user: { avatar_attachment: :blob },
-                                              screenshot_attachment: :blob), per: PER_PAGE)
+                                              screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD), per: PER_PAGE)
     @latest_devlogs = latest_devlog_per_project(@projects.map(&:id))
     @activity = DevlogActivity.for(@latest_devlogs.values, viewer: current_user)
     @followed_ids = current_user.follows.where(followable_type: "Project").pluck(:followable_id).to_set
@@ -34,6 +34,6 @@ class FeedController < ApplicationController
     ranked = Devlog.select("devlogs.*, ROW_NUMBER() OVER (PARTITION BY project_id " \
                            "ORDER BY created_at DESC, id DESC) AS rank")
                    .where(project_id: project_ids)
-    Devlog.from(ranked, :devlogs).where(rank: 1).with_attached_media.index_by(&:project_id)
+    Devlog.from(ranked, :devlogs).where(rank: 1).includes(media_attachment: AttachedMedia::DISPLAY_PRELOAD).index_by(&:project_id)
   end
 end
