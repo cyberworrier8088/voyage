@@ -46,15 +46,52 @@ module Github
       response.body.to_s.byteslice(0, README_MAX_BYTES).to_s.scrub
     end
 
-    Tree = Data.define(:paths, :truncated)
+    # sizes maps a path to its size in bytes, when GitHub gave one.
+    Tree = Data.define(:paths, :truncated, :sizes)
 
     def tree(repo, ref)
       body = get_json("/repos/#{repo.full_name}/git/trees/#{ERB::Util.url_encode(ref)}", recursive: 1)
-      return Tree.new(paths: [], truncated: false) if body.nil?
+      return Tree.new(paths: [], truncated: false, sizes: {}) if body.nil?
 
-      paths = Array(body["tree"]).select { |row| row["type"] == "blob" }.map { |row| row["path"].to_s }
-      paths = paths.filter_map { |p| p.delete_prefix("#{repo.subdir}/") if p.start_with?("#{repo.subdir}/") } if repo.subdir
-      Tree.new(paths: paths, truncated: body["truncated"] == true)
+      rows = Array(body["tree"]).select { |row| row["type"] == "blob" }
+      sizes = rows.to_h { |row| [ row["path"].to_s, row["size"]&.to_i ] }
+      if repo.subdir
+        sizes = sizes.filter_map { |p, size| [ p.delete_prefix("#{repo.subdir}/"), size ] if p.start_with?("#{repo.subdir}/") }.to_h
+      end
+      Tree.new(paths: sizes.keys, truncated: body["truncated"] == true, sizes: sizes.compact)
+    end
+
+    RAW_MAX_BYTES = 200.kilobytes
+
+    # From raw.githubusercontent.com, which doesn't count against the API rate limit. nil when missing.
+    def raw_file(repo, ref, path)
+      full_path = [ repo.subdir, path ].compact.join("/").split("/").map { |part| ERB::Util.url_encode(part) }.join("/")
+      response = raw_connection.get("/#{repo.owner}/#{repo.name}/#{ERB::Util.url_encode(ref)}/#{full_path}")
+      return if response.status == 404
+
+      raise_unless_ok(response)
+      response.body.to_s.byteslice(0, RAW_MAX_BYTES).to_s.scrub
+    rescue Faraday::Error => e
+      raise Error, "GitHub request failed: #{e.message}"
+    end
+
+    CommitRow = Data.define(:sha, :message, :author_login, :committer_login, :merge)
+
+    def commit_list(repo, pages: 3)
+      (1..pages).each_with_object([]) do |page, rows|
+        batch = Array(get_json("/repos/#{repo.full_name}/commits", { per_page: 100, page: page, path: repo.subdir }.compact))
+        rows.concat(batch.map do |row|
+          CommitRow.new(sha: row["sha"].to_s, message: row.dig("commit", "message").to_s.lines.first.to_s.strip,
+                        author_login: row.dig("author", "login").to_s, committer_login: row.dig("committer", "login").to_s,
+                        merge: Array(row["parents"]).size > 1)
+        end)
+        break rows if batch.size < 100
+      end
+    end
+
+    def commits_since?(repo, time)
+      body = get_json("/repos/#{repo.full_name}/commits", { per_page: 1, since: time.utc.iso8601, path: repo.subdir }.compact)
+      Array(body).any?
     end
 
     def releases(repo) = Array(get_json("/repos/#{repo.full_name}/releases", per_page: 10))
@@ -82,7 +119,37 @@ module Github
                   latest_at: commit_time(latest), first_at: commit_time(first))
     end
 
+    Contributor = Data.define(:login, :commits, :additions, :deletions)
+    STATS_ATTEMPTS = 3
+
+    # Default branch only. GitHub answers 202 while it builds the stats; after STATS_ATTEMPTS the plain
+    # contributors list is used, which has commit counts but no line counts (additions and deletions are nil).
+    def contributors(repo)
+      STATS_ATTEMPTS.times do |attempt|
+        response = request("/repos/#{repo.full_name}/stats/contributors")
+        return [] if response.status.in?([ 204, 404 ])
+        return contributor_stats(response.body) if response.status == 200 && response.body.is_a?(Array)
+
+        raise_unless_ok(response) unless response.status == 202
+        sleep(retry_delay * (attempt + 1))
+      end
+
+      Array(get_json("/repos/#{repo.full_name}/contributors", per_page: 100)).map do |row|
+        Contributor.new(login: row["login"].to_s, commits: row["contributions"].to_i, additions: nil, deletions: nil)
+      end
+    end
+
     private
+
+    def retry_delay = Rails.env.test? ? 0 : 1
+
+    def contributor_stats(rows)
+      rows.map do |row|
+        weeks = Array(row["weeks"])
+        Contributor.new(login: row.dig("author", "login").to_s, commits: row["total"].to_i,
+                        additions: weeks.sum { |w| w["a"].to_i }, deletions: weeks.sum { |w| w["d"].to_i })
+      end
+    end
 
     def commit_time(row)
       value = row.dig("commit", "committer", "date") || row.dig("commit", "author", "date")
@@ -113,6 +180,11 @@ module Github
         raise Error, "GitHub rate limit reached"
       end
       raise Error, "GitHub answered #{response.status}"
+    end
+
+    def raw_connection
+      @raw_connection ||= Faraday.new(url: Rails.application.config.github.raw_url, request: { timeout: 10, open_timeout: 5 },
+                                      headers: { "User-Agent" => SafeHttp::USER_AGENT })
     end
 
     def connection

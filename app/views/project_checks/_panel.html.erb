@@ -60,6 +60,17 @@
       </fieldset>
     <% end %>
 
+    <% if run.suggestions.any? %>
+      <div class="space-y-1">
+        <p class="text-sm font-semibold text-ink-700">Nice to have:</p>
+        <ul class="space-y-1">
+          <% run.suggestions.each do |result| %>
+            <li class="text-sm"><span class="font-semibold"><%= result.label %>.</span> <%= result.message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
     <% rest = run.owner_results.reject(&:failed?) %>
     <details class="text-sm">
       <summary class="cursor-pointer text-ink-700">

@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module ProjectChecks
-  # `hard` blocks shipping, `soft` needs the owner to acknowledge it, `info` is shown to reviewers only.
+  # `hard` blocks shipping, `soft` needs the owner to acknowledge it, `suggestion` is shown to the owner
+  # without needing a tick, `info` is shown to reviewers only.
   # `error` means the check could not run; it never blocks.
   Result = Data.define(:key, :severity, :status, :message, :evidence) do
     def self.pass(key, severity, message = nil, evidence: []) = build(key, severity, "pass", message, evidence)
@@ -26,6 +27,7 @@ module ProjectChecks
     def hard? = severity == "hard"
     def soft? = severity == "soft"
     def info? = severity == "info"
+    def suggestion? = severity == "suggestion"
     def label = LABELS.fetch(key, key.humanize)
   end
 
@@ -36,7 +38,7 @@ module ProjectChecks
     "demo_reachable" => "Demo link loads",
     "demo_not_repo" => "Demo link isn't the repository",
     "demo_host_allowed" => "Demo host is accepted",
-    "readme_substance" => "README explains the project",
+    "readme_length" => "README length",
     "readme_setup" => "README has setup or usage steps",
     "readme_visual" => "README has a screenshot or video",
     "readme_links" => "Links in the README work",
@@ -45,9 +47,15 @@ module ProjectChecks
     "hardware_pcb" => "Schematic and PCB files",
     "hardware_cad" => "3D models in an editable format",
     "hardware_firmware" => "Firmware",
+    "project_files" => "Project files",
+    "relative_paths" => "File references",
+    "absolute_paths" => "Paths to your own computer",
+    "new_commits" => "New commits",
+    "web_commits" => "Commits made in git",
     "commit_history" => "Commit history",
     "fork_of" => "Fork",
     "duplicate_repo" => "Same repository on another project",
-    "committed_binaries" => "Executables committed to the repository"
+    "committed_binaries" => "Executables committed to the repository",
+    "contributors" => "Other contributors"
   }.freeze
 end

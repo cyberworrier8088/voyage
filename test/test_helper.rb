@@ -134,7 +134,24 @@ module ActiveSupport
     end
 
     # A public repo with the given README and files; readme: nil answers 404.
-    def stub_github_repo(full_name, readme:, paths:, releases: [], commits: 12, fork: false)
+    # contributors: login => [commits, additions, deletions]; the owner alone by default.
+    # files: path => text served from raw.githubusercontent.com (added to paths); other raw paths answer 404.
+    # history: [message, committer_login] rows for the commit list; commits_since: false answers no commits.
+    def stub_github_repo(full_name, readme:, paths:, releases: [], commits: 12, fork: false, contributors: nil,
+                         files: {}, history: nil, commits_since: true)
+      owner = full_name.split("/").first
+      paths = (paths + files.keys).uniq
+      contributors ||= { owner => [ commits, 500, 20 ] }
+      raw_base = "#{Rails.application.config.github.raw_url}/#{full_name}/abc1234def/"
+      stub_request(:get, /\A#{Regexp.escape(raw_base)}/).to_return(status: 404, body: "404: Not Found")
+      files.each do |path, text|
+        stub_request(:get, "#{raw_base}#{path}").to_return(status: 200, body: text, headers: { "Content-Type" => "text/plain" })
+      end
+      stub_github_json("/repos/#{full_name}/stats/contributors",
+                       contributors.map { |login, (count, added, deleted)|
+                         { "author" => { "login" => login }, "total" => count,
+                           "weeks" => [ { "w" => 0, "a" => added, "d" => deleted, "c" => count } ] }
+                       })
       stub_github_json("/repos/#{full_name}",
                        { "full_name" => full_name, "size" => 42, "default_branch" => "main", "fork" => fork,
                          "parent" => (fork ? { "full_name" => "someone/original",
@@ -151,6 +168,16 @@ module ActiveSupport
       commit = { "sha" => "abc1234def", "commit" => { "committer" => { "date" => "2026-09-01T12:00:00Z" } } }
       stub_github_json("/repos/#{full_name}/commits", [ commit ],
                        headers: { "Link" => "<#{github_url("/repos/#{full_name}/commits")}?per_page=1&page=#{commits}>; rel=\"last\"" })
+      if history
+        rows = history.map.with_index do |(message, committer), i|
+          { "sha" => "c#{i}", "commit" => { "message" => message }, "author" => { "login" => owner },
+            "committer" => { "login" => committer }, "parents" => [ { "sha" => "p#{i}" } ] }
+        end
+        stub_github_json("/repos/#{full_name}/commits", rows, query: hash_including("per_page" => "100"))
+      end
+      stub_request(:get, github_url("/repos/#{full_name}/commits"))
+        .with(query: hash_including({})) { |req| req.uri.query_values.to_h.key?("since") }
+        .to_return(status: 200, body: (commits_since ? [ commit ] : []).to_json, headers: { "Content-Type" => "application/json" })
     end
 
     def stub_page(url, status: 200, body: "<html>ok</html>", headers: {})

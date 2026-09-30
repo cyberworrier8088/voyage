@@ -21,7 +21,9 @@ module ProjectChecks
 
     def paths = ctx.tree.paths
 
-    def pass(key, message = nil, evidence: []) = Result.pass(key, registry.fetch(key.to_s), message, evidence: evidence)
+    def pass(key, message = nil, evidence: [], severity: nil)
+      Result.pass(key, severity || registry.fetch(key.to_s), message, evidence: evidence)
+    end
 
     def failure(key, message, evidence: [], severity: nil)
       Result.failure(key, severity || registry.fetch(key.to_s), message, evidence: evidence)

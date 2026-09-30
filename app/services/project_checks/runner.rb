@@ -4,7 +4,8 @@ module ProjectChecks
   # Every check is plain Ruby over data read from GitHub and the demo URL; nothing from the repository is
   # executed or interpreted, so README text can't change a result except through the rules written here.
   class Runner
-    GROUPS = [ RepoChecks, ReadmeChecks, DemoChecks, ReleaseChecks, HardwareChecks, HistoryChecks ].freeze
+    GROUPS = [ RepoChecks, ReadmeChecks, DemoChecks, ReleaseChecks, HardwareChecks, StructureChecks, CommitChecks,
+               HistoryChecks ].freeze
 
     def self.call(...) = new(...).call
 
