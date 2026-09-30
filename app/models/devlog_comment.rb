@@ -21,7 +21,7 @@ class DevlogComment < ApplicationRecord
   def removable_by?(someone)
     return false if someone.blank?
 
-    someone == author || someone == devlog.user || someone.can_review?
+    someone.id == author_id || someone.id == devlog.user_id || someone.can_review?
   end
 
   def mention_author = author

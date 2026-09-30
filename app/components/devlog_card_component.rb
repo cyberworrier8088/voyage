@@ -25,7 +25,7 @@ class DevlogCardComponent < Ui::BaseComponent
 
   def comments = activity.comments(devlog)
 
-  def can_like? = viewer.present? && viewer != devlog.user
+  def can_like? = viewer.present? && viewer.id != devlog.user_id
 
   def body_html = MarkdownText.render(Mentions.link(devlog.body, activity.mentioned(devlog)))
 

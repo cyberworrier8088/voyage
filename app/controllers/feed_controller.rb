@@ -18,7 +18,8 @@ class FeedController < ApplicationController
   private
 
   def render_feed(scope)
-    @projects = paginate(scope.includes(:user, screenshot_attachment: :blob), per: PER_PAGE)
+    @projects = paginate(scope.includes(:hackatime_links, user: { avatar_attachment: :blob },
+                                              screenshot_attachment: :blob), per: PER_PAGE)
     @latest_devlogs = latest_devlog_per_project(@projects.map(&:id))
     @activity = DevlogActivity.for(@latest_devlogs.values, viewer: current_user)
     @followed_ids = current_user.follows.where(followable_type: "Project").pluck(:followable_id).to_set

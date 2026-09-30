@@ -49,8 +49,11 @@ class DevlogActivity
       ranked = DevlogComment.select("devlog_comments.*, ROW_NUMBER() OVER (PARTITION BY devlog_id " \
                                     "ORDER BY created_at DESC, id DESC) AS rank")
                             .where(devlog_id: ids)
+      by_id = devlogs.index_by(&:id)
       DevlogComment.from(ranked, :devlog_comments).where("rank <= ?", COMMENTS_SHOWN)
-                   .includes(:author).order(:created_at, :id).group_by(&:devlog_id)
+                   .includes(author: { avatar_attachment: :blob }).order(:created_at, :id)
+                   .each { |comment| comment.association(:devlog).target = by_id[comment.devlog_id] }
+                   .group_by(&:devlog_id)
     end
   end
 
