@@ -11,8 +11,10 @@ module Airtable
 
     def self.for(user) = new(user).fields
 
-    def self.digest_for(user)
-      Digest::SHA256.hexdigest([ VERSION, self.for(user).to_json ].join(" "))[0, 16]
+    def self.digest_for(user) = digest(self.for(user))
+
+    def self.digest(fields)
+      Digest::SHA256.hexdigest([ VERSION, fields.to_json ].join(" "))[0, 16]
     end
 
     def fields

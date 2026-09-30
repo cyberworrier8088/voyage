@@ -43,10 +43,11 @@ class AirtableSyncJob < ApplicationJob
   private
 
   def pending(user)
-    digest = Airtable::UserRow.digest_for(user)
+    fields = Airtable::UserRow.for(user)
+    digest = Airtable::UserRow.digest(fields)
     return nil if digest == user.airtable_digest
 
-    [ user, digest, Airtable::UserRow.for(user) ]
+    [ user, digest, fields ]
   end
 
   # Digest stamped only after the write succeeds, so a failed batch retries next run.
