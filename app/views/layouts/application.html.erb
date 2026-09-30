@@ -27,12 +27,14 @@
   <body class="antialiased">
     <a href="#main" class="skip-link">Skip to content</a>
     <div class="flex min-h-dvh min-w-0 flex-col">
-      <% if current_user&.hackatime_restricted? %>
-        <%= render Ui::HackatimeBanBannerComponent.new(user: current_user) %>
-      <% else %>
-        <%= render Ui::VerificationBannerComponent.new(user: current_user) %>
-        <%= render Ui::LastNameBannerComponent.new(user: current_user) %>
-      <% end %>
+      <div class="site-banners">
+        <% if current_user&.hackatime_restricted? %>
+          <%= render Ui::HackatimeBanBannerComponent.new(user: current_user) %>
+        <% else %>
+          <%= render Ui::VerificationBannerComponent.new(user: current_user) %>
+          <%= render Ui::LastNameBannerComponent.new(user: current_user) %>
+        <% end %>
+      </div>
       <main id="main" tabindex="-1" class="<%= full_bleed? ? "w-full" : page_column_classes %>">
         <%= yield %>
       </main>
