@@ -36,10 +36,11 @@ class ProfilesController < ApplicationController
     @pinned = user.badges.pinned
     @ships = paginate(ShipSnapshot.listed.where(projects: { user_id: user.id })
                                   .order(decided_at: :desc, id: :desc)
-                                  .includes({ project: :hackatime_links }, screenshot_attachment: :blob), per: 12)
+                                  .includes({ project: :hackatime_links }, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD), per: 12)
     @card_digest = ShareCard.digest_for(user)
     @circuit = user.circuit
-    @comments = user.profile_comments.newest_first.includes(:author)
+    @circuit_members = @circuit&.members&.includes(avatar_attachment: :blob)
+    @comments = user.profile_comments.newest_first.includes(author: { avatar_attachment: :blob })
     @mentioned = Mention.where(mentioner: @comments.to_a).includes(:mentionable)
                         .group_by(&:mentioner_id).transform_values { |rows| rows.map(&:mentionable).compact }
   end

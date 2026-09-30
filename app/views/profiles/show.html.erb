@@ -133,7 +133,7 @@
       <%= render Ui::PanelComponent.new(title: "Circuit", subtitle: @circuit.forming? ? "#{@circuit.name} · forming" : @circuit.name,
             accent: :gold, data: { testid: "profile-circuit" }) do |panel| %>
         <ul class="flex flex-wrap gap-2" aria-label="Members">
-          <% @circuit.members.each do |member| %>
+          <% @circuit_members.each do |member| %>
             <li class="flex items-center gap-1.5 text-sm">
               <%= image_tag member.portrait_url, alt: "", loading: "lazy", class: "avatar h-7 w-7" %>
               <%= user_link(member) %>
