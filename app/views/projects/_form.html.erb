@@ -38,7 +38,7 @@
     <%= render Ui::ButtonComponent.new(:ghost,
           href: project.persisted? ? project_path(project) : projects_path, label: "Cancel") %>
 
-    <% if project.persisted? %>
+    <% if project.persisted? && project.deletable? %>
       <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Delete project",
             form_id: "withdraw_project", class: "save-bar__delete") %>
     <% end %>
@@ -56,7 +56,7 @@
   <% end %>
 <% end %>
 
-<% if project.persisted? %>
+<% if project.persisted? && project.deletable? %>
   <%= form_with(url: project_path(project), method: :delete, id: "withdraw_project",
                 data: { turbo_confirm: "Delete “#{project.title_was}” and its devlogs? This can't be undone." }) { } %>
 <% end %>

@@ -109,7 +109,7 @@ class Project < ApplicationRecord
   after_update :record_edit
   after_create :grant_first_draft
 
-  def shippable? = (draft? || rejected?) && !deleted?
+  def shippable? = !submitted? && !deleted?
 
   # Any kept project of a visible owner is public, whatever its review status; the review
   # verdict itself is never shown outside the owner's and reviewers' pages.
@@ -199,7 +199,7 @@ class Project < ApplicationRecord
         assign_attributes(tags.to_h.with_indifferent_access
                               .slice(:project_type, :platforms, :submitted_elsewhere, :elsewhere_programs,
                                      :tutorial_links))
-        assign_attributes(status: :submitted, shipped_at: Time.current)
+        assign_attributes(status: :submitted, shipped_at: Time.current, released_at: nil)
         save!(context: :ship)
         details = check_run ? { "check_run_id" => check_run.id, "acknowledged_checks" => acknowledged_checks } : nil
         events.create!(actor: actor, kind: kind, visibility: :shared, details: details,
@@ -331,6 +331,7 @@ class Project < ApplicationRecord
 
         self.bypass_submission_lock = true
         update!(status: :rejected, high_quality: false, released_at: nil)
+        ship_snapshots.approved.newest_first.first&.update!(verdict: :reverted)
 
         review = hour_reviews.live.newest_first.first
         review&.update!(reverted_at: Time.current, reverted_by_id: actor.id)
@@ -433,7 +434,7 @@ class Project < ApplicationRecord
 
   def shared_events = events.shared.includes(:actor)
 
-  def devloggable? = !approved? && !deleted?
+  def devloggable? = !deleted?
 
   def devlogs_this_round
     since = last_decided_at
@@ -448,7 +449,7 @@ class Project < ApplicationRecord
 
   def deleted? = deleted_at.present?
 
-  def deletable? = !approved?
+  def deletable? = !approved? && !ship_snapshots.approved.exists?
 
   def delete_by!(actor:, reason: nil)
     return false unless deletable?
@@ -511,6 +512,7 @@ class Project < ApplicationRecord
 
       self.bypass_submission_lock = true # verdicts skip the lock; ship! doesn't
       update!(status: verdict, high_quality: verdict == :approved && !!high_quality)
+      current_ship_snapshot&.decide!(verdict)
 
       review = record_hours(hours, reviewer) if verdict == :approved && hours.present?
 
@@ -569,19 +571,22 @@ class Project < ApplicationRecord
 
   # Returns nil if a race with the verdict, webhook, or a revert already released this reward first.
   def grant_release!
+    released = false
     entry = transaction do
       lock! # re-checked under lock — verdict, webhook, and a revert can race here
       next if reward_released? || !approved? || integrity_blocking?
 
       self.bypass_submission_lock = true
       update!(released_at: Time.current)
+      released = true
       devlogs.approved.each(&:pay!)
       paid = LedgerEntry.grant!(user: user, kind: :approved, source: self)
       LedgerEntry.grant!(user: user, kind: :high_quality, source: self) if high_quality?
       paid
     end
 
-    export_hours! if entry
+    # A reship's approval pays no second `approved` grant but still exports its round.
+    export_hours! if released
     entry
   end
 

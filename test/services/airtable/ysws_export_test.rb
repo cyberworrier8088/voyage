@@ -132,7 +132,6 @@ module Airtable
     test "a reship's row points back at the round before it and names it as a duplicate" do
       first = approve!
       first.update!(airtable_record_id: "recOld", exported_at: Time.current)
-      @project.update!(status: :rejected)
       @project.reload.ship!(actor: @project.user)
       record_ship_hours(@project, seconds: 20 * 3600)
       second = approve!
@@ -168,7 +167,6 @@ module Airtable
 
     test "a reship whose earlier round was never exported still says so" do
       approve!
-      @project.update!(status: :rejected)
       @project.reload.ship!(actor: @project.user)
       record_ship_hours(@project, seconds: 20 * 3600)
       second = approve!

@@ -7,9 +7,10 @@ class HomeController < ApplicationController
   skip_before_action :require_authentication!, only: :show
 
   def show
-    @reel = Project.approved.newest_first.publicly_listed
-                   .includes(:user, screenshot_attachment: :blob).limit(12)
-                   .select(&:screenshot_viewable?)
+    @reel = ShipSnapshot.listed.joins(project: :user).where.not(users: { username: nil })
+                        .order(decided_at: :desc, id: :desc)
+                        .includes({ project: :user }, screenshot_attachment: :blob).limit(12)
+                        .select(&:screenshot_viewable?)
     @prizes = ShopItem.active.featured_first.includes(image_attachment: :blob).limit(8).select(&:pictured?)
     @voyagers = Rails.cache.fetch("landing/voyagers", expires_in: 5.minutes) do
       User.where(suspended_at: nil, onboarding_step: :done).count

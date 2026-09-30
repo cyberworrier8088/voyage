@@ -46,8 +46,6 @@ class ReshipHintTest < ActionDispatch::IntegrationTest
     sign_in_as reviewer
     approve(project, "Canvas renderer with undo history.")
 
-    # Approved projects have no reship path yet, so reopen it the way a rejection would.
-    project.update_columns(status: Project.statuses[:rejected])
     sign_in_as project.user
     post ship_project_path(project), params: { project: SHIP_TAGS.merge(reship_summary: "Added multiplayer.") }
     assert project.reload.submitted?

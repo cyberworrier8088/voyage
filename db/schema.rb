@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_29_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -525,15 +525,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_29_190000) do
     t.integer "ai_seconds"
     t.date "counting_start_on"
     t.datetime "created_at", null: false
+    t.datetime "decided_at"
+    t.string "demo_url"
+    t.text "description"
     t.text "fetch_error"
     t.datetime "fetched_at"
     t.jsonb "links", default: [], null: false
     t.integer "project_id", null: false
+    t.string "repo_url"
+    t.string "title"
     t.integer "tracked_seconds", default: 0, null: false
     t.datetime "updated_at", null: false
+    t.integer "verdict", default: 0, null: false
     t.datetime "window_end_at", null: false
     t.datetime "window_start_at", null: false
     t.index ["project_id", "created_at"], name: "index_ship_snapshots_on_project_id_and_created_at"
+    t.index ["verdict", "project_id"], name: "index_ship_snapshots_on_verdict_and_project_id"
   end
 
   create_table "shop_item_options", force: :cascade do |t|

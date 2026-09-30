@@ -34,8 +34,9 @@ class ProfilesController < ApplicationController
     @ledger_entries = user.ledger_entries.readable.newest_first
                           .limit(LEDGER_LIMIT).includes(:source) if @owner
     @pinned = user.badges.pinned
-    @projects = paginate(user.projects.approved.newest_first
-                    .includes(:hackatime_links, screenshot_attachment: :blob), per: 12)
+    @ships = paginate(ShipSnapshot.listed.where(projects: { user_id: user.id })
+                                  .order(decided_at: :desc, id: :desc)
+                                  .includes({ project: :hackatime_links }, screenshot_attachment: :blob), per: 12)
     @card_digest = ShareCard.digest_for(user)
     @circuit = user.circuit
     @comments = user.profile_comments.newest_first.includes(:author)

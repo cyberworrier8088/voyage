@@ -9,11 +9,11 @@
         <% 2.times do |pass| %>
           <% cards.each_with_index do |thing, i| %>
             <% twin = pass == 1 || i >= shown.size %>
-            <% if thing.is_a?(Project) %>
-              <%= link_to project_path(thing), class: "landing-reel__card plate",
+            <% if thing.is_a?(ShipSnapshot) %>
+              <%= link_to project_path(thing.project), class: "landing-reel__card plate",
                     style: "--i: #{i}", tabindex: (twin ? -1 : 0), aria: { hidden: twin }, data: { controller: "press" } do %>
                 <%= image_tag thing.screenshot, alt: "", loading: "lazy" %>
-                <p><%= thing.title %> <span class="landing-reel__by"><%= thing.user.display_name %></span></p>
+                <p><%= thing.title %> <span class="landing-reel__by"><%= thing.project.user.display_name %></span></p>
               <% end %>
             <% else %>
               <div class="landing-reel__card landing-reel__card--prize plate" style="--i: <%= i %>" <%= "aria-hidden=true" if twin %>>

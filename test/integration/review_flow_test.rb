@@ -541,18 +541,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert project.reload.draft?
   end
 
-  test "an approved submission can no longer be edited by its owner" do
-    project = create_shipped_project
-    project.approve!(reviewer: create_reviewer, message: "Done.", justification: "Checked.")
-    sign_in_as project.user
-
-    get edit_project_path(project)
-    assert_redirected_to project_path(project)
-
-    patch project_path(project), params: { project: { title: "Sneaky rename" } }
-    assert_equal "A Thing", project.reload.title
-  end
-
   test "a submission in the queue is read-only for its owner until it is decided" do
     project = create_shipped_project(hackatime_names: %w[alpha])
     sign_in_as project.user

@@ -41,14 +41,6 @@ class DevlogTest < ActiveSupport::TestCase
     assert Devlog.open_for?(@project)
   end
 
-  test "an approved submission has nothing left to devlog" do
-    log_seconds(20.hours.to_i)
-    approve_the_project
-
-    assert_match(/cannot devlog to this project/, Devlog.gate(@project))
-    assert_not write_devlog.persisted?
-  end
-
   test "more hours never mean more coins" do
     log_seconds(70.hours.to_i)
     devlog = write_devlog

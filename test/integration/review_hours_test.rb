@@ -150,7 +150,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     record_ship_hours(@project, seconds: 45 * 3600)
     approve(approved_hours: "30", hours_justification: "15h is not in the commits.")
 
-    @project.reload.update!(status: :rejected)
     @project.reload.ship!(actor: @project.user)
     record_ship_hours(@project, seconds: 15 * 3600)
 

@@ -185,8 +185,8 @@ module ActiveSupport
                                         headers: { "Content-Type" => "text/html" }.merge(headers))
     end
 
-    def screenshot_upload(filename: "screenshot.png", type: "image/png")
-      Rack::Test::UploadedFile.new(file_fixture(filename), type)
+    def screenshot_upload(filename: "screenshot.png", type: "image/png", as: nil)
+      Rack::Test::UploadedFile.new(file_fixture(filename), type, original_filename: as)
     end
 
     def create_published_campaign(region_id: 1, title: "The Kiverian Road", **attrs)

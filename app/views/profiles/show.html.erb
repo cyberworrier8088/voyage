@@ -44,17 +44,17 @@
     <% end %>
 
     <%= render Ui::PanelComponent.new(title: "Shipped", subtitle: "Approved work only.", accent: :green) do |panel| %>
-      <% if @projects.any? %>
+      <% if @ships.any? %>
         <% panel.with_action do %>
           <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
         <% end %>
         <div class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery" %>">
-          <% @projects.each do |project| %>
+          <% @ships.each do |ship| %>
             <%= render "profiles/#{list_view("gallery") == "list" ? "project_rows" : "project_cards"}",
-                  project: project, user: @user %>
+                  ship: ship, user: @user %>
           <% end %>
         </div>
-        <%= render Ui::PagerComponent.new(paged: @projects, noun: "project") %>
+        <%= render Ui::PagerComponent.new(paged: @ships, noun: "project") %>
       <% else %>
         <p class="text-sm text-ink-500">
           No approved projects yet.

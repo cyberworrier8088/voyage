@@ -1,13 +1,18 @@
 # frozen_string_literal: true
 
-# The Hackatime time for one ship, fetched for the exact window between the ship before it and
-# this one, so a review never depends on what the links or the start date say later.
+# One ship of a project: its verdict, the title, description, links and screenshot as they were
+# shipped, and the Hackatime time for the exact window between the ship before it and this one,
+# so neither a review nor a listing depends on what the project says later.
 class ShipSnapshot < ApplicationRecord
   include Hours
 
   belongs_to :project
   has_many :hour_reviews, dependent: :nullify
   has_one :check_run, class_name: "ProjectCheckRun", dependent: :nullify
+  # Shares the project's blob rather than copying it; a blob still attached here is never purged.
+  has_one_attached :screenshot
+
+  enum :verdict, { pending: 0, approved: 1, rejected: 2, reverted: 3 }, validate: true
 
   validates :tracked_seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validates :ai_seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true },
@@ -15,13 +20,26 @@ class ShipSnapshot < ApplicationRecord
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
+  # The newest approved ship of each project that is still up.
+  scope :listed, -> {
+    approved.where(id: unscoped.approved.select("MAX(id)").group(:project_id))
+            .joins(:project).where(projects: { deleted_at: nil })
+  }
+
   def self.open!(project, at:)
-    project.ship_snapshots.create!(
+    snapshot = project.ship_snapshots.create!(
       window_start_at: project.next_window_start_at, window_end_at: at,
       counting_start_on: project.user.counting_start_on,
-      links: project.hackatime_links.map { |link| { "name" => link.hackatime_project_name } }
+      links: project.hackatime_links.map { |link| { "name" => link.hackatime_project_name } },
+      **project.slice(:title, :description, :repo_url, :demo_url).symbolize_keys
     )
+    snapshot.screenshot.attach(project.screenshot.blob) if project.screenshot.attached?
+    snapshot
   end
+
+  def decide!(verdict, at: Time.current) = update!(verdict: verdict, decided_at: at)
+
+  def screenshot_viewable? = screenshot.attachment&.persisted? || false
 
   def fetched? = fetched_at.present?
 

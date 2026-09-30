@@ -180,11 +180,8 @@ class ProjectsController < ApplicationController
   def require_owner_editable!
     return if @project.owner_editable?
 
-    redirect_to @project, alert: if @project.approved?
-      "Approved projects can't be changed."
-    else
-      "A project can't be edited while it's being reviewed. Please contact a site admin if you need to do so."
-    end
+    redirect_to @project, alert: "A project can't be edited while it's being reviewed. " \
+                                 "Please contact a site admin if you need to do so."
   end
 
   def block_when_locked

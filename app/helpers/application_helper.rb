@@ -189,7 +189,7 @@ module ApplicationHelper
   # No name, no email, no school: nothing that identifies the person behind the character.
   def profile_description(user)
     parts = [ "#{pluralize(user.coins, 'coin')} earned" ]
-    parts << "#{pluralize(user.projects.approved.count, 'submission')} approved"
+    parts << "#{pluralize(ShipSnapshot.listed.where(projects: { user_id: user.id }).count, 'submission')} approved"
     parts << "#{user.counted_hours} hours counted"
 
     "#{parts.to_sentence.upcase_first}."
