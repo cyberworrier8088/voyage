@@ -1,14 +1,11 @@
-# The production stack. Secrets come from .env.production locally, or from each
-# service's env on the host; POSTGRES_PASSWORD must be set for both web and db.
+# The production stack. Secrets, including DATABASE_URL for the managed
+# Postgres, come from .env.production locally or from each service's env on
+# the host.
 #
 #   podman compose up -d      (or docker compose)
 #
 # The development database is compose.dev.yml.
 name: voyage
-
-x-postgres-env: &postgres-env
-  POSTGRES_USER: voyage
-  POSTGRES_DB: voyage_production
 
 services:
   web:
@@ -19,13 +16,9 @@ services:
       - path: .env.production
         required: false
     environment:
-      <<: *postgres-env
-      # Orchard names each service <project>-<service>; the aliases below keep these working under plain compose.
-      POSTGRES_HOST: voyage-db
+      # Orchard names each service <project>-<service>; the alias below keeps this working under plain compose.
       REDIS_URL: redis://voyage-redis:6379/1
     depends_on:
-      db:
-        condition: service_healthy
       redis:
         condition: service_healthy
     deploy:
@@ -35,35 +28,13 @@ services:
           memory: 512M
     restart: unless-stopped
 
-  db:
-    image: postgres:17-alpine
-    env_file:
-      - path: .env.production
-        required: false
-    environment:
-      <<: *postgres-env
-      # The volume root holds lost+found on some hosts, which initdb refuses.
-      PGDATA: /var/lib/postgresql/data/pgdata
-    volumes:
-      - db:/var/lib/postgresql/data
-    expose:
-      - "5432"
-    networks:
-      default:
-        aliases: [ voyage-db ]
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U voyage -d voyage_production" ]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-    restart: unless-stopped
-
   redis:
     image: redis:7-alpine
     volumes:
       - redis:/data
-    expose:
-      - "6379"
+    # Orchard builds the service port from `ports` and ignores `expose`.
+    ports:
+      - "6379:6379"
     networks:
       default:
         aliases: [ voyage-redis ]
@@ -75,5 +46,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  db:
   redis:
