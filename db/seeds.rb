@@ -1,7 +1,11 @@
 # frozen_string_literal: true
 
-# Refuses to run in production: these users have fabricated Hack Club Auth IDs, indistinguishable from real ones.
-abort("Refusing to seed production.") if Rails.env.production?
+# Skipped in production: these users have fabricated Hack Club Auth IDs, indistinguishable from real ones.
+# A skip rather than an abort, because db:prepare seeds a fresh database on first boot.
+if Rails.env.production?
+  warn "Skipping seeds in production."
+  return
+end
 
 Setting.current.update!(
   default_hackatime_start_on: 8.weeks.ago.to_date,
