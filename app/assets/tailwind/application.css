@@ -5740,9 +5740,17 @@
 
   .shop-stage {
     height: clamp(7.5rem, 20dvh, 10rem);
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .shop-stage__keeper {
+    display: none;
   }
 
   .shop-stage .scene {
+    flex: 1 1 auto;
+    min-width: 0;
     height: 100%;
     flex-direction: row;
     align-items: stretch;
@@ -5768,39 +5776,16 @@
     margin-top: 0;
     padding: 0.6rem 2.5rem 0.6rem 0.75rem;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
-    column-gap: 0.75rem;
   }
 
   .shop-stage .scene__plate {
-    grid-column: 2;
     margin-bottom: 0.25rem;
   }
 
   .shop-stage .scene__name {
     transform: none;
     margin-bottom: 0;
-  }
-
-  .shop-stage .scene__lines {
-    grid-column: 2;
-  }
-
-  @media (width >= 48rem) {
-    .shop-stage .scene__sprite--npc {
-      display: block;
-      position: static;
-      grid-row: 1 / -1;
-      align-self: center;
-      width: auto;
-      height: 100%;
-      max-height: 6rem;
-    }
-
-    .shop-stage .scene[data-side="you"] .scene__sprite--npc {
-      transform: none;
-    }
   }
 
   .shop-stage .scene__lines,
@@ -5836,6 +5821,110 @@
     padding: 0.45rem 0.75rem;
     font-size: var(--text-sm);
     line-height: 1.35;
+  }
+
+  @media (width >= 64rem) {
+    .shop-screen {
+      grid-template-columns: minmax(0, 1fr) clamp(18rem, 26vw, 26rem);
+      grid-template-rows: minmax(0, 1fr);
+      padding-right: 1rem;
+    }
+
+    .shop-book {
+      flex: 1 1 auto;
+    }
+
+    .shop-screen .shop-stage {
+      grid-column: 2;
+      grid-row: 1;
+      height: auto;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    .shop-stage .scene {
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 0;
+    }
+
+    .shop-stage .scene__box {
+      flex: 0 1 auto;
+      min-height: 7rem;
+    }
+
+    .shop-stage .scene__choices {
+      flex: 0 0 auto;
+    }
+
+    .shop-stage .scene__choices-list {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0;
+    }
+
+    .shop-stage[data-quiet] .scene {
+      display: none;
+    }
+
+    .shop-stage__keeper {
+      position: relative;
+      display: block;
+      flex: 0 0 auto;
+      margin: auto -1rem -1rem 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .shop-stage__keeper[aria-expanded="true"] {
+      cursor: default;
+    }
+
+    .shop-stage__keeper:focus-visible {
+      outline: 3px solid var(--color-blue-700);
+      outline-offset: 3px;
+      border-radius: var(--radius-plate);
+    }
+
+    .shop-stage__doll {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 40dvh;
+      object-fit: contain;
+      object-position: bottom right;
+    }
+
+    .shop-stage__bubble {
+      position: absolute;
+      top: -1.5rem;
+      right: 1rem;
+      width: 3.75rem;
+      fill: var(--color-ink-900);
+      animation: shop-bubble-bob 1.6s ease-in-out infinite;
+    }
+
+    .shop-stage__bubble path {
+      fill: var(--color-paper-100);
+      stroke: var(--color-ink-900);
+      stroke-width: 4;
+      stroke-linejoin: round;
+    }
+
+    .shop-stage__keeper[aria-expanded="true"] .shop-stage__bubble {
+      display: none;
+    }
+  }
+
+  @keyframes shop-bubble-bob {
+    50% { translate: 0 -0.25rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shop-stage__bubble {
+      animation: none;
+    }
   }
 
   @media (width < 48rem) {

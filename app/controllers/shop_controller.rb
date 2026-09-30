@@ -18,6 +18,6 @@ class ShopController < ApplicationController
     @by_price = @items.sort_by { |item| [ item.featured? ? 0 : 1, item.price_in(@region), item.name ] }
     @kinds = ShopItem.kinds.keys
     @script = Dialogue.scenario("shop")
-                      .starring(shopkeeper: { name: "Marla", portrait: "/portraits/quill.svg" })
+                      .starring(shopkeeper: { name: "Annie", portrait: "/portraits/quill.svg" })
   end
 end

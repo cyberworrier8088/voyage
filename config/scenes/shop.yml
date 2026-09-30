@@ -3,7 +3,7 @@ title: The Shop
 
 cast:
   shopkeeper:
-    name: Marla, Keeper of the Counter
+    name: Annie, Keeper of the Counter
     portrait: /portraits/quill.svg
     alt: "{{ name }} at the counter"
     side: npc
