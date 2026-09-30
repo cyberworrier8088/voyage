@@ -29,9 +29,10 @@ services:
     restart: unless-stopped
 
   # Solid Queue worker, dispatcher and scheduler. Its tables come from web's db:prepare, so it restarts until web has migrated.
+  # Async mode runs them as threads in one process; forking one Rails process per role exceeds 512M.
   jobs:
     build: .
-    command: ./bin/jobs
+    command: ./bin/jobs --mode async
     env_file:
       - path: .env.production
         required: false
