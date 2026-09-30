@@ -28,12 +28,13 @@
   <policy domain="path" rights="none" pattern="@*"/>
 
   <!-- A small PNG is allowed to claim enormous dimensions. Ceilings make the
-       claim expensive instead of fatal. -->
-  <policy domain="resource" name="memory" value="256MiB"/>
-  <policy domain="resource" name="map" value="512MiB"/>
+       claim expensive instead of fatal. The web container is capped at 512MB
+       with Puma in it, so pixel cache beyond these spills to disk. -->
+  <policy domain="resource" name="memory" value="64MiB"/>
+  <policy domain="resource" name="map" value="128MiB"/>
   <policy domain="resource" name="width" value="8KP"/>
   <policy domain="resource" name="height" value="8KP"/>
   <policy domain="resource" name="area" value="16MP"/>
   <policy domain="resource" name="disk" value="1GiB"/>
-  <policy domain="resource" name="thread" value="4"/>
+  <policy domain="resource" name="thread" value="1"/>
 </policymap>
