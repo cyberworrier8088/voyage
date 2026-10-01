@@ -173,6 +173,20 @@ module ApplicationHelper
     project.shipped_at.present? ? time_ago_in_words(project.shipped_at) : "—"
   end
 
+  def review_group_label(project, group, reship_ids)
+    case group
+    when "type" then project.project_type&.humanize || "No type"
+    when "ship" then reship_ids.include?(project.id) ? "Reships" : "First ships"
+    end
+  end
+
+  # Consecutive projects sharing a group label; one run when ungrouped.
+  def review_groups(projects, group, reship_ids)
+    projects.chunk_while do |a, b|
+      review_group_label(a, group, reship_ids) == review_group_label(b, group, reship_ids)
+    end
+  end
+
   BLURB_CHARS_PER_LINE = 50
   BLURB_LINES = 4
 

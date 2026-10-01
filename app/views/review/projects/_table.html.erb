@@ -1,3 +1,4 @@
+<%# locals: (projects:, waiting:, group: nil, reship_ids: Set.new) %>
 <div class="overflow-x-auto" tabindex="0">
   <table class="table min-w-160">
     <thead class="caps-label">
@@ -9,40 +10,52 @@
         <th></th>
       </tr>
     </thead>
-    <tbody>
-      <% projects.each do |project| %>
-        <tr class="lift">
-          <td>
-            <%= link_to project.title, review_project_path(project), class: "link" %>
-            <p class="text-xs text-ink-500"><%= pluralize(project.hackatime_links.size, "linked project") %></p>
-            <% others = project.assigned_reviewers.reject { |reviewer| reviewer.id == current_user.id } %>
-            <% if others.any? %>
-              <p class="text-xs text-ink-500">Tagged for <%= others.map(&:display_name).to_sentence %></p>
-            <% end %>
-            <% if project.project_type.present? %>
-              <p class="mt-1 flex flex-wrap gap-1"><%= project_tag_badges(project) %></p>
-            <% end %>
-          </td>
-          <td>
-            <p class="text-sm"><%= user_link(project.user) %></p>
-            <% if admin? %>
-              <p class="text-xs text-ink-500"><%= project.user.email.presence || "no email" %></p>
-            <% end %>
-          </td>
-          <td class="tally text-sm font-semibold"><%= project.counted_hours %>h</td>
-          <td>
-            <% if waiting %>
-              <span class="text-sm font-semibold text-ink-700"><%= waiting_for(project) %></span>
-            <% else %>
-              <%= status_badge(project) %>
-            <% end %>
-          </td>
-          <td class="text-right">
-            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open",
-                  href: review_project_path(project)) %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
+    <% review_groups(projects, group, reship_ids).each do |rows| %>
+      <tbody>
+        <% if group %>
+          <tr class="table__group">
+            <th colspan="5" scope="colgroup"><%= review_group_label(rows.first, group, reship_ids) %></th>
+          </tr>
+        <% end %>
+        <% rows.each do |project| %>
+          <tr class="lift">
+            <td>
+              <%= link_to project.title, review_project_path(project), class: "link" %>
+              <p class="text-xs text-ink-500"><%= pluralize(project.hackatime_links.size, "linked project") %></p>
+              <% others = project.assigned_reviewers.reject { |reviewer| reviewer.id == current_user.id } %>
+              <% if others.any? %>
+                <p class="text-xs text-ink-500">Tagged for <%= others.map(&:display_name).to_sentence %></p>
+              <% end %>
+              <% if project.project_type.present? || reship_ids.include?(project.id) %>
+                <p class="mt-1 flex flex-wrap gap-1">
+                  <% if reship_ids.include?(project.id) %>
+                    <%= render Ui::BadgeComponent.new("Reship", tone: :pink) %>
+                  <% end %>
+                  <%= project_tag_badges(project) %>
+                </p>
+              <% end %>
+            </td>
+            <td>
+              <p class="text-sm"><%= user_link(project.user) %></p>
+              <% if admin? %>
+                <p class="text-xs text-ink-500"><%= project.user.email.presence || "no email" %></p>
+              <% end %>
+            </td>
+            <td class="tally text-sm font-semibold"><%= project.counted_hours %>h</td>
+            <td>
+              <% if waiting %>
+                <span class="text-sm font-semibold text-ink-700"><%= waiting_for(project) %></span>
+              <% else %>
+                <%= status_badge(project) %>
+              <% end %>
+            </td>
+            <td class="text-right">
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open",
+                    href: review_project_path(project)) %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    <% end %>
   </table>
 </div>

@@ -59,6 +59,21 @@ class Project < ApplicationRecord
 
   scope :not_draft, -> { where.not(status: :draft) }
 
+  def self.reship_sql
+    "EXISTS (SELECT 1 FROM project_events WHERE project_events.project_id = projects.id " \
+      "AND project_events.kind = #{ProjectEvent.kinds.fetch('reshipped')})"
+  end
+
+  COUNTED_SECONDS_SQL = "(SELECT COALESCE(SUM(hackatime_links.counted_seconds), 0) FROM hackatime_links " \
+                        "WHERE hackatime_links.project_id = projects.id)"
+
+  scope :reshipped, -> { where(reship_sql) }
+  scope :first_shipped, -> { where.not(reship_sql) }
+  scope :matching, ->(term) {
+    where("projects.title ILIKE :t OR projects.user_id IN " \
+          "(SELECT id FROM users WHERE users.name ILIKE :t OR users.username ILIKE :t)", t: term)
+  }
+
   TRAILED_FIELDS = %w[title description repo_url demo_url].freeze
 
   validates :title, presence: true, length: { maximum: 120 }

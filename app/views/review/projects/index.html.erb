@@ -23,24 +23,51 @@
   <%= render Ui::StatComponent.new(label: "Approved", value: @approved.total, tone: :green) %>
 </div>
 
+<% submit_on_change = { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
+<% filtered = @type_filter || @platform_filter || @ship_filter || @query %>
+<% cell = "w-[calc(50%-0.375rem)] sm:w-40" %>
 <%= form_with url: review_root_path, method: :get, class: "review-filter mt-6 flex flex-wrap items-end gap-3" do %>
-  <div class="w-44">
+  <div class="w-full sm:w-56">
+    <%= label_tag :q, "Search", class: "caps-label mb-1.5 block" %>
+    <%= render Ui::InputComponent.new(name: :q, as: :search_field, value: @query,
+          placeholder: "Title or participant", data: submit_on_change) %>
+  </div>
+  <div class="<%= cell %>">
     <%= label_tag :type, "Type", class: "caps-label mb-1.5 block" %>
     <%= render Ui::InputComponent.new(name: :type, as: :select, selected: @type_filter,
-          choices: [ [ "Software and hardware", "" ] ] +
+          choices: [ [ "Any type", "" ] ] +
                    Project.project_types.keys.map { |type| [ type.humanize, type ] },
-          data: { controller: "submit-on-change", action: "change->submit-on-change#submit" }) %>
+          data: submit_on_change) %>
   </div>
-  <div class="w-56">
+  <div class="w-[calc(50%-0.375rem)] sm:w-48">
     <%= label_tag :platform, "Platform", class: "caps-label mb-1.5 block" %>
     <%= render Ui::InputComponent.new(name: :platform, as: :select, selected: @platform_filter,
           choices: [ [ "Any platform", "" ] ] + Project::PLATFORMS.map { |key, label| [ label, key ] },
-          data: { controller: "submit-on-change", action: "change->submit-on-change#submit" }) %>
+          data: submit_on_change) %>
+  </div>
+  <div class="<%= cell %>">
+    <%= label_tag :ship, "Ship", class: "caps-label mb-1.5 block" %>
+    <%= render Ui::InputComponent.new(name: :ship, as: :select, selected: @ship_filter,
+          choices: [ [ "Any ship", "" ], [ "First ships", "first" ], [ "Reships", "reship" ] ],
+          data: submit_on_change) %>
+  </div>
+  <div class="<%= cell %>">
+    <%= label_tag :sort, "Sort", class: "caps-label mb-1.5 block" %>
+    <%= render Ui::InputComponent.new(name: :sort, as: :select, selected: @sort,
+          choices: [ [ "Default order", "" ], [ "Earliest shipped", "oldest" ], [ "Latest shipped", "newest" ],
+                     [ "Most hours", "most_hours" ], [ "Fewest hours", "fewest_hours" ] ],
+          data: submit_on_change) %>
+  </div>
+  <div class="<%= cell %>">
+    <%= label_tag :group, "Group by", class: "caps-label mb-1.5 block" %>
+    <%= render Ui::InputComponent.new(name: :group, as: :select, selected: @group,
+          choices: [ [ "No grouping", "" ], [ "Type", "type" ], [ "First ship or reship", "ship" ] ],
+          data: submit_on_change) %>
   </div>
   <noscript>
     <%= render Ui::ButtonComponent.new(:secondary, label: "Filter", type: :submit) %>
   </noscript>
-  <% if @type_filter || @platform_filter %>
+  <% if filtered || @sort || @group %>
     <%= render Ui::ButtonComponent.new(:ghost, href: review_root_path, label: "Clear") %>
   <% end %>
 <% end %>
@@ -61,11 +88,15 @@
   <% end %>
 <% end %>
 
+<% gallery = list_view("list") == "gallery" %>
+<% list = "review/projects/#{gallery ? "cards" : "table"}" %>
+<% arrangement = { group: @group, reship_ids: @reship_ids } %>
+
 <% if @assigned_to_me.any? %>
   <%= render Ui::PanelComponent.new(title: "Tagged for you", class: "mt-6", accent: :sky,
         subtitle: "Someone asked you to look at these. Anyone can still decide them.",
         padded: false) do %>
-    <%= render "review/projects/table", projects: @assigned_to_me, waiting: true %>
+    <%= render "review/projects/table", projects: @assigned_to_me, waiting: true, **arrangement %>
   <% end %>
   <%= render Ui::PagerComponent.new(paged: @assigned_to_me, noun: "tagged submission", label: "Tagged pages") %>
 <% end %>
@@ -74,19 +105,21 @@
   <%= render Ui::PanelComponent.new(title: "Flagged for an admin", class: "mt-6", accent: :red,
         subtitle: admin? ? "Yours to decide. Nobody else can." :
                            "Out of the queue below. Only an admin can decide these.",
-        padded: list_view("list") == "gallery") do %>
-    <%= render "review/projects/#{list_view("list") == "gallery" ? "cards" : "table"}", projects: @flagged, waiting: false %>
+        padded: gallery) do %>
+    <%= render list, projects: @flagged, waiting: false, **arrangement %>
   <% end %>
   <%= render Ui::PagerComponent.new(paged: @flagged, noun: "flagged submission", label: "Flagged pages") %>
 <% end %>
 
 <%= render Ui::PanelComponent.new(title: "Waiting for a reviewer", class: "mt-6", accent: :gold,
-      subtitle: "Ordered by how long they have been waiting.",
-      padded: @queue.empty? || list_view("list") == "gallery") do %>
-  <% if @queue.empty? %>
+      subtitle: ("Ordered by how long they have been waiting." unless @sort),
+      padded: @queue.empty? || gallery) do %>
+  <% if @queue.empty? && filtered %>
+    <%= render Ui::EmptyStateComponent.new(title: "Nothing waiting matches these filters") %>
+  <% elsif @queue.empty? %>
     <%= render Ui::EmptyStateComponent.new(title: "The queue is clear") %>
   <% else %>
-    <%= render "review/projects/#{list_view("list") == "gallery" ? "cards" : "table"}", projects: @queue, waiting: true %>
+    <%= render list, projects: @queue, waiting: true, **arrangement %>
   <% end %>
 <% end %>
 <%= render Ui::PagerComponent.new(paged: @queue, noun: "submission", label: "Queue pages") %>
@@ -94,16 +127,16 @@
 <% if @returned.any? %>
   <%= render Ui::PanelComponent.new(title: "Rejected", class: "mt-6", accent: :sky,
         subtitle: "Waiting on the participant to fix something and ship again.",
-        padded: list_view("list") == "gallery") do %>
-    <%= render "review/projects/#{list_view("list") == "gallery" ? "cards" : "table"}", projects: @returned, waiting: false %>
+        padded: gallery) do %>
+    <%= render list, projects: @returned, waiting: false, **arrangement %>
   <% end %>
   <%= render Ui::PagerComponent.new(paged: @returned, noun: "submission", label: "Rejected pages") %>
 <% end %>
 
 <% if @approved.any? %>
   <%= render Ui::PanelComponent.new(title: "Approved", class: "mt-6", accent: :green,
-        subtitle: "Recently active first.", padded: list_view("list") == "gallery") do %>
-    <%= render "review/projects/#{list_view("list") == "gallery" ? "cards" : "table"}", projects: @approved, waiting: false %>
+        subtitle: ("Recently active first." unless @sort), padded: gallery) do %>
+    <%= render list, projects: @approved, waiting: false, **arrangement %>
   <% end %>
   <%= render Ui::PagerComponent.new(paged: @approved, noun: "submission", label: "Approved pages") %>
 <% end %>
