@@ -33,6 +33,51 @@ class MapPartyTest < ApplicationSystemTestCase
     end
   end
 
+  test "a voyager who hides their tab leaves the map and comes back when they return" do
+    ash = create_veteran(name: "Ash", email: "ash@example.com", username: "ash")
+    birch = create_veteran(name: "Birch", email: "birch@example.com", username: "birch")
+    move = <<~JS
+      const stage = document.querySelector('.overview__stage')
+      const box = stage.getBoundingClientRect()
+      stage.dispatchEvent(new PointerEvent('pointermove', {
+        clientX: box.left + box.width / 2, clientY: box.top + box.height / 2, bubbles: true, pointerType: 'mouse'
+      }))
+    JS
+    visibility = ->(state) { <<~JS }
+      Object.defineProperty(document, 'visibilityState', { value: '#{state}', configurable: true })
+      document.dispatchEvent(new Event('visibilitychange'))
+    JS
+
+    using_session(:ash) do
+      sign_in_as(ash)
+      visit overview_path
+      assert_selector ".overview--explored"
+    end
+
+    using_session(:birch) do
+      sign_in_as(birch)
+      visit overview_path
+      assert_selector ".overview--explored"
+      sleep 1
+      page.execute_script(move)
+    end
+
+    using_session(:ash) { assert_selector ".map-cursor__name", text: "@birch", wait: 10 }
+
+    using_session(:birch) { page.execute_script(visibility.("hidden")) }
+    using_session(:ash) do
+      assert_no_selector ".map-cursor__name", text: "@birch", wait: 10
+      screenshot "map-party/hidden-tab-left"
+    end
+
+    using_session(:birch) do
+      page.execute_script(visibility.("visible"))
+      sleep 1
+      page.execute_script(move)
+    end
+    using_session(:ash) { assert_selector ".map-cursor__name", text: "@birch", wait: 10 }
+  end
+
   test "coming back from a region lands on the map itself" do
     ash = create_veteran(name: "Ash", email: "ash@example.com", username: "ash")
     campaign = create_published_campaign(region_id: 1)

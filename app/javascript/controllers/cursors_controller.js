@@ -8,7 +8,7 @@ export default class extends Controller {
     always: Boolean, reactions: { type: Boolean, default: true },
     mapWidth: { type: Number, default: 1600 }, mapHeight: { type: Number, default: 1200 }
   }
-  static SEND_EVERY = 40
+  static SEND_EVERY = 100
   static STALE_AFTER = 30000
   static EMOTE_COOLDOWN = 600
   static EMOTE_LIFE = 2200
@@ -19,47 +19,63 @@ export default class extends Controller {
     this.onLeave = () => { if (this.self) this.self.hidden = true }
     this.onResize = () => { this.box = null; this.schedule() }
     this.onAnyMove = (event) => { this.pointer = { x: event.clientX, y: event.clientY, pointerType: event.pointerType } }
+    this.onVisibility = () => document.visibilityState === "hidden" ? this.pause() : this.listen()
     this.element.addEventListener("pointermove", this.onAnyMove)
-    this.listen()
+    document.addEventListener("visibilitychange", this.onVisibility)
+    this.sweep = setInterval(() => this.expire(), 5000)
+    if (document.visibilityState !== "hidden") this.listen()
     if (this.alwaysValue || this.element.dataset.exploreDepth) this.start()
-  }
-
-  hello() {
-    if (this.ready && this.inside) this.subscription?.perform("hello")
   }
 
   disconnect() {
     this.stop()
     this.element.removeEventListener("pointermove", this.onAnyMove)
-    this.subscription?.unsubscribe()
-    this.subscription = null
+    document.removeEventListener("visibilitychange", this.onVisibility)
+    clearInterval(this.sweep)
+    this.pause()
   }
 
   // Every visit to the home map listens, so reactions on the map show even before you enter it.
   listen() {
     if (this.subscription) return
     this.subscription = consumer().subscriptions.create("MapCursorsChannel", {
-      connected: () => { this.ready = true; this.hello() },
-      disconnected: () => { this.ready = false },
+      // Each (re)subscription is a new id on the server, so the old list is dropped and our cursor re-sent.
+      connected: () => { if (this.inside) this.send(this.last) },
+      disconnected: () => this.forget(),
       received: (message) => this.receive(message)
     })
+  }
+
+  // A hidden tab stops receiving the room's moves; the server sees it leave.
+  pause() {
+    clearTimeout(this.trailing)
+    this.trailing = null
+    this.subscription?.unsubscribe()
+    this.subscription = null
+    this.forget()
+  }
+
+  forget() {
+    this.others.forEach(other => other.node?.remove())
+    this.others.clear()
+    this.count()
   }
 
   start() {
     if (this.inside) return
     this.inside = true
     this.listen()
-    this.hello()
-    if (this.last) this.send(this.last)
     this.element.addEventListener("pointermove", this.onMove)
     this.element.addEventListener("pointerleave", this.onLeave)
     window.addEventListener("resize", this.onResize)
     window.addEventListener("scroll", this.onResize, { passive: true })
-    this.sweep = setInterval(() => this.expire(), 5000)
     this.self = this.build({ name: this.nameValue, portrait: this.portraitValue, tone: this.toneValue })
     this.self.classList.add("map-cursor--self")
     this.self.hidden = true
     this.layerTarget.appendChild(this.self)
+    this.others.forEach(other => this.show(other))
+    this.count()
+    this.schedule()
     if (this.pointer) this.track({ clientX: this.pointer.x, clientY: this.pointer.y, pointerType: this.pointer.pointerType })
   }
 
@@ -70,11 +86,12 @@ export default class extends Controller {
     this.element.removeEventListener("pointerleave", this.onLeave)
     window.removeEventListener("resize", this.onResize)
     window.removeEventListener("scroll", this.onResize)
-    clearInterval(this.sweep)
+    clearTimeout(this.trailing)
+    this.trailing = null
+    this.subscription?.perform("away")
     this.clear()
     this.box = null
-    this.others.forEach(other => other.node.remove())
-    this.others.clear()
+    this.others.forEach(other => { other.node?.remove(); other.node = null })
     this.self?.remove()
     this.self = null
     this.last = null
@@ -104,9 +121,16 @@ export default class extends Controller {
     const point = this.toMap(event.clientX, event.clientY)
     if (!point) return
     this.last = { ...point, pointer: event.pointerType === "touch" ? "touch" : "mouse" }
-    const now = performance.now()
-    if (now - (this.sentAt || 0) < this.constructor.SEND_EVERY) return
-    this.sentAt = now
+    const wait = this.constructor.SEND_EVERY - (performance.now() - (this.sentAt || 0))
+    if (wait <= 0) return this.flush()
+    // The last position before the pointer stops is sent too, or others would see it short of where it rests.
+    this.trailing ||= setTimeout(() => this.flush(), wait)
+  }
+
+  flush() {
+    clearTimeout(this.trailing)
+    this.trailing = null
+    this.sentAt = performance.now()
     this.send(this.last)
   }
 
@@ -131,22 +155,30 @@ export default class extends Controller {
     this.subscription.perform("move", point)
   }
 
+  // A join or the roster carries who a cursor is; a move carries only its id and position.
   receive(message) {
     if (message.type === "you") { this.me = message.id; return }
+    if (message.type === "roster") return message.cursors.forEach(cursor => this.update(cursor))
     if (message.type === "emote") return this.showEmote(message)
     if (message.id === this.me) return
     if (message.type === "leave") return this.drop(message.id)
-    if (message.type === "join") {
-      if (this.inside && this.last) setTimeout(() => this.send(this.last), 80 + Math.random() * 120)
-      return
+    if (message.type === "join" || message.type === "move") this.update(message)
+  }
+
+  update(message) {
+    let other = this.others.get(message.id)
+    if (!other) {
+      if (!message.name) return
+      other = { name: message.name, portrait: message.portrait, tone: message.tone, node: null }
+      this.others.set(message.id, other)
+      if (this.inside) this.show(other)
+      this.count()
     }
-    if (message.type !== "move" || !this.inside) return
-    const other = this.others.get(message.id) || this.add(message)
     other.x = message.x
     other.y = message.y
     other.seen = Date.now()
-    other.node.classList.toggle("map-cursor--touch", message.pointer === "touch")
-    this.schedule()
+    other.node?.classList.toggle("map-cursor--touch", message.p === "touch")
+    if (this.inside) this.schedule()
   }
 
   // Positions are written once per frame, however many messages arrived, from one layout read.
@@ -158,19 +190,15 @@ export default class extends Controller {
     })
   }
 
-  add(message) {
-    const node = this.build(message)
-    this.layerTarget.appendChild(node)
-    const other = { node, x: 0, y: 0, seen: Date.now() }
-    this.others.set(message.id, other)
-    this.count()
-    return other
+  show(other) {
+    other.node = this.build(other)
+    this.layerTarget.appendChild(other.node)
   }
 
   drop(id) {
     const other = this.others.get(id)
     if (!other) return
-    other.node.remove()
+    other.node?.remove()
     this.others.delete(id)
     this.count()
   }
@@ -227,7 +255,7 @@ export default class extends Controller {
 
   count() {
     if (!this.hasCountTarget) return
-    const n = this.others.size
+    const n = this.inside ? this.others.size : 0
     this.countTarget.hidden = n === 0
     this.countTarget.textContent = n === 1 ? "1 other voyager on the map" : `${n} other voyagers on the map`
   }
@@ -238,6 +266,7 @@ export default class extends Controller {
     this.box = this.stageTarget.getBoundingClientRect()
     const box = this.box
     this.others.forEach(other => {
+      if (!other.node) return
       const client = new DOMPoint(other.x * this.mapWidthValue, other.y * this.mapHeightValue).matrixTransform(matrix)
       other.node.style.transform = `translate(${(client.x - box.left).toFixed(1)}px, ${(client.y - box.top).toFixed(1)}px)`
     })
