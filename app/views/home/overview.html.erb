@@ -1,5 +1,7 @@
 <% content_for :title, "Home · #{Keep::NAME}" %>
 <% weather = @weather %>
+<%# A cached preview would connect the live map once for the snapshot and again for the real page. %>
+<% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-preview") %>
 <% content_for :menu_bar_status do %>
   <span class="chip chip--sky map-weather__chip" title="Weather on the map right now" data-weather-chip>
     <span aria-hidden="true" data-weather-emoji><%= weather.emoji %></span><span class="map-weather__label" data-weather-label><%= weather.label %></span>

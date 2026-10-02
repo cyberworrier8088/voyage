@@ -2,6 +2,7 @@ require_relative "boot"
 
 require "rails/all"
 require_relative "../lib/webhook_token_in_path"
+require_relative "../lib/public_file_cache"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -22,6 +23,7 @@ module V2
     # Before the logger so the secret is stripped from the path before it
     # could get logged. See lib/webhook_token_in_path.rb.
     config.middleware.insert_before Rails::Rack::Logger, WebhookTokenInPath
+    config.middleware.insert_before ActionDispatch::Static, PublicFileCache
 
     # Hackatime tokens are encrypted at rest. Keys come from the credentials file, then the
     # environment; development and test fall back to keys derived from the app name so a
