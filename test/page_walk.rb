@@ -26,7 +26,9 @@ module PageWalk
     "docs" => -> { docs_path },
     "doc" => -> { doc_path(@doc) },
     "feed" => -> { feed_path },
+    "feed-popular" => -> { popular_feed_path },
     "feed-for-you" => -> { for_you_feed_path },
+    "feed-projects" => -> { projects_feed_path },
     "circuit" => -> { overview_path(book: "circuit") }
   }.freeze
 

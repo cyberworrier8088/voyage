@@ -39,16 +39,17 @@ class DevlogActivity
   end
 
   def comment_counts
-    @comment_counts ||= ids.empty? ? {} : DevlogComment.where(devlog_id: ids).group(:devlog_id).count
+    @comment_counts ||= ids.empty? ? {} : DevlogComment.by_authors_in_good_standing.where(devlog_id: ids)
+                                                       .group(:devlog_id).count
   end
 
   def comments_by_devlog
     @comments_by_devlog ||= if ids.empty?
       {}
     else
-      ranked = DevlogComment.select("devlog_comments.*, ROW_NUMBER() OVER (PARTITION BY devlog_id " \
-                                    "ORDER BY created_at DESC, id DESC) AS rank")
-                            .where(devlog_id: ids)
+      ranked = DevlogComment.select("devlog_comments.*, ROW_NUMBER() OVER (PARTITION BY devlog_comments.devlog_id " \
+                                    "ORDER BY devlog_comments.created_at DESC, devlog_comments.id DESC) AS rank")
+                            .by_authors_in_good_standing.where(devlog_id: ids)
       by_id = devlogs.index_by(&:id)
       DevlogComment.from(ranked, :devlog_comments).where("rank <= ?", COMMENTS_SHOWN)
                    .includes(author: { avatar_attachment: :blob }).order(:created_at, :id)

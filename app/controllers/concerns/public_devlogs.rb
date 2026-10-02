@@ -15,6 +15,24 @@ module PublicDevlogs
     project_path(@devlog.project, anchor: anchor || helpers.dom_id(@devlog))
   end
 
+  # A redirect would reload the feed from its first page and drop everything scrolled in below it.
+  def replace_or_back(part, anchor = nil)
+    respond_to do |format|
+      format.turbo_stream do
+        activity = DevlogActivity.for(@devlog, viewer: current_user)
+        component =
+          case part
+          when :like then DevlogLikeComponent.new(devlog: @devlog, viewer: current_user, activity: activity)
+          when :thread
+            DevlogThreadComponent.new(devlog: @devlog, viewer: current_user, activity: activity,
+                                      project_page: project_path(@devlog.project), open: true)
+          end
+        render turbo_stream: turbo_stream.replace(helpers.dom_id(@devlog, part), component)
+      end
+      format.html { back_to_devlog(anchor) }
+    end
+  end
+
   def back_to_devlog(anchor = nil, **options)
     anchor ||= helpers.dom_id(@devlog)
     back = url_from(request.referer)

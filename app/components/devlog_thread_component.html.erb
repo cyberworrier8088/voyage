@@ -1,0 +1,16 @@
+<details class="devlog-card__thread" id="<%= helpers.dom_id(devlog, :thread) %>" <%= "open" if open %>>
+  <summary class="key key--ghost key--sm tap-target">
+    <span class="devlog-card__caret--closed" aria-hidden="true">▸</span>
+    <span class="devlog-card__caret--open" aria-hidden="true">▾</span>
+    <%= pluralize(activity.comment_count(devlog), "comment") %>
+  </summary>
+  <div class="devlog-card__comments">
+    <%= render CommentsComponent.new(
+          comments: activity.comments(devlog), viewer: viewer, compact: true,
+          total: activity.comment_count(devlog), more_href: project_page,
+          form_url: devlog_comments_path(devlog),
+          remove_path: ->(comment) { devlog_comment_path(devlog, comment) },
+          field_id: "devlog_#{devlog.id}_comment_body",
+          mentioned: ->(comment) { activity.mentioned(comment) }) %>
+  </div>
+</details>

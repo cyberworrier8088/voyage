@@ -47,6 +47,10 @@ class Devlog < ApplicationRecord
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
   scope :oldest_first, -> { order(:created_at, :id) }
   scope :awaiting_review, -> { pending.order(:created_at) }
+  scope :publicly_listed, -> {
+    joins(project: :user).where(projects: { deleted_at: nil }).merge(User.publicly_visible)
+                         .where.not(status: :rejected)
+  }
 
   before_validation :inherit_user, on: :create
   before_validation :stamp_seconds, on: :create

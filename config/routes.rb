@@ -43,7 +43,9 @@ Rails.application.routes.draw do
   end
 
   get "/feed", to: "feed#show", as: :feed
+  get "/feed/popular", to: "feed#popular", as: :popular_feed
   get "/feed/for-you", to: "feed#for_you", as: :for_you_feed
+  get "/feed/projects", to: "feed#projects", as: :projects_feed
 
   resources :campaign_enrollments, only: :create do
     member do

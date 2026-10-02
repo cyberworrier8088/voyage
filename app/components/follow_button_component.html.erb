@@ -1,4 +1,4 @@
-<div class="flex items-center gap-2">
+<div class="flex items-center gap-2 <%= self.class.target(followable) %>">
   <% if follow %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Following ✓",
           href: follow_path(follow), method: :delete) %>

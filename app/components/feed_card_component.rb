@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 class FeedCardComponent < Ui::BaseComponent
-  def initialize(project:, devlog:, viewer:, activity:, following:, follower_count:)
-    @project = project
+  def initialize(devlog:, viewer:, activity:, following:, follower_count:)
     @devlog = devlog
     @viewer = viewer
     @activity = activity
@@ -12,7 +11,9 @@ class FeedCardComponent < Ui::BaseComponent
 
   private
 
-  attr_reader :project, :devlog, :viewer, :activity, :following, :follower_count
+  attr_reader :devlog, :viewer, :activity, :following, :follower_count
+
+  def project = devlog.project
 
   def project_page = project_path(project)
 

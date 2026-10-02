@@ -9,15 +9,15 @@ class LikesController < ApplicationController
 
   def create
     current_user.like!(@devlog)
-    back_to_devlog
+    replace_or_back :like
   rescue ActiveRecord::RecordInvalid => e
     back_to_devlog alert: e.record.errors.full_messages.to_sentence
   rescue ActiveRecord::RecordNotUnique
-    back_to_devlog
+    replace_or_back :like
   end
 
   def destroy
     current_user.unlike!(@devlog)
-    back_to_devlog
+    replace_or_back :like
   end
 end

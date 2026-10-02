@@ -17,6 +17,7 @@ class ProfileComment < ApplicationRecord
   }, unless: -> { author == user }
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+  scope :by_authors_in_good_standing, -> { joins(:author).merge(User.in_good_standing) }
 
   def removable_by?(someone)
     return false if someone.blank?

@@ -1,0 +1,15 @@
+# frozen_string_literal: true
+
+class DevlogThreadComponent < Ui::BaseComponent
+  def initialize(devlog:, viewer:, activity:, project_page:, open: false)
+    @devlog = devlog
+    @viewer = viewer
+    @activity = activity
+    @project_page = project_page
+    @open = open
+  end
+
+  private
+
+  attr_reader :devlog, :viewer, :activity, :project_page, :open
+end

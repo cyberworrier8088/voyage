@@ -1,0 +1,21 @@
+<% if @tab == :projects %>
+  <% @projects.each do |project| %>
+    <%= render ProjectCardComponent.new(project: project, show_owner: true, show_status: false) %>
+  <% end %>
+<% else %>
+  <% @devlogs.each do |devlog| %>
+    <%= render FeedCardComponent.new(
+          devlog: devlog, viewer: current_user, activity: @activity,
+          following: @follows.fetch(devlog.project_id, false),
+          follower_count: @follower_counts.fetch(devlog.project_id, 0)) %>
+  <% end %>
+<% end %>
+
+<% if @next_url %>
+  <% frame_id = "feed_more_#{Digest::SHA1.hexdigest(@next_url).first(12)}" %>
+  <%= turbo_frame_tag frame_id, src: @next_url, loading: :lazy, target: "_top", class: "feed-more" do %>
+    <%= link_to "Load more", @next_url, class: "key key--secondary key--sm", data: { turbo_frame: frame_id } %>
+  <% end %>
+<% else %>
+  <p class="feed-end">That's everything for now!</p>
+<% end %>

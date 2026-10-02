@@ -39,8 +39,8 @@ class ProfilesController < ApplicationController
                                   .includes({ project: :hackatime_links }, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD), per: 12)
     @card_digest = ShareCard.digest_for(user)
     @circuit = user.circuit
-    @circuit_members = @circuit&.members&.includes(avatar_attachment: :blob)
-    @comments = user.profile_comments.newest_first.includes(author: { avatar_attachment: :blob })
+    @circuit_members = @circuit&.members&.publicly_visible&.includes(avatar_attachment: :blob)
+    @comments = user.profile_comments.by_authors_in_good_standing.newest_first.includes(author: { avatar_attachment: :blob })
     @mentioned = Mention.where(mentioner: @comments.to_a).includes(:mentionable)
                         .group_by(&:mentioner_id).transform_values { |rows| rows.map(&:mentionable).compact }
   end

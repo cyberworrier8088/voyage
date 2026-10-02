@@ -57,14 +57,14 @@
     <%= render Ui::PanelComponent.new(title: "Status", accent: :red) do %>
       <% if @user.suspended? %>
         <p class="mb-4 text-sm text-ink-700">
-          Suspended. Their public page carries a banner saying so.
+          Suspended. Their profile, projects, devlogs and comments are hidden from everyone else.
         </p>
         <%= render Ui::ButtonComponent.new(:secondary, label: "Lift suspension",
               method: :post, href: unsuspend_admin_user_path(@user)) %>
       <% else %>
         <p class="mb-4 text-sm text-ink-700">
-          Suspending marks their public page as suspended. Their coins and submissions
-          stay as they are, and they can still sign in.
+          Suspending signs them out and hides their profile, projects, devlogs and comments
+          from everyone else. Their coins and submissions stay as they are.
         </p>
         <%= render Ui::ButtonComponent.new(:danger, label: "Suspend account",
               method: :post, href: suspend_admin_user_path(@user)) %>

@@ -4,40 +4,36 @@
       title: "Feed",
       description: "See what other voyagers are building!") %>
 
-<div class="feed-page w-full max-w-2xl">
+<div class="feed-page w-full <%= @tab == :projects ? "max-w-5xl" : "max-w-4xl" %>">
   <nav class="mb-6 flex flex-wrap gap-2" aria-label="Feed">
-    <%= link_to "Explore", feed_path, class: class_names("tab", "is-current" => @tab == :explore),
-          aria: { current: @tab == :explore ? "page" : nil } %>
-    <%= link_to "For you", for_you_feed_path, class: class_names("tab", "is-current" => @tab == :for_you),
-          aria: { current: @tab == :for_you ? "page" : nil } %>
+    <% { latest: [ "Latest", feed_path ], popular: [ "Popular", popular_feed_path ],
+         for_you: [ "For you", for_you_feed_path ], projects: [ "Projects", projects_feed_path ] }.each do |tab, (label, path)| %>
+      <%= link_to label, path, class: class_names("tab", "is-current" => @tab == tab),
+            aria: { current: @tab == tab ? "page" : nil } %>
+    <% end %>
   </nav>
 
-  <% if @projects.any? %>
-    <div class="space-y-6">
-      <% @projects.each do |project| %>
-        <%= render FeedCardComponent.new(
-              project: project, devlog: @latest_devlogs[project.id], viewer: current_user,
-              activity: @activity, following: @followed_ids.include?(project.id),
-              follower_count: @follower_counts.fetch(project.id, 0)) %>
-      <% end %>
-    </div>
-
-    <div class="mt-8">
-      <%= render Ui::PagerComponent.new(paged: @projects, noun: "project") %>
+  <% if (@tab == :projects ? @projects : @devlogs).any? %>
+    <div class="<%= @tab == :projects ? "collection collection--gallery" : "feed-list" %>">
+      <%= render "feed/items" %>
     </div>
   <% elsif @tab == :for_you %>
     <%= render Ui::EmptyStateComponent.new(
           title: "Nothing here yet",
-          description: "Follow a project or like a devlog to get started!", glyph: "♥") do |empty| %>
+          description: "Follow a project or a voyager to see their devlogs here!", glyph: "♥") do |empty| %>
       <% empty.with_action do %>
-        <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Explore", href: feed_path) %>
+        <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Latest devlogs", href: feed_path) %>
       <% end %>
     <% end %>
+  <% elsif @tab == :popular %>
+    <%= render Ui::EmptyStateComponent.new(
+          title: "Quiet week so far",
+          description: "Devlogs people like and comment on this week show up here.") %>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(
           title: "Nothing here yet!",
-          description: "Projects made by other voyagers show up here :)") %>
+          description: "Devlogs from other voyagers show up here :)") %>
   <% end %>
 </div>
 
-<%= image_tag "looking.webp", alt: "", class: "pagedoll", width: 900, height: 450, loading: "lazy" %>
+<%= image_tag "looking.webp", alt: "", class: "pagedoll pagedoll--small", width: 900, height: 450, loading: "lazy" %>

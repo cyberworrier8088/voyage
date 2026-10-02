@@ -7,7 +7,7 @@ class HomeController < ApplicationController
   skip_before_action :require_authentication!, only: :show
 
   def show
-    @reel = ShipSnapshot.listed.joins(project: :user).where.not(users: { username: nil })
+    @reel = ShipSnapshot.listed.joins(project: :user).merge(User.publicly_visible)
                         .order(decided_at: :desc, id: :desc)
                         .includes({ project: :user }, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD).limit(12)
                         .select(&:screenshot_viewable?)

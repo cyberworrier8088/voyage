@@ -67,6 +67,13 @@ class User < ApplicationRecord
 
   scope :admins, -> { where(role: [ :admin, :super_admin ]) }
   scope :reviewers, -> { where(role: [ :reviewer, :admin, :super_admin ]) }
+  # SQL forms of hidden_from_public? and profile_visible?.
+  scope :in_good_standing, -> {
+    where(suspended_at: nil)
+      .where("users.hackatime_trust_level IS DISTINCT FROM ? OR users.hackatime_ban_overridden_at IS NOT NULL",
+             HACKATIME_BANNED_LEVEL)
+  }
+  scope :publicly_visible, -> { in_good_standing.where.not(username: nil) }
 
   enum :onboarding_step, { character: 0, first_project: 2, done: 3 },
        prefix: :onboarding, validate: true, default: :character
@@ -325,7 +332,9 @@ class User < ApplicationRecord
   end
 
   # Failing any check here is a 404, not a refusal, so this can't be used to enumerate accounts.
-  def profile_visible? = username.present?
+  def profile_visible? = username.present? && !hidden_from_public?
+
+  def hidden_from_public? = suspended? || hackatime_restricted?
 
   # Old usernames are never freed — a reused name would let old shared links start pointing at a stranger.
   def rename!(to)

@@ -43,7 +43,7 @@ module Admin
     def suspend
       @user.suspend!
       AdminAction.record(actor: current_user, target: @user, action: "user.suspended")
-      redirect_to admin_user_path(@user), notice: "Account suspended. Their page now says so."
+      redirect_to admin_user_path(@user), notice: "Account suspended. Their profile and work are now hidden."
     end
 
     def unsuspend

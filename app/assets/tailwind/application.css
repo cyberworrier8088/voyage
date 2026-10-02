@@ -1770,6 +1770,10 @@
     pointer-events: none;
   }
 
+  .pagedoll--small {
+    width: min(17rem, 22vw);
+  }
+
   @media (min-width: 64rem) {
     .pagedoll {
       display: block;
@@ -4172,8 +4176,26 @@
   }
 
   .feed-card__meta {
-    margin-top: 0.45rem;
+    margin-top: 0.6rem;
     align-items: center;
+  }
+
+  .feed-card__shot {
+    display: block;
+    flex: 0 0 9rem;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: var(--line-thin) solid var(--color-ink-300);
+    border-radius: var(--radius-plate-sm);
+    background-color: var(--color-ground-100);
+  }
+
+  .feed-card__shot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
   }
 
   .feed-card__title {
@@ -4205,27 +4227,46 @@
     color: var(--color-ink-700);
   }
 
-  .chip--link {
-    --chip-fill: var(--color-paper-50);
-    --chip-ink: var(--color-blue-700);
-    text-decoration: none;
-  }
-
-  .chip--link:hover,
-  .chip--link:focus-visible {
-    --chip-fill: var(--color-gold-100);
+  .feed-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
   }
 
   .feed-card__follow {
-    flex: 0 0 auto;
-    align-self: center;
+    margin-left: auto;
+  }
+
+  .feed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* A lazy frame needs a box until it loads, or the browser never reports it as scrolled into view. */
+  .feed-more {
+    display: block;
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  .feed-more[complete] {
+    display: contents;
+  }
+
+  .feed-end {
+    grid-column: 1 / -1;
+    padding: 0.5rem 0 1rem;
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--color-ink-500);
   }
 
   .feed-card__devlog {
-    margin: 0 0.6rem 0.6rem;
-    padding: 0.85rem 1rem 1rem;
-    border: var(--line-thin) solid var(--color-ink-300);
-    border-radius: var(--radius-plate-sm);
+    padding: 0.85rem 1.25rem 1rem;
+    border-top: var(--line-thin) dashed var(--color-ink-300);
+    border-radius: 0 0 calc(var(--radius-plate) - var(--line)) calc(var(--radius-plate) - var(--line));
     background-color: var(--color-paper-100);
   }
 
@@ -4342,11 +4383,6 @@
     margin-bottom: 0.5rem;
   }
 
-  .feed-card__quiet {
-    font-size: var(--text-sm);
-    color: var(--color-ink-500);
-  }
-
   /* The labelled Count / Send back keys still have to clear the 44px tap minimum. */
   .devlog-answer .key {
     min-height: 44px;
@@ -4441,13 +4477,8 @@
   }
 
   @media (width < 40rem) {
-    .feed-card__head {
-      flex-wrap: wrap;
-    }
-
-    .feed-card__follow {
-      flex: 1 0 100%;
-      padding-left: 3.6rem;
+    .feed-card__shot {
+      display: none;
     }
   }
 

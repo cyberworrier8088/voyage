@@ -1,0 +1,40 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+class FeedTest < ApplicationSystemTestCase
+  setup do
+    @viewer = create_user(name: "Madeline", email: "madeline@example.com", username: "madeline")
+    maker = create_user(name: "Theo", email: "theo@example.com", username: "theo")
+
+    logged = create_project(user: maker, title: "Summit Tracker",
+                            description: "Logs every climb and charts the strawberries collected.",
+                            hackatime_names: %w[summit])
+    @logged = create_devlog(logged, body: "Rewrote the renderer, it is about three times faster now.")
+    quiet = create_project(user: maker, title: "Crystal Heart", description: "A tiny synth.")
+    quiet.screenshot.purge
+    @quiet = create_devlog(quiet, body: "Soldered the second board.")
+  end
+
+  test "feed cards show the screenshot, follow control and devlog" do
+    sign_in_as(@viewer)
+    visit feed_path
+
+    within "##{dom_id(@logged, :feed)}" do
+      assert_selector ".feed-card__shot img[alt='Screenshot of Summit Tracker']"
+      assert_selector ".feed-card__top .feed-card__follow", text: "Follow"
+      assert_text "three times faster"
+    end
+
+    within "##{dom_id(@quiet, :feed)}" do
+      assert_no_selector ".feed-card__shot"
+      assert_text "Soldered the second board."
+    end
+
+    screenshot "feed-desktop"
+
+    page.current_window.resize_to(MobileViewport::WIDTH, MobileViewport::HEIGHT)
+    assert_no_selector ".feed-card__shot", visible: true
+    screenshot "feed-mobile"
+  end
+end

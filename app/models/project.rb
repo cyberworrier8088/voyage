@@ -104,13 +104,16 @@ class Project < ApplicationRecord
   FEED_DESCRIPTION_MIN = 80
 
   scope :publicly_listed, -> {
-    joins(:user).where.not(users: { username: nil })
+    joins(:user).merge(User.publicly_visible)
   }
 
-  scope :for_feed, -> {
+  # `as_of` holds the order still while someone pages through it.
+  scope :for_feed, ->(as_of = Time.current) {
     publicly_listed
-      .joins("LEFT JOIN (SELECT project_id, MAX(created_at) AS at FROM devlogs GROUP BY project_id) " \
-             "latest_devlogs ON latest_devlogs.project_id = projects.id")
+      .where(created_at: ..as_of)
+      .joins(Project.sanitize_sql_array([ "LEFT JOIN (SELECT project_id, MAX(created_at) AS at FROM devlogs " \
+                                  "WHERE created_at <= ? GROUP BY project_id) " \
+                                  "latest_devlogs ON latest_devlogs.project_id = projects.id", as_of ]))
       .joins("LEFT JOIN active_storage_attachments screenshots ON screenshots.record_type = 'Project' " \
              "AND screenshots.record_id = projects.id AND screenshots.name = 'screenshot'")
       .select("projects.*, latest_devlogs.at AS latest_devlog_at, " \

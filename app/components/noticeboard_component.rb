@@ -19,7 +19,8 @@ class NoticeboardComponent < Ui::BaseComponent
   private
 
   def entries
-    @entries ||= LedgerEntry.includes(:user).where(kind: PUBLIC_KINDS).newest_first.limit(LIMIT).to_a
+    @entries ||= LedgerEntry.includes(:user).where(kind: PUBLIC_KINDS)
+                               .joins(:user).merge(User.in_good_standing).newest_first.limit(LIMIT).to_a
   end
 
   def sentence(entry) = SENTENCES.fetch(entry.kind, "did something")

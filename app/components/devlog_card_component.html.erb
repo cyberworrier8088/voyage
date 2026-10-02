@@ -34,33 +34,8 @@
   <% end %>
 
   <div class="devlog-card__deck">
-    <% if can_like? %>
-      <%= render Ui::ButtonComponent.new(liked? ? :gold : :secondary, size: :sm,
-            label: like_label, icon: :heart, burst: liked? ? nil : 1,
-            href: devlog_like_path(devlog), method: liked? ? :delete : :post,
-            aria: { pressed: liked?.to_s }) %>
-    <% else %>
-      <span class="chip tally">
-        <%= render Ui::IconComponent.new(:heart, class: "h-3.5 w-3.5") %>
-        <%= pluralize(like_count, "like") %>
-      </span>
-    <% end %>
-
-    <details class="devlog-card__thread" <%= "open" if open_comments %>>
-      <summary class="key key--ghost key--sm tap-target">
-        <span class="devlog-card__caret--closed" aria-hidden="true">▸</span>
-        <span class="devlog-card__caret--open" aria-hidden="true">▾</span>
-        <%= pluralize(comment_count, "comment") %>
-      </summary>
-      <div class="devlog-card__comments">
-        <%= render CommentsComponent.new(
-              comments: comments, viewer: viewer, compact: true,
-              total: comment_count, more_href: project_page,
-              form_url: devlog_comments_path(devlog),
-              remove_path: ->(comment) { devlog_comment_path(devlog, comment) },
-              field_id: "devlog_#{devlog.id}_comment_body",
-              mentioned: ->(comment) { activity.mentioned(comment) }) %>
-      </div>
-    </details>
+    <%= render DevlogLikeComponent.new(devlog: devlog, viewer: viewer, activity: activity) %>
+    <%= render DevlogThreadComponent.new(devlog: devlog, viewer: viewer, activity: activity,
+          project_page: project_page, open: open_comments) %>
   </div>
 </article>

@@ -32,6 +32,20 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_no_match(/#{@user.hca_id}/, response.body)
   end
 
+  test "the circuit panel leaves out hidden members" do
+    shown = create_user(username: "elderbug")
+    banned = create_user(username: "tiso")
+    suspended = create_user(username: "millibelle")
+    create_circuit(@user, shown, banned, suspended)
+    banned.update_column(:hackatime_trust_level, User::HACKATIME_BANNED_LEVEL)
+    suspended.update_column(:suspended_at, Time.current)
+
+    get profile_path("bramric")
+
+    assert_select "[data-testid=profile-circuit]", text: /@elderbug/
+    assert_select "[data-testid=profile-circuit]", text: /@tiso|@millibelle/, count: 0
+  end
+
   test "only approved work is listed" do
     create_shipped_project(user: @user, title: "Still In Review")
     approved = create_shipped_project(user: @user, title: "Got Through")
@@ -74,13 +88,12 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_no_match(/experienced/, description)
   end
 
-  test "a suspended account's page still shows, with a banner saying so" do
+  test "a suspended account's page is gone for everyone but admins, who see a banner" do
     @user.update_column(:suspended_at, Time.current)
 
     get profile_path(@user.username)
 
-    assert_response :success
-    assert_select "body", text: /has been suspended/, count: 0
+    assert_response :not_found
 
     sign_in_as(create_user(admin: true))
     get profile_path(@user.username)

@@ -18,7 +18,7 @@ class DevlogCommentsController < ApplicationController
       body: comment.body.truncate(140),
       path: devlog_page(helpers.dom_id(comment))
     )
-    back_to_devlog helpers.dom_id(comment)
+    replace_or_back :thread, helpers.dom_id(comment)
   end
 
   def destroy
@@ -27,6 +27,6 @@ class DevlogCommentsController < ApplicationController
     raise ActionController::RoutingError, "Not Found" unless comment.removable_by?(current_user)
 
     comment.destroy!
-    back_to_devlog
+    replace_or_back :thread
   end
 end
