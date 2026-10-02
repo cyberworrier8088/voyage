@@ -14,6 +14,14 @@ class MapWeatherChannelTest < ActionCable::Channel::TestCase
     end
   end
 
+  test "the recurring broadcast runs at every slot boundary" do
+    config = Rails.application.config_for(:recurring, env: "production")[:broadcast_map_weather]
+    task = SolidQueue::RecurringTask.from_configuration(:broadcast_map_weather, **config)
+    assert task.valid?, task.errors.full_messages.to_sentence
+    assert_equal "MapWeatherChannel.broadcast_current", config[:command]
+    assert_equal 0, task.next_time.to_i % MapWeather::SLOT.to_i
+  end
+
   test "saving other settings does not broadcast" do
     Setting.current
     assert_no_broadcasts(MapWeatherChannel::STREAM) do

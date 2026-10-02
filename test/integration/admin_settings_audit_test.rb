@@ -38,6 +38,19 @@ class AdminSettingsAuditTest < ActionDispatch::IntegrationTest
     assert_equal "Map weather is not included in the list", flash[:alert]
   end
 
+  test "the weather still saves when the live broadcast fails" do
+    sign_in_as(create_user(admin: true))
+    original = MapWeatherChannel.method(:broadcast_current)
+    MapWeatherChannel.define_singleton_method(:broadcast_current) { raise Redis::CannotConnectError }
+
+    patch admin_settings_path, params: { setting: { map_weather: "storm" } }
+
+    assert_redirected_to admin_config_path
+    assert_equal "storm", Setting.current.map_weather
+  ensure
+    MapWeatherChannel.define_singleton_method(:broadcast_current, original)
+  end
+
   test "a non-admin cannot set the weather" do
     sign_in_as(create_user)
 

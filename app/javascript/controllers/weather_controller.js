@@ -59,6 +59,7 @@ export default class extends Controller {
 
     this.element.classList.replace(`map-weather--${this.kind}`, `map-weather--${key}`)
     this.kind = key
+    this.kindValue = key
     this.recipe = KINDS[key]
     this.splashes = []
     this.#populate(this.canvasTarget.width, this.canvasTarget.height)
@@ -149,11 +150,18 @@ export default class extends Controller {
     if (!this.#animating()) return
 
     this.frame = requestAnimationFrame((now) => {
-      const dt = Math.min(0.05, (now - this.last) / 1000)
-      this.last = now
-      this.#draw(dt)
+      if (now - this.last >= this.#frameInterval()) {
+        const dt = Math.min(0.1, (now - this.last) / 1000)
+        this.last = now
+        this.#draw(dt)
+      }
       this.#schedule()
     })
+  }
+
+  // Clouds alone drift a few pixels a second, so 15fps looks the same as 60.
+  #frameInterval() {
+    return this.recipe.drops || this.recipe.flakes ? 0 : 1000 / 15
   }
 
   #draw(dt) {

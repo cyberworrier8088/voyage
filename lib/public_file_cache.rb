@@ -11,7 +11,8 @@ class PublicFileCache
 
   def call(env)
     status, headers, body = @app.call(env)
-    if !env["PATH_INFO"].to_s.start_with?("/assets/") && headers["cache-control"] == static_header
+    header = static_header
+    if header && !env["PATH_INFO"].to_s.start_with?("/assets/") && headers["cache-control"] == header
       headers["cache-control"] = HEADER
     end
     [ status, headers, body ]

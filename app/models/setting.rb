@@ -13,7 +13,7 @@ class Setting < ApplicationRecord
 
   before_save :stamp_patch_notes, if: :patch_notes_changed?
   after_save -> { Rainbow.create! }, if: -> { saved_change_to_map_weather?(to: "rainbow") }
-  after_commit -> { MapWeatherChannel.broadcast_current }, if: :saved_change_to_map_weather?
+  after_commit :broadcast_map_weather, if: :saved_change_to_map_weather?
 
   # Deliberately NOT cached on Current: the row is mutable config that gates submissions, and a stale in-process copy is worse than one SELECT per read.
   def self.current
@@ -49,5 +49,12 @@ class Setting < ApplicationRecord
 
   def stamp_patch_notes
     self.patch_notes_published_at = patch_notes? ? Time.current : nil
+  end
+
+  # The row is already committed; open maps catching up on their next visit beats an error page.
+  def broadcast_map_weather
+    MapWeatherChannel.broadcast_current
+  rescue StandardError => error
+    Rails.error.report(error)
   end
 end
