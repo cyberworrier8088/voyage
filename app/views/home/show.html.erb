@@ -73,6 +73,21 @@
     </div>
 
   </div>
+
+  <div class="landing-showcase">
+    <p id="landing-showcase-caption" class="landing-showcase__caption">Past projects made by Hack Clubbers</p>
+    <ul class="landing-showcase__list" data-reveal-target="mark" aria-labelledby="landing-showcase-caption">
+      <% [ [ "specter", "Specter", "Yessa, 18", "A knight tries to escape a haunted cave while chased by his own ghost." ],
+           [ "angstromio", "AngstromIO Devboard", "Clément, 17", "A pocket-sized ATtiny1616 devboard with a built-in dual CH340 UPDI programmer." ],
+           [ "brew-keeb", "Brew Keeb", "Alexander, 16", "A fully documented custom keyboard with RGB, an OLED and a USB hub." ] ].each_with_index do |(file, title, author, description), i| %>
+        <li class="landing-reel__card landing-showcase__card plate" style="--i: <%= i %>" tabindex="0">
+          <%= image_tag "landing/projects/#{file}.webp", alt: "", width: 480, height: 270, loading: "lazy" %>
+          <p><%= title %> <span class="landing-reel__by"><%= author %></span></p>
+          <p class="landing-showcase__desc"><%= description %></p>
+        </li>
+      <% end %>
+    </ul>
+  </div>
 </section>
 
 <% if @reel.any? %>
@@ -99,13 +114,24 @@
 <section class="landing-info landing-info--ship" aria-labelledby="landing-ship" data-controller="reveal">
   <%= render "home/moving_background", icons: landing_icons.rotate(4) %>
   <%= image_tag "pagedoll.gif", alt: "", class: "landing-info__doll", width: 1900, height: 1000, loading: "lazy" %>
+  <div class="landing-prize-slots" data-reveal-target="mark">
+    <% [ [ "laptop", "Framework laptop", 320, 238 ],
+         [ "tablet", "Wacom drawing tablet", 320, 207 ],
+         [ "blahaj", "Blåhaj shark plush", 320, 165 ] ].each_with_index do |(file, alt, width, height), i| %>
+      <span class="landing-prize-slot landing-prize-slot--<%= i + 1 %>" style="--i: <%= i %>">
+        <%= image_tag "landing/prizes/#{file}.webp", alt: alt, width: width, height: height, loading: "lazy" %>
+      </span>
+    <% end %>
+  </div>
 
   <div class="landing-info__content">
     <div class="landing-info__copy">
       <h2 id="landing-ship" class="headline">Earn cool prizes</h2>
       <p>
-        No experience required! Build your own projects, or follow one of our handy guides.
-        Ship your project for the world to see, and trade the coins you earn from sharing your project for awesome prizes - available anywhere in the world.
+        <b>No experience required!</b> Build your own projects, or follow one of our handy guides.
+      </p>
+      <p>
+        Ship your project for the world to see, and trade the coins you earn from sharing your project for <b>awesome prizes</b> - available anywhere in the world.
       </p>
     </div>
 

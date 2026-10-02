@@ -2595,12 +2595,107 @@
     pointer-events: none;
   }
   .landing-info--ship .landing-info__doll { align-self: flex-start; }
+  .landing-showcase { display: none; }
+  .landing-showcase__caption {
+    margin: 0;
+    color: var(--color-ink-700);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .landing-showcase__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .landing-reel__card.landing-showcase__card {
+    rotate: calc((var(--i) - 1) * 6deg);
+    transition: rotate 150ms ease-out, scale 150ms ease-out;
+  }
+  .landing-reel__card.landing-showcase__card:is(:hover, :focus) {
+    z-index: 2;
+    rotate: 0deg;
+    scale: 1.08;
+  }
+  .landing-reel__card .landing-showcase__desc {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0.6rem;
+    background: var(--color-ink-900);
+    color: var(--color-paper-50);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+  }
+  .landing-showcase__card:is(:hover, :focus) .landing-showcase__desc { opacity: 1; }
+  .landing-prize-slots { display: none; }
+  .landing-prize-slot { display: block; }
+  .landing-prize-slot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 6px 8px rgb(35 19 57 / 0.25));
+    animation: landing-prize-float 4.5s ease-in-out calc(var(--i) * -1.4s) infinite;
+    cursor: grab;
+  }
+  .landing-prize-slot:hover img {
+    animation: landing-prize-float 4.5s ease-in-out calc(var(--i) * -1.4s) infinite, landing-prize-wiggle 600ms ease-out;
+  }
+  .landing-showcase__list:not(.is-seen) .landing-showcase__card,
+  .landing-prize-slots:not(.is-seen) .landing-prize-slot { opacity: 0; }
+  .landing-showcase__list.is-seen .landing-showcase__card {
+    animation: landing-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 110ms) backwards;
+  }
+  .landing-prize-slots.is-seen .landing-prize-slot {
+    animation: landing-pop 560ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(150ms + var(--i) * 130ms) backwards;
+  }
+  @keyframes landing-pop {
+    from { opacity: 0; translate: var(--from, 0 2rem); scale: 0.4; }
+  }
+  @keyframes landing-prize-float {
+    50% { translate: 0 -0.4rem; }
+  }
+  @keyframes landing-prize-wiggle {
+    20% { rotate: -9deg; scale: 1.08; }
+    45% { rotate: 7deg; }
+    70% { rotate: -3deg; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .landing-prize-slot,
+    .landing-prize-slot img,
+    .landing-showcase__card { animation: none !important; opacity: 1 !important; }
+  }
   @media (max-width: 63.99rem) {
     .landing-info {
       display: flex;
       flex-direction: column;
       padding-bottom: 0;
     }
+    .landing-info__doll { width: min(16rem, 48vw); }
+    .landing-info--ship {
+      flex-flow: row wrap;
+      align-items: flex-end;
+    }
+    .landing-info--ship .landing-info__content { flex: 1 0 100%; }
+    .landing-info--ship .landing-info__doll { align-self: flex-end; }
+    .landing-prize-slots {
+      position: relative;
+      z-index: 1;
+      order: 2;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      align-items: center;
+      gap: 0.25rem 0.75rem;
+      max-width: 18rem;
+      margin: 0 auto 1.25rem;
+    }
+    .landing-prize-slot--1 { rotate: -6deg; --from: 2rem 1rem; }
+    .landing-prize-slot--2 { rotate: 5deg; --from: -1rem 1.5rem; }
+    .landing-prize-slot--3 { grid-column: 1 / -1; justify-self: center; width: 70%; rotate: -3deg; --from: 0 -1.5rem; }
   }
   @media (min-width: 64rem) {
     .landing-info__doll {
@@ -2614,6 +2709,43 @@
       right: auto;
       left: max(0rem, 50% - 42rem);
     }
+    .landing-info--build { min-height: calc(min(30rem, 40vw) / 2 + 17rem); }
+    .landing-showcase {
+      --doll-h: calc(min(30rem, 40vw) / 2);
+      position: absolute;
+      z-index: 1;
+      display: block;
+      right: max(0rem, 50% - 42rem);
+      bottom: 0;
+      width: min(30rem, 40vw);
+      height: calc(var(--doll-h) + 15rem);
+      margin: 0;
+    }
+    .landing-showcase__caption {
+      position: absolute;
+      top: 0;
+      left: min(45%, 100% - 15rem);
+      translate: -50% 0;
+      white-space: nowrap;
+    }
+    .landing-showcase__list { display: block; }
+    .landing-reel__card.landing-showcase__card {
+      position: absolute;
+      left: calc(min(45%, 100% - 15rem) - 4.5rem + (var(--i) - 1) * 9.75rem);
+      top: calc(1.75rem + (var(--i) - 1) * (var(--i) - 1) * 6rem);
+      width: 9rem;
+    }
+    .landing-prize-slots {
+      --doll-h: calc(min(30rem, 40vw) / 2);
+      position: absolute;
+      inset: 0 auto 0 max(0rem, 50% - 42rem);
+      display: block;
+      width: min(30rem, 40vw);
+    }
+    .landing-prize-slot { position: absolute; }
+    .landing-prize-slot--1 { bottom: calc(var(--doll-h) * 0.6); left: 1%; width: 8.5rem; rotate: -10deg; --from: 4rem 2rem; }
+    .landing-prize-slot--2 { bottom: calc(var(--doll-h) * 0.85); left: 62%; width: 8.5rem; rotate: 6deg; --from: -3rem 2rem; }
+    .landing-prize-slot--3 { bottom: calc(var(--doll-h) * 0.2); left: 70%; width: 9rem; rotate: -6deg; --from: -4rem 1rem; }
     .landing-info--ship .landing-info__copy {
       justify-self: end;
       justify-items: end;
