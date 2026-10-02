@@ -1,8 +1,8 @@
 <% content_for :title, "Home · #{Keep::NAME}" %>
 <% weather = MapWeather.find(params[:weather]) || MapWeather.current %>
 <% content_for :menu_bar_status do %>
-  <span class="chip chip--sky map-weather__chip" title="Weather on the map right now">
-    <span aria-hidden="true"><%= weather.emoji %></span><span class="map-weather__label"><%= weather.label %></span>
+  <span class="chip chip--sky map-weather__chip" title="Weather on the map right now" data-weather-chip>
+    <span aria-hidden="true" data-weather-emoji><%= weather.emoji %></span><span class="map-weather__label" data-weather-label><%= weather.label %></span>
   </span>
 <% end %>
 

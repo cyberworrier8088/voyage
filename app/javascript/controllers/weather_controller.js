@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
 import { weather, thunder } from "sound"
+import { consumer } from "cable"
 
 // The canvas is drawn at a fraction of the stage size and scaled up pixelated, to match the map art.
 const SCALE = 0.5
@@ -36,6 +37,9 @@ export default class extends Controller {
     this.#fit()
     weather(this.kind)
     this.#scheduleLightning()
+    this.subscription = consumer().subscriptions.create("MapWeatherChannel", {
+      received: (message) => this.#change(message)
+    })
   }
 
   disconnect() {
@@ -45,7 +49,30 @@ export default class extends Controller {
     this.resize.disconnect()
     window.removeEventListener(SETTINGS_CHANGED, this.onChange)
     document.removeEventListener("visibilitychange", this.onChange)
+    this.subscription?.unsubscribe()
+    this.subscription = null
     weather(null)
+  }
+
+  #change({ key, label, emoji }) {
+    if (!KINDS[key] || key === this.kind) return
+
+    this.element.classList.replace(`map-weather--${this.kind}`, `map-weather--${key}`)
+    this.kind = key
+    this.recipe = KINDS[key]
+    this.splashes = []
+    this.#populate(this.canvasTarget.width, this.canvasTarget.height)
+    this.#draw(0)
+    this.#schedule()
+    weather(key)
+    clearTimeout(this.lightning)
+    clearTimeout(this.rumble)
+    this.#scheduleLightning()
+
+    const chip = document.querySelector("[data-weather-chip]")
+    if (!chip) return
+    chip.querySelector("[data-weather-emoji]").textContent = emoji
+    chip.querySelector("[data-weather-label]").textContent = label
   }
 
   #settingsChanged() {

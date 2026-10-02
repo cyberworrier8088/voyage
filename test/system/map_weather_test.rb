@@ -28,6 +28,25 @@ class MapWeatherTest < ApplicationSystemTestCase
     assert_equal "map_weather", AdminAction.where(action: "settings.updated").last.details.keys.sole
   end
 
+  test "a map left open changes weather when an admin sets it" do
+    visit overview_path(weather: "clear")
+    assert_selector ".menu-bar .map-weather__chip", text: "Clear skies"
+    sleep 1
+
+    using_session(:admin) do
+      sign_in_as(create_user(admin: true, email: "admin@example.com"))
+      visit admin_config_path
+      select "Thunderstorm", from: "Weather"
+      click_button "Save weather"
+      assert_text "Settings saved."
+    end
+
+    assert_selector ".menu-bar .map-weather__chip", text: "Thunderstorm", wait: 5
+    assert_selector ".overview__stage.map-weather--storm"
+    assert_no_selector ".overview__stage.map-weather--clear"
+    screenshot("map_weather/live_change")
+  end
+
   test "the map shows the weather it names and draws its particles" do
     MapWeather::KINDS.each do |kind|
       visit overview_path(weather: kind.key)

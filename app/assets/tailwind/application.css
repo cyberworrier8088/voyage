@@ -3152,7 +3152,10 @@
   @media (width < 40rem) {
     .map-weather__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
-  .map-weather__tint { background: var(--weather-tint, transparent); }
+  .map-weather__tint {
+    background-color: var(--weather-tint, transparent);
+    transition: background-color 2s var(--ease-key);
+  }
   .map-weather--clear { --weather-tint: rgb(255 214 140 / 0.06); }
   .map-weather--cloudy { --weather-tint: rgb(60 75 95 / 0.14); }
   .map-weather--rain { --weather-tint: rgb(40 60 90 / 0.22); }
