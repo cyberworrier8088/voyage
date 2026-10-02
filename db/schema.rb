@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_30_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_02_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -510,6 +510,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_30_170000) do
     t.date "default_hackatime_start_on"
     t.integer "devlog_interval_seconds", default: 28800, null: false
     t.string "locked_message"
+    t.string "map_weather"
     t.text "patch_notes"
     t.datetime "patch_notes_published_at"
     t.date "program_ends_on"

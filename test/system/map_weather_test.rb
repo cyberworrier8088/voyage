@@ -4,7 +4,28 @@ require "application_system_test_case"
 
 class MapWeatherTest < ApplicationSystemTestCase
   setup do
-    sign_in_as(create_veteran(name: "Ash", email: "ash@example.com", username: "ash"))
+    @ash = sign_in_as(create_veteran(name: "Ash", email: "ash@example.com", username: "ash"))
+  end
+
+  test "an admin sets the weather everyone sees, then hands it back to the rotation" do
+    @ash.update!(role: :admin)
+    visit admin_config_path
+    select "Snow", from: "Weather"
+    click_button "Save weather"
+    assert_text "Settings saved."
+    assert_text "Snow on the map right now."
+    screenshot("map_weather/admin_config")
+
+    visit overview_path
+    assert_selector ".menu-bar .map-weather__chip", text: "Snow"
+    assert_selector ".overview__stage.map-weather--snow"
+
+    visit admin_config_path
+    select "Automatic", from: "Weather"
+    click_button "Save weather"
+    assert_text "(automatic)"
+    assert_nil Setting.current.map_weather
+    assert_equal "map_weather", AdminAction.where(action: "settings.updated").last.details.keys.sole
   end
 
   test "the map shows the weather it names and draws its particles" do

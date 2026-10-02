@@ -4,7 +4,7 @@ module Admin
   class SettingsController < BaseController
     SETTING_FIELDS = %w[default_hackatime_start_on program_ends_on locked_message patch_notes
                         submissions_locked circuit_coins_per_member circuit_threshold_seconds
-                        project_checks_blocking].freeze
+                        project_checks_blocking map_weather].freeze
 
     def update
       setting = Setting.current
@@ -41,7 +41,7 @@ module Admin
     def settings_params
       params.expect(setting: [ :default_hackatime_start_on, :program_ends_on, :locked_message,
                                :patch_notes, :circuit_coins_per_member, :circuit_threshold_hours,
-                               :project_checks_blocking ])
+                               :project_checks_blocking, :map_weather ])
     end
   end
 end

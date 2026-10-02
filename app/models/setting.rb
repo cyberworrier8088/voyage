@@ -7,6 +7,9 @@ class Setting < ApplicationRecord
   validates :singleton, inclusion: { in: [ SINGLETON ] }, uniqueness: true
   validates :circuit_coins_per_member, numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validates :circuit_threshold_seconds, numericality: { greater_than: 0, only_integer: true }
+  validates :map_weather, inclusion: { in: MapWeather::KINDS.map(&:key) }, allow_nil: true
+
+  normalizes :map_weather, with: ->(value) { value.presence }
 
   before_save :stamp_patch_notes, if: :patch_notes_changed?
 

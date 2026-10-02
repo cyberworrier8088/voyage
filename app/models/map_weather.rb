@@ -15,7 +15,12 @@ module MapWeather
 
   SLOT = 20.minutes
 
+  # An admin's choice in Setting#map_weather holds until it is set back to automatic.
   def self.current(at = Time.current)
+    find(Setting.current.map_weather) || rotation(at)
+  end
+
+  def self.rotation(at = Time.current)
     roll = Random.new(at.to_i / SLOT.to_i).rand(KINDS.sum(&:weight))
     KINDS.find { |kind| (roll -= kind.weight).negative? }
   end

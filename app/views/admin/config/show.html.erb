@@ -64,6 +64,20 @@
       Override it for one person from their user page.
     </p>
   <% end %>
+
+  <% weather = MapWeather.current %>
+  <%= render Ui::PanelComponent.new(
+        title: "Map weather", accent: :sky,
+        subtitle: "#{weather.emoji} #{weather.label} on the map right now#{" (automatic)" unless settings.map_weather}.") do %>
+    <%= form_with model: settings, url: admin_settings_path, method: :patch,
+          scope: :setting, class: "space-y-4" do |f| %>
+      <%= render Ui::FieldComponent.new(form: f, name: :map_weather, as: :select,
+            choices: [ [ "Automatic", "" ] ] + MapWeather::KINDS.map { |kind| [ kind.label, kind.key ] },
+            label: "Weather",
+            hint: "Automatic changes the weather every 20 minutes. Any other choice stays until it is set back.") %>
+      <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Save weather") %>
+    <% end %>
+  <% end %>
 </div>
 
 <%= render Ui::PanelComponent.new(
