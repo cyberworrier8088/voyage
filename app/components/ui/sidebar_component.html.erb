@@ -204,10 +204,37 @@
         <p class="caps-label" data-chest-target="kicker">Review</p>
         <h2 id="chest-title" class="font-display text-2xl font-bold" data-chest-target="title"></h2>
         <div class="chest" data-chest-target="chest" aria-hidden="true">
-          <span class="chest__glow"></span>
-          <span class="chest__lid"></span>
-          <span class="chest__lock"></span>
-          <span class="chest__body"></span>
+          <svg class="chest__lid-inside" viewBox="0 0 120 110">
+            <path d="M14 50 L6 8 H114 L106 50 Z" fill="var(--chest-wood-dark)" stroke="var(--color-ink-900)" stroke-width="3" stroke-linejoin="round" />
+            <path d="M20 46 L14 14 H106 L100 46 Z" fill="var(--chest-hollow)" />
+            <path d="M22 50 L16 8 H28 L33 50 Z M87 50 L92 8 H104 L98 50 Z" fill="var(--chest-iron)" stroke="var(--color-ink-900)" stroke-width="2.5" stroke-linejoin="round" />
+          </svg>
+          <svg class="chest__base" viewBox="0 0 120 110">
+            <rect x="10" y="40" width="100" height="14" fill="var(--chest-hollow)" stroke="var(--color-ink-900)" stroke-width="3" />
+            <g fill="var(--color-gold-500)" stroke="var(--color-gold-700)" stroke-width="2">
+              <ellipse cx="36" cy="46" rx="9" ry="4" />
+              <ellipse cx="54" cy="42" rx="9" ry="4" />
+              <ellipse cx="72" cy="45" rx="9" ry="4" />
+              <ellipse cx="86" cy="47" rx="8" ry="3.5" />
+              <ellipse cx="62" cy="48" rx="8" ry="3.5" />
+            </g>
+            <rect x="8" y="50" width="104" height="54" rx="3" fill="var(--chest-wood)" stroke="var(--color-ink-900)" stroke-width="3" />
+            <path d="M10 68 H110 M10 86 H110" stroke="var(--chest-wood-dark)" stroke-width="2" />
+            <path d="M10 99 H110" stroke="var(--chest-wood-dark)" stroke-width="5" />
+            <path d="M18 50 V104 H30 V50 Z M90 50 V104 H102 V50 Z" fill="var(--chest-iron)" stroke="var(--color-ink-900)" stroke-width="2.5" stroke-linejoin="round" />
+            <g fill="var(--color-ink-900)">
+              <circle cx="24" cy="58" r="1.6" /><circle cx="24" cy="96" r="1.6" />
+              <circle cx="96" cy="58" r="1.6" /><circle cx="96" cy="96" r="1.6" />
+            </g>
+            <rect x="51" y="50" width="18" height="20" rx="2" fill="var(--color-gold-500)" stroke="var(--color-ink-900)" stroke-width="2.5" />
+            <path d="M60 57 a2.4 2.4 0 1 1 0.01 0 M58.8 60 H61.2 L60.6 65 H59.4 Z" fill="var(--color-ink-900)" />
+          </svg>
+          <svg class="chest__lid" viewBox="0 0 120 110">
+            <path d="M8 50 V34 Q8 20 60 20 Q112 20 112 34 V50 Z" fill="var(--chest-wood)" stroke="var(--color-ink-900)" stroke-width="3" stroke-linejoin="round" />
+            <path d="M10 37 Q60 26 110 37" fill="none" stroke="var(--chest-wood-dark)" stroke-width="2" />
+            <path d="M18 50 V27 Q24 25 30 24.4 V50 Z M90 50 V24.4 Q96 25 102 27 V50 Z" fill="var(--chest-iron)" stroke="var(--color-ink-900)" stroke-width="2.5" stroke-linejoin="round" />
+            <rect x="54" y="42" width="12" height="12" rx="2" fill="var(--color-gold-600)" stroke="var(--color-ink-900)" stroke-width="2.5" />
+          </svg>
         </div>
         <ul class="chest__rewards" data-chest-target="rewards" aria-live="polite">
           <li class="chest__reward chip chip--gold" data-chest-target="coins">
