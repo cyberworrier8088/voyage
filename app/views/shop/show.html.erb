@@ -1,6 +1,6 @@
 <% content_for :title, "Shop · #{Keep::NAME}" %>
 
-<div class="shop-screen" style="--shop-backdrop: url('<%= @script.background_url("counter") %>')">
+<div class="shop-screen">
   <% categories = @items.group_by(&:kind) %>
 
   <div class="shop-screen__top">

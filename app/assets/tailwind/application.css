@@ -5871,7 +5871,6 @@
     gap: 0.75rem;
     padding: 1rem 0 1rem var(--gutter-x);
     overflow: hidden;
-    background: var(--color-ink-900) var(--shop-backdrop) right bottom / cover no-repeat;
   }
 
   @media (height < 34rem) {
