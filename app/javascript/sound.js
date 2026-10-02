@@ -271,17 +271,16 @@ function noiseLayer(ctx, out, { kind = "white", type, frequency, q = 0.7, level,
 }
 
 const RAIN = [
-  { type: "bandpass", frequency: 2500, q: 0.4, level: 0.09 },
-  { kind: "brown", type: "lowpass", frequency: 600, level: 0.12 }
+  { type: "bandpass", frequency: 2500, q: 0.4, level: 0.23 },
+  { kind: "brown", type: "lowpass", frequency: 600, level: 0.3 }
 ]
 const WIND = (level) => ({ kind: "brown", type: "bandpass", frequency: 380, q: 0.6, level, sway: 0.8 })
 
 const WEATHER_SOUNDS = {
-  cloudy: [ WIND(0.12) ],
+  cloudy: [ WIND(0.3) ],
   rain: RAIN,
-  storm: [ ...RAIN.map((layer) => ({ ...layer, level: layer.level * 1.6 })), WIND(0.2) ],
-  snow: [ { ...WIND(0.1), frequency: 700 } ],
-  fog: [ { kind: "brown", type: "lowpass", frequency: 260, level: 0.14, sway: 0.6 } ]
+  storm: [ ...RAIN.map((layer) => ({ ...layer, level: layer.level * 1.4 })), WIND(0.4) ],
+  snow: [ { ...WIND(0.28), frequency: 700 } ]
 }
 
 let weatherBed = null

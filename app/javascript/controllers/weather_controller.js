@@ -11,8 +11,7 @@ const KINDS = {
   cloudy: { drops: 0, clouds: 7, cloudAlpha: 0.14 },
   rain: { drops: 1.6, speed: 520, slant: 0.22, length: 9, clouds: 5, cloudAlpha: 0.12 },
   storm: { drops: 2.6, speed: 760, slant: 0.42, length: 13, clouds: 6, cloudAlpha: 0.18, lightning: true },
-  snow: { flakes: 1.4, clouds: 3, cloudAlpha: 0.08 },
-  fog: { fog: 9, clouds: 0 }
+  snow: { flakes: 1.4, clouds: 3, cloudAlpha: 0.08 }
 }
 
 // Particles per 10,000 canvas pixels at density 1.
@@ -98,14 +97,14 @@ export default class extends Controller {
   }
 
   #populate(width, height) {
-    const { drops = 0, flakes = 0, clouds = 0, fog = 0 } = this.recipe
+    const { drops = 0, flakes = 0, clouds = 0 } = this.recipe
     const count = (density) => Math.round((width * height / 10000) * DENSITY * density)
 
     this.particles = [
       ...Array.from({ length: count(drops) }, () => this.#drop(width, height, true)),
       ...Array.from({ length: count(flakes) }, () => this.#flake(width, height, true))
     ]
-    this.clouds = Array.from({ length: clouds + fog }, (_, i) => this.#cloud(width, height, i >= clouds))
+    this.clouds = Array.from({ length: clouds }, () => this.#cloud(width, height))
   }
 
   #drop(width, height, anywhere) {
@@ -131,14 +130,12 @@ export default class extends Controller {
     }
   }
 
-  #cloud(width, height, fog) {
-    const size = (fog ? 0.35 : 0.25) + Math.random() * 0.25
+  #cloud(width, height) {
     return {
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.max(width, height) * size,
-      v: (fog ? 3 : 6) + Math.random() * 5,
-      fog
+      r: Math.max(width, height) * (0.25 + Math.random() * 0.25),
+      v: 6 + Math.random() * 5
     }
   }
 
@@ -171,10 +168,8 @@ export default class extends Controller {
       if (cloud.x - cloud.r > width) cloud.x = -cloud.r
 
       const gradient = ctx.createRadialGradient(cloud.x, cloud.y, 0, cloud.x, cloud.y, cloud.r)
-      const color = cloud.fog ? "235 240 242" : "20 30 45"
-      const peak = cloud.fog ? 0.3 : alpha
-      gradient.addColorStop(0, `rgb(${color} / ${peak})`)
-      gradient.addColorStop(1, `rgb(${color} / 0)`)
+      gradient.addColorStop(0, `rgb(20 30 45 / ${alpha})`)
+      gradient.addColorStop(1, "rgb(20 30 45 / 0)")
       ctx.fillStyle = gradient
       ctx.fillRect(cloud.x - cloud.r, cloud.y - cloud.r, cloud.r * 2, cloud.r * 2)
     }

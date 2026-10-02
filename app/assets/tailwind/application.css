@@ -3161,7 +3161,6 @@
   .map-weather--rain { --weather-tint: rgb(40 60 90 / 0.22); }
   .map-weather--storm { --weather-tint: rgb(20 25 50 / 0.38); }
   .map-weather--snow { --weather-tint: rgb(225 235 250 / 0.18); }
-  .map-weather--fog { --weather-tint: rgb(215 222 228 / 0.16); }
   .map-weather__flash {
     background: #f4f8ff;
     opacity: 0;

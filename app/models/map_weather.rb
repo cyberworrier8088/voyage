@@ -9,8 +9,7 @@ module MapWeather
     Kind.new(key: "cloudy", label: "Cloudy", emoji: "☁️", weight: 3),
     Kind.new(key: "rain", label: "Rain", emoji: "🌧️", weight: 3),
     Kind.new(key: "storm", label: "Thunderstorm", emoji: "⛈️", weight: 1),
-    Kind.new(key: "snow", label: "Snow", emoji: "❄️", weight: 1),
-    Kind.new(key: "fog", label: "Fog", emoji: "🌫️", weight: 2)
+    Kind.new(key: "snow", label: "Snow", emoji: "❄️", weight: 1)
   ].freeze
 
   SLOT = 20.minutes
