@@ -1,0 +1,220 @@
+import { Controller } from "@hotwired/stimulus"
+import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
+import { weather, thunder } from "sound"
+
+// The canvas is drawn at a fraction of the stage size and scaled up pixelated, to match the map art.
+const SCALE = 0.5
+
+const KINDS = {
+  clear: { drops: 0, clouds: 2, cloudAlpha: 0.06 },
+  cloudy: { drops: 0, clouds: 7, cloudAlpha: 0.14 },
+  rain: { drops: 1.6, speed: 520, slant: 0.22, length: 9, clouds: 5, cloudAlpha: 0.12 },
+  storm: { drops: 2.6, speed: 760, slant: 0.42, length: 13, clouds: 6, cloudAlpha: 0.18, lightning: true },
+  snow: { flakes: 1.4, clouds: 3, cloudAlpha: 0.08 },
+  fog: { fog: 9, clouds: 0 }
+}
+
+// Particles per 10,000 canvas pixels at density 1.
+const DENSITY = 0.9
+
+export default class extends Controller {
+  static targets = ["canvas", "flash"]
+  static values = { kind: String }
+
+  connect() {
+    this.kind = KINDS[this.kindValue] ? this.kindValue : "clear"
+    this.recipe = KINDS[this.kind]
+    this.canvasContext = this.canvasTarget.getContext("2d")
+    this.splashes = []
+
+    this.resize = new ResizeObserver(() => this.#fit())
+    this.resize.observe(this.element)
+    this.onChange = () => this.#settingsChanged()
+    window.addEventListener(SETTINGS_CHANGED, this.onChange)
+    document.addEventListener("visibilitychange", this.onChange)
+
+    this.#fit()
+    weather(this.kind)
+    this.#scheduleLightning()
+  }
+
+  disconnect() {
+    cancelAnimationFrame(this.frame)
+    clearTimeout(this.lightning)
+    clearTimeout(this.rumble)
+    this.resize.disconnect()
+    window.removeEventListener(SETTINGS_CHANGED, this.onChange)
+    document.removeEventListener("visibilitychange", this.onChange)
+    weather(null)
+  }
+
+  #settingsChanged() {
+    weather(this.kind)
+    this.#schedule()
+  }
+
+  #animating() {
+    return !document.hidden && enabled(SETTINGS.transitions)
+  }
+
+  #fit() {
+    const width = Math.max(1, Math.round(this.element.clientWidth * SCALE))
+    const height = Math.max(1, Math.round(this.element.clientHeight * SCALE))
+    if (width === this.canvasTarget.width && height === this.canvasTarget.height && this.particles) return
+
+    this.canvasTarget.width = width
+    this.canvasTarget.height = height
+    this.#populate(width, height)
+    this.last = performance.now()
+    this.#draw(0)
+    this.#schedule()
+  }
+
+  #populate(width, height) {
+    const { drops = 0, flakes = 0, clouds = 0, fog = 0 } = this.recipe
+    const count = (density) => Math.round((width * height / 10000) * DENSITY * density)
+
+    this.particles = [
+      ...Array.from({ length: count(drops) }, () => this.#drop(width, height, true)),
+      ...Array.from({ length: count(flakes) }, () => this.#flake(width, height, true))
+    ]
+    this.clouds = Array.from({ length: clouds + fog }, (_, i) => this.#cloud(width, height, i >= clouds))
+  }
+
+  #drop(width, height, anywhere) {
+    const { speed, slant } = this.recipe
+    return {
+      type: "drop",
+      x: Math.random() * (width + height * slant) - height * slant,
+      y: anywhere ? Math.random() * height : -20,
+      v: speed * SCALE * (0.8 + Math.random() * 0.4),
+      // Each drop hits the ground somewhere on the map, not at the bottom edge of the screen.
+      ground: height * (0.15 + Math.random() * 0.85)
+    }
+  }
+
+  #flake(width, height, anywhere) {
+    return {
+      type: "flake",
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : -4,
+      v: (14 + Math.random() * 22),
+      r: Math.random() < 0.4 ? 3 : 2,
+      phase: Math.random() * Math.PI * 2
+    }
+  }
+
+  #cloud(width, height, fog) {
+    const size = (fog ? 0.35 : 0.25) + Math.random() * 0.25
+    return {
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.max(width, height) * size,
+      v: (fog ? 3 : 6) + Math.random() * 5,
+      fog
+    }
+  }
+
+  #schedule() {
+    cancelAnimationFrame(this.frame)
+    if (!this.#animating()) return
+
+    this.frame = requestAnimationFrame((now) => {
+      const dt = Math.min(0.05, (now - this.last) / 1000)
+      this.last = now
+      this.#draw(dt)
+      this.#schedule()
+    })
+  }
+
+  #draw(dt) {
+    const ctx = this.canvasContext
+    const { width, height } = this.canvasTarget
+    ctx.clearRect(0, 0, width, height)
+
+    this.#drawClouds(ctx, width, height, dt)
+    if (this.recipe.drops) this.#drawRain(ctx, width, height, dt)
+    if (this.recipe.flakes) this.#drawSnow(ctx, width, height, dt)
+  }
+
+  #drawClouds(ctx, width, height, dt) {
+    const alpha = this.recipe.cloudAlpha ?? 0
+    for (const cloud of this.clouds) {
+      cloud.x += cloud.v * SCALE * dt
+      if (cloud.x - cloud.r > width) cloud.x = -cloud.r
+
+      const gradient = ctx.createRadialGradient(cloud.x, cloud.y, 0, cloud.x, cloud.y, cloud.r)
+      const color = cloud.fog ? "235 240 242" : "20 30 45"
+      const peak = cloud.fog ? 0.3 : alpha
+      gradient.addColorStop(0, `rgb(${color} / ${peak})`)
+      gradient.addColorStop(1, `rgb(${color} / 0)`)
+      ctx.fillStyle = gradient
+      ctx.fillRect(cloud.x - cloud.r, cloud.y - cloud.r, cloud.r * 2, cloud.r * 2)
+    }
+  }
+
+  #drawRain(ctx, width, height, dt) {
+    const { slant, length } = this.recipe
+    ctx.strokeStyle = "rgb(210 230 255 / 0.55)"
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    for (const [i, drop] of this.particles.entries()) {
+      drop.y += drop.v * dt
+      drop.x += drop.v * slant * dt
+      if (drop.y >= drop.ground) {
+        if (this.splashes.length < 200) this.splashes.push({ x: drop.x, y: drop.ground, age: 0 })
+        this.particles[i] = this.#drop(width, height, false)
+        continue
+      }
+      ctx.moveTo(Math.round(drop.x), Math.round(drop.y))
+      ctx.lineTo(Math.round(drop.x - length * slant), Math.round(drop.y - length))
+    }
+    ctx.stroke()
+
+    ctx.lineWidth = 1
+    this.splashes = this.splashes.filter((splash) => {
+      splash.age += dt
+      if (splash.age > 0.3) return false
+
+      const t = splash.age / 0.3
+      ctx.strokeStyle = `rgb(220 238 255 / ${0.6 * (1 - t)})`
+      ctx.beginPath()
+      ctx.ellipse(splash.x, splash.y, 1 + t * 4, 0.5 + t * 2, 0, 0, Math.PI * 2)
+      ctx.stroke()
+      return true
+    })
+  }
+
+  #drawSnow(ctx, width, height, dt) {
+    ctx.fillStyle = "rgb(255 255 255 / 0.85)"
+    for (const [i, flake] of this.particles.entries()) {
+      flake.phase += dt
+      flake.y += flake.v * dt
+      flake.x += Math.sin(flake.phase) * 8 * dt
+      if (flake.y > height + 4) {
+        this.particles[i] = this.#flake(width, height, false)
+        continue
+      }
+      ctx.fillRect(Math.round(flake.x), Math.round(flake.y), flake.r, flake.r)
+    }
+  }
+
+  // Flashes are skipped when motion is off; the thunder still rolls if sound is on.
+  #scheduleLightning() {
+    if (!this.recipe.lightning) return
+
+    this.lightning = setTimeout(() => {
+      if (document.hidden) return this.#scheduleLightning()
+
+      const distance = Math.random()
+      if (this.#animating() && this.hasFlashTarget) {
+        this.flashTarget.classList.remove("is-striking")
+        void this.flashTarget.offsetWidth
+        this.flashTarget.style.setProperty("--strike", 0.5 - distance * 0.3)
+        this.flashTarget.classList.add("is-striking")
+      }
+      this.rumble = setTimeout(() => thunder(distance), 200 + distance * 1800)
+      this.#scheduleLightning()
+    }, 7000 + Math.random() * 11000)
+  }
+}

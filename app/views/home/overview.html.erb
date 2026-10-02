@@ -1,4 +1,10 @@
 <% content_for :title, "Home · #{Keep::NAME}" %>
+<% weather = MapWeather.find(params[:weather]) || MapWeather.current %>
+<% content_for :menu_bar_status do %>
+  <span class="chip chip--sky map-weather__chip" title="Weather on the map right now">
+    <span aria-hidden="true"><%= weather.emoji %></span><span class="map-weather__label"><%= weather.label %></span>
+  </span>
+<% end %>
 
 <div class="overview overview--explored <%= "overview--region" if @focus_region %>" data-controller="explore cursors fishing"
      data-fishing-cast-url-value="<%= fishing_cast_path %>" data-fishing-reel-url-value="<%= fishing_reel_path %>"
@@ -9,7 +15,8 @@
      data-cursors-name-value="<%= current_user.display_name %>"
      data-cursors-portrait-value="<%= current_user.portrait_url %>"
      data-cursors-tone-value="<%= MapParty.tone_for(current_user) %>">
-  <div class="overview__stage" data-explore-target="stage" data-cursors-target="stage" data-controller="water"
+  <div class="overview__stage map-weather--<%= weather.key %>" data-explore-target="stage" data-cursors-target="stage"
+       data-controller="water weather" data-weather-kind-value="<%= weather.key %>"
        data-water-shore-value="/map3/shore.png" data-water-width-value="<%= WorldMap::WIDTH %>"
        data-water-height-value="<%= WorldMap::HEIGHT %>">
     <div class="map-grain" aria-hidden="true"></div>
@@ -54,6 +61,9 @@
       <% end %>
       <%= render "home/fishing_spot" %>
     </div>
+    <div class="map-weather__tint" aria-hidden="true"></div>
+    <canvas class="map-weather" data-weather-target="canvas" aria-hidden="true"></canvas>
+    <div class="map-weather__flash" data-weather-target="flash" aria-hidden="true"></div>
     <div class="map-cursors" data-cursors-target="layer" aria-hidden="true"></div>
   </div>
 

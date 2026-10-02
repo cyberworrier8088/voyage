@@ -68,6 +68,7 @@
   <% end %>
 
   <div class="menu-bar">
+    <%= helpers.content_for(:menu_bar_status) %>
     <% panels.each do |panel, glyph, label| %>
       <div class="sidebar__slot">
         <%= corner_button(label: glyph, panel: panel, aria_label: panel == "alerts" ? alerts_label : label) %>
