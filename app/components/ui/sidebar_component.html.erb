@@ -127,7 +127,9 @@
                     <%= alert_lines(note) %>
                   </button>
                 <% else %>
-                  <%= link_to note.path, class: "alerts__item #{"alerts__item--unread" unless note.read?}" do %>
+                  <%# Turbo drops the #anchor from redirects, which shop_order_path relies on. %>
+                  <%= link_to note.path, class: "alerts__item #{"alerts__item--unread" unless note.read?}",
+                              data: { turbo: false } do %>
                     <%= alert_lines(note) %>
                   <% end %>
                 <% end %>
