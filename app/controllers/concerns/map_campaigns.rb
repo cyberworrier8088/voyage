@@ -26,6 +26,11 @@ module MapCampaigns
     end
   end
 
+  def load_map_weather
+    @weather = MapWeather.find(params[:weather]) || MapWeather.current
+    @rainbow_emptied = @weather.key == "rainbow" && Rainbow.current&.emptied_by?(current_user)
+  end
+
   def region_bounds(region)
     points = region["polygons"].flatten(1)
     min_x, max_x = points.map(&:first).minmax

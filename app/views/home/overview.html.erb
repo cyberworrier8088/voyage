@@ -1,5 +1,5 @@
 <% content_for :title, "Home · #{Keep::NAME}" %>
-<% weather = MapWeather.find(params[:weather]) || MapWeather.current %>
+<% weather = @weather %>
 <% content_for :menu_bar_status do %>
   <span class="chip chip--sky map-weather__chip" title="Weather on the map right now" data-weather-chip>
     <span aria-hidden="true" data-weather-emoji><%= weather.emoji %></span><span class="map-weather__label" data-weather-label><%= weather.label %></span>
@@ -24,6 +24,7 @@
       <svg class="overview__stage-svg" viewBox="<%= WorldMap::VIEW_BOX %>" role="group"
            preserveAspectRatio="xMidYMid meet" aria-label="World map" data-cursors-target="map" data-map-zoom-target="map" data-water-target="map">
         <image class="map-islets" href="/map3/islets.svg" x="0" y="0" width="<%= WorldMap::WIDTH.to_i %>" height="<%= WorldMap::HEIGHT.to_i %>" aria-hidden="true" />
+        <%= render "home/rainbow", emptied: @rainbow_emptied %>
         <%= link_to map_region_path("fishing"), class: "map-fishing", aria: { label: "Go fishing at the jetty" },
               data: { action: "explore#focus", explore_region_param: "fishing", explore_title_param: "The jetty",
                       explore_frame_param: WorldMap::FISHING_FRAME, explore_narrow_param: WorldMap::FISHING_FRAME,

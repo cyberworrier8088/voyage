@@ -3161,6 +3161,49 @@
   .map-weather--rain { --weather-tint: rgb(40 60 90 / 0.22); }
   .map-weather--storm { --weather-tint: rgb(20 25 50 / 0.38); }
   .map-weather--snow { --weather-tint: rgb(225 235 250 / 0.18); }
+  .map-weather--rainbow { --weather-tint: rgb(255 214 140 / 0.08); }
+  .map-rainbow {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 2s var(--ease-key), visibility 2s;
+  }
+  .map-weather--rainbow .map-rainbow {
+    opacity: 1;
+    visibility: visible;
+  }
+  .map-rainbow > g {
+    opacity: 0.7;
+  }
+  .map-rainbow__form,
+  .map-rainbow__pot,
+  .map-rainbow__pot svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .map-rainbow__pot {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    outline: none;
+  }
+  .map-rainbow__pot svg {
+    overflow: visible;
+  }
+  .map-rainbow__pot:not(:disabled):is(:hover, :focus-visible) svg {
+    filter: drop-shadow(3px 0 0 var(--color-gold-300)) drop-shadow(-3px 0 0 var(--color-gold-300))
+      drop-shadow(0 3px 0 var(--color-gold-300)) drop-shadow(0 -3px 0 var(--color-gold-300));
+  }
+  .map-rainbow__pot:disabled {
+    cursor: default;
+  }
+  .map-rainbow__pot:disabled .map-rainbow__gold {
+    display: none;
+  }
+  .overview--region .map-rainbow__pot {
+    pointer-events: none;
+  }
   .map-weather__flash {
     background: #f4f8ff;
     opacity: 0;

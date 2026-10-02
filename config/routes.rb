@@ -71,6 +71,7 @@ Rails.application.routes.draw do
 
   post "fishing/cast", to: "fishing#cast", as: :fishing_cast
   post "fishing/reel", to: "fishing#reel", as: :fishing_reel
+  post "rainbow/claim", to: "rainbows#claim", as: :rainbow_claim
 
   resource :circuit, only: %i[show create destroy], controller: "circuits" do
     post :join

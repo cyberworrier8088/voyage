@@ -12,6 +12,7 @@ class Setting < ApplicationRecord
   normalizes :map_weather, with: ->(value) { value.presence }
 
   before_save :stamp_patch_notes, if: :patch_notes_changed?
+  after_save -> { Rainbow.create! }, if: -> { saved_change_to_map_weather?(to: "rainbow") }
   after_commit -> { MapWeatherChannel.broadcast_current }, if: :saved_change_to_map_weather?
 
   # Deliberately NOT cached on Current: the row is mutable config that gates submissions, and a stale in-process copy is worse than one SELECT per read.

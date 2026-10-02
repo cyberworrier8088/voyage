@@ -12,6 +12,7 @@ class MapRegionsController < ApplicationController
     load_current_circuit
     @fish_records = FishCatch.records_for(current_user)
     @locked = submissions_locked?
+    load_map_weather
     render "home/overview"
   end
 

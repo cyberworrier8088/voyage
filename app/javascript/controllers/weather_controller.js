@@ -8,6 +8,7 @@ const SCALE = 0.5
 
 const KINDS = {
   clear: { drops: 0, clouds: 2, cloudAlpha: 0.06 },
+  rainbow: { drops: 0, clouds: 2, cloudAlpha: 0.06 },
   cloudy: { drops: 0, clouds: 7, cloudAlpha: 0.14 },
   rain: { drops: 1.6, speed: 520, slant: 0.22, length: 9, clouds: 5, cloudAlpha: 0.12 },
   storm: { drops: 2.6, speed: 760, slant: 0.42, length: 13, clouds: 6, cloudAlpha: 0.18, lightning: true },
@@ -67,6 +68,10 @@ export default class extends Controller {
     clearTimeout(this.lightning)
     clearTimeout(this.rumble)
     this.#scheduleLightning()
+
+    // An admin setting the rainbow starts a new one, so its pot is full again.
+    const pot = this.element.querySelector("[data-rainbow-pot]")
+    if (pot && key === "rainbow") pot.disabled = false
 
     const chip = document.querySelector("[data-weather-chip]")
     if (!chip) return
