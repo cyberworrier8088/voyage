@@ -1,7 +1,7 @@
 <%# locals: (project:, decision:, verdict:) %>
 <%= form_with model: decision, url: review_project_decision_path(project),
       scope: :review_decision, id: "review_decision_form", class: "space-y-3",
-      data: { action: "submit->review-form#guardHardware" } do |f| %>
+      data: { action: "submit->review-form#guardHardware submit->review-form#preview" } do |f| %>
   <%= f.hidden_field :verdict, value: (%w[approve reject].include?(verdict) ? verdict : "reject"),
         data: { review_form_target: "verdict" } %>
 
@@ -134,6 +134,43 @@
     </div>
     <div data-review-form-target="button" data-verdict="approve" <%= "hidden" unless verdict == "approve" %>>
       <%= render Ui::ButtonComponent.new(:leaf, type: :submit, label: "Approve", icon: :check, burst: 3, tone: :green) %>
+    </div>
+  </div>
+
+  <div class="gate" hidden aria-labelledby="review-preview-title" data-review-form-target="preview"
+       data-action="keydown.esc->review-form#closePreview">
+    <div class="plate gate__panel space-y-3">
+      <h2 id="review-preview-title" class="font-display text-2xl font-bold">
+        <span data-review-form-target="previewVerdict"></span> <%= project.title %>
+      </h2>
+      <dl class="space-y-2 text-sm">
+        <div class="flex gap-2" data-review-form-target="previewApproveOnly">
+          <dt class="font-semibold">Hours</dt>
+          <dd><span data-review-form-target="previewHours"></span>
+            <span class="text-ink-500" data-review-form-target="previewWas"></span></dd>
+        </div>
+        <div class="flex gap-2" data-review-form-target="previewApproveOnly">
+          <dt class="font-semibold">Pays</dt>
+          <dd>
+            <%= pluralize(project.approval_payout_coins, "coin") %>
+            <% if project.integrity_blocking? %><span class="text-ink-500">(held until the fraud report passes)</span><% end %>
+          </dd>
+        </div>
+        <div>
+          <dt class="font-semibold">Message to participant</dt>
+          <dd class="whitespace-pre-line rounded-md border-2 border-dashed border-ink-300 p-2" data-review-form-target="previewMessage"></dd>
+        </div>
+        <div data-review-form-target="previewApproveOnly">
+          <dt class="font-semibold">Hour justification <span class="font-normal text-ink-500">(staff only)</span></dt>
+          <dd class="whitespace-pre-line" data-review-form-target="previewJustification"></dd>
+        </div>
+      </dl>
+      <div class="flex justify-end gap-3">
+        <%= render Ui::ButtonComponent.new(:ghost, label: "Back to edit", type: :button,
+              data: { action: "review-form#closePreview" }) %>
+        <%= render Ui::ButtonComponent.new(:primary, label: "Send", type: :button,
+              data: { action: "review-form#send" }) %>
+      </div>
     </div>
   </div>
 <% end %>

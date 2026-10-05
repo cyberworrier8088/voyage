@@ -299,6 +299,12 @@ class Project < ApplicationRecord
 
   def reward_released? = released_at.present?
 
+  def approval_payout_coins
+    base = LedgerEntry.paid?(user: user, kind: :approved, source: self) ? 0 : LedgerEntry::COIN_VALUES["approved"]
+    counted = devlogs.approved.pluck(:id)
+    base + (counted.size - Devlog.paid_ids(counted).size) * LedgerEntry::COIN_VALUES["devlogged"]
+  end
+
   def ledger_entries
     LedgerEntry.where(source: self)
                .or(LedgerEntry.where(kind: [ :devlogged, :devlog_reversed ], source: devlogs))

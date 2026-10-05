@@ -5,7 +5,9 @@ export default class extends Controller {
     "kind", "pane", "verdict", "button", "hours", "hoursFields",
     "hoursInput", "aiToggle", "justification", "internal", "quality",
     "hardware", "hardwareItem", "hardwareComponent", "hardwareOverride", "hardwareError",
-    "rejectionTemplates", "message", "was"
+    "rejectionTemplates", "message", "was",
+    "preview", "previewVerdict", "previewHours", "previewWas", "previewMessage", "previewJustification",
+    "previewApproveOnly"
   ]
   static values = { defaultHours: Number }
 
@@ -38,6 +40,42 @@ export default class extends Controller {
     event.preventDefault()
     this.hardwareErrorTarget.hidden = false
     missing[0].querySelector("input[type=checkbox]")?.focus()
+  }
+
+  preview(event) {
+    if (this.confirmed || event.defaultPrevented || !this.hasPreviewTarget) return
+
+    event.preventDefault()
+    const approve = this.verdictTarget.value === "approve"
+    const form = event.target
+
+    this.previewVerdictTarget.textContent = approve ? "Approve" : "Reject"
+    this.previewApproveOnlyTargets.forEach((element) => { element.hidden = !approve })
+    this.previewMessageTarget.textContent = this.messageTarget.value
+    if (approve) {
+      const hours = Number(this.hoursInputTarget.value)
+      this.previewHoursTarget.textContent = `${hours.toFixed(1)}h`
+      this.previewWasTarget.textContent =
+        hours === this.defaultHoursValue ? "" : `(was ${this.defaultHoursValue.toFixed(1)}h)`
+      this.previewJustificationTarget.textContent = form.elements["review_decision[justification]"].value
+    }
+
+    this.previewOpener = document.activeElement
+    this.previewTarget.hidden = false
+    this.previewTarget.setAttribute("role", "dialog")
+    this.previewTarget.setAttribute("aria-modal", "true")
+    this.previewTarget.setAttribute("data-controller", "modal")
+  }
+
+  closePreview() {
+    this.previewTarget.removeAttribute("data-controller")
+    this.previewTarget.hidden = true
+    this.previewOpener?.focus?.()
+  }
+
+  send() {
+    this.confirmed = true
+    this.previewTarget.closest("form").requestSubmit()
   }
 
   hardwareChanged() {

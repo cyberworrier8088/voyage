@@ -88,6 +88,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     fill_in "review_decision[justification]", with: "78 commits over three weeks, pace consistent " \
                                                     "with 11.5h. Demo and README check out. Nothing discounted."
     click_on "Approve"
+    within("[data-review-form-target=preview]") { click_on "Send" }
     assert_text "Approved."
     assert_text "approved this"
     screenshot "15-review-approved"
