@@ -5,6 +5,12 @@ module ProjectChecks
     check :demo_host_allowed, :hard
     check :demo_not_repo, :soft
     check :demo_reachable, :hard
+    check :demo_video_public, :hard
+
+    YOUTUBE_HOSTS = %w[youtube.com youtu.be youtube-nocookie.com].freeze
+    YOUTUBE_ID = /\A[\w-]{11}\z/
+    UNLISTED_VIDEO = "The demo video is unlisted. Demo videos have to be public: change its visibility to " \
+                     "public, then run the checks again."
 
     LOCAL_HOSTS = %w[localhost local internal lan home.arpa localdomain test invalid].freeze
 
@@ -63,7 +69,55 @@ module ProjectChecks
       end
     end
 
+    def demo_video_public
+      uri = URI.parse(ctx.demo_url.strip)
+      host = host_of(ctx.demo_url)
+      if host_matches?(host, YOUTUBE_HOSTS)
+        youtube_visibility(youtube_video_id(uri, host))
+      elsif host_matches?(host, %w[vimeo.com])
+        vimeo_visibility(uri)
+      end
+    rescue URI::InvalidURIError
+      nil
+    end
+
     private
+
+    def youtube_video_id(uri, host)
+      segments = uri.path.to_s.split("/").compact_blank
+      id =
+        if host == "youtu.be"
+          segments.first
+        elsif segments.first.in?(%w[shorts embed live v])
+          segments.second
+        elsif segments.first == "watch"
+          CGI.parse(uri.query.to_s)["v"].first
+        end
+      id if id.to_s.match?(YOUTUBE_ID)
+    end
+
+    def youtube_visibility(video_id)
+      return if video_id.nil?
+
+      case Youtube::Client.new.privacy_status(video_id)
+      when "public" then pass(:demo_video_public)
+      when "unlisted" then failure(:demo_video_public, UNLISTED_VIDEO, evidence: [ video_id ])
+      else failure(:demo_video_public, "The demo video is private or has been removed. Make it public, or " \
+                                       "link a different video.", evidence: [ video_id ])
+      end
+    end
+
+    # Vimeo puts a hash after the video id in an unlisted video's link: vimeo.com/<id>/<hash> or ?h=<hash>.
+    def vimeo_visibility(uri)
+      segments = uri.path.to_s.split("/").compact_blank
+      id_index = segments.index { |segment| segment.match?(/\A\d+\z/) }
+      return if id_index.nil?
+
+      hash = segments[id_index + 1] || CGI.parse(uri.query.to_s)["h"].first
+      return pass(:demo_video_public) unless hash.to_s.match?(/\A\h+\z/)
+
+      failure(:demo_video_public, UNLISTED_VIDEO, evidence: [ segments[id_index] ])
+    end
 
     def local_host?(host)
       return false if host.blank?

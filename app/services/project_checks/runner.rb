@@ -32,7 +32,7 @@ module ProjectChecks
       instance.public_send(key)
     rescue Context::Skip => e
       Result.skipped(key, severity, e.message)
-    rescue Github::Client::Error, SafeHttp::Error => e
+    rescue Github::Client::Error, Youtube::Client::Error, SafeHttp::Error => e
       Result.error(key, severity, "Couldn't run this check (#{e.message}). A reviewer will look at it.")
     rescue StandardError => e
       Sentry.capture_exception(e, extra: { project_id: @ctx.project.id, check: key })

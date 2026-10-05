@@ -39,14 +39,18 @@ class ReviewDecision
                     text: "This project follows a tutorial or template too closely, without enough " \
                           "original work added on top. Build out more of your own ideas and resubmit." },
     "broken_link" => { label: "Repo/demo link 404s",
-                       text: "The repository or demo link doesn't load (404). Fix the link and resubmit." }
+                       text: "The repository or demo link doesn't load (404). Fix the link and resubmit." },
+    "unlisted_video" => { label: "Demo video not public",
+                          text: "Your demo video is unlisted or private. Demo videos have to be public: change " \
+                                "its visibility to public and resubmit." }
   }.freeze
 
   AUTOMATED_HARDWARE_CHECKS = { "readme_render" => "readme_visual",
                                 "bill_of_materials" => "hardware_bom", "pcb_files" => "hardware_pcb",
                                 "firmware" => "hardware_firmware", "cad_files" => "hardware_cad" }.freeze
   AUTOMATED_REJECTIONS = { "no_readme" => %w[readme_present],
-                           "broken_link" => %w[repo_public demo_reachable readme_links] }.freeze
+                           "broken_link" => %w[repo_public demo_reachable readme_links],
+                           "unlisted_video" => %w[demo_video_public] }.freeze
 
   attr_accessor :project, :reviewer, :verdict, :message, :justification
   attr_accessor :approved_hours, :hours_justification, :alternate_tracking, :technical_features

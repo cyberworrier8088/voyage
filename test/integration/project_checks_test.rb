@@ -182,6 +182,78 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     assert_nil hardware["demo_not_repo"]
   end
 
+  test "an unlisted or private demo video blocks shipping, a public one passes" do
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE)
+    Rails.application.config.youtube.api_key = "test-key"
+    stub_youtube_video("pubVideo001", "public")
+    stub_youtube_video("unlVideo001", "unlisted")
+    stub_youtube_video("prvVideo001", nil)
+
+    {
+      "https://www.youtube.com/watch?v=pubVideo001&t=12s" => [ "pass", nil ],
+      "https://m.youtube.com/watch?v=pubVideo001" => [ "pass", nil ],
+      "https://youtu.be/unlVideo001" => [ "fail", /unlisted/ ],
+      "https://www.youtube.com/shorts/unlVideo001" => [ "fail", /unlisted/ ],
+      "https://www.youtube-nocookie.com/embed/unlVideo001" => [ "fail", /unlisted/ ],
+      "https://youtube.com/live/prvVideo001" => [ "fail", /private or has been removed/ ],
+      "https://vimeo.com/123456789/abcdef1234" => [ "fail", /unlisted/ ],
+      "https://player.vimeo.com/video/123456789?h=abcdef1234" => [ "fail", /unlisted/ ],
+      "https://vimeo.com/123456789" => [ "pass", nil ]
+    }.each do |demo, (status, message)|
+      stub_page(demo)
+      result = check_results(create_project(user: create_user, checks_passed: false, demo_url: demo))["demo_video_public"]
+      assert_equal status, result&.status, "#{demo} should #{status} demo_video_public"
+      assert result.hard?
+      assert_match message, result.message if message
+    end
+
+    other = check_results(create_project(user: create_user, checks_passed: false))
+    assert_nil other["demo_video_public"]
+
+    stub_page("https://www.youtube.com/@maker")
+    channel = check_results(create_project(user: create_user, checks_passed: false,
+                                           demo_url: "https://www.youtube.com/@maker"))
+    assert_nil channel["demo_video_public"]
+
+    project = create_project(user: @owner, checks_passed: false, demo_url: "https://youtu.be/unlVideo001")
+    sign_in_as(@owner)
+    run_checks(project)
+    assert_select "[role=alert]", text: /Demo video is public/
+    save_artifact("demo_video_unlisted.html")
+    post ship_project_path(project)
+    assert project.reload.draft?
+  ensure
+    Rails.application.config.youtube.api_key = nil
+  end
+
+  test "without a YouTube key the watch page is read instead, and a YouTube outage never blocks" do
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE)
+    {
+      "pubVideo001" => [ '"playabilityStatus":{"status":"OK"},"isUnlisted":false', "pass" ],
+      "unlVideo001" => [ '"playabilityStatus":{"status":"OK"},"isUnlisted":true', "fail" ],
+      "gonVideo001" => [ '"playabilityStatus":{"status":"ERROR","reason":"Video unavailable"}', "fail" ],
+      "botVideo001" => [ '"playabilityStatus":{"status":"LOGIN_REQUIRED"}', "error" ]
+    }.each do |id, (page, status)|
+      stub_page("https://youtu.be/#{id}")
+      stub_request(:get, "https://www.youtube.com/watch").with(query: hash_including("v" => id))
+        .to_return(status: 200, body: "<script>var ytInitialPlayerResponse = {#{page}};</script>")
+      result = check_results(create_project(user: create_user, checks_passed: false,
+                                            demo_url: "https://youtu.be/#{id}"))["demo_video_public"]
+      assert_equal status, result.status, "#{id} should #{status} demo_video_public"
+    end
+
+    Rails.application.config.youtube.api_key = "test-key"
+    stub_request(:get, "#{Rails.application.config.youtube.base_url}/videos").with(query: hash_including({}))
+      .to_return(status: 403, body: { error: { errors: [ { reason: "quotaExceeded" } ] } }.to_json,
+                 headers: { "Content-Type" => "application/json" })
+    errored = check_results(create_project(user: create_user, checks_passed: false,
+                                           demo_url: "https://youtu.be/unlVideo001"))["demo_video_public"]
+    assert errored.errored?
+    assert_no_match(/test-key/, errored.message)
+  ensure
+    Rails.application.config.youtube.api_key = nil
+  end
+
   test "a missing screenshot is a suggestion for software and blocks hardware" do
     stub_github_repo(REPO, readme: GOOD_README.sub("![screenshot](docs/shot.png)", ""), paths: SOURCE)
     project = create_project(user: @owner, checks_passed: false)
@@ -327,6 +399,14 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     ProjectCheckRun.start!(project)
     perform_enqueued_jobs
     project.check_runs.newest_first.first.result_list.index_by(&:key)
+  end
+
+  # privacy: nil answers with no items, which is what YouTube returns for a private or deleted video.
+  def stub_youtube_video(id, privacy)
+    items = privacy ? [ { "id" => id, "status" => { "privacyStatus" => privacy } } ] : []
+    stub_request(:get, "#{Rails.application.config.youtube.base_url}/videos")
+      .with(query: hash_including("id" => id, "part" => "status", "key" => "test-key"))
+      .to_return(status: 200, body: { items: items }.to_json, headers: { "Content-Type" => "application/json" })
   end
 
   def save_artifact(name)

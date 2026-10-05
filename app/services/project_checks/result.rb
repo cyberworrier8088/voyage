@@ -38,6 +38,7 @@ module ProjectChecks
     "demo_reachable" => "Demo link loads",
     "demo_not_repo" => "Demo link isn't the repository",
     "demo_host_allowed" => "Demo host is accepted",
+    "demo_video_public" => "Demo video is public",
     "readme_length" => "README length",
     "readme_setup" => "README has setup or usage steps",
     "readme_visual" => "README has a screenshot or video",

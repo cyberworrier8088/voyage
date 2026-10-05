@@ -28,6 +28,11 @@ Rails.application.config.github.base_url =
   ENV.fetch("GITHUB_API_URL", "https://api.github.com").chomp("/")
 Rails.application.config.github.raw_url = "https://raw.githubusercontent.com"
 
+Rails.application.config.youtube = ActiveSupport::OrderedOptions.new
+Rails.application.config.youtube.api_key = (ENV["YOUTUBE_API_KEY"].presence unless Rails.env.test?)
+Rails.application.config.youtube.base_url =
+  ENV.fetch("YOUTUBE_API_URL", "https://www.googleapis.com/youtube/v3").chomp("/")
+
 Rails.application.config.slack = ActiveSupport::OrderedOptions.new
 Rails.application.config.slack.base_url =
   ENV.fetch("SLACK_API_URL", "https://slack.com/api").chomp("/")
