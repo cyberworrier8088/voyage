@@ -20,7 +20,7 @@
 
     <%= render Ui::PanelComponent.new(class: "review-reviews",
           data: { controller: "tabs", tabs_key_value: "pane" }) do %>
-      <div class="review-tabs mb-4 !p-0" role="tablist" aria-label="Timeline and Lapses">
+      <div class="review-tabs mb-4 !p-0" role="tablist" aria-label="Timeline, Lapses and past reviews">
         <button type="button" role="tab" data-pane="timeline" id="pane-tab-timeline"
                 aria-controls="pane-panel-timeline" aria-selected="true" tabindex="0"
                 class="review-tabs__tab is-current"
@@ -29,6 +29,10 @@
                 aria-controls="pane-panel-lapses" aria-selected="false" tabindex="-1"
                 class="review-tabs__tab"
                 data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Lapses</button>
+        <button type="button" role="tab" data-pane="past" id="pane-tab-past"
+                aria-controls="pane-panel-past" aria-selected="false" tabindex="-1"
+                class="review-tabs__tab"
+                data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Past reviews</button>
       </div>
 
       <div role="tabpanel" data-pane="timeline" id="pane-panel-timeline" aria-labelledby="pane-tab-timeline"
@@ -43,6 +47,11 @@
               aria: { live: "polite" } do %>
           <p class="text-sm text-ink-500">Looking on Lapse…</p>
         <% end %>
+      </div>
+
+      <div role="tabpanel" data-pane="past" id="pane-panel-past" aria-labelledby="pane-tab-past"
+           data-tabs-target="panel" hidden>
+        <%= render "review/projects/past_reviews", project: @project %>
       </div>
     <% end %>
   </div>

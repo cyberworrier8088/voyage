@@ -1,0 +1,67 @@
+<%# locals: (project:) %>
+<% ships = project.ship_history
+   ships = ships[0..-2] unless ships.last&.decided?
+   others = project.user.projects.where.not(id: project.id).where(deleted_at: nil)
+                   .where(status: [ :approved, :rejected ]).order(updated_at: :desc).limit(10)
+   verdicts = { "approved" => [ "Approved", :green ], "rejected" => [ "Rejected", :red ],
+                "reverted" => [ "Reverted", :red ] } %>
+<div class="review-past space-y-4 text-sm">
+  <dl class="grid grid-cols-4 gap-2">
+    <div><dt class="caps-label">Tracked</dt><dd class="tally font-semibold"><%= project.tracked_hours %>h</dd></div>
+    <div><dt class="caps-label">Reviewed</dt><dd class="tally font-semibold"><%= project.reviewed_hours %>h</dd></div>
+    <div><dt class="caps-label">Approved</dt><dd class="tally font-bold text-gold-700"><%= project.approved_hours %>h</dd></div>
+    <% paid = project.paid_coins %>
+    <div><dt class="caps-label">Coins</dt><dd class="tally font-bold text-gold-700"><%= paid ? pluralize(paid, "coin") : "none" %></dd></div>
+  </dl>
+
+  <% if ships.any? %>
+    <table class="w-full text-left">
+      <thead class="caps-label [&_th]:text-left">
+        <tr><th>Ship</th><th>Verdict</th><th>Tracked</th><th>Approved</th><th>Coins</th><th>Reviewer</th></tr>
+      </thead>
+      <% ships.reverse_each do |ship| %>
+        <% past = ship.review
+           label, tone = verdicts.fetch(ship.verdict.to_s, [ "Never decided", :grape ]) %>
+        <tbody class="border-t-2 border-dashed border-ink-300" data-ship="<%= ship.number %>">
+          <tr>
+            <td class="py-1.5">#<%= ship.number %> <span class="ml-1 text-xs text-ink-500"><%= short_date(ship.shipped_at) %></span></td>
+            <td><%= render Ui::BadgeComponent.new(label, tone: tone) %></td>
+            <td class="tally"><%= past ? "#{past.tracked_hours}h" : "—" %></td>
+            <td class="tally font-semibold"><%= past ? "#{past.approved_hours}h" : "—" %></td>
+            <td class="tally"><%= ship.coins || "—" %></td>
+            <td><%= ship.reviewer ? user_link(ship.reviewer) : "—" %></td>
+          </tr>
+          <% if ship.message.present? || past&.justification.present? %>
+            <tr>
+              <td></td>
+              <td colspan="5" class="space-y-1 pb-2 text-xs leading-relaxed text-ink-700">
+                <% if ship.message.present? %><p class="whitespace-pre-line"><%= ship.message %></p><% end %>
+                <% if past&.justification.present? %>
+                  <p class="text-ink-500">Staff: <%= past.justification %><%= " AI time counted at a third." if past.ai_reduced %></p>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      <% end %>
+    </table>
+  <% else %>
+    <p class="text-ink-500">This is the first ship.</p>
+  <% end %>
+
+  <% if others.any? %>
+    <table class="w-full text-left">
+      <thead class="caps-label [&_th]:text-left"><tr><th>Their other projects</th><th>Verdict</th><th>Decided</th></tr></thead>
+      <tbody>
+        <% others.each do |other| %>
+          <% label, tone = verdicts.fetch(other.status) %>
+          <tr class="border-t-2 border-dashed border-ink-300">
+            <td class="py-1.5"><%= link_to other.title, review_project_path(other), class: "link" %></td>
+            <td><%= render Ui::BadgeComponent.new(label, tone: tone) %></td>
+            <td class="text-xs text-ink-500"><%= short_date(other.last_decided_at) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

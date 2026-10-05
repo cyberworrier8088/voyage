@@ -233,4 +233,35 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_equal 6_979, last_review.approved_seconds
     assert_not last_review.adjusted?
   end
+
+  test "past reviews keep the hours each ship was decided on and the totals across ships" do
+    approve(approved_hours: "10.0")
+    @project.reload.update!(status: :draft)
+    @project.ship!(actor: @project.user)
+    record_ship_hours(@project, seconds: 20 * 3600)
+
+    get review_project_path(@project)
+
+    assert_select "[role=tab]", text: "Past reviews"
+    assert_select ".review-past [data-ship='1']" do
+      assert_select "td", text: "Approved"
+      assert_select "td", text: "12.0h"
+      assert_select "td", text: "10.0h"
+    end
+    assert_select ".review-past [data-ship='2']", count: 0
+    assert_select ".review-past dd", text: "10.0h"
+
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/review_past_reviews.html"), response.body)
+  end
+
+  test "past reviews list the participant's other decided projects" do
+    other = create_shipped_project(user: @project.user, title: "Lantern Kit")
+    other.reject!(reviewer: @reviewer, reason: "The demo link is dead.")
+
+    get review_project_path(@project)
+
+    assert_select ".review-past a", text: "Lantern Kit"
+    assert_select ".review-past td", text: "Rejected"
+  end
 end
