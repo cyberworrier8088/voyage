@@ -5,7 +5,7 @@ export default class extends Controller {
     "kind", "pane", "verdict", "button", "hours", "hoursFields",
     "hoursInput", "aiToggle", "justification", "internal", "quality",
     "hardware", "hardwareItem", "hardwareComponent", "hardwareOverride", "hardwareError",
-    "rejectionTemplates", "message"
+    "rejectionTemplates", "message", "was"
   ]
   static values = { defaultHours: Number }
 
@@ -23,6 +23,7 @@ export default class extends Controller {
     const full = this.hasAiToggleTarget && !this.aiToggleTarget.checked
 
     this.justificationTarget.hidden = !(moved || full)
+    if (this.hasWasTarget) this.wasTarget.hidden = !moved
   }
 
   guardHardware(event) {

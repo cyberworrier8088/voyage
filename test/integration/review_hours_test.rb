@@ -197,13 +197,13 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     @project.user.update!(slack_id: "U0DEADBEEF", verification_status: "verified")
 
     get review_project_path(@project)
-    assert_select ".review-evidence", text: /U0DEADBEEF/, count: 0
+    assert_select ".review-card", text: /U0DEADBEEF/, count: 0
 
     sign_in_as create_user(admin: true)
     get review_project_path(@project)
 
-    assert_select ".review-evidence p", html: /verified.*\(U0DEADBEEF\)/m
-    assert_select ".review-evidence", text: /Counting from|Created/, count: 0
+    assert_select ".review-card p", html: /verified.*\(U0DEADBEEF\)/m
+    assert_select ".review-card", text: /Counting from|Created/, count: 0
   end
 
   test "the internal tick sits beside the dropdown and posts with the comment form" do
@@ -232,22 +232,5 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_redirected_to review_project_path(@project)
     assert_equal 6_979, last_review.approved_seconds
     assert_not last_review.adjusted?
-  end
-
-  test "a past ship keeps the hours it was decided on" do
-    approve(approved_hours: "10.0")
-    @project.reload.update!(status: :draft)
-    @project.ship!(actor: @project.user)
-    record_ship_hours(@project, seconds: 20 * 3600)
-
-    get review_project_path(@project)
-
-    assert_select "[role=tabpanel][data-ship='1']" do
-      assert_select "dt", text: "Tracked"
-      assert_select "dd", text: "12.0h"
-      assert_select "dt", text: "Approved"
-      assert_select "dd", text: "10.0h"
-    end
-    assert_select "[role=tabpanel][data-ship='2'] dd", text: "20.0h"
   end
 end

@@ -19,6 +19,29 @@ module FraudHelper
     "#{first.iso8601}-#{last.iso8601}"
   end
 
+  FRAUD_PILLS = {
+    "unchecked" => [ "No fraud report", :neutral ],
+    "pending" => [ "Fraud report pending", :grape ],
+    "passed" => [ "Fraud report passed", :green ],
+    "failed" => [ "Fraud report failed", :red ]
+  }.freeze
+
+  def fraud_pill(project)
+    label, tone = FRAUD_PILLS.fetch(project.integrity_status, [ "Fraud report", :neutral ])
+    label = "#{label} (#{project.integrity_trust_score}/10)" if project.integrity_trust_score
+    [ label, tone ]
+  end
+
+  def checks_pill(run)
+    if run.nil? then [ "No checks", :neutral ]
+    elsif run.in_progress? && !run.stalled? then [ "Checks running", :neutral ]
+    elsif run.errored? || run.stalled? then [ "Checks didn't finish", :red ]
+    elsif run.hard_failures.any? then [ "#{pluralize(run.hard_failures.size, 'check')} failed", :red ]
+    elsif run.soft_failures.any? then [ pluralize(run.soft_failures.size, "warning"), :gold ]
+    else [ "Checks passed", :green ]
+    end
+  end
+
   def joe_project_url(project)
     return nil if project.fraud_project_id.blank?
 

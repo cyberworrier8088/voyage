@@ -11,17 +11,9 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
     get review_project_path(project)
 
     assert_response :success
-    assert_select "body", text: /Squire/
-    assert_select "body", text: /1 ship/
+    assert_select ".review-card", text: /Squire/
+    assert_select ".review-card", text: /First ship/
     assert_select "body", text: /First Light/, count: 0
-  end
-
-  test "a first-timer is called out in words, not left to be inferred" do
-    sign_in_as(create_reviewer)
-
-    get review_project_path(create_shipped_project)
-
-    assert_select "body", text: /First ship\./
   end
 
   test "somebody several ships in is not" do
@@ -31,7 +23,7 @@ class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
 
     get review_project_path(user.projects.first)
 
-    assert_select "body", text: /First ship\./, count: 0
-    assert_select "body", text: /5 ships/
+    assert_select ".review-card", text: /First ship/, count: 0
+    assert_select ".review-card", text: /5 ships/
   end
 end

@@ -7686,7 +7686,7 @@
   }
 
   @media (width >= 64rem) {
-    .review-evidence {
+    .review-decision {
       position: sticky;
       top: calc(var(--top-bar) + 1rem);
       align-self: start;

@@ -1,0 +1,19 @@
+<%# locals: (key:, label:, title:, tone: :neutral) %>
+<span data-controller="dialog">
+  <button type="button" class="chip <%= "chip--#{tone}" unless tone == :neutral %> cursor-pointer"
+          aria-haspopup="dialog" data-action="dialog#open">
+    <%= label %>
+  </button>
+
+  <div class="gate" hidden aria-labelledby="<%= key %>-dialog-title" data-dialog-target="panel"
+       data-action="keydown.esc->dialog#close">
+    <div class="plate gate__panel space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="<%= key %>-dialog-title" class="font-display text-2xl font-bold"><%= title %></h2>
+        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Close", type: :button,
+              data: { action: "dialog#close" }) %>
+      </div>
+      <%= yield %>
+    </div>
+  </div>
+</span>

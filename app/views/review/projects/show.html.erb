@@ -1,54 +1,40 @@
 <% content_for :title, "Review · #{@project.title}" %>
 
-<%= render Ui::PageHeaderComponent.new(title: @project.title) do |header| %>
-  <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the queue",
-          icon: :arrow_left, href: review_root_path) %>
-  <% end %>
+<%= render Ui::PageHeaderComponent.new(title: @project.title, back: review_root_path,
+      back_label: "Back to the queue", dense: true) do |header| %>
   <% if admin? %>
     <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:secondary, href: admin_project_path(@project),
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: admin_project_path(@project),
             label: "Open in admin") %>
     <% end %>
   <% end %>
 <% end %>
 
-<div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,21rem)]">
-  <div class="order-2 space-y-4 lg:order-1">
+<div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+  <div class="min-w-0 space-y-4">
     <% if @open_return %>
       <%= render "review/projects/return_form", review_return: @open_return %>
     <% end %>
 
-    <div class="relative flex flex-wrap items-center gap-2">
-      <% if @project.flagged? %>
-        <%= render Ui::BadgeComponent.new("Flagged for an admin", tone: :red) %>
-      <% end %>
-      <% @project.assigned_reviewers.each do |reviewer| %>
-        <%= render Ui::BadgeComponent.new(
-              reviewer.id == current_user.id ? "Tagged for you" : "Tagged for #{reviewer.display_name}",
-              tone: :sky) %>
-      <% end %>
-      <%= render "review/projects/tag_picker", project: @project %>
-    </div>
+    <%= render "review/projects/summary", project: @project, review: @decision.hour_review %>
 
-    <%= render Ui::PanelComponent.new(title: "Reviews", subtitle: devlog_wait(@project), accent: :grape,
-          class: "review-reviews", data: { controller: "tabs", tabs_key_value: "pane" }) do |panel| %>
-      <div class="review-tabs mb-4 !p-0" role="tablist" aria-label="Reviews and Lapses">
-        <button type="button" role="tab" data-pane="reviews" id="pane-tab-reviews"
-                aria-controls="pane-panel-reviews" aria-selected="true" tabindex="0"
+    <%= render Ui::PanelComponent.new(class: "review-reviews",
+          data: { controller: "tabs", tabs_key_value: "pane" }) do %>
+      <div class="review-tabs mb-4 !p-0" role="tablist" aria-label="Timeline and Lapses">
+        <button type="button" role="tab" data-pane="timeline" id="pane-tab-timeline"
+                aria-controls="pane-panel-timeline" aria-selected="true" tabindex="0"
                 class="review-tabs__tab is-current"
-                data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Reviews</button>
+                data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Timeline</button>
         <button type="button" role="tab" data-pane="lapses" id="pane-tab-lapses"
                 aria-controls="pane-panel-lapses" aria-selected="false" tabindex="-1"
                 class="review-tabs__tab"
                 data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Lapses</button>
       </div>
 
-      <div role="tabpanel" data-pane="reviews" id="pane-panel-reviews" aria-labelledby="pane-tab-reviews"
+      <div role="tabpanel" data-pane="timeline" id="pane-panel-timeline" aria-labelledby="pane-tab-timeline"
            data-tabs-target="panel">
         <%= render Ui::TimelineComponent.new(events: @events, recent: 5, since: @last_reship_at,
-              filterable: true, reviewable: true,
-              empty_message: "Nothing yet. It hasn't even shipped.") %>
+              reviewable: true, empty_message: "Nothing yet. It hasn't even shipped.") %>
       </div>
 
       <div role="tabpanel" data-pane="lapses" id="pane-panel-lapses" aria-labelledby="pane-tab-lapses"
@@ -58,30 +44,30 @@
           <p class="text-sm text-ink-500">Looking on Lapse…</p>
         <% end %>
       </div>
-
-      <% panel.with_footer do %>
-        <% unless @project.decidable_by?(current_user) %>
-          <p class="mb-4 text-sm font-semibold text-ink-700">
-            <% if @project.flagged? %>
-              It's flagged for an admin, so only an admin can decide it.
-            <% elsif @project.approved? %>
-              Approved. There's nothing left to decide.
-            <% elsif @project.rejected? %>
-              Rejected. It returns to the queue once the participant ships again.
-            <% else %>
-              It hasn't shipped yet, so there's nothing to decide.
-            <% end %>
-            You can still comment on it.
-          </p>
-        <% end %>
-
-        <%= render "review/projects/review_form", project: @project, decision: @decision,
-              active_kind: @active_kind %>
-      <% end %>
     <% end %>
   </div>
 
-  <div class="review-evidence order-1 lg:order-2">
-    <%= render "review/projects/summary", project: @project, review: @decision.hour_review %>
-  </div>
+  <%= render Ui::PanelComponent.new(title: "Decision", class: "review-decision") do %>
+    <% if (waiting = devlog_wait(@project)) %>
+      <p class="mb-3 text-sm font-semibold text-ink-700"><%= waiting %></p>
+    <% end %>
+
+    <% unless @project.decidable_by?(current_user) %>
+      <p class="mb-3 text-sm font-semibold text-ink-700">
+        <% if @project.flagged? %>
+          It's flagged for an admin, so only an admin can decide it.
+        <% elsif @project.approved? %>
+          Approved. There's nothing left to decide.
+        <% elsif @project.rejected? %>
+          Rejected. It returns to the queue once the participant ships again.
+        <% else %>
+          It hasn't shipped yet, so there's nothing to decide.
+        <% end %>
+        You can still comment on it.
+      </p>
+    <% end %>
+
+    <%= render "review/projects/review_form", project: @project, decision: @decision,
+          active_kind: @active_kind %>
+  <% end %>
 </div>

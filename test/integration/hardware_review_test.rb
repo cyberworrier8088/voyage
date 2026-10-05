@@ -31,7 +31,7 @@ class HardwareReviewTest < ActionDispatch::IntegrationTest
     assert_select "input[name='review_decision[hardware_components][]'][value='pcb']"
     assert_select "input[name='review_decision[hardware_components][]'][value='cad']"
     assert_select "#hardware_override", count: 0
-    assert_select ".review-evidence", text: /Hardware/
+    assert_select ".review-card", text: /Hardware/
 
     software = create_shipped_project
     get review_project_path(software, review_kind: "approve")

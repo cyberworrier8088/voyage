@@ -36,13 +36,9 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     get review_project_path(@project)
 
     assert_response :success
-    assert_select ".review-reviews", text: /1 update waiting for review/
+    assert_select ".review-decision", text: /1 update waiting for review/
     assert_select ".devlog-answer button[value=approve]"
     assert_select ".devlog-answer button[value=reject]"
-    assert_select "[data-controller=timeline-filter] input[checked][data-timeline-filter-target=toggle]"
-    assert_select "label", text: /Ships and updates/
-    assert_select "label", text: /Admin/
-    assert_select "label", text: /Edits/
     assert_select ".timeline-pending a", text: /1 devlog waiting for a review/
     assert_select "li[data-kind=devlogged]"
   end

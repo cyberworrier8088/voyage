@@ -107,10 +107,9 @@ module ApplicationHelper
 
   def devlog_wait(project)
     waiting = project.devlogs_awaiting_review.count
-    return "All updates have been reviewed." if waiting.zero?
+    return if waiting.zero?
 
-    "#{waiting} #{'update'.pluralize(waiting)} waiting for review. " \
-      "We can't approve this until they're all checked."
+    "#{waiting} #{'update'.pluralize(waiting)} waiting for review. Count or send back each one before approving."
   end
 
   def provider_button_options(provider)
@@ -148,19 +147,6 @@ module ApplicationHelper
                                              tone: project.hardware? ? :grape : :gold)) ]
     badges += project.platform_labels.map { |label| render Ui::BadgeComponent.new(label) }
     safe_join(badges, " ")
-  end
-
-  FRAUD_BADGES = {
-    "unchecked" => [ "Fraud review: not sent", :neutral ],
-    "pending" => [ "Fraud review: pending", :grape ],
-    "passed" => [ "Fraud review: passed", :green ],
-    "failed" => [ "Fraud review: failed", :red ]
-  }.freeze
-
-  def fraud_review_badge(project)
-    label, tone = FRAUD_BADGES.fetch(project.integrity_status, [ "Fraud review", :neutral ])
-    label = "#{label} (#{project.integrity_trust_score}/10)" if project.integrity_trust_score
-    render Ui::BadgeComponent.new(label, tone: tone)
   end
 
   def ship_tone(ship)

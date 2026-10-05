@@ -14,22 +14,16 @@
     <% end %>
   </div>
 
-  <div class="grid gap-3 md:grid-cols-2">
-    <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3,
-          label: "User comment",
-          placeholder: "Ran the demo, read the last 20 commits, the hours line up.",
-          data: { review_form_target: "message" }) %>
-
-    <%= render Ui::FieldComponent.new(form: f, name: :justification, as: :text_area, rows: 3,
-          label: "Internal note",
-          placeholder: "Commits match the hours claimed, nothing looks off") %>
-  </div>
-
   <% previous = decision.previous_technical_features
      note = project.reship_note %>
   <div class="space-y-3" data-review-form-target="quality" <%= "hidden" unless verdict == "approve" %>>
+    <%= render Ui::FieldComponent.new(form: f, name: :justification, as: :text_area, rows: 2,
+          label: "Hour justification", required: true, disabled: verdict != "approve",
+          data: { review_form_target: "hoursFields" },
+          placeholder: "Commits match the hours claimed, nothing looks off") %>
+
     <% if note.present? || previous.present? %>
-      <dl class="grid gap-3 rounded-md border-2 border-dashed border-ink-300 p-3 text-sm md:grid-cols-2">
+      <dl class="space-y-3 rounded-md border-2 border-dashed border-ink-300 p-3 text-sm">
         <div>
           <dt class="caps-label mb-1">Participant's reship note</dt>
           <dd class="whitespace-pre-line text-ink-700"><%= note.presence || "None written." %></dd>
@@ -48,17 +42,24 @@
           placeholder: "Custom physics engine with swept AABB collision, level editor saving to JSON") %>
   </div>
 
-  <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end"
-       data-review-form-target="quality" <%= "hidden" unless verdict == "approve" %>>
-    <%= render Ui::FieldComponent.new(form: f, name: :alternate_tracking, as: :text_field,
-          label: "Tracked elsewhere than Hackatime",
-          required: project.hackatime_links.none?,
-          placeholder: "Lapse timelapses of the soldering, about 6h") %>
+  <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3,
+        label: "Message to participant",
+        placeholder: "Ran the demo, read the last 20 commits, the hours line up.",
+        data: { review_form_target: "message" }) %>
 
-    <div class="pb-2.5">
-      <%= render Ui::FieldComponent.new(form: f, name: :high_quality, as: :check_box,
-            label: "High quality work") %>
-    </div>
+  <div class="space-y-3" data-review-form-target="quality" <%= "hidden" unless verdict == "approve" %>>
+    <% tracking_needed = project.hackatime_links.none? %>
+    <details <%= "open" if tracking_needed || decision.alternate_tracking.present? %>>
+      <summary class="link cursor-pointer text-sm">Other time tracking</summary>
+      <div class="mt-2">
+        <%= render Ui::FieldComponent.new(form: f, name: :alternate_tracking, as: :text_field,
+              label: "Tracked elsewhere than Hackatime", required: tracking_needed,
+              placeholder: "Lapse timelapses of the soldering, about 6h") %>
+      </div>
+    </details>
+
+    <%= render Ui::FieldComponent.new(form: f, name: :high_quality, as: :check_box,
+          label: "High quality work") %>
   </div>
 
   <% if project.hardware? %>

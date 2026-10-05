@@ -33,7 +33,7 @@ module Review
 
     def show
       @decision = ReviewDecision.new(project: @project, reviewer: current_user)
-      @events = @project.events.includes(:actor)
+      @events = @project.events.where(kind: Ui::TimelineComponent::KEPT_KINDS).includes(:actor)
       @last_reship_at = @project.events.where(kind: :reshipped).maximum(:created_at)
       @open_return = open_return_for(@project)
       @active_kind = params[:review_kind].presence_in(%w[comment approve reject flag unflag]) ||

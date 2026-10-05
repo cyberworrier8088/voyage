@@ -75,17 +75,14 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_text "shipped this"
     assert_text "rejected this"
     assert_text "Commit history looks thin"
-    assert_no_text "wayward-compass.example.com/play"
-    check "Edits"
-    assert_text "wayward-compass.example.com/play"
     screenshot "13-review-submission"
 
     select "Approval", from: "review_kind"
     fill_in "review_decision[message]", with: "Approved. The incremental redraw is clever work."
     fill_in "review_decision[technical_features]", with: "Incremental canvas redraw, undo history."
     click_on "Approve"
-    assert_text "internal case for approving"
-    assert_field "review_decision[message]", with: "Approved. The incremental redraw is clever work."
+    assert_selector "textarea[name='review_decision[justification]']:invalid"
+    assert_no_text "approved this"
     screenshot "14-review-refused"
 
     fill_in "review_decision[justification]", with: "78 commits over three weeks, pace consistent " \
