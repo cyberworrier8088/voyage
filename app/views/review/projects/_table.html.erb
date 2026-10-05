@@ -45,6 +45,9 @@
             <td>
               <% if waiting %>
                 <span class="text-sm font-semibold text-ink-700"><%= waiting_for(project) %></span>
+                <% if project.claimed_by_other?(current_user) %>
+                  <p class="text-xs font-semibold text-grape-600"><%= project.claimed_by.display_name %> is reviewing</p>
+                <% end %>
               <% else %>
                 <%= status_badge(project) %>
               <% end %>

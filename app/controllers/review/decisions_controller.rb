@@ -9,11 +9,12 @@ module Review
       )
 
       if @decision.save
+        project.release_claim!
         redirect_to review_project_path(project), notice: notice_for(@decision)
       else
         flash.now[:alert] = @decision.errors.full_messages.to_sentence
         @project = project
-        @events = project.events.includes(:actor)
+        @events = project.events.where(kind: Ui::TimelineComponent::KEPT_KINDS).includes(:actor)
         @active_kind = @decision.approving? ? "approve" : "reject"
         render "review/projects/show", status: :unprocessable_content
       end

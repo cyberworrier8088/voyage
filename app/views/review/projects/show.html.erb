@@ -2,11 +2,26 @@
 
 <%= render Ui::PageHeaderComponent.new(title: @project.title, back: review_root_path,
       back_label: "Back to the queue", dense: true) do |header| %>
-  <% if admin? %>
-    <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: admin_project_path(@project),
-            label: "Open in admin") %>
-    <% end %>
+  <% if admin? || @project.submitted? || @project.claimed_by_id == current_user.id %>
+  <% header.with_action do %>
+    <details class="review-more relative">
+      <summary class="key key--secondary key--sm tap-target list-none">More</summary>
+      <div class="plate absolute right-0 z-30 mt-2 flex w-48 flex-col items-stretch gap-1 p-2">
+        <% if @project.claimed_by_id == current_user.id %>
+          <%= button_to "Release", review_project_claim_path(@project), method: :delete,
+                class: "w-full rounded-md px-2 py-1.5 text-left text-sm font-semibold hover:bg-ink-200" %>
+        <% end %>
+        <% if @project.submitted? %>
+          <%= button_to "Skip and get next", review_project_skip_path(@project),
+                class: "w-full rounded-md px-2 py-1.5 text-left text-sm font-semibold hover:bg-ink-200" %>
+        <% end %>
+        <% if admin? %>
+          <%= link_to "Open in admin", admin_project_path(@project),
+                class: "rounded-md px-2 py-1.5 text-sm font-semibold hover:bg-ink-200" %>
+        <% end %>
+      </div>
+    </details>
+  <% end %>
   <% end %>
 <% end %>
 
@@ -57,6 +72,13 @@
   </div>
 
   <%= render Ui::PanelComponent.new(title: "Decision", class: "review-decision") do %>
+    <% if @project.claimed_by_other?(current_user) %>
+      <p class="mb-3 text-sm font-semibold text-grape-600">
+        <%= @project.claimed_by.display_name %> is reviewing this until <%= @project.claimed_until.strftime("%H:%M") %>.
+      </p>
+    <% elsif @project.claimed_by_id == current_user.id %>
+      <p class="mb-3 text-xs text-ink-500">Yours until <%= @project.claimed_until.strftime("%H:%M") %>.</p>
+    <% end %>
     <% if (waiting = devlog_wait(@project)) %>
       <p class="mb-3 text-sm font-semibold text-ink-700"><%= waiting %></p>
     <% end %>

@@ -19,7 +19,7 @@ module Review
       # lists below never repeat them.
       @assigned_to_me = paginate(arranged(tagged.submitted.assigned_to(current_user).order(:shipped_at)),
                                  param: :tagged_page)
-      @queue = paginate(arranged(tagged.awaiting_review.not_assigned_to(current_user)))
+      @queue = paginate(arranged(tagged.awaiting_review.not_assigned_to(current_user).not_skipped_by(current_user)))
       # Visible to every reviewer, but only an admin can act on it.
       @flagged = paginate(arranged(tagged.submitted.flagged.not_assigned_to(current_user)), param: :flagged_page)
       @returned = paginate(arranged(tagged.rejected.order(updated_at: :desc)), param: :returned_page)
@@ -38,6 +38,7 @@ module Review
       @open_return = open_return_for(@project)
       @active_kind = params[:review_kind].presence_in(%w[comment approve reject flag unflag]) ||
                      (@project.decidable_by?(current_user) ? "approve" : "comment")
+      @project.claim!(current_user) if @project.decidable_by?(current_user)
     end
 
     def fetch_hours
@@ -56,7 +57,7 @@ module Review
 
     def scope
       Project.not_draft
-             .includes(:user, :assigned_reviewers, :hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
+             .includes(:user, :claimed_by, :assigned_reviewers, :hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
     end
 
     def set_project = @project = scope.find(params[:id])

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_02_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_05_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -453,6 +453,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_02_120000) do
   end
 
   create_table "projects", force: :cascade do |t|
+    t.bigint "claimed_by_id"
+    t.datetime "claimed_until"
     t.datetime "created_at", null: false
     t.datetime "deleted_at"
     t.string "demo_url"
@@ -477,6 +479,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_02_120000) do
     t.string "tutorial_links", default: [], null: false, array: true
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.index ["claimed_by_id"], name: "index_projects_on_claimed_by_id"
     t.index ["deleted_at", "status"], name: "index_projects_on_deleted_at_and_status"
     t.index ["fraud_project_id"], name: "index_projects_on_fraud_project_id", unique: true
     t.index ["integrity_status"], name: "index_projects_on_integrity_status"
@@ -508,6 +511,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_02_120000) do
     t.index ["hour_review_id"], name: "index_review_returns_on_hour_review_id"
     t.index ["hour_review_id"], name: "index_review_returns_one_open_per_review", unique: true, where: "(resolved_at IS NULL)"
     t.index ["requested_by_id"], name: "index_review_returns_on_requested_by_id"
+  end
+
+  create_table "review_skips", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "project_id", null: false
+    t.datetime "skipped_until", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["project_id"], name: "index_review_skips_on_project_id"
+    t.index ["user_id", "project_id"], name: "index_review_skips_on_user_id_and_project_id", unique: true
   end
 
   create_table "settings", force: :cascade do |t|
@@ -956,8 +969,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_02_120000) do
   add_foreign_key "project_events", "projects"
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"
+  add_foreign_key "projects", "users", column: "claimed_by_id", on_delete: :nullify
   add_foreign_key "review_returns", "hour_reviews"
   add_foreign_key "review_returns", "users", column: "requested_by_id"
+  add_foreign_key "review_skips", "projects", on_delete: :cascade
+  add_foreign_key "review_skips", "users", on_delete: :cascade
   add_foreign_key "shop_item_options", "shop_items"
   add_foreign_key "shop_item_regions", "shop_items"
   add_foreign_key "shop_item_sources", "shop_items"

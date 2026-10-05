@@ -15,6 +15,7 @@ class User < ApplicationRecord
   has_many :devlogs, dependent: :restrict_with_error
   has_many :badges, dependent: :restrict_with_error
   has_many :activity_days, -> { order(:on) }, dependent: :destroy, inverse_of: :user
+  has_many :review_skips, dependent: :delete_all
   has_many :admin_actions, as: :target, dependent: :restrict_with_error
   has_many :authored_admin_actions, class_name: "AdminAction", foreign_key: :actor_id,
            dependent: :restrict_with_error, inverse_of: :actor

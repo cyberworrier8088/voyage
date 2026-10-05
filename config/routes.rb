@@ -123,6 +123,8 @@ Rails.application.routes.draw do
       # The tagged reviewers, replaced as a set; any reviewer may change it.
       resource :assignment, only: [ :update ]
       resource :decision, only: [ :create ]
+      resource :claim, only: [ :destroy ]
+      resource :skip, only: [ :create ]
       resources :devlogs, only: [ :update ] do
         member { delete :undo }
       end

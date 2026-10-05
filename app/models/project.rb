@@ -7,7 +7,11 @@ class Project < ApplicationRecord
   SCREENSHOT_TYPES = %w[image/png image/jpeg image/gif image/webp image/avif].freeze
   SCREENSHOT_MAX_BYTES = 10.megabytes
 
+  CLAIM_LENGTH = 30.minutes
+
   belongs_to :user
+  belongs_to :claimed_by, class_name: "User", optional: true
+  has_many :review_skips, dependent: :delete_all
   has_many :assignments, class_name: "ProjectAssignment", dependent: :destroy
   has_many :assigned_reviewers, through: :assignments, source: :reviewer
   has_many :hackatime_links, dependent: :destroy
@@ -56,6 +60,11 @@ class Project < ApplicationRecord
   scope :assigned_to, ->(user) { where(id: ProjectAssignment.where(reviewer_id: user.id).select(:project_id)) }
   scope :not_assigned_to, ->(user) { where.not(id: ProjectAssignment.where(reviewer_id: user.id).select(:project_id)) }
   scope :reviewed, -> { where(status: [ :approved, :rejected ]) }
+  scope :claimable_by, lambda { |user|
+    where("projects.claimed_by_id IS NULL OR projects.claimed_by_id = ? OR projects.claimed_until < ?",
+          user.id, Time.current)
+  }
+  scope :not_skipped_by, ->(user) { where.not(id: ReviewSkip.active.where(user: user).select(:project_id)) }
 
   scope :not_draft, -> { where.not(status: :draft) }
 
@@ -298,6 +307,23 @@ class Project < ApplicationRecord
   def integrity_blocking? = integrity_pending? || integrity_failed?
 
   def reward_released? = released_at.present?
+
+  def claimed_by_other?(user) = claimed_by_id.present? && claimed_by_id != user.id && claimed_until&.future?
+
+  # Conditional update so two reviewers opening the page at once can't both take it.
+  def claim!(user)
+    taken = self.class.where(id: id).claimable_by(user)
+                .update_all(claimed_by_id: user.id, claimed_until: CLAIM_LENGTH.from_now) == 1
+    reload if taken
+    taken
+  end
+
+  def release_claim!(user = nil)
+    scope = self.class.where(id: id)
+    scope = scope.where(claimed_by_id: user.id) if user
+    scope.update_all(claimed_by_id: nil, claimed_until: nil)
+    reload
+  end
 
   def approval_payout_coins
     base = LedgerEntry.paid?(user: user, kind: :approved, source: self) ? 0 : LedgerEntry::COIN_VALUES["approved"]
