@@ -4,23 +4,29 @@
 class DevlogCardComponent < Ui::BaseComponent
   CLIP_AFTER = 320
 
-  def initialize(devlog:, viewer:, activity:, project_page:, open_comments: false, clip: false)
+  def initialize(devlog:, viewer:, activity:, project_page:, open_comments: false, clip: false, meta: true,
+                 links_for: nil)
     @devlog = devlog
     @viewer = viewer
     @activity = activity
     @project_page = project_page
     @open_comments = open_comments
     @clip = clip
+    @meta = meta
+    @links_for = links_for
   end
 
   private
 
-  attr_reader :devlog, :viewer, :activity, :project_page, :open_comments
+  attr_reader :devlog, :viewer, :activity, :project_page, :open_comments, :links_for
+
+  def meta? = @meta
+
+  def hours = helpers.number_with_precision(devlog.covered_hours, precision: 1, strip_insignificant_zeros: true)
 
   def body_html = MarkdownText.render(Mentions.link(devlog.body, activity.mentioned(devlog)))
 
-  # A long write-up or an attachment gets folded in the feed so the card stays a card.
-  def clipped? = @clip && (devlog.body.length > CLIP_AFTER || devlog.media_viewable?)
+  def clipped? = @clip && devlog.body.length > CLIP_AFTER
 
   def posted_at = devlog.created_at.strftime("%-d %B %Y at %H:%M")
 

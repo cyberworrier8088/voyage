@@ -12,4 +12,6 @@ class DevlogThreadComponent < Ui::BaseComponent
   private
 
   attr_reader :devlog, :viewer, :activity, :project_page, :open
+
+  def comments_id = helpers.dom_id(devlog, :comments)
 end

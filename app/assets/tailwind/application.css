@@ -4161,11 +4161,15 @@
   .review-tabs__tab--rejected { --tab-fill: var(--color-red-50); }
   .review-tabs__tab--waiting { --tab-fill: #f1e9c6; }
 
+  .feed-card {
+    --feed-card-indent: calc(2.5rem + 0.75rem);
+  }
+
   .feed-card__head {
     display: flex;
-    align-items: flex-start;
-    gap: 0.85rem;
-    padding: 1rem 1.25rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem 0;
   }
 
   .feed-card__portrait {
@@ -4187,33 +4191,14 @@
   }
 
   .feed-card__meta {
-    margin-top: 0.6rem;
-    align-items: center;
-  }
-
-  .feed-card__shot {
-    display: block;
-    flex: 0 0 9rem;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    border: var(--line-thin) solid var(--color-ink-300);
-    border-radius: var(--radius-plate-sm);
-    background-color: var(--color-ground-100);
-  }
-
-  .feed-card__shot img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-ink-500);
   }
 
   .feed-card__title {
     font-family: var(--font-display);
-    font-size: var(--text-lg);
     font-weight: 700;
-    line-height: 1.15;
     color: var(--color-ink-900);
   }
 
@@ -4222,31 +4207,35 @@
     color: var(--color-grape-600);
   }
 
-  .feed-card__by {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--color-ink-500);
-  }
-
-  .feed-card__blurb {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    margin-top: 0.4rem;
-    overflow: hidden;
+  .feed-card__on {
     font-size: var(--text-sm);
-    color: var(--color-ink-700);
-  }
-
-  .feed-card__top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1rem;
+    color: var(--color-ink-500);
   }
 
   .feed-card__follow {
     margin-left: auto;
+    align-self: flex-start;
+  }
+
+  .feed-card__follow .tally {
+    display: none;
+  }
+
+  .feed-card__follow .key--primary {
+    --key-fill: transparent;
+    --key-hover: var(--color-grape-100);
+    --key-ink: var(--color-grape-700);
+    box-shadow: none;
+  }
+
+  .feed-card > .devlog-card {
+    padding: 0.35rem 1.25rem 0.6rem calc(1.25rem + var(--feed-card-indent));
+  }
+
+  @media (width < 40rem) {
+    .feed-card > .devlog-card {
+      padding-left: 1.25rem;
+    }
   }
 
   .feed-list {
@@ -4264,6 +4253,7 @@
 
   .feed-more[complete] {
     display: contents;
+    text-align: start;
   }
 
   .feed-end {
@@ -4272,13 +4262,6 @@
     text-align: center;
     font-size: var(--text-sm);
     color: var(--color-ink-500);
-  }
-
-  .feed-card__devlog {
-    padding: 0.85rem 1.25rem 1rem;
-    border-top: var(--line-thin) dashed var(--color-ink-300);
-    border-radius: 0 0 calc(var(--radius-plate) - var(--line)) calc(var(--radius-plate) - var(--line));
-    background-color: var(--color-paper-100);
   }
 
   .project-page {
@@ -4401,22 +4384,24 @@
 
   .devlog-card__when {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.6rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
     font-size: var(--text-xs);
     font-weight: 600;
     color: var(--color-ink-500);
   }
 
-  .devlog-card__when time {
-    cursor: help;
-    text-decoration: underline dotted;
-    text-underline-offset: 0.2em;
+  .devlog-card__hours {
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background-color: #dcebd6;
+    color: var(--color-green-700);
+    font-variant-numeric: tabular-nums;
   }
 
-  .devlog-card__content {
-    margin-top: 0.5rem;
+  .devlog-card__when + .devlog-card__content {
+    margin-top: 0.4rem;
   }
 
   .devlog-card .devlog-body {
@@ -4435,12 +4420,14 @@
   .devlog-card__media img {
     display: block;
     width: 100%;
-    max-height: 28rem;
+    max-height: 26rem;
     object-fit: contain;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .devlog-card--clipped .devlog-card__content {
-    max-height: 15rem;
+    max-height: 9rem;
     overflow: hidden;
     -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
     mask-image: linear-gradient(to bottom, #000 55%, transparent);
@@ -4456,18 +4443,38 @@
   .devlog-card__deck {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 0.5rem 0.75rem;
-    margin-top: 0.85rem;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    margin-left: -0.75rem;
   }
 
-  .devlog-card__thread {
-    min-width: 0;
-    flex: 1 1 12rem;
+  .devlog-card__deck .key:not(.devlog-card__comments *) {
+    --key-fill: transparent;
+    --key-hover: var(--color-soft-fill);
+    --key-ink: var(--color-ink-700);
+    min-height: 2.25rem;
+    padding: 0.3rem 0.75rem;
+    box-shadow: none;
+    text-decoration: none;
+  }
+
+  .devlog-card__deck .key--gold:not(.devlog-card__comments *) {
+    --key-fill: var(--color-gold-300);
+    --key-ink: var(--color-ink-900);
+  }
+
+  .devlog-card__deck .key:hover:not(:disabled, .devlog-card__comments *) {
+    transform: none;
+    box-shadow: none;
+    color: var(--color-ink-900);
+  }
+
+  .devlog-card__deck .project-links {
+    margin-left: auto;
   }
 
   .devlog-card__thread > summary {
-    display: inline-flex;
     list-style: none;
     cursor: pointer;
   }
@@ -4476,21 +4483,113 @@
     display: none;
   }
 
-  .devlog-card__thread[open] .devlog-card__caret--closed,
-  .devlog-card__thread:not([open]) .devlog-card__caret--open {
-    display: none;
-  }
-
   .devlog-card__comments {
-    margin-top: 0.75rem;
+    display: none;
+    order: 1;
+    flex: 1 0 100%;
+    margin: 0.35rem 0 0 0.75rem;
     padding-top: 0.75rem;
     border-top: var(--line-thin) dashed var(--color-ink-300);
   }
 
-  @media (width < 40rem) {
-    .feed-card__shot {
-      display: none;
+  .devlog-card__thread[open] + .devlog-card__comments {
+    display: block;
+  }
+
+  .comment-list > li + li {
+    margin-top: 0.75rem;
+  }
+
+  .comment {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .comment__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    font-size: var(--text-sm);
+  }
+
+  .comment__remove-form {
+    margin-left: auto;
+    align-self: center;
+  }
+
+  .comment .comment__remove {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-block: -0.4rem;
+    color: var(--color-ink-500);
+  }
+
+  .comment .comment__remove .key__icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  @media (pointer: coarse) {
+    .comment .comment__remove {
+      width: 2.75rem;
+      height: 2.75rem;
     }
+  }
+
+  @media (hover: hover) {
+    .comment .comment__remove {
+      opacity: 0.6;
+    }
+
+    .comment:hover .comment__remove,
+    .comment .comment__remove:focus-visible {
+      opacity: 1;
+    }
+  }
+
+  .comment-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
+  .comment-form .field {
+    min-height: 2.5rem;
+    padding-block: 0.45rem;
+  }
+
+  .devlog-timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-left: 1.5rem;
+  }
+
+  .devlog-timeline::before {
+    content: "";
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 0.35rem;
+    border-left: 2px dashed var(--color-ink-300);
+  }
+
+  .devlog-timeline > li {
+    position: relative;
+  }
+
+  .devlog-timeline > li::before {
+    content: "";
+    position: absolute;
+    top: 0.3rem;
+    left: calc(-1.5rem + 0.05rem);
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid var(--color-paper-50);
+    border-radius: 999px;
+    background-color: var(--color-grape-600);
   }
 
   .review-lapses {
@@ -6191,6 +6290,14 @@
     }
   }
 
+  .shop-book__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.75rem 0.5rem;
+  }
+
   .shop-book__tabs {
     display: flex;
     flex-wrap: wrap;
@@ -6320,14 +6427,6 @@
   }
 
   .inventory-book__tab:hover,
-  .shop-book__bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0 0.75rem 0.5rem;
-  }
-
   .inventory-book__tab:focus-visible {
     background-color: var(--color-grape-500);
   }

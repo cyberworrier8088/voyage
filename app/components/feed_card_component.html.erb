@@ -2,36 +2,28 @@
   <div class="feed-card__head">
     <%= link_to profile_path(project.user.username), class: "feed-card__portrait", data: { controller: "press" },
           tabindex: -1, aria: { hidden: true } do %>
-      <%= image_tag project.user.portrait_url, alt: "", loading: "lazy", class: "avatar h-11 w-11" %>
+      <%= image_tag project.user.portrait_url, alt: "", loading: "lazy", class: "avatar h-10 w-10" %>
     <% end %>
 
     <div class="feed-card__about">
-      <div class="feed-card__top">
-        <p class="feed-card__line">
-          <%= link_to project.title, project_page, class: "feed-card__title" %>
-          <span class="feed-card__by">by <%= helpers.user_link(project.user) %></span>
-        </p>
-        <div class="feed-card__follow">
-          <%= render FollowButtonComponent.new(viewer: viewer, followable: project,
-                following: following, follower_count: follower_count) %>
-        </div>
-      </div>
-      <p class="feed-card__blurb"><%= project.description %></p>
-      <p class="feed-card__line feed-card__meta">
-        <%= render Ui::BadgeComponent.new("#{hours}h tracked", tone: hours.positive? ? :green : :neutral, icon: "⌛") %>
-        <%= render ProjectLinksComponent.new(project: project) %>
+      <p class="feed-card__line">
+        <%= helpers.user_link(project.user) %>
+        <span class="feed-card__on">on</span>
+        <%= link_to project.title, project_page, class: "feed-card__title" %>
+      </p>
+      <p class="feed-card__meta">
+        <time datetime="<%= devlog.created_at.iso8601 %>"
+              title="<%= devlog.created_at.strftime("%-d %B %Y at %H:%M") %>"><%= time_ago_in_words(devlog.created_at) %> ago</time>
+        · <%= helpers.number_with_precision(devlog.covered_hours, precision: 1, strip_insignificant_zeros: true) %>h of work
       </p>
     </div>
 
-    <% if project.screenshot_viewable? %>
-      <%= link_to project_page, class: "feed-card__shot", tabindex: -1, aria: { hidden: true } do %>
-        <%= helpers.project_screenshot_tag(project, loading: "lazy") %>
-      <% end %>
-    <% end %>
+    <div class="feed-card__follow">
+      <%= render FollowButtonComponent.new(viewer: viewer, followable: project,
+            following: following, follower_count: follower_count) %>
+    </div>
   </div>
 
-  <div class="feed-card__devlog">
-    <%= render DevlogCardComponent.new(devlog: devlog, viewer: viewer, activity: activity,
-          project_page: project_page, clip: true) %>
-  </div>
+  <%= render DevlogCardComponent.new(devlog: devlog, viewer: viewer, activity: activity,
+        project_page: project_page, clip: true, meta: false, links_for: project) %>
 </article>

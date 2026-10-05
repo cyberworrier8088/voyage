@@ -1,23 +1,13 @@
 <article class="devlog-card <%= "devlog-card--clipped" if clipped? %>" id="<%= helpers.dom_id(devlog) %>">
-  <p class="devlog-card__when">
-    <span class="caps-label">Devlog</span>
-    <time datetime="<%= devlog.created_at.iso8601 %>" title="<%= posted_at %>"
-          class="tally"><%= time_ago_in_words(devlog.created_at) %> ago</time>
-    <span class="tally">covers <%= devlog.covered_hours %>h</span>
-  </p>
+  <% if meta? %>
+    <p class="devlog-card__when">
+      <time datetime="<%= devlog.created_at.iso8601 %>" title="<%= posted_at %>"><%= time_ago_in_words(devlog.created_at) %> ago</time>
+      <span class="devlog-card__hours" title="Time this devlog covers"><%= hours %>h</span>
+    </p>
+  <% end %>
 
   <div class="devlog-card__content">
     <div class="devlog-body"><%= body_html %></div>
-
-    <% if devlog.media_viewable? %>
-      <div class="devlog-media devlog-card__media">
-        <% if devlog.media_video? %>
-          <video src="<%= url_for(devlog.media_for_display) %>" controls preload="metadata"></video>
-        <% else %>
-          <%= image_tag devlog.media_for_display, alt: "Attached to this update", loading: "lazy" %>
-        <% end %>
-      </div>
-    <% end %>
 
     <% if devlog.link.present? %>
       <p class="mt-2 text-sm">
@@ -33,9 +23,22 @@
     </div>
   <% end %>
 
+  <% if devlog.media_viewable? %>
+    <div class="devlog-media devlog-card__media">
+      <% if devlog.media_video? %>
+        <video src="<%= url_for(devlog.media_for_display) %>" controls preload="metadata"></video>
+      <% else %>
+        <%= image_tag devlog.media_for_display, alt: "Attached to this update", loading: "lazy" %>
+      <% end %>
+    </div>
+  <% end %>
+
   <div class="devlog-card__deck">
     <%= render DevlogLikeComponent.new(devlog: devlog, viewer: viewer, activity: activity) %>
     <%= render DevlogThreadComponent.new(devlog: devlog, viewer: viewer, activity: activity,
           project_page: project_page, open: open_comments) %>
+    <% if links_for %>
+      <%= render ProjectLinksComponent.new(project: links_for, labelled: true) %>
+    <% end %>
   </div>
 </article>

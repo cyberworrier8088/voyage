@@ -26,13 +26,15 @@
     <div class="project-page__main">
     <%= render Ui::PanelComponent.new(title: "Devlogs", accent: :sky) do %>
       <% if @devlogs.any? %>
-        <div class="space-y-6">
+        <ol class="devlog-timeline">
           <% @devlogs.each do |devlog| %>
-            <%= render DevlogCardComponent.new(devlog: devlog, viewer: current_user, activity: @activity,
-                  project_page: project_path(@project),
-                  open_comments: true) %>
+            <li>
+              <%= render DevlogCardComponent.new(devlog: devlog, viewer: current_user, activity: @activity,
+                    project_page: project_path(@project),
+                    open_comments: true) %>
+            </li>
           <% end %>
-        </div>
+        </ol>
       <% else %>
         <div class="project-page__empty">
           <%= render Ui::EmptyStateComponent.new(title: "No devlogs yet",

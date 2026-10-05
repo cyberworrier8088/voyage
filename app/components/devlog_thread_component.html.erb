@@ -1,10 +1,11 @@
-<details class="devlog-card__thread" id="<%= helpers.dom_id(devlog, :thread) %>" <%= "open" if open %>>
-  <summary class="key key--ghost key--sm tap-target">
-    <span class="devlog-card__caret--closed" aria-hidden="true">▸</span>
-    <span class="devlog-card__caret--open" aria-hidden="true">▾</span>
-    <%= pluralize(activity.comment_count(devlog), "comment") %>
-  </summary>
-  <div class="devlog-card__comments">
+<div class="contents" id="<%= helpers.dom_id(devlog, :thread) %>">
+  <details class="devlog-card__thread" <%= "open" if open %>>
+    <summary class="key key--ghost key--sm tap-target" aria-controls="<%= comments_id %>">
+      <%= render Ui::IconComponent.new(:chat_bubble, class: "key__icon") %>
+      <%= pluralize(activity.comment_count(devlog), "comment") %>
+    </summary>
+  </details>
+  <div class="devlog-card__comments" id="<%= comments_id %>">
     <%= render CommentsComponent.new(
           comments: activity.comments(devlog), viewer: viewer, compact: true,
           total: activity.comment_count(devlog), more_href: project_page,
@@ -13,4 +14,4 @@
           field_id: "devlog_#{devlog.id}_comment_body",
           mentioned: ->(comment) { activity.mentioned(comment) }) %>
   </div>
-</details>
+</div>

@@ -1,6 +1,11 @@
-<span class="project-links">
+<span class="project-links <%= "project-links--labelled" if labelled %>">
   <% links.each do |url, label, icon| %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: icon, href: url, class: "tap-target",
-          target: "_blank", rel: "noopener noreferrer", title: label, aria: { label: "#{label} (opens in a new tab)" }) %>
+    <% if labelled %>
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, icon: icon, label: label, href: url,
+            target: "_blank", rel: "noopener noreferrer", aria: { label: "#{label} (opens in a new tab)" }) %>
+    <% else %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: icon, href: url, class: "tap-target",
+            target: "_blank", rel: "noopener noreferrer", title: label, aria: { label: "#{label} (opens in a new tab)" }) %>
+    <% end %>
   <% end %>
 </span>

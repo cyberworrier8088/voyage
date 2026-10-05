@@ -16,6 +16,4 @@ class FeedCardComponent < Ui::BaseComponent
   def project = devlog.project
 
   def project_page = project_path(project)
-
-  def hours = project.counted_hours
 end
