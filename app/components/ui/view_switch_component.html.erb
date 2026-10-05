@@ -1,7 +1,9 @@
 <div <%= tag.attributes(**merge_attrs("view-switch", @options)) %> role="group" aria-label="Show as">
   <% VIEWS.each do |view, spec| %>
-    <%= render Ui::ButtonComponent.new(current?(view) ? :primary : :ghost, size: :sm, icon: spec[:icon],
-          label: spec[:label], href: url_for_view(view),
-          aria: { current: (current?(view) ? "true" : nil) }, data: { turbo_action: "replace" }) %>
+    <%= link_to url_for_view(view), class: "view-switch__option", title: spec[:label],
+          aria: { label: spec[:label], current: (current?(view) ? "true" : nil) },
+          data: { turbo_action: "replace" } do %>
+      <%= render Ui::IconComponent.new(spec[:icon]) %>
+    <% end %>
   <% end %>
 </div>

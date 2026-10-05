@@ -758,6 +758,17 @@
     cursor: pointer;
   }
 
+  .field--sm {
+    min-height: 2.25rem;
+    padding-block: 0.3rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    @media (pointer: coarse) {
+      min-height: 2.75rem;
+      font-size: 1rem;
+    }
+  }
+
   textarea.field {
     min-height: 3rem;
     resize: vertical;
@@ -6184,7 +6195,37 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
-    padding: 0 0.75rem 0.5rem;
+  }
+
+  .shop-book__tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  .region-select {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .region-select__icon {
+    position: absolute;
+    left: 0.6rem;
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-ink-700);
+    pointer-events: none;
+  }
+
+  .region-select .field--sm {
+    width: auto;
+    padding-left: 1.9rem;
+  }
+
+  .region-select .field--sm:not(:hover, :focus) {
+    border-color: var(--color-soft-border);
   }
 
   .shop-book__tab {
@@ -6279,6 +6320,14 @@
   }
 
   .inventory-book__tab:hover,
+  .shop-book__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.75rem 0.5rem;
+  }
+
   .inventory-book__tab:focus-visible {
     background-color: var(--color-grape-500);
   }
@@ -7498,7 +7547,46 @@
   }
   .view-switch {
     display: inline-flex;
-    gap: 0.35rem;
+    flex-shrink: 0;
+    border: var(--line-thin) solid var(--color-soft-border);
+    border-radius: var(--radius-field);
+    background-color: #fff;
+    overflow: hidden;
+  }
+  .view-switch__option {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--color-ink-500);
+    touch-action: manipulation;
+    transition: background-color var(--dur-swap) var(--ease-key), color var(--dur-swap) var(--ease-key);
+  }
+  .view-switch__option + .view-switch__option {
+    border-left: var(--line-thin) solid var(--color-soft-border);
+  }
+  .view-switch__option .icon {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  @media (hover: hover) {
+    .view-switch__option:hover {
+      color: var(--color-ink-900);
+    }
+  }
+  .view-switch__option[aria-current="true"] {
+    background-color: var(--color-grape-100);
+    color: var(--color-grape-700);
+  }
+  .view-switch__option:focus-visible {
+    outline: 3px solid var(--color-blue-700);
+    outline-offset: -3px;
+  }
+  @media (pointer: coarse) {
+    .view-switch__option {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
   }
   .collection {
     display: grid;

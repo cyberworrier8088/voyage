@@ -8,9 +8,9 @@ class Ui::ViewSwitchComponentTest < ViewComponent::TestCase
       render_inline(Ui::ViewSwitchComponent.new(current: "list"))
     end
 
-    assert_selector ".view-switch[role=group][aria-label='Show as'] a.key", count: 2
-    assert_selector "a.key.key--primary[aria-current=true]", text: "List"
-    assert_selector "a.key.key--ghost:not([aria-current])[href='/projects?q=lamp&view=gallery']", text: "Gallery"
+    assert_selector ".view-switch[role=group][aria-label='Show as'] a.view-switch__option", count: 2
+    assert_selector "a[aria-label=List][aria-current=true]"
+    assert_selector "a[aria-label=Gallery]:not([aria-current])[href='/projects?q=lamp&view=gallery']"
   end
 
   test "an unknown view falls back to the list" do
@@ -18,6 +18,6 @@ class Ui::ViewSwitchComponentTest < ViewComponent::TestCase
       render_inline(Ui::ViewSwitchComponent.new(current: "cards"))
     end
 
-    assert_selector "a.key--primary", text: "List"
+    assert_selector "a[aria-label=List][aria-current=true]"
   end
 end

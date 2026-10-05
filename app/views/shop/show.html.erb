@@ -15,40 +15,41 @@
         <% end %>
       <% end %>
 
-      <% header.with_action do %>
-        <%= form_with url: shop_path, method: :get, class: "flex items-center gap-2",
-              data: { controller: "submit-on-change", turbo_frame: "shop_book" } do %>
-          <label for="shop_region" class="caps-label">Region</label>
-          <%= render Ui::InputComponent.new(name: :region, as: :select, id: "shop_region",
-                choices: ShopItemRegion::LABELS.invert.to_a.sort_by(&:last), selected: @region,
-                class: "w-44", data: { action: "change->submit-on-change#submit" }) %>
-          <noscript><%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Go") %></noscript>
-        <% end %>
-      <% end %>
-
-      <% header.with_action do %>
-        <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
-      <% end %>
     <% end %>
 
     <turbo-frame id="shop_book" data-turbo-action="advance">
     <div class="shop-book" data-controller="tabs" data-tabs-key-value="kind">
-      <div class="shop-book__tabs" role="tablist" aria-label="What you are after">
-        <button type="button" role="tab" data-tabs-target="tab" data-kind="all"
-                id="category-tab-all" aria-controls="category-panel-all"
-                aria-selected="true" tabindex="0"
-                data-action="tabs#select keydown->tabs#move" class="shop-book__tab is-current">
-          All
-        </button>
-        <% @kinds.each do |kind| %>
-          <% next if categories[kind].blank? %>
-          <button type="button" role="tab" data-tabs-target="tab" data-kind="<%= kind %>"
-                  id="category-tab-<%= kind %>" aria-controls="category-panel-<%= kind %>"
-                  aria-selected="false" tabindex="-1"
-                  data-action="tabs#select keydown->tabs#move" class="shop-book__tab">
-            <%= ShopItem::KIND_LABELS.fetch(kind, kind.humanize) %>
+      <div class="shop-book__bar">
+        <div class="shop-book__tabs" role="tablist" aria-label="What you are after">
+          <button type="button" role="tab" data-tabs-target="tab" data-kind="all"
+                  id="category-tab-all" aria-controls="category-panel-all"
+                  aria-selected="true" tabindex="0"
+                  data-action="tabs#select keydown->tabs#move" class="shop-book__tab is-current">
+            All
           </button>
-        <% end %>
+          <% @kinds.each do |kind| %>
+            <% next if categories[kind].blank? %>
+            <button type="button" role="tab" data-tabs-target="tab" data-kind="<%= kind %>"
+                    id="category-tab-<%= kind %>" aria-controls="category-panel-<%= kind %>"
+                    aria-selected="false" tabindex="-1"
+                    data-action="tabs#select keydown->tabs#move" class="shop-book__tab">
+              <%= ShopItem::KIND_LABELS.fetch(kind, kind.humanize) %>
+            </button>
+          <% end %>
+        </div>
+
+        <div class="shop-book__tools">
+          <%= form_with url: shop_path, method: :get, class: "region-select",
+                data: { controller: "submit-on-change", turbo_frame: "shop_book" } do %>
+            <label for="shop_region" class="sr-only">Region</label>
+            <%= render Ui::IconComponent.new(:map_pin, class: "region-select__icon") %>
+            <%= render Ui::InputComponent.new(name: :region, as: :select, id: "shop_region",
+                  choices: ShopItemRegion::LABELS.invert.to_a.sort_by(&:last), selected: @region,
+                  class: "field--sm", data: { action: "change->submit-on-change#submit" }) %>
+            <noscript><%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Go") %></noscript>
+          <% end %>
+          <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
+        </div>
       </div>
 
       <div class="shop-book__page plate plate--accent-grape">
