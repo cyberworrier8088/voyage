@@ -1083,6 +1083,47 @@
     to   { opacity: 1; transform: translateY(0) scale(1); }
   }
 
+  .voyage-promo {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 30;
+    width: min(20rem, calc(100vw - 2rem));
+    padding: 1rem 2.75rem 1rem 1.25rem;
+    animation: toast-in var(--dur-travel) var(--ease-pop) both;
+    transform-origin: bottom right;
+  }
+
+  .voyage-promo.is-leaving {
+    animation: toast-out var(--dur-tap) var(--ease-key) both;
+    pointer-events: none;
+  }
+
+  .voyage-promo__dismiss {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    color: var(--color-paper-300);
+    cursor: pointer;
+  }
+
+  .voyage-promo__dismiss:hover,
+  .voyage-promo__dismiss:focus-visible {
+    background-color: var(--color-ink-700);
+    color: var(--color-paper-50);
+  }
+
+  .voyage-promo__dismiss .icon {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 2.5;
+  }
+
   .meter {
     --meter-fill: 0;
     --meter-tone: var(--color-green-500);
