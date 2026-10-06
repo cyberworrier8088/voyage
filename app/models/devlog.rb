@@ -70,14 +70,15 @@ class Devlog < ApplicationRecord
     Notification.routes.project_path(project, anchor: "devlog_#{id}")
   end
 
-  def self.seconds_since_last(user)
-    user.counted_seconds - (where(user: user).maximum(:seconds_at) || 0)
+  # Per project, so time tracked on one project can't open paid devlogs on another.
+  def self.seconds_since_last(project)
+    project.counted_seconds - project.devlogs.maximum(:project_seconds_at).to_i
   end
 
   def self.interval_seconds = Setting.current.devlog_interval_seconds
 
-  def self.seconds_remaining(user)
-    [ interval_seconds - seconds_since_last(user), 0 ].max
+  def self.seconds_remaining(project)
+    [ interval_seconds - seconds_since_last(project), 0 ].max
   end
 
   def self.gate(project)
@@ -89,7 +90,7 @@ class Devlog < ApplicationRecord
              "(#{spell(short)} to go)."
     end
 
-    wait = seconds_remaining(project.user)
+    wait = seconds_remaining(project)
     return "The next devlog can be made after #{spell(wait)} of tracked time." if wait.positive?
 
     nil
@@ -102,20 +103,11 @@ class Devlog < ApplicationRecord
     "#{hours} #{'hour'.pluralize(hours)}"
   end
 
-  # Coins land with the whole submission, except when it was already paid out; then this pays directly and notifies once.
+  # Paid with the whole submission at its release; a devlog can only be answered while that is still ahead.
   def approve!(reviewer:, note: nil)
     return false unless answerable?
 
-    entry = nil
-    extra = Notices.standing_change(user) do
-      transaction do
-        update!(status: :approved, reviewer: reviewer, reviewed_at: Time.current,
-                review_note: note.presence)
-        entry = pay!(actor: reviewer) if project.reward_released?
-      end
-    end
-
-    Notices.devlog(self, approved: true, note: note, paid: true, extra: extra) if entry.present?
+    update!(status: :approved, reviewer: reviewer, reviewed_at: Time.current, review_note: note.presence)
     true
   end
 
@@ -189,8 +181,11 @@ class Devlog < ApplicationRecord
   # Stamped at write time so later hours can't retroactively change what an earlier devlog covered.
   def stamp_seconds
     self.seconds_at = user&.counted_seconds.to_i
-    previous = self.class.where(user_id: user_id).maximum(:seconds_at).to_i
-    self.covered_seconds = [ seconds_at - previous, 0 ].max
+    return if project.nil?
+
+    self.project_seconds_at = project.counted_seconds
+    previous = project.devlogs.maximum(:project_seconds_at).to_i
+    self.covered_seconds = [ project_seconds_at - previous, 0 ].max
   end
 
   # `body` is kept on the event as a fallback for history if the devlog is later deleted.

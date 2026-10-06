@@ -92,12 +92,15 @@ class LedgerEntry < ApplicationRecord
     mark_the_day(user, kind)
 
     entry = begin
-      create!(
-        user: user, kind: kind, source: source, actor: actor, reason: reason,
-        coins: coins || coins_for,
-        gems: gems || gems_for,
-        generation: (rows.maximum(:generation)&.succ || 0)
-      )
+      # A savepoint, so a lost race inside a caller's transaction doesn't abort that transaction.
+      transaction(requires_new: true) do
+        create!(
+          user: user, kind: kind, source: source, actor: actor, reason: reason,
+          coins: coins || coins_for,
+          gems: gems || gems_for,
+          generation: (rows.maximum(:generation)&.succ || 0)
+        )
+      end
     rescue ActiveRecord::RecordNotUnique
       return nil
     end
@@ -110,12 +113,21 @@ class LedgerEntry < ApplicationRecord
   end
 
   # Negates one grant row; returns nil if that row was already reversed (the unique index settles races and double-clicks).
+  # Locks the user so a shop order can't spend the coins between its balance check and this row.
   def self.reverse!(entry, actor:, reason: nil)
-    create!(user: entry.user, kind: REVERSALS.fetch(entry.kind), source: entry.source,
-            generation: entry.generation, coins: -entry.coins, gems: -entry.gems,
-            actor: actor, reason: reason&.truncate(500))
+    transaction(requires_new: true) do
+      User.lock.find(entry.user_id)
+      create!(user: entry.user, kind: REVERSALS.fetch(entry.kind), source: entry.source,
+              generation: entry.generation, coins: -entry.coins, gems: -entry.gems,
+              actor: actor, reason: reason&.truncate(500))
+    end
   rescue ActiveRecord::RecordNotUnique
     nil
+  end
+
+  def self.reversed?(entry)
+    exists?(user_id: entry.user_id, kind: REVERSALS.fetch(entry.kind), source_type: entry.source_type,
+            source_id: entry.source_id, generation: entry.generation)
   end
 
   def self.mark_the_day(user, kind)

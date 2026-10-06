@@ -15,6 +15,7 @@ module Review
     end
 
     def show
+      @revertible = !@review.reverted? && current_round?
       @record = Airtable::YswsRecord.fetch(@review)
       @web_url = begin
         @record.web_url
@@ -49,18 +50,27 @@ module Review
       return redirect_to review_unified_review_path(@review),
                          alert: "That reason is too long." if reason.length > 2_000
 
-      unless @review.project.approved? && current_round?
+      unless current_round?
         return redirect_to review_unified_review_path(@review),
                            alert: "Only the latest approved round can be reverted."
       end
 
-      if @review.project.revert!(actor: current_user, reason: reason)
-        redirect_to review_unified_review_path(@review),
-                    notice: "Approval reverted; the submitter has the reason."
+      remove = ActiveModel::Type::Boolean.new.cast(params[:remove_airtable])
+      if @review.project.revert!(actor: current_user, reason: reason, remove_airtable: remove)
+        if remove
+          redirect_to review_project_path(@review.project),
+                      notice: "Approval reverted and its YSWS record deleted; the submitter has the reason."
+        else
+          redirect_to review_unified_review_path(@review),
+                      notice: "Approval reverted; the submitter has the reason."
+        end
       else
         redirect_to review_unified_review_path(@review),
                     alert: "This approval was already reverted."
       end
+    rescue Airtable::Client::Error
+      redirect_to review_unified_review_path(@review),
+                  alert: "The Airtable record could not be deleted, so nothing was reverted. Try again."
     end
 
     def return_review

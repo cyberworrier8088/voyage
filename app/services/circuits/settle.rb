@@ -46,6 +46,7 @@ module Circuits
       @week = week
       @newly_gold = []
       @paid = {}
+      @unsettled = false
     end
 
     def call
@@ -65,13 +66,17 @@ module Circuits
         elsif @week.completed?
           @week.update!(status: :pending)
         end
-        @week.update!(settled_at: Time.current)
+        # Left unsettled when Hackatime couldn't answer for someone, so the tick looks again.
+        @week.update!(settled_at: @unsettled ? nil : Time.current)
       end
 
+      CircuitTickJob.set(wait: RETRY_AFTER).perform_later(@week.circuit_id) if @unsettled
       @week.circuit.recount_streak!
       announce
       true
     end
+
+    RETRY_AFTER = 15.minutes
 
     private
 
@@ -82,7 +87,10 @@ module Circuits
 
     def settle_member(member, threshold)
       approved = approved_seconds_for(member)
-      return if approved.nil?
+      if approved.nil?
+        @unsettled = true
+        return
+      end
 
       was_gold = member.gold?
       gold = approved >= threshold
@@ -140,7 +148,12 @@ module Circuits
 
     # A snapshot that spans the whole week covers every second already counted; a partial one needs its
     # own look-up, kept on the row so the same window is never fetched twice.
+    # Capped at what the review saw, so time Hackatime adds to the window after the ship can't count.
     def covered_seconds(member, row, review)
+      [ window_seconds(member, row, review), review.tracked_seconds ].min
+    end
+
+    def window_seconds(member, row, review)
       snapshot = review.ship_snapshot
       return row["seconds"].to_i if snapshot.window_start_at <= @week.starts_at && snapshot.window_end_at >= @week.ends_at
 

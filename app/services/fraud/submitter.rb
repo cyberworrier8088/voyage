@@ -2,7 +2,14 @@
 
 module Fraud
   class Submitter
-    def self.platform_id(project) = "voyage-#{project.id}"
+    # The first ship keeps the id every earlier submission used; each reship is its own Joe project with its own outcome.
+    def self.platform_id(project)
+      snapshot = project.current_ship_snapshot
+      first = project.ship_snapshots.minimum(:id)
+      return "voyage-#{project.id}" if snapshot.nil? || snapshot.id == first
+
+      "voyage-#{project.id}-#{snapshot.id}"
+    end
 
     def self.call(project) = new(project).call
 
@@ -12,11 +19,11 @@ module Fraud
 
     def call
       return skip("Joe is not configured") unless Client.configured?
-      return skip("no code or demo link to send") if code_link.blank?
+      return hold("there is no code or demo link to send") if code_link.blank?
       if submitter.blank?
         Sentry.capture_message("Project has no Hackatime id, so it cannot be sent for its integrity check",
                                extra: { project_id: project.id, user_id: project.user_id })
-        return skip("no Hackatime id to identify the submitter with")
+        return hold("the owner has no Hackatime id to identify them with")
       end
 
       id = Client.new.create_project(
@@ -34,7 +41,7 @@ module Fraud
       # Never fatal to the ship: a missed integrity check is admin-chaseable, a failed ship isn't.
       Rails.logger.warn("[fraud] could not send project #{project.id}: #{e.message}")
       Sentry.capture_exception(e, extra: { project_id: project.id })
-      nil
+      hold("Joe could not be reached (#{e.message.truncate(200)})")
     end
 
     private
@@ -52,6 +59,16 @@ module Fraud
 
     def skip(reason)
       Rails.logger.info("[fraud] skipped project #{project.id}: #{reason}")
+      nil
+    end
+
+    # The reward stays held while unchecked, so an admin has to look before anything is paid.
+    def hold(reason)
+      skip(reason)
+      return nil if project.flagged? || !project.integrity_unchecked?
+
+      project.flag!(actor: nil, body: "The integrity check could not be sent: #{reason}. " \
+                                      "Check it by hand, then release the reward or revert.")
       nil
     end
   end

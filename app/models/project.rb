@@ -184,18 +184,32 @@ class Project < ApplicationRecord
       end
     end
 
-    entries = ledger_entries.to_a
-    reships = entries.select { |entry| entry.kind == "reshipped" }
-    settled = entries.select do |entry|
-      %w[approved devlogged approval_reversed devlog_reversed].include?(entry.kind)
-    end
-    approval = ships.find { |attrs| attrs[:verdict].to_s == "approved" }
-
+    paid = ledger_by_ship(ships)
     ships.map.with_index do |attrs, i|
-      paid = [ i.zero? ? entries.find { |entry| entry.kind == "shipped" } : reships[i - 1] ].compact
-      paid.concat(settled) if attrs.equal?(approval)
-      Ship.new(**attrs, coins: paid.any? ? paid.sum(&:coins) : nil)
+      Ship.new(**attrs, coins: paid[i]&.sum(&:coins))
     end
+  end
+
+  # A grant belongs to the ship it was paid during; a reversal belongs to the ship of the grant it undoes,
+  # which can be an earlier one when an approval is reverted after a reship.
+  def ledger_by_ship(ships)
+    return {} if ships.empty?
+
+    index_at = ->(time) { ships.rindex { |attrs| attrs[:shipped_at] <= time } || 0 }
+    key = ->(kind, entry) { [ kind, entry.source_type, entry.source_id, entry.generation ] }
+    grants, reversals = ledger_entries.to_a.partition { |entry| !entry.reversal? }
+
+    owners = {}
+    by_ship = Hash.new { |hash, i| hash[i] = [] }
+    grants.each do |entry|
+      i = index_at.(entry.created_at)
+      by_ship[i] << entry
+      owners[key.(LedgerEntry::REVERSALS[entry.kind], entry)] = i
+    end
+    reversals.each do |entry|
+      by_ship[owners.fetch(key.(entry.kind, entry)) { index_at.(entry.created_at) }] << entry
+    end
+    by_ship
   end
 
   def platforms=(value)
@@ -229,6 +243,9 @@ class Project < ApplicationRecord
                               .slice(:platforms, :submitted_elsewhere, :elsewhere_programs,
                                      :tutorial_links))
         assign_attributes(status: :submitted, shipped_at: Time.current, released_at: nil)
+        # Every ship gets its own integrity check; clearing the Joe id drops late outcomes for the last one.
+        assign_attributes(integrity_status: :unchecked, integrity_checked_at: nil,
+                          integrity_trust_score: nil, integrity_reason: nil, fraud_project_id: nil)
         save!(context: :ship)
         details = check_run ? { "check_run_id" => check_run.id, "acknowledged_checks" => acknowledged_checks } : nil
         events.create!(actor: actor, kind: kind, visibility: :shared, details: details,
@@ -304,7 +321,12 @@ class Project < ApplicationRecord
     update_columns(**attrs, updated_at: Time.current)
   end
 
-  def integrity_blocking? = integrity_pending? || integrity_failed?
+  # Unchecked blocks too once Joe is configured: a ship that never reached Joe is flagged for an admin to release by hand.
+  def integrity_blocking?
+    return false if integrity_passed?
+
+    integrity_pending? || integrity_failed? || Fraud::Client.configured?
+  end
 
   def reward_released? = released_at.present?
 
@@ -352,26 +374,80 @@ class Project < ApplicationRecord
     if passed
       release_reward! || Notices.integrity_passed(self)
     else
+      withhold_reward!(reason: "The integrity check did not pass after the reward was paid.")
       flag_for_failed_integrity!
     end
   end
 
-  def release_reward!(announce: true)
-    return false unless approved? && !integrity_blocking? && !reward_released?
+  def release_reward!(announce: true, override_by: nil)
+    return false unless approved? && !reward_released?
+    return false if integrity_blocking? && override_by.nil?
 
-    return grant_release!.present? unless announce
+    released = nil
+    extra = Notices.standing_change(user) { released = grant_release!(override_by: override_by) }
+    return false if released.nil?
+    return true unless announce
 
-    entry = nil
-    extra = Notices.standing_change(user) { entry = grant_release! }
-    return false if entry.nil?
-
-    Notices.released(self, coins: entry.coins, gems: gems_released, extra: extra)
+    Notices.released(self, coins: released.sum(&:coins), gems: gems_released, extra: extra)
     Notification.reward_released!(self)
     true
   end
 
-  def revert!(actor:, reason:)
+  # An admin's release past a held integrity check; recorded so the override is visible later.
+  def release_by!(actor:, reason:)
+    raise ArgumentError, "a manual release needs a reason" if reason.blank?
+    return false unless approved? && !reward_released?
+
+    released = release_reward!(override_by: actor)
+    return false unless released
+
+    events.create!(actor: actor, kind: :commented, visibility: :internal,
+                   body: "Reward released by hand: #{reason}")
+    AdminAction.record(actor: actor, target: self, action: "project.release",
+                       changes: { "reason" => reason, "integrity_status" => integrity_status })
+    true
+  end
+
+  # Takes back a released round's grants but leaves the approval standing, so a later pass or a manual release pays it again.
+  def withhold_reward!(reason:)
+    reversals = []
+    extra = Notices.standing_change(user) do
+      transaction do
+        lock!
+        next unless approved? && reward_released?
+
+        self.bypass_submission_lock = true
+        update!(released_at: nil)
+        since = revertible_review&.created_at || events.where(kind: :approved).maximum(:created_at)
+        reversals = reverse_round_grants!(since: since, actor: nil, reason: reason)
+        events.create!(kind: :commented, visibility: :internal,
+                       body: "Reward withheld: #{reason} #{-reversals.sum(&:coins)} coins taken back.")
+      end
+    end
+    return false if reversals.empty?
+
+    Notices.reverted(self, reason: reason, coins: -reversals.sum(&:coins),
+                     gems: -reversals.sum(&:gems), extra: extra)
+    Circuits::Settle.for_project(self)
+    true
+  end
+
+  # The latest approved round still standing; after a reship it is the previous approval.
+  def revertible_review = hour_reviews.live.newest_first.first
+
+  def revertible? = approved? || revertible_review.present?
+
+  # Reverts the latest standing approval, whether or not a later ship is waiting or was rejected.
+  # `remove_airtable` deletes the round's row from the YSWS table first; if that fails nothing changes.
+  def revert!(actor:, reason:, remove_airtable: false)
     raise ArgumentError, "a revert needs a reason" if reason.blank?
+
+    target = revertible_review
+    removed_record = nil
+    if remove_airtable && target&.exported?
+      Airtable::YswsRecord.delete!(target)
+      removed_record = target.airtable_record_id
+    end
 
     review = nil
     reversals = []
@@ -379,30 +455,37 @@ class Project < ApplicationRecord
     extra = Notices.standing_change(user) do
       transaction do
         lock!
-        next unless approved?
+        review = hour_reviews.live.newest_first.first
+        next unless approved? || review
 
         self.bypass_submission_lock = true
-        update!(status: :rejected, high_quality: false, released_at: nil)
-        ship = ship_snapshots.approved.newest_first.first
+        ship = review&.ship_snapshot || (ship_snapshots.approved.newest_first.first if approved?)
         ship&.update!(verdict: :reverted)
 
-        review = hour_reviews.live.newest_first.first
-        review&.update!(reverted_at: Time.current, reverted_by_id: actor.id)
+        review&.update!(reverted_at: Time.current, reverted_by_id: actor&.id)
+        if removed_record
+          review.update!(airtable_record_id: nil, exported_at: nil)
+        end
 
-        # reverse! no-ops on an already-reversed grant, so passing every grant through here can't double-claw money.
-        grants = LedgerEntry.where(user: user, kind: [ :approved, :high_quality ], source: self)
-                            .or(LedgerEntry.where(user: user, kind: :devlogged, source: devlogs))
-        # Grants are only paid on release, so anything paid before this ship was shipped belongs to an earlier ship.
-        grants = grants.where(created_at: ship.created_at..) if ship
-        reversals = grants.filter_map { |entry| LedgerEntry.reverse!(entry, actor: actor, reason: reason) }
+        since = review&.created_at || events.where(kind: :approved).maximum(:created_at)
+        reopen_unpaid_devlogs!
+        reversals = reverse_round_grants!(since: since, actor: actor, reason: reason)
+
+        if approved?
+          update!(status: :rejected, high_quality: false, released_at: nil)
+        elsif submitted?
+          widen_pending_window!
+        end
 
         events.create!(actor: actor, kind: :reverted, visibility: :shared, body: reason,
                        details: { "reviewer_id" => review&.reviewer_id,
                                   "hour_review_id" => review&.id,
+                                  "airtable_record_removed" => removed_record,
                                   "clawed_coins" => -reversals.sum(&:coins),
-                                  "clawed_gems" => -reversals.sum(&:gems) })
+                                  "clawed_gems" => -reversals.sum(&:gems) }.compact)
         AdminAction.record(actor: actor, target: self, action: "project.revert",
-                           changes: { "reason" => reason })
+                           changes: { "reason" => reason, "hour_review_id" => review&.id,
+                                      "airtable_record_removed" => removed_record }.compact)
         done = true
       end
     end
@@ -411,10 +494,16 @@ class Project < ApplicationRecord
     Notices.reverted(self, reason: reason, coins: -reversals.sum(&:coins),
                      gems: -reversals.sum(&:gems), extra: extra)
     Circuits::Settle.for_project(self)
+    snapshot = current_ship_snapshot
+    ShipSnapshotFetchJob.perform_later(snapshot.id) if submitted? && snapshot && !snapshot.fetched?
     if review&.exported?
       Sentry.capture_message("Reverted round was already exported to Airtable as " \
                              "#{review.airtable_record_id}; the external row needs manual cleanup.",
                              extra: { project_id: id })
+    elsif removed_record && review&.unified_submitted?
+      Sentry.capture_message("Reverted round's YSWS row was removed, but it had already been submitted " \
+                             "to the Unified DB; that record needs manual cleanup.",
+                             extra: { project_id: id, airtable_record_id: removed_record })
     end
     true
   end
@@ -491,12 +580,8 @@ class Project < ApplicationRecord
 
   def devloggable? = !deleted?
 
-  def devlogs_this_round
-    since = last_decided_at
-    since.present? ? devlogs.where(created_at: since..) : devlogs
-  end
-
-  def devlogs_awaiting_review = devlogs_this_round.pending
+  # Every pending devlog, not just this round's: a revert puts a reverted round's devlogs back here.
+  def devlogs_awaiting_review = devlogs.pending
 
   def last_decided_at = events.where(kind: [ :approved, :rejected ]).maximum(:created_at)
 
@@ -628,26 +713,53 @@ class Project < ApplicationRecord
                .sum(:gems)
   end
 
-  # Returns nil if a race with the verdict, webhook, or a revert already released this reward first.
-  def grant_release!
-    released = false
-    entry = transaction do
+  # A round's grants are paid at its release, which is never before its approval, so `since` is the approval time.
+  def reverse_round_grants!(since:, actor:, reason:)
+    grants = LedgerEntry.where(user: user, kind: [ :approved, :high_quality ], source: self)
+                        .or(LedgerEntry.where(user: user, kind: :devlogged, source: devlogs))
+    grants = grants.where(created_at: since..) if since
+    grants.reject { |entry| LedgerEntry.reversed?(entry) }
+          .filter_map { |entry| LedgerEntry.reverse!(entry, actor: actor, reason: reason) }
+  end
+
+  # Without this, the next release would pay them again without anyone reading them twice.
+  def reopen_unpaid_devlogs!
+    devlogs.approved.reject(&:paid?).each do |devlog|
+      devlog.update!(status: :pending, reviewer: nil, reviewed_at: nil, review_note: nil)
+    end
+  end
+
+  # A waiting ship's window started where the reverted round ended; it now starts where the last standing round did.
+  def widen_pending_window!
+    snapshot = current_ship_snapshot
+    return unless snapshot&.pending?
+
+    start = next_window_start_at
+    return if snapshot.window_start_at == start
+
+    snapshot.update!(window_start_at: start, tracked_seconds: 0, ai_seconds: nil,
+                     fetched_at: nil, fetch_error: nil)
+  end
+
+  # The entries paid, possibly none for a reship; nil if a race with the verdict, webhook, or a revert released it first.
+  def grant_release!(override_by: nil)
+    entries = transaction do
       lock! # re-checked under lock — verdict, webhook, and a revert can race here
-      next if reward_released? || !approved? || integrity_blocking?
+      next if reward_released? || !approved?
+      next if integrity_blocking? && override_by.nil?
 
       self.bypass_submission_lock = true
       update!(released_at: Time.current)
-      released = true
-      devlogs.approved.each(&:pay!)
+      paid = devlogs.approved.filter_map(&:pay!)
       # Pays this round's hours only; earlier rounds were paid at their own release.
       coins = ShopItem.coins_for_hours(hour_reviews.live.newest_first.first&.approved_seconds.to_i / 3600.0)
-      paid = LedgerEntry.grant!(user: user, kind: :approved, source: self, coins: coins, once: false)
-      LedgerEntry.grant!(user: user, kind: :high_quality, source: self) if high_quality?
-      paid
+      paid << LedgerEntry.grant!(user: user, kind: :approved, source: self, coins: coins, once: false)
+      paid << LedgerEntry.grant!(user: user, kind: :high_quality, source: self) if high_quality?
+      paid.compact
     end
 
-    export_hours! if released
-    entry
+    export_hours! unless entries.nil?
+    entries
   end
 
   def export_hours!

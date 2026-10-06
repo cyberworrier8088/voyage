@@ -75,6 +75,17 @@ module Airtable
             fields: fields, typecast: true)
     end
 
+    # A record that is already gone counts as deleted.
+    def delete_record(table:, id:)
+      raise NotConfigured, "no Airtable base id" if @base_id.blank?
+
+      call(:delete, "/v0/#{@base_id}/#{ERB::Util.url_encode(table)}/#{id}")
+    rescue Refused => e
+      raise unless e.type.in?(%w[NOT_FOUND MODEL_ID_NOT_FOUND])
+
+      { "deleted" => true, "id" => id }
+    end
+
     def table_id(name)
       Rails.cache.fetch("airtable/#{@base_id}/table_id/#{name}", expires_in: 1.week) do
         tables.find { |table| table["name"] == name }&.fetch("id")

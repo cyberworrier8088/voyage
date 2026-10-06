@@ -63,7 +63,7 @@ class HourReview < ApplicationRecord
   # At most one, held by the partial unique index.
   def open_return = review_returns.open.first
 
-  # Airtable is patched before the row changes: a failed patch leaves nothing to reconcile.
+  # Airtable is patched last inside the transaction: a failed patch rolls the row back, and a failed save never reaches Airtable.
   def correct_hours!(seconds:, by:, reason:)
     raise ArgumentError, "a correction needs a reason" if reason.blank?
     return false unless correctable?
@@ -76,15 +76,19 @@ class HourReview < ApplicationRecord
       return false
     end
 
-    Airtable::YswsRecord.patch_hours!(self) if exported?
-
-    transaction do
-      save!
-      project.events.create!(actor: by, kind: :hours, visibility: :internal,
-                             body: "Corrected from #{hours(was)}h to #{approved_hours}h: #{reason}")
-      AdminAction.record(actor: by, target: project, action: "hour_review.correct",
-                         changes: { "hour_review_id" => id, "reason" => reason,
-                                    "approved_seconds" => { "from" => was, "to" => seconds } })
+    begin
+      transaction do
+        save!
+        project.events.create!(actor: by, kind: :hours, visibility: :internal,
+                               body: "Corrected from #{hours(was)}h to #{approved_hours}h: #{reason}")
+        AdminAction.record(actor: by, target: project, action: "hour_review.correct",
+                           changes: { "hour_review_id" => id, "reason" => reason,
+                                      "approved_seconds" => { "from" => was, "to" => seconds } })
+        Airtable::YswsRecord.patch_hours!(self) if exported?
+      end
+    rescue Airtable::Client::Error
+      reload
+      raise
     end
     Circuits::Settle.for_project(project)
     true

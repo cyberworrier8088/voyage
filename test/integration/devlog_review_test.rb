@@ -101,7 +101,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     @project.reload.ship!(actor: @project.user)
     record_ship_hours(@project, seconds: 3600)
 
-    assert_equal [ stale ], @project.devlogs_this_round.to_a
+    assert_equal [ stale ], @project.devlogs_awaiting_review.to_a
 
     patch review_project_devlog_path(@project, stale), params: { verdict: "approve" }
     decide
