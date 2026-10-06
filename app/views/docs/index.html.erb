@@ -10,29 +10,39 @@
           description: signed_in? ? "No docs yet" : "Sign in to see more.") %>
   <% end %>
 <% else %>
-  <div class="space-y-8">
-    <% @sections.each do |heading, docs| %>
-      <section aria-labelledby="<%= heading.parameterize %>">
-        <h2 id="<%= heading.parameterize %>" class="font-display text-xl font-bold"><%= heading %></h2>
-        <div class="doc-cards mt-3">
-          <% docs.each do |doc| %>
-            <%= link_to doc_path(doc), class: "plate lift doc-card", data: { controller: "press" } do %>
-              <p class="font-display text-base font-bold leading-tight"><%= doc.title %></p>
-              <% if doc.excerpt.present? %>
-                <p class="mt-1.5 text-sm leading-relaxed text-ink-700"><%= doc.excerpt %></p>
+  <div class="flex flex-wrap items-start gap-5">
+    <div class="min-w-0 flex-[2_1_32rem] space-y-8">
+      <% @sections.each do |heading, docs| %>
+        <section aria-labelledby="<%= heading.parameterize %>">
+          <h2 id="<%= heading.parameterize %>" class="font-display text-xl font-bold"><%= heading %></h2>
+          <div class="doc-cards mt-3">
+            <% docs.each do |doc| %>
+              <%= link_to doc_path(doc), class: "plate lift doc-card", data: { controller: "press" } do %>
+                <p class="font-display text-base font-bold leading-tight"><%= doc.title %></p>
+                <% if doc.excerpt.present? %>
+                  <p class="mt-1.5 text-sm leading-relaxed text-ink-700"><%= doc.excerpt %></p>
+                <% end %>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <% unless doc.everyone? %>
+                    <%= render Ui::BadgeComponent.new(doc.audience_label, tone: :grape) %>
+                  <% end %>
+                  <% if doc.draft? %>
+                    <%= render Ui::BadgeComponent.new("Draft", tone: :gold) %>
+                  <% end %>
+                </div>
               <% end %>
-              <div class="mt-3 flex flex-wrap gap-2">
-                <% unless doc.everyone? %>
-                  <%= render Ui::BadgeComponent.new(doc.audience_label, tone: :grape) %>
-                <% end %>
-                <% if doc.draft? %>
-                  <%= render Ui::BadgeComponent.new("Draft", tone: :gold) %>
-                <% end %>
-              </div>
             <% end %>
-          <% end %>
-        </div>
-      </section>
+          </div>
+        </section>
+      <% end %>
+    </div>
+
+    <% unless signed_in? %>
+      <aside class="plate flex min-w-0 flex-[1_1_18rem] flex-col gap-3 bg-grape-100 p-5" aria-labelledby="docs-sign-in">
+        <h2 id="docs-sign-in" class="font-display text-lg font-bold">Sign in to see more</h2>
+        <%= render Ui::ButtonComponent.new(:grape, label: "Sign in with Hack Club", class: "self-start",
+              **provider_button_options("hack_club")) %>
+      </aside>
     <% end %>
   </div>
 <% end %>
