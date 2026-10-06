@@ -8514,6 +8514,23 @@
     display: block;
   }
 
+  .circuit-sketches {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .circuit-sketches img {
+    min-width: 0;
+    height: auto;
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: var(--radius-plate-sm);
+  }
+
+  /* Grow factors are each image's width/height, so both render at the same height. */
+  .circuit-sketches__person { flex: 0.669 1 0; }
+  .circuit-sketches__hands { flex: 1.585 1 0; }
+
   .circuit-members {
     display: grid;
     gap: 0.25rem;

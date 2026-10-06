@@ -86,5 +86,7 @@
               method: :delete, form: { data: { turbo_confirm: "Leave #{@circuit.name}? Coins from finished weeks stay yours, but this week's payout goes on without you." } }) %>
       <% end %>
     </div>
+
+    <%= render "circuits/sketches" %>
   </div>
 </div>
