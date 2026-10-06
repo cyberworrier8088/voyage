@@ -35,6 +35,12 @@ class ProjectsController < ApplicationController
     @devlog = @project.devlogs.new
     @devlog_tour = @devlog_replay ||
                    (current_user.tour_seen_at.present? && current_user.devlog_tour_seen_at.nil?)
+    return unless @project.submitted?
+
+    @queue_position = @project.review_queue_position
+    @review_wait_hours = Rails.cache.fetch("review-turnaround", expires_in: Stats::CACHE_TTL) do
+      Stats::Engagement.review_turnaround[:median_hours]
+    end
   end
 
   def new

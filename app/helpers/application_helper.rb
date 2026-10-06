@@ -204,6 +204,15 @@ module ApplicationHelper
 
   def short_date(date) = date.present? ? date.to_date.strftime("%-d %b %Y") : "—"
 
+  def review_queue_line(position, wait_hours)
+    wait = wait_hours && (wait_hours < 36 ? "about #{pluralize([ wait_hours, 1 ].max, 'hour')}" : "about #{pluralize((wait_hours / 24.0).round, 'day')}")
+    place = position&.ordinalize
+    if place && wait then "You're #{place} in the review queue. Typical wait: #{wait}."
+    elsif place then "You're #{place} in the review queue."
+    elsif wait then "Reviews usually take #{wait} right now."
+    end
+  end
+
   def page_footer_classes
     "page-column page-column--footer mt-auto w-full"
   end

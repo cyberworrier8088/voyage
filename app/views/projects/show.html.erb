@@ -36,6 +36,9 @@
   <%= project_tag_badges(@project) %>
   <% if @project.submitted? %>
     <p class="text-sm font-semibold text-ink-700">In review since <%= short_date(@project.shipped_at) %></p>
+    <% if (queue_line = review_queue_line(@queue_position, @review_wait_hours)) %>
+      <p class="review-queue text-sm text-ink-700"><%= queue_line %></p>
+    <% end %>
   <% elsif @project.rejected? %>
     <p class="text-sm font-semibold text-ink-700">Reship your project once you've fixed what the reviewer requested!</p>
   <% end %>

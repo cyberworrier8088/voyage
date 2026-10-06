@@ -330,6 +330,13 @@ class Project < ApplicationRecord
 
   def reward_released? = released_at.present?
 
+  # 1 is next up; nil once reviewed or while flagged, since flagged ships leave the queue.
+  def review_queue_position
+    return unless submitted? && flagged_at.nil? && shipped_at
+
+    Project.awaiting_review.where(shipped_at: ..shipped_at).count
+  end
+
   def claimed_by_other?(user) = claimed_by_id.present? && claimed_by_id != user.id && claimed_until&.future?
 
   # Conditional update so two reviewers opening the page at once can't both take it.
