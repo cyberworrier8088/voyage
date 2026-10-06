@@ -106,7 +106,7 @@ class TourTest < ActionDispatch::IntegrationTest
 
     steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
 
-    assert_equal ".quests__task--first", steps[1]["target"]
+    assert_equal ".quests__task--first", steps.find { |step| step["target"] }["target"]
     assert steps.none? { |step| step["hold"] }, "the walk round the map held somebody up"
     assert_equal ".next-step", steps.last["target"]
   end

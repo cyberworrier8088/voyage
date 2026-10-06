@@ -91,6 +91,7 @@ module Hackatime
       project = create_project(user: user, hackatime_names: %w[alpha])
 
       stub_request(:get, %r{/api/v1/authenticated/projects}).to_return(status: 401)
+      stub_request(:get, %r{/api/v1/authenticated/me}).to_return(status: 401)
 
       result = Refresher.call(project)
 

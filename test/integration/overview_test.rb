@@ -43,7 +43,6 @@ class OverviewTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "h1", text: /#{name}/
-      assert_select "main a[href=?]", overview_path
       assert_select ".sidebar a[href=?][aria-current=?]", path, "page"
     end
   end

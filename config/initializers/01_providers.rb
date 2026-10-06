@@ -3,8 +3,11 @@
 Rails.application.config.app_url = ENV.fetch("APP_URL", "http://localhost:3000").chomp("/")
 
 Rails.application.config.hack_club_auth = ActiveSupport::OrderedOptions.new
-Rails.application.config.hack_club_auth.client_id = ENV["HACKCLUB_CLIENT_ID"].presence
-Rails.application.config.hack_club_auth.client_secret = ENV["HACKCLUB_CLIENT_SECRET"].presence
+# OmniAuth's OIDC request fails without a client id, and test runs outside the main checkout have no .env.
+Rails.application.config.hack_club_auth.client_id =
+  ENV["HACKCLUB_CLIENT_ID"].presence || ("test-client-id" if Rails.env.test?)
+Rails.application.config.hack_club_auth.client_secret =
+  ENV["HACKCLUB_CLIENT_SECRET"].presence || ("test-client-secret" if Rails.env.test?)
 Rails.application.config.hack_club_auth.base_url =
   ENV.fetch("HACKCLUB_AUTH_URL", "https://auth.hackclub.com").chomp("/")
 
