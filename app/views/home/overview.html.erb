@@ -10,7 +10,7 @@
 
 <div class="overview overview--explored <%= "overview--region" if @focus_region %>" data-controller="explore cursors fishing"
      data-fishing-cast-url-value="<%= fishing_cast_path %>" data-fishing-reel-url-value="<%= fishing_reel_path %>"
-     data-action="explore:enter->cursors#start explore:depth->fishing#depth keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
+     data-action="explore:enter->cursors#start book:toggle->cursors#journal explore:depth->fishing#depth keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
      data-explore-map-zoom-outlet=".map-stage__zoom"
      data-explore-focus-value="<%= @focus_region&.dig("id") %>"
      data-explore-home-title-value="<%= "Home · #{Keep::NAME}" %>"

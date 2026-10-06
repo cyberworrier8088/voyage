@@ -61,8 +61,14 @@ export default class extends Controller {
     this.count()
   }
 
+  journal({ detail: { open } }) {
+    this.journalOpen = open
+    if (open) this.stop()
+    else if (this.alwaysValue || this.element.dataset.exploreDepth) this.start()
+  }
+
   start() {
-    if (this.inside) return
+    if (this.inside || this.journalOpen) return
     this.inside = true
     this.listen()
     this.element.addEventListener("pointermove", this.onMove)
@@ -232,7 +238,7 @@ export default class extends Controller {
   }
 
   showEmote(message) {
-    if (!this.reactionsValue) return
+    if (!this.reactionsValue || this.journalOpen) return
     const bubble = document.createElement("span")
     bubble.className = "map-emote"
     const image = document.createElement("img")

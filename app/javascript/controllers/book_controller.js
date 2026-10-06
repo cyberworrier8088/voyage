@@ -163,6 +163,7 @@ export default class extends Controller {
     this.element.classList.toggle(this.constructor.OPEN, this.opened)
     this.coverTarget.setAttribute("aria-expanded", this.opened)
     this.spreadTarget.inert = !this.opened
+    this.dispatch("toggle", { detail: { open: this.opened } })
     this.remember()
   }
 
