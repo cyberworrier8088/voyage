@@ -13,6 +13,7 @@ class DevlogComment < ApplicationRecord
 
   after_create_commit -> {
     Campaigns::Progress.record!(user: author, kind: :comment_on_project, subject: devlog.project)
+    Quests::Weekly.settle!(author)
   }, unless: -> { author == devlog.user }
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }

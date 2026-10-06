@@ -10,6 +10,9 @@ class ActivityDay < ApplicationRecord
   validates :on, presence: true, uniqueness: { scope: :user_id }
   validates :seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true }
 
+  # Settles the week the day belongs to, so a late Hackatime fetch for Sunday still pays that week.
+  after_save_commit -> { Quests::Weekly.settle!(user, on: on) }, if: -> { seconds.positive? && saved_change_to_seconds? }
+
   scope :newest_first, -> { order(on: :desc) }
 
   # Threshold read at call time, not stored, so lowering it later re-qualifies already-recorded days.

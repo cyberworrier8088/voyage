@@ -9,6 +9,7 @@ class Like < Socialization::ActiveRecordStores::Like
   validate :the_target_is_visible, on: :create
 
   after_create_commit :notify_owner
+  after_create_commit -> { Quests::Weekly.settle!(liker) }
 
   private
 

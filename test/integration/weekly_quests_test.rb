@@ -1,0 +1,62 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class WeeklyQuestsTest < ActionDispatch::IntegrationTest
+  setup do
+    travel_to Time.zone.local(2026, 10, 7, 12)
+    @user = create_user(name: "Quirrel", time_zone: "UTC")
+  end
+
+  test "comments on other people's devlogs pay once per week and show done on the board" do
+    others = %w[hornet zote elderbug].map { |name| create_devlog(create_project(user: create_user(username: name))) }
+    @user.update!(username: "quirrel")
+    own = create_devlog(create_project(user: @user))
+    sign_in_as(@user)
+
+    post devlog_comments_path(own), params: { body: "Note to self." }
+    post devlog_comments_path(others[0]), params: { body: "The map tiles look great." }
+    assert_equal 0, weekly_paid("weekly_comments")
+
+    post devlog_comments_path(others[1]), params: { body: "How did you wire the motor?" }
+    post devlog_comments_path(others[2]), params: { body: "Nice fix." }
+
+    assert_equal 1, weekly_paid("weekly_comments")
+    assert_equal 2, LedgerEntry.find_by!(source: WeeklyQuestCompletion.find_by!(quest_key: "weekly_comments")).coins
+
+    get overview_path
+    assert_select "#home-book-page-weekly .quests__task--done .quests__name", text: "Comment on 2 others' devlogs"
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/weekly_quests.html"), response.body)
+
+    travel 7.days
+    post devlog_comments_path(others[0]), params: { body: "Back again." }
+    post devlog_comments_path(others[1]), params: { body: "Still watching this." }
+    assert_equal 2, weekly_paid("weekly_comments")
+  end
+
+  test "Hackatime time pays the week the day belongs to, even when fetched the next Monday" do
+    ActivityDay.record!(user: @user, on: Date.new(2026, 10, 5), seconds: 3 * 3600)
+    assert_equal 0, weekly_paid("weekly_hours")
+
+    travel_to Time.zone.local(2026, 10, 12, 1)
+    ActivityDay.record!(user: @user, on: Date.new(2026, 10, 11), seconds: 2 * 3600)
+
+    completion = WeeklyQuestCompletion.find_by!(user: @user, quest_key: "weekly_hours")
+    assert_equal Date.new(2026, 10, 5), completion.week_of
+    assert_equal 3, LedgerEntry.find_by!(source: completion).coins
+  end
+
+  test "a devlog pays once no matter how many are posted that week" do
+    project = create_project(user: @user)
+    2.times { create_devlog(project) }
+
+    assert_equal 1, weekly_paid("weekly_devlog")
+  end
+
+  private
+
+  def weekly_paid(key)
+    LedgerEntry.where(user: @user, kind: :weekly_quest, source: WeeklyQuestCompletion.where(quest_key: key)).count
+  end
+end

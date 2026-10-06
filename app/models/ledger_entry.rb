@@ -22,7 +22,8 @@ class LedgerEntry < ApplicationRecord
     slack_drop: 14,
     circuit_completed: 15,
     circuit_reversed: 16,
-    rainbow_pot: 17
+    rainbow_pot: 17,
+    weekly_quest: 18
   }, validate: true
 
   REVERSALS = {
@@ -48,7 +49,8 @@ class LedgerEntry < ApplicationRecord
     "slack_drop" => SlackDrop::COINS,
     "circuit_completed" => 0,
     "circuit_reversed" => 0,
-    "rainbow_pot" => 8
+    "rainbow_pot" => 8,
+    "weekly_quest" => 0
   }.freeze
 
   GEM_VALUES = {

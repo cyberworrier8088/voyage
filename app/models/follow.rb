@@ -12,6 +12,7 @@ class Follow < Socialization::ActiveRecordStores::Follow
   after_create_commit -> {
     kind = followable_type == "Project" ? :follow_project : :follow_user
     Campaigns::Progress.record!(user: follower, kind: kind, subject: followable)
+    Quests::Weekly.settle!(follower)
   }
   after_create_commit :notify_owner
 

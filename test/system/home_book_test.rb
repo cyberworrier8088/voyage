@@ -35,6 +35,11 @@ class HomeBookTest < ApplicationSystemTestCase
 
     find("[role=tab]", text: "Home").send_keys(:down)
 
+    assert_selector "[role=tab][aria-selected=true]", text: "Weekly"
+    assert_selector "#home-book-page-weekly .quests__task", visible: :visible
+
+    find("[role=tab]", text: "Weekly").send_keys(:down)
+
     assert_selector "[role=tab][aria-selected=true]", text: "Activity"
     assert_selector "#home-book-page-activity .noticeboard", visible: :visible
     assert_no_selector "#home-book-page-home", visible: :visible

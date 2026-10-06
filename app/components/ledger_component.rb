@@ -15,7 +15,8 @@ class LedgerComponent < Ui::BaseComponent
     "quality_reversed" => { glyph: "⊘", tone: :red, text: "A quality bonus was reverted" },
     "devlog_reversed" => { glyph: "⊘", tone: :red, text: "A devlog payout was reverted" },
     "slack_drop" => { glyph: "✚", tone: :gold, text: "Caught a coin event in Slack" },
-    "rainbow_pot" => { glyph: "◈", tone: :gold, text: "Found the pot of gold at the end of a rainbow" }
+    "rainbow_pot" => { glyph: "◈", tone: :gold, text: "Found the pot of gold at the end of a rainbow" },
+    "weekly_quest" => { glyph: "☼", tone: :gold, text: "Finished a weekly quest" }
   }.freeze
 
   FALLBACK = { glyph: "·", tone: :neutral, text: "Something happened" }.freeze

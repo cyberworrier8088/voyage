@@ -4174,6 +4174,7 @@
     transition: transform var(--dur-swap) var(--ease-key), filter var(--dur-swap) var(--ease-key);
     filter: saturate(0.6) brightness(0.92);
   }
+  .home-book__tab--weekly { --tab-fill: var(--color-green-400); }
   .home-book__tab--activity { --tab-fill: var(--color-sky-400); }
   .home-book__tab--circuit { --tab-fill: var(--color-grape-300); }
   .home-book__tab[aria-selected="true"] {

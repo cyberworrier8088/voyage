@@ -56,6 +56,7 @@ class Devlog < ApplicationRecord
   before_validation :stamp_seconds, on: :create
   after_create :record_event
   after_create_commit -> { Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: self) }
+  after_create_commit -> { Quests::Weekly.settle!(user) }
 
   def event
     @event ||= project.events.shared.where(kind: :devlogged)

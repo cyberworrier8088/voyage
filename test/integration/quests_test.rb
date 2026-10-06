@@ -28,11 +28,11 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
   test "the same week gives the same board" do
     get overview_path
-    first = css_select(".quests__name").map(&:text)
+    first = css_select("#home-book-page-home .quests__name").map(&:text)
 
     get overview_path
 
-    assert_equal first, css_select(".quests__name").map(&:text)
+    assert_equal first, css_select("#home-book-page-home .quests__name").map(&:text)
     assert_equal Quests::ON_THE_BOARD, first.length
   end
 

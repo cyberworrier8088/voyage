@@ -1,0 +1,57 @@
+# frozen_string_literal: true
+
+module Quests
+  # Weeks run Monday to Sunday in the member's own time zone.
+  module Weekly
+    Task = Data.define(:key, :name, :glyph, :coins, :target, :count)
+
+    TASKS = [
+      Task.new(
+        key: "weekly_devlog", name: "Post a devlog", glyph: "✎", coins: 2, target: 1,
+        count: ->(user, times, _days) { user.devlogs.where(created_at: times).count }
+      ),
+      Task.new(
+        key: "weekly_comments", name: "Comment on 2 others' devlogs", glyph: "✉", coins: 2, target: 2,
+        count: lambda do |user, times, _days|
+          DevlogComment.joins(devlog: :project).where(author: user, created_at: times)
+                       .where.not(projects: { user_id: user.id }).distinct.count(:devlog_id)
+        end
+      ),
+      Task.new(
+        key: "weekly_hours", name: "Track 5 hours on Hackatime", glyph: "⌛", coins: 3, target: 5,
+        count: ->(user, _times, days) { user.activity_days.where(on: days).sum(:seconds) / 3600 }
+      ),
+      Task.new(
+        key: "weekly_cheer", name: "Like or follow 3 times", glyph: "♥", coins: 1, target: 3,
+        count: lambda do |user, times, _days|
+          Like.where(liker: user, created_at: times).count + Follow.where(follower: user, created_at: times).count
+        end
+      )
+    ].freeze
+
+    def self.week_of(on) = on.to_date.beginning_of_week(:monday)
+
+    def self.board(user, on: user.today)
+      monday = week_of(on)
+      days = monday..(monday + 6)
+      start = ActiveSupport::TimeZone[user.time_zone_or_default].local(monday.year, monday.month, monday.day)
+      times = start...(start + 7.days)
+
+      TASKS.map do |task|
+        Standing.new(Quests::Task.new(key: task.key, name: task.name, glyph: task.glyph,
+                                      coins: task.coins, target: task.target,
+                                      done: ->(u) { task.count.call(u, times, days) }), user)
+      end
+    end
+
+    # Safe to call repeatedly: one completion row per quest per week, and the ledger dedups on that row.
+    def self.settle!(user, on: user.today)
+      monday = week_of(on)
+      board(user, on: on).select(&:complete?).each do |standing|
+        completion = WeeklyQuestCompletion.create_or_find_by!(user: user, quest_key: standing.key, week_of: monday)
+        LedgerEntry.grant!(user: user, kind: :weekly_quest, source: completion, coins: standing.coins,
+                           reason: standing.name)
+      end
+    end
+  end
+end

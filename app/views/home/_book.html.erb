@@ -1,5 +1,5 @@
 <%# locals: (locked:, page: nil) %>
-<% pages = [ [ "home", "Home" ], [ "activity", "Activity" ], [ "circuit", "Circuit" ] ] %>
+<% pages = [ [ "home", "Home" ], [ "weekly", "Weekly" ], [ "activity", "Activity" ], [ "circuit", "Circuit" ] ] %>
 <% open = pages.any? { |key, _| key == page } %>
 <% current = open ? page : "home" %>
 <div class="home-book-backdrop" aria-hidden="true"></div>
@@ -45,6 +45,13 @@
           <div>
             <%= render QuestBoardComponent.new(user: current_user) %>
           </div>
+        </div>
+      </section>
+
+      <section class="home-book__panel" id="home-book-page-weekly" role="tabpanel" aria-labelledby="home-book-tab-weekly"
+               data-book-target="panel" data-page="weekly" tabindex="-1" <%= "hidden" unless current == "weekly" %>>
+        <div class="home-book__two-pages">
+          <%= render WeeklyQuestsComponent.new(user: current_user) %>
         </div>
       </section>
 
