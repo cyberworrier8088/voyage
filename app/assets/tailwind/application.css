@@ -3285,6 +3285,11 @@
     padding-inline: 0.9rem;
     font-size: 0.95rem;
   }
+  .map-weather__emoji {
+    filter:
+      drop-shadow(1px 0 0 var(--color-ink-900)) drop-shadow(-1px 0 0 var(--color-ink-900))
+      drop-shadow(0 1px 0 var(--color-ink-900)) drop-shadow(0 -1px 0 var(--color-ink-900));
+  }
   @media (width < 40rem) {
     .map-weather__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
