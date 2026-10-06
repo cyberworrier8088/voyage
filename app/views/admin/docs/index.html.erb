@@ -7,6 +7,9 @@
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Read the docs", href: docs_path) %>
   <% end %>
   <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Import", href: new_admin_doc_import_path) %>
+  <% end %>
+  <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "New doc", icon: :plus, href: new_admin_doc_path) %>
   <% end %>
 <% end %>

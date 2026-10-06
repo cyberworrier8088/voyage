@@ -1,0 +1,26 @@
+<% content_for :title, "Import docs" %>
+
+<%= render Ui::PageHeaderComponent.new(
+      title: "Import docs",
+      description: "Upload markdown files with frontmatter. Each file creates the doc with its slug, or replaces that doc if it exists.") %>
+
+<%= form_with url: admin_doc_import_path, scope: :import, multipart: true, class: "space-y-6" do |f| %>
+  <%= render Ui::ErrorsComponent.new(@import, heading: true) %>
+
+  <%= render Ui::PanelComponent.new(title: "Files", accent: :sky) do %>
+    <div class="space-y-4">
+      <%= render Ui::FieldComponent.new(form: f, name: :files, as: :file_field, multiple: true, required: true,
+            label: "Markdown files", accept: ".md,text/markdown",
+            hint: "Up to #{DocImport::MAX_FILES} files, #{DocImport::MAX_BYTES / 1.megabyte} MB each. If any file has a problem, nothing is imported.") %>
+      <div class="text-sm text-ink-700">
+        <p>Frontmatter fields: <code><%= DocImport::FIELDS.join(", ") %></code>.</p>
+        <p>Title and heading are required. Without a slug, it comes from the title. Without <code>published</code>, a new doc is published and an existing doc keeps its state. Docs missing from the upload aren't touched.</p>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="flex justify-end gap-2">
+    <%= render Ui::ButtonComponent.new(:ghost, label: "Cancel", href: admin_docs_path) %>
+    <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Import") %>
+  </div>
+<% end %>

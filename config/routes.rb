@@ -182,6 +182,7 @@ Rails.application.routes.draw do
     end
     resources :slack_drops, only: [ :index ]
     resources :circuits, only: [ :index ]
+    resource :doc_import, only: %i[new create]
     resources :docs, except: :show
 
     namespace :shop do
