@@ -114,7 +114,7 @@ module ApplicationHelper
     waiting = project.devlogs_awaiting_review.count
     return if waiting.zero?
 
-    "#{waiting} #{'update'.pluralize(waiting)} waiting for review. Count or send back each one before approving."
+    "#{waiting} #{'update'.pluralize(waiting)} waiting for review. Count or reject each one before approving."
   end
 
   def provider_button_options(provider)

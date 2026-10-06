@@ -3,11 +3,11 @@
       scope: :devlog, class: "devlog-answer mt-2 flex flex-wrap items-center gap-2" do |f| %>
   <label class="sr-only" for="devlog_review_note_<%= devlog.id %>">Note on this update</label>
   <%= render Ui::InputComponent.new(form: f, name: :review_note, id: "devlog_review_note_#{devlog.id}",
-        maxlength: 500, placeholder: "A note. Required if you send this update back.",
+        maxlength: 500, placeholder: "A note. Required if you reject this update.",
         class: "min-w-[12rem] flex-1 py-1.5 text-xs") %>
 
   <%= render Ui::ButtonComponent.new(:leaf, size: :sm, type: :submit, icon: :check, label: "Count",
         name: "verdict", value: "approve", aria: { label: "Count this update" }) %>
-  <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, icon: :x_mark, label: "Send back",
-        name: "verdict", value: "reject", aria: { label: "Send this update back" }) %>
+  <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, icon: :x_mark, label: "Reject",
+        name: "verdict", value: "reject", aria: { label: "Reject this update" }) %>
 <% end %>
