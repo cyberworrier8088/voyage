@@ -2,7 +2,8 @@
       bindings: { username: current_user.username } } do |scene| %>
   <%# Submitted once the line is read; shown only without JS. %>
   <% scene.with_ask do %>
-    <%= form_with url: finish_onboarding_path(step: Onboarding::LAST_STEP), method: :post, id: "finish" do %>
+    <%= form_with url: finish_onboarding_path(step: Onboarding::LAST_STEP), method: :post, id: "finish",
+          data: { turbo_frame: "_top" } do %>
       <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Let's go", burst: 3, type: :submit) %>
     <% end %>
   <% end %>

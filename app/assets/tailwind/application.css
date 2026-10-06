@@ -5352,6 +5352,64 @@
     }
   }
 
+  .scene__intro {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--color-paper-50);
+  }
+
+  .scene__intro-sound {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    animation: scene-appear 0.8s var(--ease-key) both;
+  }
+
+  .scene-skip {
+    position: fixed;
+    z-index: 7;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.4rem 0.9rem;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-ink-900);
+  }
+
+  .scene-skip--delayed {
+    animation: scene-appear 0.6s var(--ease-key) 2.5s both;
+  }
+
+  @keyframes scene-appear {
+    from { opacity: 0; visibility: hidden; }
+    to { opacity: 1; visibility: visible; }
+  }
+
+  .skip {
+    position: relative;
+    min-height: 100dvh;
+    background: var(--color-ink-900);
+  }
+
+  .skip__bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 12% 50%;
+  }
+
+  .skip__gate,
+  .skip__gate .gate__panel {
+    animation: none;
+  }
+
   .scene--waiting .scene__box {
     opacity: 0;
     visibility: hidden;

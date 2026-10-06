@@ -14,6 +14,8 @@ module Ui
     renders_one :alert
     renders_one :aside
     renders_one :hud
+    # Shown on the black screen before a fade-in scene opens.
+    renders_one :intro
     renders_many :choices, "ChoiceComponent"
 
     class LineComponent < BaseComponent
@@ -67,8 +69,10 @@ module Ui
     end
 
     def initialize(background_url:, npc:, you:, open: false, repeat: false, focus: nil, fade_in: false,
-                   ambience: nil, bubble: false, submit: nil)
+                   ambience: nil, bubble: false, submit: nil, persist_backdrop: false)
       @background_url = background_url
+      # Keeps a video backdrop playing when Turbo swaps the scene for the next one.
+      @persist_backdrop = persist_backdrop
       @bubble = bubble
       # Names a form the scene submits once its last line is read, when no choice named one.
       @submit = submit

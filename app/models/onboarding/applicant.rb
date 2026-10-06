@@ -31,6 +31,15 @@ module Onboarding
 
     def accept! = write("accepted" => true)
 
+    def skipped? = bag["skipped"].present?
+
+    # A visitor still has to sign in, so only the skip is recorded; an account is finished outright.
+    def skip!
+      return write("skipped" => true) unless signed_in?
+
+      Onboarding::STEPS.size.times { @user.advance_onboarding! }
+    end
+
     def assign(attrs) = record.assign_attributes(attrs)
 
     def save(step)

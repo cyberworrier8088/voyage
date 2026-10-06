@@ -11,6 +11,7 @@ export default class extends Controller {
   static SPEED = 62
   static OPENING_DELAY = 3200
   static LOAD_PATIENCE = 4000
+  static INTRO_MS = 3000
   static HOLD_WINDOW = 1
   static BRAKE_MS = 3000
   static MIN_RATE = 0.1
@@ -95,8 +96,7 @@ export default class extends Controller {
 
   advance(event) {
     if (event?.target?.closest?.("[data-scene-target='modal'], [data-scene-target='ask'], [data-scene-target='choices']")) return
-    if (this.finished || this.popping) return
-    if (this.opening) return this.open()
+    if (this.finished || this.popping || this.opening) return
 
     press()
     if (this.typing) return this.settle()
@@ -421,6 +421,10 @@ export default class extends Controller {
       .filter(Boolean)
 
     this.setBackdrop(seen.at(-1) || this.initialBackground)
+    // A backdrop carried over from the previous scene may still be stopped from that scene's hold.
+    if (!this.held && this.hasVideoBackdrop && !this.stillness && this.backdropTarget.paused) {
+      this.backdropTarget.play()?.catch(() => {})
+    }
 
     const focus = this.latest("focus") || this.initialFocus
     if (focus) this.element.dataset.focus = focus
@@ -447,7 +451,7 @@ export default class extends Controller {
   hold(at) {
     if (!this.hasVideoBackdrop || this.holding || this.stillness) return
 
-    const video = this.backdropTarget
+    const video = this.heldVideo = this.backdropTarget
     this.holding = () => {
       if (video.currentTime < at || video.currentTime > at + this.constructor.HOLD_WINDOW) return
       video.removeEventListener("timeupdate", this.holding)
@@ -476,27 +480,43 @@ export default class extends Controller {
     this.stopping = setTimeout(stop, this.constructor.BRAKE_MS)
   }
 
+  // The video may already sit in the next scene (a permanent backdrop), so it is not taken from
+  // this scene's targets. One cut off mid-brake stops where it is; the next scene resumes it if unheld.
   release() {
     if (!this.holding) return
 
-    const video = this.backdropTarget
+    const video = this.heldVideo
     video.removeEventListener("timeupdate", this.holding)
     cancelAnimationFrame(this.braking)
     clearTimeout(this.stopping)
     this.holding = null
+    this.heldVideo = null
+    if (video.playbackRate < 1) video.pause()
     video.playbackRate = 1
-    if (!this.stillness) video.play()?.catch(() => {})
   }
 
   // The curtain lifts only once the backdrop has a frame to show; a fade over a video still
   // loading reveals nothing. The dialogue box follows once the fade has ended.
+  // An intro on the curtain holds it for INTRO_MS first. Clicks do nothing until the dialogue opens.
   reveal() {
     const curtain = this.element.querySelector(".scene__curtain")
-    curtain?.addEventListener("animationend", () => this.open(), { once: true })
+    const lifted = (event) => {
+      if (event.target !== curtain) return
+      curtain.removeEventListener("animationend", lifted)
+      this.open()
+    }
+    curtain?.addEventListener("animationend", lifted)
+    const introUntil = curtain?.querySelector(".scene__intro") ? performance.now() + this.constructor.INTRO_MS : 0
 
     const begin = () => {
       clearTimeout(this.loading)
       if (this.element.classList.contains("scene--revealing")) return
+
+      const wait = introUntil - performance.now()
+      if (wait > 0) {
+        this.loading = setTimeout(begin, wait)
+        return
+      }
 
       this.element.classList.add("scene--revealing")
       this.opening = setTimeout(() => this.open(), this.constructor.OPENING_DELAY)

@@ -1,0 +1,47 @@
+<% you = applicant.record %>
+
+<div class="skip">
+  <%= image_tag "/backgrounds/train.jpg", alt: "", class: "skip__bg" %>
+
+  <div class="gate skip__gate" role="dialog" aria-modal="true" aria-labelledby="skip-title">
+    <div class="plate gate__panel space-y-4">
+      <h1 id="skip-title" class="font-display text-3xl font-bold">Ready to start your voyage?</h1>
+
+      <% if @signing_in %>
+        <p class="text-sm leading-relaxed text-ink-700">
+          Sign in with Hack Club Auth to claim <strong>@<%= you.username %></strong>.
+          <%= link_to "Change", onboarding_skip_path(change: true), class: "link" %>
+        </p>
+
+        <%= form_with **provider_form_options("hack_club"), class: "space-y-3" do |form| %>
+          <%= render Ui::InputComponent.new(form: form, name: :login_hint, as: :email_field,
+                value: applicant.email, required: true, autocomplete: "email", placeholder: "orpheus@hackclub.com",
+                aria: { label: "Your email" }) %>
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
+                label: "Continue with Hack Club Auth") %>
+        <% end %>
+      <% else %>
+        <p class="text-sm leading-relaxed text-ink-700">
+          Pick a username<%= ", then sign in with Hack Club Auth" unless signed_in? %>.
+        </p>
+
+        <%= form_with model: you, scope: :user, url: onboarding_skip_path, method: :patch, class: "space-y-3" do |f| %>
+          <% if you.errors.any? %>
+            <%= render Ui::ErrorsComponent.new(you) %>
+          <% end %>
+
+          <div class="field-group">
+            <span class="field-group__prefix" aria-hidden="true"><%= profile_host %>/@</span>
+            <%= render Ui::InputComponent.new(form: f, name: :username, placeholder: "orpheus", required: true,
+                  autocapitalize: "none", spellcheck: "false", aria: { label: "Username" }) %>
+          </div>
+
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
+                label: signed_in? ? "Start your voyage" : "Continue") %>
+        <% end %>
+      <% end %>
+
+      <%= link_to "Back to tutorial", onboarding_path(applicant.step), class: "link text-sm" %>
+    </div>
+  </div>
+</div>

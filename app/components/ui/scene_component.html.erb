@@ -2,14 +2,17 @@
   <% if video_backdrop? %>
     <video class="scene__bg" src="<%= background_url %>" poster="<%= backdrop_poster %>"
            autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"
-           data-scene-target="backdrop"></video>
+           data-scene-target="backdrop"
+           <%= tag.attributes(id: "scene-backdrop", data: { turbo_permanent: true }) if @persist_backdrop %>></video>
   <% else %>
     <img class="scene__bg" src="<%= background_url %>" alt="" data-scene-target="backdrop">
   <% end %>
   <%= figure if figure? %>
   <div class="scene__scrim" aria-hidden="true"></div>
   <% if fade_in %>
-    <div class="scene__curtain" aria-hidden="true"></div>
+    <div class="scene__curtain" aria-hidden="true">
+      <% if intro? %><div class="scene__intro"><%= intro %></div><% end %>
+    </div>
     <noscript><style>.scene__curtain { display: none; }</style></noscript>
   <% end %>
 

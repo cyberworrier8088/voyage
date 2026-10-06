@@ -1,7 +1,10 @@
 <% script_scene = script.scene(scene) %>
 <% you = applicant.record %>
 
+<%# Steps swap inside this frame so the scene, its video and the URL carry on between them. %>
+<%= turbo_frame_tag "onboarding", class: "block" do %>
 <%= render Ui::SceneComponent.new(
+      persist_backdrop: true,
       background_url: script_scene.background_url,
       focus: script_scene.focus,
       fade_in: script_scene.fade_in?,
@@ -16,6 +19,13 @@
     <%= image_tag "/figures/purple.gif", alt: "", class: "scene__figure scene__figure--seat-left" %>
     <%= image_tag "/figures/cecil-front.gif", alt: "", class: "scene__figure scene__figure--seat-right scene__figure--front" %>
     <%= image_tag "/figures/cecil-looking.gif", alt: "", class: "scene__figure scene__figure--seat-right scene__figure--looking" %>
+  <% end %>
+
+  <% stage.with_intro do %>
+    <p class="scene__intro-sound">
+      <%= render Ui::IconComponent.new(:speaker_wave, class: "h-6 w-6") %>
+      Sound on
+    </p>
   <% end %>
 
   <% stage.with_hud do %>
@@ -43,4 +53,30 @@
     <% end %>
   <% end %>
 
+<% end %>
+
+<% if you.username.blank? %>
+  <%# Outside the scene so a click here doesn't advance the dialogue. %>
+  <div data-controller="dialog">
+    <%= link_to "Skip tutorial", onboarding_skip_path,
+          class: class_names("plate scene-skip", "scene-skip--delayed": script_scene.fade_in?),
+          aria: { haspopup: "dialog" }, data: { action: "dialog#open:prevent", turbo_frame: "_top" } %>
+
+    <div class="gate" hidden aria-labelledby="skip-dialog-title" data-dialog-target="panel"
+         data-action="keydown.esc->dialog#close">
+      <div class="plate gate__panel space-y-4">
+        <h2 id="skip-dialog-title" class="font-display text-2xl font-bold">Skip the tutorial?</h2>
+        <p class="text-sm leading-relaxed text-ink-700">
+          You'll go straight to picking a username and signing in. You can come back to the tutorial from there.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Skip tutorial", href: onboarding_skip_path,
+                data: { turbo_frame: "_top" }) %>
+          <%= render Ui::ButtonComponent.new(:ghost, size: :lg, label: "Keep watching", type: :button,
+                data: { action: "dialog#close" }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>
 <% end %>

@@ -19,6 +19,7 @@ Rails.application.routes.draw do
   get "/lapse/link", to: "lapse_connections#link", as: :lapse_link
 
   post "/onboarding/start", to: "onboarding#start", as: :start_onboarding
+  resource :onboarding_skip, path: "onboarding/skip", only: %i[show update]
   get "/onboarding/:step", to: "onboarding#show", as: :onboarding,
       constraints: { step: Regexp.union(Onboarding::STEPS) }
   patch "/onboarding/:step", to: "onboarding#update",
