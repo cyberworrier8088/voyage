@@ -3,27 +3,34 @@
 require "test_helper"
 
 class ShipTagsTest < ActionDispatch::IntegrationTest
-  test "the ship dialog offers a type and the platforms" do
+  test "the type is set on the project form and the ship dialog only asks for platforms" do
     user = create_user
     project = create_project(user: user, project_type: nil, platforms: [])
     sign_in_as(user)
 
     get project_path(project)
+    assert_select "a.project-ship[href='#ship']", count: 0
+    assert_select "p", text: /Needs a project type before you can ship/
 
-    assert_response :success
+    get edit_project_path(project)
+    assert_select "input[type=radio][name='project[project_type]']", count: 2
+    patch project_path(project), params: { project: { project_type: "software" } }
+    assert project.reload.software?
+
+    get project_path(project)
     assert_select "a.project-ship[href='#ship']"
     assert_select "#ship form[action=?]", ship_project_path(project)
-    assert_select "input[type=radio][name='project[project_type]']", count: 2
+    assert_select "#ship input[name='project[project_type]']", count: 0
     assert_select "input[type=checkbox][name='project[platforms][]']", count: Project::PLATFORMS.size
   end
 
-  test "shipping stores the type and platforms that were picked" do
+  test "shipping stores the platforms and ignores a posted type" do
     user = create_user
-    project = create_project(user: user, project_type: nil, platforms: [])
+    project = create_project(user: user, project_type: :software, platforms: [])
     sign_in_as(user)
 
     post ship_project_path(project),
-         params: { project: { project_type: "software", platforms: %w[web linux] } }
+         params: { project: { project_type: "hardware", platforms: %w[web linux] } }
 
     project.reload
     assert project.submitted?
@@ -42,7 +49,7 @@ class ShipTagsTest < ActionDispatch::IntegrationTest
     assert_match(/project type is needed to ship/i, flash[:alert])
   end
 
-  test "a reship dialog arrives with the previous answer filled in" do
+  test "a hardware reship dialog has no platforms to pick" do
     user = create_user
     project = create_shipped_project(user: user, project_type: :hardware, platforms: [])
     project.reject!(reviewer: create_reviewer, reason: "Not yet.")
@@ -50,8 +57,8 @@ class ShipTagsTest < ActionDispatch::IntegrationTest
 
     get project_path(project)
 
-    assert_select "input[type=radio][value=hardware][checked]"
-    assert_select "fieldset[data-ship-dialog-target=platforms][hidden]"
+    assert_select "#ship form"
+    assert_select "input[name='project[platforms][]']", count: 0
     assert_select ".project-status", text: /Hardware/
   end
 

@@ -14,73 +14,64 @@
 
   <% if run.nil? %>
     <%= form_with url: project_checks_path(project), method: :post, data: { check_run_target: "form" } do %>
-      <p class="text-sm text-ink-700">Checking your repository and demo link…</p>
+      <p class="text-sm text-ink-700">Checking your repo and demo…</p>
     <% end %>
   <% elsif pending %>
-    <p class="text-sm text-ink-700">Checking your repository and demo link… this takes a few seconds.</p>
+    <p class="text-sm text-ink-700">Checking your repo and demo…</p>
   <% elsif run.errored? || run.stalled? %>
-    <p class="text-sm text-ink-700">
-      The checks couldn't finish. You can still ship; a reviewer will check these things by hand.
-    </p>
+    <p class="text-sm text-ink-700">Checks couldn't run. You can still ship.</p>
   <% else %>
     <% blocking = run.blocking_failures %>
     <% warnings = run.warnings %>
-    <% if blocking.any? %>
-      <div class="space-y-1" role="alert">
-        <p class="text-sm font-semibold text-red-700">Fix these, then check again:</p>
-        <ul class="space-y-1">
-          <% blocking.each do |result| %>
-            <li class="text-sm"><span class="font-semibold"><%= result.label %>.</span> <%= result.message %></li>
-          <% end %>
-        </ul>
-        <p class="text-xs text-ink-500">Think one of these is wrong? Ask a reviewer; they can let it through.</p>
-      </div>
-    <% end %>
-
-    <% if warnings.any? %>
-      <fieldset class="space-y-1">
-        <legend class="text-sm font-semibold text-gold-700">
-          Reviewers often reject projects for these. Fix them, or tick each one to ship anyway:
-        </legend>
-        <% warnings.each do |result| %>
-          <label class="flex cursor-pointer items-start gap-2 text-sm">
-            <input type="checkbox" class="tick mt-0.5" form="ship-form" required
-                   name="project[acknowledged_checks][]" value="<%= result.key %>">
-            <span>
-              <span class="font-semibold"><%= result.label %>.</span> <%= result.message %>
-              <% if result.evidence.any? %>
-                <span class="block break-all text-xs text-ink-500"><%= result.evidence.join(", ") %></span>
-              <% end %>
+    <% passed = run.owner_results.select(&:passed?) %>
+    <% if blocking.any? || warnings.any? || run.suggestions.any? %>
+      <ul class="space-y-2.5 text-sm">
+        <% blocking.each do |result| %>
+          <li class="flex items-start gap-2" role="alert">
+            <span class="w-7 shrink-0 text-center font-bold text-red-700" aria-hidden="true">✗</span>
+            <span class="min-w-0">
+              <span class="font-semibold"><%= result.label %></span>
+              <span class="ml-1 rounded-full bg-red-50 px-1.5 text-xs font-semibold text-red-700">must fix</span>
+              <span class="block text-xs text-ink-500"><%= result.message %></span>
             </span>
-          </label>
+          </li>
         <% end %>
-        <p class="text-xs text-ink-500">
-          Shipping past a warning means your project may be rejected for it, unless it's a false positive.
-        </p>
-      </fieldset>
-    <% end %>
-
-    <% if run.suggestions.any? %>
-      <div class="space-y-1">
-        <p class="text-sm font-semibold text-ink-700">Nice to have:</p>
-        <ul class="space-y-1">
-          <% run.suggestions.each do |result| %>
-            <li class="text-sm"><span class="font-semibold"><%= result.label %>.</span> <%= result.message %></li>
-          <% end %>
-        </ul>
-      </div>
-    <% end %>
-
-    <% rest = run.owner_results.reject(&:failed?) %>
-    <details class="text-sm">
-      <summary class="cursor-pointer text-ink-700">
-        <%= pluralize(rest.count(&:passed?), "check") %> passed<% if rest.any? { |r| !r.passed? } %>, <%= rest.count { |r| !r.passed? } %> not run<% end %>
-      </summary>
-      <ul class="mt-1 space-y-0.5 text-xs text-ink-700">
-        <% rest.each do |result| %>
-          <li><%= result.passed? ? "✔" : "–" %> <%= result.label %><% if result.message.present? %>: <%= result.message %><% end %></li>
+        <% warnings.each do |result| %>
+          <li>
+            <label class="flex cursor-pointer items-start gap-2">
+              <input type="checkbox" class="tick mt-0.5" form="ship-form" required
+                     name="project[acknowledged_checks][]" value="<%= result.key %>">
+              <span class="min-w-0">
+                <span class="font-semibold"><%= result.label %></span>
+                <span class="ml-1 rounded-full bg-gold-100 px-1.5 text-xs font-semibold text-gold-700">tick to ship anyway</span>
+                <span class="block text-xs text-ink-500"><%= result.message %></span>
+                <% if result.evidence.any? %>
+                  <span class="block break-all font-mono text-xs text-ink-500"><%= result.evidence.join(", ") %></span>
+                <% end %>
+              </span>
+            </label>
+          </li>
+        <% end %>
+        <% run.suggestions.each do |result| %>
+          <li class="flex items-start gap-2">
+            <span class="w-7 shrink-0 text-center text-ink-500" aria-hidden="true">○</span>
+            <span class="min-w-0">
+              <span class="font-semibold"><%= result.label %></span>
+              <span class="ml-1 rounded-full bg-soft-fill px-1.5 text-xs font-semibold text-ink-700">optional</span>
+              <span class="block text-xs text-ink-500"><%= result.message %></span>
+            </span>
+          </li>
         <% end %>
       </ul>
-    </details>
+    <% end %>
+
+    <% if passed.any? %>
+      <details class="text-xs text-ink-700">
+        <summary class="cursor-pointer">
+          <span class="text-green-700" aria-hidden="true">✔</span> <%= pluralize(passed.size, "check") %> passed
+        </summary>
+        <p class="mt-1 text-ink-500"><%= passed.map(&:label).join(" · ") %></p>
+      </details>
+    <% end %>
   <% end %>
 </section>

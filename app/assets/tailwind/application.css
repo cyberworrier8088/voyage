@@ -5907,6 +5907,24 @@
     .gate__panel { padding: 2rem; }
   }
 
+  .gate__panel--wide {
+    width: min(52rem, 100%);
+  }
+
+  .gate:not(.gate--inline) .gate__panel--scroll {
+    max-height: calc(100dvh - 3rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 0;
+  }
+
+  .gate__panel--scroll .gate__actions {
+    position: sticky;
+    bottom: 0;
+    padding-block: 0.75rem 1.5rem;
+    background-color: var(--plate-fill);
+  }
+
   .gate {
     animation: gate-in calc(var(--dur-gate) * 0.5) var(--ease-key) both;
   }

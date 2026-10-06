@@ -9,6 +9,19 @@
         placeholder: "An e-ink clock that shows the local tide chart, built on an ESP32.",
         data: { draft_keeper_target: "field" }) %>
 
+  <fieldset>
+    <legend class="caps-label mb-1.5">Type <span class="field-note">needed to ship</span></legend>
+    <div class="flex flex-wrap gap-x-5 gap-y-2">
+      <% Project.project_types.each_key do |type| %>
+        <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+          <%= render Ui::InputComponent.new(form: f, name: :project_type, as: :radio_button, value: type,
+                checked: f.object.project_type == type) %>
+          <%= type.humanize %>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
   <div class="grid gap-5 sm:grid-cols-2">
     <%# Not required here: drafts can lack these; shipping enforces it (see Project#missing_to_ship). %>
     <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository", note: "needed to ship",

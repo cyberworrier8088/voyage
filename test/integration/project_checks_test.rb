@@ -268,7 +268,7 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     project = create_project(user: @owner, checks_passed: false)
     sign_in_as(@owner)
     run_checks(project)
-    assert_select "p", text: "Nice to have:"
+    assert_select "li", text: /README has a screenshot or video\s+optional/
     assert_select "input[value=readme_visual]", count: 0
     post ship_project_path(project)
     assert project.reload.submitted?, flash[:alert]

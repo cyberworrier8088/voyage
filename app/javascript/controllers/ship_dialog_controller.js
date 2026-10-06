@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "type", "platforms", "platform", "problem", "elsewhere", "elsewhereChoice",
+  static targets = ["dialog", "platform", "problem", "elsewhere", "elsewhereChoice",
                     "tutorialChoice", "tutorialLinks", "tutorialLink", "tutorialLinkRow", "tutorialLinkTemplate",
                     "tutorialProblem"]
 
@@ -10,7 +10,6 @@ export default class extends Controller {
     this.dialogTarget.classList.remove("gate--inline")
     this.dialogTarget.setAttribute("role", "dialog")
     this.dialogTarget.setAttribute("aria-modal", "true")
-    this.typeChanged()
     this.elsewhereChanged()
     this.tutorialChanged()
   }
@@ -58,13 +57,6 @@ export default class extends Controller {
     this.dialogTarget.hidden = true
   }
 
-  typeChanged() {
-    const software = this.software
-    this.platformsTarget.hidden = !software
-    this.platformTargets.forEach((box) => { box.disabled = !software })
-    this.problemTarget.hidden = true
-  }
-
   platformChanged() {
     this.problemTarget.hidden = true
   }
@@ -72,7 +64,7 @@ export default class extends Controller {
   // The browser can require a radio but not "at least one checkbox", so that rule
   // is checked here before the post goes out.
   guard(event) {
-    if (this.software && !this.platformTargets.some((box) => box.checked)) {
+    if (this.hasPlatformTarget && !this.platformTargets.some((box) => box.checked)) {
       event.preventDefault()
       this.problemTarget.hidden = false
       this.platformTargets[0]?.focus()
@@ -84,10 +76,6 @@ export default class extends Controller {
       this.tutorialProblemTarget.hidden = false
       this.tutorialLinkTargets[0]?.focus()
     }
-  }
-
-  get software() {
-    return this.typeTargets.find((radio) => radio.checked)?.value === "software"
   }
 
   get tutorialYes() {

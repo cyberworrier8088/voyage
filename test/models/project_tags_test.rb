@@ -4,19 +4,19 @@ require "test_helper"
 
 class ProjectTagsTest < ActiveSupport::TestCase
   test "software has to name at least one platform" do
-    project = create_project(project_type: nil, platforms: [])
+    project = create_project(project_type: :software, platforms: [])
 
     error = assert_raises(ActiveRecord::RecordInvalid) do
-      project.ship!(actor: project.user, tags: { project_type: "software", platforms: [] })
+      project.ship!(actor: project.user, tags: { platforms: [] })
     end
 
     assert_match(/platforms is needed to ship/i, error.message)
   end
 
   test "hardware ships with no platforms and drops any that were posted" do
-    project = create_project(project_type: nil, platforms: [])
+    project = create_project(project_type: :hardware, platforms: [])
 
-    assert project.ship!(actor: project.user, tags: { project_type: "hardware", platforms: %w[web] })
+    assert project.ship!(actor: project.user, tags: { platforms: %w[web] })
     project.reload
 
     assert project.hardware?
@@ -24,20 +24,19 @@ class ProjectTagsTest < ActiveSupport::TestCase
   end
 
   test "the tags posted with a ship are what gets stored" do
-    project = create_project(project_type: nil, platforms: [])
+    project = create_project(project_type: :software, platforms: [])
 
-    assert project.ship!(actor: project.user,
-                         tags: { project_type: "software", platforms: [ "web", "", "linux", "web" ] })
+    assert project.ship!(actor: project.user, tags: { platforms: [ "web", "", "linux", "web" ] })
 
     assert_equal %w[web linux], project.reload.platforms
     assert_equal [ "Web (playable in a browser)", "Linux" ], project.platform_labels
   end
 
   test "a platform that does not exist is refused" do
-    project = create_project(project_type: nil, platforms: [])
+    project = create_project(project_type: :software, platforms: [])
 
     error = assert_raises(ActiveRecord::RecordInvalid) do
-      project.ship!(actor: project.user, tags: { project_type: "software", platforms: %w[amiga] })
+      project.ship!(actor: project.user, tags: { platforms: %w[amiga] })
     end
 
     assert_match(/amiga/, error.message)

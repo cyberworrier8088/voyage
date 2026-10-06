@@ -1,78 +1,62 @@
 <%# locals: (project:) %>
 <div id="ship" class="gate gate--inline" aria-labelledby="ship-title"
      data-ship-dialog-target="dialog" data-action="keydown.esc->ship-dialog#close">
-  <div class="plate gate__panel space-y-4">
-    <div class="flex items-start justify-between gap-4">
-      <div>
-        <%= render Ui::BadgeComponent.new("Pre-ship checklist", tone: :gold) %>
-        <h2 id="ship-title" class="mt-3 font-display text-2xl font-bold">
-          What kind of project is this?
-        </h2>
-      </div>
+  <div class="plate gate__panel gate__panel--wide gate__panel--scroll space-y-3">
+    <div class="flex items-center justify-between gap-4">
+      <h2 id="ship-title" class="font-display text-2xl font-bold">Pre-ship checklist</h2>
       <%= render Ui::ButtonComponent.new(:ghost, size: :icon, type: :button,
             icon: :x_mark, data: { action: "ship-dialog#close" },
             aria: { label: "Cancel and close" }) %>
     </div>
 
-    <%= turbo_frame_tag "project_checks", src: project_checks_path(project), loading: :lazy do %>
-      <p class="text-sm text-ink-700">Checking your repository and demo link…</p>
+    <%= turbo_frame_tag "project_checks", src: project_checks_path(project), loading: :lazy, class: "block" do %>
+      <p class="text-sm text-ink-700">Checking your repo and demo…</p>
     <% end %>
 
-    <%= form_with url: ship_project_path(project), scope: :project, id: "ship-form", class: "space-y-4",
+    <%= form_with url: ship_project_path(project), scope: :project, id: "ship-form", class: "space-y-3",
           data: { action: "submit->ship-dialog#guard" } do |f| %>
       <% if project.shipped_before? %>
-        <%= render Ui::FieldComponent.new(form: f, name: :reship_summary, as: :text_area, rows: 3,
+        <%= render Ui::FieldComponent.new(form: f, name: :reship_summary, as: :text_area, rows: 2,
               label: "What's new since your last ship?", required: true, maxlength: 5_000,
-              hint: "Reviewers read this to see what you added.",
               placeholder: "Added online multiplayer and a replay system") %>
       <% end %>
 
-      <fieldset class="space-y-2">
-        <legend class="caps-label mb-1.5">Type</legend>
-        <% Project.project_types.each_key do |type| %>
-          <label class="flex cursor-pointer items-center gap-3 text-sm font-semibold">
-            <%= render Ui::InputComponent.new(form: f, name: :project_type, as: :radio_button,
-                  value: type, required: true, checked: project.project_type == type,
-                  data: { ship_dialog_target: "type", action: "change->ship-dialog#typeChanged" }) %>
-            <%= type.humanize %>
-          </label>
-        <% end %>
-      </fieldset>
+      <% if project.software? %>
+        <fieldset class="space-y-2">
+          <legend class="caps-label mb-1.5">Runs on</legend>
+          <div class="flex flex-wrap gap-x-5 gap-y-2">
+            <% Project::PLATFORMS.each do |key, label| %>
+              <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+                <%= f.check_box :platforms, { multiple: true, include_hidden: false,
+                      checked: project.platforms.include?(key), class: "tick",
+                      data: { ship_dialog_target: "platform", action: "change->ship-dialog#platformChanged" } },
+                      key, nil %>
+                <%= label %>
+              </label>
+            <% end %>
+          </div>
+          <p class="text-sm font-semibold text-red-700" data-ship-dialog-target="problem" hidden role="alert">
+            Pick at least one platform.
+          </p>
+        </fieldset>
+      <% end %>
 
-      <fieldset class="space-y-2" data-ship-dialog-target="platforms"
-               <%= "hidden" if project.hardware? %>>
-        <legend class="caps-label mb-1.5">Runs on</legend>
-        <p class="text-xs text-ink-500">Tick everything the demo works on.</p>
-        <div class="grid gap-2 sm:grid-cols-2">
-          <% Project::PLATFORMS.each do |key, label| %>
-            <label class="flex cursor-pointer items-center gap-3 text-sm font-semibold">
-              <%= f.check_box :platforms, { multiple: true, include_hidden: false,
-                    checked: project.platforms.include?(key), class: "tick",
-                    data: { ship_dialog_target: "platform", action: "change->ship-dialog#platformChanged" } },
-                    key, nil %>
-              <%= label %>
+      <fieldset>
+        <legend class="sr-only">Submitted to another YSWS or Hack Club program?</legend>
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <p class="text-sm font-semibold" aria-hidden="true">Submitted to another YSWS or Hack Club program?</p>
+          <div class="flex gap-4">
+            <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+              <%= render Ui::InputComponent.new(form: f, name: :submitted_elsewhere, as: :radio_button,
+                    value: "false", checked: project.submitted_elsewhere == false,
+                    data: { ship_dialog_target: "elsewhereChoice", action: "ship-dialog#elsewhereChanged" }) %> No
             </label>
-          <% end %>
-        </div>
-        <p class="text-sm font-semibold text-red-700" data-ship-dialog-target="problem" hidden role="alert">
-          Pick at least one platform.
-        </p>
-      </fieldset>
-
-      <fieldset class="space-y-2">
-        <legend class="caps-label mb-1.5">Other programs</legend>
-        <p class="text-sm text-ink-700">Have you submitted this project to another YSWS or Hack Club program?</p>
-        <div class="flex flex-wrap gap-4">
-          <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
-            <%= render Ui::InputComponent.new(form: f, name: :submitted_elsewhere, as: :radio_button,
-                  value: "false", checked: project.submitted_elsewhere == false,
-                  data: { ship_dialog_target: "elsewhereChoice", action: "ship-dialog#elsewhereChanged" }) %> No
-          </label>
-          <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
-            <%= render Ui::InputComponent.new(form: f, name: :submitted_elsewhere, as: :radio_button,
-                  value: "true", checked: project.submitted_elsewhere == true,
-                  data: { ship_dialog_target: "elsewhereChoice", action: "ship-dialog#elsewhereChanged" }) %> Yes
-          </label>
+            <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+              <%= render Ui::InputComponent.new(form: f, name: :submitted_elsewhere, as: :radio_button,
+                    value: "true", checked: project.submitted_elsewhere == true,
+                    data: { ship_dialog_target: "elsewhereChoice", action: "ship-dialog#elsewhereChanged" }) %> Yes
+            </label>
+          </div>
         </div>
         <div data-ship-dialog-target="elsewhere" <%= "hidden" unless project.submitted_elsewhere == true %>>
           <%= f.label :elsewhere_programs, "Which ones", class: "caps-label mt-2 block" %>
@@ -82,22 +66,24 @@
       </fieldset>
 
       <fieldset class="space-y-2">
-        <legend class="caps-label mb-1.5">Tutorials</legend>
-        <p class="text-sm text-ink-700">Did you use a tutorial or other guide to help make this project?</p>
-        <div class="flex flex-wrap gap-4">
-          <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
-            <%= render Ui::InputComponent.new(form: f, name: :used_tutorial, as: :radio_button,
-                  value: "false", checked: project.tutorial_links.empty?,
-                  data: { ship_dialog_target: "tutorialChoice", action: "ship-dialog#tutorialChanged" }) %> No
-          </label>
-          <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
-            <%= render Ui::InputComponent.new(form: f, name: :used_tutorial, as: :radio_button,
-                  value: "true", checked: project.tutorial_links.any?,
-                  data: { ship_dialog_target: "tutorialChoice", action: "ship-dialog#tutorialChanged" }) %> Yes
-          </label>
+        <legend class="sr-only">Used a tutorial or guide?</legend>
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <p class="text-sm font-semibold" aria-hidden="true">Used a tutorial or guide?</p>
+          <div class="flex gap-4">
+            <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+              <%= render Ui::InputComponent.new(form: f, name: :used_tutorial, as: :radio_button,
+                    value: "false", checked: project.tutorial_links.empty?,
+                    data: { ship_dialog_target: "tutorialChoice", action: "ship-dialog#tutorialChanged" }) %> No
+            </label>
+            <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+              <%= render Ui::InputComponent.new(form: f, name: :used_tutorial, as: :radio_button,
+                    value: "true", checked: project.tutorial_links.any?,
+                    data: { ship_dialog_target: "tutorialChoice", action: "ship-dialog#tutorialChanged" }) %> Yes
+            </label>
+          </div>
         </div>
         <div class="space-y-2" data-ship-dialog-target="tutorialLinks" <%= "hidden" if project.tutorial_links.empty? %>>
-          <span class="caps-label mt-2 block">Add links to any tutorials or guides you used.</span>
+          <span class="caps-label block">Tutorial links</span>
           <% (project.tutorial_links.presence || [ nil ]).each do |link| %>
             <div class="flex gap-2" data-ship-dialog-target="tutorialLinkRow">
               <%= render Ui::InputComponent.new(name: "project[tutorial_links][]", as: :url_field, value: link, id: nil,
@@ -124,7 +110,7 @@
         </div>
       </fieldset>
 
-      <div class="flex flex-wrap justify-end gap-3">
+      <div class="gate__actions flex flex-wrap justify-end gap-3">
         <%= render Ui::ButtonComponent.new(:ghost, type: :button, label: "Cancel",
               data: { action: "ship-dialog#close" }) %>
         <%= render Ui::ButtonComponent.new(:primary, type: :submit, burst: 2,

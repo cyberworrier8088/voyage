@@ -145,8 +145,8 @@ class Project < ApplicationRecord
   def publicly_viewable? = !deleted? && user.profile_visible?
 
   def missing_to_ship
-    [ ("a screenshot" unless screenshot.attached?), ("a repository URL" if repo_url.blank?),
-      ("a demo URL" if demo_url.blank?) ].compact
+    [ ("a project type" if project_type.blank?), ("a screenshot" unless screenshot.attached?),
+      ("a repository URL" if repo_url.blank?), ("a demo URL" if demo_url.blank?) ].compact
   end
 
   def ready_to_ship? = shippable? && missing_to_ship.empty?
@@ -226,7 +226,7 @@ class Project < ApplicationRecord
       transaction do
         kind = shipped_before? ? :reshipped : :shipped
         assign_attributes(tags.to_h.with_indifferent_access
-                              .slice(:project_type, :platforms, :submitted_elsewhere, :elsewhere_programs,
+                              .slice(:platforms, :submitted_elsewhere, :elsewhere_programs,
                                      :tutorial_links))
         assign_attributes(status: :submitted, shipped_at: Time.current, released_at: nil)
         save!(context: :ship)

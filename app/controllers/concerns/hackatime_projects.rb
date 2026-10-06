@@ -40,7 +40,7 @@ module HackatimeProjects
   end
 
   def project_params
-    params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url,
+    params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url, :project_type,
                              { hackatime_project_names: [] } ]).then do |permitted|
       names = hackatime_names_from(permitted)
       permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names, project: @project))
