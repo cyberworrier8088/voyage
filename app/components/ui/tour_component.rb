@@ -4,7 +4,7 @@ module Ui
   class TourComponent < BaseComponent
     HOME_STEPS = [
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
-        body: "In the world of Voyage, you'll help <PLACEHOLDER> by building technical projects." },
+        body: "In the world of Voyage, you'll help the island villagers by building technical projects for them." },
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
         body: "Collaborate with other voyagers, complete quests for NPCs and trade your winnings for prizes in the Voyage shop." },
       { target: ".quests__task--first", title: "That's one done", place: "left",
@@ -25,7 +25,7 @@ module Ui
         require: [ "#project_title", "#project_description" ],
         body: "A name and a short description are enough to start - it doesn't need to be final!" },
       { target: ".time-tracked", title: "Link your project to Hackatime", place: "left",
-        body: "We track the time you spend building using a plugin called Hackatime.." },
+        body: "We track the time you spend building using a plugin called Hackatime." },
       { target: ".hackatime-connect", title: "Connect Hackatime", place: "left", hold: true,
         body: "Click here to connect your Hackatime account to Voyage." },
       { target: ".hackatime-list", title: "Pick your Hackatime projects", place: "left", open: true,
@@ -50,10 +50,10 @@ module Ui
 
     DEVLOG_STEPS = [
       { target: ".project-devlogs", title: "Project updates", place: "left",
-        body: "Devlogging means journalling about your progress on your project. It's fully optional!" \
+        body: "Devlogging means journalling about your progress on your project. It's fully optional! " \
               "Write a few paragraphs about what you built, bugs you ran into, and show off what it looks like!" },
       { target: ".project-devlogs", title: "Project updates", place: "left",
-        body: "You can post an update after 3 hours on a project, then once every 8 hours. " },
+        body: "You can post an update after 3 hours on a project, then once every 8 hours." },
       { target: ".project-devlogs", title: "Project updates", place: "left",
         body: "Each approved devlog earns #{LedgerEntry::COIN_VALUES['devlogged']} coins on top of the coins for your hours. Again, devlogging is optional." }
     ].freeze
