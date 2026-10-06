@@ -1,15 +1,5 @@
 <%= tag.div(**wrapper_attrs) do %>
-  <div class="streak-strip__pips">
-    <% window.each_with_index do |on, index| %>
-      <%= tag.span(nil, **pip_attrs(on, index)) %>
-    <% end %>
-  </div>
-
-  <% if label? %>
-    <p class="streak-strip__label caps-label">
-      <span aria-hidden="true">☀</span>
-      <span class="tally text-green-700"><%= user.streak_days %></span>
-      day<%= "s" unless user.streak_days == 1 %>
-    </p>
+  <% window.each do |on| %>
+    <%= tag.span(nil, **pip_attrs(on)) %>
   <% end %>
 <% end %>

@@ -20,20 +20,26 @@
                data-book-target="panel" data-page="home" tabindex="-1" <%= "hidden" unless current == "home" %>>
         <div class="home-book__two-pages">
           <div>
-            <h1 class="headline overview__title">The Marchlands</h1>
+            <h1 class="headline overview__title">Your voyage</h1>
             <p class="mt-2 text-sm font-semibold leading-relaxed text-ink-700">
               Welcome back, <%= current_user.display_name %>.
             </p>
 
-            <%= render EndDateComponent.new(ends_on: settings.program_ends_on, today: current_user.today) %>
+            <div class="home-rows">
+              <%= render EndDateComponent.new(ends_on: settings.program_ends_on, today: current_user.today) %>
 
-            <%= render NextStepComponent.new(user: current_user, locked: locked,
-                  class: "mt-5 border-t-2 border-dashed border-ink-300 pt-4") %>
+              <%= render CampaignSummaryComponent.new(user: current_user) %>
 
-            <%= render CampaignSummaryComponent.new(user: current_user,
-                  class: "mt-5 border-t-2 border-dashed border-ink-300 pt-4") %>
+              <div class="home-row">
+                <span class="home-row__icon" aria-hidden="true">☀</span>
+                <p class="home-row__title">
+                  <%= current_user.streak_days.zero? ? "No streak yet" : "#{current_user.streak_days}-day streak" %>
+                </p>
+                <%= render Ui::StreakStripComponent.new(user: current_user) %>
+              </div>
 
-            <%= render Ui::StreakStripComponent.new(user: current_user, class: "mt-5") %>
+              <%= render NextStepComponent.new(user: current_user, locked: locked) %>
+            </div>
           </div>
 
           <div>
@@ -61,7 +67,7 @@
   <button type="button" class="home-book__cover" data-book-target="cover" data-action="book#openFromCover"
           aria-expanded="<%= open %>" aria-controls="home-book-spread">
     <span class="home-book__face home-book__face--front">
-      <span class="home-book__label">The Marchlands</span>
+      <span class="home-book__label">Your voyage</span>
       <span class="home-book__hint">Open journal</span>
     </span>
     <span class="home-book__face home-book__face--back" aria-hidden="true"></span>

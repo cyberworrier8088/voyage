@@ -22,17 +22,13 @@ class QuestBoardComponent < Ui::BaseComponent
 
   def finished = board.count(&:complete?)
 
-  def tone(task) = task.complete? ? :green : :gold
-
-  def close?(task) = task.remaining == 1 && task.target > 1
+  def lit?(task) = task.link? && !task.complete?
 
   def card_attrs(task)
-    classes = [ "plate plate--sunken quests__task" ]
+    classes = [ "quests__task" ]
     classes << "quests__task--done" if task.complete?
     classes << "quests__task--first" if task.first?
-    classes << "quests__task--lit" if task.link? && !task.complete?
-    classes << "quests__task--close" if close?(task)
-    classes << "lift" if task.link?
+    classes << "quests__task--lit" if lit?(task)
 
     attrs = { class: classes.join(" ") }
     attrs[:href] = helpers.public_send(task.route) if task.link?

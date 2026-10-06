@@ -24,11 +24,13 @@ class CampaignSummaryComponent < Ui::BaseComponent
 
   def campaigns = @campaigns ||= Campaign.published.order(:region_id).to_a
 
-  def step_number
-    steps = campaign.steps.to_a
-    current = enrollment.current_step
-    current ? steps.index(current) + 1 : steps.length
-  end
+  def steps = @steps ||= campaign.steps.to_a
 
-  def wrapper_attrs = merge_attrs("campaign-summary", @options)
+  def current_step = defined?(@current_step) ? @current_step : (@current_step = enrollment.current_step)
+
+  def step_number = current_step ? steps.index(current_step) + 1 : steps.length
+
+  def done_count = current_step ? steps.index(current_step) : steps.length
+
+  def wrapper_attrs = merge_attrs("campaign-summary home-row", @options)
 end

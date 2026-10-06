@@ -48,12 +48,12 @@ module Quests
     ),
     Task.new(
       key: "ship_three", name: "Ship three projects",
-      line: "Ship three projects!",
       glyph: "⚔", coins: LedgerEntry::COIN_VALUES.fetch("shipped") * 3, target: 3,
       done: ->(user) { LedgerEntry.where(user: user, kind: :shipped).count }
     ),
     Task.new(
       key: "revise_one", name: "Reship a rejected project",
+      line: "Fix a rejected project and ship it again.",
       glyph: "⟲", coins: LedgerEntry::COIN_VALUES.fetch("reshipped"), target: 1,
       airtable_field: "voyageReshipped",
       done: ->(user) { LedgerEntry.where(user: user, kind: :reshipped).count },

@@ -55,32 +55,23 @@ class NextStepComponent < Ui::BaseComponent
   def first_submission
     return nil if projects.any?
 
-    {
-      body: "Start something new!",
-      label: "Start a submission",
-      href: helpers.new_project_path,
-      variant: :primary
-    }
+    new_project(:primary)
   end
 
   def waiting
     return nil unless in_review?
 
-    {
-      body: "Start something new.",
-      label: "Start another submission",
-      href: helpers.new_project_path,
-      variant: :secondary
-    }
+    new_project(:secondary).merge(body: "#{projects.count(&:submitted?)} in review")
   end
 
-  def another
-    {
-      body: "Start something new!",
-      label: "Start another submission",
-      href: helpers.new_project_path,
-      variant: :primary
-    }
+  def another = new_project(:primary)
+
+  def new_project(variant)
+    { label: "New project", icon: :plus, href: helpers.new_project_path, variant: variant }
+  end
+
+  def projects_summary
+    projects.empty? ? "No projects yet" : helpers.pluralize(projects.size, "project")
   end
 
   def aged_out_wait

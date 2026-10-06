@@ -159,8 +159,8 @@ class QuestsTest < ActionDispatch::IntegrationTest
   test "a participant with nothing on the books is pointed at starting one" do
     get overview_path
 
-    assert_select ".next-step a[href=?]", new_project_path
-    assert_select ".next-step__body", text: /Start something new!/
+    assert_select ".next-step a[href=?]", new_project_path, text: "New project"
+    assert_select ".next-step .home-row__title", text: "No projects yet"
   end
 
   test "work that was rejected outranks everything else on offer" do
@@ -188,7 +188,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
     get overview_path
 
-    assert_select ".next-step__body", text: /Start something new/
+    assert_select ".next-step__body", text: "1 in review"
     assert_select ".next-step a[href=?]", new_project_path
   end
 

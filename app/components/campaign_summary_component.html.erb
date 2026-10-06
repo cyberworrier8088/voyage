@@ -1,25 +1,42 @@
 <%= tag.div(**wrapper_attrs) do %>
   <% if enrollment&.reward_pending? %>
-    <p class="caps-label text-grape-600">Reward waiting</p>
-    <p class="mt-1 text-sm text-ink-700">
-      You finished <%= campaign.title %>!
-      <%= link_to "Claim your reward", map_region_path(campaign.region_id), class: "link" %>.
-    </p>
+    <span class="home-row__icon" aria-hidden="true"><%= helpers.region_sigil(campaign.region) || "⚑" %></span>
+    <div>
+      <p class="home-row__title">
+        <%= link_to "Claim your reward", map_region_path(campaign.region_id), class: "home-row__link" %>
+      </p>
+      <p class="home-row__sub">You finished <%= campaign.title %>!</p>
+    </div>
   <% elsif enrollment %>
-    <p class="caps-label text-grape-600">Your campaign</p>
-    <p class="mt-1 text-sm text-ink-700">
-      <%= link_to campaign.title, map_region_path(campaign.region_id), class: "link" %>
-      · step <%= step_number %> of <%= campaign.steps.size %> in <%= helpers.region_sigil(campaign.region) %> <%= campaign.region_name %>
-    </p>
-  <% else %>
-    <p class="caps-label text-grape-600">Campaigns</p>
-    <ul class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink-700">
-      <% campaigns.each do |open_campaign| %>
-        <li>
-          <%= link_to open_campaign.title, map_region_path(open_campaign.region_id), class: "link" %>
-          <span class="text-ink-500">· <%= helpers.region_sigil(open_campaign.region) %> <%= open_campaign.region_name %></span>
-        </li>
+    <span class="home-row__icon" aria-hidden="true"><%= helpers.region_sigil(campaign.region) || "⚑" %></span>
+    <div>
+      <p class="home-row__title">
+        <%= link_to campaign.title, map_region_path(campaign.region_id), class: "home-row__link" %>
+        <% unless campaign.title.casecmp?(campaign.region_name) %>
+          <span class="font-normal text-ink-500">in <%= campaign.region_name %></span>
+        <% end %>
+      </p>
+      <p class="home-row__sub">
+        Step <%= step_number %> of <%= steps.size %><% if current_step %>: <%= current_step.descriptor %><% end %>
+      </p>
+    </div>
+    <span class="home-row__steps" aria-hidden="true">
+      <% steps.each_with_index do |step, index| %>
+        <%= tag.span(class: { "is-done" => index < done_count }) %>
       <% end %>
-    </ul>
+    </span>
+  <% else %>
+    <span class="home-row__icon" aria-hidden="true">⚑</span>
+    <div>
+      <p class="home-row__title">Campaigns</p>
+      <ul class="home-row__sub flex flex-wrap gap-x-3">
+        <% campaigns.each do |open_campaign| %>
+          <li>
+            <%= helpers.region_sigil(open_campaign.region) %>
+            <%= link_to open_campaign.title, map_region_path(open_campaign.region_id), class: "home-row__link" %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
   <% end %>
 <% end %>

@@ -2,7 +2,7 @@
   <%= tag.div(class: "plate plate--accent-gold quests") do %>
     <div class="quests__head">
       <h2 class="font-display text-lg font-bold">Quests</h2>
-      <%= render Ui::BadgeComponent.new("#{finished}/#{board.length}", tone: :gold) %>
+      <span class="quests__count"><%= finished %> of <%= board.length %> done</span>
     </div>
 
     <ul class="quests__list" tabindex="0" aria-label="Quests">
@@ -11,30 +11,28 @@
           <%= tag.send(task.link? ? :a : :div, **card_attrs(task)) do %>
             <span class="quests__glyph" aria-hidden="true"><%= task.glyph %></span>
 
-            <span class="quests__body">
+            <span class="min-w-0">
               <span class="quests__name block"><%= task.name %></span>
               <% if task.line %>
                 <span class="quests__line block"><%= task.line %></span>
               <% end %>
 
-              <% if task.target > 1 %>
-                <%= render Ui::MeterComponent.new(value: task.counted, max: task.target,
-                      tone: tone(task), label: task.name, class: "quests__meter") %>
+              <% if task.complete? %>
+                <span class="quests__done block">Done</span>
+              <% elsif task.target > 1 %>
+                <span class="quests__progress">
+                  <%= render Ui::MeterComponent.new(value: task.counted, max: task.target,
+                        tone: :gold, label: task.name, class: "quests__meter") %>
+                  <%= task.counted %> of <%= task.target %>
+                </span>
               <% end %>
 
-              <span class="quests__foot">
-                <% if task.complete? %>
-                  <span class="text-green-700">Done</span>
-                <% elsif task.target == 1 %>
-                  <span>Not done yet</span>
-                <% elsif close?(task) %>
-                  <span class="text-grape-600">One to go</span>
-                <% else %>
-                  <span><%= task.counted %> of <%= task.target %></span>
-                <% end %>
-                <span class="text-gold-700">◈ <%= number_with_delimiter(task.coins) %></span>
-              </span>
+              <% if lit?(task) %>
+                <span class="quests__go">Start it <span aria-hidden="true">→</span></span>
+              <% end %>
             </span>
+
+            <span class="quests__reward"><%= helpers.currency_icon(:coin) %> <%= number_with_delimiter(task.coins) %></span>
           <% end %>
         </li>
       <% end %>

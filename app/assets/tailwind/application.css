@@ -3512,44 +3512,54 @@
     margin-bottom: 0.75rem;
   }
 
-  .quests__list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-    padding: 4px;
-    margin: -4px;
+  .quests__count {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .quests__list > li + li,
+  .home-rows > * + * {
+    border-top: 1px solid color-mix(in oklab, var(--color-ink-300) 55%, transparent);
   }
 
   .quests__task {
-    display: flex;
-    gap: 0.75rem;
-    padding: 0.75rem;
-  }
-
-  .quests__task--done {
-    --plate-edge: var(--color-green-600);
-    --plate-fill: var(--color-green-100);
+    display: grid;
+    grid-template-columns: 1.875rem minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    align-items: center;
+    padding: 0.75rem 0.5rem;
+    border-radius: 0.5rem;
+    color: inherit;
+    text-decoration: none;
   }
 
   .quests__task--lit {
-    --plate-edge: var(--color-ink-900);
-    --plate-fill: var(--color-gold-100);
+    background-color: var(--color-gold-100);
+  }
+  .quests__list > li:has(.quests__task--lit),
+  .quests__list > li:has(.quests__task--lit) + li {
+    border-top-color: transparent;
+  }
+  @media (hover: hover) {
+    .quests__task--lit:hover .quests__go {
+      text-decoration: underline;
+    }
+  }
+  .quests__task--lit:focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-focus);
   }
 
-  .quests__task--close {
-    --plate-fill: var(--color-gold-100);
-    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-gold-500) 55%, transparent);
-  }
-
-  .quests__glyph {
-    flex: none;
+  .quests__glyph,
+  .home-row__icon {
     display: grid;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 1.875rem;
+    height: 1.875rem;
     border-radius: 999px;
     background-color: #f1e9c6;
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     line-height: 1;
   }
 
@@ -3557,73 +3567,131 @@
     background-color: #dcebd6;
   }
 
-  .quests__body {
-    min-width: 0;
-    flex: 1;
-  }
-
   .quests__name {
     font-family: var(--font-display);
-    font-size: var(--text-base);
+    font-size: 0.9375rem;
     font-weight: 700;
+    line-height: 1.3;
   }
 
   .quests__line {
     margin-top: 0.125rem;
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: 0.8125rem;
+    line-height: 1.45;
     color: var(--color-ink-500);
   }
 
-  .quests__meter {
-    margin-top: 0.5rem;
-  }
-
-  .quests__foot {
+  .quests__progress {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
     gap: 0.5rem;
-    margin-top: 0.4rem;
-    font-size: 0.875rem;
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--color-ink-700);
   }
 
-  .end-date {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
+  .quests__meter {
+    flex: 1;
+    height: 0.625rem;
+    padding: 2px;
   }
 
-  .end-date__glyph {
-    --glyph-fill: var(--color-sky-500);
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 999px;
-    background-color: var(--glyph-fill);
-    font-size: 1.1rem;
-    line-height: 1;
+  .quests__done {
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-green-700);
   }
 
-  .end-date__readout {
-    font-family: var(--font-display);
-    font-size: var(--text-base);
+  .quests__go {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
     font-weight: 700;
+    color: var(--color-grape-600);
   }
 
-  .end-date__date {
+  .quests__reward {
+    padding: 0.125rem 0.6rem;
+    border: var(--line-thin) solid var(--color-gold-500);
+    border-radius: 999px;
+    background-color: var(--color-gold-100);
+    font-family: var(--font-display);
     font-size: 0.875rem;
-    color: var(--color-ink-700);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-gold-700);
+    white-space: nowrap;
+  }
+  .quests__task--lit .quests__reward {
+    background-color: #fff;
   }
 
-  .end-date--near .end-date__glyph {
+  .home-rows {
+    margin-top: 1rem;
+  }
+
+  .home-row {
+    display: grid;
+    grid-template-columns: 1.875rem minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    align-items: center;
+    padding-block: 0.75rem;
+  }
+
+  .home-row__title {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-ink-900);
+  }
+
+  .home-row__link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--color-ink-300);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  @media (hover: hover) {
+    .home-row__link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  .home-row__sub {
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-ink-500);
+  }
+
+  .home-row__steps {
+    display: flex;
+    gap: 3px;
+  }
+  .home-row__steps > span {
+    width: 1.125rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background-color: var(--color-ink-200);
+  }
+  .home-row__steps > .is-done {
+    background-color: var(--color-ink-500);
+  }
+
+  .end-date .home-row__icon {
+    --glyph-fill: var(--color-sky-500);
+    background-color: color-mix(in oklab, var(--glyph-fill) 35%, #fff);
+  }
+
+  .end-date--near .home-row__icon {
     --glyph-fill: var(--color-gold-500);
   }
 
-  .end-date--close .end-date__glyph {
+  .end-date--close .home-row__icon {
     --glyph-fill: var(--color-red-500);
   }
 
@@ -3631,15 +3699,8 @@
     color: var(--color-red-700);
   }
 
-  .next-step__body {
-    margin-top: 0.375rem;
-    font-size: var(--text-sm);
-    line-height: 1.55;
-    color: var(--color-ink-700);
-  }
-
   .next-step__action {
-    margin-top: 0.875rem;
+    margin-top: 0.25rem;
   }
 
   .noticeboard {
@@ -3690,6 +3751,7 @@
     --book-spine: 3rem;
     --book-page: clamp(15rem, calc((100vw - 7rem - var(--gutter-x) * 2 - var(--book-tab)) / 2), 24rem);
     --book-bottom: 3.5rem;
+    --book-ribbon: 4.25rem;
     --book-h: min(34rem, calc(100dvh - var(--gutter-top) - var(--book-bottom) - 1rem));
     --book-peek: 6.5rem;
     --book-radius: 0.6rem;
@@ -3751,7 +3813,8 @@
     z-index: 46;
     transform: translate(
       calc(var(--gutter-x) + (var(--book-w) + var(--book-tab) - 100vw) / 2),
-      calc(var(--book-bottom) + (var(--book-h) - var(--book-floor) - 100dvh) / 2));
+      calc(var(--book-bottom) + (var(--book-h) - var(--book-floor) - 100dvh) / 2
+        - max(0rem, var(--book-ribbon) - (100dvh - var(--book-h) - var(--book-floor)) / 2)));
     transition-delay: 0s;
   }
   .overview--region .home-book {
@@ -3910,13 +3973,8 @@
     border: 0;
     border-radius: 0;
     background: none;
+    box-shadow: none;
     break-inside: auto;
-  }
-  .home-book .quests__list {
-    display: block;
-  }
-  .home-book .quests__list > li {
-    padding-bottom: 0.625rem;
   }
 
   .home-book__leaf {
@@ -4059,42 +4117,25 @@
 
   .streak-strip {
     display: flex;
-    align-items: flex-end;
-    gap: 0.5rem;
-  }
-
-  .streak-strip__pips {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.25rem;
-    height: 1.5rem;
+    align-items: center;
+    gap: 0.2rem;
   }
 
   .streak-strip__pip {
-    --pip-tone: var(--color-ink-300);
-
     display: block;
-    width: 0.55rem;
-    height: calc(1.5rem * var(--pip-rise));
-    border-radius: 4px;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
     background-color: var(--pip-tone);
   }
 
   .streak-strip__pip--kept { --pip-tone: var(--color-green-500); }
   .streak-strip__pip--frozen { --pip-tone: var(--color-sky-500); }
-  .streak-strip__pip--missed { --pip-tone: var(--color-ink-300); }
+  .streak-strip__pip--missed { --pip-tone: var(--color-ink-200); }
 
   .streak-strip__pip--open {
     --pip-tone: var(--color-paper-50);
-    border: 2px dashed var(--color-ink-500);
-    box-shadow: none;
-  }
-
-  .streak-strip__label {
-    display: flex;
-    align-items: baseline;
-    gap: 0.25rem;
-    line-height: 1;
+    border: 1.5px solid var(--color-ink-500);
   }
 
   .review-blurb__summary {

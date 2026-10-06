@@ -1,7 +1,14 @@
 <%= tag.div(**wrapper_attrs) do %>
-  <p class="caps-label text-grape-600">Next steps</p>
-  <p class="next-step__body"><%= act[:body] %></p>
+  <div class="home-row">
+    <span class="home-row__icon" aria-hidden="true">✎</span>
+    <div>
+      <p class="home-row__title"><%= projects_summary %></p>
+      <% if act[:body] %>
+        <p class="next-step__body home-row__sub"><%= act[:body] %></p>
+      <% end %>
+    </div>
+  </div>
   <div class="next-step__action">
-    <%= render Ui::ButtonComponent.new(act[:variant], label: act[:label], href: act[:href]) %>
+    <%= render Ui::ButtonComponent.new(act[:variant], label: act[:label], href: act[:href], icon: act[:icon]) %>
   </div>
 <% end %>

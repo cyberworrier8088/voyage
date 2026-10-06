@@ -24,7 +24,7 @@ class HomeBookTest < ApplicationSystemTestCase
 
     assert_selector ".home-book.is-open"
     assert_selector ".home-book__cover[aria-expanded=true]"
-    assert_selector "#home-book-page-home h1", text: "The Marchlands"
+    assert_selector "#home-book-page-home h1", text: "Your voyage"
     assert_selector "#home-book-page-home", text: "Welcome back"
     assert_selector "#home-book-page-home .quests__task", visible: :visible
     assert_equal "home-book-tab-home", page.evaluate_script("document.activeElement.id")

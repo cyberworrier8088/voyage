@@ -32,7 +32,7 @@ class MapRegionsTest < ActionDispatch::IntegrationTest
 
     CampaignEnrollment.start!(user: @user, campaign: campaign)
     get overview_path
-    assert_select ".campaign-summary", text: /step 1 of 2/
+    assert_select ".campaign-summary", text: /Step 1 of 2/
   end
 
   test "the trail counts everyone on each step and at the finish, drawing only visible profiles" do

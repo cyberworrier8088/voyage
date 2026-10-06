@@ -4,17 +4,14 @@ module Ui
   class StreakStripComponent < BaseComponent
     DAYS = 7
 
-    def initialize(user:, label: true, **options)
+    def initialize(user:, **options)
       @user = user
-      @label = label
       @options = options
     end
 
     private
 
     attr_reader :user
-
-    def label? = @label
 
     def today = @today ||= user.today
 
@@ -36,12 +33,9 @@ module Ui
       day.qualified?(threshold) ? :kept : (on == today ? :open : :missed)
     end
 
-    def rise(index) = (0.45 + (0.55 * index / (DAYS - 1.0))).round(4)
-
-    def pip_attrs(on, index)
+    def pip_attrs(on)
       {
         class: "streak-strip__pip streak-strip__pip--#{state(on)}",
-        style: "--pip-rise: #{rise(index)}",
         title: sentence(on),
         aria: { hidden: true }
       }

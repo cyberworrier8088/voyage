@@ -52,7 +52,7 @@ class MobileTest < ApplicationSystemTestCase
     pick_up_the_phone
 
     on_phone(overview_path) do
-      assert_selector ".overview h1", text: "The Marchlands"
+      assert_selector ".overview h1", text: "Your voyage"
       assert_holds_its_width "the overview"
       assert_reachable "Finish Wayward Compass"
       assert_reachable "Inventory"

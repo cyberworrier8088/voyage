@@ -33,5 +33,5 @@ class EndDateComponent < Ui::BaseComponent
     pluralize((days_left / 7.0).round, "week")
   end
 
-  def wrapper_class = class_names("end-date mt-4", tone_class)
+  def wrapper_class = class_names("end-date home-row", tone_class)
 end

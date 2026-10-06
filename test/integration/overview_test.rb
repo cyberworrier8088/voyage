@@ -15,7 +15,7 @@ class OverviewTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".overview svg.overview__stage-svg"
-    assert_select ".home-book h1", text: "The Marchlands"
+    assert_select ".home-book h1", text: "Your voyage"
     assert_select ".home-book", text: /Cornifer/
   end
 

@@ -38,7 +38,7 @@ class TourTest < ApplicationSystemTestCase
 
     find(".sidebar__logo").click
 
-    assert_selector ".overview h1", text: "The Marchlands"
+    assert_selector ".overview h1", text: "Your voyage"
     assert_selector ".tour__card", text: first_step[:title]
   end
 
