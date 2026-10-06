@@ -7,6 +7,8 @@ class CircuitRingComponent < ViewComponent::Base
   SIZE = 360
   RADIUS = 122
   NODE = 32
+  RIM = NODE + 5
+  OUTLINE = NODE + 10.5
   LABEL_HALF_WIDTH = 70
   RANK = { empty: -1, grey: 0, blue: 1, gold: 2 }.freeze
 
@@ -39,13 +41,41 @@ class CircuitRingComponent < ViewComponent::Base
   # padding leaves room for usernames wider than the node.
   def view_box
     xs = nodes.map(&:x)
-    ys = nodes.map(&:y)
     left = xs.min - LABEL_HALF_WIDTH
-    top = ys.min - NODE - 10
-    labelled = nodes.any? { |n| !n.empty? && n.y == ys.max }
-    bottom = ys.max + NODE + (labelled ? 42 : 10)
-    [ left, top, xs.max - xs.min + (2 * LABEL_HALF_WIDTH), bottom - top ].join(" ")
+    top = nodes.map { |n| n.empty? || !label_above?(n) ? n.y - OUTLINE : label_y(n) - 14 }.min - 4
+    bottom = nodes.map { |n| n.empty? || label_above?(n) ? n.y + OUTLINE : label_y(n) + 22 }.max + 4
+    [ left, top, xs.max - xs.min + (2 * LABEL_HALF_WIDTH), bottom - top ].map { |v| v.round(1) }.join(" ")
   end
+
+  # Nodes in the upper half are labelled above, so the links running down from them don't cross the text.
+  def label_above?(node) = node.y < (SIZE / 2.0) - 1
+
+  def label_y(node) = label_above?(node) ? node.y - NODE - 40 : node.y + NODE + 30
+
+  def lit?(state) = %i[blue gold].include?(state)
+
+  def offset_line(a, b, distance)
+    length = Math.hypot(b.x - a.x, b.y - a.y)
+    nx = -(b.y - a.y) / length * distance
+    ny = (b.x - a.x) / length * distance
+    { x1: (a.x + nx).round(1), y1: (a.y + ny).round(1), x2: (b.x + nx).round(1), y2: (b.y + ny).round(1) }
+  end
+
+  def arc(node, from, to, radius = RIM)
+    x0, y0 = point(node, radius, from)
+    x1, y1 = point(node, radius, to)
+    "M#{x0},#{y0} A#{radius},#{radius} 0 #{(to - from) % 360 > 180 ? 1 : 0} 1 #{x1},#{y1}"
+  end
+
+  def sparkle(x, y, size)
+    k = (size * 0.22).round(2)
+    "M#{x},#{y - size} C#{x + k},#{y - k} #{x + k},#{y - k} #{x + size},#{y} " \
+      "C#{x + k},#{y + k} #{x + k},#{y + k} #{x},#{y + size} " \
+      "C#{x - k},#{y + k} #{x - k},#{y + k} #{x - size},#{y} " \
+      "C#{x - k},#{y - k} #{x - k},#{y - k} #{x},#{y - size}Z"
+  end
+
+  def edge_midpoint(a, b) = [ ((a.x + b.x) / 2).round(1), ((a.y + b.y) / 2).round(1) ]
 
   def edges
     return [] if nodes.size < 2
@@ -73,4 +103,11 @@ class CircuitRingComponent < ViewComponent::Base
   def hours_line(member) = helpers.circuit_hours_line(member, @threshold_hours)
 
   def node_radius = NODE
+
+  private
+
+  def point(node, radius, degrees)
+    t = degrees * Math::PI / 180
+    [ (node.x + (radius * Math.cos(t))).round(1), (node.y + (radius * Math.sin(t))).round(1) ]
+  end
 end

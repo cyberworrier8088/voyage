@@ -104,7 +104,7 @@ class HomeBookTest < ApplicationSystemTestCase
 
     assert_equal "/home?book=circuit", URI(current_url).request_uri
     assert_selector "#home-book-page-circuit .circuit-sky", visible: :visible
-    assert_field "Start a circuit"
+    assert_field "Circuit name"
     assert_no_selector ".sidebar a", text: "Circuit"
     assert_circuit_split_across_the_spine
     screenshot "home-book-circuit"

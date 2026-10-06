@@ -31,6 +31,10 @@
   --color-gold-600: #a8964f;
   --color-gold-700: #6f6120;
 
+  --color-yellow-100: #fff6d5;
+  --color-yellow-500: #e8c860;
+  --color-yellow-600: #c99a2e;
+
   --color-green-50: #dcf0d6;
   --color-green-100: #dcf0d6;
   --color-green-200: #b5d4aa;
@@ -1702,6 +1706,14 @@
   .hint--inline .hint__bubble {
     right: auto;
     width: 16rem;
+  }
+
+  .hint--below .hint__bubble {
+    top: calc(100% + 0.25rem);
+    bottom: auto;
+    left: auto;
+    right: 0;
+    width: min(20rem, calc(100vw - 2rem));
   }
 
   .hint:hover .hint__bubble,
@@ -8016,7 +8028,7 @@
   .circuit-sky__head {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
   }
@@ -8030,19 +8042,56 @@
 
   .circuit-sky__streak {
     display: flex;
-    align-items: baseline;
-    gap: 0.4rem;
-    font-size: var(--text-xs);
-    font-weight: 600;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: var(--text-sm);
+    font-weight: 700;
   }
 
-  .circuit-sky__streak-count {
+  .circuit-sky__coin {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .circuit-sky__coin-rim,
+  .circuit-sky__coin-shade {
+    fill: none;
+    stroke-width: 8;
+  }
+
+  .circuit-sky__coin-rim {
+    stroke: var(--color-yellow-500);
+  }
+
+  .circuit-sky__coin-shade {
+    stroke: var(--color-yellow-600);
+  }
+
+  .circuit-sky__coin-outline {
+    fill: none;
+    stroke: var(--color-ink-900);
+    stroke-width: 2.5;
+  }
+
+  .circuit-sky__coin-face {
+    fill: var(--color-yellow-500);
+    stroke: var(--color-ink-900);
+    stroke-width: 2.5;
+  }
+
+  .circuit-sky__coin-light {
+    fill: none;
+    stroke: var(--color-yellow-100);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .circuit-sky__coin-count {
     font-family: var(--font-display);
-    font-size: var(--text-3xl);
+    font-size: 15px;
     font-weight: 700;
-    line-height: 1;
-    color: var(--color-gold-500);
-    text-shadow: 0 0 18px #e7cd6599;
+    fill: var(--color-ink-900);
   }
 
   .circuit-sky__muted {
@@ -8072,7 +8121,7 @@
     font-size: var(--text-2xl);
     font-weight: 700;
     letter-spacing: 0.25em;
-    color: var(--color-gold-300);
+    color: var(--color-yellow-500);
   }
 
   .circuit-sky__copy {
@@ -8087,14 +8136,13 @@
 
   .circuit-sky__copy:hover,
   .circuit-sky__copy:focus-visible {
-    border-color: var(--color-gold-300);
-    color: var(--color-gold-300);
+    border-color: var(--color-yellow-500);
+    color: var(--color-yellow-500);
   }
 
   .circuit-tabs {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 0.35rem;
   }
 
@@ -8103,6 +8151,47 @@
     border: var(--line-thin) solid var(--color-ink-300);
     border-radius: var(--radius-plate-sm);
     background-color: var(--color-paper-50);
+  }
+
+  .circuit-start {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .circuit-start__switch {
+    display: flex;
+  }
+
+  .circuit-start__switch .view-switch__option {
+    flex: 1;
+    width: auto;
+    padding-inline: 0.75rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .circuit-start__switch input:checked + .view-switch__option {
+    background-color: var(--color-grape-100);
+    color: var(--color-grape-700);
+  }
+
+  .circuit-start__switch input:focus-visible + .view-switch__option {
+    outline: 3px solid var(--color-blue-700);
+    outline-offset: -3px;
+  }
+
+  #circuit-mode-join + .view-switch__option {
+    border-left: var(--line-thin) solid var(--color-soft-border);
+  }
+
+  .circuit-start__form--join,
+  .circuit-start:has(#circuit-mode-join:checked) .circuit-start__form {
+    display: none;
+  }
+
+  .circuit-start:has(#circuit-mode-join:checked) .circuit-start__form--join {
+    display: block;
   }
 
   .circuit-members {
@@ -8141,42 +8230,69 @@
     overflow: visible;
   }
 
+  .circuit-ring__node,
   .circuit-ring__edge {
-    stroke: #ffffff33;
-    stroke-width: 3;
-    stroke-dasharray: 2 7;
-    stroke-linecap: round;
-    transition: stroke var(--dur-swap) var(--ease-key);
+    --ring-base: var(--color-ink-500);
+    --ring-shade: var(--color-ink-500);
+    --ring-light: transparent;
+    --ring-text: var(--color-ink-300);
   }
 
-  .circuit-ring__edge--empty { stroke: #ffffff1f; }
-  .circuit-ring__edge--blue { stroke: var(--color-sky-500); stroke-dasharray: none; filter: url(#ring-glow); }
-  .circuit-ring__edge--gold { stroke: var(--color-gold-500); stroke-width: 4; stroke-dasharray: none; filter: url(#ring-glow); }
+  .circuit-ring__node--blue,
+  .circuit-ring__edge--blue {
+    --ring-base: var(--color-blue-500);
+    --ring-shade: var(--color-blue-600);
+    --ring-light: var(--color-blue-100);
+    --ring-text: var(--color-blue-100);
+  }
+
+  .circuit-ring__node--gold,
+  .circuit-ring__edge--gold {
+    --ring-base: var(--color-yellow-500);
+    --ring-shade: var(--color-yellow-600);
+    --ring-light: var(--color-yellow-100);
+    --ring-text: var(--color-yellow-500);
+  }
+
+  .circuit-ring__edge line {
+    stroke-linecap: round;
+  }
+
+  .circuit-ring__case { stroke: var(--color-ink-900); stroke-width: 13; }
+  .circuit-ring__fill { stroke: var(--ring-shade); stroke-width: 8; }
+  .circuit-ring__lit { stroke: var(--ring-base); stroke-width: 4; }
+  .circuit-ring__glint { stroke: var(--ring-light); stroke-width: 1.6; stroke-dasharray: 10 6 3 6; }
+
+  .circuit-ring__link {
+    stroke: #ffffff40;
+    stroke-width: 3;
+    stroke-dasharray: 2 7;
+  }
 
   .circuit-ring__seat {
-    fill: #ffffff08;
+    fill: none;
     stroke: #ffffff40;
     stroke-width: 2;
     stroke-dasharray: 4 5;
   }
 
-  .circuit-ring__halo {
-    fill: none;
-    stroke: #ffffff40;
-    stroke-width: 2;
-    transition: stroke var(--dur-swap) var(--ease-key);
-  }
-
-  .circuit-ring__node--blue .circuit-ring__halo { stroke: var(--color-sky-500); stroke-width: 3; filter: url(#ring-glow); }
-  .circuit-ring__node--gold .circuit-ring__halo { stroke: var(--color-gold-500); stroke-width: 4; filter: url(#ring-glow); }
+  .circuit-ring__rim { fill: none; stroke: var(--ring-base); stroke-width: 10; }
+  .circuit-ring__rim-shade { fill: none; stroke: var(--ring-shade); stroke-width: 10; }
+  .circuit-ring__rim-light { fill: none; stroke: var(--ring-light); stroke-width: 3; stroke-linecap: round; }
+  .circuit-ring__outline { fill: none; stroke: var(--color-ink-900); stroke-width: 2.5; }
 
   .circuit-ring__disc {
-    fill: var(--color-ink-700);
+    fill: var(--color-paper-50);
     stroke: var(--color-ink-900);
-    stroke-width: 3;
+    stroke-width: 2.5;
   }
 
-  .circuit-ring__node--grey image { opacity: 0.55; }
+  .circuit-ring__sparkle {
+    fill: var(--color-paper-50);
+    stroke: var(--color-ink-900);
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+  }
 
   .circuit-ring__name {
     font-family: var(--font-display);
@@ -8188,22 +8304,7 @@
   .circuit-ring__hours {
     font-size: 11px;
     font-weight: 600;
-    fill: var(--color-ink-300);
-  }
-
-  .circuit-ring__node--blue .circuit-ring__hours { fill: var(--color-sky-400); }
-  .circuit-ring__node--gold .circuit-ring__hours { fill: var(--color-gold-300); }
-
-  .circuit-ring--closed .circuit-ring__edge--gold {
-    animation: circuit-ring-pulse 2.4s ease-in-out infinite;
-  }
-
-  @keyframes circuit-ring-pulse {
-    50% { stroke: var(--color-gold-300); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .circuit-ring--closed .circuit-ring__edge--gold { animation: none; }
+    fill: var(--ring-text);
   }
 
   .circuit-ring__dots {
@@ -8220,6 +8321,6 @@
   }
 
   .circuit-ring__dot--blue { background: var(--color-blue-500); }
-  .circuit-ring__dot--gold { background: var(--color-gold-500); }
+  .circuit-ring__dot--gold { background: var(--color-yellow-500); }
   .circuit-ring__dot--left { background: transparent; border-style: dashed; }
 }

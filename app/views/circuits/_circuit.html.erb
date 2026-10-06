@@ -1,16 +1,23 @@
 <% forming = @circuit.forming? %>
 <% pending = forming ? 0 : @circuit.pending_weeks_count %>
-<% tabs = forming ? %w[invite about] : [ "members", ("invite" if @circuit.seats_left.positive? || @sent_invitations.any?), "history", "about" ].compact %>
-<% labels = { "members" => "Members", "invite" => "Invite", "history" => "History", "about" => "About" } %>
+<% tabs = forming ? %w[invite] : [ "members", ("invite" if @circuit.seats_left.positive? || @sent_invitations.any?), "history" ].compact %>
+<% labels = { "members" => "Members", "invite" => "Invite", "history" => "History" } %>
 
 <div class="circuit-page" data-controller="tabs" data-tabs-key-value="tab">
-  <section class="circuit-sky <%= 'circuit-sky--forming' if forming %>" data-controller="sky">
+  <section class="circuit-sky" data-controller="sky">
     <header class="circuit-sky__head">
       <h2 class="circuit-sky__title min-w-0"><%= @circuit.name %></h2>
       <% unless forming %>
         <p class="circuit-sky__streak">
-          <span class="circuit-sky__streak-count tally"><%= @circuit.current_streak %></span>
-          <span>week streak<%= tag.span(", +#{pending} pending", class: "circuit-sky__muted") if pending.positive? %></span>
+          <svg class="circuit-sky__coin" viewBox="-22 -22 44 44" aria-hidden="true">
+            <circle class="circuit-sky__coin-rim" r="16" />
+            <path class="circuit-sky__coin-shade" d="M15.5,4.2 A16,16 0 0 1 -15.5,4.2" />
+            <circle class="circuit-sky__coin-outline" r="20" />
+            <circle class="circuit-sky__coin-face" r="12" />
+            <path class="circuit-sky__coin-light" d="M-15,-5.5 A16,16 0 0 1 -5.5,-15" />
+            <text class="circuit-sky__coin-count" y="5.5" text-anchor="middle"><%= @circuit.current_streak %></text>
+          </svg>
+          <span><span class="sr-only"><%= @circuit.current_streak %> </span>week streak<%= tag.span(", +#{pending} pending", class: "circuit-sky__muted") if pending.positive? %></span>
         </p>
       <% end %>
     </header>
@@ -35,30 +42,47 @@
   </section>
 
   <div class="circuit-page__body">
-    <div class="circuit-tabs" role="tablist" aria-label="Circuit sections">
-      <% tabs.each_with_index do |name, i| %>
-        <button type="button" role="tab" class="tab <%= 'is-current' if i.zero? %>" data-tabs-target="tab" data-tab="<%= name %>"
-                id="circuit-tab-<%= name %>" aria-controls="circuit-panel-<%= name %>"
-                aria-selected="<%= i.zero? %>" tabindex="<%= i.zero? ? 0 : -1 %>"
-                data-action="tabs#select keydown->tabs#move">
-          <%= labels.fetch(name) %>
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="font-display text-lg font-bold">Your circuit</h2>
+      <div class="hint hint--inline hint--below">
+        <button type="button" class="hint__button" aria-label="How circuits work" aria-describedby="hint-circuit">
+          <%= render Ui::IconComponent.new(:info) %>
         </button>
-      <% end %>
+        <div role="tooltip" id="hint-circuit" class="hint__bubble">
+          <%= render "circuits/how" %>
+          <p class="mt-2 text-xs text-ink-500">Hours refresh every 15 minutes.</p>
+        </div>
+      </div>
     </div>
 
-    <% tabs.each_with_index do |name, i| %>
-      <section class="circuit-panel" data-tabs-target="panel" data-tab="<%= name %>" role="tabpanel"
-               id="circuit-panel-<%= name %>" aria-labelledby="circuit-tab-<%= name %>" <%= "hidden" unless i.zero? %>>
-        <%= render "circuits/#{name}" %>
-      </section>
+    <% if tabs.one? %>
+      <section class="circuit-panel"><%= render "circuits/#{tabs.first}" %></section>
+    <% else %>
+      <div class="circuit-tabs" role="tablist" aria-label="Circuit sections">
+        <% tabs.each_with_index do |name, i| %>
+          <button type="button" role="tab" class="tab <%= 'is-current' if i.zero? %>" data-tabs-target="tab" data-tab="<%= name %>"
+                  id="circuit-tab-<%= name %>" aria-controls="circuit-panel-<%= name %>"
+                  aria-selected="<%= i.zero? %>" tabindex="<%= i.zero? ? 0 : -1 %>"
+                  data-action="tabs#select keydown->tabs#move">
+            <%= labels.fetch(name) %>
+          </button>
+        <% end %>
+      </div>
+
+      <% tabs.each_with_index do |name, i| %>
+        <section class="circuit-panel" data-tabs-target="panel" data-tab="<%= name %>" role="tabpanel"
+                 id="circuit-panel-<%= name %>" aria-labelledby="circuit-tab-<%= name %>" <%= "hidden" unless i.zero? %>>
+          <%= render "circuits/#{name}" %>
+        </section>
+      <% end %>
     <% end %>
 
     <div class="flex justify-end">
       <% if @circuit.sole_member?(current_user) %>
-        <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Delete circuit", href: circuit_path,
+        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Delete circuit", href: circuit_path, class: "text-red-700",
               method: :delete, form: { data: { turbo_confirm: "Delete #{@circuit.name}? You're the only member, so it closes for good and any open invitations are withdrawn." } }) %>
       <% else %>
-        <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Leave circuit", href: circuit_path,
+        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Leave circuit", href: circuit_path, class: "text-red-700",
               method: :delete, form: { data: { turbo_confirm: "Leave #{@circuit.name}? Coins from finished weeks stay yours, but this week's payout goes on without you." } }) %>
       <% end %>
     </div>

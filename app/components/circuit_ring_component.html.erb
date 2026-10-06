@@ -1,42 +1,65 @@
 <figure class="circuit-ring <%= 'circuit-ring--closed' if closed? %>">
   <svg class="circuit-ring__svg" viewBox="<%= view_box %>" role="img" aria-label="<%= summary %>">
     <defs>
-      <filter id="ring-glow" x="-50%" y="-50%" width="200%" height="200%">
-        <feGaussianBlur stdDeviation="6" result="blur" />
-        <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-      </filter>
-      <% nodes.each_with_index do |node, i| %>
-        <clipPath id="ring-clip-<%= i %>">
-          <circle cx="<%= node.x %>" cy="<%= node.y %>" r="<%= node_radius - 4 %>" />
-        </clipPath>
-      <% end %>
+      <clipPath id="circuit-ring-clip" clipPathUnits="objectBoundingBox">
+        <circle cx="0.5" cy="0.5" r="0.5" />
+      </clipPath>
     </defs>
 
     <% edges.each do |a, b| %>
-      <line class="circuit-ring__edge circuit-ring__edge--<%= edge_state(a, b) %>"
-            x1="<%= a.x %>" y1="<%= a.y %>" x2="<%= b.x %>" y2="<%= b.y %>" />
+      <% state = edge_state(a, b) %>
+      <% if lit?(state) %>
+        <g class="circuit-ring__edge circuit-ring__edge--<%= state %>">
+          <line class="circuit-ring__case" x1="<%= a.x %>" y1="<%= a.y %>" x2="<%= b.x %>" y2="<%= b.y %>" />
+          <line class="circuit-ring__fill" x1="<%= a.x %>" y1="<%= a.y %>" x2="<%= b.x %>" y2="<%= b.y %>" />
+          <line class="circuit-ring__lit" <%= tag.attributes(offset_line(a, b, -2.2)) %> />
+          <line class="circuit-ring__glint" <%= tag.attributes(offset_line(a, b, -2.6)) %> />
+        </g>
+      <% else %>
+        <line class="circuit-ring__edge circuit-ring__edge--<%= state %> circuit-ring__link"
+              x1="<%= a.x %>" y1="<%= a.y %>" x2="<%= b.x %>" y2="<%= b.y %>" />
+      <% end %>
     <% end %>
 
-    <% nodes.each_with_index do |node, i| %>
+    <% nodes.each do |node| %>
       <% if node.empty? %>
         <circle class="circuit-ring__seat" cx="<%= node.x %>" cy="<%= node.y %>" r="<%= node_radius - 8 %>" />
       <% else %>
         <g class="circuit-ring__node circuit-ring__node--<%= node.state %>" data-member="<%= node.member.user.username %>">
-          <circle class="circuit-ring__halo" cx="<%= node.x %>" cy="<%= node.y %>" r="<%= node_radius + 6 %>" />
+          <circle class="circuit-ring__rim" cx="<%= node.x %>" cy="<%= node.y %>" r="<%= CircuitRingComponent::RIM %>" />
+          <% if lit?(node.state) %>
+            <path class="circuit-ring__rim-shade" d="<%= arc(node, 15, 165) %>" />
+          <% end %>
+          <circle class="circuit-ring__outline" cx="<%= node.x %>" cy="<%= node.y %>" r="<%= CircuitRingComponent::OUTLINE %>" />
           <circle class="circuit-ring__disc" cx="<%= node.x %>" cy="<%= node.y %>" r="<%= node_radius %>" />
-          <image href="<%= node.member.user.portrait_url %>" clip-path="url(#ring-clip-<%= i %>)"
-                 x="<%= node.x - node_radius + 4 %>" y="<%= node.y - node_radius + 4 %>"
-                 width="<%= (node_radius - 4) * 2 %>" height="<%= (node_radius - 4) * 2 %>"
+          <image href="<%= node.member.user.portrait_url %>" clip-path="url(#circuit-ring-clip)"
+                 x="<%= node.x - node_radius + 1 %>" y="<%= node.y - node_radius + 1 %>"
+                 width="<%= (node_radius - 1) * 2 %>" height="<%= (node_radius - 1) * 2 %>"
                  preserveAspectRatio="xMidYMid slice" />
-          <text class="circuit-ring__name" x="<%= node.x %>" y="<%= node.y + node_radius + 20 %>" text-anchor="middle">
+          <% if lit?(node.state) %>
+            <path class="circuit-ring__rim-light" d="<%= arc(node, 200, 250) %>" />
+            <path class="circuit-ring__rim-light" d="<%= arc(node, 262, 270) %>" />
+          <% end %>
+          <% if node.state == :gold %>
+            <path class="circuit-ring__sparkle" d="<%= sparkle(node.x + 33, node.y - 30, 9) %>" />
+            <path class="circuit-ring__sparkle" d="<%= sparkle(node.x + 45, node.y - 12, 4.5) %>" />
+          <% end %>
+          <text class="circuit-ring__name" x="<%= node.x %>" y="<%= label_y(node) %>" text-anchor="middle">
             @<%= node.member.user.username %>
           </text>
           <% if node.member.persisted? %>
-            <text class="circuit-ring__hours" x="<%= node.x %>" y="<%= node.y + node_radius + 36 %>" text-anchor="middle">
+            <text class="circuit-ring__hours" x="<%= node.x %>" y="<%= label_y(node) + 16 %>" text-anchor="middle">
               <%= hours_line(node.member) %>
             </text>
           <% end %>
         </g>
+      <% end %>
+    <% end %>
+
+    <% if closed? %>
+      <% edges.each do |a, b| %>
+        <% x, y = edge_midpoint(a, b) %>
+        <path class="circuit-ring__sparkle" d="<%= sparkle(x + 8, y - 12, 6) %>" />
       <% end %>
     <% end %>
   </svg>

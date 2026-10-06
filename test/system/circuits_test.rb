@@ -19,8 +19,8 @@ class CircuitsTest < ApplicationSystemTestCase
   test "a maker forms a circuit and a friend joins by code" do
     sign_in_as(@ada)
     visit circuit_path
-    fill_in "Start a circuit", with: "The Night Shift"
-    click_on "Start"
+    fill_in "Circuit name", with: "The Night Shift"
+    click_on "Start circuit"
 
     assert_selector ".circuit-ring__seat", count: 4, visible: :all
     code = find("[data-testid=join-code]").text
@@ -29,8 +29,9 @@ class CircuitsTest < ApplicationSystemTestCase
 
     sign_in_as(@bex)
     visit circuit_path
-    fill_in "Join with a code", with: code.downcase
-    click_on "Join"
+    find("label", text: "Join one").click
+    fill_in "Join code", with: code.downcase
+    click_on "Join circuit"
 
     assert_text(/days? left this week/)
     assert_selector ".circuit-ring__node", count: 2
@@ -75,7 +76,7 @@ class CircuitsTest < ApplicationSystemTestCase
     assert_no_button "Delete circuit"
     accept_confirm { click_on "Leave circuit" }
 
-    assert_field "Start a circuit"
+    assert_field "Circuit name"
 
     sign_in_as(@ada)
     visit circuit_path
@@ -93,7 +94,7 @@ class CircuitsTest < ApplicationSystemTestCase
     accept_confirm { click_on "Delete circuit" }
 
     assert_text "Deleted The Night Shift"
-    assert_field "Start a circuit"
+    assert_field "Circuit name"
     assert circuit.reload.dissolved?
     assert circuit.invitations.all?(&:cancelled?)
 
@@ -155,6 +156,7 @@ class CircuitsTest < ApplicationSystemTestCase
     assert_selector ".circuit-members__row[data-state=gold]", text: "5.0h approved"
     assert_selector ".circuit-members__row[data-state=grey]", text: "2.0h of 5.0h"
     assert_text "15 coins each"
+    assert_selector ".circuit-ring__node--gold .circuit-ring__sparkle", count: 2, visible: :all
     assert_selector ".circuit-sky.has-shader > canvas.circuit-sky__canvas"
     screenshot "circuit-ring-states"
 
