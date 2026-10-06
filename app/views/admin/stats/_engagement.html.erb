@@ -1,0 +1,68 @@
+<% e = @engagement %>
+<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <%= render Ui::StatComponent.new(label: "Active members", value: e[:active], tone: :sky) %>
+  <%= render Ui::StatComponent.new(label: "Devlogs", value: e[:building][:devlogs],
+        hint: "#{e[:building][:devlogs_per_active] || 0} per active member") %>
+  <%= render Ui::StatComponent.new(label: "Approved hours", value: e[:building][:approved_hours], tone: :green,
+        hint: "#{e[:building][:ships]} ships, #{e[:building][:projects]} new projects") %>
+  <%= render Ui::StatComponent.new(label: "Median review wait",
+        value: e[:review][:median_hours] ? "#{e[:review][:median_hours]}h" : "—",
+        hint: "p90 #{e[:review][:p90_hours] || '—'}h, #{stat_target_hint(:median_review_hours, percent: false)}h",
+        tone: stat_target_tone(e[:review][:median_hours], :median_review_hours, lower_is_better: true)) %>
+</div>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-2">
+  <%= render Ui::PanelComponent.new(title: "Review queue", accent: :gold, dense: true) do %>
+    <dl class="grid grid-cols-3 gap-3">
+      <% [ [ "Waiting", e[:review][:waiting] ],
+           [ "Oldest", e[:review][:oldest_wait_hours] ? "#{e[:review][:oldest_wait_hours]}h" : "—" ],
+           [ "Decided", e[:review][:decided] ] ].each do |label, value| %>
+        <div>
+          <dt class="caps-label"><%= label %></dt>
+          <dd class="tally font-display text-xl font-bold"><%= value %></dd>
+        </div>
+      <% end %>
+    </dl>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Streak lengths", accent: :green, dense: true) do %>
+    <%= render Ui::BarListComponent.new(tone: :sky,
+          rows: e[:streaks].map { |label, count| { label: "#{label} days", value: count } }) %>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Social", accent: :pink, dense: true) do %>
+    <%= render Ui::BarListComponent.new(rows: [
+          { label: "Likes", value: e[:social][:likes] },
+          { label: "Comments", value: e[:social][:comments] },
+          { label: "Follows", value: e[:social][:follows] } ]) %>
+    <p class="mt-2 text-sm text-ink-700"><%= e[:social][:per_active] || 0 %> per active member</p>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Circuits and campaigns", accent: :sky, dense: true) do %>
+    <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <% [ [ "In a circuit", e[:circuits][:members] ],
+           [ "Weeks completed", "#{e[:circuits][:weeks_completed]} / #{e[:circuits][:weeks_completed] + e[:circuits][:weeks_missed]}" ],
+           [ "Campaigns started", e[:campaigns][:started] ],
+           [ "Campaigns finished", e[:campaigns][:completed] ] ].each do |label, value| %>
+        <div>
+          <dt class="caps-label"><%= label %></dt>
+          <dd class="tally font-display text-xl font-bold"><%= value %></dd>
+        </div>
+      <% end %>
+    </dl>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Shop", accent: :gold, dense: true, class: "lg:col-span-2") do %>
+    <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <% [ [ "Orders", e[:shop][:orders] ],
+           [ "Buyers", "#{e[:shop][:buyers]} (#{stat_percent(e[:shop][:buyer_share])} of active)" ],
+           [ "Coins earned", e[:shop][:coins_earned] ],
+           [ "Coins spent", e[:shop][:coins_spent] ] ].each do |label, value| %>
+        <div>
+          <dt class="caps-label"><%= label %></dt>
+          <dd class="tally font-display text-xl font-bold"><%= value %></dd>
+        </div>
+      <% end %>
+    </dl>
+  <% end %>
+</div>

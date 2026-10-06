@@ -1,0 +1,40 @@
+<% windows = @retention[:windows] %>
+<div class="grid gap-3 sm:grid-cols-3">
+  <% { next_day: "Back the next day", week_two: "Back in week 2", month_two: "Back in month 2" }.each do |key, label| %>
+    <%= render Ui::StatComponent.new(label: label, value: stat_percent(windows[key][:ratio]),
+          hint: "#{stat_target_hint(key)}, #{windows[key][:eligible]} members",
+          tone: stat_target_tone(windows[key][:ratio], key)) %>
+  <% end %>
+</div>
+
+<%= render Ui::PanelComponent.new(title: "Weekly cohorts", class: "mt-4", padded: false, dense: true) do %>
+  <% if @retention[:cohorts].any? %>
+    <div class="overflow-x-auto" tabindex="0">
+      <table class="table table--tight">
+        <thead class="caps-label">
+          <tr>
+            <th>Signed up week of</th>
+            <th class="text-right">Members</th>
+            <% 1.upto(Stats::Retention::WEEKS) do |n| %>
+              <th class="text-center">Wk <%= n %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% @retention[:cohorts].reverse_each do |cohort| %>
+            <tr>
+              <td class="text-sm font-semibold"><%= cohort.week.strftime("%-d %b") %></td>
+              <td class="text-right tally"><%= cohort.size %></td>
+              <% 1.upto(Stats::Retention::WEEKS) do |n| %>
+                <% ratio = cohort.returned[n - 1] %>
+                <td class="<%= cohort_cell_class(ratio) if n <= cohort.returned.size %>"><%= stat_percent(ratio) if n <= cohort.returned.size %></td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "No signups in this range") %>
+  <% end %>
+<% end %>

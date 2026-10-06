@@ -7,6 +7,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     [
       [ :get, admin_root_path ],
       [ :get, admin_config_path ],
+      [ :get, admin_stats_path ],
       [ :get, admin_users_path ],
       [ :get, admin_user_path(user) ],
       [ :get, edit_admin_user_path(user) ],

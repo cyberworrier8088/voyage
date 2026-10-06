@@ -1,0 +1,23 @@
+<figure <%= tag.attributes(merge_attrs("line-chart", @options)) %>>
+  <% if series.size > 1 %>
+    <figcaption class="line-chart__legend">
+      <% series.each do |s| %>
+        <span class="line-chart__key line-chart__key--<%= s.tone %>"><%= s.label %></span>
+      <% end %>
+    </figcaption>
+  <% end %>
+  <svg viewBox="0 0 <%= WIDTH %> <%= HEIGHT %>" role="img" aria-label="<%= title %>" class="line-chart__svg">
+    <% gridlines.each do |value| %>
+      <line x1="<%= PAD[:left] %>" x2="<%= WIDTH - PAD[:right] %>" y1="<%= y(value).round(1) %>" y2="<%= y(value).round(1) %>" class="line-chart__grid" />
+      <text x="<%= PAD[:left] - 6 %>" y="<%= y(value).round(1) + 4 %>" text-anchor="end" class="line-chart__tick"><%= format.call(value) %></text>
+    <% end %>
+    <% label_indexes.each do |i| %>
+      <text x="<%= x(i).round(1) %>" y="<%= HEIGHT - 6 %>" text-anchor="<%= i.zero? ? 'start' : (i == x_labels.size - 1 ? 'end' : 'middle') %>" class="line-chart__tick"><%= x_labels[i] %></text>
+    <% end %>
+    <% series.each do |s| %>
+      <% segments(s.values).each do |points| %>
+        <polyline points="<%= points %>" class="line-chart__line line-chart__line--<%= s.tone %>" />
+      <% end %>
+    <% end %>
+  </svg>
+</figure>

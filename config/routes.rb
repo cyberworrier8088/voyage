@@ -154,6 +154,7 @@ Rails.application.routes.draw do
   namespace :admin do
     root "dashboard#show"
     get "palette" => "palette#show"
+    get "stats" => "stats#show"
     resources :campaigns do
       member do
         post :publish

@@ -1,0 +1,24 @@
+<% o = @overview %>
+<div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
+  <%= render Ui::StatComponent.new(label: "Signups", value: o[:signups].value,
+        hint: stat_delta(o[:signups]), tone: stat_delta_tone(o[:signups])) %>
+  <%= render Ui::StatComponent.new(label: "Active today", value: o[:dau].value,
+        hint: "#{o[:dau].previous} yesterday", tone: :sky) %>
+  <%= render Ui::StatComponent.new(label: "Active this week", value: o[:wau].value,
+        hint: stat_delta(o[:wau]), tone: stat_delta_tone(o[:wau])) %>
+  <%= render Ui::StatComponent.new(label: "Active this month", value: o[:mau].value,
+        hint: stat_delta(o[:mau]), tone: stat_delta_tone(o[:mau])) %>
+  <%= render Ui::StatComponent.new(label: "Daily / monthly", value: stat_percent(o[:stickiness]),
+        hint: stat_target_hint(:stickiness), tone: stat_target_tone(o[:stickiness], :stickiness)) %>
+</div>
+
+<%= render Ui::PanelComponent.new(title: "Members active each day", class: "mt-4", accent: :sky, dense: true) do |panel| %>
+  <% panel.with_action do %>
+    <span class="text-sm font-semibold text-ink-700"><%= o[:shippers].value %> shipped in this range</span>
+  <% end %>
+  <%= render Ui::LineChartComponent.new(
+        title: "Daily active members and signups",
+        x_labels: o[:daily].map { |d| d[:on].strftime("%-d %b") },
+        series: [ { label: "Active", values: o[:daily].map { |d| d[:active] }, tone: :grape },
+                  { label: "Signups", values: o[:daily].map { |d| d[:signups] }, tone: :gold } ]) %>
+<% end %>

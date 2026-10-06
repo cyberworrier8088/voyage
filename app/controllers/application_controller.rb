@@ -11,6 +11,7 @@ class ApplicationController < ActionController::Base
   before_action :require_hackatime_standing!
   before_action :require_onboarding!
   before_action :set_current_actor
+  after_action :record_visit
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
                 :submissions_locked?, :sidebar_links?, :full_bleed?, :curtain?
@@ -38,6 +39,17 @@ class ApplicationController < ActionController::Base
 
   # So a trail entry written from a model callback knows who to credit; nothing is authorized off it.
   def set_current_actor = Current.actor = current_user
+
+  # The session key keeps this to one insert per user per day.
+  def record_visit
+    return unless signed_in? && request.get?
+
+    today = current_user.today.iso8601
+    return if session[:visit_day] == today
+
+    VisitDay.record!(current_user)
+    session[:visit_day] = today
+  end
 
   def settings = @settings ||= Setting.current
 

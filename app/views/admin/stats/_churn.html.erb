@@ -1,0 +1,30 @@
+<%# The last week is still running, so it is left off. %>
+<% weeks = @churn[:weeks][0..-2] %>
+<% last_full = weeks.last %>
+<div class="grid gap-3 sm:grid-cols-3">
+  <%= render Ui::StatComponent.new(label: "Churn last week", value: stat_percent(last_full&.dig(:churn_rate)),
+        hint: stat_target_hint(:weekly_churn),
+        tone: stat_target_tone(last_full&.dig(:churn_rate), :weekly_churn, lower_is_better: true)) %>
+  <%= render Ui::StatComponent.new(label: "Came back last week", value: last_full&.dig(:resurrected) || 0,
+        hint: "after a week or more away", tone: :sky) %>
+  <%= render Ui::StatComponent.new(label: "Lapsed", value: @churn[:lapsed],
+        hint: "active before, gone #{Stats::Churn::LAPSED_AFTER} days",
+        tone: @churn[:lapsed].zero? ? :neutral : :red) %>
+</div>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+  <%= render Ui::PanelComponent.new(title: "Weekly churn", accent: :red, dense: true) do %>
+    <%= render Ui::LineChartComponent.new(
+          title: "Share of last week's active members who did not return",
+          x_labels: weeks.map { |w| w[:starts_on].strftime("%-d %b") },
+          format: ->(value) { stat_percent(value) },
+          series: [ { label: "Churn", values: weeks.map { |w| w[:churn_rate] }, tone: :red } ]) %>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Where lapsed members stopped", accent: :gold, dense: true) do %>
+    <%= render Ui::BarListComponent.new(tone: :gold, rows: {
+          "no_project" => "No project", "draft" => "Draft only", "in_review" => "In review",
+          "rejected" => "Rejected", "approved" => "Approved"
+        }.map { |key, label| { label: label, value: @churn[:lapsed_by_stage][key] } }) %>
+  <% end %>
+</div>

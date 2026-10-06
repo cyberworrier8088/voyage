@@ -59,6 +59,7 @@ module ApplicationHelper
     return links unless admin?
 
     links + [
+      { label: "Stats", glyph: "↗", href: admin_stats_path },
       { label: "Unified DB", glyph: "⇈", href: review_unified_reviews_path },
       { label: "Users", glyph: "☗", href: admin_users_path },
       { label: "Fulfilment", glyph: "✈", href: fulfilment_root_path },

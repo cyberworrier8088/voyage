@@ -1,0 +1,29 @@
+<% content_for :title, "Stats" %>
+
+<%= render Ui::PageHeaderComponent.new(title: "Stats") %>
+
+<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <nav class="flex flex-wrap gap-1" aria-label="Stats sections">
+    <% Admin::StatsController::TABS.each do |key, label| %>
+      <%= link_to label, admin_stats_path(@filter.to_params.merge(tab: key)),
+            class: class_names("tab", "is-current": @tab == key),
+            aria: { current: (@tab == key ? "page" : nil) } %>
+    <% end %>
+  </nav>
+
+  <%= form_with url: admin_stats_path, method: :get, class: "flex flex-wrap items-end gap-2" do %>
+    <%= hidden_field_tag :tab, @tab %>
+    <label class="grid gap-1">
+      <span class="caps-label">Range</span>
+      <%= select_tag :range, options_for_select({ "Last 30 days" => "30d", "Last 90 days" => "90d", "All time" => "all" }, @filter.range),
+            class: "field field--sm" %>
+    </label>
+    <label class="grid gap-1">
+      <span class="caps-label">Members</span>
+      <%= select_tag :segment, options_for_select(Stats::SEGMENTS.invert, @filter.segment), class: "field field--sm" %>
+    </label>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Show", type: :submit) %>
+  <% end %>
+</div>
+
+<%= render "admin/stats/#{@tab}" %>

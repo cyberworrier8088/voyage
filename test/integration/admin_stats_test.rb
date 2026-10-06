@@ -1,0 +1,89 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class AdminStatsTest < ActionDispatch::IntegrationTest
+  TODAY = Time.utc(2026, 10, 6, 12)
+
+  setup do
+    travel_to TODAY
+    signup = Time.utc(2026, 9, 20, 12)
+
+    @returner = create_user(created_at: signup, experience_level: "beginner")
+    create_shipped_project(user: @returner)
+    [ "2026-09-20", "2026-09-21", "2026-09-28" ].each { |day| VisitDay.create!(user: @returner, on: day) }
+
+    @lapsed = create_user(created_at: signup, experience_level: "experienced")
+    VisitDay.create!(user: @lapsed, on: "2026-09-20")
+
+    @admin = create_user(admin: true)
+    sign_in_as(@admin)
+  end
+
+  teardown { travel_back }
+
+  test "funnel counts members by the furthest step they reached" do
+    get admin_stats_path(tab: "funnel", range: "30d")
+    assert_response :success
+    save_body("funnel")
+
+    rows = css_select(".bar-list__row").to_h { |row| [ row.at(".bar-list__label").text, row.at(".tally").text ] }
+    assert_equal "2", rows.fetch("Signed up")
+    assert_equal "1 · 50%", rows.fetch("Created a project")
+    assert_equal "1 · 50%", rows.fetch("Shipped")
+    assert_equal "0 · 0%", rows.fetch("Ordered from the shop")
+  end
+
+  test "retention shows the share who came back, per window" do
+    get admin_stats_path(tab: "retention")
+    assert_response :success
+    save_body("retention")
+
+    assert_equal [ "50%", "50%", "—" ], css_select(".stat__value").map(&:text)
+    assert_select "td", text: "14 Sep"
+  end
+
+  test "churn counts members who stopped coming back, by stage" do
+    get admin_stats_path(tab: "churn")
+    assert_response :success
+    save_body("churn")
+
+    lapsed = css_select(".stat").find { |stat| stat.at(".stat__label").text == "Lapsed" }
+    assert_equal "1", lapsed.at(".stat__value").text
+    stages = css_select(".bar-list__row").to_h { |row| [ row.at(".bar-list__label").text, row.at(".tally").text ] }
+    assert_equal "1", stages.fetch("No project")
+  end
+
+  test "a segment narrows every figure to its members" do
+    get admin_stats_path(tab: "funnel", range: "30d", segment: "beginner")
+    signed_up = css_select(".bar-list__row").find { |row| row.at(".bar-list__label").text == "Signed up" }
+    assert_equal "1", signed_up.at(".tally").text
+  end
+
+  test "activity and engagement tabs render, staff left out" do
+    get admin_stats_path
+    assert_response :success
+    save_body("activity")
+    assert_select ".line-chart svg[role=img]"
+
+    get admin_stats_path(tab: "engagement")
+    assert_response :success
+    save_body("engagement")
+    active = css_select(".stat").find { |stat| stat.at(".stat__label").text == "Active members" }
+    assert_equal "2", active.at(".stat__value").text
+  end
+
+  test "unknown filter values fall back to the defaults" do
+    get admin_stats_path(tab: "nope", range: "999d", segment: "robots")
+    assert_response :success
+    assert_select "a.tab.is-current", text: "Activity"
+  end
+
+  private
+
+  def save_body(name)
+    dir = Rails.root.join("tmp/screenshots")
+    FileUtils.mkdir_p(dir)
+    File.write(dir.join("admin_stats_#{name}.html"), response.body)
+  end
+end
