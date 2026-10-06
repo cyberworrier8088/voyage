@@ -42,6 +42,13 @@
 
     </div>
 
+    <% unless signed_in? || full_bleed? %>
+      <div class="site-logo">
+        <%= link_to root_path, class: "sidebar__logo", aria: { label: Keep::NAME }, data: { controller: "press" } do %>
+          <%= image_tag Keep::SMALL_LOGO_URL, alt: "", width: 480, height: 137 %>
+        <% end %>
+      </div>
+    <% end %>
     <%= render Ui::SidebarComponent.new(current_user: current_user, settings: settings,
           links: sidebar_links? ? sidebar_links : []) %>
     <%= render Ui::FlashComponent.new(flash) %>
