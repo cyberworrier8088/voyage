@@ -9,6 +9,10 @@ module ProjectChecks
     NON_SOURCE_EXTENSIONS = %w[md markdown txt rst png jpg jpeg gif svg webp avif bmp ico mp4 webm mov pdf].freeze
 
     def repo_public
+      if !ctx.github? && Github::Client.github_url?(ctx.repo_url)
+        return failure(:repo_public, "This GitHub link is a profile or page, not a repository. Link to " \
+                                     "github.com/<you>/<project>.")
+      end
       return reachable_elsewhere unless ctx.github?
 
       info = ctx.repo_info

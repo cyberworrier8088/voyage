@@ -29,6 +29,13 @@ module Github
       nil
     end
 
+    def self.github_url?(url)
+      uri = URI.parse(url.to_s.strip)
+      uri.is_a?(URI::HTTP) && HOSTS.include?(uri.host&.downcase)
+    rescue URI::InvalidURIError
+      false
+    end
+
     def initialize(token: Rails.application.config.github.token, base_url: Rails.application.config.github.base_url)
       @token = token
       @base_url = base_url
