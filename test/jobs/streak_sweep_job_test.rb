@@ -47,6 +47,18 @@ class StreakSweepJobTest < ActiveSupport::TestCase
     end
   end
 
+  test "later evening runs on the same day do not nudge again" do
+    user = worked_yesterday
+    evening = Time.current.in_time_zone(user.time_zone).change(hour: 19, min: 5)
+
+    sent = (0..4).flat_map do |hour|
+      travel_to(evening + hour.hours) { categories_from { StreakSweepJob.perform_now } }
+    end
+
+    assert_equal [ "streak" ], sent
+    assert_equal 1, Notification.streak.where(user: user).count
+  end
+
   test "nothing is sent while it is still the middle of somebody's day" do
     user = worked_yesterday
 

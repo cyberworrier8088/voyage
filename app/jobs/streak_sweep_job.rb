@@ -30,14 +30,19 @@ class StreakSweepJob < ApplicationJob
       return Notices.streak_ended(user, was: was)
     end
 
-    return unless at_risk?(user)
+    return unless at_risk?(user) && !nudged_today?(user)
 
     Notification.record!(
       user: user, kind: :streak, title: "Your #{user.streak_days}-day streak is at risk",
       body: "No tracked time yet today. Any tracked work keeps it going.",
-      path: Notification.routes.overview_path
+      path: Notification.routes.overview_path, payload: { "at_risk_on" => user.today.iso8601 }
     )
     Notices.streak_at_risk(user)
+  end
+
+  # The job runs hourly, so every evening hour would otherwise nudge again.
+  def nudged_today?(user)
+    Notification.streak.where(user: user).exists?([ "payload->>'at_risk_on' = ?", user.today.iso8601 ])
   end
 
   # Checks `qualified?`, not row presence: 5 minutes tracked creates a row but doesn't save the streak.
