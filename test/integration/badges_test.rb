@@ -53,8 +53,8 @@ class BadgesTest < ActionDispatch::IntegrationTest
 
     get inventory_path
 
-    assert_select ".slot--locked", count: Badges::CATALOGUE.size
-    assert_select ".slot--legendary", count: 0
+    assert_select ".inventory-badges__tile--locked", count: Badges::CATALOGUE.size
+    assert_select ".badge-icon--legendary", count: 0
     assert_select "body", text: /Keep a streak going for thirty days/
   end
 

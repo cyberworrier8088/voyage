@@ -1,0 +1,16 @@
+<svg class="<%= classes %>" viewBox="-22 -22 44 44" width="<%= size %>" height="<%= size %>" aria-hidden="true">
+  <% if held? %>
+    <circle class="badge-icon__rim" r="16" />
+    <path class="badge-icon__shade" d="M15.5,4.2 A16,16 0 0 1 -15.5,4.2" />
+    <circle class="badge-icon__outline" r="20" />
+    <circle class="badge-icon__face" r="12" />
+    <path class="badge-icon__light" d="M-15,-5.5 A16,16 0 0 1 -5.5,-15" />
+  <% else %>
+    <circle class="badge-icon__face" r="17" />
+  <% end %>
+  <% if path %>
+    <path class="badge-icon__glyph" d="<%= path %>" transform="scale(<%= held? ? 0.75 : 0.8 %>)" />
+  <% else %>
+    <text class="badge-icon__text" y="5" text-anchor="middle"><%= glyph %></text>
+  <% end %>
+</svg>

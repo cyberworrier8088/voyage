@@ -26,10 +26,63 @@
   <div class="inventory-book__page">
     <section data-tabs-target="panel" data-tab="badges" role="tabpanel"
              id="inventory-panel-badges" aria-labelledby="inventory-tab-badges" class="inventory-book__panel">
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <% pinned = @held.values.select(&:pinned?).sort_by(&:pinned_at) %>
+      <% selected = (@entries.find { |entry| @held.key?(entry.key) } || @entries.first)&.key %>
+      <div class="inventory-badges" data-controller="tabs" data-tabs-key-value="badge">
+        <div>
+          <h2 class="inventory-badges__label">Pinned to your profile</h2>
+          <ul class="inventory-badges__pinned">
+            <% Badge::PIN_LIMIT.times do |i| %>
+              <% if (badge = pinned[i]) %>
+                <li class="inventory-badges__socket">
+                  <%= render BadgeIconComponent.new(glyph: badge.glyph, rarity: badge.rarity, size: 52) %>
+                  <span class="sr-only"><%= badge.name %></span>
+                </li>
+              <% else %>
+                <li class="inventory-badges__socket inventory-badges__socket--empty"><span class="sr-only">Empty</span></li>
+              <% end %>
+            <% end %>
+          </ul>
+
+          <h2 class="inventory-badges__label mt-4"><%= @entries.count { |entry| @held.key?(entry.key) } %> of <%= @entries.size %> earned</h2>
+          <div class="inventory-badges__grid" role="tablist" aria-label="Badges">
+            <% @entries.each do |entry| %>
+              <% held = @held.key?(entry.key) %>
+              <% current = entry.key == selected %>
+              <button type="button" role="tab" data-tabs-target="tab" data-badge="<%= entry.key %>"
+                      id="badge-tile-<%= entry.key %>" aria-controls="badge-<%= entry.key %>"
+                      aria-selected="<%= current %>" tabindex="<%= current ? 0 : -1 %>"
+                      data-action="tabs#select keydown->tabs#move"
+                      class="<%= class_names("inventory-badges__tile", "inventory-badges__tile--locked": !held, "is-current": current) %>">
+                <%= render BadgeIconComponent.new(glyph: entry.glyph, rarity: entry.rarity, held: held, size: 60) %>
+                <span class="inventory-badges__name"><%= entry.name %></span>
+              </button>
+            <% end %>
+          </div>
+        </div>
+
         <% @entries.each do |entry| %>
-          <%= render BadgeSlotComponent.new(entry: entry, badge: @held[entry.key],
-                pinnable: @held.key?(entry.key)) %>
+          <% badge = @held[entry.key] %>
+          <section class="inventory-badges__detail" role="tabpanel" data-tabs-target="panel" data-badge="<%= entry.key %>"
+                   id="badge-<%= entry.key %>" aria-labelledby="badge-tile-<%= entry.key %>" <%= "hidden" unless entry.key == selected %>>
+            <%= render BadgeIconComponent.new(glyph: entry.glyph, rarity: entry.rarity, held: badge.present?, size: 96) %>
+            <h3 class="mt-2 font-display text-xl font-bold"><%= entry.name %></h3>
+            <% if badge %>
+              <p class="inventory-badges__rarity inventory-badges__rarity--<%= entry.rarity %>"><%= entry.rarity.to_s.capitalize %></p>
+              <p class="mt-3 text-sm text-ink-700"><%= entry.condition %></p>
+              <p class="mt-1 text-xs text-ink-500">Earned <%= badge.created_at.strftime("%-d %B %Y") %></p>
+              <div class="mt-4">
+                <% if badge.pinned? %>
+                  <%= render Ui::ButtonComponent.new(:secondary, label: "Unpin", href: unpin_badge_path(badge), method: :delete) %>
+                <% else %>
+                  <%= render Ui::ButtonComponent.new(:gold, label: "Pin to profile", href: pin_badge_path(badge), method: :post) %>
+                <% end %>
+              </div>
+            <% else %>
+              <p class="text-sm font-semibold text-ink-500">Locked</p>
+              <p class="mt-3 text-sm text-ink-700"><%= entry.condition %></p>
+            <% end %>
+          </section>
         <% end %>
       </div>
     </section>
