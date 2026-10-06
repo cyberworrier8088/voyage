@@ -59,6 +59,29 @@ class StreakSweepJobTest < ActiveSupport::TestCase
     assert_equal 1, Notification.streak.where(user: user).count
   end
 
+  test "hackatime time is pulled at 18:00 local and starts a streak without a project refresh" do
+    Setting.current.update!(default_hackatime_start_on: nil)
+    hours = stub_hackatime_hours(2.hours.to_i)
+
+    travel_to(Time.find_zone("Europe/London").now.change(hour: 18, min: 5)) do
+      user = connected_user(time_zone: "Europe/London", hackatime_start_on: Date.current)
+
+      assert_empty categories_from { StreakSweepJob.perform_now }
+      assert_equal 1, user.reload.streak_days
+    end
+    assert_requested hours, at_least_times: 1
+  end
+
+  test "hackatime is not asked outside the sync hours" do
+    hours = stub_hackatime_hours(2.hours.to_i)
+
+    travel_to(Time.find_zone("Europe/London").now.change(hour: 11)) do
+      connected_user(time_zone: "Europe/London")
+      StreakSweepJob.perform_now
+    end
+    assert_not_requested hours
+  end
+
   test "nothing is sent while it is still the middle of somebody's day" do
     user = worked_yesterday
 

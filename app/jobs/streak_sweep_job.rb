@@ -4,9 +4,11 @@ class StreakSweepJob < ApplicationJob
   queue_as :default
 
   NUDGE_FROM_HOUR = 19
+  # Local hours at which Hackatime time is pulled: before the evening nudge, and before the day closes.
+  HACKATIME_SYNC_HOURS = [ 18, 23 ].freeze
 
   def perform
-    User.where("streak_days > 0").find_each do |user|
+    User.where("streak_days > 0").or(User.where.not(hackatime_access_token: nil)).find_each do |user|
       sweep(user)
     rescue StandardError => e
       Rails.logger.warn("[streaks] sweep failed for user #{user.id}: #{e.message}")
@@ -18,8 +20,13 @@ class StreakSweepJob < ApplicationJob
 
   def sweep(user)
     was = user.streak_days
+    sync = hackatime_sync_due?(user)
+    return if was.zero? && !sync
+
+    Streaks::Backfill.call(user) if sync
     # Recount first, since it knows about freezes: otherwise this could nudge someone whose gap was already covered.
     now = Streaks::Recount.call(user)
+    return if was.zero?
 
     if now.zero?
       Notification.record!(
@@ -38,6 +45,11 @@ class StreakSweepJob < ApplicationJob
       path: Notification.routes.overview_path, payload: { "at_risk_on" => user.today.iso8601 }
     )
     Notices.streak_at_risk(user)
+  end
+
+  def hackatime_sync_due?(user)
+    user.hackatime_connected? &&
+      HACKATIME_SYNC_HOURS.include?(Time.current.in_time_zone(user.time_zone_or_default).hour)
   end
 
   # The job runs hourly, so every evening hour would otherwise nudge again.
