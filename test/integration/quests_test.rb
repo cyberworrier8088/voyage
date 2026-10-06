@@ -4,7 +4,7 @@ require "test_helper"
 
 class QuestsTest < ActionDispatch::IntegrationTest
   setup do
-    @user = create_user(name: "Cornifer")
+    @user = connected_user(name: "Cornifer")
     sign_in_as(@user)
   end
 

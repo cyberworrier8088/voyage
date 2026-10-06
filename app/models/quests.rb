@@ -80,6 +80,14 @@ module Quests
     at: nth_entry_at(:onboarding_completed, 1)
   )
 
+  CONNECT_HACKATIME = Task.new(
+    key: "connect_hackatime", name: "Connect Hackatime",
+    line: "Link your account so your coding hours get counted.",
+    glyph: "⌛", coins: 0, target: 1,
+    done: ->(user) { user.hackatime_connected? ? 1 : 0 },
+    route: :profile_settings_path
+  )
+
   # Kept out of CATALOGUE: `rotation` divides by its length, so mixing internal quests in would reshuffle every existing board.
   INTERNAL = [
     Task.new(
@@ -95,7 +103,8 @@ module Quests
   BY_KEY = CATALOGUE.index_by(&:key)
                     .merge(INTERNAL.index_by(&:key))
                     .merge(FIRST_PROJECT.key => FIRST_PROJECT,
-                           COMPLETE_TUTORIAL.key => COMPLETE_TUTORIAL).freeze
+                           COMPLETE_TUTORIAL.key => COMPLETE_TUTORIAL,
+                           CONNECT_HACKATIME.key => CONNECT_HACKATIME).freeze
 
   ON_THE_BOARD = 3
 
@@ -105,6 +114,7 @@ module Quests
   def self.board(user, on: nil)
     on ||= user.today
     tasks = rotation(user, on)
+    tasks = [ CONNECT_HACKATIME, *tasks ] unless user.hackatime_connected?
     tasks = [ COMPLETE_TUTORIAL, *tasks ] if pin_tutorial?(user)
     tasks = [ FIRST_PROJECT, *tasks ] if pin_first_project?(user)
     tasks = tasks.first(ON_THE_BOARD)

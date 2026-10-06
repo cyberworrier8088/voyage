@@ -129,6 +129,11 @@ module Notices
       Notice.deliver(user: user, category: :streak, template: :streak_at_risk, path: routes.overview_path)
     end
 
+    def hackatime_nudge(user)
+      Notice.deliver(user: user, category: :reminder, template: :hackatime_nudge,
+                     path: routes.profile_settings_path, link_label: "Open settings")
+    end
+
     def streak_ended(user, was:)
       Notice.deliver(user: user, category: :streak, template: :streak_ended, path: routes.overview_path,
                      was: was)

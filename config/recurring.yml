@@ -6,6 +6,9 @@ production:
   sweep_streaks:
     class: StreakSweepJob
     schedule: every hour at minute 5
+  nudge_hackatime:
+    class: HackatimeNudgeJob
+    schedule: every hour at minute 20
   # Matches MapWeather::SLOT, so maps left open follow the automatic weather.
   broadcast_map_weather:
     command: "MapWeatherChannel.broadcast_current"

@@ -14,7 +14,8 @@ class NextStepComponent < Ui::BaseComponent
   def act
     return @act ||= locked_wait if @locked
 
-    @act ||= rejected_project&.then { |p| rework(p) } ||
+    @act ||= connect_hackatime ||
+             rejected_project&.then { |p| rework(p) } ||
              draft_project&.then { |p| finish(p) } ||
              aged_out_wait ||
              first_submission ||
@@ -27,6 +28,17 @@ class NextStepComponent < Ui::BaseComponent
   def rejected_project = projects.find(&:rejected?)
   def draft_project = projects.find(&:draft?)
   def in_review? = projects.any?(&:submitted?)
+
+  def connect_hackatime
+    return nil if user.hackatime_connected? || !user.can_start_projects?
+
+    {
+      body: "Connect Hackatime so your coding time counts. Without it, nothing you build can earn coins.",
+      label: "Connect Hackatime",
+      variant: :primary,
+      **helpers.provider_button_options("hackatime")
+    }
+  end
 
   def rework(project)
     {

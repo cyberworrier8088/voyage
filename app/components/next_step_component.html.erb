@@ -9,6 +9,7 @@
     </div>
   </div>
   <div class="next-step__action">
-    <%= render Ui::ButtonComponent.new(act[:variant], label: act[:label], href: act[:href], icon: act[:icon]) %>
+    <%= render Ui::ButtonComponent.new(act[:variant], label: act[:label], href: act[:href], icon: act[:icon],
+          **act.slice(:method, :form)) %>
   </div>
 <% end %>

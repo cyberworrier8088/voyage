@@ -1,0 +1,3 @@
+header "⏱️ Hackatime isn't connected"
+
+section "Your projects can't count any hours until you connect Hackatime. It takes a minute in settings, and approved hours are what earn coins.", markdown: true

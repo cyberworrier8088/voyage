@@ -17,7 +17,8 @@ module Notice
     Category.new(key: "campaign", name: "Campaigns"),
     Category.new(key: "reviewer", name: "Reviewer messages"),
     Category.new(key: "mention", name: "Mentions"),
-    Category.new(key: "circuit", name: "Circuits", optional: true)
+    Category.new(key: "circuit", name: "Circuits", optional: true),
+    Category.new(key: "reminder", name: "Reminders", optional: true)
   ].freeze
 
   KEYS = CATALOGUE.map(&:key).freeze
