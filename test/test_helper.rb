@@ -73,7 +73,7 @@ module ActiveSupport
     def create_veteran(**attrs)
       user = create_user(**attrs)
       LedgerEntry.grant!(user: user, kind: :shipped)
-      LedgerEntry.grant!(user: user, kind: :approved)
+      LedgerEntry.grant!(user: user, kind: :approved, coins: ShopItem.coins_for_hours(10))
       user
     end
 

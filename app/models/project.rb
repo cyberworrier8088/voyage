@@ -639,12 +639,13 @@ class Project < ApplicationRecord
       update!(released_at: Time.current)
       released = true
       devlogs.approved.each(&:pay!)
-      paid = LedgerEntry.grant!(user: user, kind: :approved, source: self)
+      # Pays this round's hours only; earlier rounds were paid at their own release.
+      coins = ShopItem.coins_for_hours(hour_reviews.live.newest_first.first&.approved_seconds.to_i / 3600.0)
+      paid = LedgerEntry.grant!(user: user, kind: :approved, source: self, coins: coins, once: false)
       LedgerEntry.grant!(user: user, kind: :high_quality, source: self) if high_quality?
       paid
     end
 
-    # A reship's approval pays no second `approved` grant but still exports its round.
     export_hours! if released
     entry
   end

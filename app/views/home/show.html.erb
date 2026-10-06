@@ -167,7 +167,7 @@
       <% [ [ "Who can join?", "Anyone in the world, as long as you're 13-18 years old!" ],
            [ "Does it cost anything?", "No! Participating in Hack Club's Voyage is completely free and we cover costs and shipping for prizes. You may run into customs fees if your country imposes them outside of the US." ],
            [ "What counts as a project?", "All kinds of technical projects count as long as they're open source (on a site like GitHub). If you're unsure what this is, our guides will walk you through it." ],
-           [ "How do I get prizes?", "Once you ship your project, a human will test it and review it to make sure it works. You'll receive coins - which can be used to buy the prizes - once they've confirmed this." ],
+           [ "How do I get prizes?", "Once you ship your project, a human will test it and review it to make sure it works. Once they've confirmed this, you'll receive #{ShopItem::COINS_PER_HOUR} coins for every approved hour, which you can spend on prizes." ],
            [ "What can I get with coins?", "See the prize carousel above! The Voyage shop offers everything from plushies to keyboards to Macbooks, and we're always adding more." ] ].each do |question, answer| %>
         <details>
           <summary><%= question %></summary>

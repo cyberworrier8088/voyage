@@ -80,10 +80,9 @@ class ProjectRevertTest < ActiveSupport::TestCase
     after_revert = user.reload.coins
 
     project.reload.ship!(actor: user)
-    project.reload.approve!(reviewer: @reviewer, message: "Better.", justification: nil)
+    approve_with_hours(project.reload)
 
-    expected = after_revert + LedgerEntry::COIN_VALUES["reshipped"] +
-               LedgerEntry::COIN_VALUES["approved"]
+    expected = after_revert + ShopItem.coins_for_hours(10)
     assert_equal expected, user.reload.coins
     assert_equal 1, LedgerEntry.where(user: user, kind: :approved, generation: 1).count
 

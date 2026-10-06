@@ -32,7 +32,9 @@
               <% end %>
             </span>
 
-            <span class="quests__reward"><%= helpers.currency_icon(:coin) %> <%= number_with_delimiter(task.coins) %></span>
+            <% if task.coins.positive? %>
+              <span class="quests__reward"><%= helpers.currency_icon(:coin) %> <%= number_with_delimiter(task.coins) %></span>
+            <% end %>
           <% end %>
         </li>
       <% end %>

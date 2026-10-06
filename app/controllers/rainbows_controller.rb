@@ -6,6 +6,9 @@ class RainbowsController < ApplicationController
   def claim
     rainbow = Rainbow.current
     return redirect_to overview_path, alert: "The rainbow has faded." unless rainbow
+    if Rainbow.found_this_week?(current_user)
+      return redirect_to overview_path, alert: "You already found a pot of gold this week. Try again next week."
+    end
 
     entry = LedgerEntry.grant!(user: current_user, kind: :rainbow_pot, source: rainbow)
     if entry

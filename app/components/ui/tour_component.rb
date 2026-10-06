@@ -8,7 +8,7 @@ module Ui
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
         body: "Collaborate with other voyagers, complete quests for NPCs and trade your winnings for prizes in the Voyage shop." },
       { target: ".quests__task--first", title: "That's one done", place: "left",
-        body: "You've already finished your first quest - the tutorial! Each quest you complete also earns you coins." },
+        body: "You've already finished your first quest - the tutorial! Some quests also earn you coins." },
       { target: ".noticeboard", title: "What everyone's up to", place: "left",
         body: "See what everyone else is building here." },
       { target: ".next-step", title: "Ever unsure what to do?", place: "bottom",
@@ -55,7 +55,7 @@ module Ui
       { target: ".project-devlogs", title: "Project updates", place: "left",
         body: "You can post an update after 3 hours on a project, then once every 8 hours. " },
       { target: ".project-devlogs", title: "Project updates", place: "left",
-        body: "You'll get coins for every approved devlog! Again, devlogging is optional." }
+        body: "Each approved devlog earns #{LedgerEntry::COIN_VALUES['devlogged']} coins on top of the coins for your hours. Again, devlogging is optional." }
     ].freeze
 
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze

@@ -103,6 +103,11 @@ class ShopItem < ApplicationRecord
     region.present? ? price_in(region) : cheapest_price
   end
 
+  def hour_range
+    hours = available_regions.map { |region| (price_in(region) / COINS_PER_HOUR).ceil }
+    hours.min..hours.max if hours.any?
+  end
+
   def gemmed? = gem_cost.positive?
 
   COINS_PER_HOUR = 6.5

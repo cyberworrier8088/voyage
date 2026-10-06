@@ -7,7 +7,7 @@ class RainbowTest < ApplicationSystemTestCase
     @ash = sign_in_as(create_veteran(name: "Ash", email: "ash@example.com", username: "ash"))
   end
 
-  test "a rainbow spans the top islets and its pot pays 4 coins once" do
+  test "a rainbow spans the top islets and its pot pays 8 coins once" do
     Setting.current.update!(map_weather: "rainbow")
     visit overview_path
     assert_selector ".menu-bar .map-weather__chip", text: "Rainbow"
@@ -20,8 +20,8 @@ class RainbowTest < ApplicationSystemTestCase
 
     coins = @ash.coins
     pot.click
-    assert_text "You found 4 coins in the pot of gold!"
-    assert_equal coins + 4, @ash.coins
+    assert_text "You found 8 coins in the pot of gold!"
+    assert_equal coins + 8, @ash.coins
     assert_selector "button.map-rainbow__pot[disabled]", visible: true
     screenshot("map_weather/rainbow_claimed")
   end

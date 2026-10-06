@@ -3,8 +3,16 @@
 require "test_helper"
 
 class ShipMomentTest < ActionDispatch::IntegrationTest
+  def approve_with_hours(project)
+    reviewer = create_reviewer
+    record_ship_hours(project, seconds: 4 * 3600)
+    project.approve!(reviewer: reviewer, message: "Good.", justification: nil,
+                     hours: project.next_hour_review(reviewer: reviewer))
+    project.reload
+  end
+
   test "the coins land on the first visit and not on the ones after it" do
-    project = create_shipped_project
+    project = approve_with_hours(create_shipped_project)
     sign_in_as(project.user)
 
     get project_path(project)
@@ -40,19 +48,19 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     get project_path(project)
     get project_path(project)
 
-    project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
+    approve_with_hours(project)
     get project_path(project)
 
     assert_select ".outcome .tally", message: "the approval is its own arrival"
   end
 
   test "the outcome is in a live region as one sentence" do
-    project = create_shipped_project
+    project = approve_with_hours(create_shipped_project)
     sign_in_as(project.user)
 
     get project_path(project)
 
-    assert_select "[role=status]", text: /Shipped\..*coins/m
+    assert_select "[role=status]", text: /Approved\..*#{ShopItem.coins_for_hours(4)} coins/m
   end
 
   test "a draft gets no outcome, because nobody has seen it" do

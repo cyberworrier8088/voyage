@@ -20,7 +20,10 @@ class IntegrityCheckTest < ActionDispatch::IntegrationTest
   end
 
   def approve!(project = @project)
-    project.approve!(reviewer: create_user(admin: true), message: "Good.", justification: nil)
+    reviewer = create_user(admin: true)
+    record_ship_hours(project, seconds: 4 * 3600)
+    project.approve!(reviewer: reviewer, message: "Good.", justification: nil,
+                     hours: project.next_hour_review(reviewer: reviewer))
   end
 
   def paid?(project = @project)

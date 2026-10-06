@@ -33,12 +33,12 @@ class LedgerEntry < ApplicationRecord
   }.freeze
 
   COIN_VALUES = {
-    "onboarding_completed" => 10,
-    "first_project_created" => 10,
-    "shipped" => 25,
-    "reshipped" => 15,
-    "approved" => 40,
-    "devlogged" => 12,
+    "onboarding_completed" => 3,
+    "first_project_created" => 3,
+    "shipped" => 0,
+    "reshipped" => 0,
+    "approved" => 0,
+    "devlogged" => 2,
     "granted" => 0,
     "high_quality" => 0,
     "campaign_completed" => 0,
@@ -48,7 +48,7 @@ class LedgerEntry < ApplicationRecord
     "slack_drop" => SlackDrop::COINS,
     "circuit_completed" => 0,
     "circuit_reversed" => 0,
-    "rainbow_pot" => 4
+    "rainbow_pot" => 8
   }.freeze
 
   GEM_VALUES = {

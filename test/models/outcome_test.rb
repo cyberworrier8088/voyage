@@ -35,16 +35,24 @@ class OutcomeTest < ActiveSupport::TestCase
   end
 
   test "a rank crossed by this act is announced, and one already held is not" do
-    project = create_shipped_project
+    project = approve_with_hours(create_shipped_project, hours: 10)
 
     assert_predicate Outcome.for(project), :ranked_up?
 
-    later = create_shipped_project(user: project.user)
+    later = approve_with_hours(create_shipped_project(user: project.user), hours: 1)
 
     assert_not_predicate Outcome.for(later), :ranked_up?
   end
 
   private
+
+  def approve_with_hours(project, hours:)
+    reviewer = create_reviewer
+    record_ship_hours(project, seconds: hours * 3600)
+    project.approve!(reviewer: reviewer, message: "Good.", justification: nil,
+                     hours: project.next_hour_review(reviewer: reviewer))
+    project.reload
+  end
 
   def rejected_project(reason: "Needs a screenshot that loads.")
     project = create_shipped_project

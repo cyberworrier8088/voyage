@@ -2936,7 +2936,7 @@
     object-fit: cover;
   }
   .landing-reel__card p { margin: 0; padding: 0.5rem 0.6rem 0.65rem; line-height: 1.25; }
-  .landing-reel__by { display: block; font-weight: 500; color: var(--color-ink-700); }
+  .landing-reel__by, .landing-reel__hours { display: block; font-weight: 500; color: var(--color-ink-700); }
   .landing-reel__card--prize {
     background-color: var(--color-paper-50);
     box-shadow: 0 0 0 1.5px var(--color-soft-border);

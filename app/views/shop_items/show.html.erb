@@ -80,7 +80,7 @@
                   </button>
                   <span role="tooltip" id="hint-coins" class="hint__bubble">
                     You have
-                    <%= pluralize(current_user.spendable_coins, "coin") %>. Shipped projects and approved devlogs earn coins when a reviewer approves them.
+                    <%= pluralize(current_user.spendable_coins, "coin") %>. Approved projects earn <%= ShopItem::COINS_PER_HOUR %> coins per approved hour, and approved devlogs earn a few more.
                   </span>
                 </span>
               </p>

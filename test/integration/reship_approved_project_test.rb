@@ -49,7 +49,8 @@ class ReshipApprovedProjectTest < ActionDispatch::IntegrationTest
     assert @project.approved?
     assert @project.reward_released?
     assert_equal [ 10.0, 4.0 ], @project.hour_reviews.order(:created_at).map(&:approved_hours)
-    assert_equal 1, LedgerEntry.where(user: @project.user, kind: :approved, source: @project).count
+    assert_equal [ ShopItem.coins_for_hours(10), ShopItem.coins_for_hours(4) ],
+                 LedgerEntry.where(user: @project.user, kind: :approved, source: @project).order(:created_at).pluck(:coins)
 
     sign_in_as @project.user
     get project_path(@project)
@@ -112,10 +113,11 @@ class ReshipApprovedProjectTest < ActionDispatch::IntegrationTest
 
     @project.reload
     assert @project.rejected?
-    assert_equal before - LedgerEntry::COIN_VALUES["devlogged"], user.reload.coins
+    clawed = LedgerEntry::COIN_VALUES["devlogged"] + ShopItem.coins_for_hours(4)
+    assert_equal before - clawed, user.reload.coins
     assert LedgerEntry.paid?(user: user, kind: :approved, source: @project)
     assert_equal %w[approved reverted], @project.ship_snapshots.order(:created_at).pluck(:verdict)
-    assert_equal({ "clawed_coins" => LedgerEntry::COIN_VALUES["devlogged"] },
+    assert_equal({ "clawed_coins" => clawed },
                  @project.events.where(kind: :reverted).sole.details.slice("clawed_coins"))
 
     user.update!(username: "reshipper")

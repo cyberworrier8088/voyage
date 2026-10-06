@@ -5,6 +5,8 @@ require "test_helper"
 class ProgressionSurfacesTest < ActionDispatch::IntegrationTest
   test "a reviewer sees how far along the participant is" do
     project = create_shipped_project
+    LedgerEntry.grant!(user: project.user, kind: :granted, actor: create_user(admin: true),
+                       coins: Keep::RANKS.second.first, reason: "Helped.")
     project.user.badges.find_by!(key: "first_ship").pin!
     sign_in_as(create_reviewer)
 

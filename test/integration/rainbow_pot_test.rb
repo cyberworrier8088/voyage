@@ -2,30 +2,38 @@
 
 require "test_helper"
 
-# Ways the pot could pay out wrongly: claiming the same rainbow twice, claiming while no rainbow
-# is up (a ?weather=rainbow preview included), or a new rainbow refusing someone who emptied the last one.
+# Ways the pot could pay out wrongly: claiming the same rainbow twice, claiming a second rainbow in the
+# same week, claiming while no rainbow is up (a ?weather=rainbow preview included), or a rainbow in a
+# later week refusing someone who emptied the last one.
 class RainbowPotTest < ActionDispatch::IntegrationTest
   setup do
     @finder = create_user(username: "finder")
     sign_in_as(@finder)
   end
 
-  test "each rainbow pays its pot once per person" do
+  test "each person finds at most one pot of gold a week" do
     Setting.current.update!(map_weather: "rainbow")
 
     post rainbow_claim_path
     assert_redirected_to overview_path
-    assert_equal "You found 4 coins in the pot of gold!", flash[:notice]
-    assert_equal 4, @finder.coins
+    assert_equal "You found 8 coins in the pot of gold!", flash[:notice]
+    assert_equal 8, @finder.coins
 
     post rainbow_claim_path
-    assert_equal "You already emptied this pot of gold.", flash[:alert]
-    assert_equal 4, @finder.coins
+    assert_equal "You already found a pot of gold this week. Try again next week.", flash[:alert]
+    assert_equal 8, @finder.coins
 
     Setting.current.update!(map_weather: "clear")
     Setting.current.update!(map_weather: "rainbow")
     post rainbow_claim_path
     assert_equal 8, @finder.coins
+
+    travel 1.week do
+      Setting.current.update!(map_weather: "clear")
+      Setting.current.update!(map_weather: "rainbow")
+      post rainbow_claim_path
+    end
+    assert_equal 16, @finder.coins
     assert_equal 2, LedgerEntry.where(user: @finder, kind: :rainbow_pot).count
     File.write(Rails.root.join("tmp/rainbow-pot-ledger.json"),
                LedgerEntry.where(user: @finder, kind: :rainbow_pot).to_json)
@@ -50,7 +58,7 @@ class RainbowPotTest < ActionDispatch::IntegrationTest
       post rainbow_claim_path
       post rainbow_claim_path
     end
-    assert_equal 4, @finder.coins
+    assert_equal 8, @finder.coins
     assert_equal slot, Rainbow.sole.slot
   end
 end

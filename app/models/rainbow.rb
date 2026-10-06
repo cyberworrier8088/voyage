@@ -14,5 +14,9 @@ class Rainbow < ApplicationRecord
     retry
   end
 
-  def emptied_by?(user) = LedgerEntry.paid?(user: user, kind: :rainbow_pot, source: self)
+  def self.found_this_week?(user)
+    LedgerEntry.where(user: user, kind: :rainbow_pot, created_at: Time.current.all_week).exists?
+  end
+
+  def emptied_by?(user) = self.class.found_this_week?(user) || LedgerEntry.paid?(user: user, kind: :rainbow_pot, source: self)
 end
