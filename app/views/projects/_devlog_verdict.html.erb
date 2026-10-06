@@ -18,7 +18,7 @@
   <% end %>
 
   <% if paid %>
-    <span class="text-xs font-bold text-gold-700">+<%= devlog.pending_coins %> coins</span>
+    <span class="text-xs font-bold text-gold-700"><%= currency_icon(:coin) %> +<%= devlog.pending_coins %> coins</span>
   <% end %>
 
   <%= undo if undo %>

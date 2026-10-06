@@ -16,6 +16,10 @@ module ApplicationHelper
     safe_join(tags, "\n")
   end
 
+  def currency_icon(kind)
+    render Ui::IconComponent.new(kind, class: "currency-icon")
+  end
+
   def region_sigil(region, **options)
     return unless region&.dig("sigil")
 

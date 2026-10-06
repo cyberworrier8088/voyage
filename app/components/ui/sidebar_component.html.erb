@@ -240,13 +240,13 @@
         </div>
         <ul class="chest__rewards" data-chest-target="rewards" aria-live="polite">
           <li class="chest__reward chip chip--gold" data-chest-target="coins">
-            <span aria-hidden="true">◈</span> <span data-chest-target="coinsNumber">0</span> coins
+            <%= helpers.currency_icon(:coin) %> <span data-chest-target="coinsNumber">0</span> coins
           </li>
           <li class="chest__reward chip chip--sky" data-chest-target="hours">
             <span aria-hidden="true">⌛</span> <span data-chest-target="hoursNumber">0</span>h approved
           </li>
           <li class="chest__reward chip chip--grape" data-chest-target="gem">
-            <span aria-hidden="true">◆</span> 1 gem
+            <%= helpers.currency_icon(:gem) %> 1 gem
           </li>
         </ul>
         <p class="text-sm leading-relaxed text-ink-700" data-chest-target="note"></p>

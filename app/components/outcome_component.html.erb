@@ -20,7 +20,7 @@
       <% if paid? %>
         <div class="outcome__step flex flex-wrap items-center gap-2" data-outcome-target="step">
           <% if coins.positive? %>
-            <%= render Ui::BadgeComponent.new(tone: :gold, icon: "◈") do %>
+            <%= render Ui::BadgeComponent.new(tone: :gold, icon: helpers.currency_icon(:coin)) do %>
               +<span class="tally"><%= coins %></span> coins
             <% end %>
           <% end %>

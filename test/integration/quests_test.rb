@@ -243,7 +243,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
     assert_select ".noticeboard" do |board|
       assert_no_match(/\d+\s*coins/i, board.first.text)
-      assert_no_match(/◈/, board.first.text)
     end
+    assert_select ".noticeboard .currency-icon", false
   end
 end

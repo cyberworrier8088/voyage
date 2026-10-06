@@ -44,16 +44,16 @@
 
           <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <% if @sale %>
-              <span class="font-display text-2xl font-bold text-green-700"><%= pluralize(@unit_coins, "coin") %></span>
+              <span class="font-display text-2xl font-bold text-green-700"><%= currency_icon(:coin) %> <%= pluralize(@unit_coins, "coin") %></span>
               <s class="text-sm text-ink-500">
                 <%= pluralize(ShopItem.coins_for_hours(@row.hours), "coin") %></s>
               <%= render Ui::BadgeComponent.new(@sale.label || "Sale", tone: :green) %>
             <% else %>
-              <span class="font-display text-2xl font-bold text-gold-700"><%= pluralize(@unit_coins, "coin") %></span>
+              <span class="font-display text-2xl font-bold text-gold-700"><%= currency_icon(:coin) %> <%= pluralize(@unit_coins, "coin") %></span>
             <% end %>
             <% if @item.gemmed? %>
               <span class="shop-gem-price font-display text-2xl font-bold">
-                + <%= pluralize(@unit_gems, "gem") %>
+                + <%= currency_icon(:gem) %> <%= pluralize(@unit_gems, "gem") %>
               </span>
             <% end %>
           </div>

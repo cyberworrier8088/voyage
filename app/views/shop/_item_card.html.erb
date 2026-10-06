@@ -14,7 +14,7 @@
       <span class="shop-card__galaxy" aria-hidden="true"></span>
       <span class="shop-card__sheen" aria-hidden="true"></span>
     <% end %>
-    <%= image_tag item.picture, alt: "", loading: "lazy", class: "h-20 w-full object-cover" %>
+    <%= image_tag item.picture, alt: "", loading: "lazy", class: "h-40 w-full object-cover" %>
     <% if item.active_sale %>
       <span class="shop-card__flag">Sale</span>
     <% elsif !item.active? %>
@@ -33,9 +33,9 @@
       <p class="shop-card__blurb"><%= item.blurb %></p>
     <% end %>
     <p class="text-sm font-semibold text-gold-700">
-      <%= pluralize(coins, "coin") %>
+      <%= currency_icon(:coin) %> <%= pluralize(coins, "coin") %>
       <% if item.gemmed? %>
-        <span class="shop-gem-price">+ <%= pluralize(item.gem_cost, "gem") %></span>
+        <span class="shop-gem-price">+ <%= currency_icon(:gem) %> <%= pluralize(item.gem_cost, "gem") %></span>
       <% end %>
       <% if item.active_sale %>
         <s class="text-xs text-ink-500">

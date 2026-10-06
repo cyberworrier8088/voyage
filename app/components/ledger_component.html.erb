@@ -22,11 +22,11 @@
 
         <div class="flex shrink-0 items-center gap-1.5">
           <% if entry.coins.positive? %>
-            <%= render Ui::BadgeComponent.new("+#{entry.coins}", tone: :gold, icon: "◈",
+            <%= render Ui::BadgeComponent.new("+#{entry.coins}", tone: :gold, icon: helpers.currency_icon(:coin),
                   title: "#{entry.coins} coins") %>
           <% end %>
           <% if entry.gems.positive? %>
-            <%= render Ui::BadgeComponent.new("+#{entry.gems}", tone: :grape, icon: "◆",
+            <%= render Ui::BadgeComponent.new("+#{entry.gems}", tone: :grape, icon: helpers.currency_icon(:gem),
                   title: pluralize(entry.gems, "gem")) %>
           <% end %>
         </div>
