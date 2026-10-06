@@ -1,0 +1,3 @@
+header "📝 Your draft is waiting"
+
+section "Your project *#{project.title}* is still a draft. Pick it back up whenever you have a free hour.", markdown: true

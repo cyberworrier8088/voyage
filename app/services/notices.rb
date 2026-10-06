@@ -134,6 +134,23 @@ module Notices
                      path: routes.profile_settings_path, link_label: "Open settings")
     end
 
+    def win_back(user, trigger)
+      case trigger.key
+      when "lapsed_with_draft"
+        project = user.projects.draft.order(updated_at: :desc).first or return false
+        Notice.deliver(user: user, category: :reminder, template: :win_back_lapsed_with_draft,
+                       path: routes.project_path(project), link_label: "Open draft", project: project)
+      when "circuit_short_hours"
+        Notice.deliver(user: user, category: :reminder, template: :win_back_circuit_short_hours,
+                       path: routes.circuit_path, link_label: "Check circuit")
+      when "coins_unspent"
+        Notice.deliver(user: user, category: :reminder, template: :win_back_coins_unspent,
+                       path: routes.shop_path, link_label: "Visit shop")
+      else
+        false
+      end
+    end
+
     def streak_ended(user, was:)
       Notice.deliver(user: user, category: :streak, template: :streak_ended, path: routes.overview_path,
                      was: was)

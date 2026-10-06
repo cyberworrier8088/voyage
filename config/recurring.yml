@@ -9,6 +9,13 @@ production:
   nudge_hackatime:
     class: HackatimeNudgeJob
     schedule: every hour at minute 20
+  sweep_win_back:
+    class: WinBackSweepJob
+    schedule: "0 16 * * * UTC"
+  # After the win-back sweep, so Loops filters see the new timestamps the same day.
+  sync_airtable:
+    class: AirtableSyncJob
+    schedule: "30 16 * * * UTC"
   # Matches MapWeather::SLOT, so maps left open follow the automatic weather.
   broadcast_map_weather:
     command: "MapWeatherChannel.broadcast_current"

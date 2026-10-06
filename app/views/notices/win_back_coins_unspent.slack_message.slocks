@@ -1,0 +1,3 @@
+header "🛍️ You have coins to spend"
+
+section "Your balance is enough to buy something from the shop. Take a look whenever you're ready.", markdown: true

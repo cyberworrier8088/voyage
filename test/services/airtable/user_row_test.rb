@@ -39,11 +39,11 @@ module Airtable
                    UserRow.for(user)[Schema.field_name(Quests.find("ship_one"))]
     end
 
-    test "milestone columns carry the programme prefix and identity columns do not" do
+    test "milestone and win-back columns carry the programme prefix and identity columns do not" do
       row = UserRow.for(create_user)
       prefixed, plain = row.keys.partition { |name| name.start_with?("#{Schema.prefix} - ") }
 
-      assert_equal Quests.synced.length, prefixed.length
+      assert_equal Quests.synced.length + WinBack::TRIGGERS.length, prefixed.length
       assert_equal [ "User ID", "Email", "Slack ID", "Country", "Birthday" ], plain
     end
   end

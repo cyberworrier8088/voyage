@@ -45,15 +45,16 @@ module Airtable
 
     def self.field_name(task) = "#{prefix} - #{task.airtable_field}"
 
-    def self.quest_fields
-      Quests.synced.map do |task|
-        { name: field_name(task), type: "dateTime",
-          options: { dateFormat: { name: "iso" }, timeFormat: { name: "24hour" },
-                     timeZone: "utc" } }
-      end
+    def self.timestamp_field(name)
+      { name: name, type: "dateTime",
+        options: { dateFormat: { name: "iso" }, timeFormat: { name: "24hour" }, timeZone: "utc" } }
     end
 
-    def self.user_fields = USER_ATTRIBUTES + quest_fields
+    def self.quest_fields = Quests.synced.map { |task| timestamp_field(field_name(task)) }
+
+    def self.win_back_fields = WinBack::TRIGGERS.map { |trigger| timestamp_field(field_name(trigger)) }
+
+    def self.user_fields = USER_ATTRIBUTES + quest_fields + win_back_fields
 
     def self.tables
       { users_table => user_fields, transactions_table => TRANSACTION_FIELDS }

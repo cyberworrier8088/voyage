@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_06_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_06_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -914,6 +914,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_06_160000) do
     t.datetime "updated_at", null: false
     t.string "username"
     t.string "verification_status"
+    t.datetime "win_back_messaged_at"
     t.boolean "ysws_eligible", default: false, null: false
     t.index ["email"], name: "index_users_on_email"
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true
@@ -939,6 +940,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_06_160000) do
     t.bigint "user_id", null: false
     t.date "week_of", null: false
     t.index ["user_id", "quest_key", "week_of"], name: "index_weekly_quest_completions_on_user_key_and_week", unique: true
+  end
+
+  create_table "win_back_marks", force: :cascade do |t|
+    t.string "key", null: false
+    t.datetime "marked_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id", "key"], name: "index_win_back_marks_on_user_id_and_key", unique: true
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -1015,4 +1023,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_06_160000) do
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "visit_days", "users"
   add_foreign_key "weekly_quest_completions", "users"
+  add_foreign_key "win_back_marks", "users"
 end
