@@ -64,6 +64,56 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     assert_select ".alerts__item", count: 0
   end
 
+  test "likes on one devlog in a day become one notification that names the latest fan" do
+    owner = create_user(username: "bramric", time_zone: "UTC")
+    project = create_shipped_project(user: owner)
+    devlog = create_devlog(project)
+    fans = %w[cornifer quirrel zote].map { |name| create_user(username: name) }
+
+    travel_to(Time.utc(2026, 10, 6, 9)) do
+      fans.each do |fan|
+        sign_in_as(fan)
+        post devlog_like_path(devlog)
+      end
+      sign_in_as(fans.first)
+      delete devlog_like_path(devlog)
+      post devlog_like_path(devlog)
+    end
+
+    notes = owner.notifications.like
+    assert_equal 1, notes.count
+    assert_equal "@zote and 2 others liked your devlog for #{project.title}", notes.first.title
+    assert_equal project_path(project, anchor: dom_id(devlog)), notes.first.path
+
+    travel_to(Time.utc(2026, 10, 7, 9)) do
+      sign_in_as(create_user(username: "hornet"))
+      post devlog_like_path(devlog)
+    end
+    assert_equal [ "@hornet liked your devlog for #{project.title}" ], owner.notifications.like.newest_first.limit(1).pluck(:title)
+    assert_equal 2, owner.notifications.like.count
+
+    sign_in_as(owner)
+    get overview_path
+    assert_select ".alerts__item--unread .alerts__title", text: /@hornet liked your devlog/
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/like_notifications.html"), response.body)
+  end
+
+  test "follows of a member and of a project notify the owner, once per follower" do
+    owner = create_user(username: "bramric")
+    project = create_shipped_project(user: owner)
+    fan = create_user(username: "cornifer")
+    sign_in_as(fan)
+
+    post follows_path, params: { followable_type: "User", followable_id: owner.id }
+    post follows_path, params: { followable_type: "Project", followable_id: project.id }
+    sign_in_as(create_user(username: "quirrel"))
+    post follows_path, params: { followable_type: "User", followable_id: owner.id }
+
+    titles = owner.notifications.follow.order(:id).pluck(:title)
+    assert_equal [ "@quirrel and 1 other followed you", "@cornifer followed #{project.title}" ], titles
+  end
+
   test "the corner counts unread notifications and a visit to the panel clears them" do
     owner = create_veteran(name: "Cornifer", email: "cornifer@example.com", username: "cornifer")
     Notification.record!(user: owner, kind: :streak, title: "Your 3-day streak is at risk", path: "/home")

@@ -4,7 +4,7 @@ class Notification < ApplicationRecord
   belongs_to :user
   belongs_to :subject, polymorphic: true, optional: true
 
-  enum :kind, { review: 0, delivery: 1, streak: 2, comment: 3, mention: 4, circuit: 5 }
+  enum :kind, { review: 0, delivery: 1, streak: 2, comment: 3, mention: 4, circuit: 5, like: 6, follow: 7 }
 
   validates :title, :path, presence: true
 
@@ -19,6 +19,25 @@ class Notification < ApplicationRecord
 
     create!(user: user, kind: kind, subject: subject, title: title, body: body, path: path,
             payload: payload)
+  end
+
+  # One row per subject per local day; later actors update it. The block gets how many others joined the first actor.
+  def self.batch!(user:, kind:, subject:, actor:, path:, &title)
+    return if user.nil? || actor.nil? || actor == user
+
+    day = user.today.iso8601
+    note = where(user: user, kind: kind, subject: subject).find_by("payload->>'on' = ?", day)
+    actor_ids = note ? note.payload.fetch("actor_ids", []) : []
+    return note if actor_ids.include?(actor.id)
+
+    actor_ids += [ actor.id ]
+    attrs = { title: title.call(actor_ids.size - 1), path: path, read_at: nil, created_at: Time.current,
+              payload: { "on" => day, "actor_ids" => actor_ids } }
+    note ? note.tap { it.update!(attrs) } : create!(user: user, kind: kind, subject: subject, **attrs)
+  end
+
+  def self.with_others(name, others)
+    others.zero? ? name : "#{name} and #{others} #{others == 1 ? 'other' : 'others'}"
   end
 
   def self.review!(project, reason:, gem: false)

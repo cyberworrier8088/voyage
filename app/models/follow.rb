@@ -13,6 +13,7 @@ class Follow < Socialization::ActiveRecordStores::Follow
     kind = followable_type == "Project" ? :follow_project : :follow_user
     Campaigns::Progress.record!(user: follower, kind: kind, subject: followable)
   }
+  after_create_commit :notify_owner
 
   def self.following?(user, followable)
     return false if user.blank?
@@ -21,6 +22,22 @@ class Follow < Socialization::ActiveRecordStores::Follow
   end
 
   private
+
+  def notify_owner
+    routes = Notification.routes
+    name = follower.display_name
+    if followable.is_a?(Project)
+      Notification.batch!(user: followable.user, kind: :follow, subject: followable, actor: follower,
+                          path: routes.project_path(followable)) do |others|
+        "#{Notification.with_others(name, others)} followed #{followable.title}"
+      end
+    else
+      path = follower.username.present? ? routes.profile_path(follower.username) : routes.overview_path
+      Notification.batch!(user: followable, kind: :follow, subject: followable, actor: follower, path: path) do |others|
+        "#{Notification.with_others(name, others)} followed you"
+      end
+    end
+  end
 
   def not_own_thing
     return if follower.blank? || followable.blank?

@@ -8,7 +8,17 @@ class Like < Socialization::ActiveRecordStores::Like
   validate :not_own_thing
   validate :the_target_is_visible, on: :create
 
+  after_create_commit :notify_owner
+
   private
+
+  def notify_owner
+    devlog = likeable
+    path = Notification.routes.project_path(devlog.project, anchor: ActionView::RecordIdentifier.dom_id(devlog))
+    Notification.batch!(user: devlog.user, kind: :like, subject: devlog, actor: liker, path: path) do |others|
+      "#{Notification.with_others(liker.display_name, others)} liked your devlog for #{devlog.project.title}"
+    end
+  end
 
   def not_own_thing
     return if liker.blank? || likeable.blank?
