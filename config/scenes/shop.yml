@@ -22,18 +22,17 @@ scenes:
     lines:
       - speaker: shopkeeper
         text: >-
-          Hey {{ name }}, come on in! I've got lots of stuff to sell if you have
-          coins and gems for me.
+          Howdy {{ name }}, come on in! I've got lots of wares to sell if you have coins to spare.
       - speaker: shopkeeper
         text: >-
-          You can change your region up top. Prices might vary per region, since
-          some items cost more in different countries.
+          We deliver almost anywhere. Prices might vary per region, since
+          some items cost more in different countries - you can select your region at the top.
     choices:
       - say: What are coins?
         reply: >-
           Coins are how you buy my shop items! You can get them from shipping
           projects, writing devlogs, and a few more secret places.
-      - say: Where are prizes shipped from?
+      - say: Where are prizes shipped to?
         reply: >-
           All over! We try to ship locally whenever possible. Some prizes are
           also shipped from Hack Club HQ, in Vermont, USA.
