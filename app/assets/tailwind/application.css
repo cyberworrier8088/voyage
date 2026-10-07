@@ -3073,7 +3073,7 @@
     display: flex;
     gap: 1.25rem;
     width: max-content;
-    padding-inline: 0.625rem;
+    padding: 0.75rem 0.625rem 0.5rem;
     animation: reel-run var(--dur-reel) linear infinite;
   }
   .landing-reel:hover .landing-reel__track,
