@@ -14,7 +14,7 @@ module Hackatime
     end
 
     test "fetches each linked project for the ship's exact window, AI split included" do
-      user = connected_user(hackatime_start_on: Date.new(2026, 7, 1))
+      user = connected_user(hackatime_user_id: "42", hackatime_start_on: Date.new(2026, 7, 1))
       project = create_shipped_project(user: user, hackatime_names: %w[alpha beta])
       snapshot = project.current_ship_snapshot
       bounds = { "start_date" => "2026-07-01T00:00:00Z", "end_date" => snapshot.window_end_at.utc.iso8601 }
@@ -34,7 +34,7 @@ module Hackatime
     end
 
     test "a failed call leaves the snapshot unfetched with the error on it" do
-      user = connected_user
+      user = connected_user(hackatime_user_id: "42")
       project = create_shipped_project(user: user, hackatime_names: %w[alpha])
       stub_request(:get, %r{/api/v1/users/42/stats}).with(query: hash_including({}))
                                                      .to_return(status: 503)
@@ -49,7 +49,7 @@ module Hackatime
     end
 
     test "an answer without a total is a failure, not zero hours" do
-      user = connected_user
+      user = connected_user(hackatime_user_id: "42")
       project = create_shipped_project(user: user, hackatime_names: %w[alpha])
       stub_request(:get, %r{/api/v1/users/42/stats}).with(query: hash_including({}))
                                                      .to_return(status: 200, headers: { "Content-Type" => "application/json" },
@@ -78,7 +78,7 @@ module Hackatime
     end
 
     test "shipping enqueues the fetch and the job survives a failed fetch" do
-      user = connected_user
+      user = connected_user(hackatime_user_id: "42")
       project = create_project(user: user, hackatime_names: %w[alpha])
 
       assert_enqueued_with(job: ShipSnapshotFetchJob) { project.ship!(actor: user) }

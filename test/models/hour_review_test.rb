@@ -60,6 +60,31 @@ class HourReviewTest < ActiveSupport::TestCase
     assert AdminAction.exists?(action: "hour_review.correct")
   end
 
+  test "correcting a released round repays it at the corrected figure" do
+    project = create_shipped_project(hackatime_names: %w[alpha])
+    record_ship_hours(project, seconds: 10 * 3600)
+    reviewer = create_reviewer
+    admin = create_user(admin: true)
+    project.approve!(reviewer: reviewer, message: "Good.", justification: nil,
+                     hours: project.next_hour_review(reviewer: reviewer))
+    review = project.reload.hour_reviews.sole
+    user = project.user.reload
+    paid = ShopItem.coins_for_hours(10)
+    assert project.reward_released?
+    assert_equal paid, LedgerEntry.where(user: user, kind: :approved, source: project).sum(:coins)
+
+    coins_before = user.coins
+    assert review.correct_hours!(seconds: 4 * 3600, by: admin, reason: "Typed 10 for 1.0.")
+
+    corrected = ShopItem.coins_for_hours(4)
+    assert_equal coins_before - paid + corrected, user.reload.coins
+    assert_equal 1, LedgerEntry.where(user: user, kind: :approval_reversed, source: project).count
+    assert_equal corrected, LedgerEntry.where(user: user, kind: :approved, source: project).order(:id).last.coins
+    assert_match(/Reward adjusted from #{paid} to #{corrected}/, project.events.where(kind: :commented).last.body)
+
+    assert_nil project.repay_round!(review.reload, actor: admin, reason: "Same figure.")
+  end
+
   test "a reverted or submitted round cannot be corrected" do
     project = create_shipped_project(hackatime_names: %w[alpha])
     record_ship_hours(project, seconds: 10 * 3600)

@@ -12,7 +12,6 @@
     <div class="grid gap-5 sm:grid-cols-2">
       <%= render Ui::FieldComponent.new(form: f, name: :name) %>
       <%= render Ui::FieldComponent.new(form: f, name: :email, as: :email_field, spellcheck: false) %>
-      <%= render Ui::FieldComponent.new(form: f, name: :slack_id, label: "Slack ID") %>
     </div>
 
     <div class="mt-5">
@@ -51,10 +50,6 @@
         <% end %>
       <% end %>
 
-      <%= render Ui::FieldComponent.new(form: f, name: :ysws_eligible, as: :check_box,
-            label: "YSWS eligible",
-            hint: "Normally set from the verification_status claim at sign-in.") %>
-
       <%= render Ui::FieldComponent.new(form: f, name: :ship_override, as: :check_box,
             label: "May submit without verification",
             hint: "Lets them ship while unverified. Voyage's own flag, like aged out: " \
@@ -74,9 +69,6 @@
             label: "Start date override",
             hint: "Leave blank to use the program default (#{short_date(settings.default_hackatime_start_on)}). " \
                   "Time logged before this date is never counted.") %>
-    </div>
-    <div class="mt-4">
-      <%= render Ui::FieldComponent.new(form: f, name: :hackatime_user_id, label: "Hackatime ID") %>
     </div>
   <% end %>
 

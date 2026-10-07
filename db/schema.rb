@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_06_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_07_100100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -353,7 +353,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_06_170000) do
     t.index ["created_at", "id"], name: "index_ledger_entries_on_created_at_and_id"
     t.index ["source_type", "source_id"], name: "index_awards_on_source"
     t.index ["user_id", "created_at"], name: "index_ledger_entries_on_user_id_and_created_at"
-    t.index ["user_id", "kind", "source_type", "source_id", "generation"], name: "index_awards_on_user_kind_source_and_generation", unique: true
+    t.index ["user_id", "kind", "source_type", "source_id", "generation"], name: "index_awards_on_user_kind_source_and_generation", unique: true, nulls_not_distinct: true
     t.index ["user_id"], name: "index_ledger_entries_on_user_id"
   end
 
@@ -917,6 +917,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_06_170000) do
     t.datetime "win_back_messaged_at"
     t.boolean "ysws_eligible", default: false, null: false
     t.index ["email"], name: "index_users_on_email"
+    t.index ["hackatime_user_id"], name: "index_users_on_hackatime_user_id", unique: true, where: "(hackatime_user_id IS NOT NULL)"
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true
     t.index ["name"], name: "index_users_on_name_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["onboarding_step"], name: "index_users_on_onboarding_step"

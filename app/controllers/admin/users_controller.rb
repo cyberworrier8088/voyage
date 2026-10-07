@@ -97,12 +97,11 @@ module Admin
       raise ActiveRecord::RecordNotFound if @user.super_admin? && !current_user.super_admin?
     end
 
-    # `verification_status` deliberately absent: it's the identity vault's record of what was actually checked.
+    # `verification_status`, `ysws_eligible` and `slack_id` come from Hack Club Auth and `hackatime_user_id`
+    # from the Hackatime handshake; none is editable here, since each one redirects a payout.
     def user_params
-      permitted = params.expect(user: [ :name, :email, :slack_id, :aged_out,
-                                        :ysws_eligible, :ship_override, :role,
-                                        :hackatime_start_on, :hackatime_user_id,
-                                        :username ])
+      permitted = params.expect(user: [ :name, :email, :aged_out, :ship_override, :role,
+                                        :hackatime_start_on, :username ])
 
       if permitted.key?(:hackatime_start_on) && permitted[:hackatime_start_on].blank?
         permitted[:hackatime_start_on] = nil

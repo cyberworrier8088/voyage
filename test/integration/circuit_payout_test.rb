@@ -80,7 +80,7 @@ class CircuitPayoutTest < ActionDispatch::IntegrationTest
 
   test "a snapshot that covers only part of the week looks up the covered hours" do
     @ada_project.current_ship_snapshot.update!(window_start_at: @week.starts_at + 3.days)
-    stub_request(:get, %r{/api/v1/users/42/stats})
+    stub_request(:get, %r{/api/v1/users/#{@ada.hackatime_user_id}/stats})
       .with(query: hash_including("start_date" => (@week.starts_at + 3.days).utc.iso8601))
       .to_return(status: 200, body: { total_seconds: 5 * 3600 }.to_json,
                  headers: { "Content-Type" => "application/json" })

@@ -206,7 +206,7 @@ module ActiveSupport
 
     def connected_user(**attrs)
       create_user(
-        hackatime_user_id: "42",
+        hackatime_user_id: SecureRandom.random_number(1_000..999_999).to_s,
         hackatime_access_token: "tok_#{SecureRandom.hex(4)}",
         hackatime_token_expires_at: 1.hour.from_now,
         **attrs

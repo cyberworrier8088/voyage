@@ -5,7 +5,7 @@ require "test_helper"
 module Fraud
   class SubmitterTest < ActiveSupport::TestCase
     test "sends the submission and records the id Joe gives back" do
-      project = create_shipped_project(user: connected_user, hackatime_names: %w[alpha beta],
+      project = create_shipped_project(user: connected_user(hackatime_user_id: "42"), hackatime_names: %w[alpha beta],
                                        repo_url: "https://example.com/repo")
       stub_fraud_create({ "id" => "joe-9", "status" => "pending" })
 

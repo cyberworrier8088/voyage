@@ -43,7 +43,21 @@ module HackatimeProjects
     params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url, :project_type,
                              { hackatime_project_names: [] } ]).then do |permitted|
       names = hackatime_names_from(permitted)
-      permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names, project: @project))
+      permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names, project: @project),
+                      unknown_hackatime_project_names: unknown_hackatime_names(names, project: @project))
     end
+  end
+
+  # Only names being added are checked, so a Hackatime outage (an empty list) can't strip existing links.
+  # Admin edits are exempt: they are audited, and may need a name the member's expired token can't list.
+  def unknown_hackatime_names(names, project:)
+    return [] if current_user.admin?
+
+    existing = project&.persisted? ? project.hackatime_links.map { |link| link.hackatime_project_name.downcase } : []
+    added = names.reject { |name| existing.include?(name.downcase) }
+    return [] if added.empty?
+
+    known = available_hackatime_projects(project&.user || current_user).map { |p| p.name.downcase }
+    added.reject { |name| known.include?(name.downcase) }
   end
 end

@@ -12,8 +12,11 @@ class HackatimeLink < ApplicationRecord
   validates :hackatime_project_name, presence: true, length: { maximum: 255 },
             uniqueness: { scope: :project_id, case_sensitive: false,
                           message: "is already linked to this project" }
+  # Hackatime's stats endpoint reads a comma as a separator between project names.
+  validates :hackatime_project_name, format: { without: /,/, message: "cannot contain a comma" }
   validates :counted_seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validate :not_linked_to_another_project
+  before_destroy :keep_if_reviewed
 
   scope :stale, ->(older_than: 15.minutes.ago) {
     where(counted_at: nil).or(where(counted_at: ...older_than))
@@ -33,7 +36,17 @@ class HackatimeLink < ApplicationRecord
 
   def never_counted? = counted_at.nil?
 
+  # A freed name can be relinked to a new project whose first window restarts at the user's start date.
+  def reviewed? = project.present? && project.hour_reviews.live.exists?
+
   private
+
+  def keep_if_reviewed
+    return unless reviewed?
+
+    errors.add(:base, "#{hackatime_project_name} has approved hours on this project, so it can't be unlinked.")
+    throw :abort
+  end
 
   # The same Hackatime time must not be paid out through two projects.
   def not_linked_to_another_project
