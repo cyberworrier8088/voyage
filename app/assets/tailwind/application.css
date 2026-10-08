@@ -1007,6 +1007,9 @@
   body:has(.tour--open) .toast-stack {
     display: none;
   }
+  body:has(.tour--open) .save-bar {
+    position: static;
+  }
 
   .toast.parchment {
     --parchment-corner: 1.1rem;
