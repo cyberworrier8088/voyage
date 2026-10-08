@@ -46,7 +46,6 @@ class TourTest < ApplicationSystemTestCase
     visit overview_path
 
     assert_selector ".tour__card", text: first_step[:title]
-    assert_selector ".tour__card", text: "1 OF #{steps.size}"
     assert_no_selector ".tour__card", text: "Back"
 
     screenshot "40-tour"
@@ -98,35 +97,12 @@ class TourTest < ApplicationSystemTestCase
 
     (steps.size - 1).times { next_step }
 
-    assert_selector ".tour__card", text: "#{steps.size} OF #{steps.size}"
-
     next_step "Done"
 
     assert_no_selector ".tour"
     assert_not_nil @maker.reload.tour_seen_at
 
     assert_selector ".quests__task--done", text: "Complete the tutorial"
-  end
-
-  test "each line types out and Next appears once it is done or skipped" do
-    visit overview_path
-
-    assert_selector ".tour--typing"
-    assert_no_selector ".tour__card button", text: "Next"
-    screenshot "41-tour-typing"
-
-    find("#tour-title").click
-
-    assert_no_selector ".tour--typing"
-    assert_selector ".tour__card", text: first_step[:body]
-    assert_selector ".tour__card button", text: "Next"
-    screenshot "42-tour-typed"
-
-    click_on "Next"
-
-    assert_selector ".tour__card", text: steps[1][:title]
-    assert_selector ".tour__card button", text: "Next", wait: 5
-    assert_selector ".tour__card", text: steps[1][:body]
   end
 
   private

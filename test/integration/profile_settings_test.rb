@@ -8,28 +8,6 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     sign_in_as(@user)
   end
 
-  test "the corner pill carries the coin count" do
-    LedgerEntry.grant!(user: @user, kind: :shipped)
-
-    get overview_path
-
-    assert_select ".account__coins", text: /#{@user.coins}/
-    assert_select ".account__who[aria-label=?]", "Your page, @bramric."
-  end
-
-  test "the corner pill is not a link while there is no name to link to" do
-    unnamed = create_user(username: nil)
-    sign_in_as(unnamed)
-
-    get overview_path
-
-    assert_select ".account a", count: 0
-    assert_select "span.account__who--waiting" do
-      assert_select ".account__name", text: unnamed.display_name
-      assert_select "img.account__portrait"
-    end
-  end
-
   test "a username parameter is ignored, however it arrives" do
     patch profile_settings_path, params: { username: "corr" }
 

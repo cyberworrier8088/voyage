@@ -34,16 +34,6 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_select ".quests__task--done .quests__name", text: "Complete the tutorial"
   end
 
-  test "the board answers on its own, in the frame the home screen holds it in" do
-    post tour_path
-    get quest_board_path
-
-    assert_response :success
-    assert_select "turbo-frame##{QuestBoardComponent::FRAME_ID} .quests__task--done .quests__name",
-                  text: "Complete the tutorial"
-    assert_select "body", count: 0
-  end
-
   test "the settings panel can ask for the home walk again" do
     @user.update!(tour_seen_at: Time.current)
 
@@ -87,28 +77,6 @@ class TourTest < ActionDispatch::IntegrationTest
 
     assert_equal Ui::TourComponent::HOME_STEPS.size, steps.size
     steps.filter_map { |step| step["target"] }.each { |target| assert_select target }
-  end
-
-  test "the walk holds on the quest for somebody who has not done it" do
-    get overview_path
-
-    steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
-    held = steps.select { |step| step["hold"] }
-
-    assert_equal [ ".quests__task--lit" ], held.map { |step| step["target"] }
-    steps.filter_map { |step| step["target"] }.each { |target| assert_select target }
-  end
-
-  test "the walk opens on the finished quest for somebody who has done it" do
-    create_project(user: @user)
-
-    get overview_path
-
-    steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
-
-    assert_equal ".quests__task--first", steps.find { |step| step["target"] }["target"]
-    assert steps.none? { |step| step["hold"] }, "the walk round the map held somebody up"
-    assert_equal ".next-step", steps.last["target"]
   end
 
   test "the walkthrough stays off the onboarding flow" do

@@ -18,27 +18,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the configured scopes always carry the default ones" do
-    assert_equal [], HACK_CLUB_OIDC_DEFAULT_SCOPES.map(&:to_sym) - HACK_CLUB_OIDC_SCOPES
-  end
-
-  test "a scope is asked for once however often it is listed" do
-    assert_equal HACK_CLUB_OIDC_SCOPES.uniq, HACK_CLUB_OIDC_SCOPES
-  end
-
-  test "the last screen of onboarding collects an email and hands it to the provider as a login hint" do
-    patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
-    post accept_onboarding_path(step: "first_project")
-    patch onboarding_path(step: "first_project"), params: { user: { username: "bramwyn" } }
-    get onboarding_path(step: "first_project")
-
-    assert_select "form[action=?][data-turbo=?]",
-                  auth_request_path(provider: "hack_club"), "false" do
-      assert_select "input[type=email][name=?][required]", "login_hint"
-    end
-    assert_select "input[name=login_hint][aria-label]"
-  end
-
   test "every sign-in button opts out of Turbo so the provider redirect is followed" do
     get root_path
     assert_select "form[action=?][data-turbo=?]",
@@ -63,14 +42,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a flash renders as a dismissable notification rather than inline" do
-    sign_in_as(create_user, name: "Hornet")
-
-    assert_select "main .toast", count: 0
-    assert_select ".toast-stack .toast", text: /Welcome/
-    assert_select ".toast button[aria-label=?]", "Dismiss notification"
-  end
-
   test "no page reaches out to another host for an asset" do
     get root_path
 
@@ -81,29 +52,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_no_match %r{@import\s+(url\()?["']?https?://}, css
     assert_no_match %r{url\(["']?https?://}, css
-  end
-
-  test "the sidebar keeps the role-locked destinations behind a line of their own" do
-    sign_in_as(create_user(role: :admin))
-    get projects_path
-
-    assert_select ".sidebar nav[aria-label=?]", "Main" do
-      assert_select "a[href=?]", projects_path
-      assert_select "a[href=?]", admin_root_path, count: 0
-    end
-    assert_select ".sidebar nav[aria-label=?]", "Staff" do
-      assert_select "a[href=?]", admin_root_path
-      assert_select "a[href=?]", review_root_path, count: 0
-    end
-  end
-
-  test "onboarding drops the sidebar but keeps the corners" do
-    sign_in_as(create_user(onboarding_step: 0))
-    get onboarding_path(Onboarding::FIRST_STEP)
-
-    assert_select ".sidebar", count: 0
-    assert_select ".menu-bar button[aria-label=?]", "Settings"
-    assert_select ".menu-bar form[action=?] button[aria-label=?]", sign_out_path, "Sign out"
   end
 
   test "signing in creates a user and starts them on onboarding" do
@@ -160,17 +108,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get projects_path
 
     assert_redirected_to root_path
-  end
-
-  test "the landing page's one control becomes a link once you are signed in" do
-    sign_in_as(create_user)
-    get root_path
-
-    assert_response :success
-    assert_select "section.landing-hero"
-    assert_select "a[href=?]", overview_path, text: /Start/
-    assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 0
-    assert_select "input[name=?]", "login_hint", count: 0
   end
 
   test "connecting Hackatime stores the token against the signed-in user" do

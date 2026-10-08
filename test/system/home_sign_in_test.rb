@@ -8,7 +8,7 @@ class HomeSignInTest < ApplicationSystemTestCase
 
     within(".landing-hero") do
       assert_selector "form[action='#{start_onboarding_path}'] input[type=email]"
-      assert_button "Sign in with Hack Club Auth"
+      assert_selector ".landing-signin form[action='#{auth_request_path(provider: 'hack_club')}'] button"
     end
     screenshot "home-sign-in"
 

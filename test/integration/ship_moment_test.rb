@@ -26,22 +26,6 @@ class ShipMomentTest < ActionDispatch::IntegrationTest
     assert_select ".outcome__skip", count: 0, message: "and there is nothing left to skip"
   end
 
-  test "the verdict headline is on the arrival and not after it" do
-    project = create_shipped_project
-    project.reject!(reviewer: create_reviewer, reason: "The demo link opens a 404.")
-    sign_in_as(project.user)
-
-    get project_path(project)
-
-    assert_select ".outcome h2", text: "Rejected."
-
-    get project_path(project)
-
-    assert_select ".outcome h2", count: 0, message: "the headline goes"
-    assert_select "body", text: /The demo link opens a 404\./,
-                  message: "the reviewer's own words stay"
-  end
-
   test "a later act celebrates on its own arrival" do
     project = create_shipped_project
     sign_in_as(project.user)

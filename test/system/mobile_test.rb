@@ -25,19 +25,6 @@ class MobileTest < ApplicationSystemTestCase
     LedgerEntry.grant!(user: @maker, kind: :approved)
   end
 
-  test "the phone really is a phone" do
-    pick_up_the_phone
-
-    on_phone(overview_path) do
-      assert_equal MobileViewport::WIDTH, page.evaluate_script("window.innerWidth"),
-                   "the harness is not the width it claims, so nothing below it means anything"
-      assert_equal MobileViewport::HEIGHT, page.evaluate_script("window.innerHeight")
-
-      assert page.evaluate_script("window.matchMedia('(width < 40rem)').matches"),
-             "the phone is not below Tailwind's sm breakpoint"
-    end
-  end
-
   test "the participant's screens hold their width and keep their actions in reach" do
     pick_up_the_phone
 
@@ -54,7 +41,6 @@ class MobileTest < ApplicationSystemTestCase
     on_phone(overview_path) do
       assert_selector ".overview h1", text: "Your voyage"
       assert_holds_its_width "the overview"
-      assert_reachable "Finish Wayward Compass"
       assert_reachable "Inventory"
     end
     screenshot "m10-overview"

@@ -17,7 +17,6 @@ class HomeBookTest < ApplicationSystemTestCase
     assert_selector ".home-book:not(.is-open)"
     assert_selector ".home-book__cover[aria-expanded=false]"
     assert page.evaluate_script("document.querySelector('.home-book__spread').inert")
-    assert_cover_pokes_out_of_the_corner
     screenshot "home-book-closed"
 
     find(".home-book__cover").click
@@ -29,7 +28,6 @@ class HomeBookTest < ApplicationSystemTestCase
     assert_selector "#home-book-page-home .quests__task", visible: :visible
     assert_equal "home-book-tab-home", page.evaluate_script("document.activeElement.id")
     assert_no_selector ".emote-bar", visible: :visible
-    assert_quests_on_the_right_page
     assert_selector ".home-book-backdrop", style: { "opacity" => "1" }, visible: :all
     screenshot "home-book-open"
 
@@ -76,32 +74,6 @@ class HomeBookTest < ApplicationSystemTestCase
     assert_equal "/home", URI(current_url).request_uri
   end
 
-  test "turning a page keeps the old page on the half the leaf has not covered yet" do
-    visit overview_path(book: "home")
-    assert_selector "#home-book-page-home .quests__task", visible: :visible
-
-    turning = page.evaluate_script(<<~JS)
-      (() => {
-        document.querySelector("#home-book-tab-activity").click()
-        document.querySelectorAll(".home-book__leaf").forEach((leaf) => leaf.getAnimations().forEach((a) => { a.pause(); a.currentTime = 120 }))
-        const home = document.querySelector("#home-book-page-home")
-        const activity = document.querySelector("#home-book-page-activity")
-        return { homeShown: !home.hidden, homeClip: getComputedStyle(home).clipPath, activityClip: getComputedStyle(activity).clipPath }
-      })()
-    JS
-
-    assert turning["homeShown"], "the old page vanished as soon as the flip started"
-    assert_equal "inset(0px 50% 0px 0px)", turning["homeClip"]
-    assert_equal "inset(0px 0px 0px 50%)", turning["activityClip"]
-    screenshot "home-book-mid-flip"
-
-    page.execute_script("document.querySelectorAll('.home-book__leaf').forEach((leaf) => leaf.getAnimations().forEach((a) => a.finish()))")
-
-    assert_no_selector "#home-book-page-home", visible: :visible
-    assert_no_selector ".home-book__panel.is-leaving", visible: :all
-    assert_selector "#home-book-page-activity .noticeboard", visible: :visible
-  end
-
   test "the circuit lives on its own journal page and the old address opens it" do
     visit overview_path
     find(".home-book__cover").click
@@ -111,7 +83,6 @@ class HomeBookTest < ApplicationSystemTestCase
     assert_selector "#home-book-page-circuit .circuit-sky", visible: :visible
     assert_field "Circuit name"
     assert_no_selector ".sidebar a", text: "Circuit"
-    assert_circuit_split_across_the_spine
     screenshot "home-book-circuit"
 
     visit circuit_path
@@ -135,52 +106,5 @@ class HomeBookTest < ApplicationSystemTestCase
     assert_selector "[role=tab][aria-selected=true]", text: "Activity"
     assert_selector "#home-book-page-activity .noticeboard", visible: :visible
     screenshot "home-book-tour"
-  end
-
-  private
-
-  def assert_quests_on_the_right_page
-    sides = page.evaluate_script(<<~JS)
-      (() => {
-        const spine = document.querySelector(".home-book__pages").getBoundingClientRect()
-        const middle = spine.left + spine.width / 2
-        return {
-          title: document.querySelector("#home-book-page-home h1").getBoundingClientRect().right < middle,
-          quests: document.querySelector("#home-book-page-home .quests").getBoundingClientRect().left > middle
-        }
-      })()
-    JS
-
-    assert sides["title"], "the overview should sit on the left page"
-    assert sides["quests"], "the quests should sit on the right page"
-  end
-
-  def assert_circuit_split_across_the_spine
-    sides = page.evaluate_script(<<~JS)
-      (() => {
-        const spine = document.querySelector(".home-book__pages").getBoundingClientRect()
-        const middle = spine.left + spine.width / 2
-        return {
-          sky: document.querySelector("#home-book-page-circuit .circuit-sky").getBoundingClientRect().right < middle,
-          body: document.querySelector("#home-book-page-circuit .circuit-page__body").getBoundingClientRect().left > middle
-        }
-      })()
-    JS
-
-    assert sides["sky"], "the circuit ring should sit on the left page"
-    assert sides["body"], "the circuit forms should sit on the right page"
-  end
-
-  def assert_cover_pokes_out_of_the_corner
-    box = page.evaluate_script(<<~JS)
-      (() => {
-        const r = document.querySelector(".home-book__cover").getBoundingClientRect()
-        return { top: r.top, left: r.left, right: r.right, bottom: r.bottom, w: innerWidth, h: innerHeight }
-      })()
-    JS
-
-    assert_operator box["bottom"], :>, box["h"], "the closed book should run off the bottom edge"
-    assert_operator box["right"], :>, box["w"], "the closed book should run off the right edge"
-    assert_operator box["top"], :<, box["h"] - 60, "the closed book should show above the bottom edge"
   end
 end

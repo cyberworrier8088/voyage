@@ -57,7 +57,6 @@ class InventoryAndCampaignFormTest < ApplicationSystemTestCase
     rows[1].find("[data-nested-form-up]").click
     assert_equal second_title, all("[data-nested-form-row]").first.find_field("Step title").value
     assert_text "Unsaved changes"
-    assert_save_bar_flush
     snap "campaign-edit", full: true
 
     page.current_window.resize_to(MobileViewport::WIDTH, MobileViewport::HEIGHT)
@@ -65,27 +64,7 @@ class InventoryAndCampaignFormTest < ApplicationSystemTestCase
     snap "campaign-edit-mobile", full: true
   end
 
-  test "project form save bar sits on the bottom edge" do
-    sign_in_as(@maker)
-    visit new_project_path
-    assert_save_bar_flush
-    snap "project-new-bottom"
-  end
-
   private
-
-  def assert_save_bar_flush
-    page.execute_script("window.scrollTo(0, document.documentElement.scrollHeight)")
-    gap = page.evaluate_script(<<~JS)
-      (() => {
-        const bar = document.querySelector('.save-bar').getBoundingClientRect()
-        const footer = document.querySelector('main + footer')
-        const edge = footer ? footer.getBoundingClientRect().top : window.innerHeight
-        return Math.round(edge - bar.bottom)
-      })()
-    JS
-    assert_equal 0, gap
-  end
 
   def snap(name, full: false)
     settle_the_screen

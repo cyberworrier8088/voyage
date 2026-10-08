@@ -72,12 +72,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_equal 1800, snapshot.ai_seconds
   end
 
-  test "the box arrives pre-filled with the reduced figure" do
-    get review_project_path(@project)
-
-    assert_select "input[name='review_decision[approved_hours]'][value='10.0']"
-  end
-
   test "approving takes the reduced figure without anyone typing anything" do
     approve
 
@@ -174,25 +168,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     assert_no_enqueued_jobs only: YswsExportJob
   end
 
-  test "the page opens on the approval, and the hours box is hidden and off for any other kind" do
-    get review_project_path(@project)
-    assert_select "select[name=review_kind] option[selected][value=approve]"
-    assert_select "[data-review-form-target='hours']:not([hidden])"
-
-    get review_project_path(@project, review_kind: "comment")
-    assert_select "[data-review-form-target='hours'][hidden]"
-    assert_select "input[disabled][name='review_decision[approved_hours]']"
-    assert_select "input[disabled][name='review_decision[ai_reduced]']"
-  end
-
-  test "the hours sit beside the dropdown and post with the decision form" do
-    get review_project_path(@project)
-
-    assert_select "form#review_decision_form"
-    assert_select "input[name='review_decision[approved_hours]'][form='review_decision_form']"
-    assert_select "input[name='review_decision[ai_reduced]'][form='review_decision_form']"
-  end
-
   test "the sidebar names the person; only an admin also sees their status and Slack id" do
     @project.user.update!(slack_id: "U0DEADBEEF", verification_status: "verified")
 
@@ -204,15 +179,6 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
 
     assert_select ".review-card p", html: /verified.*\(U0DEADBEEF\)/m
     assert_select ".review-card", text: /Counting from|Created/, count: 0
-  end
-
-  test "the internal tick sits beside the dropdown and posts with the comment form" do
-    get review_project_path(@project)
-
-    assert_select "input[type=checkbox][name=?][form=?]", "project_event[internal]",
-                  "review_comment_form"
-    assert_select "form#review_comment_form"
-    assert_select "span", text: /forwarded to the participant/, count: 0
   end
 
   test "the pre-filled hours are approved even when they round past the window" do

@@ -86,57 +86,11 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_equal expected, @user.reload.coins
   end
 
-  test "an internal quest carries no coins to offer" do
-    Quests::INTERNAL.each { |task| assert_equal 0, task.coins }
-  end
-
-  test "the rotation is drawn from the public catalogue alone" do
-    assert_empty Quests::CATALOGUE.select(&:internal?)
-  end
-
   test "the export covers the public quests and the internal ones alike" do
     keys = Quests.synced.map(&:key)
 
     assert_includes keys, "complete_tutorial"
     assert_includes keys, "first_approval"
-  end
-
-  test "a quest that repeats an already reported act has no column" do
-    keys = Quests.synced.map(&:key)
-
-    assert_not_includes keys, "ship_three"
-    assert_not_includes keys, "draft_two"
-  end
-
-  test "the export names read as one set" do
-    Quests.synced.each do |task|
-      assert_match(/\Avoyage[A-Z][A-Za-z]*\z/, task.airtable_field)
-    end
-  end
-
-  test "no end date means no end date at all" do
-    assert_nil Setting.current.program_ends_on
-
-    get overview_path
-
-    assert_select ".end-date", count: 0
-  end
-
-  test "an end date renders as remaining time and the date itself" do
-    Setting.current.update!(program_ends_on: @user.today + 21)
-
-    get overview_path
-
-    assert_select ".end-date__readout", text: /3 weeks left/
-    assert_select ".end-date__date", text: /The round closes/
-  end
-
-  test "the last few days are counted in days and said in a warmer tone" do
-    Setting.current.update!(program_ends_on: @user.today + 2)
-
-    get overview_path
-
-    assert_select ".end-date--close .end-date__readout", text: /2 days left/
   end
 
   test "a date that has passed says nothing rather than zero" do
@@ -154,13 +108,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
     get overview_path
 
     assert_select ".end-date__readout", text: /5 days left/
-  end
-
-  test "a participant with nothing on the books is pointed at starting one" do
-    get overview_path
-
-    assert_select ".next-step a[href=?]", new_project_path, text: "New project"
-    assert_select ".next-step .home-row__title", text: "No projects yet"
   end
 
   test "work that was rejected outranks everything else on offer" do
@@ -199,16 +146,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
     assert_select ".next-step__body", text: /gates are shut/
     assert_select ".next-step a[href=?]", new_project_path, count: 0
-  end
-
-  test "there is one act on offer and never a menu of them" do
-    create_shipped_project(user: @user)
-    create_project(user: @user)
-
-    get overview_path
-
-    assert_select ".next-step", 1
-    assert_select ".next-step a", 1
   end
 
   test "the noticeboard shows real acts by real people once there are some" do

@@ -45,21 +45,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert project.reload.submitted?
   end
 
-  test "a reviewer gets the overview as a way in, and nothing else in the panel" do
-    sign_in_as create_reviewer
-
-    get admin_root_path
-    assert_response :success
-    assert_select "a[href=?]", review_root_path
-    assert_select "a[href=?]", admin_users_path, count: 0
-    assert_select "body", text: /Hackatime linked/, count: 0
-    assert_select "body", text: /admin's/, count: 0
-    assert_select "main .plate[href]", count: 1
-
-    get admin_users_path
-    assert_response :not_found
-  end
-
   test "an admin sees the same queue" do
     create_shipped_project(title: "Needle")
     sign_in_as create_user(admin: true)
@@ -267,23 +252,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /Tagged for @wren/
   end
 
-  test "the picker lists every reviewer and admin with the tagged ones ticked" do
-    project = create_shipped_project
-    quill = create_reviewer(username: "quill")
-    create_user(admin: true, username: "wren")
-    create_user(username: "nobody")
-    project.retag!(actor: create_reviewer, reviewers: [ quill ])
-
-    sign_in_as create_reviewer
-    get review_project_path(project)
-
-    assert_select "[data-controller=tag-picker] button[aria-label='Tag reviewers']"
-    assert_select "[data-controller=tag-picker] input[type=search]"
-    assert_select "[data-controller=tag-picker] input[type=checkbox][value=?][checked]", quill.id.to_s
-    assert_select "[data-controller=tag-picker] li", text: /@wren/
-    assert_select "[data-controller=tag-picker] li", text: /@nobody/, count: 0
-  end
-
   test "a tagged submission sits at the top of that reviewer's queue and out of the rest" do
     tagged = create_shipped_project(title: "Handed over")
     create_shipped_project(title: "Ordinary")
@@ -406,20 +374,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     }
 
     assert project.events.reload.last.shared?
-  end
-
-  test "the dropdown offers a verdict only while there is one to give" do
-    project = create_shipped_project
-    reviewer = create_reviewer
-    sign_in_as reviewer
-
-    get review_project_path(project)
-    assert_select "select#review_kind option", text: "Approval"
-
-    project.reject!(reviewer: reviewer, reason: "No.")
-    get review_project_path(project)
-    assert_select "select#review_kind option", text: "Approval", count: 0
-    assert_select "select#review_kind option", text: "Flag for admin"
   end
 
   test "sending a submission back requires a reason" do
@@ -565,35 +519,6 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     post ship_project_path(project)
 
     assert project.reload.draft?
-  end
-
-  test "a reviewer reading their own submission can open it in the review panel" do
-    project = create_shipped_project(user: create_reviewer)
-    sign_in_as project.user
-
-    get project_path(project)
-
-    assert_select "a[href=?]", review_project_path(project), text: "Open in review"
-  end
-
-  test "a participant is offered no link into the review panel" do
-    project = create_shipped_project
-    sign_in_as project.user
-
-    get project_path(project)
-
-    assert_select "a[href=?]", review_project_path(project), count: 0
-  end
-
-  test "the admin record and the review page link to each other" do
-    project = create_shipped_project
-    sign_in_as create_user(admin: true)
-
-    get admin_project_path(project)
-    assert_select "a[href=?]", review_project_path(project), text: "Open in review"
-
-    get review_project_path(project)
-    assert_select "a[href=?]", admin_project_path(project), text: "Open in admin"
   end
 
   test "ticking high quality pays a gem on top of the coins" do

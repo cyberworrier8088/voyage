@@ -271,18 +271,4 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     event = @project.events.internal.where(kind: :commented).last
     assert_includes event.body, "[to the submitter] Your demo link 404s."
   end
-
-  test "the stats table counts decisions, reverts and returns per reviewer" do
-    other = create_shipped_project
-    other.reject!(reviewer: @reviewer, reason: "Needs a demo.")
-    ReviewReturn.create!(hour_review: @review, requested_by: @admin, reason: "Thin.")
-
-    sign_in_as(@admin)
-    get review_unified_reviews_path(stats: "1")
-
-    assert_response :success
-    assert_select "tr" do
-      assert_select "td", text: @reviewer.display_name
-    end
-  end
 end

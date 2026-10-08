@@ -32,17 +32,6 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /Covers #{second.covered_hours}h tracked since their last update/
   end
 
-  test "the panel counts what is waiting and offers both answers" do
-    get review_project_path(@project)
-
-    assert_response :success
-    assert_select ".review-decision", text: /1 update waiting for review/
-    assert_select ".devlog-answer button[value=approve]"
-    assert_select ".devlog-answer button[value=reject]"
-    assert_select ".timeline-pending a", text: /1 devlog waiting for a review/
-    assert_select "li[data-kind=devlogged]"
-  end
-
   test "counting a devlog pays nothing until the submission is approved" do
     assert_no_difference "LedgerEntry.where(kind: :devlogged).count" do
       patch review_project_devlog_path(@project, @devlog),

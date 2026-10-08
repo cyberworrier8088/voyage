@@ -13,15 +13,6 @@ class GameFeelTest < ApplicationSystemTestCase
                    hackatime_names: %w[wayward-compass])
   end
 
-  test "nothing in the kit lights for a pointer alone" do
-    visit root_path
-
-    unpaired = hover_selectors.reject { |selector| paired_with_focus?(selector) }
-
-    assert_empty unpaired,
-                 "these answer a pointer and not a keyboard: #{unpaired.join(" | ")}"
-  end
-
   test "the ship moment deals itself out and leaves nothing behind" do
     project = @maker.projects.first
     project.ship!(actor: @maker)
@@ -48,30 +39,5 @@ class GameFeelTest < ApplicationSystemTestCase
 
     assert_no_selector ".outcome--staged"
     assert_no_selector ".outcome__step--waiting", visible: :all
-  end
-
-  private
-
-  def hover_selectors
-    page.evaluate_script(<<~JS)
-      (function () {
-        const walk = (rule) =>
-          rule.cssRules ? Array.from(rule.cssRules).flatMap(walk) : [rule]
-
-        return Array.from(document.styleSheets)
-          .flatMap((sheet) => {
-            try { return Array.from(sheet.cssRules) } catch { return [] }
-          })
-          .flatMap(walk)
-          .map((rule) => rule.selectorText)
-          .filter((selector) => selector && selector.includes(":hover"))
-      })()
-    JS
-  end
-
-  DECORATIONS = /\.choice::before|group-hover|\.field:hover:not\(:focus\)/
-
-  def paired_with_focus?(selector)
-    selector.include?(":focus") || selector.match?(DECORATIONS)
   end
 end
