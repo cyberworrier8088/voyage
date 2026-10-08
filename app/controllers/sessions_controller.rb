@@ -64,9 +64,10 @@ class SessionsController < ApplicationController
     user.onboarded? ? overview_path : onboarding_path(user.onboarding_step)
   end
 
+  # Someone heading into onboarding gets the story instead of a toast.
   def welcome_notice(user)
-    return "Welcome to #{Keep::NAME}." if user.username.blank? && user.name.blank?
+    return nil unless user.onboarded?
 
-    "Welcome#{" back" if user.onboarded?}, #{user.display_name}."
+    "Welcome back, #{user.display_name}."
   end
 end
