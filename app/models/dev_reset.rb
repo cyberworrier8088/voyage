@@ -6,11 +6,11 @@ module DevReset
   PROTECTED_TABLES = %w[schema_migrations ar_internal_metadata].freeze
 
   # The shop's transactional tables (shop_orders, shop_sales, shop_item_versions) reference users and are still wiped; the catalogue tables do not.
-  CATALOGUE_TABLES = %w[
-    shop_items shop_item_options shop_option_values shop_item_regions shop_item_sources
+  KEPT_TABLES = %w[
+    shop_items shop_item_options shop_option_values shop_item_regions shop_item_sources docs
   ].freeze
 
-  KEPT_RECORD_TYPES = %w[ShopItem].freeze
+  KEPT_RECORD_TYPES = %w[ShopItem Doc].freeze
 
   def self.run!
     raise "Refusing to reset production." if Rails.env.production?
@@ -22,6 +22,7 @@ module DevReset
     connection.transaction do
       connection.disable_referential_integrity do
         tables.each { |table| connection.delete("DELETE FROM #{connection.quote_table_name(table)}") }
+        Doc.update_all(updated_by_id: nil)
       end
       reset_autoincrement
     end
@@ -31,7 +32,7 @@ module DevReset
 
   def self.connection = ActiveRecord::Base.connection
 
-  def self.tables = connection.tables - PROTECTED_TABLES - CATALOGUE_TABLES
+  def self.tables = connection.tables - PROTECTED_TABLES - KEPT_TABLES
 
   def self.reset_autoincrement
     tables.each { |table| connection.reset_pk_sequence!(table) }

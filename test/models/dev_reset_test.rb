@@ -68,6 +68,17 @@ class DevResetTest < ActiveSupport::TestCase
     assert_not ShopOrder.exists?(order.id)
   end
 
+  test "it keeps the guides and forgets who last edited them" do
+    author = create_user
+    doc = Doc.create!(title: "Shipping a project", heading: "Basics", body: "Press ship.", published: true,
+                      updated_by: author)
+
+    run_reset
+
+    assert_equal doc.id, Doc.find_by(slug: "shipping-a-project")&.id
+    assert_nil doc.reload.updated_by_id
+  end
+
   test "the schema is left where it was" do
     tables = ActiveRecord::Base.connection.tables
 

@@ -189,9 +189,9 @@
           <div class="mt-2">
             <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Reset the database",
                   href: helpers.dev_reset_path, method: :post,
-                  form: { data: { turbo_confirm: "Wipe every table bar the prize catalogue, purge " \
-                                                 "the uploads and run the seeds again? This signs " \
-                                                 "you out and deletes your account." } }) %>
+                  form: { data: { turbo_confirm: "Wipe every table except shop items and guides, " \
+                                                 "purge the uploads and run the seeds again? This " \
+                                                 "signs you out and deletes your account." } }) %>
           </div>
         </details>
       <% end %>

@@ -9,7 +9,7 @@ module Dev
 
       # Prevents a stale session[:user_id] pointing at a now-wiped user.
       reset_session
-      redirect_to root_path, notice: "Database wiped and reseeded. Prize catalogue untouched."
+      redirect_to root_path, notice: "Database wiped and reseeded. Shop items and guides untouched."
     end
   end
 end
