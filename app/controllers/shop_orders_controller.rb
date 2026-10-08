@@ -35,7 +35,7 @@ class ShopOrdersController < ApplicationController
                              title: "Your tutorial stickers are coming",
                              body: "We'll mail them to the address on your Hack Club account.",
                              path: shop_order_path(order))
-        redirect_to overview_path, notice: "You bought the tutorial stickers, so we'll mail them to you."
+        redirect_to overview_path, notice: User::TUTORIAL_DONE_NOTICE
       else
         redirect_to shop_path,
                     notice: "Order ##{order.id} placed. #{order.item_name} ships once it's fulfilled."

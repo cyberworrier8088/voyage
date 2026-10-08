@@ -24,7 +24,7 @@ class ShopController < ApplicationController
 
   def skip_tutorial_stickers
     if current_user.decline_tutorial_reward!
-      redirect_to overview_path, notice: "You skipped the tutorial stickers, so it's time to start a real project."
+      redirect_to overview_path, notice: User::TUTORIAL_DONE_NOTICE
     else
       redirect_to shop_path
     end

@@ -293,6 +293,8 @@ class User < ApplicationRecord
 
   def needs_tutorial_project? = tour_seen_at.nil? && projects.none?
 
+  TUTORIAL_DONE_NOTICE = "You completed the tutorial. Time to start a real project."
+
   def tutorial_finished? = projects.where(tutorial: true, status: :approved).exists?
 
   def tutorial_reward_claimed?
