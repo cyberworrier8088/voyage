@@ -6314,6 +6314,43 @@
     }
   }
 
+  .qty-field {
+    appearance: textfield;
+  }
+
+  .qty-field::-webkit-inner-spin-button,
+  .qty-field::-webkit-outer-spin-button {
+    appearance: none;
+  }
+
+  .option-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.95rem 0.4rem 0.6rem;
+    border: var(--line-thin) solid var(--color-ink-300);
+    border-radius: 999px;
+    background-color: #fff;
+    font-family: var(--font-display);
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--dur-swap) var(--ease-key), background-color var(--dur-swap) var(--ease-key);
+  }
+
+  .option-chip .tick {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .option-chip:has(.tick:checked) {
+    border-color: var(--color-grape-600);
+    background-color: var(--color-soft-fill);
+  }
+
+  .option-chip:has(.tick:focus-visible) {
+    box-shadow: var(--shadow-focus);
+  }
+
   .checkout-steps {
     display: flex;
     gap: 0.3rem;

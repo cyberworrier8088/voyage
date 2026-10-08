@@ -2,21 +2,22 @@
 
 <%= tag.div data: { controller: "till checkout", till_unit_value: @unit_coins.to_i,
                     till_gems_value: @unit_gems.to_i } do %>
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the shop",
-          icon: :arrow_left, href: shop_path(region: @region)) %>
+  <div class="flex max-w-[60rem] flex-wrap items-center justify-between gap-3">
+    <%= link_to shop_path(region: @region), class: "link inline-flex items-center gap-1.5" do %>
+      <%= render Ui::IconComponent.new(:arrow_left, class: "size-4 shrink-0") %>Back to the shop
+    <% end %>
     <% if admin? %>
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
             href: edit_admin_shop_item_path(@item), label: "Edit this item") %>
     <% end %>
   </div>
 
-  <div class="plate mt-4 overflow-hidden">
+  <div class="plate mt-4 max-w-[60rem] overflow-hidden">
     <% if @row&.available? %>
-      <div class="grid sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+      <div class="grid sm:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <%= tag.div(
               class: class_names("relative h-56 overflow-hidden border-b-[length:var(--line)] border-ink-900 bg-ground-100",
-                                 "sm:h-auto sm:border-b-0 sm:border-r-[length:var(--line)]",
+                                 "sm:h-full sm:min-h-[22rem] sm:border-b-0 sm:border-r-[length:var(--line)]",
                                  "shop-tilt", "shop-foil" => @item.gemmed?),
               data: { controller: "holo", holo_tilt_value: 8,
                       action: "pointermove->holo#move pointerleave->holo#rest blur->holo#rest" }) do %>
@@ -31,48 +32,50 @@
           <% end %>
         <% end %>
 
-        <div class="space-y-4 p-5">
+        <div class="flex flex-col gap-4 p-5 sm:p-6">
           <div>
-            <p class="caps-label"><%= @item.tier.humanize %> ·
-              <%= ShopItemRegion::LABELS.fetch(@region) %></p>
-            <h1 class="mt-1 font-display text-2xl font-bold"><%= @item.name %></h1>
+            <h1 class="font-display text-2xl font-bold leading-tight"><%= @item.name %></h1>
+            <p class="mt-1 text-sm text-ink-500">
+              <%= @item.tier.humanize %> tier · <%= ShopItemRegion::LABELS.fetch(@region) %> shop
+            </p>
           </div>
 
           <% if @item.description.present? %>
-            <div class="devlog-body text-sm leading-relaxed text-ink-700"><%= MarkdownText.render(@item.description) %></div>
+            <div class="devlog-body leading-relaxed"><%= MarkdownText.render(@item.description) %></div>
           <% end %>
           <% if (estimate = @item.hour_estimate) %>
-            <p class="text-sm text-ink-700">
-              About <%= estimate.delete_prefix("~") %>.
-              You'll need fewer hours if you write devlogs, since approved devlogs earn extra coins.
-            </p>
+            <p class="text-sm text-ink-700">About <%= estimate.delete_prefix("~") %>.</p>
           <% elsif @item.tutorial_reward? %>
             <p class="text-sm text-ink-700">There's one pack per person, meant for the coins you earn in the tutorial.</p>
           <% end %>
 
-          <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <% if @sale %>
-              <span class="font-display text-2xl font-bold text-green-700"><%= currency_icon(:coin) %> <%= pluralize(@unit_coins, "coin") %></span>
-              <s class="text-sm text-ink-500">
-                <%= pluralize(ShopItem.coins_for_hours(@row.hours), "coin") %></s>
-              <%= render Ui::BadgeComponent.new(@sale.label || "Sale", tone: :green) %>
-            <% else %>
-              <span class="font-display text-2xl font-bold text-gold-700"><%= currency_icon(:coin) %> <%= pluralize(@unit_coins, "coin") %></span>
-            <% end %>
-            <% if @item.gemmed? %>
-              <span class="shop-gem-price font-display text-2xl font-bold">
-                + <%= currency_icon(:gem) %> <%= pluralize(@unit_gems, "gem") %>
-              </span>
-            <% end %>
-          </div>
+          <% price_tag = capture do %>
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <% if @sale %>
+                <span class="font-display text-2xl font-bold text-green-700"><%= currency_icon(:coin) %> <%= pluralize(@unit_coins, "coin") %></span>
+                <s class="text-sm text-ink-500">
+                  <%= pluralize(ShopItem.coins_for_hours(@row.hours), "coin") %></s>
+                <%= render Ui::BadgeComponent.new(@sale.label || "Sale", tone: :green) %>
+              <% else %>
+                <span class="font-display text-2xl font-bold text-gold-700"><%= currency_icon(:coin) %> <%= pluralize(@unit_coins, "coin") %></span>
+              <% end %>
+              <% if @item.gemmed? %>
+                <span class="shop-gem-price font-display text-2xl font-bold">
+                  + <%= currency_icon(:gem) %> <%= pluralize(@unit_gems, "gem") %>
+                </span>
+              <% end %>
+            </div>
+          <% end %>
 
           <% total_line = capture do %><%= pluralize(@unit_coins, "coin") %><%=
                " and #{pluralize(@unit_gems, 'gem')}" if @item.gemmed? %><% end %>
           <% if !@item.active? %>
+            <%= price_tag %>
             <p class="text-sm font-semibold text-ink-900">
               This is <%= @item.status.humanize.downcase %> right now and can't be bought.
             </p>
           <% elsif @max_quantity.zero? %>
+            <%= price_tag %>
             <% if @blockers.include?(:stock) %>
               <p class="text-sm font-semibold text-ink-900">
                 Out of stock.
@@ -123,35 +126,57 @@
               <%= hidden_field_tag :expected_unit_gems, @item.gem_cost.to_i %>
 
               <% @item.shop_item_options.each do |option| %>
-                <div>
-                  <label for="option_<%= option.id %>" class="caps-label mb-1.5 block">
-                    <%= option.name %>
-                  </label>
-                  <%= render Ui::InputComponent.new(name: "option_value_ids[]", as: :select,
-                        id: "option_#{option.id}", include_blank: "Choose…",
-                        choices: option.shop_option_values.select(&:available?).map { |v| [ v.label, v.id ] }) %>
-                </div>
+                <% values = option.shop_option_values.select(&:available?) %>
+                <% if values.size <= 5 %>
+                  <fieldset>
+                    <legend class="caps-label"><%= option.name %></legend>
+                    <div class="mt-1.5 flex flex-wrap gap-2">
+                      <% values.each do |value| %>
+                        <label class="option-chip">
+                          <%= radio_button_tag "option_value_ids[]", value.id, false, required: true,
+                                id: "option_value_#{value.id}", class: "tick" %>
+                          <%= value.label %>
+                        </label>
+                      <% end %>
+                    </div>
+                  </fieldset>
+                <% else %>
+                  <div>
+                    <label for="option_<%= option.id %>" class="caps-label mb-1.5 block"><%= option.name %></label>
+                    <%= render Ui::InputComponent.new(name: "option_value_ids[]", as: :select,
+                          id: "option_#{option.id}", include_blank: "Choose…", required: true,
+                          choices: values.map { |v| [ v.label, v.id ] }) %>
+                  </div>
+                <% end %>
               <% end %>
 
-              <div class="flex items-center gap-3">
-                <label for="quantity" class="caps-label">Quantity</label>
-                <%= render Ui::InputComponent.new(name: :quantity, as: :number_field, value: 1,
-                      min: 1, max: @max_quantity, step: 1, required: true, id: "quantity", class: "w-20",
-                      data: { till_target: "qty", action: "input->till#total" }) %>
-                <span class="text-xs text-ink-500">
-                  up to <%= @max_quantity %> · you have <%= pluralize(current_user.spendable_coins, "coin") %><%=
-                    " and #{pluralize(current_user.spendable_gems, 'gem')}" if @item.gemmed? %> to spend
-                </span>
-              </div>
-
-              <div class="border-t-2 border-dashed border-ink-300 pt-4">
-                <p class="mb-2 text-sm font-semibold" aria-live="polite">
-                  Total: <span class="font-display text-xl font-bold text-gold-700"
-                               data-till-target="total"><%= total_line %></span>
-                </p>
-                <div class="checkout-opener">
-                  <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
-                        label: "Purchase", data: { action: "checkout#open" }) %>
+              <div class="flex flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-ink-300 pt-4">
+                <div>
+                  <%= price_tag %>
+                  <p class="mt-1 text-sm text-ink-500">
+                    You have <%= pluralize(current_user.spendable_coins, "coin") %><%=
+                      " and #{pluralize(current_user.spendable_gems, 'gem')}" if @item.gemmed? %>
+                  </p>
+                </div>
+                <div class="flex items-center gap-4">
+                  <%= tag.div class: "flex items-center gap-1", hidden: @max_quantity < 2, role: "group",
+                              aria: { label: "Quantity, up to #{@max_quantity}" } do %>
+                    <%= render Ui::ButtonComponent.new(:secondary, size: :icon, type: :button, icon: :minus,
+                          data: { action: "till#less" }, aria: { label: "One fewer" }) %>
+                    <%= render Ui::InputComponent.new(name: :quantity, as: :number_field, value: 1,
+                          min: 1, max: @max_quantity, step: 1, required: true, id: "quantity",
+                          class: "qty-field w-14 text-center tally",
+                          aria: { label: "Quantity" },
+                          data: { till_target: "qty", action: "input->till#total" }) %>
+                    <%= render Ui::ButtonComponent.new(:secondary, size: :icon, type: :button, icon: :plus,
+                          data: { action: "till#more" }, aria: { label: "One more" }) %>
+                  <% end %>
+                  <div class="checkout-opener">
+                    <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
+                          data: { action: "checkout#open" }) do %>
+                      Purchase<span data-till-target="extra" aria-live="polite"></span>
+                    <% end %>
+                  </div>
                 </div>
               </div>
             <% end %>

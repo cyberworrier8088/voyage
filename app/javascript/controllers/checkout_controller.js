@@ -22,8 +22,8 @@ export default class extends Controller {
   }
 
   open() {
-    const qty = this.element.querySelector("#quantity")
-    if (qty && !qty.reportValidity()) return
+    const fields = this.element.querySelectorAll("#quantity, [name='option_value_ids[]']")
+    for (const field of fields) if (!field.reportValidity()) return
 
     this.dialogTarget.hidden = false
     this.dialogTarget.setAttribute("data-controller", "modal")
