@@ -1,20 +1,18 @@
 <aside class="plate project-sheet project-summary" aria-label="About this project">
   <div class="project-sheet__shot">
     <%= helpers.project_screenshot_tag(project, loading: "lazy") %>
+    <% if owner && !project.screenshot_viewable? && project.owner_editable? %>
+      <%= link_to "Add a screenshot", helpers.edit_project_path(project), class: "project-sheet__add-shot link" %>
+    <% end %>
   </div>
 
   <div class="project-sheet__body">
-    <% unless owner %>
-      <p class="project-sheet__maker">
-        <%= image_tag project.user.portrait_url, alt: "", loading: "lazy", class: "avatar h-8 w-8" %>
-        <span class="text-sm font-semibold text-ink-700">by <%= helpers.user_link(project.user) %></span>
-      </p>
-    <% end %>
-
     <p class="whitespace-pre-line text-sm leading-relaxed text-ink-900"><%= project.description %></p>
 
     <div class="project-sheet__bar">
-      <%= render Ui::BadgeComponent.new("#{hours}h tracked", tone: hours.positive? ? :gold : :neutral, icon: "⌛") %>
+      <% if owner || hours.positive? %>
+        <%= render Ui::BadgeComponent.new("#{hours}h tracked", tone: hours.positive? ? :gold : :neutral, icon: "⌛") %>
+      <% end %>
       <%= render ProjectLinksComponent.new(project: project) %>
     </div>
 
@@ -47,9 +45,5 @@
       <%= render "projects/hackatime_hours", project: project, tally: false,
             empty: "No Hackatime projects linked yet." %>
     </details>
-  <% elsif followable? %>
-    <div class="project-sheet__follow">
-      <%= render FollowButtonComponent.new(viewer: viewer, followable: project) %>
-    </div>
   <% end %>
 </aside>

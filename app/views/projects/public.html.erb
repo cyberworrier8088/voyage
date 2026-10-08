@@ -1,18 +1,31 @@
 <% content_for :title, "#{@project.title} · #{Keep::NAME}" %>
 
 <div>
+  <p class="mb-2">
+    <%= link_to profile_path(@project.user.username), class: "link inline-flex items-center gap-1 text-sm" do %>
+      <%= render Ui::IconComponent.new(:arrow_left, class: "size-4 shrink-0") %><%= @project.user.display_name %>
+    <% end %>
+  </p>
   <%= render Ui::PageHeaderComponent.new(title: @project.title) do |header| %>
     <% if @preview %>
       <% header.with_action do %>
         <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Back to your view",
               href: project_path(@project), class: "project-owner-view") %>
       <% end %>
-    <% end %>
-    <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Profile", icon: :arrow_left,
-            href: profile_path(@project.user.username)) %>
+    <% else %>
+      <% header.with_action do %>
+        <%= render FollowButtonComponent.new(viewer: current_user, followable: @project) %>
+      <% end %>
     <% end %>
   <% end %>
+
+  <div class="project-status mb-6 flex flex-wrap items-center gap-3">
+    <%= status_badge(@project) %>
+    <%= project_tag_badges(@project) %>
+    <p class="text-sm text-ink-700">
+      by <%= user_link(@project.user) %><%= " · shipped #{short_date(@project.shipped_at)}" if @project.shipped_at %>
+    </p>
+  </div>
 
   <% if @preview %>
     <p class="project-preview-note mb-4 text-sm font-semibold text-ink-700">
@@ -21,7 +34,7 @@
   <% end %>
 
   <div class="project-page">
-    <%= render ProjectSheetComponent.new(project: @project, viewer: current_user, owner: false) %>
+    <%= render ProjectSheetComponent.new(project: @project, owner: false) %>
 
     <div class="project-page__main">
     <%= render Ui::PanelComponent.new(title: "Devlogs", accent: :sky) do %>
@@ -36,23 +49,19 @@
           <% end %>
         </ol>
       <% else %>
-        <div class="project-page__empty">
-          <%= render Ui::EmptyStateComponent.new(title: "No devlogs yet",
-                description: "Follow this project to be notified when they make updates!", glyph: "✎") %>
-        </div>
+        <p class="text-sm text-ink-500">No devlogs yet.</p>
       <% end %>
     <% end %>
     </div>
   </div>
 
   <% unless signed_in? %>
-    <aside class="plate plate--ink voyage-promo" data-controller="toast" aria-labelledby="voyage-promo-title">
-      <button type="button" class="voyage-promo__dismiss tap-target" data-action="toast#dismiss"
-              aria-label="Dismiss"><%= render Ui::IconComponent.new(:x_mark) %></button>
-      <h2 id="voyage-promo-title" class="font-display text-lg font-bold">Built on Voyage</h2>
-      <p class="mt-1 text-sm leading-relaxed">Complete a Voyage today - build projects, learn to code and win awesome prizes</p>
-      <%= render Ui::ButtonComponent.new(:grape, size: :sm, label: "Start your own", href: root_path,
-            class: "mt-3") %>
+    <aside class="plate plate--ink voyage-promo" aria-labelledby="voyage-promo-title">
+      <p class="text-sm leading-relaxed">
+        <strong id="voyage-promo-title" class="font-display text-base">Built on Voyage.</strong>
+        Complete a Voyage today - build projects, learn to code and win awesome prizes
+      </p>
+      <%= render Ui::ButtonComponent.new(:grape, size: :sm, label: "Start your own", href: root_path) %>
     </aside>
   <% end %>
 </div>

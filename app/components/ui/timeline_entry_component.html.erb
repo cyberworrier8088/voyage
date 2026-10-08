@@ -9,8 +9,12 @@
 
   <div class="min-w-0 flex-1 <%= connected? ? "pb-5" : "pb-0" %>">
     <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
-      <span class="font-bold"><%= actor_name %></span>
-      <span class="text-ink-700"><%= headline %></span>
+      <% if own? %>
+        <span class="font-bold"><%= headline.upcase_first %></span>
+      <% else %>
+        <span class="font-bold"><%= actor_name %></span>
+        <span class="text-ink-700"><%= headline %></span>
+      <% end %>
       <time datetime="<%= event.created_at.iso8601 %>"
             title="<%= l event.created_at, format: :long %>"
             class="text-xs text-ink-500"><%= time_ago_in_words(event.created_at) %> ago</time>

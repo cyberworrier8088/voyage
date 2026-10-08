@@ -17,38 +17,64 @@
     </p>
   <% end %>
 <% end %>
-<%= render Ui::PageHeaderComponent.new(title: "@#{@user.username}",
-      description: @user.tagline) do |header| %>
-  <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-          label: signed_in? ? "Home" : "What is #{Keep::NAME}?",
-          icon: (:arrow_left if signed_in?),
-          href: signed_in? ? overview_path : root_path) %>
-  <% end %>
+<% share = @user.profile_visible? ? { controller: "share",
+     share_url_value: profile_url(@user.username),
+     share_card_value: profile_card_path(@user.username, v: @card_digest) } : {} %>
+<%= tag.header class: "page-header mb-6 flex flex-wrap items-start justify-between gap-4", data: share do %>
+  <div class="flex min-w-0 items-start gap-4">
+    <%= image_tag @user.portrait_url, alt: "", class: "avatar h-16 w-16 shrink-0 !border-[length:var(--line)] sm:h-20 sm:w-20" %>
+    <div class="min-w-0">
+      <h1 class="headline text-3xl sm:text-4xl">@<%= @user.username %></h1>
+      <% if @user.tagline.present? %>
+        <p class="mt-1 text-sm font-semibold text-ink-700"><%= @user.tagline %></p>
+      <% end %>
+      <% if @user.bio.present? %>
+        <p class="mt-2 max-w-prose whitespace-pre-line text-sm leading-relaxed text-ink-700"><%= @user.bio %></p>
+      <% end %>
+      <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-ink-500">
+        <span>Joined <%= short_date(@user.created_at.to_date) %></span>
+        <% if @user.streak_days.positive? %>
+          <%= render Ui::BadgeComponent.new("#{pluralize(@user.streak_days, 'day')} streak", tone: :green, icon: "🔥") %>
+        <% end %>
+        <% @pinned.each do |badge| %>
+          <%= render Ui::BadgeComponent.new(badge.glyph, tone: :gold, class: "chip--round", title: badge.name,
+                aria: { label: badge.name }) %>
+        <% end %>
+      </div>
+      <% if @user.profile_visible? %>
+        <p class="mt-1 text-xs font-semibold text-green-700" role="status" aria-live="polite"
+           data-share-target="status"></p>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <% if signed_in? && (slack = slack_profile_url(@user)) %>
+      <%= link_to "Slack ↗", slack, target: "_blank", rel: "noopener", class: "link text-sm" %>
+    <% end %>
+    <% if @user.profile_visible? %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :button, label: "Share",
+            data: { action: "share#copyCard" }) %>
+    <% end %>
+    <% if @owner %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Edit profile", href: profile_settings_path) %>
+    <% else %>
+      <%= render FollowButtonComponent.new(viewer: current_user, followable: @user) %>
+    <% end %>
+    <% unless signed_in? %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "What is #{Keep::NAME}?", href: root_path) %>
+    <% end %>
+  </div>
 <% end %>
 
 <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
   <div class="order-2 space-y-6 lg:order-1">
-    <% if @user.bio.present? || @owner %>
-      <%= render Ui::PanelComponent.new(title: "About", accent: :sky) do |panel| %>
-        <% if @user.bio.present? %>
-          <div class="whitespace-pre-line text-sm leading-relaxed text-ink-700"><%= @user.bio %></div>
-        <% else %>
-          <p class="text-sm text-ink-500">Your bio is empty. Visitors don't see this panel until you write one.</p>
-          <% panel.with_footer do %>
-            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Write a bio",
-                  href: profile_settings_path) %>
-          <% end %>
-        <% end %>
-      <% end %>
-    <% end %>
-
-    <%= render Ui::PanelComponent.new(title: "Shipped", subtitle: "Approved work only.", accent: :green) do |panel| %>
+    <%= render Ui::PanelComponent.new(title: "Shipped", accent: :green) do |panel| %>
       <% if @ships.any? %>
         <% panel.with_action do %>
           <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
         <% end %>
-        <div class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery" %>">
+        <div class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery collection--gallery-sm" %>">
           <% @ships.each do |ship| %>
             <%= render "profiles/#{list_view("gallery") == "list" ? "project_rows" : "project_cards"}",
                   ship: ship, user: @user %>
@@ -75,58 +101,6 @@
   </div>
 
   <div class="order-1 space-y-6 lg:order-2">
-    <% share = @user.profile_visible? ? { controller: "share",
-         share_url_value: profile_url(@user.username),
-         share_card_value: profile_card_path(@user.username, v: @card_digest) } : {} %>
-    <%= render Ui::PanelComponent.new(data: share) do %>
-      <div class="flex items-center gap-4">
-        <%= image_tag @user.portrait_url, alt: "", loading: "lazy",
-              class: "avatar h-16 w-16 shrink-0 !border-[length:var(--line)]" %>
-        <div class="min-w-0">
-          <p class="flex flex-wrap items-baseline gap-x-3 text-sm">
-            <% if signed_in? && (slack = slack_profile_url(@user)) %>
-              <%= link_to "Slack ↗", slack, target: "_blank", rel: "noopener", class: "link text-xs" %>
-            <% end %>
-            <% if @user.profile_visible? %>
-              <button type="button" data-action="share#copyCard" class="link text-xs">Share</button>
-            <% end %>
-          </p>
-
-          <% if @user.profile_visible? %>
-            <p class="mt-1 text-xs font-semibold text-green-700" role="status" aria-live="polite"
-               data-share-target="status"></p>
-          <% end %>
-
-          <% if @pinned.any? %>
-            <ul class="mt-2 flex flex-wrap gap-1.5">
-              <% @pinned.each do |badge| %>
-                <li title="<%= badge.name %>" aria-label="<%= badge.name %>">
-                  <%= render Ui::BadgeComponent.new(badge.glyph, tone: :gold, class: "chip--round") %>
-                </li>
-              <% end %>
-            </ul>
-          <% end %>
-
-          <div class="mt-3">
-            <%= render FollowButtonComponent.new(viewer: current_user, followable: @user) %>
-          </div>
-        </div>
-      </div>
-
-      <dl class="mt-5 border-t-2 border-dashed border-ink-300 pt-2">
-        <% if @user.streak_days.positive? %>
-          <div class="kv">
-            <dt class="caps-label">Streak</dt>
-            <dd class="kv__value tally text-green-700"><%= pluralize(@user.streak_days, "day") %></dd>
-          </div>
-        <% end %>
-        <div class="kv">
-          <dt class="caps-label">Join date</dt>
-          <dd class="kv__value"><%= short_date(@user.created_at.to_date) %></dd>
-        </div>
-      </dl>
-    <% end %>
-
     <%= render StandingComponent.new(user: @user) %>
 
     <% if @circuit %>

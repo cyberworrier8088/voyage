@@ -77,7 +77,7 @@ class Outcome
 
   def rung = @rung ||= Keep.rung_for(coins_total)
 
-  def summary
+  def summary(line: self.line)
     parts = [ [ headline, line ].compact.join(" ") ]
     parts << "This earned #{coins} coins." if paid?
     parts << "You are #{rank} now." if ranked_up?

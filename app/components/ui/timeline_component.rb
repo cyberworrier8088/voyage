@@ -21,14 +21,16 @@ module Ui
 
     # `since:` folds everything before that moment (a reship: the earlier rounds); `recent:` folds
     # by count instead. An update still waiting for an answer is never folded either way.
+    # `owner:` drops that person's name from their own entries, for a page they are reading about their own work.
     def initialize(events:, empty_message: "Nothing has happened yet.", recent: nil, since: nil,
-                   filterable: false, reviewable: false)
+                   filterable: false, reviewable: false, owner: nil)
       @events = events
       @empty_message = empty_message
       @recent = recent
       @since = since
       @filterable = filterable
       @reviewable = reviewable
+      @owner = owner
     end
 
     private

@@ -38,7 +38,7 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
     assert_redirected_to project_path(@project)
     follow_redirect!
 
-    assert_select ".project-devlogs", text: /off-by-one/, count: 0
+    assert_select "#devlogs", text: /off-by-one/, count: 0
     assert_select ".timeline-entry", text: /off-by-one/
     assert_select ".devlog-verdict", text: /Unreviewed/
     assert @project.events.reload.last.devlogged?

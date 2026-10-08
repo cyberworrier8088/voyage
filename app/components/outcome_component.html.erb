@@ -7,7 +7,7 @@
       <div class="min-w-0 space-y-1">
         <h2 class="font-display text-xl font-bold"><%= headline %></h2>
         <% if line %>
-          <p class="text-sm text-ink-700"><%= line %></p>
+          <p class="text-sm text-ink-700 <%= 'review-queue' if @line %>"><%= line %></p>
         <% end %>
         <% if verdict_words %>
           <blockquote class="plate plate--sunken mt-3 whitespace-pre-line px-4 py-3 text-sm
@@ -16,16 +16,12 @@
       </div>
     </div>
 
-    <% if celebrate %>
-      <% if paid? %>
-        <div class="outcome__step flex flex-wrap items-center gap-2" data-outcome-target="step">
-          <% if coins.positive? %>
-            <%= render Ui::BadgeComponent.new(tone: :gold, icon: helpers.currency_icon(:coin)) do %>
-              +<span class="tally"><%= coins %></span> coins
-            <% end %>
-          <% end %>
-        </div>
-      <% end %>
+    <% if celebrate && paid? %>
+      <div class="outcome__step flex flex-wrap items-center gap-2" data-outcome-target="step">
+        <%= render Ui::BadgeComponent.new(tone: :gold, icon: helpers.currency_icon(:coin)) do %>
+          +<span class="tally"><%= coins %></span> coins
+        <% end %>
+      </div>
 
       <div class="outcome__step space-y-1.5" data-outcome-target="step">
         <div class="flex items-baseline justify-between gap-3">

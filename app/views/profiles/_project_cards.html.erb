@@ -11,8 +11,10 @@
       <p class="mt-2 line-clamp-2 text-sm text-ink-700"><%= ship.description %></p>
     </div>
 
-    <div class="plate__strip flex flex-wrap items-center gap-1.5 !py-2.5">
-      <%= render Ui::BadgeComponent.new("#{ship.project.counted_hours}h", tone: :green, icon: "⌛") %>
-    </div>
+    <% if ship.project.counted_hours.positive? %>
+      <div class="plate__strip flex flex-wrap items-center gap-1.5 !py-2.5">
+        <%= render Ui::BadgeComponent.new("#{ship.project.counted_hours}h", tone: :green, icon: "⌛") %>
+      </div>
+    <% end %>
   </article>
 <% end %>

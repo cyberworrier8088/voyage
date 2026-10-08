@@ -28,10 +28,11 @@ module Ui
     FIELD_ORDER = %w[title description repo_url demo_url screenshot].freeze
 
     def initialize(event:, connected: true, reviewable: false, devlogs: nil,
-                   hour_reviews: nil, paid_ids: nil, latest_answered_id: nil)
+                   hour_reviews: nil, paid_ids: nil, latest_answered_id: nil, owner: nil)
       @event = event
       @connected = connected
       @reviewable = reviewable
+      @owner = owner
       @devlogs = devlogs
       @hour_reviews = hour_reviews
       @paid_ids = paid_ids
@@ -51,8 +52,10 @@ module Ui
       class_names("timeline-entry__glyph", "chip", ("chip--#{tone}" unless tone == :neutral))
     end
 
-    # Never blank: an unattributed entry would silently read as the participant's own doing.
+    # Never blank unless the reader is the actor: an unattributed entry would silently read as the participant's own doing.
     def actor_name = helpers.user_link(event.actor, class: "font-medium")
+
+    def own? = @owner.present? && event.actor == @owner
 
     def devlog
       return nil unless event.devlogged?

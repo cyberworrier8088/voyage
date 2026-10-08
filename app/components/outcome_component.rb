@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 class OutcomeComponent < Ui::BaseComponent
-  def initialize(project:, celebrate: true)
+  def initialize(project:, celebrate: true, line: nil)
     @project = project
     @celebrate = celebrate
+    @line = line
   end
 
   def render? = outcome.present?
@@ -14,9 +15,13 @@ class OutcomeComponent < Ui::BaseComponent
 
   def outcome = @outcome ||= Outcome.for(project)
 
-  delegate :tier, :glyph, :tone, :headline, :line, :key, :verdict_words,
+  def line = @line || outcome.line
+
+  def summary = outcome.summary(line: line)
+
+  delegate :tier, :glyph, :tone, :headline, :key, :verdict_words,
            :coins, :paid?, :coins_total, :rank, :ranked_up?,
-           :badges, :reveal?, :rung, :summary, to: :outcome
+           :badges, :reveal?, :rung, to: :outcome
 
   def wrapper_attrs
     { class: "outcome plate plate__body",
