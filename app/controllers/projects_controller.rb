@@ -11,14 +11,15 @@ class ProjectsController < ApplicationController
   before_action :set_project, only: %i[edit update destroy refresh ship]
   before_action :block_when_locked, only: %i[new create edit update destroy ship]
   before_action :block_when_aged_out, only: %i[new create]
-  before_action :require_owner_editable!, only: %i[edit update destroy]
+  before_action :require_owner_editable!, only: %i[update destroy]
 
   throttle to: 6, within: 1.minute, only: :refresh,
            with: -> { redirect_to projects_path, alert: "Try again in a moment." }
 
   def index
-    @projects = paginate(current_user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD),
+    @projects = paginate(current_user.projects.real.newest_first.includes(:hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD),
                          per: 24)
+    @tutorial_project = current_user.tutorial_project
   end
 
   def show
@@ -30,7 +31,7 @@ class ProjectsController < ApplicationController
     @celebrate = @outcome.present? && @project.outcome_seen_key != @outcome.key
     @project.update_column(:outcome_seen_key, @outcome.key) if @celebrate
 
-    @tour = current_user.tour_seen_at.nil? && current_user.projects.count == 1
+    @tour = current_user.tour_seen_at.nil? && current_user.projects.real.count <= 1
     @devlog_replay = params[:tour] == "devlog"
     @devlog = @project.devlogs.new
     @devlog_tour = @devlog_replay ||
@@ -44,31 +45,42 @@ class ProjectsController < ApplicationController
   end
 
   def new
-    @project = current_user.projects.new(title: suggested_title)
+    @tutorial = tutorial_project?
+    return redirect_to current_user.tutorial_project if current_user.tutorial_project&.draft?
+
+    @project = current_user.projects.new(@tutorial ? TUTORIAL_FIELDS : { title: suggested_title })
     @project.hackatime_links.build
-    @first = first_project?
+    @first = !@tutorial && first_project?
     @idea = idea_answer
-    @ready = ready_to_start?
+    @ready = @tutorial || ready_to_start?
     @gate = @first && !@ready
     @available_hackatime_projects = available_hackatime_projects
   end
 
   def create
+    tutorial = tutorial_project?
+    first = !tutorial && first_project?
     @project = current_user.projects.new(project_params)
-    first = first_project?
+    if tutorial
+      @project.tutorial = true
+      @project.attach_tutorial_screenshot
+    end
 
-    if @project.save(context: first ? :the_work : nil)
+    if @project.save(context: first || tutorial ? :the_work : nil)
       HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
-      if first
+      if tutorial
+        redirect_to @project, notice: "Saved. Press Ship to finish the tutorial."
+      elsif first
         redirect_to @project,
                     notice: "Saved. Ship your project here when it's finished!"
       else
         redirect_to @project, notice: "Draft saved. Ship it when it's ready."
       end
     else
+      @tutorial = tutorial
       @first = first
       @idea = idea_answer || "yes"
-      @ready = first
+      @ready = first || tutorial
       @gate = false
       @available_hackatime_projects = available_hackatime_projects
       render :new, status: :unprocessable_content
@@ -76,6 +88,7 @@ class ProjectsController < ApplicationController
   end
 
   def edit
+    @locked = !@project.owner_editable?
     @available_hackatime_projects = available_hackatime_projects
   end
 
@@ -98,6 +111,8 @@ class ProjectsController < ApplicationController
   end
 
   def ship
+    return ship_tutorial if @project.tutorial?
+
     if @project.user.last_name_incomplete?
       return redirect_to @project, alert: "Your Hack Club account needs your full last name " \
                                           "before you can ship. See the banner at the top of the page."
@@ -138,12 +153,29 @@ class ProjectsController < ApplicationController
 
   private
 
-  def first_project? = !current_user.projects.exists?
+  TUTORIAL_FIELDS = { title: "Practice project",
+                      description: "A practice project for the tutorial. It's never reviewed." }.freeze
+
+  def ship_tutorial
+    if @project.ship!(actor: current_user)
+      flash[:notice] = "Tutorial finished! You earned #{LedgerEntry::COIN_VALUES['onboarding_completed']} coins. " \
+                       "Your free stickers are in the shop."
+      reward = ShopItem.listed.find_by(tutorial_reward: true)
+      redirect_to reward ? shop_item_path(reward) : shop_path
+    else
+      redirect_to @project, alert: "The tutorial is already finished."
+    end
+  end
+
+  # The practice project is made once, before the first real one.
+  def tutorial_project? = current_user.needs_tutorial_project?
+
+  def first_project? = !current_user.projects.real.exists?
 
   def idea_answer = params[:idea].presence_in(%w[yes no])
 
   def ready_to_start?
-    return false unless first_project?
+    return false unless first_project? && !tutorial_project?
 
     idea_answer == "yes" || (idea_answer == "no" && params[:ack].present?)
   end

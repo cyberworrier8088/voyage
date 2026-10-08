@@ -17,8 +17,12 @@ module Keep
 
   def self.hero_url = "/hero-#{HERO_WIDTH}.webp"
 
+  OG_IMAGE_URL = "/og.jpg"
+  OG_WIDTH = 1200
+  OG_HEIGHT = 630
+
   RANKS = [
-    [ 0, "Stranger" ],
+    [ 0, "Newcomer" ],
     [ 30, "Squire" ],
     [ 90, "Knight" ],
     [ 200, "Captain" ],

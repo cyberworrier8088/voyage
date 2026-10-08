@@ -65,6 +65,15 @@ class Devlog < ApplicationRecord
 
   def covered_hours = hours(covered_seconds)
 
+  # The stamp is the last edit, not the last save, so a no-op save leaves it alone.
+  def edit!(attrs)
+    assign_attributes(attrs)
+    self.edited_at = Time.current if changed? || attachment_changes.key?("media")
+    save
+  end
+
+  def edited? = edited_at.present?
+
   def mention_author = user
 
   def mention_path

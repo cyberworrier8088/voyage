@@ -26,6 +26,12 @@
       <div class="plate plate--sunken mt-2 px-3 py-2">
         <%= render "projects/devlog_body", devlog: devlog %>
 
+        <% if editable? %>
+          <p class="mt-2 text-sm">
+            <%= link_to "Edit", helpers.edit_project_devlog_path(devlog.project, devlog), class: "link devlog-edit" %>
+          </p>
+        <% end %>
+
         <% if answerable? %>
           <%= render "review/projects/devlog_answer", devlog: devlog %>
         <% else %>

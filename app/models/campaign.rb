@@ -42,7 +42,8 @@ class Campaign < ApplicationRecord
       condition: "Finish every step of #{title}.",
       rarity: badge_rarity.to_sym,
       glyph: badge_glyph.presence || "✦",
-      earned: ->(user) { enrollments.completed.exists?(user: user) }
+      earned: ->(user) { enrollments.completed.exists?(user: user) },
+      progress: ->(user) { [ enrollments.find_by(user: user)&.step_completions&.count.to_i, steps.size ] }
     )
   end
 

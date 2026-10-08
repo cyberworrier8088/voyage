@@ -4,7 +4,8 @@ class Notification < ApplicationRecord
   belongs_to :user
   belongs_to :subject, polymorphic: true, optional: true
 
-  enum :kind, { review: 0, delivery: 1, streak: 2, comment: 3, mention: 4, circuit: 5, like: 6, follow: 7 }
+  enum :kind, { review: 0, delivery: 1, streak: 2, comment: 3, mention: 4, circuit: 5, like: 6, follow: 7,
+                welcome: 8 }
 
   validates :title, :path, presence: true
 

@@ -3,38 +3,53 @@
 module Badges
   RARITIES = %i[common rare legendary].freeze
 
-  Entry = Data.define(:key, :name, :condition, :rarity, :glyph, :earned)
+  # `progress` returns [done, total] for a locked badge's bar; `earned` is the actual test.
+  Entry = Data.define(:key, :name, :condition, :rarity, :glyph, :earned, :progress) do
+    def initialize(progress: nil, **rest) = super
+
+    def progress_for(user)
+      return nil if progress.nil?
+
+      done, total = progress.call(user)
+      [ done.clamp(0, total), total ]
+    end
+  end
 
   CATALOGUE = [
     Entry.new(
       key: "first_ship", name: "First Light",
       condition: "Ship your first submission.",
       rarity: :common, glyph: "⚑",
-      earned: ->(user) { LedgerEntry.exists?(user: user, kind: :shipped) }
+      earned: ->(user) { LedgerEntry.exists?(user: user, kind: :shipped) },
+      progress: ->(user) { [ LedgerEntry.where(user: user, kind: :shipped).count, 1 ] }
     ),
     Entry.new(
       key: "first_devlog", name: "Keeping Notes",
       condition: "Get one devlog approved.",
       rarity: :common, glyph: "✎",
-      earned: ->(user) { LedgerEntry.exists?(user: user, kind: :devlogged) }
+      earned: ->(user) { LedgerEntry.exists?(user: user, kind: :devlogged) },
+      progress: ->(user) { [ LedgerEntry.where(user: user, kind: :devlogged).count, 1 ] }
     ),
     Entry.new(
       key: "approved", name: "Signed Off",
       condition: "Have a submission approved.",
       rarity: :rare, glyph: "✔",
-      earned: ->(user) { LedgerEntry.exists?(user: user, kind: :approved) }
+      earned: ->(user) { LedgerEntry.exists?(user: user, kind: :approved) },
+      progress: ->(user) { [ LedgerEntry.where(user: user, kind: :approved).count, 1 ] }
     ),
     Entry.new(
       key: "five_ships", name: "Steady Hand",
       condition: "Ship five submissions.",
       rarity: :rare, glyph: "⚔",
-      earned: ->(user) { LedgerEntry.where(user: user, kind: :shipped).count >= 5 }
+      earned: ->(user) { LedgerEntry.where(user: user, kind: :shipped).count >= 5 },
+      progress: ->(user) { [ LedgerEntry.where(user: user, kind: :shipped).count, 5 ] }
     ),
     Entry.new(
       key: "streak_30", name: "Thirty Days",
       condition: "Keep a streak going for thirty days.",
       rarity: :legendary, glyph: "✹",
-      earned: ->(user) { user.longest_streak_days >= 30 }
+      earned: ->(user) { user.longest_streak_days >= 30 },
+      progress: ->(user) { [ user.longest_streak_days, 30 ] }
     )
   ].freeze
 

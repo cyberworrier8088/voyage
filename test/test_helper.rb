@@ -70,6 +70,20 @@ module ActiveSupport
 
     def create_reviewer(**attrs) = create_user(role: :reviewer, **attrs)
 
+    def create_tutorial_project(user, finished: true)
+      project = user.projects.new(ProjectsController::TUTORIAL_FIELDS.merge(tutorial: true))
+      project.attach_tutorial_screenshot
+      project.save!(context: :the_work)
+      project.finish_tutorial!(actor: user) if finished
+      project
+    end
+
+    def create_tutorial_reward
+      item = ShopItem.create!(name: "Free sticker pack", kind: :fun, tutorial_reward: true)
+      ShopItemRegion::LABELS.each_key { |region| item.shop_item_regions.create!(region: region, hours: 0) }
+      item
+    end
+
     def create_veteran(**attrs)
       user = create_user(**attrs)
       LedgerEntry.grant!(user: user, kind: :shipped)

@@ -18,7 +18,7 @@ class ShopOrdersController < ApplicationController
   end
 
   def create
-    item = ShopItem.listed.find(params[:item_id])
+    item = ShopItem.listed_for(current_user).find(params[:item_id])
     region = params[:region].presence_in(ShopItemRegion::LABELS.keys)
 
     order = ShopOrder.place(user: current_user, item: item, region: region,
@@ -30,8 +30,16 @@ class ShopOrdersController < ApplicationController
     if order.persisted?
       ShopTransactionJob.perform_later(order.id)
       Notices.order_placed(order)
-      redirect_to shop_path,
-                  notice: "Order ##{order.id} placed. #{order.item_name} ships once it's fulfilled."
+      if item.tutorial_reward?
+        Notification.record!(user: current_user, kind: :delivery, subject: order,
+                             title: "Your stickers are on the way",
+                             body: "We're mailing your sticker pack to the address on your Hack Club account.",
+                             path: shop_order_path(order))
+        redirect_to overview_path, notice: "Your sticker order is placed. We'll mail it soon."
+      else
+        redirect_to shop_path,
+                    notice: "Order ##{order.id} placed. #{order.item_name} ships once it's fulfilled."
+      end
     else
       redirect_to shop_item_path(item, region: region),
                   alert: order.errors.full_messages.to_sentence

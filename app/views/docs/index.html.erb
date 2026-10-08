@@ -1,13 +1,13 @@
-<% content_for :title, "Docs · #{Keep::NAME}" %>
+<% content_for :title, "Guides · #{Keep::NAME}" %>
 
-<%= render "docs/header", title: "Docs",
-      description: signed_in? ? "Guidelines and documentation for #{Keep::NAME}!" :
-                                "Public-facing guidelines and documentation for #{Keep::NAME}, a Hack Club YSWS program!" %>
+<%= render "docs/header", title: "Guides",
+      description: signed_in? ? "Short guides to help you build, track your time and ship your projects." :
+                                "Short guides on building, tracking your time and shipping projects. Sign in to start your own Voyage." %>
 
 <% if @docs.empty? %>
   <%= render Ui::PanelComponent.new do %>
-    <%= render Ui::EmptyStateComponent.new(title: "No docs yet",
-          description: signed_in? ? "No docs yet" : "Sign in to see more.") %>
+    <%= render Ui::EmptyStateComponent.new(title: "No guides yet",
+          description: signed_in? ? "No guides yet" : "Sign in to see more.") %>
   <% end %>
 <% else %>
   <div class="flex flex-wrap items-start gap-5">

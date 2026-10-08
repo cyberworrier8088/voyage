@@ -8,7 +8,7 @@ module Ui
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
         body: "Collaborate with other voyagers, complete quests for NPCs and trade your winnings for prizes in the Voyage shop." },
       { target: ".quests__task--first", title: "That's one done", place: "left",
-        body: "You've already finished your first quest - the tutorial! Some quests also earn you coins." },
+        body: "You finished the tutorial and earned your first coins. Next up is a real project." },
       { target: ".noticeboard", title: "What everyone's up to", place: "left",
         body: "See what everyone else is building here." },
       { target: ".next-step", title: "Ever unsure what to do?", place: "bottom",
@@ -34,8 +34,22 @@ module Ui
         body: "Press Create to make your first project." }
     ].freeze
 
+    TUTORIAL_FORM_STEPS = FORM_STEPS.map do |step|
+      next step unless step[:target] == ".the-work"
+
+      step.merge(title: "Name your practice project",
+                 body: "Give it any name and a short description. This one is just for the tutorial.")
+    end.freeze
+
     SHIP_STEP = { target: ".project-ship", title: "Ship your project!", place: "bottom",
                   body: "Ship your project when it's in a demoable state! A real human reviewer will check over it." }.freeze
+
+    TUTORIAL_SHOW_STEPS = [
+      { target: ".project-status", title: "Your project's page", place: "bottom",
+        body: "Every project gets a page like this. Come back here any time to edit it." },
+      { target: ".project-ship", title: "Press Ship to finish", place: "bottom", hold: true,
+        body: "Press Ship to finish the tutorial. Real projects get a human review, but this one doesn't." }
+    ].freeze
 
     LINKS_STEP = { target: ".project-links-wanted", title: "Open sourcing your project", place: "bottom",
                    body: "Add a GitHub link (or other Git host) and a live demo so a reviewer can actually test out your work." }.freeze
@@ -64,6 +78,7 @@ module Ui
     MARK_ON_OPEN = %i[devlog].freeze
 
     def self.show_steps(project)
+      return TUTORIAL_SHOW_STEPS if project.tutorial?
       return SHOW_STEPS if project.ready_to_ship?
 
       SHOW_STEPS.map { |step| step == SHIP_STEP ? LINKS_STEP : step }

@@ -29,6 +29,8 @@ Rails.application.routes.draw do
   post "/onboarding/:step/finish", to: "onboarding#finish", as: :finish_onboarding,
        constraints: { step: Onboarding::LAST_STEP }
 
+  get "/invite/:username", to: "invites#show", as: :invite,
+      constraints: { username: Usernames::SEGMENT }
   get "/u/:username", to: "profiles#show", as: :profile,
       constraints: { username: Usernames::SEGMENT }
 
@@ -66,7 +68,9 @@ Rails.application.routes.draw do
   resources :shop_orders, only: [ :create, :show ], path: "shop/orders"
 
   resource :inventory, only: :show, controller: "inventory"
-  resources :docs, only: [ :index, :show ], param: :slug
+  resources :docs, only: [ :index, :show ], param: :slug, path: "guides"
+  get "/docs", to: redirect("/guides")
+  get "/docs/:slug", to: redirect("/guides/%{slug}")
   post "notifications/read", to: "notifications#read", as: :read_notifications
 
   get "/map", to: redirect("/home")
@@ -101,7 +105,7 @@ Rails.application.routes.draw do
       post :refresh
       post :ship
     end
-    resources :devlogs, only: [ :create ]
+    resources :devlogs, only: [ :create, :edit, :update ]
     resource :checks, only: [ :show, :create ], controller: "project_checks"
   end
 

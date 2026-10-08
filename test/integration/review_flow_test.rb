@@ -500,10 +500,13 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     sign_in_as project.user
 
     get edit_project_path(project)
-    assert_redirected_to project_path(project)
-    assert_match(/being reviewed/, flash[:alert])
+    assert_response :success
+    assert_select ".review-lock", text: /in review/
+    assert_select "#project_title[disabled]"
 
     patch project_path(project), params: { project: { hackatime_project_names: %w[alpha beta] } }
+    assert_redirected_to project_path(project)
+    assert_match(/being reviewed/, flash[:alert])
     assert_equal %w[alpha], project.reload.hackatime_links.map(&:hackatime_project_name)
 
     project.reject!(reviewer: create_reviewer, reason: "Not yet.")

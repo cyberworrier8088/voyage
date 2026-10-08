@@ -69,9 +69,9 @@
 
   <div class="menu-bar">
     <%= helpers.content_for(:menu_bar_status) %>
-    <% panels.each do |panel, glyph, label| %>
+    <% panels.each do |panel, glyph, label, hint| %>
       <div class="sidebar__slot">
-        <%= corner_button(label: glyph, panel: panel, aria_label: panel == "alerts" ? alerts_label : label) %>
+        <%= corner_button(label: glyph, panel: panel, aria_label: panel == "alerts" ? alerts_label : label, title: hint) %>
         <% if panel == "notes" %>
           <span class="notice-dot" data-menu-target="dot" aria-hidden="true" hidden></span>
         <% elsif panel == "alerts" %>

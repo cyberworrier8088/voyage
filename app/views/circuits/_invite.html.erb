@@ -1,3 +1,12 @@
+<% if current_user.username.present? %>
+  <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1" data-controller="clipboard" data-clipboard-done-value="Link copied">
+    <span class="caps-label">Invite link</span>
+    <span class="min-w-0 truncate text-sm font-semibold" data-clipboard-target="source"><%= invite_url(current_user.username) %></span>
+    <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Copy invite link", data: { action: "clipboard#copy" }) %>
+    <span data-clipboard-target="status" class="text-xs text-ink-500" aria-live="polite"></span>
+  </div>
+<% end %>
+
 <% unless @circuit.forming? %>
   <div class="flex flex-wrap items-center gap-x-3 gap-y-1" data-controller="clipboard" data-clipboard-done-value="Code copied">
     <span class="caps-label">Join code</span>

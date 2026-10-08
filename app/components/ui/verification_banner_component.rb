@@ -15,7 +15,5 @@ module Ui
     attr_reader :user
 
     def verify_url = Rails.application.config.hack_club_auth.base_url
-
-    def verify_host = URI(verify_url).host
   end
 end

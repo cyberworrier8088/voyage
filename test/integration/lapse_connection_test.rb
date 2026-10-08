@@ -80,12 +80,12 @@ class LapseConnectionTest < ActionDispatch::IntegrationTest
     user = create_user
     sign_in_as(user)
 
-    get profile_settings_path
+    get settings_path(tab: "profile")
     assert_select "form[action=?]", auth_request_path(provider: "lapse")
 
     user.update!(lapse_user_id: "lp_9", lapse_handle: "mapmaker", lapse_access_token: "lp_live",
                  lapse_token_expires_at: 30.days.from_now)
-    get profile_settings_path
+    get settings_path(tab: "profile")
     assert_select "form[action=?] button", lapse_connection_path, text: "Disconnect"
     assert_select ".plate__subtitle", text: "Connected as @mapmaker."
   end

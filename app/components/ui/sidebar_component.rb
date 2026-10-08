@@ -98,12 +98,12 @@ module Ui
     def notes_stamp = settings.patch_notes_published_at&.to_i
 
     PANELS = [
-      [ "notes", "!", "Patch notes" ],
-      [ "alerts", :notification, "Notifications" ],
-      [ "settings", :cog, "Settings" ]
+      [ "notes", :megaphone, "Patch notes", "See what's new" ],
+      [ "alerts", :notification, "Notifications", "Your notifications" ],
+      [ "settings", :cog, "Settings", "Your settings" ]
     ].freeze
 
-    def panels = current_user ? PANELS : PANELS.reject { |panel, _, _| panel == "alerts" }
+    def panels = current_user ? PANELS : PANELS.reject { |panel, *| panel == "alerts" }
 
     # Every unread row is shown (up to a cap), since opening the panel marks them all read.
     def notifications
@@ -164,8 +164,8 @@ module Ui
       render IconComponent.new(name, class: "sidebar__icon")
     end
 
-    def corner_button(label:, panel:, aria_label:)
-      render ButtonComponent.new(:secondary, size: :icon,
+    def corner_button(label:, panel:, aria_label:, title:)
+      render ButtonComponent.new(:secondary, size: :icon, title: title,
         aria: { label: aria_label, expanded: false, haspopup: "dialog" },
         data: { menu_target: "button", panel: panel,
                 action: "menu#toggle", menu_panel_param: panel }) do

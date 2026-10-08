@@ -1,8 +1,10 @@
 <% content_for :title, "Your projects" %>
 
 <%= render Ui::PageHeaderComponent.new(title: "Projects") do |header| %>
-  <% header.with_action do %>
-    <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
+  <% if @projects.total >= 4 %>
+    <% header.with_action do %>
+      <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
+    <% end %>
   <% end %>
   <% if !submissions_locked? && current_user.can_start_projects? %>
     <% header.with_action do %>
@@ -20,6 +22,15 @@
 <% unless current_user.can_start_projects? %>
   <%= render Ui::PanelComponent.new(tone: :warning, class: "mb-6") do %>
     <p class="text-sm font-semibold text-ink-900"><%= ProjectsController::AGED_OUT_MESSAGE %></p>
+  <% end %>
+<% end %>
+
+<% if @tutorial_project&.draft? %>
+  <%= render Ui::PanelComponent.new(tone: :sunken, class: "mb-6") do %>
+    <p class="text-sm font-semibold text-ink-900">
+      Your practice project isn't finished.
+      <%= link_to "Press Ship on it to finish the tutorial.", project_path(@tutorial_project), class: "link" %>
+    </p>
   <% end %>
 <% end %>
 

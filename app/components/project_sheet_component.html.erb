@@ -37,15 +37,16 @@
   </div>
 
   <% if owner %>
-    <div class="project-sheet__hours">
-      <div class="project-sheet__hours-head">
+    <details class="project-sheet__hours hours-detail">
+      <summary class="caps-label cursor-pointer hover:text-ink-900 focus-visible:text-ink-900">Hours detail</summary>
+      <div class="project-sheet__hours-head mt-2">
         <p class="caps-label">Hackatime</p>
         <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
               href: refresh_project_path(project), method: :post, label: "Refresh hours", icon: :arrow_path) %>
       </div>
       <%= render "projects/hackatime_hours", project: project, tally: false,
             empty: "No Hackatime projects linked yet." %>
-    </div>
+    </details>
   <% elsif followable? %>
     <div class="project-sheet__follow">
       <%= render FollowButtonComponent.new(viewer: viewer, followable: project) %>

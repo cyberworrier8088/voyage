@@ -25,70 +25,48 @@ scenes:
     lines:
       - speaker: cecil
         as: "???"
-        text: Hey, you! You're finally awake!
-      - speaker: cecil
-        as: "???"
-        text: You're trying to get to that island over there, right? Good luck with that.
-        choices:
-          - say: Wait, who are you?
-          - say: Hmm, what is this again?
-      - speaker: you
-        text: >-
-          ...can you explain more? I sat down and I think I fell asleep for a bit long...
-
-      - speaker: cecil
-        text: Oh! I'm sorry. I'm Cecil.
-
-      - speaker: cecil
-        text: >-
-          You're on your grand VOYAGE right now. It's a rite of passage for any young inventor nowadays.
-        choices:
-          - say: I can't quite remember my name right now... But it's nice to meet you, Cecil.
-          - say: Hi sorry I'm dad ( ͡° ͜ʖ ͡°)
-            after: 5
+        text: Hey, you! You're finally awake. I'm Cecil, your guide.
 
       - speaker: you
-        text: Remind me again what a Voyage is?
-
-      - speaker: cecil
-        text: The world of &lt;ISLAND NAME&gt; needs builders!
+        text: Where am I? What's a Voyage?
 
       - speaker: cecil
         text: >-
-          Every year, we send our most talented teens to help the island villagers out by building
-          technical projects, like websites, apps, hardware, and more for them.
+          The world of &lt;ISLAND NAME&gt; needs builders. You'll take on quests to build websites, apps and
+          hardware for the islanders.
+
+      - speaker: you
+        text: What do I get out of it?
+
+      - speaker: cecil
+        text: Coins. You'll trade them for prizes like laptops and iPads.
 
       - speaker: cecil
         text: >-
-          Complete their quests, and in return, they'll give you COINS to trade for awesome prizes -
-          laptops, iPads and more!
+          You'll get a free sticker pack too, after a short tutorial. We'll need the shipping address on your
+          Hack Club account to post it.
 
       - speaker: cecil
-        text: Making something with hardware? Some villagers will also fund your quests to build your things IRL.
-
-      - speaker: cecil
-        text: What kind of builder are you?
+        text: Now then. What kind of builder are you?
 
     choices:
       - say: I'm very experienced!
         field: user_experience_level
         value: experienced
         submit: character
-        reply: The villagers look forward to seeing what you make!
+        reply: The islanders can't wait to see what you make.
 
       - say: I'm kind of new to coding and hardware.
         field: user_experience_level
         value: beginner
         submit: character
-        reply: >-
-          The villagers look forward to seeing what you make! They'll be here to help out every step of the way.
+        reply: The islanders can't wait to see what you make. They'll help you along the way.
 
       - say: "Honestly? I'm completely free this week and this seemed like a good use of it."
         field: user_experience_level
         value: unsure
         submit: character
-        reply: >-
-          The villagers look forward to seeing what you make! They'll be here to help out every step of the way.
+        reply: No rush at all. The islanders will help you along the way.
 
   quest_offer:
     background: train
@@ -96,9 +74,7 @@ scenes:
     focus: left
     lines:
       - speaker: cecil
-        text: >-
-          The islanders like seeing high quality, interesting and unique projects. Impress them for more gifts!
-          Your VOYAGE will last three months.
+        text: The islanders like quality projects, so make something you're proud of.
 
       - speaker: cecil
         focus: right
@@ -115,15 +91,11 @@ scenes:
         text: I'm not sure...
 
       - speaker: cecil
-        text: Don't worry. Everyone starts off somewhere!
+        text: Don't worry. Everyone starts somewhere.
 
       - speaker: cecil
         text: >-
-          We have a massive community in our online Slack, which you'll be added to soon - an online chat room of past voyagers.
-          They'd love to help you out if you run into trouble.
-
-      - speaker: cecil
-        text: Take your time, learn new things, and have fun! So. Are you ready?
+          You'll be added to our Slack soon, where past voyagers are happy to help if you get stuck. Are you ready?
 
   quest_taken:
     background: train
@@ -132,8 +104,7 @@ scenes:
     lines:
       - speaker: cecil
         hold_at: 0.1
-        text: >-
-          Good. Grab your things, the doors are opening. Tell me though, who are *you*, in the world of Voyage?
+        text: Good. Grab your things, the doors are opening. What should I call you?
 
   quest_claim:
     background: train
@@ -142,9 +113,7 @@ scenes:
     lines:
       - speaker: cecil
         hold_at: 0.1
-        text: >-
-          You're nearly done! If you want to claim that username, you'll need to sign up to VOYAGE with
-          Hack Club Auth first.
+        text: Almost there. Sign in with Hack Club Auth to claim that username.
 
   quest_done:
     background: train

@@ -24,6 +24,9 @@
       <%= render Ui::BadgeComponent.new("Deleted", tone: :red, icon: "⊘") %>
     <% end %>
     <%= helpers.status_badge(project) if show_status %>
+    <% if show_status && (position = project.review_queue_position) %>
+      <%= render Ui::BadgeComponent.new("#{position.ordinalize} in queue", tone: :sky, class: "queue-badge") %>
+    <% end %>
     <%= render Ui::BadgeComponent.new("#{hours}h", tone: hours.positive? ? :green : :neutral, icon: "⌛") %>
     <%= render Ui::BadgeComponent.new("#{link_count} linked", tone: :sky, icon: "⛓",
           title: pluralize(link_count, "Hackatime project")) %>

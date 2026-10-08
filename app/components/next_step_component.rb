@@ -14,7 +14,9 @@ class NextStepComponent < Ui::BaseComponent
   def act
     return @act ||= locked_wait if @locked
 
-    @act ||= connect_hackatime ||
+    @act ||= tutorial ||
+             claim_stickers ||
+             connect_hackatime ||
              rejected_project&.then { |p| rework(p) } ||
              draft_project&.then { |p| finish(p) } ||
              aged_out_wait ||
@@ -23,11 +25,33 @@ class NextStepComponent < Ui::BaseComponent
              another
   end
 
-  def projects = @projects ||= user.projects.newest_first.to_a
+  def projects = @projects ||= user.projects.real.newest_first.to_a
 
   def rejected_project = projects.find(&:rejected?)
   def draft_project = projects.find(&:draft?)
   def in_review? = projects.any?(&:submitted?)
+
+  def tutorial
+    return nil unless user.can_start_projects?
+
+    project = user.tutorial_project
+    if project.nil?
+      return nil unless user.needs_tutorial_project?
+
+      { body: "Finish the two-minute tutorial to earn your first coins and a free sticker pack.",
+        label: "Start the tutorial", href: helpers.new_project_path, variant: :primary }
+    elsif project.draft?
+      { body: "Your practice project is ready. Press Ship to finish the tutorial.",
+        label: "Finish the tutorial", href: helpers.project_path(project), variant: :primary }
+    end
+  end
+
+  def claim_stickers
+    return nil unless user.tutorial_reward_available? && ShopItem.listed.exists?(tutorial_reward: true)
+
+    { body: "You finished the tutorial. Your free sticker pack is waiting in the shop.",
+      label: "Claim stickers", href: helpers.shop_path, variant: :primary }
+  end
 
   def connect_hackatime
     return nil if user.hackatime_connected? || !user.can_start_projects?
@@ -67,13 +91,22 @@ class NextStepComponent < Ui::BaseComponent
   def first_submission
     return nil if projects.any?
 
+    if user.tutorial_reward_claimed?
+      return new_project(:primary).merge(
+        body: "Stickers are on the way. Now pick something you want to build and start your first real project.",
+        label: "Start a project")
+    end
+
     new_project(:primary)
   end
 
   def waiting
     return nil unless in_review?
 
-    new_project(:secondary).merge(body: "#{projects.count(&:submitted?)} in review")
+    position = projects.find(&:submitted?).review_queue_position
+    body = "#{helpers.pluralize(projects.count(&:submitted?), 'project')} in review."
+    body += " The newest one is #{position.ordinalize} in queue." if position
+    new_project(:secondary).merge(body: body)
   end
 
   def another = new_project(:primary)

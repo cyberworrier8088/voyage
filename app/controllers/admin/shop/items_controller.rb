@@ -154,7 +154,7 @@ module Admin
 
       def item_params
         params.expect(shop_item: [ :name, :tier, :kind, :description, :image, :image_url, :stock, :status,
-                                   :featured, :gem_cost, :fulfilment_instructions,
+                                   :featured, :tutorial_reward, :gem_cost, :fulfilment_instructions,
                                    { shop_item_sources_attributes: [ [ :id, :region, :vendor, :url, :_destroy ] ],
                                      shop_item_options_attributes: [
                                        [ :id, :name, :position, :_destroy,

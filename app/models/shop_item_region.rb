@@ -43,11 +43,13 @@ class ShopItemRegion < ApplicationRecord
 
   validates :hours, numericality: { greater_than_or_equal_to: 0, only_integer: true }
   # Zero hours would price the item at 0 coins: a blank form field would read as a free one at the till.
-  validates :hours, numericality: { greater_than: 0, only_integer: true }, if: :available?
+  validates :hours, numericality: { greater_than: 0, only_integer: true }, if: :priced?
   validates :region, uniqueness: { scope: :shop_item_id }
 
   def label = LABELS.fetch(region)
 
   # A row with a verdict records why the region cannot buy it; the item is not offered there however many hours it lists.
   def available? = unavailable_reason.blank?
+
+  def priced? = available? && !shop_item&.tutorial_reward?
 end

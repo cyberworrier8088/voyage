@@ -1,18 +1,21 @@
 <% first = local_assigns.fetch(:first, false) %>
+<% tutorial = local_assigns.fetch(:tutorial, project.tutorial?) %>
+<% locked = local_assigns.fetch(:locked, false) %>
 
-<%= form_with model: project, class: "project-form",
+<%= form_with model: project, class: class_names("project-form", "project-form--locked": locked),
       data: project.persisted? ? { controller: "dirty-form", action: "input->dirty-form#mark change->dirty-form#mark" } :
                                  { controller: "draft-keeper", draft_keeper_key_value: "voyage:new-project" } do |f| %>
   <%= render Ui::ErrorsComponent.new(project, heading: true) %>
 
   <div class="project-form__cols">
-    <%= render Ui::PanelComponent.new(title: "Your project", class: "the-work") do %>
-      <%= render "projects/work_fields", f: f, screenshot: !first %>
+    <%= render Ui::PanelComponent.new(title: tutorial ? "Your practice project" : "Your project", class: "the-work") do %>
+      <%= render "projects/work_fields", f: f, screenshot: !first && !tutorial, links: !tutorial, locked: locked %>
     <% end %>
 
     <%= render Ui::PanelComponent.new(title: "Time tracked",
-          subtitle: ("Optional. You can link this later." if first),
+          subtitle: (if locked then "Locked while in review." elsif first || tutorial then "Optional. You can link this later." end),
           class: "time-tracked") do %>
+      <fieldset <%= "disabled" if locked %> class="contents">
       <div data-controller="connect-watch"
            data-connect-watch-status-url-value="<%= hackatime_status_path %>"
            data-connect-watch-frame-url-value="<%= hackatime_picker_path %>">
@@ -26,6 +29,7 @@
            data-connect-watch-frame-url-value="<%= lapse_link_path %>">
         <%= render "projects/lapse_link" %>
       </div>
+      </fieldset>
     <% end %>
   </div>
 
@@ -33,12 +37,14 @@
     <% if project.persisted? %>
       <span class="save-bar__status" data-dirty-form-target="status" hidden>Unsaved changes</span>
     <% end %>
-    <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, burst: 1,
-          label: project.persisted? ? "Save changes" : "Create project") %>
+    <% unless locked %>
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, burst: 1,
+            label: project.persisted? ? "Save changes" : "Create project") %>
+    <% end %>
     <%= render Ui::ButtonComponent.new(:ghost,
-          href: project.persisted? ? project_path(project) : projects_path, label: "Cancel") %>
+          href: project.persisted? ? project_path(project) : projects_path, label: locked ? "Back to project" : "Cancel") %>
 
-    <% if project.persisted? && project.deletable? %>
+    <% if !locked && project.persisted? && project.deletable? %>
       <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Delete project",
             form_id: "withdraw_project", class: "save-bar__delete") %>
     <% end %>
@@ -56,7 +62,7 @@
   <% end %>
 <% end %>
 
-<% if project.persisted? && project.deletable? %>
+<% if !locked && project.persisted? && project.deletable? %>
   <%= form_with(url: project_path(project), method: :delete, id: "withdraw_project",
                 data: { turbo_confirm: "Delete “#{project.title_was}” and its devlogs? This can't be undone." }) { } %>
 <% end %>

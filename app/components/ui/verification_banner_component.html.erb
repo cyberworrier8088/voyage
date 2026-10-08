@@ -1,11 +1,11 @@
 <div class="verify-banner" role="status">
   <p class="verify-banner__text">
     <% if user.ship_override? %>
-      Your identity isn't verified yet. An organizer has cleared you to submit in the meantime.
+      We're still verifying your identity, but an organizer has cleared you to ship in the meantime.
     <% else %>
-      Your identity isn't verified yet. You can't submit projects until it is.
+      We need to verify your identity before we can ship prizes, which usually takes 1 to 2 days.
     <% end %>
   </p>
-  <%= render Ui::ButtonComponent.new(:leaf, label: "Verify at #{verify_host}", href: verify_url,
-        target: "_blank", rel: "noopener") %>
+  <%= render Ui::ButtonComponent.new(:leaf, label: user.ship_override? ? "Check status" : "Verify my identity",
+        href: verify_url, target: "_blank", rel: "noopener") %>
 </div>

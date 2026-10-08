@@ -20,8 +20,8 @@
                 <%= image_tag thing.picture, alt: "", loading: "lazy" %>
                 <p>
                   <%= thing.name %>
-                  <% if (hours = thing.hour_range) %>
-                    <span class="landing-reel__hours">~<%= [ hours.min, hours.max ].uniq.join("–") %> <%= "hour".pluralize(hours.max) %></span>
+                  <% if (estimate = thing.hour_estimate) %>
+                    <span class="landing-reel__hours"><%= estimate %></span>
                   <% end %>
                 </p>
               </div>

@@ -42,7 +42,7 @@ module ApplicationHelper
               active: controller_path == "shop"),
       Link.new(label: "Inventory", icon: :archive_box, href: inventory_path,
               active: controller_name == "inventory"),
-      Link.new(label: "Docs", icon: :docs, href: docs_path,
+      Link.new(label: "Guides", icon: :docs, href: docs_path,
               active: controller_name == "docs" && !admin_area?)
     ]
     links << Link.new(label: "Admin", icon: :admin, href: admin_root_path,

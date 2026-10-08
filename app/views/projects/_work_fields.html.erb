@@ -1,16 +1,18 @@
-<%# locals: (f:, screenshot: false) %>
+<%# locals: (f:, screenshot: false, links: true, locked: false) %>
+<% lock = locked ? { disabled: true, note: "locked" } : {} %>
 <div class="space-y-5">
   <%= render Ui::FieldComponent.new(form: f, name: :title, required: true,
         placeholder: "Tide clock", maxlength: 120,
-        data: { draft_keeper_target: "field" }) %>
+        data: { draft_keeper_target: "field" }, **lock) %>
 
   <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6,
         required: true,
         placeholder: "An e-ink clock that shows the local tide chart, built on an ESP32.",
-        data: { draft_keeper_target: "field" }) %>
+        data: { draft_keeper_target: "field" }, **lock) %>
 
-  <fieldset>
-    <legend class="caps-label mb-1.5">Type <span class="field-note">needed to ship</span></legend>
+  <% if links %>
+  <fieldset <%= "disabled" if locked %>>
+    <legend class="caps-label mb-1.5">Type <span class="field-note"><%= locked ? "locked" : "needed to ship" %></span></legend>
     <div class="flex flex-wrap gap-x-5 gap-y-2">
       <% Project.project_types.each_key do |type| %>
         <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
@@ -26,15 +28,16 @@
     <%# Not required here: drafts can lack these; shipping enforces it (see Project#missing_to_ship). %>
     <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository", note: "needed to ship",
           placeholder: "https://github.com/orpheus/tide-clock", inputmode: "url", spellcheck: false,
-          autocapitalize: "off") %>
+          autocapitalize: "off", **lock) %>
     <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo link", note: "needed to ship",
           placeholder: "https://tide-clock.vercel.app", inputmode: "url", spellcheck: false,
-          autocapitalize: "off") %>
+          autocapitalize: "off", **lock) %>
   </div>
+  <% end %>
 
   <% if screenshot %>
     <%= render Ui::FieldComponent.new(form: f, name: :screenshot, as: :file_field, label: "Screenshot",
           note: "needed to ship", accept: Project::SCREENSHOT_TYPES.join(","),
-          hint: ("PNG, JPEG, GIF, WebP or AVIF, up to 10 MB." unless f.object.screenshot_viewable?)) %>
+          hint: ("PNG, JPEG, GIF, WebP or AVIF, up to 10 MB." unless f.object.screenshot_viewable?), **lock) %>
   <% end %>
 </div>

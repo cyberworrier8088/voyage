@@ -136,8 +136,8 @@ class LedgerEntryTest < ActiveSupport::TestCase
   end
 
   test "rank climbs with standing and stops at the top" do
-    assert_equal "Stranger", Keep.rank_for(0)
-    assert_equal "Stranger", Keep.rank_for(29)
+    assert_equal "Newcomer", Keep.rank_for(0)
+    assert_equal "Newcomer", Keep.rank_for(29)
     assert_equal "Squire", Keep.rank_for(30)
     assert_equal "Legend", Keep.rank_for(900)
     assert_equal "Legend", Keep.rank_for(10_000)

@@ -13,7 +13,9 @@ class ShopItemsController < ApplicationController
     @sale = @item.active_sale
 
     # A missing/zero price means unbuyable here, not free.
-    @max_quantity = if @unit_coins.to_i < 1 || !@item.active?
+    @max_quantity = if @item.tutorial_reward?
+      @unit_coins.nil? || !@item.active? ? 0 : 1
+    elsif @unit_coins.to_i < 1 || !@item.active?
       0
     else
       # An item requiring no gems contributes infinity here instead of dividing by zero.
@@ -27,7 +29,7 @@ class ShopItemsController < ApplicationController
   private
 
   # Fulfillers still need hidden items: a campaign reward order links here from the fulfilment view.
-  def viewable_items = current_user.can_fulfil? ? ShopItem.all : ShopItem.listed
+  def viewable_items = current_user.can_fulfil? ? ShopItem.all : ShopItem.listed_for(current_user)
 
   def blockers
     reasons = []

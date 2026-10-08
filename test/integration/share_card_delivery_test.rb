@@ -99,7 +99,7 @@ class ShareCardDeliveryTest < ActionDispatch::IntegrationTest
 
     get profile_card_path("bramric")
 
-    assert_redirected_to Keep.hero_url
+    assert_redirected_to Keep::OG_IMAGE_URL
   ensure
     ENV["MAGICK_BIN"] = was
   end

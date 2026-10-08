@@ -22,7 +22,7 @@ class ShareCardsController < ApplicationController
               filename: "#{user.username}-#{Keep::NAME.parameterize}.png"
   rescue ShareCard::Error => e
     Rails.logger.error("[share card] #{e.message}")
-    redirect_to Keep.hero_url, allow_other_host: false
+    redirect_to Keep::OG_IMAGE_URL, allow_other_host: false
   end
 
   private

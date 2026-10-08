@@ -283,7 +283,24 @@ class User < ApplicationRecord
 
     AssignUsernameJob.perform_later(user_id: id)
     Notices.welcome(self)
+    Notification.record!(user: self, kind: :welcome, title: "Welcome to Voyage",
+                         body: "Finish the two-minute tutorial to earn " \
+                               "#{LedgerEntry::COIN_VALUES.fetch('onboarding_completed')} coins and a free sticker pack.",
+                         path: Notification.routes.overview_path)
   end
+
+  # A practice project for the tutorial is made once, by anyone who hasn't been through the walkthrough.
+  def tutorial_project = projects.find_by(tutorial: true)
+
+  def needs_tutorial_project? = tour_seen_at.nil? && projects.none?
+
+  def tutorial_finished? = projects.where(tutorial: true, status: :approved).exists?
+
+  def tutorial_reward_claimed?
+    shop_orders.joins(:shop_item).where(shop_items: { tutorial_reward: true }).where.not(status: :refunded).exists?
+  end
+
+  def tutorial_reward_available? = tutorial_finished? && !tutorial_reward_claimed?
 
   def coins = LedgerEntry.coins_for(self)
 

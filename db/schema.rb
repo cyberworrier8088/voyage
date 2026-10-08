@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_06_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_08_173435) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -229,6 +229,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_06_170000) do
     t.text "body", null: false
     t.integer "covered_seconds", default: 0, null: false
     t.datetime "created_at", null: false
+    t.datetime "edited_at"
     t.string "link"
     t.integer "project_id", null: false
     t.integer "project_seconds_at"
@@ -477,6 +478,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_06_170000) do
     t.integer "status", default: 0, null: false
     t.boolean "submitted_elsewhere"
     t.string "title", null: false
+    t.boolean "tutorial", default: false, null: false
     t.string "tutorial_links", default: [], null: false, array: true
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
@@ -619,6 +621,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_06_170000) do
     t.integer "status", default: 0, null: false
     t.integer "stock"
     t.integer "tier", default: 0, null: false
+    t.boolean "tutorial_reward", default: false, null: false
     t.datetime "updated_at", null: false
     t.index ["featured"], name: "index_shop_items_on_featured", where: "featured"
   end

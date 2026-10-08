@@ -71,6 +71,12 @@ module Ui
       @hour_review = @hour_reviews ? @hour_reviews[id] : HourReview.find_by(id: id)
     end
 
+    def editable?
+      return false if @reviewable || devlog.nil?
+
+      devlog.user_id == helpers.current_user&.id
+    end
+
     def answerable?
       return false unless @reviewable && devlog&.answerable?
 

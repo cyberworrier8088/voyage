@@ -32,6 +32,9 @@
     <% if item.description.present? %>
       <p class="shop-card__blurb"><%= item.blurb %></p>
     <% end %>
+    <% if (estimate = item.hour_estimate) %>
+      <p class="shop-card__hours text-xs text-ink-500" title="You'll need fewer hours if you write devlogs, since approved devlogs earn extra coins."><%= estimate %></p>
+    <% end %>
     <p class="text-sm font-semibold text-gold-700">
       <%= currency_icon(:coin) %> <%= pluralize(coins, "coin") %>
       <% if item.gemmed? %>

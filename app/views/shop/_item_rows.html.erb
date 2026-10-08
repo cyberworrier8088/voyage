@@ -12,6 +12,9 @@
       <% if item.gemmed? %>
         <span class="shop-gem-price">+ <%= currency_icon(:gem) %> <%= pluralize(item.gem_cost, "gem") %></span>
       <% end %>
+      <% if (estimate = item.hour_estimate) %>
+        <span class="text-xs font-normal text-ink-500">· <%= estimate %></span>
+      <% end %>
     </span>
   </span>
   <% if item.active_sale %>

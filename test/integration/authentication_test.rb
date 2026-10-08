@@ -24,7 +24,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
                   auth_request_path(provider: "hack_club"), "false"
 
     sign_in_as(create_user)
-    get profile_settings_path
+    get settings_path(tab: "profile")
     assert_select "form[action=?][data-turbo=?]",
                   auth_request_path(provider: "hackatime"), "false"
   end

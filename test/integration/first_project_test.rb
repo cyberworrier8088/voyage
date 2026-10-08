@@ -5,6 +5,7 @@ require "test_helper"
 class FirstProjectTest < ActionDispatch::IntegrationTest
   setup do
     @user = create_user(name: "Cornifer", tour_seen_at: nil)
+    create_tutorial_project(@user)
     sign_in_as(@user)
   end
 
@@ -66,6 +67,13 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
 
     assert_select ".flash, [role=status]", text: /ship your project here when it's finished/i
     assert_select ".tour"
+  end
+
+  test "the tutorial project does not count as the first one" do
+    get projects_path
+
+    assert_select ".collection a[href=?]", project_path(@user.tutorial_project), count: 0
+    assert_select ".project-card", count: 0
   end
 
   test "the middle leg is gone once there is more than one project" do

@@ -1,4 +1,4 @@
-<% content_for :title, "#{@doc.title} · Docs · #{Keep::NAME}" %>
+<% content_for :title, "#{@doc.title} · Guides · #{Keep::NAME}" %>
 
 <%= render "docs/header", title: @doc.title, description: @doc.heading %>
 
@@ -8,7 +8,7 @@
   <article class="plate doc">
     <div class="doc__meta">
       <p class="text-xs text-ink-500">
-        <%= link_to "Docs", docs_path, class: "link link--quiet" %> ·
+        <%= link_to "Guides", docs_path, class: "link link--quiet" %> ·
         <%= link_to @doc.heading, docs_path(anchor: @doc.heading.parameterize), class: "link link--quiet" %> ·
         updated <%= short_date(@doc.updated_at) %>
       </p>
@@ -20,7 +20,7 @@
           <%= render Ui::BadgeComponent.new("Draft, only admins see this", tone: :gold) %>
         <% end %>
         <% if admin? %>
-          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Edit doc", icon: :pencil,
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Edit guide", icon: :pencil,
                 href: edit_admin_doc_path(@doc)) %>
         <% end %>
       </div>

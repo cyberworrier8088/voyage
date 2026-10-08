@@ -58,8 +58,7 @@
 <% if you.username.blank? %>
   <%# Outside the scene so a click here doesn't advance the dialogue. %>
   <div data-controller="dialog">
-    <%= link_to "Skip tutorial", onboarding_skip_path,
-          class: class_names("plate scene-skip", "scene-skip--delayed": script_scene.fade_in?),
+    <%= link_to "Skip tutorial", onboarding_skip_path, class: "plate scene-skip",
           aria: { haspopup: "dialog" }, data: { action: "dialog#open:prevent", turbo_frame: "_top" } %>
 
     <div class="gate" hidden aria-labelledby="skip-dialog-title" data-dialog-target="panel"
@@ -67,7 +66,7 @@
       <div class="plate gate__panel space-y-4">
         <h2 id="skip-dialog-title" class="font-display text-2xl font-bold">Skip the tutorial?</h2>
         <p class="text-sm leading-relaxed text-ink-700">
-          You'll go straight to picking a username and signing in. You can come back to the tutorial from there.
+          You can skip the story, but you'll still make a quick practice project to get your free stickers.
         </p>
         <div class="flex flex-wrap gap-3">
           <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Skip tutorial", href: onboarding_skip_path,

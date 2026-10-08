@@ -1,4 +1,5 @@
 <%= form_with url: start_onboarding_path, method: :post, class: "landing-ticket plate" do |form| %>
+  <span class="landing-stickers">Free stickers</span>
   <%= form.label :email, "Your email", class: "sr-only", for: id %>
   <%= render Ui::InputComponent.new(form: form, name: :email, as: :email_field, id: id, required: true,
         autocomplete: "email", placeholder: "orpheus@hackclub.com", value: params[:email], class: "landing-ticket__field") %>

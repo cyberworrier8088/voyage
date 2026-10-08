@@ -87,12 +87,10 @@
     <% end %>
   </ol>
 
-  <div class="campaign-panel__who">
-    <% if walker_count.positive? %>
+  <% if walker_count >= 3 %>
+    <div class="campaign-panel__who">
       <%= render AvatarStackComponent.new(users: walkers, limit: 5) %>
-      <span><%= pluralize(walker_count, "voyager") %> <%= walker_count == 1 ? "is" : "are" %> completing this.</span>
-    <% else %>
-      <span>Nobody has started this yet.</span>
-    <% end %>
-  </div>
+      <span><%= pluralize(walker_count, "voyager") %> are completing this.</span>
+    </div>
+  <% end %>
 </div>

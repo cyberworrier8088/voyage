@@ -3,4 +3,13 @@
 <%= render Ui::PageHeaderComponent.new(title: "Edit #{@project.title}", back: project_path(@project),
       back_label: "Back to project") %>
 
-<%= render "form", project: @project, available_hackatime_projects: @available_hackatime_projects %>
+<% if @locked %>
+  <%= render Ui::PanelComponent.new(tone: :warning, class: "review-lock mb-6") do %>
+    <p class="text-sm font-semibold text-ink-900">
+      Your project is in review, so these fields can't be changed until the review is finished.
+    </p>
+  <% end %>
+<% end %>
+
+<%= render "form", project: @project, locked: @locked,
+      available_hackatime_projects: @available_hackatime_projects %>

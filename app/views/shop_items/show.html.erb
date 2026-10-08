@@ -41,6 +41,14 @@
           <% if @item.description.present? %>
             <div class="devlog-body text-sm leading-relaxed text-ink-700"><%= MarkdownText.render(@item.description) %></div>
           <% end %>
+          <% if (estimate = @item.hour_estimate) %>
+            <p class="text-sm text-ink-700">
+              About <%= estimate.delete_prefix("~") %>.
+              You'll need fewer hours if you write devlogs, since approved devlogs earn extra coins.
+            </p>
+          <% elsif @item.tutorial_reward? %>
+            <p class="text-sm text-ink-700">This pack costs 0 coins. You can claim it once.</p>
+          <% end %>
 
           <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <% if @sale %>

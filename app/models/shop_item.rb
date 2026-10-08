@@ -33,6 +33,12 @@ class ShopItem < ApplicationRecord
                                 reject_if: ->(attrs) { attrs["name"].blank? }
 
   scope :listed, -> { where.not(status: :hidden) }
+  scope :purchasable, -> { where(tutorial_reward: false) }
+
+  # The tutorial reward is only on the shelf for someone who finished the tutorial and hasn't claimed it.
+  def self.listed_for(user)
+    user.tutorial_reward_available? ? listed : listed.purchasable
+  end
   scope :featured_first, -> { order(featured: :desc) }
   scope :gemmed_first, -> { order(Arel.sql("shop_items.gem_cost > 0 DESC")) }
   scope :with_region_data, -> { includes(:shop_item_regions, :shop_sales, image_attachment: AttachedMedia::DISPLAY_PRELOAD) }
@@ -49,6 +55,8 @@ class ShopItem < ApplicationRecord
   }
 
   validates :name, presence: true, length: { maximum: 120 }
+  validates :tutorial_reward, uniqueness: { conditions: -> { where(tutorial_reward: true) },
+                                            message: "is already set on another item" }, if: :tutorial_reward?
   validates :stock, numericality: { greater_than_or_equal_to: 0, only_integer: true },
             allow_nil: true
   validates :gem_cost, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 100,
@@ -103,9 +111,28 @@ class ShopItem < ApplicationRecord
     region.present? ? price_in(region) : cheapest_price
   end
 
+  # Hours of approved work the price comes to: the high end with no devlogs, the low end if a devlog is
+  # written and approved at every opening.
   def hour_range
-    hours = available_regions.map { |region| (price_in(region) / COINS_PER_HOUR).ceil }
-    hours.min..hours.max if hours.any?
+    return nil if tutorial_reward?
+
+    hours = available_regions.map { |region| price_in(region) }
+    return nil if hours.empty?
+
+    self.class.hours_for_coins(hours.min, devlogs: true)..self.class.hours_for_coins(hours.max)
+  end
+
+  def self.hours_for_coins(coins, devlogs: false)
+    per_hour = COINS_PER_HOUR
+    per_hour += LedgerEntry::COIN_VALUES.fetch("devlogged") * 3600.0 / Setting.current.devlog_interval_seconds if devlogs
+    (coins / per_hour).ceil
+  end
+
+  def hour_estimate
+    range = hour_range
+    return nil if range.nil?
+
+    "~#{[ range.min, range.max ].uniq.join('–')} #{'hour'.pluralize(range.max)} of work"
   end
 
   def gemmed? = gem_cost.positive?

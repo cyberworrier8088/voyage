@@ -1,6 +1,6 @@
-<% image ||= Keep.hero_url
-   image_width ||= Keep::HERO_WIDTH
-   image_height ||= Keep::HERO_HEIGHT
+<% image ||= Keep::OG_IMAGE_URL
+   image_width ||= Keep::OG_WIDTH
+   image_height ||= Keep::OG_HEIGHT
    image_alt ||= "#{Keep::NAME}: #{Keep::TAGLINE}" %>
 
 <meta property="og:site_name" content="<%= Keep::NAME %>">

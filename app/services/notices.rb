@@ -137,7 +137,7 @@ module Notices
     def win_back(user, trigger)
       case trigger.key
       when "lapsed_with_draft"
-        project = user.projects.draft.order(updated_at: :desc).first or return false
+        project = user.projects.real.draft.order(updated_at: :desc).first or return false
         Notice.deliver(user: user, category: :reminder, template: :win_back_lapsed_with_draft,
                        path: routes.project_path(project), link_label: "Open draft", project: project)
       when "circuit_short_hours"

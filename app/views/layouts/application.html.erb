@@ -16,8 +16,8 @@
     <% if content_for?(:open_graph) %>
       <%= yield :open_graph %>
     <% else %>
-      <%= render "shared/open_graph", title: Keep::NAME, description: Keep::TAGLINE,
-            url: request.original_url %>
+      <%= render "shared/open_graph", title: content_for(:title).presence || Keep::NAME,
+            description: Keep::TAGLINE, url: request.original_url %>
     <% end %>
 
     <link rel="icon" href="/icon.png" type="image/png">

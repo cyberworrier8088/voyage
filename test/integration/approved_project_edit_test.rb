@@ -41,10 +41,16 @@ class ApprovedProjectEditTest < ActionDispatch::IntegrationTest
     assert_not @project.reload.deleted?
   end
 
-  test "a project under review still cannot be edited" do
+  test "a project under review shows its fields locked and refuses a save" do
     project = create_shipped_project(user: @project.user)
 
     get edit_project_path(project)
+
+    assert_response :success
+    assert_select ".review-lock"
+    assert_select "#project_description[disabled]"
+
+    patch project_path(project), params: { project: { title: "Changed" } }
 
     assert_redirected_to project_path(project)
     assert_match(/while it's being reviewed/, flash[:alert])

@@ -135,7 +135,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
     get overview_path
 
-    assert_select ".next-step__body", text: "1 in review"
+    assert_select ".next-step__body", text: "1 project in review. The newest one is 1st in queue."
     assert_select ".next-step a[href=?]", new_project_path
   end
 

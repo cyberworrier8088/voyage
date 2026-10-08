@@ -107,13 +107,14 @@ class Project < ApplicationRecord
   validate :owner_must_not_have_aged_out, on: :create
 
   scope :newest_first, -> { order(created_at: :desc) }
+  scope :real, -> { where(tutorial: false) }
 
   # The feed puts work with something to read first: the newest devlog wins, then a filled-out
   # project (demo, screenshot, a real description) beats a bare one, then newest.
   FEED_DESCRIPTION_MIN = 80
 
   scope :publicly_listed, -> {
-    joins(:user).merge(User.publicly_visible)
+    real.joins(:user).merge(User.publicly_visible)
   }
 
   # `as_of` holds the order still while someone pages through it.
@@ -230,7 +231,30 @@ class Project < ApplicationRecord
     last.body if last&.reshipped?
   end
 
+  TUTORIAL_SCREENSHOT = Rails.root.join("public/tutorial-screenshot.png")
+
+  def attach_tutorial_screenshot
+    screenshot.attach(io: File.open(TUTORIAL_SCREENSHOT), filename: "tutorial-screenshot.png",
+                      content_type: "image/png")
+  end
+
+  # Approved on the spot with no snapshot, check run or hours: nothing here is reviewed or paid per hour.
+  def finish_tutorial!(actor:)
+    return false unless tutorial? && draft?
+
+    transaction do
+      self.bypass_submission_lock = true
+      update!(status: :approved, shipped_at: Time.current)
+      events.create!(actor: actor, kind: :shipped, visibility: :shared)
+      events.create!(actor: nil, kind: :approved, visibility: :shared,
+                     body: "Practice project for the tutorial, approved automatically.")
+      LedgerEntry.grant!(user: user, kind: :onboarding_completed)
+    end
+    true
+  end
+
   def ship!(actor:, tags: nil, summary: nil, check_run: nil, acknowledged_checks: [])
+    return finish_tutorial!(actor: actor) if tutorial?
     return false unless shippable?
     # Gated and paid on the owner, not `actor` — an admin shipping on someone's behalf still hands in and pays that person's work.
     return false unless user.can_ship?
@@ -585,7 +609,7 @@ class Project < ApplicationRecord
 
   def shared_events = events.shared.includes(:actor)
 
-  def devloggable? = !deleted?
+  def devloggable? = !deleted? && !tutorial?
 
   # Every pending devlog, not just this round's: a revert puts a reverted round's devlogs back here.
   def devlogs_awaiting_review = devlogs.pending
@@ -596,7 +620,7 @@ class Project < ApplicationRecord
 
   def deleted? = deleted_at.present?
 
-  def deletable? = !approved? && !ship_snapshots.approved.exists?
+  def deletable? = !approved? && !tutorial? && !ship_snapshots.approved.exists?
 
   def delete_by!(actor:, reason: nil)
     return false unless deletable?
@@ -801,7 +825,7 @@ class Project < ApplicationRecord
   end
 
   def grant_first_draft
-    LedgerEntry.grant!(user: user, kind: :first_project_created)
+    LedgerEntry.grant!(user: user, kind: :first_project_created) unless tutorial?
   end
 
   def truncate_for_trail(value) = value.presence && value.to_s.truncate(160)

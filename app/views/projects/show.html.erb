@@ -1,5 +1,6 @@
 <% content_for :title, @project.title %>
-<% shippable_now = @project.ready_to_ship? && !submissions_locked? && @project.user.can_ship? %>
+<% tutorial = @project.tutorial? %>
+<% shippable_now = !tutorial && @project.ready_to_ship? && !submissions_locked? && @project.user.can_ship? %>
 
 <div <%= tag.attributes(data: { controller: "ship-dialog" }) if shippable_now %>>
 <%= render Ui::PageHeaderComponent.new(title: @project.title) do |header| %>
@@ -8,6 +9,11 @@
       <%= render Ui::ButtonComponent.new(:primary, href: "#ship",
             icon: :flag, label: @project.shipped_before? ? "Reship" : "Ship",
             class: "project-ship", data: { action: "ship-dialog#open" }) %>
+    <% end %>
+  <% elsif tutorial && @project.draft? && !submissions_locked? %>
+    <% header.with_action do %>
+      <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,
+            icon: :flag, label: "Ship", class: "project-ship") %>
     <% end %>
   <% end %>
   <% if @project.owner_editable? && !submissions_locked? %>
@@ -21,9 +27,11 @@
             label: "Open in review") %>
     <% end %>
   <% end %>
-  <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: project_path(@project, view: "public"),
-          label: "Public view", class: "project-public-view") %>
+  <% unless tutorial %>
+    <% header.with_action do %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: project_path(@project, view: "public"),
+            label: "Public view", class: "project-public-view") %>
+    <% end %>
   <% end %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: projects_path,
@@ -31,10 +39,34 @@
   <% end %>
 <% end %>
 
+<% if tutorial %>
+  <div class="tutorial-note mb-6">
+    <%= render Ui::PanelComponent.new(tone: :sunken) do %>
+      <% if @project.approved? %>
+        <p class="font-display text-lg font-bold text-grape-600">Tutorial finished</p>
+        <% if current_user.tutorial_reward_available? %>
+          <p class="mt-2 text-sm leading-relaxed text-ink-700">Your free sticker pack is waiting for you in the shop.</p>
+          <div class="mt-4">
+            <%= render Ui::ButtonComponent.new(:primary, href: shop_path, label: "Claim stickers") %>
+          </div>
+        <% else %>
+          <p class="mt-2 text-sm leading-relaxed text-ink-700">Your stickers are on the way. Time to start a real project.</p>
+        <% end %>
+      <% else %>
+        <p class="font-display text-lg font-bold text-grape-600">Press Ship to finish</p>
+        <p class="mt-2 text-sm leading-relaxed text-ink-700">
+          This is a practice project for the tutorial, not your real first one. Press Ship to finish the tutorial.
+        </p>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
 <div class="project-status mb-6 flex flex-wrap items-center gap-3">
   <%= status_badge(@project) %>
   <%= project_tag_badges(@project) %>
-  <% if @project.submitted? %>
+  <% if tutorial %>
+  <% elsif @project.submitted? %>
     <p class="text-sm font-semibold text-ink-700">In review since <%= short_date(@project.shipped_at) %></p>
     <% if (queue_line = review_queue_line(@queue_position, @review_wait_hours)) %>
       <p class="review-queue text-sm text-ink-700"><%= queue_line %></p>
@@ -42,12 +74,12 @@
   <% elsif @project.rejected? %>
     <p class="text-sm font-semibold text-ink-700">Reship your project once you've fixed what the reviewer requested!</p>
   <% end %>
-  <% if @project.shippable? && @project.missing_to_ship.any? %>
+  <% if !tutorial && @project.shippable? && @project.missing_to_ship.any? %>
     <p class="project-links-wanted text-sm font-semibold text-ink-900">
       Needs <%= @project.missing_to_ship.to_sentence %> before you can ship.
     </p>
   <% end %>
-  <% if @project.shippable? && !@project.user.can_ship? %>
+  <% if !tutorial && @project.shippable? && !@project.user.can_ship? %>
     <p class="text-sm font-semibold text-ink-900">
       <% if @project.user.last_name_incomplete? %>
         Shipping is locked until your Hack Club Auth account has your correct personal details. Refer to the banner at the top of the page!
@@ -66,7 +98,7 @@
       <%= render OutcomeComponent.new(project: @project, celebrate: @celebrate) %>
     <% end %>
 
-    <%= render "projects/devlogs", project: @project, devlog: @devlog %>
+    <%= render "projects/devlogs", project: @project, devlog: @devlog unless tutorial %>
 
     <% if @project.shared_events.any? %>
       <%= render Ui::PanelComponent.new(title: "History", id: "history", accent: :grape) do %>
@@ -84,7 +116,7 @@
 <% if @tour %>
   <%= render Ui::TourComponent.new(user: current_user,
         steps: Ui::TourComponent.show_steps(@project)) %>
-<% elsif @devlog_tour %>
+<% elsif @devlog_tour && !tutorial %>
   <%= render Ui::TourComponent.new(user: current_user, key: :devlog, force: @devlog_replay,
         steps: Ui::TourComponent::DEVLOG_STEPS) %>
 <% end %>

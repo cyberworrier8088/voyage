@@ -20,7 +20,7 @@ module Quests
   end
 
   def self.nth_project_at(target)
-    ->(user) { user.projects.order(:created_at, :id).offset(target - 1).limit(1).pick(:created_at) }
+    ->(user) { user.projects.real.order(:created_at, :id).offset(target - 1).limit(1).pick(:created_at) }
   end
 
   CATALOGUE = [
@@ -44,7 +44,7 @@ module Quests
       key: "draft_two", name: "Start a second project",
       line: "Have two projects created at once.",
       glyph: "☰", coins: LedgerEntry::COIN_VALUES.fetch("first_project_created"), target: 2,
-      done: ->(user) { user.projects.count }
+      done: ->(user) { user.projects.real.count }
     ),
     Task.new(
       key: "ship_three", name: "Ship three projects",
@@ -66,7 +66,7 @@ module Quests
     line: "Start your first project!",
     glyph: "✦", coins: LedgerEntry::COIN_VALUES.fetch("first_project_created"), target: 1,
     airtable_field: "voyageFirstProject",
-    done: ->(user) { user.projects.count },
+    done: ->(user) { user.projects.real.count },
     at: nth_project_at(1), route: :new_project_path
   )
 
@@ -128,7 +128,7 @@ module Quests
 
   def self.completed_at(user, task) = task.at&.call(user)
 
-  def self.pin_first_project?(user) = user.projects.none? || user.tour_seen_at.nil?
+  def self.pin_first_project?(user) = user.projects.real.none? || user.tour_seen_at.nil?
   private_class_method :pin_first_project?
 
   def self.pin_tutorial?(user)

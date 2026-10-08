@@ -1,8 +1,20 @@
-<% content_for :title, @first ? "Your first project" : "New project" %>
+<% title = if @tutorial then "Tutorial" elsif @first then "Your first project" else "New project" end %>
+<% content_for :title, title %>
 
 <%= render Ui::PageHeaderComponent.new(
-      title: @first ? "Your first project" : "New project",
-      back: (projects_path unless @first), back_label: "All projects") %>
+      title: title,
+      back: (projects_path unless @first || @tutorial), back_label: "All projects") %>
+
+<% if @tutorial %>
+  <div class="mb-6">
+    <%= render Ui::PanelComponent.new(tone: :sunken, class: "tutorial-note") do %>
+      <p class="font-display text-lg font-bold text-grape-600">Practice project</p>
+      <p class="mt-2 text-sm leading-relaxed text-ink-700">
+        This is a practice project for the tutorial, not your real first one. It's never reviewed and takes about two minutes.
+      </p>
+    <% end %>
+  </div>
+<% end %>
 
 <% if @gate %>
   <div class="gate" role="dialog" aria-modal="true" aria-labelledby="idea-gate-title"
@@ -59,9 +71,10 @@
   </div>
 <% end %>
 
-<%= render "form", project: @project, first: @first,
+<%= render "form", project: @project, first: @first, tutorial: @tutorial,
       available_hackatime_projects: @available_hackatime_projects %>
 
 <% if @ready %>
-  <%= render Ui::TourComponent.new(user: current_user, steps: Ui::TourComponent::FORM_STEPS) %>
+  <%= render Ui::TourComponent.new(user: current_user,
+        steps: @tutorial ? Ui::TourComponent::TUTORIAL_FORM_STEPS : Ui::TourComponent::FORM_STEPS) %>
 <% end %>
