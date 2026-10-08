@@ -18,7 +18,7 @@
     <% end %>
 
     <% if @tutorial_stickers %>
-      <%= render Ui::PanelComponent.new(tone: :sunken, class: "tutorial-stickers") do %>
+      <%= render Ui::PanelComponent.new(tone: :sunken, dense: true, class: "tutorial-stickers shrink-0") do %>
         <div class="flex flex-wrap items-center gap-4">
           <%= image_tag @tutorial_stickers.picture, alt: "", class: "h-16 w-16 rounded-lg object-cover" %>
           <div class="min-w-0 flex-1">
