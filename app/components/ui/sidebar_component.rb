@@ -136,9 +136,11 @@ module Ui
       end
     end
 
-    def link_classes(active = false)
-      base = "key sidebar__link lift"
-      active ? "#{base} sidebar__link--here" : base
+    def link_classes(link = nil)
+      return "key sidebar__link lift" if link.nil?
+
+      [ "key sidebar__link lift", "sidebar__link--#{link.label.parameterize}",
+        ("sidebar__link--here" if link.active) ].compact.join(" ")
     end
 
     CAPTION_BREAKS = {
@@ -153,7 +155,7 @@ module Ui
     end
 
     def render_link(link)
-      link_to link.href, class: link_classes(link.active),
+      link_to link.href, class: link_classes(link),
                         aria: { current: link.active ? "page" : nil },
                         data: { controller: "press" } do
         link_icon(link.icon) + tag.span(caption(link.label), class: "sidebar__name")

@@ -51,6 +51,16 @@ module Ui
         body: "Press Ship to finish the tutorial. Real projects get a human review, but this one doesn't." }
     ].freeze
 
+    TUTORIAL_DONE_STEPS = [
+      { target: ".sidebar__link--shop", title: "Open the shop", place: "right", hold: true,
+        body: "Click Shop in the sidebar to spend your coins." }
+    ].freeze
+
+    SHOP_STEPS = [
+      { target: ".tutorial-stickers", title: "Tutorial stickers", place: "bottom", hold: true,
+        body: "Buy the tutorial stickers or skip them. Your coins are spent either way." }
+    ].freeze
+
     LINKS_STEP = { target: ".project-links-wanted", title: "Open sourcing your project", place: "bottom",
                    body: "Add a GitHub link (or other Git host) and a live demo so a reviewer can actually test out your work." }.freeze
 
@@ -77,8 +87,11 @@ module Ui
     # Only safe for walks with no `hold` steps, or a hold could be marked seen before the person acts on it.
     MARK_ON_OPEN = %i[devlog].freeze
 
-    def self.show_steps(project)
-      return TUTORIAL_SHOW_STEPS if project.tutorial?
+    def self.show_steps(project, user)
+      if project.tutorial?
+        return TUTORIAL_SHOW_STEPS if project.draft?
+        return user.tutorial_reward_available? ? TUTORIAL_DONE_STEPS : []
+      end
       return SHOW_STEPS if project.ready_to_ship?
 
       SHOW_STEPS.map { |step| step == SHIP_STEP ? LINKS_STEP : step }

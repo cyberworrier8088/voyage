@@ -89,10 +89,14 @@ class ShopItem < ApplicationRecord
     shop_item_regions.find { |row| row.region == region.to_s }
   end
 
+  # The tutorial stickers cost exactly what finishing the tutorial pays, in every region.
+  TUTORIAL_PRICE = LedgerEntry::COIN_VALUES.fetch("onboarding_completed")
+
   # Nil when unavailable: no row (not offered) or a row with a ban verdict.
   def price_in(region)
     row = region_row(region)
     return nil if row.nil? || !row.available?
+    return TUTORIAL_PRICE if tutorial_reward?
 
     active_sale ? active_sale.coins : self.class.coins_for_hours(row.hours)
   end
@@ -102,6 +106,7 @@ class ShopItem < ApplicationRecord
   def cheapest_price
     rows = shop_item_regions.select(&:available?)
     return nil if rows.empty?
+    return TUTORIAL_PRICE if tutorial_reward?
     return active_sale.coins if active_sale
 
     rows.map { |row| self.class.coins_for_hours(row.hours) }.min

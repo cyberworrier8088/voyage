@@ -32,10 +32,10 @@ class ShopOrdersController < ApplicationController
       Notices.order_placed(order)
       if item.tutorial_reward?
         Notification.record!(user: current_user, kind: :delivery, subject: order,
-                             title: "Your stickers are on the way",
-                             body: "We're mailing your sticker pack to the address on your Hack Club account.",
+                             title: "Your tutorial stickers are coming",
+                             body: "We'll mail them to the address on your Hack Club account.",
                              path: shop_order_path(order))
-        redirect_to overview_path, notice: "Your sticker order is placed. We'll mail it soon."
+        redirect_to overview_path, notice: "You bought the tutorial stickers, so we'll mail them to you."
       else
         redirect_to shop_path,
                     notice: "Order ##{order.id} placed. #{order.item_name} ships once it's fulfilled."

@@ -17,6 +17,26 @@
 
     <% end %>
 
+    <% if @tutorial_stickers %>
+      <%= render Ui::PanelComponent.new(tone: :sunken, class: "tutorial-stickers") do %>
+        <div class="flex flex-wrap items-center gap-4">
+          <%= image_tag @tutorial_stickers.picture, alt: "", class: "h-16 w-16 rounded-lg object-cover" %>
+          <div class="min-w-0 flex-1">
+            <p class="font-display text-lg font-bold text-grape-600">Tutorial stickers</p>
+            <p class="mt-1 text-sm leading-relaxed text-ink-700">
+              The <%= ShopItem::TUTORIAL_PRICE %> coins from the tutorial cover the tutorial stickers. If you skip them, the coins are spent too.
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <%= render Ui::ButtonComponent.new(:primary, href: shop_item_path(@tutorial_stickers, region: @region),
+                  label: "Buy stickers") %>
+            <%= render Ui::ButtonComponent.new(:secondary, href: skip_tutorial_stickers_shop_path, method: :post,
+                  label: "Skip", form: { data: { turbo_confirm: "Skip the tutorial stickers even though your coins will still be spent?" } }) %>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+
     <turbo-frame id="shop_book" data-turbo-action="advance">
     <div class="shop-book" data-controller="tabs" data-tabs-key-value="kind">
       <div class="shop-book__bar">
@@ -104,3 +124,7 @@
     </button>
   </div>
 </div>
+
+<% if @tutorial_stickers %>
+  <%= render Ui::TourComponent.new(user: current_user, steps: Ui::TourComponent::SHOP_STEPS) %>
+<% end %>

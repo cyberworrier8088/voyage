@@ -123,8 +123,8 @@ needle = projects["Needle"]
 needle.ship!(actor: by_name["Hornet"]) if needle&.draft?
 
 ShopItem.find_or_initialize_by(tutorial_reward: true).tap do |item|
-  item.assign_attributes(name: "Free sticker pack", kind: :fun, status: :active,
-                         description: "A pack of Hack Club stickers, mailed to you for finishing the tutorial.")
+  item.assign_attributes(name: "Tutorial stickers", kind: :fun, status: :active,
+                         description: "This is a pack of Hack Club stickers that we'll mail to you.")
   item.save!
   ShopItemRegion.regions.each_key do |region|
     item.shop_item_regions.find_or_create_by!(region: region) { |row| row.hours = 0 }

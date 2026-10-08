@@ -284,8 +284,7 @@ class User < ApplicationRecord
     AssignUsernameJob.perform_later(user_id: id)
     Notices.welcome(self)
     Notification.record!(user: self, kind: :welcome, title: "Welcome to Voyage",
-                         body: "Finish the two-minute tutorial to earn " \
-                               "#{LedgerEntry::COIN_VALUES.fetch('onboarding_completed')} coins and a free sticker pack.",
+                         body: "Finish the two-minute tutorial to earn #{ShopItem::TUTORIAL_PRICE} coins for tutorial stickers.",
                          path: Notification.routes.overview_path)
   end
 
@@ -300,11 +299,23 @@ class User < ApplicationRecord
     shop_orders.joins(:shop_item).where(shop_items: { tutorial_reward: true }).where.not(status: :refunded).exists?
   end
 
-  def tutorial_reward_available? = tutorial_finished? && !tutorial_reward_claimed?
+  def tutorial_reward_declined? = tutorial_reward_declined_at.present?
+
+  def tutorial_reward_available? = tutorial_finished? && !tutorial_reward_claimed? && !tutorial_reward_declined?
+
+  # Skipping the stickers spends their coins all the same: the tutorial payout is earmarked for them.
+  def decline_tutorial_reward!
+    return false unless tutorial_reward_available?
+
+    update!(tutorial_reward_declined_at: Time.current)
+  end
 
   def coins = LedgerEntry.coins_for(self)
 
-  def spent_coins = shop_orders.where.not(status: :refunded).sum(:total_coins)
+  def spent_coins
+    shop_orders.where.not(status: :refunded).sum(:total_coins) +
+      (tutorial_reward_declined? ? ShopItem::TUTORIAL_PRICE : 0)
+  end
 
   def spendable_coins = coins - spent_coins
 

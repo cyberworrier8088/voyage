@@ -79,7 +79,7 @@ module ActiveSupport
     end
 
     def create_tutorial_reward
-      item = ShopItem.create!(name: "Free sticker pack", kind: :fun, tutorial_reward: true)
+      item = ShopItem.create!(name: "Tutorial stickers", kind: :fun, tutorial_reward: true)
       ShopItemRegion::LABELS.each_key { |region| item.shop_item_regions.create!(region: region, hours: 0) }
       item
     end

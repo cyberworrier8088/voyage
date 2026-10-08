@@ -57,13 +57,13 @@ class ShopOrder < ApplicationRecord
 
     unit_coins = item.price_in(region)
     total_coins = unit_coins * order.quantity
-    # A zero price means a mispriced region/sale, not a freebie, except on the tutorial reward.
-    if unit_coins.to_i < 1 && !item.tutorial_reward?
+    # A zero price means a mispriced region/sale, not a freebie.
+    if unit_coins.to_i < 1
       order.errors.add(:base, "That item is not priced for your region right now.")
       return order
     end
     if item.tutorial_reward? && order.quantity != 1
-      order.errors.add(:base, "The free sticker pack is one per person.")
+      order.errors.add(:base, "There's one pack of tutorial stickers per person.")
       return order
     end
     order.unit_coins = unit_coins
@@ -83,7 +83,8 @@ class ShopOrder < ApplicationRecord
       user.lock!
       item.lock!
       if item.tutorial_reward? && !user.tutorial_reward_available?
-        order.errors.add(:base, "Finish the tutorial to claim the free sticker pack. It can only be claimed once.")
+        order.errors.add(:base, user.tutorial_finished? ? "You've already bought or skipped the tutorial stickers." :
+                                                         "You need to finish the tutorial before you can buy the tutorial stickers.")
         next
       end
       unless item.in_stock?(order.quantity)

@@ -31,7 +31,9 @@ class ProjectsController < ApplicationController
     @celebrate = @outcome.present? && @project.outcome_seen_key != @outcome.key
     @project.update_column(:outcome_seen_key, @outcome.key) if @celebrate
 
-    @tour = current_user.tour_seen_at.nil? && current_user.projects.real.count <= 1
+    if current_user.tour_seen_at.nil? && current_user.projects.real.count <= 1
+      @tour_steps = Ui::TourComponent.show_steps(@project, current_user)
+    end
     @devlog_replay = params[:tour] == "devlog"
     @devlog = @project.devlogs.new
     @devlog_tour = @devlog_replay ||
@@ -158,10 +160,9 @@ class ProjectsController < ApplicationController
 
   def ship_tutorial
     if @project.ship!(actor: current_user)
-      flash[:notice] = "Tutorial finished! You earned #{LedgerEntry::COIN_VALUES['onboarding_completed']} coins. " \
-                       "Your free stickers are in the shop."
-      reward = ShopItem.listed.find_by(tutorial_reward: true)
-      redirect_to reward ? shop_item_path(reward) : shop_path
+      redirect_to @project, notice: "You shipped your practice project, nice work! You earned " \
+                                    "#{ShopItem::TUTORIAL_PRICE} coins, which is exactly what the tutorial " \
+                                    "stickers cost in the shop."
     else
       redirect_to @project, alert: "The tutorial is already finished."
     end

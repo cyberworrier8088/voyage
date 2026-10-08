@@ -38,7 +38,7 @@ class NextStepComponent < Ui::BaseComponent
     if project.nil?
       return nil unless user.needs_tutorial_project?
 
-      { body: "Finish the two-minute tutorial to earn your first coins and a free sticker pack.",
+      { body: "Finish the two-minute tutorial to earn your first coins for tutorial stickers.",
         label: "Start the tutorial", href: helpers.new_project_path, variant: :primary }
     elsif project.draft?
       { body: "Your practice project is ready. Press Ship to finish the tutorial.",
@@ -49,8 +49,8 @@ class NextStepComponent < Ui::BaseComponent
   def claim_stickers
     return nil unless user.tutorial_reward_available? && ShopItem.listed.exists?(tutorial_reward: true)
 
-    { body: "You finished the tutorial. Your free sticker pack is waiting in the shop.",
-      label: "Claim stickers", href: helpers.shop_path, variant: :primary }
+    { body: "Your tutorial stickers are waiting for you in the shop.",
+      label: "Go to shop", href: helpers.shop_path, variant: :primary }
   end
 
   def connect_hackatime
@@ -93,7 +93,7 @@ class NextStepComponent < Ui::BaseComponent
 
     if user.tutorial_reward_claimed?
       return new_project(:primary).merge(
-        body: "Stickers are on the way. Now pick something you want to build and start your first real project.",
+        body: "Your tutorial stickers are on the way, so now you can start a real project.",
         label: "Start a project")
     end
 

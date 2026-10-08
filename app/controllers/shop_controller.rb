@@ -19,5 +19,14 @@ class ShopController < ApplicationController
     @kinds = ShopItem.kinds.keys
     @script = Dialogue.scenario("shop")
                       .starring(shopkeeper: { name: "Annie", portrait: "/portraits/quill.svg" })
+    @tutorial_stickers = @items.find(&:tutorial_reward?) if current_user.tutorial_reward_available?
+  end
+
+  def skip_tutorial_stickers
+    if current_user.decline_tutorial_reward!
+      redirect_to overview_path, notice: "You skipped the tutorial stickers, so it's time to start a real project."
+    else
+      redirect_to shop_path
+    end
   end
 end

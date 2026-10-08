@@ -42,7 +42,7 @@
             hint: "Pins it to the top of every tab it appears on, and marks the card.") %>
       <%= render Ui::FieldComponent.new(form: f, name: :tutorial_reward, as: :check_box,
             label: "Tutorial reward",
-            hint: "Free, one per person, and only listed for someone who has finished the tutorial and not claimed it yet.") %>
+            hint: "Priced at the tutorial payout, one per person. Only listed for someone who just finished the tutorial.") %>
       <%= render Ui::FieldComponent.new(form: f, name: :fulfilment_instructions, as: :text_area,
             rows: 4, label: "Fulfilment instructions",
             hint: "For staff only: how to actually get one to the buyer.") %>

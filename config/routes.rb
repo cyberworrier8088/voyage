@@ -63,7 +63,9 @@ Rails.application.routes.draw do
   resource :profile_settings, only: [ :show, :update ], path: "profile"
   resource :settings, only: [ :show, :update ]
 
-  resource :shop, only: :show, controller: "shop"
+  resource :shop, only: :show, controller: "shop" do
+    post :skip_tutorial_stickers
+  end
   resources :shop_items, only: :show, path: "shop/items"
   resources :shop_orders, only: [ :create, :show ], path: "shop/orders"
 

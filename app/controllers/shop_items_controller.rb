@@ -14,7 +14,7 @@ class ShopItemsController < ApplicationController
 
     # A missing/zero price means unbuyable here, not free.
     @max_quantity = if @item.tutorial_reward?
-      @unit_coins.nil? || !@item.active? ? 0 : 1
+      !@item.active? || current_user.spendable_coins < @unit_coins.to_i ? 0 : 1
     elsif @unit_coins.to_i < 1 || !@item.active?
       0
     else
