@@ -27,8 +27,7 @@ class SessionsController < ApplicationController
     session[Onboarding::Applicant::KEY] = applicant if applicant.present?
     Onboarding::Applicant.apply(session, user)
 
-    redirect_to(destination || after_sign_in_path(user),
-                notice: "Welcome, #{user.display_name}.")
+    redirect_to(destination || after_sign_in_path(user), notice: welcome_notice(user))
   rescue ArgumentError, ActiveRecord::RecordInvalid => e
     Rails.logger.error("Hack Club Auth callback failed: #{e.class}: #{e.message}")
     redirect_to root_path, alert: "Sign-in failed. Try again."
@@ -63,5 +62,11 @@ class SessionsController < ApplicationController
 
   def after_sign_in_path(user)
     user.onboarded? ? overview_path : onboarding_path(user.onboarding_step)
+  end
+
+  def welcome_notice(user)
+    return "Welcome to #{Keep::NAME}." if user.username.blank? && user.name.blank?
+
+    "Welcome#{" back" if user.onboarded?}, #{user.display_name}."
   end
 end
