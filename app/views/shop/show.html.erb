@@ -31,7 +31,8 @@
             <%= render Ui::ButtonComponent.new(:primary, href: shop_item_path(@tutorial_stickers, region: @region),
                   label: "Buy stickers") %>
             <%= render Ui::ButtonComponent.new(:secondary, href: skip_tutorial_stickers_shop_path, method: :post,
-                  label: "Skip", form: { data: { turbo_confirm: "Skip the tutorial stickers even though your coins will still be spent?" } }) %>
+                  label: "I don't need stickers, but thanks!",
+                  form: { data: { turbo_confirm: "Skip the tutorial stickers even though your coins will still be spent?" } }) %>
           </div>
         </div>
       <% end %>

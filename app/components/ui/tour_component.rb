@@ -57,8 +57,8 @@ module Ui
     ].freeze
 
     SHOP_STEPS = [
-      { target: ".tutorial-stickers", title: "Tutorial stickers", place: "bottom", hold: true,
-        body: "Buy the tutorial stickers or skip them. Your coins are spent either way." }
+      { target: ".tutorial-stickers", title: "Spend your coins", place: "bottom", hold: true,
+        body: "You earned #{ShopItem::TUTORIAL_PRICE} coins for shipping your project. Right now, that's enough for the tutorial stickers." }
     ].freeze
 
     LINKS_STEP = { target: ".project-links-wanted", title: "Open sourcing your project", place: "bottom",
