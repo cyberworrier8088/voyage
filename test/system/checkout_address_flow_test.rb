@@ -16,17 +16,15 @@ class CheckoutAddressFlowTest < ApplicationSystemTestCase
     visit shop_item_path(@item, region: "usa")
     click_on "Purchase"
 
-    assert_text "Shop region: #{ShopItemRegion::LABELS.fetch('usa')}"
+    assert_text "Region: #{ShopItemRegion::LABELS.fetch('usa')}"
     assert_text "Corrin Mapwright"
     assert_text "1 Crossroads Way"
     screenshot "checkout_address_step"
 
-    check "address_confirm"
-    click_on "Next"
+    click_on "Ship here"
     fill_in "user_note", with: "Leave it at the front desk"
     click_on "Next"
     check "terms"
-    click_on "Next"
     fill_in "region_confirm", with: ShopItemRegion::LABELS.fetch("usa")
     click_on "Place order"
     assert_text "placed"

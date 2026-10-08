@@ -44,8 +44,12 @@
           <% if @order.region_mismatch? %>
             <p class="mb-3 text-sm font-semibold text-red-700" role="alert">
               Placed in the <%= region_label %> shop, but the address on file is in
-              <%= ShopItemRegion::LABELS.fetch(@order.home_region) %>. Check the buyer's note for an alternate
-              <%= region_label %> address before sourcing, and refund if there is none.
+              <%= ShopItemRegion::LABELS.fetch(@order.home_region) %>.
+              <% if address.any? %>
+                Ship to the address the buyer typed at checkout, and refund if it isn't in <%= region_label %>.
+              <% else %>
+                Check the buyer's note for a <%= region_label %> address before sourcing, and refund if there is none.
+              <% end %>
             </p>
           <% end %>
 
@@ -67,7 +71,9 @@
               </div>
             </div>
             <% if @order.shipping_name %>
-              <p class="mt-1 text-xs text-ink-500">Confirmed by the buyer at checkout.</p>
+              <p class="mt-1 text-xs text-ink-500">
+                <%= @order.region_mismatch? ? "Typed by the buyer at checkout." : "Confirmed by the buyer at checkout." %>
+              </p>
             <% end %>
           <% else %>
             <p class="text-sm font-semibold text-red-700">

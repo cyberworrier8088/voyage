@@ -6314,6 +6314,43 @@
     }
   }
 
+  .checkout-steps {
+    display: flex;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .checkout-steps__mark {
+    width: 1.5rem;
+    height: 0.5rem;
+    border: 1.5px solid var(--color-paper-300);
+    border-radius: 999px;
+    background-color: var(--color-ground-300);
+    transition: background-color var(--dur-swap) var(--ease-key), border-color var(--dur-swap) var(--ease-key);
+  }
+
+  .checkout-steps__mark.is-on {
+    border-color: var(--color-grape-600);
+    background-color: var(--color-grape-600);
+  }
+
+  .checkout-line {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    gap: 0.85rem;
+    align-items: center;
+  }
+
+  .checkout-line__picture {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 0.75rem;
+    object-fit: cover;
+    background-color: var(--color-ground-300);
+  }
+
   .gate__panel {
     --pop-from: 0.88;
     --pop-near: 0.975;

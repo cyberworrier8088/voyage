@@ -17,7 +17,7 @@ class CheckoutAddressTest < ActionDispatch::IntegrationTest
     get shop_item_path(@item, region: "usa")
 
     assert_equal "Corrin Mapwright", buyer.reload.shipping_name
-    assert_select "p", text: /Corrin Mapwright\s+1 Crossroads Way/
+    assert_select ".plate--sunken", text: /Corrin Mapwright\s+1 Crossroads Way/
 
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/checkout_address_name.html"), response.body)
@@ -39,7 +39,7 @@ class CheckoutAddressTest < ActionDispatch::IntegrationTest
     get shop_item_path(@item, region: "usa")
 
     assert_select "p", text: /no shipping address on your Hack Club Auth account/
-    assert_select "input[name=address_confirm]", count: 0
+    assert_select "button", text: "Ship here", count: 0
 
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/checkout_without_address.html"), response.body)
@@ -54,21 +54,30 @@ class CheckoutAddressTest < ActionDispatch::IntegrationTest
     assert_match(/no shipping address/, flash[:alert])
   end
 
-  test "an order outside the home region shows fulfilment the notes, not the address on file" do
+  test "an order outside the home region ships to the address typed at checkout, not the one on file" do
     @item.shop_item_regions.create!(region: :india, hours: 1)
     buyer = create_veteran(name: "Cornifer", address_line_1: "1 Crossroads Way", country: "US")
     sign_in_as buyer
+
+    get shop_item_path(@item, region: "india")
+    assert_select "textarea[name=shipping_address][required]"
+    assert_select "div", text: /Orders from the India shop only ship to addresses in India/
+
+    post shop_orders_path, params: { item_id: @item.id, region: "india", quantity: 1 }
+    assert_empty buyer.shop_orders
+    assert_match(/Add a shipping address in India/, flash[:alert])
+
     post shop_orders_path, params: { item_id: @item.id, region: "india", quantity: 1,
-                                     user_note: "12 Lotus Road, Mumbai" }
+                                     shipping_address: "12 Lotus Road\nMumbai 400001", user_note: "Ring the bell" }
     order = buyer.shop_orders.sole
-    assert_nil order.shipping_address
+    assert_equal "12 Lotus Road\nMumbai 400001", order.shipping_address
 
     sign_in_as create_user(name: "Iselda", role: :fulfiller)
     get fulfilment_order_path(order)
 
-    assert_select "p", text: /address in the order notes, not the\s+address on file/
-    assert_select "p", text: "12 Lotus Road, Mumbai"
-    assert_select "p", text: /1 Crossroads Way/, count: 0
+    assert_select "address", text: /Cornifer.*12 Lotus Road.*Mumbai 400001/m
+    assert_select "p", text: /Typed by the buyer at checkout/
+    assert_select "address", text: /1 Crossroads Way/, count: 0
 
     File.write(Rails.root.join("tmp/screenshots/fulfilment_outside_home_region.html"), response.body)
   end

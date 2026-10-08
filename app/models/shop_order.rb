@@ -15,19 +15,23 @@ class ShopOrder < ApplicationRecord
   validates :quantity, numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :unit_coins, :total_coins, :unit_gems, :total_gems,
             numericality: { greater_than_or_equal_to: 0, only_integer: true }
-  validates :user_note, length: { maximum: 500 }, allow_blank: true
+  validates :user_note, :shipping_address, length: { maximum: 500 }, allow_blank: true
   validates :admin_note, length: { maximum: 2_000 }, allow_blank: true
   validates :external_note, length: { maximum: 500 }, allow_blank: true
 
   # Balance check + write, and stock check + decrement, are each one transaction so two tabs can't both spend the same coins or stock.
   def self.place(user:, item:, region:, quantity:, option_value_ids: [], user_note: nil,
-                 expected_unit_coins: nil, expected_unit_gems: nil)
+                 shipping_address: nil, expected_unit_coins: nil, expected_unit_gems: nil)
     region_row = item.region_row(region)
     order = new(user: user, shop_item: item, item_name: item.name, region: region,
                 quantity: quantity.to_i, status: :placed, user_note: user_note.presence,
                 shipping_name: user.shipping_name)
-    # Blank for an order outside the home region: that one ships to the alternate address in the note.
-    order.shipping_address = user.address_lines.join("\n").presence unless order.region_mismatch?
+    # Outside the home region the buyer types the address at checkout; inside it the one on file is used.
+    order.shipping_address = if order.region_mismatch?
+      shipping_address.to_s.strip.presence
+    else
+      user.address_lines.join("\n").presence
+    end
 
     if region_row.nil? || !region_row.available?
       order.errors.add(:base, "That item does not ship to your region.")
@@ -41,12 +45,12 @@ class ShopOrder < ApplicationRecord
       order.errors.add(:base, "At least one, please.")
       return order
     end
-    # The browsing region is the buyer's pick, so an order outside their address's region needs an alternate address in the note.
-    if order.region_mismatch? && order.user_note.blank?
+    # The browsing region is the buyer's pick, so an order outside their address's region needs an address in that region.
+    if order.region_mismatch? && order.shipping_address.blank?
       home = ShopItemRegion::LABELS.fetch(order.home_region)
-      order.errors.add(:base, "Your address on file is in #{home}, but this order is priced for " \
-                              "#{ShopItemRegion::LABELS.fetch(region)}. Put the alternate shipping address " \
-                              "in the order note, or switch back to the #{home} shop.")
+      label = ShopItemRegion::LABELS.fetch(region)
+      order.errors.add(:base, "Your address on file is in #{home}, but this order is from the #{label} shop. " \
+                              "Add a shipping address in #{label}, or switch back to the #{home} shop.")
       return order
     end
     if !order.region_mismatch? && order.shipping_address.blank?

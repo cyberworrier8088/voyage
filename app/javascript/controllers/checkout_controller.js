@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "step"]
+  static targets = ["dialog", "step", "steps", "mark"]
 
   // A page without JS never gets sealed behind a modal it can't dismiss: this element starts visible.
   connect() {
@@ -52,5 +52,9 @@ export default class extends Controller {
 
   showStep() {
     this.stepTargets.forEach((step, i) => { step.hidden = i !== this.step })
+    this.markTargets.forEach((mark, i) => mark.classList.toggle("is-on", i <= this.step))
+    if (this.hasStepsTarget) {
+      this.stepsTarget.setAttribute("aria-label", `Step ${this.step + 1} of ${this.stepTargets.length}`)
+    }
   }
 }

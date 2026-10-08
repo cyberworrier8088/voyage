@@ -23,7 +23,7 @@ class ShopOrdersController < ApplicationController
 
     order = ShopOrder.place(user: current_user, item: item, region: region,
                             quantity: params[:quantity], option_value_ids: params[:option_value_ids],
-                            user_note: params[:user_note],
+                            user_note: params[:user_note], shipping_address: params[:shipping_address],
                             expected_unit_coins: params[:expected_unit_coins],
                             expected_unit_gems: params[:expected_unit_gems])
 

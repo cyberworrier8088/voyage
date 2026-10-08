@@ -132,22 +132,24 @@ class ShopOrderTest < ActiveSupport::TestCase
     assert_equal 1, @user.reload.spendable_gems
   end
 
-  test "buying outside the home region is refused without an alternate address" do
-    @user.update!(country: "Germany")
-
-    order = ShopOrder.place(user: @user, item: @item, region: "usa", quantity: 1)
-
-    assert_not order.persisted?
-    assert_match(/alternate shipping address/, order.errors.full_messages.to_sentence)
-  end
-
-  test "buying outside the home region goes through with a note, and flags for fulfilment" do
+  test "buying outside the home region is refused without an address in that region" do
     @user.update!(country: "Germany")
 
     order = ShopOrder.place(user: @user, item: @item, region: "usa", quantity: 1,
                             user_note: "Ship to my cousin: 1 Main St, Springfield, USA")
 
+    assert_not order.persisted?
+    assert_match(/Add a shipping address in USA/, order.errors.full_messages.to_sentence)
+  end
+
+  test "buying outside the home region ships to the typed address, and flags for fulfilment" do
+    @user.update!(country: "Germany")
+
+    order = ShopOrder.place(user: @user, item: @item, region: "usa", quantity: 1,
+                            shipping_address: " 1 Main St, Springfield, USA ")
+
     assert order.persisted?
+    assert_equal "1 Main St, Springfield, USA", order.shipping_address
     assert order.region_mismatch?
   end
 
