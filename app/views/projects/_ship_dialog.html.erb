@@ -110,6 +110,8 @@
         </div>
       </fieldset>
 
+      <div id="ship-error" data-ship-dialog-target="error"></div>
+
       <div class="gate__actions flex flex-wrap justify-end gap-3">
         <%= render Ui::ButtonComponent.new(:ghost, type: :button, label: "Cancel",
               data: { action: "ship-dialog#close" }) %>

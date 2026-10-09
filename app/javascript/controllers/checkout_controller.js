@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "step", "steps", "mark"]
+  static targets = ["dialog", "error", "step", "steps", "mark"]
 
   // A page without JS never gets sealed behind a modal it can't dismiss: this element starts visible.
   connect() {
@@ -34,6 +34,7 @@ export default class extends Controller {
   close() {
     this.dialogTarget.removeAttribute("data-controller")
     this.dialogTarget.hidden = true
+    this.errorTarget.replaceChildren()
   }
 
   // Validated per-step since a browser skips validating hidden fields; the final submit alone wouldn't catch it.

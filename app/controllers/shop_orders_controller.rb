@@ -41,8 +41,14 @@ class ShopOrdersController < ApplicationController
                     notice: "Order ##{order.id} placed. #{order.item_name} ships once it's fulfilled."
       end
     else
-      redirect_to shop_item_path(item, region: region),
-                  alert: order.errors.full_messages.to_sentence
+      message = order.errors.full_messages.to_sentence
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update("shop-order-error", helpers.dialog_error(message)),
+                 status: :unprocessable_content
+        end
+        format.html { redirect_to shop_item_path(item, region: region), alert: message }
+      end
     end
   end
 

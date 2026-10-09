@@ -1,0 +1,4 @@
+<%# locals: (project:, run:) %>
+<%= turbo_frame_tag "project_checks", class: "block" do %>
+  <%= render "project_checks/panel", project: project, run: run %>
+<% end %>

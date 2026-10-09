@@ -226,6 +226,8 @@
         <p class="tally font-display text-xl font-bold text-gold-700" data-till-target="total"><%= total_line %></p>
       </div>
 
+      <div id="shop-order-error" data-checkout-target="error"></div>
+
       <div data-checkout-target="step">
         <p class="caps-label">Ship to</p>
         <% if !current_user.address_on_file? && !away %>

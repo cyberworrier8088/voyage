@@ -16,6 +16,10 @@ module ApplicationHelper
     safe_join(tags, "\n")
   end
 
+  def dialog_error(message)
+    tag.p(message, role: "alert", class: "text-sm font-semibold text-red-700")
+  end
+
   def currency_icon(kind)
     render Ui::IconComponent.new(kind, class: "currency-icon")
   end

@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "platform", "problem", "elsewhere", "elsewhereChoice",
+  static targets = ["dialog", "error", "platform", "problem", "elsewhere", "elsewhereChoice",
                     "tutorialChoice", "tutorialLinks", "tutorialLink", "tutorialLinkRow", "tutorialLinkTemplate",
                     "tutorialProblem"]
 
@@ -55,6 +55,7 @@ export default class extends Controller {
   close() {
     this.dialogTarget.removeAttribute("data-controller")
     this.dialogTarget.hidden = true
+    this.errorTarget.replaceChildren()
   }
 
   platformChanged() {
