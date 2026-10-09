@@ -115,22 +115,9 @@ class ProjectsController < ApplicationController
   def ship
     return ship_tutorial if @project.tutorial?
 
-    if @project.user.last_name_incomplete?
-      return ship_failed("Your Hack Club account needs your full last name before you can ship. " \
-                         "See the banner at the top of the page.")
-    end
-    unless @project.user.can_ship?
-      return ship_failed("Your identity needs to be verified before you can ship. " \
-                         "See the banner at the top of the page.")
-    end
-
     summary = params.dig(:project, :reship_summary).to_s.strip
-    if @project.shipped_before? && summary.blank?
-      return ship_failed("Write what's new since your last ship before reshipping.")
-    end
-
     run = @project.check_runs.newest_first.first
-    problem = check_problem(run)
+    problem = @project.ship_problem(summary: summary, check_run: run, acknowledged_checks: acknowledged_checks)
     return ship_failed(problem) if problem
 
     if @project.ship!(actor: current_user, tags: ship_params, summary: summary, check_run: run,
@@ -202,16 +189,6 @@ class ProjectsController < ApplicationController
         ], status: :unprocessable_content
       end
       format.html { redirect_to @project, alert: message }
-    end
-  end
-
-  def check_problem(run)
-    if run.nil? || !run.usable_for?(@project)
-      "The automated checks haven't finished for your current links. Wait for them, then press Ship again."
-    elsif run.blocking_failures.any?
-      "Fix these before shipping: #{run.blocking_failures.map(&:label).to_sentence}."
-    elsif run.unacknowledged(acknowledged_checks).any?
-      "Tick the warnings you're shipping past: #{run.unacknowledged(acknowledged_checks).map(&:label).to_sentence}."
     end
   end
 

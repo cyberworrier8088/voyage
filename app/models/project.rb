@@ -253,6 +253,23 @@ class Project < ApplicationRecord
     true
   end
 
+  # Why the owner can't ship right now, or nil when they can.
+  def ship_problem(summary:, check_run:, acknowledged_checks:)
+    if user.last_name_incomplete?
+      "Your Hack Club account needs your full last name before you can ship. See the banner at the top of the page."
+    elsif !user.can_ship?
+      "Your identity needs to be verified before you can ship. See the banner at the top of the page."
+    elsif shipped_before? && summary.blank?
+      "Write what's new since your last ship before reshipping."
+    elsif check_run.nil? || !check_run.usable_for?(self)
+      "The automated checks haven't finished for your current links. Wait for them, then press Ship again."
+    elsif check_run.blocking_failures.any?
+      "Fix these before shipping: #{check_run.blocking_failures.map(&:label).to_sentence}."
+    elsif check_run.unacknowledged(acknowledged_checks).any?
+      "Tick the warnings you're shipping past: #{check_run.unacknowledged(acknowledged_checks).map(&:label).to_sentence}."
+    end
+  end
+
   def ship!(actor:, tags: nil, summary: nil, check_run: nil, acknowledged_checks: [])
     return finish_tutorial!(actor: actor) if tutorial?
     return false unless shippable?
