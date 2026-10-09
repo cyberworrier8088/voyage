@@ -16,7 +16,7 @@ class DialogErrorsTest < ApplicationSystemTestCase
     within("#ship-form") { click_on "Ship" }
 
     assert_selector "#ship-error [role=alert]", text: /checks haven't finished/i
-    assert_selector "#ship:not([hidden])"
+    assert_selector "#ship[open]"
     assert project.reload.draft?
     screenshot "ship_dialog_error"
   end
@@ -40,7 +40,7 @@ class DialogErrorsTest < ApplicationSystemTestCase
     click_on "Place order"
 
     assert_selector "#shop-order-error [role=alert]", text: /price for this item changed/i
-    assert_selector "[data-checkout-target=dialog]:not([hidden])"
+    assert_selector "#checkout[open]"
     assert_equal 0, buyer.shop_orders.count
     screenshot "checkout_dialog_error"
   end

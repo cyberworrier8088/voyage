@@ -137,12 +137,11 @@
     </div>
   </div>
 
-  <div class="gate" hidden aria-labelledby="review-preview-title" data-review-form-target="preview"
-       data-action="keydown.esc->review-form#closePreview">
-    <div class="plate gate__panel space-y-3">
-      <h2 id="review-preview-title" class="font-display text-2xl font-bold">
-        <span data-review-form-target="previewVerdict"></span> <%= project.title %>
-      </h2>
+  <%= render Ui::DialogComponent.new(id: "review-preview", panel_class: "space-y-3",
+        data: { review_form_target: "preview" }) do |dialog| %>
+    <% dialog.with_heading do %>
+      <span data-review-form-target="previewVerdict"></span> <%= project.title %>
+    <% end %>
       <dl class="space-y-2 text-sm">
         <div class="flex gap-2" data-review-form-target="previewApproveOnly">
           <dt class="font-semibold">Hours</dt>
@@ -167,10 +166,9 @@
       </dl>
       <div class="flex justify-end gap-3">
         <%= render Ui::ButtonComponent.new(:ghost, label: "Back to edit", type: :button,
-              data: { action: "review-form#closePreview" }) %>
+              data: { action: "modal#close" }) %>
         <%= render Ui::ButtonComponent.new(:primary, label: "Send", type: :button,
               data: { action: "review-form#send" }) %>
       </div>
-    </div>
-  </div>
+  <% end %>
 <% end %>

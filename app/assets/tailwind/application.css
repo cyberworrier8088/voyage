@@ -6256,6 +6256,25 @@
     display: none;
   }
 
+  /* The <dialog> itself is the full-screen dim layer, not ::backdrop, so a click on it is a click outside the panel. */
+  dialog.gate {
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    color: inherit;
+  }
+
+  dialog.gate:not([open]) {
+    display: none;
+  }
+
+  dialog.gate::backdrop {
+    background: transparent;
+  }
+
   .gate--inline {
     position: static;
     display: block;

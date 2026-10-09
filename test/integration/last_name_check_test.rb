@@ -13,7 +13,7 @@ class LastNameCheckTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".verify-banner", text: /last name.*single letter/i
-    assert_select ".gate[hidden]", text: /real last name/i
+    assert_select "dialog.gate:not([open])", text: /real last name/i
   end
 
   test "a full last name shows no banner" do

@@ -12,19 +12,18 @@ class LastNameBannerTest < ApplicationSystemTestCase
     visit projects_path
 
     assert_selector ".verify-banner", text: /single letter/i
-    assert_no_selector "[role=dialog]"
+    assert_no_selector "dialog[open]"
     screenshot "last-name-banner"
 
     click_button "Why?"
 
-    assert_selector "[role=dialog][aria-modal=true]", text: /real last name/i
-    assert page.evaluate_script("document.querySelector('main').inert")
+    assert_selector "dialog[open]", text: /real last name/i
+    assert page.evaluate_script("document.querySelector('#last-name-dialog').matches(':modal')")
     screenshot "last-name-dialog"
 
     click_button "Close"
 
-    assert_no_selector "[role=dialog]"
-    assert_not page.evaluate_script("document.querySelector('main').inert")
+    assert_no_selector "dialog[open]"
     assert_equal "Why?", page.evaluate_script("document.activeElement.textContent")
   end
 end

@@ -1,0 +1,120 @@
+<%# locals: (item:, region:, home_region:, unit_coins:, unit_gems:, total_line:) %>
+<% region_label = ShopItemRegion::LABELS.fetch(region) %>
+<% home_label = ShopItemRegion::LABELS.fetch(home_region) %>
+<% away = region != home_region %>
+<%= render Ui::DialogComponent.new(id: "checkout", labelled_by: "checkout-title", inline: true,
+      panel_class: "flex flex-col gap-5",
+      data: { checkout_target: "dialog", action: "close->checkout#closed" }) do %>
+  <div class="flex items-start justify-between gap-4">
+    <div class="space-y-2">
+      <h2 id="checkout-title" class="font-display text-2xl font-bold leading-tight">Confirm purchase</h2>
+      <ol class="checkout-steps" aria-label="Step 1 of 3" data-checkout-target="steps">
+        <% 3.times do %>
+          <li class="checkout-steps__mark" data-checkout-target="mark" aria-hidden="true"></li>
+        <% end %>
+      </ol>
+    </div>
+    <%= render Ui::ButtonComponent.new(:ghost, size: :icon, type: :button,
+        icon: :x_mark, data: { action: "modal#close" },
+        aria: { label: "Cancel and close" }) %>
+  </div>
+
+  <div class="checkout-line">
+    <%= image_tag item.picture, alt: "", class: "checkout-line__picture" %>
+    <div class="min-w-0">
+      <p class="font-semibold leading-tight"><%= item.name %></p>
+      <p class="tally text-sm text-ink-500">
+        <span data-till-target="count">1</span> × <%= pluralize(unit_coins, "coin") %><%=
+          " and #{pluralize(unit_gems, 'gem')}" if item.gemmed? %>
+      </p>
+    </div>
+    <p class="tally font-display text-xl font-bold text-gold-700" data-till-target="total"><%= total_line %></p>
+  </div>
+
+  <div id="shop-order-error" data-checkout-target="error"></div>
+
+  <div data-checkout-target="step">
+    <p class="caps-label">Ship to</p>
+    <% if !current_user.address_on_file? && !away %>
+      <p class="mt-2 text-sm font-semibold text-ink-900">
+        There's no shipping address on your Hack Club Auth account.
+        <%= link_to "Add one", Rails.application.config.hack_club_auth.base_url, class: "link",
+              target: "_blank", rel: "noopener" %>, then sign out and back in so it shows up here.
+      </p>
+    <% else %>
+      <div class="plate plate--sunken mt-2 px-4 py-3 leading-snug">
+        <p class="font-semibold"><%= current_user.shipping_name %></p>
+        <% if away %>
+          <p class="text-ink-700"><%= region_label %> address: added on the next step</p>
+        <% else %>
+          <p><%= safe_join(current_user.address_lines, tag.br) %></p>
+        <% end %>
+      </div>
+      <p class="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
+        <span class="font-semibold">Region: <%= region_label %></span>
+        <%= link_to "Change region", shop_path, class: "link" %>
+      </p>
+      <% if away %>
+        <div class="plate plate--sunken mt-2 bg-red-50 px-4 py-3 text-sm leading-snug">
+          Your Hack Club Auth address is in <%= home_label %>.
+          Orders from the <%= region_label %> shop only ship to addresses in <%= region_label %>.
+          Include that address in the next step.
+        </div>
+      <% else %>
+        <p class="mt-2 text-sm text-ink-700">
+          Wrong? <%= link_to "Update it on Hack Club Auth", Rails.application.config.hack_club_auth.base_url,
+                       class: "link", target: "_blank", rel: "noopener" %>, then sign out and back in.
+        </p>
+      <% end %>
+      <div class="mt-4 flex justify-end">
+        <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
+            label: away ? "Add your #{region_label} address" : "Ship here",
+            data: { action: "checkout#next" }) %>
+      </div>
+    <% end %>
+  </div>
+
+  <div data-checkout-target="step" class="space-y-4">
+    <% if away %>
+      <div>
+        <label for="shipping_address" class="caps-label block"><%= region_label %> shipping address</label>
+        <%= render Ui::InputComponent.new(name: :shipping_address, as: :text_area, id: "shipping_address", rows: 3,
+              maxlength: 500, required: true, class: "mt-1.5", html_form: "shop_order_form") %>
+        <p class="mt-1.5 text-sm text-ink-700">Your order will be rejected without an address in <%= region_label %>.</p>
+      </div>
+    <% end %>
+    <div>
+      <label for="user_note" class="caps-label block">Delivery notes (optional)</label>
+      <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note", rows: 2,
+            maxlength: 500, placeholder: "Leave it at the front desk", class: "mt-1.5", html_form: "shop_order_form") %>
+    </div>
+    <div class="flex items-center justify-between">
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button,
+          label: "Back", data: { action: "checkout#back" }) %>
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
+          label: "Next", data: { action: "checkout#next" }) %>
+    </div>
+  </div>
+
+  <div data-checkout-target="step" class="space-y-4">
+    <label class="flex cursor-pointer items-start gap-3 text-sm text-ink-700">
+      <%= render Ui::InputComponent.new(name: :terms, as: :check_box, value: "1", required: true,
+            class: "mt-0.5", html_form: "shop_order_form") %>
+      No refunds except in exceptional circumstances. Customs fees may apply.
+    </label>
+    <div>
+      <label for="region_confirm" class="caps-label block">
+        Type "<%= region_label %>" to confirm your region
+      </label>
+      <%= render Ui::InputComponent.new(name: :region_confirm, id: "region_confirm", required: true,
+            pattern: Regexp.escape(region_label), autocomplete: "off", class: "mt-1.5",
+            html_form: "shop_order_form") %>
+    </div>
+    <div class="flex items-center justify-between">
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button,
+          label: "Back", data: { action: "checkout#back" }) %>
+      <%= render Ui::ButtonComponent.new(:gold, size: :lg, type: :submit, burst: 3,
+          label: "Place order", form_id: "shop_order_form") %>
+    </div>
+  </div>
+<% end %>

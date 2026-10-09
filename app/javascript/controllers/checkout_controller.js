@@ -3,19 +3,14 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["dialog", "error", "step", "steps", "mark"]
 
-  // A page without JS never gets sealed behind a modal it can't dismiss: this element starts visible.
   connect() {
-    this.dialogTarget.hidden = true
-    this.dialogTarget.classList.remove("gate--inline")
-    this.dialogTarget.setAttribute("role", "dialog")
-    this.dialogTarget.setAttribute("aria-modal", "true")
     this.step = 0
     this.showStep()
   }
 
   // Catches Enter in the quantity field, which would otherwise submit past the dialog.
   guard(event) {
-    if (this.dialogTarget.hidden) {
+    if (!this.dialogTarget.open) {
       event.preventDefault()
       this.open()
     }
@@ -25,15 +20,12 @@ export default class extends Controller {
     const fields = this.element.querySelectorAll("#quantity, [name='option_value_ids[]']")
     for (const field of fields) if (!field.reportValidity()) return
 
-    this.dialogTarget.hidden = false
-    this.dialogTarget.setAttribute("data-controller", "modal")
+    this.dialogTarget.showModal()
     this.step = 0
     this.showStep()
   }
 
-  close() {
-    this.dialogTarget.removeAttribute("data-controller")
-    this.dialogTarget.hidden = true
+  closed() {
     this.errorTarget.replaceChildren()
   }
 

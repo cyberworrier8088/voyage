@@ -13,7 +13,7 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
     get new_project_path
 
     assert_response :success
-    assert_select ".gate[role=dialog]" do
+    assert_select "dialog.gate" do
       assert_select "a[href=?]", new_project_path(idea: "no"), text: /Not yet/
       assert_select "a[href=?]", new_project_path(idea: "yes")
     end
@@ -23,7 +23,7 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
   test "saying no shows the suggestion and holds until it is acknowledged" do
     get new_project_path(idea: "no")
 
-    assert_select ".gate[role=dialog]" do
+    assert_select "dialog.gate" do
       assert_select "a[href=?]", "https://tribute.athena.hackclub.com"
       assert_select "a[href=?]", new_project_path(idea: "no", ack: "1")
     end

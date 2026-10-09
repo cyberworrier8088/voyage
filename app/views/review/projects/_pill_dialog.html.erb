@@ -5,15 +5,8 @@
     <%= label %>
   </button>
 
-  <div class="gate" hidden aria-labelledby="<%= key %>-dialog-title" data-dialog-target="panel"
-       data-action="keydown.esc->dialog#close">
-    <div class="plate gate__panel space-y-4">
-      <div class="flex items-center justify-between gap-3">
-        <h2 id="<%= key %>-dialog-title" class="font-display text-2xl font-bold"><%= title %></h2>
-        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Close", type: :button,
-              data: { action: "dialog#close" }) %>
-      </div>
-      <%= yield %>
-    </div>
-  </div>
+  <%= render Ui::DialogComponent.new(id: "#{key}-dialog", title: title, close: true, panel_class: "space-y-4",
+        data: { dialog_target: "panel" }) do %>
+    <%= yield %>
+  <% end %>
 </span>

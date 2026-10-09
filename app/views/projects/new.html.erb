@@ -17,9 +17,7 @@
 <% end %>
 
 <% if @gate %>
-  <div class="gate" role="dialog" aria-modal="true" aria-labelledby="idea-gate-title"
-       data-controller="modal">
-    <div class="plate gate__panel">
+  <%= render Ui::DialogComponent.new(id: "idea-gate", labelled_by: "idea-gate-title", open: true) do %>
       <% if @idea == "no" %>
         <h2 id="idea-gate-title" class="font-display text-2xl font-bold">
           A personal website
@@ -54,8 +52,7 @@
                 href: new_project_path(idea: "no")) %>
         </div>
       <% end %>
-    </div>
-  </div>
+  <% end %>
 <% end %>
 
 <% if @first && @idea == "no" %>

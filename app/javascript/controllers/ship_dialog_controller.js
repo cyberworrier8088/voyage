@@ -6,10 +6,6 @@ export default class extends Controller {
                     "tutorialProblem"]
 
   connect() {
-    this.dialogTarget.hidden = true
-    this.dialogTarget.classList.remove("gate--inline")
-    this.dialogTarget.setAttribute("role", "dialog")
-    this.dialogTarget.setAttribute("aria-modal", "true")
     this.elsewhereChanged()
     this.tutorialChanged()
   }
@@ -48,13 +44,10 @@ export default class extends Controller {
 
   open(event) {
     event.preventDefault()
-    this.dialogTarget.hidden = false
-    this.dialogTarget.setAttribute("data-controller", "modal")
+    this.dialogTarget.showModal()
   }
 
-  close() {
-    this.dialogTarget.removeAttribute("data-controller")
-    this.dialogTarget.hidden = true
+  closed() {
     this.errorTarget.replaceChildren()
   }
 

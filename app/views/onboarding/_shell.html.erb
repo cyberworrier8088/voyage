@@ -61,21 +61,18 @@
     <%= link_to "Skip tutorial", onboarding_skip_path, class: "plate scene-skip",
           aria: { haspopup: "dialog" }, data: { action: "dialog#open:prevent", turbo_frame: "_top" } %>
 
-    <div class="gate" hidden aria-labelledby="skip-dialog-title" data-dialog-target="panel"
-         data-action="keydown.esc->dialog#close">
-      <div class="plate gate__panel space-y-4">
-        <h2 id="skip-dialog-title" class="font-display text-2xl font-bold">Skip the tutorial?</h2>
-        <p class="text-sm leading-relaxed text-ink-700">
-          You can skip the story, but you'll still make a quick practice project to get your free stickers.
-        </p>
-        <div class="flex flex-wrap gap-3">
-          <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Skip tutorial", href: onboarding_skip_path,
-                data: { turbo_frame: "_top" }) %>
-          <%= render Ui::ButtonComponent.new(:ghost, size: :lg, label: "Keep watching", type: :button,
-                data: { action: "dialog#close" }) %>
-        </div>
+    <%= render Ui::DialogComponent.new(id: "skip-dialog", title: "Skip the tutorial?", panel_class: "space-y-4",
+          data: { dialog_target: "panel" }) do %>
+      <p class="text-sm leading-relaxed text-ink-700">
+        You can skip the story, but you'll still make a quick practice project to get your free stickers.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Skip tutorial", href: onboarding_skip_path,
+              data: { turbo_frame: "_top" }) %>
+        <%= render Ui::ButtonComponent.new(:ghost, size: :lg, label: "Keep watching", type: :button,
+              data: { action: "modal#close" }) %>
       </div>
-    </div>
+    <% end %>
   </div>
 <% end %>
 <% end %>

@@ -1,0 +1,16 @@
+<%= tag.dialog(**dialog_attrs) do %>
+  <div class="<%= panel_classes %>">
+    <% if header? %>
+      <div class="flex items-center justify-between gap-4">
+        <% if title.present? || heading? %>
+          <h2 id="<%= title_id %>" class="font-display text-2xl font-bold"><%= heading? ? heading : title %></h2>
+        <% end %>
+        <% if close %>
+          <%= render Ui::ButtonComponent.new(:ghost, size: :icon, type: :button, icon: :x_mark,
+                data: { action: "modal#close" }, aria: { label: "Close" }) %>
+        <% end %>
+      </div>
+    <% end %>
+    <%= content %>
+  </div>
+<% end %>

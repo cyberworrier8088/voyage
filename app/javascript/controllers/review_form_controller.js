@@ -60,17 +60,7 @@ export default class extends Controller {
       this.previewJustificationTarget.textContent = form.elements["review_decision[justification]"].value
     }
 
-    this.previewOpener = document.activeElement
-    this.previewTarget.hidden = false
-    this.previewTarget.setAttribute("role", "dialog")
-    this.previewTarget.setAttribute("aria-modal", "true")
-    this.previewTarget.setAttribute("data-controller", "modal")
-  }
-
-  closePreview() {
-    this.previewTarget.removeAttribute("data-controller")
-    this.previewTarget.hidden = true
-    this.previewOpener?.focus?.()
+    this.previewTarget.showModal()
   }
 
   send() {
