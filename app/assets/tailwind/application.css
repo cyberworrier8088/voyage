@@ -2628,12 +2628,6 @@
   @keyframes bob {
     50% { transform: translateY(6px); }
   }
-  .landing-login {
-    position: absolute;
-    top: 4.25rem;
-    right: 1rem;
-    z-index: 2;
-  }
   .landing-top {
     margin: 0;
     font-weight: 700;
