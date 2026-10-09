@@ -32,19 +32,24 @@ scenes:
 
       - speaker: cecil
         text: >-
-          The world of &lt;ISLAND NAME&gt; needs builders. You'll take on quests to build websites, apps and
-          hardware for the islanders.
-
-      - speaker: you
-        text: What do I get out of it?
-
-      - speaker: cecil
-        text: Coins. You'll trade them for prizes like laptops and iPads.
+          Oh, let me explain!
+          You're here as part of your VOYAGE, a grand expedition that teenagers aged 13-18 take every year!
 
       - speaker: cecil
         text: >-
-          You'll get a free sticker pack too, after a short tutorial. We'll need the shipping address on your
-          Hack Club account to post it.
+          The world of &lt;ISLAND NAME&gt; needs builders. You'll take on quests to build websites, apps and
+          hardware for the islanders.
+
+
+      - speaker: you
+        text: I see, what do I get out of it?
+
+      - speaker: cecil
+        text: In exchange for completing quests and building projects, you'll earn treasure you can trade for iPads, laptops and more.
+
+      - speaker: cecil
+        text: >-
+          Complete the tutorial, and you'll get free stickers - on us!
 
       - speaker: cecil
         text: Now then. What kind of builder are you?
@@ -74,7 +79,7 @@ scenes:
     focus: left
     lines:
       - speaker: cecil
-        text: The islanders like quality projects, so make something you're proud of.
+        text: The village islanders like quality projects, so make something you're proud of.
 
       - speaker: cecil
         focus: right
@@ -95,7 +100,7 @@ scenes:
 
       - speaker: cecil
         text: >-
-          You'll be added to our Slack soon, where past voyagers are happy to help if you get stuck. Are you ready?
+          You'll be added to our Slack chat room soon, where past voyagers are happy to help if you get stuck. Are you ready?
 
   quest_taken:
     background: train

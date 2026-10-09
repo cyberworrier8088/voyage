@@ -25,7 +25,7 @@ module Ui
         require: [ "#project_title", "#project_description" ],
         body: "A name and a short description are enough to start - it doesn't need to be final!" },
       { target: ".time-tracked", title: "Link your project to Hackatime", place: "left",
-        body: "We track the time you spend building using a plugin called Hackatime." },
+        body: "We track the time you spend building your project using a plugin called Hackatime." },
       { target: ".hackatime-connect", title: "Connect Hackatime", place: "left", hold: true,
         body: "Click here to connect your Hackatime account to Voyage." },
       { target: ".hackatime-list", title: "Pick your Hackatime projects", place: "left", open: true,
@@ -48,17 +48,17 @@ module Ui
       { target: ".project-status", title: "Your project's page", place: "bottom",
         body: "Every project gets a page like this. Come back here any time to edit it." },
       { target: ".project-ship", title: "Press Ship to finish", place: "bottom", hold: true,
-        body: "Press Ship to finish the tutorial. Real projects get a human review, but this one doesn't." }
+        body: "Press Ship to finish your tutorial project. Real projects require a few more fields and human review!" }
     ].freeze
 
     TUTORIAL_DONE_STEPS = [
       { target: ".sidebar__link--shop", title: "Open the shop", place: "right", hold: true,
-        body: "Click Shop in the sidebar to spend your coins." }
+        body: "Click Shop in the sidebar to spend the coins you just earned from completing the tutorial project!" }
     ].freeze
 
     SHOP_STEPS = [
       { target: ".tutorial-stickers", title: "Spend your coins", place: "bottom", hold: true,
-        body: "You earned #{ShopItem::TUTORIAL_PRICE} coins for shipping your project. Right now, that's enough for the tutorial stickers." }
+        body: "You'll earn coins for every project you ship. Spend them here on items in the shop." }
     ].freeze
 
     LINKS_STEP = { target: ".project-links-wanted", title: "Open sourcing your project", place: "bottom",

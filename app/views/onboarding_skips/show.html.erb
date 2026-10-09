@@ -7,7 +7,7 @@
     <div class="plate gate__panel space-y-4">
       <h1 id="skip-title" class="font-display text-3xl font-bold">Ready to start your voyage?</h1>
       <p class="skip__stickers text-sm leading-relaxed text-ink-700">
-        You'll still get your free sticker pack after a two-minute practice project.
+        Welcome to Voyage! Ship projects, earn cool prizes, and explore the world of Voyage with your friends.
       </p>
 
       <% if @signing_in %>
@@ -25,7 +25,7 @@
         <% end %>
       <% else %>
         <p class="text-sm leading-relaxed text-ink-700">
-          Pick a username<%= ", then sign in with Hack Club Auth" unless signed_in? %>.
+          Pick a username<%= ", then sign in with Hack Club Auth" unless signed_in? %> to claim it.
         </p>
 
         <%= form_with model: you, scope: :user, url: onboarding_skip_path, method: :patch, class: "space-y-3" do |f| %>
