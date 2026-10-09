@@ -12,7 +12,32 @@
 <% else %>
   <div class="flex flex-wrap items-start gap-5">
     <div class="min-w-0 flex-[2_1_32rem] space-y-8">
-      <% @sections.each do |heading, docs| %>
+      <% if @start.any? %>
+        <section class="plate doc-start" aria-labelledby="start-here">
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 id="start-here" class="font-display text-2xl font-bold">Start here</h2>
+            <%= render Ui::BadgeComponent.new("New to #{Keep::NAME}?", tone: :grape) %>
+          </div>
+          <p class="mt-1 text-sm font-semibold text-ink-700">Read these in order. They cover what it is, how your time is tracked and how to ship your first project.</p>
+          <ol class="doc-cards mt-4">
+            <% @start.each_with_index do |doc, index| %>
+              <li class="contents">
+                <%= link_to doc_path(doc), class: "plate lift doc-card doc-card--start", data: { controller: "press" } do %>
+                  <span class="doc-card__step" aria-hidden="true"><%= index + 1 %></span>
+                  <p class="font-display text-base font-bold leading-tight"><%= doc.title %></p>
+                  <% if doc.excerpt.present? %>
+                    <p class="mt-1.5 text-sm leading-relaxed text-ink-700"><%= doc.excerpt %></p>
+                  <% end %>
+                  <% if doc.draft? %>
+                    <div class="mt-3"><%= render Ui::BadgeComponent.new("Draft", tone: :gold) %></div>
+                  <% end %>
+                <% end %>
+              </li>
+            <% end %>
+          </ol>
+        </section>
+      <% end %>
+      <% @sections.except(Doc::START_HEADING).each do |heading, docs| %>
         <section aria-labelledby="<%= heading.parameterize %>">
           <h2 id="<%= heading.parameterize %>" class="font-display text-xl font-bold"><%= heading %></h2>
           <div class="doc-cards mt-3">

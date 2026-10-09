@@ -35,7 +35,8 @@ class DocsTest < ActionDispatch::IntegrationTest
     sign_in_as(create_user)
 
     get docs_path
-    assert_select "h2", text: "Getting started"
+    assert_select "h2", text: "Start here"
+    assert_select ".doc-start .doc-card__step", text: "1"
     assert_select "h2", text: "Reviewing", count: 0
     assert_select "a[href=?]", doc_path(@general)
     assert_select "a[href=?]", doc_path(@reviewing), count: 0

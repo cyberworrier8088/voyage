@@ -23,5 +23,7 @@ class DocsController < ApplicationController
   def load_docs
     @docs = Doc.visible_to(current_user).to_a
     @sections = @docs.group_by(&:heading)
+    @start = @sections.delete(Doc::START_HEADING) || []
+    @sections = { Doc::START_HEADING => @start }.merge(@sections) if @start.any?
   end
 end

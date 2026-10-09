@@ -5188,6 +5188,32 @@
     padding: 1rem 1.25rem;
   }
 
+  .doc-start {
+    --plate-fill: var(--color-grape-100);
+    padding: 1.25rem;
+  }
+
+  .doc-card--start {
+    position: relative;
+    padding-left: 3.5rem;
+  }
+
+  .doc-card__step {
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background-color: var(--color-grape-600);
+    color: var(--color-paper-50);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.875rem;
+  }
+
   .doc {
     padding: 1.5rem;
   }

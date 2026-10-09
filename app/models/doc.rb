@@ -12,6 +12,7 @@ class Doc < ApplicationRecord
   }.freeze
 
   SLUG_FORMAT = /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/
+  START_HEADING = "Getting started"
 
   belongs_to :updated_by, class_name: "User", optional: true
 
