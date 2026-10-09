@@ -15,6 +15,25 @@
             icon: :flag, label: @project.shipped_before? ? "Reship" : "Ship",
             class: "project-ship", data: { action: "ship-dialog#open" }) %>
     <% end %>
+  <% elsif !tutorial && @project.shippable? %>
+    <% blockers = @project.missing_to_ship.map { |item| "Add #{item}." } %>
+    <% if !@project.user.can_ship? %>
+      <% blockers << (@project.user.last_name_incomplete? ? "Fix your personal details on Hack Club Auth." : "Verify your identity on Hack Club Auth.") %>
+    <% end %>
+    <% blockers << "Shipping is paused right now." if submissions_locked? %>
+    <% header.with_action do %>
+      <span class="hint hint--inline hint--below" data-controller="hint">
+        <%= render Ui::ButtonComponent.new(:primary, icon: :flag, label: @project.shipped_before? ? "Reship" : "Ship",
+              class: "project-ship", aria: { disabled: true, describedby: "ship-blockers" },
+              data: { action: "hint#toggle" }) %>
+        <span role="tooltip" id="ship-blockers" class="hint__bubble">
+          <span class="block font-semibold text-ink-900">Before you can ship:</span>
+          <% blockers.each do |blocker| %>
+            <span class="block"><%= blocker %></span>
+          <% end %>
+        </span>
+      </span>
+    <% end %>
   <% elsif tutorial && @project.draft? && !submissions_locked? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,

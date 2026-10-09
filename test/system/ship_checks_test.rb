@@ -51,4 +51,18 @@ class ShipChecksTest < ApplicationSystemTestCase
     assert_selector "#ship-form [type=submit][disabled]"
     screenshot "ship_checks_unlisted_video"
   end
+
+  test "a draft missing links shows a greyed ship button that lists what is missing" do
+    project = create_project(user: @maker, repo_url: "", demo_url: "")
+    sign_in_as(@maker)
+
+    visit project_path(project)
+    assert_selector ".project-ship[aria-disabled=true]"
+    assert_no_selector "#ship-blockers", visible: :visible
+    find(".project-ship").click
+    assert_selector "#ship-blockers", visible: :visible, text: /Add a repository URL/
+    assert_selector "#ship-blockers", text: /Add a demo URL/
+    assert_no_selector "#ship-form"
+    screenshot "ship_blockers"
+  end
 end

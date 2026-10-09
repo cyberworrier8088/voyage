@@ -1899,7 +1899,9 @@
   }
 
   .hint:hover .hint__bubble,
-  .hint__button:focus-visible + .hint__bubble {
+  .hint.is-open .hint__bubble,
+  .hint__button:focus-visible + .hint__bubble,
+  .hint > .key:focus-visible + .hint__bubble {
     opacity: 1;
     visibility: visible;
   }

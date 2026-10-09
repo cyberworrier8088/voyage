@@ -63,7 +63,8 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     get project_path(project)
 
     assert_response :success
-    assert_select ".project-ship", count: 0
+    assert_select ".project-ship[aria-disabled=true]", count: 1
+    assert_select "#ship-blockers", text: /Add a repository URL/
     assert_select "body", text: /Needs a repository URL before you can ship/
     assert_select "a[href=?]", edit_project_path(project)
   end
