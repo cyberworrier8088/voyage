@@ -14,14 +14,20 @@ class Setting < ApplicationRecord
   before_save :stamp_patch_notes, if: :patch_notes_changed?
   after_save -> { Rainbow.create! }, if: -> { saved_change_to_map_weather?(to: "rainbow") }
   after_commit :broadcast_map_weather, if: :saved_change_to_map_weather?
+  after_commit -> { Current.settings = nil }
 
-  # Deliberately NOT cached on Current: the row is mutable config that gates submissions, and a stale in-process copy is worse than one SELECT per read.
+  # Held for one request or job only: Current resets between them, so a change made elsewhere shows up on the next request.
   def self.current
+    Current.settings ||= fetch_row
+  end
+
+  def self.fetch_row
     find_or_create_by!(singleton: SINGLETON)
   rescue ActiveRecord::RecordNotUnique
     # Lost a create race; the winner's row is there now.
     find_by!(singleton: SINGLETON)
   end
+  private_class_method :fetch_row
 
   def self.submissions_locked? = current.submissions_locked?
 

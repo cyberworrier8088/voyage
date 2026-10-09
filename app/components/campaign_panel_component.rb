@@ -15,7 +15,10 @@ class CampaignPanelComponent < Ui::BaseComponent
 
   def steps = @steps ||= campaign.steps.to_a
 
-  def walkers = @walkers ||= campaign.enrollments.active.includes(:user).order(updated_at: :desc).limit(5).map(&:user)
+  def walkers
+    @walkers ||= campaign.enrollments.active.includes(user: { avatar_attachment: :blob })
+                         .order(updated_at: :desc).limit(5).map(&:user)
+  end
 
   def walker_count = @walker_count ||= campaign.enrollments.active.count
 

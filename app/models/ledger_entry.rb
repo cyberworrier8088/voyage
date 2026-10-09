@@ -107,6 +107,7 @@ class LedgerEntry < ApplicationRecord
       return nil
     end
 
+    user.forget_balances
     Badges.refresh!(user)
 
     Notices.grant(entry) if entry.granted?
@@ -122,7 +123,7 @@ class LedgerEntry < ApplicationRecord
       create!(user: entry.user, kind: REVERSALS.fetch(entry.kind), source: entry.source,
               generation: entry.generation, coins: -entry.coins, gems: -entry.gems,
               actor: actor, reason: reason&.truncate(500))
-    end
+    end.tap { entry.user.forget_balances }
   rescue ActiveRecord::RecordNotUnique
     nil
   end
@@ -157,7 +158,10 @@ class LedgerEntry < ApplicationRecord
   end
   private_class_method :live_generation?
 
-  def self.coins_for(user) = where(user: user).sum(:coins)
+  Balances = Data.define(:coins, :gems)
 
-  def self.gems_for(user) = where(user: user).sum(:gems)
+  def self.balances_for(user)
+    coins, gems = where(user: user).pick(Arel.sql("COALESCE(SUM(coins), 0), COALESCE(SUM(gems), 0)"))
+    Balances.new(coins: coins, gems: gems)
+  end
 end

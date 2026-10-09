@@ -6,14 +6,24 @@ class HomeController < ApplicationController
 
   skip_before_action :require_authentication!, only: :show
 
+  # The signed-out page is the most visited one, so the picks are held for a few minutes and only the
+  # chosen rows are loaded per visit.
   def show
-    @reel = ShipSnapshot.listed.joins(project: :user).merge(User.publicly_visible)
-                        .order(decided_at: :desc, id: :desc)
-                        .includes({ project: :user }, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD).limit(12)
+    reel_ids = Rails.cache.fetch("landing/reel_ids", expires_in: 5.minutes) do
+      ShipSnapshot.listed.joins(project: :user).merge(User.publicly_visible)
+                  .order(decided_at: :desc, id: :desc).limit(12).pluck(:id)
+    end
+    @reel = ShipSnapshot.where(id: reel_ids)
+                        .includes({ project: :user }, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
+                        .sort_by { |snapshot| reel_ids.index(snapshot.id) }
                         .select(&:screenshot_viewable?)
-    @prizes = ShopItem.active.purchasable.featured_first
+    prize_ids = Rails.cache.fetch("landing/prize_ids", expires_in: 5.minutes) do
+      ShopItem.active.purchasable.featured_first.limit(8).pluck(:id)
+    end
+    @prizes = ShopItem.where(id: prize_ids)
                       .includes(:shop_item_regions, :shop_sales, image_attachment: AttachedMedia::DISPLAY_PRELOAD)
-                      .limit(8).select(&:pictured?)
+                      .sort_by { |item| prize_ids.index(item.id) }
+                      .select(&:pictured?)
     @voyagers = Rails.cache.fetch("landing/voyagers", expires_in: 5.minutes) do
       User.where(suspended_at: nil, onboarding_step: :done).count
     end

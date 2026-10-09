@@ -48,6 +48,7 @@
             </li>
           <% end %>
         </ol>
+        <%= render Ui::PagerComponent.new(paged: @devlogs, noun: "devlog") %>
       <% else %>
         <p class="text-sm text-ink-500">No devlogs yet.</p>
       <% end %>

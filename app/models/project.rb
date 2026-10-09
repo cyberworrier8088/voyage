@@ -161,11 +161,13 @@ class Project < ApplicationRecord
     def approved? = verdict.to_s == "approved"
   end
 
-  def ship_history
+  def ship_history = @ship_history ||= build_ship_history
+
+  private def build_ship_history
     reviews = hour_reviews.index_by(&:id)
     ships = []
 
-    events.reorder(:created_at, :id).each do |event|
+    events.includes(:actor).reorder(:created_at, :id).each do |event|
       case event.kind.to_sym
       when :shipped, :reshipped
         opened = ships.last&.dig(:decided_at) || ships.last&.dig(:shipped_at) ||
@@ -296,6 +298,7 @@ class Project < ApplicationRecord
         LedgerEntry.grant!(user: user, kind: kind, source: self)
       end
     end
+    forget_ship_state
 
     ShipSnapshotFetchJob.perform_later(snapshot.id)
     HackatimeRefreshJob.perform_later(id)
@@ -328,7 +331,23 @@ class Project < ApplicationRecord
 
   def last_hour_review = hour_reviews.newest_first.first
 
-  def current_ship_snapshot = ship_snapshots.newest_first.first
+  def current_ship_snapshot
+    return @current_ship_snapshot if defined?(@current_ship_snapshot)
+
+    @current_ship_snapshot = ship_snapshots.newest_first.first
+  end
+
+  # Review pages read ship history, the current snapshot and shared events several times each; the
+  # copies live until reload or the next ship.
+  def forget_ship_state
+    @ship_history = @shared_events = nil
+    remove_instance_variable(:@current_ship_snapshot) if defined?(@current_ship_snapshot)
+  end
+
+  def reload(...)
+    forget_ship_state
+    super
+  end
 
   # A round starts where the last approved one ended, so a reverted round's hours come back up for
   # review. Rounds approved before snapshots existed counted up to the approval itself.
@@ -624,7 +643,7 @@ class Project < ApplicationRecord
     event
   end
 
-  def shared_events = events.shared.includes(:actor)
+  def shared_events = @shared_events ||= events.shared.includes(:actor).to_a
 
   def devloggable? = !deleted? && !tutorial?
 

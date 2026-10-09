@@ -289,7 +289,11 @@ class User < ApplicationRecord
   end
 
   # A practice project for the tutorial is made once, by anyone who hasn't been through the walkthrough.
-  def tutorial_project = projects.find_by(tutorial: true)
+  def tutorial_project
+    return @tutorial_project if defined?(@tutorial_project)
+
+    @tutorial_project = projects.find_by(tutorial: true)
+  end
 
   def needs_tutorial_project? = tour_seen_at.nil? && projects.none?
 
@@ -312,7 +316,20 @@ class User < ApplicationRecord
     update!(tutorial_reward_declined_at: Time.current)
   end
 
-  def coins = LedgerEntry.coins_for(self)
+  def coins = balances.coins
+
+  def gems = balances.gems
+
+  # Balances are held on the instance for the request; a grant or reversal through LedgerEntry drops them.
+  def forget_balances
+    @balances = nil
+  end
+
+  def reload(...)
+    @balances = nil
+    remove_instance_variable(:@tutorial_project) if defined?(@tutorial_project)
+    super
+  end
 
   def spent_coins
     shop_orders.where.not(status: :refunded).sum(:total_coins) +
@@ -320,8 +337,6 @@ class User < ApplicationRecord
   end
 
   def spendable_coins = coins - spent_coins
-
-  def gems = LedgerEntry.gems_for(self)
 
   def spent_gems = shop_orders.where.not(status: :refunded).sum(:total_gems)
 
@@ -357,6 +372,9 @@ class User < ApplicationRecord
 
   # Mutes saved before a category became required are ignored rather than rewritten.
   def muted_notices = super.to_a.map(&:to_s) & Notice::OPTIONAL_KEYS
+
+  def balances = @balances ||= LedgerEntry.balances_for(self)
+  private :balances
 
   def keep_notices!(wanted)
     wanted = Array(wanted).map(&:to_s)

@@ -108,10 +108,10 @@ class Circuit < ApplicationRecord
   def current_week!(now = Time.current)
     return nil if forming? || dissolved?
 
-    week = weeks.find_or_create_by!(starts_on: CircuitWeek.monday_of(now))
-    active_memberships.each do |membership|
-      week.members.find_or_create_by!(user_id: membership.user_id)
-    end
+    monday = CircuitWeek.monday_of(now)
+    week = weeks.find_by(starts_on: monday) || weeks.create!(starts_on: monday)
+    missing = active_memberships.pluck(:user_id) - week.members.pluck(:user_id)
+    week.members.insert_all(missing.map { |user_id| { user_id: user_id } }) if missing.any?
     week
   rescue ActiveRecord::RecordNotUnique
     retry

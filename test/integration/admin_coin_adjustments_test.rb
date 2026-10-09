@@ -13,10 +13,10 @@ class AdminCoinAdjustmentsTest < ActionDispatch::IntegrationTest
   test "a super admin adds and removes coins with a reason" do
     post admin_user_coin_adjustments_path(@maker), params: { adjustment: { coins: "50", reason: "Helped at the event." } }
     assert_redirected_to admin_user_path(@maker)
-    assert_equal 50, @maker.coins
+    assert_equal 50, @maker.reload.coins
 
     post admin_user_coin_adjustments_path(@maker), params: { adjustment: { coins: "-20", reason: "Duplicate payout." } }
-    assert_equal 30, @maker.coins
+    assert_equal 30, @maker.reload.coins
 
     entry = @maker.ledger_entries.newest_first.first
     assert_equal @boss, entry.actor
@@ -41,7 +41,7 @@ class AdminCoinAdjustmentsTest < ActionDispatch::IntegrationTest
     post admin_user_coin_adjustments_path(@maker), params: { adjustment: { coins: "0", reason: "Nothing." } }
     assert_match(/Coins must be other than 0/, flash[:alert])
 
-    assert_equal 0, @maker.coins
+    assert_equal 0, @maker.reload.coins
   end
 
   test "a plain admin cannot adjust coins or see the form" do
@@ -52,6 +52,6 @@ class AdminCoinAdjustmentsTest < ActionDispatch::IntegrationTest
 
     post admin_user_coin_adjustments_path(@maker), params: { adjustment: { coins: "50", reason: "Mine now." } }
     assert_redirected_to admin_root_path
-    assert_equal 0, @maker.coins
+    assert_equal 0, @maker.reload.coins
   end
 end

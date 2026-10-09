@@ -324,6 +324,14 @@ end
 
 module ActionDispatch
   class IntegrationTest
+    # The test body keeps its own Current across requests, so a settings change made inside a request
+    # would stay hidden behind the row cached before it.
+    %i[get post patch put delete].each do |verb|
+      define_method(verb) do |*args, **options|
+        super(*args, **options).tap { Current.settings = nil }
+      end
+    end
+
     def sign_in_as(user, **claims)
       OmniAuth.config.mock_auth[:hack_club] = hack_club_auth_hash(
         uid: user.hca_id, email: user.email, name: user.name, **claims

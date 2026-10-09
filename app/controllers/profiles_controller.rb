@@ -40,7 +40,8 @@ class ProfilesController < ApplicationController
     @card_digest = ShareCard.digest_for(user)
     @circuit = user.circuit
     @circuit_members = @circuit&.members&.publicly_visible&.includes(avatar_attachment: :blob)
-    @comments = user.profile_comments.by_authors_in_good_standing.newest_first.includes(author: { avatar_attachment: :blob })
+    @comments = paginate(user.profile_comments.by_authors_in_good_standing.newest_first
+                             .includes(author: { avatar_attachment: :blob }), per: 30, param: :notes_page)
     @mentioned = Mention.where(mentioner: @comments.to_a).includes(:mentionable)
                         .group_by(&:mentioner_id).transform_values { |rows| rows.map(&:mentionable).compact }
   end

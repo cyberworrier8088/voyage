@@ -33,12 +33,12 @@ class CircuitWeek < ApplicationRecord
 
   def days_left = [ (ends_at - Time.current).fdiv(1.day).ceil, 0 ].max
 
-  def counted_members = members.counted.includes(:user).order(:id)
+  def counted_members = members.counted.includes(user: { avatar_attachment: :blob }).order(:id)
 
   # The rate shown while the week is still open is the live setting; it is only pinned at the end.
   def rate = open? ? Setting.current.circuit_coins_per_member : coins_per_member
 
-  def payout_each = rate * counted_members.size
+  def payout_each = rate * members.count(&:counted?)
 
   def settled? = settled_at.present?
 
