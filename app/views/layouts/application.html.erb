@@ -38,6 +38,7 @@
       </div>
       <main id="main" tabindex="-1" class="<%= full_bleed? ? "w-full" : page_column_classes %>">
         <%= yield %>
+        <%= render Ui::VoyagePromoComponent.new(signed_in: signed_in?) unless full_bleed? %>
       </main>
 
     </div>

@@ -54,14 +54,4 @@
     <% end %>
     </div>
   </div>
-
-  <% unless signed_in? %>
-    <aside class="plate plate--ink voyage-promo" aria-labelledby="voyage-promo-title">
-      <p class="text-sm leading-relaxed">
-        <strong id="voyage-promo-title" class="font-display text-base">Built on Voyage.</strong>
-        Complete a Voyage today - build projects, learn to code and win awesome prizes
-      </p>
-      <%= render Ui::ButtonComponent.new(:grape, size: :sm, label: "Start your own", href: root_path) %>
-    </aside>
-  <% end %>
 </div>
