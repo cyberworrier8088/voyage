@@ -7,7 +7,9 @@ module SettingsHelper
     "transitions" => [ "Page transitions", "Plays the loading screen transition between pages." ],
     "chest" => [ "Reward chest animation",
                  "Opens a chest when a review is returned instead of showing the result at once." ],
-    "sound" => [ "Sound", "Button SFX/other website audio." ]
+    "sound" => [ "Sound", "Button SFX/other website audio." ],
+    "cursors" => [ "Multiplayer cursors",
+                   "Shows other people's cursors and reactions on the map and shares yours with them." ]
   }.freeze
 
   def playback_switch(key, data:)

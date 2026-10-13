@@ -158,6 +158,12 @@
         </li>
       </ul>
 
+      <p class="caps-label mt-5 mb-2">Map</p>
+      <ul class="settings-list">
+        <%= helpers.playback_switch("cursors", data: { menu_target: "switch", menu_setting_param: "cursors",
+                                                       action: "menu#toggleSetting" }) %>
+      </ul>
+
       <% if current_user %>
         <div class="mt-3">
           <%= render Ui::ButtonComponent.new(:secondary, size: :sm, full_width: true, icon: :cog,

@@ -3577,7 +3577,7 @@
   .map-cursor--pink { --cursor-ink: var(--color-pink-500); }
   .map-cursor--green { --cursor-ink: var(--color-green-400); }
   .map-cursor--red { --cursor-ink: var(--color-red-500); }
-  .overview--explored .overview__stage { cursor: none; }
+  .overview--explored:not([data-cursors-off]) .overview__stage { cursor: none; }
   .overview--explored .map-trail__popover { cursor: auto; }
   .overview--explored .map-trail__node { cursor: pointer; }
   .map-cursor--self { transition: none; }
@@ -3614,6 +3614,9 @@
     font-size: var(--text-xs);
     font-weight: 700;
     white-space: nowrap;
+  }
+  [data-cursors-off] .emote-bar {
+    display: none;
   }
   .emote-bar {
     position: fixed;

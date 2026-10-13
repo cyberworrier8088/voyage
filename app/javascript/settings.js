@@ -3,6 +3,7 @@ export const SETTINGS = {
   transitions: "keep:transitions",
   sound: "keep:sound",
   chest: "keep:chest",
+  cursors: "keep:cursors",
   sidebar: "keep:sidebar"
 }
 

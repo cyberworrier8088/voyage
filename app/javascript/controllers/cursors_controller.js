@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { consumer } from "cable"
+import { SETTINGS, SETTINGS_CHANGED, chosen } from "settings"
 
 export default class extends Controller {
   static targets = ["stage", "map", "layer", "count", "emotes"]
@@ -20,24 +21,43 @@ export default class extends Controller {
     this.onResize = () => { this.box = null; this.schedule() }
     this.onAnyMove = (event) => { this.pointer = { x: event.clientX, y: event.clientY, pointerType: event.pointerType } }
     this.onVisibility = () => document.visibilityState === "hidden" ? this.pause() : this.listen()
+    this.onSettingsChanged = () => this.applySetting()
     this.element.addEventListener("pointermove", this.onAnyMove)
     document.addEventListener("visibilitychange", this.onVisibility)
+    window.addEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
     this.sweep = setInterval(() => this.expire(), 5000)
-    if (document.visibilityState !== "hidden") this.listen()
-    if (this.alwaysValue || this.element.dataset.exploreDepth) this.start()
+    this.applySetting()
   }
 
   disconnect() {
     this.stop()
     this.element.removeEventListener("pointermove", this.onAnyMove)
     document.removeEventListener("visibilitychange", this.onVisibility)
+    window.removeEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
     clearInterval(this.sweep)
     this.pause()
   }
 
+  allowed() {
+    return chosen(SETTINGS.cursors)
+  }
+
+  // Switching the setting off drops the room at once; on rejoins where the page was.
+  applySetting() {
+    const on = this.allowed()
+    this.element.toggleAttribute("data-cursors-off", !on)
+    if (!on) {
+      this.stop()
+      this.pause()
+      return
+    }
+    if (document.visibilityState !== "hidden") this.listen()
+    if (this.alwaysValue || this.element.dataset.exploreDepth) this.start()
+  }
+
   // Every visit to the home map listens, so reactions on the map show even before you enter it.
   listen() {
-    if (this.subscription) return
+    if (this.subscription || !this.allowed()) return
     this.subscription = consumer().subscriptions.create("MapCursorsChannel", {
       // Each (re)subscription is a new id on the server, so the old list is dropped and our cursor re-sent.
       connected: () => { if (this.inside) this.send(this.last) },
@@ -68,7 +88,7 @@ export default class extends Controller {
   }
 
   start() {
-    if (this.inside || this.journalOpen) return
+    if (this.inside || this.journalOpen || !this.allowed()) return
     this.inside = true
     this.listen()
     this.element.addEventListener("pointermove", this.onMove)
