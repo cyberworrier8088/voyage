@@ -4480,10 +4480,6 @@
     text-underline-offset: 3px;
   }
 
-  .feed-card {
-    --feed-card-indent: calc(2.5rem + 0.75rem);
-  }
-
   .feed-card__head {
     display: flex;
     align-items: center;
@@ -4503,10 +4499,7 @@
   }
 
   .feed-card__line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.6rem;
+    line-height: 1.35;
   }
 
   .feed-card__meta {
@@ -4527,6 +4520,7 @@
   }
 
   .feed-card__on {
+    margin: 0 0.25rem;
     font-size: var(--text-sm);
     color: var(--color-ink-500);
   }
@@ -4548,19 +4542,28 @@
   }
 
   .feed-card > .devlog-card {
-    padding: 0.35rem 1.25rem 0.6rem calc(1.25rem + var(--feed-card-indent));
-  }
-
-  @media (width < 40rem) {
-    .feed-card > .devlog-card {
-      padding-left: 1.25rem;
-    }
+    padding: 0.35rem 1.25rem 0.6rem;
   }
 
   .feed-list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    align-items: start;
     gap: 1rem;
+  }
+
+  .feed-list.is-packed {
+    grid-auto-rows: 8px;
+    row-gap: 0;
+  }
+
+  .feed-list.is-packed :is(.feed-card, .feed-more, .feed-end) {
+    margin-bottom: 1rem;
+  }
+
+  .feed-list .feed-more,
+  .feed-list .feed-end {
+    grid-column: 1 / -1;
   }
 
   /* A lazy frame needs a box until it loads, or the browser never reports it as scrolled into view. */

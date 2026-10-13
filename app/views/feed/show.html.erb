@@ -2,10 +2,10 @@
 
 <%= render Ui::PageHeaderComponent.new(
       title: "Feed",
-      description: "See what other voyagers are building!") %>
+      description: "See what other voyagers are building!", centered: true) %>
 
-<div class="feed-page w-full <%= @tab == :projects ? "max-w-5xl" : "max-w-4xl" %>">
-  <nav class="mb-6 flex flex-wrap gap-2" aria-label="Feed">
+<div class="feed-page mx-auto w-full max-w-6xl">
+  <nav class="mb-6 flex flex-wrap justify-center gap-2" aria-label="Feed">
     <% { latest: [ "Latest", feed_path ], popular: [ "Popular", popular_feed_path ],
          for_you: [ "For you", for_you_feed_path ], projects: [ "Projects", projects_feed_path ] }.each do |tab, (label, path)| %>
       <%= link_to label, path, class: class_names("tab", "is-current" => @tab == tab),
@@ -14,25 +14,31 @@
   </nav>
 
   <% if (@tab == :projects ? @projects : @devlogs).any? %>
-    <div class="<%= @tab == :projects ? "collection collection--gallery" : "feed-list" %>">
-      <%= render "feed/items" %>
-    </div>
+    <% if @tab == :projects %>
+      <div class="collection collection--gallery"><%= render "feed/items" %></div>
+    <% else %>
+      <div class="feed-list" data-controller="masonry"><%= render "feed/items" %></div>
+    <% end %>
   <% elsif @tab == :for_you %>
     <%= render Ui::EmptyStateComponent.new(
-          title: "Nothing here yet",
-          description: "Follow a project or a voyager to see their devlogs here!", glyph: "♥") do |empty| %>
+          title: "No devlogs for you yet",
+          description: "Devlogs from the projects and voyagers you follow will appear here.") do |empty| %>
       <% empty.with_action do %>
         <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Latest devlogs", href: feed_path) %>
       <% end %>
     <% end %>
   <% elsif @tab == :popular %>
     <%= render Ui::EmptyStateComponent.new(
-          title: "Quiet week so far",
-          description: "Devlogs people like and comment on this week show up here.") %>
+          title: "No popular devlogs yet",
+          description: "Devlogs that get likes or comments this week will appear here.") %>
+  <% elsif @tab == :projects %>
+    <%= render Ui::EmptyStateComponent.new(
+          title: "No projects yet",
+          description: "Projects will appear here once a voyager posts their first devlog.") %>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(
-          title: "Nothing here yet!",
-          description: "Devlogs from other voyagers show up here :)") %>
+          title: "No devlogs yet",
+          description: "Devlogs from other voyagers will appear here.") %>
   <% end %>
 </div>
 

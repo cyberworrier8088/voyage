@@ -38,7 +38,7 @@
     <%= render DevlogThreadComponent.new(devlog: devlog, viewer: viewer, activity: activity,
           project_page: project_page, open: open_comments) %>
     <% if links_for %>
-      <%= render ProjectLinksComponent.new(project: links_for, labelled: true) %>
+      <%= render ProjectLinksComponent.new(project: links_for) %>
     <% end %>
   </div>
 </article>

@@ -1,5 +1,5 @@
 <%= tag.header(class: [ "page-header", dense ? "mb-1" : "mb-6" ]) do %>
-  <div class="page-header__row <%= "page-header__row--actions" if actions? %> flex flex-wrap items-start justify-between gap-4">
+  <div class="page-header__row <%= "page-header__row--actions" if actions? %> flex flex-wrap items-start gap-4 <%= centered ? "justify-center text-center" : "justify-between" %>">
     <div class="flex min-w-0 items-center gap-3">
       <% if back.present? %>
         <%= render Ui::ButtonComponent.new(:secondary, size: :icon, href: back, icon: :arrow_left,
@@ -10,7 +10,7 @@
           <%= title %>
         </h1>
         <% if description.present? %>
-          <p class="mt-2 max-w-2xl text-sm font-semibold text-ink-700"><%= description %></p>
+          <p class="mt-2 max-w-2xl text-sm font-semibold text-ink-700 <%= "mx-auto" if centered %>"><%= description %></p>
         <% end %>
       </div>
     </div>
