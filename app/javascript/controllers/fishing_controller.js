@@ -21,9 +21,9 @@ const TILE = 18
 const between = (min, max) => min + Math.floor(Math.random() * (max - min))
 
 export default class extends Controller {
-  static targets = ["stage", "status", "power", "powerFill", "alert", "result", "resultFish", "resultName",
+  static targets = ["stage", "status", "power", "powerFill", "alert", "marker", "result", "resultFish", "resultName",
     "resultWeight", "resultTags", "reel", "reelBody", "track", "bar", "fish", "progress", "handle", "perfect",
-    "line", "bobber", "records", "caught"]
+    "water", "line", "bobber", "records", "caught"]
   static values = { castUrl: String, reelUrl: String }
 
   connect() {
@@ -86,10 +86,11 @@ export default class extends Controller {
     if (this.state === "charging") this.cast()
   }
 
-  idle(message = "Hold on the water to cast, let go to throw.") {
+  idle(message = "Hold to charge, let go to cast.") {
     this.stop()
     this.state = "idle"
     this.line = null
+    this.placeMarker(...ROD_TIP)
     this.say(message)
     this.powerTarget.hidden = true
     this.alertTarget.hidden = true
@@ -124,7 +125,7 @@ export default class extends Controller {
     this.stop()
     this.state = "casting"
     this.powerTarget.hidden = true
-    this.say("…")
+    this.say("Casting…")
     this.audio()
 
     const reach = Math.max(2, this.power * 4) * TILE
@@ -386,9 +387,17 @@ export default class extends Controller {
 
   placeBobber(x, y) {
     this.bobberAt = [x, y]
+    this.placeMarker(x, y)
     this.bobberTarget.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`)
     const sag = [(ROD_TIP[0] + x) / 2 - 8, Math.max(ROD_TIP[1], y) + 6]
     this.lineTarget.setAttribute("d", `M${ROD_TIP.join(",")}Q${sag.map((n) => n.toFixed(1)).join(",")} ${x.toFixed(1)},${y.toFixed(1)}`)
+  }
+
+  // The alert and status follow the bobber: map units become percentages of the water's viewBox.
+  placeMarker(x, y) {
+    const { x: left, y: top, width, height } = this.waterTarget.viewBox.baseVal
+    this.markerTarget.style.left = `${((x - left) / width * 100).toFixed(2)}%`
+    this.markerTarget.style.top = `${((y - top) / height * 100).toFixed(2)}%`
   }
 
   weight(grams) {

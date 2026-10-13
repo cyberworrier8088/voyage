@@ -7,7 +7,7 @@
     </symbol>
   </svg>
 
-  <svg class="fishing__water" viewBox="<%= WorldMap::FISHING_FRAME %>" preserveAspectRatio="none" aria-hidden="true">
+  <svg class="fishing__water" data-fishing-target="water" viewBox="<%= WorldMap::FISHING_FRAME %>" preserveAspectRatio="none" aria-hidden="true">
     <path class="fishing__line" data-fishing-target="line" d="" />
     <g class="fishing__bobber" data-fishing-target="bobber" hidden>
       <g class="fishing__bobber-float">
@@ -21,7 +21,11 @@
           data-action="pointerdown->fishing#press pointerup->fishing#release pointercancel->fishing#release contextmenu->fishing#ignore"></button>
 
   <span class="fishing__power" data-fishing-target="power" hidden><span class="fishing__power-fill" data-fishing-target="powerFill"></span></span>
-  <span class="fishing__alert" data-fishing-target="alert" hidden>!</span>
+
+  <span class="fishing__marker" data-fishing-target="marker">
+    <span class="fishing__alert" data-fishing-target="alert" hidden>!</span>
+    <span class="fishing__status" data-fishing-target="status" aria-live="polite">Hold to charge, let go to cast.</span>
+  </span>
 
   <span class="fishing__result" data-fishing-target="result" hidden>
     <svg class="fishing__result-fish" data-fishing-target="resultFish" aria-hidden="true"><use href="#fishing-fish" /></svg>
