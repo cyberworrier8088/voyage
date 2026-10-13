@@ -7,13 +7,11 @@
       <%= region_sigil(panel.region, class: "text-[1.25em]") %>
       <span><%= panel.region["name"] %></span>
     </h2>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: :arrow_left, href: overview_path,
+          aria: { label: "Back to the map" }, title: "Back to the map",
+          data: { action: "explore#unfocus" }, class: "map-panel__back") %>
     <div class="plate-scroll map-panel__scroll">
-      <div class="map-panel__top map-panel__top--end">
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the map",
-              icon: :arrow_left, href: overview_path,
-              data: { action: "explore#unfocus" }, class: "shrink-0") %>
-      </div>
-      <div class="mt-4">
+      <div class="map-panel__body">
         <%= render CampaignPanelComponent.new(campaign: panel.campaign,
               enrollment: panel.enrollment, active_enrollment: active_enrollment) %>
       </div>

@@ -10,6 +10,8 @@ end
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_firefox, screen_size: [ 1400, 1100 ]
 
+  Capybara.enable_aria_label = true
+
   # System tests boot a real server thread, so localhost must stay reachable
   # even though the rest of the suite has net access switched off.
   setup do

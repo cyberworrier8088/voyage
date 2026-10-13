@@ -22,7 +22,7 @@ class MapRegionClickTest < ApplicationSystemTestCase
   JS
 
   setup do
-    @campaign = create_published_campaign(region_id: 1)
+    @campaign = create_published_campaign(region_id: 1, title: "Quicksand Island")
     sign_in_as create_user(username: "bramric")
     page.driver.browser.manage.window.resize_to(1280, 800)
   end
@@ -48,6 +48,8 @@ class MapRegionClickTest < ApplicationSystemTestCase
     mouse.click.perform
     assert_selector ".map-panel", visible: :visible
     assert_match(%r{/map/#{@campaign.region_id}\z}, current_url)
+    assert_selector ".map-panel h2", text: "Quicksand Island"
+    assert_no_selector ".map-panel h3", text: "Quicksand Island"
     mouse.move_to_location(*point).perform
     assert_selector ".overview--region"
     page.document.synchronize { raise Capybara::ExpectationNotMet, art_filter if art_filter.include?("drop-shadow") }
