@@ -27,7 +27,6 @@ class FishingSystemTest < ApplicationSystemTestCase
     assert_equal "map-fishing", hit, "the islet is covered at its click point"
     mouse = page.driver.browser.action
     mouse.move_to_location(x, y).perform
-    assert_includes page.evaluate_script("getComputedStyle(document.querySelector('.map-fishing .map-islets')).filter"), "drop-shadow"
     screenshot "fishing-islet-hover"
     mouse.click.perform
 

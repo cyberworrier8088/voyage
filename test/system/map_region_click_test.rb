@@ -43,13 +43,12 @@ class MapRegionClickTest < ApplicationSystemTestCase
     assert_selector "a.map-region:hover"
     screenshot "map-region-hover"
 
-    assert_includes art_filter, "drop-shadow"
-
     mouse.click.perform
     assert_selector ".map-panel", visible: :visible
     assert_match(%r{/map/#{@campaign.region_id}\z}, current_url)
     mouse.move_to_location(*point).perform
-    page.document.synchronize { raise Capybara::ExpectationNotMet, art_filter if art_filter.include?("drop-shadow") }
+    assert_selector ".overview--region"
+    sleep 0.6
     view_box = page.evaluate_script("document.querySelector('.overview__stage-svg').getAttribute('viewBox')")
     focused_point = page.evaluate_script("(() => { #{POINT_IN_REGION} })()")
     assert_kind_of Integer, focused_point.first, "no clickable point on the focused region: #{focused_point.inspect}"
@@ -66,11 +65,5 @@ class MapRegionClickTest < ApplicationSystemTestCase
     click_on "Start campaign"
     assert_no_button "Start campaign"
     screenshot "map-region-started"
-  end
-
-  private
-
-  def art_filter
-    page.evaluate_script("getComputedStyle(document.querySelector('a.map-region .map-art')).filter")
   end
 end

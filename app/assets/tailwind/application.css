@@ -7469,15 +7469,9 @@
     inset: 0;
   }
 
-  .map-art {
-    pointer-events: none;
-    transition: filter var(--dur-swap) var(--ease-key);
-  }
-
+  .map-art,
   .map-islets {
     pointer-events: none;
-    filter: saturate(0.45) brightness(0.92);
-    transition: filter var(--dur-swap) var(--ease-key);
   }
 
   .map-fishing {
@@ -7487,11 +7481,6 @@
 
   .map-fishing__hit {
     fill: transparent;
-  }
-
-  .overview:not(.overview--region) .map-fishing:is(:hover, :focus-visible) .map-islets {
-    filter: drop-shadow(3px 0 0 var(--color-gold-300)) drop-shadow(-3px 0 0 var(--color-gold-300))
-      drop-shadow(0 3px 0 var(--color-gold-300)) drop-shadow(0 -3px 0 var(--color-gold-300));
   }
 
   .overview--region .map-fishing {
@@ -7842,15 +7831,6 @@
 
   .map-region polygon {
     fill: transparent;
-  }
-
-  .map-region .map-art {
-    transition: filter var(--dur-swap) var(--ease-key);
-  }
-
-  .overview:not(.overview--region) .overview__stage-svg a.map-region:is(:hover, :focus-visible) .map-art {
-    filter: drop-shadow(3px 0 0 var(--color-gold-300)) drop-shadow(-3px 0 0 var(--color-gold-300))
-      drop-shadow(0 3px 0 var(--color-gold-300)) drop-shadow(0 -3px 0 var(--color-gold-300));
   }
 
   .map-region--locked {
