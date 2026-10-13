@@ -20,10 +20,10 @@ uniform sampler2D shore;
 uniform float hasShore;
 
 const float PI = 3.14159265;
-const vec3 INTERSECTION_COLOR = vec3(0.56, 0.82, 0.78);
-const vec3 WATER_COLOR = vec3(0.18, 0.54, 0.59);
-const vec3 FOG_COLOR = vec3(0.11, 0.29, 0.35);
-const vec3 LINE_COLOR = vec3(0.58, 0.75, 0.80);
+const vec3 INTERSECTION_COLOR = vec3(0.52, 0.84, 0.80);
+const vec3 WATER_COLOR = vec3(0.16, 0.62, 0.69);
+const vec3 FOG_COLOR = vec3(0.10, 0.40, 0.49);
+const vec3 LINE_COLOR = vec3(0.56, 0.78, 0.84);
 const vec3 FOAM_COLOR = vec3(0.96, 0.96, 0.92);
 const float INTERSECTION_THRESHOLD = 0.16;
 const float FOAM_LINES_SPEED = 0.35;

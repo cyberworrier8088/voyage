@@ -7854,10 +7854,6 @@
     cursor: default;
   }
 
-  .map-region--locked .map-art {
-    filter: saturate(0.45) brightness(0.92);
-  }
-
   .map-panel {
     margin-top: 1rem;
   }
