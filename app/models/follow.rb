@@ -15,6 +15,7 @@ class Follow < Socialization::ActiveRecordStores::Follow
     Quests::Weekly.settle!(follower)
   }
   after_create_commit :notify_owner
+  after_destroy_commit -> { Quests::Weekly.unsettle!(follower, at: created_at) }
 
   def self.following?(user, followable)
     return false if user.blank?

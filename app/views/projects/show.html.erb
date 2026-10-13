@@ -89,6 +89,15 @@
   <% elsif @project.rejected? %>
     <p class="text-sm font-semibold text-ink-700">Reship your project once you've fixed what the reviewer requested!</p>
   <% end %>
+  <% if !tutorial && @project.awaiting_release? %>
+    <p class="text-sm font-semibold text-ink-900">
+      <% if @project.integrity_failed? %>
+        Your last ship was approved, but its reward is held back while an admin checks it. You can reship once that's settled.
+      <% else %>
+        Your last ship is approved and waiting on its integrity check. You can reship once that reward is paid.
+      <% end %>
+    </p>
+  <% end %>
   <% if !tutorial && @project.shippable? && @project.missing_to_ship.any? %>
     <p class="project-links-wanted text-sm font-semibold text-ink-900">
       Needs <%= @project.missing_to_ship.to_sentence %> before you can ship.

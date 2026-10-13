@@ -15,7 +15,7 @@ module Review
     end
 
     def show
-      @revertible = !@review.reverted? && current_round?
+      @revertible = !@review.reverted? && @review.current_round?
       @record = Airtable::YswsRecord.fetch(@review)
       @web_url = begin
         @record.web_url
@@ -50,7 +50,7 @@ module Review
       return redirect_to review_unified_review_path(@review),
                          alert: "That reason is too long." if reason.length > 2_000
 
-      unless current_round?
+      unless @review.current_round?
         return redirect_to review_unified_review_path(@review),
                            alert: "Only the latest approved round can be reverted."
       end
@@ -104,7 +104,7 @@ module Review
       return redirect_to review_unified_review_path(@review),
                          alert: "The hours have to be a number." unless hours.match?(/\A\d+(\.\d+)?\z/)
       return redirect_to review_unified_review_path(@review),
-                         alert: "A reverted or submitted round cannot be corrected." unless @review.correctable?
+                         alert: "Only the latest approved round can be corrected, and not after it was reverted or submitted." unless @review.correctable?
 
       if @review.correct_hours!(seconds: (hours.to_f * 3600).round, by: current_user, reason: reason)
         redirect_to review_unified_review_path(@review), notice: "Hours corrected, in Airtable too."
@@ -158,9 +158,6 @@ module Review
     end
 
     def tab_counts = TABS.index_with { |tab| scope_for(tab).count }
-
-    # Revert anchors on the project, so it only makes sense from the round that produced the standing approval.
-    def current_round? = @review.id == @review.project.hour_reviews.live.newest_first.pick(:id)
 
     def reviewer_stats
       approvals = ProjectEvent.where(kind: :approved).group(:actor_id).count

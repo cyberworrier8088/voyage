@@ -32,7 +32,10 @@ class ShopItem < ApplicationRecord
   accepts_nested_attributes_for :shop_item_options, allow_destroy: true,
                                 reject_if: ->(attrs) { attrs["name"].blank? }
 
-  scope :listed, -> { where.not(status: :hidden) }
+  # Removed items stay on record for their orders and versions; nobody but admins sees them.
+  scope :live, -> { where(deleted_at: nil) }
+  scope :removed, -> { where.not(deleted_at: nil) }
+  scope :listed, -> { live.where.not(status: :hidden) }
   scope :purchasable, -> { where(tutorial_reward: false) }
 
   # The tutorial reward is only on the shelf for someone who finished the tutorial and hasn't claimed it.
@@ -147,14 +150,19 @@ class ShopItem < ApplicationRecord
   # Rounds down, never up, so a price never asks for a coin never quoted.
   def self.coins_for_hours(hours) = (hours * COINS_PER_HOUR).floor
 
-  # Most recent sale wins on overlap.
+  # Enabled sales can't overlap, so at most one matches.
   def active_sale(at: Time.current)
     return @active_sale if defined?(@active_sale) && @active_sale_at == at
 
     @active_sale_at = at
-    @active_sale = shop_sales.select { |sale| sale.starts_at <= at && sale.ends_at >= at }
-                             .max_by(&:created_at)
+    @active_sale = shop_sales.select { |sale| sale.live?(at: at) }.max_by(&:created_at)
   end
+
+  def removed? = deleted_at.present?
+
+  def remove! = update!(deleted_at: Time.current)
+
+  def restore! = update!(deleted_at: nil)
 
   def unlimited_stock? = stock.nil?
 

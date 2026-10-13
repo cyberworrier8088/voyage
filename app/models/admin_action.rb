@@ -4,8 +4,8 @@ class AdminAction < ApplicationRecord
   belongs_to :actor, class_name: "User"
   belongs_to :target, polymorphic: true
 
-  # Excludes `name`/`email`, which are overwritten by the provider on every sign-in and would fill the log with entries no admin caused.
-  USER_FIELDS = %w[role hackatime_start_on hackatime_user_id verification_status
+  # The provider also writes `name`/`email` at sign-in; that save runs with no actor, so it isn't logged.
+  USER_FIELDS = %w[name email role hackatime_start_on hackatime_user_id verification_status
                    ysws_eligible ship_override aged_out slack_id username
                    birthday country].freeze
 

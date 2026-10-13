@@ -17,7 +17,7 @@
       <%= label_tag :filter, "Show", class: "caps-label mb-1.5 block" %>
       <%= render Ui::InputComponent.new(name: :filter, as: :select, selected: params[:filter],
             choices: [ [ "Everyone", "" ], [ "Admins", "admins" ], [ "Reviewers and above", "reviewers" ],
-                       [ "Hackatime connected", "connected" ] ]) %>
+                       [ "Hackatime connected", "connected" ], [ "Negative balance", "in_debt" ] ]) %>
     </div>
     <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Filter") %>
   <% end %>

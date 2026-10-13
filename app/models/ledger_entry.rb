@@ -23,14 +23,16 @@ class LedgerEntry < ApplicationRecord
     circuit_completed: 15,
     circuit_reversed: 16,
     rainbow_pot: 17,
-    weekly_quest: 18
+    weekly_quest: 18,
+    weekly_quest_reversed: 19
   }, validate: true
 
   REVERSALS = {
     "approved" => "approval_reversed",
     "high_quality" => "quality_reversed",
     "devlogged" => "devlog_reversed",
-    "circuit_completed" => "circuit_reversed"
+    "circuit_completed" => "circuit_reversed",
+    "weekly_quest" => "weekly_quest_reversed"
   }.freeze
 
   COIN_VALUES = {
@@ -50,7 +52,8 @@ class LedgerEntry < ApplicationRecord
     "circuit_completed" => 0,
     "circuit_reversed" => 0,
     "rainbow_pot" => 8,
-    "weekly_quest" => 0
+    "weekly_quest" => 0,
+    "weekly_quest_reversed" => 0
   }.freeze
 
   GEM_VALUES = {
@@ -126,6 +129,12 @@ class LedgerEntry < ApplicationRecord
     end.tap { entry.user.forget_balances }
   rescue ActiveRecord::RecordNotUnique
     nil
+  end
+
+  # The newest unreversed grant of this kind for the source, or nil.
+  def self.live_grant(user:, kind:, source:)
+    rows = where(user: user, kind: kind, source_type: source&.class&.name, source_id: source&.id)
+    rows.order(:generation).to_a.reverse.find { |entry| !reversed?(entry) }
   end
 
   def self.reversed?(entry)

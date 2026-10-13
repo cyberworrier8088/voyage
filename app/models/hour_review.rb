@@ -58,7 +58,10 @@ class HourReview < ApplicationRecord
 
   def corrected? = corrected_at.present?
 
-  def correctable? = !reverted? && !unified_submitted?
+  def correctable? = !reverted? && !unified_submitted? && current_round?
+
+  # The latest standing round; an older round's grant can't be told apart from a newer one's.
+  def current_round? = project.hour_reviews.live.newest_first.pick(:id) == id
 
   # At most one, held by the partial unique index.
   def open_return = review_returns.open.first

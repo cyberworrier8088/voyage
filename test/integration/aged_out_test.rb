@@ -25,7 +25,7 @@ class AgedOutTest < ActionDispatch::IntegrationTest
     assert_match(/over 18/i, project.errors.full_messages.to_sentence)
   end
 
-  test "what they already had, they can still edit and ship" do
+  test "what they already had, they can still edit but no longer ship" do
     @user.update!(aged_out: false)
     project = create_project(user: @user)
     @user.update!(aged_out: true)
@@ -35,7 +35,7 @@ class AgedOutTest < ActionDispatch::IntegrationTest
 
     post ship_project_path(project)
 
-    assert project.reload.submitted?
+    assert project.reload.draft?
   end
 
   test "their coins are still theirs to spend" do

@@ -32,7 +32,7 @@ module Fulfilment
 
     # admin_note is internal; the buyer never sees it.
     def update
-      if @order.update(params.expect(shop_order: [ :admin_note ]))
+      if @order.note!(params.expect(shop_order: [ :admin_note ])[:admin_note], actor: current_user)
         redirect_to fulfilment_order_path(@order), notice: "Note saved."
       else
         redirect_to fulfilment_order_path(@order),

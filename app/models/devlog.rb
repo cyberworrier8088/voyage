@@ -57,6 +57,7 @@ class Devlog < ApplicationRecord
   after_create :record_event
   after_create_commit -> { Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: self) }
   after_create_commit -> { Quests::Weekly.settle!(user) }
+  after_destroy_commit -> { Quests::Weekly.unsettle!(user, at: created_at) }
 
   def event
     @event ||= project.events.shared.where(kind: :devlogged)

@@ -153,10 +153,16 @@
               <div class="flex flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-ink-300 pt-4">
                 <div>
                   <%= price_tag %>
-                  <p class="mt-1 text-sm text-ink-500">
-                    You have <%= pluralize(current_user.spendable_coins, "coin") %><%=
-                      " and #{pluralize(current_user.spendable_gems, 'gem')}" if @item.gemmed? %>
-                  </p>
+                  <% if current_user.in_debt? %>
+                    <p class="mt-1 text-sm font-semibold text-red-700">
+                      You owe <%= pluralize(current_user.debt_coins, "coin") %> after a reversal. Earn that back before buying anything.
+                    </p>
+                  <% else %>
+                    <p class="mt-1 text-sm text-ink-500">
+                      You have <%= pluralize(current_user.spendable_coins, "coin") %><%=
+                        " and #{pluralize(current_user.spendable_gems, 'gem')}" if @item.gemmed? %>
+                    </p>
+                  <% end %>
                 </div>
                 <div class="flex items-center gap-4">
                   <%= tag.div class: "flex items-center gap-1", hidden: @max_quantity < 2, role: "group",

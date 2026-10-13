@@ -108,6 +108,7 @@
             </li>
           <% end %>
         </ul>
+        <%= render Ui::PagerComponent.new(paged: @disabled_users, noun: "user") %>
       <% else %>
         <p class="text-sm text-ink-500">Everyone can claim drops.</p>
       <% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_08_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_13_120200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -611,6 +611,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_200000) do
 
   create_table "shop_items", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.datetime "deleted_at"
     t.text "description"
     t.boolean "featured", default: false, null: false
     t.text "fulfilment_instructions"
@@ -623,6 +624,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_200000) do
     t.integer "tier", default: 0, null: false
     t.boolean "tutorial_reward", default: false, null: false
     t.datetime "updated_at", null: false
+    t.index ["deleted_at"], name: "index_shop_items_on_deleted_at", where: "(deleted_at IS NOT NULL)"
     t.index ["featured"], name: "index_shop_items_on_featured", where: "featured"
   end
 
@@ -670,6 +672,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_200000) do
   create_table "shop_sales", force: :cascade do |t|
     t.integer "coins", null: false
     t.datetime "created_at", null: false
+    t.boolean "enabled", default: true, null: false
     t.datetime "ends_at", null: false
     t.string "label"
     t.bigint "shop_item_id", null: false
@@ -926,7 +929,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_200000) do
     t.index ["name"], name: "index_users_on_name_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["onboarding_step"], name: "index_users_on_onboarding_step"
     t.index ["role"], name: "index_users_on_role"
-    t.index ["slack_id"], name: "index_users_on_slack_id"
+    t.index ["slack_id"], name: "index_users_on_slack_id", unique: true, where: "(slack_id IS NOT NULL)"
     t.index ["username"], name: "index_users_on_username", unique: true
     t.index ["username"], name: "index_users_on_username_trgm", opclass: :gin_trgm_ops, using: :gin
   end

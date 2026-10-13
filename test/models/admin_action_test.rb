@@ -20,16 +20,26 @@ class AdminActionTest < ActiveSupport::TestCase
 
   test "a change nobody would audit leaves no entry" do
     assert_no_difference "AdminAction.count" do
-      @user.update!(name: "Renamed")
+      @user.update!(tagline: "Builds things")
     end
   end
 
-  test "an admin editing their own account is not an audit entry" do
+  test "a sign-in rewriting name and email leaves no entry" do
+    Current.set(actor: nil) do
+      assert_no_difference "AdminAction.count" do
+        @user.update!(name: "Renamed", email: "renamed@example.com")
+      end
+    end
+  end
+
+  test "an admin editing their own account is an audit entry" do
     Current.actor = @admin
 
-    assert_no_difference "AdminAction.count" do
+    assert_difference "AdminAction.count", 1 do
       @admin.update!(hackatime_start_on: Date.new(2026, 7, 1))
     end
+    assert_equal @admin, AdminAction.last.actor
+    assert_equal @admin, AdminAction.last.target
   end
 
   test "a change with no actor is not attributed to anyone" do

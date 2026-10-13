@@ -26,7 +26,10 @@
               <p class="text-xs text-ink-500"><%= order.option_values.join(" · ") %></p>
             <% end %>
           </td>
-          <td><%= user_link(order.user) %></td>
+          <td>
+            <%= user_link(order.user) %>
+            <% if order.user.suspended? %><%= render Ui::BadgeComponent.new("Suspended", tone: :red) %><% end %>
+          </td>
           <td class="text-ink-700"><%= ShopItemRegion::LABELS.fetch(order.region) %></td>
           <td class="tally text-ink-700"><%= order.quantity %></td>
           <td class="font-bold text-gold-700"><%= order.price_line %></td>

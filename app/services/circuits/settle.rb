@@ -51,14 +51,19 @@ module Circuits
 
     def call
       return false unless @week.pending? || @week.completed?
-      # The round is over: whatever was still waiting on a review stays that way.
-      return false if @week.pending? && round_over?
+      # The round is over: weeks stay as they were, whether still waiting on a review or already paid.
+      return false if Circuit.round_over?
 
       threshold = Setting.current.circuit_threshold_seconds
 
       @week.transaction do
         @week.lock!
         members = @week.counted_members.to_a
+        # Too few left to keep it with, so it can't be completed; a week already paid stays paid.
+        if members.size < Circuit::MIN_SIZE
+          @week.update!(status: :missed, settled_at: Time.current) if @week.pending?
+          next
+        end
         members.each { |member| settle_member(member, threshold) }
 
         if members.all?(&:gold?)
@@ -80,11 +85,6 @@ module Circuits
 
     private
 
-    def round_over?
-      ends_on = Setting.current.program_ends_on
-      ends_on.present? && ends_on < Date.current
-    end
-
     def settle_member(member, threshold)
       approved = approved_seconds_for(member)
       if approved.nil?
@@ -97,7 +97,7 @@ module Circuits
       member.update!(approved_seconds: approved, approved_at: gold ? (member.approved_at || Time.current) : nil)
 
       @newly_gold << member if gold && !was_gold
-      claw_back(member) if was_gold && !gold
+      reverse_bonus(member) if was_gold && !gold
     end
 
     def complete!(members)
@@ -110,7 +110,7 @@ module Circuits
     end
 
     # Only this member's bonus comes back; teammates keep theirs.
-    def claw_back(member)
+    def reverse_bonus(member)
       grant = LedgerEntry.where(user: member.user, kind: :circuit_completed, source: @week)
                          .order(:generation).last
       return if grant.nil?

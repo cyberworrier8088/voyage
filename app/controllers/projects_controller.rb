@@ -9,7 +9,7 @@ class ProjectsController < ApplicationController
   # The project page is public: the owner gets their own view, everyone else the public one.
   skip_before_action :require_authentication!, only: :show
   before_action :set_project, only: %i[edit update destroy refresh ship]
-  before_action :block_when_locked, only: %i[new create edit update destroy ship]
+  before_action :block_when_locked, only: %i[new create edit update destroy refresh ship]
   before_action :block_when_aged_out, only: %i[new create]
   before_action :require_owner_editable!, only: %i[update destroy]
 

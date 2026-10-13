@@ -17,6 +17,7 @@ module Admin
       users = users.merge(User.admins) if params[:filter] == "admins"
       users = users.merge(User.reviewers) if params[:filter] == "reviewers"
       users = users.where.not(hackatime_access_token: nil) if params[:filter] == "connected"
+      users = users.merge(User.in_debt) if params[:filter] == "in_debt"
 
       if params[:q].present?
         users = users.where(
@@ -30,7 +31,8 @@ module Admin
     end
 
     def show
-      @projects = @user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
+      @projects = paginate(@user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD),
+                           per: 12)
       @orders = @user.shop_orders.newest_first.includes(:shop_item).limit(10)
       return unless current_user.super_admin?
 
@@ -77,13 +79,16 @@ module Admin
     end
 
     def update
-      permitted = user_params
-      name = permitted.delete(:username)
-      renaming = name.present? && Usernames.normalize(name) != @user.username
+      saved = User.transaction do
+        permitted = user_params
+        name = permitted.delete(:username)
+        renaming = name.present? && Usernames.normalize(name) != @user.username
 
-      @user.assign_attributes(permitted)
+        @user.assign_attributes(permitted)
+        renaming ? @user.rename!(name) : @user.save
+      end
 
-      if renaming ? @user.rename!(name) : @user.save
+      if saved
         redirect_to admin_user_path(@user), notice: "User updated."
       else
         render :edit, status: :unprocessable_content
@@ -121,12 +126,15 @@ module Admin
         return permitted.except(:role)
       end
 
-      if @user.super_admin? && role != "super_admin" && User.role_super_admin.count <= 1
+      if @user.super_admin? && role != "super_admin" && last_super_admin?
         flash[:alert] = "You cannot demote the last super admin."
         return permitted.except(:role)
       end
 
       permitted
     end
+
+    # Counted under a lock on every super admin row inside the update's transaction, so two demotions at once can't both pass.
+    def last_super_admin? = User.role_super_admin.lock.pluck(:id).size <= 1
   end
 end

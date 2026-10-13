@@ -46,11 +46,30 @@ module Quests
 
     # Safe to call repeatedly: one completion row per quest per week, and the ledger dedups on that row.
     def self.settle!(user, on: user.today)
+      return unless user.can_earn?
+
       monday = week_of(on)
       board(user, on: on).select(&:complete?).each do |standing|
         completion = WeeklyQuestCompletion.create_or_find_by!(user: user, quest_key: standing.key, week_of: monday)
         LedgerEntry.grant!(user: user, kind: :weekly_quest, source: completion, coins: standing.coins,
                            reason: standing.name)
+      end
+    end
+
+    # Deleting a devlog, comment, like or follow can drop a paid quest back under its target; this reverses
+    # those coins. `at` is when the deleted thing was made, so the right week is checked.
+    def self.unsettle!(user, at:)
+      on = at.in_time_zone(user.time_zone_or_default).to_date
+      standings = board(user, on: on).index_by(&:key)
+
+      WeeklyQuestCompletion.where(user: user, week_of: week_of(on)).find_each do |completion|
+        standing = standings[completion.quest_key]
+        next if standing.nil? || standing.complete?
+
+        entry = LedgerEntry.live_grant(user: user, kind: :weekly_quest, source: completion)
+        next if entry.nil?
+
+        LedgerEntry.reverse!(entry, actor: nil, reason: "#{standing.name} no longer counts this week")
       end
     end
   end

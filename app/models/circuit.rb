@@ -28,12 +28,18 @@ class Circuit < ApplicationRecord
 
   def self.normalize_code(code) = code.to_s.strip.upcase.delete("- ")
 
+  def self.round_over?(setting = Setting.current)
+    setting.program_ends_on.present? && setting.program_ends_on < Date.current
+  end
+
   # The mid-week warning shared by the invite form, the join screen and the flash.
   def self.needed_line(days_left, setting = Setting.current)
     "You'll need #{setting.circuit_threshold_hours}h by Sunday, #{days_left} #{'day'.pluralize(days_left)} left this week."
   end
 
   def self.form!(user, name:)
+    raise Refused, "The round has ended, so circuits are closed." if round_over?
+    raise Refused, "You're over 18, so you can't join a circuit." unless user.can_earn?
     raise Refused, "Connect Hackatime first: a circuit counts your tracked hours." unless user.hackatime_connected?
     raise Refused, "You're already in a circuit. Leave it before starting another." if user.circuit
 
@@ -68,6 +74,8 @@ class Circuit < ApplicationRecord
 
   def admit!(user)
     raise Refused, "This circuit has dissolved." if dissolved?
+    raise Refused, "The round has ended, so circuits are closed." if self.class.round_over?
+    raise Refused, "You're over 18, so you can't join a circuit." unless user.can_earn?
     raise Refused, "Connect Hackatime first: a circuit counts your tracked hours." unless user.hackatime_connected?
     raise Refused, "You're already in a circuit. Leave it before joining another." if user.circuit
     raise Refused, "This circuit is full: #{MAX_SIZE} is the most it holds." if full?
@@ -82,39 +90,53 @@ class Circuit < ApplicationRecord
     raise Refused, "You're already in a circuit. Leave it before joining another."
   end
 
+  # The leaver keeps every week they already turned gold in and drops out of the rest, so a week
+  # waiting on their review no longer holds up the others.
   def leave!(user)
+    return false unless active_memberships.exists?(user: user)
+
+    dropped = []
     transaction do
       membership = active_memberships.find_by(user: user)
       return false if membership.nil?
 
       now = Time.current
       membership.update!(left_at: now)
-      weeks.open.find_by(starts_on: CircuitWeek.current_starts_on)&.members&.find_by(user: user)&.update!(left_at: now)
+      weeks.where(status: [ :open, :pending ]).find_each do |week|
+        row = week.members.counted.find_by(user: user)
+        next if row.nil? || (week.pending? && row.gold?)
+
+        row.update!(left_at: now)
+        dropped << week if week.pending?
+      end
       active_memberships.reset
 
       if forming?
-        # Back to forming: a week with fewer than two people in it doesn't count for anyone.
-        weeks.open.destroy_all
+        # Back to forming: the running week has too few people left to count. An ended week the sweep
+        # hasn't closed yet is kept for the tick, which scores or discards it with its Hackatime calls off the request.
+        weeks.open.reject(&:ended?).each(&:destroy!)
         if active_memberships.empty?
+          weeks.open.destroy_all
           update!(dissolved_at: now)
           invitations.pending.update_all(status: :cancelled, updated_at: now)
         end
       end
     end
+    dropped.each { |week| Circuits::Settle.call(week) }
+    Circuits::Tick.queue(self) unless dissolved?
     true
   end
 
   # The week the clock is on right now, created on the first read after Monday.
   def current_week!(now = Time.current)
-    return nil if forming? || dissolved?
+    return nil if forming? || dissolved? || self.class.round_over?
 
     monday = CircuitWeek.monday_of(now)
-    week = weeks.find_by(starts_on: monday) || weeks.create!(starts_on: monday)
+    # create_or_find_by! uses a savepoint, so a lost race inside a caller's transaction still recovers.
+    week = weeks.create_or_find_by!(starts_on: monday)
     missing = active_memberships.pluck(:user_id) - week.members.pluck(:user_id)
     week.members.insert_all(missing.map { |user_id| { user_id: user_id } }) if missing.any?
     week
-  rescue ActiveRecord::RecordNotUnique
-    retry
   end
 
   def current_week = weeks.find_by(starts_on: CircuitWeek.current_starts_on)

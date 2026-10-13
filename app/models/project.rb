@@ -54,7 +54,8 @@ class Project < ApplicationRecord
   scope :including_deleted, -> { unscope(where: :deleted_at) }
   scope :deleted, -> { including_deleted.where.not(deleted_at: nil) }
 
-  scope :awaiting_review, -> { submitted.unflagged.order(:shipped_at) }
+  # A suspended owner's ships wait out the suspension rather than take a reviewer's time.
+  scope :awaiting_review, -> { submitted.unflagged.joins(:user).merge(User.where(suspended_at: nil)).order(:shipped_at) }
   scope :flagged, -> { where.not(flagged_at: nil).order(:flagged_at) }
   scope :unflagged, -> { where(flagged_at: nil) }
   scope :assigned_to, ->(user) { where(id: ProjectAssignment.where(reviewer_id: user.id).select(:project_id)) }
@@ -144,7 +145,10 @@ class Project < ApplicationRecord
   after_update :record_edit
   after_create :grant_first_draft
 
-  def shippable? = !submitted? && !deleted?
+  def shippable? = !submitted? && !deleted? && !awaiting_release?
+
+  # Approved by a reviewer but the integrity check hasn't released the reward yet; a reship now would drop that round.
+  def awaiting_release? = approved? && !reward_released?
 
   # Any kept project of a visible owner is public, whatever its review status; the review
   # verdict itself is never shown outside the owner's and reviewers' pages.
@@ -437,12 +441,20 @@ class Project < ApplicationRecord
   end
 
   def record_integrity!(passed:, trust_score: nil, reason: nil, at: nil)
+    store_integrity!(passed: passed, trust_score: trust_score, reason: reason, at: at)
+    apply_integrity!(passed: passed)
+  end
+
+  # The columns only, so a caller can write them under a row lock and run the side effects after it.
+  def store_integrity!(passed:, trust_score: nil, reason: nil, at: nil)
     self.bypass_submission_lock = true
     update!(integrity_status: passed ? :passed : :failed,
             integrity_trust_score: trust_score,
             integrity_reason: reason.presence,
             integrity_checked_at: at || Time.current)
+  end
 
+  def apply_integrity!(passed:)
     if passed
       release_reward! || Notices.integrity_passed(self)
     else
@@ -540,7 +552,7 @@ class Project < ApplicationRecord
         end
 
         since = review&.created_at || events.where(kind: :approved).maximum(:created_at)
-        reopen_unpaid_devlogs!
+        reopen_approved_devlogs!
         reversals = reverse_round_grants!(since: since, actor: actor, reason: reason)
 
         if approved?
@@ -657,7 +669,7 @@ class Project < ApplicationRecord
 
   def last_decided_at = events.where(kind: [ :approved, :rejected ]).maximum(:created_at)
 
-  def owner_editable? = shippable?
+  def owner_editable? = !submitted? && !deleted?
 
   def deleted? = deleted_at.present?
 
@@ -707,8 +719,9 @@ class Project < ApplicationRecord
 
   after_save { self.bypass_submission_lock = false }
 
-  # The grant paid for `review`'s round is the first standing `approved` entry written after it; a
-  # round not yet released has none and will be paid at the corrected figure by grant_release!.
+  # Only the current round is correctable (HourReview#correctable?), so the first standing `approved`
+  # entry written after it is this round's grant; a round not yet released has none and will be paid
+  # at the corrected figure by grant_release!.
   def repay_round!(review, actor:, reason:)
     grant = LedgerEntry.where(user: user, kind: :approved, source: self)
                        .where(created_at: review.created_at..).order(:created_at, :id)
@@ -814,10 +827,11 @@ class Project < ApplicationRecord
           .filter_map { |entry| LedgerEntry.reverse!(entry, actor: actor, reason: reason) }
   end
 
-  # Without this, the next release would pay them again without anyone reading them twice.
-  def reopen_unpaid_devlogs!
-    devlogs.approved.reject(&:paid?).each do |devlog|
-      devlog.update!(status: :pending, reviewer: nil, reviewed_at: nil, review_note: nil)
+  # Every approved devlog goes back to pending so the next review reads them all again; paid ones were just reversed.
+  def reopen_approved_devlogs!
+    devlogs.approved.each do |devlog|
+      devlog.update_columns(status: Devlog.statuses[:pending], reviewer_id: nil, reviewed_at: nil, review_note: nil,
+                            updated_at: Time.current)
     end
   end
 

@@ -27,6 +27,7 @@
             hint: "A picture of the prize, up to 5MB. Choosing a new file replaces the one on it now.") %>
       <%= render Ui::FieldComponent.new(form: f, name: :image_url, label: "Or a path on this site",
             hint: "Like /shop/pico.webp. Leave blank if you attached a picture above.") %>
+      <%= f.hidden_field :stock_was, value: item.stock_in_database if item.persisted? %>
       <div class="grid gap-5 sm:grid-cols-2">
         <%= render Ui::FieldComponent.new(form: f, name: :stock, as: :number_field, min: 0,
               hint: "Leave blank for unlimited.") %>

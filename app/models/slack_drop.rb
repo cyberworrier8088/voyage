@@ -115,10 +115,8 @@ class SlackDrop < ApplicationRecord
       Refusal.new(text: "An admin has disabled your ability to collect drops.")
     elsif user.hackatime_restricted?
       Refusal.new(text: "Your account is banned on Hackatime, so you can't collect drops.")
-    elsif !user.identity_verified?
-      Refusal.new(text: "Only verified #{Keep::NAME} members can collect drops. " \
-                        "Verify your identity, then try the next one.",
-                  url: Rails.application.config.hack_club_auth.base_url, link_label: "Verify your identity")
+    elsif user.aged_out?
+      Refusal.new(text: "You're over 18, so you can't collect drops any more.")
     elsif huddle? && !slack_huddle.present_for?(slack_id, SlackHuddle::MIN_PRESENCE)
       Refusal.new(text: "You haven't been in the huddle for more than five minutes.")
     end

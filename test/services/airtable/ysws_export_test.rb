@@ -103,7 +103,7 @@ module Airtable
 
     test "the date range starts at the person's own start date when an admin set one" do
       Setting.current.update!(default_hackatime_start_on: Date.new(2026, 5, 1))
-      user = create_user(slack_id: "U9", hackatime_start_on: Date.new(2026, 8, 1))
+      user = create_user(slack_id: "USTARTDATE", hackatime_start_on: Date.new(2026, 8, 1))
       @project = create_shipped_project(user: user, hackatime_names: %w[alpha])
       record_ship_hours(@project, seconds: 3600)
       shipped = @project.shipped_at.strftime("%-m/%-d/%Y")

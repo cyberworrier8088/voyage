@@ -90,7 +90,7 @@ class ProjectRevertTest < ActiveSupport::TestCase
     assert_equal expected, user.reload.coins
   end
 
-  test "a revert claws an already-paid devlog and a re-release pays it back" do
+  test "a revert reverses an already-paid devlog and reopens it; a second approval pays it back" do
     project = create_shipped_project(hackatime_names: [ "thing" ])
     devlog = create_devlog(project)
     devlog.approve!(reviewer: @reviewer)
@@ -99,11 +99,13 @@ class ProjectRevertTest < ActiveSupport::TestCase
 
     assert devlog.reload.paid?
 
-    project.reload.revert!(actor: @admin, reason: "Clawed.")
+    project.reload.revert!(actor: @admin, reason: "Reversed.")
 
     assert_not devlog.reload.paid?
+    assert devlog.pending?
 
     project.reload.ship!(actor: user)
+    devlog.reload.approve!(reviewer: @reviewer)
     project.reload.approve!(reviewer: @reviewer, message: "Fine.", justification: nil)
 
     assert devlog.reload.paid?

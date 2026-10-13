@@ -22,7 +22,12 @@
         <% list.with_row(label: "Verification", value: @user.verification_status) %>
         <% if @user.aged_out? %>
           <% list.with_row(label: "Aged out") do %>
-            <%= render Ui::BadgeComponent.new("Cannot start anything new", tone: :red) %>
+            <%= render Ui::BadgeComponent.new("Can only spend what they have", tone: :red) %>
+          <% end %>
+        <% end %>
+        <% if @user.in_debt? %>
+          <% list.with_row(label: "Balance") do %>
+            <%= render Ui::BadgeComponent.new("Owes #{@user.debt_coins} coins after a reversal", tone: :red) %>
           <% end %>
         <% end %>
         <% list.with_row(label: "Country", value: @user.country) %>
@@ -163,7 +168,7 @@
 
   <div class="space-y-6">
   <%= render Ui::PanelComponent.new(title: "Submissions", accent: :gold,
-        subtitle: pluralize(@projects.size, "submission"),
+        subtitle: pluralize(@user.projects.size, "submission"),
         padded: @projects.empty?) do %>
     <% if @projects.any? %>
       <div class="grid gap-5 sm:grid-cols-2">
@@ -171,6 +176,7 @@
           <%= render ProjectCardComponent.new(project: project, href: admin_project_path(project)) %>
         <% end %>
       </div>
+      <%= render Ui::PagerComponent.new(paged: @projects, noun: "submission") %>
     <% else %>
       <%= render Ui::EmptyStateComponent.new(title: "Nothing shipped") %>
     <% end %>

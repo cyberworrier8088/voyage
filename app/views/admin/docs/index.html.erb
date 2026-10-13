@@ -53,6 +53,7 @@
         </tbody>
       </table>
     </div>
+    <%= render Ui::PagerComponent.new(paged: @docs, noun: "doc") %>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(title: "No docs yet",
           description: "Write the first one. Docs for everyone can also be made public.") %>

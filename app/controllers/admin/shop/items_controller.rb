@@ -3,14 +3,15 @@
 module Admin
   module Shop
     class ItemsController < BaseController
-      before_action :set_item, only: %i[show edit update destroy sale end_sale versions]
+      before_action :set_item, only: %i[show edit update destroy restore sale end_sale versions]
 
       SHOWING = {
         "" => "Everything",
         "featured" => "Featured",
         "gemmed" => "Costs gems",
         "sold_out" => "Sold out",
-        "nowhere" => "Priced nowhere"
+        "nowhere" => "Priced nowhere",
+        "removed" => "Removed"
       }.freeze
 
       SORTS = {
@@ -24,12 +25,13 @@ module Admin
 
       def index
         @region = params[:region] if ShopItemRegion.regions.key?(params[:region])
-        @total = ::ShopItem.count
+        @total = ::ShopItem.live.count
         @items = paginate(sorted(filtered(::ShopItem.with_region_data)), per: 48)
       end
 
       def show
-        @sales = @item.shop_sales.order(:starts_at)
+        @upcoming_sales = @item.shop_sales.upcoming
+        @past_sales = @item.shop_sales.over.limit(5)
         @orders = @item.shop_orders.newest_first.limit(20).includes(:user)
       end
 
@@ -45,6 +47,7 @@ module Admin
 
         if @item.save
           apply_regions!
+          AdminAction.record(actor: current_user, target: @item, action: "shop_item.created")
           redirect_to admin_shop_item_path(@item), notice: "Item added to the shop."
         else
           fill_missing_regions
@@ -59,14 +62,30 @@ module Admin
         @item.shop_item_options.build.shop_option_values.build
       end
 
+      # Orders take stock while the form is open, so the save is refused when the stock on record no
+      # longer matches what the admin saw.
       def update
-        @item.assign_attributes(item_params)
-        changed = @item.changed.dup
+        stock_was = params.dig(:shop_item, :stock_was)
 
-        if @item.save
+        saved = @item.with_lock do
+          stock_now = @item.stock
+          @item.assign_attributes(item_params)
+
+          if stock_was && stock_now.to_s != stock_was.to_s
+            @item.errors.add(:stock, "changed to #{stock_now.nil? ? 'unlimited' : stock_now} while this page was open. " \
+                                     "Check it and save again.")
+            next false
+          end
+
+          next false unless @item.save
+
           nested_changes = apply_regions!
           @item.record_version!(actor: current_user,
                                 diff: @item.tracked_changes.merge(nested_changes))
+          true
+        end
+
+        if saved
           redirect_to admin_shop_item_path(@item), notice: "Item updated."
         else
           fill_missing_regions
@@ -76,31 +95,29 @@ module Admin
       end
 
       def destroy
-        # Belt-and-suspenders: the association is restrict_with_error too; this only guards against a 500.
-        if @item.shop_orders.any?
-          return redirect_to admin_shop_item_path(@item),
-                             alert: "It has orders on record, so it can't be removed. " \
-                                    "Set it to unavailable instead."
-        end
+        @item.remove!
+        AdminAction.record(actor: current_user, target: @item, action: "shop_item.removed")
+        redirect_to admin_shop_items_path, status: :see_other,
+                    notice: "Item removed from the shop. It can be restored from its page."
+      end
 
-        @item.destroy!
-        redirect_to admin_shop_items_path, status: :see_other, notice: "Item removed."
+      def restore
+        @item.restore!
+        AdminAction.record(actor: current_user, target: @item, action: "shop_item.restored")
+        redirect_to admin_shop_item_path(@item), notice: "Item is back in the shop."
       end
 
       def sale
         @sale = @item.shop_sales.create!(sale_params)
-        @item.record_version!(actor: current_user, diff: {
-          "sale" => { "from" => nil,
-                      "to" => "#{@sale.coins} coins until #{@sale.ends_at.strftime('%d %b %Y %H:%M')}" }
-        })
-        redirect_to admin_shop_item_path(@item), notice: "Sale is on."
+        @item.record_version!(actor: current_user, diff: { "sale" => { "from" => nil, "to" => @sale.summary } })
+        redirect_to admin_shop_item_path(@item),
+                    notice: @sale.live? ? "Sale is on." : "Sale scheduled for #{@sale.starts_at.strftime('%d %b %H:%M')}."
       rescue ActiveRecord::RecordInvalid => e
         redirect_to admin_shop_item_path(@item), alert: e.record.errors.full_messages.to_sentence
       end
 
       def end_sale
-        sale = @item.shop_sales.live.find_by(id: params[:sale_id]) ||
-               @item.active_sale
+        sale = @item.active_sale
         return redirect_to admin_shop_item_path(@item), alert: "No sale is running." if sale.nil?
 
         sale.update!(ends_at: Time.current)
@@ -125,11 +142,12 @@ module Admin
         items = items.sells_in(@region) if @region
 
         case params[:show]
-        when "featured" then items.featured
-        when "gemmed" then items.gemmed
-        when "sold_out" then items.sold_out
-        when "nowhere" then items.sold_nowhere
-        else items
+        when "featured" then items.live.featured
+        when "gemmed" then items.live.gemmed
+        when "sold_out" then items.live.sold_out
+        when "nowhere" then items.live.sold_nowhere
+        when "removed" then items.removed
+        else items.live
         end
       end
 

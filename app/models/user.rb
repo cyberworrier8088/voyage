@@ -76,6 +76,15 @@ class User < ApplicationRecord
              HACKATIME_BANNED_LEVEL)
   }
   scope :publicly_visible, -> { in_good_standing.where.not(username: nil) }
+  # SQL form of in_debt?.
+  scope :in_debt, -> {
+    where(<<~SQL.squish, refunded: ShopOrder.statuses[:refunded], tutorial: ShopItem::TUTORIAL_PRICE)
+      (SELECT COALESCE(SUM(ledger_entries.coins), 0) FROM ledger_entries WHERE ledger_entries.user_id = users.id)
+      < (SELECT COALESCE(SUM(shop_orders.total_coins), 0) FROM shop_orders
+         WHERE shop_orders.user_id = users.id AND shop_orders.status <> :refunded)
+        + CASE WHEN users.tutorial_reward_declined_at IS NULL THEN 0 ELSE :tutorial END
+    SQL
+  }
 
   enum :onboarding_step, { character: 0, first_project: 2, done: 3 },
        prefix: :onboarding, validate: true, default: :character
@@ -87,6 +96,8 @@ class User < ApplicationRecord
 
   validates :guild, inclusion: { in: Onboarding::GUILD_NAMES }, allow_nil: true
   validates :tagline, length: { maximum: 120 }
+  normalizes :slack_id, with: ->(value) { value.presence }
+  validates :slack_id, uniqueness: true, allow_nil: true
   validates :bio, length: { maximum: 2000 }
 
   before_create { self.guild ||= Onboarding.random_guild }
@@ -103,7 +114,14 @@ class User < ApplicationRecord
     user.email = auth.dig(:info, :email).presence || raw["email"].presence || user.email
     user.name  = auth.dig(:info, :name).presence  || raw["name"].presence  || user.name
 
-    user.slack_id = raw["slack_id"] if raw.key?("slack_id")
+    if raw.key?("slack_id")
+      slack_id = raw["slack_id"].presence
+      if slack_id && where(slack_id: slack_id).where.not(id: user.id).exists?
+        Rails.logger.warn("[auth] slack_id #{slack_id} already belongs to another user")
+      else
+        user.slack_id = slack_id
+      end
+    end
     user.verification_status = raw["verification_status"] if raw.key?("verification_status")
     user.ysws_eligible = ActiveModel::Type::Boolean.new.cast(raw["ysws_eligible"]) || false if raw.key?("ysws_eligible")
 
@@ -130,7 +148,8 @@ class User < ApplicationRecord
 
     user.role = :super_admin if user.new_record? && bootstrap_admin?(user)
 
-    user.save!
+    # Provider updates are nobody's admin action, even when an admin is re-signing in.
+    Current.set(actor: nil) { user.save! }
     user
   end
 
@@ -188,17 +207,23 @@ class User < ApplicationRecord
 
   def can_review_own_work? = super_admin?
 
-  def can_start_projects? = !aged_out?
+  def can_start_projects? = can_earn?
+
+  # Aged-out accounts keep what they have and can still spend it, but earn nothing new.
+  def can_earn? = !aged_out? && !suspended?
 
   def identity_verified? = ysws_eligible?
 
   def last_name_incomplete? = last_name.to_s.strip.length == 1
 
-  def can_ship? = (identity_verified? || ship_override?) && !last_name_incomplete?
+  def can_ship? = can_earn? && (identity_verified? || ship_override?) && !last_name_incomplete?
 
   def suspended? = suspended_at.present?
 
-  def suspend! = update_column(:suspended_at, Time.current)
+  def suspend!
+    update_column(:suspended_at, Time.current)
+    circuit&.leave!(self)
+  end
 
   def unsuspend! = update_column(:suspended_at, nil)
 
@@ -339,6 +364,11 @@ class User < ApplicationRecord
 
   def spendable_coins = coins - spent_coins
 
+  # A reversal after the coins were spent leaves the balance below zero; nothing more can be bought until it climbs back.
+  def in_debt? = spendable_coins.negative?
+
+  def debt_coins = in_debt? ? -spendable_coins : 0
+
   def spent_gems = shop_orders.where.not(status: :refunded).sum(:total_gems)
 
   def spendable_gems = gems - spent_gems
@@ -439,7 +469,7 @@ class User < ApplicationRecord
 
   def record_admin_edit
     actor = Current.actor
-    return if actor.blank? || actor == self
+    return if actor.blank? || (actor == self && !actor.admin?)
 
     changes = AdminAction.diff(self, AdminAction::USER_FIELDS)
     return if changes.empty?

@@ -5,6 +5,9 @@ class DevlogsController < ApplicationController
   before_action :set_project
   before_action :set_devlog, only: %i[edit update]
   before_action :block_while_in_review, only: %i[edit update]
+  before_action :block_after_approval, only: %i[edit update]
+  before_action :block_when_locked
+  before_action :block_when_aged_out, only: :create
 
   def create
     @devlog = @project.devlogs.new(devlog_params)
@@ -41,5 +44,24 @@ class DevlogsController < ApplicationController
     return unless @project.submitted?
 
     redirect_to @project, alert: "Devlogs can't be edited while the project is being reviewed."
+  end
+
+  # A reviewed devlog is part of the record the approval was given on.
+  def block_after_approval
+    return if @devlog.pending?
+
+    redirect_to @project, alert: "This devlog has been reviewed, so it can't be edited any more."
+  end
+
+  def block_when_locked
+    return unless submissions_locked?
+
+    redirect_to @project, alert: settings.default_locked_message
+  end
+
+  def block_when_aged_out
+    return if current_user.can_earn?
+
+    redirect_to @project, alert: ProjectsController::AGED_OUT_MESSAGE
   end
 end

@@ -154,7 +154,15 @@ class ShopOrder < ApplicationRecord
 
       update!(status: :fulfilled, fulfilled_by: actor, fulfilled_at: Time.current,
              external_note: note.presence)
+      AdminAction.record(actor: actor, target: self, action: "order.fulfilled")
     end
+    true
+  end
+
+  def note!(note, actor:)
+    return false unless update(admin_note: note)
+
+    AdminAction.record(actor: actor, target: self, action: "order.note_changed") if saved_change_to_admin_note?
     true
   end
 
@@ -165,6 +173,7 @@ class ShopOrder < ApplicationRecord
 
       update!(status: :refunded, refunded_by: actor, refunded_at: Time.current)
       shop_item.return_to_stock!(quantity)
+      AdminAction.record(actor: actor, target: self, action: "order.refunded")
     end
     true
   end

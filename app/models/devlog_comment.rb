@@ -15,6 +15,7 @@ class DevlogComment < ApplicationRecord
     Campaigns::Progress.record!(user: author, kind: :comment_on_project, subject: devlog.project)
     Quests::Weekly.settle!(author)
   }, unless: -> { author == devlog.user }
+  after_destroy_commit -> { Quests::Weekly.unsettle!(author, at: created_at) }, unless: -> { author == devlog.user }
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
   scope :oldest_first, -> { order(:created_at, :id) }

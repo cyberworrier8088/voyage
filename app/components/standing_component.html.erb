@@ -11,6 +11,12 @@
     </div>
   </div>
 
+  <% if user.in_debt? %>
+    <p class="mt-3 text-sm font-semibold text-red-700">
+      A reversal took back coins you had already spent. You owe <%= pluralize(user.debt_coins, "coin") %>, so the shop is closed to you until new coins cover it.
+    </p>
+  <% end %>
+
   <div class="mt-5">
     <% if next_name %>
       <div class="flex items-baseline justify-between gap-3">

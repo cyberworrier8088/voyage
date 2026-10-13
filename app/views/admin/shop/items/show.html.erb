@@ -1,6 +1,7 @@
 <% content_for :title, @item.name %>
 
-<%= render Ui::PageHeaderComponent.new(title: @item.name) do |header| %>
+<%= render Ui::PageHeaderComponent.new(title: @item.name,
+      description: @item.removed? ? "Removed from the shop #{time_ago_in_words(@item.deleted_at)} ago." : nil) do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, href: edit_admin_shop_item_path(@item),
           label: "Edit item") %>
@@ -79,35 +80,63 @@
       <% end %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Flash sale", accent: :red,
-          subtitle: "One price for a window. The shop honours it while it runs.") do %>
+    <%= render Ui::PanelComponent.new(title: "Sales", accent: :red,
+          subtitle: "One price for a window. The shop honours it while it runs. Sales can't overlap.") do %>
       <% if @item.active_sale %>
-        <p class="mb-3 text-sm font-semibold">
-          On at <%= @item.active_sale.coins %> coins until
-          <%= short_date(@item.active_sale.ends_at) %>.
-        </p>
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-              href: end_sale_admin_shop_item_path(@item), method: :patch,
-              label: "End the sale now") %>
-      <% else %>
-        <%= form_with url: sale_admin_shop_item_path(@item), method: :post,
-              class: "space-y-3" do %>
-          <%= render Ui::InputComponent.new(name: "shop_sale[coins]", as: :number_field, min: 0,
-                required: true, placeholder: "Sale price in coins", aria: { label: "Sale price in coins" }) %>
-          <%= render Ui::InputComponent.new(name: "shop_sale[label]", placeholder: "Label (optional)",
-                aria: { label: "Sale label" }) %>
-          <%= render Ui::InputComponent.new(name: "shop_sale[starts_at]", as: :datetime_local_field,
-                required: true, aria: { label: "Sale starts at" }) %>
-          <%= render Ui::InputComponent.new(name: "shop_sale[ends_at]", as: :datetime_local_field,
-                required: true, aria: { label: "Sale ends at" }) %>
-          <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, label: "Start the sale") %>
-        <% end %>
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p class="text-sm font-semibold">
+            On at <%= @item.active_sale.coins %> coins until <%= short_date(@item.active_sale.ends_at) %>.
+          </p>
+          <div class="flex gap-2">
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+                  href: edit_admin_shop_item_sale_path(@item, @item.active_sale), label: "Edit") %>
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+                  href: end_sale_admin_shop_item_path(@item), method: :patch, label: "End now") %>
+          </div>
+        </div>
       <% end %>
 
-      <% if @sales.any? %>
+      <% if @upcoming_sales.any? %>
+        <p class="caps-label">Scheduled</p>
+        <ul class="mb-3 mt-1 space-y-2 text-sm">
+          <% @upcoming_sales.each do |sale| %>
+            <li class="flex flex-wrap items-center justify-between gap-2">
+              <span>
+                <%= sale.summary %>
+                <% unless sale.enabled? %><%= render Ui::BadgeComponent.new("Disabled", tone: :neutral) %><% end %>
+              </span>
+              <span class="flex gap-2">
+                <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+                      href: edit_admin_shop_item_sale_path(@item, sale), label: "Edit") %>
+                <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+                      href: toggle_admin_shop_item_sale_path(@item, sale), method: :patch,
+                      label: sale.enabled? ? "Disable" : "Enable") %>
+                <%= render Ui::ButtonComponent.new(:danger, size: :sm,
+                      href: admin_shop_item_sale_path(@item, sale), method: :delete, label: "Cancel",
+                      data: { turbo_confirm: "Cancel this sale?" }) %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+
+      <%= form_with url: sale_admin_shop_item_path(@item), method: :post, class: "space-y-3" do %>
+        <p class="caps-label">Schedule a sale</p>
+        <%= render Ui::InputComponent.new(name: "shop_sale[coins]", as: :number_field, min: 1,
+              required: true, placeholder: "Sale price in coins", aria: { label: "Sale price in coins" }) %>
+        <%= render Ui::InputComponent.new(name: "shop_sale[label]", placeholder: "Label (optional)",
+              aria: { label: "Sale label" }) %>
+        <%= render Ui::InputComponent.new(name: "shop_sale[starts_at]", as: :datetime_local_field,
+              required: true, aria: { label: "Sale starts at" }) %>
+        <%= render Ui::InputComponent.new(name: "shop_sale[ends_at]", as: :datetime_local_field,
+              required: true, aria: { label: "Sale ends at" }) %>
+        <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, label: "Save the sale") %>
+      <% end %>
+
+      <% if @past_sales.any? %>
         <p class="caps-label mt-4">Past sales</p>
         <ul class="mt-2 space-y-1 text-xs text-ink-700">
-          <% @sales.where(ends_at: ...Time.current).limit(5).each do |sale| %>
+          <% @past_sales.each do |sale| %>
             <li><%= sale.coins %> coins · ended <%= short_date(sale.ends_at) %></li>
           <% end %>
         </ul>
@@ -124,12 +153,13 @@
       <% end %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Remove", tone: :warning) do %>
-      <% if @item.shop_orders.exists? %>
-        <p class="text-sm text-ink-700">
-          This item has been ordered, so it cannot be deleted. You can mark it as hidden instead.
-        </p>
+    <%= render Ui::PanelComponent.new(title: @item.removed? ? "Restore" : "Remove", tone: :warning) do %>
+      <% if @item.removed? %>
+        <p class="mb-3 text-sm text-ink-700">Nobody can see or order it. Its orders and history stay on record.</p>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
+              href: restore_admin_shop_item_path(@item), method: :patch, label: "Put it back in the shop") %>
       <% else %>
+        <p class="mb-3 text-sm text-ink-700">Takes it off the shop. Orders and history stay, and it can be restored.</p>
         <%= render Ui::ButtonComponent.new(:danger, size: :sm,
               href: admin_shop_item_path(@item), method: :delete,
               label: "Remove from the shop",

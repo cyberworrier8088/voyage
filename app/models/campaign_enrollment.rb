@@ -25,6 +25,10 @@ class CampaignEnrollment < ApplicationRecord
         enrollment.errors.add(:base, "That campaign is not open.")
         break
       end
+      unless user.can_earn?
+        enrollment.errors.add(:base, "You're over 18, so you can't start a campaign.")
+        break
+      end
       if enrollment.completed?
         enrollment.errors.add(:base, "You have already beaten this campaign.")
         break

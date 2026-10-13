@@ -8,7 +8,8 @@ class StreakSweepJob < ApplicationJob
   HACKATIME_SYNC_HOURS = [ 18, 23 ].freeze
 
   def perform
-    User.where("streak_days > 0").or(User.where.not(hackatime_access_token: nil)).find_each do |user|
+    User.in_good_standing.where(aged_out: false)
+        .merge(User.where("streak_days > 0").or(User.where.not(hackatime_access_token: nil))).find_each do |user|
       sweep(user)
     rescue StandardError => e
       Rails.logger.warn("[streaks] sweep failed for user #{user.id}: #{e.message}")

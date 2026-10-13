@@ -4,8 +4,9 @@ module Admin
   class CircuitsController < BaseController
     def index
       @setting = Setting.current
-      @active = Circuit.active.includes(:active_memberships).reject(&:forming?)
-      @forming_count = Circuit.active.count - @active.size
+      formed = CircuitMembership.active.group(:circuit_id).having("COUNT(*) >= ?", Circuit::MIN_SIZE).select(:circuit_id)
+      @active_count = Circuit.active.where(id: formed).count
+      @forming_count = Circuit.active.count - @active_count
       ended = CircuitWeek.where(status: [ :completed, :missed ])
       @weeks_completed = ended.completed.count
       @weeks_missed = ended.missed.count

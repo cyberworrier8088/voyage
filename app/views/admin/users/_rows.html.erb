@@ -19,6 +19,8 @@
               <%= link_to user.display_name, admin_user_path(user), class: "link" %>
               <%= role_badge(user) %>
               <% if user.ysws_eligible? %><%= render Ui::BadgeComponent.new("Eligible", tone: :green) %><% end %>
+              <% if user.suspended? %><%= render Ui::BadgeComponent.new("Suspended", tone: :red) %><% end %>
+              <% if user.in_debt? %><%= render Ui::BadgeComponent.new("Owes #{user.debt_coins} coins", tone: :red) %><% end %>
             </div>
             <p class="text-xs text-ink-500"><%= user.email.presence || "no email" %></p>
           </td>

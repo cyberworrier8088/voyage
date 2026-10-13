@@ -21,6 +21,7 @@ class Campaign < ApplicationRecord
   validates :region_id, uniqueness: true,
             inclusion: { in: ->(_) { WorldMap::STATES.map { |s| s["id"] } } }
   validate :step_positions_distinct
+  validate :steps_stay_while_people_are_enrolled
 
   scope :published, -> { where.not(published_at: nil) }
 
@@ -69,6 +70,14 @@ class Campaign < ApplicationRecord
     errors.add(:base, "Steps can't share a position.") if positions.uniq.length != positions.length
   end
   private :step_positions_distinct
+
+  # The nested form destroys steps with destroy!, so the step's own before_destroy would raise instead of showing an error.
+  def steps_stay_while_people_are_enrolled
+    return unless steps.any?(&:marked_for_destruction?) && enrollments.where.not(status: :completed).exists?
+
+    errors.add(:base, "Steps can't be removed while people are on this campaign.")
+  end
+  private :steps_stay_while_people_are_enrolled
 
   def save_reward_item!
     return if merch_name.blank? && merch_description.blank? &&

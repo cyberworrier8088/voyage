@@ -15,7 +15,8 @@ module Admin
       @coins_paid = LedgerEntry.slack_drop.sum(:coins)
       @active_huddles = SlackHuddle.active.order(:next_drop_at)
       @setting = Setting.current
-      @disabled_users = User.where.not(slack_drops_disabled_at: nil).order(slack_drops_disabled_at: :desc)
+      @disabled_users = paginate(User.where.not(slack_drops_disabled_at: nil).order(slack_drops_disabled_at: :desc),
+                                 param: :disabled_page, per: 25)
     end
   end
 end

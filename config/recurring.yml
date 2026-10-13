@@ -9,6 +9,9 @@ production:
   nudge_hackatime:
     class: HackatimeNudgeJob
     schedule: every hour at minute 20
+  sweep_circuits:
+    class: CircuitSweepJob
+    schedule: every hour at minute 35
   sweep_win_back:
     class: WinBackSweepJob
     schedule: "0 16 * * * UTC"

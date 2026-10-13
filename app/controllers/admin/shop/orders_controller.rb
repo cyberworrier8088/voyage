@@ -13,7 +13,7 @@ module Admin
 
       # The internal note; the participant never sees this one.
       def update
-        if @order.update(order_params)
+        if @order.note!(order_params[:admin_note], actor: current_user)
           redirect_to admin_shop_orders_path, notice: "Note saved."
         else
           redirect_to admin_shop_orders_path,

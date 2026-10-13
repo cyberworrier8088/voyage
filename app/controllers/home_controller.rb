@@ -20,7 +20,7 @@ class HomeController < ApplicationController
     prize_ids = Rails.cache.fetch("landing/prize_ids", expires_in: 5.minutes) do
       ShopItem.active.purchasable.featured_first.limit(8).pluck(:id)
     end
-    @prizes = ShopItem.where(id: prize_ids)
+    @prizes = ShopItem.live.where(id: prize_ids)
                       .includes(:shop_item_regions, :shop_sales, image_attachment: AttachedMedia::DISPLAY_PRELOAD)
                       .sort_by { |item| prize_ids.index(item.id) }
                       .select(&:pictured?)

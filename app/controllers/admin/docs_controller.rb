@@ -5,7 +5,7 @@ module Admin
     before_action :set_doc, only: %i[edit update destroy]
 
     def index
-      @docs = Doc.in_order.includes(:updated_by)
+      @docs = paginate(Doc.in_order.includes(:updated_by), per: 50)
     end
 
     def new

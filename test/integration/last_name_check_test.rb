@@ -38,7 +38,8 @@ class LastNameCheckTest < ActionDispatch::IntegrationTest
 
     get project_path(project)
 
-    assert_select ".project-ship", count: 0
+    assert_select ".project-ship[aria-disabled=true]", count: 1
+    assert_select "#ship-blockers", text: /personal details/i
     assert_select "body", text: /until it's your full name/i
   end
 

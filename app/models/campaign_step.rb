@@ -25,5 +25,17 @@ class CampaignStep < ApplicationRecord
   validates :requirement, numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :descriptor, presence: true, length: { maximum: 200 }
 
+  before_destroy :refuse_while_people_are_on_it
+
   def kind_label = KIND_LABELS.fetch(kind, kind.humanize)
+
+  private
+
+  # An untouched step that is someone's next step still has people on it; removing it would leave them with no step to finish.
+  def refuse_while_people_are_on_it
+    return unless campaign.enrollments.where.not(status: :completed).exists?
+
+    errors.add(:base, "Steps can't be removed while people are on this campaign.")
+    throw :abort
+  end
 end

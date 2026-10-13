@@ -75,7 +75,7 @@ module ShopCatalogueImport
     end
 
     def import_row(row, descriptions:, sources:, result:)
-      item = ShopItem.find_or_initialize_by(name: row[:name])
+      item = ShopItem.live.find_or_initialize_by(name: row[:name])
       new_record = item.new_record?
 
       item.assign_attributes(

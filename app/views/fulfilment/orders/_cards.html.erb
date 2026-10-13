@@ -8,7 +8,10 @@
         <% if order.option_values.any? %>
           <p class="mt-0.5 text-xs text-ink-500"><%= order.option_values.join(" · ") %></p>
         <% end %>
-        <p class="mt-1 text-xs text-ink-500"><%= order.user.display_name %> · <%= ShopItemRegion::LABELS.fetch(order.region) %></p>
+        <p class="mt-1 text-xs text-ink-500">
+          <%= order.user.display_name %> · <%= ShopItemRegion::LABELS.fetch(order.region) %>
+          <% if order.user.suspended? %><%= render Ui::BadgeComponent.new("Suspended", tone: :red) %><% end %>
+        </p>
         <div class="mt-2 flex flex-wrap items-center gap-1.5">
           <%= render Ui::BadgeComponent.new(order.status.humanize,
                 tone: order.placed? ? :gold : (order.fulfilled? ? :green : :red)) %>

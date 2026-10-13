@@ -5,7 +5,7 @@
       description: "Groups keeping a weekly streak together, and what the streaks pay.") %>
 
 <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
-  <%= render Ui::StatComponent.new(label: "Active circuits", value: @active.size, tone: :sky,
+  <%= render Ui::StatComponent.new(label: "Active circuits", value: @active_count, tone: :sky,
         hint: "#{@forming_count} still forming") %>
   <%= render Ui::StatComponent.new(label: "Weekly completion", value: @completion_rate ? "#{@completion_rate}%" : "—",
         tone: :green, hint: "#{@weeks_completed} completed, #{@weeks_missed} missed") %>

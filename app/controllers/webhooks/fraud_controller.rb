@@ -29,6 +29,7 @@ module Webhooks
     private
 
     # Delivery from Joe is fire-and-forget with no retries, so this always answers 200 to anything understood.
+    # The checks and the write are locked so two deliveries for one project apply one after the other, not on the same stale read.
     def apply(project)
       outcome = params.fetch(:outcome) { {} }
       unless outcome.respond_to?(:[])
@@ -39,18 +40,27 @@ module Webhooks
       passed = outcome[:status] == "approved"
       reviewed_at = parse_time(outcome[:reviewedAt])
 
-      if project.integrity_checked_at.present?
-        # Don't let a delayed redelivery of an older payload override a newer decision.
-        return if reviewed_at.present? && reviewed_at < project.integrity_checked_at
-        return if project.integrity_passed? == passed
+      stored = project.with_lock do
+        # A reship clears the id, so a verdict for the previous check no longer matches.
+        next false if project.fraud_project_id != params[:projectId].to_s
+
+        if project.integrity_checked_at.present?
+          # Don't let a delayed redelivery of an older payload override a newer decision.
+          next false if reviewed_at.present? && reviewed_at < project.integrity_checked_at
+          next false if project.integrity_passed? == passed
+        end
+
+        project.store_integrity!(
+          passed: passed,
+          trust_score: outcome[:trustScore].presence&.to_i,
+          reason: outcome[:reason].presence,
+          at: reviewed_at
+        )
+        true
       end
 
-      project.record_integrity!(
-        passed: passed,
-        trust_score: outcome[:trustScore].presence&.to_i,
-        reason: outcome[:reason].presence,
-        at: reviewed_at
-      )
+      # Payout, Slack notices and flagging call out to other services, so they run after the lock is released.
+      project.apply_integrity!(passed: passed) if stored
     end
 
     def parse_time(value)

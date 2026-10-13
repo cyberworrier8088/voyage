@@ -196,8 +196,12 @@ Rails.application.routes.draw do
         member do
           post :sale
           patch :end_sale
+          patch :restore
         end
         resources :versions, only: :index
+        resources :sales, only: %i[edit update destroy] do
+          patch :toggle, on: :member
+        end
       end
       resources :orders, only: %i[index update] do
         member do

@@ -10,6 +10,7 @@ class Like < Socialization::ActiveRecordStores::Like
 
   after_create_commit :notify_owner
   after_create_commit -> { Quests::Weekly.settle!(liker) }
+  after_destroy_commit -> { Quests::Weekly.unsettle!(liker, at: created_at) }
 
   private
 

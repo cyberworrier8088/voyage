@@ -172,14 +172,23 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
     assert_includes @ephemerals.last["text"], "don't have an account"
   end
 
-  test "refuses someone who isn't YSWS verified" do
-    create_user(slack_id: "UALICE", ysws_eligible: false)
+  test "pays someone who isn't YSWS verified yet" do
+    alice = create_user(slack_id: "UALICE", ysws_eligible: false)
+    drop = huddle_drop(participants: { "UALICE" => 10.minutes.ago })
+
+    perform_enqueued_jobs { claim(drop, "UALICE") }
+
+    assert_equal alice, drop.reload.claimed_by
+  end
+
+  test "refuses someone who has aged out" do
+    create_user(slack_id: "UALICE", aged_out: true)
     drop = huddle_drop(participants: { "UALICE" => 10.minutes.ago })
 
     perform_enqueued_jobs { claim(drop, "UALICE") }
 
     assert_nil drop.reload.claimed_at
-    assert_match(/verif/i, @ephemerals.last["text"])
+    assert_match(/over 18/i, @ephemerals.last["text"])
   end
 
   test "refuses someone banned on Hackatime" do
