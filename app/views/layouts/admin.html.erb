@@ -16,7 +16,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="antialiased">
+  <body class="antialiased" data-cursor-tone="<%= current_user ? MapParty.tone_for(current_user) : "gold" %>">
     <a href="#main" class="skip-link">Skip to content</a>
     <%= render Ui::SidebarComponent.new(current_user: current_user, settings: settings,
           links: sidebar_links) %>

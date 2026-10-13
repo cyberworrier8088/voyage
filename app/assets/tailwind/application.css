@@ -177,6 +177,15 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* One arrow for the whole site, in the same tone as the user's map cursor. Text fields keep the I-beam.
+     The 2x file is needed on scaled displays: a plain url() cursor is drawn at its raw pixel size. */
+  body { --cursor-arrow: image-set(url("/cursors/gold.svg") 1x, url("/cursors/gold@2x.svg") 2x) 3 3; }
+  body[data-cursor-tone="sky"] { --cursor-arrow: image-set(url("/cursors/sky.svg") 1x, url("/cursors/sky@2x.svg") 2x) 3 3; }
+  body[data-cursor-tone="grape"] { --cursor-arrow: image-set(url("/cursors/grape.svg") 1x, url("/cursors/grape@2x.svg") 2x) 3 3; }
+  body[data-cursor-tone="pink"] { --cursor-arrow: image-set(url("/cursors/pink.svg") 1x, url("/cursors/pink@2x.svg") 2x) 3 3; }
+  body[data-cursor-tone="green"] { --cursor-arrow: image-set(url("/cursors/green.svg") 1x, url("/cursors/green@2x.svg") 2x) 3 3; }
+  body[data-cursor-tone="red"] { --cursor-arrow: image-set(url("/cursors/red.svg") 1x, url("/cursors/red@2x.svg") 2x) 3 3; }
+
   body {
     min-height: 100dvh;
     color: var(--color-ink-900);
@@ -3577,10 +3586,13 @@
   .map-cursor--pink { --cursor-ink: var(--color-pink-500); }
   .map-cursor--green { --cursor-ink: var(--color-green-400); }
   .map-cursor--red { --cursor-ink: var(--color-red-500); }
-  .overview--explored:not([data-cursors-off]) .overview__stage { cursor: none; }
-  .overview--explored .map-trail__popover { cursor: auto; }
-  .overview--explored .map-trail__node { cursor: pointer; }
+  :where(body, body *:not(textarea, [contenteditable], input:not([type]),
+    input:is([type="text"], [type="email"], [type="url"], [type="search"], [type="number"], [type="password"], [type="tel"]))) {
+    cursor: var(--cursor-arrow), auto !important;
+  }
   .map-cursor--self { transition: none; }
+  /* The native pointer is the arrow; the self node only carries the portrait and name beside it. */
+  .map-cursor--self .map-cursor__arrow { visibility: hidden; }
   .map-cursor__face {
     width: 1.6rem;
     height: 1.6rem;
@@ -3591,8 +3603,8 @@
     object-fit: cover;
   }
   .map-cursor__arrow {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
     fill: var(--cursor-ink);
     stroke: var(--color-ink-900);
     stroke-width: 1.5;
