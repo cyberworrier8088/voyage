@@ -105,6 +105,11 @@ class Project < ApplicationRecord
                            size_message: "must be smaller than %{mb}MB"
   validate :submissions_must_be_unlocked
   validate :owner_must_not_have_aged_out, on: :create
+  validate :reviewed_links_must_stay
+  validate :hackatime_names_must_be_known
+
+  # Names posted that the owner's Hackatime account doesn't list; set by the controller, never stored.
+  attribute :unknown_hackatime_project_names, default: -> { [] }
 
   scope :newest_first, -> { order(created_at: :desc) }
   scope :real, -> { where(tutorial: false) }
@@ -702,6 +707,26 @@ class Project < ApplicationRecord
 
   after_save { self.bypass_submission_lock = false }
 
+  # The grant paid for `review`'s round is the first standing `approved` entry written after it; a
+  # round not yet released has none and will be paid at the corrected figure by grant_release!.
+  def repay_round!(review, actor:, reason:)
+    grant = LedgerEntry.where(user: user, kind: :approved, source: self)
+                       .where(created_at: review.created_at..).order(:created_at, :id)
+                       .find { |entry| !LedgerEntry.reversed?(entry) }
+    return nil if grant.nil?
+
+    coins = ShopItem.coins_for_hours(review.approved_seconds / 3600.0)
+    return nil if coins == grant.coins
+
+    transaction do
+      next unless LedgerEntry.reverse!(grant, actor: actor, reason: reason)
+
+      LedgerEntry.grant!(user: user, kind: :approved, source: self, coins: coins, actor: actor, once: false)
+      events.create!(actor: actor, kind: :commented, visibility: :internal,
+                     body: "Reward adjusted from #{grant.coins} to #{coins} coins to match the corrected hours.")
+    end
+  end
+
   private
 
   def decide!(verdict, reviewer:, body:, justification: nil, hours: nil, high_quality: false,
@@ -896,5 +921,22 @@ class Project < ApplicationRecord
     return unless Setting.submissions_locked?
 
     errors.add(:base, Setting.current.default_locked_message)
+  end
+
+  def reviewed_links_must_stay
+    leaving = hackatime_links.select(&:marked_for_destruction?)
+    return if leaving.empty? || !hour_reviews.live.exists?
+
+    names = leaving.map(&:hackatime_project_name).to_sentence
+    errors.add(:base, "#{names} can't be unlinked: this project has approved hours. " \
+                      "A site admin can revert the review first if the link is wrong.")
+  end
+
+  def hackatime_names_must_be_known
+    unknown = Array(unknown_hackatime_project_names)
+    return if unknown.empty?
+
+    errors.add(:base, "Your Hackatime account has no project named #{unknown.to_sentence}. " \
+                      "Pick from the list, or refresh if it's new.")
   end
 end

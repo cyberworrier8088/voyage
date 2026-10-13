@@ -115,14 +115,15 @@ class User < ApplicationRecord
     user.last_name = auth.dig(:info, :last_name).presence || raw["family_name"].presence ||
                      user.last_name
 
+    # Whole address or nothing: carrying one old line into a new address ships parcels to a mix of the two.
     address = address_from(raw["address"])
     if address.present?
-      user.address_line_1 = address[:line_1] || user.address_line_1
-      user.address_line_2 = address[:line_2] || user.address_line_2
-      user.city = address[:city] || user.city
-      user.state = address[:state] || user.state
-      user.postal_code = address[:postal_code] || user.postal_code
-      user.country = address[:country] || user.country
+      user.address_line_1 = address[:line_1]
+      user.address_line_2 = address[:line_2]
+      user.city = address[:city]
+      user.state = address[:state]
+      user.postal_code = address[:postal_code]
+      user.country = address[:country]
     end
 
     user.assign_hca_profile(HackClubAuth::Me.fetch(auth.dig(:credentials, :token)))

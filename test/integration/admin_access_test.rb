@@ -115,14 +115,17 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     sign_in_as(create_user(admin: true))
 
     patch admin_user_path(user), params: {
-      user: { name: "Renamed", slack_id: "U777", hackatime_start_on: "2026-07-01" }
+      user: { name: "Renamed", slack_id: "U777", hackatime_user_id: "99", ysws_eligible: false,
+              hackatime_start_on: "2026-07-01" }
     }
 
     assert_redirected_to admin_user_path(user)
     user.reload
 
     assert_equal "Renamed", user.name
-    assert_equal "U777", user.slack_id
+    assert_nil user.slack_id
+    assert_nil user.hackatime_user_id
+    assert user.ysws_eligible
     assert_equal Date.new(2026, 7, 1), user.hackatime_start_on
   end
 

@@ -34,6 +34,42 @@ class ApprovedProjectEditTest < ActionDispatch::IntegrationTest
                response.body)
   end
 
+  test "a Hackatime link with approved hours cannot be unlinked by the owner" do
+    project = create_shipped_project(user: @project.user, hackatime_names: %w[alpha])
+    record_ship_hours(project, seconds: 3600)
+    reviewer = create_reviewer
+    project.approve!(reviewer: reviewer, message: "Good.", justification: nil,
+                     hours: project.next_hour_review(reviewer: reviewer))
+
+    patch project_path(project), params: { project: { hackatime_project_names: [] } }
+
+    assert_response :unprocessable_content
+    assert_match(/alpha can&#39;t be unlinked/, response.body)
+    assert_equal %w[alpha], project.hackatime_links.reload.map(&:hackatime_project_name)
+    assert_not project.hackatime_links.sole.destroy
+  end
+
+  test "a Hackatime name with a comma or missing from the member's account is refused" do
+    user = connected_user
+    sign_in_as(user)
+    project = create_shipped_project(user: user)
+    project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
+    stub_hackatime_projects([ { name: "alpha", total_seconds: 3600 } ])
+
+    patch project_path(project), params: { project: { hackatime_project_names: [ "alpha,beta" ] } }
+    assert_response :unprocessable_content
+    assert_match(/cannot contain a comma/, response.body)
+
+    patch project_path(project), params: { project: { hackatime_project_names: [ "gamma" ] } }
+    assert_response :unprocessable_content
+    assert_match(/no project named gamma/, response.body)
+    assert_empty project.hackatime_links.reload
+
+    patch project_path(project), params: { project: { hackatime_project_names: [ "alpha" ] } }
+    assert_redirected_to project_path(project)
+    assert_equal %w[alpha], project.hackatime_links.reload.map(&:hackatime_project_name)
+  end
+
   test "an approved project still cannot be deleted by its owner" do
     delete project_path(@project)
 

@@ -4,7 +4,9 @@ require "test_helper"
 
 class CampaignEnrollmentsTest < ActionDispatch::IntegrationTest
   setup do
-    @user = create_user(username: "bramric", country: "germany")
+    @user = create_user(username: "bramric", country: "germany", address_line_1: "Marktplatz 1",
+                        city: "Bremen", postal_code: "28195", address_first_name: "Bram",
+                        address_last_name: "Ric")
     sign_in_as @user
   end
 
@@ -41,10 +43,25 @@ class CampaignEnrollmentsTest < ActionDispatch::IntegrationTest
     assert_equal 0, order.total_gems
     assert_equal "europe", order.region
     assert_equal "Ship it in green please", order.user_note
+    assert_equal "Bram Ric", order.shipping_name
+    assert_includes order.shipping_address, "Marktplatz 1"
     assert order.placed?
 
     post claim_reward_campaign_enrollment_path(enrollment)
     assert_equal 1, ShopOrder.count
+  end
+
+  test "claiming without an address on file is refused" do
+    @user.update!(address_line_1: nil)
+    campaign = create_published_campaign
+    enrollment = CampaignEnrollment.create!(campaign: campaign, user: @user, status: :completed,
+                                            started_at: 1.day.ago, completed_at: Time.current)
+
+    post claim_reward_campaign_enrollment_path(enrollment)
+
+    assert_redirected_to map_region_path(campaign.region_id)
+    assert_nil enrollment.reload.reward_order_id
+    assert_equal 0, ShopOrder.count
   end
 
   test "declining the reward records it and blocks a later claim" do

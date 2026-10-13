@@ -18,6 +18,12 @@ class CampaignEnrollmentsController < ApplicationController
     enrollment = current_user.campaign_enrollments.find(params[:id])
     campaign = enrollment.campaign
 
+    unless current_user.address_on_file?
+      return redirect_to map_region_path(campaign.region_id),
+                         alert: "There's no shipping address on your Hack Club Auth account. Add one, " \
+                                "then sign out and back in to claim your reward."
+    end
+
     enrollment.with_lock do
       break unless enrollment.reward_pending?
 
@@ -26,6 +32,8 @@ class CampaignEnrollmentsController < ApplicationController
         user: current_user, shop_item: campaign.reward_item,
         item_name: campaign.reward_item.name, quantity: 1, status: :placed,
         region: ShopItemRegion.region_for_country(current_user.country),
+        shipping_name: current_user.shipping_name,
+        shipping_address: current_user.address_lines.join("\n"),
         unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0,
         user_note: params[:user_note].to_s[0, 500].presence,
         admin_note: "Campaign reward: #{campaign.title}"
