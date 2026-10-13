@@ -24,7 +24,8 @@ makers = [
   { name: "Quirrel",  email: "quirrel@example.com",  slack_id: "U0GATEKEEPER", role: :super_admin },
   { name: "Hornet",   email: "hornet@example.com",   slack_id: "U0NEEDLE", role: :participant },
   { name: "Elderbug", email: "elderbug@example.com", slack_id: "U0DOORWAY", role: :reviewer },
-  { name: "Iselda",   email: "iselda@example.com",   slack_id: "U0SHOPKEEP", role: :reviewer }
+  { name: "Iselda",   email: "iselda@example.com",   slack_id: "U0SHOPKEEP", role: :reviewer },
+  { name: "Myla",     email: "myla@example.com",     slack_id: "U0CRYSTAL", role: :participant }
 ].map do |attrs|
   User.find_or_initialize_by(hca_id: "ident!seed-#{attrs[:email].split('@').first}").tap do |user|
     user.assign_attributes(attrs.merge(verification_status: "verified", ysws_eligible: true))
@@ -47,10 +48,13 @@ by_name = makers.index_by(&:name)
 submissions = {
   "Cornifer" => [
     [ "Wayward Compass", "A pocket cartographer that redraws the map as you walk it.", %w[wayward-compass], 41_400 ],
-    [ "Lumafly Lantern", "A tiny lamp that follows your cursor across the page.", %w[lantern lantern-web], 7_200 ]
+    [ "Lumafly Lantern", "A tiny lamp that follows your cursor across the page.", %w[lantern lantern-web], 32_400 ]
   ],
   "Hornet" => [
-    [ "Needle", "A terminal sewing machine for text. Stitches files together.", %w[needle], 18_000 ]
+    [ "Needle", "A terminal sewing machine for text. Stitches files together.", %w[needle], 30_600 ]
+  ],
+  "Myla" => [
+    [ "Crystal Heart", "A rhythm game where every note is a pickaxe swing.", %w[crystal-heart], 61_200 ]
   ]
 }
 
@@ -121,6 +125,99 @@ end
 
 needle = projects["Needle"]
 needle.ship!(actor: by_name["Hornet"]) if needle&.draft?
+
+crystal = projects["Crystal Heart"]
+crystal.ship!(actor: by_name["Myla"]) if crystal&.draft?
+
+# Each devlog needs the project's tracked time to have grown past the interval since the last one,
+# so the first hackatime link is walked up to each devlog's hours and the real split restored after.
+def seed_devlog(project, hours:, days_ago:, body:, status: :pending, reviewer: nil)
+  link = project.hackatime_links.first
+  link.update!(counted_seconds: (hours * 3600).to_i)
+  project.hackatime_links.where.not(id: link.id).update_all(counted_seconds: 0)
+  project.hackatime_links.reset
+
+  at = days_ago.days.ago
+  devlog = project.devlogs.create!(body: body)
+  devlog.update_columns(created_at: at, updated_at: at)
+  ProjectEvent.where(id: devlog.event&.id).update_all(created_at: at)
+  if status == :approved
+    devlog.update_columns(status: Devlog.statuses[:approved], reviewer_id: reviewer.id, reviewed_at: at + 1.day)
+  end
+  devlog
+end
+
+def seed_comment(devlog, author, body, hours_after:)
+  at = devlog.created_at + hours_after.hours
+  devlog.devlog_comments.create!(author: author, body: body).update_columns(created_at: at, updated_at: at)
+end
+
+def seed_like(devlog, *users)
+  users.each { |user| user.like!(devlog) unless user.likes?(devlog) }
+end
+
+devlog_plan = {
+  "Wayward Compass" => { status: :approved, reviewer: by_name["Iselda"], entries: [
+    { hours: 11, days_ago: 9,
+      body: "Finished the compass overlay and fixed the demo link. The renderer only redraws tiles that changed, and the fog of war fades back in after a minute away.",
+      comments: [ [ "Hornet", "The incremental redraw is a neat trick. Does it handle backtracking?" ],
+                  [ "Cornifer", "Yes, each tile remembers when it was last seen and fades if you have not been back." ],
+                  [ "Myla", "Fog that fades back in is such a good touch." ] ],
+      likes: %w[Hornet Myla Iselda Quirrel Elderbug] }
+  ] },
+  "Lumafly Lantern" => { entries: [
+    { hours: 8, days_ago: 3,
+      body: "The lantern now trails the cursor with a little easing instead of snapping. Added a flicker when you hold still, which took longer than the rest combined.",
+      comments: [ [ "Hornet", "The flicker is lovely. Would be fun with a sound on it." ] ],
+      likes: %w[Hornet Myla] }
+  ] },
+  "Needle" => { entries: [
+    { hours: 8, days_ago: 6,
+      body: "Needle can stitch two files together by matching line prefixes now. Wrote the parser twice before it stopped eating blank lines.",
+      comments: [ [ "Cornifer", "Could this merge config files with comments preserved?" ],
+                  [ "Hornet", "Comments survive as long as they sit on their own line. Inline ones are next." ],
+                  [ "Elderbug", "Nice progress. Make sure the README shows a stitch example before you ship." ] ],
+      likes: %w[Cornifer Myla Elderbug] }
+  ] },
+  "Crystal Heart" => { entries: [
+    { hours: 8, days_ago: 10,
+      body: "Set up the beat map loader and a test song. Notes spawn on time but the hit window is way too strict, so everything counts as a miss right now.",
+      comments: [ [ "Cornifer", "Strict hit windows are how I learned every rhythm game. Loosen it a bit for the rest of us." ] ],
+      likes: %w[Cornifer Hornet] },
+    { hours: 16.5, days_ago: 2,
+      body: "Hit windows are tuned and the pickaxe swings land on the beat. Added a combo counter and a screen shake on every tenth note that feels really satisfying.",
+      comments: [ [ "Hornet", "Screen shake on the tenth note is a great call." ],
+                  [ "Myla", "Thanks! Thinking about making the crystals crack more each combo." ] ],
+      likes: %w[Cornifer Hornet Iselda Quirrel] }
+  ] }
+}
+
+devlog_plan.each do |title, plan|
+  project = projects[title]
+  next if project.nil? || project.devlogs.any?
+
+  split = project.hackatime_links.map { |link| [ link.id, link.counted_seconds ] }
+  plan[:entries].each do |entry|
+    devlog = seed_devlog(project, hours: entry[:hours], days_ago: entry[:days_ago], body: entry[:body],
+                         status: plan[:status] || :pending, reviewer: plan[:reviewer])
+    entry[:comments].each_with_index do |(author, body), index|
+      seed_comment(devlog, by_name[author], body, hours_after: 2 + index * 5)
+    end
+    seed_like(devlog, *entry[:likes].map { |name| by_name[name] })
+  end
+  split.each { |id, seconds| HackatimeLink.where(id: id).update_all(counted_seconds: seconds) }
+end
+
+{ "Hornet" => [ "Cornifer", "Myla", "Wayward Compass" ],
+  "Myla" => [ "Cornifer", "Hornet", "Needle" ],
+  "Cornifer" => [ "Myla", "Crystal Heart" ],
+  "Elderbug" => [ "Needle", "Crystal Heart" ] }.each do |name, targets|
+  follower = by_name[name]
+  targets.each do |target|
+    followable = by_name[target] || projects[target]
+    follower.follow!(followable) unless follower.follows?(followable)
+  end
+end
 
 ShopItem.find_or_initialize_by(tutorial_reward: true).tap do |item|
   item.assign_attributes(name: "Tutorial stickers", kind: :fun, status: :active,
