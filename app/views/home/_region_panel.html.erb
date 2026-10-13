@@ -8,8 +8,7 @@
       <span><%= panel.region["name"] %></span>
     </h2>
     <div class="plate-scroll map-panel__scroll">
-      <div class="map-panel__top">
-        <%= render Ui::BadgeComponent.new(panel.region["formName"], tone: :sky) %>
+      <div class="map-panel__top map-panel__top--end">
         <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the map",
               icon: :arrow_left, href: overview_path,
               data: { action: "explore#unfocus" }, class: "shrink-0") %>
