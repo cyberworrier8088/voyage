@@ -12,11 +12,12 @@ export default class extends Controller {
     this.clear()
   }
 
+  // Cecil's bubble is outside this controller, so it sends the same fields as a window event.
   open(event) {
-    const d = event.currentTarget.dataset
+    const d = event.detail?.opener ? event.detail : event.currentTarget.dataset
     const p = { title: d.title, verdict: d.verdict, coins: Number(d.coins), paid: d.paid === "1",
                 hours: Number(d.hours), gem: d.gem === "1", note: d.note, href: d.href }
-    this.opener = event.currentTarget
+    this.opener = event.detail?.opener || event.currentTarget
     this.clear()
     this.approved = p.verdict === "approved"
     this.kickerTarget.textContent = this.approved ? "Approved" : "Rejected"

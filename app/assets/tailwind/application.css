@@ -3237,8 +3237,13 @@
   @media (width < 64rem) {
     .overview--explored .overview__stage {
       aspect-ratio: auto;
-      height: calc(100dvh - var(--gutter-top) - var(--gutter-bottom) - 3rem);
+      height: calc(100dvh - var(--gutter-top) - var(--gutter-bottom) - 8.5rem);
       margin-top: 3rem;
+    }
+  }
+  @media (width >= 64rem) {
+    .overview--explored .map-stage__zoom {
+      inset: 0 0 6rem;
     }
   }
   .map-cursors {
@@ -3800,8 +3805,94 @@
         - max(0rem, var(--book-ribbon) - (100dvh - var(--book-h) - var(--book-floor)) / 2)));
     transition-delay: 0s;
   }
-  .overview--region .home-book {
+  .overview--region .home-book,
+  .overview--region .cecil,
+  .overview:has(.home-book.is-open) .cecil {
     opacity: 0;
+    pointer-events: none;
+  }
+
+  .cecil {
+    position: fixed;
+    bottom: 0;
+    left: var(--gutter-x);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    max-width: calc(100vw - 2 * var(--gutter-x));
+    pointer-events: none;
+    transition: opacity var(--dur-swap) var(--ease-key);
+  }
+
+  @media (width >= 96rem) {
+    .cecil {
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      align-items: flex-end;
+      gap: 0.875rem;
+    }
+    .cecil__bubble {
+      margin-bottom: 2.75rem;
+    }
+    .cecil__bubble::after {
+      bottom: 1.25rem;
+      left: calc(-0.5rem - var(--line));
+      transform: rotate(45deg);
+    }
+  }
+
+  .cecil__bubble {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.625rem;
+    width: min(19rem, calc(100vw - 2 * var(--gutter-x)));
+    padding: 0.75rem 1rem;
+    border-radius: 1.25rem;
+    pointer-events: auto;
+  }
+
+  .cecil__bubble::after {
+    content: "";
+    position: absolute;
+    bottom: calc(-0.5rem - var(--line));
+    left: 2.25rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-bottom: var(--line) solid var(--color-ink-900);
+    border-left: var(--line) solid var(--color-ink-900);
+    background-color: var(--plate-fill, var(--color-paper-50));
+    transform: rotate(-45deg);
+  }
+
+  .cecil__line {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .cecil__sprite {
+    display: block;
+    width: 7rem;
+    height: 7rem;
+    margin-bottom: -2rem;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+
+  @media (width < 40rem) {
+    .cecil {
+      bottom: var(--gutter-bottom);
+    }
+    .cecil__sprite {
+      width: 5rem;
+      height: 5rem;
+      margin-bottom: 0;
+    }
   }
   .overview:has(.home-book.is-open) .emote-bar {
     visibility: hidden;
@@ -4095,11 +4186,13 @@
     .overview--explored .overview__stage {
       margin-top: 0.5rem;
     }
-    .home-book:not(.is-open) {
-      visibility: hidden;
-    }
     .home-book.is-open .home-book__ribbon {
       display: none;
+    }
+  }
+  @media (width < 64rem) {
+    .home-book:not(.is-open) {
+      visibility: hidden;
     }
     .journal-open {
       position: fixed;
@@ -4111,7 +4204,7 @@
       visibility: hidden;
     }
   }
-  @media (width >= 40rem) {
+  @media (width >= 64rem) {
     .journal-open {
       display: none;
     }

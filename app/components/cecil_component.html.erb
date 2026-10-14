@@ -1,0 +1,11 @@
+<div class="cecil" data-controller="cecil">
+  <div class="plate cecil__bubble" role="status">
+    <p class="cecil__line"><%= message.line %></p>
+    <% if message.chest %>
+      <%= render Ui::ButtonComponent.new(message.variant, size: :sm, label: message.label, data: chest_data(message.chest)) %>
+    <% elsif message.label %>
+      <%= render Ui::ButtonComponent.new(message.variant, size: :sm, label: message.label, href: message.href) %>
+    <% end %>
+  </div>
+  <img src="<%= SPRITE %>" alt="" width="112" height="112" class="cecil__sprite">
+</div>
