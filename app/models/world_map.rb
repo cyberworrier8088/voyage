@@ -10,7 +10,7 @@ module WorldMap
   VIEW_BOX = "0 0 #{WIDTH.to_i} #{HEIGHT.to_i}"
 
   HOME_ART = { "href" => "/map3/home.webp", "x" => 583.73, "y" => 326.13,
-               "width" => 314.4, "height" => 294.67, "layer" => 3 }.freeze
+               "width" => 320.27, "height" => 294.67, "layer" => 3 }.freeze
 
   # The jetty islet in public/map3/fishing-islet.svg, framed with room on its left for the reel.
   FISHING_FRAME = "150 918 640 480"
