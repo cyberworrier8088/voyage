@@ -4,19 +4,19 @@
     <% if owner && !project.screenshot_viewable? && project.owner_editable? %>
       <%= link_to "Add a screenshot", helpers.edit_project_path(project), class: "project-sheet__add-shot link" %>
     <% end %>
+    <div class="project-sheet__keys">
+      <%= render ProjectLinksComponent.new(project: project, labelled: true, short: true) %>
+    </div>
   </div>
 
   <div class="project-sheet__body">
-    <p class="whitespace-pre-line text-sm leading-relaxed text-ink-900"><%= project.description %></p>
-
-    <div class="project-sheet__bar">
-      <% if owner || hours.positive? %>
-        <%= render Ui::BadgeComponent.new("#{hours}h tracked", tone: hours.positive? ? :gold : :neutral, icon: "⌛") %>
-      <% end %>
-      <%= render ProjectLinksComponent.new(project: project) %>
-    </div>
-
     <dl class="project-sheet__facts">
+      <% if owner || hours.positive? %>
+        <div class="kv">
+          <dt class="caps-label">Tracked</dt>
+          <dd class="kv__value tally"><%= hours %>h</dd>
+        </div>
+      <% end %>
       <% if approved_hours %>
         <div class="kv">
           <dt class="caps-label">Approved</dt>

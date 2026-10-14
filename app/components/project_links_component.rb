@@ -2,13 +2,14 @@
 
 class ProjectLinksComponent < Ui::BaseComponent
   LINKS = [
-    [ :repo_url, "Repository", :code_bracket ],
-    [ :demo_url, "Demo", :arrow_top_right_on_square ]
+    [ :repo_url, "Repository", "Code", :code_bracket ],
+    [ :demo_url, "Demo", "Demo", :arrow_top_right_on_square ]
   ].freeze
 
-  def initialize(project:, labelled: false)
+  def initialize(project:, labelled: false, short: false)
     @project = project
     @labelled = labelled
+    @short = short
   end
 
   def render? = links.any?
@@ -18,9 +19,9 @@ class ProjectLinksComponent < Ui::BaseComponent
   attr_reader :labelled
 
   def links
-    @links ||= LINKS.filter_map do |attribute, label, icon|
+    @links ||= LINKS.filter_map do |attribute, label, short_label, icon|
       url = @project.public_send(attribute)
-      [ url, label, icon ] if url.present? && HttpUrl::FORMAT.match?(url)
+      [ url, @short ? short_label : label, icon ] if url.present? && HttpUrl::FORMAT.match?(url)
     end
   end
 end

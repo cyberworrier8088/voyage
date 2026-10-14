@@ -1,6 +1,8 @@
 <% content_for :title, @project.title %>
 <% tutorial = @project.tutorial? %>
 <% shippable_now = !tutorial && @project.ready_to_ship? && !submissions_locked? && @project.user.can_ship? %>
+<% phrase, tone = project_status_phrase(@project, position: @queue_position, coins: @outcome&.coins.to_i) %>
+<% queue_line = review_queue_line(@queue_position, @review_wait_hours) if @project.submitted? %>
 
 <div <%= tag.attributes(data: { controller: "ship-dialog" }) if shippable_now %>>
 <p class="mb-3">
@@ -8,66 +10,59 @@
 </p>
 
 <header class="project-head project-status">
-  <div class="project-head__line">
+  <div class="project-head__text">
     <h1 class="project-head__title"><%= @project.title %></h1>
-    <span class="stamp stamp--<%= tone %>"><%= phrase %></span>
-    <%= project_tag_badges(@project) %>
+    <% if @project.description.present? %>
+      <p class="project-head__blurb"><%= @project.description %></p>
+    <% end %>
+    <% if @project.project_type.present? %>
+      <p class="project-head__tags"><%= project_tag_badges(@project) %></p>
+    <% end %>
   </div>
-  <% if @project.description.present? %>
-    <p class="project-head__blurb"><%= @project.description %></p>
-  <% end %>
-  <% if queue_line && !@celebrate %>
-    <p class="review-queue project-head__meta"><%= queue_line %></p>
-  <% end %>
+  <div class="project-head__state">
+    <span class="stamp stamp--<%= tone %>"><%= phrase %></span>
+    <% if queue_line && !@celebrate %>
+      <p class="review-queue text-sm text-ink-700"><%= queue_line %></p>
+    <% end %>
+  </div>
 </header>
 
 <div class="project-head__actions">
   <% if shippable_now %>
-    <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:primary, href: "#ship",
-            icon: :flag, label: @project.shipped_before? ? "Reship" : "Ship",
-            class: "project-ship", data: { action: "ship-dialog#open" }) %>
-    <% end %>
+    <%= render Ui::ButtonComponent.new(:primary, href: "#ship",
+          icon: :flag, label: @project.shipped_before? ? "Reship" : "Ship",
+          class: "project-ship", data: { action: "ship-dialog#open" }) %>
   <% elsif !tutorial && @project.shippable? %>
     <% blockers = @project.missing_to_ship.map { |item| "Add #{item}." } %>
     <% if !@project.user.can_ship? %>
       <% blockers << (@project.user.last_name_incomplete? ? "Fix your personal details on Hack Club Auth." : "Verify your identity on Hack Club Auth.") %>
     <% end %>
     <% blockers << "Shipping is paused right now." if submissions_locked? %>
-    <% header.with_action do %>
-      <span class="hint hint--inline hint--below" data-controller="hint">
-        <%= render Ui::ButtonComponent.new(:primary, icon: :flag, label: @project.shipped_before? ? "Reship" : "Ship",
-              class: "project-ship", aria: { disabled: true, describedby: "ship-blockers" },
-              data: { action: "hint#toggle" }) %>
-        <span role="tooltip" id="ship-blockers" class="hint__bubble">
-          <span class="block font-semibold text-ink-900">Before you can ship:</span>
-          <% blockers.each do |blocker| %>
-            <span class="block"><%= blocker %></span>
-          <% end %>
-        </span>
+    <span class="hint hint--inline hint--below" data-controller="hint">
+      <%= render Ui::ButtonComponent.new(:primary, icon: :flag, label: @project.shipped_before? ? "Reship" : "Ship",
+            class: "project-ship", aria: { disabled: true, describedby: "ship-blockers" },
+            data: { action: "hint#toggle" }) %>
+      <span role="tooltip" id="ship-blockers" class="hint__bubble">
+        <span class="block font-semibold text-ink-900">Before you can ship:</span>
+        <% blockers.each do |blocker| %>
+          <span class="block"><%= blocker %></span>
+        <% end %>
       </span>
-    <% end %>
+    </span>
   <% elsif tutorial && @project.draft? && !submissions_locked? %>
-    <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,
-            icon: :flag, label: "Ship", class: "project-ship") %>
-    <% end %>
+    <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,
+          icon: :flag, label: "Ship", class: "project-ship") %>
   <% end %>
   <% if @project.owner_editable? && !submissions_locked? %>
-    <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:secondary, href: edit_project_path(@project), label: "Edit project") %>
-    <% end %>
+    <%= render Ui::ButtonComponent.new(:secondary, href: edit_project_path(@project), label: "Edit project") %>
   <% end %>
   <% if can_review? && !@project.draft? %>
-    <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:secondary, href: review_project_path(@project),
-            label: "Open in review") %>
-    <% end %>
+    <%= render Ui::ButtonComponent.new(:secondary, href: review_project_path(@project), label: "Open in review") %>
   <% end %>
   <% unless tutorial %>
-    <%= render Ui::ButtonComponent.new(:secondary, href: project_path(@project, view: "public"), icon: :arrow_right, label: "Public view", class: "project-public-view") %>
+    <%= link_to "Public view", project_path(@project, view: "public"), class: "link project-public-view text-sm" %>
   <% end %>
-<% end %>
+</div>
 
 <% if tutorial %>
   <div class="tutorial-note mb-6">
@@ -93,61 +88,55 @@
   </div>
 <% end %>
 
-<div class="project-status mb-6 flex flex-wrap items-center gap-3">
-  <%= status_badge(@project) %>
-  <%= project_tag_badges(@project) %>
-  <% if tutorial %>
-  <% elsif @project.rejected? %>
-    <p class="text-sm font-semibold text-ink-700">Reship your project once you've fixed what the reviewer requested!</p>
-  <% end %>
-  <% if !tutorial && @project.awaiting_release? %>
-    <p class="text-sm font-semibold text-ink-900">
-      <% if @project.integrity_failed? %>
-        Your last ship was approved, but its reward is held back while an admin checks it. You can reship once that's settled.
-      <% else %>
-        Your last ship is approved and waiting on its integrity check. You can reship once that reward is paid.
-      <% end %>
-    </p>
-  <% end %>
-  <% if !tutorial && @project.shippable? && @project.missing_to_ship.any? %>
-    <p class="project-links-wanted text-sm font-semibold text-ink-900">
-      Needs <%= @project.missing_to_ship.to_sentence %> before you can ship.
-    </p>
-  <% end %>
-  <% if !tutorial && @project.shippable? && !@project.user.can_ship? %>
-    <p class="text-sm font-semibold text-ink-900">
-      <% if @project.user.last_name_incomplete? %>
-        Shipping is locked until your Hack Club Auth account has your correct personal details. Refer to the banner at the top of the page!
-      <% else %>
-        Shipping is locked until your identity is verified on Hack Club Auth. Refer to the banner at the top of the page!
-      <% end %>
-    </p>
-  <% end %>
-</div>
+<% unless tutorial %>
+  <div class="project-notes">
+    <% if @project.rejected? %>
+      <p class="text-sm font-semibold text-ink-700">Reship your project once you've fixed what the reviewer requested!</p>
+    <% end %>
+    <% if @project.awaiting_release? %>
+      <p class="text-sm font-semibold text-ink-900">
+        <% if @project.integrity_failed? %>
+          Your last ship was approved, but its reward is held back while an admin checks it. You can reship once that's settled.
+        <% else %>
+          Your last ship is approved and waiting on its integrity check. You can reship once that reward is paid.
+        <% end %>
+      </p>
+    <% end %>
+    <% if @project.shippable? && @project.missing_to_ship.any? %>
+      <p class="project-links-wanted text-sm font-semibold text-ink-900">
+        Needs <%= @project.missing_to_ship.to_sentence %> before you can ship.
+      </p>
+    <% end %>
+    <% if @project.shippable? && !@project.user.can_ship? %>
+      <p class="text-sm font-semibold text-ink-900">
+        <% if @project.user.last_name_incomplete? %>
+          Shipping is locked until your Hack Club Auth account has your correct personal details. Refer to the banner at the top of the page!
+        <% else %>
+          Shipping is locked until your identity is verified on Hack Club Auth. Refer to the banner at the top of the page!
+        <% end %>
+      </p>
+    <% end %>
+  </div>
+<% end %>
 
 <div class="project-page">
   <%= render ProjectSheetComponent.new(project: @project, owner: true) %>
 
   <div class="project-page__main">
-    <% if @outcome %>
+    <% if @outcome && (@celebrate || @outcome.verdict_words) %>
       <%= render OutcomeComponent.new(project: @project, celebrate: @celebrate,
-            line: (review_queue_line(@queue_position, @review_wait_hours) if @project.submitted?)) %>
+            line: (queue_line if @celebrate)) %>
     <% end %>
 
     <% gate = tutorial ? nil : Devlog.gate(@project) %>
-    <%= render "projects/devlogs", project: @project, devlog: @devlog if !tutorial && gate.nil? %>
+    <% if !tutorial && gate.nil? %>
+      <%= render "projects/devlogs", project: @project, devlog: @devlog %>
+    <% elsif gate && @project.devloggable? %>
+      <%= render "projects/next_devlog", project: @project, gate: gate %>
+    <% end %>
 
     <% if !tutorial || @project.shared_events.any? %>
-      <%= render Ui::PanelComponent.new(title: "History", id: "history", accent: :grape,
-            class: ("project-devlogs" if gate)) do |panel| %>
-        <% if gate %>
-          <% panel.with_action do %>
-            <% wait = Devlog.seconds_remaining(@project) if @project.counted_seconds >= Devlog::PROJECT_MINIMUM_SECONDS %>
-            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :button, disabled: true, icon: :pencil,
-                  label: wait&.positive? ? "New devlog · in #{(wait / 3600.0).ceil}h" : "New devlog", title: gate) %>
-            <span class="devlog-gate sr-only"><%= gate %></span>
-          <% end %>
-        <% end %>
+      <%= render Ui::PanelComponent.new(title: "History", id: "history", accent: :grape) do %>
         <%= render Ui::TimelineComponent.new(events: @project.shared_events, owner: @project.user) %>
       <% end %>
     <% end %>

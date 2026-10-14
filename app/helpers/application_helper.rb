@@ -220,6 +220,25 @@ module ApplicationHelper
     end
   end
 
+  def project_status_phrase(project, position: nil, coins: 0)
+    label, tone = STATUS_BADGES.fetch(project.status, [ project.status.humanize, :neutral ])
+    phrase =
+      if project.submitted? && position then "#{label}, #{position.ordinalize} in queue"
+      elsif project.awaiting_release? then "#{label}, payout on hold"
+      elsif project.approved? && coins.positive? then "#{label}, #{number_with_delimiter(coins)} coins paid"
+      else label
+      end
+    [ phrase, tone ]
+  end
+
+  def hours_words(seconds)
+    hours, rest = seconds.to_i.divmod(3600)
+    minutes = rest / 60
+    return "#{minutes}m" if hours.zero?
+
+    minutes.zero? ? "#{hours}h" : "#{hours}h #{minutes}m"
+  end
+
   def page_footer_classes
     "page-column page-column--footer mt-auto w-full"
   end

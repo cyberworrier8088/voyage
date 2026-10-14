@@ -7,38 +7,31 @@
   </p>
   <% phrase, tone = project_status_phrase(@project) %>
   <header class="project-head project-status">
-    <div class="project-head__line">
+    <div class="project-head__text">
       <h1 class="project-head__title"><%= @project.title %></h1>
-      <span class="stamp stamp--<%= tone %>"><%= phrase %></span>
-      <%= project_tag_badges(@project) %>
+      <% if @project.description.present? %>
+        <p class="project-head__blurb"><%= @project.description %></p>
+      <% end %>
+      <p class="project-head__tags">
+        <%= project_tag_badges(@project) %>
+        <span class="text-sm text-ink-700">by <%= user_link(@project.user) %></span>
+      </p>
     </div>
-    <% if @project.description.present? %>
-      <p class="project-head__blurb"><%= @project.description %></p>
-    <% end %>
-    <p class="project-head__meta">
-      by <%= user_link(@project.user) %><% if @project.shipped_at %> · Shipped <%= short_date(@project.shipped_at) %><% end %>
-    </p>
+    <div class="project-head__state">
+      <span class="stamp stamp--<%= tone %>"><%= phrase %></span>
+      <% if @project.shipped_at %>
+        <p class="text-sm text-ink-700">Shipped <%= short_date(@project.shipped_at) %></p>
+      <% end %>
+    </div>
   </header>
 
   <div class="project-head__actions">
     <% if @preview %>
-      <% header.with_action do %>
-        <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Back to your view",
-              href: project_path(@project), class: "project-owner-view") %>
-      <% end %>
+      <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Back to your view",
+            href: project_path(@project), class: "project-owner-view") %>
     <% else %>
-      <% header.with_action do %>
-        <%= render FollowButtonComponent.new(viewer: current_user, followable: @project) %>
-      <% end %>
+      <%= render FollowButtonComponent.new(viewer: current_user, followable: @project) %>
     <% end %>
-  <% end %>
-
-  <div class="project-status mb-6 flex flex-wrap items-center gap-3">
-    <%= status_badge(@project) %>
-    <%= project_tag_badges(@project) %>
-    <p class="text-sm text-ink-700">
-      by <%= user_link(@project.user) %><%= " · shipped #{short_date(@project.shipped_at)}" if @project.shipped_at %>
-    </p>
   </div>
 
   <% if @preview %>
