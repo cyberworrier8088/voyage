@@ -1,0 +1,66 @@
+<%= tag.aside class: "plate profile-card", data: share_data do %>
+  <%= image_tag user.portrait_url, alt: "", class: "profile-card__portrait" %>
+  <h1 class="profile-card__name">@<%= user.username %></h1>
+  <% if user.tagline.present? %>
+    <p class="profile-card__tagline"><%= user.tagline %></p>
+  <% end %>
+  <% if user.bio.present? %>
+    <p class="profile-card__bio"><%= user.bio %></p>
+  <% end %>
+
+  <div class="profile-card__rank">
+    <span class="profile-card__rank-line">
+      <span><%= user.rank %></span>
+      <span class="profile-card__to-go"><%= rank_text %></span>
+    </span>
+    <%= render Ui::MeterComponent.new(value: rung.progress, max: rung.span, tone: :gold, label: rank_label) %>
+  </div>
+
+  <% if user.in_debt? %>
+    <p class="profile-card__debt">
+      A reversal took back coins you had already spent. You owe <%= helpers.pluralize(user.debt_coins, "coin") %>, so the shop is closed to you until new coins cover it.
+    </p>
+  <% end %>
+
+  <ul class="profile-card__badges" aria-label="Pinned badges">
+    <% pinned.each do |badge| %>
+      <li class="chip chip--gold chip--round profile-card__badge" title="<%= badge.name %>" aria-label="<%= badge.name %>">
+        <span aria-hidden="true"><%= badge.glyph %></span>
+      </li>
+    <% end %>
+    <% empty_slots.times do %>
+      <li class="profile-card__badge profile-card__badge--empty" aria-label="Empty badge slot"></li>
+    <% end %>
+  </ul>
+
+  <div class="profile-card__facts">
+    <% if user.streak_days.positive? %>
+      <span class="chip chip--red" aria-label="<%= helpers.pluralize(user.streak_days, 'day') %> streak">
+        <%= helpers.currency_icon(:sun) %> <%= helpers.pluralize(user.streak_days, "day") %>
+      </span>
+    <% end %>
+    <span>Joined <%= helpers.short_date(user.created_at.to_date) %></span>
+  </div>
+
+  <div class="profile-card__actions">
+    <% if owner %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Edit profile", href: helpers.profile_settings_path) %>
+    <% elsif helpers.signed_in? %>
+      <%= render FollowButtonComponent.new(viewer: helpers.current_user, followable: user) %>
+    <% end %>
+    <% if user.profile_visible? %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :button, label: "Share",
+            data: { action: "share#copyCard" }) %>
+    <% end %>
+    <% if slack_url %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Slack", href: slack_url,
+            target: "_blank", rel: "noopener") %>
+    <% end %>
+    <% unless helpers.signed_in? %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "What is #{Keep::NAME}?", href: helpers.root_path) %>
+    <% end %>
+  </div>
+  <% if user.profile_visible? %>
+    <p class="profile-card__status" role="status" aria-live="polite" data-share-target="status"></p>
+  <% end %>
+<% end %>

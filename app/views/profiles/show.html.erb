@@ -22,82 +22,37 @@
   <%= render ProfileCardComponent.new(user: @user, owner: @owner, pinned: @pinned, card_digest: @card_digest) %>
 
   <div class="profile__main">
-    <section class="profile__section profile__section--cards" aria-labelledby="profile-shipped">
+    <section class="plate profile__section" aria-labelledby="profile-shipped">
       <div class="profile__section-head">
         <h2 id="profile-shipped" class="profile__heading">Shipped</h2>
         <% if @approved_count.positive? %>
           <span class="profile__count"><%= @approved_count %> approved<%= ", #{@in_review_count} in review" if @in_review_count.positive? %></span>
         <% end %>
-        <% @pinned.each do |badge| %>
-          <%= render Ui::BadgeComponent.new(badge.glyph, tone: :gold, class: "chip--round", title: badge.name,
-                aria: { label: badge.name }) %>
+        <% if @ships.any? %>
+          <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery"), class: "profile__switch") %>
         <% end %>
       </div>
-      <% if @user.profile_visible? %>
-        <p class="mt-1 text-xs font-semibold text-green-700" role="status" aria-live="polite"
-           data-share-target="status"></p>
-      <% end %>
-    </div>
-  </div>
-
-  <div class="flex flex-wrap items-center gap-3">
-    <% if signed_in? && (slack = slack_profile_url(@user)) %>
-      <%= link_to "Slack ↗", slack, target: "_blank", rel: "noopener", class: "link text-sm" %>
-    <% end %>
-    <% if @user.profile_visible? %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :button, label: "Share",
-            data: { action: "share#copyCard" }) %>
-    <% end %>
-    <% if @owner %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Edit profile", href: profile_settings_path) %>
-    <% else %>
-      <%= render FollowButtonComponent.new(viewer: current_user, followable: @user) %>
-    <% end %>
-    <% unless signed_in? %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "What is #{Keep::NAME}?", href: root_path) %>
-    <% end %>
-  </div>
-<% end %>
-
-<div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
-  <div class="order-2 space-y-6 lg:order-1">
-    <%= render Ui::PanelComponent.new(title: "Shipped", accent: :green) do |panel| %>
-      <% if @ships.any? %>
-        <% panel.with_action do %>
-          <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
-        <% end %>
+      <% if @ships.any? || @owner %>
         <div class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery collection--gallery-sm" %>">
           <% @ships.each do |ship| %>
             <%= render "profiles/#{list_view("gallery") == "list" ? "project_rows" : "project_cards"}",
                   ship: ship, user: @user %>
           <% end %>
+          <% if @owner && @ships.first_page? %>
+            <%= link_to new_project_path, class: "plate ship-card ship-card--next", data: { controller: "press" } do %>
+              <span class="ship-card__art"></span>
+              <span class="ship-card__title">Your next ship</span>
+            <% end %>
+          <% end %>
         </div>
         <%= render Ui::PagerComponent.new(paged: @ships, noun: "project") %>
       <% else %>
-        <p class="text-sm text-ink-500">
-          No approved projects yet.
-        </p>
+        <p class="text-sm text-ink-700">No approved projects yet.</p>
       <% end %>
-    <% end %>
-
-    <div id="comments">
-      <%= render Ui::PanelComponent.new(title: "Comments", accent: :pink) do %>
-        <%= render CommentsComponent.new(
-              comments: @comments, viewer: current_user,
-              form_url: profile_comments_path(username: @user.username),
-              remove_path: ->(comment) { profile_comment_path(comment, username: @user.username) },
-              field_id: "note_body",
-              mentioned: ->(comment) { @mentioned.fetch(comment.id, []) }) %>
-        <%= render Ui::PagerComponent.new(paged: @comments, noun: "comment", label: "Comment pages") %>
-      <% end %>
-    </div>
-  </div>
-
-  <div class="order-1 space-y-6 lg:order-2">
-    <%= render StandingComponent.new(user: @user) %>
+    </section>
 
     <% if @circuit %>
-      <%= render Ui::PanelComponent.new(title: "Circuit", subtitle: @circuit.forming? ? "#{@circuit.name} · forming" : @circuit.name,
+      <%= render Ui::PanelComponent.new(title: "Circuit", subtitle: @circuit.forming? ? "#{@circuit.name}, forming" : @circuit.name,
             accent: :gold, data: { testid: "profile-circuit" }) do |panel| %>
         <ul class="flex flex-wrap gap-2" aria-label="Members">
           <% @circuit_members.each do |member| %>
@@ -125,11 +80,17 @@
       <% end %>
     <% end %>
 
-    <% if @owner %>
-      <%= render Ui::PanelComponent.new(tone: :sunken, title: "Recent activity") do %>
-        <%= render LedgerComponent.new(entries: @ledger_entries,
-              empty_message: "@#{@user.username} hasn't done anything yet!") %>
-      <% end %>
-    <% end %>
+    <section id="comments" class="plate profile__section" aria-labelledby="profile-comments">
+      <div class="profile__section-head">
+        <h2 id="profile-comments" class="profile__heading">Comments</h2>
+      </div>
+      <%= render CommentsComponent.new(
+            comments: @comments, viewer: current_user,
+            form_url: profile_comments_path(username: @user.username),
+            remove_path: ->(comment) { profile_comment_path(comment, username: @user.username) },
+            field_id: "note_body",
+            mentioned: ->(comment) { @mentioned.fetch(comment.id, []) }) %>
+      <%= render Ui::PagerComponent.new(paged: @comments, noun: "comment", label: "Comment pages") %>
+    </section>
   </div>
 </div>

@@ -25,15 +25,12 @@ class ProfilesController < ApplicationController
     redirect_to profile_path(user.username), status: :moved_permanently
   end
 
-  LEDGER_LIMIT = 12
-
   def render_profile(user)
     @user = user
     @owner = user == current_user
-    # Ledger trail is owner-only; the total itself is shown to everyone.
-    @ledger_entries = user.ledger_entries.readable.newest_first
-                          .limit(LEDGER_LIMIT).includes(:source) if @owner
     @pinned = user.badges.pinned
+    @approved_count = user.projects.kept.approved.count
+    @in_review_count = user.projects.kept.submitted.count
     @ships = paginate(ShipSnapshot.listed.where(projects: { user_id: user.id })
                                   .order(decided_at: :desc, id: :desc)
                                   .includes({ project: :hackatime_links }, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD), per: 12)

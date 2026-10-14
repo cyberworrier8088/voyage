@@ -1,20 +1,11 @@
 <%# locals: (ship:, user:) %>
-<%= link_to project_path(ship.project),
-      class: "plate lift block overflow-hidden", data: { controller: "press" } do %>
-  <article>
-    <div class="plate__art">
-      <%= project_screenshot_tag(ship, loading: "lazy", class: "h-full w-full object-cover") %>
-    </div>
-
-    <div class="p-4">
-      <h3 class="font-display text-lg font-bold leading-tight"><%= ship.title %></h3>
-      <p class="mt-2 line-clamp-2 text-sm text-ink-700"><%= ship.description %></p>
-    </div>
-
-    <% if ship.project.counted_hours.positive? %>
-      <div class="plate__strip flex flex-wrap items-center gap-1.5 !py-2.5">
-        <%= render Ui::BadgeComponent.new("#{ship.project.counted_hours}h", tone: :green, icon: "⌛") %>
-      </div>
-    <% end %>
-  </article>
+<%= link_to project_path(ship.project), class: "plate lift ship-card", data: { controller: "press" } do %>
+  <span class="ship-card__art">
+    <%= project_screenshot_tag(ship, loading: "lazy") %>
+  </span>
+  <h3 class="ship-card__title"><%= ship.title %></h3>
+  <p class="ship-card__blurb"><%= ship.description %></p>
+  <% if ship.project.counted_hours.positive? %>
+    <span class="chip chip--green ship-card__hours"><%= ship.project.counted_hours %>h</span>
+  <% end %>
 <% end %>
