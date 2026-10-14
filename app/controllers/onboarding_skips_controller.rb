@@ -9,7 +9,7 @@ class OnboardingSkipsController < ApplicationController
 
   def onboarding_exempt? = true
 
-  def sidebar_links? = false
+  def dock_links? = false
 
   def full_bleed? = true
   def footer? = false

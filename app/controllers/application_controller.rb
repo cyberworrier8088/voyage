@@ -14,11 +14,11 @@ class ApplicationController < ActionController::Base
   after_action :record_visit
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
-                :submissions_locked?, :sidebar_links?, :full_bleed?, :curtain?
+                :submissions_locked?, :dock_links?, :full_bleed?, :curtain?
 
   private
 
-  def sidebar_links? = true
+  def dock_links? = true
 
   def full_bleed? = false
 

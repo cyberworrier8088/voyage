@@ -31,9 +31,9 @@
         <%= render "projects/devlog_body", devlog: devlog %>
 
         <% if editable? %>
-          <p class="mt-2 text-sm">
-            <%= link_to "Edit", helpers.edit_project_devlog_path(devlog.project, devlog), class: "link devlog-edit" %>
-          </p>
+          <div class="mt-2">
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: helpers.edit_project_devlog_path(devlog.project, devlog), label: "Edit", class: "devlog-edit") %>
+          </div>
         <% end %>
 
         <% if answerable? %>

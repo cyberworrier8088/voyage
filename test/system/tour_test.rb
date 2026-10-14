@@ -36,7 +36,7 @@ class TourTest < ApplicationSystemTestCase
     assert_no_selector ".tour__card button", text: "Skip"
     assert_no_selector ".tour__card button", text: "Next"
 
-    find(".sidebar__logo").click
+    find(".band__logo").click
 
     assert_selector ".overview h1", text: "Your voyage"
     assert_selector ".tour__card", text: first_step[:title]

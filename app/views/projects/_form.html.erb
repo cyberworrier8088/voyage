@@ -34,20 +34,23 @@
   </div>
 
   <div class="project-submit save-bar">
-    <% if project.persisted? %>
-      <span class="save-bar__status" data-dirty-form-target="status" hidden>Unsaved changes</span>
-    <% end %>
-    <% unless locked %>
-      <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, burst: 1,
-            label: project.persisted? ? "Save changes" : "Create project") %>
-    <% end %>
-    <%= render Ui::ButtonComponent.new(:ghost,
-          href: project.persisted? ? project_path(project) : projects_path, label: locked ? "Back to project" : "Cancel") %>
-
-    <% if !locked && project.persisted? && project.deletable? %>
-      <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Delete project",
-            form_id: "withdraw_project", class: "save-bar__delete") %>
-    <% end %>
+    <span class="save-bar__start">
+      <% if project.persisted? %>
+        <span class="save-bar__status" data-dirty-form-target="status" hidden>Unsaved changes</span>
+      <% end %>
+      <% unless locked %>
+        <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, burst: 1,
+              label: project.persisted? ? "Save changes" : "Create project") %>
+      <% end %>
+    </span>
+    <span class="save-bar__end">
+      <% if !locked && project.persisted? && project.deletable? %>
+        <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Delete project",
+              form_id: "withdraw_project") %>
+      <% end %>
+      <%= render Ui::ButtonComponent.new(:secondary,
+            href: project.persisted? ? project_path(project) : projects_path, label: locked ? "Back to project" : "Cancel") %>
+    </span>
   </div>
 <% end %>
 

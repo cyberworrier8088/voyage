@@ -30,5 +30,5 @@ module PublicProfiles
 
   def redirect_to_current_name(_user) = raise(NotImplementedError)
 
-  def sidebar_links? = signed_in? && current_user.onboarded?
+  def dock_links? = signed_in? && current_user.onboarded?
 end

@@ -40,7 +40,7 @@ class TourTest < ActionDispatch::IntegrationTest
     get overview_path
 
     assert_select "[data-controller='tour']", count: 0
-    assert_select ".menu-bar a[href=?]", overview_path(tour: 1)
+    assert_select ".menu-panel a[href=?]", overview_path(tour: 1)
 
     get overview_path(tour: 1)
 

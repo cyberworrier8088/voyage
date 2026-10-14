@@ -48,8 +48,8 @@ class TutorialTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_select ".tutorial-note a[href=?]", shop_path, text: "Go to shop"
-    assert_select "[data-tour-steps-value*=?]", "sidebar__link--shop"
-    assert_select "a.sidebar__link--shop[href=?]", shop_path
+    assert_select "[data-tour-steps-value*=?]", "dock__item--shop"
+    assert_select "a.dock__item--shop[href=?]", shop_path
     save_page("tutorial_project_shipped")
 
     get shop_path(region: "usa")

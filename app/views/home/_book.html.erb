@@ -4,7 +4,7 @@
 <% current = open ? page : "home" %>
 <div class="home-book-backdrop" aria-hidden="true"></div>
 <div class="home-book <%= "is-open" if open %>" data-controller="book" data-explore-target="aside"
-     data-action="keydown.esc@window->book#close click@window->book#closeFromOutside:capture tour:reveal->book#reveal home-tabs:map@window->book#close home-tabs:journal@window->book#open">
+     data-action="keydown.esc@window->book#close click@window->book#closeFromOutside:capture tour:reveal->book#reveal dock:map@window->book#close">
   <div class="home-book__spread" id="home-book-spread" data-book-target="spread" <%= "inert" unless open %>>
     <div class="home-book__tabs" role="tablist" aria-label="Journal pages" aria-orientation="vertical">
       <% pages.each do |key, name| %>

@@ -158,7 +158,7 @@ class TourStepsTest < ApplicationSystemTestCase
         const ring = document.querySelector(".tour__ring").getBoundingClientRect()
         const target = step.node ? step.node.getBoundingClientRect() : null
         const ringOff = target ? Math.abs(ring.top + 8 - target.top) + Math.abs(ring.left + 8 - target.left) : 0
-        const bar = document.querySelector(".sidebar__stack")?.getBoundingClientRect()
+        const bar = document.querySelector(".dock")?.getBoundingClientRect()
         const floor = bar && bar.bottom >= innerHeight - 1 && bar.top > innerHeight / 2 ? bar.top : innerHeight
         return { hits, ringOff, inView: card.top >= 0 && card.left >= 0 &&
                  card.right <= innerWidth && card.bottom <= floor, target: step.target }

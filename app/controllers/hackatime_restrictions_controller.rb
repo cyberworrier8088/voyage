@@ -13,5 +13,5 @@ class HackatimeRestrictionsController < ApplicationController
 
   private
 
-  def sidebar_links? = false
+  def dock_links? = false
 end

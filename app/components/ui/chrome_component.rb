@@ -1,0 +1,134 @@
+# frozen_string_literal: true
+
+module Ui
+  class ChromeComponent < BaseComponent
+    class Link < Data.define(:key, :label, :icon, :href, :active, :place)
+      def initialize(key:, label:, icon:, href:, active: false, place: :dock) = super
+    end
+
+    def initialize(current_user:, settings:, links: [])
+      @current_user = current_user
+      @settings = settings
+      @links = links
+    end
+
+    private
+
+    attr_reader :current_user, :settings, :links
+
+    def signed_in_chrome? = current_user && links.any?
+
+    def dock_links = links.select { |link| link.place == :dock }
+    def staff_links = links.select { |link| link.place == :staff }
+    def help_links = links.select { |link| link.place == :help }
+
+    def on_home? = dock_links.any? { |link| link.key == :map && link.active }
+
+    def patch_notes? = settings.patch_notes?
+
+    def named? = current_user.username.present?
+
+    def account_href = helpers.profile_path(current_user.username)
+
+    def account_name = named? ? current_user.username : current_user.display_name
+
+    def rung = @rung ||= Keep.rung_for(coins)
+
+    def rank_label
+      return "#{current_user.rank}, top rank" unless rung.next_rank
+
+      "#{current_user.rank}, #{helpers.pluralize(rung.to_go, 'coin')} to #{rung.next_rank.last}"
+    end
+
+    def streak = @streak ||= current_user.streak_days
+
+    def streak_text = streak == 1 ? "1 day" : "#{number_with_delimiter(streak)} days"
+
+    def streak_label
+      minutes = (settings.streak_threshold_seconds / 60.0).round
+      "#{helpers.pluralize(streak, 'day')} streak. Track #{helpers.pluralize(minutes, 'minute')} " \
+        "in a day to keep it going! #{freeze_hint}"
+    end
+
+    def freeze_hint
+      freezes = current_user.streak_freezes
+      return "No streak freezes left." if freezes.zero?
+
+      "You have #{helpers.pluralize(freezes, 'streak freeze')}."
+    end
+
+    def coins = @coins ||= current_user.coins
+
+    def gems = @gems ||= current_user.gems
+
+    def latest_project = @latest_project ||= current_user.projects.newest_first.first
+
+    def dev? = Rails.env.development?
+
+    def notes_stamp = settings.patch_notes_published_at&.to_i
+
+    # Every unread row is shown (up to a cap), since opening the panel marks them all read.
+    def notifications
+      return [] unless current_user
+
+      @notifications ||= current_user.notifications.newest_first.includes(:subject)
+                                     .limit([ 20, [ unread_count, 100 ].min ].max).select(&:showable?)
+    end
+
+    def unread_count = @unread_count ||= current_user ? current_user.notifications.unread.count : 0
+
+    def alerts_label
+      unread_count.zero? ? "Notifications" : "Notifications, #{helpers.pluralize(unread_count, 'unread')}"
+    end
+
+    def alert_lines(note)
+      safe_join([
+        tag.span(note.title, class: "alerts__title"),
+        (tag.span(note.body, class: "alerts__body") if note.body.present?),
+        tag.span(helpers.time_ago_in_words(note.created_at) + " ago", class: "alerts__when")
+      ].compact)
+    end
+
+    def panel(name, label, &block)
+      tag.div(class: "plate menu-panel",
+              role: "dialog", aria: { label: label },
+              data: { menu_target: "panel", panel: name }, hidden: true) do
+        tag.p(label, class: "menu-panel__title") +
+          tag.div(capture(&block), class: "plate-scroll")
+      end
+    end
+
+    def icon_button(icon, panel:, label:, **data)
+      tag.button(type: "button", class: "band__button",
+                 aria: { label: label, expanded: false, haspopup: "dialog" },
+                 data: { menu_target: "button", panel: panel, action: "menu#toggle",
+                         menu_panel_param: panel, **data }) do
+        render IconComponent.new(icon, class: "band__button-icon")
+      end
+    end
+
+    def dock_item_classes(link)
+      [ "dock__item", "dock__item--#{link.key}", ("is-here" if link.active) ].compact.join(" ")
+    end
+
+    def dock_item_data(link)
+      data = { dock_target: "item" }
+      return data unless on_home? && link.key == :map
+
+      data.merge(page: link.key, action: "dock#map")
+    end
+
+    def render_dock_item(link)
+      link_to link.href, class: dock_item_classes(link),
+                        aria: { current: link.active ? "page" : nil }, data: dock_item_data(link) do
+        render(IconComponent.new(link.icon, class: "dock__icon")) + tag.span(link.label, class: "dock__label")
+      end
+    end
+
+    def settings_link(label, href, **options)
+      link_to href, class: "settings-link", **options do
+        tag.span(label) + render(IconComponent.new(:arrow_right, class: "settings-link__icon"))
+      end
+    end
+  end
+end

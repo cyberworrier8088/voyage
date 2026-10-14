@@ -49,6 +49,6 @@ class HackatimeConnectionsController < ApplicationController
 
   private
 
-  def sidebar_links? = false
+  def dock_links? = false
   def footer? = false
 end

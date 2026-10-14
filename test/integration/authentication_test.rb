@@ -37,7 +37,8 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get projects_path
 
     assert_select "div[role=dialog][aria-label=?]", "Settings" do
-      assert_select "form", count: 0
+      assert_select "form", count: 1
+      assert_select "form[action=?]", sign_out_path
       assert_select "*", text: /Reset the database/, count: 0
     end
   end
@@ -119,7 +120,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h3", text: "Hackatime connected"
-    assert_select ".sidebar a", count: 0
+    assert_select ".dock a", count: 0
     user.reload
 
     assert_equal "77", user.hackatime_user_id

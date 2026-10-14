@@ -33,10 +33,11 @@ class WalkthroughTest < ApplicationSystemTestCase
     assert_no_selector "[role=dialog]", visible: true
     assert_no_selector "[data-menu-target=dot]", visible: true
 
-    find(".menu-bar button[data-panel='notes']").click
+    find(".band__button[data-panel='settings']").click
+    find("[data-panel='settings'] button[data-panel='notes']").click
     assert_selector "[role=dialog][aria-label='Patch notes']", text: "Round two is open"
 
-    find(".menu-bar button[data-panel='settings']").click
+    find(".band__button[data-panel='settings']").click
     assert_no_selector "[role=dialog][aria-label='Patch notes']", visible: true
     assert_selector "[role=dialog][aria-label='Settings']"
     screenshot "11-home-settings"

@@ -52,8 +52,8 @@ module Ui
     ].freeze
 
     TUTORIAL_DONE_STEPS = [
-      { target: ".sidebar__link--shop", title: "Open the shop", place: "right", hold: true,
-        body: "Click Shop in the sidebar to spend the coins you just earned from completing the tutorial project!" }
+      { target: ".dock__item--shop", title: "Open the shop", place: "top", hold: true,
+        body: "Tap Shop in the dock to spend the coins you just earned from the tutorial project!" }
     ].freeze
 
     SHOP_STEPS = [
@@ -68,7 +68,7 @@ module Ui
       { target: ".project-status", title: "Your project's page", place: "bottom",
         body: "Come back here any time to edit it." },
       SHIP_STEP,
-      { target: ".sidebar__logo", title: "Next up!", place: "right", hold: true,
+      { target: ".band__logo", title: "Next up!", place: "bottom", hold: true,
         body: "Click here to go home." }
     ].freeze
 

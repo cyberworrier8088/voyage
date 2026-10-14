@@ -85,11 +85,15 @@
   </div>
 
   <div class="save-bar">
-    <span class="save-bar__status" data-dirty-form-target="status" hidden>Unsaved changes</span>
-    <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
-          label: campaign.persisted? ? "Save campaign" : "Create campaign") %>
-    <%= render Ui::ButtonComponent.new(:ghost,
-          href: campaign.persisted? ? admin_campaign_path(campaign) : admin_campaigns_path,
-          label: "Cancel") %>
+    <span class="save-bar__start">
+      <span class="save-bar__status" data-dirty-form-target="status" hidden>Unsaved changes</span>
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
+            label: campaign.persisted? ? "Save campaign" : "Create campaign") %>
+    </span>
+    <span class="save-bar__end">
+      <%= render Ui::ButtonComponent.new(:secondary,
+            href: campaign.persisted? ? admin_campaign_path(campaign) : admin_campaigns_path,
+            label: "Cancel") %>
+    </span>
   </div>
 <% end %>

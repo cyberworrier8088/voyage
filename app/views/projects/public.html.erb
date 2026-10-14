@@ -1,12 +1,26 @@
 <% content_for :title, "#{@project.title} · #{Keep::NAME}" %>
 
 <div>
-  <p class="mb-2">
-    <%= link_to profile_path(@project.user.username), class: "link inline-flex items-center gap-1 text-sm" do %>
-      <%= render Ui::IconComponent.new(:arrow_left, class: "size-4 shrink-0") %><%= @project.user.display_name %>
-    <% end %>
+  <p class="mb-3">
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, icon: :arrow_left, label: @project.user.display_name,
+          href: profile_path(@project.user.username)) %>
   </p>
-  <%= render Ui::PageHeaderComponent.new(title: @project.title) do |header| %>
+  <% phrase, tone = project_status_phrase(@project) %>
+  <header class="project-head project-status">
+    <div class="project-head__line">
+      <h1 class="project-head__title"><%= @project.title %></h1>
+      <span class="stamp stamp--<%= tone %>"><%= phrase %></span>
+      <%= project_tag_badges(@project) %>
+    </div>
+    <% if @project.description.present? %>
+      <p class="project-head__blurb"><%= @project.description %></p>
+    <% end %>
+    <p class="project-head__meta">
+      by <%= user_link(@project.user) %><% if @project.shipped_at %> · Shipped <%= short_date(@project.shipped_at) %><% end %>
+    </p>
+  </header>
+
+  <div class="project-head__actions">
     <% if @preview %>
       <% header.with_action do %>
         <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Back to your view",

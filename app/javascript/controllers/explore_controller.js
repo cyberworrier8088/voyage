@@ -90,6 +90,11 @@ export default class extends Controller {
     this.dispatch("depth", { detail: { region: this.region?.id ?? null } })
   }
 
+  openJournal() {
+    const book = this.asideTargets.find((aside) => aside.classList.contains("home-book"))
+    this.application.getControllerForElementAndIdentifier(book, "book")?.open()
+  }
+
   address(path) {
     const url = new URL(path, location.origin)
     if (url.href === location.href) return

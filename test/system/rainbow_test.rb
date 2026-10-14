@@ -10,7 +10,7 @@ class RainbowTest < ApplicationSystemTestCase
   test "a rainbow spans the top islets and its pot pays 8 coins once" do
     Setting.current.update!(map_weather: "rainbow")
     visit overview_path
-    assert_selector ".menu-bar .map-weather__chip", text: "Rainbow"
+    assert_selector ".band .map-weather__chip", text: "Rainbow"
     assert_selector ".map-rainbow", visible: true
 
     pot = find("button.map-rainbow__pot", visible: true)

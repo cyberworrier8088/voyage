@@ -3,11 +3,8 @@ export const SETTINGS = {
   transitions: "keep:transitions",
   sound: "keep:sound",
   chest: "keep:chest",
-  cursors: "keep:cursors",
-  sidebar: "keep:sidebar"
+  cursors: "keep:cursors"
 }
-
-const DEFAULT_OFF = new Set([SETTINGS.sidebar])
 
 export const SETTINGS_CHANGED = "keep:settings-changed"
 
@@ -30,7 +27,7 @@ export function write(key, value) {
 // Reflects the stored choice alone, not reduced-motion — a box that unticks itself would lie once that changes.
 export function chosen(key) {
   const stored = read(key)
-  if (stored === null) return !DEFAULT_OFF.has(key)
+  if (stored === null) return true
 
   return stored !== "off"
 }

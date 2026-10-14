@@ -41,7 +41,7 @@ class HomeController < ApplicationController
 
   def landing? = action_name == "show"
 
-  def sidebar_links? = !landing?
+  def dock_links? = !landing?
 
   def full_bleed? = true
 end

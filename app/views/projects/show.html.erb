@@ -3,12 +3,25 @@
 <% shippable_now = !tutorial && @project.ready_to_ship? && !submissions_locked? && @project.user.can_ship? %>
 
 <div <%= tag.attributes(data: { controller: "ship-dialog" }) if shippable_now %>>
-<p class="mb-2">
-  <%= link_to projects_path, class: "link inline-flex items-center gap-1 text-sm" do %>
-    <%= render Ui::IconComponent.new(:arrow_left, class: "size-4 shrink-0") %>All projects
-  <% end %>
+<p class="mb-3">
+  <%= render Ui::ButtonComponent.new(:secondary, size: :sm, icon: :arrow_left, label: "All projects", href: projects_path) %>
 </p>
-<%= render Ui::PageHeaderComponent.new(title: @project.title) do |header| %>
+
+<header class="project-head project-status">
+  <div class="project-head__line">
+    <h1 class="project-head__title"><%= @project.title %></h1>
+    <span class="stamp stamp--<%= tone %>"><%= phrase %></span>
+    <%= project_tag_badges(@project) %>
+  </div>
+  <% if @project.description.present? %>
+    <p class="project-head__blurb"><%= @project.description %></p>
+  <% end %>
+  <% if queue_line && !@celebrate %>
+    <p class="review-queue project-head__meta"><%= queue_line %></p>
+  <% end %>
+</header>
+
+<div class="project-head__actions">
   <% if shippable_now %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:primary, href: "#ship",
@@ -52,9 +65,7 @@
     <% end %>
   <% end %>
   <% unless tutorial %>
-    <% header.with_action do %>
-      <%= link_to "Public view", project_path(@project, view: "public"), class: "link project-public-view text-sm" %>
-    <% end %>
+    <%= render Ui::ButtonComponent.new(:secondary, href: project_path(@project, view: "public"), icon: :arrow_right, label: "Public view", class: "project-public-view") %>
   <% end %>
 <% end %>
 

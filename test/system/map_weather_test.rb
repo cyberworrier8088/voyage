@@ -17,7 +17,7 @@ class MapWeatherTest < ApplicationSystemTestCase
     screenshot("map_weather/admin_config")
 
     visit overview_path
-    assert_selector ".menu-bar .map-weather__chip", text: "Snow"
+    assert_selector ".band .map-weather__chip", text: "Snow"
     assert_selector ".overview__stage.map-weather--snow"
 
     visit admin_config_path
@@ -30,7 +30,7 @@ class MapWeatherTest < ApplicationSystemTestCase
 
   test "a map left open changes weather when an admin sets it" do
     visit overview_path(weather: "clear")
-    assert_selector ".menu-bar .map-weather__chip", text: "Clear skies"
+    assert_selector ".band .map-weather__chip", text: "Clear skies"
     sleep 1
 
     using_session(:admin) do
@@ -41,7 +41,7 @@ class MapWeatherTest < ApplicationSystemTestCase
       assert_text "Settings saved."
     end
 
-    assert_selector ".menu-bar .map-weather__chip", text: "Thunderstorm", wait: 5
+    assert_selector ".band .map-weather__chip", text: "Thunderstorm", wait: 5
     assert_selector ".overview__stage.map-weather--storm"
     assert_no_selector ".overview__stage.map-weather--clear"
     screenshot("map_weather/live_change")
@@ -50,7 +50,7 @@ class MapWeatherTest < ApplicationSystemTestCase
   test "the map shows the weather it names and draws its particles" do
     MapWeather::KINDS.each do |kind|
       visit overview_path(weather: kind.key)
-      assert_selector ".menu-bar .map-weather__chip", text: kind.label
+      assert_selector ".band .map-weather__chip", text: kind.label
       assert_selector ".overview__stage.map-weather--#{kind.key}"
 
       sleep 0.5

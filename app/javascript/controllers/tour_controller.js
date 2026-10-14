@@ -271,7 +271,7 @@ export default class extends Controller {
   }
 
   get floor() {
-    const bar = document.querySelector(".sidebar__stack")?.getBoundingClientRect()
+    const bar = document.querySelector(".dock")?.getBoundingClientRect()
     return bar && bar.bottom >= innerHeight - 1 && bar.top > innerHeight / 2 ? bar.top : innerHeight
   }
 

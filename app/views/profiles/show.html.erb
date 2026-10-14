@@ -17,24 +17,16 @@
     </p>
   <% end %>
 <% end %>
-<% share = @user.profile_visible? ? { controller: "share",
-     share_url_value: profile_url(@user.username),
-     share_card_value: profile_card_path(@user.username, v: @card_digest) } : {} %>
-<%= tag.header class: "page-header mb-6 flex flex-wrap items-start justify-between gap-4", data: share do %>
-  <div class="flex min-w-0 items-start gap-4">
-    <%= image_tag @user.portrait_url, alt: "", class: "avatar h-16 w-16 shrink-0 !border-[length:var(--line)] sm:h-20 sm:w-20" %>
-    <div class="min-w-0">
-      <h1 class="headline text-3xl sm:text-4xl">@<%= @user.username %></h1>
-      <% if @user.tagline.present? %>
-        <p class="mt-1 text-sm font-semibold text-ink-700"><%= @user.tagline %></p>
-      <% end %>
-      <% if @user.bio.present? %>
-        <p class="mt-2 max-w-prose whitespace-pre-line text-sm leading-relaxed text-ink-700"><%= @user.bio %></p>
-      <% end %>
-      <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-ink-500">
-        <span>Joined <%= short_date(@user.created_at.to_date) %></span>
-        <% if @user.streak_days.positive? %>
-          <%= render Ui::BadgeComponent.new("#{pluralize(@user.streak_days, 'day')} streak", tone: :green, icon: "🔥") %>
+
+<div class="profile">
+  <%= render ProfileCardComponent.new(user: @user, owner: @owner, pinned: @pinned, card_digest: @card_digest) %>
+
+  <div class="profile__main">
+    <section class="profile__section profile__section--cards" aria-labelledby="profile-shipped">
+      <div class="profile__section-head">
+        <h2 id="profile-shipped" class="profile__heading">Shipped</h2>
+        <% if @approved_count.positive? %>
+          <span class="profile__count"><%= @approved_count %> approved<%= ", #{@in_review_count} in review" if @in_review_count.positive? %></span>
         <% end %>
         <% @pinned.each do |badge| %>
           <%= render Ui::BadgeComponent.new(badge.glyph, tone: :gold, class: "chip--round", title: badge.name,

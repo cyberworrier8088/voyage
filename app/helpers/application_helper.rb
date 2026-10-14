@@ -3,7 +3,7 @@
 module ApplicationHelper
   include Hours
 
-  Link = Ui::SidebarComponent::Link
+  Link = Ui::ChromeComponent::Link
 
   SOUNDS = { press: "press.mp3", blip: "blip.ogg", talk: "talk.ogg", train: "train.mp3",
              waves: "waves.mp3", lightwaves: "lightwaves.mp3" }.freeze
@@ -34,26 +34,29 @@ module ApplicationHelper
   def page_column_classes
     "page-column w-full"
   end
-  def sidebar_links
+  def dock_links
     return [] unless signed_in?
 
+    home = controller_name == "home" || controller_name == "map_regions"
+    journal = home && HomeBook::PAGES.key?(params[:book])
     links = [
-      Link.new(label: "Projects", icon: :folder, href: projects_path,
+      Link.new(key: :map, label: "Map", icon: :map, href: overview_path, active: home && !journal),
+      Link.new(key: :projects, label: "Projects", icon: :folder, href: projects_path,
               active: controller_name == "projects" && !admin_area? && !review_area?),
-      Link.new(label: "Feed", icon: :newspaper, href: feed_path,
-              active: controller_name == "feed"),
-      Link.new(label: "Shop", icon: :shop, href: shop_path,
+      Link.new(key: :shop, label: "Shop", icon: :shop, href: shop_path,
               active: controller_path == "shop"),
-      Link.new(label: "Inventory", icon: :archive_box, href: inventory_path,
+      Link.new(key: :inventory, label: "Inventory", icon: :archive_box, href: inventory_path,
               active: controller_name == "inventory"),
-      Link.new(label: "Guides", icon: :docs, href: docs_path,
-              active: controller_name == "docs" && !admin_area?)
+      Link.new(key: :feed, label: "Feed", icon: :newspaper, href: feed_path,
+              active: controller_name == "feed"),
+      Link.new(key: :guides, label: "Guides", icon: :docs, href: docs_path,
+              active: controller_name == "docs" && !admin_area?, place: :help)
     ]
-    links << Link.new(label: "Admin", icon: :admin, href: admin_root_path,
-                    active: admin_area? || review_area?, gated: true) if can_review?
-    links << Link.new(label: "Fulfilment", icon: :paper_airplane, href: fulfilment_root_path,
+    links << Link.new(key: :admin, label: "Admin", icon: :admin, href: admin_root_path,
+                    active: admin_area? || review_area?, place: :staff) if can_review?
+    links << Link.new(key: :fulfilment, label: "Fulfilment", icon: :paper_airplane, href: fulfilment_root_path,
                     active: controller_path.start_with?("fulfilment"),
-                    gated: true) if current_user.can_fulfil? && !can_review?
+                    place: :staff) if current_user.can_fulfil? && !can_review?
     links
   end
 

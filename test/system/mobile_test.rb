@@ -39,6 +39,12 @@ class MobileTest < ApplicationSystemTestCase
     pick_up_the_phone
 
     on_phone(overview_path) do
+      assert_reachable "Open journal"
+    end
+    screenshot "m10-map"
+
+    on_phone(overview_path) do
+      click_button "Open journal"
       assert_selector ".overview h1", text: "Your voyage"
       assert_holds_its_width "the overview"
       assert_reachable "Inventory"
@@ -108,7 +114,7 @@ class MobileTest < ApplicationSystemTestCase
     on_phone(review_project_path(@project)) do
       assert_selector "h1", text: "Wayward Compass"
       assert_holds_its_width "a submission under review"
-      assert_clear_of_the_sidebar "the review page"
+      assert_clear_of_the_dock_bar "the review page"
       assert_reachable_once_scrolled_to ".devlog-answer button[value=approve]", "the devlog tick"
       assert_reachable_once_scrolled_to ".devlog-answer button[value=reject]", "the devlog cross"
     end
@@ -117,13 +123,13 @@ class MobileTest < ApplicationSystemTestCase
     on_phone(profile_path(@maker.username)) do
       assert_selector "h1", text: "@cornifer"
       assert_holds_its_width "a profile"
-      assert_clear_of_the_sidebar "a profile"
+      assert_clear_of_the_dock_bar "a profile"
       assert_selector "#comments"
     end
     screenshot "m12-profile"
 
     on_phone(overview_path) do
-      assert_control find(".account__who"), "the account pill link"
+      assert_control find(".band__account"), "the account link"
     end
   end
 
@@ -161,30 +167,31 @@ class MobileTest < ApplicationSystemTestCase
     screenshot "m09-onboarding-answers"
   end
 
-  test "the sidebar is the same sidebar on a phone, with nothing folded away" do
+  test "the dock is the same dock on a phone, with nothing folded away" do
     sign_in_as(@maker)
     pick_up_the_phone
 
     on_phone(overview_path) do
       %w[Projects Inventory].each do |name|
-        assert_selector ".sidebar .sidebar__name", text: /#{name}/i, visible: true
+        assert_selector ".dock .dock__item", text: /#{name}/i, visible: true
       end
-      assert_holds_its_width "the overview beside the sidebar"
+      assert_holds_its_width "the overview above the dock"
 
-      assert_clear_of_the_sidebar_keys find(".overview h1"), "the greeting"
+      click_button "Open journal"
+      assert_clear_of_the_dock find(".overview h1"), "the greeting"
       assert_within_the_viewport find(".overview h1"), "the greeting"
     end
-    screenshot "m11-sidebar"
+    screenshot "m11-dock"
 
     on_phone(overview_path) do
-      assert_selector ".account a[href='/u/#{@maker.username}'] img.account__portrait"
+      assert_selector ".band a[href='/u/#{@maker.username}'] img.band__portrait"
 
-      find(".menu-bar button[aria-label='Settings']").click
+      find(".band__button[aria-label='Settings']").click
 
       panel = find("[data-panel='settings'][role=dialog]", visible: true)
       assert_within_the_viewport panel, "the settings panel"
-      assert_over_the_sidebar_keys panel, "the settings panel"
-      assert_selector ".account button[aria-label='Sign out']", visible: true
+      assert_over_the_dock panel, "the settings panel"
+      assert_selector "[data-panel='settings'] button", text: "Sign out", visible: true
       assert_holds_its_width "the settings panel open"
     end
     screenshot "m12-account"
@@ -192,17 +199,17 @@ class MobileTest < ApplicationSystemTestCase
 
   private
 
-  def assert_clear_of_the_sidebar_keys(element, what)
+  def assert_clear_of_the_dock(element, what)
     settle(element)
 
-    bar = page.evaluate_script("document.querySelector('.sidebar__stack').getBoundingClientRect().top")
+    bar = page.evaluate_script("document.querySelector('.dock').getBoundingClientRect().top")
     bottom = page.evaluate_script("arguments[0].getBoundingClientRect().bottom", element)
 
     assert_operator bottom, :<=, bar,
-      "#{what} ends at #{bottom.round}px, under the sidebar bar, which starts at #{bar.round}px"
+      "#{what} ends at #{bottom.round}px, under the dock, which starts at #{bar.round}px"
   end
 
-  def assert_over_the_sidebar_keys(element, what)
+  def assert_over_the_dock(element, what)
     settle(element)
 
     on_top = page.evaluate_script(<<~JS, element)
@@ -212,7 +219,7 @@ class MobileTest < ApplicationSystemTestCase
       })(arguments[0])
     JS
 
-    assert on_top, "#{what} is painted under the sidebar, so its left edge cannot be touched"
+    assert on_top, "#{what} is painted under the dock, so its left edge cannot be touched"
   end
 
   def settle(element)
@@ -280,32 +287,32 @@ class MobileTest < ApplicationSystemTestCase
   end
 
   def assert_reachable_key(name)
-    assert_control find(".sidebar__link", text: /#{name}/i, match: :first), name.inspect
+    assert_control find(".dock__item", text: /#{name}/i, match: :first), name.inspect
   end
 
   def assert_reachable_corner_key(label)
-    assert_control find(".menu-bar button[aria-label='#{label}']"), label.inspect
+    assert_control find(".band__button[aria-label='#{label}']"), label.inspect
   end
 
   def assert_reachable_field(label)
     assert_control find_field(label), "the #{label} field"
   end
 
-  def assert_clear_of_the_sidebar(what)
+  def assert_clear_of_the_dock_bar(what)
     gap = page.evaluate_script(<<~JS)
       (function () {
         const column = document.querySelector(".page-column")
-        const stack = document.querySelector(".sidebar__stack")
-        if (!column || !stack) return null
+        const dock = document.querySelector(".dock")
+        if (!column || !dock) return null
         const last = column.lastElementChild || column
         const bottom = last.getBoundingClientRect().bottom + window.scrollY
-        return document.documentElement.scrollHeight - bottom - stack.getBoundingClientRect().height
+        return document.documentElement.scrollHeight - bottom - (innerHeight - dock.getBoundingClientRect().top)
       })()
     JS
 
-    refute_nil gap, "#{what} has no column or no sidebar to measure"
+    refute_nil gap, "#{what} has no column or no dock to measure"
     assert_operator gap, :>=, 0,
-                    "#{what} ends #{gap.abs.round}px underneath the sidebar bar"
+                    "#{what} ends #{gap.abs.round}px underneath the dock"
   end
 
   def assert_reachable_once_scrolled_to(selector, what)

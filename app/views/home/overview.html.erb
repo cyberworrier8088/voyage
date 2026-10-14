@@ -17,14 +17,6 @@
      data-cursors-name-value="<%= current_user.display_name %>"
      data-cursors-portrait-value="<%= current_user.portrait_url %>"
      data-cursors-tone-value="<%= MapParty.tone_for(current_user) %>">
-  <% book_open = HomeBook::PAGES.key?(params[:book]) %>
-  <div class="home-tabs" role="tablist" aria-label="Map or journal" data-controller="home-tabs"
-       data-home-tabs-open-value="<%= book_open %>" data-action="book:toggle@window->home-tabs#sync">
-    <button type="button" role="tab" class="home-tabs__tab" data-home-tabs-target="tab" data-page="map"
-            aria-selected="<%= !book_open %>" data-action="home-tabs#map">Map</button>
-    <button type="button" role="tab" class="home-tabs__tab" data-home-tabs-target="tab" data-page="journal"
-            aria-selected="<%= book_open %>" data-action="home-tabs#journal">Journal</button>
-  </div>
   <div class="overview__stage map-weather--<%= weather.key %>" data-explore-target="stage" data-cursors-target="stage"
        data-controller="water weather" data-weather-kind-value="<%= weather.key %>"
        data-water-shore-value="/map3/shore.png" data-water-width-value="<%= WorldMap::WIDTH %>"
@@ -97,6 +89,8 @@
       </button>
     <% end %>
   </div>
+
+  <button type="button" class="key key--secondary key--md journal-open" data-action="explore#openJournal">Open journal</button>
 
   <%= render "home/book", locked: @locked, page: params[:book] %>
 </div>
