@@ -4,18 +4,7 @@
   <% categories = @items.group_by(&:kind) %>
 
   <div class="shop-screen__top">
-    <%= render Ui::PageHeaderComponent.new(title: "Shop", dense: true) do |header| %>
-      <% header.with_action do %>
-        <%= link_to inventory_path, class: "chip chip--gold text-sm",
-              aria: { label: "Your balance:#{pluralize(@coins_held, 'coin')}#{
-                " and #{pluralize(@gems_held, 'gem')}" if @gems_held.positive?}. See your orders in the inventory." } do %>
-          <%= currency_icon(:coin) %> <%= pluralize(@coins_held, "coin") %><% if @gems_held.positive? %>
-            <span class="shop-gem-price">· <%= currency_icon(:gem) %> <%= pluralize(@gems_held, "gem") %></span>
-          <% end %>
-        <% end %>
-      <% end %>
-
-    <% end %>
+    <%= render Ui::PageHeaderComponent.new(title: "Shop", dense: true) %>
 
     <% if @tutorial_stickers %>
       <%= render Ui::PanelComponent.new(tone: :sunken, dense: true, class: "tutorial-stickers shrink-0") do %>
@@ -41,25 +30,35 @@
     <turbo-frame id="shop_book" data-turbo-action="advance">
     <div class="shop-book" data-controller="tabs" data-tabs-key-value="kind">
       <div class="shop-book__bar">
-        <div class="shop-book__tabs" role="tablist" aria-label="What you are after">
-          <button type="button" role="tab" data-tabs-target="tab" data-kind="all"
-                  id="category-tab-all" aria-controls="category-panel-all"
-                  aria-selected="true" tabindex="0"
-                  data-action="tabs#select keydown->tabs#move" class="shop-book__tab is-current">
-            All
-          </button>
-          <% @kinds.each do |kind| %>
-            <% next if categories[kind].blank? %>
-            <button type="button" role="tab" data-tabs-target="tab" data-kind="<%= kind %>"
-                    id="category-tab-<%= kind %>" aria-controls="category-panel-<%= kind %>"
-                    aria-selected="false" tabindex="-1"
-                    data-action="tabs#select keydown->tabs#move" class="shop-book__tab">
-              <%= ShopItem::KIND_LABELS.fetch(kind, kind.humanize) %>
+        <div class="shop-book__tabs">
+          <div class="shop-book__tablist" role="tablist" aria-label="Category">
+            <button type="button" role="tab" data-tabs-target="tab" data-kind="all"
+                    id="category-tab-all" aria-controls="category-panel-all"
+                    aria-selected="true" tabindex="0"
+                    data-action="tabs#select keydown->tabs#move" class="shop-book__tab is-current">
+              All
             </button>
-          <% end %>
+            <% @kinds.each do |kind| %>
+              <% next if categories[kind].blank? %>
+              <button type="button" role="tab" data-tabs-target="tab" data-kind="<%= kind %>"
+                      id="category-tab-<%= kind %>" aria-controls="category-panel-<%= kind %>"
+                      aria-selected="false" tabindex="-1"
+                      data-action="tabs#select keydown->tabs#move" class="shop-book__tab">
+                <%= ShopItem::KIND_LABELS.fetch(kind, kind.humanize) %>
+              </button>
+            <% end %>
+          </div>
+          <%= link_to "Orders", inventory_path, class: "shop-book__tab", data: { turbo_frame: "_top" } %>
         </div>
 
         <div class="shop-book__tools">
+          <%= link_to inventory_path, class: "chip chip--gold",
+                aria: { label: "Your balance: #{pluralize(@coins_held, 'coin')}#{
+                  " and #{pluralize(@gems_held, 'gem')}" if @gems_held.positive?}. See your orders in the inventory." } do %>
+            <%= currency_icon(:coin) %> <%= pluralize(@coins_held, "coin") %><% if @gems_held.positive? %>
+              <span class="shop-gem-price">+ <%= currency_icon(:gem) %> <%= pluralize(@gems_held, "gem") %></span>
+            <% end %>
+          <% end %>
           <%= form_with url: shop_path, method: :get, class: "region-select",
                 data: { controller: "submit-on-change", turbo_frame: "shop_book" } do %>
             <label for="shop_region" class="sr-only">Region</label>
@@ -78,7 +77,7 @@
           <% if @by_price.any? %>
           <section data-tabs-target="panel" data-kind="all" role="tabpanel"
                    id="category-panel-all" aria-labelledby="category-tab-all" class="shop-category">
-            <ul class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery" %>">
+            <ul class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery-sm" %>">
               <% @by_price.each do |item| %>
                 <li><%= render list_view("gallery") == "list" ? "shop/item_rows" : "shop/item_card",
                           item: item, region: @region, coins_held: @coins_held %></li>
@@ -91,7 +90,7 @@
             <section data-tabs-target="panel" data-kind="<%= key %>" role="tabpanel" hidden
                      id="category-panel-<%= key %>" aria-labelledby="category-tab-<%= key %>"
                      class="shop-category">
-              <ul class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery" %>">
+              <ul class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery-sm" %>">
                 <% items.each do |item| %>
                   <li><%= render list_view("gallery") == "list" ? "shop/item_rows" : "shop/item_card",
                             item: item, region: @region, coins_held: @coins_held %></li>

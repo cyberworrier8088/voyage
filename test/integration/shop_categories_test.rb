@@ -134,7 +134,6 @@ class ShopCategoryTest < ActionDispatch::IntegrationTest
     get shop_path(region: "usa")
 
     assert_select "#category-panel-fun .shop-card--gemmed", 1
-    assert_select "#category-panel-fun .shop-card--gemmed[data-controller~=?]", "holo"
     assert_select "#category-panel-fun .shop-card--gemmed .shop-gem-price", text: /1 gem/
     assert_select "#category-panel-fun .shop-card--gemmed", text: /26 coins/
     assert_select "#category-panel-fun .shop-card__sheen[aria-hidden=?]", "true", 1

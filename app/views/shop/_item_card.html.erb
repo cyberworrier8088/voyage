@@ -1,53 +1,24 @@
 <%# locals: (item:, region:, coins_held:) %>
-<% row = item.region_row(region) %>
-<% coins = item.price_in(region) %>
-<% dear = !item.gemmed? && coins > coins_held %>
 <%= link_to shop_item_path(item, region: region),
-      class: class_names("shop-card",
+      class: class_names("plate lift shop-card",
                          "shop-card--featured" => item.featured?,
-                         "shop-card--gemmed" => item.gemmed?,
-                         "shop-card--dear" => dear),
-      data: { turbo_frame: "_top", controller: "holo press", holo_tilt_value: 10,
+                         "shop-card--gemmed" => item.gemmed?),
+      data: { turbo_frame: "_top", controller: "holo press", holo_tilt_value: 6,
               action: "pointermove->holo#move pointerleave->holo#rest blur->holo#rest" } do %>
-  <div class="shop-card__art">
+  <span class="shop-card__art">
     <% if item.gemmed? %>
       <span class="shop-card__galaxy" aria-hidden="true"></span>
       <span class="shop-card__sheen" aria-hidden="true"></span>
     <% end %>
-    <%= image_tag item.picture, alt: "", loading: "lazy", class: "h-40 w-full object-cover" %>
+    <%= image_tag item.picture, alt: "", loading: "lazy" %>
     <% if item.active_sale %>
-      <span class="shop-card__flag">Sale</span>
-    <% elsif !item.active? %>
-      <span class="shop-card__flag shop-card__flag--dim"><%= item.status.humanize %></span>
-    <% elsif !item.unlimited_stock? && item.stock < 1 %>
-      <span class="shop-card__flag shop-card__flag--dim">Sold out</span>
-    <% elsif !item.unlimited_stock? && item.stock <= 3 %>
-      <span class="shop-card__flag shop-card__flag--few">Only <%= item.stock %> left</span>
-    <% elsif item.featured? %>
+      <span class="shop-card__flag shop-card__flag--sale">Sale</span>
+    <% elsif item.active? && !item.unlimited_stock? && item.stock.between?(1, 3) %>
+      <span class="shop-card__flag"><%= item.stock %> left</span>
+    <% elsif item.featured? && item.active? && item.in_stock? %>
       <span class="shop-card__flag shop-card__flag--pick">Featured</span>
     <% end %>
-  </div>
-  <div class="p-2.5">
-    <p class="shop-card__name text-sm font-bold"><%= item.name %></p>
-    <% if item.description.present? %>
-      <p class="shop-card__blurb"><%= item.blurb %></p>
-    <% end %>
-    <% if (estimate = item.hour_estimate) %>
-      <p class="shop-card__hours text-xs text-ink-500"><%= estimate %></p>
-    <% end %>
-    <p class="text-sm font-semibold text-gold-700">
-      <%= currency_icon(:coin) %> <%= pluralize(coins, "coin") %>
-      <% if item.gemmed? %>
-        <span class="shop-gem-price">+ <%= currency_icon(:gem) %> <%= pluralize(item.gem_cost, "gem") %></span>
-      <% end %>
-      <% if item.active_sale %>
-        <s class="text-xs text-ink-500">
-          <%= ShopItem.coins_for_hours(row.hours) %>
-        </s>
-      <% end %>
-      <% if dear %>
-        <span class="sr-only">(more than you have)</span>
-      <% end %>
-    </p>
-  </div>
+  </span>
+  <span class="shop-card__name"><%= item.name %></span>
+  <%= render "shop/price_key", item: item, region: region, coins_held: coins_held %>
 <% end %>

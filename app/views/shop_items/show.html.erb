@@ -1,8 +1,8 @@
 <% content_for :title, "#{@item.name} · Shop" %>
 
-<%= tag.div data: { controller: "till checkout", till_unit_value: @unit_coins.to_i,
+<%= tag.div class: "shop-item", data: { controller: "till checkout", till_unit_value: @unit_coins.to_i,
                     till_gems_value: @unit_gems.to_i } do %>
-  <div class="flex max-w-[60rem] flex-wrap items-center justify-between gap-3">
+  <div class="flex flex-wrap items-center justify-between gap-3">
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, icon: :arrow_left, label: "Back to the shop",
           href: shop_path(region: @region)) %>
     <% if admin? %>
@@ -11,15 +11,14 @@
     <% end %>
   </div>
 
-  <div class="plate mt-4 max-w-[60rem] overflow-hidden">
+  <div class="shop-item__card plate mt-4 overflow-hidden" data-controller="holo" data-holo-tilt-value="2"
+       data-action="pointermove->holo#move pointerleave->holo#rest blur->holo#rest">
     <% if @row&.available? %>
-      <div class="grid sm:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      <div class="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <%= tag.div(
               class: class_names("relative h-56 overflow-hidden border-b-[length:var(--line)] border-ink-900 bg-ground-100",
                                  "sm:h-full sm:min-h-[22rem] sm:border-b-0 sm:border-r-[length:var(--line)]",
-                                 "shop-tilt", "shop-foil" => @item.gemmed?),
-              data: { controller: "holo", holo_tilt_value: 8,
-                      action: "pointermove->holo#move pointerleave->holo#rest blur->holo#rest" }) do %>
+                                 "shop-foil" => @item.gemmed?)) do %>
           <%= image_tag @item.picture,
                 alt: @item.pictured? ? @item.name : "No picture of #{@item.name} yet",
                 class: class_names("absolute inset-0 h-full w-full",
@@ -149,7 +148,7 @@
                 <% end %>
               <% end %>
 
-              <div class="flex flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-ink-300 pt-4">
+              <div class="flex flex-wrap items-center justify-between gap-4 border-t-2 border-ground-300 pt-4">
                 <div>
                   <%= price_tag %>
                   <% if current_user.in_debt? %>

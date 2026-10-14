@@ -1,31 +1,15 @@
 <%# locals: (item:, region:, coins_held:) %>
-<% coins = item.price_in(region) %>
 <%= link_to shop_item_path(item, region: region),
-      class: "plate lift flex items-center gap-3 p-2.5",
+      class: "plate lift shop-row",
       data: { turbo_frame: "_top", controller: "press" } do %>
-  <%= image_tag item.picture, alt: "", loading: "lazy",
-        class: "h-12 w-12 shrink-0 rounded-(--radius-plate-sm) object-cover" %>
-  <span class="min-w-0 flex-1">
-    <span class="block truncate text-sm font-bold"><%= item.name %></span>
-    <span class="text-sm font-semibold text-gold-700">
-      <%= currency_icon(:coin) %> <%= pluralize(coins, "coin") %>
-      <% if item.gemmed? %>
-        <span class="shop-gem-price">+ <%= currency_icon(:gem) %> <%= pluralize(item.gem_cost, "gem") %></span>
-      <% end %>
-      <% if (estimate = item.hour_estimate) %>
-        <span class="text-xs font-normal text-ink-500">· <%= estimate %></span>
-      <% end %>
-    </span>
-  </span>
+  <%= image_tag item.picture, alt: "", loading: "lazy", class: "shop-row__art" %>
+  <span class="shop-row__name"><%= item.name %></span>
   <% if item.active_sale %>
     <%= render Ui::BadgeComponent.new("Sale", tone: :gold) %>
-  <% elsif !item.active? %>
-    <%= render Ui::BadgeComponent.new(item.status.humanize) %>
-  <% elsif !item.unlimited_stock? && item.stock < 1 %>
-    <%= render Ui::BadgeComponent.new("Sold out") %>
-  <% elsif !item.unlimited_stock? && item.stock <= 3 %>
-    <%= render Ui::BadgeComponent.new("Only #{item.stock} left", tone: :red) %>
-  <% elsif item.featured? %>
+  <% elsif item.active? && !item.unlimited_stock? && item.stock.between?(1, 3) %>
+    <%= render Ui::BadgeComponent.new("#{item.stock} left", tone: :red) %>
+  <% elsif item.featured? && item.active? && item.in_stock? %>
     <%= render Ui::BadgeComponent.new("Featured", tone: :gold) %>
   <% end %>
+  <%= render "shop/price_key", item: item, region: region, coins_held: coins_held %>
 <% end %>

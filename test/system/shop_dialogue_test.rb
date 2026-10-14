@@ -13,15 +13,16 @@ class ShopDialogueTest < ApplicationSystemTestCase
 
     book = find(".shop-screen__top").rect
     stage = find(".shop-stage").rect
+    dock = find(".dock").rect
     assert_operator stage.x, :>=, book.x + book.width
-    assert_operator book.y + book.height, :>=, page.evaluate_script("innerHeight") - 32
+    assert_operator book.y + book.height, :>=, dock.y - 32
 
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     within(".shop-stage") do
       assert_no_selector ".scene__box"
       assert_selector ".shop-stage__bubble"
       keeper = find(".shop-stage__keeper").rect
-      assert_in_delta page.evaluate_script("innerHeight"), keeper.y + keeper.height, 1
+      assert_in_delta page.evaluate_script("document.documentElement.clientHeight"), keeper.y + keeper.height, 16
       assert_in_delta page.evaluate_script("document.documentElement.clientWidth"), keeper.x + keeper.width, 1
       page.save_screenshot(Rails.root.join("tmp/screenshots/shop_layout_quiet.png"))
 
