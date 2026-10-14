@@ -2,7 +2,7 @@
 
 module Ui
   class ButtonComponent < BaseComponent
-    VARIANTS = %i[primary secondary gold sky leaf grape danger ghost].freeze
+    VARIANTS = %i[primary secondary gold sky leaf grape danger ghost wait].freeze
     SIZES = %i[sm md lg icon].freeze
 
     def initialize(variant = :primary, label: nil, icon: nil, size: :md, href: nil, method: nil,
