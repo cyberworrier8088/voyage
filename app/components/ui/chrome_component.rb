@@ -89,8 +89,8 @@ module Ui
       ].compact)
     end
 
-    def panel(name, label, &block)
-      tag.div(class: "plate menu-panel",
+    def panel(name, label, modal: false, &block)
+      tag.div(class: [ "plate menu-panel", ("menu-panel--modal" if modal) ],
               role: "dialog", aria: { label: label },
               data: { menu_target: "panel", panel: name }, hidden: true) do
         tag.p(label, class: "menu-panel__title") +
