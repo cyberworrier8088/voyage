@@ -21,7 +21,7 @@ class RainbowTest < ApplicationSystemTestCase
     coins = @ash.coins
     pot.click
     assert_text "You found 8 coins in the pot of gold!"
-    assert_equal coins + 8, @ash.coins
+    assert_equal coins + 8, @ash.reload.coins
     assert_selector "button.map-rainbow__pot[disabled]", visible: true
     screenshot("map_weather/rainbow_claimed")
   end

@@ -16,6 +16,10 @@ class GameFeelTest < ApplicationSystemTestCase
   test "the ship moment deals itself out and leaves nothing behind" do
     project = @maker.projects.first
     project.ship!(actor: @maker)
+    reviewer = create_reviewer
+    record_ship_hours(project, seconds: 4 * 3600)
+    project.approve!(reviewer: reviewer, message: "Good.", justification: nil,
+                     hours: project.next_hour_review(reviewer: reviewer))
     sign_in_as(@maker)
     visit project_path(project)
 

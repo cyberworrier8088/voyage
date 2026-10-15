@@ -12,7 +12,7 @@ class FeedTest < ApplicationSystemTestCase
                             hackatime_names: %w[summit])
     @logged = create_devlog(logged, body: "Rewrote the renderer, it is about three times faster now.")
     quiet = create_project(user: maker, title: "Crystal Heart", description: "A tiny synth.", demo_url: "")
-    @quiet = create_devlog(quiet, body: "Soldered the second board.")
+    @quiet = create_devlog(quiet, body: "Soldered the second board and checked every joint with the meter.")
   end
 
   test "feed cards show the byline, follow control, project links and devlog" do
@@ -31,7 +31,7 @@ class FeedTest < ApplicationSystemTestCase
     within "##{dom_id(@quiet, :feed)}" do
       assert_link "Repository"
       assert_no_link "Demo"
-      assert_text "Soldered the second board."
+      assert_text "Soldered the second board and checked every joint with the meter."
     end
 
     screenshot "feed-desktop"

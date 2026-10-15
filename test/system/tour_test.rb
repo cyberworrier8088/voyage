@@ -28,9 +28,8 @@ class TourTest < ApplicationSystemTestCase
     assert_selector ".tour__card", text: Ui::TourComponent::FORM_STEPS.last[:title]
     click_on "Create project"
 
-    assert_selector ".tour__card", text: Ui::TourComponent::SHOW_STEPS.first[:title]
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_SHOW_STEPS.first[:title]
 
-    next_step
     next_step
 
     assert_no_selector ".tour__card button", text: "Skip"
