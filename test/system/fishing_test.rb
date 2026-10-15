@@ -35,7 +35,7 @@ class FishingSystemTest < ApplicationSystemTestCase
     assert_selector ".map-panel[data-region=fishing]", text: "The jetty"
     assert_selector ".fishing-spot", visible: :visible
     assert_equal WorldMap::FISHING_FRAME, page.evaluate_script("document.querySelector('.overview__stage-svg').getAttribute('viewBox')")
-    assert_text "Hold on the water to cast"
+    assert_text "Hold to charge, let go to cast."
 
     stage = find(".fishing-spot__water")
     mouse.move_to(stage.native, 0, 0).click_and_hold.perform

@@ -14,9 +14,11 @@ const SHAKE_MS = 500
 const PERFECT_MS = 1500
 
 // Map units, matching public/map3/fishing-islet.svg.
-const ROD_TIP = [195.6, 1053]
+const ROD_TIP = [525.6, 1203]
 const CAST_DIRECTION = [-0.39, 0.92]
 const TILE = 18
+// Where the status and catch card rest between casts: open water just past the jetty tip.
+const REST = [ROD_TIP[0] + CAST_DIRECTION[0] * TILE * 2.5, ROD_TIP[1] + CAST_DIRECTION[1] * TILE * 2.5]
 
 const between = (min, max) => min + Math.floor(Math.random() * (max - min))
 
@@ -90,7 +92,7 @@ export default class extends Controller {
     this.stop()
     this.state = "idle"
     this.line = null
-    this.placeMarker(...ROD_TIP)
+    this.placeMarker(...REST)
     this.say(message)
     this.powerTarget.hidden = true
     this.alertTarget.hidden = true
@@ -345,6 +347,7 @@ export default class extends Controller {
     this.stop()
     this.state = "done"
     this.reelTarget.hidden = true
+    this.placeMarker(...REST)
     this.say("The fish escaped. Hold to cast again.")
   }
 
@@ -359,6 +362,7 @@ export default class extends Controller {
       return
     }
     this.state = "done"
+    this.placeMarker(...REST)
     if (!catchData) return this.say("The line tangled on the way in. Hold to cast again.")
 
     this.show(catchData)

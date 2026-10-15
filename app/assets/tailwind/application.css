@@ -7770,7 +7770,7 @@
   .fishing__status {
     position: absolute;
     left: 0;
-    top: 0.75rem;
+    top: 1.5rem;
     transform: translateX(-50%);
     width: max-content;
     max-width: 14rem;
@@ -7824,21 +7824,31 @@
   @keyframes fishing-alert {
     to { transform: translate(-50%, -0.5rem); }
   }
+  /* Anchored to the angler's head at map point (548, 1171) inside the fishing frame. */
   .fishing__result {
-    left: 57%;
-    top: 26%;
-    transform: translateX(-50%);
+    position: absolute;
+    left: 62.19%;
+    top: 52.71%;
+    transform: translate(calc(-100% - 2.25rem), -30%);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.125rem;
     min-width: 9rem;
     padding: 0.75rem 1.25rem;
-    border: 1.5px solid var(--color-soft-border);
-    border-radius: var(--radius-plate);
-    background-color: var(--color-paper-50);
-    box-shadow: var(--shadow-soft);
-    color: var(--color-ink-900);
+    border-radius: 1.25rem;
+  }
+  .fishing__result::after {
+    content: "";
+    position: absolute;
+    top: 30%;
+    right: calc(-0.5rem - var(--line));
+    width: 1.125rem;
+    height: 1.125rem;
+    border-top: var(--line) solid var(--color-ink-900);
+    border-right: var(--line) solid var(--color-ink-900);
+    background-color: var(--plate-fill);
+    transform: translateY(-50%) rotate(45deg);
   }
   .fishing__result-fish {
     width: 4.5rem;
