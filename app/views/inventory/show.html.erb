@@ -2,30 +2,30 @@
 
 <%= render Ui::PageHeaderComponent.new(title: "Inventory", dense: true) %>
 
-<div class="inventory-book" data-controller="tabs" data-tabs-key-value="tab">
-  <div class="inventory-book__bar">
-    <div class="inventory-book__tabs" role="tablist" aria-label="Inventory sections">
+<div class="plate book inventory-book" data-controller="tabs" data-tabs-key-value="tab">
+  <div class="book__bar">
+    <div class="book__tabs" role="tablist" aria-label="Inventory sections">
       <button type="button" role="tab" data-tabs-target="tab" data-tab="badges"
               id="inventory-tab-badges" aria-controls="inventory-panel-badges"
               aria-selected="true" tabindex="0"
-              data-action="tabs#select keydown->tabs#move" class="inventory-book__tab is-current">
+              data-action="tabs#select keydown->tabs#move" class="book__tab is-current">
         Badges
       </button>
       <button type="button" role="tab" data-tabs-target="tab" data-tab="orders"
               id="inventory-tab-orders" aria-controls="inventory-panel-orders"
               aria-selected="false" tabindex="-1"
-              data-action="tabs#select keydown->tabs#move" class="inventory-book__tab">
+              data-action="tabs#select keydown->tabs#move" class="book__tab">
         Orders
         <% if @awaiting.positive? %>
-          <span class="inventory-book__count" aria-label="<%= pluralize(@awaiting, "order") %> awaiting fulfilment"><%= @awaiting %></span>
+          <span class="book__count" aria-label="<%= pluralize(@awaiting, "order") %> awaiting fulfilment"><%= @awaiting %></span>
         <% end %>
       </button>
     </div>
   </div>
 
-  <div class="inventory-book__page">
+  <div class="book__page">
     <section data-tabs-target="panel" data-tab="badges" role="tabpanel"
-             id="inventory-panel-badges" aria-labelledby="inventory-tab-badges" class="inventory-book__panel">
+             id="inventory-panel-badges" aria-labelledby="inventory-tab-badges" class="book__panel">
       <% pinned = @held.values.select(&:pinned?).sort_by(&:pinned_at) %>
       <% selected = (@entries.find { |entry| @held.key?(entry.key) } || @entries.first)&.key %>
       <div class="inventory-badges" data-controller="tabs" data-tabs-key-value="badge">
@@ -95,7 +95,7 @@
     </section>
 
     <section data-tabs-target="panel" data-tab="orders" role="tabpanel" hidden
-             id="inventory-panel-orders" aria-labelledby="inventory-tab-orders" class="inventory-book__panel"
+             id="inventory-panel-orders" aria-labelledby="inventory-tab-orders" class="book__panel"
              data-controller="filter">
       <% if @orders.any? %>
         <div class="inventory-book__filters" role="group" aria-label="Show orders"

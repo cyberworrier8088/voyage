@@ -28,30 +28,28 @@
     <% end %>
 
     <turbo-frame id="shop_book" data-turbo-action="advance">
-    <div class="shop-book" data-controller="tabs" data-tabs-key-value="kind">
-      <div class="shop-book__bar">
-        <div class="shop-book__tabs">
-          <div class="shop-book__tablist" role="tablist" aria-label="Category">
-            <button type="button" role="tab" data-tabs-target="tab" data-kind="all"
-                    id="category-tab-all" aria-controls="category-panel-all"
-                    aria-selected="true" tabindex="0"
-                    data-action="tabs#select keydown->tabs#move" class="shop-book__tab is-current">
-              All
+    <div class="plate book shop-book" data-controller="tabs" data-tabs-key-value="kind">
+      <div class="book__bar">
+        <div class="book__tabs" role="tablist" aria-label="Category">
+          <button type="button" role="tab" data-tabs-target="tab" data-kind="all"
+                  id="category-tab-all" aria-controls="category-panel-all"
+                  aria-selected="true" tabindex="0"
+                  data-action="tabs#select keydown->tabs#move" class="book__tab is-current">
+            All
+          </button>
+          <% @kinds.each do |kind| %>
+            <% next if categories[kind].blank? %>
+            <button type="button" role="tab" data-tabs-target="tab" data-kind="<%= kind %>"
+                    id="category-tab-<%= kind %>" aria-controls="category-panel-<%= kind %>"
+                    aria-selected="false" tabindex="-1"
+                    data-action="tabs#select keydown->tabs#move" class="book__tab">
+              <%= ShopItem::KIND_LABELS.fetch(kind, kind.humanize) %>
             </button>
-            <% @kinds.each do |kind| %>
-              <% next if categories[kind].blank? %>
-              <button type="button" role="tab" data-tabs-target="tab" data-kind="<%= kind %>"
-                      id="category-tab-<%= kind %>" aria-controls="category-panel-<%= kind %>"
-                      aria-selected="false" tabindex="-1"
-                      data-action="tabs#select keydown->tabs#move" class="shop-book__tab">
-                <%= ShopItem::KIND_LABELS.fetch(kind, kind.humanize) %>
-              </button>
-            <% end %>
-          </div>
-          <%= link_to "Orders", inventory_path, class: "shop-book__tab", data: { turbo_frame: "_top" } %>
+          <% end %>
         </div>
+        <%= link_to "Orders", inventory_path, class: "book__tab", data: { turbo_frame: "_top" } %>
 
-        <div class="shop-book__tools">
+        <div class="book__tools">
           <%= link_to inventory_path, class: "chip chip--gold",
                 aria: { label: "Your balance: #{pluralize(@coins_held, 'coin')}#{
                   " and #{pluralize(@gems_held, 'gem')}" if @gems_held.positive?}. See your orders in the inventory." } do %>
@@ -72,7 +70,7 @@
         </div>
       </div>
 
-      <div class="shop-book__page">
+      <div class="book__page">
         <div class="plate-scroll">
           <% if @by_price.any? %>
           <section data-tabs-target="panel" data-kind="all" role="tabpanel"

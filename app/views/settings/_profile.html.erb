@@ -1,6 +1,6 @@
 <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
   <div class="space-y-6">
-    <%= render Ui::PanelComponent.new(title: "Your bio", accent: :sky) do %>
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Your bio", accent: :sky) do %>
       <%= form_with model: current_user, url: profile_settings_path, method: :patch do |f| %>
         <div class="space-y-4">
           <%= render Ui::FieldComponent.new(form: f, name: :tagline, label: "Tagline",
@@ -17,7 +17,7 @@
       <% end %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Shipping", accent: :gold,
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Shipping", accent: :gold,
           subtitle: "Only fulfilment staff and site admins from Voyage HQ can see your address.") do %>
       <% address = [ current_user.address_line_1, current_user.address_line_2,
                      [ current_user.city, current_user.state, current_user.postal_code ].compact_blank.join(", "),
@@ -44,7 +44,7 @@
   </div>
 
   <div class="space-y-6">
-    <%= render Ui::PanelComponent.new(
+    <%= render Ui::PanelComponent.new(tone: :sunken,
           title: "Hackatime", accent: :pink,
           subtitle: current_user.hackatime_connected? ? "Connected. Your coding hours are being tracked!" : "Not connected. Link your Hackatime account to track time spent coding!") do |panel| %>
       <% panel.with_action do %>
@@ -58,7 +58,7 @@
       <% end %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(
+    <%= render Ui::PanelComponent.new(tone: :sunken,
           title: "Lapse", accent: :sky,
           subtitle: current_user.lapse_connected? ? "Connected as @#{current_user.lapse_handle.presence || current_user.lapse_user_id}." : "Not connected. Link your Lapse account to timelapse time spent on hardware, art, etc!") do |panel| %>
       <% panel.with_action do %>

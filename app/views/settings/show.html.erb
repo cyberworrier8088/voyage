@@ -2,24 +2,28 @@
 <% tabs = [ [ "profile", "Profile" ], [ "preferences", "Notifications and playback" ] ] %>
 
 <%= render Ui::HudComponent.new(title: "Settings") do %>
-  <div class="page-tabs" data-controller="tabs" data-tabs-key-value="tab">
-    <div class="page-tabs__bar" role="tablist" aria-label="Settings sections">
-      <% tabs.each do |key, label| %>
-        <button type="button" role="tab" data-tabs-target="tab" data-tab="<%= key %>"
-                id="settings-tab-<%= key %>" aria-controls="settings-panel-<%= key %>"
-                aria-selected="<%= key == @tab %>" tabindex="<%= key == @tab ? 0 : -1 %>"
-                data-action="tabs#select keydown->tabs#move"
-                class="<%= class_names("page-tabs__tab", "is-current": key == @tab) %>"><%= label %></button>
-      <% end %>
+  <div class="plate book" data-controller="tabs" data-tabs-key-value="tab">
+    <div class="book__bar">
+      <div class="book__tabs" role="tablist" aria-label="Settings sections">
+        <% tabs.each do |key, label| %>
+          <button type="button" role="tab" data-tabs-target="tab" data-tab="<%= key %>"
+                  id="settings-tab-<%= key %>" aria-controls="settings-panel-<%= key %>"
+                  aria-selected="<%= key == @tab %>" tabindex="<%= key == @tab ? 0 : -1 %>"
+                  data-action="tabs#select keydown->tabs#move"
+                  class="<%= class_names("book__tab", "is-current": key == @tab) %>"><%= label %></button>
+        <% end %>
+      </div>
     </div>
 
-    <% tabs.each do |key, _| %>
-      <section data-tabs-target="panel" data-tab="<%= key %>" role="tabpanel"
-               id="settings-panel-<%= key %>" aria-labelledby="settings-tab-<%= key %>"
-               class="page-tabs__panel" <%= "hidden" unless key == @tab %>>
-        <%= render "settings/#{key}" %>
-      </section>
-    <% end %>
+    <div class="book__page">
+      <% tabs.each do |key, _| %>
+        <section data-tabs-target="panel" data-tab="<%= key %>" role="tabpanel"
+                 id="settings-panel-<%= key %>" aria-labelledby="settings-tab-<%= key %>"
+                 class="book__panel" <%= "hidden" unless key == @tab %>>
+          <%= render "settings/#{key}" %>
+        </section>
+      <% end %>
+    </div>
   </div>
 
   <%= image_tag "pagedoll.gif", alt: "", class: "pagedoll", width: 1900, height: 1000 %>

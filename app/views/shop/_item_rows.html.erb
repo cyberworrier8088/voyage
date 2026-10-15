@@ -1,6 +1,6 @@
 <%# locals: (item:, region:, coins_held:) %>
 <%= link_to shop_item_path(item, region: region),
-      class: "plate lift shop-row",
+      class: "plate plate--sunken lift shop-row",
       data: { turbo_frame: "_top", controller: "press" } do %>
   <%= image_tag item.picture, alt: "", loading: "lazy", class: "shop-row__art" %>
   <span class="shop-row__name"><%= item.name %></span>

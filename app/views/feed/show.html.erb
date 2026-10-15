@@ -4,15 +4,16 @@
       title: "Feed",
       description: "See what other voyagers are building!", centered: true) %>
 
-<div class="feed-page mx-auto w-full max-w-6xl">
-  <nav class="mb-6 flex flex-wrap justify-center gap-2" aria-label="Feed">
+<div class="plate book feed-page mx-auto w-full max-w-6xl">
+  <nav class="book__bar" aria-label="Feed">
     <% { latest: [ "Latest", feed_path ], popular: [ "Popular", popular_feed_path ],
          for_you: [ "For you", for_you_feed_path ], projects: [ "Projects", projects_feed_path ] }.each do |tab, (label, path)| %>
-      <%= link_to label, path, class: class_names("tab", "is-current" => @tab == tab),
+      <%= link_to label, path, class: class_names("book__tab", "is-current" => @tab == tab),
             aria: { current: @tab == tab ? "page" : nil } %>
     <% end %>
   </nav>
 
+  <div class="book__page">
   <% if (@tab == :projects ? @projects : @devlogs).any? %>
     <% if @tab == :projects %>
       <div class="collection collection--gallery"><%= render "feed/items" %></div>
@@ -40,6 +41,7 @@
           title: "No devlogs yet",
           description: "Devlogs from other voyagers will appear here.") %>
   <% end %>
+  </div>
 </div>
 
 <%= image_tag "looking.webp", alt: "", class: "pagedoll pagedoll--small", width: 900, height: 450, loading: "lazy" %>

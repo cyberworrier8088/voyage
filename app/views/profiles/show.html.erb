@@ -22,7 +22,7 @@
   <%= render ProfileCardComponent.new(user: @user, owner: @owner, pinned: @pinned, card_digest: @card_digest) %>
 
   <div class="profile__main">
-    <section class="plate profile__section" aria-labelledby="profile-shipped">
+    <section class="profile__section profile__section--cards" aria-labelledby="profile-shipped">
       <div class="profile__section-head">
         <h2 id="profile-shipped" class="profile__heading">Shipped</h2>
         <% if @approved_count.positive? %>

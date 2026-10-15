@@ -1,6 +1,6 @@
 <%# locals: (item:, region:, coins_held:) %>
 <%= link_to shop_item_path(item, region: region),
-      class: class_names("plate lift shop-card",
+      class: class_names("plate plate--sunken lift shop-card",
                          "shop-card--featured" => item.featured?,
                          "shop-card--gemmed" => item.gemmed?),
       data: { turbo_frame: "_top", controller: "holo press", holo_tilt_value: 6,

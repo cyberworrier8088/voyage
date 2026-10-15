@@ -1,0 +1,23 @@
+<% icons = %w[merino-fields pyrospokes quicksand-island mount-blair ferris-city voyager] %>
+<svg class="sigil-field" aria-hidden="true">
+  <defs>
+    <% icons.each do |name| %>
+      <mask id="sigil-mask-<%= name %>" style="mask-type: alpha">
+        <image href="<%= image_path("landing/#{name}.png") %>" width="350" height="250"/>
+      </mask>
+      <symbol id="sigil-sym-<%= name %>" viewBox="0 0 350 250">
+        <rect width="350" height="250" fill="currentColor" mask="url(#sigil-mask-<%= name %>)"/>
+      </symbol>
+    <% end %>
+    <pattern id="sigil-tile" width="336" height="224" patternUnits="userSpaceOnUse">
+      <% icons.each_with_index do |name, i| %>
+        <% x = (i % 3) * 112 + (i / 3) * 56 + 24; y = (i / 3) * 112 + 24 %>
+        <use href="#sigil-sym-<%= name %>" x="<%= x %>" y="<%= y %>" width="64" height="64"/>
+        <% if x + 64 > 336 %>
+          <use href="#sigil-sym-<%= name %>" x="<%= x - 336 %>" y="<%= y %>" width="64" height="64"/>
+        <% end %>
+      <% end %>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#sigil-tile)"/>
+</svg>

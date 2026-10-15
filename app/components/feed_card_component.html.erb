@@ -1,4 +1,4 @@
-<article class="plate feed-card" id="<%= helpers.dom_id(devlog, :feed) %>">
+<article class="plate plate--sunken feed-card" id="<%= helpers.dom_id(devlog, :feed) %>">
   <div class="feed-card__head">
     <%= link_to profile_path(project.user.username), class: "feed-card__portrait", data: { controller: "press" },
           tabindex: -1, aria: { hidden: true } do %>

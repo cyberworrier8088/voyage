@@ -10,21 +10,17 @@
 </p>
 
 <header class="project-head project-status">
-  <div class="project-head__text">
+  <div class="project-head__line">
     <h1 class="project-head__title"><%= @project.title %></h1>
-    <% if @project.description.present? %>
-      <p class="project-head__blurb"><%= @project.description %></p>
-    <% end %>
-    <% if @project.project_type.present? %>
-      <p class="project-head__tags"><%= project_tag_badges(@project) %></p>
-    <% end %>
-  </div>
-  <div class="project-head__state">
     <span class="stamp stamp--<%= tone %>"><%= phrase %></span>
-    <% if queue_line && !@celebrate %>
-      <p class="review-queue text-sm text-ink-700"><%= queue_line %></p>
-    <% end %>
+    <%= project_tag_badges(@project) %>
   </div>
+  <% if @project.description.present? %>
+    <p class="project-head__blurb"><%= @project.description %></p>
+  <% end %>
+  <% if queue_line && !@celebrate %>
+    <p class="review-queue project-head__meta"><%= queue_line %></p>
+  <% end %>
 </header>
 
 <div class="project-head__actions">
@@ -60,7 +56,7 @@
     <%= render Ui::ButtonComponent.new(:secondary, href: review_project_path(@project), label: "Open in review") %>
   <% end %>
   <% unless tutorial %>
-    <%= link_to "Public view", project_path(@project, view: "public"), class: "link project-public-view text-sm" %>
+    <%= render Ui::ButtonComponent.new(:secondary, href: project_path(@project, view: "public"), icon: :arrow_right, label: "Public view", class: "project-public-view") %>
   <% end %>
 </div>
 

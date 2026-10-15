@@ -1,6 +1,6 @@
 <% if @tab == :projects %>
   <% @projects.each do |project| %>
-    <%= render ProjectCardComponent.new(project: project, show_owner: true, show_status: false) %>
+    <%= render ProjectCardComponent.new(project: project, show_owner: true, show_status: false, sunken: true) %>
   <% end %>
 <% else %>
   <% @devlogs.each do |devlog| %>
