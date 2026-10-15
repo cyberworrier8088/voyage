@@ -8,13 +8,21 @@ module WorldMap
   HEIGHT = 1200.0
   ASPECT = WIDTH / HEIGHT
   VIEW_BOX = "0 0 #{WIDTH.to_i} #{HEIGHT.to_i}"
+  # Water past each map edge, matching SHORE_PAD in water_controller.js and the islets.svg view box.
+  PAD = 240
+
+  # Files in public/ keep their URL when replaced; the digest param makes browsers refetch.
+  def self.versioned(path)
+    @versioned ||= {}
+    @versioned[path] ||= "#{path}?v=#{Digest::MD5.file(Rails.public_path.join(path.delete_prefix("/"))).hexdigest[0, 8]}"
+  end
 
   HOME_ART = { "href" => "/map3/home.webp", "x" => 583.73, "y" => 326.13,
                "width" => 320.27, "height" => 294.67, "layer" => 3 }.freeze
 
   # The jetty islet in public/map3/fishing-islet.svg, framed with room on its left for the reel.
-  FISHING_FRAME = "150 918 640 480"
-  FISHING_BOUNDS = "470 1077 704 1240"
+  FISHING_FRAME = "-180 768 640 480"
+  FISHING_BOUNDS = "140 927 374 1090"
 
   # The art pieces overlap, so they are drawn back to front; a region later in the list also wins clicks on the overlap.
   def self.layers

@@ -6,7 +6,7 @@ require_relative "../page_walk"
 class WidthsTest < ApplicationSystemTestCase
   include PageWalk
 
-  SIZES = { "w0964" => [964, 900], "w1280" => [1280, 800], "w1536" => [1536, 864], "w1920" => [1920, 1080] }.freeze
+  SIZES = { "w0964" => [964, 900], "w1280" => [1280, 800], "w1350-tall" => [1350, 1060], "w1536" => [1536, 864], "w1920" => [1920, 1080] }.freeze
 
   setup { build_world }
 

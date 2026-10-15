@@ -163,7 +163,7 @@ export default class extends Controller {
   follow(event) {
     if (!this.self) return
     if (event.pointerType === "touch") return
-    if (event.target.closest?.(".home-book, .map-panel, .map-trail__popover, .map-trail__node, .fishing-spot")) {
+    if (!this.stageTarget.contains(event.target) || event.target.closest(".map-trail__popover, .map-trail__node, .fishing-spot")) {
       this.self.hidden = true
       return
     }
@@ -266,7 +266,7 @@ export default class extends Controller {
     image.alt = message.label || ""
     bubble.appendChild(image)
     const holder = message.id === this.me ? this.self : this.others.get(message.id)?.node
-    if (this.inside && holder) {
+    if (this.inside && holder && !holder.hidden) {
       holder.appendChild(bubble)
     } else {
       const client = this.toClient(message.x, message.y)

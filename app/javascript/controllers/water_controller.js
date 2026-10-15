@@ -28,7 +28,7 @@ const vec3 FOAM_COLOR = vec3(0.96, 0.96, 0.92);
 const float INTERSECTION_THRESHOLD = 0.16;
 const float FOAM_LINES_SPEED = 0.35;
 // shore.png extends this many map units past each map edge.
-const float SHORE_PAD = 160.0;
+const float SHORE_PAD = 240.0;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));

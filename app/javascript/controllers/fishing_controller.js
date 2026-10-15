@@ -14,7 +14,7 @@ const SHAKE_MS = 500
 const PERFECT_MS = 1500
 
 // Map units, matching public/map3/fishing-islet.svg.
-const ROD_TIP = [512, 1146.5]
+const ROD_TIP = [195.6, 1053]
 const CAST_DIRECTION = [-0.39, 0.92]
 const TILE = 18
 

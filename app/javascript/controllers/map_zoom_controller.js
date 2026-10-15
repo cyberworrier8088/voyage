@@ -29,7 +29,7 @@ export default class extends Controller {
 
   map(animate = true) {
     this.unbake()
-    this.glide(this.zoomTransform(0.86, -0.04), animate)
+    this.glide(this.zoomTransform(1, 0.03), animate)
     this.state = "map"
   }
 

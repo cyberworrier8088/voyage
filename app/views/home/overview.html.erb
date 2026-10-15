@@ -19,20 +19,20 @@
      data-cursors-tone-value="<%= MapParty.tone_for(current_user) %>">
   <div class="overview__stage map-weather--<%= weather.key %>" data-explore-target="stage" data-cursors-target="stage"
        data-controller="water weather" data-weather-kind-value="<%= weather.key %>"
-       data-water-shore-value="/map3/shore.png" data-water-width-value="<%= WorldMap::WIDTH %>"
+       data-water-shore-value="<%= WorldMap.versioned("/map3/shore.png") %>" data-water-width-value="<%= WorldMap::WIDTH %>"
        data-water-height-value="<%= WorldMap::HEIGHT %>">
     <div class="map-grain" aria-hidden="true"></div>
     <div class="map-stage__zoom" data-controller="map-zoom">
       <svg class="overview__stage-svg" viewBox="<%= WorldMap::VIEW_BOX %>" role="group"
            preserveAspectRatio="xMidYMid meet" aria-label="World map" data-cursors-target="map" data-map-zoom-target="map" data-water-target="map">
-        <image class="map-islets" href="/map3/islets.svg" x="0" y="0" width="<%= WorldMap::WIDTH.to_i %>" height="<%= WorldMap::HEIGHT.to_i %>" aria-hidden="true" />
+        <image class="map-islets" href="<%= WorldMap.versioned("/map3/islets.svg") %>" x="<%= -WorldMap::PAD %>" y="<%= -WorldMap::PAD %>" width="<%= (WorldMap::WIDTH + 2 * WorldMap::PAD).to_i %>" height="<%= (WorldMap::HEIGHT + 2 * WorldMap::PAD).to_i %>" aria-hidden="true" />
         <%= render "home/rainbow", emptied: @rainbow_emptied %>
         <%= link_to map_region_path("fishing"), class: "map-fishing", aria: { label: "Go fishing at the jetty" },
               data: { action: "explore#focus", explore_region_param: "fishing", explore_title_param: "The jetty",
                       explore_frame_param: WorldMap::FISHING_FRAME, explore_narrow_param: WorldMap::FISHING_FRAME,
                       explore_bounds_param: WorldMap::FISHING_BOUNDS } do %>
-          <image class="map-islets" href="/map3/fishing-islet.svg" x="0" y="0" width="<%= WorldMap::WIDTH.to_i %>" height="<%= WorldMap::HEIGHT.to_i %>" />
-          <path class="map-fishing__hit" d="M520,1135 a92,58 0 1,0 184,0 a92,58 0 1,0 -184,0 M520,1150 L470,1240 L560,1240 Z" />
+          <image class="map-islets" href="<%= WorldMap.versioned("/map3/fishing-islet.svg") %>" x="0" y="0" width="<%= WorldMap::WIDTH.to_i %>" height="<%= WorldMap::HEIGHT.to_i %>" />
+          <path class="map-fishing__hit" d="M190,985 a92,58 0 1,0 184,0 a92,58 0 1,0 -184,0 M190,1000 L140,1090 L230,1090 Z" />
         <% end %>
         <% WorldMap.layers.each do |art, region| %>
           <% art_tag = tag.image(class: "map-art", href: art["href"], x: art["x"], y: art["y"], width: art["width"], height: art["height"]) %>

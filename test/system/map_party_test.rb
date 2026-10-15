@@ -98,8 +98,7 @@ class MapPartyTest < ApplicationSystemTestCase
     x, y = page.evaluate_script(<<~JS)
       (() => {
         const box = document.querySelector('.overview__stage').getBoundingClientRect()
-        const map = document.querySelector('.overview__stage-svg').getBoundingClientRect()
-        return [Math.round(map.right + (box.right - map.right) / 2), Math.round(box.top + box.height * 0.3)]
+        return [Math.round(box.left + box.width * 0.06), Math.round(box.top + box.height * 0.3)]
       })()
     JS
     page.driver.browser.action.move_to_location(x, y).perform
@@ -171,7 +170,8 @@ class MapPartyTest < ApplicationSystemTestCase
       sleep 0.3
       find(".emote-bar__key", match: :first).click
       assert_selector ".emote-bar.is-cooling"
-      assert_selector ".map-cursor--self .map-emote img[alt=yay]", visible: :visible
+      assert_no_selector ".map-cursor--self", visible: :visible
+      assert_selector ".map-emote--ambient img[alt=yay]", visible: :visible
       page.execute_script(<<~JS)
         const stage = document.querySelector('.overview__stage')
         const box = stage.getBoundingClientRect()
@@ -179,7 +179,7 @@ class MapPartyTest < ApplicationSystemTestCase
           clientX: box.left + box.width * 0.3, clientY: box.top + box.height * 0.3, bubbles: true, pointerType: 'mouse'
         }))
       JS
-      assert_selector ".map-cursor--self .map-emote img[alt=yay]", visible: :visible
+      assert_selector ".map-cursor--self", visible: :visible
     end
 
     using_session(:ash) do
