@@ -102,6 +102,7 @@ Rails.application.routes.draw do
     end
   end
 
+  resource :tutorial_project, only: :create
   resources :projects do
     member do
       post :refresh

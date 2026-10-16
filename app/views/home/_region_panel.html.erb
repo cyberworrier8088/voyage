@@ -1,6 +1,7 @@
 <%# locals: (panel:, active_enrollment:) %>
 <div class="map-panel map-panel--<%= panel.side %>" role="region" aria-labelledby="map-region-title-<%= panel.region["id"] %>"
-     data-explore-target="panel" data-region="<%= panel.region["id"] %>" hidden>
+     data-explore-target="panel" data-region="<%= panel.region["id"] %>" data-controller="step-view"
+     data-action="trail:select@window->step-view#show explore:depth@window->step-view#reset keydown.esc@document->step-view#back" hidden>
   <div class="plate map-panel__card">
     <h2 id="map-region-title-<%= panel.region["id"] %>" class="map-panel__title" tabindex="-1"
         data-explore-target="heading">
@@ -8,12 +9,16 @@
       <span><%= panel.region["name"] %></span>
     </h2>
     <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: :arrow_left, href: overview_path,
-          aria: { label: "Back to the map" }, title: "Back to the map",
-          data: { action: "explore#unfocus" }, class: "map-panel__back") %>
-    <div class="plate-scroll map-panel__scroll">
+          aria: { label: "Back" }, title: "Back",
+          data: { action: "step-view#back explore#unfocus" }, class: "map-panel__back") %>
+    <div class="plate-scroll map-panel__scroll" data-step-view-target="scroll">
       <div class="map-panel__body">
-        <%= render CampaignPanelComponent.new(campaign: panel.campaign,
-              enrollment: panel.enrollment, active_enrollment: active_enrollment) %>
+        <div class="map-panel__summary" data-step-view-target="summary">
+          <%= render CampaignPanelComponent.new(campaign: panel.campaign,
+                enrollment: panel.enrollment, active_enrollment: active_enrollment) %>
+        </div>
+        <%= render CampaignStepDetailComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
+              crowds: panel.crowds) %>
       </div>
     </div>
   </div>

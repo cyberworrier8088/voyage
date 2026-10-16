@@ -177,9 +177,10 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* One arrow for the whole site, in the same tone as the user's map cursor. Text fields keep the I-beam.
+  /* One arrow for the whole signed-in site, in the same tone as the user's map cursor. Text fields keep the I-beam.
+     Signed-out pages set no tone and keep the system cursor.
      The 2x file is needed on scaled displays: a plain url() cursor is drawn at its raw pixel size. */
-  body { --cursor-arrow: image-set(url("/cursors/gold.svg") 1x, url("/cursors/gold@2x.svg") 2x) 3 3; }
+  body[data-cursor-tone="gold"] { --cursor-arrow: image-set(url("/cursors/gold.svg") 1x, url("/cursors/gold@2x.svg") 2x) 3 3; }
   body[data-cursor-tone="sky"] { --cursor-arrow: image-set(url("/cursors/sky.svg") 1x, url("/cursors/sky@2x.svg") 2x) 3 3; }
   body[data-cursor-tone="grape"] { --cursor-arrow: image-set(url("/cursors/grape.svg") 1x, url("/cursors/grape@2x.svg") 2x) 3 3; }
   body[data-cursor-tone="pink"] { --cursor-arrow: image-set(url("/cursors/pink.svg") 1x, url("/cursors/pink@2x.svg") 2x) 3 3; }
@@ -208,9 +209,9 @@
 
   strong, b { font-weight: 700; }
 
+  /* No colour override: stroked display text would turn ink-on-ink. */
   ::selection {
-    background-color: var(--color-gold-500);
-    color: var(--color-ink-900);
+    background-color: var(--color-gold-300);
   }
 
   :focus-visible {
@@ -325,15 +326,17 @@
   .key {
     --key-fill: var(--color-paper-50);
     --key-ink: var(--color-ink-900);
-    --key-hover: var(--color-paper-200);
-    --key-edge: var(--color-ink-900);
+    --key-hover: color-mix(in srgb, var(--key-fill), white 14%);
+    --key-lift: 4px;
+    --key-shade: color-mix(in srgb, var(--key-fill), var(--color-ink-900) 50%);
 
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border: var(--line) solid var(--key-edge);
+    /* Transparent, not none: the border still takes up space, so the buttons keep their size. */
+    border: var(--line) solid transparent;
     border-radius: 999px;
     background-color: var(--key-fill);
     color: var(--key-ink);
@@ -344,8 +347,10 @@
     cursor: pointer;
     user-select: none;
     transform: translateY(0);
+    box-shadow: 0 var(--key-lift) 0 var(--key-shade);
     transition:
       transform 80ms var(--ease-key),
+      box-shadow 80ms var(--ease-key),
       background-color var(--dur-swap) var(--ease-key),
       color var(--dur-swap) var(--ease-key);
   }
@@ -353,6 +358,8 @@
   @media (hover: hover) {
     .key:hover:not(:disabled, [aria-disabled="true"], :active, .is-pressed) {
       background-color: var(--key-hover, var(--key-fill));
+      transform: translateY(calc(var(--key-lift) * 0.5));
+      box-shadow: 0 calc(var(--key-lift) * 0.5) 0 var(--key-shade);
     }
   }
 
@@ -367,7 +374,8 @@
   .key:active,
   .key.is-pressed {
     background-color: var(--key-hover, var(--key-fill));
-    transform: translateY(var(--line));
+    transform: translateY(var(--key-lift));
+    box-shadow: 0 0 0 var(--key-shade);
     transition-duration: 80ms;
   }
 
@@ -379,7 +387,7 @@
   .key[aria-disabled="true"] {
     --key-fill: var(--color-ground-300);
     --key-ink: var(--color-ink-500);
-    --key-edge: var(--color-ink-300);
+    --key-lift: 0px;
     cursor: not-allowed;
     transform: none;
     animation: none;
@@ -389,42 +397,39 @@
   .key--grape {
     --key-fill: var(--color-grape-600);
     --key-ink: #fff;
-    --key-hover: var(--color-grape-500);
   }
 
   .key--gold {
     --key-fill: var(--color-gold-300);
-    --key-hover: var(--color-gold-400);
   }
 
   .key--sky {
     --key-fill: var(--color-sky-500);
-    --key-hover: var(--color-sky-400);
   }
 
   .key--leaf {
     --key-fill: var(--color-green-500);
-    --key-hover: var(--color-green-400);
   }
 
   .key--danger {
     --key-fill: var(--color-red-50);
     --key-ink: var(--color-red-700);
-    --key-hover: var(--color-red-100);
   }
 
   .key--wait {
     --key-fill: var(--color-ground-300);
     --key-ink: var(--color-ink-700);
-    --key-edge: var(--color-ground-300);
     --key-hover: var(--color-ground-300);
+    --key-shade: transparent;
+    --key-lift: 0px;
   }
 
   .key--ghost {
     --key-fill: transparent;
     --key-hover: transparent;
     --key-ink: var(--color-ink-900);
-    --key-edge: transparent;
+    --key-shade: transparent;
+    --key-lift: 0px;
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
@@ -3336,8 +3341,8 @@
   }
   .map-weather--clear { --weather-tint: rgb(255 214 140 / 0.06); }
   .map-weather--cloudy { --weather-tint: rgb(60 75 95 / 0.14); }
-  .map-weather--rain { --weather-tint: rgb(40 60 90 / 0.22); }
-  .map-weather--storm { --weather-tint: rgb(20 25 50 / 0.38); }
+  .map-weather--rain { --weather-tint: rgb(40 60 90 / 0.08); }
+  .map-weather--storm { --weather-tint: rgb(20 25 50 / 0.14); }
   .map-weather--snow { --weather-tint: rgb(225 235 250 / 0.18); }
   .map-weather--rainbow { --weather-tint: rgb(255 214 140 / 0.08); }
   .map-rainbow {
@@ -3410,7 +3415,7 @@
   .map-cursor--pink { --cursor-ink: var(--color-pink-500); }
   .map-cursor--green { --cursor-ink: var(--color-green-400); }
   .map-cursor--red { --cursor-ink: var(--color-red-500); }
-  :where(body, body *:not(textarea, [contenteditable], input:not([type]),
+  :where(body[data-cursor-tone], body[data-cursor-tone] *:not(textarea, [contenteditable], input:not([type]),
     input:is([type="text"], [type="email"], [type="url"], [type="search"], [type="number"], [type="password"], [type="tel"]))) {
     cursor: var(--cursor-arrow), auto !important;
   }
@@ -3881,23 +3886,6 @@
     transition: opacity var(--dur-swap) var(--ease-key);
   }
 
-  @media (width >= 96rem) {
-    .cecil {
-      flex-direction: row-reverse;
-      justify-content: flex-end;
-      align-items: flex-end;
-      gap: 0.875rem;
-    }
-    .cecil__bubble {
-      margin-bottom: 2.75rem;
-    }
-    .cecil__bubble::after {
-      bottom: 1.25rem;
-      left: calc(-0.5rem - var(--line));
-      transform: rotate(45deg);
-    }
-  }
-
   .cecil__bubble {
     position: relative;
     display: flex;
@@ -3937,6 +3925,24 @@
     margin-bottom: -2rem;
     object-fit: contain;
     image-rendering: pixelated;
+  }
+
+  /* After the base bubble rules: same specificity, so source order decides. */
+  @media (width >= 96rem) {
+    .cecil {
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      align-items: flex-end;
+      gap: 0.875rem;
+    }
+    .cecil__bubble {
+      margin-bottom: 2.75rem;
+    }
+    .cecil__bubble::after {
+      bottom: 1.25rem;
+      left: calc(-0.5rem - var(--line));
+      transform: rotate(45deg);
+    }
   }
 
   @media (width < 40rem) {
@@ -4598,7 +4604,6 @@
 
   .project-sheet__keys .key {
     --key-fill: var(--color-paper-50);
-    --key-edge: var(--color-ink-900);
     --key-hover: var(--color-paper-200);
     text-decoration: none;
   }
@@ -7939,7 +7944,7 @@
     margin-top: 1.75rem;
   }
   .map-panel__card > .map-panel__scroll {
-    padding-top: 1.5rem;
+    padding-top: 2.25rem;
   }
   .map-panel__back {
     position: absolute;
@@ -8042,6 +8047,33 @@
     cursor: default;
   }
 
+  #map-lock-hatch line {
+    stroke: var(--color-ink-900);
+    stroke-width: 3;
+    stroke-dasharray: 12 8;
+    stroke-linecap: round;
+  }
+
+  .map-region--locked .map-lock__hatch {
+    fill: url("#map-lock-hatch");
+    fill-opacity: 0.22;
+    stroke: var(--color-ink-900);
+    stroke-width: 5;
+    stroke-dasharray: 16 11;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-opacity: 0.6;
+  }
+
+  .map-lock {
+    fill: none;
+    stroke: var(--color-ink-900);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.4;
+  }
+
   .map-panel {
     margin-top: 1rem;
   }
@@ -8081,10 +8113,15 @@
       overflow: hidden;
     }
     .map-panel__body,
+    .map-panel__summary,
     .campaign-panel {
       display: flex;
       flex-direction: column;
       min-height: 0;
+    }
+    .map-panel__step {
+      min-height: 0;
+      overflow-y: auto;
     }
     .campaign-panel__steps {
       flex: 1 1 auto;
@@ -8272,7 +8309,7 @@
 
   .map-trail__node:hover,
   .map-trail__node:focus-visible,
-  .map-trail__node[aria-expanded="true"] {
+  .map-trail__node[aria-pressed="true"] {
     background-color: var(--color-gold-500);
   }
 
@@ -8301,51 +8338,6 @@
   @keyframes trail-pulse {
     50% {
       box-shadow: 0 0 0 8px color-mix(in oklab, var(--color-grape-500) 30%, transparent);
-    }
-  }
-
-  .map-trail__popover {
-    pointer-events: auto;
-    position: absolute;
-    z-index: 50;
-    width: min(17rem, calc(100vw - 2rem));
-    padding: 0.9rem;
-  }
-
-  .map-trail__popover--right {
-    translate: 1.75rem -50%;
-  }
-
-  .map-trail__popover--left {
-    translate: calc(-100% - 1.75rem) -50%;
-  }
-
-  .map-trail__popover--below {
-    translate: -50% 1.75rem;
-  }
-
-  .map-trail__popover--above {
-    translate: -50% calc(-100% - 1.75rem);
-  }
-
-  .map-trail__close {
-    display: none;
-  }
-
-  @media (max-width: 40rem) {
-    .map-trail__popover {
-      position: fixed;
-      inset: auto 0.75rem max(0.75rem, env(safe-area-inset-bottom)) 0.75rem !important;
-      translate: none;
-      z-index: 70;
-      width: auto;
-      max-height: 60dvh;
-      overflow-y: auto;
-    }
-
-    .map-trail__close {
-      display: block;
-      margin-top: 0.75rem;
     }
   }
 
@@ -8626,9 +8618,6 @@
     .dock__icon {
       width: 1.5rem;
       height: 1.5rem;
-    }
-    .map-trail__popover {
-      inset-block-end: calc(var(--dock) + 0.75rem) !important;
     }
   }
 

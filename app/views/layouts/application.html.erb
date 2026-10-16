@@ -25,7 +25,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="antialiased" data-cursor-tone="<%= current_user ? MapParty.tone_for(current_user) : "gold" %>">
+  <body class="antialiased" <%= tag.attributes(data: { cursor_tone: (MapParty.tone_for(current_user) if current_user) }) %>>
     <a href="#main" class="skip-link">Skip to content</a>
     <%= render "layouts/sigil_field" if signed_in? && !%w[home map_regions].include?(controller_name) %>
     <div class="flex min-h-dvh min-w-0 flex-col">

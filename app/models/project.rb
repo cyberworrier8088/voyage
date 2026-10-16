@@ -242,6 +242,9 @@ class Project < ApplicationRecord
     last.body if last&.reshipped?
   end
 
+  TUTORIAL_FIELDS = { title: "Practice project",
+                      description: "A practice project for the tutorial. It's never reviewed." }.freeze
+
   TUTORIAL_SCREENSHOT = Rails.root.join("public/tutorial-screenshot.png")
 
   def attach_tutorial_screenshot

@@ -18,6 +18,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     WebMock.disable_net_connect!(allow_localhost: true)
   end
 
+  # The browser is shared across tests, so a test that shrinks the window must not leak it into the next one.
+  teardown do
+    page.current_window.resize_to(1400, 1100) if page.current_window.size != [ 1400, 1100 ]
+  end
+
   # OmniAuth's request phase is POST-only, but in test mode the callback alone
   # is enough to establish the session.
   def sign_in_as(user)

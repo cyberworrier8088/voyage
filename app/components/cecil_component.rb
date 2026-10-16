@@ -16,7 +16,8 @@ class CecilComponent < Ui::BaseComponent
   attr_reader :user
 
   def message
-    @message ||= verdict || rejection || streak_at_risk || devlog_due || caught_up
+    @message ||= verdict || rejection || streak_at_risk || devlog_due ||
+                 tutorial_stickers || first_real_project || draft_waiting || campaign_to_start || idle
   end
 
   def verdict
@@ -54,9 +55,48 @@ class CecilComponent < Ui::BaseComponent
                 line: "You've tracked #{hours(seconds)} on #{project.title} since your last devlog. Time to write one?")
   end
 
-  def caught_up
-    Message.new(line: "Nothing to do right now. I'll be here with my book if you need me.")
+  def tutorial_stickers
+    return unless user.tutorial_reward_available? && ShopItem.listed.exists?(tutorial_reward: true)
+
+    Message.new(label: "Go to shop", href: helpers.shop_path,
+                line: "Your tutorial stickers are waiting in the shop. Go grab them!")
   end
+
+  def first_real_project
+    return if real_projects.any? || !user.can_start_projects?
+
+    Message.new(label: "New project", href: helpers.new_project_path,
+                line: "The tutorial's done, so it's time to start your first real project. What will you build?")
+  end
+
+  def draft_waiting
+    project = real_projects.find(&:draft?)
+    return unless project
+
+    Message.new(label: "Open project", href: helpers.project_path(project), variant: :secondary,
+                line: "#{project.title} is still a draft. Keep building, then ship it when it's demoable!")
+  end
+
+  def campaign_to_start
+    return if user.campaign_enrollments.active.exists?
+
+    campaign = Campaign.published.order(:region_id).first
+    return unless campaign
+
+    Message.new(label: "See #{campaign.region_name}", href: helpers.map_region_path(campaign.region_id), variant: :secondary,
+                line: "You're not on a campaign yet. #{campaign.region_name} has one, and finishing it earns #{campaign.reward_item&.name || 'a reward'}.")
+  end
+
+  def idle
+    line = if real_projects.any?(&:submitted?)
+      "Your project's in the review queue. Why not go fishing at the jetty while you wait?"
+    else
+      "Nothing urgent today. You could start another project, or come fishing at the jetty with me."
+    end
+    Message.new(line:, label: "Go fishing", href: helpers.map_region_path("fishing"), variant: :sky)
+  end
+
+  def real_projects = @real_projects ||= user.projects.kept.real.newest_first.to_a
 
   def unread_reviews
     @unread_reviews ||= user.notifications.unread.review.newest_first.includes(:subject).select(&:showable?)

@@ -50,7 +50,7 @@ class ProjectsController < ApplicationController
     @tutorial = tutorial_project?
     return redirect_to current_user.tutorial_project if current_user.tutorial_project&.draft?
 
-    @project = current_user.projects.new(@tutorial ? TUTORIAL_FIELDS : { title: suggested_title })
+    @project = current_user.projects.new(@tutorial ? Project::TUTORIAL_FIELDS : { title: suggested_title })
     @project.hackatime_links.build
     @first = !@tutorial && first_project?
     @idea = idea_answer
@@ -141,9 +141,6 @@ class ProjectsController < ApplicationController
   end
 
   private
-
-  TUTORIAL_FIELDS = { title: "Practice project",
-                      description: "A practice project for the tutorial. It's never reviewed." }.freeze
 
   def ship_tutorial
     if @project.ship!(actor: current_user)

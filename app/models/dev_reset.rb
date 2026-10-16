@@ -6,8 +6,10 @@ module DevReset
   PROTECTED_TABLES = %w[schema_migrations ar_internal_metadata].freeze
 
   # The shop's transactional tables (shop_orders, shop_sales, shop_item_versions) reference users and are still wiped; the catalogue tables do not.
+  # Campaign enrollments, step actions and completions reference users too, so only the campaign definitions stay.
   KEPT_TABLES = %w[
     shop_items shop_item_options shop_option_values shop_item_regions shop_item_sources docs
+    campaigns campaign_steps
   ].freeze
 
   KEPT_RECORD_TYPES = %w[ShopItem Doc].freeze

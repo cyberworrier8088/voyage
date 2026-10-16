@@ -8,7 +8,7 @@ class CampaignMapTest < ApplicationSystemTestCase
     walker = create_user(username: "cornifer")
     CampaignEnrollment.start!(user: walker, campaign: campaign)
 
-    user = create_user(username: "bramric")
+    user = create_user(username: "bramric", address_line_1: "1 Crossroads Way")
     sign_in_as user
 
     visit "/home"
@@ -20,11 +20,18 @@ class CampaignMapTest < ApplicationSystemTestCase
     visit "/map/#{campaign.region_id}"
     assert_text campaign.title
     find("button.map-trail__node", match: :first).click
-    assert_selector ".map-trail__popover", visible: true, text: /step 1 of 2/i
+    assert_selector ".map-panel__step", visible: true, text: /step 1 of 2/i
     assert_selector "img[alt='#{walker.display_name}']"
-    screenshot "campaign-region-popover"
+    assert_no_button "Start campaign"
+    screenshot "campaign-region-step"
+    click_link "Back"
+    assert_no_selector ".map-panel__step", visible: true
+    assert_selector ".map-panel", visible: true
+    find("button.map-trail__node", match: :first).click
+    assert_selector ".map-panel__step", visible: true
     send_keys :escape
-    assert_no_selector ".map-trail__popover", visible: true
+    assert_no_selector ".map-panel__step", visible: true
+    assert_selector ".map-panel", visible: true
     click_on "Start campaign"
     assert_no_button "Start campaign"
     screenshot "campaign-region-active"

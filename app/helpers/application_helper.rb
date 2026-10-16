@@ -53,10 +53,9 @@ module ApplicationHelper
               active: controller_name == "docs" && !admin_area?, place: :help)
     ]
     links << Link.new(key: :admin, label: "Admin", icon: :admin, href: admin_root_path,
-                    active: admin_area? || review_area?, place: :staff) if can_review?
+                    active: admin_area? || review_area?) if can_review?
     links << Link.new(key: :fulfilment, label: "Fulfilment", icon: :paper_airplane, href: fulfilment_root_path,
-                    active: controller_path.start_with?("fulfilment"),
-                    place: :staff) if current_user.can_fulfil? && !can_review?
+                    active: controller_path.start_with?("fulfilment")) if current_user.can_fulfil? && !can_review?
     links
   end
 
@@ -221,6 +220,8 @@ module ApplicationHelper
   end
 
   def project_status_phrase(project, position: nil, coins: 0)
+    return(project.approved? ? [ "Tutorial finished", :green ] : [ "Practice", :neutral ]) if project.tutorial?
+
     label, tone = STATUS_BADGES.fetch(project.status, [ project.status.humanize, :neutral ])
     phrase =
       if project.submitted? && position then "#{label}, #{position.ordinalize} in queue"

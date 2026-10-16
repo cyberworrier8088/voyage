@@ -91,11 +91,8 @@ scenes:
     ambience: train
     focus: right
     lines:
-      - speaker: you
-        hold_at: 0.1
-        text: I'm not sure...
-
       - speaker: cecil
+        hold_at: 0.1
         text: Don't worry. Everyone starts somewhere.
 
       - speaker: cecil

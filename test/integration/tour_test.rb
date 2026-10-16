@@ -70,6 +70,7 @@ class TourTest < ActionDispatch::IntegrationTest
 
   test "every step points at something that is on the page" do
     create_project(user: @user)
+    create_published_campaign
 
     get overview_path
 

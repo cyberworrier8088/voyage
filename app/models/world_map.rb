@@ -29,6 +29,14 @@ module WorldMap
     (STATES.map { |state| [ state["art"], state ] } + [ [ HOME_ART, nil ] ]).sort_by { |art, _| art["layer"] }
   end
 
+  def self.center(region)
+    polygon = region["polygons"].max_by(&:length)
+    min_x, max_x = polygon.map(&:first).minmax
+    min_y, max_y = polygon.map(&:last).minmax
+    x = (min_x + max_x) / 2.0
+    [ x, pull_inside(polygon, x, (min_y + max_y) / 2.0) ]
+  end
+
   def self.trail_points(region, count)
     polygon = region["polygons"].max_by(&:length)
     min_x, max_x = polygon.map(&:first).minmax

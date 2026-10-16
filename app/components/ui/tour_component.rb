@@ -11,6 +11,9 @@ module Ui
         body: "You finished the tutorial and earned your first coins. Next up is a real project." },
       { target: ".noticeboard", title: "What everyone's up to", place: "left",
         body: "See what everyone else is building here." },
+      { target: ".campaign-summary", title: "Start a campaign", place: "left",
+        body: "Campaigns are quest chains tied to a region of the map. Pick a region to start one and ship " \
+              "projects for it to earn its reward." },
       { target: ".next-step", title: "Ever unsure what to do?", place: "bottom",
         body: "Come back home! This will tell you what you can do next." }
     ].freeze
@@ -30,7 +33,7 @@ module Ui
         body: "Click here to connect your Hackatime account to Voyage." },
       { target: ".hackatime-list", title: "Pick your Hackatime projects", place: "left", open: true,
         body: "Once you install Hackatime and start coding, your projects will appear in this list." },
-      { target: ".project-submit", title: "You're done!", place: "left", hold: true,
+      { target: ".project-save", title: "You're done!", place: "left", hold: true,
         body: "Press Create to make your first project." }
     ].freeze
 
@@ -46,7 +49,7 @@ module Ui
 
     TUTORIAL_SHOW_STEPS = [
       { target: ".project-status", title: "Your project's page", place: "bottom",
-        body: "Every project gets a page like this. Come back here any time to edit it." },
+        body: "Every project gets a page like this. It's where you ship and post updates." },
       { target: ".project-ship", title: "Press Ship to finish", place: "bottom", hold: true,
         body: "Press Ship to finish your tutorial project. Real projects require a few more fields and human review!" }
     ].freeze
@@ -103,11 +106,13 @@ module Ui
       HOME_STEPS.map { |step| step[:target] == ".quests__task--first" ? FIRST_QUEST_STEP : step }
     end
 
-    def initialize(user:, steps: nil, force: false, key: :walkthrough)
+    # `skip_url` makes Skip post there instead of ending the walkthrough.
+    def initialize(user:, steps: nil, force: false, key: :walkthrough, skip_url: nil)
       @user = user
       @key = SEEN_COLUMNS.key?(key) ? key : :walkthrough
       @steps = steps || self.class.home_steps(user)
       @force = force
+      @skip_url = skip_url
     end
 
     # `force` does not clear the timestamp, which would re-pin the starter quests.
@@ -122,5 +127,7 @@ module Ui
     def seen_url = helpers.tour_path(key: @key)
 
     def mark_on_open? = MARK_ON_OPEN.include?(@key)
+
+    def skip_url = @skip_url
   end
 end

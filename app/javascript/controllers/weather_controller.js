@@ -10,8 +10,8 @@ const KINDS = {
   clear: { drops: 0, clouds: 2, cloudAlpha: 0.06 },
   rainbow: { drops: 0, clouds: 2, cloudAlpha: 0.06 },
   cloudy: { drops: 0, clouds: 7, cloudAlpha: 0.14 },
-  rain: { drops: 1.6, speed: 520, slant: 0.22, length: 9, clouds: 5, cloudAlpha: 0.12 },
-  storm: { drops: 2.6, speed: 760, slant: 0.42, length: 13, clouds: 6, cloudAlpha: 0.18, lightning: true },
+  rain: { drops: 1.6, speed: 520, slant: 0.22, length: 9, clouds: 5, cloudAlpha: 0.06 },
+  storm: { drops: 2.6, speed: 760, slant: 0.42, length: 13, clouds: 6, cloudAlpha: 0.08, lightning: true },
   snow: { flakes: 1.4, clouds: 3, cloudAlpha: 0.08 }
 }
 

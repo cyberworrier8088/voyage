@@ -71,7 +71,7 @@ module ActiveSupport
     def create_reviewer(**attrs) = create_user(role: :reviewer, **attrs)
 
     def create_tutorial_project(user, finished: true)
-      project = user.projects.new(ProjectsController::TUTORIAL_FIELDS.merge(tutorial: true))
+      project = user.projects.new(Project::TUTORIAL_FIELDS.merge(tutorial: true))
       project.attach_tutorial_screenshot
       project.save!(context: :the_work)
       project.finish_tutorial!(actor: user) if finished

@@ -4,8 +4,9 @@ module Admin
   class CampaignsController < BaseController
     before_action :set_campaign, only: %i[show edit update destroy publish unpublish]
 
+    # One campaign per region, so the index is the map's regions, each opening its own campaign.
     def index
-      @campaigns = paginate(Campaign.order(:region_id).includes(:steps), per: 24)
+      @campaigns = Campaign.includes(:steps).index_by(&:region_id)
     end
 
     def show
@@ -13,7 +14,11 @@ module Admin
     end
 
     def new
-      @campaign = Campaign.new
+      existing = Campaign.find_by(region_id: params[:region_id])
+      return redirect_to edit_admin_campaign_path(existing) if existing
+
+      @campaign = Campaign.new(region_id: params[:region_id])
+      redirect_to admin_campaigns_path, alert: "Pick a region first." if @campaign.region.nil?
     end
 
     def create

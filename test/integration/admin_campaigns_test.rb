@@ -16,8 +16,7 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
       campaign: {
         region_id: 1, title: "The Kiverian Road", description: "A road.",
         gem_reward: 2, badge_name: "Roadwalker", badge_glyph: "⚑", badge_rarity: "rare",
-        merch_name: "Road patch", merch_description: "A patch.",
-        merch_image: screenshot_upload,
+        merch_name: "Road patch", merch_description: "A patch.", merch_image: screenshot_upload,
         steps_attributes: {
           "0" => { position: 1, kind: "ship_project", requirement: 1, descriptor: "Ship a project" },
           "1" => { position: 2, kind: "ship_project", requirement: 1, descriptor: "Ship another" },
@@ -33,6 +32,22 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
     assert campaign.reward_item.hidden?
     assert campaign.reward_item.image.attached?
     assert_not campaign.published?
+  end
+
+  test "the index lists every region and new opens the region's existing campaign" do
+    campaign = Campaign.create!(region_id: 2, title: "The Climb", description: "Up.")
+
+    get admin_campaigns_path
+    assert_response :success
+    WorldMap::STATES.each { |region| assert_select "h3", text: region["fullName"] }
+    assert_select "a[href=?]", edit_admin_campaign_path(campaign)
+    assert_select "a[href=?]", new_admin_campaign_path(region_id: 1)
+
+    get new_admin_campaign_path(region_id: 2)
+    assert_redirected_to edit_admin_campaign_path(campaign)
+
+    get new_admin_campaign_path
+    assert_redirected_to admin_campaigns_path
   end
 
   test "publish refuses an incomplete campaign and accepts a complete one" do

@@ -7,64 +7,11 @@ class TourStepsTest < ApplicationSystemTestCase
     maker = create_veteran(name: "Cornifer", email: "cornifer@example.com",
                            slack_id: "U0MAPMAKER", tour_seen_at: nil)
     create_project(user: maker)
+    create_published_campaign
     sign_in_as(maker)
     visit overview_path
 
     walk("home", Ui::TourComponent::HOME_STEPS.size)
-  end
-
-  test "the new project walk keeps its card off the fields it asks for" do
-    maker = create_user(name: "Hornet", email: "hornet@example.com", slack_id: "U0HORNET",
-                        tour_seen_at: nil)
-    sign_in_as(maker)
-    visit new_project_path(idea: "yes")
-
-    assert_selector ".tour__card", text: Ui::TourComponent::FORM_STEPS.first[:title]
-    walk("new-project", steps_shown)
-
-    fill_in "Title", with: "Personal website"
-    fill_in "Description", with: "A page about me."
-    click_on "Create project"
-
-    assert_selector ".tour__card", text: Ui::TourComponent::SHOW_STEPS.first[:title]
-    walk("project", Ui::TourComponent::SHOW_STEPS.size)
-  end
-
-  test "the new project walk still clears the fields in a short window" do
-    maker = create_user(name: "Hornet", email: "hornet@example.com", slack_id: "U0HORNET",
-                        tour_seen_at: nil)
-    sign_in_as(maker)
-    page.driver.browser.manage.window.resize_to(1400, 760)
-    visit new_project_path(idea: "yes")
-
-    assert_selector ".tour__card", text: Ui::TourComponent::FORM_STEPS.first[:title]
-    walk("new-project-short", steps_shown)
-  ensure
-    page.driver.browser.manage.window.resize_to(1400, 1100)
-  end
-
-  # Headless Firefox will not shrink below 500px, so the phone walk runs the
-  # page inside a phone-sized iframe.
-  test "the new project walk keeps clear of the fields on a phone" do
-    maker = create_user(name: "Hornet", email: "hornet@example.com", slack_id: "U0HORNET",
-                        tour_seen_at: nil)
-    sign_in_as(maker)
-    visit root_path
-    page.execute_script(<<~JS, new_project_path(idea: "yes"))
-      document.body.innerHTML = ""
-      const frame = document.createElement("iframe")
-      frame.id = "phone"
-      frame.style.cssText = "width:375px;height:812px;border:0;display:block"
-      frame.addEventListener("load", () => { frame.dataset.ready = "1" }, { once: true })
-      frame.src = arguments[0]
-      document.body.appendChild(frame)
-    JS
-    assert_selector "#phone[data-ready='1']", visible: :all
-
-    within_frame("phone") do
-      assert_selector ".tour__card", text: Ui::TourComponent::FORM_STEPS.first[:title]
-      walk("new-project-phone", steps_shown)
-    end
   end
 
   test "the devlog walk keeps its card clear of the updates" do
@@ -82,7 +29,7 @@ class TourStepsTest < ApplicationSystemTestCase
 
   def walk(name, count)
     count.times do |index|
-      assert_selector ".tour__card", text: "#{index + 1} OF #{count}"
+      assert_selector ".tour__card", text: "#{index + 1} of #{count}"
       settle_the_screen
       check_placement("#{name} step #{index + 1}")
       screenshot "tour-#{name}-#{index + 1}"
@@ -112,12 +59,6 @@ class TourStepsTest < ApplicationSystemTestCase
 
     assert_equal fits, locked, "#{label}: the pin does not match whether the target fits"
     assert_equal "hidden", overflow, "#{label}: wheel scrolling is not blocked" if locked
-  end
-
-  def steps_shown
-    page.evaluate_script(<<~JS)
-      window.Stimulus.getControllerForElementAndIdentifier(document.querySelector(".tour"), "tour").steps.length
-    JS
   end
 
   def advance

@@ -46,7 +46,9 @@ class CampaignPanelComponent < Ui::BaseComponent
     "Finish to earn"
   end
 
-  def title_shown = !campaign.title.to_s.strip.casecmp?(campaign.region_name)
+  def title_shown
+    !campaign.title.to_s.strip.casecmp?(campaign.region_name)
+  end
 
   def status_badge
     return [ "Completed", :green ] if enrollment&.completed?

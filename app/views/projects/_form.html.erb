@@ -33,13 +33,13 @@
     <% end %>
   </div>
 
-  <div class="project-submit save-bar">
+  <div class="save-bar">
     <span class="save-bar__start">
       <% if project.persisted? %>
         <span class="save-bar__status" data-dirty-form-target="status" hidden>Unsaved changes</span>
       <% end %>
       <% unless locked %>
-        <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, burst: 1,
+        <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, burst: 1, class: "project-save",
               label: project.persisted? ? "Save changes" : "Create project") %>
       <% end %>
     </span>

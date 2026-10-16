@@ -224,17 +224,20 @@ export default class extends Controller {
     this.pin(box)
   }
 
+  // The ring stops above the dock, so a tall target scrolled under it doesn't draw a border over the dock.
   ring(box) {
     const { PAD } = this.constructor
     const node = this.steps[this.index].node
     const shaped = [ node, node.firstElementChild ].find((el) => el && parseFloat(getComputedStyle(el).borderRadius) > 0)
     const radius = shaped ? parseFloat(getComputedStyle(shaped).borderRadius) : 0
+    const top = box.top - PAD
+    const bottom = Math.min(box.bottom + PAD, this.floor - EDGE)
 
     Object.assign(this.ringTarget.style, {
-      top: `${box.top - PAD}px`,
+      top: `${top}px`,
       left: `${box.left - PAD}px`,
       width: `${box.width + PAD * 2}px`,
-      height: `${box.height + PAD * 2}px`,
+      height: `${Math.max(bottom - top, 0)}px`,
       borderRadius: radius ? `${Math.min(radius + PAD, 999)}px` : ""
     })
   }

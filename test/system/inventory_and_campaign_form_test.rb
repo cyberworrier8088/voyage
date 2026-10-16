@@ -41,7 +41,7 @@ class InventoryAndCampaignFormTest < ApplicationSystemTestCase
 
   test "admin campaign new and edit forms" do
     sign_in_as(@admin)
-    visit new_admin_campaign_path
+    visit new_admin_campaign_path(region_id: 2)
     assert_selector "h1", text: "New campaign"
     click_on "Add step"
     snap "campaign-new", full: true

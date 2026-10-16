@@ -1,58 +1,21 @@
 <div class="map-trail" data-controller="trail"
-     data-action="keydown.esc@document->trail#closeAll click@document->trail#closeOutside map-zoom:frame@window->trail#reposition">
+     data-action="map-zoom:frame@window->trail#reposition step-view:back@window->trail#clear explore:depth@window->trail#clear">
   <svg class="map-trail__path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <polyline data-trail-target="path" points="<%= points.map { |p| percent(p).join(",") }.join(" ") %>" />
   </svg>
 
   <% steps.each_with_index do |step, index| %>
-    <% state = state_of(step) %>
     <% point = step_points[index] %>
     <button type="button"
-            class="map-trail__node map-trail__node--<%= state %>"
+            class="map-trail__node map-trail__node--<%= state_of(step) %>"
             style="<%= position_style(point) %>"
             data-trail-target="node" data-trail-index="<%= index %>"
             data-map-x="<%= point[0] %>" data-map-y="<%= point[1] %>"
-            data-action="trail#toggle" aria-expanded="false"
-            aria-controls="trail-popover-<%= index %>"
+            data-action="trail#select" aria-pressed="false"
+            aria-controls="map-step-<%= campaign.id %>-<%= index %>"
             aria-label="Step <%= index + 1 %>: <%= step.descriptor %>">
-      <%= state == :done ? "✓" : index + 1 %>
+      <%= state_of(step) == :done ? "✓" : index + 1 %>
     </button>
-
-    <div class="plate map-trail__popover map-trail__popover--<%= popover_side(point) %>"
-         style="<%= position_style(point) %>" id="trail-popover-<%= index %>"
-         data-trail-target="popover" data-trail-index="<%= index %>"
-         data-map-x="<%= point[0] %>" data-map-y="<%= point[1] %>" hidden>
-      <p class="caps-label">Step <%= index + 1 %> of <%= steps.length %></p>
-      <p class="mt-1 text-sm font-bold leading-snug"><%= step.descriptor %></p>
-      <% detail = [ kind_hint(step), ("#{step.requirement} needed" if counted?(step)) ].compact %>
-      <% if detail.any? %>
-        <p class="mt-0.5 text-xs text-ink-500"><%= detail.join(" · ") %></p>
-      <% end %>
-
-      <% if state == :current && counted?(step) %>
-        <div class="mt-2 flex items-center gap-2">
-          <%= render Ui::MeterComponent.new(value: progress_on(step), max: step.requirement,
-                tone: :gold, label: "Progress on #{step.descriptor}", class: "w-28") %>
-          <span class="text-xs font-semibold text-ink-500">
-            <%= progress_on(step) %> of <%= step.requirement %>
-          </span>
-        </div>
-      <% end %>
-
-      <div class="mt-2 flex items-center gap-2 text-xs font-semibold text-ink-500">
-        <% if users_on(step).any? %>
-          <%= render AvatarStackComponent.new(users: users_on(step).users, total: users_on(step).count, limit: 5) %>
-          <span><%= pluralize(users_on(step).size, "voyager") %> <%= users_on(step).size == 1 ? "is" : "are" %> on this step.</span>
-        <% else %>
-          <span>Nobody is on this step yet.</span>
-        <% end %>
-      </div>
-
-      <div class="map-trail__close">
-        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "Close",
-              data: { action: "trail#closeAll" }) %>
-      </div>
-    </div>
   <% end %>
 
   <button type="button"
@@ -60,28 +23,9 @@
           style="<%= position_style(finish_point) %>"
           data-trail-target="node" data-trail-index="<%= steps.length %>"
           data-map-x="<%= finish_point[0] %>" data-map-y="<%= finish_point[1] %>"
-          data-action="trail#toggle" aria-expanded="false"
-          aria-controls="trail-popover-<%= steps.length %>"
+          data-action="trail#select" aria-pressed="false"
+          aria-controls="map-step-<%= campaign.id %>-<%= steps.length %>"
           aria-label="Campaign finish">
     ★
   </button>
-
-  <div class="plate map-trail__popover map-trail__popover--<%= popover_side(finish_point) %>"
-       style="<%= position_style(finish_point) %>"
-       id="trail-popover-<%= steps.length %>"
-       data-trail-target="popover" data-trail-index="<%= steps.length %>"
-       data-map-x="<%= finish_point[0] %>" data-map-y="<%= finish_point[1] %>" hidden>
-    <p class="caps-label">Finish</p>
-    <div class="mt-1 flex items-center gap-2 text-sm font-semibold">
-      <% if finishers.any? %>
-        <%= render AvatarStackComponent.new(users: finishers.users, total: finishers.count, limit: 5) %>
-      <% end %>
-      <span><%= pluralize(finishers.count, "voyager") %> <%= finishers.count == 1 ? "has" : "have" %> beaten this campaign!</span>
-    </div>
-
-    <div class="map-trail__close">
-      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "Close",
-            data: { action: "trail#closeAll" }) %>
-    </div>
-  </div>
 </div>

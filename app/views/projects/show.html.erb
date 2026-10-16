@@ -49,10 +49,10 @@
     <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,
           icon: :flag, label: "Ship", class: "project-ship") %>
   <% end %>
-  <% if @project.owner_editable? && !submissions_locked? %>
+  <% if !tutorial && @project.owner_editable? && !submissions_locked? %>
     <%= render Ui::ButtonComponent.new(:secondary, href: edit_project_path(@project), label: "Edit project") %>
   <% end %>
-  <% if can_review? && !@project.draft? %>
+  <% if !tutorial && can_review? && !@project.draft? %>
     <%= render Ui::ButtonComponent.new(:secondary, href: review_project_path(@project), label: "Open in review") %>
   <% end %>
   <% unless tutorial %>

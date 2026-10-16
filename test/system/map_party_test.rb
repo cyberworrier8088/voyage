@@ -83,7 +83,7 @@ class MapPartyTest < ApplicationSystemTestCase
     campaign = create_published_campaign(region_id: 1)
     sign_in_as(ash)
     visit map_region_path(campaign.region_id)
-    click_link "Back to the map"
+    click_link "Back"
     assert_no_selector ".map-panel", visible: :visible
     assert_selector ".emote-bar", visible: :visible
     assert_selector ".home-book:not([inert])"

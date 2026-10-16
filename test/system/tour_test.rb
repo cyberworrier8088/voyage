@@ -10,6 +10,7 @@ class TourTest < ApplicationSystemTestCase
     @maker = create_veteran(name: "Cornifer", email: "cornifer@example.com",
                             slack_id: "U0MAPMAKER", tour_seen_at: nil)
     create_project(user: @maker)
+    create_published_campaign
     sign_in_as(@maker)
   end
 

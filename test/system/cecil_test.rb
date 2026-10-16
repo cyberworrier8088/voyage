@@ -29,12 +29,21 @@ class CecilTest < ApplicationSystemTestCase
     assert_no_selector ".cecil button[aria-label=Dismiss]"
   end
 
-  test "with nothing waiting Cecil says so" do
+  test "with nothing waiting Cecil points at the open draft" do
     @maker.activity_days.find_or_initialize_by(on: @maker.today).update!(seconds: 3600, source: :tracked)
 
     visit overview_path
 
-    assert_selector ".cecil__bubble", text: "Nothing to do right now"
-    assert_no_selector ".cecil__bubble .key"
+    assert_selector ".cecil__bubble", text: "Lumafly Lantern is still a draft"
+    assert_selector ".cecil__bubble .key", text: "Open project"
+  end
+
+  test "with every project shipped Cecil suggests fishing" do
+    @project.update!(status: :submitted)
+
+    visit overview_path
+
+    assert_selector ".cecil__bubble", text: "go fishing"
+    assert_selector ".cecil__bubble .key", text: "Go fishing"
   end
 end

@@ -25,6 +25,11 @@
     <div class="map-stage__zoom" data-controller="map-zoom">
       <svg class="overview__stage-svg" viewBox="<%= WorldMap::VIEW_BOX %>" role="group"
            preserveAspectRatio="xMidYMid meet" aria-label="World map" data-cursors-target="map" data-map-zoom-target="map" data-water-target="map">
+        <defs>
+          <pattern id="map-lock-hatch" patternUnits="userSpaceOnUse" width="30" height="30" patternTransform="rotate(45)">
+            <line x1="0" y1="15" x2="30" y2="15" />
+          </pattern>
+        </defs>
         <image class="map-islets" href="<%= WorldMap.versioned("/map3/islets.svg") %>" x="<%= -WorldMap::PAD %>" y="<%= -WorldMap::PAD %>" width="<%= (WorldMap::WIDTH + 2 * WorldMap::PAD).to_i %>" height="<%= (WorldMap::HEIGHT + 2 * WorldMap::PAD).to_i %>" aria-hidden="true" />
         <%= render "home/rainbow", emptied: @rainbow_emptied %>
         <%= link_to map_region_path("fishing"), class: "map-fishing", aria: { label: "Go fishing at the jetty" },
@@ -48,7 +53,16 @@
               <% end %>
             <% end %>
           <% elsif region %>
-            <g class="map-region map-region--locked" aria-hidden="true"><%= art_tag %></g>
+            <g class="map-region map-region--locked" aria-hidden="true">
+              <%= art_tag %>
+              <% region["polygons"].each do |polygon| %>
+                <polygon class="map-lock__hatch" points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
+              <% end %>
+              <% cx, cy = WorldMap.center(region) %>
+              <g class="map-lock" transform="translate(<%= cx - 36 %>, <%= cy - 36 %>) scale(3)">
+                <path d="<%= Ui::IconComponent::PATHS[:lock] %>" />
+              </g>
+            </g>
           <% else %>
             <%= art_tag %>
           <% end %>
@@ -58,8 +72,7 @@
       <% @map_panels.each do |panel| %>
         <div class="map-trail-frame" data-map-zoom-target="trail" data-region="<%= panel.region["id"] %>" hidden>
           <%= render CampaignTrailComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
-                crowds: panel.crowds, points: panel.points,
-                view_box: panel.frame) %>
+                points: panel.points, view_box: panel.frame) %>
         </div>
       <% end %>
       <%= render "home/fishing_spot" %>

@@ -2,26 +2,34 @@
 
 <%= render Ui::PageHeaderComponent.new(
       title: "Campaigns",
-      description: "One quest chain per map region; a draft keeps its region locked.") do |header| %>
-  <% header.with_action do %>
-    <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
-  <% end %>
-  <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "New campaign", icon: :plus,
-          href: new_admin_campaign_path) %>
-  <% end %>
-<% end %>
+      description: "One quest chain per map region. Pick a region to edit its campaign; a draft keeps its region locked.") %>
 
-<%= render Ui::PanelComponent.new(padded: list_view("list") == "gallery") do %>
-  <% if @campaigns.any? %>
-    <%= render list_view("list") == "gallery" ? "cards" : "rows", campaigns: @campaigns %>
-  <% else %>
-    <%= render Ui::EmptyStateComponent.new(title: "No campaigns yet") do |empty| %>
-      <% empty.with_action do %>
-        <%= render Ui::ButtonComponent.new(:primary, size: :sm, href: new_admin_campaign_path,
-              label: "Make one") %>
-      <% end %>
+<div class="collection collection--gallery">
+  <% WorldMap::STATES.each do |region| %>
+    <% campaign = @campaigns[region["id"]] %>
+    <%= link_to campaign ? edit_admin_campaign_path(campaign) : new_admin_campaign_path(region_id: region["id"]),
+          class: "plate lift block" do %>
+      <div class="plate__body">
+        <p class="font-display text-2xl leading-none"><%= region_sigil(region) %></p>
+        <h3 class="mt-2 font-display text-base font-bold leading-tight"><%= region["fullName"] %></h3>
+        <div class="mt-2 flex flex-wrap gap-1.5">
+          <% if campaign.nil? %>
+            <%= render Ui::BadgeComponent.new("No campaign yet", tone: :neutral) %>
+          <% elsif campaign.published? %>
+            <%= render Ui::BadgeComponent.new("Published", tone: :green) %>
+            <%= render Ui::BadgeComponent.new("#{campaign.steps.size} steps", tone: :sky) %>
+          <% else %>
+            <%= render Ui::BadgeComponent.new("Draft, region locked", tone: :neutral) %>
+            <%= render Ui::BadgeComponent.new("#{campaign.steps.size} steps", tone: :sky) %>
+          <% end %>
+        </div>
+        <% if campaign %>
+          <p class="mt-2 text-sm font-semibold"><%= campaign.title %></p>
+          <p class="mt-1 text-xs text-ink-500">
+            <%= campaign.started_count %> started · <%= campaign.completed_count %> completed
+          </p>
+        <% end %>
+      </div>
     <% end %>
   <% end %>
-<% end %>
-<%= render Ui::PagerComponent.new(paged: @campaigns, noun: "campaign") %>
+</div>

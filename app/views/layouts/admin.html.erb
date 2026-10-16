@@ -16,7 +16,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="antialiased" data-cursor-tone="<%= current_user ? MapParty.tone_for(current_user) : "gold" %>">
+  <body class="antialiased" <%= tag.attributes(data: { cursor_tone: (MapParty.tone_for(current_user) if current_user) }) %>>
     <a href="#main" class="skip-link">Skip to content</a>
     <%= render Ui::ChromeComponent.new(current_user: current_user, settings: settings,
           links: dock_links) %>
