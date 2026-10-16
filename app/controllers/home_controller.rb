@@ -34,6 +34,7 @@ class HomeController < ApplicationController
     load_map_campaigns
     load_current_circuit
     @fish_records = FishCatch.records_for(current_user)
+    load_tbh_game
     load_map_weather
   end
 

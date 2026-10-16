@@ -1,0 +1,16 @@
+<%# locals: (game:) %>
+<% frame = WorldMap::TBH_FRAME.split.map(&:to_f) %>
+<% art = WorldMap::TBH_ART %>
+<div class="map-trail-frame tbh-spot" data-map-zoom-target="trail" data-region="tbh" hidden
+     style="--tbh-left: <%= ((art[:x] - frame[0]) / frame[2] * 100).round(2) %>%; --tbh-top: <%= ((art[:y] - frame[1]) / frame[3] * 100).round(2) %>%; --tbh-width: <%= (art[:width] / frame[2] * 100).round(2) %>%; --tbh-height: <%= (art[:height] / frame[3] * 100).round(2) %>%">
+  <div class="plate tbh-spot__counter" aria-live="off">
+    <span class="tbh-spot__bank" data-tbh-target="bank"><%= tbh_number(game.bank) %></span>
+    <span class="tbh-spot__rate"><span data-tbh-target="rate"><%= tbh_rate(game.rate) %></span> per second</span>
+  </div>
+  <button type="button" class="tbh-spot__creature" data-tbh-target="creature" aria-label="Click the tbh"
+          data-action="pointerdown->tbh#click contextmenu->tbh#ignore">
+    <%= image_tag WorldMap.versioned("/map3/tbh.webp"), alt: "", draggable: false, skip_pipeline: true %>
+  </button>
+  <div class="tbh-spot__bursts" data-tbh-target="bursts" aria-hidden="true"></div>
+  <p class="plate tbh-spot__away" data-tbh-target="away" hidden></p>
+</div>

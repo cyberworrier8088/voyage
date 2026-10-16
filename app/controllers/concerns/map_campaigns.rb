@@ -26,6 +26,12 @@ module MapCampaigns
     end
   end
 
+  # The save is read, not written: passive income is paid when the page syncs, so a visit that never
+  # opens the islet doesn't move the clock. The leaderboard is fetched by the page once the islet opens.
+  def load_tbh_game
+    @tbh_game = current_user.tbh_game || current_user.build_tbh_game
+  end
+
   def load_map_weather
     @weather = MapWeather.find(params[:weather]) || MapWeather.current
     @rainbow_emptied = @weather.key == "rainbow" && Rainbow.current&.emptied_by?(current_user)

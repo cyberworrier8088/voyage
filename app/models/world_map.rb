@@ -24,6 +24,12 @@ module WorldMap
   FISHING_FRAME = "-180 768 640 480"
   FISHING_BOUNDS = "140 927 374 1090"
 
+  # The islet in public/map3/tbh-islet.svg, framed tightly so the creature on it is a big click
+  # target, with room on the left for the panel.
+  TBH_FRAME = "-231 60 400 300"
+  TBH_BOUNDS = "-126 188 114 279"
+  TBH_ART = { x: -21, y: 176, width: 71, height: 72 }.freeze
+
   # The art pieces overlap, so they are drawn back to front; a region later in the list also wins clicks on the overlap.
   def self.layers
     (STATES.map { |state| [ state["art"], state ] } + [ [ HOME_ART, nil ] ]).sort_by { |art, _| art["layer"] }

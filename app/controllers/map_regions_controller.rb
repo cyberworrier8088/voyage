@@ -5,12 +5,13 @@ class MapRegionsController < ApplicationController
   include CurrentCircuit
 
   def show
-    @focus_region = params[:id] == "fishing" ? { "id" => "fishing" } : campaign_region
+    @focus_region = %w[fishing tbh].include?(params[:id]) ? { "id" => params[:id] } : campaign_region
     return redirect_to overview_path unless @focus_region
 
     load_map_campaigns
     load_current_circuit
     @fish_records = FishCatch.records_for(current_user)
+    load_tbh_game
     @locked = submissions_locked?
     load_map_weather
     render "home/overview"

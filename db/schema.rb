@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_13_120200) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_16_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -859,6 +859,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_120200) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "tbh_games", force: :cascade do |t|
+    t.float "bank", default: 0.0, null: false
+    t.datetime "created_at", null: false
+    t.float "lifetime", default: 0.0, null: false
+    t.bigint "manual_clicks", default: 0, null: false
+    t.integer "prestige", default: 0, null: false
+    t.jsonb "producers", default: {}, null: false
+    t.datetime "synced_at"
+    t.datetime "updated_at", null: false
+    t.jsonb "upgrades", default: [], null: false
+    t.bigint "user_id", null: false
+    t.index ["lifetime"], name: "index_tbh_games_on_lifetime", order: :desc
+    t.index ["user_id"], name: "index_tbh_games_on_user_id", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "address_first_name"
     t.string "address_last_name"
@@ -1029,6 +1044,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_120200) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "tbh_games", "users"
   add_foreign_key "visit_days", "users"
   add_foreign_key "weekly_quest_completions", "users"
   add_foreign_key "win_back_marks", "users"

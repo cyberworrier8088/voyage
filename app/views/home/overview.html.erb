@@ -8,9 +8,11 @@
   </span>
 <% end %>
 
-<div class="overview overview--explored <%= "overview--region" if @focus_region %>" data-controller="explore cursors fishing"
+<div class="overview overview--explored <%= "overview--region" if @focus_region %>" data-controller="explore cursors fishing tbh"
      data-fishing-cast-url-value="<%= fishing_cast_path %>" data-fishing-reel-url-value="<%= fishing_reel_path %>"
-     data-action="explore:enter->cursors#start book:toggle->cursors#journal explore:depth->fishing#depth keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
+     data-tbh-sync-url-value="<%= tbh_sync_path %>" data-tbh-buy-url-value="<%= tbh_buy_path %>" data-tbh-prestige-url-value="<%= tbh_prestige_path %>"
+     data-tbh-state-value="<%= @tbh_game.as_state.to_json %>"
+     data-action="explore:enter->cursors#start book:toggle->cursors#journal explore:depth->fishing#depth explore:depth->tbh#depth pagehide@window->tbh#flush keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
      data-explore-map-zoom-outlet=".map-stage__zoom"
      data-explore-focus-value="<%= @focus_region&.dig("id") %>"
      data-explore-home-title-value="<%= "Home · #{Keep::NAME}" %>"
@@ -32,6 +34,14 @@
         </defs>
         <image class="map-islets" href="<%= WorldMap.versioned("/map3/islets.svg") %>" x="<%= -WorldMap::PAD %>" y="<%= -WorldMap::PAD %>" width="<%= (WorldMap::WIDTH + 2 * WorldMap::PAD).to_i %>" height="<%= (WorldMap::HEIGHT + 2 * WorldMap::PAD).to_i %>" aria-hidden="true" />
         <%= render "home/rainbow", emptied: @rainbow_emptied %>
+        <%= link_to map_region_path("tbh"), class: "map-tbh", aria: { label: "Visit the tbh creature on the islet" },
+              data: { action: "explore#focus", explore_region_param: "tbh", explore_title_param: "The tbh islet",
+                      explore_frame_param: WorldMap::TBH_FRAME, explore_narrow_param: WorldMap::TBH_FRAME,
+                      explore_bounds_param: WorldMap::TBH_BOUNDS } do %>
+          <image class="map-islets" href="<%= WorldMap.versioned("/map3/tbh-islet.svg") %>" x="<%= -WorldMap::PAD %>" y="<%= -WorldMap::PAD %>" width="<%= (WorldMap::WIDTH + 2 * WorldMap::PAD).to_i %>" height="<%= (WorldMap::HEIGHT + 2 * WorldMap::PAD).to_i %>" />
+          <image class="map-islets map-tbh__creature" href="<%= WorldMap.versioned("/map3/tbh.webp") %>" x="<%= WorldMap::TBH_ART[:x] %>" y="<%= WorldMap::TBH_ART[:y] %>" width="<%= WorldMap::TBH_ART[:width] %>" height="<%= WorldMap::TBH_ART[:height] %>" />
+          <path class="map-tbh__hit" d="M-80,232 a95,44 0 1,0 190,0 a95,44 0 1,0 -190,0 M-30,176 v70 h80 v-70 Z" />
+        <% end %>
         <%= link_to map_region_path("fishing"), class: "map-fishing", aria: { label: "Go fishing at the jetty" },
               data: { action: "explore#focus", explore_region_param: "fishing", explore_title_param: "The jetty",
                       explore_frame_param: WorldMap::FISHING_FRAME, explore_narrow_param: WorldMap::FISHING_FRAME,
@@ -76,6 +86,7 @@
         </div>
       <% end %>
       <%= render "home/fishing_spot" %>
+      <%= render "home/tbh_spot", game: @tbh_game %>
     </div>
     <div class="map-weather__tint" aria-hidden="true"></div>
     <canvas class="map-weather" data-weather-target="canvas" aria-hidden="true"></canvas>
@@ -87,6 +98,7 @@
     <%= render "home/region_panel", panel: panel, active_enrollment: @active_enrollment %>
   <% end %>
   <%= render "home/fishing", records: @fish_records %>
+  <%= render "home/tbh", game: @tbh_game %>
 
   <div class="overview__explore" data-explore-target="controls" hidden>
     <span class="chip chip--gold text-sm" data-cursors-target="count" hidden></span>

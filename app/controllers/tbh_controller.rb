@@ -1,0 +1,46 @@
+# frozen_string_literal: true
+
+# Every request first pays what the clock owes and claims the clicks the page is holding, so a
+# purchase can spend tbhs clicked a moment ago without a separate sync.
+class TbhController < ApplicationController
+  throttle to: 120, within: 1.minute, with: -> { head :too_many_requests }
+
+  before_action :settle
+
+  def sync
+    render json: payload
+  end
+
+  def buy
+    bought = if (producer = Tbh.producer(params[:producer].to_s))
+      @game.buy_producer!(producer, params[:amount].to_i == 10 ? 10 : 1)
+    elsif (upgrade = Tbh.upgrade(params[:upgrade].to_s))
+      @game.buy_upgrade!(upgrade)
+    end
+    render json: payload, status: bought ? :ok : :unprocessable_content
+  end
+
+  def prestige
+    render json: payload, status: @game.prestige! ? :ok : :unprocessable_content
+  end
+
+  private
+
+  def settle
+    @game = current_user.tbh_game || current_user.create_tbh_game!
+    @away = @game.sync!(params[:clicks])
+  end
+
+  def payload
+    data = { state: @game.as_state, away: @away.to_h }
+    data[:leaderboard] = leaderboard if params[:leaderboard]
+    data
+  end
+
+  def leaderboard
+    rows = TbhGame.leaderboard.map do |row|
+      row.except(:user_id, :username).merge(url: profile_path(row[:username]), me: row[:user_id] == current_user.id)
+    end
+    { rows: rows, rank: @game.rank }
+  end
+end

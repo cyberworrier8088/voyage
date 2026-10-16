@@ -1,0 +1,283 @@
+import { Controller } from "@hotwired/stimulus"
+import { press, chime } from "sound"
+
+// The server pays passive income from its own clock, so the page only has to sync when it holds
+// clicks; the leaderboard refreshes every sixth interval.
+const SYNC_MS = 10000
+const BOARD_EVERY = 6
+const BOARD_MIN_MS = 15000
+const AWAY_MIN_SECONDS = 60
+const SUFFIXES = ["million", "billion", "trillion", "quadrillion", "quintillion", "sextillion", "septillion",
+  "octillion", "nonillion", "decillion"]
+
+// Matches TbhHelper#tbh_number.
+export function formatCount(value) {
+  value = Math.floor(value)
+  if (value < 1_000_000) return value.toLocaleString("en-US")
+  const power = Math.min(Math.floor(Math.log10(value) / 3) - 2, SUFFIXES.length - 1)
+  return `${(value / 1000 ** (power + 2)).toFixed(3)} ${SUFFIXES[power]}`
+}
+
+function formatRate(value) {
+  return value < 10 ? value.toFixed(1) : formatCount(value)
+}
+
+function formatSpan(seconds) {
+  if (seconds >= 7200) return `${Math.floor(seconds / 3600)} hours`
+  if (seconds >= 3600) return "an hour"
+  if (seconds >= 120) return `${Math.floor(seconds / 60)} minutes`
+  return "a minute"
+}
+
+// The page keeps score between syncs: the server's last bank plus its rate for the seconds since,
+// plus the clicks not yet sent. Every sync replaces that guess with the server's answer.
+export default class extends Controller {
+  static targets = ["bank", "rate", "creature", "bursts", "away", "producers", "upgrades", "noUpgrades",
+    "prestige", "prestigeGain", "bonus", "lifetime", "board", "noBoard", "rank"]
+  static values = { syncUrl: String, buyUrl: String, prestigeUrl: String, state: Object }
+
+  connect() {
+    this.pending = 0
+    this.amount = 1
+    this.syncs = 0
+    this.apply({ state: this.stateValue })
+    const region = this.element.dataset.exploreRegion
+    if (region) this.depth({ detail: { region } })
+  }
+
+  disconnect() {
+    this.stop()
+  }
+
+  depth({ detail: { region } }) {
+    const active = region === "tbh"
+    if (active === this.active) return
+    this.active = active
+    active ? this.start() : this.stop()
+  }
+
+  start() {
+    this.tick = this.tick.bind(this)
+    this.frame = requestAnimationFrame(this.tick)
+    this.timer = setInterval(() => this.sync(), SYNC_MS)
+    this.opened = true
+    this.sync({ leaderboard: true })
+  }
+
+  stop() {
+    cancelAnimationFrame(this.frame)
+    clearInterval(this.timer)
+    this.flush()
+  }
+
+  ignore(event) {
+    event.preventDefault()
+  }
+
+  tick() {
+    const shown = this.shown()
+    const text = formatCount(shown)
+    if (text !== this.bankTarget.textContent) this.bankTarget.textContent = text
+    this.keys ??= [...this.element.querySelectorAll(".tbh-shop__buy")]
+    this.keys.forEach((key) => {
+      const cost = Number(key.dataset.producerCost ? this.cost(key) : key.dataset.cost)
+      const disabled = cost > shown
+      if (key.disabled !== disabled) key.disabled = disabled
+    })
+    this.frame = requestAnimationFrame(this.tick)
+  }
+
+  shown() {
+    const since = (performance.now() - this.syncedAt) / 1000
+    return this.state.bank + this.state.rate * since + this.pending * this.state.click_power
+  }
+
+  click(event) {
+    if (event.button !== 0 && event.pointerType === "mouse") return
+    this.pending += 1
+    press()
+    this.creatureTarget.classList.remove("is-pressed")
+    void this.creatureTarget.offsetWidth
+    this.creatureTarget.classList.add("is-pressed")
+    this.burst(event)
+  }
+
+  burst(event) {
+    const box = this.burstsTarget.getBoundingClientRect()
+    const span = document.createElement("span")
+    span.className = "tbh-burst"
+    span.textContent = `+${formatCount(this.state.click_power)}`
+    span.style.left = `${event.clientX - box.left}px`
+    span.style.top = `${event.clientY - box.top}px`
+    span.addEventListener("animationend", () => span.remove())
+    this.burstsTarget.append(span)
+  }
+
+  quantity(event) {
+    this.amount = Number(event.params.amount) === 10 ? 10 : 1
+    this.element.querySelectorAll(".tbh-panel__quantity-key").forEach((key) => {
+      const active = Number(key.dataset.tbhAmountParam) === this.amount
+      key.classList.toggle("is-active", active)
+      key.setAttribute("aria-pressed", String(active))
+    })
+    this.renderCosts()
+  }
+
+  async buy(event) {
+    const { producer, upgrade } = event.params
+    const body = producer ? { producer, amount: this.amount } : { upgrade }
+    const result = await this.post(this.buyUrlValue, body)
+    if (!result) return
+    this.apply(result.payload)
+    if (result.ok) chime()
+  }
+
+  async prestige() {
+    const gain = this.state.prestige_gain
+    if (!gain) return
+    const message = `Prestige now? You'll gain ${gain} prestige point${gain === 1 ? "" : "s"}. ` +
+      "Your producers and upgrades will reset. Your lifetime tbhs and your leaderboard rank won't."
+    if (!window.confirm(message)) return
+    const result = await this.post(this.prestigeUrlValue, {})
+    if (!result) return
+    this.apply(result.payload)
+    if (result.ok) chime(2)
+  }
+
+  // Opening the leaderboard tab refreshes it when the score changed since, else at most once per BOARD_MIN_MS.
+  board() {
+    if (!this.boardStale && performance.now() - (this.boardAt ?? -Infinity) < BOARD_MIN_MS) return
+    this.sync({ leaderboard: true })
+  }
+
+  async sync({ leaderboard = false } = {}) {
+    if (this.inflight) return
+    this.syncs += 1
+    const board = leaderboard || this.syncs % BOARD_EVERY === 0
+    if (!this.pending && !board) return
+    const result = await this.post(this.syncUrlValue, { leaderboard: board })
+    if (result) this.apply(result.payload)
+  }
+
+  // Sends the clicks still in hand when the page is left; keepalive lets the request outlive the page.
+  flush() {
+    if (!this.pending) return
+    const clicks = this.pending
+    this.pending = 0
+    fetch(this.syncUrlValue, { ...this.request({ clicks }), keepalive: true }).catch(() => {})
+  }
+
+  async post(url, body) {
+    const clicks = this.pending
+    this.pending = 0
+    this.inflight = true
+    try {
+      const response = await fetch(url, this.request({ ...body, clicks }))
+      if (response.status === 429 || response.status >= 500) throw new Error(response.statusText)
+      return { ok: response.ok, payload: await response.json() }
+    } catch {
+      this.pending += clicks
+      return null
+    } finally {
+      this.inflight = false
+    }
+  }
+
+  request(body) {
+    return {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content
+      },
+      body: JSON.stringify(body)
+    }
+  }
+
+  apply({ state, away, leaderboard }) {
+    this.state = state
+    this.syncedAt = performance.now()
+    this.rateTarget.textContent = formatRate(state.rate)
+    Object.entries(state.producers).forEach(([key, producer]) => {
+      const row = this.producersTarget.querySelector(`[data-producer="${key}"]`)
+      row.querySelector("[data-field=owned]").textContent = producer.owned
+      const buy = row.querySelector(".tbh-shop__buy")
+      buy.dataset.producerCost = producer.cost
+      buy.dataset.producerCost10 = producer.cost_10
+    })
+    this.renderCosts()
+    let open = 0
+    Object.entries(state.upgrades).forEach(([key, status]) => {
+      const row = this.upgradesTarget.querySelector(`[data-upgrade="${key}"]`)
+      row.hidden = status !== "available"
+      if (status === "available") open += 1
+    })
+    this.noUpgradesTarget.hidden = open > 0
+    this.lifetimeTarget.textContent = formatCount(state.lifetime)
+    this.prestigeGainTarget.textContent = state.prestige_gain
+    this.prestigeTarget.disabled = state.prestige_gain === 0
+    this.bonusTarget.hidden = state.prestige === 0
+    this.bonusTarget.querySelector("[data-field=bonus]").textContent = state.bonus
+    if (leaderboard) this.renderBoard(leaderboard)
+    else if (state.lifetime !== this.boardLifetime) this.boardStale = true
+    if (away) this.welcome(away)
+  }
+
+  cost(key) {
+    return this.amount === 10 ? key.dataset.producerCost10 : key.dataset.producerCost
+  }
+
+  renderCosts() {
+    this.producersTarget.querySelectorAll(".tbh-shop__buy").forEach((key) => {
+      key.querySelector("[data-field=cost]").textContent = formatCount(Number(this.cost(key)))
+    })
+  }
+
+  renderBoard({ rows, rank }) {
+    this.boardAt = performance.now()
+    this.boardLifetime = this.state.lifetime
+    this.boardStale = false
+    this.boardTarget.querySelectorAll(".tbh-board__row").forEach((row) => row.remove())
+    rows.forEach((row) => {
+      const li = document.createElement("li")
+      li.className = `tbh-board__row${row.me ? " is-me" : ""}`
+      const position = document.createElement("span")
+      position.className = "tbh-board__rank"
+      position.textContent = row.rank
+      const portrait = document.createElement("img")
+      portrait.className = "avatar tbh-board__portrait"
+      portrait.src = row.portrait
+      portrait.alt = ""
+      const name = document.createElement("a")
+      name.className = "tbh-board__name"
+      name.href = row.url
+      name.textContent = row.name
+      const score = document.createElement("span")
+      score.className = "tbh-board__score"
+      score.textContent = formatCount(row.lifetime)
+      if (row.prestige > 0) {
+        const prestige = document.createElement("span")
+        prestige.className = "tbh-board__prestige"
+        prestige.textContent = `P${row.prestige}`
+        score.append(" ", prestige)
+      }
+      li.append(position, portrait, name, score)
+      this.noBoardTarget.before(li)
+    })
+    this.noBoardTarget.hidden = rows.length > 0
+    this.rankTarget.hidden = rank == null
+    if (rank != null) this.rankTarget.querySelector("[data-field=rank]").textContent = rank
+  }
+
+  // Shown once per visit to the islet, for the first sync after it opens.
+  welcome({ seconds, passive }) {
+    if (!this.opened) return
+    this.opened = false
+    if (seconds < AWAY_MIN_SECONDS || passive < 1) return
+    this.awayTarget.textContent = `While you were away, your tbhs made ${formatCount(passive)} in ${formatSpan(seconds)}.`
+    this.awayTarget.hidden = false
+    clearTimeout(this.awayTimer)
+    this.awayTimer = setTimeout(() => { this.awayTarget.hidden = true }, 8000)
+  }
+}
