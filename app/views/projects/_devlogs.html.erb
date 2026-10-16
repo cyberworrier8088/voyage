@@ -18,7 +18,7 @@
     <%= render Ui::FieldComponent.new(form: f, name: :media, as: :file_field,
           label: "Image or video",
           hint: "Optional. PNG, JPEG, GIF, WebP, AVIF, MP4, WebM or MOV, " \
-                "up to #{Devlog::MEDIA_MAX_BYTES / 1.megabyte} MB.",
+                "up to #{Devlog::MEDIA_MAX_BYTES / 1.megabyte} MB. You can also drop or paste a file.",
           accept: Devlog::MEDIA_TYPES.join(",")) %>
 
     <%= render Ui::FieldComponent.new(form: f, name: :link, as: :url_field,

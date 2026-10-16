@@ -55,7 +55,7 @@ class FirstProjectTest < ActionDispatch::IntegrationTest
 
     get new_project_path
 
-    assert_select "#project_screenshot"
+    assert_select "#project_screenshot[data-controller~=dropzone][accept]"
     assert_select ".time-tracked .plate__subtitle", text: /Optional/, count: 0
   end
 

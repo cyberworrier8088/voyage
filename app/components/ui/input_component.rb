@@ -39,6 +39,11 @@ module Ui
       options[:class] = class_names(classes, options[:class])
       options[:value] = @value unless @value.nil? || tick? || @as == :select
       options[:form] = @html_form if @html_form.present?
+      if @as == :file_field
+        data = (options[:data] || {}).dup
+        data[:controller] = [ data[:controller], "dropzone" ].compact.join(" ")
+        options[:data] = data
+      end
       options
     end
 

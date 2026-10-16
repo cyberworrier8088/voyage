@@ -960,6 +960,12 @@
     background-color: var(--color-gold-100);
   }
 
+  .field--file.is-dragover {
+    border-style: dashed;
+    border-color: var(--color-grape-500);
+    background-color: var(--color-grape-100);
+  }
+
   .tick {
     flex: none;
     display: inline-grid;
