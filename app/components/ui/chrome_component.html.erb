@@ -5,7 +5,8 @@
     <div class="band__side">
       <% if signed_in_chrome? %>
         <%= link_to overview_path, class: "plate band__logo", aria: { label: "Home" }, data: { controller: "press" } do %>
-          <%= image_tag Keep::SMALL_LOGO_URL, alt: "", width: 480, height: 137 %>
+          <%= image_tag Keep::SMALL_LOGO_URL, alt: "", width: 480, height: 137, class: "band__logo-wordmark" %>
+          <%= image_tag Keep::ICON_URL, alt: "", width: 512, height: 512, class: "band__logo-icon" %>
         <% end %>
 
         <%= link_to shop_path, class: "chip chip--lg chip--gold band__chip band__chip--coins",

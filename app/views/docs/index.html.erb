@@ -10,12 +10,12 @@
           description: signed_in? ? "No guides yet" : "Sign in to see more.") %>
   <% end %>
 <% else %>
-  <div class="flex flex-wrap items-start gap-5">
-    <div class="min-w-0 flex-[2_1_32rem] space-y-8">
+  <div class="doc-layout">
+    <div class="min-w-0 space-y-8">
       <% if @start.any? %>
-        <section class="plate doc-start" aria-labelledby="start-here">
+        <section class="plate doc-start" aria-labelledby="<%= Doc::START_HEADING.parameterize %>">
           <div class="flex flex-wrap items-center gap-3">
-            <h2 id="start-here" class="font-display text-2xl font-bold">Start here</h2>
+            <h2 id="<%= Doc::START_HEADING.parameterize %>" class="font-display text-2xl font-bold">Start here</h2>
             <%= render Ui::BadgeComponent.new("New to #{Keep::NAME}?", tone: :grape) %>
           </div>
           <p class="mt-1 text-sm font-semibold text-ink-700">Read these in order. They cover what it is, how your time is tracked and how to ship your first project.</p>
@@ -62,12 +62,24 @@
       <% end %>
     </div>
 
-    <% unless signed_in? %>
-      <aside class="plate flex min-w-0 flex-[1_1_18rem] flex-col gap-3 bg-grape-100 p-5" aria-labelledby="docs-sign-in">
-        <h2 id="docs-sign-in" class="font-display text-lg font-bold">Sign in to see more</h2>
-        <%= render Ui::ButtonComponent.new(:grape, label: "Sign in with Hack Club", class: "self-start",
-              **provider_button_options("hack_club")) %>
-      </aside>
-    <% end %>
+    <div class="doc-side">
+      <nav class="doc-nav" aria-label="Sections">
+        <div class="doc-nav__body">
+          <p class="caps-label doc-nav__heading">On this page</p>
+          <ul class="doc-nav__list">
+            <% @sections.each_key do |heading| %>
+              <li><%= link_to heading, "##{heading.parameterize}", class: "doc-nav__link" %></li>
+            <% end %>
+          </ul>
+        </div>
+      </nav>
+      <% unless signed_in? %>
+        <aside class="plate flex min-w-0 flex-col gap-3 bg-grape-100 p-5" aria-labelledby="docs-sign-in">
+          <h2 id="docs-sign-in" class="font-display text-lg font-bold">Sign in to see more</h2>
+          <%= render Ui::ButtonComponent.new(:grape, label: "Sign in with Hack Club", class: "self-start",
+                **provider_button_options("hack_club")) %>
+        </aside>
+      <% end %>
+    </div>
   </div>
 <% end %>

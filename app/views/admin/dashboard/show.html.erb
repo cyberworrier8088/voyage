@@ -32,8 +32,7 @@
   </dl>
 <% end %>
 
-<%= render Ui::PanelComponent.new(title: "Latest projects", class: "mt-6", accent: :gold,
-      padded: @recent_projects.empty?) do |panel| %>
+<%= render Ui::PanelComponent.new(title: "Latest projects", class: "mt-6", accent: :gold) do |panel| %>
   <% panel.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: admin_projects_path, label: "See all") %>
   <% end %>

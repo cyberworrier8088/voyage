@@ -40,14 +40,14 @@
       <main id="main" tabindex="-1" class="<%= full_bleed? ? "w-full" : page_column_classes %>">
         <%= yield %>
       </main>
-
     </div>
-    <%= render Ui::VoyagePromoComponent.new(signed_in: signed_in?) unless full_bleed? %>
 
+    <%= render Ui::VoyagePromoComponent.new(signed_in: signed_in?) unless full_bleed? %>
     <% unless signed_in? || full_bleed? %>
       <div class="site-logo">
         <%= link_to root_path, class: "plate band__logo", aria: { label: Keep::NAME }, data: { controller: "press" } do %>
-          <%= image_tag Keep::SMALL_LOGO_URL, alt: "", width: 480, height: 137 %>
+          <%= image_tag Keep::SMALL_LOGO_URL, alt: "", width: 480, height: 137, class: "band__logo-wordmark" %>
+          <%= image_tag Keep::ICON_URL, alt: "", width: 512, height: 512, class: "band__logo-icon" %>
         <% end %>
       </div>
     <% end %>

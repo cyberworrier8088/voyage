@@ -18,7 +18,7 @@ module PageWalk
     "shop-item" => -> { shop_item_path(@item, region: "usa") },
     "inventory" => -> { inventory_path },
     "map-region" => -> { map_region_path(@campaign.region_id) },
-    "profile-settings" => -> { profile_settings_path },
+    "profile-settings" => -> { settings_path(tab: "profile") },
     "settings" => -> { settings_path },
     "profile-own" => -> { profile_path("cornifer") },
     "projects-rows" => -> { projects_path(view: "list") },

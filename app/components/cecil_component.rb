@@ -66,7 +66,7 @@ class CecilComponent < Ui::BaseComponent
     return if real_projects.any? || !user.can_start_projects?
 
     Message.new(label: "New project", href: helpers.new_project_path,
-                line: "The tutorial's done, so it's time to start your first real project. What will you build?")
+                line: "It's time to start your first real project. What will you build?")
   end
 
   def draft_waiting
@@ -84,7 +84,7 @@ class CecilComponent < Ui::BaseComponent
     return unless campaign
 
     Message.new(label: "See #{campaign.region_name}", href: helpers.map_region_path(campaign.region_id), variant: :secondary,
-                line: "You're not on a campaign yet. #{campaign.region_name} has one, and finishing it earns #{campaign.reward_item&.name || 'a reward'}.")
+                line: "You're not on a campaign yet. If you start #{campaign.region_name}, you could earn #{campaign.reward_item&.name || 'a reward'}!")
   end
 
   def idle

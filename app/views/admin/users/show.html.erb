@@ -168,8 +168,7 @@
 
   <div class="space-y-6">
   <%= render Ui::PanelComponent.new(title: "Submissions", accent: :gold,
-        subtitle: pluralize(@user.projects.size, "submission"),
-        padded: @projects.empty?) do %>
+        subtitle: pluralize(@user.projects.size, "submission")) do %>
     <% if @projects.any? %>
       <div class="grid gap-5 sm:grid-cols-2">
         <% @projects.each do |project| %>
@@ -183,8 +182,7 @@
   <% end %>
 
   <%= render Ui::PanelComponent.new(title: "Orders", accent: :pink,
-        subtitle: pluralize(@user.shop_orders.size, "order"),
-        padded: @orders.empty?) do %>
+        subtitle: pluralize(@user.shop_orders.size, "order")) do %>
     <% if @orders.any? %>
       <div class="space-y-3">
         <% @orders.each do |order| %>
