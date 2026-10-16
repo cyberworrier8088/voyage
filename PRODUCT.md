@@ -91,7 +91,8 @@ voice talking to you is plain and warm: second person, no hype, the setting
 stays in names and captions rather than in how anything is explained. An empty
 state admits nothing has landed there yet, error copy says the true thing
 first. Committed assets in `public/` are the wordmark, the hero art and the
-map; UI type is **Fredoka**, self-hosted from `app/assets/fonts/`.
+map; UI type is **National Park** with **Balsamiq Sans** headings, self-hosted
+from `app/assets/fonts/`.
 
 **Absences future work must not fabricate:** no participants yet, no
 submissions, no testimonials, no press, no usage numbers, no named partner or
