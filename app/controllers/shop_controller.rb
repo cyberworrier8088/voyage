@@ -5,21 +5,23 @@ class ShopController < ApplicationController
   include ShopRegionSelection
   REGIONS = ShopItemRegion::LABELS
 
+  skip_before_action :require_authentication!, only: :show
+
   def full_bleed? = true
   def footer? = false
 
   def show
     @region = chosen_region
-    @coins_held = current_user.spendable_coins
-    @gems_held = current_user.spendable_gems
+    @coins_held = signed_in? ? current_user.spendable_coins : 0
+    @gems_held = signed_in? ? current_user.spendable_gems : 0
     @items = ShopItem.listed_for(current_user).order(:kind).featured_first.gemmed_first.order(:tier, :name)
                      .with_region_data
                      .select { |item| item.region_row(@region)&.available? }
-    @by_price = @items.sort_by { |item| [ item.featured? ? 0 : 1, item.price_in(@region), item.name ] }
+    @by_price = @items.sort_by { |item| [ item.featured? ? 0 : 1, item.gemmed? ? 0 : 1, item.price_in(@region), item.name ] }
     @kinds = ShopItem.kinds.keys
     @script = Dialogue.scenario("shop")
                       .starring(shopkeeper: { name: "Annie", portrait: "/portraits/quill.svg" })
-    @tutorial_stickers = @items.find(&:tutorial_reward?) if current_user.tutorial_reward_available?
+    @tutorial_stickers = @items.find(&:tutorial_reward?) if current_user&.tutorial_reward_available?
   end
 
   def skip_tutorial_stickers

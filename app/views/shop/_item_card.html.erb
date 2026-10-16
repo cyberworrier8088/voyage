@@ -1,4 +1,4 @@
-<%# locals: (item:, region:, coins_held:) %>
+<%# locals: (item:, region:, coins_held:, gems_held:) %>
 <%= link_to shop_item_path(item, region: region),
       class: class_names("plate plate--sunken lift shop-card",
                          "shop-card--featured" => item.featured?,
@@ -20,5 +20,5 @@
     <% end %>
   </span>
   <span class="shop-card__name"><%= item.name %></span>
-  <%= render "shop/price_key", item: item, region: region, coins_held: coins_held %>
+  <%= render "shop/price_key", item: item, region: region, coins_held: coins_held, gems_held: gems_held %>
 <% end %>

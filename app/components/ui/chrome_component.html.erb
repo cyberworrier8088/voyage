@@ -3,12 +3,15 @@
      data-menu-read-url-value="<%= current_user ? helpers.read_notifications_path : "" %>">
   <header class="band">
     <div class="band__side">
-      <% if signed_in_chrome? %>
-        <%= link_to overview_path, class: "plate band__logo", aria: { label: "Home" }, data: { controller: "press" } do %>
+      <% if chrome? %>
+        <%= link_to current_user ? overview_path : helpers.root_path, class: "plate band__logo", aria: { label: "Home" },
+              data: { controller: "press" } do %>
           <%= image_tag Keep::SMALL_LOGO_URL, alt: "", width: 480, height: 137, class: "band__logo-wordmark" %>
           <%= image_tag Keep::ICON_URL, alt: "", width: 512, height: 512, class: "band__logo-icon" %>
         <% end %>
+      <% end %>
 
+      <% if signed_in_chrome? %>
         <%= link_to shop_path, class: "chip chip--lg chip--gold band__chip band__chip--coins",
               aria: { label: "#{helpers.pluralize(coins, 'coin')}, open the shop" },
               data: { controller: "tally", tally_key_value: "coins", tally_amount_value: coins } do %>
@@ -25,6 +28,8 @@
         </span>
       <% end %>
     </div>
+
+    <%= render Ui::VoyagePromoComponent.new(band: true) if helpers.promo_in_band? %>
 
     <div class="band__side band__side--end">
       <%= helpers.content_for(:menu_bar_status) %>
@@ -64,6 +69,10 @@
               <%= account_body %>
             </span>
           <% end %>
+        <% elsif chrome? %>
+          <span class="band__divider" aria-hidden="true"></span>
+          <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Sign up now", icon: :play,
+                href: helpers.root_path, class: "band__signup") %>
         <% end %>
       </div>
 
@@ -154,9 +163,6 @@
         <section class="settings-group">
           <h3 class="settings-group__title">Help</h3>
           <ul class="settings-list">
-            <% help_links.each do |link| %>
-              <li><%= settings_link(link.label, link.href, aria: { current: link.active ? "page" : nil }) %></li>
-            <% end %>
             <li>
               <button type="button" class="settings-link" data-menu-target="button" data-panel="notes"
                       data-action="menu#toggle" data-menu-panel-param="notes" aria-expanded="false" aria-haspopup="dialog">
@@ -199,6 +205,9 @@
           <% if current_user %>
             <%= render Ui::ButtonComponent.new(:secondary, size: :sm, icon: :arrow_right_on_rectangle,
                   label: "Sign out", href: helpers.sign_out_path, method: :delete) %>
+          <% elsif chrome? %>
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Sign in with Hack Club",
+                  **helpers.provider_button_options("hack_club")) %>
           <% end %>
           <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Done", data: { action: "menu#close" }) %>
         </div>
@@ -219,7 +228,7 @@
     </div>
   </header>
 
-  <% if signed_in_chrome? %>
+  <% if chrome? %>
     <nav class="plate dock" aria-label="Main" data-controller="dock" data-action="book:toggle@window->dock#sync">
       <% dock_links.each do |link| %>
         <%= render_dock_item(link) %>

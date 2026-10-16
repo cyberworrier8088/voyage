@@ -24,11 +24,6 @@ class FeedTest < ActionDispatch::IntegrationTest
     File.write(path, response.body)
   end
 
-  test "signed-out visitors are sent to sign in" do
-    get feed_path
-    assert_redirected_to root_path
-  end
-
   test "latest shows one card per devlog, newest first, two per project at most" do
     busy = create_project(user: @maker, title: "Busy")
     quiet = create_project(user: member, title: "Quiet")

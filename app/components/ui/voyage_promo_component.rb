@@ -2,10 +2,10 @@
 
 module Ui
   class VoyagePromoComponent < BaseComponent
-    def initialize(signed_in:)
-      @signed_in = signed_in
+    def initialize(band: false)
+      @band = band
     end
 
-    def render? = !@signed_in
+    def band? = @band
   end
 end

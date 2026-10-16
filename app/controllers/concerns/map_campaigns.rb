@@ -11,11 +11,14 @@ module MapCampaigns
   # never waits on the server; the page only fetches again when a form changes something.
   def load_map_campaigns
     @regions = WorldMap::STATES
-    @active_enrollment = current_user.campaign_enrollments.active.includes(:campaign).first
     campaigns = Campaign.published.includes(:steps, reward_item: { image_attachment: AttachedMedia::DISPLAY_PRELOAD }).index_by(&:region_id)
     @unlocked_region_ids = campaigns.keys.to_set
     crowds = CampaignCrowds.for(campaigns.values.map(&:id))
-    enrollments = current_user.campaign_enrollments.where(campaign_id: campaigns.values.map(&:id)).index_by(&:campaign_id)
+    enrollments = {}
+    if signed_in?
+      @active_enrollment = current_user.campaign_enrollments.active.includes(:campaign).first
+      enrollments = current_user.campaign_enrollments.where(campaign_id: campaigns.values.map(&:id)).index_by(&:campaign_id)
+    end
     @map_panels = @regions.filter_map do |region|
       campaign = campaigns[region["id"]] or next
       side, frame = zoom_frame(region)
@@ -34,7 +37,7 @@ module MapCampaigns
 
   def load_map_weather
     @weather = MapWeather.find(params[:weather]) || MapWeather.current
-    @rainbow_emptied = @weather.key == "rainbow" && Rainbow.current&.emptied_by?(current_user)
+    @rainbow_emptied = signed_in? && @weather.key == "rainbow" && Rainbow.current&.emptied_by?(current_user)
   end
 
   def region_bounds(region)

@@ -14,7 +14,7 @@ class ApplicationController < ActionController::Base
   after_action :record_visit
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
-                :submissions_locked?, :dock_links?, :full_bleed?, :curtain?
+                :submissions_locked?, :dock_links?, :full_bleed?, :curtain?, :promo?, :promo_in_band?
 
   private
 
@@ -22,6 +22,9 @@ class ApplicationController < ActionController::Base
 
   def full_bleed? = false
 
+  def promo? = !signed_in? && dock_links?
+
+  def promo_in_band? = promo?
 
   def curtain? = false
 

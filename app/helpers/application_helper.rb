@@ -35,22 +35,24 @@ module ApplicationHelper
     "page-column w-full"
   end
   def dock_links
-    return [] unless signed_in?
-
     home = controller_name == "home" || controller_name == "map_regions"
     journal = home && HomeBook::PAGES.key?(params[:book])
+    map = Link.new(key: :map, label: "Map", icon: :map, href: overview_path, active: home && !journal)
+    shop = Link.new(key: :shop, label: "Shop", icon: :shop, href: shop_path, active: controller_path == "shop")
+    feed = Link.new(key: :feed, label: "Feed", icon: :newspaper, href: feed_path, active: controller_name == "feed")
+    guides = Link.new(key: :guides, label: "Guides", icon: :docs, href: docs_path,
+                      active: controller_name == "docs" && !admin_area?)
+    return [ map, shop, feed, guides ] unless signed_in?
+
     links = [
-      Link.new(key: :map, label: "Map", icon: :map, href: overview_path, active: home && !journal),
+      map,
       Link.new(key: :projects, label: "Projects", icon: :folder, href: projects_path,
               active: controller_name == "projects" && !admin_area? && !review_area?),
-      Link.new(key: :shop, label: "Shop", icon: :shop, href: shop_path,
-              active: controller_path == "shop"),
+      shop,
       Link.new(key: :inventory, label: "Inventory", icon: :archive_box, href: inventory_path,
               active: controller_name == "inventory"),
-      Link.new(key: :feed, label: "Feed", icon: :newspaper, href: feed_path,
-              active: controller_name == "feed"),
-      Link.new(key: :guides, label: "Guides", icon: :docs, href: docs_path,
-              active: controller_name == "docs" && !admin_area?, place: :help)
+      feed,
+      guides
     ]
     links << Link.new(key: :admin, label: "Admin", icon: :admin, href: admin_root_path,
                     active: admin_area? || review_area?) if can_review?

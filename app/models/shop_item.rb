@@ -40,7 +40,7 @@ class ShopItem < ApplicationRecord
 
   # The tutorial reward is only on the shelf for someone who finished the tutorial and hasn't claimed it.
   def self.listed_for(user)
-    user.tutorial_reward_available? ? listed : listed.purchasable
+    user&.tutorial_reward_available? ? listed : listed.purchasable
   end
   scope :featured_first, -> { order(featured: :desc) }
   scope :gemmed_first, -> { order(Arel.sql("shop_items.gem_cost > 0 DESC")) }
@@ -124,10 +124,15 @@ class ShopItem < ApplicationRecord
   def hour_range
     return nil if tutorial_reward?
 
-    hours = available_regions.map { |region| price_in(region) }
-    return nil if hours.empty?
+    prices = available_regions.map { |region| price_in(region) }
+    return nil if prices.empty?
 
-    self.class.hours_for_coins(hours.min, devlogs: true)..self.class.hours_for_coins(hours.max)
+    self.class.hours_for_coins(prices.min, devlogs: true)..self.class.hours_for_coins(prices.max)
+  end
+
+  def hours_in(region)
+    coins = price_in(region)
+    ((self.class.hours_for_coins(coins, devlogs: true) + self.class.hours_for_coins(coins)) / 2.0).round
   end
 
   def self.hours_for_coins(coins, devlogs: false)

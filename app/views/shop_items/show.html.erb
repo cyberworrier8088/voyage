@@ -72,6 +72,12 @@
             <p class="text-sm font-semibold text-ink-900">
               This is <%= @item.status.humanize.downcase %> right now and can't be bought.
             </p>
+          <% elsif !signed_in? %>
+            <p class="text-sm text-ink-700">Sign in to buy this with the coins you earn from shipping projects.</p>
+            <div>
+              <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Sign in with Hack Club",
+                    **provider_button_options("hack_club")) %>
+            </div>
           <% elsif @max_quantity.zero? %>
             <%= price_tag %>
             <% if @blockers.include?(:stock) %>

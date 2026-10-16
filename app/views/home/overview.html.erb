@@ -8,17 +8,21 @@
   </span>
 <% end %>
 
-<div class="overview overview--explored <%= "overview--region" if @focus_region %>" data-controller="explore cursors fishing tbh"
-     data-fishing-cast-url-value="<%= fishing_cast_path %>" data-fishing-reel-url-value="<%= fishing_reel_path %>"
-     data-tbh-sync-url-value="<%= tbh_sync_path %>" data-tbh-buy-url-value="<%= tbh_buy_path %>" data-tbh-prestige-url-value="<%= tbh_prestige_path %>"
-     data-tbh-state-value="<%= @tbh_game.as_state.to_json %>"
+<% player = {} %>
+<% if signed_in? %>
+  <% player = { fishing_cast_url_value: fishing_cast_path, fishing_reel_url_value: fishing_reel_path,
+                tbh_sync_url_value: tbh_sync_path, tbh_buy_url_value: tbh_buy_path, tbh_prestige_url_value: tbh_prestige_path,
+                tbh_state_value: @tbh_game.as_state.to_json,
+                cursors_name_value: current_user.display_name, cursors_portrait_value: current_user.portrait_url,
+                cursors_tone_value: MapParty.tone_for(current_user) } %>
+<% end %>
+<div class="overview overview--explored <%= "overview--region" if @focus_region %>"
+     data-controller="<%= signed_in? ? "explore cursors fishing tbh" : "explore" %>"
      data-action="explore:enter->cursors#start book:toggle->cursors#journal explore:depth->fishing#depth explore:depth->tbh#depth pagehide@window->tbh#flush keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
      data-explore-map-zoom-outlet=".map-stage__zoom"
      data-explore-focus-value="<%= @focus_region&.dig("id") %>"
      data-explore-home-title-value="<%= "Home · #{Keep::NAME}" %>"
-     data-cursors-name-value="<%= current_user.display_name %>"
-     data-cursors-portrait-value="<%= current_user.portrait_url %>"
-     data-cursors-tone-value="<%= MapParty.tone_for(current_user) %>">
+     <%= tag.attributes(data: player) %>>
   <div class="overview__stage map-weather--<%= weather.key %>" data-explore-target="stage" data-cursors-target="stage"
        data-controller="water weather" data-weather-kind-value="<%= weather.key %>"
        data-water-shore-value="<%= WorldMap.versioned("/map3/shore.png") %>" data-water-width-value="<%= WorldMap::WIDTH %>"
@@ -34,25 +38,37 @@
         </defs>
         <image class="map-islets" href="<%= WorldMap.versioned("/map3/islets.svg") %>" x="<%= -WorldMap::PAD %>" y="<%= -WorldMap::PAD %>" width="<%= (WorldMap::WIDTH + 2 * WorldMap::PAD).to_i %>" height="<%= (WorldMap::HEIGHT + 2 * WorldMap::PAD).to_i %>" aria-hidden="true" />
         <%= render "home/rainbow", emptied: @rainbow_emptied %>
-        <%= link_to map_region_path("tbh"), class: "map-tbh", aria: { label: "Visit the tbh creature on the islet" },
-              data: { action: "explore#focus", explore_region_param: "tbh", explore_title_param: "The tbh islet",
-                      explore_frame_param: WorldMap::TBH_FRAME, explore_narrow_param: WorldMap::TBH_FRAME,
-                      explore_bounds_param: WorldMap::TBH_BOUNDS } do %>
+        <% tbh_islet = capture do %>
           <image class="map-islets" href="<%= WorldMap.versioned("/map3/tbh-islet.svg") %>" x="<%= -WorldMap::PAD %>" y="<%= -WorldMap::PAD %>" width="<%= (WorldMap::WIDTH + 2 * WorldMap::PAD).to_i %>" height="<%= (WorldMap::HEIGHT + 2 * WorldMap::PAD).to_i %>" />
           <image class="map-islets map-tbh__creature" href="<%= WorldMap.versioned("/map3/tbh.webp") %>" x="<%= WorldMap::TBH_ART[:x] %>" y="<%= WorldMap::TBH_ART[:y] %>" width="<%= WorldMap::TBH_ART[:width] %>" height="<%= WorldMap::TBH_ART[:height] %>" />
-          <path class="map-tbh__hit" d="M-80,232 a95,44 0 1,0 190,0 a95,44 0 1,0 -190,0 M-30,176 v70 h80 v-70 Z" />
         <% end %>
-        <%= link_to map_region_path("fishing"), class: "map-fishing", aria: { label: "Go fishing at the jetty" },
-              data: { action: "explore#focus", explore_region_param: "fishing", explore_title_param: "The jetty",
-                      explore_frame_param: WorldMap::FISHING_FRAME, explore_narrow_param: WorldMap::FISHING_FRAME,
-                      explore_bounds_param: WorldMap::FISHING_BOUNDS } do %>
+        <% fishing_islet = capture do %>
           <image class="map-islets" href="<%= WorldMap.versioned("/map3/fishing-islet.svg") %>" x="0" y="0" width="<%= WorldMap::WIDTH.to_i %>" height="<%= WorldMap::HEIGHT.to_i %>" />
-          <path class="map-fishing__hit" d="M190,985 a92,58 0 1,0 184,0 a92,58 0 1,0 -184,0 M190,1000 L140,1090 L230,1090 Z" />
+        <% end %>
+        <% if signed_in? %>
+          <%= link_to map_region_path("tbh"), class: "map-tbh", aria: { label: "Visit the tbh creature on the islet" },
+                data: { action: "explore#focus", explore_region_param: "tbh", explore_title_param: "The tbh islet",
+                        explore_frame_param: WorldMap::TBH_FRAME, explore_narrow_param: WorldMap::TBH_FRAME,
+                        explore_bounds_param: WorldMap::TBH_BOUNDS } do %>
+            <%= tbh_islet %>
+            <path class="map-tbh__hit" d="M-80,232 a95,44 0 1,0 190,0 a95,44 0 1,0 -190,0 M-30,176 v70 h80 v-70 Z" />
+          <% end %>
+          <%= link_to map_region_path("fishing"), class: "map-fishing", aria: { label: "Go fishing at the jetty" },
+                data: { action: "explore#focus", explore_region_param: "fishing", explore_title_param: "The jetty",
+                        explore_frame_param: WorldMap::FISHING_FRAME, explore_narrow_param: WorldMap::FISHING_FRAME,
+                        explore_bounds_param: WorldMap::FISHING_BOUNDS } do %>
+            <%= fishing_islet %>
+            <path class="map-fishing__hit" d="M190,985 a92,58 0 1,0 184,0 a92,58 0 1,0 -184,0 M190,1000 L140,1090 L230,1090 Z" />
+          <% end %>
+        <% else %>
+          <g aria-hidden="true"><%= tbh_islet %><%= fishing_islet %></g>
         <% end %>
         <% WorldMap.layers.each do |art, region| %>
           <% art_tag = tag.image(class: "map-art", href: art["href"], x: art["x"], y: art["y"], width: art["width"], height: art["height"]) %>
           <% panel = region && @map_panels.find { |p| p.region == region } %>
-          <% if panel %>
+          <% if panel && !signed_in? %>
+            <%= art_tag %>
+          <% elsif panel %>
             <%= link_to map_region_path(region["id"]), class: "map-region", aria: { label: region["fullName"] },
                   data: { action: "explore#focus", explore_region_param: region["id"], explore_title_param: region["fullName"],
                           explore_frame_param: panel.frame, explore_narrow_param: panel.narrow,
@@ -79,14 +95,16 @@
         <% end %>
       </svg>
 
-      <% @map_panels.each do |panel| %>
-        <div class="map-trail-frame" data-map-zoom-target="trail" data-region="<%= panel.region["id"] %>" hidden>
-          <%= render CampaignTrailComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
-                points: panel.points, view_box: panel.frame) %>
-        </div>
+      <% if signed_in? %>
+        <% @map_panels.each do |panel| %>
+          <div class="map-trail-frame" data-map-zoom-target="trail" data-region="<%= panel.region["id"] %>" hidden>
+            <%= render CampaignTrailComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
+                  points: panel.points, view_box: panel.frame) %>
+          </div>
+        <% end %>
+        <%= render "home/fishing_spot" %>
+        <%= render "home/tbh_spot", game: @tbh_game %>
       <% end %>
-      <%= render "home/fishing_spot" %>
-      <%= render "home/tbh_spot", game: @tbh_game %>
     </div>
     <div class="map-weather__tint" aria-hidden="true"></div>
     <canvas class="map-weather" data-weather-target="canvas" aria-hidden="true"></canvas>
@@ -94,31 +112,38 @@
     <div class="map-cursors" data-cursors-target="layer" aria-hidden="true"></div>
   </div>
 
-  <% @map_panels.each do |panel| %>
-    <%= render "home/region_panel", panel: panel, active_enrollment: @active_enrollment %>
+  <% if signed_in? %>
+    <% @map_panels.each do |panel| %>
+      <%= render "home/region_panel", panel: panel, active_enrollment: @active_enrollment %>
+    <% end %>
+    <%= render "home/fishing", records: @fish_records %>
+    <%= render "home/tbh", game: @tbh_game %>
   <% end %>
-  <%= render "home/fishing", records: @fish_records %>
-  <%= render "home/tbh", game: @tbh_game %>
 
+  <%# The explore controller reads both targets on every depth change, so a signed-out page keeps them empty. %>
   <div class="overview__explore" data-explore-target="controls" hidden>
     <span class="chip chip--gold text-sm" data-cursors-target="count" hidden></span>
   </div>
 
   <div class="emote-bar" role="group" aria-label="React on the map" data-explore-target="bar"
        data-cursors-target="emotes" hidden>
-    <% MapParty.emotes.each_with_index do |emote, i| %>
-      <button type="button" class="key key--secondary emote-bar__key" data-action="cursors#emote"
-              data-cursors-index-param="<%= i %>" aria-label="React with <%= emote[:name].tr('_', ' ') %>, key <%= i + 1 %>">
-        <%= image_tag emote[:url], alt: "", class: "emote-bar__img", loading: "lazy", skip_pipeline: true %>
-        <kbd class="emote-bar__digit" aria-hidden="true"><%= i + 1 %></kbd>
-      </button>
+    <% if signed_in? %>
+      <% MapParty.emotes.each_with_index do |emote, i| %>
+        <button type="button" class="key key--secondary emote-bar__key" data-action="cursors#emote"
+                data-cursors-index-param="<%= i %>" aria-label="React with <%= emote[:name].tr('_', ' ') %>, key <%= i + 1 %>">
+          <%= image_tag emote[:url], alt: "", class: "emote-bar__img", loading: "lazy", skip_pipeline: true %>
+          <kbd class="emote-bar__digit" aria-hidden="true"><%= i + 1 %></kbd>
+        </button>
+      <% end %>
     <% end %>
   </div>
 
-  <button type="button" class="key key--secondary key--md journal-open" data-action="explore#openJournal">Open journal</button>
+  <% if signed_in? %>
+    <button type="button" class="key key--secondary key--md journal-open" data-action="explore#openJournal">Open journal</button>
 
-  <%= render "home/book", locked: @locked, page: params[:book] %>
-  <%= render CecilComponent.new(user: current_user) %>
+    <%= render "home/book", locked: @locked, page: params[:book] %>
+    <%= render CecilComponent.new(user: current_user) %>
+  <% end %>
 </div>
 
-<%= render Ui::TourComponent.new(user: current_user, force: params[:tour].present?) %>
+<%= render Ui::TourComponent.new(user: current_user, force: params[:tour].present?) if signed_in? %>

@@ -1157,8 +1157,65 @@
       transition: none;
     }
   }
-  body:has(.voyage-promo:not([hidden])) main {
+  body:has(.voyage-promo:not([hidden], .voyage-promo--band)) main {
     padding-bottom: 7rem;
+  }
+  body:has(.dock) .voyage-promo {
+    bottom: calc(var(--dock) + 0.75rem);
+  }
+  body:has(.dock):has(.voyage-promo:not([hidden], .voyage-promo--band)) main {
+    padding-bottom: calc(var(--dock) + 7rem);
+  }
+
+  .voyage-promo--band {
+    position: static;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    min-width: 0;
+    min-height: 4rem;
+    padding: 0.5rem 1.25rem;
+    pointer-events: auto;
+    transform: none;
+    transition: opacity var(--dur-travel) var(--ease-key);
+  }
+  .voyage-promo--band p {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .voyage-promo--band .voyage-promo__actions {
+    flex: none;
+    white-space: nowrap;
+  }
+  @media (width >= 64rem) {
+    .voyage-promo--band .voyage-promo__dismiss {
+      display: grid;
+    }
+    .voyage-promo--band .voyage-promo__later {
+      display: none;
+    }
+  }
+  @media (width < 64rem) {
+    .voyage-promo--band {
+      position: fixed;
+      inset: auto var(--gutter-x) calc(var(--dock) + 0.75rem);
+      flex-wrap: wrap;
+      min-height: 0;
+      padding: 1rem 1.25rem;
+    }
+    .voyage-promo--band p {
+      white-space: normal;
+    }
+    body:has(.voyage-promo--band:not([hidden])) main {
+      padding-bottom: calc(var(--dock) + 7rem);
+    }
+  }
+  @media (width < 40rem) {
+    .voyage-promo__actions {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
   }
 
   .voyage-promo__actions {
@@ -1169,7 +1226,7 @@
 
   .voyage-promo__dismiss {
     flex: none;
-    display: grid;
+    display: none;
     place-items: center;
     width: 1.75rem;
     height: 1.75rem;
@@ -6653,10 +6710,10 @@
     --shop-pad-bottom: 1rem;
     height: 100dvh;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(3rem, 10vw, 10rem);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     gap: 0.75rem;
-    padding: 1rem 0 var(--shop-pad-bottom) var(--gutter-x);
+    padding: 1rem var(--gutter-x) var(--shop-pad-bottom);
     overflow: hidden;
   }
 
@@ -6677,10 +6734,8 @@
     }
   }
 
-
-  .shop-screen__top,
   .shop-stage {
-    grid-column: 1;
+    display: none;
   }
 
   @media (width >= 40rem) {
@@ -6712,8 +6767,6 @@
   }
 
   .shop-stage {
-    height: clamp(7.5rem, 20dvh, 10rem);
-    display: flex;
     gap: 0.5rem;
   }
 
@@ -6810,7 +6863,7 @@
     .shop-screen .shop-stage {
       grid-column: 2;
       grid-row: 1;
-      height: auto;
+      display: flex;
       min-height: 0;
       flex-direction: column;
     }
@@ -6904,29 +6957,11 @@
     .shop-screen {
       height: auto;
       min-height: 100dvh;
-      grid-template-columns: minmax(0, 1fr);
       overflow: visible;
       padding: var(--gutter-top) 1rem var(--gutter-bottom);
     }
     .shop-book .plate-scroll {
       max-height: none;
-    }
-    .shop-stage {
-      height: auto;
-    }
-
-    .shop-stage .scene {
-      flex-direction: column;
-    }
-
-    .shop-stage .scene__box {
-      flex: 0 1 auto;
-      min-height: 5rem;
-    }
-
-    .shop-stage .scene__choices {
-      flex: 1 1 auto;
-      min-height: 0;
     }
   }
 
@@ -9260,6 +9295,13 @@
       gap: 0.125rem;
       height: 3.25rem;
       padding: 0 0.375rem;
+    }
+    .band__menu:has(.band__signup) {
+      padding-right: 0.5rem;
+    }
+    .band__signup {
+      min-height: 2.25rem;
+      padding: 0.25rem 0.75rem;
     }
     .band__button {
       width: 2.75rem;

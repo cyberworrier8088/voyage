@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class FeedController < ApplicationController
+  skip_before_action :require_authentication!, except: :for_you
+
   PROJECTS_PER = 24
   DEVLOG_PRELOAD = [
     { media_attachment: AttachedMedia::DISPLAY_PRELOAD },
@@ -49,8 +51,11 @@ class FeedController < ApplicationController
     project_ids = devlogs.map(&:project_id).uniq
     @devlogs = devlogs
     @activity = DevlogActivity.for(devlogs, viewer: current_user)
-    @follows = current_user.follows.where(followable_type: "Project", followable_id: project_ids)
-                           .index_by(&:followable_id)
+    @follows = if signed_in?
+      current_user.follows.where(followable_type: "Project", followable_id: project_ids).index_by(&:followable_id)
+    else
+      {}
+    end
     @follower_counts = Follow.where(followable_type: "Project", followable_id: project_ids)
                              .group(:followable_id).count
     @next_url = next_url

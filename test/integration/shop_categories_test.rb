@@ -119,13 +119,22 @@ class ShopCategoryTest < ActionDispatch::IntegrationTest
     assert_equal "Contraband Needle", first_card_name("#category-panel-fun")
   end
 
-  test "gems do not jump the queue on All, which stays cheapest first" do
+  test "a gemmed item leads All even when it is dearer" do
     @everywhere.update!(gem_cost: 1)
     @everywhere.shop_item_regions.find_by(region: :usa).update!(hours: 40)
 
     get shop_path(region: "usa")
 
-    assert_equal "Contraband Needle", first_card_name("#category-panel-all")
+    assert_equal "Pocket Lantern", first_card_name("#category-panel-all")
+  end
+
+  test "a gemmed item the user cannot afford does not offer Buy" do
+    @everywhere.update!(gem_cost: 1)
+
+    get shop_path(region: "usa")
+
+    assert_select "#category-panel-fun .shop-card--gemmed .shop-price.key--wait", 1
+    assert_select "#category-panel-fun .shop-card--gemmed .shop-price__buy", 0
   end
 
   test "an item that asks for gems is marked on the category" do
@@ -134,8 +143,7 @@ class ShopCategoryTest < ActionDispatch::IntegrationTest
     get shop_path(region: "usa")
 
     assert_select "#category-panel-fun .shop-card--gemmed", 1
-    assert_select "#category-panel-fun .shop-card--gemmed .shop-gem-price", text: /1 gem/
-    assert_select "#category-panel-fun .shop-card--gemmed", text: /26 coins/
+    assert_select "#category-panel-fun .shop-card--gemmed .shop-price", text: /26 coins and 1 gem/
     assert_select "#category-panel-fun .shop-card__sheen[aria-hidden=?]", "true", 1
   end
 end

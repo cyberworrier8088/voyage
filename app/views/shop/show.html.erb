@@ -47,14 +47,18 @@
             </button>
           <% end %>
         </div>
-        <%= link_to "Orders", inventory_path, class: "book__tab", data: { turbo_frame: "_top" } %>
+        <% if signed_in? %>
+          <%= link_to "Orders", inventory_path, class: "book__tab", data: { turbo_frame: "_top" } %>
+        <% end %>
 
         <div class="book__tools">
-          <%= link_to inventory_path, class: "chip chip--gold",
-                aria: { label: "Your balance: #{pluralize(@coins_held, 'coin')}#{
-                  " and #{pluralize(@gems_held, 'gem')}" if @gems_held.positive?}. See your orders in the inventory." } do %>
-            <%= currency_icon(:coin) %> <%= pluralize(@coins_held, "coin") %><% if @gems_held.positive? %>
-              <span class="shop-gem-price">+ <%= currency_icon(:gem) %> <%= pluralize(@gems_held, "gem") %></span>
+          <% if signed_in? %>
+            <%= link_to inventory_path, class: "chip chip--gold",
+                  aria: { label: "Your balance: #{pluralize(@coins_held, 'coin')}#{
+                    " and #{pluralize(@gems_held, 'gem')}" if @gems_held.positive?}. See your orders in the inventory." } do %>
+              <%= currency_icon(:coin) %> <%= pluralize(@coins_held, "coin") %><% if @gems_held.positive? %>
+                <span class="shop-gem-price">+ <%= currency_icon(:gem) %> <%= pluralize(@gems_held, "gem") %></span>
+              <% end %>
             <% end %>
           <% end %>
           <%= form_with url: shop_path, method: :get, class: "region-select",
@@ -78,7 +82,7 @@
             <ul class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery-sm" %>">
               <% @by_price.each do |item| %>
                 <li><%= render list_view("gallery") == "list" ? "shop/item_rows" : "shop/item_card",
-                          item: item, region: @region, coins_held: @coins_held %></li>
+                          item: item, region: @region, coins_held: @coins_held, gems_held: @gems_held %></li>
               <% end %>
             </ul>
           </section>
@@ -91,7 +95,7 @@
               <ul class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery-sm" %>">
                 <% items.each do |item| %>
                   <li><%= render list_view("gallery") == "list" ? "shop/item_rows" : "shop/item_card",
-                            item: item, region: @region, coins_held: @coins_held %></li>
+                            item: item, region: @region, coins_held: @coins_held, gems_held: @gems_held %></li>
                 <% end %>
               </ul>
             </section>
@@ -110,7 +114,7 @@
           background_url: @script.background_url("counter"),
           npc: @script.character(:shopkeeper),
           you: @script.character(:you), repeat: true) do |stage| %>
-      <% stage.play @script.scene("welcome"), name: current_user.display_name %>
+      <% stage.play @script.scene("welcome"), name: current_user&.display_name || "traveller" %>
     <% end %>
     <button type="button" class="shop-stage__keeper" aria-label="Talk to the shopkeeper" aria-expanded="false"
             data-shop-talk-target="keeper" data-action="shop-talk#open">

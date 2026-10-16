@@ -6,8 +6,10 @@
 
 <div class="plate book feed-page mx-auto w-full max-w-6xl">
   <nav class="book__bar" aria-label="Feed">
-    <% { latest: [ "Latest", feed_path ], popular: [ "Popular", popular_feed_path ],
-         for_you: [ "For you", for_you_feed_path ], projects: [ "Projects", projects_feed_path ] }.each do |tab, (label, path)| %>
+    <% tabs = { latest: [ "Latest", feed_path ], popular: [ "Popular", popular_feed_path ] } %>
+    <% tabs[:for_you] = [ "For you", for_you_feed_path ] if signed_in? %>
+    <% tabs[:projects] = [ "Projects", projects_feed_path ] %>
+    <% tabs.each do |tab, (label, path)| %>
       <%= link_to label, path, class: class_names("book__tab", "is-current" => @tab == tab),
             aria: { current: @tab == tab ? "page" : nil } %>
     <% end %>

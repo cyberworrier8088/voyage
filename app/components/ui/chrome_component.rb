@@ -16,11 +16,12 @@ module Ui
 
     attr_reader :current_user, :settings, :links
 
-    def signed_in_chrome? = current_user && links.any?
+    def chrome? = links.any?
+
+    def signed_in_chrome? = current_user && chrome?
 
     def dock_links = links.select { |link| link.place == :dock }
     def staff_links = links.select { |link| link.place == :staff }
-    def help_links = links.select { |link| link.place == :help }
 
     def on_home? = dock_links.any? { |link| link.key == :map && link.active }
 

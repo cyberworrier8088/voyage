@@ -27,7 +27,7 @@
 
   <body class="antialiased" <%= tag.attributes(data: { cursor_tone: (MapParty.tone_for(current_user) if current_user) }) %>>
     <a href="#main" class="skip-link">Skip to content</a>
-    <%= render "layouts/sigil_field" if signed_in? && !%w[home map_regions].include?(controller_name) %>
+    <%= render "layouts/sigil_field" unless %w[home map_regions].include?(controller_name) %>
     <div class="flex min-h-dvh min-w-0 flex-col">
       <div class="site-banners">
         <% if current_user&.hackatime_restricted? %>
@@ -42,8 +42,8 @@
       </main>
     </div>
 
-    <%= render Ui::VoyagePromoComponent.new(signed_in: signed_in?) unless full_bleed? %>
-    <% unless signed_in? || full_bleed? %>
+    <%= render Ui::VoyagePromoComponent.new if promo? && !promo_in_band? %>
+    <% unless signed_in? || full_bleed? || dock_links? %>
       <div class="site-logo">
         <%= link_to root_path, class: "plate band__logo", aria: { label: Keep::NAME }, data: { controller: "press" } do %>
           <%= image_tag Keep::SMALL_LOGO_URL, alt: "", width: 480, height: 137, class: "band__logo-wordmark" %>

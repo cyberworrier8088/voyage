@@ -1,14 +1,20 @@
-<%# locals: (item:, region:, coins_held:) %>
+<%# locals: (item:, region:, coins_held:, gems_held:) %>
 <% coins = item.price_in(region) %>
-<% short = item.gemmed? ? 0 : [ coins - coins_held, 0 ].max %>
+<% short = [ coins - coins_held, item.gem_cost - gems_held, 0 ].max %>
 <% out = !item.active? || (!item.unlimited_stock? && item.stock < 1) %>
-<span class="key key--sm shop-price <%= out || short.positive? ? "key--wait" : "key--primary" %>">
+<span class="key key--sm shop-price <%= out || (signed_in? && short.positive?) ? "key--wait" : "key--primary" %>">
   <% if !item.active? %>
     <%= item.status.humanize %>
   <% elsif out %>
     Out of stock
+  <% elsif !signed_in? %>
+    <span class="shop-price__buy">Sign in</span>
+    <span class="shop-price__cost">~<%= pluralize(item.hours_in(region), "hour") %></span>
+    <span class="sr-only">of work</span>
   <% else %>
-    <% unless short.positive? %><span class="shop-price__buy">Buy</span><% end %>
+    <% unless short.positive? %>
+      <span class="shop-price__buy">Buy</span>
+    <% end %>
     <span class="shop-price__cost"><%= currency_icon(:coin) %><%= coins %></span>
     <% if item.gemmed? %>
       <span class="shop-price__cost"><%= currency_icon(:gem) %><%= item.gem_cost %></span>

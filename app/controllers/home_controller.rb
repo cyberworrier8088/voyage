@@ -4,7 +4,7 @@ class HomeController < ApplicationController
   include MapCampaigns
   include CurrentCircuit
 
-  skip_before_action :require_authentication!, only: :show
+  skip_before_action :require_authentication!, only: %i[show overview]
 
   # The signed-out page is the most visited one, so the picks are held for a few minutes and only the
   # chosen rows are loaded per visit.
@@ -32,10 +32,12 @@ class HomeController < ApplicationController
   def overview
     @locked = submissions_locked?
     load_map_campaigns
+    load_map_weather
+    return unless signed_in?
+
     load_current_circuit
     @fish_records = FishCatch.records_for(current_user)
     load_tbh_game
-    load_map_weather
   end
 
   private
@@ -43,6 +45,8 @@ class HomeController < ApplicationController
   def landing? = action_name == "show"
 
   def dock_links? = !landing?
+
+  def promo_in_band? = false
 
   def full_bleed? = true
 end

@@ -1,4 +1,4 @@
-<%# locals: (item:, region:, coins_held:) %>
+<%# locals: (item:, region:, coins_held:, gems_held:) %>
 <%= link_to shop_item_path(item, region: region),
       class: "plate plate--sunken lift shop-row",
       data: { turbo_frame: "_top", controller: "press" } do %>
@@ -11,5 +11,5 @@
   <% elsif item.featured? && item.active? && item.in_stock? %>
     <%= render Ui::BadgeComponent.new("Featured", tone: :gold) %>
   <% end %>
-  <%= render "shop/price_key", item: item, region: region, coins_held: coins_held %>
+  <%= render "shop/price_key", item: item, region: region, coins_held: coins_held, gems_held: gems_held %>
 <% end %>
