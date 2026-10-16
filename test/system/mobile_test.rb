@@ -31,7 +31,7 @@ class MobileTest < ApplicationSystemTestCase
     on_phone(overview_path) do
       assert_selector "h1 img.landing-mark"
       assert_holds_its_width "the landing page"
-      assert_reachable "Start"
+      assert_reachable "Start your voyage"
     end
     screenshot "m01-home"
 

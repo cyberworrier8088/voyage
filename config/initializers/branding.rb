@@ -2,10 +2,11 @@
 
 module Keep
   NAME = "Voyage"
-  TAGLINE = "Build. Battle. Repeat."
+  TAGLINE = "Build projects. Earn prizes."
 
   LOGO_URL = "/logo.webp"
   SMALL_LOGO_URL = "/logo-480.webp"
+  ICON_URL = "/icon.png"
 
   HERO_WIDTHS = [ 1200, 1800, 2360 ].freeze
   HERO_WIDTH = HERO_WIDTHS.last

@@ -72,6 +72,10 @@ function play(name, { level = 1, rate = 1 } = {}) {
   const buffer = buffers.get(name)
   if (!buffer) return load(ctx, name)
 
+  start(ctx, buffer, { level, rate })
+}
+
+function start(ctx, buffer, { level = 1, rate = 1 }) {
   const source = ctx.createBufferSource()
   const gain = ctx.createGain()
 
@@ -88,6 +92,17 @@ function play(name, { level = 1, rate = 1 } = {}) {
 
 export function press() {
   play("press", { level: 0.35 })
+}
+
+// Unlike play(), a clip not yet decoded is waited for: a cheer a moment late is still a cheer.
+export function yippee() {
+  if (!wanted()) return
+
+  const ctx = audio()
+  if (!ctx) return
+
+  if (ctx.state !== "running") ctx.resume()
+  load(ctx, "yippee").then((buffer) => buffer && start(ctx, buffer, { level: 0.7 }))
 }
 
 const AMBIENCE_FADE = 1.5

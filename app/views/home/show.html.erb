@@ -25,11 +25,11 @@
   </h1>
 
   <p class="landing-top landing-top--tagline"><%= Keep::TAGLINE %></p>
-  <p class="landing-top">A free Hack Club program for teenagers 13–18.</p>
+  <p class="landing-top">We're funding prizes, hardware grants and more for teens who make projects. <br/> Free for teenagers 13–18.</p>
 
   <% if signed_in? %>
     <p class="mt-4">
-      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Start", icon: :play, burst: 2, href: overview_path) %>
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Start your voyage", icon: :play, burst: 2, href: overview_path) %>
     </p>
   <% else %>
     <%= render "home/signup", id: "email" %>
@@ -49,7 +49,8 @@
 
 <section class="landing-info landing-info--build" aria-labelledby="landing-build" data-controller="reveal">
   <%= render "home/moving_background", icons: landing_icons.rotate(2) %>
-  <%= image_tag "looking.gif", alt: "", class: "landing-info__doll", width: 2000, height: 1000, loading: "lazy" %>
+  <%= image_tag "looking.gif", alt: "", class: "landing-info__doll", width: 2000, height: 1000, loading: "lazy",
+        data: { controller: "cheer", action: "click->cheer#cheer" } %>
 
   <div class="landing-info__content">
     <div class="landing-info__copy">
@@ -70,7 +71,7 @@
   <div class="landing-showcase">
     <p id="landing-showcase-caption" class="landing-showcase__caption">Past projects made by Hack Clubbers</p>
     <ul class="landing-showcase__list" data-reveal-target="mark" aria-labelledby="landing-showcase-caption">
-      <% [ [ "specter", "Specter", "Yessa, 18", "A knight tries to escape a haunted cave while chased by his own ghost." ],
+      <% [ [ "specter", "Specter", "Yessa, 18", "A  game where a knight tries to escape a haunted cave while chased by his own ghost." ],
            [ "angstromio", "AngstromIO Devboard", "Clément, 17", "A pocket-sized ATtiny1616 devboard with a built-in dual CH340 UPDI programmer." ],
            [ "brew-keeb", "Brew Keeb", "Alexander, 16", "A fully documented custom keyboard with RGB, an OLED and a USB hub." ] ].each_with_index do |(file, title, author, description), i| %>
         <li class="landing-reel__card landing-showcase__card plate" style="--i: <%= i %>" tabindex="0">
@@ -91,7 +92,7 @@
   <p class="sr-only"><%= Keep::TAGLINE %></p>
   <div class="landing-divider__band" data-controller="nudge">
     <div class="landing-jumpy" aria-hidden="true">
-      <% Keep::TAGLINE.split(" ").zip(%w[ash birch cinder]).each_with_index do |(word, key), i| %>
+      <% Keep::TAGLINE.split(/(?<=\.) /).zip(%w[ash cinder]).each_with_index do |(word, key), i| %>
         <div class="landing-jumpy__item" style="--i: <%= i %>" data-nudge-target="sticker">
           <%= image_tag Onboarding.portrait_url(key), alt: "", width: 96, height: 96 %>
           <p><%= word %></p>
@@ -106,7 +107,8 @@
 
 <section class="landing-info landing-info--ship" aria-labelledby="landing-ship" data-controller="reveal">
   <%= render "home/moving_background", icons: landing_icons.rotate(4) %>
-  <%= image_tag "pagedoll.gif", alt: "", class: "landing-info__doll", width: 1900, height: 1000, loading: "lazy" %>
+  <%= image_tag "pagedoll.gif", alt: "", class: "landing-info__doll", width: 1900, height: 1000, loading: "lazy",
+        data: { controller: "cheer", action: "click->cheer#cheer" } %>
   <div class="landing-prize-slots" data-reveal-target="mark">
     <% [ [ "laptop", "Framework laptop", 320, 238 ],
          [ "tablet", "Wacom drawing tablet", 320, 207 ],
@@ -156,9 +158,9 @@
     <div class="landing-faq plate">
       <h2 id="landing-faq-title" class="landing-faq__title headline">Questions</h2>
       <% [ [ "Who can join?", "Anyone in the world, as long as you're 13-18 years old!" ],
-           [ "Does it cost anything?", "No! Participating in Hack Club's Voyage is completely free and we cover costs and shipping for prizes. You may run into customs fees if your country imposes them outside of the US." ],
-           [ "What counts as a project?", "All kinds of technical projects count as long as they're open source (on a site like GitHub). If you're unsure what this is, our guides will walk you through it." ],
-           [ "How do I get prizes?", "Once you ship your project, a human will test it and review it to make sure it works. Once they've confirmed this, you'll receive #{ShopItem::COINS_PER_HOUR} coins for every approved hour, which you can spend on prizes." ],
+           [ "Does it cost anything?", "No! Participating in Hack Club's Voyage is completely free and we cover costs and shipping for prizes." ],
+           [ "What counts as a project?", "All kinds of technical projects count as long as they're open source (on a site like GitHub). Our guides will walk you through it." ],
+           [ "How do I get prizes?", "Once you ship your project, a human will test it and review it to make sure it works. You'll then receive coins and gems which you can spend on prizes." ],
            [ "What can I get with coins?", "See the prize carousel above! The Voyage shop offers everything from plushies to keyboards to Macbooks, and we're always adding more." ] ].each do |question, answer| %>
         <details>
           <summary><%= question %></summary>
