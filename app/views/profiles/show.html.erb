@@ -45,15 +45,11 @@
         <div class="profile__section-head">
           <h2 id="profile-activity" class="profile__heading">Recent activity</h2>
         </div>
-        <% if @activity.any? %>
-          <ol class="activity-list">
-            <% @activity.each do |item| %>
-              <%= render "profiles/activity_item", item: item %>
-            <% end %>
-          </ol>
-        <% else %>
-          <p class="text-sm text-ink-700">Nothing yet.</p>
-        <% end %>
+        <ol class="activity-list">
+          <% @activity.each do |item| %>
+            <%= render "profiles/activity_item", item: item %>
+          <% end %>
+        </ol>
       </section>
     </div>
 

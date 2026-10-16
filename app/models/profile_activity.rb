@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# The newest few things a user did that other people can see: devlogs they wrote, and likes
-# and comments they left on other people's devlogs and profiles.
+# The newest few things a user did that other people can see: joining, levelling up, shipping,
+# devlogs they wrote, and likes and comments they left on other people's devlogs and profiles.
 class ProfileActivity
   LIMIT = 5
 
@@ -15,12 +15,18 @@ class ProfileActivity
   end
 
   def items
-    [ ships, devlogs, devlog_comments, likes, profile_comments ].flatten
+    [ joined, level_ups, ships, devlogs, devlog_comments, likes, profile_comments ].flatten
                                                         .sort_by { |item| [ item.at, item.record.id ] }
                                                         .reverse.first(@limit)
   end
 
   private
+
+  def joined = Item.new(kind: :joined, at: @user.created_at, record: @user)
+
+  def level_ups
+    LevelUp.recent(limit: @limit, user: @user).map { |row| Item.new(kind: :level_up, at: row.at, record: row) }
+  end
 
   def ships
     wrap(:ship, ProjectEvent.where(kind: %i[shipped reshipped], project: @user.projects.kept.real)

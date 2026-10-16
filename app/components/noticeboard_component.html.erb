@@ -6,8 +6,8 @@
       <% entries.each do |entry| %>
         <li class="noticeboard__entry">
           <span class="noticeboard__who"><%= helpers.user_link(entry.user) %></span>
-          <span class="noticeboard__what"><%= sentence(entry) %></span>
-          <span class="noticeboard__when"><%= time_ago_in_words(entry.created_at) %> ago</span>
+          <span class="noticeboard__what"><%= entry.sentence %></span>
+          <span class="noticeboard__when"><%= time_ago_in_words(entry.at) %> ago</span>
         </li>
       <% end %>
     </ul>

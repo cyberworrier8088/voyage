@@ -1,7 +1,14 @@
 <%# locals: (item:) %>
 <%
   record = item.record
+  href = nil
   case item.kind
+  when :joined
+    icon = :user
+    text = safe_join([ "Joined ", tag.strong(Keep::NAME) ])
+  when :level_up
+    icon = :star
+    text = safe_join([ "Reached ", tag.strong("level #{record.level}") ])
   when :ship
     icon = :paper_airplane
     href = project_path(record.project)
@@ -26,7 +33,11 @@
 %>
 <li class="activity-item">
   <%= render Ui::IconComponent.new(icon, class: "activity-item__icon") %>
-  <%= link_to text, href, class: "activity-item__text" %>
+  <% if href %>
+    <%= link_to text, href, class: "activity-item__text" %>
+  <% else %>
+    <span class="activity-item__text"><%= text %></span>
+  <% end %>
   <time datetime="<%= item.at.iso8601 %>" title="<%= item.at.strftime("%-d %B %Y at %H:%M") %>"
         class="activity-item__time"><%= time_ago_in_words(item.at) %> ago</time>
 </li>

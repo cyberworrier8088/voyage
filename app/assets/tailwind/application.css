@@ -7827,7 +7827,6 @@
   .profile__columns {
     display: grid;
     gap: 1rem;
-    align-items: start;
   }
 
   @media (width >= 64rem) {
@@ -7930,7 +7929,7 @@
     text-decoration: none;
   }
 
-  .activity-item__text:hover {
+  a.activity-item__text:hover {
     text-decoration: underline;
   }
 

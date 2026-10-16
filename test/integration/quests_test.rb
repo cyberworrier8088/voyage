@@ -161,9 +161,21 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_select ".noticeboard__empty", count: 0
   end
 
+  test "the noticeboard shows people reaching a new level" do
+    other = create_user(name: "Iselda")
+    LedgerEntry.grant!(user: other, kind: :granted, coins: 12, actor: create_user(admin: true), reason: "Workshop.")
+
+    get overview_path
+
+    assert_select ".noticeboard__entry" do
+      assert_select ".noticeboard__who", text: "Iselda"
+      assert_select ".noticeboard__what", text: "reached level 2"
+    end
+  end
+
   test "admin grants stay off the noticeboard" do
     other = create_user(name: "Iselda")
-    LedgerEntry.grant!(user: other, kind: :granted, coins: 50, actor: create_user(admin: true),
+    LedgerEntry.grant!(user: other, kind: :granted, coins: 5, actor: create_user(admin: true),
                  reason: "Ran the workshop.")
 
     get overview_path

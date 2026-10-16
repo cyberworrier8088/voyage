@@ -96,6 +96,7 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
   end
 
   test "recent activity lists devlogs, likes and comments, newest first, five at most" do
+    @user.update_column(:created_at, 30.days.ago)
     other = create_user(username: "elderbug")
     theirs = create_shipped_project(user: other, title: "Their Thing")
     their_devlog = create_devlog(theirs)
@@ -129,6 +130,23 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=profile-activity] .activity-item", text: /Shipped Fresh Off The Dock/
   end
 
+  test "recent activity includes joining and each level reached" do
+    @user.update_column(:created_at, 3.days.ago)
+    LedgerEntry.grant!(user: @user, kind: :onboarding_completed)
+    LedgerEntry.where(user: @user).update_all(created_at: 2.days.ago)
+    LedgerEntry.grant!(user: @user, kind: :granted, coins: 7, actor: create_user(admin: true), reason: "Workshop.")
+    LedgerEntry.grant!(user: @user, kind: :rainbow_pot)
+
+    get profile_path("bramric")
+
+    rows = css_select("[data-testid=profile-activity] .activity-item").map(&:text).map(&:squish)
+    assert_match(/Reached level 3/, rows[0])
+    assert_match(/Reached level 2/, rows[1])
+    assert_match(/Joined/, rows[2])
+    assert_select "[data-testid=profile-activity] .activity-item", count: 3
+    File.write(Rails.root.join("tmp/screenshots/public_profile_activity.html"), response.body)
+  end
+
   test "activity on a hidden account's work is not shown" do
     other = create_user(username: "millibelle")
     their_devlog = create_devlog(create_shipped_project(user: other))
@@ -137,7 +155,9 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
 
     get profile_path("bramric")
 
-    assert_select "[data-testid=profile-activity]", text: /Nothing yet/
+    assert_select "[data-testid=profile-activity] .activity-item", count: 1
+    assert_select "[data-testid=profile-activity]", text: /Joined/
+    assert_select "[data-testid=profile-activity]", text: /Liked/, count: 0
   end
 
   test "a name that has been renamed away from still finds the page" do
