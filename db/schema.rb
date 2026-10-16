@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_16_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_16_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -885,6 +885,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_16_120000) do
     t.string "avatar_url"
     t.text "bio"
     t.date "birthday"
+    t.string "card_color", default: "sky", null: false
     t.string "city"
     t.string "country"
     t.datetime "created_at", null: false
@@ -920,6 +921,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_16_120000) do
     t.integer "role", default: 0, null: false
     t.string "share_card_digest"
     t.boolean "ship_override", default: false, null: false
+    t.string "sigil", null: false
     t.datetime "slack_checked_at"
     t.boolean "slack_dms", default: true, null: false
     t.datetime "slack_drops_disabled_at"

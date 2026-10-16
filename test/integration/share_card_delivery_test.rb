@@ -25,11 +25,11 @@ class ShareCardDeliveryTest < ActionDispatch::IntegrationTest
     assert_equal first, @user.reload.share_card.blob.id
   end
 
-  test "earning a coin gets a new card rather than yesterday's" do
+  test "changing the card colour gets a new card rather than yesterday's" do
     get profile_card_path("bramric")
     before = @user.reload.share_card.blob.id
 
-    LedgerEntry.grant!(user: @user, kind: :onboarding_completed)
+    @user.update!(card_color: "grape")
     get profile_card_path("bramric")
 
     assert_not_equal before, @user.reload.share_card.blob.id
@@ -83,7 +83,7 @@ class ShareCardDeliveryTest < ActionDispatch::IntegrationTest
     get profile_path("bramric")
     before = css_select("meta[property='og:image']").first["content"]
 
-    LedgerEntry.grant!(user: @user, kind: :onboarding_completed)
+    @user.update!(card_color: "grape")
     get profile_path("bramric")
 
     assert_not_equal before, css_select("meta[property='og:image']").first["content"]

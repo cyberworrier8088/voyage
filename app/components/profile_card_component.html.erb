@@ -1,4 +1,19 @@
-<%= tag.aside class: "plate profile-card", data: share_data do %>
+<%= tag.aside class: "plate profile-card profile-card--#{user.card_color}", data: share_data do %>
+  <svg class="profile-card__sigil" aria-hidden="true" data-sigil="<%= user.sigil %>">
+    <defs>
+      <mask id="profile-sigil-mask" style="mask-type: alpha">
+        <image href="<%= image_path("landing/#{user.sigil}.png") %>" width="70" height="50"/>
+      </mask>
+      <symbol id="profile-sigil-symbol" viewBox="0 0 70 50">
+        <rect width="70" height="50" fill="currentColor" mask="url(#profile-sigil-mask)"/>
+      </symbol>
+      <pattern id="profile-sigil-tile" width="140" height="140" patternUnits="userSpaceOnUse">
+        <use href="#profile-sigil-symbol" x="14" y="20" width="56" height="40"/>
+        <use href="#profile-sigil-symbol" x="84" y="90" width="56" height="40"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#profile-sigil-tile)"/>
+  </svg>
   <%= image_tag user.portrait_url, alt: "", class: "profile-card__portrait" %>
   <h1 class="profile-card__name">@<%= user.username %></h1>
   <% if user.tagline.present? %>

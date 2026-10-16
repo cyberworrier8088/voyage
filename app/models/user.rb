@@ -97,6 +97,16 @@ class User < ApplicationRecord
 
   validates :guild, inclusion: { in: Onboarding::GUILD_NAMES }, allow_nil: true
   validates :tagline, length: { maximum: 120 }
+  # Each key has a .profile-card--<key> rule carrying the fill and text colours.
+  CARD_COLORS = {
+    "sky" => "Pearl aqua", "gold" => "Light gold", "straw" => "Straw gold", "eggshell" => "Eggshell",
+    "green" => "Jungle green", "pink" => "Fuchsia", "grape" => "Blue violet", "blue" => "Azure",
+    "ink" => "Dark amethyst"
+  }.freeze
+  validates :card_color, inclusion: { in: CARD_COLORS.keys }
+  # Each name is a region mark under app/assets/images/landing; the profile card shows it faintly behind the text.
+  SIGILS = %w[merino-fields pyrospokes quicksand-island mount-blair ferris-city voyager].freeze
+  validates :sigil, inclusion: { in: SIGILS }, allow_nil: true
   normalizes :slack_id, with: ->(value) { value.presence }
   validates :slack_id, uniqueness: true, allow_nil: true
   validates :bio, length: { maximum: 2000 }
@@ -104,6 +114,8 @@ class User < ApplicationRecord
   before_create { self.guild ||= Onboarding.random_guild }
 
   before_create { self.portrait ||= Onboarding::PORTRAITS.sample }
+
+  before_create { self.sigil ||= SIGILS.sample }
 
   after_update :record_admin_edit
 

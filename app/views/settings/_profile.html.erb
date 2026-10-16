@@ -9,6 +9,18 @@
           <%= render Ui::FieldComponent.new(form: f, name: :bio, as: :text_area, rows: 8,
                 label: "About you", maxlength: 2000,
                 hint: "Up to 2000 characters.") %>
+
+          <fieldset>
+            <legend class="caps-label mb-2">Card colour</legend>
+            <div class="card-swatches">
+              <% User::CARD_COLORS.each do |key, label| %>
+                <label class="card-swatch profile-card--<%= key %>" title="<%= label %>">
+                  <%= f.radio_button :card_color, key %>
+                  <span class="sr-only"><%= label %></span>
+                </label>
+              <% end %>
+            </div>
+          </fieldset>
         </div>
 
         <div class="mt-4">

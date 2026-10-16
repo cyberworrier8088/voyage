@@ -37,6 +37,23 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     assert_equal "Making a thing.", @user.reload.tagline
   end
 
+  test "the card colour is picked from the palette and shows on the profile" do
+    patch profile_settings_path, params: { user: { card_color: "grape" } }
+    assert_equal "grape", @user.reload.card_color
+
+    patch profile_settings_path, params: { user: { card_color: "hotpink" } }
+    assert_equal "grape", @user.reload.card_color
+
+    get profile_path(@user.username)
+    assert_select "aside.profile-card.profile-card--grape"
+
+    get settings_path(tab: "profile")
+    assert_select ".card-swatch input[type=radio][value=grape][checked]"
+    assert_select ".card-swatch input[type=radio]", count: User::CARD_COLORS.size
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/profile_card_grape.html"), response.body)
+  end
+
   test "signed out, the settings page is unreachable" do
     delete sign_out_path
 

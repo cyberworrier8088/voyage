@@ -7394,7 +7394,14 @@
   }
 
   .profile-card {
-    --plate-fill: var(--color-sky-500);
+    --card-fill: var(--color-sky-500);
+    --plate-fill: oklch(from var(--card-fill) l calc(c * 0.55) h);
+    --card-ink: var(--color-ink-900);
+    --card-ink-muted: var(--color-ink-700);
+    --card-ink-faint: var(--color-ink-500);
+    --card-gold: var(--color-gold-700);
+    --card-green: var(--color-green-700);
+    --card-red: var(--color-red-700);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -7448,13 +7455,13 @@
   }
 
   .profile-card__to-go {
-    color: var(--color-gold-700);
+    color: var(--card-gold);
   }
 
   .profile-card__debt {
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--color-red-700);
+    color: var(--card-red);
   }
 
   .profile-card__badges {
@@ -7469,7 +7476,7 @@
   }
 
   .profile-card__badge--empty {
-    border: var(--line) dashed var(--color-ink-500);
+    border: var(--line) dashed var(--card-ink-faint);
     border-radius: 999px;
   }
 
@@ -7499,8 +7506,86 @@
   .profile-card__status {
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--color-green-700);
+    color: var(--card-green);
+    color: var(--card-ink);
+    overflow: hidden;
+    isolation: isolate;
   }
+
+  .profile-card__sigil {
+    position: absolute;
+    inset: -30%;
+    z-index: -1;
+    width: 160%;
+    height: 160%;
+    transform: rotate(-15deg);
+    color: currentColor;
+    opacity: 0.08;
+    pointer-events: none;
+  }
+
+  .profile-card--sky { --card-fill: var(--color-sky-500); }
+  .profile-card--gold { --card-fill: var(--color-gold-300); }
+  .profile-card--straw { --card-fill: var(--color-gold-500); }
+  .profile-card--eggshell { --card-fill: var(--color-paper-100); }
+
+  .profile-card--green {
+    --card-fill: var(--color-green-500);
+    --card-ink-muted: var(--color-ink-900);
+    --card-ink-faint: var(--color-ink-900);
+    --card-gold: var(--color-ink-900);
+    --card-green: var(--color-ink-900);
+  }
+
+  /* Fuchsia and azure at full strength fall under 4.5:1 against light text, so the fill is deepened. */
+  .profile-card--pink,
+  .profile-card--grape,
+  .profile-card--blue,
+  .profile-card--ink {
+    --card-ink: var(--color-paper-50);
+    --card-ink-muted: var(--color-paper-100);
+    --card-ink-faint: var(--color-paper-100);
+    --card-gold: var(--color-gold-100);
+    --card-green: var(--color-paper-50);
+    --card-red: var(--color-red-100);
+  }
+
+  .card-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .card-swatch {
+    position: relative;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: var(--line) solid var(--color-ink-900);
+    border-radius: 999px;
+    background-color: oklch(from var(--card-fill) l calc(c * 0.55) h);
+    cursor: pointer;
+  }
+
+  .card-swatch input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .card-swatch:has(:checked) {
+    box-shadow: var(--shadow-focus);
+  }
+
+  .card-swatch:has(:focus-visible) {
+    outline: var(--line) solid var(--color-blue-700);
+    outline-offset: 2px;
+  }
+
+  .profile-card--pink { --card-fill: color-mix(in srgb, var(--color-pink-500), var(--color-ink-900) 20%); }
+  .profile-card--grape { --card-fill: var(--color-grape-500); }
+  .profile-card--blue { --card-fill: color-mix(in srgb, var(--color-blue-500), var(--color-ink-900) 20%); }
+  .profile-card--ink { --card-fill: var(--color-ink-900); }
 
   .profile-card__status:empty {
     display: none;
@@ -7558,7 +7643,7 @@
   .profile__count {
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--color-ink-700);
+    color: var(--card-ink-muted);
   }
 
   .profile__switch {
@@ -7604,7 +7689,7 @@
     overflow: hidden;
     font-size: 0.875rem;
     line-height: 1.4;
-    color: var(--color-ink-700);
+    color: var(--card-ink-muted);
   }
 
   .ship-card__hours {

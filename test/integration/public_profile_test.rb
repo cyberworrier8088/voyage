@@ -18,6 +18,14 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
                   profile_card_path("bramric")
   end
 
+  test "a new account gets a sigil that shows behind the card" do
+    assert_includes User::SIGILS, @user.sigil
+
+    get profile_path("bramric")
+
+    assert_select "svg.profile-card__sigil[aria-hidden=true] image[href*=?]", "landing/#{@user.sigil}"
+  end
+
   test "the address is not case sensitive" do
     get profile_path("BramRic")
 

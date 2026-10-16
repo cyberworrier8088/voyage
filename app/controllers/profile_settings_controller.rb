@@ -21,6 +21,6 @@ class ProfileSettingsController < ApplicationController
   private
 
   def words_params
-    params.fetch(:user, {}).permit(:tagline, :bio, :phone)
+    params.fetch(:user, {}).permit(:tagline, :bio, :phone, :card_color)
   end
 end
