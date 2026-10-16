@@ -6127,9 +6127,19 @@
       top: calc(var(--stage-top) + (var(--stage-height) - 1000 * var(--unit)) / 2 + var(--y) * var(--unit));
       width: var(--width);
       margin-top: 0;
-      padding-bottom: 1.6rem;
+      padding: 1.2rem 1.6rem 1.9rem;
+      border: 0;
+      border-radius: 2rem;
+      background-color: var(--color-paper-50);
+      background-image: none;
+      text-align: center;
       transform: translate(-50%, calc(-100% - 1rem));
       transform-origin: 50% 100%;
+    }
+
+    .scene--bubble .scene__box::before,
+    .scene--bubble .scene__plate {
+      display: none;
     }
 
     .scene--bubble[data-focus="left"] .scene__box { --pan: 0.12; }
@@ -6160,14 +6170,13 @@
       content: "";
       position: absolute;
       left: clamp(1.75rem, calc(50% + var(--head) - var(--centre)), calc(100% - 1.75rem));
-      bottom: -0.8rem;
-      width: 1.4rem;
-      height: 1.4rem;
-      border-right: var(--line) solid var(--plate-edge);
-      border-bottom: var(--line) solid var(--plate-edge);
-      border-radius: 0 0 0.2rem 0;
-      background-color: var(--color-paper-100);
-      transform: translateX(-50%) rotate(45deg);
+      bottom: -1.1rem;
+      width: 0;
+      height: 0;
+      border-left: 0.9rem solid transparent;
+      border-right: 0.9rem solid transparent;
+      border-top: 1.2rem solid var(--color-paper-50);
+      transform: translateX(-50%);
     }
 
     .scene--bubble .scene__sprite--npc,
