@@ -1,0 +1,12 @@
+<%# locals: (projects:, next_card:) %>
+<div class="collection collection--gallery collection--gallery-sm">
+  <% projects.each do |project| %>
+    <%= render "profiles/project_cards", project: project %>
+  <% end %>
+  <% if next_card %>
+    <%= link_to new_project_path, class: "plate ship-card ship-card--next", data: { controller: "press" } do %>
+      <span class="ship-card__art"><%= render Ui::IconComponent.new(:plus, class: "ship-card__plus") %></span>
+      <span class="ship-card__title">Your next project</span>
+    <% end %>
+  <% end %>
+</div>

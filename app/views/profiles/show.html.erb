@@ -22,34 +22,40 @@
   <%= render ProfileCardComponent.new(user: @user, owner: @owner, pinned: @pinned, card_digest: @card_digest) %>
 
   <div class="profile__main">
-    <section class="profile__section profile__section--cards" aria-labelledby="profile-shipped">
-      <div class="profile__section-head">
-        <h2 id="profile-shipped" class="profile__heading">Shipped</h2>
-        <% if @approved_count.positive? %>
-          <span class="profile__count"><%= @approved_count %> approved<%= ", #{@in_review_count} in review" if @in_review_count.positive? %></span>
-        <% end %>
-        <% if @ships.any? %>
-          <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery"), class: "profile__switch") %>
-        <% end %>
-      </div>
-      <% if @ships.any? || @owner %>
-        <div class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery collection--gallery-sm" %>">
-          <% @ships.each do |ship| %>
-            <%= render "profiles/#{list_view("gallery") == "list" ? "project_rows" : "project_cards"}",
-                  ship: ship, user: @user %>
+    <div class="profile__columns">
+      <section class="profile__section profile__section--cards" aria-labelledby="profile-projects">
+        <div class="profile__section-head">
+          <h2 id="profile-projects" class="profile__heading">Projects</h2>
+          <% if @approved_count.positive? || @in_review_count.positive? %>
+            <span class="profile__count"><%= [ ("#{@approved_count} approved" if @approved_count.positive?),
+                                               ("#{@in_review_count} in review" if @in_review_count.positive?) ].compact.join(", ") %></span>
           <% end %>
-          <% if @owner && @ships.first_page? %>
-            <%= link_to new_project_path, class: "plate ship-card ship-card--next", data: { controller: "press" } do %>
-              <span class="ship-card__art"></span>
-              <span class="ship-card__title">Your next ship</span>
-            <% end %>
+          <% if @project_count > @projects.size %>
+            <%= link_to "See all #{@project_count}", profile_projects_path(@user.username), class: "link profile__more" %>
           <% end %>
         </div>
-        <%= render Ui::PagerComponent.new(paged: @ships, noun: "project") %>
-      <% else %>
-        <p class="text-sm text-ink-700">No approved projects yet.</p>
-      <% end %>
-    </section>
+        <% if @projects.any? || @owner %>
+          <%= render "profiles/project_grid", projects: @projects, next_card: @owner %>
+        <% else %>
+          <p class="text-sm text-ink-700">No projects yet.</p>
+        <% end %>
+      </section>
+
+      <section class="plate profile__section" aria-labelledby="profile-activity" data-testid="profile-activity">
+        <div class="profile__section-head">
+          <h2 id="profile-activity" class="profile__heading">Recent activity</h2>
+        </div>
+        <% if @activity.any? %>
+          <ol class="activity-list">
+            <% @activity.each do |item| %>
+              <%= render "profiles/activity_item", item: item %>
+            <% end %>
+          </ol>
+        <% else %>
+          <p class="text-sm text-ink-700">Nothing yet.</p>
+        <% end %>
+      </section>
+    </div>
 
     <% if @circuit %>
       <%= render Ui::PanelComponent.new(title: "Circuit", subtitle: @circuit.forming? ? "#{@circuit.name}, forming" : @circuit.name,

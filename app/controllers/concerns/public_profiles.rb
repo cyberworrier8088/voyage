@@ -11,6 +11,12 @@ module PublicProfiles
 
   private
 
+  def own_profile
+    return unless signed_in? && current_user.username.present?
+
+    current_user if Usernames.normalize(params[:username]) == current_user.username
+  end
+
   def public_profile
     name = Usernames.normalize(params[:username])
     user = User.find_by(username: name)
@@ -29,6 +35,16 @@ module PublicProfiles
   end
 
   def redirect_to_current_name(_user) = raise(NotImplementedError)
+
+  def profile_sidebar(user)
+    @user = user
+    @owner = user == current_user
+    @pinned = user.badges.pinned
+    @card_digest = ShareCard.digest_for(user)
+  end
+
+  def profile_projects(user) = user.projects.kept.real.newest_first
+                                   .includes(:hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
 
   def dock_links? = signed_in? && current_user.onboarded?
 end

@@ -1,0 +1,32 @@
+<%# locals: (item:) %>
+<%
+  record = item.record
+  case item.kind
+  when :ship
+    icon = :paper_airplane
+    href = project_path(record.project)
+    text = safe_join([ "Shipped ", tag.strong(record.project.title), (" again" if record.reshipped?) ].compact)
+  when :devlog
+    icon = :pencil
+    href = project_path(record.project, anchor: dom_id(record))
+    text = safe_join([ "Posted a devlog on ", tag.strong(record.project.title) ])
+  when :devlog_comment
+    icon = :chat_bubble
+    href = project_path(record.devlog.project, anchor: "devlog_comment_#{record.id}")
+    text = safe_join([ "Commented on ", tag.strong(record.devlog.project.title), " by ", record.devlog.project.user.display_name ])
+  when :like
+    icon = :heart
+    href = project_path(record.likeable.project, anchor: dom_id(record.likeable))
+    text = safe_join([ "Liked a devlog on ", tag.strong(record.likeable.project.title), " by ", record.likeable.project.user.display_name ])
+  when :profile_comment
+    icon = :user
+    href = profile_path(record.user.username, anchor: "profile_comment_#{record.id}")
+    text = safe_join([ "Left a comment on ", tag.strong(record.user.display_name), "'s profile" ])
+  end
+%>
+<li class="activity-item">
+  <%= render Ui::IconComponent.new(icon, class: "activity-item__icon") %>
+  <%= link_to text, href, class: "activity-item__text" %>
+  <time datetime="<%= item.at.iso8601 %>" title="<%= item.at.strftime("%-d %B %Y at %H:%M") %>"
+        class="activity-item__time"><%= time_ago_in_words(item.at) %> ago</time>
+</li>

@@ -1,11 +1,14 @@
-<%# locals: (ship:, user:) %>
-<%= link_to project_path(ship.project), class: "plate lift ship-card", data: { controller: "press" } do %>
+<%# locals: (project:) %>
+<%= link_to project_path(project), class: "plate lift ship-card", data: { controller: "press" } do %>
   <span class="ship-card__art">
-    <%= project_screenshot_tag(ship, loading: "lazy") %>
+    <%= project_screenshot_tag(project, loading: "lazy") %>
   </span>
-  <h3 class="ship-card__title"><%= ship.title %></h3>
-  <p class="ship-card__blurb"><%= ship.description %></p>
-  <% if ship.project.counted_hours.positive? %>
-    <span class="chip chip--green ship-card__hours"><%= ship.project.counted_hours %>h</span>
-  <% end %>
+  <h3 class="ship-card__title"><%= project.title %></h3>
+  <p class="ship-card__blurb"><%= project.description %></p>
+  <span class="ship-card__meta">
+    <%= status_badge(project) %>
+    <% if project.counted_hours.positive? %>
+      <span class="chip chip--green"><%= project.counted_hours %>h</span>
+    <% end %>
+  </span>
 <% end %>

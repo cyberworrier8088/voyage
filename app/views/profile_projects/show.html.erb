@@ -1,0 +1,21 @@
+<% content_for :title, "@#{@user.username}'s projects · #{Keep::NAME}" %>
+
+<div class="profile">
+  <%= render ProfileCardComponent.new(user: @user, owner: @owner, pinned: @pinned, card_digest: @card_digest) %>
+
+  <div class="profile__main">
+    <section class="profile__section profile__section--cards" aria-labelledby="profile-projects">
+      <div class="profile__section-head">
+        <%= link_to "@#{@user.username}", profile_path(@user.username), class: "link text-sm" %>
+        <h2 id="profile-projects" class="profile__heading">Projects</h2>
+        <span class="profile__count"><%= pluralize(@projects.total, "project") %></span>
+      </div>
+      <% if @projects.any? || @owner %>
+        <%= render "profiles/project_grid", projects: @projects, next_card: @owner && @projects.first_page? %>
+        <%= render Ui::PagerComponent.new(paged: @projects, noun: "project") %>
+      <% else %>
+        <p class="text-sm text-ink-700">No projects yet.</p>
+      <% end %>
+    </section>
+  </div>
+</div>

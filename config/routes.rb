@@ -33,6 +33,8 @@ Rails.application.routes.draw do
       constraints: { username: Usernames::SEGMENT }
   get "/u/:username", to: "profiles#show", as: :profile,
       constraints: { username: Usernames::SEGMENT }
+  get "/u/:username/projects", to: "profile_projects#show", as: :profile_projects,
+      constraints: { username: Usernames::SEGMENT }
 
   resources :profile_comments, only: %i[create destroy], path: "u/:username/notes"
 

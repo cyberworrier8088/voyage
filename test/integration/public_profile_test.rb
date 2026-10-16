@@ -54,15 +54,90 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=profile-circuit]", text: /@tiso|@millibelle/, count: 0
   end
 
-  test "only approved work is listed" do
+  test "every created project is listed with its status, except the tutorial one" do
+    create_project(user: @user, title: "Just Started")
     create_shipped_project(user: @user, title: "Still In Review")
     approved = create_shipped_project(user: @user, title: "Got Through")
     approved.approve!(reviewer: create_reviewer, message: "Good.", justification: "It works.")
+    create_project(user: @user, title: "Practice project", tutorial: true)
 
     get profile_path("bramric")
 
+    assert_select "h3", text: "Just Started"
+    assert_select "h3", text: "Still In Review"
     assert_select "h3", text: "Got Through"
-    assert_no_match(/Still In Review/, response.body)
+    assert_no_match(/Practice project/, response.body)
+    assert_select ".profile__count", text: "1 approved, 1 in review"
+    assert_select "h3.ship-card__title", count: 3
+  end
+
+  test "the profile previews six projects and links to a page with all of them" do
+    8.times { |n| create_project(user: @user, title: "Project #{n}") }
+
+    get profile_path("bramric")
+
+    assert_select "h3.ship-card__title", count: 6
+    assert_select "a.profile__more[href=?]", profile_projects_path("bramric"), text: "See all 8"
+
+    get profile_projects_path("bramric")
+
+    assert_response :success
+    assert_select "h1", /@bramric/
+    assert_select "h3.ship-card__title", count: 8
+    assert_select ".profile__count", text: "8 projects"
+  end
+
+  test "the projects page follows a renamed account too" do
+    @user.rename!("corr")
+
+    get profile_projects_path("bramric")
+
+    assert_redirected_to profile_projects_path("corr")
+  end
+
+  test "recent activity lists devlogs, likes and comments, newest first, five at most" do
+    other = create_user(username: "elderbug")
+    theirs = create_shipped_project(user: other, title: "Their Thing")
+    their_devlog = create_devlog(theirs)
+    mine = create_shipped_project(user: @user, title: "My Thing")
+    ProjectEvent.where(project: mine).update_all(created_at: 7.days.ago)
+    create_devlog(mine, created_at: 6.days.ago)
+    @user.like!(their_devlog)
+    Like.where(liker: @user).update_all(created_at: 5.days.ago)
+    their_devlog.devlog_comments.create!(author: @user, body: "Nice.", created_at: 4.days.ago)
+    other.profile_comments.create!(author: @user, body: "Hello.", created_at: 3.days.ago)
+    create_devlog(mine, body: "Added a second feature and tidied up the first one a lot.", created_at: 2.days.ago)
+    create_devlog(mine, body: "Shipped a third change that rounds out this week's work.", created_at: 1.day.ago)
+    @user.profile_comments.create!(author: other, body: "Not yours.")
+
+    get profile_path("bramric")
+
+    assert_select "[data-testid=profile-activity] .activity-item", count: 5
+    rows = css_select("[data-testid=profile-activity] .activity-item").map(&:text).map(&:squish)
+    assert_match(/Posted a devlog on My Thing/, rows[0])
+    assert_match(/Posted a devlog on My Thing/, rows[1])
+    assert_match(/Left a comment on @elderbug's profile/, rows[2])
+    assert_match(/Commented on Their Thing by @elderbug/, rows[3])
+    assert_match(/Liked a devlog on Their Thing by @elderbug/, rows[4])
+  end
+
+  test "recent activity includes shipping a project" do
+    create_shipped_project(user: @user, title: "Fresh Off The Dock")
+
+    get profile_path("bramric")
+
+    assert_select "[data-testid=profile-activity] .activity-item", text: /Shipped Fresh Off The Dock/
+  end
+
+  test "activity on a hidden account's work is not shown" do
+    other = create_user(username: "millibelle")
+    their_devlog = create_devlog(create_shipped_project(user: other))
+    @user.like!(their_devlog)
+    other.update_column(:suspended_at, Time.current)
+
+    get profile_path("bramric")
+
+    assert_select "[data-testid=profile-activity]", text: /Nothing yet/
   end
 
   test "a name that has been renamed away from still finds the page" do
