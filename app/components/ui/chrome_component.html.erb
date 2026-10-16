@@ -42,6 +42,12 @@
                   <%= "hidden" if unread_count.zero? %>><%= unread_count %></span>
           </span>
         <% end %>
+        <% if helpers.landing? %>
+          <%= link_to helpers.doc_path("what-is-voyage"), class: "band__button band__button--guides",
+                aria: { label: "Guides" }, data: { controller: "press" } do %>
+            <%= render Ui::IconComponent.new(:question_mark_circle, class: "band__button-icon") %>
+          <% end %>
+        <% end %>
         <span class="band__slot">
           <%= icon_button(:cog, panel: "settings", label: "Settings") %>
           <span class="notice-dot" data-menu-target="dot" aria-hidden="true" hidden></span>

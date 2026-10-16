@@ -14,9 +14,12 @@ class ApplicationController < ActionController::Base
   after_action :record_visit
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
-                :submissions_locked?, :dock_links?, :full_bleed?, :curtain?, :promo?, :promo_in_band?
+                :submissions_locked?, :dock_links?, :full_bleed?, :curtain?, :promo?, :promo_in_band?,
+                :landing?
 
   private
+
+  def landing? = false
 
   def dock_links? = true
 

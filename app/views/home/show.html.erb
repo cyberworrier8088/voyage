@@ -45,6 +45,10 @@
   <a href="#landing-build" class="landing-scroll-hint" aria-label="Scroll down">
     <%= render Ui::IconComponent.new(:chevron_down) %>
   </a>
+  <%= link_to doc_path("what-is-voyage"), class: "landing-help" do %>
+    Lost? Click here for guides
+    <%= render Ui::IconComponent.new(:arrow_top_right_on_square) %>
+  <% end %>
 </section>
 
 <section class="landing-info landing-info--build" aria-labelledby="landing-build" data-controller="reveal">
@@ -85,7 +89,7 @@
 </section>
 
 <% if @reel.any? %>
-  <%= render "home/band", label: "Created lately", items: @reel, tilt: "left" %>
+  <%= render "home/band", label: "Created lately", items: @reel, tilt: "left", link: feed_path %>
 <% end %>
 
 <div class="landing-divider">
@@ -134,7 +138,7 @@
 </section>
 
 <% if @prizes.any? %>
-  <%= render "home/band", label: "Prizes", items: @prizes, tilt: "right" %>
+  <%= render "home/band", label: "Prizes", items: @prizes, tilt: "right", link: shop_path %>
 <% end %>
 
 <section class="marchlands" id="marchlands" aria-labelledby="landing-faq-title"
@@ -169,13 +173,13 @@
       <% end %>
     </div>
   </div>
-</section>
 
-<% unless signed_in? %>
-  <section class="landing-outro" aria-label="Sign up">
-    <p class="landing-top landing-top--tagline">Start your Voyage now!</p>
-    <%= render "home/signup", id: "email-again" %>
-  </section>
-<% end %>
+  <% unless signed_in? %>
+    <div class="landing-outro">
+      <p class="landing-top landing-top--tagline">Start your Voyage now!</p>
+      <%= render "home/signup", id: "email-again" %>
+    </div>
+  <% end %>
+</section>
 
 <%= render "home/footer" %>

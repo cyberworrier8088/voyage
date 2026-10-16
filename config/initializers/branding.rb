@@ -8,16 +8,6 @@ module Keep
   SMALL_LOGO_URL = "/logo-480.webp"
   ICON_URL = "/icon.png"
 
-  HERO_WIDTHS = [ 1200, 1800, 2360 ].freeze
-  HERO_WIDTH = HERO_WIDTHS.last
-  HERO_HEIGHT = 1640
-
-  def self.hero_srcset
-    HERO_WIDTHS.map { |w| [ "/hero-#{w}.webp", "#{w}w" ] }
-  end
-
-  def self.hero_url = "/hero-#{HERO_WIDTH}.webp"
-
   OG_IMAGE_URL = "/og.jpg"
   OG_WIDTH = 1200
   OG_HEIGHT = 630

@@ -2646,12 +2646,40 @@
   @keyframes bob {
     50% { transform: translateY(6px); }
   }
+  .landing-help {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    white-space: nowrap;
+    color: var(--color-paper-50);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-shadow: 0 1px 0 var(--color-ink-900), 0 0 6px rgb(0 0 0 / 0.6);
+    opacity: 0.85;
+  }
+  .landing-help .icon {
+    width: 1em;
+    height: 1em;
+    flex: none;
+  }
+  .landing-help:hover,
+  .landing-help:focus-visible { opacity: 1; }
+  .band__button--guides { display: none; }
+  @media (width < 40rem) {
+    .landing-help { display: none; }
+    .band__button--guides { display: grid; }
+  }
   .landing-top {
     margin: 0;
     font-weight: 700;
     font-size: clamp(1rem, 2.4vw, 1.3rem);
     text-shadow: -1px 0 0 var(--color-ink-900), 1px 0 0 var(--color-ink-900), 0 -1px 0 var(--color-ink-900), 0 1px 0 var(--color-ink-900);
-    filter: drop-shadow(0 10px 16px rgb(0 0 0 / 0.45));
+    filter: drop-shadow(0 0 6px rgb(0 0 0 / 0.7)) drop-shadow(0 10px 16px rgb(0 0 0 / 0.45));
   }
   .landing-top--tagline {
     color: var(--color-paper-50);
@@ -3073,11 +3101,30 @@
   }
   .landing-divider__band--left { transform: rotate(1.5deg); }
   .landing-divider__band--right { transform: rotate(-1.5deg); }
-  .landing-reel__label {
+  .landing-reel__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
     margin: 0 0 0.75rem;
     padding-inline: calc(5% + var(--gutter-x));
+  }
+  .landing-reel__label {
+    margin: 0;
     font-size: clamp(1.6rem, 3.5vw, 2.25rem);
   }
+  .landing-reel__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    flex: none;
+    color: var(--color-ink-900);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+  .landing-reel__more .icon { width: 1em; height: 1em; }
   .landing-reel {
     overflow: hidden;
   }
@@ -3206,13 +3253,11 @@
   }
   .landing-outro {
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
+    z-index: 2;
     display: grid;
     gap: 0.5rem;
     justify-items: center;
-    padding: 5rem var(--gutter-x) 6rem;
-    background: var(--landing-dark);
+    padding: 3rem 0 1rem;
     color: var(--color-paper-50);
     text-align: center;
   }

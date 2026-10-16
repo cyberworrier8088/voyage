@@ -17,7 +17,7 @@
   <% end %>
 </section>
 
-<%= render "home/band", label: "Prizes you can earn with coins", items: @prizes, tilt: "right" if @prizes.any? %>
+<%= render "home/band", label: "Prizes you can earn with coins", items: @prizes, tilt: "right", link: shop_path if @prizes.any? %>
 
 <section class="landing-info invite-outro">
   <p class="landing-top">Sign in with Hack Club and the tutorial takes about two minutes.</p>

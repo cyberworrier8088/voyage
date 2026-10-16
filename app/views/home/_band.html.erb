@@ -1,9 +1,15 @@
-<%# locals: (label:, items:, tilt:) %>
+<%# locals: (label:, items:, tilt:, link:) %>
 <% shown = items.first(8) %>
 <% cards = shown * (8.0 / shown.size).ceil %>
 <div class="landing-divider landing-divider--reel">
   <div class="landing-divider__band landing-divider__band--reel landing-divider__band--<%= tilt %>">
-    <p class="landing-reel__label headline"><%= label %></p>
+    <div class="landing-reel__head">
+      <p class="landing-reel__label headline"><%= label %></p>
+      <%= link_to link, class: "landing-reel__more" do %>
+        See more
+        <%= render Ui::IconComponent.new(:arrow_right) %>
+      <% end %>
+    </div>
     <div class="landing-reel" data-scrolls>
       <div class="landing-reel__track">
         <% 2.times do |pass| %>
