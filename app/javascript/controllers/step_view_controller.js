@@ -1,20 +1,24 @@
 import { Controller } from "@hotwired/stimulus"
 
-// A region panel shows either the campaign summary or one step's detail. The back button and
-// Escape return to the summary first, and only then leave the region.
+// A trail stop click expands its step inside the region panel's step list. The back button and
+// Escape collapse the open step first, and only then leave the region.
 export default class extends Controller {
-  static targets = ["summary", "step", "scroll"]
+  static targets = ["step", "detail"]
+  static classes = ["open"]
 
   show(event) {
     const { region, index } = event.detail
     if (region !== this.element.dataset.region) return
 
-    this.summaryTarget.hidden = true
-    this.stepTargets.forEach((step) => { step.hidden = step.dataset.index !== index })
-    this.scrollTarget.scrollTop = 0
-    const shown = this.stepTargets.find((step) => !step.hidden)
+    this.stepTargets.forEach((step) => {
+      step.classList.toggle(this.openClass, step.dataset.index === index)
+    })
+    this.detailTargets.forEach((detail) => {
+      detail.hidden = detail.closest("[data-index]").dataset.index !== index
+    })
+    const shown = this.stepTargets.find((step) => step.dataset.index === index)
     shown?.focus({ preventScroll: true })
-    if (window.matchMedia("(width < 64rem)").matches) shown?.scrollIntoView({ block: "nearest" })
+    shown?.scrollIntoView({ block: "nearest" })
   }
 
   back(event) {
@@ -27,11 +31,11 @@ export default class extends Controller {
   }
 
   reset() {
-    this.stepTargets.forEach((step) => { step.hidden = true })
-    this.summaryTarget.hidden = false
+    this.stepTargets.forEach((step) => step.classList.remove(this.openClass))
+    this.detailTargets.forEach((detail) => { detail.hidden = true })
   }
 
   get open() {
-    return !this.element.hidden && this.stepTargets.some((step) => !step.hidden)
+    return !this.element.hidden && this.detailTargets.some((detail) => !detail.hidden)
   }
 }

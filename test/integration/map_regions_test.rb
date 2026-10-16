@@ -51,15 +51,15 @@ class MapRegionsTest < ActionDispatch::IntegrationTest
 
     get map_region_path(1)
 
-    assert_select ".map-panel__step", text: /3 voyagers are on this step/ do |step|
+    assert_select ".campaign-steps__item", text: /3 voyagers are on this step/ do |step|
       assert_select step, "a[href=?]", profile_path("hornet")
       assert_select step, "a[href=?]", profile_path("quirrel")
       assert_select step, "span", text: "+1"
     end
-    assert_select ".map-panel__step", text: /1 voyager is on this step/ do |step|
+    assert_select ".campaign-steps__item", text: /1 voyager is on this step/ do |step|
       assert_select step, "a[href=?]", profile_path("cloth")
     end
-    assert_select ".map-panel__step", text: /1 voyager has beaten this campaign/ do |step|
+    assert_select ".campaign-steps__item", text: /1 voyager has beaten this campaign/ do |step|
       assert_select step, "a[href=?]", profile_path("tiso")
     end
 

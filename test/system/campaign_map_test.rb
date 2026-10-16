@@ -20,17 +20,17 @@ class CampaignMapTest < ApplicationSystemTestCase
     visit "/map/#{campaign.region_id}"
     assert_text campaign.title
     find("button.map-trail__node", match: :first).click
-    assert_selector ".map-panel__step", visible: true, text: /step 1 of 2/i
-    assert_selector "img[alt='#{walker.display_name}']"
-    assert_no_button "Start campaign"
+    assert_selector ".campaign-steps__detail", visible: true, text: /1 voyager is on this step/i
+    assert_selector ".campaign-steps__detail img[alt='#{walker.display_name}']"
+    assert_button "Start campaign"
     screenshot "campaign-region-step"
     click_link "Back"
-    assert_no_selector ".map-panel__step", visible: true
+    assert_no_selector ".campaign-steps__detail", visible: true
     assert_selector ".map-panel", visible: true
     find("button.map-trail__node", match: :first).click
-    assert_selector ".map-panel__step", visible: true
+    assert_selector ".campaign-steps__detail", visible: true
     send_keys :escape
-    assert_no_selector ".map-panel__step", visible: true
+    assert_no_selector ".campaign-steps__detail", visible: true
     assert_selector ".map-panel", visible: true
     click_on "Start campaign"
     assert_no_button "Start campaign"

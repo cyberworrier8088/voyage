@@ -3,17 +3,22 @@
 class CampaignPanelComponent < Ui::BaseComponent
   include CampaignStepStates
 
-  def initialize(campaign:, enrollment:, active_enrollment:)
+  def initialize(campaign:, enrollment:, active_enrollment:, crowds:)
     @campaign = campaign
     @enrollment = enrollment
     @active_enrollment = active_enrollment
+    @crowds = crowds
   end
 
   private
 
-  attr_reader :campaign, :enrollment, :active_enrollment
+  attr_reader :campaign, :enrollment, :active_enrollment, :crowds
 
   def steps = @steps ||= campaign.steps.to_a
+
+  def finishers = crowds.finished(campaign)
+
+  def users_on(step) = crowds.on_step(step)
 
   def walkers
     @walkers ||= campaign.enrollments.active.includes(user: { avatar_attachment: :blob })
