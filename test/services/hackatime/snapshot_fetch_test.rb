@@ -61,6 +61,7 @@ module Hackatime
 
     test "a ship with no links is fetched as zero without calling Hackatime" do
       project = create_shipped_project(user: create_user)
+      project.current_ship_snapshot.update!(links: [], fetched_at: nil)
 
       assert SnapshotFetch.call(project.current_ship_snapshot).ok?
       assert project.current_ship_snapshot.reload.fetched?

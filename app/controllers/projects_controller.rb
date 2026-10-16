@@ -68,7 +68,7 @@ class ProjectsController < ApplicationController
       @project.attach_tutorial_screenshot
     end
 
-    if @project.save(context: first || tutorial ? :the_work : nil)
+    if @project.save
       HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
       if tutorial
         redirect_to @project, notice: "Saved. Press Ship to finish the tutorial."
@@ -79,6 +79,7 @@ class ProjectsController < ApplicationController
         redirect_to @project, notice: "Draft saved. Ship it when it's ready."
       end
     else
+      flash.now[:alert] = @project.errors.full_messages.to_sentence
       @tutorial = tutorial
       @first = first
       @idea = idea_answer || "yes"
@@ -99,6 +100,7 @@ class ProjectsController < ApplicationController
       HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
       redirect_to @project, notice: "Project updated."
     else
+      flash.now[:alert] = @project.errors.full_messages.to_sentence
       @available_hackatime_projects = available_hackatime_projects
       render :edit, status: :unprocessable_content
     end

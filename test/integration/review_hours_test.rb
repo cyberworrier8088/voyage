@@ -29,6 +29,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
 
   test "an approval needs the tracking method when nothing is on Hackatime" do
     @project = create_shipped_project
+    @project.current_ship_snapshot.update!(links: [])
     approve
     assert_response :unprocessable_entity
     assert_select "body", text: /alternative hour justification must be listed/

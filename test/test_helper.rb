@@ -73,7 +73,7 @@ module ActiveSupport
     def create_tutorial_project(user, finished: true)
       project = user.projects.new(Project::TUTORIAL_FIELDS.merge(tutorial: true))
       project.attach_tutorial_screenshot
-      project.save!(context: :the_work)
+      project.save!
       project.finish_tutorial!(actor: user) if finished
       project
     end
@@ -94,7 +94,8 @@ module ActiveSupport
     def create_shipped_project(user: nil, actor: nil, **attrs)
       project = create_project(user: user, **attrs)
       project.ship!(actor: actor || project.user)
-      project.reload
+      # A ship with named links is left unfetched so tests can fetch it themselves.
+      attrs.key?(:hackatime_names) ? project.reload : record_ship_hours(project, seconds: 0)
     end
 
     # Fills the current ship's snapshot as a fetch would, one row per linked name.
@@ -120,7 +121,7 @@ module ActiveSupport
       Devlog.create!(project: project, body: body, **attrs)
     end
 
-    def create_project(user: nil, hackatime_names: [], checks_passed: true, **attrs)
+    def create_project(user: nil, hackatime_names: [ "thing-#{SecureRandom.hex(3)}" ], checks_passed: true, **attrs)
       project = Project.new({ title: "A Thing", description: "It does things.",
                               repo_url: "https://github.com/maker/a-thing",
                               demo_url: "https://a-thing.example",

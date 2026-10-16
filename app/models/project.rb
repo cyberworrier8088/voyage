@@ -4,7 +4,7 @@ class Project < ApplicationRecord
   include Hours
   include AttachedMedia
 
-  SCREENSHOT_TYPES = %w[image/png image/jpeg image/gif image/webp image/avif].freeze
+  SCREENSHOT_TYPES = %w[image/png image/jpeg image/webp image/avif].freeze
   SCREENSHOT_MAX_BYTES = 10.megabytes
 
   CLAIM_LENGTH = 30.minutes
@@ -91,9 +91,9 @@ class Project < ApplicationRecord
   validates :repo_url, :demo_url, allow_blank: true,
             format: { with: HttpUrl::FORMAT, message: HttpUrl::MESSAGE }
   validate :tutorial_links_must_be_urls
-  validates :screenshot, presence: true, unless: :the_work_only?
-  validates :repo_url, :demo_url, presence: { message: "is needed to ship" }, on: :ship
+  validates :screenshot, :repo_url, :demo_url, presence: { message: "is needed to ship" }, on: :ship
   validates :project_type, presence: { message: "is needed to ship: software or hardware" }, on: :ship
+  validate :hackatime_project_must_be_linked, on: :ship
   validate :platforms_must_be_known
   validate :software_must_name_a_platform, on: :ship
   validates :elsewhere_programs, presence: { message: "is needed: list which other programs this project was submitted to" },
@@ -102,7 +102,7 @@ class Project < ApplicationRecord
 
   validates_attached_media :screenshot, types: SCREENSHOT_TYPES,
                            max_bytes: SCREENSHOT_MAX_BYTES,
-                           type_message: "must be an image (PNG, JPEG, GIF, WebP or AVIF)",
+                           type_message: "must be an image (PNG, JPEG, WebP or AVIF)",
                            size_message: "must be smaller than %{mb}MB"
   validate :submissions_must_be_unlocked
   validate :owner_must_not_have_aged_out, on: :create
@@ -156,7 +156,8 @@ class Project < ApplicationRecord
 
   def missing_to_ship
     [ ("a project type" if project_type.blank?), ("a screenshot" unless screenshot.attached?),
-      ("a repository URL" if repo_url.blank?), ("a demo URL" if demo_url.blank?) ].compact
+      ("a repository URL" if repo_url.blank?), ("a demo URL" if demo_url.blank?),
+      ("a Hackatime project" unless hackatime_linked?) ].compact
   end
 
   def ready_to_ship? = shippable? && missing_to_ship.empty?
@@ -922,13 +923,17 @@ class Project < ApplicationRecord
     errors.add(:tutorial_links, "must be http:// or https:// URLs: #{bad.join(', ')}") if bad.any?
   end
 
+  def hackatime_linked? = hackatime_links.reject(&:marked_for_destruction?).any?
+
+  def hackatime_project_must_be_linked
+    errors.add(:base, "Link a Hackatime project before you can ship.") unless hackatime_linked?
+  end
+
   def software_must_name_a_platform
     return unless software? && platforms.empty?
 
     errors.add(:platforms, "is needed to ship: pick at least one")
   end
-
-  def the_work_only? = validation_context == :the_work
 
   def owner_must_not_have_aged_out
     return if user.nil? || user.can_start_projects?

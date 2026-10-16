@@ -16,7 +16,8 @@ class ApprovedShipListingTest < ActionDispatch::IntegrationTest
   def edit_and_reship
     sign_in_as @owner
     patch project_path(@project), params: { project: { title: "Step Tracker 2", description: "Now with maps.",
-                                                       screenshot: screenshot_upload(as: "v2.png") } }
+                                                       screenshot: screenshot_upload(as: "v2.png"),
+                                                       hackatime_project_names: @project.hackatime_links.map(&:hackatime_project_name) } }
     post ship_project_path(@project), params: { project: SHIP_TAGS.merge(reship_summary: "Added maps.") }
     assert @project.reload.submitted?
   end

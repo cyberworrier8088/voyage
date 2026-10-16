@@ -63,7 +63,7 @@ class ApprovedProjectEditTest < ActionDispatch::IntegrationTest
     patch project_path(project), params: { project: { hackatime_project_names: [ "gamma" ] } }
     assert_response :unprocessable_content
     assert_match(/no project named gamma/, response.body)
-    assert_empty project.hackatime_links.reload
+    assert_not_includes project.hackatime_links.reload.map(&:hackatime_project_name), "gamma"
 
     patch project_path(project), params: { project: { hackatime_project_names: [ "alpha" ] } }
     assert_redirected_to project_path(project)

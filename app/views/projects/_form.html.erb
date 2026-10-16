@@ -5,8 +5,6 @@
 <%= form_with model: project, class: class_names("project-form", "project-form--locked": locked),
       data: project.persisted? ? { controller: "dirty-form", action: "input->dirty-form#mark change->dirty-form#mark" } :
                                  { controller: "draft-keeper", draft_keeper_key_value: "voyage:new-project" } do |f| %>
-  <%= render Ui::ErrorsComponent.new(project, heading: true) %>
-
   <div class="project-form__cols">
     <%= render Ui::PanelComponent.new(title: tutorial ? "Your practice project" : "Your project", class: "the-work") do %>
       <%= render "projects/work_fields", f: f, screenshot: !first && !tutorial, links: !tutorial, locked: locked %>

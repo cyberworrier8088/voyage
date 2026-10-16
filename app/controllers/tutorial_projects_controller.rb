@@ -12,7 +12,7 @@ class TutorialProjectsController < ApplicationController
 
       project = current_user.projects.new(Project::TUTORIAL_FIELDS.merge(tutorial: true))
       project.attach_tutorial_screenshot
-      project.save!(context: :the_work)
+      project.save!
     end
 
     redirect_to project, notice: "Saved. Press Ship to finish the tutorial."
