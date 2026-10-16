@@ -34,10 +34,10 @@ module Ui
 
     def rung = @rung ||= Keep.rung_for(coins)
 
-    def rank_label
-      return "#{current_user.rank}, top rank" unless rung.next_rank
+    def level_label
+      return "Level #{current_user.level}, top level" unless rung.next_level
 
-      "#{current_user.rank}, #{helpers.pluralize(rung.to_go, 'coin')} to #{rung.next_rank.last}"
+      "Level #{current_user.level}, #{helpers.pluralize(rung.to_go, 'coin')} to level #{rung.next_level.last}"
     end
 
     def streak = @streak ||= current_user.streak_days

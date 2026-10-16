@@ -20,7 +20,7 @@ class OutcomeComponent < Ui::BaseComponent
   def summary = outcome.summary(line: line)
 
   delegate :tier, :glyph, :tone, :headline, :key, :verdict_words,
-           :coins, :paid?, :coins_total, :rank, :ranked_up?,
+           :coins, :paid?, :coins_total, :level, :leveled_up?,
            :badges, :reveal?, :rung, to: :outcome
 
   def wrapper_attrs
@@ -39,5 +39,5 @@ class OutcomeComponent < Ui::BaseComponent
     "outcome__crest #{tone_class}"
   end
 
-  def meter_label = rung.next_rank ? "#{coins_total} coins, #{rung.to_go} to #{rung.next_rank.last}" : "#{coins_total} coins"
+  def meter_label = rung.next_level ? "#{coins_total} coins, #{rung.to_go} to level #{rung.next_level.last}" : "#{coins_total} coins"
 end

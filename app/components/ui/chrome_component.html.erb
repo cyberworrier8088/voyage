@@ -45,12 +45,12 @@
           <span class="band__divider" aria-hidden="true"></span>
           <% account_body = capture do %>
             <%= image_tag current_user.portrait_url, class: "band__portrait", alt: "" %>
-            <span class="band__rank">
-              <span class="band__rank-line">
+            <span class="band__level">
+              <span class="band__level-line">
                 <span class="band__name"><%= account_name %></span>
-                <span class="band__rank-name"><%= current_user.rank %></span>
+                <span class="band__level-number">Lv <%= current_user.level %></span>
               </span>
-              <%= render Ui::MeterComponent.new(value: rung.progress, max: rung.span, tone: :gold, label: rank_label) %>
+              <%= render Ui::MeterComponent.new(value: rung.progress, max: rung.span, tone: :gold, label: level_label) %>
             </span>
           <% end %>
           <% if named? %>

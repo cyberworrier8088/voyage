@@ -135,18 +135,18 @@ class LedgerEntryTest < ActiveSupport::TestCase
     assert_equal LedgerEntry::COIN_VALUES["reshipped"], entry.coins
   end
 
-  test "rank climbs with standing and stops at the top" do
-    assert_equal "Newcomer", Keep.rank_for(0)
-    assert_equal "Newcomer", Keep.rank_for(29)
-    assert_equal "Squire", Keep.rank_for(30)
-    assert_equal "Legend", Keep.rank_for(900)
-    assert_equal "Legend", Keep.rank_for(10_000)
+  test "level climbs with coins and stops at the top" do
+    assert_equal 1, Keep.level_for(0)
+    assert_equal 1, Keep.level_for(9)
+    assert_equal 2, Keep.level_for(10)
+    assert_equal Keep::MAX_LEVEL, Keep.level_for(650)
+    assert_equal Keep::MAX_LEVEL, Keep.level_for(10_000)
   end
 
-  test "there is a next rank until there is not" do
-    assert_equal [ 30, "Squire" ], Keep.next_rank_for(0)
-    assert_equal [ 90, "Knight" ], Keep.next_rank_for(30)
-    assert_nil Keep.next_rank_for(900), "the top of the track is a state, not a bar stuck at full"
+  test "there is a next level until there is not" do
+    assert_equal [ 10, 2 ], Keep.next_level_for(0)
+    assert_equal [ 17, 3 ], Keep.next_level_for(10)
+    assert_nil Keep.next_level_for(650), "the top of the track is a state, not a bar stuck at full"
   end
 
   test "every kind of entry has a rate" do

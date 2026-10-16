@@ -43,8 +43,8 @@
       <p class="text-sm text-ink-700">
         <%= user_link(project.user, class: "font-semibold") %>
         · <%= ships <= 1 ? "first ship" : "#{ships} ships" %>
-        <% if project.user.rank != Keep::RANKS.first.last %>
-          · <%= project.user.rank %>
+        <% if project.user.level > 1 %>
+          · level <%= project.user.level %>
         <% end %>
         <% if admin? %>
           · <%= project.user.verification_status %>

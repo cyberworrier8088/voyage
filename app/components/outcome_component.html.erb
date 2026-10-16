@@ -31,20 +31,20 @@
         <%= render Ui::MeterComponent.new(value: rung.progress, max: rung.span, tone: :gold,
               label: meter_label) %>
         <p class="text-xs font-semibold text-ink-500">
-          <% if rung.next_rank %>
-            <%= rank %>, <%= number_with_delimiter(rung.to_go) %> to <%= rung.next_rank.last %>.
+          <% if rung.next_level %>
+            Level <%= level %>, <%= number_with_delimiter(rung.to_go) %> to level <%= rung.next_level.last %>.
           <% else %>
-            <%= rank %>, and the top of the track.
+            Level <%= level %>, the top of the track.
           <% end %>
         </p>
       </div>
 
       <% if reveal? %>
         <div class="outcome__step plate plate--sunken space-y-2 px-4 py-3" data-outcome-target="step">
-          <% if ranked_up? %>
+          <% if leveled_up? %>
             <p class="text-sm font-semibold">
               <span class="text-gold-600" aria-hidden="true">★</span>
-              You are <span class="text-grape-600"><%= rank %></span> now.
+              You're <span class="text-grape-600">level <%= level %></span> now.
             </p>
           <% end %>
           <% if badges.any? %>

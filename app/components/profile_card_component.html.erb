@@ -8,12 +8,12 @@
     <p class="profile-card__bio"><%= user.bio %></p>
   <% end %>
 
-  <div class="profile-card__rank">
-    <span class="profile-card__rank-line">
-      <span><%= user.rank %></span>
-      <span class="profile-card__to-go"><%= rank_text %></span>
+  <div class="profile-card__level">
+    <span class="profile-card__level-line">
+      <span>Level <%= user.level %></span>
+      <span class="profile-card__to-go"><%= level_text %></span>
     </span>
-    <%= render Ui::MeterComponent.new(value: rung.progress, max: rung.span, tone: :gold, label: rank_label) %>
+    <%= render Ui::MeterComponent.new(value: rung.progress, max: rung.span, tone: :gold, label: level_label) %>
   </div>
 
   <% if user.in_debt? %>

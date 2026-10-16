@@ -34,14 +34,14 @@ class OutcomeTest < ActiveSupport::TestCase
     assert_equal "Still 404s.", outcome.verdict_words
   end
 
-  test "a rank crossed by this act is announced, and one already held is not" do
+  test "a level crossed by this act is announced, and one already held is not" do
     project = approve_with_hours(create_shipped_project, hours: 10)
 
-    assert_predicate Outcome.for(project), :ranked_up?
+    assert_predicate Outcome.for(project), :leveled_up?
 
     later = approve_with_hours(create_shipped_project(user: project.user), hours: 1)
 
-    assert_not_predicate Outcome.for(later), :ranked_up?
+    assert_not_predicate Outcome.for(later), :leveled_up?
   end
 
   private

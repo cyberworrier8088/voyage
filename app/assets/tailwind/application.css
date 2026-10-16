@@ -1663,14 +1663,14 @@
     object-fit: cover;
   }
 
-  .band__rank {
+  .band__level {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
     width: 9.375rem;
   }
 
-  .band__rank-line {
+  .band__level-line {
     display: flex;
     justify-content: space-between;
     gap: 0.5rem;
@@ -1686,12 +1686,12 @@
     white-space: nowrap;
   }
 
-  .band__rank-name {
+  .band__level-number {
     flex: none;
     color: var(--color-gold-700);
   }
 
-  .band__rank .meter {
+  .band__level .meter {
     height: 0.75rem;
   }
 
@@ -7431,14 +7431,14 @@
     color: var(--color-ink-700);
   }
 
-  .profile-card__rank {
+  .profile-card__level {
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
     width: 100%;
   }
 
-  .profile-card__rank-line {
+  .profile-card__level-line {
     display: flex;
     justify-content: space-between;
     gap: 0.5rem;
@@ -8960,7 +8960,7 @@
     }
     .band__chip--gems,
     .band__chip--streak,
-    .band__rank,
+    .band__level,
     .band__divider,
     .map-weather__chip,
     .emote-bar {
@@ -9193,6 +9193,23 @@
   }
 
   .circuit-sky__copy:hover,
+  @media (40rem <= width < 64rem) {
+    .band__level,
+    .band__divider {
+      display: none;
+    }
+    .band__account {
+      padding-right: 0.25rem;
+    }
+  }
+
+  @media (40rem <= width < 52rem) {
+    .band__chip--gems,
+    .band__chip--streak {
+      display: none;
+    }
+  }
+
   .circuit-sky__copy:focus-visible {
     border-color: var(--color-yellow-500);
     color: var(--color-yellow-500);

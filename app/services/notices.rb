@@ -4,9 +4,9 @@
 module Notices
   def self.routes = Rails.application.routes.url_helpers
 
-  Standing = Data.define(:rank, :badge_keys) do
+  Standing = Data.define(:level, :badge_keys) do
     def self.take(user)
-      new(rank: user.rank, badge_keys: user.badges.pluck(:key).to_set)
+      new(level: user.level, badge_keys: user.badges.pluck(:key).to_set)
     end
   end
 
@@ -181,8 +181,8 @@ module Notices
     def standing_lines(user, before)
       lines = []
 
-      if user.rank != before.rank
-        lines << "You're #{user.rank} now."
+      if user.level != before.level
+        lines << "You're level #{user.level} now."
       end
 
       earned = user.badges.reject { |badge| before.badge_keys.include?(badge.key) }

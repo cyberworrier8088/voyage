@@ -14,14 +14,14 @@ class ProfileCardComponent < Ui::BaseComponent
 
   def rung = @rung ||= Keep.rung_for(user.coins)
 
-  def next_name = rung.next_rank&.last
+  def next_level = rung.next_level&.last
 
-  def rank_text
-    next_name ? "#{helpers.number_with_delimiter(rung.to_go)} to #{next_name}" : "Top rank"
+  def level_text
+    next_level ? "#{helpers.number_with_delimiter(rung.to_go)} to level #{next_level}" : "Top level"
   end
 
-  def rank_label
-    next_name ? "#{user.rank}, #{helpers.pluralize(rung.to_go, 'coin')} to #{next_name}" : "#{user.rank}, top rank"
+  def level_label
+    next_level ? "Level #{user.level}, #{helpers.pluralize(rung.to_go, 'coin')} to level #{next_level}" : "Level #{user.level}, top level"
   end
 
   def empty_slots = [ Badge::PIN_LIMIT - pinned.size, 0 ].max

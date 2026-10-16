@@ -374,9 +374,7 @@ class User < ApplicationRecord
 
   def spendable_gems = gems - spent_gems
 
-  def rank = Keep.rank_for(coins)
-
-  def next_rank = Keep.next_rank_for(coins)
+  def level = Keep.level_for(coins)
 
   def time_zone_or_default = time_zone.presence || "UTC"
 

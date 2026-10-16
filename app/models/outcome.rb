@@ -67,20 +67,20 @@ class Outcome
 
   def coins_total = @coins_total ||= user.coins
 
-  def rank = Keep.rank_for(coins_total)
+  def level = Keep.level_for(coins_total)
 
-  def ranked_up? = paid? && Keep.rank_for(coins_total - coins) != rank
+  def leveled_up? = paid? && Keep.level_for(coins_total - coins) != level
 
   def badges = @badges ||= user.badges.where(created_at: marker.created_at..).to_a
 
-  def reveal? = ranked_up? || badges.any?
+  def reveal? = leveled_up? || badges.any?
 
   def rung = @rung ||= Keep.rung_for(coins_total)
 
   def summary(line: self.line)
     parts = [ [ headline, line ].compact.join(" ") ]
     parts << "This earned #{coins} coins." if paid?
-    parts << "You are #{rank} now." if ranked_up?
+    parts << "You're level #{level} now." if leveled_up?
     parts << "New badge: #{badges.map(&:name).to_sentence}." if badges.any?
     parts.join(" ")
   end
