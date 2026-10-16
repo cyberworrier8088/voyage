@@ -90,9 +90,9 @@ renaming the site is a change to that file, not a grep. The world is fixed:
 voice talking to you is plain and warm: second person, no hype, the setting
 stays in names and captions rather than in how anything is explained. An empty
 state admits nothing has landed there yet, error copy says the true thing
-first. Committed assets in `public/` are the wordmark, the hero art and the
-map; UI type is **National Park** with **Balsamiq Sans** headings, self-hosted
-from `app/assets/fonts/`.
+first. Committed assets in `public/` are the wordmark, the og card and the
+map; type is **Fredoka** for copy, **National Park** for UI chrome and
+**Balsamiq Sans** for headings, self-hosted from `app/assets/fonts/`.
 
 **Absences future work must not fabricate:** no participants yet, no
 submissions, no testimonials, no press, no usage numbers, no named partner or
