@@ -109,11 +109,11 @@ class ReviewClaimsTest < ActionDispatch::IntegrationTest
     assert_nil @project.claimed_by
   end
 
-  test "the more menu offers release and skip" do
+  test "the header offers skip and the more menu offers release" do
     get review_project_path(@project)
 
     assert_select "details.review-more button", text: "Release"
-    assert_select "details.review-more button", text: "Skip and get next"
+    assert_select "header button", text: "Skip"
 
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/review_claims.html"), response.body)

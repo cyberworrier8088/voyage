@@ -95,7 +95,7 @@ class MobileTest < ApplicationSystemTestCase
     screenshot "m06-admin-users"
 
     on_phone(review_root_path) do
-      assert_selector "h1", text: "The queue"
+      assert_selector "h1", text: "Review"
       assert_holds_its_width "the review queue"
       assert_scrolls_inside_itself "table"
     end

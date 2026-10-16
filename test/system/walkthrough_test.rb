@@ -65,7 +65,7 @@ class WalkthroughTest < ApplicationSystemTestCase
     sign_in_as(reviewer)
 
     visit review_root_path
-    assert_selector "h1", text: "The queue"
+    assert_selector "h1", text: "Review"
     assert_text "Wayward Compass"
     screenshot "12-review-queue"
 

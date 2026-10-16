@@ -4,6 +4,10 @@
       data: { action: "submit->review-form#guardHardware submit->review-form#preview" } do |f| %>
   <%= f.hidden_field :verdict, value: (%w[approve reject].include?(verdict) ? verdict : "reject"),
         data: { review_form_target: "verdict" } %>
+  <%= hidden_field_tag :open_next, "0", id: nil, data: { review_form_target: "openNext" } %>
+  <% review_queue_params.each do |key, value| %>
+    <%= hidden_field_tag key, value, id: nil %>
+  <% end %>
 
   <div class="flex flex-wrap gap-2" data-review-form-target="rejectionTemplates"
        <%= "hidden" unless verdict == "reject" %>>
@@ -54,6 +58,7 @@
       <div class="mt-2">
         <%= render Ui::FieldComponent.new(form: f, name: :alternate_tracking, as: :text_field,
               label: "Tracked elsewhere than Hackatime", required: tracking_needed,
+              disabled: verdict != "approve", data: { review_form_target: "hoursFields" },
               placeholder: "Lapse timelapses of the soldering, about 6h") %>
       </div>
     </details>
@@ -164,11 +169,13 @@
           <dd class="whitespace-pre-line" data-review-form-target="previewJustification"></dd>
         </div>
       </dl>
-      <div class="flex justify-end gap-3">
+      <div class="flex flex-wrap justify-end gap-3">
         <%= render Ui::ButtonComponent.new(:ghost, label: "Back to edit", type: :button,
               data: { action: "modal#close" }) %>
-        <%= render Ui::ButtonComponent.new(:primary, label: "Send", type: :button,
+        <%= render Ui::ButtonComponent.new(:secondary, label: "Send", type: :button,
               data: { action: "review-form#send" }) %>
+        <%= render Ui::ButtonComponent.new(:primary, label: "Send and open next", type: :button,
+              data: { action: "review-form#send", review_form_next_param: "1" }) %>
       </div>
   <% end %>
 <% end %>

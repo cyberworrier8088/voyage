@@ -346,7 +346,11 @@ class Project < ApplicationRecord
   def current_ship_snapshot
     return @current_ship_snapshot if defined?(@current_ship_snapshot)
 
-    @current_ship_snapshot = ship_snapshots.newest_first.first
+    @current_ship_snapshot = if ship_snapshots.loaded?
+      ship_snapshots.max_by { |snapshot| [ snapshot.created_at, snapshot.id ] }
+    else
+      ship_snapshots.newest_first.first
+    end
   end
 
   # Review pages read ship history, the current snapshot and shared events several times each; the

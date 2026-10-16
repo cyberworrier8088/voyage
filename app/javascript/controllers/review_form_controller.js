@@ -5,7 +5,7 @@ export default class extends Controller {
     "kind", "pane", "verdict", "button", "hours", "hoursFields",
     "hoursInput", "aiToggle", "justification", "internal", "quality",
     "hardware", "hardwareItem", "hardwareComponent", "hardwareOverride", "hardwareError",
-    "rejectionTemplates", "message", "was",
+    "rejectionTemplates", "message", "was", "openNext",
     "preview", "previewVerdict", "previewHours", "previewWas", "previewMessage", "previewJustification",
     "previewApproveOnly"
   ]
@@ -63,8 +63,9 @@ export default class extends Controller {
     this.previewTarget.showModal()
   }
 
-  send() {
+  send(event) {
     this.confirmed = true
+    if (this.hasOpenNextTarget) this.openNextTarget.value = event.params.next ? "1" : "0"
     this.previewTarget.closest("form").requestSubmit()
   }
 

@@ -1,29 +1,42 @@
 <% content_for :title, "Review · #{@project.title}" %>
+<% list_labels = { "tagged" => "Tagged for you", "waiting" => "Waiting", "flagged" => "Flagged",
+                   "rejected" => "Rejected", "approved" => "Approved" }
+   back_label = list_labels.fetch(review_queue_params["list"], "Review") %>
 
-<%= render Ui::PageHeaderComponent.new(title: @project.title, back: review_root_path,
-      back_label: "Back to the queue", dense: true) do |header| %>
-  <% if admin? || @project.submitted? || @project.claimed_by_id == current_user.id %>
-  <% header.with_action do %>
-    <details class="review-more relative">
-      <summary class="key key--secondary key--sm tap-target list-none">More</summary>
-      <div class="plate absolute right-0 z-30 mt-2 flex w-48 flex-col items-stretch gap-1 p-2">
-        <% if @project.claimed_by_id == current_user.id %>
-          <%= button_to "Release", review_project_claim_path(@project), method: :delete,
-                class: "w-full rounded-md px-2 py-1.5 text-left text-sm font-semibold hover:bg-ink-200" %>
-        <% end %>
-        <% if @project.submitted? %>
-          <%= button_to "Skip and get next", review_project_skip_path(@project),
-                class: "w-full rounded-md px-2 py-1.5 text-left text-sm font-semibold hover:bg-ink-200" %>
-        <% end %>
-        <% if admin? %>
-          <%= link_to "Open in admin", admin_project_path(@project),
-                class: "rounded-md px-2 py-1.5 text-sm font-semibold hover:bg-ink-200" %>
-        <% end %>
-      </div>
-    </details>
-  <% end %>
-  <% end %>
-<% end %>
+<header class="page-header mb-4">
+  <div class="page-header__row page-header__row--actions flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+      <%= render Ui::ButtonComponent.new(:secondary, size: :icon, href: review_root_path(review_queue_params),
+            icon: :arrow_left, aria: { label: "Back to #{back_label}" }, class: "shrink-0") %>
+      <h1 class="headline min-w-0 text-2xl sm:text-3xl"><%= @project.title %></h1>
+      <%= status_badge(@project) %>
+      <% if @queue_position %>
+        <span class="text-sm text-ink-500"><%= @queue_position %> of <%= @queue_total %> waiting</span>
+      <% end %>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <% if @project.submitted? %>
+        <%= button_to "Skip", review_project_skip_path(@project), params: review_queue_params,
+              class: "key key--secondary key--sm" %>
+      <% end %>
+      <% if admin? || @project.claimed_by_id == current_user.id %>
+        <details class="review-more relative">
+          <summary class="key key--secondary key--sm tap-target list-none">More</summary>
+          <div class="plate absolute right-0 z-30 mt-2 flex w-48 flex-col items-stretch gap-1 p-2">
+            <% if @project.claimed_by_id == current_user.id %>
+              <%= button_to "Release", review_project_claim_path(@project), method: :delete, params: review_queue_params,
+                    class: "w-full rounded-md px-2 py-1.5 text-left text-sm font-semibold hover:bg-ink-200" %>
+            <% end %>
+            <% if admin? %>
+              <%= link_to "Open in admin", admin_project_path(@project),
+                    class: "rounded-md px-2 py-1.5 text-sm font-semibold hover:bg-ink-200" %>
+            <% end %>
+          </div>
+        </details>
+      <% end %>
+    </div>
+  </div>
+</header>
 
 <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
   <div class="min-w-0 space-y-4">
@@ -33,22 +46,24 @@
 
     <%= render "review/projects/summary", project: @project, review: @decision.hour_review %>
 
-    <%= render Ui::PanelComponent.new(class: "review-reviews",
-          data: { controller: "tabs", tabs_key_value: "pane" }) do %>
-      <div class="review-tabs mb-4 !p-0" role="tablist" aria-label="Timeline, Lapses and past reviews">
-        <button type="button" role="tab" data-pane="timeline" id="pane-tab-timeline"
-                aria-controls="pane-panel-timeline" aria-selected="true" tabindex="0"
-                class="review-tabs__tab is-current"
-                data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Timeline</button>
-        <button type="button" role="tab" data-pane="lapses" id="pane-tab-lapses"
-                aria-controls="pane-panel-lapses" aria-selected="false" tabindex="-1"
-                class="review-tabs__tab"
-                data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Lapses</button>
-        <button type="button" role="tab" data-pane="past" id="pane-tab-past"
-                aria-controls="pane-panel-past" aria-selected="false" tabindex="-1"
-                class="review-tabs__tab"
-                data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Past reviews</button>
-      </div>
+    <%= render Ui::PanelComponent.new(title: "Timeline", class: "review-reviews", dense: true,
+          data: { controller: "tabs", tabs_key_value: "pane" }) do |panel| %>
+      <% panel.with_action do %>
+        <div class="review-tabs !p-0" role="tablist" aria-label="Timeline, Lapses and past reviews">
+          <button type="button" role="tab" data-pane="timeline" id="pane-tab-timeline"
+                  aria-controls="pane-panel-timeline" aria-selected="true" tabindex="0"
+                  class="review-tabs__tab is-current"
+                  data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Timeline</button>
+          <button type="button" role="tab" data-pane="lapses" id="pane-tab-lapses"
+                  aria-controls="pane-panel-lapses" aria-selected="false" tabindex="-1"
+                  class="review-tabs__tab"
+                  data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Lapses</button>
+          <button type="button" role="tab" data-pane="past" id="pane-tab-past"
+                  aria-controls="pane-panel-past" aria-selected="false" tabindex="-1"
+                  class="review-tabs__tab"
+                  data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Past reviews</button>
+        </div>
+      <% end %>
 
       <div role="tabpanel" data-pane="timeline" id="pane-panel-timeline" aria-labelledby="pane-tab-timeline"
            data-tabs-target="panel">

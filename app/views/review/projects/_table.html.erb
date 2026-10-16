@@ -1,60 +1,62 @@
 <%# locals: (projects:, waiting:, group: nil, reship_ids: Set.new) %>
 <div class="overflow-x-auto" tabindex="0">
-  <table class="table min-w-160">
+  <table class="table table--tight min-w-160">
     <thead class="caps-label">
       <tr>
+        <th>Shipped</th>
         <th>Submission</th>
         <th>Participant</th>
-        <th>Hours</th>
+        <th class="text-right">Hours</th>
+        <th>Checks</th>
         <th><%= waiting ? "Waiting" : "Status" %></th>
-        <th></th>
       </tr>
     </thead>
     <% review_groups(projects, group, reship_ids).each do |rows| %>
       <tbody>
         <% if group %>
           <tr class="table__group">
-            <th colspan="5" scope="colgroup"><%= review_group_label(rows.first, group, reship_ids) %></th>
+            <th colspan="6" scope="colgroup"><%= review_group_label(rows.first, group, reship_ids) %></th>
           </tr>
         <% end %>
         <% rows.each do |project| %>
-          <tr class="lift">
+          <% claimed = waiting && project.claimed_by_other?(current_user)
+             kinds = [ project.hardware? ? "Hardware" : nil, *project.platform_labels.map { |label| label.sub(/ \(.*\)\z/, "") },
+                       ("reship" if reship_ids.include?(project.id)) ].compact
+             checks_label, checks_tone = checks_pill(project.current_ship_snapshot&.check_run) %>
+          <tr class="<%= class_names("lift", "opacity-50": claimed) %>">
+            <td class="whitespace-nowrap text-ink-500"><%= short_date(project.shipped_at) %></td>
             <td>
-              <%= link_to project.title, review_project_path(project), class: "link" %>
-              <p class="text-xs text-ink-500"><%= pluralize(project.hackatime_links.size, "linked project") %></p>
-              <% others = project.assigned_reviewers.reject { |reviewer| reviewer.id == current_user.id } %>
-              <% if others.any? %>
-                <p class="text-xs text-ink-500">Tagged for <%= others.map(&:display_name).to_sentence %></p>
+              <%= link_to project.title, review_project_path(project, review_queue_params), class: "link font-bold" %>
+              <% if project.description.present? %>
+                <p class="text-xs text-ink-700"><%= truncate(project.description, length: 140) %></p>
               <% end %>
-              <% if project.project_type.present? || reship_ids.include?(project.id) %>
-                <p class="mt-1 flex flex-wrap gap-1">
-                  <% if reship_ids.include?(project.id) %>
-                    <%= render Ui::BadgeComponent.new("Reship", tone: :pink) %>
+              <% others = project.assigned_reviewers.reject { |reviewer| reviewer.id == current_user.id } %>
+              <% if kinds.any? || others.any? %>
+                <p class="text-xs text-ink-500">
+                  <%= kinds.join(" · ") %>
+                  <% if others.any? %>
+                    <%= "· " if kinds.any? %>Tagged for <%= others.map(&:display_name).to_sentence %>
                   <% end %>
-                  <%= project_tag_badges(project) %>
                 </p>
               <% end %>
             </td>
             <td>
-              <p class="text-sm"><%= user_link(project.user) %></p>
+              <%= user_link(project.user) %>
               <% if admin? %>
                 <p class="text-xs text-ink-500"><%= project.user.email.presence || "no email" %></p>
               <% end %>
             </td>
-            <td class="tally text-sm font-semibold"><%= project.counted_hours %>h</td>
-            <td>
+            <td class="tally text-right font-semibold"><%= project.counted_hours %>h</td>
+            <td><%= render Ui::BadgeComponent.new(checks_label, tone: checks_tone) %></td>
+            <td class="whitespace-nowrap">
               <% if waiting %>
-                <span class="text-sm font-semibold text-ink-700"><%= waiting_for(project) %></span>
-                <% if project.claimed_by_other?(current_user) %>
+                <span class="font-semibold text-ink-700"><%= waiting_for(project) %></span>
+                <% if claimed %>
                   <p class="text-xs font-semibold text-grape-600"><%= project.claimed_by.display_name %> is reviewing</p>
                 <% end %>
               <% else %>
                 <%= status_badge(project) %>
               <% end %>
-            </td>
-            <td class="text-right">
-              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open",
-                    href: review_project_path(project)) %>
             </td>
           </tr>
         <% end %>

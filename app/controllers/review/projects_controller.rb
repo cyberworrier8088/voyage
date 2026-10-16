@@ -10,21 +10,25 @@ module Review
     SORTS = %w[oldest newest most_hours fewest_hours].freeze
     GROUPS = %w[type ship].freeze
     SHIPS = %w[first reship].freeze
+    LISTS = %w[tagged waiting flagged rejected approved].freeze
 
     def index
       tagged = tag_filtered(scope)
       @sort = params[:sort].presence_in(SORTS)
       @group = params[:group].presence_in(GROUPS)
-      # Submissions tagged for this reviewer come first, and only here, so the
-      # lists below never repeat them.
-      @assigned_to_me = paginate(arranged(tagged.submitted.assigned_to(current_user).order(:shipped_at)),
-                                 param: :tagged_page)
-      @queue = paginate(arranged(tagged.awaiting_review.not_assigned_to(current_user).not_skipped_by(current_user)))
-      # Visible to every reviewer, but only an admin can act on it.
-      @flagged = paginate(arranged(tagged.submitted.flagged.not_assigned_to(current_user)), param: :flagged_page)
-      @returned = paginate(arranged(tagged.rejected.order(updated_at: :desc)), param: :returned_page)
-      @approved = paginate(arranged(tagged.approved.order(updated_at: :desc)), param: :approved_page)
-      @reship_ids = reship_ids(@assigned_to_me, @queue, @flagged, @returned, @approved)
+      lists = {
+        # Tagged submissions show only here, so the other lists never repeat them.
+        "tagged" => tagged.submitted.assigned_to(current_user).order(:shipped_at),
+        "waiting" => tagged.awaiting_review.not_assigned_to(current_user).not_skipped_by(current_user),
+        # Visible to every reviewer, but only an admin can act on it.
+        "flagged" => tagged.submitted.flagged.not_assigned_to(current_user),
+        "rejected" => tagged.rejected.order(updated_at: :desc),
+        "approved" => tagged.approved.order(updated_at: :desc)
+      }
+      @counts = lists.transform_values(&:count)
+      @list = params[:list].presence_in(LISTS) || (@counts["tagged"].positive? ? "tagged" : "waiting")
+      @projects = paginate(arranged(lists[@list]))
+      @reship_ids = reship_ids(@projects)
       @returns_to_me = ReviewReturn.open.newest_first
                                    .joins(:hour_review)
                                    .where(hour_reviews: { reviewer_id: current_user.id })
@@ -36,6 +40,8 @@ module Review
       @events = @project.events.where(kind: Ui::TimelineComponent::KEPT_KINDS).includes(:actor)
       @last_reship_at = @project.events.where(kind: :reshipped).maximum(:created_at)
       @open_return = open_return_for(@project)
+      @queue_position = @project.review_queue_position
+      @queue_total = Project.awaiting_review.count if @queue_position
       @active_kind = params[:review_kind].presence_in(%w[comment approve reject flag unflag]) ||
                      (@project.decidable_by?(current_user) ? "approve" : "comment")
       @project.claim!(current_user) if @project.decidable_by?(current_user)
@@ -57,7 +63,8 @@ module Review
 
     def scope
       Project.not_draft
-             .includes(:user, :claimed_by, :assigned_reviewers, :hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
+             .includes(:user, :claimed_by, :assigned_reviewers, :hackatime_links,
+                       { ship_snapshots: :check_run }, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
     end
 
     def set_project = @project = scope.find(params[:id])

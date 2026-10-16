@@ -32,7 +32,7 @@ class ReviewQueueArrangementTest < ActionDispatch::IntegrationTest
   test "the ship filter splits reships from first ships, and reships carry a badge" do
     get review_root_path(ship: "reship")
     assert_equal [ @middle.title ], queue_titles
-    assert_select ".chip", text: "Reship"
+    assert_select "tbody td", text: /reship/
 
     get review_root_path(ship: "first")
     assert_equal [ @small, @big ].map(&:title), queue_titles
@@ -52,7 +52,7 @@ class ReviewQueueArrangementTest < ActionDispatch::IntegrationTest
     assert_equal [ @middle.title ], queue_titles
 
     get review_root_path(q: "nothing like this")
-    assert_select ".plate", text: /Nothing waiting matches these filters/
+    assert_select "body", text: /Nothing waiting matches these filters/
   end
 
   private
@@ -65,7 +65,6 @@ class ReviewQueueArrangementTest < ActionDispatch::IntegrationTest
   end
 
   def queue_titles
-    panel = css_select(".plate").find { |node| node.text.include?("Waiting for a reviewer") }
-    panel.css("tbody td:first-child a.link").map { |link| link.text.strip }
+    css_select("[data-list=waiting] tbody td:nth-child(2) a.link").map { |link| link.text.strip }
   end
 end

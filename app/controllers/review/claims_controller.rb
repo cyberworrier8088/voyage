@@ -4,7 +4,7 @@ module Review
   class ClaimsController < BaseController
     def destroy
       review_project.release_claim!(current_user)
-      redirect_to review_root_path, notice: "Released."
+      redirect_to review_root_path(review_queue_params), notice: "Released."
     end
   end
 end

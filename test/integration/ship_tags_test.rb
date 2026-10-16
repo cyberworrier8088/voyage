@@ -14,7 +14,8 @@ class ShipTagsTest < ActionDispatch::IntegrationTest
 
     get edit_project_path(project)
     assert_select "input[type=radio][name='project[project_type]']", count: 2
-    patch project_path(project), params: { project: { project_type: "software" } }
+    patch project_path(project), params: { project: { project_type: "software",
+                                                      hackatime_project_names: project.hackatime_links.map(&:hackatime_project_name) } }
     assert project.reload.software?
 
     get project_path(project)
@@ -113,7 +114,8 @@ class ShipElsewhereTest < ActionDispatch::IntegrationTest
 
     sign_in_as(create_reviewer(name: "Elderbug", email: "elderbug@example.com", username: "elderbug"))
     get review_project_path(project)
-    assert_select "p", text: /Also sent to: Boba Drops/
+    assert_select "dt", text: "Also sent to"
+    assert_select "dd", text: "Boba Drops"
   end
 
   test "shipping stores the tutorial links, dropping blank rows, and shows them to the reviewer" do
@@ -128,7 +130,7 @@ class ShipElsewhereTest < ActionDispatch::IntegrationTest
 
     sign_in_as(create_reviewer(name: "Iselda", email: "iselda@example.com", username: "iselda"))
     get review_project_path(project)
-    assert_select "p", text: /Built with a tutorial/
+    assert_select "dt", text: "Tutorial"
     assert_select "a[href='https://example.com/tutorial']"
   end
 

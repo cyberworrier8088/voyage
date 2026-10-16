@@ -1,15 +1,12 @@
 <%# locals: (project:) %>
 <% tagged_ids = project.assigned_reviewers.map(&:id)
    reviewers = User.reviewers.order(:username, :name) %>
-<%# The panel is positioned against the caller's row, not this wrapper, so it
-    never hangs past the viewport when the button sits at the row's end. %>
-<div data-controller="tag-picker">
-  <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: :plus,
-        aria: { label: "Tag reviewers", expanded: false, haspopup: "dialog" },
-        data: { tag_picker_target: "button", action: "tag-picker#toggle" }) %>
+<span data-controller="tag-picker">
+  <%= render Ui::ButtonComponent.new(:ghost, size: :sm, icon: :plus, label: "Tag a reviewer",
+        aria: { haspopup: "dialog" }, data: { action: "tag-picker#open" }) %>
 
-  <div class="tag-picker plate" role="dialog" aria-label="Tag reviewers" hidden
-       data-tag-picker-target="panel">
+  <%= render Ui::DialogComponent.new(id: "tag-picker-dialog", title: "Tag reviewers", close: true,
+        data: { tag_picker_target: "panel", action: "close->tag-picker#reset" }) do %>
     <%= form_with url: review_project_assignment_path(project), method: :patch, class: "space-y-3" do %>
       <%= render Ui::InputComponent.new(name: "tag_picker_search", as: :search_field,
             placeholder: "Search reviewers", aria: { label: "Search reviewers" },
@@ -34,9 +31,9 @@
 
       <div class="flex justify-end gap-2">
         <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Cancel",
-              data: { action: "tag-picker#close" }) %>
+              data: { action: "modal#close" }) %>
         <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, label: "Save tags") %>
       </div>
     <% end %>
-  </div>
-</div>
+  <% end %>
+</span>

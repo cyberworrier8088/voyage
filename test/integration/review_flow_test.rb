@@ -148,7 +148,11 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     get review_root_path
 
     assert_equal [ waiting ], Project.awaiting_review.to_a
-    assert_select "section", text: /Flagged for an admin.*Under suspicion/m
+    assert_select "[data-list=waiting] a", text: "Under suspicion", count: 0
+    assert_select ".stat-filter", text: /1\s*Flagged/
+
+    get review_root_path(list: "flagged")
+    assert_select "[data-list=flagged] a", text: "Under suspicion"
   end
 
   test "only an admin can decide a flagged submission" do
@@ -261,11 +265,14 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     sign_in_as me
     get review_root_path
 
-    assert_select "section", text: /Tagged for you/ do
+    assert_select ".stat-filter", text: /1\s*Tagged for you/
+    assert_select "[data-list=tagged]" do
       assert_select "a", text: "Handed over"
       assert_select "a", text: "Ordinary", count: 0
     end
-    assert_select "section", text: /Waiting for a reviewer/ do
+
+    get review_root_path(list: "waiting")
+    assert_select "[data-list=waiting]" do
       assert_select "a", text: "Handed over", count: 0
       assert_select "a", text: "Ordinary"
     end
@@ -279,10 +286,10 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     sign_in_as create_reviewer
     get review_root_path
 
-    assert_select "body", text: /Tagged for you/, count: 0
-    assert_select "section", text: /Waiting for a reviewer/ do
+    assert_select ".stat-filter", text: /Tagged for you/, count: 0
+    assert_select "[data-list=waiting]" do
       assert_select "a", text: "Handed over"
-      assert_select "p", text: "Tagged for @quill and @wren"
+      assert_select "p", text: /Tagged for @quill and @wren/
     end
   end
 

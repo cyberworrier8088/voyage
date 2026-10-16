@@ -10,7 +10,7 @@ module Review
 
       if @decision.save
         project.release_claim!
-        redirect_to review_project_path(project), notice: notice_for(@decision)
+        redirect_after(project, notice_for(@decision))
       else
         flash.now[:alert] = @decision.errors.full_messages.to_sentence
         @project = project
@@ -30,6 +30,17 @@ module Review
                                        { hardware_checks: {}, hardware_not_applicable: {},
                                          hardware_components: [] } ])
             .to_h.symbolize_keys
+    end
+
+    def redirect_after(project, notice)
+      return redirect_to review_project_path(project, review_queue_params), notice: notice unless params[:open_next] == "1"
+
+      upcoming = next_in_queue
+      if upcoming
+        redirect_to review_project_path(upcoming, review_queue_params), notice: notice
+      else
+        redirect_to review_root_path(review_queue_params), notice: "#{notice} Nothing else is waiting."
+      end
     end
 
     def notice_for(decision)
