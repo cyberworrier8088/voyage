@@ -20,7 +20,7 @@ class ShareCard
   HEAVY = FONT_DIR.join("NationalPark-Bold.ttf").to_s
   GLYPHS = FONT_DIR.join("BadgeGlyphs.ttf").to_s
 
-  HERO = Rails.root.join("app/assets/images/landing/hero.png").to_s
+  HERO = Rails.root.join("app/assets/images/landing/hero.webp").to_s
   LOGO = Rails.root.join("public", Keep::LOGO_URL.delete_prefix("/")).to_s
 
   # Bump on any drawing change to invalidate every stored card (part of the digest).

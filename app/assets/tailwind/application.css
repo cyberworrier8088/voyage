@@ -2621,7 +2621,7 @@
     z-index: -1;
     background-image:
       linear-gradient(to bottom, color-mix(in srgb, var(--landing-dark) 20%, transparent) 55%, var(--landing-dark)),
-      url("landing/hero.png");
+      url("landing/hero.webp");
     background-size: cover;
     background-position: center;
   }
