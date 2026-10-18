@@ -44,6 +44,15 @@ class OnboardingSkipTest < ActionDispatch::IntegrationTest
     assert_nil user.experience_level
   end
 
+  test "going back to the tutorial after picking a username keeps the skip link" do
+    post start_onboarding_path, params: { email: "waverer@example.com" }
+    patch onboarding_skip_path, params: { user: { username: "waverer" } }
+
+    get onboarding_path(step: "character")
+
+    assert_select "a.scene-skip[href=?]", onboarding_skip_path
+  end
+
   test "a signed-in newcomer skips straight to their first project" do
     newcomer = create_newcomer
     sign_in_as(newcomer)

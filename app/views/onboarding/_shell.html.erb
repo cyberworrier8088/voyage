@@ -55,7 +55,7 @@
 
 <% end %>
 
-<% if you.username.blank? %>
+<% if you.username.blank? || step != Onboarding::LAST_STEP %>
   <%# Outside the scene so a click here doesn't advance the dialogue. %>
   <div data-controller="dialog">
     <%= link_to "Skip tutorial", onboarding_skip_path, class: "plate scene-skip",
