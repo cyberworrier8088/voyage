@@ -61,6 +61,8 @@ Rails.application.routes.draw do
 
   get "/u/:username/card.png", to: "share_cards#show", as: :profile_card,
       constraints: { username: Usernames::SEGMENT }, format: false
+  get "/projects/:id/card.png", to: "project_share_cards#show", as: :project_card,
+      constraints: { id: /\d+/ }, format: false
 
   resource :profile_settings, only: [ :show, :update ], path: "profile"
   resource :settings, only: [ :show, :update ]

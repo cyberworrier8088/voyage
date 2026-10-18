@@ -1,0 +1,10 @@
+<% content_for :open_graph do %>
+  <%= render "shared/open_graph",
+        title: "#{project.title} · #{Keep::NAME}",
+        description: project.description.to_s.squish.truncate(200, separator: " ").presence || Keep::TAGLINE,
+        url: project_url(project),
+        image: project_card_path(project, v: digest),
+        image_width: ShareCard::WIDTH,
+        image_height: ShareCard::HEIGHT,
+        image_alt: "#{project.title} by @#{project.user.username} on #{Keep::NAME}" %>
+<% end %>

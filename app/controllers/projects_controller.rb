@@ -25,6 +25,7 @@ class ProjectsController < ApplicationController
   def show
     @project = Project.find_by(id: params[:id])
     @preview = own_page? && params[:view] == "public"
+    @card_digest = ProjectShareCard.digest_for(@project) if @project
     return show_public if @preview || !own_page?
 
     @outcome = Outcome.for(@project)

@@ -45,7 +45,7 @@ class User < ApplicationRecord
   has_many :authored_devlog_comments, class_name: "DevlogComment", foreign_key: :author_id,
            dependent: :destroy, inverse_of: :author
 
-  has_one_attached :share_card
+  include StoredShareCard
 
   has_one_attached :avatar
 
@@ -442,23 +442,9 @@ class User < ApplicationRecord
     true
   end
 
-  def share_card!
-    wanted = ShareCard.digest_for(self)
-    return share_card if share_card.attached? && share_card_digest == wanted
+  def share_card_renderer = ShareCard
 
-    png = ShareCard.new(self).to_png
-
-    with_lock do
-      reload
-      next share_card if share_card.attached? && share_card_digest == wanted
-
-      share_card.attach(io: StringIO.new(png), filename: "#{username}.png",
-                        content_type: "image/png")
-      update_column(:share_card_digest, wanted)
-    end
-
-    share_card
-  end
+  def share_card_filename = username
 
   def lapse_connected?
     lapse_access_token.present? && (lapse_token_expires_at.nil? || lapse_token_expires_at > Time.current)

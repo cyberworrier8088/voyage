@@ -1,4 +1,5 @@
 <% content_for :title, @project.title %>
+<%= render "projects/open_graph", project: @project, digest: @card_digest %>
 <% tutorial = @project.tutorial? %>
 <% shippable_now = !tutorial && @project.ready_to_ship? && !submissions_locked? && @project.user.can_ship? %>
 <% phrase, tone = project_status_phrase(@project, position: @queue_position, coins: @outcome&.coins.to_i) %>
