@@ -1,0 +1,11 @@
+<div data-controller="username-check" data-username-check-url-value="<%= username_availability_path %>">
+  <div class="field-group">
+    <span class="field-group__prefix" aria-hidden="true"><%= profile_host %>/@</span>
+    <%= render Ui::InputComponent.new(form: f, name: :username, placeholder: "orpheus", required: true,
+          autocapitalize: "none", spellcheck: "false", autocomplete: "off",
+          aria: { label: label, describedby: "username_note" },
+          data: { username_check_target: "input", action: "input->username-check#changed" }) %>
+  </div>
+  <p id="username_note" class="field-note mt-1 min-h-5" role="status" aria-live="polite"
+     data-username-check-target="note"></p>
+</div>

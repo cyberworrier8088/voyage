@@ -33,11 +33,7 @@
             <%= render Ui::ErrorsComponent.new(you) %>
           <% end %>
 
-          <div class="field-group">
-            <span class="field-group__prefix" aria-hidden="true"><%= profile_host %>/@</span>
-            <%= render Ui::InputComponent.new(form: f, name: :username, placeholder: "orpheus", required: true,
-                  autocapitalize: "none", spellcheck: "false", aria: { label: "Username" }) %>
-          </div>
+          <%= render "onboarding/username_field", f: f, label: "Username" %>
 
           <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
                 label: signed_in? ? "Start your voyage" : "Continue") %>

@@ -20,6 +20,7 @@ Rails.application.routes.draw do
 
   post "/onboarding/start", to: "onboarding#start", as: :start_onboarding
   resource :onboarding_skip, path: "onboarding/skip", only: %i[show update]
+  resource :username_availability, path: "usernames/availability", only: :show
   get "/onboarding/:step", to: "onboarding#show", as: :onboarding,
       constraints: { step: Regexp.union(Onboarding::STEPS) }
   patch "/onboarding/:step", to: "onboarding#update",

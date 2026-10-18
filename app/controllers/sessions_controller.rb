@@ -25,8 +25,9 @@ class SessionsController < ApplicationController
     user = User.from_omniauth(auth)
     sign_in(user)
     session[Onboarding::Applicant::KEY] = applicant if applicant.present?
-    Onboarding::Applicant.apply(session, user)
+    lost_username = Onboarding::Applicant.apply(session, user)
 
+    flash[:alert] = "@#{lost_username} isn't available any more. Pick another username." if lost_username
     redirect_to(destination || after_sign_in_path(user), notice: welcome_notice(user))
   rescue ArgumentError, ActiveRecord::RecordInvalid => e
     Rails.logger.error("Hack Club Auth callback failed: #{e.class}: #{e.message}")

@@ -68,6 +68,8 @@ module Onboarding
     end
 
     # Only applies to an account that hasn't claimed a username yet, so a stale cookie can't overwrite a finished sheet.
+    # Returns the username when somebody else claimed it between the cookie and sign-in; the other answers
+    # are still saved so only the username has to be redone.
     def self.apply(session, user)
       bag = session[KEY].presence || {}
       return if user.username.present? || bag.blank?
@@ -76,8 +78,15 @@ module Onboarding
       answers = answers.except("guild") if user.guild.present?
       answers = answers.except("portrait") if user.portrait.present?
 
-      user.update(answers)
+      lost = nil
+      if !user.update(answers) && user.errors.include?(:username)
+        lost = user.username
+        user.restore_attributes
+        user.update(answers.except("username"))
+        session[KEY] = bag.except("username")
+      end
       user.advance_onboarding! if user.valid?(:character_step) && user.onboarding_character?
+      lost
     end
 
     def self.clear(session) = session.delete(KEY)
