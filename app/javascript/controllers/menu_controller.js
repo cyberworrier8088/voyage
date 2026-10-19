@@ -1,21 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
-import { SETTINGS, chosen, choose, read, write, volume, setVolume } from "settings"
+import { SETTINGS, chosen, choose, volume, setVolume } from "settings"
 import { press } from "sound"
 
 export default class extends Controller {
   static targets = ["panel", "button", "dot", "switch", "count", "volume", "volumeLabel"]
-  static values = {
-    notesStamp: String,
-    readUrl: String
-  }
-
-  static SEEN_KEY = "keep:notes-seen"
+  static values = { readUrl: String }
 
   connect() {
     this.open = null
-    this.syncDot()
     this.syncSwitches()
-    this.announceNotes()
     document.addEventListener("keydown", this.onKeydown)
     document.addEventListener("click", this.onDocumentClick)
   }
@@ -29,8 +22,17 @@ export default class extends Controller {
     event.preventDefault()
     const name = event.params.panel
     this.show(this.open === name ? null : name)
-    if (this.open === "notes") this.markNotesSeen()
     if (this.open === "alerts") this.markAlertsRead()
+  }
+
+  // The announcements dialog lives outside the menu, so it's asked to open by event.
+  announcements() {
+    this.close()
+    this.dispatch("announcements")
+  }
+
+  hideDot() {
+    if (this.hasDotTarget) this.dotTarget.hidden = true
   }
 
   markAlertsRead() {
@@ -70,31 +72,6 @@ export default class extends Controller {
   onDocumentClick = (event) => {
     if (!this.open || this.element.contains(event.target)) return
     this.close()
-  }
-
-  get notesUnread() {
-    return !!this.notesStampValue && read(this.constructor.SEEN_KEY) !== this.notesStampValue
-  }
-
-  syncDot() {
-    if (!this.hasDotTarget) return
-    this.dotTarget.hidden = !this.notesUnread
-  }
-
-  // Marks seen before opening: since Turbo reconnects this controller on every nav, marking
-  // after would reopen the panel on every page if storage can't persist the seen stamp.
-  announceNotes() {
-    if (!this.notesUnread) return
-
-    this.markNotesSeen()
-    if (this.notesUnread) return
-
-    this.show("notes")
-  }
-
-  markNotesSeen() {
-    write(this.constructor.SEEN_KEY, this.notesStampValue)
-    this.syncDot()
   }
 
   toggleSetting(event) {

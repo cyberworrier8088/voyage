@@ -19,7 +19,7 @@ approve or send back with a reason, and work through many in a sitting, so
 throughput matters more than delight.
 
 **Admins and super admins** run the round: lock/unlock submissions, set the
-start date, publish patch notes, promote reviewers, fix records. `super_admin`
+start date, publish announcements, promote reviewers, fix records. `super_admin`
 exists so "admin" can be granted without the ability to change roles.
 **Fulfillers** see the queue of paid shop orders and mark them fulfilled,
 without the rest of the admin area.

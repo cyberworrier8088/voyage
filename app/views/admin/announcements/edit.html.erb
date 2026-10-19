@@ -1,0 +1,10 @@
+<% content_for :title, "Edit #{@announcement.title}" %>
+
+<%= render Ui::PageHeaderComponent.new(title: "Edit #{@announcement.title}") do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Preview on the map",
+          href: overview_path(announcements: 1)) %>
+  <% end %>
+<% end %>
+
+<%= render "admin/announcements/form", announcement: @announcement %>

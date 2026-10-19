@@ -1,0 +1,5 @@
+<% content_for :title, "New announcement" %>
+
+<%= render Ui::PageHeaderComponent.new(title: "New announcement") %>
+
+<%= render "admin/announcements/form", announcement: @announcement %>

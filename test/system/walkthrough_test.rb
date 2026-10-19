@@ -22,25 +22,34 @@ class WalkthroughTest < ApplicationSystemTestCase
                    hackatime_names: %w[lantern])
   end
 
-  test "the landing page announces unread patch notes, then keeps quiet" do
-    Setting.current.update!(patch_notes: "Round two is open. Bring something finished.")
+  test "the map announces unread announcements once, newest first" do
+    sign_in_as(@maker)
+    assert_no_selector "dialog#announcements[open]"
 
-    visit root_path
-    assert_selector "[role=dialog][aria-label='Patch notes']", text: "Round two is open"
-    screenshot "10-home-patch-notes"
+    Announcement.create!(title: "Round one wrapped", body: "Thanks for shipping.", published: true,
+                         published_at: 2.days.ago)
+    Announcement.create!(title: "Round two is open", published: true, created_by: create_user(admin: true, name: "Quirrel"),
+                         body: "## Bring something finished\n\nThe shop restocks on Friday.")
 
-    visit root_path
-    assert_no_selector "[role=dialog]", visible: true
+    visit overview_path
+    within "dialog#announcements" do
+      assert_selector "h1", text: "Round two is open"
+      assert_text "Bring something finished"
+      assert_text "1/2"
+      click_on "Older"
+      assert_selector "h1", text: "Round one wrapped"
+    end
+    screenshot "10-home-announcements"
+
+    visit overview_path
+    assert_no_selector "dialog#announcements[open]"
+    assert_not_nil @maker.reload.announcements_read_at
     assert_no_selector "[data-menu-target=dot]", visible: true
 
     find(".band__button[data-panel='settings']").click
-    find("[data-panel='settings'] button[data-panel='notes']").click
-    assert_selector "[role=dialog][aria-label='Patch notes']", text: "Round two is open"
-
-    find(".band__button[data-panel='settings']").click
-    assert_no_selector "[role=dialog][aria-label='Patch notes']", visible: true
-    assert_selector "[role=dialog][aria-label='Settings']"
-    screenshot "11-home-settings"
+    click_on "Announcements"
+    assert_selector "dialog#announcements[open] h1", text: "Round two is open"
+    screenshot "11-home-announcements-again"
   end
 
   test "walks the review panel, from the queue to a decided trail" do

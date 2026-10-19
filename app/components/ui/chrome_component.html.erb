@@ -1,5 +1,5 @@
-<div class="chrome" data-controller="menu chest" data-action="cecil:chest@window->chest#open"
-     data-menu-notes-stamp-value="<%= notes_stamp %>"
+<div class="chrome" data-controller="menu chest"
+     data-action="cecil:chest@window->chest#open announcements:read@window->menu#hideDot"
      data-menu-read-url-value="<%= current_user ? helpers.read_notifications_path : "" %>">
   <header class="band">
     <div class="band__side">
@@ -50,7 +50,7 @@
         <% end %>
         <span class="band__slot">
           <%= icon_button(:cog, panel: "settings", label: "Settings") %>
-          <span class="notice-dot" data-menu-target="dot" aria-hidden="true" hidden></span>
+          <span class="notice-dot" data-menu-target="dot" aria-hidden="true" <%= "hidden" unless announcements_unread? %>></span>
         </span>
 
         <% if signed_in_chrome? %>
@@ -81,23 +81,6 @@
                 href: helpers.root_path, class: "band__signup") %>
         <% end %>
       </div>
-
-      <%= panel "notes", "Patch notes" do %>
-        <% if patch_notes? %>
-          <div class="max-h-64 overflow-y-auto text-sm leading-relaxed text-ink-700">
-            <%= simple_format settings.patch_notes, class: "mb-2 last:mb-0" %>
-          </div>
-          <% if settings.patch_notes_published_at %>
-            <p class="mt-3 text-xs text-ink-500">
-              <%= l settings.patch_notes_published_at.to_date, format: :long %>
-            </p>
-          <% end %>
-        <% else %>
-          <p class="text-sm leading-relaxed text-ink-500">
-            Nothing to report yet!
-          </p>
-        <% end %>
-      <% end %>
 
       <% if current_user %>
         <%= panel "alerts", "Notifications" do %>
@@ -169,13 +152,14 @@
         <section class="settings-group">
           <h3 class="settings-group__title">Help</h3>
           <ul class="settings-list">
-            <li>
-              <button type="button" class="settings-link" data-menu-target="button" data-panel="notes"
-                      data-action="menu#toggle" data-menu-panel-param="notes" aria-expanded="false" aria-haspopup="dialog">
-                <span>Patch notes</span>
-                <%= render Ui::IconComponent.new(:arrow_right, class: "settings-link__icon") %>
-              </button>
-            </li>
+            <% if announcements.any? %>
+              <li>
+                <button type="button" class="settings-link" data-action="menu#announcements" aria-haspopup="dialog">
+                  <span>Announcements</span>
+                  <%= render Ui::IconComponent.new(:arrow_right, class: "settings-link__icon") %>
+                </button>
+              </li>
+            <% end %>
             <% if current_user %>
               <li><%= settings_link("Replay the tutorial", helpers.overview_path(tour: 1)) %></li>
               <% if latest_project %>
@@ -310,4 +294,6 @@
       </div>
     </div>
   <% end %>
+
+  <%= render Ui::AnnouncementsComponent.new(announcements: announcements, current_user: current_user, open: announce?) %>
 </div>

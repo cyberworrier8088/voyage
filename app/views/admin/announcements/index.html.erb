@@ -1,0 +1,47 @@
+<% content_for :title, "Announcements" %>
+
+<%= render Ui::PageHeaderComponent.new(
+      title: "Announcements",
+      description: "Each published one is shown on the map to anyone who hasn't read it yet.") do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "New announcement", icon: :plus,
+          href: new_admin_announcement_path) %>
+  <% end %>
+<% end %>
+
+<%= render Ui::PanelComponent.new(padded: @announcements.empty?) do %>
+  <% if @announcements.any? %>
+    <div class="overflow-x-auto" tabindex="0">
+      <table class="table">
+        <thead class="caps-label">
+          <tr>
+            <th>Heading</th>
+            <th>State</th>
+            <th class="text-right">Published</th>
+            <th class="text-right">Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @announcements.each do |announcement| %>
+            <tr class="lift">
+              <td><%= link_to announcement.title, edit_admin_announcement_path(announcement), class: "link" %></td>
+              <td>
+                <%= render Ui::BadgeComponent.new(announcement.published? ? "Published" : "Draft",
+                      tone: announcement.published? ? :green : :gold) %>
+              </td>
+              <td class="text-right text-xs text-ink-500"><%= short_date(announcement.published_at) %></td>
+              <td class="text-right text-xs text-ink-500">
+                <%= short_date(announcement.updated_at) %>
+                <% if announcement.created_by %><span class="block">by <%= announcement.created_by.display_name %></span><% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <%= render Ui::PagerComponent.new(paged: @announcements, noun: "announcement") %>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "Nothing announced yet",
+          description: "Write the first one. It pops up on the map for everyone who hasn't seen it.") %>
+  <% end %>
+<% end %>

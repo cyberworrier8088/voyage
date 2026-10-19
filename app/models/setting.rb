@@ -11,7 +11,6 @@ class Setting < ApplicationRecord
 
   normalizes :map_weather, with: ->(value) { value.presence }
 
-  before_save :stamp_patch_notes, if: :patch_notes_changed?
   after_save -> { Rainbow.create! }, if: -> { saved_change_to_map_weather?(to: "rainbow") }
   after_commit :broadcast_map_weather, if: :saved_change_to_map_weather?
   after_commit -> { Current.settings = nil }
@@ -43,8 +42,6 @@ class Setting < ApplicationRecord
     locked_message.presence || "Submissions are closed for now. Check back when the next round opens."
   end
 
-  def patch_notes? = patch_notes.present?
-
   def circuit_threshold_hours = (circuit_threshold_seconds / 3600.0).round(1)
 
   def circuit_threshold_hours=(value)
@@ -52,10 +49,6 @@ class Setting < ApplicationRecord
   end
 
   private
-
-  def stamp_patch_notes
-    self.patch_notes_published_at = patch_notes? ? Time.current : nil
-  end
 
   # The row is already committed; open maps catching up on their next visit beats an error page.
   def broadcast_map_weather

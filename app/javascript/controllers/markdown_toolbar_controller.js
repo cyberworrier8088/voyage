@@ -73,6 +73,10 @@ export default class extends Controller {
     field.setSelectionRange(start + written.length, start + written.length)
   }
 
+  insert(event) {
+    this.write(event.params.text)
+  }
+
   link() {
     const field = this.fieldTarget
     const { selectionStart: from, selectionEnd: to } = field

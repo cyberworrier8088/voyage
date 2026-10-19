@@ -25,7 +25,7 @@ class MapWeatherChannelTest < ActionCable::Channel::TestCase
   test "saving other settings does not broadcast" do
     Setting.current
     assert_no_broadcasts(MapWeatherChannel::STREAM) do
-      Setting.current.update!(patch_notes: "hello")
+      Setting.current.update!(locked_message: "hello")
     end
   end
 end

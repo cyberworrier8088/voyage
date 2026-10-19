@@ -1,0 +1,59 @@
+<%# locals: (announcement:) %>
+<%= form_with model: announcement,
+      url: announcement.persisted? ? admin_announcement_path(announcement) : admin_announcements_path,
+      class: "space-y-6", data: { controller: "markdown-toolbar" } do |f| %>
+  <%= render Ui::ErrorsComponent.new(announcement) %>
+
+  <%= render Ui::PanelComponent.new(title: "The announcement", accent: :gold) do %>
+    <div class="space-y-5">
+      <%= render Ui::FieldComponent.new(form: f, name: :title, required: true, maxlength: 120,
+            label: "Heading") %>
+
+      <%= render "projects/markdown_bar" %>
+      <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 14, required: true,
+            label: "Body", hint: "Markdown. ## makes a subheading. Inline images: ![caption](url).",
+            class: "font-mono text-sm", data: { markdown_toolbar_target: "field" }) %>
+
+      <%= render Ui::FieldComponent.new(form: f, name: :published, as: :check_box, label: "Published",
+            hint: "Unticked keeps it a draft nobody else sees.") %>
+    </div>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Images", accent: :sky) do %>
+    <div class="space-y-4">
+      <% if announcement.images.attached? %>
+        <ul class="grid gap-3 sm:grid-cols-2">
+          <% announcement.images.each do |image| %>
+            <% url = rails_blob_path(image, only_path: true) %>
+            <li class="flex items-center gap-3 rounded-[var(--radius-plate-sm)] border border-ink-300 p-2">
+              <%= image_tag url, alt: "", class: "h-16 w-16 shrink-0 rounded object-cover" %>
+              <span class="min-w-0 flex-1 truncate text-xs text-ink-700"><%= image.filename %></span>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :button, label: "Insert",
+                    data: { action: "markdown-toolbar#insert",
+                            markdown_toolbar_text_param: "\n![#{image.filename.base}](#{url})\n" }) %>
+              <%= render Ui::ButtonComponent.new(:ghost, size: :icon, icon: :trash, method: :delete,
+                    href: admin_announcement_image_path(announcement, image), aria: { label: "Remove #{image.filename}" },
+                    form: { data: { turbo_confirm: "Remove #{image.filename}? Any ![...] still pointing at it will break." } }) %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+      <%= render Ui::FieldComponent.new(form: f, name: :images, as: :file_field, multiple: true,
+            label: announcement.images.attached? ? "Add more" : "Upload",
+            accept: Announcement::IMAGE_TYPES.join(","),
+            hint: "Up to 5MB each. Uploaded on save; then press Insert to drop one into the body.") %>
+    </div>
+  <% end %>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: announcement.persisted? ? "Save" : "Create") %>
+    <%= render Ui::ButtonComponent.new(:ghost, href: admin_announcements_path, label: "Cancel") %>
+    <% if announcement.persisted? %>
+      <span class="ml-auto">
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Remove", method: :delete,
+              href: admin_announcement_path(announcement),
+              form: { data: { turbo_confirm: "Remove #{announcement.title}? It leaves everyone's feed." } }) %>
+      </span>
+    <% end %>
+  </div>
+<% end %>
