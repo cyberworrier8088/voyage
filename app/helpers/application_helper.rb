@@ -77,6 +77,7 @@ module ApplicationHelper
       { label: "Slack drops", glyph: "✚", href: admin_slack_drops_path },
       { label: "Circuits", glyph: "◎", href: admin_circuits_path },
       { label: "Docs", glyph: "☰", href: admin_docs_path },
+      { label: "Announcements", glyph: "✎", href: admin_announcements_path },
       { label: "Config", glyph: "⚙", href: admin_config_path }
     ].compact
   end

@@ -63,7 +63,7 @@ class AdminSettingsAuditTest < ActionDispatch::IntegrationTest
     sign_in_as(create_user(admin: true))
 
     assert_no_difference "AdminAction.where(action: 'settings.updated').count" do
-      patch admin_settings_path, params: { setting: { patch_notes: Setting.current.patch_notes.to_s } }
+      patch admin_settings_path, params: { setting: { locked_message: Setting.current.locked_message.to_s } }
     end
   end
 end

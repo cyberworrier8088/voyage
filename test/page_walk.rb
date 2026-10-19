@@ -46,6 +46,8 @@ module PageWalk
     "admin-project" => -> { admin_project_path(@project) },
     "admin-project-edit" => -> { edit_admin_project_path(@project) },
     "admin-config" => -> { admin_config_path },
+    "admin-announcements" => -> { admin_announcements_path },
+    "admin-announcement-edit" => -> { edit_admin_announcement_path(Announcement.sole) },
     "admin-campaigns" => -> { admin_campaigns_path },
     "admin-campaign" => -> { admin_campaign_path(@campaign) },
     "admin-campaign-edit" => -> { edit_admin_campaign_path(@campaign) },
@@ -72,11 +74,11 @@ module PageWalk
 
   def build_world
     Setting.current.update!(default_hackatime_start_on: Date.new(2026, 6, 1),
-                            program_ends_on: 6.weeks.from_now.to_date,
-                            patch_notes: "Round two is open. Bring something finished.")
-
+                            program_ends_on: 6.weeks.from_now.to_date)
     @admin = create_user(admin: true, name: "Quirrel", email: "quirrel@example.com",
                          slack_id: "U0GATEKEEPER", username: "quirrel", role: :super_admin)
+    Announcement.create!(title: "Round two is open", body: "Bring something finished.", published: true,
+                         created_by: @admin)
     @maker = create_veteran(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER",
                             username: "cornifer", tagline: "Mapping the parts nobody walks twice.",
                             bio: "I draw maps of places that keep moving.")

@@ -3,6 +3,7 @@
 class Project < ApplicationRecord
   include Hours
   include AttachedMedia
+  include StoredShareCard
 
   SCREENSHOT_TYPES = %w[image/png image/jpeg image/webp image/avif].freeze
   SCREENSHOT_MAX_BYTES = 10.megabytes
@@ -153,6 +154,10 @@ class Project < ApplicationRecord
   # Any kept project of a visible owner is public, whatever its review status; the review
   # verdict itself is never shown outside the owner's and reviewers' pages.
   def publicly_viewable? = !deleted? && user.profile_visible?
+
+  def share_card_renderer = ProjectShareCard
+
+  def share_card_filename = "#{title.parameterize.presence || 'project'}-#{id}"
 
   def missing_to_ship
     [ ("a project type" if project_type.blank?), ("a screenshot" unless screenshot.attached?),

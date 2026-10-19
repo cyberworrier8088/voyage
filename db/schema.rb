@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_16_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_18_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -65,6 +65,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_16_140000) do
     t.index ["actor_id"], name: "index_admin_actions_on_actor_id"
     t.index ["target_type", "target_id", "created_at"], name: "index_admin_actions_on_target_and_time"
     t.index ["target_type", "target_id"], name: "index_admin_actions_on_target"
+  end
+
+  create_table "announcements", force: :cascade do |t|
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.bigint "created_by_id"
+    t.boolean "published", default: false, null: false
+    t.datetime "published_at"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_announcements_on_created_by_id"
+    t.index ["published_at"], name: "index_announcements_on_published_at"
   end
 
   create_table "badges", force: :cascade do |t|
@@ -474,6 +486,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_16_140000) do
     t.integer "project_type"
     t.datetime "released_at"
     t.string "repo_url"
+    t.string "share_card_digest"
     t.datetime "shipped_at"
     t.integer "status", default: 0, null: false
     t.boolean "submitted_elsewhere"
@@ -534,8 +547,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_16_140000) do
     t.integer "devlog_interval_seconds", default: 28800, null: false
     t.string "locked_message"
     t.string "map_weather"
-    t.text "patch_notes"
-    t.datetime "patch_notes_published_at"
     t.date "program_ends_on"
     t.boolean "project_checks_blocking", default: true, null: false
     t.integer "singleton", default: 0, null: false
@@ -882,6 +893,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_16_140000) do
     t.boolean "aged_out", default: false, null: false
     t.string "airtable_digest"
     t.datetime "airtable_synced_at"
+    t.datetime "announcements_read_at"
     t.string "avatar_url"
     t.text "bio"
     t.date "birthday"
@@ -978,6 +990,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_16_140000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "activity_days", "users"
   add_foreign_key "admin_actions", "users", column: "actor_id"
+  add_foreign_key "announcements", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "badges", "users"
   add_foreign_key "campaign_enrollments", "campaigns"
   add_foreign_key "campaign_enrollments", "shop_orders", column: "reward_order_id"

@@ -24,7 +24,7 @@ class ShareCard
   LOGO = Rails.root.join("public", Keep::LOGO_URL.delete_prefix("/")).to_s
 
   # Bump on any drawing change to invalidate every stored card (part of the digest).
-  VERSION = 8
+  VERSION = 9
 
   def self.binary = ENV.fetch("MAGICK_BIN", "magick")
 

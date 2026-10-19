@@ -1,0 +1,40 @@
+<%= render Ui::DialogComponent.new(id: "announcements", labelled_by: "announcements-title",
+      panel_class: "announcements__panel",
+      data: { controller: "announcements", action: "menu:announcements@window->announcements#open",
+              announcements_open_value: open?, announcements_read_url_value: read_url }) do %>
+  <h2 id="announcements-title" class="announcements__sign">Announcements</h2>
+  <button type="button" class="announcements__close" data-action="modal#close" aria-label="Close">
+    <%= render Ui::IconComponent.new(:x_mark, class: "announcements__close-icon") %>
+  </button>
+
+  <div class="announcements__board" data-announcements-target="board">
+    <% if announcements.many? %>
+      <span class="announcements__tag tally" data-announcements-target="count" aria-live="polite"></span>
+    <% end %>
+    <% announcements.each_with_index do |announcement, index| %>
+      <article class="<%= item_classes(announcement) %>" data-announcements-target="item" <%= "hidden" unless index.zero? %>>
+        <p class="announcement__date">
+          <%= l date_for(announcement), format: :long %>
+          <% if announcement.draft? %>
+            <%= render Ui::BadgeComponent.new("Draft", tone: :gold) %>
+          <% end %>
+        </p>
+        <h1 class="announcement__title"><%= announcement.title %></h1>
+        <% if announcement.created_by %>
+          <p class="announcement__author">
+            <%= image_tag announcement.created_by.portrait_url, alt: "", loading: "lazy", class: "avatar h-6 w-6" %>
+            <%= helpers.user_link(announcement.created_by) %>
+          </p>
+        <% end %>
+        <%= announcement.body_html %>
+      </article>
+    <% end %>
+  </div>
+
+  <% if announcements.many? %>
+    <button type="button" class="announcements__arrow announcements__arrow--newer" aria-label="Newer" disabled
+            data-action="announcements#newer" data-announcements-target="newer"></button>
+    <button type="button" class="announcements__arrow announcements__arrow--older" aria-label="Older"
+            data-action="announcements#older" data-announcements-target="older"></button>
+  <% end %>
+<% end %>

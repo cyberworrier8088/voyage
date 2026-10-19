@@ -250,9 +250,8 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", lock_admin_settings_path
     assert_select "body", text: /Submissions open/
     assert_select "body", text: /Hackatime period/
-    assert_select "body", text: /Patch notes/
 
-    patch admin_settings_path, params: { setting: { patch_notes: "Round two is live." } }
+    patch admin_settings_path, params: { setting: { locked_message: "Round two opens Monday." } }
     assert_redirected_to admin_config_path
 
     get admin_root_path

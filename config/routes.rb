@@ -62,6 +62,8 @@ Rails.application.routes.draw do
 
   get "/u/:username/card.png", to: "share_cards#show", as: :profile_card,
       constraints: { username: Usernames::SEGMENT }, format: false
+  get "/projects/:id/card.png", to: "project_share_cards#show", as: :project_card,
+      constraints: { id: /\d+/ }, format: false
 
   resource :profile_settings, only: [ :show, :update ], path: "profile"
   resource :settings, only: [ :show, :update ]
@@ -99,6 +101,7 @@ Rails.application.routes.draw do
   end
 
   resource :tour, only: :create
+  resource :announcements_read, only: :create, path: "announcements/read"
   resource :quest_board, only: :show, controller: "quests"
 
   resources :badges, only: [] do
@@ -178,6 +181,9 @@ Rails.application.routes.draw do
     resource :settings, only: [ :update ] do
       post :lock
       post :unlock
+    end
+    resources :announcements, except: :show do
+      resources :images, only: :destroy, controller: "announcement_images"
     end
     resources :users, only: [ :index, :show, :edit, :update ] do
       member do

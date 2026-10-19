@@ -25,7 +25,18 @@ module Ui
 
     def on_home? = dock_links.any? { |link| link.key == :map && link.active }
 
-    def patch_notes? = settings.patch_notes?
+    def announcements = @announcements ||= Announcement.feed_for(current_user)
+
+    def announcements_unread? = Announcement.unread_for?(current_user, announcements)
+
+    # Only the map announces unread ones, and not over the walkthrough; everywhere else they wait
+    # behind the settings menu.
+    def announce?
+      return false unless current_user && helpers.controller_name == "home" && helpers.action_name == "overview"
+      return false if current_user.tour_seen_at.nil? || helpers.params[:tour].present?
+
+      announcements_unread? || helpers.params[:announcements].present?
+    end
 
     def named? = current_user.username.present?
 
@@ -65,8 +76,6 @@ module Ui
     def latest_project = @latest_project ||= current_user.projects.newest_first.first
 
     def dev? = Rails.env.development?
-
-    def notes_stamp = settings.patch_notes_published_at&.to_i
 
     # Every unread row is shown (up to a cap), since opening the panel marks them all read.
     def notifications

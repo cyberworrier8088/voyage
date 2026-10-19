@@ -24,12 +24,25 @@ class MarkdownText
   # Docs are long-form: a lone newline is a soft wrap, and headings get ids so a section can be linked to.
   DOCUMENT_OPTIONS = OPTIONS.merge(hard_wrap: false, with_toc_data: true).freeze
 
+  # Announcements are written by admins, so images they chose are allowed.
+  ANNOUNCEMENT_OPTIONS = OPTIONS.merge(no_images: false).freeze
+
   def self.parser
     @parser ||= Redcarpet::Markdown.new(Redcarpet::Render::HTML.new(**OPTIONS), **EXTENSIONS)
   end
 
   def self.document_parser
     @document_parser ||= Redcarpet::Markdown.new(Redcarpet::Render::HTML.new(**DOCUMENT_OPTIONS), **EXTENSIONS)
+  end
+
+  def self.announcement_parser
+    @announcement_parser ||= Redcarpet::Markdown.new(Redcarpet::Render::HTML.new(**ANNOUNCEMENT_OPTIONS), **EXTENSIONS)
+  end
+
+  def self.render_announcement(text)
+    return "".html_safe if text.blank?
+
+    announcement_parser.render(text.to_s).html_safe
   end
 
   def self.render(text)

@@ -79,24 +79,3 @@
     <% end %>
   <% end %>
 </div>
-
-<%= render Ui::PanelComponent.new(
-      title: "Patch notes", class: "mt-6", accent: :gold,
-      subtitle: "Shown behind the ! key in the corner, on every page.") do %>
-  <%= form_with model: settings, url: admin_settings_path, method: :patch,
-        scope: :setting, class: "space-y-4" do |f| %>
-    <%= render Ui::FieldComponent.new(form: f, name: :patch_notes, as: :text_area, rows: 6,
-          label: "What changed",
-          placeholder: "hey everyone, we just opened the gates for round two…",
-          hint: "Saving new text opens the panel once for everyone on their next page " \
-                "load and puts the dot back on the key. Leave it blank and the key " \
-                "says there is nothing to report.") %>
-    <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Publish notes") %>
-  <% end %>
-
-  <% if settings.patch_notes_published_at %>
-    <p class="mt-4 text-xs text-ink-500">
-      Last published <%= l settings.patch_notes_published_at, format: :long %>.
-    </p>
-  <% end %>
-<% end %>
