@@ -1148,13 +1148,13 @@
   }
 
   .toast.is-leaving {
-    animation: toast-out var(--dur-tap) var(--ease-key) both;
+    animation: toast-out var(--dur-travel) var(--ease-key) both;
     pointer-events: none;
   }
   @keyframes toast-out {
     to {
       opacity: 0;
-      transform: translateX(12px);
+      transform: translateX(calc(100% + 1.5rem));
     }
   }
   @keyframes toast-in {
