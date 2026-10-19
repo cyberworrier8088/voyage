@@ -8242,6 +8242,7 @@
     position: absolute;
     inset: 0;
     z-index: 2;
+    border-radius: inherit;
     pointer-events: none;
   }
 

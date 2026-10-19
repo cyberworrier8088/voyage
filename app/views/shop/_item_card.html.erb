@@ -5,11 +5,11 @@
                          "shop-card--gemmed" => item.gemmed?),
       data: { turbo_frame: "_top", controller: "holo press", holo_tilt_value: 6,
               action: "pointermove->holo#move pointerleave->holo#rest blur->holo#rest" } do %>
+  <% if item.gemmed? %>
+    <span class="shop-card__galaxy" aria-hidden="true"></span>
+    <span class="shop-card__sheen" aria-hidden="true"></span>
+  <% end %>
   <span class="shop-card__art">
-    <% if item.gemmed? %>
-      <span class="shop-card__galaxy" aria-hidden="true"></span>
-      <span class="shop-card__sheen" aria-hidden="true"></span>
-    <% end %>
     <%= image_tag item.picture, alt: "", loading: "lazy" %>
     <% if item.active_sale %>
       <span class="shop-card__flag shop-card__flag--sale">Sale</span>
