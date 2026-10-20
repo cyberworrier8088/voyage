@@ -21,6 +21,7 @@ scenes:
     background: train
     ambience: train
     focus: left
+    figure: curled
     fade_in: true
     lines:
       - speaker: cecil
@@ -28,9 +29,11 @@ scenes:
         text: Hey, you! You're finally awake. I'm Cecil, your guide.
 
       - speaker: you
+        figure: slumped
         text: Where am I? What's a Voyage?
 
       - speaker: cecil
+        figure: dozing
         text: >-
           Oh, let me explain!
           You're here as part of your VOYAGE, a grand expedition that teenagers aged 13-18 take every year!
@@ -42,6 +45,7 @@ scenes:
 
 
       - speaker: you
+        figure: awake
         text: I see, what do I get out of it?
 
       - speaker: cecil
@@ -77,6 +81,7 @@ scenes:
     background: train
     ambience: train
     focus: left
+    figure: awake
     lines:
       - speaker: cecil
         text: The village islanders like quality projects, so make something you're proud of.
@@ -90,6 +95,7 @@ scenes:
     background: train
     ambience: train
     focus: right
+    figure: awake
     lines:
       - speaker: cecil
         hold_at: 0.1
@@ -103,6 +109,7 @@ scenes:
     background: train
     ambience: train
     focus: right
+    figure: awake
     lines:
       - speaker: cecil
         hold_at: 0.1
@@ -112,6 +119,7 @@ scenes:
     background: train
     ambience: train
     focus: right
+    figure: awake
     lines:
       - speaker: cecil
         hold_at: 0.1
@@ -121,6 +129,7 @@ scenes:
     background: train
     ambience: train
     focus: right
+    figure: awake
     lines:
       - speaker: cecil
         hold_at: 0.1

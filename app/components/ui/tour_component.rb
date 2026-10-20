@@ -7,7 +7,7 @@ module Ui
         body: "In the world of Voyage, you'll help the island villagers by building technical projects for them." },
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
         body: "Collaborate with other voyagers, complete quests for NPCs and trade your winnings for prizes in the Voyage shop." },
-      { target: ".quests__task--first", title: "That's one done", place: "left",
+      { target: ".quests__task--first", title: "That's one done", place: "left", pose: "cheer",
         body: "You finished the tutorial and earned your first coins. Next up is a real project." },
       { target: ".noticeboard", title: "What everyone's up to", place: "left",
         body: "See what everyone else is building here." },
@@ -55,7 +55,7 @@ module Ui
     ].freeze
 
     TUTORIAL_DONE_STEPS = [
-      { target: ".dock__item--shop", title: "Open the shop", place: "top", hold: true,
+      { target: ".dock__item--shop", title: "Open the shop", place: "top", hold: true, pose: "crouch-sparkle",
         body: "Tap Shop in the dock to spend the coins you just earned from the tutorial project!" }
     ].freeze
 
@@ -86,6 +86,9 @@ module Ui
     ].freeze
 
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze
+
+    # A step's `pose` overrides the one picked from where the card ends up beside its target.
+    POSES = %w[front left right up down crouch crouch-sparkle cheer sit sit-grumpy].freeze
 
     # Only safe for walks with no `hold` steps, or a hold could be marked seen before the person acts on it.
     MARK_ON_OPEN = %i[devlog].freeze
@@ -123,6 +126,8 @@ module Ui
     def guide = @guide ||= Onboarding.script.character(:cecil)
 
     def payload = @steps.to_json
+
+    def sprites = POSES.index_with { |pose| helpers.image_path("tour/cecil-#{pose}.webp") }.to_json
 
     def seen_url = helpers.tour_path(key: @key)
 

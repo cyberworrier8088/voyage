@@ -12,6 +12,8 @@ module Dialogue
 
     def focus = @data[:focus]
 
+    def figure = @data[:figure]
+
     def fade_in? = @data[:fade_in] == true
 
     def ambience = @data[:ambience]

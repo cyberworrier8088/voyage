@@ -22,6 +22,8 @@ module Dialogue
 
     def focus = @data[:focus]
 
+    def figure = @data[:figure]
+
     # Seconds into a video backdrop at which it pauses once this line is reached.
     def hold_at = @data[:hold_at]
 
