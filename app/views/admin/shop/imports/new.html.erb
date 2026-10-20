@@ -1,0 +1,29 @@
+<% content_for :title, "Import shop items" %>
+
+<%= render Ui::PageHeaderComponent.new(
+      title: "Import shop items",
+      description: "Upload a JSON file from the shop export. Items are matched by name: a new name creates the item, a known name updates it.") %>
+
+<%= form_with url: admin_shop_import_path, scope: :import, multipart: true, class: "space-y-6" do |f| %>
+  <%= render Ui::ErrorsComponent.new(@import, heading: true) %>
+
+  <%= render Ui::PanelComponent.new(title: "File", accent: :sky) do %>
+    <div class="space-y-4">
+      <%= render Ui::FieldComponent.new(form: f, name: :file, as: :file_field, required: true,
+            label: "Export file", accept: ".json,application/json",
+            hint: "Up to #{ShopImport::MAX_BYTES / 1.megabyte} MB, #{ShopImport::MAX_ITEMS} items. If any item has a problem, nothing is imported.") %>
+      <%= render Ui::FieldComponent.new(form: f, name: :replace_images, as: :check_box,
+            label: "Replace pictures", checked: false,
+            hint: "Download the picture for every item with an image URL, even items that already have one. When off, only items without a picture download one.") %>
+      <div class="text-sm text-ink-700">
+        <p>Item fields: <code><%= ShopExport::SCALAR.join(", ") %></code>, plus <code>image</code> (a URL to download), <code>regions</code>, <code>sources</code> and <code>options</code>.</p>
+        <p>A field left out of an item is kept as it is. A <code>regions</code>, <code>sources</code> or <code>options</code> list that is present replaces that list on the item. Items missing from the file aren't touched. Removed items are not matched, so a name that was removed is created again.</p>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="flex justify-end gap-2">
+    <%= render Ui::ButtonComponent.new(:ghost, label: "Cancel", href: admin_shop_items_path) %>
+    <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Import") %>
+  </div>
+<% end %>
