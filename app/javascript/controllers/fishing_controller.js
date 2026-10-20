@@ -13,12 +13,12 @@ const SIZE_MS = 800
 const SHAKE_MS = 500
 const PERFECT_MS = 1500
 
-// Map units, matching public/map3/fishing-islet.svg.
-const ROD_TIP = [195.6, 1053]
+// Map units: the tip of the rod drawn in public/map3/fishing-islet.svg.
+const ROD_TIP = [182.1, 996.5]
 const CAST_DIRECTION = [-0.39, 0.92]
 const TILE = 18
 // Where the status and catch card rest between casts: open water just past the jetty tip.
-const REST = [ROD_TIP[0] + CAST_DIRECTION[0] * TILE * 2.5, ROD_TIP[1] + CAST_DIRECTION[1] * TILE * 2.5]
+const REST = [178, 1094]
 
 const between = (min, max) => min + Math.floor(Math.random() * (max - min))
 
