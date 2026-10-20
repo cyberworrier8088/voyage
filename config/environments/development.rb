@@ -45,6 +45,13 @@ Rails.application.configure do
   # Raise an error on page load if there are pending migrations.
   config.active_record.migration_error = :page_load
 
+  # db:drop, db:reset, db:schema:load, db:purge and db:truncate_all run against
+  # every config for the current env, so in development they wipe this database
+  # even when TEST_DATABASE_URL points a scratch test db elsewhere. Protecting
+  # development makes those tasks raise unless RAILS_ENV=test or
+  # DISABLE_DATABASE_ENVIRONMENT_CHECK=1 is set.
+  config.active_record.protected_environments = %w[production development]
+
   # Highlight code that triggered database queries in logs.
   config.active_record.verbose_query_logs = true
 

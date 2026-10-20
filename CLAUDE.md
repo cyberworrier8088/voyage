@@ -9,6 +9,7 @@ Rails 8.1 app for Hack Club: members sign in with Hack Club Auth, create a chara
 - `.env` is gitignored and holds real credentials. Never read, print, or invent values. New config: add a placeholder line and tell the user to fill it in.
 - Tailwind v4: layer order is `theme < base < components < utilities`, and unlayered CSS beats every layer. Check which layer you are in before fighting specificity.
 - Tests: run the suite when a change touches logic, but only against the local test database. Never run tests, seeds, or destructive tasks against the dev database — it has real users in it. If a task would touch a non-test database, stop and ask.
+- `db:create`, `db:schema:load`, `db:drop`, `db:reset`, `db:setup`, `db:purge` and `db:truncate_all` act on every database for the current env, which in development includes `voyage_development`. `TEST_DATABASE_URL` alone does not scope them. Always prefix with `RAILS_ENV=test`, and never pipe a db task's output through grep or tail. `development` is in `protected_environments`, so the task raises if you forget.
 
 ## Testing rules
 
