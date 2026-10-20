@@ -7,7 +7,7 @@ class ShopOrderStatusTest < ApplicationSystemTestCase
     item = ShopItem.create!(name: "Pocket Lantern", status: :hidden)
     @buyer = create_user(name: "Cornifer", address_line_1: "1 Crossroads Way", phone: "+1 802 555 0142")
     @order = ShopOrder.create!(user: @buyer, shop_item: item, item_name: item.name, quantity: 1, status: :placed,
-                               region: "usa", unit_coins: 60, total_coins: 60, unit_gems: 0, total_gems: 0)
+                               region: "usa", unit_coins: 60, total_coins: 60, unit_gems: 1, total_gems: 1)
   end
 
   test "refunding from the fulfilment page refunds rather than fulfils" do
@@ -53,6 +53,12 @@ class ShopOrderStatusTest < ApplicationSystemTestCase
     assert_selector "#inventory-panel-orders", visible: true
     assert_selector "##{ActionView::RecordIdentifier.dom_id(@order)}", visible: true
     assert_selector "#inventory-tab-orders[aria-selected=true]"
+    within ".order-line__cost" do
+      assert_selector "img[src*='icons/coin']"
+      assert_selector "img[src*='icons/gem']"
+      assert_text "60"
+      assert_text "1"
+    end
     screenshot "inventory_order_link"
   end
 end

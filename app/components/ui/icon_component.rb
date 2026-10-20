@@ -76,9 +76,6 @@ module Ui
       sun: "M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4" \
            ".773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 " \
            "0 3.75 3.75 0 0 1 7.5 0Z",
-      coin: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-4.5 0a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z",
-      gem: "M6 4.5h12l3.75 5.25L12 20.25 2.25 9.75 6 4.5Zm-3.75 5.25h19.5M9 4.5l3 5.25 3-5.25M9 " \
-           "9.75l3 10.5 3-10.5",
       flag: "M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3." \
             "114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9" \
             " 9 0 0 0-6.208-.682L3 4.5M3 15V4.5",
@@ -151,6 +148,7 @@ module Ui
     }.freeze
 
     IMAGES = %i[home menu notification admin shop docs].freeze
+    PICTURES = %i[coin gem].freeze
 
     def initialize(name, **options)
       @name = name
@@ -159,6 +157,7 @@ module Ui
 
     def call
       return image if IMAGES.include?(@name)
+      return picture if PICTURES.include?(@name)
 
       tag.svg(**merge_attrs("icon", @options.reverse_merge(
         viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
@@ -174,6 +173,11 @@ module Ui
       tag.span(**merge_attrs("icon icon--image", @options.reverse_merge(
         style: "--icon-url: url(#{helpers.image_path("icons/#{@name}.png")})",
         aria: { hidden: true })))
+    end
+
+    def picture
+      helpers.image_tag("icons/#{@name}.png", **merge_attrs("icon", @options.reverse_merge(
+        alt: "", width: 64, height: 64, aria: { hidden: true })))
     end
   end
 end

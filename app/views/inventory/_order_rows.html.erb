@@ -8,7 +8,12 @@
     <% else %>
       <span class="order-line__glyph">◈</span>
     <% end %>
-    <span class="order-line__cost"><%= order.price_line %></span>
+    <span class="order-line__cost">
+      <span><%= currency_icon(:coin) %><%= number_with_delimiter(order.total_coins) %></span>
+      <% if order.total_gems.positive? %>
+        <span class="shop-gem-price"><%= currency_icon(:gem) %><%= order.total_gems %></span>
+      <% end %>
+    </span>
   </div>
 
   <div class="min-w-0">
@@ -33,7 +38,7 @@
   </div>
 
   <div class="order-line__side">
-    <p class="order-line__kind">Region <strong><%= ShopItemRegion::LABELS.fetch(order.region) %></strong></p>
+    <p class="order-line__kind">Ships to <strong><%= ShopItemRegion::LABELS.fetch(order.region) %></strong></p>
     <%= render "inventory/order_links", order: order %>
   </div>
 </article>
