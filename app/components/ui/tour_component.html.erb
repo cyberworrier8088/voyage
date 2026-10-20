@@ -3,13 +3,15 @@
      data-tour-seen-url-value="<%= seen_url %>"
      data-tour-seen-on-open-value="<%= mark_on_open? %>"
      data-tour-guide-value="<%= guide.name %>"
+     data-tour-sprites-value="<%= sprites %>"
      data-tour-board-url-value="<%= helpers.quest_board_path %>">
   <div class="tour__shade"></div>
   <div class="tour__ring" data-tour-target="ring" aria-hidden="true"></div>
 
   <div class="tour__card" data-tour-target="card" tabindex="-1"
        role="dialog" aria-labelledby="tour-title">
-    <img class="tour__portrait" src="<%= guide.portrait %>" alt="" width="80" height="80">
+    <img class="tour__sprite" src="<%= helpers.image_path("tour/cecil-front.webp") %>" alt="" width="300" height="350"
+         data-tour-target="sprite">
 
     <div class="tour__bubble plate" data-action="click->tour#hurry">
       <span class="tour__name"><%= guide.name %></span>

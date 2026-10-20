@@ -53,8 +53,12 @@
 
 <section class="landing-info landing-info--build" aria-labelledby="landing-build" data-controller="reveal">
   <%= render "home/moving_background", icons: landing_icons.rotate(2) %>
-  <%= image_tag "looking.gif", alt: "", class: "landing-info__doll", width: 2000, height: 1000, loading: "lazy",
-        data: { controller: "cheer", action: "click->cheer#cheer" } %>
+  <div class="landing-info__doll landing-voyager" data-controller="cheer" data-action="click->cheer#cheer">
+    <% %w[writing look-left look-up look-right].each do |pose| %>
+      <%= image_tag "landing/voyager-#{pose}.webp", alt: "", class: "landing-voyager__pose landing-voyager__pose--#{pose}",
+            width: 1000, height: 600, loading: "lazy" %>
+    <% end %>
+  </div>
 
   <div class="landing-info__content">
     <div class="landing-info__copy">
@@ -78,7 +82,7 @@
       <% [ [ "specter", "Specter", "Yessa, 18", "A  game where a knight tries to escape a haunted cave while chased by his own ghost." ],
            [ "angstromio", "AngstromIO Devboard", "Clément, 17", "A pocket-sized ATtiny1616 devboard with a built-in dual CH340 UPDI programmer." ],
            [ "brew-keeb", "Brew Keeb", "Alexander, 16", "A fully documented custom keyboard with RGB, an OLED and a USB hub." ] ].each_with_index do |(file, title, author, description), i| %>
-        <li class="landing-reel__card landing-showcase__card plate" style="--i: <%= i %>" tabindex="0">
+        <li class="landing-reel__card landing-showcase__card landing-showcase__card--<%= i %> plate" style="--i: <%= i %>" tabindex="0">
           <%= image_tag "landing/projects/#{file}.webp", alt: "", width: 480, height: 270, loading: "lazy" %>
           <p><%= title %> <span class="landing-reel__by"><%= author %></span></p>
           <p class="landing-showcase__desc"><%= description %></p>

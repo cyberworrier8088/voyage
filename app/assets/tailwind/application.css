@@ -2857,6 +2857,19 @@
     cursor: pointer;
   }
   .landing-info--ship .landing-info__doll { align-self: flex-start; }
+  .landing-voyager { display: grid; }
+  .landing-voyager__pose {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+  }
+  .landing-voyager__pose--writing { opacity: 1; }
+  .landing-info--build:has(.landing-showcase__card:is(:hover, :focus)) .landing-voyager__pose--writing { opacity: 0; }
+  .landing-info--build:has(.landing-showcase__card--0:is(:hover, :focus)) .landing-voyager__pose--look-left,
+  .landing-info--build:has(.landing-showcase__card--1:is(:hover, :focus)) .landing-voyager__pose--look-up,
+  .landing-info--build:has(.landing-showcase__card--2:is(:hover, :focus)) .landing-voyager__pose--look-right { opacity: 1; }
   .landing-showcase { display: none; }
   .landing-showcase__caption {
     margin: 0;
@@ -2971,7 +2984,7 @@
       right: auto;
       left: max(0rem, 50% - 42rem);
     }
-    .landing-info--build { min-height: calc(min(30rem, 40vw) / 2 + 17rem); }
+    .landing-info--build { min-height: calc(min(30rem, 40vw) / 2 + 18rem); }
     .landing-showcase {
       --doll-h: calc(min(30rem, 40vw) / 2);
       position: absolute;
@@ -2980,7 +2993,7 @@
       right: max(0rem, 50% - 42rem);
       bottom: 0;
       width: min(30rem, 40vw);
-      height: calc(var(--doll-h) + 15rem);
+      height: calc(var(--doll-h) + 16rem);
       margin: 0;
       pointer-events: none;
     }
@@ -2999,9 +3012,9 @@
     .landing-showcase__list { display: block; }
     .landing-reel__card.landing-showcase__card {
       position: absolute;
-      left: calc(min(45%, 100% - 15rem) - 4.5rem + (var(--i) - 1) * 9.75rem);
+      left: calc(min(45%, 100% - 15rem) - 6.75rem + (var(--i) - 1) * 11.25rem);
       top: calc(1.75rem + (var(--i) - 1) * (var(--i) - 1) * 6rem);
-      width: 9rem;
+      width: 10.5rem;
     }
     .landing-prize-slots {
       --doll-h: calc(min(30rem, 40vw) / 2);
@@ -6653,15 +6666,12 @@
     outline: none;
   }
 
-  .tour__portrait {
+  .tour__sprite {
     flex: none;
-    width: 5rem;
-    aspect-ratio: 1;
-    border: var(--line) solid var(--color-ink-900);
-    border-radius: var(--radius-plate-sm);
-    background-color: var(--color-paper-50);
-    object-fit: cover;
+    width: 6rem;
+    height: auto;
   }
+  .tour--flipped .tour__card { flex-direction: row-reverse; }
 
   .tour__bubble {
     flex: 1;
@@ -6690,7 +6700,7 @@
       width: 100vw;
       padding: 1.25rem 0.75rem 0.75rem;
     }
-    .tour__portrait { width: 4rem; }
+    .tour__sprite { width: 5rem; }
     .tour__bubble { padding: 1.2rem 1.1rem 0.9rem; }
     .tour__title { font-size: var(--text-lg); }
     .tour__body { font-size: var(--text-base); }
@@ -6698,7 +6708,7 @@
 
   @media (width >= 48rem) and (height >= 50rem) {
     .tour__card { gap: 1.25rem; width: min(44rem, calc(100vw - 2rem)); }
-    .tour__portrait { width: 8.5rem; }
+    .tour__sprite { width: 9.5rem; }
     .tour__bubble { padding: 1.75rem 1.9rem 1.3rem; }
     .tour__title { font-size: var(--text-xl); }
     .tour__body { margin-top: 0.4rem; font-size: 1.2rem; line-height: 1.55; }
@@ -6729,6 +6739,14 @@
     border-radius: 0 0 0 0.2rem;
     background-color: var(--color-paper-100);
     transform: rotate(45deg);
+  }
+  .tour--flipped .tour__bubble::after {
+    left: auto;
+    right: -0.75rem;
+    border-left: 0;
+    border-right: var(--line) solid var(--plate-edge);
+    border-radius: 0 0 0.2rem 0;
+    transform: rotate(-45deg);
   }
 
   .tour__name {

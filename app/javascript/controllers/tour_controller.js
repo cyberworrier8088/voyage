@@ -6,14 +6,18 @@ const EDGE = 8
 const clamp = (value, size, extent) => Math.max(EDGE, Math.min(value, extent - size - EDGE))
 
 export default class extends Controller {
-  static targets = ["ring", "card", "title", "body", "typed", "untyped", "count", "back", "next", "skip", "hint"]
-  static values = { steps: Array, seenUrl: String, boardUrl: String, seenOnOpen: Boolean, guide: String }
+  static targets = ["ring", "card", "title", "body", "typed", "untyped", "count", "back", "next", "skip", "hint",
+                    "sprite"]
+  static values = { steps: Array, seenUrl: String, boardUrl: String, seenOnOpen: Boolean, guide: String,
+                    sprites: Object }
 
   static PAD = 8
   static GAP = 32
   static SPEED = 62
   static BLIP_GAP = 55
   static BLIP_ON = /[\p{L}\p{N}]/u
+  // The pose points at the target from the side of it the card ended up on.
+  static POINTING = { left: "right", right: "left", top: "down", bottom: "up", docked: "up" }
 
   connect() {
     this.steps = this.resolve()
@@ -21,6 +25,7 @@ export default class extends Controller {
     if (this.steps.length === 0) return this.finish()
 
     preload("blip")
+    Object.values(this.spritesValue).forEach((src) => { new Image().src = src })
     this.voice = voice(this.guideValue)
     this.index = 0
     // Tracks which step `draw` last wrote text for, so scroll/resize redraws don't re-announce the same step and steal focus.
@@ -179,6 +184,7 @@ export default class extends Controller {
 
     this.nextTarget.disabled = blocked
     this.hintTarget.hidden = !blocked
+    if (this.side !== undefined) this.pose(this.steps[this.index])
   }
 
   schedule = () => {
@@ -221,7 +227,17 @@ export default class extends Controller {
       this.place(step.place, moved, this.avoid(step, moved))
     }
 
+    this.pose(step)
     this.pin(box)
+  }
+
+  pose(step) {
+    const { POINTING } = this.constructor
+    const pose = this.blocked ? "sit-grumpy" : step.pose || POINTING[this.side] || "front"
+    const src = this.spritesValue[pose] || this.spritesValue.front
+
+    if (this.spriteTarget.getAttribute("src") !== src) this.spriteTarget.src = src
+    this.element.classList.toggle("tour--flipped", pose === "right")
   }
 
   // The ring stops above the dock, so a tall target scrolled under it doesn't draw a border over the dock.
@@ -323,11 +339,13 @@ export default class extends Controller {
     if (this.docked) {
       const at = { top: this.floor - card.height, left: 0 }
       set(at)
+      this.side = box ? "docked" : null
       return overlap(at) === 0
     }
 
     if (!box) {
       set({ top: (this.floor - card.height) / 2, left: (innerWidth - card.width) / 2 })
+      this.side = null
       return true
     }
 
@@ -349,12 +367,14 @@ export default class extends Controller {
 
       if (area === 0) {
         set(at)
+        this.side = where
         return true
       }
-      if (!best || area < best.area) best = { ...at, area }
+      if (!best || area < best.area) best = { ...at, area, where }
     }
 
     set(best)
+    this.side = best.where
     return false
   }
 

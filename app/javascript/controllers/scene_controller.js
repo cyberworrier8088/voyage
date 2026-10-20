@@ -4,7 +4,7 @@ import { ambience, blip, hush, preload, press, silence, voice } from "sound"
 
 export default class extends Controller {
   static targets = ["line", "lines", "speaker", "caret", "modal", "ask", "backdrop", "box", "choice",
-                    "choices", "menu", "crier"]
+                    "choices", "menu", "crier", "figure"]
   static values = { open: Boolean, repeat: Boolean, fadeIn: Boolean, ambience: String, you: String,
                     npc: String, youVoice: String, npcVoice: String, submit: String }
 
@@ -28,6 +28,7 @@ export default class extends Controller {
     this.picked = null
     this.initialBackground = this.hasBackdropTarget ? this.backdropTarget.getAttribute("src") : null
     this.initialFocus = this.element.dataset.focus
+    this.initialFigure = this.element.dataset.figure
     this.stillness = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (this.stillness && this.hasVideoBackdrop) this.backdropTarget.pause()
     this.typed = []
@@ -76,6 +77,7 @@ export default class extends Controller {
     silence({ fade: true })
     if (this.initialFocus) this.element.dataset.focus = this.initialFocus
     else delete this.element.dataset.focus
+    this.showFigure(this.initialFigure)
 
     this.element.classList.remove("scene--js")
     this.lineTargets.forEach((line) => {
@@ -273,7 +275,14 @@ export default class extends Controller {
 
     if (this.hasSpeakerTarget) this.speakerTarget.textContent = line.dataset.speaker || ""
     this.repaintBackdrop()
+    this.showFigure(this.latest("figure") || this.initialFigure)
     if (!(type && this.type(line))) this.cry(line)
+  }
+
+  showFigure(key) {
+    if (!key) return
+
+    this.figureTargets.forEach((figure) => (figure.hidden = figure.dataset.key !== key))
   }
 
   cry(line) {
