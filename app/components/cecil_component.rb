@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class CecilComponent < Ui::BaseComponent
-  SPRITE = "/figures/cecil-front.gif"
-
   Message = Data.define(:line, :label, :href, :variant, :chest) do
     def initialize(line:, label: nil, href: nil, variant: :primary, chest: nil) = super
   end

@@ -90,7 +90,7 @@ class TourStepsTest < ApplicationSystemTestCase
         const card = document.querySelector(".tour__card").getBoundingClientRect()
         const nodes = (step.require || []).map((s) => document.querySelector(s)).filter(Boolean)
         if (!nodes.length && step.node) nodes.push(step.node)
-        const docked = matchMedia("(width < 48rem)").matches
+        const docked = matchMedia("(width < 48rem) or (height < 40rem)").matches
         const hits = nodes.filter((node) => {
           const b = node.getBoundingClientRect()
           if (docked && b.height + 16 > card.top) return false

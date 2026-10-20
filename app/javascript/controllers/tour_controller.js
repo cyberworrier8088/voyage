@@ -3,7 +3,7 @@ import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
 import { blip, preload, voice } from "sound"
 
 const EDGE = 8
-const clamp = (value, size, extent) => Math.max(EDGE, Math.min(value, extent - size - EDGE))
+const clamp = (value, size, from, to) => Math.max(from + EDGE, Math.min(value, to - size - EDGE))
 
 export default class extends Controller {
   static targets = ["ring", "card", "title", "body", "typed", "untyped", "count", "back", "next", "skip", "hint",
@@ -16,8 +16,6 @@ export default class extends Controller {
   static SPEED = 62
   static BLIP_GAP = 55
   static BLIP_ON = /[\p{L}\p{N}]/u
-  // The pose points at the target from the side of it the card ended up on.
-  static POINTING = { left: "right", right: "left", top: "down", bottom: "up", docked: "up" }
 
   connect() {
     this.steps = this.resolve()
@@ -184,7 +182,7 @@ export default class extends Controller {
 
     this.nextTarget.disabled = blocked
     this.hintTarget.hidden = !blocked
-    if (this.side !== undefined) this.pose(this.steps[this.index])
+    if (this.box !== undefined) this.pose(this.steps[this.index], this.box)
   }
 
   schedule = () => {
@@ -221,23 +219,36 @@ export default class extends Controller {
     const clean = this.place(step.place, box, this.avoid(step, box))
 
     if (!clean && this.fits(box)) {
-      scrollBy({ top: box.top - PAD - EDGE, behavior: "instant" })
+      scrollBy({ top: box.top - PAD - EDGE - this.ceiling, behavior: "instant" })
       const moved = step.node.getBoundingClientRect()
       this.ring(moved)
       this.place(step.place, moved, this.avoid(step, moved))
     }
 
-    this.pose(step)
+    this.box = step.node?.isConnected ? step.node.getBoundingClientRect() : null
+    this.pose(step, this.box)
     this.pin(box)
   }
 
-  pose(step) {
-    const { POINTING } = this.constructor
-    const pose = this.blocked ? "sit-grumpy" : step.pose || POINTING[this.side] || "front"
+  // Cecil stands on the end of the card nearest the target and points at it; the pointing sprites all point
+  // right, so a target on his left shows the sprite mirrored.
+  pose(step, box) {
+    const aim = box ? this.aim(box) : null
+    const pose = this.blocked ? "sit-grumpy" : step.pose || aim?.pose || "front"
     const src = this.spritesValue[pose] || this.spritesValue.front
 
     if (this.spriteTarget.getAttribute("src") !== src) this.spriteTarget.src = src
-    this.element.classList.toggle("tour--flipped", pose === "right")
+    this.element.classList.toggle("tour--flipped", Boolean(aim?.flipped))
+    this.element.classList.toggle("tour--mirrored", Boolean(aim) && !aim.flipped && !step.pose)
+  }
+
+  aim(box) {
+    const card = this.cardTarget.getBoundingClientRect()
+    const x = box.left + box.width / 2
+    const y = box.top + box.height / 2
+    const pose = y < card.top ? "up" : y > card.bottom ? "down" : "right"
+
+    return { pose, flipped: x > card.left + card.width / 2 }
   }
 
   // The ring stops above the dock, so a tall target scrolled under it doesn't draw a border over the dock.
@@ -265,7 +276,7 @@ export default class extends Controller {
   fits(box) {
     const { PAD } = this.constructor
 
-    return !box || box.height + PAD * 2 <= this.floor
+    return !box || box.height + PAD * 2 <= this.floor - this.ceiling
   }
 
   say(step) {
@@ -290,19 +301,33 @@ export default class extends Controller {
   }
 
   get floor() {
-    const bar = document.querySelector(".dock")?.getBoundingClientRect()
+    const bar = this.dock
     return bar && bar.bottom >= innerHeight - 1 && bar.top > innerHeight / 2 ? bar.top : innerHeight
+  }
+
+  get ceiling() {
+    const band = this.fixed(".band")
+    return band && band.bottom < innerHeight / 2 ? band.bottom : 0
+  }
+
+  get dock() {
+    return this.fixed(".dock")
+  }
+
+  fixed(selector) {
+    const node = document.querySelector(selector)
+    return node && getComputedStyle(node).position === "fixed" ? node.getBoundingClientRect() : null
   }
 
   offscreen(node) {
     if (!node?.isConnected) return false
 
     const box = node.getBoundingClientRect()
-    return box.top < 0 || box.bottom > this.room
+    return box.top < this.ceiling || box.bottom > this.room
   }
 
   get docked() {
-    return matchMedia("(width < 48rem)").matches
+    return matchMedia("(width < 48rem) or (height < 40rem)").matches
   }
 
   get room() {
@@ -314,8 +339,11 @@ export default class extends Controller {
     const nodes = (step.require || []).map((selector) => document.querySelector(selector)).filter(Boolean)
     const groups = nodes.map((node) => node.parentElement?.querySelector("label") ? node.parentElement : node)
     const boxes = groups.length ? groups.map((node) => node.getBoundingClientRect()) : (box ? [ box ] : [])
+    const kept = boxes.map((b) => ({ top: b.top - GAP, left: b.left - GAP, bottom: b.bottom + GAP, right: b.right + GAP }))
 
-    return boxes.map((b) => ({ top: b.top - GAP, left: b.left - GAP, bottom: b.bottom + GAP, right: b.right + GAP }))
+    // The desktop dock floats over the page, so the card steers around it like a second target.
+    const dock = this.docked ? null : this.dock
+    return dock ? [ ...kept, dock ] : kept
   }
 
   place(side, box, avoid) {
@@ -339,13 +367,11 @@ export default class extends Controller {
     if (this.docked) {
       const at = { top: this.floor - card.height, left: 0 }
       set(at)
-      this.side = box ? "docked" : null
       return overlap(at) === 0
     }
 
     if (!box) {
-      set({ top: (this.floor - card.height) / 2, left: (innerWidth - card.width) / 2 })
-      this.side = null
+      set({ top: this.ceiling + (this.floor - this.ceiling - card.height) / 2, left: (innerWidth - card.width) / 2 })
       return true
     }
 
@@ -362,19 +388,17 @@ export default class extends Controller {
 
     for (const where of order) {
       const raw = positions[where]()
-      const at = { top: clamp(raw.top, card.height, this.floor), left: clamp(raw.left, card.width, innerWidth) }
+      const at = { top: clamp(raw.top, card.height, this.ceiling, this.floor), left: clamp(raw.left, card.width, 0, innerWidth) }
       const area = overlap(at)
 
       if (area === 0) {
         set(at)
-        this.side = where
         return true
       }
-      if (!best || area < best.area) best = { ...at, area, where }
+      if (!best || area < best.area) best = { ...at, area }
     }
 
     set(best)
-    this.side = best.where
     return false
   }
 

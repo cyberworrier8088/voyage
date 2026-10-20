@@ -7,5 +7,8 @@
       <%= render Ui::ButtonComponent.new(message.variant, size: :sm, label: message.label, href: message.href) %>
     <% end %>
   </div>
-  <img src="<%= SPRITE %>" alt="" width="112" height="112" class="cecil__sprite">
+  <picture>
+    <source media="(min-width: 96rem)" srcset="<%= helpers.image_path("tour/cecil-right.webp") %>">
+    <img src="<%= helpers.image_path("tour/cecil-up.webp") %>" alt="" width="300" height="350" class="cecil__sprite">
+  </picture>
 </div>

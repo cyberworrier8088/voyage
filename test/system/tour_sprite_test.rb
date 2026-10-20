@@ -28,11 +28,19 @@ class TourSpriteTest < ApplicationSystemTestCase
     next_step
 
     assert_selector ".tour__card", text: "What everyone's up to"
-    side = evaluate_script(<<~JS)
-      window.Stimulus.getControllerForElementAndIdentifier(document.querySelector(".tour"), "tour").side
+    pose, flipped, mirrored, target_right = evaluate_script(<<~JS)
+      (() => {
+        const tour = document.querySelector(".tour")
+        const controller = window.Stimulus.getControllerForElementAndIdentifier(tour, "tour")
+        const box = controller.steps[controller.index].node.getBoundingClientRect()
+        const card = document.querySelector(".tour__card").getBoundingClientRect()
+        return [controller.aim(box).pose, tour.classList.contains("tour--flipped"),
+                tour.classList.contains("tour--mirrored"), box.left + box.width / 2 > card.left + card.width / 2]
+      })()
     JS
-    assert_sprite({ "left" => "right", "right" => "left", "top" => "down", "bottom" => "up" }.fetch(side))
-    assert_equal side == "left", page.has_css?(".tour--flipped", wait: 0)
+    assert_sprite pose
+    assert_equal target_right, flipped, "Cecil stands on the far end of the card from the target"
+    assert_equal !target_right, mirrored, "Cecil points away from the target"
     screenshot "tour-sprite-pointing"
   end
 

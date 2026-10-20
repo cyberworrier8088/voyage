@@ -5,7 +5,7 @@ module Ui
     HOME_STEPS = [
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
         body: "In the world of Voyage, you'll help the island villagers by building technical projects for them." },
-      { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
+      { target: nil, title: "Welcome to #{Keep::NAME}", place: "center", pose: "sit",
         body: "Collaborate with other voyagers, complete quests for NPCs and trade your winnings for prizes in the Voyage shop." },
       { target: ".quests__task--first", title: "That's one done", place: "left", pose: "cheer",
         body: "You finished the tutorial and earned your first coins. Next up is a real project." },
@@ -14,7 +14,7 @@ module Ui
       { target: ".campaign-summary", title: "Start a campaign", place: "left",
         body: "Campaigns are quest chains tied to a region of the map. Pick a region to start one and ship " \
               "projects for it to earn its reward." },
-      { target: ".next-step", title: "Ever unsure what to do?", place: "bottom",
+      { target: ".next-step", title: "Ever unsure what to do?", place: "bottom", pose: "crouch",
         body: "Come back home! This will tell you what you can do next." }
     ].freeze
 
@@ -48,7 +48,7 @@ module Ui
                   body: "Ship your project when it's in a demoable state! A real human reviewer will check over it." }.freeze
 
     TUTORIAL_SHOW_STEPS = [
-      { target: ".project-status", title: "Your project's page", place: "bottom",
+      { target: ".project-status", title: "Your project's page", place: "bottom", pose: "crouch",
         body: "Every project gets a page like this. It's where you ship and post updates." },
       { target: ".project-ship", title: "Press Ship to finish", place: "bottom", hold: true,
         body: "Press Ship to finish your tutorial project. Real projects require a few more fields and human review!" }
@@ -60,7 +60,7 @@ module Ui
     ].freeze
 
     SHOP_STEPS = [
-      { target: ".tutorial-stickers", title: "Spend your coins", place: "bottom", hold: true,
+      { target: ".tutorial-stickers", title: "Spend your coins", place: "bottom", hold: true, pose: "cheer",
         body: "You'll earn coins for every project you ship. Spend them here on items in the shop." }
     ].freeze
 
@@ -68,7 +68,7 @@ module Ui
                    body: "Add a GitHub link (or other Git host) and a live demo so a reviewer can actually test out your work." }.freeze
 
     SHOW_STEPS = [
-      { target: ".project-status", title: "Your project's page", place: "bottom",
+      { target: ".project-status", title: "Your project's page", place: "bottom", pose: "sit",
         body: "Come back here any time to edit it." },
       SHIP_STEP,
       { target: ".band__logo", title: "Next up!", place: "bottom", hold: true,
@@ -76,18 +76,18 @@ module Ui
     ].freeze
 
     DEVLOG_STEPS = [
-      { target: ".project-devlogs", title: "Project updates", place: "left",
+      { target: ".project-devlogs", title: "Project updates", place: "left", pose: "sit",
         body: "Devlogging means journalling about your progress on your project. It's fully optional! " \
               "Write a few paragraphs about what you built, bugs you ran into, and show off what it looks like!" },
       { target: ".project-devlogs", title: "Project updates", place: "left",
         body: "You can post an update after 3 hours on a project, then once every 8 hours." },
-      { target: ".project-devlogs", title: "Project updates", place: "left",
+      { target: ".project-devlogs", title: "Project updates", place: "left", pose: "crouch",
         body: "Each approved devlog earns #{LedgerEntry::COIN_VALUES['devlogged']} coins on top of the coins for your hours. Again, devlogging is optional." }
     ].freeze
 
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze
 
-    # A step's `pose` overrides the one picked from where the card ends up beside its target.
+    # A step's `pose` overrides the pointing pose aimed at its target from where the card ends up.
     POSES = %w[front left right up down crouch crouch-sparkle cheer sit sit-grumpy].freeze
 
     # Only safe for walks with no `hold` steps, or a hold could be marked seen before the person acts on it.
