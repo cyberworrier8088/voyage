@@ -205,6 +205,8 @@ Rails.application.routes.draw do
     resources :docs, except: :show
 
     namespace :shop do
+      resource :export, only: :show
+      resource :import, only: %i[new create]
       resources :items do
         member do
           post :sale

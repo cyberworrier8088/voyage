@@ -5,6 +5,14 @@
     <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
   <% end %>
   <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:secondary, href: admin_shop_export_path,
+          label: "Export", icon: :download) %>
+  <% end %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:secondary, href: new_admin_shop_import_path,
+          label: "Import", icon: :upload) %>
+  <% end %>
+  <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:primary, href: new_admin_shop_item_path,
           label: "New item", icon: :plus) %>
   <% end %>
