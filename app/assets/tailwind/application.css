@@ -98,7 +98,6 @@
   --dur-gate: 300ms;
   --dur-burst: 700ms;
   --dur-float: 900ms;
-  --dur-reel: 48s;
   --dur-jump: 2400ms;
   --dur-drift: 60s;
 
@@ -3142,21 +3141,23 @@
   }
   .landing-reel__more .icon { width: 1em; height: 1em; }
   .landing-reel {
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    cursor: grab;
   }
+  .landing-reel::-webkit-scrollbar { display: none; }
+  .landing-reel.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+  .landing-reel.is-dragging .landing-reel__card { pointer-events: none; }
   .landing-reel__track {
     display: flex;
     gap: 1.25rem;
     width: max-content;
     padding: 0.75rem 0.625rem 0.5rem;
-    animation: reel-run var(--dur-reel) linear infinite;
-  }
-  .landing-reel:hover .landing-reel__track,
-  .landing-reel:focus-within .landing-reel__track {
-    animation-play-state: paused;
-  }
-  @keyframes reel-run {
-    to { transform: translateX(-50%); }
   }
   .landing-reel__card {
     flex: none;
@@ -3282,7 +3283,6 @@
     .landing-moving__track,
     .landing-moving__icon,
     .landing-jumpy__item,
-    .landing-reel__track,
     .landing-faq details[open] > p {
       animation: none !important;
     }
@@ -7639,11 +7639,25 @@
   }
 
   .order-line__cost {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.1rem 0.4rem;
     font-family: var(--font-display);
     font-size: var(--text-xs);
     font-weight: 700;
-    text-align: center;
     color: var(--color-gold-700);
+  }
+
+  .order-line__cost > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  .order-line__cost .currency-icon {
+    width: 1.25em;
+    height: 1.25em;
   }
 
   .order-line__progress {

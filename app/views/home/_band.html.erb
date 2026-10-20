@@ -10,7 +10,7 @@
         <%= render Ui::IconComponent.new(:arrow_right) %>
       <% end %>
     </div>
-    <div class="landing-reel" data-scrolls>
+    <div class="landing-reel" data-controller="reel">
       <div class="landing-reel__track">
         <% 2.times do |pass| %>
           <% cards.each_with_index do |thing, i| %>

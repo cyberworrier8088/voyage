@@ -1,0 +1,36 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+class HomeReelTest < ApplicationSystemTestCase
+  test "the prize reel scrolls on its own, by hand, and wraps around" do
+    4.times do |i|
+      item = ShopItem.create!(name: "Prize #{i}", status: :active)
+      item.image.attach(screenshot_upload)
+      item.shop_item_regions.create!(region: :usa, hours: i + 1)
+    end
+
+    visit root_path
+
+    reel = find(".landing-reel")
+    execute_script("arguments[0].scrollIntoView({ block: 'center', behavior: 'instant' })", reel)
+    assert_equal "auto", evaluate_script("getComputedStyle(arguments[0]).overflowX", reel)
+
+    start = evaluate_script("arguments[0].scrollLeft", reel)
+    sleep 1
+    assert_operator evaluate_script("arguments[0].scrollLeft", reel), :>, start
+
+    half = evaluate_script("arguments[0].scrollWidth / 2", reel)
+    execute_script("arguments[0].scrollLeft = arguments[1] + 30", reel, half)
+    sleep 0.3
+    assert_operator evaluate_script("arguments[0].scrollLeft", reel), :<, half
+
+    execute_script("arguments[0].scrollLeft = 200", reel)
+    origin = Selenium::WebDriver::WheelActions::ScrollOrigin.element(reel.native)
+    page.driver.browser.action.scroll_from(origin, 300, 0).perform
+    sleep 0.3
+    assert_operator evaluate_script("arguments[0].scrollLeft", reel), :>=, 450
+
+    screenshot "home-reel-scrolled"
+  end
+end
