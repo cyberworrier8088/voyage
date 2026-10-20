@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 class OnboardingFigureTest < ApplicationSystemTestCase
   # Line index at which each figure first shows, from config/scenes/onboarding.yml.
-  FIGURES = { 0 => "curled", 1 => "slumped", 2 => "dozing", 4 => "awake" }.freeze
+  FIGURES = { 0 => "curled", 1 => "dozing", 2 => "slumped", 4 => "awake" }.freeze
 
   test "the newcomer wakes up as the opening scene plays" do
     newcomer = create_newcomer(name: nil, email: "newcomer@example.com")

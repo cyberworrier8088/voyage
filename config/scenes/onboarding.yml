@@ -29,11 +29,11 @@ scenes:
         text: Hey, you! You're finally awake. I'm Cecil, your guide.
 
       - speaker: you
-        figure: slumped
+        figure: dozing
         text: Where am I? What's a Voyage?
 
       - speaker: cecil
-        figure: dozing
+        figure: slumped
         text: >-
           Oh, let me explain!
           You're here as part of your VOYAGE, a grand expedition that teenagers aged 13-18 take every year!
