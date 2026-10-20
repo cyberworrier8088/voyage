@@ -42,8 +42,8 @@ class CampaignTrailComponent < Ui::BaseComponent
   end
 
   def sprite_at(point, facing)
-    still, mirrored = SPRITE_ART.fetch(facing)
-    { point: point, facing: facing, still: still, walk: still == "northwest" ? "north" : still, mirrored: mirrored }
+    art, mirrored = SPRITE_ART.fetch(facing)
+    { point: point, facing: facing, art: art, mirrored: mirrored }
   end
 
   def facing(from, to)
