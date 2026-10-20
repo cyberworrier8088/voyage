@@ -19,7 +19,7 @@
       open: open) do |stage| %>
 
   <% stage.with_figure do %>
-    <% %w[curled slumped dozing awake].each do |key| %>
+    <% %w[dozing scratching slumped awake].each do |key| %>
       <%= image_tag "/figures/nova-#{key}.webp", alt: "", class: "scene__figure scene__figure--seat-left",
             hidden: key != figure, data: { scene_target: "figure", key: key } %>
     <% end %>
