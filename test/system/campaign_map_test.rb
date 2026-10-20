@@ -32,8 +32,16 @@ class CampaignMapTest < ApplicationSystemTestCase
     send_keys :escape
     assert_no_selector ".campaign-steps__detail", visible: true
     assert_selector ".map-panel", visible: true
+    assert_no_selector ".map-trail__sprite"
     click_on "Start campaign"
     assert_no_button "Start campaign"
+    assert_selector ".map-trail__sprite[data-facing]", visible: :all
+    sprite = find(".map-trail__sprite", visible: :all)
+    assert_equal "east", sprite["data-facing"]
+    assert sprite[:class].include?("map-trail__sprite--mirrored")
+    assert_selector ".map-trail__sprite-walk", visible: true
+    assert_no_selector ".map-trail__sprite-walk", visible: true, wait: 4
+    assert_selector ".map-trail__sprite-still", visible: true
     screenshot "campaign-region-active"
 
     2.times { create_shipped_project(user: user) }
@@ -41,6 +49,7 @@ class CampaignMapTest < ApplicationSystemTestCase
     assert enrollment.reload.completed?
     visit current_path
     assert_selector ".campaign-panel__reward", text: /Your reward is ready!\s+Road patch\s+Ships like a standard shop order/i
+    assert_selector ".map-trail__sprite[data-facing='south']", visible: :all
     screenshot "campaign-region-reward-ready"
     fill_in "user_note", with: "Green, please."
     click_on "Claim Road patch"

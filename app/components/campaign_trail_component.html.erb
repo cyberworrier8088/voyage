@@ -1,5 +1,5 @@
 <div class="map-trail" data-controller="trail"
-     data-action="map-zoom:frame@window->trail#reposition step-view:back@window->trail#clear explore:depth@window->trail#clear">
+     data-action="map-zoom:frame@window->trail#reposition map-zoom:frame@window->trail#walk step-view:back@window->trail#clear explore:depth@window->trail#clear">
   <svg class="map-trail__path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <polyline data-trail-target="path" points="<%= points.map { |p| percent(p).join(",") }.join(" ") %>" />
   </svg>
@@ -28,4 +28,14 @@
           aria-label="Campaign finish">
     ★
   </button>
+
+  <% if sprite %>
+    <div class="map-trail__sprite<%= " map-trail__sprite--mirrored" if sprite[:mirrored] %>"
+         style="<%= position_style(sprite[:point]) %>"
+         data-trail-target="sprite" data-facing="<%= sprite[:facing] %>"
+         data-map-x="<%= sprite[:point][0] %>" data-map-y="<%= sprite[:point][1] %>" aria-hidden="true">
+      <img class="map-trail__sprite-still" src="<%= helpers.image_path("map/nova-#{sprite[:still]}.webp") %>" alt="" width="160" height="240">
+      <img class="map-trail__sprite-walk" src="<%= helpers.image_path("map/nova-walk-#{sprite[:walk]}.webp") %>" alt="" width="160" height="240">
+    </div>
+  <% end %>
 </div>

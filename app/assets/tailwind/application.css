@@ -9343,6 +9343,36 @@
     }
   }
 
+  .map-trail__sprite {
+    position: absolute;
+    z-index: 1;
+    width: 3rem;
+    aspect-ratio: 160 / 240;
+    translate: -50% calc(-100% - 0.9rem);
+    pointer-events: none;
+  }
+
+  .map-trail__sprite-still,
+  .map-trail__sprite-walk {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .map-trail__sprite--mirrored .map-trail__sprite-still,
+  .map-trail__sprite--mirrored .map-trail__sprite-walk {
+    scale: -1 1;
+  }
+
+  .map-trail__sprite-walk,
+  .map-trail__sprite--walking .map-trail__sprite-still {
+    display: none;
+  }
+
+  .map-trail__sprite--walking .map-trail__sprite-walk {
+    display: block;
+  }
+
   @keyframes trail-pulse {
     50% {
       box-shadow: 0 0 0 8px color-mix(in oklab, var(--color-grape-500) 30%, transparent);
