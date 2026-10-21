@@ -56,8 +56,8 @@ committing to the same world.
 - **Reviewing is a queue**, longest wait first, so a resubmission goes to the
   back rather than the position it held before being sent back.
 
-See [docs/integrations.md](docs/integrations.md) for identity and Hackatime,
-and [docs/design-notes.md](docs/design-notes.md) for the rest of the model.
+See `docs/integrations.md` (local, gitignored) for identity and Hackatime,
+and `docs/design-notes.md` for the rest of the model.
 
 ## Capabilities and Constraints
 
@@ -118,4 +118,4 @@ keyboard focus is always visible, the same ring on every key, plate, chip and
 field; no interaction is hover- or pointer-only; nothing overflows at
 390×844, and primary actions are reachable there. The palette is checked for
 contrast against every ground it lands on; see
-[docs/design-notes.md](docs/design-notes.md) for the token set.
+`docs/style-guide.md` (local, gitignored) for the token set.
