@@ -5,8 +5,7 @@ class MapRegionsController < ApplicationController
   include CurrentCircuit
 
   def show
-    @focus_region = %w[fishing tbh].include?(params[:id]) ? { "id" => params[:id] } : campaign_region
-    return redirect_to overview_path unless @focus_region
+    @focus_region = %w[fishing tbh].include?(params[:id]) ? { "id" => params[:id] } : region
 
     load_map_campaigns
     load_current_circuit
@@ -19,10 +18,8 @@ class MapRegionsController < ApplicationController
 
   private
 
-  def campaign_region
-    region = WorldMap::STATES.find { |state| state["id"].to_s == params[:id] }
-    raise ActiveRecord::RecordNotFound unless region
-    region if Campaign.published.exists?(region_id: region["id"])
+  def region
+    WorldMap::STATES.find { |state| state["id"].to_s == params[:id] } or raise ActiveRecord::RecordNotFound
   end
 
   def full_bleed? = true

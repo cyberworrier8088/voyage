@@ -3,7 +3,7 @@
 module MapCampaigns
   extend ActiveSupport::Concern
 
-  Panel = Data.define(:region, :campaign, :enrollment, :crowds, :points, :frame, :narrow, :side, :bounds)
+  Panel = Data.define(:region, :campaign, :enrollment, :crowds, :points, :frame, :narrow, :side, :bounds, :sprite)
 
   private
 
@@ -19,14 +19,30 @@ module MapCampaigns
       @active_enrollment = current_user.campaign_enrollments.active.includes(:campaign).first
       enrollments = current_user.campaign_enrollments.where(campaign_id: campaigns.values.map(&:id)).index_by(&:campaign_id)
     end
-    @map_panels = @regions.filter_map do |region|
-      campaign = campaigns[region["id"]] or next
+    @map_panels = @regions.map do |region|
+      campaign = campaigns[region["id"]]
+      enrollment = campaign && enrollments[campaign.id]
+      points = campaign ? WorldMap.trail_points(region, campaign.steps.size + 1) : []
       side, frame = zoom_frame(region)
-      Panel.new(region: region, campaign: campaign, enrollment: enrollments[campaign.id], crowds: crowds,
-                points: WorldMap.trail_points(region, campaign.steps.size + 1),
+      Panel.new(region: region, campaign: campaign, enrollment: enrollment, crowds: crowds, points: points,
                 frame: frame, narrow: narrow_frame(region), side: side,
-                bounds: region_bounds(region).values_at(0, 2, 1, 3).join(" "))
+                bounds: region_bounds(region).values_at(0, 2, 1, 3).join(" "),
+                sprite: sprite_start(region, campaign, enrollment, points))
     end
+  end
+
+  # The voyager stands on the step an enrollment is up to, facing the next one; otherwise on open ground.
+  def sprite_start(region, campaign, enrollment, points)
+    point, facing = nil
+    if enrollment&.completed?
+      point, facing = points.last, "south"
+    elsif enrollment
+      done = enrollment.step_completions.pluck(:campaign_step_id).to_set
+      index = campaign.steps.index { |step| done.exclude?(step.id) }
+      point, facing = points[index], WorldMap.facing(points[index], points[index + 1]) if index
+    end
+    point ||= WorldMap.start_point(region)
+    { x: point[0].round(2), y: point[1].round(2), facing: facing || "south" }
   end
 
   # The save is read, not written: passive income is paid when the page syncs, so a visit that never
@@ -52,10 +68,10 @@ module MapCampaigns
     center_x = (min_x + max_x) / 2.0
     center_y = (min_y + max_y) / 2.0
     side = center_x < WorldMap::WIDTH / 2 ? :right : :left
-    width = [ (max_x - min_x) / 0.52, (max_y - min_y) * 1.3 * WorldMap::ASPECT ].max
+    width = [ (max_x - min_x) / 0.64, (max_y - min_y) * 1.15 * WorldMap::ASPECT ].max
     width = [ width, WorldMap::WIDTH ].min
     height = width / WorldMap::ASPECT
-    x = center_x - width * (side == :right ? 0.35 : 0.65)
+    x = center_x - width * (side == :right ? 0.33 : 0.67)
     y = center_y - height / 2
     x = x.clamp(0, WorldMap::WIDTH - width)
     y = y.clamp(0, WorldMap::HEIGHT - height)

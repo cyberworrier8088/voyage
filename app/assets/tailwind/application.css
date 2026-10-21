@@ -8954,8 +8954,36 @@
       drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
   }
 
-  .map-region--locked {
+  .overview--region a.map-region {
     cursor: var(--cursor-default);
+  }
+
+  .map-walk {
+    pointer-events: none;
+  }
+
+  .map-walk__ground,
+  .map-walk__block {
+    fill: transparent;
+  }
+
+  .map-walk--active .map-walk__ground {
+    pointer-events: auto;
+    cursor: var(--cursor-pointer);
+  }
+
+  .map-walk--active .map-walk__block {
+    pointer-events: auto;
+    cursor: var(--cursor-default);
+  }
+
+  .map-walk--active ~ .map-lock__hatch,
+  .map-walk--active ~ .map-lock {
+    display: none;
+  }
+
+  .map-walk__occluder {
+    pointer-events: none;
   }
 
   #map-lock-hatch line {
@@ -9256,36 +9284,6 @@
     .map-trail__node--current {
       animation: trail-pulse 2.4s ease-in-out infinite;
     }
-  }
-
-  .map-trail__sprite {
-    position: absolute;
-    z-index: 1;
-    width: 3rem;
-    aspect-ratio: 160 / 240;
-    translate: -50% calc(-100% - 0.9rem);
-    pointer-events: none;
-  }
-
-  .map-trail__sprite-still,
-  .map-trail__sprite-walk {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .map-trail__sprite--mirrored .map-trail__sprite-still,
-  .map-trail__sprite--mirrored .map-trail__sprite-walk {
-    scale: -1 1;
-  }
-
-  .map-trail__sprite-walk,
-  .map-trail__sprite--walking .map-trail__sprite-still {
-    display: none;
-  }
-
-  .map-trail__sprite--walking .map-trail__sprite-walk {
-    display: block;
   }
 
   @keyframes trail-pulse {

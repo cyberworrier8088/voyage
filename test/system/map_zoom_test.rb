@@ -26,7 +26,7 @@ class MapZoomTest < ApplicationSystemTestCase
     assert_selector "image.map-art", count: WorldMap::STATES.size + 1, visible: :all
     screenshot "map-art"
 
-    page.execute_script("document.querySelector('a.map-region').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))")
+    page.execute_script("document.querySelector('a.map-region:not(.map-region--locked)').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))")
     assert_selector ".map-panel", visible: :visible
     assert_match(%r{/map/1\z}, current_url)
     send_keys :escape

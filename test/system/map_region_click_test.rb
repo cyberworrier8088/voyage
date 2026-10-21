@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 class MapRegionClickTest < ApplicationSystemTestCase
   POINT_IN_REGION = <<~JS
-    const link = document.querySelector("a.map-region")
+    const link = document.querySelector("a.map-region:not(.map-region--locked)")
     const polygon = link.querySelector("polygon")
     const box = polygon.getBBox()
     const matrix = polygon.getScreenCTM()
@@ -75,6 +75,6 @@ class MapRegionClickTest < ApplicationSystemTestCase
   private
 
   def art_filter
-    page.evaluate_script("getComputedStyle(document.querySelector('a.map-region .map-art')).filter")
+    page.evaluate_script("getComputedStyle(document.querySelector('a.map-region:not(.map-region--locked) .map-art')).filter")
   end
 end

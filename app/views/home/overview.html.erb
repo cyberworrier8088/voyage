@@ -66,21 +66,8 @@
         <% WorldMap.layers.each do |art, region| %>
           <% art_tag = tag.image(class: "map-art", href: art["href"], x: art["x"], y: art["y"], width: art["width"], height: art["height"]) %>
           <% panel = region && @map_panels.find { |p| p.region == region } %>
-          <% if panel && !signed_in? %>
-            <%= art_tag %>
-          <% elsif panel %>
-            <%= link_to map_region_path(region["id"]), class: "map-region", aria: { label: region["fullName"] },
-                  data: { action: "explore#focus", explore_region_param: region["id"], explore_title_param: region["fullName"],
-                          explore_frame_param: panel.frame, explore_narrow_param: panel.narrow,
-                          explore_bounds_param: panel.bounds } do %>
-              <%= art_tag %>
-              <% region["polygons"].each do |polygon| %>
-                <polygon points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
-              <% end %>
-            <% end %>
-          <% elsif region %>
-            <g class="map-region map-region--locked" aria-hidden="true">
-              <%= art_tag %>
+          <% lock = capture do %>
+            <% if region && !panel&.campaign %>
               <% region["polygons"].each do |polygon| %>
                 <polygon class="map-lock__hatch" points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
               <% end %>
@@ -88,6 +75,25 @@
               <g class="map-lock" transform="translate(<%= cx - 36 %>, <%= cy - 36 %>) scale(3)">
                 <path d="<%= Ui::IconComponent::PATHS[:lock] %>" />
               </g>
+            <% end %>
+          <% end %>
+          <% if panel && signed_in? %>
+            <%= link_to map_region_path(region["id"]), class: "map-region #{"map-region--locked" unless panel.campaign}",
+                  aria: { label: region["fullName"] },
+                  data: { action: "explore#focus", explore_region_param: region["id"], explore_title_param: region["fullName"],
+                          explore_frame_param: panel.frame, explore_narrow_param: panel.narrow,
+                          explore_bounds_param: panel.bounds } do %>
+              <%= art_tag %>
+              <% region["polygons"].each do |polygon| %>
+                <polygon points="<%= polygon.map { |x, y| "#{x},#{y}" }.join(" ") %>" />
+              <% end %>
+              <%= render "home/walk", panel: panel, art: art %>
+              <%= lock %>
+            <% end %>
+          <% elsif region %>
+            <g class="map-region map-region--locked" aria-hidden="true">
+              <%= art_tag %>
+              <%= lock %>
             </g>
           <% else %>
             <%= art_tag %>
@@ -96,7 +102,7 @@
       </svg>
 
       <% if signed_in? %>
-        <% @map_panels.each do |panel| %>
+        <% @map_panels.select(&:campaign).each do |panel| %>
           <div class="map-trail-frame" data-map-zoom-target="trail" data-region="<%= panel.region["id"] %>" hidden>
             <%= render CampaignTrailComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
                   points: panel.points, view_box: panel.frame) %>

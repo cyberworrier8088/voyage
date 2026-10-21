@@ -14,8 +14,12 @@
           data: { action: "step-view#back explore#unfocus" }, class: "map-panel__back") %>
     <div class="plate-scroll map-panel__scroll">
       <div class="map-panel__body">
-        <%= render CampaignPanelComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
-              active_enrollment: active_enrollment, crowds: panel.crowds) %>
+        <% if panel.campaign %>
+          <%= render CampaignPanelComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
+                active_enrollment: active_enrollment, crowds: panel.crowds) %>
+        <% else %>
+          <p class="text-sm leading-relaxed text-ink-700">There's no campaign on this island yet.</p>
+        <% end %>
       </div>
     </div>
   </div>
