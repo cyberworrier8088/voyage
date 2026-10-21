@@ -16,8 +16,8 @@
     <% if @row&.available? %>
       <div class="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <%= tag.div(
-              class: class_names("relative h-56 overflow-hidden border-b-[length:var(--line)] border-ink-900 bg-ground-100",
-                                 "sm:h-full sm:min-h-[22rem] sm:border-b-0 sm:border-r-[length:var(--line)]",
+              class: class_names("relative h-56 overflow-hidden bg-ground-100",
+                                 "sm:h-full sm:min-h-[22rem]",
                                  "shop-foil" => @item.gemmed?)) do %>
           <%= image_tag @item.picture,
                 alt: @item.pictured? ? @item.name : "No picture of #{@item.name} yet",
@@ -154,7 +154,7 @@
                 <% end %>
               <% end %>
 
-              <div class="flex flex-wrap items-center justify-between gap-4 border-t-2 border-ground-300 pt-4">
+              <div class="flex flex-wrap items-center justify-between gap-4 pt-4">
                 <div>
                   <%= price_tag %>
                   <% if current_user.in_debt? %>

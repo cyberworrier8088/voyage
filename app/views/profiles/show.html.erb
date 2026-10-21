@@ -64,7 +64,7 @@
             </li>
           <% end %>
         </ul>
-        <dl class="mt-4 border-t-2 border-dashed border-ink-300 pt-2">
+        <dl class="mt-4 pt-2">
           <div class="kv">
             <dt class="caps-label">Streak</dt>
             <dd class="kv__value tally text-gold-700"><%= pluralize(@circuit.current_streak, "week") %><%= " (+#{@circuit.pending_weeks_count} pending)" if @circuit.pending_weeks_count.positive? %></dd>

@@ -21,7 +21,7 @@
 
   <%= render Ui::PanelComponent.new(title: "Screenshot", accent: :pink) do %>
     <% if @project.screenshot_viewable? %>
-      <div class="mb-4 overflow-hidden rounded-field border-[length:var(--line)] border-ink-900">
+      <div class="mb-4 overflow-hidden rounded-field">
         <%= image_tag @project.screenshot, alt: "Current screenshot", class: "max-h-64 w-full object-cover" %>
       </div>
     <% end %>

@@ -30,11 +30,11 @@
         <%= link_to url_for(project.attachment_for_display(:screenshot)), target: "_blank", rel: "noopener",
               class: "block", title: "Open the screenshot full size" do %>
           <%= project_screenshot_tag(project, loading: "lazy",
-                class: "block aspect-[13/8] w-full rounded-field border-[length:var(--line-thin)] border-ink-900 object-cover object-top") %>
+                class: "block aspect-[13/8] w-full rounded-field object-cover object-top") %>
         <% end %>
       <% else %>
         <%= project_screenshot_tag(project,
-              class: "block aspect-[13/8] w-full rounded-field border-[length:var(--line-thin)] border-ink-900 object-cover") %>
+              class: "block aspect-[13/8] w-full rounded-field object-cover") %>
       <% end %>
     </div>
 

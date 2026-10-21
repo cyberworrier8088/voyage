@@ -27,7 +27,7 @@
           placeholder: "Commits match the hours claimed, nothing looks off") %>
 
     <% if note.present? || previous.present? %>
-      <dl class="space-y-3 rounded-md border-2 border-dashed border-ink-300 p-3 text-sm">
+      <dl class="space-y-3 rounded-field bg-ground-100 p-3 text-sm">
         <div>
           <dt class="caps-label mb-1">Participant's reship note</dt>
           <dd class="whitespace-pre-line text-ink-700"><%= note.presence || "None written." %></dd>
@@ -68,11 +68,11 @@
   </div>
 
   <% if project.hardware? %>
-    <fieldset class="space-y-2 border-t-2 border-dashed border-ink-300 pt-3"
+    <fieldset class="space-y-2 pt-3"
               data-review-form-target="hardware" <%= "hidden" unless verdict == "approve" %>>
       <legend class="caps-label">Hardware checklist</legend>
 
-      <div class="space-y-1.5 border-b-2 border-dashed border-ink-300 pb-3">
+      <div class="space-y-1.5 pb-3">
         <p class="text-xs text-ink-500">Does it have any of these?</p>
         <% ReviewDecision::HARDWARE_COMPONENTS.each do |key, label| %>
           <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
@@ -115,7 +115,7 @@
       <% end %>
 
       <% if admin? %>
-        <label class="flex cursor-pointer items-start gap-3 border-t-2 border-dashed border-ink-300 pt-3
+        <label class="flex cursor-pointer items-start gap-3 pt-3
                       text-sm font-semibold text-red-700">
           <%= render Ui::InputComponent.new(name: "review_decision[hardware_override]", as: :check_box,
                 value: "1", checked: decision.hardware_overridden?, id: "hardware_override", class: "mt-0.5",
@@ -162,7 +162,7 @@
         </div>
         <div>
           <dt class="font-semibold">Message to participant</dt>
-          <dd class="whitespace-pre-line rounded-md border-2 border-dashed border-ink-300 p-2" data-review-form-target="previewMessage"></dd>
+          <dd class="whitespace-pre-line rounded-field bg-ground-100 p-2" data-review-form-target="previewMessage"></dd>
         </div>
         <div data-review-form-target="previewApproveOnly">
           <dt class="font-semibold">Hour justification <span class="font-normal text-ink-500">(staff only)</span></dt>

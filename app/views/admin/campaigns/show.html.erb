@@ -74,7 +74,7 @@
       <% list.with_row(label: "Merch", value: @campaign.reward_item&.name || "not set") %>
     <% end %>
     <% if @campaign.reward_item&.image&.attachment&.persisted? %>
-      <div class="mt-4 max-w-xs overflow-hidden rounded-field border-[length:var(--line-thin)] border-ink-900">
+      <div class="mt-4 max-w-xs overflow-hidden rounded-field">
         <%= image_tag @campaign.reward_item.image, alt: "Picture of #{@campaign.reward_item.name}",
               class: "max-h-48 w-full object-cover" %>
       </div>
