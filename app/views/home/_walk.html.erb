@@ -1,0 +1,27 @@
+<%# locals: (panel:, art:) %>
+<% region = panel.region %>
+<% terrain = WorldMap.terrain(region) %>
+<% arts = WorldMap::SPRITE_ART.values.map(&:first).uniq.to_h { |name| [ name, { still: image_path("map/nova-#{name}.webp"), walk: image_path("map/nova-walk-#{name}.webp") } ] } %>
+<g class="map-walk" data-controller="walk" data-walk-region-value="<%= region["id"] %>"
+   data-walk-walkable-value="<%= terrain["walkable"].to_json %>"
+   data-walk-obstacles-value="<%= terrain["obstacles"].map { |o| o.fetch("footprint", o["silhouette"]) }.to_json %>"
+   data-walk-art-value="<%= arts.to_json %>"
+   data-walk-x-value="<%= panel.sprite[:x] %>" data-walk-y-value="<%= panel.sprite[:y] %>"
+   data-walk-facing-value="<%= panel.sprite[:facing] %>"
+   data-action="explore:depth@window->walk#depth">
+  <polygon class="map-walk__ground" points="<%= terrain["walkable"].map { |x, y| "#{x},#{y}" }.join(" ") %>"
+           data-action="click->walk#go" />
+  <% terrain["obstacles"].each do |obstacle| %>
+    <polygon class="map-walk__block" points="<%= obstacle.fetch("footprint", obstacle["silhouette"]).map { |x, y| "#{x},#{y}" }.join(" ") %>" />
+  <% end %>
+  <image class="map-walk__sprite" data-walk-target="sprite" width="44" height="66" visibility="hidden" />
+  <% terrain["obstacles"].each_with_index do |obstacle, index| %>
+    <clipPath id="map-walk-clip-<%= region["id"] %>-<%= index %>" clipPathUnits="userSpaceOnUse">
+      <polygon points="<%= obstacle["silhouette"].map { |x, y| "#{x},#{y}" }.join(" ") %>" />
+    </clipPath>
+    <image class="map-walk__occluder" href="<%= art["href"] %>" x="<%= art["x"] %>" y="<%= art["y"] %>"
+           width="<%= art["width"] %>" height="<%= art["height"] %>"
+           clip-path="url(#map-walk-clip-<%= region["id"] %>-<%= index %>)"
+           data-walk-target="occluder" data-base="<%= obstacle["base"] %>" visibility="hidden" />
+  <% end %>
+</g>

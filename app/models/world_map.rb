@@ -3,6 +3,17 @@
 module WorldMap
   STATES_PATH = Rails.root.join("app/assets/data/map_states.json")
   STATES = JSON.parse(File.read(STATES_PATH)).freeze
+  # Per region: the ground the voyager can walk on, and the obstacles that block it and draw over it.
+  TERRAIN = JSON.parse(File.read(Rails.root.join("app/assets/data/map_terrain.json"))).freeze
+
+  FACINGS = %w[east southeast south southwest west northwest north northeast].freeze
+  # Art exists for the west-facing side and three-quarter views; east-facing ones are mirrored.
+  SPRITE_ART = {
+    "south" => [ "south", false ], "north" => [ "north", false ],
+    "west" => [ "west", false ], "east" => [ "west", true ],
+    "southwest" => [ "southwest", false ], "southeast" => [ "southwest", true ],
+    "northwest" => [ "northwest", false ], "northeast" => [ "northwest", true ]
+  }.freeze
 
   WIDTH = 1600.0
   HEIGHT = 1200.0
@@ -36,12 +47,29 @@ module WorldMap
   end
 
   def self.center(region)
-    polygon = region["polygons"].max_by(&:length)
+    center_of(region["polygons"].max_by(&:length))
+  end
+
+  def self.terrain(region)
+    TERRAIN.fetch(region["id"].to_s)
+  end
+
+  def self.start_point(region)
+    center_of(terrain(region)["walkable"])
+  end
+
+  def self.facing(from, to)
+    angle = Math.atan2(to[1] - from[1], to[0] - from[0])
+    FACINGS[(angle / (Math::PI / 4)).round % 8]
+  end
+
+  def self.center_of(polygon)
     min_x, max_x = polygon.map(&:first).minmax
     min_y, max_y = polygon.map(&:last).minmax
     x = (min_x + max_x) / 2.0
     [ x, pull_inside(polygon, x, (min_y + max_y) / 2.0) ]
   end
+  private_class_method :center_of
 
   def self.trail_points(region, count)
     polygon = region["polygons"].max_by(&:length)

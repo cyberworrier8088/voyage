@@ -2,8 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // The stops on a region's campaign trail. Clicking one asks the region panel to show that step.
 export default class extends Controller {
-  static targets = ["node", "path", "sprite"]
-  static WALK_MS = 2000
+  static targets = ["node", "path"]
 
   // The map controller connects and draws its first frame before this one, so catch
   // up from whatever viewBox it currently shows rather than assuming a default.
@@ -11,20 +10,6 @@ export default class extends Controller {
     const svg = this.element.closest(".map-stage__zoom")?.querySelector("svg[viewBox]")
     const viewBox = svg?.getAttribute("viewBox").split(" ").map(Number)
     if (viewBox?.length === 4 && !viewBox.some(isNaN)) this.reposition({ detail: { viewBox } })
-  }
-
-  disconnect() {
-    clearTimeout(this.walkTimer)
-  }
-
-  // The frame event reaches every region's trail; only the one just revealed plays its walk cycle.
-  walk() {
-    if (!this.hasSpriteTarget || this.element.closest("[data-region]")?.hidden) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-
-    clearTimeout(this.walkTimer)
-    this.spriteTarget.classList.add("map-trail__sprite--walking")
-    this.walkTimer = setTimeout(() => this.spriteTarget.classList.remove("map-trail__sprite--walking"), this.constructor.WALK_MS)
   }
 
   select(event) {
@@ -51,7 +36,6 @@ export default class extends Controller {
       return `${x},${y}`
     }
     const points = this.nodeTargets.map(place)
-    if (this.hasSpriteTarget) place(this.spriteTarget)
     if (this.hasPathTarget) this.pathTarget.setAttribute("points", points.join(" "))
   }
 }
