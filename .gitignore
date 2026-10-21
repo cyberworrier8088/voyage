@@ -56,3 +56,6 @@ JOE.md
 # Personal working files kept beside the repo
 /local/
 /emails/
+
+# Internal notes, kept out of the public repo
+/docs/

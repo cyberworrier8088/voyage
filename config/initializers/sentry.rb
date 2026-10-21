@@ -6,6 +6,10 @@ Sentry.init do |config|
 
   config.enabled_patches << :logger
 
+  # Defaults are 1s open and 2s read; the jobs pod hits the 1s connect timeout on a flaky egress path.
+  config.transport.open_timeout = 5
+  config.transport.timeout = 5
+
   config.traces_sampler = lambda do |context|
     path = context.dig(:env, "PATH_INFO").to_s
     path.start_with?("/up", "/cable") ? 0.0 : 0.05

@@ -91,7 +91,7 @@ outbound HTTP is stubbed with WebMock, credentials forced blank in test.
 ## More
 
 - [PRODUCT.md](PRODUCT.md): what the product is and who it's for.
-- [docs/design-notes.md](docs/design-notes.md): architecture, domain flows, the design system.
-- [docs/integrations.md](docs/integrations.md): every external service, what it's used for.
-- [docs/product/README.md](docs/product/README.md): per-feature product notes.
 - [config/scenes/README.md](config/scenes/README.md): writing a dialogue scene.
+- `docs/` (gitignored, local only): architecture and domain flows in
+  `design-notes.md`, the UI style guide in `style-guide.md`, external
+  services in `integrations.md`, per-feature product notes under `product/`.
