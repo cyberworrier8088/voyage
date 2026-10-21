@@ -25,7 +25,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="antialiased" <%= tag.attributes(data: { cursors: current_user.present? || nil }) %>>
+  <body class="antialiased" data-cursors>
     <a href="#main" class="skip-link">Skip to content</a>
     <%= render "layouts/sigil_field" unless %w[home map_regions].include?(controller_name) %>
     <div class="flex min-h-dvh min-w-0 flex-col">
