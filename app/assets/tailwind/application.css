@@ -1950,7 +1950,7 @@
     box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-ink-900) 60%, transparent);
   }
 
-  .band:has(.menu-panel--modal:not([hidden])) {
+  .band:has(.menu-panel:not([hidden])) {
     z-index: 55;
   }
 
@@ -2504,7 +2504,8 @@
     display: none;
   }
 
-  /* The strip stays out of a stacking context so the last-name dialog inside it keeps z-index 60. */
+  /* The strip stays out of a stacking context so the last-name dialog inside it keeps z-index 60.
+     Its background and banners sit above the band (40) so the message is never hidden by the chips. */
   .site-banners {
     position: relative;
     display: flex;
@@ -2518,7 +2519,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    z-index: 39;
+    z-index: 42;
     background-color: var(--color-paper-100);
     box-shadow: var(--shadow-soft-sm);
   }
@@ -2535,7 +2536,7 @@
 
   .verify-banner {
     position: relative;
-    z-index: 39;
+    z-index: 42;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
