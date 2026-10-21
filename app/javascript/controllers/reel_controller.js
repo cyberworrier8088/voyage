@@ -15,8 +15,6 @@ export default class extends Controller {
     this.element.addEventListener("wheel", this.touched, { passive: true })
     this.element.addEventListener("touchstart", this.touched, { passive: true })
     this.element.addEventListener("touchmove", this.touched, { passive: true })
-    this.element.addEventListener("pointerenter", this.hold)
-    this.element.addEventListener("pointerleave", this.unhold)
     this.element.addEventListener("focusin", this.hold)
     this.element.addEventListener("focusout", this.unhold)
     this.element.addEventListener("pointerdown", this.dragStart)
@@ -24,6 +22,7 @@ export default class extends Controller {
     this.element.addEventListener("pointerup", this.dragEnd)
     this.element.addEventListener("pointercancel", this.dragEnd)
     this.element.addEventListener("click", this.swallowClick, true)
+    this.element.addEventListener("dragstart", this.blockNativeDrag)
 
     this.held = false
     this.idleUntil = 0
@@ -36,8 +35,6 @@ export default class extends Controller {
     this.element.removeEventListener("wheel", this.touched)
     this.element.removeEventListener("touchstart", this.touched)
     this.element.removeEventListener("touchmove", this.touched)
-    this.element.removeEventListener("pointerenter", this.hold)
-    this.element.removeEventListener("pointerleave", this.unhold)
     this.element.removeEventListener("focusin", this.hold)
     this.element.removeEventListener("focusout", this.unhold)
     this.element.removeEventListener("pointerdown", this.dragStart)
@@ -45,6 +42,7 @@ export default class extends Controller {
     this.element.removeEventListener("pointerup", this.dragEnd)
     this.element.removeEventListener("pointercancel", this.dragEnd)
     this.element.removeEventListener("click", this.swallowClick, true)
+    this.element.removeEventListener("dragstart", this.blockNativeDrag)
   }
 
   tick = (now) => {
@@ -103,10 +101,11 @@ export default class extends Controller {
     const moved = this.drag.moved
     this.drag = null
     this.element.classList.remove("is-dragging")
-    if (moved) {
-      this.swallowNextClick = true
-      this.touched()
-    }
+    if (moved) this.swallowNextClick = true
+  }
+
+  blockNativeDrag = (event) => {
+    event.preventDefault()
   }
 
   swallowClick = (event) => {

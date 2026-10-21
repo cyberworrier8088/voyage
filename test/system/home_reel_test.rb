@@ -25,11 +25,10 @@ class HomeReelTest < ApplicationSystemTestCase
     sleep 0.3
     assert_operator evaluate_script("arguments[0].scrollLeft", reel), :<, half
 
-    execute_script("arguments[0].scrollLeft = 200", reel)
-    origin = Selenium::WebDriver::WheelActions::ScrollOrigin.element(reel.native)
-    page.driver.browser.action.scroll_from(origin, 300, 0).perform
-    sleep 0.3
-    assert_operator evaluate_script("arguments[0].scrollLeft", reel), :>=, 450
+    execute_script("arguments[0].scrollLeft = 400", reel)
+    image = reel.all(".landing-reel__card img").map(&:native).find { |img| img.rect.x.between?(400, 900) }
+    page.driver.browser.action.click_and_hold(image).move_by(-150, 0).move_by(-150, 0).release.perform
+    assert_in_delta 700, evaluate_script("arguments[0].scrollLeft", reel), 40
 
     screenshot "home-reel-scrolled"
   end
