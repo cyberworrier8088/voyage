@@ -17,7 +17,7 @@
       <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 3,
             hint: "What the participant reads on the item's page.") %>
       <% if item.image.attachment&.persisted? %>
-        <div class="max-w-xs overflow-hidden rounded-field border-[length:var(--line-thin)] border-ink-900">
+        <div class="max-w-xs overflow-hidden rounded-field">
           <%= image_tag item.image, alt: "Current picture of #{item.name}",
                 class: "max-h-48 w-full object-cover" %>
         </div>
@@ -55,7 +55,7 @@
     <div class="space-y-3">
       <% ShopItemRegion.regions.each_key do |key| %>
         <% row = item.shop_item_regions.find { |r| r.region == key } %>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-dashed border-ink-300 pb-3"
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-field bg-ground-100 px-3 py-2"
              data-region="<%= key %>">
           <%= render Ui::InputComponent.new(name: "shop_item[regions][#{key}][available]", as: :check_box,
                 value: "1", checked: row.nil? || row.available?, id: "regions_#{key}") %>
@@ -97,7 +97,7 @@
   <%= render Ui::PanelComponent.new(title: "Options", accent: :pink,
         subtitle: "Choices the buyer makes that do not change the price, like a colour.") do %>
     <%= f.fields_for :shop_item_options do |of| %>
-      <div class="mb-4 space-y-2 border-b-2 border-dashed border-ink-300 pb-4">
+      <div class="mb-4 space-y-2 pb-4">
         <%= of.label :name, "Option name", class: "sr-only" %>
         <%= render Ui::InputComponent.new(form: of, name: :name, placeholder: "Option name, like Colour",
               class: "w-full sm:w-64") %>

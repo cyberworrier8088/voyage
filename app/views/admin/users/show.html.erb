@@ -76,7 +76,7 @@
       <% end %>
 
       <% if @user.hackatime_banned? %>
-        <div class="mt-5 border-t border-ink-200 pt-4">
+        <div class="mt-5 pt-4">
           <% if @user.hackatime_ban_overridden? %>
             <p class="mb-3 text-sm text-ink-700">
               Banned on Hackatime, overridden <%= time_ago_in_words(@user.hackatime_ban_overridden_at) %> ago.
@@ -95,7 +95,7 @@
         </div>
       <% end %>
 
-      <div class="mt-5 border-t border-ink-200 pt-4">
+      <div class="mt-5 pt-4">
         <% if @user.slack_drops_disabled? %>
           <p class="mb-3 text-sm text-ink-700">
             Slack coin drops disabled <%= time_ago_in_words(@user.slack_drops_disabled_at) %> ago.

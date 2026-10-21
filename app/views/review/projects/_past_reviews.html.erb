@@ -22,7 +22,7 @@
       <% ships.reverse_each do |ship| %>
         <% past = ship.review
            label, tone = verdicts.fetch(ship.verdict.to_s, [ "Never decided", :grape ]) %>
-        <tbody class="border-t-2 border-dashed border-ink-300" data-ship="<%= ship.number %>">
+        <tbody data-ship="<%= ship.number %>">
           <tr>
             <td class="py-1.5">#<%= ship.number %> <span class="ml-1 text-xs text-ink-500"><%= short_date(ship.shipped_at) %></span></td>
             <td><%= render Ui::BadgeComponent.new(label, tone: tone) %></td>
@@ -55,7 +55,7 @@
       <tbody>
         <% others.each do |other| %>
           <% label, tone = verdicts.fetch(other.status) %>
-          <tr class="border-t-2 border-dashed border-ink-300">
+          <tr>
             <td class="py-1.5"><%= link_to other.title, review_project_path(other), class: "link" %></td>
             <td><%= render Ui::BadgeComponent.new(label, tone: tone) %></td>
             <td class="text-xs text-ink-500"><%= short_date(other.last_decided_at) %></td>

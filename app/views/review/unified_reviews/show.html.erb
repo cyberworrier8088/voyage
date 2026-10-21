@@ -45,14 +45,14 @@
                   <% value.each do |attachment| %>
                     <% if attachment["type"].to_s.start_with?("image/") %>
                       <%= image_tag attachment["url"], alt: attachment["filename"].to_s,
-                            class: "max-h-72 rounded-field border-[length:var(--line-thin)] border-ink-900" %>
+                            class: "max-h-72 rounded-field" %>
                     <% else %>
                       <%= link_to attachment["filename"].presence || attachment["url"],
                             attachment["url"], target: "_blank", rel: "noopener", class: "link" %>
                     <% end %>
                   <% end %>
                 <% elsif value.is_a?(String) && value.include?("\n") %>
-                  <pre class="devlog-body overflow-x-auto whitespace-pre-wrap rounded-field border-[length:var(--line-thin)] border-ink-300 bg-ground-100 p-3 font-mono text-xs"><%= value %></pre>
+                  <pre class="devlog-body overflow-x-auto whitespace-pre-wrap rounded-field bg-ground-200 p-3 font-mono text-xs"><%= value %></pre>
                 <% elsif value == true || value == false %>
                   <%= value ? "Yes" : "No" %>
                 <% elsif value.is_a?(Array) || value.is_a?(Hash) %>
@@ -93,7 +93,7 @@
     <% if @review.open_return %>
       <%= render Ui::PanelComponent.new(title: "Open return", padded: true, accent: :red,
             subtitle: "Waiting on the reviewer's corrected justification.") do %>
-        <blockquote class="border-l-[length:var(--line)] border-red-500 pl-3 text-sm text-ink-700">
+        <blockquote class="rounded-field bg-red-50 px-3 py-2 text-sm text-ink-700">
           <%= @review.open_return.reason %>
         </blockquote>
       <% end %>
