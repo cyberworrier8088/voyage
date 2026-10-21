@@ -125,6 +125,10 @@
   --color-soft-fill: #ebe4f0;
 }
 
+@utility cursor-pointer {
+  cursor: var(--cursor-pointer);
+}
+
 @font-face {
   font-family: "National Park";
   src: url("national-park-latin.woff2") format("woff2");
@@ -223,15 +227,48 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* One arrow for the whole signed-in site, in the same tone as the user's map cursor. Text fields keep the I-beam.
-     Signed-out pages set no tone and keep the system cursor.
+  /* Custom cursor set for the signed-in site. Signed-out pages set no data-cursors and keep the system cursors.
      The 2x file is needed on scaled displays: a plain url() cursor is drawn at its raw pixel size. */
-  body[data-cursor-tone="gold"] { --cursor-arrow: image-set(url("/cursors/gold.svg") 1x, url("/cursors/gold@2x.svg") 2x) 3 3; }
-  body[data-cursor-tone="sky"] { --cursor-arrow: image-set(url("/cursors/sky.svg") 1x, url("/cursors/sky@2x.svg") 2x) 3 3; }
-  body[data-cursor-tone="grape"] { --cursor-arrow: image-set(url("/cursors/grape.svg") 1x, url("/cursors/grape@2x.svg") 2x) 3 3; }
-  body[data-cursor-tone="pink"] { --cursor-arrow: image-set(url("/cursors/pink.svg") 1x, url("/cursors/pink@2x.svg") 2x) 3 3; }
-  body[data-cursor-tone="green"] { --cursor-arrow: image-set(url("/cursors/green.svg") 1x, url("/cursors/green@2x.svg") 2x) 3 3; }
-  body[data-cursor-tone="red"] { --cursor-arrow: image-set(url("/cursors/red.svg") 1x, url("/cursors/red@2x.svg") 2x) 3 3; }
+  :root {
+    --cursor-default: default;
+    --cursor-pointer: pointer;
+    --cursor-text: text;
+    --cursor-not-allowed: not-allowed;
+    --cursor-help: help;
+    --cursor-move: move;
+    --cursor-grab: grab;
+    --cursor-grabbing: grabbing;
+    --cursor-ns-resize: ns-resize;
+    --cursor-ew-resize: ew-resize;
+    --cursor-nwse-resize: nwse-resize;
+    --cursor-nesw-resize: nesw-resize;
+  }
+  body[data-cursors] {
+    --cursor-default: image-set(url("/cursors/default.png") 1x, url("/cursors/default@2x.png") 2x) 2 1, default;
+    --cursor-pointer: image-set(url("/cursors/pointer.png") 1x, url("/cursors/pointer@2x.png") 2x) 10 1, pointer;
+    --cursor-text: image-set(url("/cursors/text.png") 1x, url("/cursors/text@2x.png") 2x) 9 14, text;
+    --cursor-not-allowed: image-set(url("/cursors/not-allowed.png") 1x, url("/cursors/not-allowed@2x.png") 2x) 11 10, not-allowed;
+    --cursor-help: image-set(url("/cursors/help.png") 1x, url("/cursors/help@2x.png") 2x) 10 13, help;
+    --cursor-move: image-set(url("/cursors/move.png") 1x, url("/cursors/move@2x.png") 2x) 11 11, move;
+    --cursor-grab: var(--cursor-move);
+    --cursor-grabbing: var(--cursor-move);
+    --cursor-ns-resize: image-set(url("/cursors/ns-resize.png") 1x, url("/cursors/ns-resize@2x.png") 2x) 8 14, ns-resize;
+    --cursor-ew-resize: image-set(url("/cursors/ew-resize.png") 1x, url("/cursors/ew-resize@2x.png") 2x) 15 9, ew-resize;
+    --cursor-nwse-resize: image-set(url("/cursors/nwse-resize.png") 1x, url("/cursors/nwse-resize@2x.png") 2x) 11 11, nwse-resize;
+    --cursor-nesw-resize: image-set(url("/cursors/nesw-resize.png") 1x, url("/cursors/nesw-resize@2x.png") 2x) 11 11, nesw-resize;
+    cursor: var(--cursor-default);
+  }
+  body[data-cursors] :is(a[href], button, select, summary, label[for],
+    input:is([type="submit"], [type="button"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"])) {
+    cursor: var(--cursor-pointer);
+  }
+  body[data-cursors] :is(textarea, [contenteditable], input:not([type]),
+    input:is([type="text"], [type="email"], [type="url"], [type="search"], [type="number"], [type="password"], [type="tel"])) {
+    cursor: var(--cursor-text);
+  }
+  body[data-cursors] :disabled {
+    cursor: var(--cursor-not-allowed);
+  }
 
   body {
     min-height: 100dvh;
@@ -394,7 +431,7 @@
     font-weight: 700;
     line-height: 1.15;
     text-align: center;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     user-select: none;
     transform: translateY(0);
     box-shadow: var(--key-ring), 0 var(--key-lift) 0 var(--key-shade);
@@ -438,7 +475,7 @@
     --key-fill: var(--color-ground-300);
     --key-ink: var(--color-ink-500);
     --key-lift: 0px;
-    cursor: not-allowed;
+    cursor: var(--cursor-not-allowed);
     transform: none;
     animation: none;
   }
@@ -754,7 +791,7 @@
   }
 
   .field:disabled {
-    cursor: not-allowed;
+    cursor: var(--cursor-not-allowed);
     background-color: var(--color-ground-300);
     box-shadow: none;
     color: var(--color-ink-500);
@@ -774,7 +811,7 @@
     background-position: calc(100% - 1.15rem) 55%, calc(100% - 0.75rem) 55%;
     background-size: 0.4rem 0.4rem, 0.4rem 0.4rem;
     background-repeat: no-repeat;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   .field--sm {
@@ -925,7 +962,7 @@
   }
   .field--file {
     padding: 0.4rem 0.6rem;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   .field--file::file-selector-button {
@@ -939,7 +976,7 @@
     font-family: var(--font-display);
     font-weight: 600;
     font-size: 0.875rem;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   .field--file:hover::file-selector-button,
@@ -963,7 +1000,7 @@
     border-radius: 0.5rem;
     background-color: #fff;
     box-shadow: var(--shadow-well);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transition:
       background-color var(--dur-swap) var(--ease-key),
       transform var(--dur-tap) var(--ease-key),
@@ -1026,7 +1063,7 @@
   }
 
   .tick:disabled {
-    cursor: not-allowed;
+    cursor: var(--cursor-not-allowed);
     background-color: var(--color-ground-300);
     box-shadow: none;
   }
@@ -1119,7 +1156,7 @@
     border-radius: 999px;
     color: var(--color-ink-500);
     font-size: var(--text-sm);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transition: background-color var(--dur-swap) var(--ease-key), color var(--dur-swap) var(--ease-key);
   }
 
@@ -1245,7 +1282,7 @@
     height: 1.75rem;
     border-radius: 999px;
     color: var(--color-paper-50);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transition: background-color var(--dur-swap) var(--ease-key);
   }
   .voyage-promo__dismiss:hover,
@@ -1691,11 +1728,11 @@
 
   .band__chip {
     gap: 0.4rem;
-    cursor: default;
+    cursor: var(--cursor-default);
   }
 
   a.band__chip {
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   a.band__chip:hover {
@@ -1735,7 +1772,7 @@
     border-radius: 999px;
     background: none;
     color: var(--color-ink-900);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   .band__button:hover,
@@ -2005,7 +2042,7 @@
     height: 1.5rem;
     border-radius: 999px;
     color: var(--color-ink-500);
-    cursor: help;
+    cursor: var(--cursor-help);
   }
 
   .hint__button:hover,
@@ -2112,7 +2149,7 @@
     border: 0;
     background: none;
     text-align: left;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     border-radius: 0.5rem;
     font-size: var(--text-sm);
     font-weight: 600;
@@ -2132,7 +2169,7 @@
   }
 
   .settings-dev summary {
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     list-style: none;
   }
 
@@ -2174,7 +2211,7 @@
     min-width: 0;
     height: 1.25rem;
     accent-color: var(--color-gold-600);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   .notice-dot {
@@ -2228,7 +2265,7 @@
     font: inherit;
     text-align: left;
     text-decoration: none;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
   .alerts__item:hover,
   .alerts__item:focus-visible {
@@ -2802,7 +2839,7 @@
     width: min(22rem, 60vw);
     height: auto;
     margin-top: 1.5rem;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
   .landing-info--ship .landing-info__doll { align-self: flex-start; }
   .landing-voyager { display: grid; }
@@ -2862,7 +2899,7 @@
     height: auto;
     filter: drop-shadow(0 6px 8px rgb(35 19 57 / 0.25));
     animation: landing-prize-float 4.5s ease-in-out calc(var(--i) * -1.4s) infinite;
-    cursor: grab;
+    cursor: var(--cursor-grab);
   }
   .landing-prize-slot:hover img {
     animation: landing-prize-float 4.5s ease-in-out calc(var(--i) * -1.4s) infinite, landing-prize-wiggle 600ms ease-out;
@@ -3094,11 +3131,11 @@
     overflow-y: hidden;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    cursor: grab;
+    cursor: var(--cursor-grab);
   }
   .landing-reel::-webkit-scrollbar { display: none; }
   .landing-reel.is-dragging {
-    cursor: grabbing;
+    cursor: var(--cursor-grabbing);
     user-select: none;
   }
   .landing-reel.is-dragging .landing-reel__card { pointer-events: none; }
@@ -3187,7 +3224,7 @@
     align-items: baseline;
     list-style: none;
     border-radius: 6px;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     font-weight: 700;
   }
   .landing-faq summary::-webkit-details-marker { display: none; }
@@ -3546,7 +3583,7 @@
     padding: 0;
     border: 0;
     background: none;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     outline: none;
   }
   .map-rainbow__pot svg {
@@ -3557,7 +3594,7 @@
       drop-shadow(0 3px 0 var(--color-gold-300)) drop-shadow(0 -3px 0 var(--color-gold-300));
   }
   .map-rainbow__pot:disabled {
-    cursor: default;
+    cursor: var(--cursor-default);
   }
   .map-rainbow__pot:disabled .map-rainbow__gold {
     display: none;
@@ -3593,10 +3630,6 @@
   .map-cursor--pink { --cursor-ink: var(--color-pink-500); }
   .map-cursor--green { --cursor-ink: var(--color-green-400); }
   .map-cursor--red { --cursor-ink: var(--color-red-500); }
-  :where(body[data-cursor-tone], body[data-cursor-tone] *:not(textarea, [contenteditable], input:not([type]),
-    input:is([type="text"], [type="email"], [type="url"], [type="search"], [type="number"], [type="password"], [type="tel"]))) {
-    cursor: var(--cursor-arrow), auto !important;
-  }
   .map-cursor--self { transition: none; }
   /* The native pointer is the arrow; the self node only carries the portrait and name beside it. */
   .map-cursor--self .map-cursor__arrow { visibility: hidden; }
@@ -4130,7 +4163,7 @@
     border: 0;
     background: none;
     pointer-events: auto;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     text-align: left;
     transform-origin: left center;
     transform-style: preserve-3d;
@@ -4307,7 +4340,7 @@
     font-weight: 700;
     color: var(--color-ink-900);
     writing-mode: vertical-rl;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transform: translateX(-0.45rem);
     transition: transform var(--dur-swap) var(--ease-key), filter var(--dur-swap) var(--ease-key);
     filter: saturate(0.6) brightness(0.92);
@@ -4343,7 +4376,7 @@
     font-weight: 700;
     color: #fff;
     writing-mode: vertical-rl;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     isolation: isolate;
     transition: transform var(--dur-tap) var(--ease-key);
   }
@@ -4529,7 +4562,7 @@
 
   .review-blurb__summary {
     display: block;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     list-style: none;
   }
 
@@ -4577,7 +4610,7 @@
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--color-ink-900);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transition: background-color var(--dur-swap) var(--ease-key);
   }
 
@@ -4984,7 +5017,7 @@
 
   .devlog-card__thread > summary {
     list-style: none;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   .devlog-card__thread > summary::-webkit-details-marker {
@@ -5232,7 +5265,7 @@
     font-size: 0.875rem;
     font-weight: 700;
     color: var(--color-ink-900);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transition: transform 80ms var(--ease-key), box-shadow 80ms var(--ease-key);
   }
 
@@ -5618,7 +5651,7 @@
     border-radius: 999px;
     background-color: var(--color-red-500);
     color: var(--color-paper-50);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     box-shadow: 0 3px 0 var(--color-red-700);
   }
 
@@ -5673,7 +5706,7 @@
     padding: 0;
     border: 0;
     background-color: var(--color-blue-500);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transform: translateY(-50%);
     filter: drop-shadow(0 2px 0 var(--color-ink-900));
   }
@@ -5692,7 +5725,7 @@
 
   .announcements__arrow:disabled {
     background-color: var(--color-wood-700);
-    cursor: default;
+    cursor: var(--cursor-default);
     opacity: 0.4;
   }
 
@@ -6250,7 +6283,7 @@
     font-size: var(--text-base);
     font-weight: 600;
     line-height: 1.4;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transition:
       background-color var(--dur-swap) var(--ease-key),
       transform var(--dur-tap) var(--ease-key),
@@ -6284,7 +6317,7 @@
   }
 
   .scene--js .scene__box {
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   /* The box becomes a speech bubble anchored above the speaking figure's head, in the same 3000x1000 frame. */
@@ -6619,7 +6652,7 @@
     .tour__body { margin-top: 0.4rem; font-size: 1.2rem; line-height: 1.55; }
   }
   .tour--typing .tour__bubble {
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
   .tour--typing [data-tour-target="next"] {
     visibility: hidden;
@@ -6734,7 +6767,7 @@
     box-shadow: var(--shadow-soft-sm);
     font-family: var(--font-display);
     font-weight: 600;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transition: background-color var(--dur-swap) var(--ease-key);
   }
 
@@ -7110,11 +7143,11 @@
       padding: 0;
       border: 0;
       background: none;
-      cursor: pointer;
+      cursor: var(--cursor-pointer);
     }
 
     .shop-stage__keeper[aria-expanded="true"] {
-      cursor: default;
+      cursor: var(--cursor-default);
     }
 
     .shop-stage__keeper:focus-visible {
@@ -7252,7 +7285,7 @@
     font-size: var(--text-sm);
     font-weight: 700;
     text-decoration: none;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     touch-action: manipulation;
     transition: background-color var(--dur-swap) var(--ease-key), color var(--dur-swap) var(--ease-key);
   }
@@ -7376,7 +7409,7 @@
     border: 0;
     border-radius: var(--radius-plate-sm);
     background-color: var(--color-ground-100);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   .inventory-badges__tile--locked {
@@ -7814,14 +7847,14 @@
     border-radius: 999px;
     background-color: oklch(from var(--card-fill) l calc(c * 0.55) h);
     box-shadow: var(--shadow-soft-sm);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   .card-swatch input {
     position: absolute;
     inset: 0;
     opacity: 0;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   .card-swatch:has(:checked) {
@@ -8244,7 +8277,7 @@
   }
 
   .map-fishing {
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     outline: none;
   }
 
@@ -8268,7 +8301,7 @@
   .fishing-spot > .fishing-spot__water {
     inset: 0;
     pointer-events: auto;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     touch-action: none;
     user-select: none;
     outline: none;
@@ -8603,7 +8636,7 @@
   }
 
   .map-tbh {
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     outline: none;
   }
   .map-tbh__hit {
@@ -8633,7 +8666,7 @@
     border: 0;
     background: none;
     pointer-events: auto;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
@@ -8754,7 +8787,7 @@
     font-size: var(--text-xs);
     font-weight: 700;
     color: var(--color-ink-700);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
   .tbh-panel__quantity-key.is-active {
     background-color: var(--color-ink-900);
@@ -8811,7 +8844,7 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--color-ink-900);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transition: transform var(--dur-swap) var(--ease-key);
   }
   .tbh-shop__buy:not(:disabled):active {
@@ -8822,7 +8855,7 @@
     background-color: var(--color-paper-100);
     box-shadow: none;
     color: var(--color-ink-500);
-    cursor: default;
+    cursor: var(--cursor-default);
   }
   .tbh-shop__empty {
     padding: 0.5rem 0.625rem;
@@ -8903,7 +8936,7 @@
   }
 
   .map-region {
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     outline: none;
   }
 
@@ -8921,7 +8954,7 @@
   }
 
   .map-region--locked {
-    cursor: default;
+    cursor: var(--cursor-default);
   }
 
   #map-lock-hatch line {
@@ -9184,7 +9217,7 @@
     font-family: var(--font-display);
     font-size: 0.9rem;
     font-weight: 700;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transition: transform var(--dur-tap) var(--ease-key), background-color var(--dur-swap) var(--ease-key);
   }
 
@@ -9743,7 +9776,7 @@
     font-family: var(--font-display);
     font-size: var(--text-xs);
     font-weight: 700;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   .circuit-sky__copy:hover,
@@ -9779,7 +9812,7 @@
     padding-inline: 0.75rem;
     font-size: var(--text-sm);
     font-weight: 600;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   .circuit-start__switch input:checked + .view-switch__option {
