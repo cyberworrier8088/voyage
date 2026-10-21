@@ -227,7 +227,7 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Custom cursor set for the signed-in site. Signed-out pages set no data-cursors and keep the system cursors.
+  /* Custom cursor set, keyed on body[data-cursors] so a layout can opt out.
      The 2x file is needed on scaled displays: a plain url() cursor is drawn at its raw pixel size. */
   :root {
     --cursor-default: default;
