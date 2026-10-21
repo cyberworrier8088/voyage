@@ -81,12 +81,12 @@ class ShopItem < ApplicationRecord
 
   def picture
     return attachment_for_display(:image, :card) if image.attachment&.persisted?
-    return image_url if local_image_url?
+    return image_url if local_image_present?
 
     UNPICTURED
   end
 
-  def pictured? = image.attachment&.persisted? || local_image_url?
+  def pictured? = image.attachment&.persisted? || local_image_present?
 
   def region_row(region)
     shop_item_regions.find { |row| row.region == region.to_s }
@@ -215,6 +215,13 @@ class ShopItem < ApplicationRecord
   def local_image_url?
     url = image_url.to_s.strip
     url.start_with?("/") && !url.start_with?("//")
+  end
+
+  def local_image_present?
+    return false unless local_image_url?
+
+    path = Rails.public_path.join(image_url.strip.delete_prefix("/")).expand_path
+    path.to_s.start_with?(Rails.public_path.to_s) && path.file?
   end
 
   def image_url_must_be_local
