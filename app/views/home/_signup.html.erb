@@ -1,4 +1,4 @@
-<% stickers = Dir[Rails.root.join("app/assets/images/landing/stickers/*.{png,webp}")].sort.map { |path| "landing/stickers/#{File.basename(path)}" } %>
+<% stickers = sticker_images %>
 <div class="landing-ticket-stack">
   <% if stickers.any? %>
     <div class="landing-peek" aria-hidden="true" data-controller="peek">

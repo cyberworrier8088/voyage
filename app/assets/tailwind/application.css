@@ -2701,6 +2701,23 @@
     white-space: nowrap;
     transform: rotate(-3deg);
   }
+  .sticker-fan {
+    display: flex;
+    align-items: flex-end;
+    padding: 0.5rem 0.75rem 0.25rem;
+  }
+  .sticker-fan__sticker {
+    width: 4rem;
+    height: auto;
+    filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.25));
+    transform: rotate(var(--fan-tilt, 0deg));
+  }
+  .sticker-fan__sticker + .sticker-fan__sticker { margin-left: -0.9rem; }
+  .sticker-fan__sticker:nth-child(1) { --fan-tilt: -12deg; }
+  .sticker-fan__sticker:nth-child(2) { --fan-tilt: 6deg; }
+  .sticker-fan__sticker:nth-child(3) { --fan-tilt: -5deg; }
+  .sticker-fan__sticker:nth-child(4) { --fan-tilt: 9deg; }
+  .sticker-fan__sticker:nth-child(5) { --fan-tilt: -8deg; }
   .invite-hero {
     min-height: min(80dvh, 44rem);
   }

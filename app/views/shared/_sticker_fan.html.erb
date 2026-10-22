@@ -1,0 +1,8 @@
+<% stickers = sticker_images %>
+<% if stickers.any? %>
+  <div class="sticker-fan" aria-hidden="true">
+    <% stickers.each do |file| %>
+      <%= image_tag file, alt: "", class: "sticker-fan__sticker", width: 64, height: 64, loading: "lazy" %>
+    <% end %>
+  </div>
+<% end %>
