@@ -18,7 +18,8 @@ class HomeController < ApplicationController
                         .sort_by { |snapshot| reel_ids.index(snapshot.id) }
                         .select(&:screenshot_viewable?)
     prize_ids = Rails.cache.fetch("landing/prize_ids", expires_in: 5.minutes) do
-      ShopItem.active.purchasable.featured_first.limit(8).pluck(:id)
+      ShopItem.active.purchasable.with_region_data.select(&:pictured?)
+              .sort_by { |item| [ -item.gem_cost, -(item.cheapest_price || 0), item.id ] }.map(&:id)
     end
     @prizes = ShopItem.live.where(id: prize_ids)
                       .includes(:shop_item_regions, :shop_sales, image_attachment: AttachedMedia::DISPLAY_PRELOAD)
