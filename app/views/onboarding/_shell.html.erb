@@ -69,6 +69,7 @@
 
     <%= render Ui::DialogComponent.new(id: "skip-dialog", title: "Skip the tutorial?", panel_class: "space-y-4",
           data: { dialog_target: "panel" }) do %>
+      <%= render "shared/sticker_fan" %>
       <p class="text-sm leading-relaxed text-ink-700">
         You can skip the story, but you'll still make a quick practice project to get your free stickers.
       </p>

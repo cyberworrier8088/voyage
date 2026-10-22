@@ -76,17 +76,19 @@ class ShopItem < ApplicationRecord
   def kind_label = KIND_LABELS.fetch(kind, kind.to_s.humanize)
 
   UNPICTURED = "/shop/unpictured.svg"
+  TUTORIAL_PICTURE = "/shop/tutorial-stickers.webp"
 
   def image_resizable? = resizable_attachment?(:image)
 
   def picture
     return attachment_for_display(:image, :card) if image.attachment&.persisted?
     return image_url if local_image_present?
+    return TUTORIAL_PICTURE if tutorial_reward?
 
     UNPICTURED
   end
 
-  def pictured? = image.attachment&.persisted? || local_image_present?
+  def pictured? = image.attachment&.persisted? || local_image_present? || tutorial_reward?
 
   def region_row(region)
     shop_item_regions.find { |row| row.region == region.to_s }
