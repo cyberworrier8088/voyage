@@ -88,7 +88,7 @@ class AvatarMakerTest < ApplicationSystemTestCase
 
     8.times do
       click_button "Shuffle"
-      assert_selector "#avatar-form input[type=radio]:checked", count: Avatar::CHOSEN.size + Avatar::TABS.size, visible: :all
+      assert_selector ".avatar-maker__parts input[type=radio]:checked", count: Avatar::CHOSEN.size + Avatar::TABS.size, visible: :all
       Avatar::HAND_OF.each do |arm, hand|
         raised = find("input[name='avatar[#{arm}]']:checked", visible: :all).value == Avatar::RAISED_ARM
         chosen = find("input[name='avatar[#{hand}]']:checked", visible: :all).value

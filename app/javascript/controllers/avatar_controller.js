@@ -16,7 +16,7 @@ export default class extends Controller {
   }
 
   sync() {
-    for (const input of this.element.querySelectorAll("#avatar-form input:checked")) {
+    for (const input of this.element.querySelectorAll(".avatar-maker__parts input:checked")) {
       input.dispatchEvent(new Event("change", { bubbles: true }))
     }
   }
@@ -32,16 +32,14 @@ export default class extends Controller {
     if (!event.target.checked) return
 
     const { layer, src, fixed, hand } = event.target.dataset
-    const element = this.layerTargets.find((target) => target.dataset.layer === layer)
-    if (!element) return
-
-    element.style.maskImage = src ? `url(${src})` : ""
-    element.hidden = !src
+    // More than one preview can follow the same picks, such as a small portrait next to the full one.
+    for (const element of this.layerTargets.filter((target) => target.dataset.layer === layer)) {
+      element.style.maskImage = src ? `url(${src})` : ""
+      element.hidden = !src
+    }
     // The wrapper carries the outline filter; some browsers keep painting a filtered element after its child is hidden.
-    const part = this.partTargets.find((target) => target.dataset.layer === layer)
-    if (part) part.hidden = !src
-    const overlay = this.fixedTargets.find((target) => target.dataset.layer === layer)
-    if (overlay) {
+    for (const part of this.partTargets.filter((target) => target.dataset.layer === layer)) part.hidden = !src
+    for (const overlay of this.fixedTargets.filter((target) => target.dataset.layer === layer)) {
       overlay.style.backgroundImage = fixed ? `url(${fixed})` : ""
       overlay.hidden = !fixed
     }
@@ -53,7 +51,9 @@ export default class extends Controller {
   flip(event) {
     const { layer } = event.target.dataset
     const { checked } = event.target
-    this.partTargets.find((target) => target.dataset.layer === layer).classList.toggle("avatar-maker__part--flipped", checked)
+    for (const part of this.partTargets.filter((target) => target.dataset.layer === layer)) {
+      part.classList.toggle("avatar-maker__part--flipped", checked)
+    }
     this.element.querySelector(`.avatar-maker__options[data-layer="${layer}"]`).classList.toggle("avatar-maker__options--flipped", checked)
   }
 
@@ -99,13 +99,13 @@ export default class extends Controller {
 
   // Arms sit before hands in the form, so each hand is drawn after its arm pick has enabled or disabled the tiles.
   shuffle() {
-    const names = new Set([...this.element.querySelectorAll("#avatar-form input[type=radio]")].map((input) => input.name))
+    const names = new Set([...this.element.querySelectorAll(".avatar-maker__parts input[type=radio]")].map((input) => input.name))
     for (const name of names) {
-      const inputs = [...this.element.querySelectorAll(`#avatar-form input[type=radio][name="${name}"]:enabled`)]
+      const inputs = [...this.element.querySelectorAll(`.avatar-maker__parts input[type=radio][name="${name}"]:enabled`)]
       const unique = [...new Map(inputs.map((input) => [input.value, input])).values()]
       if (unique.length) this.choose(unique[Math.floor(Math.random() * unique.length)])
     }
-    for (const box of this.element.querySelectorAll("#avatar-form input[type=checkbox][data-layer]")) {
+    for (const box of this.element.querySelectorAll(".avatar-maker__parts input[type=checkbox][data-layer]")) {
       box.checked = Math.random() < 0.5
       box.dispatchEvent(new Event("change", { bubbles: true }))
     }

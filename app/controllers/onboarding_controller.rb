@@ -32,6 +32,7 @@ class OnboardingController < ApplicationController
   end
 
   def update
+    applicant.save_avatar!(avatar_params) if @step == Onboarding::LAST_STEP && avatar_params.present?
     applicant.assign(step_params)
 
     if applicant.save(@step)
@@ -78,6 +79,11 @@ class OnboardingController < ApplicationController
 
     session[:return_to] = onboarding_path(@step)
     redirect_to root_path, alert: "Sign in with Hack Club Auth to continue on Voyage!"
+  end
+
+  def avatar_params
+    parts = params[:avatar]
+    parts.is_a?(ActionController::Parameters) ? parts.permit(*Avatar::DEFAULT.keys) : {}
   end
 
   def step_params

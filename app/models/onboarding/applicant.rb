@@ -42,6 +42,19 @@ module Onboarding
 
     def assign(attrs) = record.assign_attributes(attrs)
 
+    # The random deal is held in the session so it stays the same across reloads until it's saved to an account.
+    def avatar_parts
+      return record.avatar_parts if signed_in? && record.custom_avatar?
+
+      bag["avatar"].presence || Avatar.random.tap { |parts| write("avatar" => parts) }
+    end
+
+    def save_avatar!(parts)
+      return record.save_avatar!(parts) if signed_in?
+
+      write("avatar" => Avatar.normalize(parts))
+    end
+
     def save(step)
       if signed_in?
         return false unless record.valid?(:"#{step}_step")
@@ -86,6 +99,7 @@ module Onboarding
         session[KEY] = bag.except("username")
       end
       user.advance_onboarding! if user.valid?(:character_step) && user.onboarding_character?
+      user.save_avatar!(bag["avatar"]) if bag["avatar"].present? && !user.custom_avatar?
       lost
     end
 

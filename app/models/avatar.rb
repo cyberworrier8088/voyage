@@ -124,6 +124,13 @@ module Avatar
 
   def self.color_of(parts, layer) = parts.fetch(color_key(GROUP_OF.fetch(layer)))
 
+  def self.random
+    parts = CHOSEN.to_h { |layer| [ layer, (options(layer) + (optional?(layer) ? [ NONE ] : [])).sample ] }
+    GROUPS.each_key { |group| parts[color_key(group)] = colors(group).keys.sample }
+    FLIPPABLE.each { |layer| parts[flip_key(layer)] = [ "0", "1" ].sample }
+    normalize(parts)
+  end
+
   # Copies that leave the site (downloads, the Slack photo) carry the spiral and wordmark in opposite corners.
   BRAND_MARGIN = 48
   SPIRAL_WIDTH = 240

@@ -241,6 +241,42 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", finish_onboarding_path(step: "first_project"), count: 0
   end
 
+  test "a stranger gets a random avatar at the username step, can edit it, and it saves with the account" do
+    delete sign_out_path
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
+    post accept_onboarding_path(step: "first_project")
+
+    get onboarding_path(step: "first_project")
+    assert_select ".scene__ask .claim-avatar__button"
+    dealt = session[Onboarding::Applicant::KEY]["avatar"]
+    assert_equal Avatar.normalize(dealt), dealt
+    assert_select ".scene__ask form #avatar-dialog #avatar-left_eye-#{dealt['left_eye']}[checked]"
+
+    get onboarding_path(step: "first_project")
+    assert_equal dealt, session[Onboarding::Applicant::KEY]["avatar"], "the dealt avatar changed between visits"
+
+    create_user(username: "hornet")
+    patch onboarding_path(step: "first_project"),
+          params: { user: { username: "hornet" }, avatar: dealt.merge("left_eye" => "3", "body_color" => "6fbe55") }
+    assert_response :unprocessable_content
+    assert_equal "3", session[Onboarding::Applicant::KEY]["avatar"]["left_eye"], "the picks were lost with the refused username"
+    get onboarding_path(step: "first_project")
+    assert_select "#avatar-left_eye-3[checked]"
+
+    assert_no_difference "User.count" do
+      patch onboarding_path(step: "first_project"), params: { user: { username: "bramwyn" }, avatar: { left_eye: "3", body_color: "6fbe55" } }
+    end
+    OmniAuth.config.mock_auth[:hack_club] =
+      hack_club_auth_hash(uid: "ident!stranger", email: "stranger@example.com", name: "A Stranger")
+    get "/auth/hack_club/callback"
+
+    user = User.find_by(hca_id: "ident!stranger")
+    assert_equal "bramwyn", user.username
+    assert_equal "3", user.avatar_parts["left_eye"]
+    assert_equal "6fbe55", user.avatar_parts["body_color"]
+    assert_predicate user.avatar, :attached?
+  end
+
   test "a stranger cannot claim a username somebody else holds" do
     create_user(username: "hornet")
     delete sign_out_path

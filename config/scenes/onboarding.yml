@@ -123,7 +123,7 @@ scenes:
     lines:
       - speaker: cecil
         hold_at: 0.1
-        text: Almost there. Sign in with Hack Club Auth to claim that username.
+        text: Almost there. Signing in with Hack Club Auth is what saves your username and your avatar.
 
   quest_done:
     background: train
