@@ -52,6 +52,7 @@ class User < ApplicationRecord
   encrypts :hackatime_access_token
   encrypts :hackatime_refresh_token
   encrypts :lapse_access_token
+  encrypts :slack_user_token
 
   validates :hca_id, presence: true, uniqueness: true
 
@@ -453,6 +454,28 @@ class User < ApplicationRecord
   def disconnect_lapse!
     update!(lapse_access_token: nil, lapse_token_expires_at: nil)
   end
+
+  def custom_avatar? = avatar_parts.present?
+
+  # Composes the layers, stores the result as the avatar and keeps the parts so the maker reopens on them.
+  def save_avatar!(parts)
+    parts = Avatar.normalize(parts)
+    transaction do
+      update!(avatar_parts: parts)
+      avatar.attach(io: StringIO.new(Avatar.compose(parts)), filename: "#{id}-avatar.png", content_type: "image/png")
+    end
+  end
+
+  # Back to the Slack photo: the parts go, and the next fetch is allowed to overwrite the attachment again.
+  def remove_custom_avatar!
+    update!(avatar_parts: {})
+    avatar.purge_later
+    FetchAvatarJob.perform_later(user_id: id) if avatar_url.present?
+  end
+
+  def slack_photo_connected? = slack_user_token.present?
+
+  def disconnect_slack_photo! = update!(slack_user_token: nil)
 
   def disconnect_hackatime!
     update!(

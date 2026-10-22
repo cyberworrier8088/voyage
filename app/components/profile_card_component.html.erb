@@ -60,6 +60,7 @@
   <div class="profile-card__actions">
     <% if owner %>
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Edit profile", href: helpers.profile_settings_path) %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Avatar", href: helpers.avatar_path) %>
     <% elsif helpers.signed_in? %>
       <%= render FollowButtonComponent.new(viewer: helpers.current_user, followable: user) %>
     <% end %>

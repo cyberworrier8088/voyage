@@ -4,10 +4,12 @@ Rails.application.routes.draw do
   get "/home", to: "home#overview", as: :overview
 
   post "/auth/:provider", to: "sessions#passthru", as: :auth_request,
-       constraints: { provider: /hack_club|hackatime|lapse/ }
+       constraints: { provider: /hack_club|hackatime|lapse|slack/ }
   match "/auth/hack_club/callback", to: "sessions#create", via: [ :get, :post ]
   match "/auth/hackatime/callback", to: "hackatime_connections#create", via: [ :get, :post ]
   match "/auth/lapse/callback", to: "lapse_connections#create", via: [ :get, :post ]
+  match "/auth/slack/callback", to: "slack_connections#create", via: [ :get, :post ]
+  delete "/slack", to: "slack_connections#destroy", as: :slack_connection
   match "/auth/failure", to: "sessions#failure", via: [ :get, :post ]
   delete "/sign_out", to: "sessions#destroy", as: :sign_out
   delete "/hackatime", to: "hackatime_connections#destroy", as: :hackatime_connection
@@ -66,6 +68,7 @@ Rails.application.routes.draw do
       constraints: { id: /\d+/ }, format: false
 
   resource :profile_settings, only: [ :show, :update ], path: "profile"
+  resource :avatar, only: %i[show update destroy], controller: "avatars"
   resource :settings, only: [ :show, :update ]
 
   resource :shop, only: :show, controller: "shop" do

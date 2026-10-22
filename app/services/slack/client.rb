@@ -101,6 +101,31 @@ module Slack
                                           inclusive: true, limit: 1)["messages"]&.first
     end
 
+    # Needs a user token with users.profile:write; a bot token cannot change anyone's photo. Multipart, so it
+    # goes through Net::HTTP rather than the JSON connection.
+    def set_photo(png)
+      uri = URI.parse("#{@base_url}/users.setPhoto")
+      request = Net::HTTP::Post.new(uri)
+      request["Authorization"] = "Bearer #{@token}"
+      boundary = SecureRandom.hex(16)
+      request["Content-Type"] = "multipart/form-data; boundary=#{boundary}"
+      request.body = "--#{boundary}\r\nContent-Disposition: form-data; name=\"image\"; filename=\"avatar.png\"\r\n" \
+                     "Content-Type: image/png\r\n\r\n#{png.b}\r\n--#{boundary}--\r\n"
+
+      response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https",
+                                 open_timeout: HttpJsonClient::OPEN_TIMEOUT, read_timeout: HttpJsonClient::TIMEOUT) do |http|
+        http.request(request)
+      end
+      raise RateLimited, response["retry-after"].to_i.clamp(1, 300) if response.code == "429"
+
+      body = JSON.parse(response.body)
+      raise Refused.new(body["error"], "users.setPhoto") unless body["ok"]
+
+      body
+    rescue JSON::ParserError, SystemCallError, Net::OpenTimeout, Net::ReadTimeout, OpenSSL::SSL::SSLError => e
+      raise Error, "Slack request to users.setPhoto failed: #{e.message}"
+    end
+
     private
 
     def call(verb, method, **params)

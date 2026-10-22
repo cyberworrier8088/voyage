@@ -1,0 +1,164 @@
+<% content_for :title, "Avatar · #{Keep::NAME}" %>
+<% back = current_user.username.present? ? profile_path(current_user.username) : overview_path %>
+
+<%= render Ui::PageHeaderComponent.new(title: "Your avatar", back: back, back_label: "Profile", dense: true) %>
+
+<svg width="0" height="0" aria-hidden="true" class="absolute">
+  <% { "avatar-outline" => 4, "avatar-outline-thumb" => 2.5 }.each do |id, radius| %>
+    <filter id="<%= id %>" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="<%= radius %>" result="grown" />
+      <feFlood flood-color="#<%= Avatar::DARK %>" />
+      <feComposite in2="grown" operator="in" />
+      <feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  <% end %>
+</svg>
+
+<div class="avatar-maker" data-controller="avatar">
+  <div class="avatar-maker__side">
+    <div class="plate plate--sunken avatar-maker__preview" aria-hidden="true">
+      <% Avatar::LAYERS.each do |layer| %>
+        <% name = layer == "base" ? "body" : @parts[layer] %>
+        <% mask = name == Avatar::NONE ? "" : "mask-image: url(#{image_path(Avatar.path(layer, name))});" %>
+        <% flipped = Avatar::FLIPPABLE.include?(layer) && @parts[Avatar.flip_key(layer)] == "1" %>
+        <%= tag.div class: [ "avatar-maker__part", ("avatar-maker__part--outlined" if Avatar::OUTLINED.include?(layer)),
+                             ("avatar-maker__part--flipped" if flipped) ],
+              data: { avatar_target: "part", layer: layer } do %>
+          <%= tag.div class: "avatar-maker__layer", hidden: name == Avatar::NONE,
+                style: "#{mask} background-color: ##{Avatar.color_of(@parts, layer)};",
+                data: { avatar_target: "layer", layer: layer, group: Avatar::GROUP_OF.fetch(layer) } %>
+          <% if Avatar::CHOSEN.include?(layer) %>
+            <% fixed = Avatar.fixed?(layer, name) %>
+            <%= tag.div class: "avatar-maker__layer avatar-maker__layer--fixed", hidden: !fixed,
+                  style: fixed ? "background-image: url(#{image_path(Avatar.fixed_path(layer, name))});" : "",
+                  data: { avatar_target: "fixed", layer: layer } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="avatar-maker__actions">
+      <%= render Ui::ButtonComponent.new(:primary, label: "Save avatar", type: :submit, form_id: "avatar-form", full_width: true) %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Shuffle", icon: :arrow_path,
+            data: { action: "avatar#shuffle" }) %>
+      <% if current_user.slack_photo_connected? %>
+        <label class="avatar-maker__push">
+          <%= render Ui::InputComponent.new(name: "slack_photo", as: :check_box, value: "1", checked: true,
+                html_form: "avatar-form") %>
+          <span>Also set it as my Slack photo</span>
+        </label>
+      <% end %>
+    </div>
+
+    <div class="avatar-maker__slack">
+      <% if current_user.slack_photo_connected? %>
+        <span>Slack connected.</span>
+        <%= button_to "Disconnect", slack_connection_path, method: :delete, class: "link", form_class: "inline" %>
+      <% else %>
+        <span>Want it as your Slack photo too?</span>
+        <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Slack", **provider_button_options("slack")) %>
+      <% end %>
+      <% if current_user.custom_avatar? %>
+        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Remove avatar", href: avatar_path,
+              method: :delete, form: { data: { turbo_confirm: "Remove your avatar and go back to your Slack photo?" } }) %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="plate avatar-maker__picker">
+    <div class="avatar-maker__tabs" role="tablist" aria-label="Parts">
+      <% Avatar::TABS.each_key.with_index do |tab, index| %>
+        <button type="button" class="tab" role="tab" id="avatar-tab-<%= tab %>" aria-controls="avatar-panel-<%= tab %>"
+                aria-selected="<%= index.zero? %>" data-avatar-target="tab" data-tab="<%= tab %>"
+                data-action="avatar#show"><%= Avatar::TAB_LABELS.fetch(tab) %></button>
+      <% end %>
+    </div>
+
+    <%= form_with url: avatar_path, method: :patch, id: "avatar-form", class: "avatar-maker__parts",
+          html: { autocomplete: "off" } do |f| %>
+      <% Avatar::GROUPS.each_key do |group| %>
+        <% key = Avatar.color_key(group) %>
+        <%= f.hidden_field "avatar[#{key}]", value: @parts[key], id: "avatar-#{key}",
+              data: { avatar_target: "color", group: group } %>
+      <% end %>
+      <% Avatar::TABS.each.with_index do |(tab, layers), index| %>
+        <% group = Avatar::GROUP_OF.fetch(layers.first) %>
+        <% key = Avatar.color_key(group) %>
+        <div class="avatar-maker__panel" role="tabpanel" id="avatar-panel-<%= tab %>" aria-labelledby="avatar-tab-<%= tab %>"
+             <%= "hidden" unless index.zero? %> data-avatar-target="panel" data-tab="<%= tab %>">
+          <div class="avatar-maker__swatches" role="radiogroup" aria-label="<%= Avatar::GROUP_LABELS.fetch(group) %> colour">
+            <% Avatar.colors(group).each do |hex, label| %>
+              <label class="avatar-maker__swatch" title="<%= label %>" style="background-color: #<%= hex %>;">
+                <%= f.radio_button "#{key}_#{tab}", hex, checked: @parts[key] == hex, id: "avatar-#{key}-#{hex}-#{tab}",
+                      data: { action: "change->avatar#paint", group: group } %>
+                <span class="sr-only"><%= Avatar::GROUP_LABELS.fetch(group) %> <%= label %></span>
+              </label>
+            <% end %>
+          </div>
+
+          <% layers.each do |layer| %>
+            <% next unless Avatar::CHOSEN.include?(layer) %>
+            <% arm = Avatar::HAND_OF.key(layer) %>
+            <% lowered = arm && @parts[arm] != Avatar::BENT_ARM %>
+            <% if layers.many? %>
+              <div class="avatar-maker__side-label">
+                <span><%= Avatar::LABELS.fetch(layer) %></span>
+                <% if layer == layers.first %>
+                  <button type="button" class="link" data-action="avatar#mirror" data-from="<%= layers.first %>"
+                          data-to="<%= layers.last %>">Same on both sides</button>
+                <% end %>
+              </div>
+            <% end %>
+            <% if arm %>
+              <p class="avatar-maker__note" <%= "hidden" unless lowered %> data-avatar-target="note" data-layer="<%= layer %>">
+                Needs the bent <%= Avatar::LABELS.fetch(arm).downcase %>.
+                <button type="button" class="link" data-action="avatar#bend" data-layer="<%= arm %>">Bend it</button>
+              </p>
+            <% end %>
+            <% if Avatar::FLIPPABLE.include?(layer) %>
+              <% asymmetric = @parts[layer] != Avatar::NONE && !Avatar.symmetric?(layer, @parts[layer]) %>
+              <label class="avatar-maker__flip" <%= "hidden" unless asymmetric %> data-avatar-target="flip" data-layer="<%= layer %>">
+                <%= f.check_box "avatar[#{Avatar.flip_key(layer)}]",
+                      { checked: @parts[Avatar.flip_key(layer)] == "1", id: "avatar-#{layer}-flip",
+                        data: { action: "change->avatar#flip", layer: layer } }, "1", "0" %>
+                <span>Flip to the other side</span>
+              </label>
+            <% end %>
+            <div class="avatar-maker__options<%= " avatar-maker__options--off" if lowered %><%= " avatar-maker__options--flipped" if Avatar::FLIPPABLE.include?(layer) && @parts[Avatar.flip_key(layer)] == "1" %>"
+                 data-layer="<%= layer %>" <%= "data-avatar-target=hand" if arm %>>
+              <% if Avatar.optional?(layer) %>
+                <label class="avatar-maker__option avatar-maker__option--none" title="None">
+                  <%= f.radio_button "avatar[#{layer}]", Avatar::NONE, checked: @parts[layer] == Avatar::NONE,
+                        id: "avatar-#{layer}-none",
+                        data: { action: "change->avatar#pick", layer: layer, src: "", hand: Avatar::HAND_OF[layer] } %>
+                  <span class="sr-only"><%= Avatar::LABELS.fetch(layer) %> none</span>
+                  <span aria-hidden="true">✕</span>
+                </label>
+              <% end %>
+              <% Avatar.options(layer).each do |name| %>
+                <label class="avatar-maker__option" title="<%= Avatar::LABELS.fetch(layer) %> <%= name %>">
+                  <%= f.radio_button "avatar[#{layer}]", name, checked: @parts[layer] == name,
+                        id: "avatar-#{layer}-#{name}", disabled: lowered,
+                        data: { action: "change->avatar#pick", layer: layer, src: image_path(Avatar.path(layer, name)),
+                                fixed: Avatar.fixed?(layer, name) ? image_path(Avatar.fixed_path(layer, name)) : nil,
+                                hand: Avatar::HAND_OF[layer],
+                                bent: (Avatar::HAND_OF.key?(layer) && name == Avatar::BENT_ARM) || nil,
+                                symmetric: Avatar::FLIPPABLE.include?(layer) ? Avatar.symmetric?(layer, name) : nil } %>
+                  <span class="sr-only"><%= Avatar::LABELS.fetch(layer) %> <%= name %></span>
+                  <span class="avatar-maker__tile <%= "avatar-maker__tile--outlined" if Avatar::OUTLINED.include?(layer) %>" aria-hidden="true">
+                    <span class="avatar-maker__thumb" data-avatar-target="thumb" data-group="<%= group %>"
+                          style="mask-image: url(<%= image_path(Avatar.thumb_path(layer, name)) %>); background-color: #<%= @parts[key] %>;"></span>
+                    <% if Avatar.fixed?(layer, name) %>
+                      <span class="avatar-maker__thumb avatar-maker__thumb--fixed"
+                            style="background-image: url(<%= image_path(Avatar.fixed_thumb_path(layer, name)) %>);"></span>
+                    <% end %>
+                  </span>
+                </label>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>

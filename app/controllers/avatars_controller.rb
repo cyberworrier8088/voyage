@@ -1,0 +1,28 @@
+# frozen_string_literal: true
+
+class AvatarsController < ApplicationController
+  def show
+    @parts = Avatar.normalize(current_user.avatar_parts.presence || Avatar::DEFAULT)
+  end
+
+  def update
+    current_user.save_avatar!(params.fetch(:avatar, {}).permit(*Avatar::DEFAULT.keys))
+    push = params[:slack_photo].present? && current_user.slack_photo_connected?
+    SlackPhotoJob.perform_later(user_id: current_user.id) if push
+
+    redirect_to profile_page, notice: push ? "Avatar saved. Your Slack photo is updating." : "Avatar saved."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to avatar_path, alert: e.record.errors.full_messages.to_sentence.presence || "Failed to save."
+  end
+
+  def destroy
+    current_user.remove_custom_avatar!
+    redirect_to profile_page, notice: "Avatar removed."
+  end
+
+  private
+
+  def profile_page
+    current_user.username.present? ? profile_path(current_user.username) : overview_path
+  end
+end

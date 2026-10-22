@@ -20,7 +20,7 @@ class FetchAvatarJob < ApplicationJob
 
   def perform(user_id:)
     user = User.find_by(id: user_id)
-    return if user.blank? || user.avatar_url.blank?
+    return if user.blank? || user.avatar_url.blank? || user.custom_avatar?
 
     body, type = fetch(user.avatar_url)
     return if body.blank?

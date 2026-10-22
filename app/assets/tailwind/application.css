@@ -6663,7 +6663,9 @@
     min-width: 0;
     --plate-fill: var(--color-paper-100);
     padding: 1.1rem 1rem 0.9rem;
+    border-color: var(--color-ink-900);
     background-image: linear-gradient(180deg, var(--color-gold-100), var(--color-paper-100) 40%);
+    box-shadow: var(--shadow-lift);
   }
 
   .tour__title {
@@ -6719,6 +6721,8 @@
     width: 1.3rem;
     height: 1.3rem;
     border-radius: 0 0 0 0.2rem;
+    border-left: var(--line) solid var(--color-ink-900);
+    border-bottom: var(--line) solid var(--color-ink-900);
     background-color: var(--color-paper-100);
     transform: rotate(45deg);
   }
@@ -6726,6 +6730,8 @@
     left: auto;
     right: -0.5rem;
     border-radius: 0 0 0.2rem 0;
+    border-left: 0;
+    border-right: var(--line) solid var(--color-ink-900);
     transform: rotate(-45deg);
   }
 
@@ -10026,4 +10032,342 @@
   .circuit-ring__dot--blue { background: var(--color-blue-500); }
   .circuit-ring__dot--gold { background: var(--color-yellow-500); }
   .circuit-ring__dot--left { background: var(--color-ground-300); }
+
+  .avatar-maker {
+    /* Viewport minus the band, the dock and the page header, so the maker fits without the dock covering it. */
+    --maker-height: calc(100vh - var(--gutter-top) - var(--gutter-bottom) - 4rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    max-width: 66rem;
+    margin-inline: auto;
+  }
+
+  @media (width >= 48rem) {
+    .avatar-maker {
+      grid-template-columns: 18rem minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    .avatar-maker__side {
+      position: sticky;
+      top: calc(var(--top-bar) + 1rem);
+      align-self: start;
+    }
+
+    .avatar-maker__preview {
+      width: min(100%, calc(var(--maker-height) - 13.5rem));
+      margin-inline: auto;
+    }
+
+    .avatar-maker__picker {
+      display: flex;
+      flex-direction: column;
+      max-height: var(--maker-height);
+    }
+
+    .avatar-maker__parts {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .avatar-maker {
+      grid-template-columns: 22rem minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+  }
+
+  .avatar-maker__side {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (width < 48rem) {
+    .avatar-maker__side {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+      align-items: center;
+      gap: 0.5rem 1rem;
+      padding: 0.5rem 0;
+      background-color: var(--color-ground-200);
+    }
+
+    .avatar-maker__slack {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .avatar-maker__preview {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-plate);
+  }
+
+  .avatar-maker__part,
+  .avatar-maker__layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .avatar-maker__layer {
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+
+  /* The filter runs on the wrapper so it sees the masked shape, not the unmasked rectangle. */
+  .avatar-maker__part--outlined {
+    filter: url("#avatar-outline");
+  }
+
+  .avatar-maker__tile--outlined {
+    filter: url("#avatar-outline-thumb");
+  }
+
+  .avatar-maker__picker {
+    padding: 0.6rem 0.6rem 1rem;
+  }
+
+  .avatar-maker__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  @media (width < 48rem) {
+    .avatar-maker__tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+
+    .avatar-maker__tabs .tab {
+      flex: 0 0 auto;
+    }
+  }
+
+  .avatar-maker__panel {
+    padding: 0.5rem 0.5rem 0;
+  }
+
+  .avatar-maker__swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.25rem 0.25rem 0.75rem;
+    margin-bottom: 0.25rem;
+    border-bottom: var(--line) solid var(--color-ground-300);
+  }
+
+  .avatar-maker__swatches:last-child {
+    border-bottom: 0;
+  }
+
+  .avatar-maker__swatch {
+    position: relative;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.12);
+    cursor: var(--cursor-pointer);
+  }
+
+  .avatar-maker__side-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-ink-700);
+  }
+
+  .avatar-maker__side-label .link {
+    font-weight: 600;
+  }
+
+  .avatar-maker__swatch input,
+  .avatar-maker__option input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: var(--cursor-pointer);
+  }
+
+  .avatar-maker__swatch:has(:checked) {
+    box-shadow: inset 0 0 0 3px var(--color-paper-50), 0 0 0 3px var(--color-ink-900);
+  }
+
+  .avatar-maker__swatch:has(:focus-visible),
+  .avatar-maker__option:has(:focus-visible) {
+    outline: var(--line) solid var(--color-blue-700);
+    outline-offset: 2px;
+  }
+
+  .avatar-maker__tile {
+    position: relative;
+    display: block;
+  }
+
+  .avatar-maker__thumb {
+    display: block;
+    width: 3.25rem;
+    height: 3.25rem;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+  }
+
+  .avatar-maker__thumb--fixed {
+    position: absolute;
+    inset: 0;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  .avatar-maker__layer--fixed {
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+  .avatar-maker__actions {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: center;
+  }
+
+  .avatar-maker__push {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .avatar-maker__slack {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem 0.6rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-700);
+  }
+
+  .avatar-maker__options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  @media (width >= 48rem) {
+    .avatar-maker__options {
+      grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+      gap: 0.75rem;
+    }
+
+    .avatar-maker__thumb {
+      width: 4.25rem;
+      height: 4.25rem;
+    }
+
+    .avatar-maker__swatch {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+
+  .avatar-maker__option {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: var(--radius-plate-sm);
+    background-color: var(--color-paper-100);
+    box-shadow: inset 0 0 0 var(--line) var(--color-ground-300);
+    cursor: var(--cursor-pointer);
+    transition: background-color var(--dur-swap) var(--ease-key);
+  }
+
+  .avatar-maker__option:hover {
+    background-color: var(--color-ground-300);
+  }
+
+  .avatar-maker__option--none {
+    font-weight: 700;
+    color: var(--color-ink-500);
+  }
+
+  .avatar-maker__options--off .avatar-maker__option:has(:disabled) {
+    opacity: 0.35;
+    cursor: default;
+    filter: grayscale(1);
+  }
+
+  .avatar-maker__options--off .avatar-maker__option:has(:disabled):hover {
+    background-color: var(--color-paper-100);
+  }
+
+  .avatar-maker__note {
+    margin-top: 0.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-700);
+  }
+
+  .avatar-maker__flip {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-700);
+    cursor: var(--cursor-pointer);
+  }
+
+  .avatar-maker__part--flipped,
+  .avatar-maker__options--flipped .avatar-maker__tile {
+    transform: scaleX(-1);
+  }
+
+  .avatar-maker__option:has(:checked) {
+    background-color: var(--color-paper-50);
+    box-shadow: inset 0 0 0 3px var(--color-ink-900);
+  }
+
+  @media (width >= 64rem) {
+    .avatar-maker__picker {
+      display: grid;
+      grid-template-columns: 9rem minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      align-items: stretch;
+      padding: 0.75rem;
+    }
+
+    .avatar-maker__tabs {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.25rem;
+      padding-right: 0.75rem;
+      border-right: var(--line) solid var(--color-ground-300);
+    }
+
+    .avatar-maker__tabs .tab {
+      text-align: left;
+    }
+
+    .avatar-maker__panel {
+      padding: 0.25rem 0 0 1rem;
+    }
+  }
 }
