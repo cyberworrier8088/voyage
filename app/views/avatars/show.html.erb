@@ -99,7 +99,7 @@
           <% layers.each do |layer| %>
             <% next unless Avatar::CHOSEN.include?(layer) %>
             <% arm = Avatar::HAND_OF.key(layer) %>
-            <% lowered = arm && @parts[arm] != Avatar::BENT_ARM %>
+            <% lowered = arm && @parts[arm] != Avatar::RAISED_ARM %>
             <% if layers.many? %>
               <div class="avatar-maker__side-label">
                 <span><%= Avatar::LABELS.fetch(layer) %></span>
@@ -111,8 +111,8 @@
             <% end %>
             <% if arm %>
               <p class="avatar-maker__note" <%= "hidden" unless lowered %> data-avatar-target="note" data-layer="<%= layer %>">
-                Needs the bent <%= Avatar::LABELS.fetch(arm).downcase %>.
-                <button type="button" class="link" data-action="avatar#bend" data-layer="<%= arm %>">Bend it</button>
+                Needs the raised <%= Avatar::LABELS.fetch(arm).downcase %>.
+                <button type="button" class="link" data-action="avatar#raise" data-layer="<%= arm %>">Raise it</button>
               </p>
             <% end %>
             <% if Avatar::FLIPPABLE.include?(layer) %>
@@ -142,7 +142,7 @@
                         data: { action: "change->avatar#pick", layer: layer, src: image_path(Avatar.path(layer, name)),
                                 fixed: Avatar.fixed?(layer, name) ? image_path(Avatar.fixed_path(layer, name)) : nil,
                                 hand: Avatar::HAND_OF[layer],
-                                bent: (Avatar::HAND_OF.key?(layer) && name == Avatar::BENT_ARM) || nil,
+                                raised: (Avatar::HAND_OF.key?(layer) && name == Avatar::RAISED_ARM) || nil,
                                 symmetric: Avatar::FLIPPABLE.include?(layer) ? Avatar.symmetric?(layer, name) : nil } %>
                   <span class="sr-only"><%= Avatar::LABELS.fetch(layer) %> <%= name %></span>
                   <span class="avatar-maker__tile <%= "avatar-maker__tile--outlined" if Avatar::OUTLINED.include?(layer) %>" aria-hidden="true">

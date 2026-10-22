@@ -39,7 +39,7 @@ export default class extends Controller {
       overlay.style.backgroundImage = fixed ? `url(${fixed})` : ""
       overlay.hidden = !fixed
     }
-    if (hand) this.allowHand(hand, event.target.dataset.bent === "true")
+    if (hand) this.allowHand(hand, event.target.dataset.raised === "true")
     const flip = this.flipTargets.find((target) => target.dataset.layer === layer)
     if (flip) flip.hidden = !src || event.target.dataset.symmetric === "true"
   }
@@ -51,20 +51,20 @@ export default class extends Controller {
     this.element.querySelector(`.avatar-maker__options[data-layer="${layer}"]`).classList.toggle("avatar-maker__options--flipped", checked)
   }
 
-  // Hands are only offered with the bent arm on that side; otherwise the tiles grey out and the hand is cleared.
-  allowHand(hand, bent) {
+  // Hands are only offered with the raised arm on that side; otherwise the tiles grey out and the hand is cleared.
+  allowHand(hand, raised) {
     const options = this.handTargets.find((target) => target.dataset.layer === hand)
     const note = this.noteTargets.find((target) => target.dataset.layer === hand)
-    options.classList.toggle("avatar-maker__options--off", !bent)
-    note.hidden = bent
+    options.classList.toggle("avatar-maker__options--off", !raised)
+    note.hidden = raised
     for (const input of options.querySelectorAll("input[type=radio]")) {
-      if (input.value !== "none") input.disabled = !bent
+      if (input.value !== "none") input.disabled = !raised
     }
-    if (!bent) this.choose(options.querySelector("input[value=none]"))
+    if (!raised) this.choose(options.querySelector("input[value=none]"))
   }
 
-  bend(event) {
-    this.choose(this.element.querySelector(`input[name="avatar[${event.currentTarget.dataset.layer}]"][data-bent=true]`))
+  raise(event) {
+    this.choose(this.element.querySelector(`input[name="avatar[${event.currentTarget.dataset.layer}]"][data-raised=true]`))
   }
 
   // Swatches are not submitted: each group has one hidden field, and the same group can be offered on more

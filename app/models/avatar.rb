@@ -31,8 +31,8 @@ module Avatar
                    "face" => "Face", "neckwear" => "Neckwear", "headwear" => "Headwear" }.freeze
   GROUP_OF = GROUPS.flat_map { |group, layers| layers.map { |layer| [ layer, group ] } }.to_h.freeze
 
-  # The hand artwork sits where only the bent arm reaches, so a hand without that arm floats.
-  BENT_ARM = "3"
+  # The hand artwork sits where only the raised arm reaches, so a hand without that arm floats.
+  RAISED_ARM = "4"
   HAND_OF = { "left_arm" => "left_hand", "right_arm" => "right_hand" }.freeze
 
   # One picker panel per tab; paired layers share a tab so the two sides sit next to each other.
@@ -112,7 +112,7 @@ module Avatar
 
       DEFAULT.fetch(layer)
     end
-    HAND_OF.each { |arm, hand| shapes[hand] = NONE unless shapes[arm] == BENT_ARM }
+    HAND_OF.each { |arm, hand| shapes[hand] = NONE unless shapes[arm] == RAISED_ARM }
     colors = GROUPS.keys.to_h do |group|
       key = color_key(group)
       value = parts[key].to_s.downcase

@@ -36,11 +36,11 @@ class AvatarMakerTest < ApplicationSystemTestCase
     click_button "Hands"
     assert find("#avatar-left_hand-3", visible: :all).disabled?
     screenshot("avatar-maker-hands")
-    within("#avatar-panel-hands") { first("button", text: "Bend it").click }
+    within("#avatar-panel-hands") { first("button", text: "Raise it").click }
     choose "Left hand 3", allow_label_click: true
     assert find("#avatar-right_hand-3", visible: :all).disabled?
     click_button "Arms"
-    assert find("#avatar-left_arm-3", visible: :all).checked?
+    assert find("#avatar-left_arm-4", visible: :all).checked?
     choose "Left arm 2", allow_label_click: true
     find("#avatar-panel-arms label[title='Raspberry Plum']").click
     click_button "Body"
@@ -90,9 +90,9 @@ class AvatarMakerTest < ApplicationSystemTestCase
       click_button "Shuffle"
       assert_selector "#avatar-form input[type=radio]:checked", count: Avatar::CHOSEN.size + Avatar::TABS.size, visible: :all
       Avatar::HAND_OF.each do |arm, hand|
-        bent = find("input[name='avatar[#{arm}]']:checked", visible: :all).value == Avatar::BENT_ARM
+        raised = find("input[name='avatar[#{arm}]']:checked", visible: :all).value == Avatar::RAISED_ARM
         chosen = find("input[name='avatar[#{hand}]']:checked", visible: :all).value
-        assert bent || chosen == Avatar::NONE, "#{hand} #{chosen} chosen without the bent #{arm}"
+        assert raised || chosen == Avatar::NONE, "#{hand} #{chosen} chosen without the raised #{arm}"
       end
     end
   end

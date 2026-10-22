@@ -45,11 +45,11 @@ class AvatarTest < ActionDispatch::IntegrationTest
                  user.reload.avatar_parts.slice("face_color", "neckwear_color"))
   end
 
-  test "a hand is only kept with the bent arm on that side" do
+  test "a hand is only kept with the raised arm on that side" do
     user = create_user(username: "tilde")
     sign_in_as(user)
 
-    patch avatar_path, params: { avatar: { left_arm: "2", left_hand: "5", right_arm: "3", right_hand: "5" } }
+    patch avatar_path, params: { avatar: { left_arm: "2", left_hand: "5", right_arm: "4", right_hand: "5" } }
     assert_equal({ "left_hand" => "none", "right_hand" => "5" }, user.reload.avatar_parts.slice("left_hand", "right_hand"))
   end
 
