@@ -140,7 +140,7 @@ void main() {
   color = mix(color, SHALLOW_COLOR, step(0.3, ring + dither * 0.15));
   color = mix(color, FOAM_COLOR, step(0.7, ring + dither * 0.15));
 
-  vec2 boat = vec2(view.x * 0.62, view.y - 60.0) + vec2(sin(t * 0.4), sin(t * 0.7)) * 2.0;
+  vec2 boat = vec2(max(view.x * 0.17, 190.0), view.y - 60.0) + vec2(sin(t * 0.4), sin(t * 0.7)) * 2.0;
   float angle = -0.25 + sin(t * 0.5) * 0.05;
   mat2 toBoat = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) / BOAT_SCALE;
   mat2 fromBoat = mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * BOAT_SCALE;
