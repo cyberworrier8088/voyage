@@ -1,26 +1,12 @@
 <%# Always rendered and hidden by CSS, so a live weather change can show it without a reload. %>
-<% cx, cy, rx, ry, band = 817, 90, 600, 82, 9 %>
-<g class="map-rainbow">
-  <g aria-hidden="true">
+<%# The arc passes behind the mountain peak and ends behind the islands either side; the pot is
+    rendered separately after the island art so it sits on top of the farm island. %>
+<% cx, cy, rx, ry, band = 800, 330, 620, 280, 9 %>
+<g class="map-rainbow" aria-hidden="true">
+  <g>
     <% %w[#e5534b #f08a3c #f5cf4a #6cc24a #4aa3df #5b63c9 #9a5bc9].each_with_index do |color, i| %>
       <path d="M<%= cx - rx + i * band %>,<%= cy %> A<%= rx - i * band %>,<%= ry - i * band %> 0 0 1 <%= cx + rx - i * band %>,<%= cy %>"
             fill="none" stroke="<%= color %>" stroke-width="<%= band + 1 %>" />
     <% end %>
   </g>
-  <foreignObject x="1366" y="52" width="56" height="50">
-    <%= button_to rainbow_claim_path, class: "map-rainbow__pot", disabled: emptied,
-          form: { class: "map-rainbow__form" }, data: { rainbow_pot: true },
-          aria: { label: emptied ? "Empty pot of gold" : "Pot of gold, take the coins" } do %>
-      <svg viewBox="0 0 56 50" aria-hidden="true">
-        <g class="map-rainbow__gold">
-          <ellipse cx="28" cy="17" rx="18" ry="8" fill="#f5c542" stroke="#231339" stroke-width="2" />
-          <circle cx="20" cy="12" r="5" fill="#ffd95a" stroke="#231339" stroke-width="2" />
-          <circle cx="34" cy="11" r="5" fill="#ffd95a" stroke="#231339" stroke-width="2" />
-          <circle cx="27" cy="7" r="5" fill="#ffe27a" stroke="#231339" stroke-width="2" />
-        </g>
-        <path d="M10,20 Q5,47 28,47 Q51,47 46,20 Z" fill="#2e2a3a" stroke="#231339" stroke-width="2.5" />
-        <rect x="7" y="16" width="42" height="7" rx="3.5" fill="#4a4558" stroke="#231339" stroke-width="2.5" />
-      </svg>
-    <% end %>
-  </foreignObject>
 </g>

@@ -99,6 +99,7 @@
             <%= art_tag %>
           <% end %>
         <% end %>
+        <%= render "home/rainbow_pot", emptied: @rainbow_emptied %>
       </svg>
 
       <% if signed_in? %>
