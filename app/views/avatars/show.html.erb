@@ -16,6 +16,7 @@
 
 <div class="avatar-maker" data-controller="avatar">
   <div class="avatar-maker__side">
+    <div class="avatar-maker__stage">
     <div class="plate plate--sunken avatar-maker__preview" aria-hidden="true">
       <% Avatar::LAYERS.each do |layer| %>
         <% name = layer == "base" ? "body" : @parts[layer] %>
@@ -36,36 +37,32 @@
         <% end %>
       <% end %>
     </div>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: :arrow_path, class: "avatar-maker__shuffle",
+            aria: { label: "Shuffle" }, title: "Shuffle", data: { action: "avatar#shuffle" }) %>
+    </div>
 
     <div class="avatar-maker__actions">
       <%= render Ui::ButtonComponent.new(:primary, label: "Save avatar", type: :submit, form_id: "avatar-form", full_width: true) %>
-      <div class="avatar-maker__tools">
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Shuffle", icon: :arrow_path,
-              data: { action: "avatar#shuffle" }) %>
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Download image", type: :submit,
-              form_id: "avatar-form", formaction: export_avatar_path, data: { turbo: false }) %>
-      </div>
       <% if current_user.slack_photo_connected? %>
         <label class="avatar-maker__push">
           <%= render Ui::InputComponent.new(name: "slack_photo", as: :check_box, value: "1", checked: true,
                 html_form: "avatar-form") %>
           <span>Also set it as my Slack photo</span>
         </label>
-      <% end %>
-    </div>
-
-    <div class="avatar-maker__slack">
-      <% if current_user.slack_photo_connected? %>
-        <span>Slack connected.</span>
-        <%= button_to "Disconnect", slack_connection_path, method: :delete, class: "link", form_class: "inline" %>
       <% else %>
-        <span>Want it as your Slack photo too?</span>
-        <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Slack", **provider_button_options("slack")) %>
+        <%= render Ui::ButtonComponent.new(:sky, icon: :slack, label: "Use as Slack photo", full_width: true,
+              **provider_button_options("slack")) %>
       <% end %>
-      <% if current_user.custom_avatar? %>
-        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Remove avatar", href: avatar_path,
-              method: :delete, form: { data: { turbo_confirm: "Remove your avatar and go back to your Slack photo?" } }) %>
-      <% end %>
+      <div class="avatar-maker__links">
+        <button type="submit" class="link" form="avatar-form" formaction="<%= export_avatar_path %>" formmethod="get" data-turbo="false">Download image</button>
+        <% if current_user.slack_photo_connected? %>
+          <%= button_to "Disconnect Slack", slack_connection_path, method: :delete, class: "link", form_class: "inline" %>
+        <% end %>
+        <% if current_user.custom_avatar? %>
+          <%= button_to "Remove avatar", avatar_path, method: :delete, class: "link", form_class: "inline",
+                form: { data: { turbo_confirm: "Remove your avatar and go back to your Slack photo?" } } %>
+        <% end %>
+      </div>
     </div>
   </div>
 

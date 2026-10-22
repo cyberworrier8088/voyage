@@ -51,7 +51,7 @@ class AvatarTest < ActionDispatch::IntegrationTest
     user.save_avatar!(Avatar::DEFAULT)
     plain = Vips::Image.new_from_buffer(user.avatar.download, "")
 
-    patch export_avatar_path, params: { avatar: { left_eye: "3" } }
+    get export_avatar_path, params: { avatar: { left_eye: "3" } }
     assert_response :success
     assert_equal "image/png", response.media_type
     assert_includes response.headers["Content-Disposition"], 'attachment; filename="voyage-avatar.png"'

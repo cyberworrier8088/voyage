@@ -10118,10 +10118,6 @@
       padding: 0.5rem 0;
       background-color: var(--color-ground-200);
     }
-
-    .avatar-maker__slack {
-      grid-column: 1 / -1;
-    }
   }
 
   .avatar-maker__preview {
@@ -10265,11 +10261,24 @@
     justify-items: center;
   }
 
-  .avatar-maker__tools {
+  .avatar-maker__stage {
+    position: relative;
+  }
+
+  .avatar-maker__shuffle {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .avatar-maker__links {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 0.25rem 1rem;
+    font-size: var(--text-sm);
   }
 
   .avatar-maker__push {
@@ -10280,15 +10289,6 @@
     font-weight: 600;
   }
 
-  .avatar-maker__slack {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem 0.6rem;
-    font-size: var(--text-sm);
-    color: var(--color-ink-700);
-  }
 
   .avatar-maker__options {
     display: grid;

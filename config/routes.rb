@@ -69,7 +69,7 @@ Rails.application.routes.draw do
 
   resource :profile_settings, only: [ :show, :update ], path: "profile"
   resource :avatar, only: %i[show update destroy], controller: "avatars" do
-    patch :export
+    get :export
   end
   resource :settings, only: [ :show, :update ]
 
