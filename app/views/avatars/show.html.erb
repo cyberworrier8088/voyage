@@ -39,8 +39,12 @@
 
     <div class="avatar-maker__actions">
       <%= render Ui::ButtonComponent.new(:primary, label: "Save avatar", type: :submit, form_id: "avatar-form", full_width: true) %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Shuffle", icon: :arrow_path,
-            data: { action: "avatar#shuffle" }) %>
+      <div class="avatar-maker__tools">
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Shuffle", icon: :arrow_path,
+              data: { action: "avatar#shuffle" }) %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Download image", type: :submit,
+              form_id: "avatar-form", formaction: export_avatar_path, data: { turbo: false }) %>
+      </div>
       <% if current_user.slack_photo_connected? %>
         <label class="avatar-maker__push">
           <%= render Ui::InputComponent.new(name: "slack_photo", as: :check_box, value: "1", checked: true,

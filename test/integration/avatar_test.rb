@@ -45,6 +45,30 @@ class AvatarTest < ActionDispatch::IntegrationTest
                  user.reload.avatar_parts.slice("face_color", "neckwear_color"))
   end
 
+  test "the download and the Slack photo carry the spiral and wordmark, the profile portrait doesn't" do
+    user = create_user(username: "tilde", slack_user_token: "xoxp-test")
+    sign_in_as(user)
+    user.save_avatar!(Avatar::DEFAULT)
+    plain = Vips::Image.new_from_buffer(user.avatar.download, "")
+
+    patch export_avatar_path, params: { avatar: { left_eye: "3" } }
+    assert_response :success
+    assert_equal "image/png", response.media_type
+    assert_includes response.headers["Content-Disposition"], 'attachment; filename="voyage-avatar.png"'
+    branded = Vips::Image.new_from_buffer(response.body, "")
+    corner = [ 24, 24, 64, 64 ]
+    assert_operator (branded.crop(*corner) - plain.crop(*corner)).abs.max, :>, 100, "no spiral in the top left"
+    corner = [ 512 - 88, 512 - 72, 64, 48 ]
+    assert_operator (branded.crop(*corner) - plain.crop(*corner)).abs.max, :>, 100, "no wordmark in the bottom right"
+    File.binwrite(Rails.root.join("tmp/screenshots/avatar-export.png"), response.body)
+
+    uploaded = nil
+    stub_request(:post, "https://slack.com/api/users.setPhoto").with { |request| uploaded = request.body; true }
+      .to_return(body: { ok: true }.to_json, headers: { "Content-Type" => "application/json" })
+    SlackPhotoJob.perform_now(user_id: user.id)
+    assert_includes uploaded.b, Avatar.compose(Avatar::DEFAULT, branded: true).b
+  end
+
   test "a hand is only kept with the raised arm on that side" do
     user = create_user(username: "tilde")
     sign_in_as(user)

@@ -124,7 +124,12 @@ module Avatar
 
   def self.color_of(parts, layer) = parts.fetch(color_key(GROUP_OF.fetch(layer)))
 
-  def self.compose(parts)
+  # Copies that leave the site (downloads, the Slack photo) carry the spiral and wordmark in opposite corners.
+  BRAND_MARGIN = 48
+  SPIRAL_WIDTH = 240
+  WORDMARK_WIDTH = 520
+
+  def self.compose(parts, branded: false)
     parts = normalize(parts)
     layers = LAYERS.flat_map do |layer|
       name = layer == "base" ? "body" : parts[layer]
@@ -145,7 +150,17 @@ module Avatar
     end
     paper = Vips::Image.black(CANVAS, CANVAS).new_from_image(PAPER.scan(/../).map(&:hex)).copy(interpretation: :srgb)
     image = layers.reduce(paper) { |stack, layer| stack.composite2(layer, :over) }
+    image = brand(image) if branded
     image.resize(SIZE.fdiv(CANVAS)).write_to_buffer(".png")
+  end
+
+  def self.brand(image)
+    spiral = Vips::Image.new_from_file(Rails.public_path.join("icon.png").to_s)
+    spiral = spiral.resize(SPIRAL_WIDTH.fdiv(spiral.width))
+    wordmark = Vips::Image.new_from_file(Rails.public_path.join("logo.webp").to_s)
+    wordmark = wordmark.resize(WORDMARK_WIDTH.fdiv(wordmark.width))
+    image.composite2(spiral, :over, x: BRAND_MARGIN, y: BRAND_MARGIN)
+         .composite2(wordmark, :over, x: CANVAS - wordmark.width - BRAND_MARGIN, y: CANVAS - wordmark.height - BRAND_MARGIN)
   end
 
   def self.tint(alpha, hex)
@@ -163,5 +178,5 @@ module Avatar
     end
     (alpha > 127).morph(@disc, :dilate)
   end
-  private_class_method :tint, :outline
+  private_class_method :tint, :outline, :brand
 end

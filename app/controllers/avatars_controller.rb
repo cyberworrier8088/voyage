@@ -15,6 +15,12 @@ class AvatarsController < ApplicationController
     redirect_to avatar_path, alert: e.record.errors.full_messages.to_sentence.presence || "Failed to save."
   end
 
+  # Downloads the picks as they stand in the form, saved or not.
+  def export
+    send_data Avatar.compose(avatar_params, branded: true), filename: "voyage-avatar.png", type: "image/png",
+                                                            disposition: "attachment"
+  end
+
   def destroy
     current_user.remove_custom_avatar!
     redirect_to profile_page, notice: "Avatar removed."

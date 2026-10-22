@@ -10265,6 +10265,13 @@
     justify-items: center;
   }
 
+  .avatar-maker__tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
   .avatar-maker__push {
     display: flex;
     align-items: center;
