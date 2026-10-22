@@ -126,6 +126,11 @@ module Slack
       raise Error, "Slack request to users.setPhoto failed: #{e.message}"
     end
 
+    # Invalidates the token this client was built with, so a disconnected member's user token dies at Slack too.
+    def revoke
+      call(:post, "auth.revoke")
+    end
+
     private
 
     def call(verb, method, **params)

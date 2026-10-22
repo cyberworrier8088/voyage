@@ -460,9 +460,10 @@ class User < ApplicationRecord
   # Composes the layers, stores the result as the avatar and keeps the parts so the maker reopens on them.
   def save_avatar!(parts)
     parts = Avatar.normalize(parts)
+    png = Avatar.compose(parts)
     transaction do
       update!(avatar_parts: parts)
-      avatar.attach(io: StringIO.new(Avatar.compose(parts)), filename: "#{id}-avatar.png", content_type: "image/png")
+      avatar.attach(io: StringIO.new(png), filename: "#{id}-avatar.png", content_type: "image/png")
     end
   end
 

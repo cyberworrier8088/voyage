@@ -6,7 +6,7 @@ class AvatarsController < ApplicationController
   end
 
   def update
-    current_user.save_avatar!(params.fetch(:avatar, {}).permit(*Avatar::DEFAULT.keys))
+    current_user.save_avatar!(avatar_params)
     push = params[:slack_photo].present? && current_user.slack_photo_connected?
     SlackPhotoJob.perform_later(user_id: current_user.id) if push
 
@@ -21,6 +21,11 @@ class AvatarsController < ApplicationController
   end
 
   private
+
+  def avatar_params
+    parts = params[:avatar]
+    parts.is_a?(ActionController::Parameters) ? parts.permit(*Avatar::DEFAULT.keys) : {}
+  end
 
   def profile_page
     current_user.username.present? ? profile_path(current_user.username) : overview_path

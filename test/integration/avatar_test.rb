@@ -110,8 +110,34 @@ class AvatarTest < ActionDispatch::IntegrationTest
     assert_redirected_to avatar_path
     assert_equal "xoxp-live", user.reload.slack_user_token
 
+    revoke = stub_request(:post, "https://slack.com/api/auth.revoke")
+      .with(headers: { "Authorization" => "Bearer xoxp-live" })
+      .to_return(body: { ok: true, revoked: true }.to_json, headers: { "Content-Type" => "application/json" })
     delete slack_connection_path
     assert_nil user.reload.slack_user_token
+    assert_requested revoke
+  end
+
+  test "connecting a Slack account other than the one on the profile is refused" do
+    user = create_user(username: "tilde", slack_id: "U123")
+    sign_in_as(user)
+
+    OmniAuth.config.mock_auth[:slack] = OmniAuth::AuthHash.new(
+      provider: "slack", uid: "U999", info: { scope: "users.profile:write" },
+      credentials: { token: "xoxp-other", expires: false }
+    )
+    get "/auth/slack/callback"
+    assert_redirected_to avatar_path
+    assert_nil user.reload.slack_user_token
+  end
+
+  test "a malformed avatar param saves the defaults instead of failing" do
+    user = create_user(username: "tilde")
+    sign_in_as(user)
+
+    patch avatar_path, params: { avatar: "x" }
+    assert_redirected_to profile_path("tilde")
+    assert_equal Avatar::DEFAULT, user.reload.avatar_parts
   end
 
   test "removing the avatar clears the parts and fetches the Slack photo again" do
