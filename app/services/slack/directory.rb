@@ -36,7 +36,7 @@ module Slack
     end
 
     def self.fetch_avatar(user)
-      return if user.avatar_url.blank?
+      return if user.avatar_url.blank? || user.custom_avatar?
       return if user.avatar.attached? && !user.saved_change_to_avatar_url?
 
       FetchAvatarJob.perform_later(user_id: user.id)

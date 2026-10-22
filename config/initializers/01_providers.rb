@@ -51,6 +51,8 @@ Rails.application.config.slack.signing_secret =
       ENV["SLACK_SIGNING_SECRET"].presence
   end
 Rails.application.config.slack.drops_channel_id = ENV["SLACK_DROPS_CHANNEL_ID"].presence
+Rails.application.config.slack.client_id = ENV["SLACK_CLIENT_ID"].presence
+Rails.application.config.slack.client_secret = ENV["SLACK_CLIENT_SECRET"].presence
 Rails.application.config.slack.workspace_url =
   ENV.fetch("SLACK_WORKSPACE_URL", "https://hackclub.slack.com").chomp("/")
 

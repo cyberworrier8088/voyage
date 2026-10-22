@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_18_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_22_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -894,6 +894,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_130000) do
     t.string "airtable_digest"
     t.datetime "airtable_synced_at"
     t.datetime "announcements_read_at"
+    t.jsonb "avatar_parts", default: {}, null: false
     t.string "avatar_url"
     t.text "bio"
     t.date "birthday"
@@ -938,6 +939,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_130000) do
     t.boolean "slack_dms", default: true, null: false
     t.datetime "slack_drops_disabled_at"
     t.string "slack_id"
+    t.text "slack_user_token"
     t.string "state"
     t.datetime "streak_computed_at"
     t.integer "streak_days", default: 0, null: false

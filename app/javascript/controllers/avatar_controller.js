@@ -1,0 +1,114 @@
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  static targets = ["layer", "fixed", "part", "thumb", "tab", "panel", "color", "hand", "note", "flip"]
+
+  // Browsers restore form picks on reload and history navigation after the page is drawn, so the preview is
+  // rebuilt from whatever is checked, again once the page has fully shown.
+  connect() {
+    this.sync()
+    this.boundSync = () => this.sync()
+    window.addEventListener("pageshow", this.boundSync)
+  }
+
+  disconnect() {
+    window.removeEventListener("pageshow", this.boundSync)
+  }
+
+  sync() {
+    for (const input of this.element.querySelectorAll("#avatar-form input:checked")) {
+      input.dispatchEvent(new Event("change", { bubbles: true }))
+    }
+  }
+
+  show(event) {
+    const { tab } = event.currentTarget.dataset
+    for (const button of this.tabTargets) button.setAttribute("aria-selected", button.dataset.tab === tab)
+    for (const panel of this.panelTargets) panel.hidden = panel.dataset.tab !== tab
+  }
+
+  pick(event) {
+    const { layer, src, fixed, hand } = event.target.dataset
+    const element = this.layerTargets.find((target) => target.dataset.layer === layer)
+    if (!element) return
+
+    element.style.maskImage = src ? `url(${src})` : ""
+    element.hidden = !src
+    const overlay = this.fixedTargets.find((target) => target.dataset.layer === layer)
+    if (overlay) {
+      overlay.style.backgroundImage = fixed ? `url(${fixed})` : ""
+      overlay.hidden = !fixed
+    }
+    if (hand) this.allowHand(hand, event.target.dataset.bent === "true")
+    const flip = this.flipTargets.find((target) => target.dataset.layer === layer)
+    if (flip) flip.hidden = !src || event.target.dataset.symmetric === "true"
+  }
+
+  flip(event) {
+    const { layer } = event.target.dataset
+    const { checked } = event.target
+    this.partTargets.find((target) => target.dataset.layer === layer).classList.toggle("avatar-maker__part--flipped", checked)
+    this.element.querySelector(`.avatar-maker__options[data-layer="${layer}"]`).classList.toggle("avatar-maker__options--flipped", checked)
+  }
+
+  // Hands are only offered with the bent arm on that side; otherwise the tiles grey out and the hand is cleared.
+  allowHand(hand, bent) {
+    const options = this.handTargets.find((target) => target.dataset.layer === hand)
+    const note = this.noteTargets.find((target) => target.dataset.layer === hand)
+    options.classList.toggle("avatar-maker__options--off", !bent)
+    note.hidden = bent
+    for (const input of options.querySelectorAll("input[type=radio]")) {
+      if (input.value !== "none") input.disabled = !bent
+    }
+    if (!bent) this.choose(options.querySelector("input[value=none]"))
+  }
+
+  bend(event) {
+    this.choose(this.element.querySelector(`input[name="avatar[${event.currentTarget.dataset.layer}]"][data-bent=true]`))
+  }
+
+  // Swatches are not submitted: each group has one hidden field, and the same group can be offered on more
+  // than one tab, so every swatch set for it follows the pick.
+  paint(event) {
+    const { group } = event.target.dataset
+    const { value } = event.target
+    for (const element of [...this.layerTargets, ...this.thumbTargets]) {
+      if (element.dataset.group === group) element.style.backgroundColor = `#${value}`
+    }
+    for (const field of this.colorTargets) {
+      if (field.dataset.group === group) field.value = value
+    }
+    for (const input of this.element.querySelectorAll(`input[type=radio][data-group="${group}"]`)) {
+      input.checked = input.value === value
+    }
+  }
+
+  mirror(event) {
+    const { from, to } = event.currentTarget.dataset
+    const chosen = this.element.querySelector(`input[name="avatar[${from}]"]:checked`)
+    if (!chosen) return
+
+    this.choose(this.element.querySelector(`input[name="avatar[${to}]"][value="${chosen.value}"]`))
+  }
+
+  // Arms sit before hands in the form, so each hand is drawn after its arm pick has enabled or disabled the tiles.
+  shuffle() {
+    const names = new Set([...this.element.querySelectorAll("#avatar-form input[type=radio]")].map((input) => input.name))
+    for (const name of names) {
+      const inputs = [...this.element.querySelectorAll(`#avatar-form input[type=radio][name="${name}"]:enabled`)]
+      const unique = [...new Map(inputs.map((input) => [input.value, input])).values()]
+      if (unique.length) this.choose(unique[Math.floor(Math.random() * unique.length)])
+    }
+    for (const box of this.element.querySelectorAll("#avatar-form input[type=checkbox][data-layer]")) {
+      box.checked = Math.random() < 0.5
+      box.dispatchEvent(new Event("change", { bubbles: true }))
+    }
+  }
+
+  choose(input) {
+    if (!input || input.disabled) return
+
+    input.checked = true
+    input.dispatchEvent(new Event("change", { bubbles: true }))
+  }
+}
