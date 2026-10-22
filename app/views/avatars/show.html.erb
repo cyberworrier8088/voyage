@@ -22,7 +22,7 @@
         <% mask = name == Avatar::NONE ? "" : "mask-image: url(#{image_path(Avatar.path(layer, name))});" %>
         <% flipped = Avatar::FLIPPABLE.include?(layer) && @parts[Avatar.flip_key(layer)] == "1" %>
         <%= tag.div class: [ "avatar-maker__part", ("avatar-maker__part--outlined" if Avatar::OUTLINED.include?(layer)),
-                             ("avatar-maker__part--flipped" if flipped) ],
+                             ("avatar-maker__part--flipped" if flipped) ], hidden: name == Avatar::NONE,
               data: { avatar_target: "part", layer: layer } do %>
           <%= tag.div class: "avatar-maker__layer", hidden: name == Avatar::NONE,
                 style: "#{mask} background-color: ##{Avatar.color_of(@parts, layer)};",

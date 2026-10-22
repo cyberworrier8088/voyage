@@ -27,13 +27,19 @@ export default class extends Controller {
     for (const panel of this.panelTargets) panel.hidden = panel.dataset.tab !== tab
   }
 
+  // A resync replays radios in page order, so a hand's change can arrive after its arm's change already cleared it.
   pick(event) {
+    if (!event.target.checked) return
+
     const { layer, src, fixed, hand } = event.target.dataset
     const element = this.layerTargets.find((target) => target.dataset.layer === layer)
     if (!element) return
 
     element.style.maskImage = src ? `url(${src})` : ""
     element.hidden = !src
+    // The wrapper carries the outline filter; some browsers keep painting a filtered element after its child is hidden.
+    const part = this.partTargets.find((target) => target.dataset.layer === layer)
+    if (part) part.hidden = !src
     const overlay = this.fixedTargets.find((target) => target.dataset.layer === layer)
     if (overlay) {
       overlay.style.backgroundImage = fixed ? `url(${fixed})` : ""
