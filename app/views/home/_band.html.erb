@@ -1,5 +1,5 @@
 <%# locals: (label:, items:, tilt:, link:) %>
-<% shown = items.first(8) %>
+<% shown = items.to_a %>
 <% cards = shown * (8.0 / shown.size).ceil %>
 <div class="landing-divider landing-divider--reel">
   <div class="landing-divider__band landing-divider__band--reel landing-divider__band--<%= tilt %>">

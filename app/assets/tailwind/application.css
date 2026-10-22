@@ -2911,10 +2911,10 @@
     transition: opacity 120ms ease-out;
   }
   .landing-voyager__pose--writing { opacity: 1; }
-  .landing-info--build:has(.landing-showcase__card:is(:hover, :focus)) .landing-voyager__pose--writing { opacity: 0; }
-  .landing-info--build:has(.landing-showcase__card--0:is(:hover, :focus)) .landing-voyager__pose--look-left,
-  .landing-info--build:has(.landing-showcase__card--1:is(:hover, :focus)) .landing-voyager__pose--look-up,
-  .landing-info--build:has(.landing-showcase__card--2:is(:hover, :focus)) .landing-voyager__pose--look-right { opacity: 1; }
+  .landing-info--build:has(.landing-showcase__card:is(:hover, :focus-visible)) .landing-voyager__pose--writing { opacity: 0; }
+  .landing-info--build:has(.landing-showcase__card--0:is(:hover, :focus-visible)) .landing-voyager__pose--look-left,
+  .landing-info--build:has(.landing-showcase__card--1:is(:hover, :focus-visible)) .landing-voyager__pose--look-up,
+  .landing-info--build:has(.landing-showcase__card--2:is(:hover, :focus-visible)) .landing-voyager__pose--look-right { opacity: 1; }
   .landing-showcase { display: none; }
   .landing-showcase__caption {
     margin: 0;
@@ -3218,7 +3218,7 @@
     font-weight: 600;
     text-align: center;
     text-decoration: none;
-    rotate: calc((var(--i) - 3) * 0.8deg);
+    rotate: calc((mod(var(--i), 5) - 2) * 0.8deg);
     transition: transform 80ms ease-out, box-shadow 80ms ease-out;
   }
   a.landing-reel__card:hover {
@@ -3258,8 +3258,7 @@
   @media (min-width: 64rem) {
     .marchlands__grid { grid-template-columns: 1fr 1fr; }
   }
-  .landing-faq,
-  .letter {
+  .landing-faq {
     border: 0;
     background-image: var(--grain);
     box-shadow: var(--shadow-shine), 0 var(--drop-plate) 0 var(--color-ground-300), var(--shadow-lift);
@@ -3422,30 +3421,25 @@
   }
 
   .letter {
-    --plate-fill: var(--color-paper-100);
+    --parchment-corner: 2rem;
 
-    position: relative;
     z-index: 2;
     width: min(32rem, calc(100vw - 3rem));
-    padding: 2.25rem 2.25rem 2rem;
+    padding: 2.5rem 2.5rem 2.25rem 2.75rem;
     transform: rotate(-2deg);
-    background-image: var(--grain), linear-gradient(180deg, var(--color-gold-100), var(--color-paper-100) 30%);
     @media (width >= 64rem) {
       transform: translateX(-18%) rotate(-2deg);
     }
   }
 
-  .letter::before {
-    content: "";
-    position: absolute;
-    top: -0.9rem;
-    left: 50%;
-    width: 7rem;
-    height: 1.6rem;
-    transform: translateX(-50%) rotate(2deg);
-    border-radius: 4px;
-    background-color: var(--color-gold-300);
-    box-shadow: 0 3px 0 var(--color-gold-400);
+  .letter::after {
+    background-image:
+      linear-gradient(135deg, transparent 50%, var(--parchment-fold) 50%),
+      linear-gradient(-45deg, transparent 50%, var(--parchment-fold) 50%),
+      var(--grain);
+    background-size: var(--parchment-corner) var(--parchment-corner), var(--parchment-corner) var(--parchment-corner), auto;
+    background-position: 0 0, 100% 100%, 0 0;
+    background-repeat: no-repeat, no-repeat, repeat;
   }
 
   .letter__lead {
