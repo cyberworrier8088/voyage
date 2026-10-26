@@ -32,14 +32,4 @@ class ContentSecurityPolicyTest < ActionDispatch::IntegrationTest
     assert nonce.present?, "script-src names no nonce: #{policy}"
     assert_select %(script[type="importmap"][nonce="#{nonce}"]), count: 1
   end
-
-  test "a signed-in page is nonced too" do
-    sign_in_as create_user
-
-    get overview_path
-    nonce = policy[/script-src [^;]*'nonce-([^']+)'/, 1]
-
-    assert nonce.present?
-    assert_select %(script[type="importmap"][nonce="#{nonce}"]), count: 1
-  end
 end

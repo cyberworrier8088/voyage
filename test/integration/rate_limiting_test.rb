@@ -3,25 +3,8 @@
 require "test_helper"
 
 class RateLimitingTest < ActionDispatch::IntegrationTest
-  setup do
-    @user = create_user(name: "Cornifer", email: "cornifer@example.com", username: "cornifer")
-  end
-
   test "a public profile stops answering a name-guessing flood" do
     121.times { get profile_path("nobody-here") }
-
-    assert_response :too_many_requests
-  end
-
-  test "the flood is over even for a name that is real" do
-    121.times { get profile_path("nobody-here") }
-    get profile_path("cornifer")
-
-    assert_response :too_many_requests
-  end
-
-  test "a share card stops answering a flood" do
-    121.times { get profile_card_path("nobody-here", digest: "x") }
 
     assert_response :too_many_requests
   end

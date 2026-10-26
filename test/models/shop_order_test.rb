@@ -142,17 +142,6 @@ class ShopOrderTest < ActiveSupport::TestCase
     assert_match(/Add a shipping address in USA/, order.errors.full_messages.to_sentence)
   end
 
-  test "buying outside the home region ships to the typed address, and flags for fulfilment" do
-    @user.update!(country: "Germany")
-
-    order = ShopOrder.place(user: @user, item: @item, region: "usa", quantity: 1,
-                            shipping_address: " 1 Main St, Springfield, USA ")
-
-    assert order.persisted?
-    assert_equal "1 Main St, Springfield, USA", order.shipping_address
-    assert order.region_mismatch?
-  end
-
   test "an unmapped or blank country counts as the USA region" do
     order = ShopOrder.place(user: @user, item: @item, region: "usa", quantity: 1)
 

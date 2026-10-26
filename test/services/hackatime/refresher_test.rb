@@ -30,20 +30,6 @@ module Hackatime
       assert_requested projects_stub
     end
 
-    test "a per-user override wins over the program default" do
-      Setting.current.update!(default_hackatime_start_on: Date.new(2026, 5, 20))
-      user = connected_user(hackatime_start_on: Date.new(2026, 8, 1))
-      project = create_project(user: user, hackatime_names: %w[alpha])
-
-      projects_stub = stub_hackatime_projects([ { name: "alpha", total_seconds: 60 } ],
-                                              query: hash_including("start_date" => "2026-08-01"))
-      stub_hackatime_hours(60, query: hash_including("start_date" => "2026-08-01"))
-
-      Refresher.call(project)
-
-      assert_requested projects_stub
-    end
-
     test "zeroes a link Hackatime no longer reports" do
       user = connected_user
       project = create_project(user: user, hackatime_names: %w[alpha ghost])

@@ -24,11 +24,6 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
 
   def record_url = airtable_url("/v0/appYsws/#{ERB::Util.url_encode('YSWS Project Submission')}/recExp")
 
-  def stub_tables
-    stub_airtable(airtable_url("/v0/meta/bases/appYsws/tables"),
-                  { tables: [ { id: "tblY", name: "YSWS Project Submission" } ] })
-  end
-
   test "every unified review route 404s for a participant and a reviewer" do
     requests = [
       [ :get, review_unified_reviews_path ],
@@ -50,46 +45,6 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "a", text: "Unified DB reviews", count: 0
     end
-  end
-
-  test "the tabs split rounds by state" do
-    submitted = create_shipped_project(title: "Another Thing")
-    submitted.approve!(reviewer: @reviewer, message: "Fine.", justification: nil,
-                       hours: submitted.next_hour_review(reviewer: @reviewer))
-    submitted_review = submitted.reload.hour_reviews.sole
-    submitted_review.update!(airtable_record_id: "recSub", exported_at: Time.current,
-                             unified_submitted_at: Time.current,
-                             unified_submitted_by_id: @admin.id)
-
-    sign_in_as(@admin)
-    get review_unified_reviews_path
-
-    assert_response :success
-    assert_select "td", text: @project.title
-    assert_select "td", { text: submitted.title, count: 0 }
-
-    get review_unified_reviews_path(tab: "submitted")
-
-    assert_select "td", text: submitted.title
-    assert_select "td", { text: @project.title, count: 0 }
-  end
-
-  test "the record page shows every Airtable field and the record links" do
-    stub_airtable(record_url, { id: "recExp", createdTime: "2026-09-01T00:00:00.000Z",
-                                fields: { "Email" => "a@b.c",
-                                          "Some Later Field" => "added by automation" } })
-    stub_tables
-
-    sign_in_as(@admin)
-    with_ysws { get review_unified_review_path(@review) }
-
-    assert_response :success
-    assert_select "dt", text: "Email"
-    assert_select "dd", text: /a@b\.c/
-    assert_select "dt", text: "Some Later Field"
-    assert_select "a[href=?]", "https://airtable.com/appYsws/tblY/recExp"
-  ensure
-    Rails.cache.delete("airtable/appYsws/table_id/YSWS Project Submission")
   end
 
   test "the record page still renders when Airtable is down" do

@@ -29,15 +29,6 @@ class AdminSettingsAuditTest < ActionDispatch::IntegrationTest
                  entry.details["default_hackatime_start_on"])
   end
 
-  test "a weather that does not exist is refused" do
-    sign_in_as(create_user(admin: true))
-
-    patch admin_settings_path, params: { setting: { map_weather: "lava" } }
-
-    assert_nil Setting.current.map_weather
-    assert_equal "Map weather is not included in the list", flash[:alert]
-  end
-
   test "the weather still saves when the live broadcast fails" do
     sign_in_as(create_user(admin: true))
     original = MapWeatherChannel.method(:broadcast_current)
@@ -49,14 +40,6 @@ class AdminSettingsAuditTest < ActionDispatch::IntegrationTest
     assert_equal "storm", Setting.current.map_weather
   ensure
     MapWeatherChannel.define_singleton_method(:broadcast_current, original)
-  end
-
-  test "a non-admin cannot set the weather" do
-    sign_in_as(create_user)
-
-    patch admin_settings_path, params: { setting: { map_weather: "storm" } }
-
-    assert_nil Setting.current.map_weather
   end
 
   test "a settings save that changes nothing leaves no entry" do

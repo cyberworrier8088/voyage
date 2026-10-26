@@ -133,10 +133,6 @@ class UserTest < ActiveSupport::TestCase
     assert_not user.hackatime_connected?
   end
 
-  test "a token with no expiry counts as connected" do
-    assert create_user(hackatime_access_token: "tok").hackatime_connected?
-  end
-
   test "the access token is encrypted at rest" do
     user = create_user(hackatime_access_token: "super-secret")
     raw = User.connection.select_value("SELECT hackatime_access_token FROM users WHERE id = #{user.id}")

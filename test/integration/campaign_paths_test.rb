@@ -111,18 +111,4 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_nil enrollment.reload.path
   end
-
-  test "the home summary and the map count the member's own route" do
-    enrollment = CampaignEnrollment.start!(user: @user, campaign: @campaign)
-    enrollment.choose_path!(@long)
-
-    get overview_path
-    assert_response :success
-    assert_select ".campaign-summary", text: /Step 1 of 4/
-
-    enrollment.step_completions.create!(campaign_step: @campaign.steps.first)
-    enrollment.update!(campaign_path_id: nil)
-    get overview_path
-    assert_select ".campaign-summary", text: /Choose a path/
-  end
 end

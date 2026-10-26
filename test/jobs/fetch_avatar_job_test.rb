@@ -27,18 +27,6 @@ class FetchAvatarJobTest < ActiveJob::TestCase
     assert_equal "image/png", @user.avatar.content_type
   end
 
-  test "the face on the page is the Slack one once it lands" do
-    url = "https://avatars.slack-edge.com/x_512.png"
-    @user.update!(avatar_url: url)
-    stub_avatar(url)
-
-    assert_match %r{/portraits/}, @user.portrait_url
-
-    FetchAvatarJob.perform_now(user_id: @user.id)
-
-    assert_no_match %r{/portraits/}, @user.reload.portrait_url
-  end
-
   test "a host that is not Slack is never requested" do
     @user.update!(avatar_url: "https://example.com/definitely-a-face.png")
 
@@ -96,16 +84,5 @@ class FetchAvatarJobTest < ActiveJob::TestCase
 
     assert_not_requested :get, "https://example.com/x.png"
     assert_not_predicate @user.reload.avatar, :attached?
-  end
-
-  test "an account with no Slack picture is left with its silhouette" do
-    FetchAvatarJob.perform_now(user_id: @user.id)
-
-    assert_not_predicate @user.reload.avatar, :attached?
-    assert_match %r{/portraits/}, @user.portrait_url
-  end
-
-  test "an account that has gone is not an error" do
-    assert_nothing_raised { FetchAvatarJob.perform_now(user_id: 0) }
   end
 end

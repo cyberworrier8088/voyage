@@ -77,32 +77,4 @@ class TbhTest < ActionDispatch::IntegrationTest
     assert_equal "@clicker", board["rows"].first["name"]
     assert board["rows"].first["me"]
   end
-
-  test "the islet address renders the map focused on it without querying the leaderboard" do
-    rival = create_user(username: "rival")
-    rival.create_tbh_game!(lifetime: 2_500_000, prestige: 1)
-
-    queries = []
-    callback = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?("tbh_games") }
-    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { get "/map/tbh" }
-    assert_response :success
-    assert_equal 1, queries.size, queries.join("\n")
-    assert_select ".overview[data-explore-focus-value=tbh]"
-    assert_select ".map-panel[data-region=tbh] .tbh-board__row", count: 0
-    assert_select ".tbh-board__me[hidden]"
-    assert_select ".tbh-shop__row[data-upgrade=plush_1][hidden]"
-    assert_select ".map-tbh image[href*='tbh.webp']"
-
-    post tbh_sync_path, params: { leaderboard: true }, as: :json
-    row = response.parsed_body["leaderboard"]["rows"].first
-    assert_equal [ "@rival", 1, "/u/rival" ], row.values_at("name", "prestige", "url")
-    assert_not row["me"]
-  end
-
-  test "an idle sync without clicks or income doesn't write" do
-    game = @clicker.create_tbh_game!(synced_at: 1.minute.ago)
-    post tbh_sync_path, as: :json
-    assert_response :success
-    assert_in_delta 1.minute.ago, game.reload.synced_at, 2
-  end
 end

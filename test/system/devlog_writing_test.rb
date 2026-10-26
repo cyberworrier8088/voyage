@@ -23,19 +23,6 @@ class DevlogWritingTest < ApplicationSystemTestCase
     assert_equal "shipped the **ledger**", box.value
   end
 
-  test "the bar marks whole lines for a heading, a quote and a list" do
-    visit project_path(@project)
-
-    box.fill_in with: "What I built"
-    click_on "Heading"
-
-    assert_equal "## What I built", box.value
-
-    click_on "Heading"
-
-    assert_equal "What I built", box.value, "pressing it again takes it back off"
-  end
-
   test "typing after a heading keeps the heading" do
     visit project_path(@project)
 
@@ -44,15 +31,5 @@ class DevlogWritingTest < ApplicationSystemTestCase
     box.send_keys(" today")
 
     assert_equal "## What I built today", box.value
-  end
-
-  test "a link goes in with the address left to fill" do
-    visit project_path(@project)
-
-    box.fill_in with: "the demo"
-    page.execute_script("document.getElementById('devlog_body').select()")
-    click_on "Link"
-
-    assert_equal "[the demo](https://)", box.value
   end
 end

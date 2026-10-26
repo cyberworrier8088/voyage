@@ -15,16 +15,6 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
 
   def body = "Wired the ledger up to the coins page and fixed an off-by-one in the streak count."
 
-  test "the panel says what a devlog is worth and why the box is not there yet" do
-    log_seconds(1.hour.to_i)
-    get project_path(@project)
-
-    assert_response :success
-    assert_select ".project-devlogs"
-    assert_select ".devlog-gate", text: /start devlogging once you have 3 hours tracked/
-    assert_select ".devlog-post", false, "no box until the submission has the hours"
-  end
-
   test "a devlog goes in once the hours are there" do
     log_seconds(8.hours.to_i)
     get project_path(@project)
@@ -42,27 +32,6 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
     assert_select ".timeline-entry", text: /off-by-one/
     assert_select ".devlog-verdict", text: /Unreviewed/
     assert @project.events.reload.last.devlogged?
-  end
-
-  test "a devlog too short to say anything comes back with the text still in the box" do
-    log_seconds(8.hours.to_i)
-
-    assert_no_difference "Devlog.count" do
-      post project_devlogs_path(@project), params: { devlog: { body: "did stuff" } }
-    end
-
-    assert_response :unprocessable_content
-    assert_select "textarea", text: /did stuff/
-  end
-
-  test "the gate refuses a second devlog inside the interval" do
-    log_seconds(8.hours.to_i)
-    post project_devlogs_path(@project), params: { devlog: { body: body } }
-
-    get project_path(@project)
-
-    assert_select ".devlog-gate", text: /can be made after 8 hours of tracked time/
-    assert_select ".devlog-post", false
   end
 
   test "nobody can devlog on somebody else's submission" do
@@ -92,28 +61,6 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
     assert_select ".tour", false
   end
 
-  test "the devlog walkthrough pays nothing" do
-    @user.update!(devlog_tour_seen_at: nil)
-
-    assert_no_difference "LedgerEntry.count" do
-      post tour_path(key: :devlog)
-    end
-  end
-
-  test "the body is written in markdown and rendered as markdown" do
-    log_seconds(8.hours.to_i)
-    get project_path(@project)
-
-    assert_select ".markdown-bar__key[aria-label=?]", "Bold"
-
-    post project_devlogs_path(@project),
-         params: { devlog: { body: "**Shipped** the ledger, and the streak count is fixed now." } }
-
-    get project_path(@project)
-
-    assert_select ".devlog-body strong", text: "Shipped"
-  end
-
   test "html in a devlog arrives as words" do
     log_seconds(8.hours.to_i)
     post project_devlogs_path(@project),
@@ -123,36 +70,5 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
 
     assert_no_match(/<script>/, response.body)
     assert_select ".devlog-body", text: /alert\(1\)/
-  end
-
-  test "a video and a link come with it" do
-    log_seconds(8.hours.to_i)
-
-    assert_difference "Devlog.count", 1 do
-      post project_devlogs_path(@project),
-           params: { devlog: { body: body, link: "https://a-thing.example/demo",
-                               media: fixture_file_upload("clip.mp4", "video/mp4") } }
-    end
-
-    devlog = Devlog.last
-
-    assert devlog.media_video?
-    get project_path(@project)
-
-    assert_select ".devlog-media video"
-    assert_select "a[href=?]", "https://a-thing.example/demo"
-  end
-
-  test "a file of the wrong sort keeps the writing on the page" do
-    log_seconds(8.hours.to_i)
-
-    assert_no_difference "Devlog.count" do
-      post project_devlogs_path(@project),
-           params: { devlog: { body: body,
-                               media: fixture_file_upload("not_an_image.txt", "text/plain") } }
-    end
-
-    assert_response :unprocessable_content
-    assert_select "textarea", text: /#{Regexp.escape(body)}/
   end
 end

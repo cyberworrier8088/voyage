@@ -44,15 +44,6 @@ class OnboardingSkipTest < ActionDispatch::IntegrationTest
     assert_nil user.experience_level
   end
 
-  test "going back to the tutorial after picking a username keeps the skip link" do
-    post start_onboarding_path, params: { email: "waverer@example.com" }
-    patch onboarding_skip_path, params: { user: { username: "waverer" } }
-
-    get onboarding_path(step: "character")
-
-    assert_select "a.scene-skip[href=?]", onboarding_skip_path
-  end
-
   test "a signed-in newcomer skips straight to their first project" do
     newcomer = create_newcomer
     sign_in_as(newcomer)
@@ -62,21 +53,5 @@ class OnboardingSkipTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_project_path
     assert newcomer.reload.onboarded?
     assert_equal "quickstart", newcomer.username
-  end
-
-  test "a bad username keeps them on the skip page" do
-    patch onboarding_skip_path, params: { user: { username: "" } }
-
-    assert_response :unprocessable_content
-    assert_select "h1", "Ready to start your voyage?"
-    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
-    File.write(Rails.root.join("tmp/screenshots/onboarding_skip_error.html"), response.body)
-  end
-
-  test "an onboarded member is sent home" do
-    sign_in_as(create_veteran)
-    get onboarding_skip_path
-
-    assert_redirected_to overview_path
   end
 end

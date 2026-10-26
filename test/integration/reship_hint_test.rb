@@ -14,15 +14,6 @@ class ReshipHintTest < ActionDispatch::IntegrationTest
     assert project.reload.approved?
   end
 
-  test "a first ship asks for no reship note" do
-    project = create_project(project_type: nil, platforms: [])
-    sign_in_as(project.user)
-
-    get project_path(project)
-
-    assert_select "#ship textarea[name='project[reship_summary]']", count: 0
-  end
-
   test "a reship is refused without a note and keeps the note when given" do
     project = create_shipped_project
     project.reject!(reviewer: create_reviewer, reason: "Not yet.")

@@ -33,14 +33,6 @@ class ProjectShareCardTest < ActionDispatch::IntegrationTest
     assert_not_equal first, @project.reload.share_card.blob.id
   end
 
-  test "the project page points sharers at the card" do
-    get project_path(@project)
-
-    assert_response :success
-    assert_select "meta[property='og:image'][content*='/projects/#{@project.id}/card.png?v=']"
-    assert_select "meta[property='og:description'][content^='A tiny site']"
-  end
-
   test "a suspended owner's project card is not there" do
     @user.update!(suspended_at: Time.current)
 

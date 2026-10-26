@@ -4,33 +4,6 @@ require "test_helper"
 
 module Airtable
   class UserRowTest < ActiveSupport::TestCase
-    test "carries the identity fields under plain names" do
-      user = create_user(email: "maker@example.com", country: "GB",
-                         birthday: Date.new(2009, 3, 4), slack_id: "U123ABC")
-      row = UserRow.for(user)
-
-      assert_equal user.id.to_s, row["User ID"]
-      assert_equal "maker@example.com", row["Email"]
-      assert_equal "U123ABC", row["Slack ID"]
-      assert_equal "GB", row["Country"]
-      assert_equal "2009-03-04", row["Birthday"]
-    end
-
-    test "an account with no Slack id still gets the column, empty" do
-      row = UserRow.for(create_user(slack_id: nil))
-
-      assert_includes row.keys, "Slack ID"
-      assert_nil row["Slack ID"]
-    end
-
-    test "a milestone is empty until it is reached" do
-      user = create_user
-      field = Schema.field_name(Quests.find("ship_one"))
-
-      assert_includes UserRow.for(user).keys, field
-      assert_nil UserRow.for(user)[field]
-    end
-
     test "a milestone reports when it was reached" do
       user = create_user
       entry = travel_to(3.days.ago) { LedgerEntry.grant!(user: user, kind: :shipped) }

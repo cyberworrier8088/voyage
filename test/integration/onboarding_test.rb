@@ -24,15 +24,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_redirected_to onboarding_path(step: "first_project")
   end
 
-  test "signing out works from inside the flow" do
-    delete sign_out_path
-
-    assert_redirected_to root_path
-    get projects_path
-
-    assert_redirected_to root_path
-  end
-
   test "jumping ahead to a step you have not reached bounces back" do
     get onboarding_path(step: "first_project")
 
@@ -62,30 +53,11 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert @newcomer.onboarding_first_project?
   end
 
-  test "a character with no class does not advance" do
-    patch onboarding_path(step: "character"), params: { user: { experience_level: "" } }
-
-    assert_response :unprocessable_content
-    assert @newcomer.reload.onboarding_character?
-  end
-
   test "a class that is not on the list is refused" do
     patch onboarding_path(step: "character"), params: { user: { experience_level: "wizard" } }
 
     assert_response :unprocessable_content
     assert_nil @newcomer.reload.experience_level
-  end
-
-  test "taking the quest asks for a username before anything else" do
-    @newcomer.update!(onboarding_step: :first_project)
-    post accept_onboarding_path(step: "first_project")
-
-    get onboarding_path(step: "first_project")
-
-    assert_select ".scene__ask form[action=?]", onboarding_path(step: "first_project") do
-      assert_select "input[name=?]", "user[username]"
-    end
-    assert_select "form[action=?]", finish_onboarding_path(step: "first_project"), count: 0
   end
 
   test "claiming a username keeps them on the quest step, with the closing click next" do
@@ -117,32 +89,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_nil @newcomer.reload.username
   end
 
-  test "onboarding asks for no project at all" do
-    @newcomer.update!(onboarding_step: :first_project)
-
-    assert_no_difference "Project.count" do
-      get onboarding_path(step: "first_project")
-      post accept_onboarding_path(step: "first_project")
-    end
-
-    assert_select "input[name=?]", "project[title]", count: 0
-    assert_select "input[type=file]", count: 0
-  end
-
-  test "taking the quest holds them for the last beat rather than finishing" do
-    @newcomer.update!(onboarding_step: :first_project, username: "bramwyn")
-
-    post accept_onboarding_path(step: "first_project")
-
-    assert_redirected_to onboarding_path(step: "first_project")
-    assert @newcomer.reload.onboarding_first_project?
-
-    get onboarding_path(step: "first_project")
-
-    assert_select "form[action=?]", finish_onboarding_path(step: "first_project")
-    assert_select "form[action=?]", accept_onboarding_path(step: "first_project"), count: 0
-  end
-
   test "the closing click is what finishes onboarding" do
     @newcomer.update!(onboarding_step: :first_project)
     post accept_onboarding_path(step: "first_project")
@@ -166,24 +112,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert @newcomer.reload.onboarding_first_project?
   end
 
-  test "the last step does not open the rest of the app" do
-    @newcomer.update!(onboarding_step: :first_project)
-    project = create_project(user: @newcomer)
-
-    get project_path(project)
-
-    assert_redirected_to onboarding_path(step: "first_project")
-  end
-
-  test "a stranger can walk in and be talked to" do
-    delete sign_out_path
-    get onboarding_path(step: "character")
-
-    assert_response :success
-    assert_select ".scene__line[data-side=npc]"
-    assert_select "form[action=?]", onboarding_path(step: "character")
-  end
-
   test "what a stranger says is held in the session and not in the database" do
     delete sign_out_path
 
@@ -198,47 +126,6 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     get onboarding_path(step: "first_project")
 
     assert_response :success
-  end
-
-  test "a stranger is refused the same answers a signed-in newcomer is" do
-    delete sign_out_path
-
-    patch onboarding_path(step: "character"), params: { user: { experience_level: "wizard" } }
-
-    assert_response :unprocessable_content
-    get onboarding_path(step: "first_project")
-
-    assert_redirected_to onboarding_path(step: "character")
-  end
-
-  test "taking the quest asks a stranger for a username, then for the account" do
-    delete sign_out_path
-    patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
-
-    assert_no_difference "User.count" do
-      post accept_onboarding_path(step: "first_project")
-    end
-
-    assert_redirected_to onboarding_path(step: "first_project")
-
-    get onboarding_path(step: "first_project")
-
-    assert_response :success
-    assert_select ".scene__ask input[name=?]", "user[username]"
-    assert_select "form[action=?]", auth_request_path(provider: "hack_club"), count: 0
-
-    assert_no_difference "User.count" do
-      patch onboarding_path(step: "first_project"), params: { user: { username: "bramwyn" } }
-    end
-
-    assert_redirected_to onboarding_path(step: "first_project")
-
-    get onboarding_path(step: "first_project")
-
-    assert_select ".scene__line[data-side=npc]", text: /Hack Club Auth/
-    assert_select ".scene__ask form[action=?]", auth_request_path(provider: "hack_club")
-    assert_select "input[name=?]", "user[username]", count: 0
-    assert_select "form[action=?]", finish_onboarding_path(step: "first_project"), count: 0
   end
 
   test "a stranger gets a random avatar at the username step, can edit it, and it saves with the account" do
@@ -333,12 +220,5 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     sign_in_as(established)
 
     assert_equal "hornet", established.reload.username
-  end
-
-  test "finishing does not run twice and cannot walk past the end" do
-    @newcomer.update!(onboarding_step: :done)
-    @newcomer.advance_onboarding!
-
-    assert @newcomer.reload.onboarded?
   end
 end

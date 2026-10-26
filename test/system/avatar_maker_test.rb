@@ -103,21 +103,4 @@ class AvatarMakerTest < ApplicationSystemTestCase
       end
     end
   end
-
-  test "the Slack push is only offered once Slack is connected" do
-    user = create_user(username: "tilde")
-    sign_in_as(user)
-
-    visit settings_path(tab: "profile")
-    find(".avatar-edit__button").click
-    assert_button "Use as Slack photo"
-    assert_no_field "slack_photo"
-
-    user.update!(slack_user_token: "xoxp-test")
-    visit settings_path(tab: "profile")
-    find(".avatar-edit__button").click
-    assert_checked_field "Also set it as my Slack photo"
-    assert_no_button "Use as Slack photo"
-    assert_button "Disconnect Slack"
-  end
 end

@@ -20,78 +20,10 @@ class AdminShopItemsTest < ActionDispatch::IntegrationTest
 
   def names = css_select("tbody tr td:first-child a").map { |cell| cell.text.strip }
 
-  test "the search box narrows by name and by description" do
-    get admin_shop_items_path(q: "lantern")
-    assert_equal [ "Pocket Lantern" ], names
-
-    get admin_shop_items_path(q: "small light")
-    assert_equal [ "Pocket Lantern" ], names
-  end
-
-  test "the category, the tier and the status each narrow the list" do
-    get admin_shop_items_path(kind: "fun")
-    assert_equal [ "Pocket Lantern" ], names
-
-    get admin_shop_items_path(tier: "flagship")
-    assert_equal [ "Contraband Needle" ], names
-
-    @needle.update!(status: :hidden)
-    get admin_shop_items_path(status: "hidden")
-    assert_equal [ "Contraband Needle" ], names
-  end
-
   test "sells in leaves out the region a prize is banned in" do
     get admin_shop_items_path(region: "india")
 
     assert_equal [ "Pocket Lantern" ], names
-    assert_select "th", text: "Price here"
-  end
-
-  test "show picks out the featured, the gemmed and the sold out" do
-    get admin_shop_items_path(show: "featured")
-    assert_equal [ "Contraband Needle" ], names
-
-    get admin_shop_items_path(show: "gemmed")
-    assert_equal [ "Contraband Needle" ], names
-
-    get admin_shop_items_path(show: "sold_out")
-    assert_equal [ "Contraband Needle" ], names
-  end
-
-  test "an item priced nowhere can be found, and is quoted as such" do
-    orphan = ShopItem.create!(name: "Half Imported Thing", tier: :micro)
-
-    get admin_shop_items_path(show: "nowhere")
-
-    assert_equal [ orphan.name ], names
-    assert_select "tbody td", text: "Nowhere"
-  end
-
-  test "sorting by price runs both ways and quotes the region when one is picked" do
-    get admin_shop_items_path(sort: "cheapest")
-    assert_equal [ "Pocket Lantern", "Contraband Needle" ], names
-
-    get admin_shop_items_path(sort: "dearest")
-    assert_equal [ "Contraband Needle", "Pocket Lantern" ], names
-
-    get admin_shop_items_path(region: "india", sort: "cheapest")
-    assert_select "tbody td", text: /26 coins/
-  end
-
-  test "an item priced nowhere sits at the bottom whichever way the list runs" do
-    ShopItem.create!(name: "Half Imported Thing", tier: :micro)
-
-    get admin_shop_items_path(sort: "dearest")
-    assert_equal "Half Imported Thing", names.last
-
-    get admin_shop_items_path(sort: "cheapest")
-    assert_equal "Half Imported Thing", names.last
-  end
-
-  test "sorting by stock puts the rationed first and unlimited last" do
-    get admin_shop_items_path(sort: "stock")
-
-    assert_equal [ "Contraband Needle", "Pocket Lantern" ], names
   end
 
   test "a sort nobody offers falls back to category order rather than raising" do

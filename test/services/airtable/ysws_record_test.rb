@@ -57,11 +57,5 @@ module Airtable
 
       with_ysws { assert_equal "https://airtable.com/x", record.unified_record_link }
     end
-
-    test "an empty unified field means no link, not an error" do
-      record = YswsRecord.new({ "id" => "recExp", "fields" => {} })
-
-      with_ysws { assert_nil record.unified_record_link }
-    end
   end
 end

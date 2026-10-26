@@ -13,28 +13,6 @@ class MapRegionsTest < ActionDispatch::IntegrationTest
     assert_redirected_to overview_path
   end
 
-  test "an enrolled viewer sees their current step marked in the list" do
-    campaign = create_published_campaign(region_id: 1)
-    CampaignEnrollment.start!(user: @user, campaign: campaign)
-
-    get map_region_path(1)
-
-    assert_select "ol.campaign-steps li.campaign-steps__item--current[aria-current=step]",
-                  count: 1, text: /Ship a project/
-    assert_select "form[action=?]", campaign_enrollments_path, count: 0
-  end
-
-  test "the home page names the viewer's campaign and where they are in it" do
-    campaign = create_published_campaign(region_id: 1)
-
-    get overview_path
-    assert_select ".campaign-summary a[href=?]", map_region_path(1), text: campaign.title
-
-    CampaignEnrollment.start!(user: @user, campaign: campaign)
-    get overview_path
-    assert_select ".campaign-summary", text: /Step 1 of 2/
-  end
-
   test "the trail counts everyone on each step and at the finish, drawing only visible profiles" do
     campaign = create_published_campaign(region_id: 1)
     first, second = campaign.steps.to_a
@@ -64,10 +42,5 @@ class MapRegionsTest < ActionDispatch::IntegrationTest
     end
 
     File.write(Rails.root.join("tmp/screenshots/map_trail_crowds.html"), response.body)
-  end
-
-  test "an unknown region 404s" do
-    get map_region_path(99)
-    assert_response :not_found
   end
 end

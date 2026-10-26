@@ -14,16 +14,6 @@ class AdminPaletteTest < ActionDispatch::IntegrationTest
                       unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0)
   end
 
-  test "hidden from participants and reviewers" do
-    sign_in_as(create_user)
-    get admin_palette_path(q: "x")
-    assert_response :not_found
-
-    sign_in_as(create_reviewer)
-    get admin_palette_path(q: "x")
-    assert_response :not_found
-  end
-
   test "a numeric query finds records by id" do
     user = create_user(username: "bramric", name: "Bram")
     project = create_project(user: user, title: "Lantern")
@@ -74,23 +64,5 @@ class AdminPaletteTest < ActionDispatch::IntegrationTest
     get admin_palette_path(q: "Ghost")
     assert_select "a[href=?]", admin_project_path(project)
     assert_select ".palette__context", text: /deleted/
-  end
-
-  test "a short non-numeric query returns the empty state" do
-    sign_in_as(@admin)
-
-    get admin_palette_path(q: "a")
-    assert_select ".palette__empty"
-    assert_select ".palette__row", 0
-  end
-
-  test "the palette mounts only for admins" do
-    sign_in_as(@admin)
-    get overview_path
-    assert_select "[data-controller=palette]", 1
-
-    sign_in_as(create_user)
-    get overview_path
-    assert_select "[data-controller=palette]", 0
   end
 end

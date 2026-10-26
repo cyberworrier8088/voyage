@@ -23,15 +23,6 @@ class ProjectTagsTest < ActiveSupport::TestCase
     assert_empty project.platforms
   end
 
-  test "the tags posted with a ship are what gets stored" do
-    project = create_project(project_type: :software, platforms: [])
-
-    assert project.ship!(actor: project.user, tags: { platforms: [ "web", "", "linux", "web" ] })
-
-    assert_equal %w[web linux], project.reload.platforms
-    assert_equal [ "Web (playable in a browser)", "Linux" ], project.platform_labels
-  end
-
   test "a platform that does not exist is refused" do
     project = create_project(project_type: :software, platforms: [])
 

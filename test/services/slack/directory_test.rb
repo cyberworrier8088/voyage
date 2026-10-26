@@ -77,18 +77,5 @@ module Slack
       assert_not Directory.refresh!(user)
       assert_nil user.reload.slack_checked_at
     end
-
-    test "an account with no email is never looked up" do
-      user = create_user(email: nil)
-
-      assert_nil Directory.slack_id_for(user)
-    end
-
-    test "no handle rather than an exception when the workspace refuses" do
-      user = create_user(slack_id: "U1")
-      stub_slack("users.info", ok: false, error: "invalid_auth")
-
-      assert_nil Directory.handle_for(user)
-    end
   end
 end

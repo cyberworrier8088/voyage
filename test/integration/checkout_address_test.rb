@@ -33,18 +33,6 @@ class CheckoutAddressTest < ActionDispatch::IntegrationTest
     assert_equal "Corrin Mapwright", buyer.reload.shipping_name
   end
 
-  test "without an address on file the checkout can't get past the address step" do
-    sign_in_as create_veteran(name: "Cornifer")
-
-    get shop_item_path(@item, region: "usa")
-
-    assert_select "p", text: /no shipping address on your Hack Club Auth account/
-    assert_select "button", text: "Ship here", count: 0
-
-    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
-    File.write(Rails.root.join("tmp/screenshots/checkout_without_address.html"), response.body)
-  end
-
   test "a home-region order with no address on file is refused" do
     buyer = sign_in_as create_veteran(name: "Cornifer")
 

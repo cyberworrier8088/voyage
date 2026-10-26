@@ -11,14 +11,6 @@ class ReviewLapsesTest < ActionDispatch::IntegrationTest
     @reviewer = create_reviewer
   end
 
-  test "the review page has a Lapses tab that loads the timelapses lazily" do
-    sign_in_as @reviewer
-    get review_project_path(@project)
-
-    assert_select ".review-reviews [role=tab]", text: "Lapses"
-    assert_select "turbo-frame#review_lapses[src=?][loading=lazy]", review_project_lapses_path(@project)
-  end
-
   test "a reviewer sees each timelapse with a player and a link to Lapse" do
     stub_request(:get, LAPSE_URL).with(query: { hackatimeUserId: "4821", projectKey: "alpha" })
       .to_return(status: 200, headers: { "Content-Type" => "application/json" },

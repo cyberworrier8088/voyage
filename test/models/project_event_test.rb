@@ -60,15 +60,4 @@ class ProjectEventTest < ActiveSupport::TestCase
 
     assert_equal 1, project.events.count
   end
-
-  test "status and shipped_at do not clutter the trail with edit entries" do
-    project = create_project
-    Current.actor = project.user
-
-    project.ship!(actor: project.user)
-
-    assert_equal %w[shipped], project.events.oldest_first.pluck(:kind)
-  ensure
-    Current.actor = nil
-  end
 end

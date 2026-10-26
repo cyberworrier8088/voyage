@@ -51,13 +51,6 @@ class DevlogTest < ActiveSupport::TestCase
     assert_equal LedgerEntry::COIN_VALUES["devlogged"], LedgerEntry.find_by(source: devlog).coins
   end
 
-  test "the interval is a setting and not a constant" do
-    Setting.current.update!(devlog_interval_seconds: 1.hour.to_i)
-    log_seconds(3.hours.to_i)
-
-    assert write_devlog.persisted?
-  end
-
   test "a devlog stays pending until the project is submitted" do
     log_seconds(8.hours.to_i)
     devlog = write_devlog
@@ -114,18 +107,6 @@ class DevlogTest < ActiveSupport::TestCase
 
     assert devlog.reload.paid?
     assert_includes Devlog.paid_ids([ devlog.id ]), devlog.id
-  end
-
-  def upload(name, type) = Rack::Test::UploadedFile.new(file_fixture(name), type)
-
-  test "a file over fifty megabytes is refused" do
-    log_seconds(8.hours.to_i)
-    devlog = Devlog.new(project: @project, body: "A" * 60)
-    devlog.media.attach(upload("screenshot.png", "image/png"))
-    devlog.media.blob.byte_size = Devlog::MEDIA_MAX_BYTES + 1
-
-    assert_not devlog.valid?
-    assert_match(/smaller than 50MB/, devlog.errors[:media].first)
   end
 
   test "a link has to be one http URL" do

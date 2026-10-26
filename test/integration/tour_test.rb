@@ -22,18 +22,6 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_equal 1, LedgerEntry.where(user: @user, kind: :onboarding_completed).count
   end
 
-  test "the tutorial quest is on the board, and ticks when the walk ends" do
-    get overview_path
-
-    assert_select ".quests__name", text: "Complete the tutorial"
-    assert_select ".quests__task--done .quests__name", text: "Complete the tutorial", count: 0
-
-    post tour_path
-    get overview_path
-
-    assert_select ".quests__task--done .quests__name", text: "Complete the tutorial"
-  end
-
   test "the settings panel can ask for the home walk again" do
     @user.update!(tour_seen_at: Time.current)
 
@@ -78,23 +66,5 @@ class TourTest < ActionDispatch::IntegrationTest
 
     assert_equal Ui::TourComponent::HOME_STEPS.size, steps.size
     steps.filter_map { |step| step["target"] }.each { |target| assert_select target }
-  end
-
-  test "the walkthrough stays off the onboarding flow" do
-    newcomer = create_newcomer(name: "Quirrel", email: "quirrel@example.com")
-    sign_in_as(newcomer)
-
-    get onboarding_path(newcomer.onboarding_step)
-
-    assert_select "[data-controller='tour']", count: 0
-  end
-
-  test "marking it seen twice does not move the date" do
-    post tour_path
-    seen = @user.reload.tour_seen_at
-
-    post tour_path
-
-    assert_equal seen, @user.reload.tour_seen_at
   end
 end

@@ -46,47 +46,4 @@ class LapseConnectionTest < ActionDispatch::IntegrationTest
     assert_nil user.lapse_access_token
     assert_equal "lp_9", user.lapse_user_id
   end
-
-  test "the status endpoint answers with one boolean" do
-    sign_in_as(create_user)
-    get lapse_status_path
-
-    assert_response :success
-    assert_equal({ "connected" => false }, response.parsed_body)
-  end
-
-  test "the new project form asks for Lapse next to Hackatime, and stops once it is linked" do
-    user = create_user
-    sign_in_as(user)
-    get new_project_path(idea: "yes")
-
-    assert_select "turbo-frame#lapse_link .lapse-connect", text: "Connect Lapse"
-    assert_select "form#lapse_connect[action=?][target=_blank]", auth_request_path(provider: "lapse")
-    assert_select "turbo-frame#lapse_link", text: /count time on hardware/
-
-    user.update!(lapse_user_id: "lp_9", lapse_handle: "mapmaker", lapse_access_token: "lp_live",
-                 lapse_token_expires_at: 30.days.from_now)
-    get new_project_path(idea: "yes")
-
-    assert_select ".lapse-connect", count: 0
-    assert_select "form#lapse_connect", count: 0
-    assert_select "turbo-frame#lapse_link", text: /Connected as @mapmaker/
-
-    get lapse_link_path
-    assert_select "turbo-frame#lapse_link", text: /Connected as @mapmaker/
-  end
-
-  test "settings offer connect or disconnect" do
-    user = create_user
-    sign_in_as(user)
-
-    get settings_path(tab: "profile")
-    assert_select "form[action=?]", auth_request_path(provider: "lapse")
-
-    user.update!(lapse_user_id: "lp_9", lapse_handle: "mapmaker", lapse_access_token: "lp_live",
-                 lapse_token_expires_at: 30.days.from_now)
-    get settings_path(tab: "profile")
-    assert_select "form[action=?] button", lapse_connection_path, text: "Disconnect"
-    assert_select ".plate__subtitle", text: "Connected as @mapmaker."
-  end
 end

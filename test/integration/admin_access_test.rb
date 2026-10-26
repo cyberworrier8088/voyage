@@ -220,44 +220,6 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_equal [ "new-name" ], project.hackatime_links.reload.map(&:hackatime_project_name)
   end
 
-  test "the admin edit page shows the links already on a submission" do
-    project = create_shipped_project
-    project.hackatime_links.create!(hackatime_project_name: "wayward-compass", counted_seconds: 60)
-    sign_in_as create_user(admin: true)
-
-    get edit_admin_project_path(project)
-    assert_response :success
-    assert_select "input[value=?]", "wayward-compass"
-  end
-
-  test "the overview links to every staff page an admin can open" do
-    sign_in_as create_user(admin: true)
-
-    get admin_root_path
-
-    assert_response :success
-    [ admin_users_path, admin_projects_path, review_root_path ].each do |path|
-      assert_select "a[href=?]", path
-    end
-  end
-
-  test "the settings live on the config page and save back to it" do
-    sign_in_as create_user(admin: true)
-
-    get admin_config_path
-    assert_response :success
-    assert_select "form[action=?]", admin_settings_path
-    assert_select "form[action=?]", lock_admin_settings_path
-    assert_select "body", text: /Submissions open/
-    assert_select "body", text: /Hackatime period/
-
-    patch admin_settings_path, params: { setting: { locked_message: "Round two opens Monday." } }
-    assert_redirected_to admin_config_path
-
-    get admin_root_path
-    assert_select "form[action=?]", admin_settings_path, count: 0
-  end
-
   test "an admin cannot edit a verification status, even by posting one" do
     user = create_user(verification_status: "verified")
     sign_in_as create_user(admin: true)

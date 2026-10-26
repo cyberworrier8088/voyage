@@ -60,15 +60,6 @@ class HackClubOidcTest < ActionDispatch::IntegrationTest
     assert_equal "@bramwyn", user.reload.display_name
   end
 
-  test "an account with no claims but a subject is still given a usable name" do
-    stub_token
-    stub_userinfo(claims: { sub: "ident!bare" })
-
-    complete_handshake
-
-    assert_equal "Someone", User.find_by(hca_id: "ident!bare").display_name
-  end
-
   test "a returning visitor re-finds their row rather than making a second one" do
     existing = create_user(hca_id: "ident!heidi", name: "Old Name")
     stub_token

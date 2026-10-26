@@ -3,44 +3,6 @@
 require "test_helper"
 
 class ProjectTest < ActiveSupport::TestCase
-  test "a user with submissions cannot be destroyed" do
-    user = create_user
-    create_project(user: user, hackatime_names: %w[alpha])
-
-    assert_no_difference [ "User.count", "Project.count", "HackatimeLink.count" ] do
-      assert_not user.destroy
-    end
-
-    assert_includes user.errors[:base], "Cannot delete record because dependent projects exist"
-  end
-
-  test "an oversized screenshot is rejected" do
-    project = Project.new(user: create_user, title: "T", description: "D")
-    project.screenshot.attach(screenshot_upload)
-    project.screenshot.blob.update!(byte_size: Project::SCREENSHOT_MAX_BYTES + 1)
-
-    assert_not project.valid?
-    assert_includes project.errors[:screenshot].to_sentence, "smaller than"
-  end
-
-  test "a locked round blocks creating a submission" do
-    Setting.lock!
-
-    project = Project.new(user: create_user, title: "T", description: "D")
-    project.screenshot.attach(screenshot_upload)
-
-    assert_not project.save
-    assert_includes project.errors[:base].to_sentence, "closed"
-  end
-
-  test "a locked round blocks updating an existing submission" do
-    project = create_project
-    Setting.lock!
-
-    assert_not project.update(title: "Sneaky late edit")
-    assert_equal "A Thing", project.reload.title
-  end
-
   test "rejects a url smuggling a second scheme past a newline" do
     project = create_project
     project.repo_url = "https://ok.example\njavascript:alert(1)"

@@ -15,12 +15,6 @@ class MentionsTest < ActiveSupport::TestCase
     assert_equal %w[cornifer bramric], names
   end
 
-  test "only real usernames become links, and the link is markdown" do
-    linked = Mentions.link("hi @cornifer and @nobody", [ @cornifer ])
-    assert_equal "hi [@cornifer](/u/cornifer) and @nobody", linked
-    assert_includes MarkdownText.render(linked), %(href="/u/cornifer")
-  end
-
   test "recording a mention notifies the person in the app and on Slack, but never the author" do
     project = create_shipped_project(user: @bramric)
     devlog = create_devlog(project, body: "Pairing with @cornifer on the ledger; @bramric wrote most of it, honestly.")

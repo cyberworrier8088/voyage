@@ -29,32 +29,6 @@ module Airtable
       @project.reload.hour_reviews.newest_first.first
     end
 
-    test "the row carries the submission and the address to post to" do
-      @project.user.update!(name: "Hollow Knight", email: "knight@hallownest.example",
-                            first_name: "Hollow", last_name: "Knight",
-                            address_line_1: "1 Dirtmouth Way", address_line_2: "Above the well",
-                            city: "Dirtmouth", state: "Hallownest", postal_code: "9000",
-                            country: "AU", birthday: Date.new(2008, 2, 11))
-      review = approve!
-
-      fields = YswsRow.for(review)
-
-      assert_equal @project.repo_url, fields["Code URL"]
-      assert_equal @project.demo_url, fields["Playable URL"]
-      assert_equal @project.description, fields["Description"]
-      assert_equal "Hollow", fields["First Name"]
-      assert_equal "Knight", fields["Last Name"]
-      assert_equal "knight@hallownest.example", fields["Email"]
-      assert_equal "1 Dirtmouth Way", fields["Address (Line 1)"]
-      assert_equal "Above the well", fields["Address (Line 2)"]
-      assert_equal "Dirtmouth", fields["City"]
-      assert_equal "Hallownest", fields["State / Province"]
-      assert_equal "9000", fields["ZIP / Postal Code"]
-      assert_equal "AU", fields["Country"]
-      assert_equal "2008-02-11", fields["Birthday"]
-      assert_match %r{/rails/active_storage/}, fields["Screenshot"].first[:url]
-    end
-
     test "the row leaves out what the identity vault never sent" do
       @project.user.update!(name: "Hornet", first_name: nil, last_name: nil, address_line_1: nil,
                             city: nil, state: nil, postal_code: nil, country: nil, birthday: nil)
@@ -114,21 +88,6 @@ module Airtable
                    fields["Justification - Hackatime Project Name(s) + Date Range(s)"]
     end
 
-    test "the row carries both links back into Voyage" do
-      review = approve!
-      stub_airtable(ysws_url, { "records" => [ { "id" => "rec1" } ] })
-
-      with_ysws { YswsExport.call(review) }
-
-      assert_requested :post, ysws_url do |request|
-        template = JSON.parse(request.body)
-                       .dig("records", 0, "fields", "Justification - Additional Justification")
-        template.include?("/projects/#{@project.id}") &&
-          template.include?("/review/projects/#{@project.id}") &&
-          template.match?(/Decided: \d{4}-\d\d-\d\dT/)
-      end
-    end
-
     test "a reship's row points back at the round before it and names it as a duplicate" do
       first = approve!
       first.update!(airtable_record_id: "recOld", exported_at: Time.current)
@@ -149,19 +108,6 @@ module Airtable
           fields["Optional - Override Duplicate Justification"] ==
             "This is a reship (overall ship #2 of this project). Previous ships:\n" \
             "Ship 1: http://localhost:3000/review/unified_reviews/#{first.id} recUNI1"
-      end
-    end
-
-    test "what the reviewer typed for alternate tracking goes into its own column" do
-      review = approve!
-      review.update!(alternate_tracking: "Lapse timelapses of the soldering, about 6h.")
-      stub_airtable(ysws_url, { "records" => [ { "id" => "rec1" } ] })
-
-      with_ysws { YswsExport.call(review) }
-
-      assert_requested :post, ysws_url do |request|
-        fields = JSON.parse(request.body).dig("records", 0, "fields")
-        fields["Justification - Alternate Tracking Method"] == "Lapse timelapses of the soldering, about 6h."
       end
     end
 

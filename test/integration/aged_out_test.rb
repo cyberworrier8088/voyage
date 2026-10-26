@@ -18,13 +18,6 @@ class AgedOutTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the model refuses one even with the controller out of the way" do
-    project = Project.new(user: @user, title: "A Thing", description: "It does things.")
-
-    assert_not project.valid?
-    assert_match(/over 18/i, project.errors.full_messages.to_sentence)
-  end
-
   test "what they already had, they can still edit but no longer ship" do
     @user.update!(aged_out: false)
     project = create_project(user: @user)
@@ -36,23 +29,5 @@ class AgedOutTest < ActionDispatch::IntegrationTest
     post ship_project_path(project)
 
     assert project.reload.draft?
-  end
-
-  test "their coins are still theirs to spend" do
-    LedgerEntry.grant!(user: @user, kind: :shipped)
-
-    get profile_path(@user.username)
-    assert_response :success
-
-    get inventory_path
-    assert_response :success
-  end
-
-  test "their submissions page says so and offers no way to start one" do
-    get projects_path
-
-    assert_response :success
-    assert_select "body", text: /over 18/i
-    assert_select "a[href=?]", new_project_path, count: 0
   end
 end

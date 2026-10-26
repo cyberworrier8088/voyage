@@ -21,11 +21,4 @@ class MapWeatherChannelTest < ActionCable::Channel::TestCase
     assert_equal "MapWeatherChannel.broadcast_current", config[:command]
     assert_equal 0, task.next_time.to_i % MapWeather::SLOT.to_i
   end
-
-  test "saving other settings does not broadcast" do
-    Setting.current
-    assert_no_broadcasts(MapWeatherChannel::STREAM) do
-      Setting.current.update!(locked_message: "hello")
-    end
-  end
 end

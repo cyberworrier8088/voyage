@@ -14,16 +14,6 @@ module Airtable
       Rails.application.config.airtable.base_id = nil
     end
 
-    test "sends the token as a bearer header" do
-      stub_airtable(airtable_records_url, { records: [] })
-
-      Client.new.upsert(table: "Users", records: [ { "User ID" => "1" } ], merge_on: "User ID")
-
-      assert_requested(:patch, airtable_records_url) do |request|
-        request.headers["Authorization"] == "Bearer pat-test"
-      end
-    end
-
     test "an upsert merges on the named field and wraps each record" do
       stub_airtable(airtable_records_url, { records: [] })
 

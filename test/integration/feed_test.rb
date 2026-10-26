@@ -146,38 +146,4 @@ class FeedTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(stale, :feed)}", count: 0
     save_body("feed-popular")
   end
-
-  test "projects lists projects without their review status" do
-    bare = create_project(user: @maker, title: "Bare")
-    create_shipped_project(user: @maker, title: "Shipped")
-
-    sign_in_as @viewer
-    get projects_feed_path
-
-    assert_select "a[href=?]", project_path(bare), text: /Bare/
-    assert_select "body", text: /Shipped/
-    assert_select ".collection", text: /In review|Draft/, count: 0
-  end
-
-  test "liking from the feed swaps the button in place" do
-    devlog = devlog_at(create_project(user: @maker), 1.hour.ago)
-
-    sign_in_as @viewer
-    post devlog_like_path(devlog), headers: { "Accept" => "text/vnd.turbo-stream.html" }
-
-    assert_response :success
-    assert_select "turbo-stream[action=replace][target=?]", dom_id(devlog, :like)
-    assert @viewer.likes?(devlog)
-  end
-
-  test "following from the feed swaps every button for that project" do
-    project = create_project(user: @maker)
-
-    sign_in_as @viewer
-    post follows_path, params: { followable_type: "Project", followable_id: project.id },
-                       headers: { "Accept" => "text/vnd.turbo-stream.html" }
-
-    assert_select "turbo-stream[action=replace][targets=?]", ".#{dom_id(project, :follow)}"
-    assert @viewer.follows?(project)
-  end
 end

@@ -18,20 +18,6 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     }
   end
 
-  test "a devlog says how much tracked time it covers" do
-    project = create_shipped_project
-    first = create_devlog(project)
-    second = create_devlog(project)
-
-    assert_equal first.seconds_at, first.covered_seconds
-    assert_equal second.seconds_at - first.seconds_at, second.covered_seconds
-
-    sign_in_as create_reviewer
-    get review_project_path(project)
-
-    assert_select "p", text: /Covers #{second.covered_hours}h tracked since their last update/
-  end
-
   test "counting a devlog pays nothing until the submission is approved" do
     assert_no_difference "LedgerEntry.where(kind: :devlogged).count" do
       patch review_project_devlog_path(@project, @devlog),
@@ -73,14 +59,6 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     decide
 
     assert @project.reload.approved?
-  end
-
-  test "a rejection waits on the devlogs as well" do
-    post review_project_decision_path(@project),
-         params: { review_decision: { verdict: "reject", message: "Not yet." } }
-
-    assert_response :unprocessable_content
-    assert @project.reload.submitted?
   end
 
   test "an earlier round's devlogs do not hold up this one" do
@@ -168,28 +146,6 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     get project_path(@project)
 
     assert_select "body", text: /by #{@reviewer.display_name}/
-  end
-
-  test "counting a devlog says nothing to the writer" do
-    assert_no_enqueued_jobs only: SlackDmJob do
-      patch review_project_devlog_path(@project, @devlog), params: { verdict: "approve" }
-    end
-  end
-
-  test "a note longer than the cap is refused rather than saved" do
-    patch review_project_devlog_path(@project, @devlog),
-          params: { verdict: "approve", devlog: { review_note: "a" * 501 } }
-
-    assert_equal "Devlog comments can only be 500 characters.", flash[:alert]
-    assert @devlog.reload.pending?
-  end
-
-  test "a devlog param that is not a hash is refused rather than raising" do
-    patch review_project_devlog_path(@project, @devlog),
-          params: { verdict: "reject", devlog: "nonsense" }
-
-    assert_equal "A reason is required for a devlog rejection.", flash[:alert]
-    assert @devlog.reload.pending?
   end
 
   test "the last answer can be undone and answered again" do

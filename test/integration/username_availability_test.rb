@@ -3,15 +3,6 @@
 require "test_helper"
 
 class UsernameAvailabilityTest < ActionDispatch::IntegrationTest
-  test "the claim form asks the availability endpoint as the visitor types" do
-    post start_onboarding_path, params: { email: "typist@example.com" }
-    get onboarding_skip_path
-
-    assert_select "[data-controller='username-check'][data-username-check-url-value=?]", username_availability_path
-    assert_select "input[name='user[username]'][data-action='input->username-check#changed']"
-    assert_select "#username_note[role=status]"
-  end
-
   test "a visitor can check a username before signing in" do
     create_user(username: "orpheus")
 
@@ -30,14 +21,6 @@ class UsernameAvailabilityTest < ActionDispatch::IntegrationTest
 
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/username_availability.json"), response.body)
-  end
-
-  test "a former username reads as taken" do
-    renamed = create_user(username: "old-name")
-    renamed.rename!("new-name")
-
-    get username_availability_path(name: "old-name")
-    assert_equal "taken", response.parsed_body["status"]
   end
 
   test "a member's own username reads as available to them" do

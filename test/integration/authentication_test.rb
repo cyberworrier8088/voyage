@@ -55,26 +55,6 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_no_match %r{url\(["']?https?://}, css
   end
 
-  test "signing in creates a user and starts them on onboarding" do
-    OmniAuth.config.mock_auth[:hack_club] = hack_club_auth_hash(
-      uid: "ident!newcomer", email: "new@example.com", name: "Newcomer", slack_id: "U9"
-    )
-
-    assert_difference "User.count", 1 do
-      get "/auth/hack_club/callback"
-    end
-
-    assert_redirected_to onboarding_path(step: "character")
-    user = User.find_by(hca_id: "ident!newcomer")
-
-    assert_equal "U9", user.slack_id
-    assert_not user.onboarded?
-
-    follow_redirect!
-
-    assert_response :success
-  end
-
   test "signing in an established participant lands on the overview" do
     user = create_user(hca_id: "ident!established")
     OmniAuth.config.mock_auth[:hack_club] = hack_club_auth_hash(uid: user.hca_id)

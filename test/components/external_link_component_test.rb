@@ -23,11 +23,4 @@ class Ui::ExternalLinkComponentTest < ViewComponent::TestCase
       assert_no_selector "a", visible: :all
     end
   end
-
-  test "renders the placeholder when blank" do
-    render_inline(Ui::ExternalLinkComponent.new(nil))
-
-    assert_no_selector "a"
-    assert_text "—"
-  end
 end

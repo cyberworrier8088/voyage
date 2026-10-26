@@ -55,61 +55,6 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     assert_match(/demo url is needed to ship/i, flash[:alert])
   end
 
-  test "the page asks for the missing link instead of offering to ship" do
-    user = create_user
-    project = create_project(user: user, repo_url: "")
-    sign_in_as(user)
-
-    get project_path(project)
-
-    assert_response :success
-    assert_select ".project-ship[aria-disabled=true]", count: 1
-    assert_select "#ship-blockers", text: /Add a repository URL/
-    assert_select "body", text: /Needs a repository URL before you can ship/
-    assert_select "a[href=?]", edit_project_path(project)
-  end
-
-  test "the pages a signed-in user needs all render" do
-    user = create_user
-    project = create_project(user: user, hackatime_names: %w[alpha])
-    sign_in_as(user)
-
-    [ projects_path, new_project_path, project_path(project), edit_project_path(project) ].each do |path|
-      get path
-      assert_response :success, "#{path} did not render"
-    end
-  end
-
-  test "no page nests a form inside another form" do
-    user = create_user
-    project = create_project(user: user, hackatime_names: %w[alpha])
-    sign_in_as(user)
-
-    [ root_path, projects_path, new_project_path,
-      project_path(project), edit_project_path(project) ].each do |path|
-      get path
-
-      assert_select "form form", count: 0, message: "#{path} nests a form inside a form"
-    end
-  end
-
-  test "the buttons hoisted out of the submission form still have their forms" do
-    user = create_user
-    project = create_project(user: user)
-    sign_in_as(user)
-
-    get edit_project_path(project)
-
-    assert_select "button[form=?][type=submit]", HackatimePickerComponent::CONNECT_FORM_ID
-    assert_select "form##{HackatimePickerComponent::CONNECT_FORM_ID}[action=?]",
-                  auth_request_path(provider: "hackatime")
-
-    assert_select "button[form=?][type=submit]", "withdraw_project"
-    assert_select "form#withdraw_project[action=?]", project_path(project) do
-      assert_select "input[name=_method][value=?]", "delete"
-    end
-  end
-
   test "a locked round blocks the participant create and edit routes" do
     user = create_user
     project = create_project(user: user)

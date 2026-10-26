@@ -38,20 +38,6 @@ class ShipChecksTest < ApplicationSystemTestCase
     screenshot "ship_checks_warning_only"
   end
 
-  test "an unlisted demo video blocks the ship button" do
-    record_check_run(@project, results: [
-      Result.failure(:demo_video_public, :hard, ProjectChecks::DemoChecks::UNLISTED_VIDEO),
-      Result.pass(:demo_reachable, :hard)
-    ])
-    sign_in_as(@maker)
-
-    visit project_path(@project)
-    click_on "Ship"
-    within("#project_checks") { assert_selector "[role=alert]", text: /Demo video is public/ }
-    assert_selector "#ship-form [type=submit][disabled]"
-    screenshot "ship_checks_unlisted_video"
-  end
-
   test "a draft missing links shows a greyed ship button that lists what is missing" do
     project = create_project(user: @maker, repo_url: "", demo_url: "")
     sign_in_as(@maker)

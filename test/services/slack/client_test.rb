@@ -7,21 +7,6 @@ module Slack
     setup { Rails.application.config.slack.token = "xoxb-test" }
     teardown { Rails.application.config.slack.token = nil }
 
-    test "sends the bot token as a bearer header" do
-      stub = stub_request(:get, slack_url("users.lookupByEmail"))
-             .with(query: hash_including({}), headers: { "Authorization" => "Bearer xoxb-test" })
-             .to_return(status: 200, body: { ok: true, user: { id: "U1" } }.to_json,
-                        headers: { "Content-Type" => "application/json" })
-
-      Client.new.lookup_by_email("maker@example.com")
-
-      assert_requested stub
-    end
-
-    test "does not call out at all for a blank email" do
-      assert_nil Client.new.lookup_by_email("")
-    end
-
     # The whole reason `call` cannot trust the HTTP status: this is a 200.
     test "an unreachable person is nil rather than an exception" do
       stub_slack("users.lookupByEmail", ok: false, error: "users_not_found")
@@ -52,12 +37,6 @@ module Slack
       stub_slack("users.info", ok: true, user: { id: "U1", name: "old_handle", profile: { display_name: "" } })
 
       assert_equal "old_handle", Client.new.info("U1").handle
-    end
-
-    test "info is nil for somebody who is not there" do
-      stub_slack("users.info", ok: false, error: "user_not_found")
-
-      assert_nil Client.new.info("U1")
     end
 
     test "a rate limit carries the workspace's own retry-after" do

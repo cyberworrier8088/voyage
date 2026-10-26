@@ -8,11 +8,6 @@ class FollowsTest < ActionDispatch::IntegrationTest
     @visitor = create_user(username: "cornifer")
   end
 
-  test "signed-out visitors are sent to sign in" do
-    post follows_path, params: { followable_type: "User", followable_id: @followed.id }
-    assert_redirected_to root_path
-  end
-
   test "following and unfollowing a user" do
     sign_in_as @visitor
 

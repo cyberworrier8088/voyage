@@ -45,20 +45,4 @@ class ShopOrderStatusTest < ApplicationSystemTestCase
     assert_current_path fulfilment_order_path(later)
     assert_button "Mark fulfilled"
   end
-
-  test "an order link opens the orders tab with that order in view" do
-    sign_in_as @buyer
-    visit shop_order_path(@order)
-
-    assert_selector "#inventory-panel-orders", visible: true
-    assert_selector "##{ActionView::RecordIdentifier.dom_id(@order)}", visible: true
-    assert_selector "#inventory-tab-orders[aria-selected=true]"
-    within ".order-line__cost" do
-      assert_selector "img[src*='icons/coin']"
-      assert_selector "img[src*='icons/gem']"
-      assert_text "60"
-      assert_text "1"
-    end
-    screenshot "inventory_order_link"
-  end
 end

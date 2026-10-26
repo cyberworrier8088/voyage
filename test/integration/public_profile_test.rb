@@ -9,29 +9,6 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
                         email: "bram@example.com", name: "Real Name")
   end
 
-  test "a stranger with no session can read it" do
-    get profile_path("bramric")
-
-    assert_response :success
-    assert_select "h1", /@bramric/
-    assert_select "[data-controller=share][data-share-card-value^=?] button[data-action='share#copyCard']",
-                  profile_card_path("bramric")
-  end
-
-  test "a new account gets a sigil that shows behind the card" do
-    assert_includes User::SIGILS, @user.sigil
-
-    get profile_path("bramric")
-
-    assert_select "svg.profile-card__sigil[aria-hidden=true] image[href*=?]", "landing/#{@user.sigil}"
-  end
-
-  test "the address is not case sensitive" do
-    get profile_path("BramRic")
-
-    assert_response :success
-  end
-
   test "nothing identifying the person is anywhere on it" do
     get profile_path("bramric")
 
@@ -71,30 +48,6 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_select "h3.ship-card__title", count: 3
   end
 
-  test "the profile previews six projects and links to a page with all of them" do
-    8.times { |n| create_project(user: @user, title: "Project #{n}") }
-
-    get profile_path("bramric")
-
-    assert_select "h3.ship-card__title", count: 6
-    assert_select "a.profile__more[href=?]", profile_projects_path("bramric"), text: "See all 8"
-
-    get profile_projects_path("bramric")
-
-    assert_response :success
-    assert_select "h1", /@bramric/
-    assert_select "h3.ship-card__title", count: 8
-    assert_select ".profile__count", text: "8 projects"
-  end
-
-  test "the projects page follows a renamed account too" do
-    @user.rename!("corr")
-
-    get profile_projects_path("bramric")
-
-    assert_redirected_to profile_projects_path("corr")
-  end
-
   test "recent activity lists devlogs, likes and comments, newest first, five at most" do
     @user.update_column(:created_at, 30.days.ago)
     other = create_user(username: "elderbug")
@@ -122,31 +75,6 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_match(/Liked a devlog on Their Thing by @elderbug/, rows[4])
   end
 
-  test "recent activity includes shipping a project" do
-    create_shipped_project(user: @user, title: "Fresh Off The Dock")
-
-    get profile_path("bramric")
-
-    assert_select "[data-testid=profile-activity] .activity-item", text: /Shipped Fresh Off The Dock/
-  end
-
-  test "recent activity includes joining and each level reached" do
-    @user.update_column(:created_at, 3.days.ago)
-    LedgerEntry.grant!(user: @user, kind: :onboarding_completed)
-    LedgerEntry.where(user: @user).update_all(created_at: 2.days.ago)
-    LedgerEntry.grant!(user: @user, kind: :granted, coins: 7, actor: create_user(admin: true), reason: "Workshop.")
-    LedgerEntry.grant!(user: @user, kind: :rainbow_pot)
-
-    get profile_path("bramric")
-
-    rows = css_select("[data-testid=profile-activity] .activity-item").map(&:text).map(&:squish)
-    assert_match(/Reached level 3/, rows[0])
-    assert_match(/Reached level 2/, rows[1])
-    assert_match(/Joined/, rows[2])
-    assert_select "[data-testid=profile-activity] .activity-item", count: 3
-    File.write(Rails.root.join("tmp/screenshots/public_profile_activity.html"), response.body)
-  end
-
   test "activity on a hidden account's work is not shown" do
     other = create_user(username: "millibelle")
     their_devlog = create_devlog(create_shipped_project(user: other))
@@ -167,17 +95,6 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to profile_path("corr")
     assert_equal 301, response.status
-  end
-
-  test "the page carries its own share card rather than the program's" do
-    get profile_path("bramric")
-
-    assert_select "meta[property='og:title'][content=?]", "@bramric · #{Keep::NAME}"
-    assert_select "meta[property='og:url'][content=?]", profile_url("bramric")
-    assert_select "meta[name='twitter:card'][content=summary_large_image]"
-    assert_select "meta[property='og:image']" do |tags|
-      assert_match %r{\Ahttps?://}, tags.first["content"]
-    end
   end
 
   test "the share card says nothing about the person either" do

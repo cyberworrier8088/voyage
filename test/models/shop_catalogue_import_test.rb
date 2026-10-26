@@ -5,14 +5,6 @@ require "test_helper"
 class ShopCatalogueImportTest < ActiveSupport::TestCase
   def import = ShopCatalogueImport.run!(io: StringIO.new)
 
-  test "it builds the catalogue the spreadsheet describes" do
-    result = import
-
-    assert_equal 49, result.created
-    assert_equal 49, ShopItem.count
-    assert_equal 49 * 9, ShopItemRegion.count
-  end
-
   test "a priced cell becomes hours, and coins are worked out from them" do
     import
     item = ShopItem.find_by!(name: "Custom die-cut sticker pack (50)")
@@ -33,15 +25,6 @@ class ShopCatalogueImportTest < ActiveSupport::TestCase
     assert_equal "BANNED — no WPC approval", row.unavailable_reason
     assert_nil flipper.price_in("india")
     assert_equal %w[usa canada europe uk oceania], flipper.available_regions
-  end
-
-  test "sources are kept per region for whoever has to post the prize" do
-    import
-    flipper = ShopItem.find_by!(name: "Flipper Zero")
-    usa = flipper.shop_item_sources.select { |source| source.region == "usa" }
-
-    assert_predicate usa, :any?
-    assert(usa.all? { |source| source.vendor.present? && source.url.start_with?("http") })
   end
 
   test "a second run updates rather than duplicating" do

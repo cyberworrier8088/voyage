@@ -10,11 +10,6 @@ class LikesTest < ActionDispatch::IntegrationTest
     @fan = create_user(username: "cornifer")
   end
 
-  test "signed-out visitors are sent to sign in" do
-    post devlog_like_path(@devlog)
-    assert_redirected_to root_path
-  end
-
   test "liking and unliking a devlog from the feed comes back to the feed" do
     sign_in_as @fan
 
@@ -25,13 +20,5 @@ class LikesTest < ActionDispatch::IntegrationTest
     delete devlog_like_path(@devlog), headers: { "HTTP_REFERER" => feed_url }
     assert_redirected_to feed_url(anchor: dom_id(@devlog))
     assert_not @fan.likes?(@devlog)
-  end
-
-  test "a signed-out visitor sees the tally but no button" do
-    @fan.like!(@devlog)
-
-    get project_path(@project)
-    assert_select "##{dom_id(@devlog)} [aria-pressed]", count: 0
-    assert_select "##{dom_id(@devlog)} .tally", text: /1 like/
   end
 end

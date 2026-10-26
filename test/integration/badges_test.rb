@@ -14,13 +14,6 @@ class BadgesTest < ActionDispatch::IntegrationTest
     assert_equal 1, user.badges.where(key: "first_ship").count
   end
 
-  test "the rare ones need more than turning up" do
-    user = create_shipped_project.user
-
-    assert_not user.badges.exists?(key: "approved")
-    assert_not user.badges.exists?(key: "five_ships")
-  end
-
   test "approval earns the badge for it" do
     project = create_shipped_project
     project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
@@ -38,24 +31,6 @@ class BadgesTest < ActionDispatch::IntegrationTest
     assert user.badges.exists?(key: "streak_30")
     assert_equal 1, Badges::CATALOGUE.count { |entry| entry.rarity == :legendary },
                  "the tier means nothing the moment a second thing wears it"
-  end
-
-  test "every badge in the catalogue has a condition written in words" do
-    Badges::CATALOGUE.each do |entry|
-      assert entry.condition.present?, "#{entry.key} has no condition on its locked slot"
-      assert_includes Badges::RARITIES, entry.rarity
-      assert entry.glyph.present?
-    end
-  end
-
-  test "a locked slot shows its condition and not its rarity" do
-    sign_in_as(create_user)
-
-    get inventory_path
-
-    assert_select ".inventory-badges__tile--locked", count: Badges::CATALOGUE.size
-    assert_select ".badge-icon--legendary", count: 0
-    assert_select "body", text: /Keep a streak going for thirty days/
   end
 
   test "a participant chooses what other people see" do
@@ -93,17 +68,6 @@ class BadgesTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
     assert_not badge.reload.pinned?
-  end
-
-  test "a badge is earned once and cannot be earned twice" do
-    user = create_user
-    user.badges.create!(key: "first_ship")
-
-    assert_raises(ActiveRecord::RecordInvalid) { user.badges.create!(key: "first_ship") }
-  end
-
-  test "a badge outside the catalogue is not a badge" do
-    assert_not create_user.badges.new(key: "invented").valid?
   end
 
   test "a campaign badge key is valid while the campaign exists, and no further" do

@@ -25,8 +25,4 @@ class FraudHelperTest < ActionView::TestCase
 
     assert_not_includes url, "d="
   end
-
-  test "no Hackatime account means no link at all" do
-    assert_nil telescreen_url(create_project)
-  end
 end

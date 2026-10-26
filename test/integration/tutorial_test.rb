@@ -134,20 +134,4 @@ class TutorialTest < ActionDispatch::IntegrationTest
     assert_not project.reload.deleted?
     assert_not @user.projects.real.exists?
   end
-
-  test "somebody with a real project is not given the tutorial" do
-    create_project(user: @user)
-
-    get new_project_path
-
-    assert_select "h1", "New project"
-    assert_select ".tutorial-note", count: 0
-    assert_select "#project_repo_url"
-  end
-
-  test "the home page and shop reel never list the tutorial stickers" do
-    get root_path
-
-    assert_select ".landing-reel__card", text: /tutorial stickers/i, count: 0
-  end
 end

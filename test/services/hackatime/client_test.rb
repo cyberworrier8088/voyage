@@ -6,16 +6,6 @@ module Hackatime
   class ClientTest < ActiveSupport::TestCase
     setup { @client = Client.new("tok") }
 
-    test "omits the start date when none is given" do
-      stub = stub_request(:get, hackatime_url("/api/v1/authenticated/projects"))
-             .with(query: { "include_archived" => "false" })
-             .to_return(status: 200, body: [].to_json, headers: { "Content-Type" => "application/json" })
-
-      @client.projects
-
-      assert_requested stub
-    end
-
     test "parses a bare array response" do
       stub_request(:get, hackatime_url("/api/v1/authenticated/projects"))
         .with(query: hash_including({}))

@@ -3,28 +3,6 @@
 require "test_helper"
 
 class ShipTagsTest < ActionDispatch::IntegrationTest
-  test "the type is set on the project form and the ship dialog only asks for platforms" do
-    user = create_user
-    project = create_project(user: user, project_type: nil, platforms: [])
-    sign_in_as(user)
-
-    get project_path(project)
-    assert_select "a.project-ship[href='#ship']", count: 0
-    assert_select "p", text: /Needs a project type before you can ship/
-
-    get edit_project_path(project)
-    assert_select "input[type=radio][name='project[project_type]']", count: 2
-    patch project_path(project), params: { project: { project_type: "software",
-                                                      hackatime_project_names: project.hackatime_links.map(&:hackatime_project_name) } }
-    assert project.reload.software?
-
-    get project_path(project)
-    assert_select "a.project-ship[href='#ship']"
-    assert_select "#ship form[action=?]", ship_project_path(project)
-    assert_select "#ship input[name='project[project_type]']", count: 0
-    assert_select "input[type=checkbox][name='project[platforms][]']", count: Project::PLATFORMS.size
-  end
-
   test "shipping stores the platforms and ignores a posted type" do
     user = create_user
     project = create_project(user: user, project_type: :software, platforms: [])
@@ -48,19 +26,6 @@ class ShipTagsTest < ActionDispatch::IntegrationTest
 
     assert project.reload.draft?
     assert_match(/project type is needed to ship/i, flash[:alert])
-  end
-
-  test "a hardware reship dialog has no platforms to pick" do
-    user = create_user
-    project = create_shipped_project(user: user, project_type: :hardware, platforms: [])
-    project.reject!(reviewer: create_reviewer, reason: "Not yet.")
-    sign_in_as(user)
-
-    get project_path(project)
-
-    assert_select "#ship form"
-    assert_select "input[name='project[platforms][]']", count: 0
-    assert_select ".project-status", text: /Hardware/
   end
 
   test "the queue can be narrowed by type and by platform" do

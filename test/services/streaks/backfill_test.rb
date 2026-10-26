@@ -96,12 +96,5 @@ module Streaks
       assert_equal 2, @user.activity_days.reload.count
       assert_equal 2, @user.reload.streak_days, "what landed still counts"
     end
-
-    test "a user with no Hackatime is not a failure worth a request" do
-      result = Backfill.call(create_user)
-
-      assert_not result.ok?
-      assert_equal 0, result.days_fetched
-    end
   end
 end

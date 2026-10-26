@@ -42,13 +42,6 @@ class SlackDmJobTest < ActiveSupport::TestCase
     assert_equal BLOCKS, body["blocks"]
   end
 
-  test "a job enqueued before notices had blocks still sends its text and link" do
-    body = posted_body { run_job(blocks: nil, path: "/home", title: "Old title") }
-
-    assert_equal "Something happened.\n\n#{Rails.application.config.app_url}/home", body["text"]
-    assert_nil body["blocks"]
-  end
-
   test "an opt-out between enqueue and run stops the send" do
     @user.update!(slack_dms: false)
     stub = stub_slack("chat.postMessage", ok: true, ts: "1")

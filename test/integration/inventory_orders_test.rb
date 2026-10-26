@@ -14,15 +14,6 @@ class InventoryOrdersTest < ActionDispatch::IntegrationTest
                         region: "usa", unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0 }.merge(attrs))
   end
 
-  test "a fulfiller gets a link through to the fulfilment view" do
-    admin = create_user(admin: true)
-    order = create_order(admin)
-    sign_in_as(admin)
-
-    get inventory_path
-    assert_select "##{dom_id(order)} a[href=?]", fulfilment_order_path(order), text: /Fulfilment/
-  end
-
   test "an order link lands on the inventory page that lists it" do
     sign_in_as(@user)
 

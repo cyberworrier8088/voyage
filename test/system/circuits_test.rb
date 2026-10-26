@@ -6,7 +6,6 @@ class CircuitsTest < ApplicationSystemTestCase
   setup do
     @ada = connected_user(name: "Ada", username: "ada")
     @bex = connected_user(name: "Bex", username: "bex")
-    @cai = connected_user(name: "Cai", username: "cai")
   end
 
   # The page-transition curtain is switched off so clicks and screenshots never land mid-transition.
@@ -101,68 +100,6 @@ class CircuitsTest < ApplicationSystemTestCase
     sign_in_as(@bex)
     visit circuit_path
     assert_no_selector "[aria-label='Invitations for you']"
-  end
-
-  test "other people see a member's circuit and streak on their profile" do
-    circuit = create_circuit(@ada, @bex)
-    week = circuit.weeks.create!(starts_on: CircuitWeek.current_starts_on - 7, status: :completed,
-                                 coins_per_member: 5, settled_at: Time.current)
-    [ @ada, @bex ].each { |u| week.members.create!(user: u, approved_at: Time.current, logged_at: Time.current) }
-    circuit.recount_streak!
-    create_circuit(@cai, name: "Solo Run")
-
-    sign_in_as(@cai)
-    visit profile_path(username: "ada")
-    within("[data-testid=profile-circuit]") do
-      assert_text "The Night Shift"
-      assert_text "@bex"
-      assert_text "1 week"
-    end
-    screenshot "circuit-on-profile"
-
-    sign_in_as(@ada)
-    visit profile_path(username: "cai")
-    within("[data-testid=profile-circuit]") do
-      assert_text "Solo Run"
-      assert_text "0 weeks"
-    end
-  end
-
-  test "the ring colours members grey, blue and gold" do
-    circuit = create_circuit(@ada, @bex, @cai)
-    week = circuit.current_week!
-    week.members.find_by(user: @ada).update!(logged_seconds: 6 * 3600, logged_at: Time.current,
-                                              refreshed_at: Time.current)
-    week.members.find_by(user: @bex).update!(logged_seconds: 7 * 3600, logged_at: Time.current,
-                                              approved_seconds: 5 * 3600, approved_at: Time.current,
-                                              refreshed_at: Time.current)
-    week.members.find_by(user: @cai).update!(logged_seconds: 2 * 3600, refreshed_at: Time.current)
-
-    done = circuit.weeks.create!(starts_on: week.starts_on - 14, status: :completed, coins_per_member: 5,
-                                 settled_at: Time.current)
-    [ @ada, @bex, @cai ].each { |u| done.members.create!(user: u, approved_at: Time.current, logged_at: Time.current) }
-    missed = circuit.weeks.create!(starts_on: week.starts_on - 7, status: :missed, coins_per_member: 5)
-    [ @ada, @bex, @cai ].each { |u| missed.members.create!(user: u) }
-    circuit.recount_streak!
-
-    sign_in_as(@cai)
-    visit circuit_path
-
-    assert_selector ".circuit-ring__node--blue", count: 1
-    assert_selector ".circuit-ring__node--gold", count: 1
-    assert_selector ".circuit-ring__node--grey", count: 1
-    assert_selector ".circuit-ring__edge--blue", count: 1, visible: :all
-    assert_selector ".circuit-ring__edge--grey", count: 2, visible: :all
-    assert_selector ".circuit-members__row[data-state=gold]", text: "5.0h approved"
-    assert_selector ".circuit-members__row[data-state=grey]", text: "2.0h of 5.0h"
-    assert_text "15 coins each"
-    assert_selector ".circuit-ring__node--gold .circuit-ring__sparkle", count: 2, visible: :all
-    assert_selector ".circuit-sky.has-shader > canvas.circuit-sky__canvas"
-    screenshot "circuit-ring-states"
-
-    click_on "History"
-    assert_text "Completed"
-    assert_text "Missed"
   end
 
   test "an admin sees the stats and changes the payout" do

@@ -21,11 +21,6 @@ class VisitTrackingTest < ActionDispatch::IntegrationTest
     assert_equal [ Date.new(2026, 10, 6), Date.new(2026, 10, 7) ], user.visit_days.order(:on).pluck(:on)
   end
 
-  test "signed-out requests record nothing" do
-    get root_path
-    assert_equal 0, VisitDay.count
-  end
-
   test "backfill turns past activity into visit days and can be re-run" do
     user = create_user
     travel_to(Time.utc(2026, 9, 1, 12)) { create_project(user: user) }

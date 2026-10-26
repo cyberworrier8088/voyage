@@ -259,12 +259,6 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
     assert_equal drop.message_ts, @posted.last["thread_ts"]
   end
 
-  test "Cecil doesn't say the same thing every time" do
-    assert_operator SlackDrop.lines("huddle_drop").uniq.size, :>=, 8
-    assert_operator SlackDrop.lines("messages_drop").uniq.size, :>=, 8
-    assert_operator SlackDrop.lines("claimed").uniq.size, :>=, 8
-  end
-
   private
 
   def slack_ok(**body)

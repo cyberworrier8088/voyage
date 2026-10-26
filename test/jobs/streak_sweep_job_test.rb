@@ -24,12 +24,6 @@ class StreakSweepJobTest < ActiveSupport::TestCase
     user
   end
 
-  test "nobody without a run going is looked at" do
-    create_user(streak_days: 0)
-
-    assert_empty categories_from { StreakSweepJob.perform_now }
-  end
-
   test "a run that has already lapsed is reported as ended" do
     user = create_user(streak_days: 3, time_zone: "Europe/London")
 

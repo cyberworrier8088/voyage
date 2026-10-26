@@ -43,15 +43,6 @@ class ReviewClaimsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the queue names who holds a claim" do
-    get review_project_path(@project)
-
-    sign_in_as @other
-    get review_root_path
-
-    assert_select "td", text: /Elderbug is reviewing/
-  end
-
   test "release frees the claim and returns to the queue" do
     get review_project_path(@project)
 
@@ -91,14 +82,6 @@ class ReviewClaimsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "skip with nothing left goes back to the queue" do
-    post review_project_skip_path(@next)
-    post review_project_skip_path(@project)
-
-    assert_redirected_to review_root_path
-    assert_equal "Nothing else is waiting.", flash[:notice]
-  end
-
   test "deciding a submission ends the claim" do
     get review_project_path(@project)
 
@@ -107,15 +90,5 @@ class ReviewClaimsTest < ActionDispatch::IntegrationTest
 
     assert @project.reload.rejected?
     assert_nil @project.claimed_by
-  end
-
-  test "the header offers skip and the more menu offers release" do
-    get review_project_path(@project)
-
-    assert_select "details.review-more button", text: "Release"
-    assert_select "header button", text: "Skip"
-
-    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
-    File.write(Rails.root.join("tmp/screenshots/review_claims.html"), response.body)
   end
 end

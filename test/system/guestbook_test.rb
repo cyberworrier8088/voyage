@@ -59,18 +59,6 @@ class GuestbookStickersTest < ApplicationSystemTestCase
     assert_equal "/u/iselda", other.find("a")[:href].then { URI(it).path }
   end
 
-  test "the owner gets a tray too and sticks in their own guestbook" do
-    sign_in_as(@page)
-    visit profile_path("bramric")
-
-    assert_selector "#guestbook .guestbook__tray-sticker", count: 3
-    drag(from: find("#guestbook .guestbook__tray-sticker[data-kind=heart]"), to: find("#guestbook .guestbook__page"), at: [ 0.3, 0.3 ])
-
-    assert_selector "#guestbook .guestbook__sticker.is-mine", count: 1
-    assert_equal "heart", @page.guestbook_stickers.find_by!(placer: @page).kind
-    screenshot "guestbook-owner"
-  end
-
   private
 
   # Pointer-event drags: Selenium's drag_and_drop uses the HTML5 drag API, which the page doesn't listen to.

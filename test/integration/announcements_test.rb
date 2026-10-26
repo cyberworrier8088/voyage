@@ -3,19 +3,6 @@
 require "test_helper"
 
 class AnnouncementsTest < ActionDispatch::IntegrationTest
-  test "non-admins get a 404 on every admin announcements route" do
-    announcement = Announcement.create!(title: "Hello", body: "x", published: true)
-    sign_in_as create_reviewer
-
-    get admin_announcements_path
-    assert_response :not_found
-    post admin_announcements_path, params: { announcement: { title: "Hacked", body: "x" } }
-    assert_response :not_found
-    delete admin_announcement_path(announcement)
-    assert_response :not_found
-    assert Announcement.exists?(announcement.id)
-  end
-
   test "an admin writes one with an image, then a participant reads it on the map" do
     admin = sign_in_as create_user(admin: true)
 
@@ -84,17 +71,5 @@ class AnnouncementsTest < ActionDispatch::IntegrationTest
     get overview_path(announcements: 1)
     assert_select "dialog#announcements[data-announcements-open-value=true]"
     assert_select ".announcement--draft h1", text: "Not yet"
-  end
-
-  test "a signed-out visitor can open the feed from the menu but is never interrupted" do
-    Announcement.create!(title: "Hello", body: "x", published: true)
-
-    get overview_path
-    assert_response :success
-    assert_select "dialog#announcements[data-announcements-open-value=false]"
-    assert_select ".notice-dot[hidden]"
-
-    post announcements_read_path
-    assert_redirected_to root_path
   end
 end

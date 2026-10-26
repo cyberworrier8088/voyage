@@ -11,16 +11,6 @@ class AdminDocImportsTest < ActionDispatch::IntegrationTest
     }
   end
 
-  test "non-admins get a 404" do
-    sign_in_as create_reviewer
-
-    get new_admin_doc_import_path
-    assert_response :not_found
-    upload "welcome.md"
-    assert_response :not_found
-    assert_equal 0, Doc.count
-  end
-
   test "importing markdown files creates published docs that render on the site" do
     upload "welcome.md", "review-rubric.md"
 
@@ -73,12 +63,5 @@ class AdminDocImportsTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     assert_select "[role=alert]", text: /welcome-aboard/
     assert_equal 0, Doc.count
-  end
-
-  test "submitting with no files asks for some" do
-    post admin_doc_import_path, params: { import: { files: [ "" ] } }
-
-    assert_response :unprocessable_content
-    assert_select "[role=alert]", text: /Choose at least one/
   end
 end

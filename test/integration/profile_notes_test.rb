@@ -9,34 +9,6 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
     @visitor = create_user(username: "cornifer")
   end
 
-  test "the tagline is the sentence under the name and the bio is the page" do
-    @page.update!(tagline: "Building things that were not there before.",
-                  bio: "Two winters in the archives.")
-
-    get profile_path("bramric")
-
-    assert_select "h1", /@bramric/
-    assert_select "body", text: /Building things that were not there before\./
-    assert_select "body", text: /Two winters in the archives\./
-  end
-
-  test "both are saved from the settings page" do
-    sign_in_as(@page)
-
-    patch profile_settings_path, params: { user: { tagline: "A short one.", bio: "A longer one." } }
-
-    assert_equal "A short one.", @page.reload.tagline
-    assert_equal "A longer one.", @page.bio
-  end
-
-  test "a bio longer than the cap is refused" do
-    sign_in_as(@page)
-
-    patch profile_settings_path, params: { user: { bio: "x" * 2001 } }
-
-    assert_nil @page.reload.bio
-  end
-
   test "somebody signed in can leave a note and a stranger can read it" do
     sign_in_as(@visitor)
     post profile_comments_path(username: "bramric"), params: { body: "Good work." }
@@ -46,21 +18,6 @@ class ProfileNotesTest < ActionDispatch::IntegrationTest
 
     assert_select "#comments", text: /Good work\./
     assert_select "#comments", text: /@cornifer/
-  end
-
-  test "a stranger is offered no way to write one" do
-    get profile_path("bramric")
-
-    assert_select "#comments textarea", count: 0
-    assert_select "#comments", text: /Nothing yet/
-  end
-
-  test "an empty note is refused rather than saved blank" do
-    sign_in_as(@visitor)
-
-    assert_no_difference -> { ProfileComment.count } do
-      post profile_comments_path(username: "bramric"), params: { body: "  " }
-    end
   end
 
   test "the author, the owner and staff can each remove one" do

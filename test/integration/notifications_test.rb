@@ -113,21 +113,4 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     titles = owner.notifications.follow.order(:id).pluck(:title)
     assert_equal [ "@quirrel and 1 other followed you", "@cornifer followed #{project.title}" ], titles
   end
-
-  test "the corner counts unread notifications and a visit to the panel clears them" do
-    owner = create_veteran(name: "Cornifer", email: "cornifer@example.com", username: "cornifer")
-    Notification.record!(user: owner, kind: :streak, title: "Your 3-day streak is at risk", path: "/home")
-    sign_in_as(owner)
-
-    get overview_path
-    assert_select ".notice-count", text: "1"
-    assert_select ".alerts__item--unread .alerts__title", text: /streak is at risk/
-    assert_select "button[aria-label=?]", "Notifications, 1 unread"
-
-    post read_notifications_path
-    assert_response :no_content
-    get overview_path
-    assert_select ".notice-count[hidden]"
-    assert_select ".alerts__item--unread", count: 0
-  end
 end

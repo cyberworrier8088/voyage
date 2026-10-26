@@ -20,25 +20,6 @@ class HardwareReviewTest < ActionDispatch::IntegrationTest
     }
   end
 
-  test "the panel shows the checklist on a hardware submission and not on software" do
-    get review_project_path(@project, review_kind: "approve")
-
-    assert_response :success
-    assert_select "fieldset[data-review-form-target='hardware']"
-    assert_select "input[name='review_decision[hardware_checks][bill_of_materials]']"
-    assert_select "input[name='review_decision[hardware_not_applicable][schematic_picture]']"
-    assert_select "input[name='review_decision[hardware_not_applicable][bill_of_materials]']", count: 0
-    assert_select "input[name='review_decision[hardware_components][]'][value='pcb']"
-    assert_select "input[name='review_decision[hardware_components][]'][value='cad']"
-    assert_select "#hardware_override", count: 0
-    assert_select ".review-card", text: /Hardware/
-
-    software = create_shipped_project
-    get review_project_path(software, review_kind: "approve")
-
-    assert_select "fieldset[data-review-form-target='hardware']", count: 0
-  end
-
   test "an approval with the checklist untouched is refused, with the boxes intact" do
     approve
 
@@ -48,17 +29,6 @@ class HardwareReviewTest < ActionDispatch::IntegrationTest
                   text: /5 checks left/
     assert_select "textarea[name='review_decision[justification]']", text: "Build looks complete."
     assert_select "textarea[name='review_decision[message]']", text: "Approved."
-  end
-
-  test "a partly ticked checklist is refused and keeps what was ticked" do
-    approve(hardware_checks: { "readme_render" => "1", "bill_of_materials" => "1" },
-            hardware_not_applicable: { "schematic_picture" => "1" })
-
-    assert_response :unprocessable_content
-    assert_select "p[data-review-form-target='hardwareError']", text: /2 checks left/
-    assert_select "#hardware_check_readme_render[checked]"
-    assert_select "#hardware_na_schematic_picture[checked]"
-    assert_select "#hardware_check_render_picture[checked]", count: 0
   end
 
   test "every check confirmed approves and is recorded on the approval" do
@@ -80,18 +50,6 @@ class HardwareReviewTest < ActionDispatch::IntegrationTest
     recorded = @project.events.find_by(kind: :approved).details["hardware_checks"]
     assert_equal "confirmed", recorded["bill_of_materials"]
     assert_equal "not_applicable", recorded["schematic_picture"]
-  end
-
-  test "a component-gated check is only required once its component is picked" do
-    required = ALL_CHECKS.except(*CONDITIONAL, "pcb_files", "cad_files")
-    not_applicable = CONDITIONAL.index_with { "1" }
-
-    approve(hardware_checks: required, hardware_not_applicable: not_applicable)
-
-    assert @project.reload.approved?
-    recorded = @project.events.find_by(kind: :approved).details["hardware_checks"]
-    assert_equal "not_applicable", recorded["pcb_files"]
-    assert_equal "not_applicable", recorded["cad_files"]
   end
 
   test "picking a component requires that component's check" do

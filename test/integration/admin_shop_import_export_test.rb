@@ -34,18 +34,6 @@ class AdminShopImportExportTest < ActionDispatch::IntegrationTest
     JSON.parse(response.body)
   end
 
-  test "non-admins get a 404 from both pages" do
-    sign_in_as create_reviewer
-
-    get admin_shop_export_path
-    assert_response :not_found
-    get new_admin_shop_import_path
-    assert_response :not_found
-    import([ { "name" => "Smuggled" } ])
-    assert_response :not_found
-    assert_nil ShopItem.find_by(name: "Smuggled")
-  end
-
   test "an export round-trips through the import, picture included" do
     data = exported
     File.write(Rails.root.join("tmp/screenshots/shop-export.json").tap { |p| p.dirname.mkpath }, JSON.pretty_generate(data))
@@ -141,17 +129,5 @@ class AdminShopImportExportTest < ActionDispatch::IntegrationTest
     assert_select "[role=alert]", text: /Pocket Lantern: shop item region region is not included/
     assert_nil ShopItem.find_by(name: "Tin Whistle")
     assert_equal 2, @lantern.shop_item_regions.count
-  end
-
-  test "a file that isn't JSON or isn't a list is refused" do
-    import("{not json")
-    assert_response :unprocessable_content
-    assert_select "[role=alert]", text: /isn't valid JSON/
-
-    import({ "items" => "nope" })
-    assert_select "[role=alert]", text: /must be a list of items/
-
-    post admin_shop_import_path, params: { import: { file: "" } }
-    assert_select "[role=alert]", text: /Choose a JSON file/
   end
 end

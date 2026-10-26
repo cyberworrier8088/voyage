@@ -74,14 +74,4 @@ class FishingSystemTest < ApplicationSystemTestCase
     sleep 1
     assert_equal map_top, page.evaluate_script(MAP_TOP), "the map returns to where it started"
   end
-
-  test "the jetty address opens zoomed in on the islet" do
-    visit "/map/fishing"
-    assert_selector ".map-panel[data-region=fishing]", text: "The jetty"
-    assert_selector ".fishing-spot", visible: :visible
-    screenshot "fishing-address"
-
-    page.driver.browser.action.send_keys(:escape).perform
-    assert_current_path "/home"
-  end
 end

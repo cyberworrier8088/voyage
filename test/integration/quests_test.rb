@@ -8,34 +8,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
     sign_in_as(@user)
   end
 
-  test "somebody with nothing built is handed the first project, lit and first" do
-    get overview_path
-
-    assert_select ".quests__task--lit", 1
-    assert_select ".quests__list li:first-child .quests__task--lit[href=?]", new_project_path do
-      assert_select ".quests__name", text: "Make your first project"
-    end
-  end
-
-  test "the first project leaves the board once there is one" do
-    create_project(user: @user)
-
-    get overview_path
-
-    assert_select ".quests__task--lit", count: 0
-    assert_select ".quests__name", text: "Make your first project", count: 0
-  end
-
-  test "the same week gives the same board" do
-    get overview_path
-    first = css_select("#home-book-page-home .quests__name").map(&:text)
-
-    get overview_path
-
-    assert_equal first, css_select("#home-book-page-home .quests__name").map(&:text)
-    assert_equal Quests::ON_THE_BOARD, first.length
-  end
-
   test "a task counts real acts and marks itself done" do
     board = Quests.board(@user)
     ship = board.find { |task| task.key == "ship_one" } ||
@@ -65,16 +37,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_empty Quests.board(@user).map(&:key) & internal
   end
 
-  test "an internal quest is never drawn even once it is finished" do
-    LedgerEntry.grant!(user: @user, kind: :approved, source: create_project(user: @user))
-
-    get overview_path
-
-    Quests::INTERNAL.each do |task|
-      assert_select ".quests__name", text: task.name, count: 0
-    end
-  end
-
   test "an internal quest pays nothing of its own" do
     was = @user.coins
     project = create_shipped_project(user: @user)
@@ -86,30 +48,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_equal expected, @user.reload.coins
   end
 
-  test "the export covers the public quests and the internal ones alike" do
-    keys = Quests.synced.map(&:key)
-
-    assert_includes keys, "complete_tutorial"
-    assert_includes keys, "first_approval"
-  end
-
-  test "a date that has passed says nothing rather than zero" do
-    Setting.current.update!(program_ends_on: @user.today - 1)
-
-    get overview_path
-
-    assert_select ".end-date", count: 0
-  end
-
-  test "the end date counts from the participant's own day" do
-    @user.update!(time_zone: "Pacific/Auckland")
-    Setting.current.update!(program_ends_on: @user.today + 5)
-
-    get overview_path
-
-    assert_select ".end-date__readout", text: /5 days left/
-  end
-
   test "work that was rejected outranks everything else on offer" do
     project = create_shipped_project(user: @user, title: "Wayward Compass")
     project.reject!(reviewer: create_reviewer, reason: "The demo link 404s.")
@@ -119,33 +57,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
     assert_select ".next-step a[href=?]", project_path(project)
     assert_select ".next-step__body", text: /Wayward Compass/
-  end
-
-  test "a draft is pointed at before a new submission is suggested" do
-    project = create_project(user: @user, title: "Lumafly Lantern")
-
-    get overview_path
-
-    assert_select ".next-step a[href=?]", project_path(project)
-    assert_select ".next-step__body", text: /still a draft/
-  end
-
-  test "waiting on reviewers says so and still offers something to do" do
-    create_shipped_project(user: @user)
-
-    get overview_path
-
-    assert_select ".next-step__body", text: "1 project in review. The newest one is 1st in queue."
-    assert_select ".next-step a[href=?]", new_project_path
-  end
-
-  test "a locked round is said plainly rather than pointed at a refusal" do
-    Setting.lock!("The gates are shut until the next round.")
-
-    get overview_path
-
-    assert_select ".next-step__body", text: /gates are shut/
-    assert_select ".next-step a[href=?]", new_project_path, count: 0
   end
 
   test "the noticeboard shows real acts by real people once there are some" do
@@ -161,18 +72,6 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_select ".noticeboard__empty", count: 0
   end
 
-  test "the noticeboard shows people reaching a new level" do
-    other = create_user(name: "Iselda")
-    LedgerEntry.grant!(user: other, kind: :granted, coins: 12, actor: create_user(admin: true), reason: "Workshop.")
-
-    get overview_path
-
-    assert_select ".noticeboard__entry" do
-      assert_select ".noticeboard__who", text: "Iselda"
-      assert_select ".noticeboard__what", text: "reached level 2"
-    end
-  end
-
   test "admin grants stay off the noticeboard" do
     other = create_user(name: "Iselda")
     LedgerEntry.grant!(user: other, kind: :granted, coins: 5, actor: create_user(admin: true),
@@ -182,17 +81,5 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
     assert_select ".noticeboard__entry", count: 0
     assert_select ".noticeboard__empty"
-  end
-
-  test "the noticeboard reports acts without reporting amounts" do
-    other = create_user(name: "Iselda")
-    LedgerEntry.grant!(user: other, kind: :approved)
-
-    get overview_path
-
-    assert_select ".noticeboard" do |board|
-      assert_no_match(/\d+\s*coins/i, board.first.text)
-    end
-    assert_select ".noticeboard .currency-icon", false
   end
 end

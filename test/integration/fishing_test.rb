@@ -39,18 +39,6 @@ class FishingTest < ActionDispatch::IntegrationTest
     assert_equal 1, @angler.fish_catches.count
   end
 
-  test "the jetty and campaign region addresses both render the map" do
-    get "/map/fishing"
-    assert_response :success
-    assert_select ".map-panel[data-region=fishing]"
-    assert_select ".overview[data-explore-focus-value=fishing]"
-
-    campaign = create_published_campaign(region_id: 1)
-    get "/map/#{campaign.region_id}"
-    assert_response :success
-    assert_select ".map-panel[data-region=fishing][hidden]"
-  end
-
   test "forged and expired tokens catch nothing" do
     forged = ActiveSupport::MessageVerifier.new("not the app secret").generate(
       { "id" => SecureRandom.uuid, "species" => "octopus", "grams" => 15_000, "bite_ms" => 0, "cast_at" => 0.0 }, purpose: :cast

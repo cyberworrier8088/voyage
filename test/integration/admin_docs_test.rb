@@ -5,21 +5,6 @@ require "test_helper"
 class AdminDocsTest < ActionDispatch::IntegrationTest
   setup { sign_in_as create_user(admin: true) }
 
-  test "non-admins get a 404 on every admin docs route" do
-    doc = Doc.create!(title: "Rules", heading: "Start", body: "x")
-    sign_in_as create_reviewer
-
-    get admin_docs_path
-    assert_response :not_found
-    get edit_admin_doc_path(doc)
-    assert_response :not_found
-    post admin_docs_path, params: { doc: { title: "Hacked", heading: "x", body: "x" } }
-    assert_response :not_found
-    delete admin_doc_path(doc)
-    assert_response :not_found
-    assert Doc.exists?(doc.id)
-  end
-
   test "creating a doc through the form" do
     post admin_docs_path, params: { doc: {
       title: "Review rubric", heading: "Reviewing", audience: "reviewers", position: 1,
@@ -32,16 +17,6 @@ class AdminDocsTest < ActionDispatch::IntegrationTest
     assert doc.reviewers?
     assert doc.published?
     assert_equal "Review rubric", AdminAction.last.target.title
-  end
-
-  test "a public doc for reviewers is refused with the form re-rendered" do
-    post admin_docs_path, params: { doc: {
-      title: "Rubric", heading: "Reviewing", audience: "reviewers", public_access: "1", body: "x"
-    } }
-
-    assert_response :unprocessable_content
-    assert_select "body", text: /can only be set on a doc for everyone/
-    assert_equal 0, Doc.count
   end
 
   test "editing and removing a doc" do

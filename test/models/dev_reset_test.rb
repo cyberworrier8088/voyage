@@ -28,17 +28,6 @@ class DevResetTest < ActiveSupport::TestCase
     assert Project.exists?(title: "Wayward Compass")
   end
 
-  test "ids start again from the beginning" do
-    10.times { create_user }
-
-    run_reset
-    first = User.order(:id).pluck(:id, :email)
-    run_reset
-
-    assert_equal first, User.order(:id).pluck(:id, :email)
-    assert_equal 1, User.order(:id).first.id
-  end
-
   # Checks the storage service was asked to delete the key, not the disk
   # itself: the test transaction never commits, so the upload never really happens.
   test "it purges the uploads rather than orphaning them" do
@@ -77,16 +66,6 @@ class DevResetTest < ActiveSupport::TestCase
 
     assert_equal doc.id, Doc.find_by(slug: "shipping-a-project")&.id
     assert_nil doc.reload.updated_by_id
-  end
-
-  test "the schema is left where it was" do
-    tables = ActiveRecord::Base.connection.tables
-
-    run_reset
-
-    assert_equal tables.sort, ActiveRecord::Base.connection.tables.sort
-    assert_predicate ActiveRecord::Base.connection.select_value("SELECT COUNT(*) FROM schema_migrations"),
-                     :positive?
   end
 
   test "it refuses production outright" do

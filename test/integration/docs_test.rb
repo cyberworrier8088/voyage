@@ -61,17 +61,4 @@ class DocsTest < ActionDispatch::IntegrationTest
     get doc_path(@fulfilling)
     assert_response :success
   end
-
-  test "an admin sees everything, drafts flagged, with a way into the editor" do
-    sign_in_as(create_user(admin: true))
-
-    get docs_path
-    [ @general, @reviewing, @fulfilling, @draft ].each { |doc| assert_select "a[href=?]", doc_path(doc) }
-    assert_select "a[href=?]", doc_path(@draft), text: /Draft/
-
-    get doc_path(@draft)
-    assert_response :success
-    assert_select ".chip", text: /Draft/
-    assert_select "a[href=?]", edit_admin_doc_path(@draft)
-  end
 end

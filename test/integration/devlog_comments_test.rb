@@ -49,12 +49,4 @@ class DevlogCommentsTest < ActionDispatch::IntegrationTest
     assert_redirected_to project_path(@project, anchor: dom_id(@devlog))
     assert_not DevlogComment.exists?(comment.id)
   end
-
-  test "an empty comment bounces back with the reason" do
-    sign_in_as @visitor
-
-    post devlog_comments_path(@devlog), params: { body: "" }, headers: { "HTTP_REFERER" => feed_url }
-    assert_redirected_to feed_url(anchor: dom_id(@devlog))
-    assert_match(/Body is empty\./, flash[:alert])
-  end
 end

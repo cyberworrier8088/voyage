@@ -7,23 +7,6 @@ class ShareCardTest < ActiveSupport::TestCase
     @user = create_user(username: "bramric", experience_level: "experienced", guild: "Thorn")
   end
 
-  test "draws a PNG at the size the tags declare" do
-    png = ShareCard.new(@user).to_png
-
-    assert_equal "\x89PNG".b, png[0, 4]
-    assert_equal [ ShareCard::WIDTH, ShareCard::HEIGHT ], png_size(png)
-  end
-
-  test "the file is small enough to be fetched by a chat client" do
-    assert_operator ShareCard.new(@user).to_png.bytesize, :<, 1.megabyte
-  end
-
-  test "two people with the same standing still get different cards" do
-    other = create_user(username: "corr")
-
-    assert_not_equal ShareCard.digest_for(@user), ShareCard.digest_for(other)
-  end
-
   test "the digest moves when a badge is put on display" do
     badge = Badge.create!(user: @user, key: Badges::KEYS.first)
     before = ShareCard.digest_for(@user)

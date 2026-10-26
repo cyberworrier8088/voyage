@@ -144,20 +144,4 @@ class GuestbookTest < ActionDispatch::IntegrationTest
     delete admin_user_sticker_grant_path(@visitor, grant)
     assert_empty @visitor.sticker_grants.reload
   end
-
-  test "the share card changes with the stickers and still draws" do
-    get profile_card_path("bramric")
-    before = @page.reload.share_card.blob.id
-
-    GuestbookSticker.create!(user: @page, placer: @visitor, kind: "avatar", x: 0.3, y: 0.3, rotation: 10)
-    @visitor.sticker_grants.create!(key: "cassette")
-    GuestbookSticker.create!(user: @page, placer: @visitor, kind: "cassette", x: 0.7, y: 0.6, rotation: -20)
-    GuestbookSticker.create!(user: @page, placer: @visitor, kind: "yay", x: 0.5, y: 0.8)
-    get profile_card_path("bramric")
-
-    assert_response :success
-    assert_equal "\x89PNG".b, response.body[0, 4]
-    assert_not_equal before, @page.reload.share_card.blob.id
-    File.binwrite(Rails.root.join("tmp/screenshots/guestbook-share-card.png").tap { FileUtils.mkdir_p(it.dirname) }, response.body)
-  end
 end

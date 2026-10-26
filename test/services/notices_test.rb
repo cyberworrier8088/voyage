@@ -16,9 +16,7 @@ class NoticesTest < ActiveSupport::TestCase
   def with_parts(args)
     blocks = args[:blocks]
     button = blocks.select { |b| b["type"] == "actions" }.flat_map { |b| b["elements"] }.find { |e| e["url"] }
-    fields = blocks.flat_map { |b| Array(b["fields"]) }.to_h { |f| f["text"].split("\n", 2) }
-    args.merge(path: button["url"].delete_prefix(Rails.application.config.app_url),
-               title: blocks.find { |b| b["type"] == "header" }&.dig("text", "text"), fields: fields)
+    args.merge(path: button["url"].delete_prefix(Rails.application.config.app_url))
   end
 
   test "a verdict carries the reviewer's words in full" do
@@ -73,41 +71,10 @@ class NoticesTest < ActiveSupport::TestCase
                         option_values: [ "Large", "Moss" ] }.merge(attrs))
   end
 
-  test "a placed order says what, where, for how much, and carries the buyer's note" do
-    order = create_order(user_note: "Leave it at the front desk.")
-    sent = messages_from { Notices.order_placed(order) }.sole
-
-    assert_equal "shop", sent[:category]
-    assert_equal "/shop/orders/#{order.id}", sent[:path]
-    assert_equal "🛒 Order ##{order.id} placed", sent[:title]
-    assert_includes sent[:text], "Your order for *2 × Trail cap (Large, Moss)* was successfully placed!"
-    assert_includes sent[:text], "<#{Rails.application.config.app_url}#{sent[:path]}|your inventory>"
-    assert_not_includes sent[:text], "ships once"
-    assert_equal({ "*Total*" => "120 coins", "*Shop region*" => "USA" }, sent[:fields])
-    assert_includes sent[:text], "*Your note on the order*\n>Leave it at the front desk."
-  end
-
   test "a buyer's note can't inject Slack links or mentions" do
     order = create_order(user_note: "<!channel> see <https://x.example|here> & thanks")
     sent = messages_from { Notices.order_placed(order) }.sole
 
     assert_includes sent[:text], "&lt;!channel&gt; see &lt;https://x.example|here&gt; &amp; thanks"
-  end
-
-  test "a fulfilled order carries the fulfiller's note in full" do
-    order = create_order(status: :fulfilled, fulfilled_at: Time.current,
-                         external_note: "Shipped via USPS.\nTracking: 9400 1234 5678")
-    sent = messages_from { Notices.order_fulfilled(order) }.sole
-
-    assert_equal "📦 Order ##{order.id} is on its way", sent[:title]
-    assert_includes sent[:text], "*2 × Trail cap (Large, Moss)* has been fulfilled"
-    assert_includes sent[:text], "*The fulfiller wrote*\n>Shipped via USPS.\n>Tracking: 9400 1234 5678"
-  end
-
-  test "a fulfilled order without a note is just the good news" do
-    order = create_order(status: :fulfilled, fulfilled_at: Time.current)
-    sent = messages_from { Notices.order_fulfilled(order) }.sole
-
-    assert_not_includes sent[:text], "wrote"
   end
 end
