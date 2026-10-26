@@ -17,7 +17,11 @@
         <% end %>
       </p>
       <p class="home-row__sub">
-        Step <%= step_number %> of <%= steps.size %><% if current_step %>: <%= current_step.descriptor %><% end %>
+        <% if at_fork? %>
+          Choose a path
+        <% else %>
+          Step <%= step_number %> of <%= steps.size %><% if current_step %>: <%= current_step.descriptor %><% end %>
+        <% end %>
       </p>
     </div>
     <span class="home-row__steps" aria-hidden="true">

@@ -16,7 +16,11 @@ class CampaignPanelComponent < Ui::BaseComponent
 
   def steps = @steps ||= campaign.steps.to_a
 
+  def route = @route ||= campaign.route_for(enrollment)
+
   def finishers = crowds.finished(campaign)
+
+  def choosers = crowds.at_fork(campaign)
 
   def users_on(step) = crowds.on_step(step)
 
@@ -57,10 +61,21 @@ class CampaignPanelComponent < Ui::BaseComponent
 
   def status_badge
     return [ "Completed", :green ] if enrollment&.completed?
+    return [ "Choose a path", :grape ] if at_fork?
     return [ "Active", :gold ] if enrollment&.active?
     return [ "Paused", :neutral ] if enrollment&.parked?
 
     nil
+  end
+
+  def at_fork? = enrollment&.active? && enrollment.at_fork?
+
+
+  def mark(step, state)
+    return "✓" if state == :done
+
+    index = route.index(step)
+    index ? index + 1 : "·"
   end
 
   def step_detail(step, state)
@@ -68,5 +83,13 @@ class CampaignPanelComponent < Ui::BaseComponent
       state == :ahead ? "#{step.requirement} needed" : "#{progress_on(step)} of #{step.requirement}"
     end
     [ kind_hint(step), count ].compact.join(" · ")
+  end
+
+  def rewards(step)
+    list = []
+    list << [ "+#{step.coins} coins", :gold ] if step.coins.positive?
+    list << [ "+#{pluralize(step.gems, 'gem')}", :grape ] if step.gems.positive?
+    list << [ step.prize_entry.name, :sky ] if step.prize_entry
+    list
   end
 end

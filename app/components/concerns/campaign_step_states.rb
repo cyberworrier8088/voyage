@@ -4,6 +4,7 @@ module CampaignStepStates
   def state_of(step)
     return :done if done_ids.include?(step.id)
     return :current if current_step&.id == step.id
+    return :off_path if off_path?(step)
 
     :ahead
   end
@@ -11,11 +12,17 @@ module CampaignStepStates
   def current_step
     return nil unless enrollment && !enrollment.completed?
 
-    @current_step ||= steps.find { |step| done_ids.exclude?(step.id) }
+    @current_step ||= enrollment.current_step
   end
 
   def done_ids
     @done_ids ||= enrollment ? enrollment.step_completions.pluck(:campaign_step_id).to_set : Set.new
+  end
+
+  # A step on a path the member didn't take.
+  def off_path?(step)
+    enrollment&.campaign_path_id.present? && step.campaign_path_id.present? &&
+      step.campaign_path_id != enrollment.campaign_path_id
   end
 
   def progress_on(step) = enrollment ? enrollment.progress_on(step) : 0

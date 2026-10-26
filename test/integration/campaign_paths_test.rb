@@ -48,7 +48,9 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
 
     get map_region_path(@campaign.region_id)
     assert_response :success
-    assert_select "form[action=?]", choose_path_campaign_enrollment_path(enrollment), count: 2
+    arrows = "form[action='#{choose_path_campaign_enrollment_path(enrollment)}'] input[type=radio][name=path_id]"
+    assert_select arrows, count: 2
+    assert_select "#{arrows}[checked]", count: 0
     assert_select ".campaign-tree__node", minimum: 5
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/campaign_tree_fork.html"), response.body)
@@ -58,6 +60,9 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     assert_equal @long, enrollment.reload.path
     assert_equal 4, enrollment.route.size
     assert_equal "Write a devlog", enrollment.current_step.descriptor
+    follow_redirect!
+    assert_select "#{arrows}[checked][value=?]", @long.id.to_s
+    File.write(Rails.root.join("tmp/screenshots/campaign_tree_targeted.html"), response.body)
 
     post choose_path_campaign_enrollment_path(enrollment), params: { path_id: @short.id }
     assert_equal @short, enrollment.reload.path, "switching before any progress on the path is allowed"
@@ -69,6 +74,8 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     assert enrollment.path_locked?
     assert_equal 1, @user.reload.gems
     assert_equal "Write another", enrollment.current_step.descriptor
+    get map_region_path(@campaign.region_id)
+    assert_select arrows, count: 0
 
     post choose_path_campaign_enrollment_path(enrollment), params: { path_id: @short.id }
     assert_equal @long, enrollment.reload.path, "a path with a finished step can't be left"

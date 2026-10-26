@@ -11,7 +11,7 @@ module MapCampaigns
   # never waits on the server; the page only fetches again when a form changes something.
   def load_map_campaigns
     @regions = WorldMap::STATES
-    campaigns = Campaign.published.includes(:steps, reward_item: { image_attachment: AttachedMedia::DISPLAY_PRELOAD }).index_by(&:region_id)
+    campaigns = Campaign.published.includes(:paths, steps: :path, reward_item: { image_attachment: AttachedMedia::DISPLAY_PRELOAD }).index_by(&:region_id)
     @unlocked_region_ids = campaigns.keys.to_set
     crowds = CampaignCrowds.for(campaigns.values.map(&:id))
     enrollments = {}
@@ -22,7 +22,7 @@ module MapCampaigns
     @map_panels = @regions.map do |region|
       campaign = campaigns[region["id"]]
       enrollment = campaign && enrollments[campaign.id]
-      points = campaign ? WorldMap.trail_points(region, campaign.steps.size + 1) : []
+      points = campaign ? WorldMap.trail_points(region, campaign.route_for(enrollment).size + 1) : []
       side, frame = zoom_frame(region)
       Panel.new(region: region, campaign: campaign, enrollment: enrollment, crowds: crowds, points: points,
                 frame: frame, narrow: narrow_frame(region), side: side,
@@ -38,7 +38,7 @@ module MapCampaigns
       point, facing = points.last, "south"
     elsif enrollment
       done = enrollment.step_completions.pluck(:campaign_step_id).to_set
-      index = campaign.steps.index { |step| done.exclude?(step.id) }
+      index = campaign.route_for(enrollment).index { |step| done.exclude?(step.id) }
       point, facing = points[index], WorldMap.facing(points[index], points[index + 1]) if index
     end
     point ||= WorldMap.start_point(region)

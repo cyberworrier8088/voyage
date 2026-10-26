@@ -9,10 +9,10 @@
     <button type="button"
             class="map-trail__node map-trail__node--<%= state_of(step) %>"
             style="<%= position_style(point) %>"
-            data-trail-target="node" data-trail-index="<%= index %>"
+            data-trail-target="node" data-trail-index="<%= step.id %>"
             data-map-x="<%= point[0] %>" data-map-y="<%= point[1] %>"
             data-action="trail#select" aria-pressed="false"
-            aria-controls="map-step-<%= campaign.id %>-<%= index %>"
+            aria-controls="map-step-<%= campaign.id %>-<%= step.id %>"
             aria-label="Step <%= index + 1 %>: <%= step.descriptor %>">
       <%= state_of(step) == :done ? "✓" : index + 1 %>
     </button>
@@ -21,10 +21,10 @@
   <button type="button"
           class="map-trail__node map-trail__node--finish <%= "map-trail__node--done" if enrollment&.completed? %>"
           style="<%= position_style(finish_point) %>"
-          data-trail-target="node" data-trail-index="<%= steps.length %>"
+          data-trail-target="node" data-trail-index="finish"
           data-map-x="<%= finish_point[0] %>" data-map-y="<%= finish_point[1] %>"
           data-action="trail#select" aria-pressed="false"
-          aria-controls="map-step-<%= campaign.id %>-<%= steps.length %>"
+          aria-controls="map-step-<%= campaign.id %>-finish"
           aria-label="Campaign finish">
     ★
   </button>

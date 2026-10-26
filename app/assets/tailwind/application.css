@@ -7447,6 +7447,50 @@
     }
   }
 
+  .inventory-cosmetics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  .inventory-cosmetics__item {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-soft-fill);
+    text-align: center;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .inventory-cosmetics__item:hover {
+      background-color: var(--color-ground-200);
+    }
+  }
+
+  .inventory-cosmetics__item:focus-visible {
+    background-color: var(--color-ground-200);
+  }
+
+  .inventory-cosmetics__thumb {
+    width: 3.5rem;
+    height: 3.5rem;
+    background-color: var(--color-ink-900);
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+  }
+
+  .inventory-cosmetics__ring {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0.4rem;
+    background-color: var(--color-paper-50);
+  }
+
   .inventory-badges__label {
     margin-bottom: 0.5rem;
     font-family: var(--font-display);
@@ -7957,6 +8001,83 @@
     background-color: var(--color-paper-50);
     box-shadow: var(--shadow-soft-sm);
     object-fit: cover;
+  }
+
+  .profile-card__frame {
+    display: inline-block;
+    border-radius: 999px;
+    line-height: 0;
+  }
+
+  .profile-card__frame--brass {
+    box-shadow: 0 0 0 3px var(--color-gold-500), 0 0 0 5px var(--color-gold-700);
+  }
+
+  .profile-card__frame--vine {
+    outline: 4px dashed var(--color-green-500);
+    outline-offset: 1px;
+  }
+
+  .profile-card__frame--tide {
+    box-shadow: 0 0 0 3px var(--color-sky-500), 0 0 0 6px var(--color-sky-600);
+  }
+
+  .profile-card__frame--ember {
+    box-shadow: 0 0 0 3px var(--color-wood-500), 0 0 0 5px var(--color-wood-700);
+  }
+
+  .frame-swatch {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0.4rem;
+    border: var(--line) solid var(--color-ground-300);
+    border-radius: 999px;
+    background-color: var(--color-paper-50);
+    font-size: 0.8rem;
+    color: var(--color-ink-500);
+    cursor: var(--cursor-pointer);
+  }
+
+  .frame-swatch input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: var(--cursor-pointer);
+  }
+
+  .frame-swatch:has(:checked) {
+    background-color: var(--color-gold-100);
+  }
+
+  .frame-swatch:has(:checked)::after {
+    content: "";
+    position: absolute;
+    inset: -0.45rem;
+    border-radius: 999px;
+    outline: var(--line) solid var(--color-blue-700);
+  }
+
+  .frame-swatch:has(:focus-visible) {
+    outline: var(--line) solid var(--color-blue-700);
+    outline-offset: 2px;
+  }
+
+  .frame-swatch--locked {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .frame-swatch--locked input {
+    cursor: default;
+  }
+
+  .frame-swatch__lock {
+    width: 0.9rem;
+    height: 0.9rem;
+    color: var(--color-ink-900);
   }
 
   .profile-card__name {
@@ -9285,6 +9406,230 @@
     display: none;
   }
 
+  .campaign-steps__rewards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.375rem;
+  }
+
+  .campaign-panel__steps .campaign-steps__item:not(.campaign-steps__item--open, .campaign-steps__item--pinned) {
+    display: none;
+  }
+
+  .campaign-steps__item--off-path {
+    color: var(--color-ink-500);
+  }
+
+  .campaign-steps__item--off-path .campaign-steps__mark {
+    box-shadow: inset 0 0 0 2px var(--color-ink-300);
+    color: var(--color-ink-500);
+  }
+
+  .campaign-tree {
+    position: relative;
+    width: 100%;
+    margin-inline: auto;
+    max-width: 18rem;
+  }
+
+  .campaign-tree__lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .campaign-tree__line {
+    stroke: var(--color-ink-900);
+    stroke-width: 2;
+    stroke-opacity: 0.5;
+    stroke-dasharray: 5 5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .campaign-tree__line--done {
+    stroke: var(--color-green-500);
+    stroke-opacity: 1;
+    stroke-dasharray: none;
+  }
+
+  .campaign-tree__line--off {
+    stroke: var(--color-ink-300);
+    stroke-opacity: 1;
+  }
+
+  .campaign-tree__node {
+    position: absolute;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    cursor: var(--cursor-pointer);
+    touch-action: manipulation;
+  }
+
+  .campaign-tree__node:focus-visible {
+    outline: none;
+  }
+
+  .campaign-tree__diamond {
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    rotate: 45deg;
+    border-radius: 0.25rem;
+    background-color: var(--color-paper-50);
+    box-shadow: inset 0 0 0 2px var(--color-ink-500), var(--shadow-soft-sm);
+    color: var(--color-ink-700);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1;
+    transition: transform var(--dur-tap) var(--ease-key), background-color var(--dur-swap) var(--ease-key);
+  }
+
+  .campaign-tree__diamond > svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    rotate: -45deg;
+  }
+
+  .campaign-tree__node--finish .campaign-tree__diamond > svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: currentColor;
+  }
+
+  @media (hover: hover) {
+    .campaign-tree__node:hover .campaign-tree__diamond {
+      transform: scale(1.1);
+    }
+  }
+
+  .campaign-tree__node:focus-visible .campaign-tree__diamond,
+  .campaign-tree__node[aria-pressed="true"] .campaign-tree__diamond {
+    outline: var(--line) solid var(--color-ink-900);
+    outline-offset: 3px;
+    transform: scale(1.1);
+  }
+
+  .campaign-tree__node--done .campaign-tree__diamond {
+    background-color: var(--color-green-500);
+    box-shadow: var(--shadow-soft-sm);
+    color: var(--color-ink-900);
+  }
+
+  .campaign-tree__node--current .campaign-tree__diamond {
+    background-color: var(--color-grape-600);
+    box-shadow: var(--shadow-soft-sm);
+    color: var(--color-paper-50);
+  }
+
+  .campaign-tree__node--off-path .campaign-tree__diamond {
+    background-color: var(--color-ground-100);
+    box-shadow: inset 0 0 0 2px var(--color-ink-300);
+    color: var(--color-ink-500);
+  }
+
+  .campaign-tree__node--finish .campaign-tree__diamond {
+    width: 2rem;
+    height: 2rem;
+    background-color: var(--color-gold-500);
+    box-shadow: var(--shadow-soft-sm);
+    color: var(--color-ink-900);
+    font-size: 1rem;
+  }
+
+  .campaign-tree__prize {
+    position: absolute;
+    top: 0.05rem;
+    right: 0.05rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    fill: var(--color-gold-500);
+    stroke: var(--color-ink-900);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+  }
+
+  .campaign-tree__node--off-path .campaign-tree__prize {
+    fill: var(--color-ground-100);
+    stroke: var(--color-ink-300);
+  }
+
+  .campaign-tree__arrows {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .campaign-tree__arrow {
+    position: absolute;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    color: var(--color-grape-400);
+    cursor: var(--cursor-pointer);
+    pointer-events: auto;
+    touch-action: manipulation;
+  }
+
+  .campaign-tree__arrow input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: var(--cursor-pointer);
+  }
+
+  .campaign-tree__arrow svg {
+    width: 1.875rem;
+    height: 1.875rem;
+    rotate: var(--angle);
+    fill: currentColor;
+    stroke: var(--color-paper-50);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    transition: scale var(--dur-tap) var(--ease-key);
+  }
+
+  .campaign-tree__arrow:has(:checked) {
+    color: var(--color-grape-600);
+  }
+
+  .campaign-tree__arrow:has(:checked) svg {
+    scale: 1.25;
+  }
+
+  .campaign-tree__arrows:has(:checked) .campaign-tree__arrow:not(:has(:checked)) {
+    color: var(--color-ink-500);
+  }
+
+  @media (hover: hover) {
+    .campaign-tree__arrows .campaign-tree__arrow:hover {
+      color: var(--color-grape-600);
+    }
+  }
+
+  .campaign-tree__arrow:has(:focus-visible) {
+    outline: var(--line) solid var(--color-ink-900);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .campaign-tree__node--current .campaign-tree__diamond {
+      animation: trail-pulse 2.4s ease-in-out infinite;
+    }
+  }
+
   .map-trail {
     position: absolute;
     inset: 0;
@@ -10424,6 +10769,25 @@
   .avatar-maker__option--none {
     font-weight: 700;
     color: var(--color-ink-500);
+  }
+
+  .avatar-maker__option--locked {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .avatar-maker__option--locked:hover {
+    background-color: var(--color-paper-100);
+  }
+
+  .avatar-maker__lock {
+    position: absolute;
+    top: 0.2rem;
+    right: 0.2rem;
+    z-index: 1;
+    width: 0.85rem;
+    height: 0.85rem;
+    color: var(--color-ink-900);
   }
 
   .avatar-maker__options--off .avatar-maker__option:has(:disabled) {

@@ -14,7 +14,7 @@ class CampaignTrailComponent < Ui::BaseComponent
 
   attr_reader :campaign, :enrollment, :points
 
-  def steps = @steps ||= campaign.steps.to_a
+  def steps = @steps ||= campaign.route_for(enrollment)
 
   def step_points = points.first(steps.length)
 

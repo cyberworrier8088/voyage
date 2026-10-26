@@ -19,7 +19,7 @@ class CampaignEnrollmentsController < ApplicationController
     path = enrollment.campaign.paths.find(params.expect(:path_id))
 
     if enrollment.choose_path!(path)
-      redirect_to map_region_path(enrollment.campaign.region_id), notice: "You're now on the #{path.name} path."
+      redirect_to map_region_path(enrollment.campaign.region_id)
     else
       redirect_to map_region_path(enrollment.campaign.region_id),
                   alert: enrollment.errors.full_messages.to_sentence
