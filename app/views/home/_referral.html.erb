@@ -1,0 +1,26 @@
+<% others = [ voyagers - 1, 0 ].max %>
+<% join_label = others.positive? ? "Join @#{referrer.username} and #{pluralize(others, 'other voyager')}" : "Join @#{referrer.username}" %>
+<%= render Ui::DialogComponent.new(id: "referral", open: true, labelled_by: "referral-title", panel_class: "referral") do %>
+  <div class="referral__art" aria-hidden="true">
+    <% sticker_images.first(5).each_with_index do |file, i| %>
+      <%= image_tag file, alt: "", class: "referral__sticker", style: "--i: #{i}", width: 96, height: 96 %>
+    <% end %>
+    <% [ [ "laptop", 320, 238 ], [ "tablet", 320, 207 ], [ "blahaj", 320, 165 ] ].each_with_index do |(file, width, height), i| %>
+      <%= image_tag "landing/prizes/#{file}.webp", alt: "", class: "referral__prize referral__prize--#{file}", style: "--i: #{i}",
+            width: width, height: height, loading: "lazy" %>
+    <% end %>
+  </div>
+
+  <%= render Ui::ButtonComponent.new(:ghost, size: :icon, type: :button, icon: :x_mark, class: "referral__close",
+        data: { action: "modal#close" }, aria: { label: "Close" }) %>
+
+  <%= image_tag referrer.portrait_url, alt: "", class: "avatar referral__avatar" %>
+  <h2 id="referral-title" class="font-display text-2xl font-bold">@<%= referrer.username %> wants you to join them on <%= Keep::NAME %>!</h2>
+
+  <%= form_with url: start_onboarding_path, method: :post, class: "referral__form" do |form| %>
+    <%= form.label :email, "Your email", class: "sr-only", for: "referral-email" %>
+    <%= render Ui::InputComponent.new(form: form, name: :email, as: :email_field, id: "referral-email", required: true,
+          autocomplete: "email", placeholder: "orpheus@hackclub.com") %>
+    <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: join_label, burst: 2) %>
+  <% end %>
+<% end %>

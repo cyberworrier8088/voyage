@@ -77,6 +77,14 @@
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "What is #{Keep::NAME}?", href: helpers.root_path) %>
     <% end %>
   </div>
+  <% if owner %>
+    <div class="profile-card__referral" data-testid="referral-link" data-controller="clipboard" data-clipboard-done-value="Link copied">
+      <span class="caps-label">Referral link</span>
+      <span class="min-w-0 truncate text-sm font-semibold" data-clipboard-target="source"><%= helpers.root_url(ref: user.username) %></span>
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Copy", data: { action: "clipboard#copy" }) %>
+      <span data-clipboard-target="status" class="text-xs" aria-live="polite"></span>
+    </div>
+  <% end %>
   <% if user.profile_visible? %>
     <p class="profile-card__status" role="status" aria-live="polite" data-share-target="status"></p>
   <% end %>

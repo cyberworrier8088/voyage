@@ -24,6 +24,9 @@ class User < ApplicationRecord
 
   has_many :former_usernames, dependent: :restrict_with_error
 
+  belongs_to :referrer, class_name: "User", optional: true, inverse_of: :referrals
+  has_many :referrals, class_name: "User", foreign_key: :referrer_id, dependent: :nullify, inverse_of: :referrer
+
   has_many :shop_orders, dependent: :restrict_with_error
 
   has_many :campaign_enrollments, dependent: :destroy

@@ -19,10 +19,12 @@ class SessionsController < ApplicationController
     auth = request.env["omniauth.auth"]
     return failure if auth.blank?
 
-    # Must read before sign_in: it calls reset_session, wiping both of these.
+    # Must read before sign_in: it calls reset_session, wiping these.
     destination = session[:return_to]
     applicant = session[Onboarding::Applicant::KEY]
+    referrer_id = session[ReferralLinks::SESSION_KEY]
     user = User.from_omniauth(auth)
+    record_referrer(user, referrer_id) if user.previously_new_record?
     sign_in(user)
     session[Onboarding::Applicant::KEY] = applicant if applicant.present?
     lost_username = Onboarding::Applicant.apply(session, user)
@@ -60,6 +62,10 @@ class SessionsController < ApplicationController
   ).freeze
 
   private
+
+  def record_referrer(user, referrer_id)
+    user.update_column(:referrer_id, referrer_id) if referrer_id && User.exists?(referrer_id)
+  end
 
   def after_sign_in_path(user)
     user.onboarded? ? overview_path : onboarding_path(user.onboarding_step)

@@ -45,6 +45,12 @@
           <%= role_badge(@user) || render(Ui::BadgeComponent.new("Participant", tone: :neutral)) %>
         <% end %>
         <% list.with_row(label: "First seen", value: short_date(@user.created_at)) %>
+        <% list.with_row(label: "Referred by") do %>
+          <%= @user.referrer ? link_to(@user.referrer.display_name, admin_user_path(@user.referrer), class: "link") : "—" %>
+        <% end %>
+        <% list.with_row(label: "Referrals") do %>
+          <span data-testid="referral-count"><%= @user.referrals.count %></span>
+        <% end %>
         <% if @user.suspended? %>
           <% list.with_row(label: "Suspended") do %>
             <%= render Ui::BadgeComponent.new("Yes", tone: :red) %>

@@ -8420,6 +8420,99 @@
     display: none;
   }
 
+  .profile-card__referral {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem 0.5rem;
+    width: 100%;
+    color: var(--card-ink-muted);
+  }
+
+  .profile-card__referral [data-clipboard-target="status"] {
+    color: var(--card-green);
+  }
+
+  .gate__panel.referral {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: min(28rem, 100%);
+    margin-block: 3.5rem 3rem;
+    text-align: center;
+  }
+
+  .referral__close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 2;
+  }
+
+  .referral__avatar {
+    width: 5.5rem;
+    height: 5.5rem;
+    margin-top: -4.5rem;
+  }
+
+  .referral__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .referral__art {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .referral__sticker,
+  .referral__prize {
+    position: absolute;
+    height: auto;
+    rotate: var(--tilt);
+    filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.25));
+    animation: referral-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(150ms + var(--i) * 90ms) backwards;
+  }
+
+  .referral__sticker { width: var(--size); }
+  .referral__sticker:nth-child(1) { --tilt: -14deg; --size: 4rem; top: -1.75rem; left: -1.25rem; }
+  .referral__sticker:nth-child(2) { --tilt: 12deg; --size: 3.5rem; top: 30%; right: -1.75rem; }
+  .referral__sticker:nth-child(3) { --tilt: 18deg; --size: 3.5rem; bottom: -2.75rem; left: 1rem; }
+  .referral__sticker:nth-child(4) { --tilt: -10deg; --size: 4.5rem; bottom: -3rem; right: -0.5rem; }
+  .referral__sticker:nth-child(5) { --tilt: -24deg; --size: 3rem; top: 30%; left: -1.75rem; }
+
+  .referral__prize { display: none; width: 10rem; }
+  .referral__prize--laptop { --tilt: -6deg; top: 8%; right: calc(100% + 1.5rem); }
+  .referral__prize--tablet { --tilt: 8deg; top: 2%; left: calc(100% + 1.5rem); }
+  .referral__prize--blahaj { --tilt: -4deg; bottom: 4%; left: calc(100% + 2rem); width: 9rem; }
+
+  @media (width >= 40rem) {
+    .referral__sticker:nth-child(1) { --size: 5rem; top: -2.5rem; left: -2.5rem; }
+    .referral__sticker:nth-child(2) { right: -2.75rem; }
+    .referral__sticker:nth-child(4) { --size: 5.5rem; bottom: -3.5rem; right: -2.5rem; }
+    .referral__sticker:nth-child(5) { left: -2.75rem; }
+  }
+
+  @media (width >= 64rem) {
+    .referral__prize { display: block; }
+  }
+
+  @keyframes referral-pop {
+    from { opacity: 0; scale: 0.4; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .referral__sticker,
+    .referral__prize { animation: none; }
+  }
+
   .profile__main {
     display: flex;
     flex-direction: column;

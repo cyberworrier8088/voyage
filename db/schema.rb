@@ -996,6 +996,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
     t.string "postal_code"
     t.string "profile_frame"
     t.boolean "profile_public", default: true, null: false
+    t.bigint "referrer_id"
     t.integer "role", default: 0, null: false
     t.string "share_card_digest"
     t.boolean "ship_override", default: false, null: false
@@ -1024,6 +1025,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true
     t.index ["name"], name: "index_users_on_name_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["onboarding_step"], name: "index_users_on_onboarding_step"
+    t.index ["referrer_id"], name: "index_users_on_referrer_id"
     t.index ["role"], name: "index_users_on_role"
     t.index ["slack_id"], name: "index_users_on_slack_id", unique: true, where: "(slack_id IS NOT NULL)"
     t.index ["username"], name: "index_users_on_username", unique: true
@@ -1137,6 +1139,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
   add_foreign_key "sticker_grants", "users", column: "actor_id"
   add_foreign_key "tbh_games", "users"
   add_foreign_key "unlocks", "users"
+  add_foreign_key "users", "users", column: "referrer_id"
   add_foreign_key "visit_days", "users"
   add_foreign_key "weekly_quest_completions", "users"
   add_foreign_key "win_back_marks", "users"

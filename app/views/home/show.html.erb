@@ -13,6 +13,8 @@
   <% end %>
 </svg>
 
+<%= render "home/referral", referrer: @referrer, voyagers: @voyagers if @referrer %>
+
 <section class="landing-hero">
   <div class="landing-hero__art" aria-hidden="true"></div>
   <%= render "home/moving_background", icons: landing_icons %>

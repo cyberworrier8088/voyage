@@ -3,6 +3,7 @@
 class HomeController < ApplicationController
   include MapCampaigns
   include CurrentCircuit
+  include ReferralLinks
 
   skip_before_action :require_authentication!, only: %i[show overview]
 
@@ -28,6 +29,8 @@ class HomeController < ApplicationController
     @voyagers = Rails.cache.fetch("landing/voyagers", expires_in: 5.minutes) do
       User.where(suspended_at: nil, onboarding_step: :done).count
     end
+    @referrer = referrer_from_param
+    remember_referrer(@referrer)
   end
 
   def overview

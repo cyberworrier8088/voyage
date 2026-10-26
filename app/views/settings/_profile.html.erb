@@ -121,6 +121,14 @@
       <% end %>
     <% end %>
 
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Referrals", accent: :gold,
+          subtitle: "Only you can see this.") do %>
+      <p class="text-sm" data-testid="referral-count">
+        <span class="font-semibold"><%= pluralize(current_user.referrals.count, "person", plural: "people") %></span>
+        signed up from your referral link.
+      </p>
+    <% end %>
+
     <%= render Ui::PanelComponent.new(tone: :sunken,
           title: "Hackatime", accent: :pink,
           subtitle: current_user.hackatime_connected? ? "Connected. Your coding hours are being tracked!" : "Not connected. Link your Hackatime account to track time spent coding!") do |panel| %>
