@@ -19,7 +19,8 @@ class FeedScrollTest < ApplicationSystemTestCase
     visit feed_path
     assert_selector ".feed-card", count: 20
 
-    page.execute_script("window.scrollTo(0, document.body.scrollHeight)")
+    # The masonry grid keeps growing the page as cards pack, so one early scroll can stop short of the frame.
+    eventually { scroll_to(:bottom) && page.has_selector?(".feed-card", count: 25, wait: 0.5) }
     assert_selector ".feed-card", count: 25
     assert_selector ".feed-end"
 

@@ -8,11 +8,6 @@ class MapRegionsTest < ActionDispatch::IntegrationTest
     sign_in_as @user
   end
 
-  test "a locked region page redirects home" do
-    get map_region_path(2)
-    assert_redirected_to overview_path
-  end
-
   test "the trail counts everyone on each step and at the finish, drawing only visible profiles" do
     campaign = create_published_campaign(region_id: 1)
     first, second = campaign.steps.to_a

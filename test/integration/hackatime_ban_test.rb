@@ -45,7 +45,7 @@ class HackatimeBanTest < ActionDispatch::IntegrationTest
     delete sign_out_path
 
     assert_redirected_to root_path
-    get overview_path
+    get settings_path
     assert_redirected_to root_path, "signed out, so bounced to sign in rather than the ban page"
   end
 
