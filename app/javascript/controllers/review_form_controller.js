@@ -7,7 +7,7 @@ export default class extends Controller {
     "hardware", "hardwareItem", "hardwareComponent", "hardwareOverride", "hardwareError",
     "rejectionTemplates", "message", "was", "openNext",
     "preview", "previewVerdict", "previewHours", "previewWas", "previewMessage", "previewJustification",
-    "previewApproveOnly"
+    "previewApproveOnly", "previewCoins"
   ]
   static values = { defaultHours: Number }
 
@@ -57,6 +57,11 @@ export default class extends Controller {
       this.previewHoursTarget.textContent = `${hours.toFixed(1)}h`
       this.previewWasTarget.textContent =
         hours === this.defaultHoursValue ? "" : `(was ${this.defaultHoursValue.toFixed(1)}h)`
+      if (this.hasPreviewCoinsTarget) {
+        const { devlogCoins, coinsPerHour } = this.previewCoinsTarget.dataset
+        const coins = Math.floor(hours * Number(coinsPerHour)) + Number(devlogCoins)
+        this.previewCoinsTarget.textContent = `${coins} ${coins === 1 ? "coin" : "coins"}`
+      }
       this.previewJustificationTarget.textContent = form.elements["review_decision[justification]"].value
     }
 

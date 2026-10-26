@@ -436,10 +436,9 @@ class Project < ApplicationRecord
     reload
   end
 
-  def approval_payout_coins
-    base = LedgerEntry.paid?(user: user, kind: :approved, source: self) ? 0 : LedgerEntry::COIN_VALUES["approved"]
+  def unpaid_devlog_coins
     counted = devlogs.approved.pluck(:id)
-    base + (counted.size - Devlog.paid_ids(counted).size) * LedgerEntry::COIN_VALUES["devlogged"]
+    (counted.size - Devlog.paid_ids(counted).size) * LedgerEntry::COIN_VALUES["devlogged"]
   end
 
   def ledger_entries

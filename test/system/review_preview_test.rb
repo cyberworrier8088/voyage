@@ -26,7 +26,7 @@ class ReviewPreviewTest < ApplicationSystemTestCase
       assert_text "Approve"
       assert_text "8.0h"
       assert_text "was 10.0h"
-      assert_text "40 coins"
+      assert_text "52 coins"
       assert_text "Nice parser."
       assert_text "Commits match the rest."
     end

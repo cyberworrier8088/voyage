@@ -156,7 +156,8 @@
         <div class="flex gap-2" data-review-form-target="previewApproveOnly">
           <dt class="font-semibold">Pays</dt>
           <dd>
-            <%= pluralize(project.approval_payout_coins, "coin") %>
+            <%= tag.span data: { review_form_target: "previewCoins", devlog_coins: project.unpaid_devlog_coins,
+                                 coins_per_hour: ShopItem::COINS_PER_HOUR } %>
             <% if project.integrity_blocking? %><span class="text-ink-500">(held until the fraud report passes)</span><% end %>
           </dd>
         </div>
