@@ -43,6 +43,10 @@ class User < ApplicationRecord
   has_many :circuit_invitations, foreign_key: :invitee_id, dependent: :destroy, inverse_of: :invitee
   has_many :authored_profile_comments, class_name: "ProfileComment", foreign_key: :author_id,
            dependent: :destroy, inverse_of: :author
+  has_many :guestbook_stickers, dependent: :destroy
+  has_many :placed_guestbook_stickers, class_name: "GuestbookSticker", foreign_key: :placer_id,
+           dependent: :destroy, inverse_of: :placer
+  has_many :sticker_grants, dependent: :destroy
   has_many :authored_devlog_comments, class_name: "DevlogComment", foreign_key: :author_id,
            dependent: :destroy, inverse_of: :author
 

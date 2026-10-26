@@ -113,6 +113,32 @@
       </div>
     <% end %>
 
+    <%= render Ui::PanelComponent.new(title: "Guestbook stickers", accent: :pink,
+          subtitle: "Special stickers this user holds, from campaigns or granted here.") do %>
+      <% if @sticker_grants.any? %>
+        <ul class="mb-4 flex flex-wrap gap-2">
+          <% @sticker_grants.each do |grant| %>
+            <li class="chip flex items-center gap-2">
+              <% if grant.entry %>
+                <%= image_tag grant.entry.url, alt: "", class: "h-6 w-6 object-contain" %>
+              <% end %>
+              <%= grant.entry&.name || grant.key %>
+              <%= render Ui::ButtonComponent.new(:ghost, size: :icon, icon: :trash, title: "Revoke",
+                    aria: { label: "Revoke #{grant.entry&.name || grant.key}" },
+                    href: admin_user_sticker_grant_path(@user, grant), method: :delete) %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+      <% if @grantable_stickers.any? %>
+        <%= form_with scope: :grant, url: admin_user_sticker_grants_path(@user), class: "flex items-end gap-3" do |f| %>
+          <%= render Ui::FieldComponent.new(form: f, name: :key, as: :select, label: "Sticker", class: "min-w-48",
+                choices: @grantable_stickers.map { |entry| [ entry.name, entry.key ] }) %>
+          <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Grant sticker") %>
+        <% end %>
+      <% end %>
+    <% end %>
+
     <% if current_user.super_admin? %>
       <%= render Ui::PanelComponent.new(title: "Coins", accent: :gold,
             subtitle: "#{@user.coins} earned · #{@user.spendable_coins} to spend") do %>

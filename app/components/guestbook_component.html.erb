@@ -1,0 +1,53 @@
+<section id="guestbook" class="plate profile__section guestbook" aria-labelledby="profile-guestbook" data-testid="profile-guestbook"
+         data-controller="guestbook" data-guestbook-tilt-min-value="<%= TILT_RANGE.min %>" data-guestbook-tilt-max-value="<%= TILT_RANGE.max %>" data-guestbook-margin-value="<%= GuestbookSticker::MARGIN %>">
+  <div class="profile__section-head">
+    <h2 id="profile-guestbook" class="profile__heading">Guestbook</h2>
+  </div>
+
+  <div class="guestbook__page" data-guestbook-target="page">
+    <ol class="guestbook__stickers" aria-label="Stickers">
+      <% stickers.each do |sticker| %>
+        <li class="guestbook__sticker <%= "is-mine" if sticker.movable_by?(viewer) %>" id="<%= helpers.dom_id(sticker) %>"
+            style="<%= style(sticker) %>" <%= tag.attributes(data: sticker_data(sticker)) %>>
+          <%= link_to profile_path(sticker.placer.username), class: "guestbook__art guestbook__art--#{sticker.kind == Stickers::AVATAR ? "avatar" : "cut"}",
+                aria: { label: "#{art_name(sticker)}, placed by #{sticker.placer.display_name} on #{placed_at(sticker)}" },
+                draggable: false do %>
+            <%= image_tag art_url(sticker), alt: "", loading: "lazy", draggable: false %>
+          <% end %>
+          <span role="tooltip" class="guestbook__tip"><%= tip(sticker) %></span>
+          <% if sticker.movable_by?(viewer) %>
+            <button type="button" class="guestbook__rotate" aria-label="Rotate <%= art_name(sticker) %>"
+                    title="Drag to rotate. Arrow keys move, Shift + arrow keys rotate."
+                    data-action="pointerdown->guestbook#rotate keydown->guestbook#adjustFromKeyboard">
+              <%= render Ui::IconComponent.new(:arrow_path) %>
+            </button>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+  </div>
+
+  <% if can_place? %>
+    <ol class="guestbook__tray" aria-label="Your stickers">
+      <% tray.each do |entry| %>
+        <li>
+          <button type="button" class="guestbook__tray-sticker guestbook__art--<%= entry.key == Stickers::AVATAR ? "avatar" : "cut" %> <%= "is-used" if used_kinds.include?(entry.key) %>"
+                  data-kind="<%= entry.key %>" data-action="pointerdown->guestbook#dragFromTray click->guestbook#placeFromKeyboard"
+                  <%= "disabled" if used_kinds.include?(entry.key) %>
+                  aria-label="<%= used_kinds.include?(entry.key) ? "#{entry.name}, already on this page" : "Place #{entry.name}" %>"
+                  title="<%= entry.name %>">
+            <%= image_tag tray_url(entry), alt: "", draggable: false %>
+          </button>
+        </li>
+      <% end %>
+    </ol>
+
+    <%= form_with url: guestbook_stickers_path(username: user.username), method: :post, class: "hidden",
+          data: { guestbook_target: "form" } do |form| %>
+      <%= form.hidden_field :kind, data: { guestbook_target: "kind" } %>
+      <%= form.hidden_field :x, data: { guestbook_target: "x" } %>
+      <%= form.hidden_field :y, data: { guestbook_target: "y" } %>
+      <%= form.hidden_field :rotation, data: { guestbook_target: "rotation" } %>
+    <% end %>
+  <% end %>
+</section>

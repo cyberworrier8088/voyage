@@ -24,7 +24,7 @@ class ShareCard
   LOGO = Rails.root.join("public", Keep::LOGO_URL.delete_prefix("/")).to_s
 
   # Bump on any drawing change to invalidate every stored card (part of the digest).
-  VERSION = 9
+  VERSION = 10
 
   def self.binary = ENV.fetch("MAGICK_BIN", "magick")
 
@@ -40,7 +40,8 @@ class ShareCard
       VERSION, user.username, user.card_color, user.sigil,
       user.portrait, user.avatar_url, user.avatar.attached? && user.avatar.blob&.checksum, user.level,
       user.counted_hours.round, user.projects.real.approved.count,
-      user.badges.pinned.pluck(:key)
+      user.badges.pinned.pluck(:key),
+      card_stickers_for(user).pluck(:kind, :x, :y, :rotation, "users.card_color")
     ].join("\0"))[0, 16]
   end
 
@@ -100,7 +101,49 @@ class ShareCard
   end
 
   def command
-    [ self.class.binary ] + ground + logo + panel + portrait + headline + summary + display + footer + [ "png:-" ]
+    [ self.class.binary ] + ground + logo + panel + stickers + portrait + headline + summary + display + footer + [ "png:-" ]
+  end
+
+  STICKER = 46
+  # Rotation grows the bounding box; every sticker is padded to this square so its centre stays put.
+  STICKER_BOX = (STICKER * Math.sqrt(2)).ceil
+  STICKER_LIMIT = 40
+  # A square under the logo on the art side, where nothing is written.
+  STICKER_FIELD = 300
+  STICKER_FIELD_X = WIDTH - STICKER_FIELD - 60
+  STICKER_FIELD_Y = 190
+
+  # Newest first so the limit keeps the most recently touched stickers.
+  def self.card_stickers_for(user)
+    user.guestbook_stickers.with_art.by_placers_in_good_standing.reorder(updated_at: :desc, id: :desc).limit(STICKER_LIMIT)
+  end
+
+  def card_stickers = self.class.card_stickers_for(user)
+
+  # Avatar stickers become a disc in the placer's card colour: no faces, and no network fetch while drawing.
+  def stickers
+    card_stickers.includes(:placer).to_a.reverse.flat_map do |sticker|
+      x = STICKER_FIELD_X + (sticker.x.to_f * STICKER_FIELD).round - STICKER_BOX / 2
+      y = STICKER_FIELD_Y + (sticker.y.to_f * STICKER_FIELD).round - STICKER_BOX / 2
+      art = sticker.kind == Stickers::AVATAR ? disc(sticker.placer) : cutout(sticker.entry)
+      next [] if art.nil?
+
+      [ "(" ] + art + [ "-background", "none", "-gravity", "Center", "-extent", "#{STICKER_BOX}x#{STICKER_BOX}",
+        "-rotate", sticker.rotation.to_s, "-extent", "#{STICKER_BOX}x#{STICKER_BOX}", ")",
+        "-gravity", "NorthWest", "-compose", "over", "-geometry", format("%+d%+d", x, y), "-composite" ]
+    end
+  end
+
+  def disc(placer)
+    r = STICKER / 2
+    [ "-size", "#{STICKER}x#{STICKER}", "xc:none", "-fill", colour(FILLS.fetch(placer.card_color, FILLS["sky"])),
+      "-stroke", colour("paper-50"), "-strokewidth", "3", "-draw", "circle #{r},#{r} #{r},2" ]
+  end
+
+  def cutout(entry)
+    return nil unless entry.file.exist?
+
+    [ "#{entry.file}[0]", "-background", "none", "-resize", "#{STICKER}x#{STICKER}" ]
   end
 
   def ground

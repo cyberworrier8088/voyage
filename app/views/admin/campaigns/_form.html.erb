@@ -73,6 +73,8 @@
                 choices: Campaign::RARITIES.keys.map { |r| [ r.to_s.humanize, r ] }) %>
           <%= render Ui::FieldComponent.new(form: f, name: :gem_reward, as: :number_field, min: 0, label: "Gems") %>
         </div>
+        <%= render Ui::FieldComponent.new(form: f, name: :reward_sticker, as: :select, label: "Guestbook sticker",
+              choices: Stickers.special.map { |entry| [ entry.name, entry.key ] }, include_blank: "None") %>
 
         <div class="space-y-4 pt-4">
           <h3 class="font-display text-lg font-bold">Merch reward</h3>

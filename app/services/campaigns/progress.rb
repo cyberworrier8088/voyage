@@ -74,6 +74,9 @@ module Campaigns
         next if entry.nil?
 
         user.badges.find_or_create_by!(key: campaign.badge_key)
+        if Stickers.find(campaign.reward_sticker)
+          user.sticker_grants.create_or_find_by!(key: campaign.reward_sticker) { it.source = campaign }
+        end
       end
 
       Notices.campaign_complete(enrollment, extra: extra)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_26_100200) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_26_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -171,6 +171,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_100200) do
     t.datetime "published_at"
     t.integer "region_id", null: false
     t.bigint "reward_item_id"
+    t.string "reward_sticker"
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.index ["region_id"], name: "index_campaigns_on_region_id", unique: true
@@ -324,6 +325,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_100200) do
     t.string "username", null: false
     t.index ["user_id"], name: "index_former_usernames_on_user_id"
     t.index ["username"], name: "index_former_usernames_on_username", unique: true
+  end
+
+  create_table "guestbook_stickers", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "kind", null: false
+    t.bigint "placer_id", null: false
+    t.integer "rotation", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.decimal "x", precision: 5, scale: 4, null: false
+    t.decimal "y", precision: 5, scale: 4, null: false
+    t.index ["placer_id"], name: "index_guestbook_stickers_on_placer_id"
+    t.index ["user_id", "placer_id", "kind"], name: "index_guestbook_stickers_on_user_id_and_placer_id_and_kind", unique: true
+    t.index ["user_id"], name: "index_guestbook_stickers_on_user_id"
   end
 
   create_table "hackatime_links", force: :cascade do |t|
@@ -888,6 +903,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_100200) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "sticker_grants", force: :cascade do |t|
+    t.bigint "actor_id"
+    t.datetime "created_at", null: false
+    t.string "key", null: false
+    t.bigint "source_id"
+    t.string "source_type"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["actor_id"], name: "index_sticker_grants_on_actor_id"
+    t.index ["source_type", "source_id"], name: "index_sticker_grants_on_source"
+    t.index ["user_id", "key"], name: "index_sticker_grants_on_user_id_and_key", unique: true
+    t.index ["user_id"], name: "index_sticker_grants_on_user_id"
+  end
+
   create_table "tbh_games", force: :cascade do |t|
     t.float "bank", default: 0.0, null: false
     t.datetime "created_at", null: false
@@ -1053,6 +1082,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_100200) do
   add_foreign_key "docs", "users", column: "updated_by_id"
   add_foreign_key "fish_catches", "users"
   add_foreign_key "former_usernames", "users"
+  add_foreign_key "guestbook_stickers", "users"
+  add_foreign_key "guestbook_stickers", "users", column: "placer_id"
   add_foreign_key "hackatime_links", "projects"
   add_foreign_key "hour_reviews", "projects"
   add_foreign_key "hour_reviews", "users", column: "reviewer_id"
@@ -1095,6 +1126,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_100200) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "sticker_grants", "users"
+  add_foreign_key "sticker_grants", "users", column: "actor_id"
   add_foreign_key "tbh_games", "users"
   add_foreign_key "unlocks", "users"
   add_foreign_key "visit_days", "users"

@@ -90,7 +90,7 @@ module Admin
 
     def campaign_params
       params.expect(campaign: [ :region_id, :title, :description, :lore, :gem_reward,
-                                :badge_name, :badge_glyph, :badge_rarity,
+                                :badge_name, :badge_glyph, :badge_rarity, :reward_sticker,
                                 :merch_name, :merch_description, :merch_image,
                                 :merch_fulfilment_instructions,
                                 { paths_attributes: [ [ :id, :position, :name, :description, :_destroy ] ],

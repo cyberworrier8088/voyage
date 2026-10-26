@@ -34,6 +34,8 @@ module Admin
       @projects = paginate(@user.projects.newest_first.includes(:hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD),
                            per: 12)
       @orders = @user.shop_orders.newest_first.includes(:shop_item).limit(10)
+      @sticker_grants = @user.sticker_grants.order(:created_at)
+      @grantable_stickers = Stickers.special.reject { |entry| @sticker_grants.any? { it.key == entry.key } }
       return unless current_user.super_admin?
 
       @adjustments = @user.ledger_entries.granted.newest_first.includes(:actor).limit(5)

@@ -40,6 +40,7 @@ Rails.application.routes.draw do
       constraints: { username: Usernames::SEGMENT }
 
   resources :profile_comments, only: %i[create destroy], path: "u/:username/notes"
+  resources :guestbook_stickers, only: %i[create update], path: "u/:username/guestbook"
 
   get "/u/:username/p/:id", to: redirect("/projects/%{id}"), constraints: { username: Usernames::SEGMENT }
 
@@ -201,6 +202,7 @@ Rails.application.routes.draw do
         post :clear_hackatime_ban_override
       end
       resources :coin_adjustments, only: [ :create ]
+      resources :sticker_grants, only: [ :create, :destroy ]
     end
     resources :projects, only: [ :index, :show, :edit, :update, :destroy ] do
       member { post :restore }
