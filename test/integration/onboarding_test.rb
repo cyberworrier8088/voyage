@@ -247,7 +247,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     post accept_onboarding_path(step: "first_project")
 
     get onboarding_path(step: "first_project")
-    assert_select ".scene__ask .claim-avatar__button"
+    assert_select ".scene__ask .avatar-edit__button"
     dealt = session[Onboarding::Applicant::KEY]["avatar"]
     assert_equal Avatar.normalize(dealt), dealt
     assert_select ".scene__ask form #avatar-dialog #avatar-left_eye-#{dealt['left_eye']}[checked]"

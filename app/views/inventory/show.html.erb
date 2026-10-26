@@ -138,7 +138,7 @@
             <% prize = CampaignPrize.parse("#{unlock.kind}:#{unlock.key}") %>
             <% next unless prize %>
             <li>
-              <%= link_to prize.avatar_part? ? avatar_path : settings_path(tab: "profile"), class: "inventory-cosmetics__item" do %>
+              <%= link_to settings_path(tab: "profile"), class: "inventory-cosmetics__item" do %>
                 <% if prize.avatar_part? %>
                   <span class="inventory-cosmetics__thumb" aria-hidden="true"
                         style="mask-image: url(<%= image_path(prize.thumb_path) %>);"></span>

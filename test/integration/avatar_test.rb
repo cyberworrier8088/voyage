@@ -9,7 +9,7 @@ class AvatarTest < ActionDispatch::IntegrationTest
     user = create_user(username: "tilde")
     sign_in_as(user)
 
-    get avatar_path
+    get settings_path(tab: "profile")
     assert_select ".avatar-maker__option--locked input[value='9'][disabled]"
     assert_select ".avatar-maker__option--locked", count: Avatar::LOCKED.values.sum(&:size)
 
@@ -20,7 +20,7 @@ class AvatarTest < ActionDispatch::IntegrationTest
     patch avatar_path, params: { avatar: { headwear: "9" } }
     assert_equal "9", user.reload.avatar_parts["headwear"]
 
-    get avatar_path
+    get settings_path(tab: "profile")
     assert_select ".avatar-maker__option--locked input[value='9']", count: 0
     assert_select "input[value='9'][checked]"
   end
@@ -31,7 +31,7 @@ class AvatarTest < ActionDispatch::IntegrationTest
 
     patch avatar_path, params: { avatar: { left_eye: "3", right_eye: "3", mouth: "9", neckwear: "none", headwear: "14",
                                            headwear_flip: "1", bogus: "x" } }
-    assert_redirected_to profile_path("tilde")
+    assert_redirected_to settings_path(tab: "profile")
 
     user.reload
     assert_equal "3", user.avatar_parts["left_eye"]
@@ -56,7 +56,7 @@ class AvatarTest < ActionDispatch::IntegrationTest
 
     patch avatar_path, params: { avatar: { left_eye: "99", background: "../etc", body_color: "231339", face_color: "ffffff",
                                            headwear_flip: "yes" } }
-    assert_redirected_to profile_path("tilde")
+    assert_redirected_to settings_path(tab: "profile")
     assert_equal Avatar::DEFAULT.slice("left_eye", "background", "body_color", "face_color", "headwear_flip"),
                  user.reload.avatar_parts.slice("left_eye", "background", "body_color", "face_color", "headwear_flip")
 
@@ -151,7 +151,7 @@ class AvatarTest < ActionDispatch::IntegrationTest
     assert_enqueued_with(job: SlackPhotoJob) do
       get "/auth/slack/callback"
     end
-    assert_redirected_to avatar_path
+    assert_redirected_to settings_path(tab: "profile")
     assert_equal "xoxp-live", user.reload.slack_user_token
 
     revoke = stub_request(:post, "https://slack.com/api/auth.revoke")
@@ -171,7 +171,7 @@ class AvatarTest < ActionDispatch::IntegrationTest
       credentials: { token: "xoxp-other", expires: false }
     )
     get "/auth/slack/callback"
-    assert_redirected_to avatar_path
+    assert_redirected_to settings_path(tab: "profile")
     assert_nil user.reload.slack_user_token
   end
 
@@ -180,7 +180,7 @@ class AvatarTest < ActionDispatch::IntegrationTest
     sign_in_as(user)
 
     patch avatar_path, params: { avatar: "x" }
-    assert_redirected_to profile_path("tilde")
+    assert_redirected_to settings_path(tab: "profile")
     assert_equal Avatar::DEFAULT, user.reload.avatar_parts
   end
 
@@ -192,7 +192,7 @@ class AvatarTest < ActionDispatch::IntegrationTest
     assert_enqueued_with(job: FetchAvatarJob, args: [ { user_id: user.id } ]) do
       delete avatar_path
     end
-    assert_redirected_to profile_path("tilde")
+    assert_redirected_to settings_path(tab: "profile")
     assert_not user.reload.custom_avatar?
     assert_not user.avatar.attached?
   end

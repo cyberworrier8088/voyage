@@ -19,11 +19,11 @@ class OnboardingAvatarTest < ApplicationSystemTestCase
     JS
     assert_selector "#accept-quest", visible: :all, wait: 10
     execute_script('document.getElementById("accept-quest").requestSubmit()')
-    assert_selector ".claim-avatar__button", visible: :all, wait: 10
+    assert_selector ".avatar-edit__button", visible: :all, wait: 10
     play_until_ask
     screenshot("onboarding-avatar-claim")
 
-    find(".claim-avatar__button").click
+    find(".avatar-edit__button").click
     assert_selector "#avatar-dialog[open]"
     panel_height = "document.querySelector('#avatar-dialog .gate__panel').getBoundingClientRect().height"
     settle_the_screen
@@ -37,7 +37,7 @@ class OnboardingAvatarTest < ApplicationSystemTestCase
     choose "Left eye 3", allow_label_click: true
     click_button "Done"
     assert_no_selector "#avatar-dialog[open]"
-    eye = find(".claim-avatar__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='left_eye']", visible: :all)
+    eye = find(".avatar-edit__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='left_eye']", visible: :all)
     assert_includes eye[:style], "/left_eye/3"
     screenshot("onboarding-avatar-claim-edited")
 

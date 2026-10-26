@@ -1,0 +1,23 @@
+<%# locals: (parts:) %>
+<%# A preview that opens the maker in a dialog. Sits inside a form with the `avatar` and `dialog` controllers, so the
+    picks go up with that form; the block fills the actions under the stage. %>
+<%= render "avatars/outline_filter" %>
+<button type="button" class="avatar-edit__button" data-action="dialog#open" aria-haspopup="dialog">
+  <span class="avatar-edit__preview" aria-hidden="true">
+    <%= render "avatars/layers", parts: parts %>
+  </span>
+  <span class="avatar-edit__pencil" aria-hidden="true"><%= render Ui::IconComponent.new(:pencil) %></span>
+  <span class="sr-only">Edit avatar</span>
+</button>
+
+<%= render Ui::DialogComponent.new(id: "avatar-dialog", close: true, panel_class: "avatar-edit__panel",
+      labelled_by: "avatar-dialog-label", data: { dialog_target: "panel" }) do %>
+  <span id="avatar-dialog-label" class="sr-only">Your avatar</span>
+  <div class="avatar-maker avatar-maker--dialog">
+    <div class="avatar-maker__side">
+      <%= render "avatars/stage", parts: parts %>
+      <%= yield %>
+    </div>
+    <%= render "avatars/picker", parts: parts %>
+  </div>
+<% end %>

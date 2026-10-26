@@ -79,6 +79,48 @@
   </div>
 
   <div class="space-y-6">
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Avatar", accent: :grape,
+          subtitle: "Shown on your profile card and in the feed.") do %>
+      <%= form_with url: avatar_path, method: :patch, id: "avatar-form", html: { autocomplete: "off" },
+            data: { controller: "avatar dialog" } do %>
+        <div class="avatar-edit">
+          <%= render layout: "avatars/editor", locals: { parts: @avatar_parts } do %>
+            <%= render Ui::ButtonComponent.new(:primary, label: "Save avatar", type: :submit, full_width: true) %>
+            <% if current_user.slack_photo_connected? %>
+              <label class="avatar-maker__push">
+                <%= render Ui::InputComponent.new(name: "slack_photo", as: :check_box, value: "1", checked: true) %>
+                <span>Also set it as my Slack photo</span>
+              </label>
+            <% else %>
+              <%= render Ui::ButtonComponent.new(:sky, icon: :slack, label: "Use as Slack photo", full_width: true,
+                    form_id: "slack-connect", type: :submit) %>
+            <% end %>
+            <div class="avatar-maker__links">
+              <button type="submit" class="link" formaction="<%= export_avatar_path %>" formmethod="get" data-turbo="false">Download image</button>
+              <% if current_user.slack_photo_connected? %>
+                <button type="submit" class="link" form="slack-disconnect">Disconnect Slack</button>
+              <% end %>
+              <% if current_user.custom_avatar? %>
+                <button type="submit" class="link" form="avatar-remove">Remove avatar</button>
+              <% end %>
+            </div>
+          <% end %>
+          <p class="text-sm text-ink-700">Tap your avatar to change it.</p>
+        </div>
+      <% end %>
+
+      <%# The buttons above submit these, since a form can't sit inside the maker's own. %>
+      <% if current_user.slack_photo_connected? %>
+        <%= form_with url: slack_connection_path, method: :delete, id: "slack-disconnect" do %><% end %>
+      <% else %>
+        <%= form_with **provider_form_options("slack"), id: "slack-connect" do %><% end %>
+      <% end %>
+      <% if current_user.custom_avatar? %>
+        <%= form_with url: avatar_path, method: :delete, id: "avatar-remove",
+              data: { turbo_confirm: "Remove your avatar and go back to your Slack photo?" } do %><% end %>
+      <% end %>
+    <% end %>
+
     <%= render Ui::PanelComponent.new(tone: :sunken,
           title: "Hackatime", accent: :pink,
           subtitle: current_user.hackatime_connected? ? "Connected. Your coding hours are being tracked!" : "Not connected. Link your Hackatime account to track time spent coding!") do |panel| %>

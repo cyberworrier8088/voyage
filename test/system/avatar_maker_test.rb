@@ -8,8 +8,10 @@ class AvatarMakerTest < ApplicationSystemTestCase
     sign_in_as(user)
 
     visit profile_path("tilde")
-    click_link "Avatar"
-    assert_current_path avatar_path
+    click_link "Edit profile"
+    assert_current_path settings_path(tab: "profile")
+    find(".avatar-edit__button").click
+    assert_selector "#avatar-dialog[open]"
 
     click_button "Eyes"
     choose "Left eye 11", allow_label_click: true
@@ -22,7 +24,7 @@ class AvatarMakerTest < ApplicationSystemTestCase
     choose "Neckwear 5", allow_label_click: true
     click_button "Headwear"
     choose "Headwear 2", allow_label_click: true
-    assert_includes find(".avatar-maker__layer--fixed[data-layer='headwear']")[:style], "/headwear_fixed/2"
+    assert_includes find(".avatar-maker__preview .avatar-maker__layer--fixed[data-layer='headwear']")[:style], "/headwear_fixed/2"
     assert_no_field "Flip to the other side"
     choose "Headwear 14", allow_label_click: true
     check "Flip to the other side"
@@ -30,7 +32,7 @@ class AvatarMakerTest < ApplicationSystemTestCase
     screenshot("avatar-maker-headwear-flipped")
     uncheck "Flip to the other side"
     choose "Headwear 6", allow_label_click: true
-    assert find(".avatar-maker__layer--fixed[data-layer='headwear']", visible: :all)[:hidden]
+    assert find(".avatar-maker__preview .avatar-maker__layer--fixed[data-layer='headwear']", visible: :all)[:hidden]
     assert_no_field "Flip to the other side"
     screenshot("avatar-maker-headwear")
     click_button "Hands"
@@ -47,12 +49,12 @@ class AvatarMakerTest < ApplicationSystemTestCase
     assert_no_selector "#avatar-panel-body .avatar-maker__option"
     find("#avatar-panel-body label[title='Moss Green']").click
 
-    eye = find(".avatar-maker__layer[data-avatar-target=layer][data-layer='left_eye']", visible: :all)
+    eye = find(".avatar-maker__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='left_eye']", visible: :all)
     assert_includes eye[:style], "/left_eye/11"
     assert_includes eye[:style], "rgb(246, 230, 126)"
-    assert_includes find(".avatar-maker__layer[data-avatar-target=layer][data-layer='base']", visible: :all)[:style], "rgb(111, 190, 85)"
-    assert_includes find(".avatar-maker__layer[data-avatar-target=layer][data-layer='left_arm']", visible: :all)[:style], "rgb(159, 56, 128)"
-    assert find(".avatar-maker__layer[data-avatar-target=layer][data-layer='left_hand']", visible: :all)[:hidden]
+    assert_includes find(".avatar-maker__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='base']", visible: :all)[:style], "rgb(111, 190, 85)"
+    assert_includes find(".avatar-maker__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='left_arm']", visible: :all)[:style], "rgb(159, 56, 128)"
+    assert find(".avatar-maker__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='left_hand']", visible: :all)[:hidden]
     assert find("#avatar-left_hand-none", visible: :all).checked?
     assert find("#avatar-right_eye-11", visible: :all).checked?
     screenshot("avatar-maker")
@@ -68,8 +70,12 @@ class AvatarMakerTest < ApplicationSystemTestCase
     page.driver.browser.manage.window.resize_to(1400, 1100)
 
     click_button "Save avatar"
-    assert_current_path profile_path("tilde")
+    assert_current_path settings_path(tab: "profile")
     assert_text "Avatar saved."
+    assert_includes find(".avatar-edit__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='left_eye']", visible: :all)[:style],
+                    "/left_eye/11"
+    screenshot("avatar-maker-settings")
+    visit profile_path("tilde")
 
     user.reload
     assert user.custom_avatar?
@@ -82,7 +88,8 @@ class AvatarMakerTest < ApplicationSystemTestCase
     assert_includes find(".profile-card__portrait")[:src], "/rails/active_storage"
     screenshot("avatar-maker-profile")
 
-    visit avatar_path
+    visit settings_path(tab: "profile")
+    find(".avatar-edit__button").click
     assert find("#avatar-left_eye-11", visible: :all).checked?
     assert find("#avatar-left_hand-none", visible: :all).checked?
 
@@ -101,12 +108,14 @@ class AvatarMakerTest < ApplicationSystemTestCase
     user = create_user(username: "tilde")
     sign_in_as(user)
 
-    visit avatar_path
+    visit settings_path(tab: "profile")
+    find(".avatar-edit__button").click
     assert_button "Use as Slack photo"
     assert_no_field "slack_photo"
 
     user.update!(slack_user_token: "xoxp-test")
-    visit avatar_path
+    visit settings_path(tab: "profile")
+    find(".avatar-edit__button").click
     assert_checked_field "Also set it as my Slack photo"
     assert_no_button "Use as Slack photo"
     assert_button "Disconnect Slack"

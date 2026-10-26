@@ -5,6 +5,8 @@ class SettingsController < ApplicationController
 
   def show
     @tab = params[:tab].presence_in(TABS) || TABS.first
+    @avatar_parts = Avatar.normalize(current_user.avatar_parts.presence || Avatar::DEFAULT,
+                                     unlocked: current_user.unlocked_keys(:avatar_part))
   end
 
   def update

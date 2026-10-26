@@ -9,33 +9,15 @@
         <%= render Ui::ErrorsComponent.new(applicant.record) %>
       <% end %>
 
-      <%= render "avatars/outline_filter" %>
       <div class="claim-avatar">
-        <button type="button" class="claim-avatar__button" data-action="dialog#open" aria-haspopup="dialog">
-          <span class="claim-avatar__preview" aria-hidden="true">
-            <%= render "avatars/layers", parts: parts %>
-          </span>
-          <span class="claim-avatar__pencil" aria-hidden="true"><%= render Ui::IconComponent.new(:pencil) %></span>
-          <span class="sr-only">Edit avatar</span>
-        </button>
+        <%= render layout: "avatars/editor", locals: { parts: parts } do %>
+          <%= render Ui::ButtonComponent.new(:primary, label: "Done", type: :button, full_width: true,
+                data: { action: "modal#close" }) %>
+        <% end %>
         <%= render "onboarding/username_field", f: f, label: "What should I call you?" %>
       </div>
 
       <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "Continue") %>
-
-      <%# Inside the form so the picks go up with the username. %>
-      <%= render Ui::DialogComponent.new(id: "avatar-dialog", close: true, panel_class: "claim-avatar__panel",
-            labelled_by: "avatar-dialog-label", data: { dialog_target: "panel" }) do %>
-        <span id="avatar-dialog-label" class="sr-only">Your avatar</span>
-        <div class="avatar-maker avatar-maker--dialog">
-          <div class="avatar-maker__side">
-            <%= render "avatars/stage", parts: parts %>
-            <%= render Ui::ButtonComponent.new(:primary, label: "Done", type: :button, full_width: true,
-                  data: { action: "modal#close" }) %>
-          </div>
-          <%= render "avatars/picker", parts: parts %>
-        </div>
-      <% end %>
     <% end %>
   <% end %>
 <% end %>

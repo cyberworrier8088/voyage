@@ -10660,17 +10660,26 @@
     grid-column: 2;
   }
 
-  .claim-avatar__button {
+  .claim-avatar .avatar-edit__button {
+    grid-row: 1;
+  }
+
+  .avatar-edit {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .avatar-edit__button {
     position: relative;
     display: block;
-    grid-row: 1;
     width: 3.5rem;
     height: 3.5rem;
     border-radius: 999px;
     cursor: pointer;
   }
 
-  .claim-avatar__preview {
+  .avatar-edit__preview {
     display: block;
     position: relative;
     width: 100%;
@@ -10681,11 +10690,11 @@
     box-shadow: 0 0 0 2px var(--color-ink-900);
   }
 
-  .claim-avatar__preview .avatar-maker__part--outlined {
+  .avatar-edit__preview .avatar-maker__part--outlined {
     filter: url("#avatar-outline-thumb");
   }
 
-  .claim-avatar__pencil {
+  .avatar-edit__pencil {
     position: absolute;
     right: -0.25rem;
     bottom: -0.25rem;
@@ -10699,12 +10708,12 @@
     color: var(--color-ink-900);
   }
 
-  .claim-avatar__pencil .icon {
+  .avatar-edit__pencil .icon {
     width: 0.85rem;
     height: 0.85rem;
   }
 
-  .claim-avatar__panel {
+  .avatar-edit__panel {
     position: relative;
     width: min(66rem, 100%);
     max-height: calc(100dvh - 3rem);
@@ -10713,7 +10722,7 @@
   }
 
   /* With no title, the close button sits in the corner instead of taking a row of its own. */
-  .claim-avatar__panel > :first-child {
+  .avatar-edit__panel > :first-child {
     position: absolute;
     top: 0.5rem;
     right: 0.5rem;
@@ -10936,12 +10945,6 @@
   .avatar-maker__layer--fixed {
     background-size: 100% 100%;
     background-repeat: no-repeat;
-  }
-
-  .avatar-maker__actions {
-    display: grid;
-    gap: 0.5rem;
-    justify-items: center;
   }
 
   .avatar-maker__stage {
