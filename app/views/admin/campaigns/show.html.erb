@@ -40,7 +40,9 @@
               <th>#</th>
               <th>Step</th>
               <th>Kind</th>
+              <th>Path</th>
               <th class="text-right">Requirement</th>
+              <th>Rewards</th>
             </tr>
           </thead>
           <tbody>
@@ -54,7 +56,12 @@
                   <% end %>
                 </td>
                 <td class="text-ink-700"><%= step.kind_label %></td>
+                <td class="text-ink-700"><%= step.path&.name || "Shared" %></td>
                 <td class="tally text-right text-ink-700"><%= step.requirement %></td>
+                <td class="text-ink-700">
+                  <%= [ ("#{step.coins} coins" if step.coins.positive?), ("#{step.gems} gems" if step.gems.positive?),
+                        step.prize_entry&.name ].compact.join(", ") %>
+                </td>
               </tr>
             <% end %>
           </tbody>

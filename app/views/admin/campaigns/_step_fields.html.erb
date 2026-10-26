@@ -1,4 +1,4 @@
-<%# locals: (sf:) %>
+<%# locals: (sf:, paths:) %>
 <div class="plate plate--sunken space-y-3 p-3" data-nested-form-row
      data-new-record="<%= sf.object.new_record? %>"
      <%= "hidden" if sf.object.marked_for_destruction? %>>
@@ -30,4 +30,18 @@
         label: "Step title", placeholder: "Ship your first game") %>
   <%= render Ui::FieldComponent.new(form: sf, name: :lore_after, as: :text_area, rows: 2,
         label: "Lore after this step", note: "optional") %>
+
+  <div class="grid grid-cols-[1fr_5rem_5rem] gap-3">
+    <%= render Ui::FieldComponent.new(form: sf, name: :campaign_path_id, as: :select, label: "Path",
+          choices: paths.reject(&:new_record?).map { |path| [ path.name, path.id ] },
+          include_blank: "Shared") %>
+    <%= render Ui::FieldComponent.new(form: sf, name: :coins, as: :number_field, min: 0, label: "Coins") %>
+    <%= render Ui::FieldComponent.new(form: sf, name: :gems, as: :number_field, min: 0, label: "Gems") %>
+  </div>
+  <%= render Ui::FieldComponent.new(form: sf, name: :prize, as: :select, label: "Prize",
+        choices: grouped_options_for_select(
+          CampaignPrize.all.group_by { |prize| prize.avatar_part? ? "Avatar parts" : "Profile frames" }
+                       .transform_values { |prizes| prizes.map { |prize| [ prize.name, prize.to_s ] } },
+          sf.object.prize),
+        include_blank: "None") %>
 </div>

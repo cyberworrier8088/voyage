@@ -93,8 +93,10 @@ module Admin
                                 :badge_name, :badge_glyph, :badge_rarity,
                                 :merch_name, :merch_description, :merch_image,
                                 :merch_fulfilment_instructions,
-                                { steps_attributes: [ [ :id, :position, :kind, :requirement,
-                                                        :descriptor, :lore_after, :_destroy ] ] } ])
+                                { paths_attributes: [ [ :id, :position, :name, :description, :_destroy ] ],
+                                  steps_attributes: [ [ :id, :position, :kind, :requirement, :descriptor,
+                                                        :lore_after, :campaign_path_id, :coins, :gems,
+                                                        :prize, :_destroy ] ] } ])
     end
   end
 end

@@ -20,18 +20,38 @@
         </div>
       <% end %>
 
+      <%= render Ui::PanelComponent.new(title: "Paths", accent: :grape, dense: true,
+            subtitle: "Members pick one. Save a new path before assigning steps to it.") do %>
+        <div data-controller="nested-form">
+          <template data-nested-form-target="template">
+            <%= f.fields_for :paths, CampaignPath.new, child_index: "NEW_RECORD" do |pf| %>
+              <%= render "path_fields", pf: pf %>
+            <% end %>
+          </template>
+
+          <div class="space-y-3" data-nested-form-target="rows">
+            <%= f.fields_for :paths do |pf| %>
+              <%= render "path_fields", pf: pf %>
+            <% end %>
+          </div>
+
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :button, class: "mt-3",
+                label: "Add path", icon: :plus, data: { action: "nested-form#add" }) %>
+        </div>
+      <% end %>
+
       <%= render Ui::PanelComponent.new(title: "Steps", accent: :gold, dense: true,
             subtitle: "In trail order, unlocked one at a time. A step someone has worked on can't be removed.") do %>
         <div data-controller="nested-form">
           <template data-nested-form-target="template">
             <%= f.fields_for :steps, CampaignStep.new, child_index: "NEW_RECORD" do |sf| %>
-              <%= render "step_fields", sf: sf %>
+              <%= render "step_fields", sf: sf, paths: campaign.paths %>
             <% end %>
           </template>
 
           <div class="space-y-3" data-nested-form-target="rows">
             <%= f.fields_for :steps do |sf| %>
-              <%= render "step_fields", sf: sf %>
+              <%= render "step_fields", sf: sf, paths: campaign.paths %>
             <% end %>
           </div>
 

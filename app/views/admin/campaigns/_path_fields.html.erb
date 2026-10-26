@@ -1,0 +1,25 @@
+<%# locals: (pf:) %>
+<div class="plate plate--sunken space-y-3 p-3" data-nested-form-row
+     data-new-record="<%= pf.object.new_record? %>"
+     <%= "hidden" if pf.object.marked_for_destruction? %>>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <p class="caps-label">
+      Path <span data-nested-form-number><%= pf.object.position %></span>
+    </p>
+    <%= pf.hidden_field :position, data: { nested_form_position: "" } %>
+    <%= pf.hidden_field :_destroy %>
+    <div class="flex items-center gap-2">
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "↑ Up",
+            data: { action: "nested-form#moveUp", nested_form_up: "" }) %>
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, label: "↓ Down",
+            data: { action: "nested-form#moveDown", nested_form_down: "" }) %>
+      <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :button, label: "Remove",
+            data: { action: "nested-form#remove" }) %>
+    </div>
+  </div>
+
+  <%= render Ui::FieldComponent.new(form: pf, name: :name, maxlength: 40, required: true,
+        label: "Name", placeholder: "The high road") %>
+  <%= render Ui::FieldComponent.new(form: pf, name: :description, as: :text_area, rows: 2,
+        label: "Description", note: "optional") %>
+</div>
