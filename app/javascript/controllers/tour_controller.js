@@ -16,6 +16,7 @@ export default class extends Controller {
   static SPEED = 62
   static BLIP_GAP = 55
   static BLIP_ON = /[\p{L}\p{N}]/u
+  static GUARDED = ["pointerdown", "mousedown", "click", "auxclick"]
 
   connect() {
     this.steps = this.resolve()
@@ -38,6 +39,7 @@ export default class extends Controller {
     document.addEventListener("keydown", this.onKeydown)
     document.addEventListener("input", this.syncNext)
     document.addEventListener("tour:changed", this.rebuild)
+    for (const type of this.constructor.GUARDED) document.addEventListener(type, this.guard, { capture: true })
     addEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
 
     // Marks the tour seen as soon as it's shown, not only on finish, so leaving mid-tour doesn't show it again.
@@ -54,7 +56,20 @@ export default class extends Controller {
     document.removeEventListener("keydown", this.onKeydown)
     document.removeEventListener("input", this.syncNext)
     document.removeEventListener("tour:changed", this.rebuild)
+    for (const type of this.constructor.GUARDED) document.removeEventListener(type, this.guard, { capture: true })
     removeEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
+  }
+
+  // An open step lets clicks through the shade; only the target (and any dialog it opens) may take them.
+  guard = (event) => {
+    const step = this.steps[this.index]
+    if (!this.open || !step?.node?.isConnected) return
+
+    const target = event.target instanceof Element ? event.target : null
+    if (!target || this.element.contains(target) || step.node.contains(target) || target.closest("dialog[open]")) return
+
+    event.preventDefault()
+    event.stopPropagation()
   }
 
   resolve() {

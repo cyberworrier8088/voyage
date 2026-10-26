@@ -14,7 +14,7 @@ class TourTest < ApplicationSystemTestCase
     sign_in_as(@maker)
   end
 
-  test "the project page holds the walk until they go home" do
+  test "a held step blocks the rest of the page until they act on its target" do
     maker = create_user(name: "Hornet", email: "hornet@example.com",
                         slack_id: "U0HORNET", tour_seen_at: nil)
     sign_in_as(maker)
@@ -37,7 +37,12 @@ class TourTest < ApplicationSystemTestCase
     assert_no_selector ".tour__card button", text: "Next"
 
     find(".band__logo").click
+    find(".dock__item--shop").click
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_SHOW_STEPS.last[:title]
+    assert_current_path project_path(maker.projects.last)
+    screenshot("tour-held-step-blocks-page")
 
+    visit overview_path
     assert_selector ".overview h1", text: "Your voyage"
     assert_selector ".tour__card", text: first_step[:title]
   end
