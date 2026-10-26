@@ -1,5 +1,6 @@
 <%# locals: (parts:) %>
 <%# Field names are avatar[...] whichever form this sits in, so the same params reach every controller. %>
+<% unlocked = current_user&.unlocked_keys(:avatar_part) || [] %>
 <div class="plate avatar-maker__picker">
   <div class="avatar-maker__tabs" role="tablist" aria-label="Parts">
     <% Avatar::TABS.each_key.with_index do |tab, index| %>
@@ -69,14 +70,19 @@
                 </label>
               <% end %>
               <% Avatar.options(layer).each do |name| %>
-                <label class="avatar-maker__option" title="<%= Avatar::LABELS.fetch(layer) %> <%= name %>">
-                  <%= a.radio_button layer, name, checked: parts[layer] == name, id: "avatar-#{layer}-#{name}", disabled: lowered,
+                <% locked = Avatar.locked?(layer, name) && unlocked.exclude?("#{layer}/#{name}") %>
+                <label class="avatar-maker__option<%= " avatar-maker__option--locked" if locked %>"
+                       title="<%= Avatar::LABELS.fetch(layer) %> <%= name %>">
+                  <%= a.radio_button layer, name, checked: parts[layer] == name, id: "avatar-#{layer}-#{name}", disabled: lowered || locked,
                         data: { action: "change->avatar#pick", layer: layer, src: image_path(Avatar.path(layer, name)),
                                 fixed: Avatar.fixed?(layer, name) ? image_path(Avatar.fixed_path(layer, name)) : nil,
                                 hand: Avatar::HAND_OF[layer],
                                 raised: (Avatar::HAND_OF.key?(layer) && name == Avatar::RAISED_ARM) || nil,
                                 symmetric: Avatar::FLIPPABLE.include?(layer) ? Avatar.symmetric?(layer, name) : nil } %>
-                  <span class="sr-only"><%= Avatar::LABELS.fetch(layer) %> <%= name %></span>
+                  <span class="sr-only"><%= Avatar::LABELS.fetch(layer) %> <%= name %><%= ", locked" if locked %></span>
+                  <% if locked %>
+                    <%= render Ui::IconComponent.new(:lock, class: "avatar-maker__lock") %>
+                  <% end %>
                   <span class="avatar-maker__tile <%= "avatar-maker__tile--outlined" if Avatar::OUTLINED.include?(layer) %>" aria-hidden="true">
                     <span class="avatar-maker__thumb" data-avatar-target="thumb" data-group="<%= group %>"
                           style="mask-image: url(<%= image_path(Avatar.thumb_path(layer, name)) %>); background-color: #<%= parts[key] %>;"></span>
@@ -88,6 +94,9 @@
                 </label>
               <% end %>
             </div>
+            <% if Avatar.options(layer).any? { |name| Avatar.locked?(layer, name) && unlocked.exclude?("#{layer}/#{name}") } %>
+              <p class="avatar-maker__note">Locked: win these in campaign steps on the map</p>
+            <% end %>
           <% end %>
         </div>
       <% end %>

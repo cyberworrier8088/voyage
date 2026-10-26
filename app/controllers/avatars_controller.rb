@@ -2,7 +2,8 @@
 
 class AvatarsController < ApplicationController
   def show
-    @parts = Avatar.normalize(current_user.avatar_parts.presence || Avatar::DEFAULT)
+    @parts = Avatar.normalize(current_user.avatar_parts.presence || Avatar::DEFAULT,
+                              unlocked: current_user.unlocked_keys(:avatar_part))
   end
 
   def update
@@ -17,8 +18,9 @@ class AvatarsController < ApplicationController
 
   # Downloads the picks as they stand in the form, saved or not.
   def export
-    send_data Avatar.compose(avatar_params, branded: true), filename: "voyage-avatar.png", type: "image/png",
-                                                            disposition: "attachment"
+    parts = Avatar.normalize(avatar_params, unlocked: current_user.unlocked_keys(:avatar_part))
+    send_data Avatar.compose(parts, branded: true), filename: "voyage-avatar.png", type: "image/png",
+                                                    disposition: "attachment"
   end
 
   def destroy

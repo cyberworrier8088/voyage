@@ -5,6 +5,26 @@ require "test_helper"
 class AvatarTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
+  test "a prize-only part saves only once it's unlocked, and the picker greys it out until then" do
+    user = create_user(username: "tilde")
+    sign_in_as(user)
+
+    get avatar_path
+    assert_select ".avatar-maker__option--locked input[value='9'][disabled]"
+    assert_select ".avatar-maker__option--locked", count: Avatar::LOCKED.values.sum(&:size)
+
+    patch avatar_path, params: { avatar: { headwear: "9" } }
+    assert_equal Avatar::DEFAULT["headwear"], user.reload.avatar_parts["headwear"]
+
+    user.unlocks.create!(kind: :avatar_part, key: "headwear/9")
+    patch avatar_path, params: { avatar: { headwear: "9" } }
+    assert_equal "9", user.reload.avatar_parts["headwear"]
+
+    get avatar_path
+    assert_select ".avatar-maker__option--locked input[value='9']", count: 0
+    assert_select "input[value='9'][checked]"
+  end
+
   test "saving parts composes a png, keeps the parts and stops the Slack photo fetch overwriting it" do
     user = create_user(username: "tilde", avatar_url: "https://avatars.slack-edge.com/old.png")
     sign_in_as(user)

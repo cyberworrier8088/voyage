@@ -51,6 +51,9 @@ module Avatar
   # The page background (--color-ground-200), so the saved png never shows white or transparent corners.
   PAPER = "f3eedb"
 
+  # Prize-only parts: pickable only with an Unlock row keyed "<layer>/<name>".
+  LOCKED = { "headwear" => %w[9 17 23 26], "neckwear" => %w[4 10] }.freeze
+
   DEFAULT = { "background" => "circle", "left_eye" => "6", "right_eye" => "6", "mouth" => "2",
               "left_arm" => "1", "right_arm" => "1", "left_hand" => NONE, "right_hand" => NONE,
               "neckwear" => NONE, "headwear" => NONE,
@@ -64,6 +67,10 @@ module Avatar
     @options[layer] ||= Dir.children(ROOT.join(layer)).filter_map { |file| File.basename(file, ".png") }
                           .sort_by { |name| [ name.to_i, name ] }.freeze
   end
+
+  def self.locked?(layer, name) = LOCKED.fetch(layer, []).include?(name) && options(layer).include?(name)
+
+  def self.allowed?(layer, name, unlocked) = !locked?(layer, name) || unlocked.include?("#{layer}/#{name}")
 
   def self.colors(group)
     group == "face" ? PALETTE.merge(DARK => DARK_NAME) : PALETTE
@@ -102,12 +109,12 @@ module Avatar
     @symmetric[[ layer, name ]]
   end
 
-  # Unknown keys are dropped and unknown values fall back to the default, so a stale form never breaks a save.
-  def self.normalize(parts)
+  # Unknown keys are dropped and unknown or locked values fall back to the default, so a stale form never breaks a save.
+  def self.normalize(parts, unlocked: [])
     parts = (parts || {}).to_h.stringify_keys
     shapes = CHOSEN.index_with do |layer|
       value = parts[layer].to_s
-      next value if options(layer).include?(value)
+      next value if options(layer).include?(value) && allowed?(layer, value, unlocked)
       next NONE if optional?(layer) && value == NONE
 
       DEFAULT.fetch(layer)
@@ -125,7 +132,10 @@ module Avatar
   def self.color_of(parts, layer) = parts.fetch(color_key(GROUP_OF.fetch(layer)))
 
   def self.random
-    parts = CHOSEN.to_h { |layer| [ layer, (options(layer) + (optional?(layer) ? [ NONE ] : [])).sample ] }
+    parts = CHOSEN.to_h do |layer|
+      free = options(layer).reject { |name| locked?(layer, name) }
+      [ layer, (free + (optional?(layer) ? [ NONE ] : [])).sample ]
+    end
     GROUPS.each_key { |group| parts[color_key(group)] = colors(group).keys.sample }
     FLIPPABLE.each { |layer| parts[flip_key(layer)] = [ "0", "1" ].sample }
     normalize(parts)
@@ -137,7 +147,7 @@ module Avatar
   WORDMARK_WIDTH = 520
 
   def self.compose(parts, branded: false)
-    parts = normalize(parts)
+    parts = normalize(parts, unlocked: LOCKED.flat_map { |layer, names| names.map { |name| "#{layer}/#{name}" } })
     layers = LAYERS.flat_map do |layer|
       name = layer == "base" ? "body" : parts[layer]
       next [] if name == NONE
