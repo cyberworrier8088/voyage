@@ -54,6 +54,36 @@ class ProfileSettingsTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/profile_card_grape.html"), response.body)
   end
 
+  test "a profile frame can be worn only once it's unlocked" do
+    get settings_path(tab: "profile")
+    assert_select ".frame-swatch--locked input[value=brass][disabled]"
+
+    patch profile_settings_path, params: { user: { profile_frame: "brass" } }
+    assert_nil @user.reload.profile_frame
+
+    @user.unlocks.create!(kind: :profile_frame, key: "brass")
+    patch profile_settings_path, params: { user: { profile_frame: "brass" } }
+    assert_equal "brass", @user.reload.profile_frame
+
+    patch profile_settings_path, params: { user: { profile_frame: "halo" } }
+    assert_equal "brass", @user.reload.profile_frame
+
+    get profile_path(@user.username)
+    assert_select ".profile-card__frame--brass .profile-card__portrait"
+
+    get settings_path(tab: "profile")
+    assert_select ".frame-swatch input[value=brass][checked]"
+    assert_select ".frame-swatch--locked input[value=brass]", count: 0
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/profile_frame_settings.html"), response.body)
+
+    patch profile_settings_path, params: { user: { profile_frame: "" } }
+    assert_nil @user.reload.profile_frame
+
+    get inventory_path
+    assert_select "#inventory-panel-cosmetics", text: /Brass Ring/
+  end
+
   test "signed out, the settings page is unreachable" do
     delete sign_out_path
 

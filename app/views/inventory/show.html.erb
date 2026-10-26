@@ -20,6 +20,12 @@
           <span class="book__count" aria-label="<%= pluralize(@awaiting, "order") %> awaiting fulfilment"><%= @awaiting %></span>
         <% end %>
       </button>
+      <button type="button" role="tab" data-tabs-target="tab" data-tab="cosmetics"
+              id="inventory-tab-cosmetics" aria-controls="inventory-panel-cosmetics"
+              aria-selected="false" tabindex="-1"
+              data-action="tabs#select keydown->tabs#move" class="book__tab">
+        Cosmetics
+      </button>
     </div>
   </div>
 
@@ -119,6 +125,39 @@
               description: "Items you buy in the shop show up here until they reach you.") do |empty| %>
           <% empty.with_action do %>
             <%= render Ui::ButtonComponent.new(:primary, label: "Open the shop", href: shop_path) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </section>
+
+    <section data-tabs-target="panel" data-tab="cosmetics" role="tabpanel" hidden
+             id="inventory-panel-cosmetics" aria-labelledby="inventory-tab-cosmetics" class="book__panel">
+      <% if @unlocks.any? %>
+        <ul class="inventory-cosmetics">
+          <% @unlocks.each do |unlock| %>
+            <% prize = CampaignPrize.parse("#{unlock.kind}:#{unlock.key}") %>
+            <% next unless prize %>
+            <li>
+              <%= link_to prize.avatar_part? ? avatar_path : settings_path(tab: "profile"), class: "inventory-cosmetics__item" do %>
+                <% if prize.avatar_part? %>
+                  <span class="inventory-cosmetics__thumb" aria-hidden="true"
+                        style="mask-image: url(<%= image_path(prize.thumb_path) %>);"></span>
+                <% else %>
+                  <span class="inventory-cosmetics__ring profile-card__frame profile-card__frame--<%= prize.key %>" aria-hidden="true"></span>
+                <% end %>
+                <span class="text-sm font-semibold"><%= prize.name %></span>
+                <% if unlock.source.is_a?(CampaignStep) %>
+                  <span class="text-xs text-ink-500"><%= unlock.source.campaign.title %></span>
+                <% end %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <%= render Ui::EmptyStateComponent.new(title: "Nothing unlocked yet", glyph: "◇",
+              description: "Campaign steps unlock avatar parts and frames.") do |empty| %>
+          <% empty.with_action do %>
+            <%= render Ui::ButtonComponent.new(:primary, label: "Open the map", href: overview_path) %>
           <% end %>
         <% end %>
       <% end %>

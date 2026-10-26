@@ -21,6 +21,29 @@
               <% end %>
             </div>
           </fieldset>
+
+          <fieldset>
+            <legend class="caps-label mb-2">Profile frame</legend>
+            <div class="card-swatches">
+              <label class="frame-swatch" title="None">
+                <%= f.radio_button :profile_frame, "", checked: current_user.profile_frame.nil? %>
+                <span class="sr-only">None</span>
+                <span aria-hidden="true">✕</span>
+              </label>
+              <% ProfileFrames::CATALOGUE.each do |frame| %>
+                <% locked = !current_user.unlocked?(:profile_frame, frame.key) %>
+                <label class="frame-swatch profile-card__frame profile-card__frame--<%= frame.key %><%= " frame-swatch--locked" if locked %>"
+                       title="<%= frame.name %>">
+                  <%= f.radio_button :profile_frame, frame.key, disabled: locked %>
+                  <span class="sr-only"><%= frame.name %><%= ", locked" if locked %></span>
+                  <% if locked %><%= render Ui::IconComponent.new(:lock, class: "frame-swatch__lock") %><% end %>
+                </label>
+              <% end %>
+            </div>
+            <% if (ProfileFrames::KEYS - current_user.unlocked_keys(:profile_frame)).any? %>
+              <p class="mt-1 text-xs font-semibold text-ink-500">Locked: win these in campaign steps on the map</p>
+            <% end %>
+          </fieldset>
         </div>
 
         <div class="mt-4">

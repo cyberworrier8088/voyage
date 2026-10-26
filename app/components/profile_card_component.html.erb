@@ -14,7 +14,9 @@
     </defs>
     <rect width="100%" height="100%" fill="url(#profile-sigil-tile)"/>
   </svg>
-  <%= image_tag user.portrait_url, alt: "", class: "profile-card__portrait" %>
+  <span class="profile-card__frame<%= " profile-card__frame--#{user.profile_frame}" if user.profile_frame %>">
+    <%= image_tag user.portrait_url, alt: "", class: "profile-card__portrait" %>
+  </span>
   <h1 class="profile-card__name">@<%= user.username %></h1>
   <% if user.tagline.present? %>
     <p class="profile-card__tagline"><%= user.tagline %></p>
