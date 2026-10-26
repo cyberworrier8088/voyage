@@ -8,7 +8,9 @@ class CircuitWeek < ApplicationRecord
 
   enum :status, { open: 0, pending: 1, completed: 2, missed: 3 }, validate: true
 
-  validates :starts_on, presence: true, uniqueness: { scope: :circuit_id }
+  # Uniqueness is left to the unique index: a model validation would raise RecordInvalid
+  # before create_or_find_by! in Circuit#current_week! could fall back to the find.
+  validates :starts_on, presence: true
 
   scope :ended, -> { where.not(status: :open) }
   scope :newest_first, -> { order(starts_on: :desc) }
