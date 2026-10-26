@@ -110,12 +110,12 @@ module Notices
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
 
-    def campaign_step(enrollment, step, next_step:)
+    def campaign_step(enrollment, step, next_step:, fork: false, extra: [])
       campaign = enrollment.campaign
 
       Notice.deliver(user: enrollment.user, category: :campaign, template: :campaign_step,
                      path: routes.map_region_path(campaign.region_id),
-                     campaign: campaign, step: step, next_step: next_step)
+                     campaign: campaign, step: step, next_step: next_step, fork: fork, extra: extra)
     end
 
     def campaign_complete(enrollment, extra: [])

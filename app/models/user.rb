@@ -14,6 +14,7 @@ class User < ApplicationRecord
   has_many :ledger_entries, dependent: :restrict_with_error
   has_many :devlogs, dependent: :restrict_with_error
   has_many :badges, dependent: :restrict_with_error
+  has_many :unlocks, dependent: :restrict_with_error
   has_many :activity_days, -> { order(:on) }, dependent: :destroy, inverse_of: :user
   has_many :visit_days, dependent: :delete_all
   has_many :review_skips, dependent: :delete_all
@@ -105,6 +106,9 @@ class User < ApplicationRecord
     "ink" => "Dark amethyst"
   }.freeze
   validates :card_color, inclusion: { in: CARD_COLORS.keys }
+  validates :profile_frame, inclusion: { in: ProfileFrames::KEYS }, allow_nil: true
+  validate :profile_frame_is_unlocked
+  normalizes :profile_frame, with: ->(value) { value.presence }
   # Each name is a region mark under app/assets/images/landing; the profile card shows it faintly behind the text.
   SIGILS = %w[merino-fields pyrospokes quicksand-island mount-blair ferris-city voyager].freeze
   validates :sigil, inclusion: { in: SIGILS }, allow_nil: true
@@ -457,9 +461,13 @@ class User < ApplicationRecord
 
   def custom_avatar? = avatar_parts.present?
 
+  def unlocked?(kind, key) = unlocks.exists?(kind: kind, key: key)
+
+  def unlocked_keys(kind) = unlocks.where(kind: kind).pluck(:key)
+
   # Composes the layers, stores the result as the avatar and keeps the parts so the maker reopens on them.
   def save_avatar!(parts)
-    parts = Avatar.normalize(parts)
+    parts = Avatar.normalize(parts, unlocked: unlocked_keys(:avatar_part))
     png = Avatar.compose(parts)
     transaction do
       update!(avatar_parts: parts)
@@ -487,6 +495,12 @@ class User < ApplicationRecord
   end
 
   private
+
+  def profile_frame_is_unlocked
+    return if profile_frame.nil? || !profile_frame_changed? || unlocked?(:profile_frame, profile_frame)
+
+    errors.add(:profile_frame, "isn't yours yet")
+  end
 
   def record_admin_edit
     actor = Current.actor

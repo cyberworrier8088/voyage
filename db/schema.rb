@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_22_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_26_100200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -91,6 +91,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_140000) do
 
   create_table "campaign_enrollments", force: :cascade do |t|
     t.bigint "campaign_id", null: false
+    t.bigint "campaign_path_id"
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "reward_declined_at"
@@ -102,9 +103,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_140000) do
     t.index ["campaign_id", "status"], name: "index_campaign_enrollments_on_campaign_id_and_status"
     t.index ["campaign_id", "user_id"], name: "index_campaign_enrollments_on_campaign_id_and_user_id", unique: true
     t.index ["campaign_id"], name: "index_campaign_enrollments_on_campaign_id"
+    t.index ["campaign_path_id"], name: "index_campaign_enrollments_on_campaign_path_id"
     t.index ["reward_order_id"], name: "index_campaign_enrollments_on_reward_order_id"
     t.index ["user_id"], name: "index_campaign_enrollments_on_user_id"
     t.index ["user_id"], name: "index_campaign_enrollments_on_user_id_active", unique: true, where: "(status = 0)"
+  end
+
+  create_table "campaign_paths", force: :cascade do |t|
+    t.bigint "campaign_id", null: false
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "name", null: false
+    t.integer "position", null: false
+    t.datetime "updated_at", null: false
+    t.index ["campaign_id", "position"], name: "index_campaign_paths_on_campaign_id_and_position", unique: true
+    t.index ["campaign_id"], name: "index_campaign_paths_on_campaign_id"
   end
 
   create_table "campaign_step_actions", force: :cascade do |t|
@@ -131,15 +144,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_140000) do
 
   create_table "campaign_steps", force: :cascade do |t|
     t.bigint "campaign_id", null: false
+    t.bigint "campaign_path_id"
+    t.integer "coins", default: 0, null: false
     t.datetime "created_at", null: false
     t.string "descriptor", null: false
+    t.integer "gems", default: 0, null: false
     t.integer "kind", null: false
     t.text "lore_after"
     t.integer "position", null: false
+    t.string "prize"
     t.integer "requirement", default: 1, null: false
     t.datetime "updated_at", null: false
     t.index ["campaign_id", "position"], name: "index_campaign_steps_on_campaign_id_and_position"
     t.index ["campaign_id"], name: "index_campaign_steps_on_campaign_id"
+    t.index ["campaign_path_id"], name: "index_campaign_steps_on_campaign_path_id"
   end
 
   create_table "campaigns", force: :cascade do |t|
@@ -885,6 +903,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_140000) do
     t.index ["user_id"], name: "index_tbh_games_on_user_id", unique: true
   end
 
+  create_table "unlocks", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "key", null: false
+    t.integer "kind", null: false
+    t.bigint "source_id"
+    t.string "source_type"
+    t.bigint "user_id", null: false
+    t.index ["source_type", "source_id"], name: "index_unlocks_on_source"
+    t.index ["user_id", "kind", "key"], name: "index_unlocks_on_user_id_and_kind_and_key", unique: true
+    t.index ["user_id"], name: "index_unlocks_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "address_first_name"
     t.string "address_last_name"
@@ -930,6 +960,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_140000) do
     t.string "phone"
     t.string "portrait"
     t.string "postal_code"
+    t.string "profile_frame"
     t.boolean "profile_public", default: true, null: false
     t.integer "role", default: 0, null: false
     t.string "share_card_digest"
@@ -994,13 +1025,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_140000) do
   add_foreign_key "admin_actions", "users", column: "actor_id"
   add_foreign_key "announcements", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "badges", "users"
+  add_foreign_key "campaign_enrollments", "campaign_paths"
   add_foreign_key "campaign_enrollments", "campaigns"
   add_foreign_key "campaign_enrollments", "shop_orders", column: "reward_order_id"
   add_foreign_key "campaign_enrollments", "users"
+  add_foreign_key "campaign_paths", "campaigns"
   add_foreign_key "campaign_step_actions", "campaign_enrollments"
   add_foreign_key "campaign_step_actions", "campaign_steps"
   add_foreign_key "campaign_step_completions", "campaign_enrollments"
   add_foreign_key "campaign_step_completions", "campaign_steps"
+  add_foreign_key "campaign_steps", "campaign_paths"
   add_foreign_key "campaign_steps", "campaigns"
   add_foreign_key "campaigns", "shop_items", column: "reward_item_id"
   add_foreign_key "circuit_invitations", "circuits"
@@ -1062,6 +1096,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_140000) do
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "tbh_games", "users"
+  add_foreign_key "unlocks", "users"
   add_foreign_key "visit_days", "users"
   add_foreign_key "weekly_quest_completions", "users"
   add_foreign_key "win_back_marks", "users"

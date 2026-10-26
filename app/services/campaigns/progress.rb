@@ -25,16 +25,20 @@ module Campaigns
         enrollment.step_completions.find_or_create_by!(campaign_step: step)
         step_done = step
 
-        if enrollment.current_step.nil?
+        if enrollment.current_step.nil? && !enrollment.at_fork?
           enrollment.update!(status: :completed, completed_at: Time.current)
           campaign_done = true
         end
       end
 
+      return nil if step_done.nil?
+
+      extra = reward_step!(enrollment, step_done)
       if campaign_done
-        reward!(enrollment)
-      elsif step_done
-        Notices.campaign_step(enrollment, step_done, next_step: enrollment.current_step)
+        reward!(enrollment, extra: extra)
+      else
+        Notices.campaign_step(enrollment, step_done, next_step: enrollment.current_step,
+                                                     fork: enrollment.at_fork?, extra: extra)
       end
 
       nil
@@ -43,12 +47,28 @@ module Campaigns
       nil
     end
 
+    # Coins and gems go through `grant!`, whose dedup index keeps a step from paying twice; the unlock row is unique too.
+    def self.reward_step!(enrollment, step)
+      return [] unless step.rewarding?
+
+      user = enrollment.user
+      Notices.standing_change(user) do
+        if step.coins.positive? || step.gems.positive?
+          LedgerEntry.grant!(user: user, kind: :campaign_step_completed, source: step,
+                             coins: step.coins, gems: step.gems)
+        end
+        if (prize = step.prize_entry)
+          user.unlocks.find_or_create_by!(kind: prize.kind, key: prize.key) { |unlock| unlock.source = step }
+        end
+      end
+    end
+
     # `grant!`'s dedup index is the idempotency anchor: a nil entry means this campaign already paid out.
-    def self.reward!(enrollment)
+    def self.reward!(enrollment, extra: [])
       campaign = enrollment.campaign
       user = enrollment.user
 
-      extra = Notices.standing_change(user) do
+      extra += Notices.standing_change(user) do
         entry = LedgerEntry.grant!(user: user, kind: :campaign_completed,
                                    source: campaign, coins: 0, gems: campaign.gem_reward)
         next if entry.nil?

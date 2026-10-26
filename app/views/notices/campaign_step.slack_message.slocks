@@ -1,4 +1,17 @@
 header "🧭 Campaign step done"
 
 section "You finished a step on *#{slack_escape(campaign.title)}*: #{slack_escape(step.descriptor)}", markdown: true
-section "*Next:* #{slack_escape(next_step.descriptor)}", markdown: true if next_step
+
+won = []
+won << mrkdwn_text("*Coins*\n🪙 #{step.coins}") if step.coins.positive?
+won << mrkdwn_text("*Gems*\n💎 #{step.gems}") if step.gems.positive?
+won << mrkdwn_text("*Prize*\n🎁 #{slack_escape(step.prize_entry.name)}") if step.prize_entry
+section "You earned:", markdown: true, fields: won if won.any?
+
+if fork
+  section "*Next:* the trail splits here, so pick your path on the campaign's region page.", markdown: true
+elsif next_step
+  section "*Next:* #{slack_escape(next_step.descriptor)}", markdown: true
+end
+
+section slack_lines(extra), markdown: true if extra.any?

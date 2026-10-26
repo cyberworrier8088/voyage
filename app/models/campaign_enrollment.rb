@@ -5,6 +5,8 @@ class CampaignEnrollment < ApplicationRecord
   belongs_to :campaign, inverse_of: :enrollments
   belongs_to :user
   belongs_to :reward_order, class_name: "ShopOrder", optional: true
+  belongs_to :path, class_name: "CampaignPath", foreign_key: :campaign_path_id, optional: true,
+             inverse_of: :enrollments
 
   has_many :step_actions, class_name: "CampaignStepAction", dependent: :destroy,
            inverse_of: :campaign_enrollment
@@ -48,12 +50,42 @@ class CampaignEnrollment < ApplicationRecord
     retry
   end
 
-  # First step without a completion row, derived rather than stored, so an admin reordering steps cannot strand anybody.
+  def route = campaign ? campaign.route_for(self) : []
+
+  # First route step without a completion row, derived rather than stored, so an admin reordering steps cannot strand anybody.
+  # Nil while the member stands at the fork, since no path's steps are theirs yet.
   def current_step
-    return nil unless campaign
+    return nil if at_fork?
 
     done_ids = step_completions.pluck(:campaign_step_id)
-    campaign.steps.find { |step| done_ids.exclude?(step.id) }
+    route.find { |step| done_ids.exclude?(step.id) }
+  end
+
+  def at_fork?
+    return false if campaign.nil? || path.present? || !campaign.forked?
+
+    done_ids = step_completions.pluck(:campaign_step_id)
+    campaign.steps_before_fork.all? { |step| done_ids.include?(step.id) }
+  end
+
+  # A path is fixed once a step on it is done; before that the member can still change their mind.
+  def path_locked?
+    path.present? && step_completions.where(campaign_step_id: campaign.steps_on(path).map(&:id)).exists?
+  end
+
+  def choose_path!(new_path)
+    with_lock do
+      if new_path.campaign_id != campaign_id
+        errors.add(:base, "That path belongs to a different campaign.")
+      elsif completed?
+        errors.add(:base, "You have already beaten this campaign.")
+      elsif path_locked? && path != new_path
+        errors.add(:base, "You've finished a step on #{path.name}, so you can't switch paths.")
+      else
+        update!(path: new_path)
+      end
+    end
+    errors.none?
   end
 
   def done?(step) = step_completions.exists?(campaign_step: step)

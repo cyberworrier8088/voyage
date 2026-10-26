@@ -24,7 +24,8 @@ class LedgerEntry < ApplicationRecord
     circuit_reversed: 16,
     rainbow_pot: 17,
     weekly_quest: 18,
-    weekly_quest_reversed: 19
+    weekly_quest_reversed: 19,
+    campaign_step_completed: 20
   }, validate: true
 
   REVERSALS = {
@@ -53,7 +54,8 @@ class LedgerEntry < ApplicationRecord
     "circuit_reversed" => 0,
     "rainbow_pot" => 8,
     "weekly_quest" => 0,
-    "weekly_quest_reversed" => 0
+    "weekly_quest_reversed" => 0,
+    "campaign_step_completed" => 0
   }.freeze
 
   GEM_VALUES = {

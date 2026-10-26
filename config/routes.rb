@@ -56,6 +56,7 @@ Rails.application.routes.draw do
   get "/feed/projects", to: "feed#projects", as: :projects_feed
 
   resources :campaign_enrollments, only: :create do
+    member { post :choose_path }
     member do
       post :claim_reward
       post :decline_reward

@@ -14,6 +14,18 @@ class CampaignEnrollmentsController < ApplicationController
     end
   end
 
+  def choose_path
+    enrollment = current_user.campaign_enrollments.find(params[:id])
+    path = enrollment.campaign.paths.find(params.expect(:path_id))
+
+    if enrollment.choose_path!(path)
+      redirect_to map_region_path(enrollment.campaign.region_id), notice: "You're now on the #{path.name} path."
+    else
+      redirect_to map_region_path(enrollment.campaign.region_id),
+                  alert: enrollment.errors.full_messages.to_sentence
+    end
+  end
+
   def claim_reward
     enrollment = current_user.campaign_enrollments.find(params[:id])
     campaign = enrollment.campaign

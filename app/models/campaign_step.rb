@@ -11,6 +11,8 @@ class CampaignStep < ApplicationRecord
   }.freeze
 
   belongs_to :campaign, inverse_of: :steps
+  belongs_to :path, class_name: "CampaignPath", foreign_key: :campaign_path_id, optional: true,
+             inverse_of: :steps
   # Refusing the delete (rather than cascading) keeps the trail history of anyone who has already worked this step.
   has_many :actions, class_name: "CampaignStepAction", dependent: :restrict_with_error,
            inverse_of: :campaign_step
@@ -24,12 +26,29 @@ class CampaignStep < ApplicationRecord
             numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :requirement, numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :descriptor, presence: true, length: { maximum: 200 }
+  validates :coins, :gems, numericality: { greater_than_or_equal_to: 0, only_integer: true }
+  validates :prize, inclusion: { in: ->(_) { CampaignPrize.all.map(&:to_s) } }, allow_blank: true
+  validate :path_belongs_to_campaign
+
+  normalizes :prize, with: ->(value) { value.presence }
 
   before_destroy :refuse_while_people_are_on_it
 
   def kind_label = KIND_LABELS.fetch(kind, kind.humanize)
 
+  def shared? = campaign_path_id.nil?
+
+  def prize_entry = CampaignPrize.parse(prize)
+
+  def rewarding? = coins.positive? || gems.positive? || prize.present?
+
   private
+
+  def path_belongs_to_campaign
+    return if path.nil? || path.campaign == campaign
+
+    errors.add(:path, "belongs to another campaign")
+  end
 
   # An untouched step that is someone's next step still has people on it; removing it would leave them with no step to finish.
   def refuse_while_people_are_on_it
