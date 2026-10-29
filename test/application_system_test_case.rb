@@ -2,6 +2,11 @@
 
 require "test_helper"
 
+module MobileViewport
+  WIDTH = 390
+  HEIGHT = 844
+end
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_firefox, screen_size: [ 1400, 1100 ]
 
