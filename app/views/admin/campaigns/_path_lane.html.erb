@@ -5,7 +5,7 @@
   <%= pf.hidden_field :id if pf.object.persisted? %>
   <%= pf.hidden_field :key, value: key %>
   <%= pf.hidden_field :position, data: { trail_editor_position: "" } %>
-  <%= pf.hidden_field :_destroy %>
+  <%= pf.hidden_field :_destroy, autocomplete: "off" %>
   <button type="button" class="trail-node trail-node--path" data-action="trail-editor#select">
     <span class="trail-node__marker trail-node__marker--path" aria-hidden="true"></span>
     <span class="trail-node__label">

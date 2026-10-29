@@ -138,10 +138,11 @@ class Campaign < ApplicationRecord
 
   # The nested form destroys steps with destroy!, so the step's own before_destroy would raise instead of showing an error.
   def steps_stay_while_people_are_enrolled
-    removing = steps.any?(&:marked_for_destruction?) || paths.any?(&:marked_for_destruction?)
-    return unless removing && enrollments.where.not(status: :completed).exists?
+    removing = (steps.select(&:marked_for_destruction?) + paths.select(&:marked_for_destruction?))
+    return unless removing.any? && enrollments.where.not(status: :completed).exists?
 
-    errors.add(:base, "Steps and paths can't be removed while people are on this campaign.")
+    names = removing.map { it.is_a?(CampaignPath) ? it.name : it.descriptor_was.presence || it.descriptor }
+    errors.add(:base, "#{names.to_sentence} can't be removed while people are on this campaign.")
   end
   private :steps_stay_while_people_are_enrolled
 

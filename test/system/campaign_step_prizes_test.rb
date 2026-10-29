@@ -39,4 +39,16 @@ class CampaignStepPrizesSystemTest < ApplicationSystemTestCase
     assert_selector ".campaign-tree__node--claimable"
     screenshot "campaign_step_prize_claim"
   end
+
+  test "an admin adds a prize while members are on the campaign" do
+    CampaignEnrollment.start!(user: create_user(username: "bramric"), campaign: @campaign)
+    sign_in_as create_user(admin: true, username: "warden")
+    visit edit_admin_campaign_path(@campaign)
+    within(".trail-segment", match: :first) { find("button[title='Add prize']").click }
+    within(".trail-inspector") { select "Kiverian patch", from: "Shop item" }
+    click_on "Save campaign"
+    assert_text "Campaign saved"
+    screenshot "admin_step_prize_added_with_members"
+    assert_equal @patch, @campaign.steps.reload.find(&:prize?).prize_item
+  end
 end
