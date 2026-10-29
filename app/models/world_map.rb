@@ -71,17 +71,48 @@ module WorldMap
   end
   private_class_method :center_of
 
-  def self.trail_points(region, count)
+  TrailLayout = Data.define(:points, :edges)
+
+  # Shared steps run along one wave across the island. Each path of the fork gets its own wave, offset
+  # above or below, and the paths rejoin for the steps after the fork. Points are keyed by step id, and
+  # :finish; edges are pairs of those keys.
+  def self.trail_layout(region, campaign)
+    before = campaign.steps_before_fork
+    after = campaign.steps_after_fork
+    columns = campaign.paths.map { |path| campaign.steps_on(path) }.reject(&:empty?)
+    fork_slots = columns.map(&:size).max.to_i
+    count = before.size + fork_slots + after.size + 1
+
     polygon = region["polygons"].max_by(&:length)
     min_x, max_x = polygon.map(&:first).minmax
     min_y, max_y = polygon.map(&:last).minmax
-
-    (0...count).map do |i|
-      t = count == 1 ? 0.5 : 0.12 + 0.76 * i / (count - 1.0)
+    spread = (max_y - min_y) * 0.3
+    place = lambda do |slot, offset = 0.0|
+      t = count == 1 ? 0.5 : 0.12 + 0.76 * slot / (count - 1.0)
       x = min_x + (max_x - min_x) * t
-      y = min_y + (max_y - min_y) * (0.5 + Math.sin(t * Math::PI * 2) * 0.16)
+      y = min_y + (max_y - min_y) * (0.5 + Math.sin(t * Math::PI * 2) * 0.16) + offset
       [ x, pull_inside(polygon, x, y) ]
     end
+
+    points = {}
+    before.each_with_index { |step, slot| points[step.id] = place.(slot) }
+    columns.each_with_index do |column, index|
+      offset = columns.size == 1 ? 0.0 : spread * (index / (columns.size - 1.0) - 0.5)
+      column.each_with_index { |step, row| points[step.id] = place.(before.size + row, offset) }
+    end
+    after.each_with_index { |step, row| points[step.id] = place.(before.size + fork_slots + row) }
+    points[:finish] = place.(count - 1)
+
+    join = after.first&.id || :finish
+    edges = before.each_cons(2).to_a + after.each_cons(2).to_a
+    edges = edges.map { |pair| pair.map(&:id) }
+    columns.each do |column|
+      edges << [ before.last.id, column.first.id ] if before.any?
+      edges.concat(column.each_cons(2).map { |pair| pair.map(&:id) })
+      edges << [ column.last.id, join ]
+    end
+    edges << [ (after.last || before.last).id, :finish ] if columns.empty? ? before.any? : after.any?
+    TrailLayout.new(points: points, edges: edges)
   end
 
   def self.pull_inside(polygon, x, y)

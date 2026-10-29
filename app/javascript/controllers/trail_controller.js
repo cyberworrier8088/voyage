@@ -28,14 +28,22 @@ export default class extends Controller {
 
   reposition({ detail: { viewBox } }) {
     const [vx, vy, vw, vh] = viewBox
-    const place = (element) => {
-      const x = ((Number(element.dataset.mapX) - vx) / vw) * 100
-      const y = ((Number(element.dataset.mapY) - vy) / vh) * 100
-      element.style.left = `${x}%`
-      element.style.top = `${y}%`
-      return `${x},${y}`
-    }
-    const points = this.nodeTargets.map(place)
-    if (this.hasPathTarget) this.pathTarget.setAttribute("points", points.join(" "))
+    const points = {}
+    this.nodeTargets.forEach((node) => {
+      const x = ((Number(node.dataset.mapX) - vx) / vw) * 100
+      const y = ((Number(node.dataset.mapY) - vy) / vh) * 100
+      node.style.left = `${x}%`
+      node.style.top = `${y}%`
+      points[node.dataset.trailIndex] = [x, y]
+    })
+    this.pathTargets.forEach((line) => {
+      const from = points[line.dataset.from]
+      const to = points[line.dataset.to]
+      if (!from || !to) return
+      line.setAttribute("x1", from[0])
+      line.setAttribute("y1", from[1])
+      line.setAttribute("x2", to[0])
+      line.setAttribute("y2", to[1])
+    })
   }
 }

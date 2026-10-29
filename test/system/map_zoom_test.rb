@@ -36,6 +36,34 @@ class MapZoomTest < ApplicationSystemTestCase
     assert_selector ".emote-bar", visible: :visible
   end
 
+  test "a forked campaign's map trail splits into its paths and joins again" do
+    campaign = Campaign.create!(region_id: 2, title: "The Fork", description: "Two roads.",
+                                badge_name: "Forker", badge_glyph: "⚑",
+                                paths_attributes: [ { key: "low", position: 1, name: "The low road" },
+                                                    { key: "high", position: 2, name: "The high road" } ])
+    low, high = campaign.paths.to_a
+    campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship first")
+    campaign.steps.create!(position: 2, kind: :ship_project, descriptor: "Ship low", path: low)
+    campaign.steps.create!(position: 3, kind: :write_devlogs, descriptor: "Write low", path: low)
+    campaign.steps.create!(position: 4, kind: :ship_project, descriptor: "Ship high", path: high)
+    campaign.steps.create!(position: 5, kind: :write_devlogs, descriptor: "Write it up")
+    campaign.update!(reward_item: @campaign.reward_item)
+    assert campaign.publish!
+
+    visit "/map/2"
+    within(".map-trail-frame[data-region='2']") do
+      assert_selector ".map-trail__node", count: 6
+      assert_selector ".map-trail__path line", count: 6, visible: :all
+      assert_selector ".map-trail__node[aria-label='Step 2: Ship high, on The high road']", text: "2"
+      assert_selector ".map-trail__node[aria-label='Step 4: Write it up']", text: "4"
+    end
+    nodes = all(".map-trail-frame[data-region='2'] .map-trail__node").to_h { |n| [ n["data-trail-index"], n.rect ] }
+    shipped_low = nodes[campaign.steps.find_by!(descriptor: "Ship low").id.to_s]
+    shipped_high = nodes[campaign.steps.find_by!(descriptor: "Ship high").id.to_s]
+    assert_operator (shipped_low.y - shipped_high.y).abs, :>, 20
+    screenshot "map-trail-fork"
+  end
+
   test "clicking a campaign tree node opens that step's details next to the tree" do
     visit "/map/#{@campaign.region_id}"
     node = find(".campaign-tree__node", match: :first)

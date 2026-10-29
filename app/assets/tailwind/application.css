@@ -10128,7 +10128,7 @@
     height: 100%;
   }
 
-  .map-trail__path polyline {
+  .map-trail__path line {
     fill: none;
     stroke: var(--color-ink-900);
     stroke-width: 3;
@@ -10136,6 +10136,14 @@
     stroke-linecap: round;
     stroke-opacity: 0.7;
     vector-effect: non-scaling-stroke;
+  }
+
+  .map-trail__path line.map-trail__line--off {
+    stroke-opacity: 0.25;
+  }
+
+  .map-trail__node--off-path {
+    opacity: 0.55;
   }
 
   .map-trail__node {

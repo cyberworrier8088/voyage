@@ -3,22 +3,28 @@
 class CampaignTrailComponent < Ui::BaseComponent
   include CampaignStepStates
 
-  def initialize(campaign:, enrollment:, points:, view_box:)
+  def initialize(campaign:, enrollment:, layout:, view_box:)
     @campaign = campaign
     @enrollment = enrollment
-    @points = points
+    @layout = layout
     @view_box = view_box.split.map(&:to_f)
   end
 
   private
 
-  attr_reader :campaign, :enrollment, :points
+  attr_reader :campaign, :enrollment, :layout
 
-  def steps = @steps ||= campaign.route_for(enrollment)
+  def steps = @steps ||= campaign.steps.select { |step| layout.points.key?(step.id) }
 
-  def step_points = points.first(steps.length)
+  def point_of(key) = layout.points.fetch(key)
 
-  def finish_point = points.last
+  def finish_point = point_of(:finish)
+
+  # A path's steps are numbered along that path's route; shared steps along the member's own route.
+  def number(step)
+    route = step.path ? campaign.route(step.path) : (@route ||= campaign.route_for(enrollment))
+    route.index(step).to_i + 1
+  end
 
   def percent(point)
     vx, vy, vw, vh = @view_box
@@ -29,4 +35,16 @@ class CampaignTrailComponent < Ui::BaseComponent
     x, y = percent(point)
     "left: #{x}%; top: #{y}%;"
   end
+
+  def line_attrs(from, to)
+    (x1, y1), (x2, y2) = percent(point_of(from)), percent(point_of(to))
+    { x1: x1, y1: y1, x2: x2, y2: y2, data: { trail_target: "path", from: from, to: to } }
+  end
+
+  def line_class(from, to)
+    off = [ from, to ].any? { |key| key != :finish && state_of(step_by_id(key)) == :off_path }
+    off ? "map-trail__line--off" : nil
+  end
+
+  def step_by_id(id) = (@by_id ||= steps.index_by(&:id)).fetch(id)
 end

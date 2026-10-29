@@ -3,7 +3,7 @@
 module MapCampaigns
   extend ActiveSupport::Concern
 
-  Panel = Data.define(:region, :campaign, :enrollment, :crowds, :points, :frame, :narrow, :side, :bounds, :sprite)
+  Panel = Data.define(:region, :campaign, :enrollment, :crowds, :layout, :frame, :narrow, :side, :bounds, :sprite)
 
   private
 
@@ -22,24 +22,28 @@ module MapCampaigns
     @map_panels = @regions.map do |region|
       campaign = campaigns[region["id"]]
       enrollment = campaign && enrollments[campaign.id]
-      points = campaign ? WorldMap.trail_points(region, campaign.route_for(enrollment).size + 1) : []
+      layout = campaign && WorldMap.trail_layout(region, campaign)
       side, frame = zoom_frame(region)
-      Panel.new(region: region, campaign: campaign, enrollment: enrollment, crowds: crowds, points: points,
+      Panel.new(region: region, campaign: campaign, enrollment: enrollment, crowds: crowds, layout: layout,
                 frame: frame, narrow: narrow_frame(region), side: side,
                 bounds: region_bounds(region).values_at(0, 2, 1, 3).join(" "),
-                sprite: sprite_start(region, campaign, enrollment, points))
+                sprite: sprite_start(region, campaign, enrollment, layout))
     end
   end
 
   # The voyager stands on the step an enrollment is up to, facing the next one; otherwise on open ground.
-  def sprite_start(region, campaign, enrollment, points)
+  def sprite_start(region, campaign, enrollment, layout)
     point, facing = nil
     if enrollment&.completed?
-      point, facing = points.last, "south"
+      point, facing = layout.points[:finish], "south"
     elsif enrollment
       done = enrollment.step_completions.pluck(:campaign_step_id).to_set
-      index = campaign.route_for(enrollment).index { |step| done.exclude?(step.id) }
-      point, facing = points[index], WorldMap.facing(points[index], points[index + 1]) if index
+      route = campaign.route_for(enrollment)
+      index = route.index { |step| done.exclude?(step.id) }
+      if index
+        point = layout.points[route[index].id]
+        facing = WorldMap.facing(point, layout.points[route[index + 1]&.id || :finish])
+      end
     end
     point ||= WorldMap.start_point(region)
     { x: point[0].round(2), y: point[1].round(2), facing: facing || "south" }

@@ -1,20 +1,23 @@
 <div class="map-trail" data-controller="trail"
      data-action="map-zoom:frame@window->trail#reposition step-view:back@window->trail#clear explore:depth@window->trail#clear">
   <svg class="map-trail__path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-    <polyline data-trail-target="path" points="<%= points.map { |p| percent(p).join(",") }.join(" ") %>" />
+    <% layout.edges.each do |from, to| %>
+      <%= tag.line(**line_attrs(from, to), class: line_class(from, to)) %>
+    <% end %>
   </svg>
 
-  <% steps.each_with_index do |step, index| %>
-    <% point = step_points[index] %>
+  <% steps.each do |step| %>
+    <% point = point_of(step.id) %>
+    <% state = state_of(step) %>
     <button type="button"
-            class="map-trail__node map-trail__node--<%= state_of(step) %>"
+            class="map-trail__node map-trail__node--<%= state.to_s.dasherize %>"
             style="<%= position_style(point) %>"
             data-trail-target="node" data-trail-index="<%= step.id %>"
             data-map-x="<%= point[0] %>" data-map-y="<%= point[1] %>"
             data-action="trail#select" aria-pressed="false"
             aria-controls="map-step-<%= campaign.id %>-<%= step.id %>"
-            aria-label="Step <%= index + 1 %>: <%= step.descriptor %>">
-      <%= state_of(step) == :done ? "✓" : index + 1 %>
+            aria-label="Step <%= number(step) %>: <%= step.descriptor %><%= ", on #{step.path.name}" if step.path %>">
+      <%= state == :done ? "✓" : number(step) %>
     </button>
   <% end %>
 
