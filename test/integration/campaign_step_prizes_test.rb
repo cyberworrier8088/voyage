@@ -101,6 +101,7 @@ class CampaignStepPrizesTest < ActionDispatch::IntegrationTest
     assert enrollment.reload.at_fork?
 
     post choose_path_campaign_enrollment_path(enrollment), params: { path_id: low.id }
+    assert_equal "You found a prize on the trail: Kiverian patch. Claim it on the map.", flash[:notice]
     assert enrollment.reload.path_locked?
     assert_equal 1, enrollment.step_completions.joins(:campaign_step).where(campaign_steps: { kind: :prize }).count
   end

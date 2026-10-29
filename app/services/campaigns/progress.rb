@@ -56,7 +56,15 @@ module Campaigns
         reached.select { it.prize? && done_ids.exclude?(it.id) }
                .each { enrollment.step_completions.create!(campaign_step: it) }
       end
-      steps.flat_map { reward_step!(enrollment, it) }
+      steps.flat_map { [ prize_line(it), *reward_step!(enrollment, it) ] }
+    end
+
+    def self.prize_line(step)
+      if step.prize_item_id
+        "You found a prize on the trail: #{step.descriptor}. Claim it on the map."
+      else
+        "You found a prize on the trail: #{step.descriptor}. It's already in your account."
+      end
     end
 
     # Coins and gems go through `grant!`, whose dedup index keeps a step from paying twice; the unlock row is unique too.

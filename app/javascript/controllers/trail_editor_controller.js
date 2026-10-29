@@ -184,7 +184,8 @@ export default class extends Controller {
       const amount = Number(fields.querySelector(`input[name$='[${name}]']`).value)
       if (amount > 0) names.push(`${amount} ${name}`)
     }
-    step.querySelector("[data-trail-editor-title]").textContent = names.join(", ") || "Empty prize"
+    step.querySelector("[data-trail-editor-title]").textContent =
+      new Intl.ListFormat("en", { type: "conjunction" }).format(names) || "Empty prize"
     step.querySelector("[data-trail-editor-kind]").textContent = "Prize"
   }
 
