@@ -2,6 +2,9 @@ import { Controller } from "@hotwired/stimulus"
 import { SETTINGS, chosen, choose, volume, setVolume } from "settings"
 import { press } from "sound"
 
+const SHEET = window.matchMedia("(width < 40rem)")
+const SHEET_CLOSE_DISTANCE = 80
+
 export default class extends Controller {
   static targets = ["panel", "button", "dot", "switch", "count", "volume", "volumeLabel"]
   static values = { readUrl: String }
@@ -47,6 +50,33 @@ export default class extends Controller {
 
   close() {
     this.show(null)
+  }
+
+  // On phones the panels are bottom sheets, closed by dragging them down from the top of their scroll.
+  dragStart(event) {
+    if (!SHEET.matches || event.touches.length > 1 || event.target.closest("input, select, textarea")) return
+    const scroller = event.target.closest(".plate-scroll")
+    if (scroller?.scrollTop > 0) return
+
+    this.drag = { panel: event.currentTarget, scroller, startY: event.touches[0].clientY, dy: 0 }
+  }
+
+  dragMove(event) {
+    if (!this.drag) return
+    if (this.drag.scroller?.scrollTop > 0) return this.dragEnd()
+
+    this.drag.dy = Math.max(0, event.touches[0].clientY - this.drag.startY)
+    if (this.drag.dy > 0 && event.cancelable) event.preventDefault()
+    this.drag.panel.style.translate = `0 ${this.drag.dy}px`
+  }
+
+  dragEnd() {
+    if (!this.drag) return
+
+    const { panel, dy } = this.drag
+    this.drag = null
+    panel.style.translate = ""
+    if (dy > SHEET_CLOSE_DISTANCE) this.close()
   }
 
   show(name) {

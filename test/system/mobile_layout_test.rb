@@ -1,0 +1,117 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+class MobileLayoutTest < ApplicationSystemTestCase
+  # Firefox won't shrink a window below 500px, so phones are emulated in Chrome.
+  driven_by :selenium, using: :headless_chrome, options: { name: :mobile_chrome } do |options|
+    options.add_emulation(device_metrics: { width: MobileViewport::WIDTH, height: MobileViewport::HEIGHT,
+                                            pixelRatio: 2, touch: true, mobile: true })
+  end
+
+  setup do
+    @overflows = []
+    @maker = create_veteran(username: "cornifer", name: "Cornifer")
+    @project = create_project(user: @maker, title: "Map Inks")
+    create_devlog(@project)
+    [ [ "Pocket Lantern", :fun ], [ "Soldering Iron", :tools ], [ "Pico W", :hardware ],
+      [ "Framework Laptop", :computers ], [ "Domain Grant", :grant ] ].each_with_index do |(name, kind), i|
+      ShopItem.create!(name: name, tier: :micro, kind: kind).shop_item_regions.create!(region: :usa, hours: i + 1)
+    end
+  end
+
+  test "signed-in pages fit a phone screen" do
+    sign_in_as(@maker)
+
+    {
+      "home" => overview_path,
+      "journal" => overview_path(book: "home"),
+      "projects" => projects_path,
+      "project" => project_path(@project),
+      "new-project" => new_project_path,
+      "shop" => shop_path,
+      "shop-item" => shop_item_path(ShopItem.find_by!(name: "Pico W"), region: "usa"),
+      "inventory" => inventory_path,
+      "feed" => feed_path,
+      "guides" => docs_path,
+      "profile" => profile_path("cornifer"),
+      "settings" => settings_path
+    }.each do |name, path|
+      visit path
+      screenshot "mobile-#{name}"
+      assert_fits_width name
+    end
+    assert_empty @overflows
+
+    find("button[aria-label=Settings]").click
+    assert_selector ".menu-panel--modal", visible: :visible
+    screenshot "mobile-settings-menu"
+
+    title = find(".menu-panel--modal .menu-panel__title").rect
+    swipe(from: [ title.x + 20, title.y + 5 ], to: [ title.x + 20, title.y + 300 ])
+    assert_no_selector ".menu-panel--modal", visible: :visible
+
+    find("button[aria-label=Notifications]").click
+    assert_selector ".menu-panel[data-panel=alerts]", visible: :visible
+    screenshot "mobile-notifications"
+
+    visit project_path(@project)
+    click_on "Ship"
+    assert_selector "dialog.gate[open] .gate__panel", visible: :visible
+    screenshot "mobile-ship-dialog"
+  end
+
+  test "a reviewer's dock fits every link on a phone" do
+    sign_in_as(create_reviewer(username: "quirrel"))
+    visit projects_path
+
+    assert_selector ".dock__item", count: 7
+    labels = all(".dock__label").map { |label| label.evaluate_script("this.scrollWidth <= this.clientWidth") }
+    assert labels.all?, "a dock label is cut off"
+    screenshot "mobile-reviewer-dock"
+    assert_fits_width "reviewer-projects"
+    assert_empty @overflows
+  end
+
+  test "the landing page fits a phone screen" do
+    visit root_path
+    screenshot "mobile-landing"
+    assert_fits_width "landing"
+    assert_empty @overflows
+  end
+
+  private
+
+  def swipe(from:, to:)
+    browser = page.driver.browser
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [ { x: from[0], y: from[1] } ])
+    5.times do |i|
+      step = (i + 1) / 5.0
+      browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove",
+                          touchPoints: [ { x: from[0], y: from[1] + ((to[1] - from[1]) * step) } ])
+    end
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchEnd", touchPoints: [])
+  end
+
+  def assert_fits_width(name)
+    overflow = page.evaluate_script(<<~JS)
+      (() => {
+        const width = document.documentElement.clientWidth
+        return [...document.querySelectorAll("body *")]
+          .filter((el) => {
+            const box = el.getBoundingClientRect()
+            return box.width > 0 && box.right > width + 1 && getComputedStyle(el).position !== "fixed" &&
+              !el.closest("[aria-hidden=true], .scroll-x, [data-overflow-ok]")
+          })
+          .slice(0, 5)
+          .map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join(".")} right=${Math.round(el.getBoundingClientRect().right)}`)
+      })()
+    JS
+    scroll_width = page.evaluate_script("document.documentElement.scrollWidth")
+    client_width = page.evaluate_script("document.documentElement.clientWidth")
+
+    return if scroll_width <= client_width
+
+    @overflows << "#{name} scrolls sideways (#{scroll_width} > #{client_width}): #{overflow.join(', ')}"
+  end
+end

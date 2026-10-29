@@ -2,10 +2,13 @@
 <html lang="en">
   <head>
     <title><%= content_for(:title).presence || Keep::NAME %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="<%= Keep::NAME %>">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="description" content="<%= Keep::TAGLINE %>">
-    <meta name="theme-color" content="#e4def0">
+    <meta name="theme-color" content="#f3eedb">
     <%= sound_meta_tags %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -21,6 +24,8 @@
     <% end %>
 
     <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>

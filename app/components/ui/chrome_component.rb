@@ -102,7 +102,9 @@ module Ui
     def panel(name, label, modal: false, &block)
       tag.div(class: [ "plate menu-panel", ("menu-panel--modal" if modal) ],
               role: "dialog", aria: { label: label },
-              data: { menu_target: "panel", panel: name }, hidden: true) do
+              data: { menu_target: "panel", panel: name,
+                      action: "touchstart->menu#dragStart touchmove->menu#dragMove touchend->menu#dragEnd " \
+                              "touchcancel->menu#dragEnd" }, hidden: true) do
         tag.p(label, class: "menu-panel__title") +
           tag.div(capture(&block), class: "plate-scroll")
       end

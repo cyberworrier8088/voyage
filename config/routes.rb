@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   root "home#show"
 
   get "/home", to: "home#overview", as: :overview
+  get "/manifest", to: "rails/pwa#manifest", as: :pwa_manifest
 
   post "/auth/:provider", to: "sessions#passthru", as: :auth_request,
        constraints: { provider: /hack_club|hackatime|lapse|slack/ }

@@ -9,10 +9,12 @@
     <% tabs = { latest: [ "Latest", feed_path ], popular: [ "Popular", popular_feed_path ] } %>
     <% tabs[:for_you] = [ "For you", for_you_feed_path ] if signed_in? %>
     <% tabs[:projects] = [ "Projects", projects_feed_path ] %>
-    <% tabs.each do |tab, (label, path)| %>
-      <%= link_to label, path, class: class_names("book__tab", "is-current" => @tab == tab),
-            aria: { current: @tab == tab ? "page" : nil } %>
-    <% end %>
+    <div class="book__tabs">
+      <% tabs.each do |tab, (label, path)| %>
+        <%= link_to label, path, class: class_names("book__tab", "is-current" => @tab == tab),
+              aria: { current: @tab == tab ? "page" : nil } %>
+      <% end %>
+    </div>
   </nav>
 
   <div class="book__page">
