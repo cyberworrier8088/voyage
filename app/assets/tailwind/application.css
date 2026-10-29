@@ -1070,6 +1070,23 @@
     color: var(--color-grape-700);
   }
 
+  .trail-adds {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .trail-add .icon,
+  .trail-node__marker--prize .icon {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .trail-node__marker--prize {
+    background-color: var(--color-gold-100);
+    box-shadow: inset 0 0 0 2px var(--color-gold-500);
+    color: var(--color-ink-900);
+  }
+
   .trail-inspector {
     display: grid;
     gap: 0.75rem;
@@ -9796,6 +9813,28 @@
     font-size: 0.75rem;
     line-height: 1;
   }
+  .campaign-panel__reward--ready {
+    box-shadow: inset 0 0 0 2px var(--color-gold-500);
+  }
+
+  .campaign-panel__reward--ready .campaign-panel__claim {
+    margin-top: 0.625rem;
+    padding-top: 0;
+  }
+
+  .campaign-panel__notes > summary {
+    cursor: var(--cursor-pointer);
+    color: var(--color-ink-500);
+  }
+
+  .campaign-panel__claim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.625rem;
+  }
+
 
   .campaign-panel__reward-picture {
     display: block;
@@ -9972,6 +10011,12 @@
   .campaign-tree__node:focus-visible {
     outline: none;
   }
+  .campaign-steps__item--prize .campaign-steps__mark {
+    background-color: var(--color-gold-500);
+    box-shadow: none;
+    color: var(--color-ink-900);
+  }
+
 
   .campaign-tree__diamond {
     display: grid;
@@ -10101,6 +10146,29 @@
   }
 
   .campaign-tree__arrow svg {
+  .campaign-tree__node--prize .campaign-tree__diamond {
+    background-color: var(--color-gold-100);
+    box-shadow: inset 0 0 0 2px var(--color-gold-500);
+    color: var(--color-ink-900);
+  }
+
+  .campaign-tree__node--prize.campaign-tree__node--done .campaign-tree__diamond {
+    background-color: var(--color-gold-500);
+    box-shadow: var(--shadow-soft-sm);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .campaign-tree__node--claimable .campaign-tree__diamond {
+      animation: prize-bob 1.2s ease-in-out infinite;
+    }
+  }
+
+  @keyframes prize-bob {
+    50% {
+      translate: 0 -0.2rem;
+    }
+  }
+
     width: 1.875rem;
     height: 1.875rem;
     rotate: var(--angle);
@@ -10262,6 +10330,17 @@
   .empty-state__glyph {
     display: grid;
     place-items: center;
+  .map-trail__node--prize {
+    background-color: var(--color-gold-500);
+    color: var(--color-ink-900);
+  }
+
+  .map-trail__node .icon,
+  .campaign-steps__mark .icon {
+    width: 0.9em;
+    height: 0.9em;
+  }
+
     width: 4rem;
     height: 4rem;
     margin-bottom: 1rem;

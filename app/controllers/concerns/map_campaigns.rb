@@ -40,7 +40,7 @@ module MapCampaigns
     elsif campaign
       route = campaign.route_for(enrollment)
       done = enrollment ? enrollment.step_completions.pluck(:campaign_step_id).to_set : Set.new
-      index = route.index { |step| done.exclude?(step.id) }
+      index = route.index { |step| !step.prize? && done.exclude?(step.id) }
       if index
         key = route[index].id
         facing = WorldMap.facing(layout.points[key], layout.points[route[index + 1]&.id || :finish])

@@ -60,7 +60,7 @@
                 <td class="tally text-right text-ink-700"><%= step.requirement %></td>
                 <td class="text-ink-700">
                   <%= [ ("#{step.coins} coins" if step.coins.positive?), ("#{step.gems} gems" if step.gems.positive?),
-                        step.prize_entry&.name ].compact.join(", ") %>
+                        *step.prize_names ].compact.join(", ") %>
                 </td>
               </tr>
             <% end %>

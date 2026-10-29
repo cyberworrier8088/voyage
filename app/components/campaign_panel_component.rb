@@ -72,9 +72,11 @@ class CampaignPanelComponent < Ui::BaseComponent
 
 
   def mark(step, state)
+    return render(Ui::IconComponent.new(:gift)) if step.prize?
     return "✓" if state == :done
 
-    (route.index(step) || campaign.route(step.path).index(step)).to_i + 1
+    actions = (route.include?(step) ? route : campaign.route(step.path)).reject(&:prize?)
+    actions.index(step).to_i + 1
   end
 
   def step_detail(step, state)
@@ -88,7 +90,14 @@ class CampaignPanelComponent < Ui::BaseComponent
     list = []
     list << [ "+#{step.coins} coins", :gold ] if step.coins.positive?
     list << [ "+#{pluralize(step.gems, 'gem')}", :grape ] if step.gems.positive?
-    list << [ step.prize_entry.name, :sky ] if step.prize_entry
+    step.prize_names.each { |name| list << [ name, :sky ] } unless step.prize?
     list
+  end
+
+  def pending_prizes
+    return [] unless enrollment
+
+    @pending_prizes ||= enrollment.step_completions.includes(campaign_step: :prize_item)
+                                  .order(:created_at).select(&:prize_pending?)
   end
 end

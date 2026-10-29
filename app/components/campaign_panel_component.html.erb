@@ -16,6 +16,36 @@
         <% end %>
       </div>
     <% end %>
+    <% pending_prizes.each do |completion| %>
+      <% item = completion.campaign_step.prize_item %>
+      <div class="plate plate--sunken campaign-panel__reward campaign-panel__reward--ready mt-4">
+        <div class="campaign-panel__reward-row">
+          <% if item.pictured? %>
+            <div class="campaign-panel__reward-frame">
+              <%= image_tag item.picture, alt: "", loading: "lazy", class: "campaign-panel__reward-picture" %>
+            </div>
+          <% end %>
+          <div class="min-w-0">
+            <p class="caps-label text-grape-600">Your reward is ready!</p>
+            <p class="mt-1 text-sm font-bold leading-snug"><%= item.name %></p>
+          </div>
+        </div>
+        <%= form_with url: claim_campaign_step_prize_path(completion), method: :post, class: "campaign-panel__claim" do %>
+          <details class="campaign-panel__notes">
+            <summary class="caps-label">Order notes (optional)</summary>
+            <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note_#{completion.id}", rows: 2,
+                  maxlength: 500, placeholder: "Please leave it at my building's front desk", class: "mt-1.5",
+                  aria: { label: "Order notes" }) %>
+          </details>
+          <div class="campaign-panel__claim-actions">
+            <%= render Ui::ButtonComponent.new(:gold, size: :sm, type: :submit, burst: 3, label: "Claim") %>
+            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "No merch for me, thanks",
+                  href: decline_campaign_step_prize_path(completion), method: :post,
+                  form: { data: { turbo_confirm: "Pass on #{item.name}? This can't be undone." } }) %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
     <% if campaign.reward_item %>
       <div class="plate plate--sunken campaign-panel__reward mt-4">
         <div class="campaign-panel__reward-row">
@@ -73,7 +103,7 @@
     <ol class="campaign-steps campaign-panel__steps mt-4" aria-label="Campaign steps">
       <% steps.each do |step| %>
         <% state = state_of(step) %>
-        <li class="campaign-steps__item campaign-steps__item--<%= state.to_s.dasherize %><%= " campaign-steps__item--pinned" if state == :current %>"
+        <li class="campaign-steps__item campaign-steps__item--<%= state.to_s.dasherize %><%= " campaign-steps__item--prize" if step.prize? %><%= " campaign-steps__item--pinned" if state == :current %>"
             id="map-step-<%= campaign.id %>-<%= step.id %>"
             tabindex="-1" data-step-view-target="step" data-index="<%= step.id %>"
             <%= "aria-current=step" if state == :current %>>

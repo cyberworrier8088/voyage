@@ -8,7 +8,7 @@
   <% nodes.each do |node| %>
     <% state = state_of(node.step) %>
     <button type="button"
-            class="campaign-tree__node campaign-tree__node--<%= state.to_s.dasherize %>"
+            class="campaign-tree__node campaign-tree__node--<%= state.to_s.dasherize %><%= " campaign-tree__node--prize" if node.step.prize? %><%= " campaign-tree__node--claimable" if claimable?(node.step) %>"
             style="<%= position_style(node) %>"
             data-step-view-target="pick" data-index="<%= node.step.id %>"
             data-action="step-view#pick" aria-pressed="false"
@@ -19,7 +19,7 @@
       <% if state == :current %>
         <img class="campaign-tree__token" src="<%= enrollment.user.portrait_url %>" alt="">
       <% end %>
-      <% if node.step.rewarding? %>
+      <% if node.step.rewarding? && !node.step.prize? %>
         <svg class="campaign-tree__prize" viewBox="0 0 16 16" aria-hidden="true">
           <path d="M2 7h12v7H2zM1 4h14v3H1z" />
           <path d="M8 4v10M8 4C6 1 3 2 5 4M8 4c2-3 5-2 3 0" fill="none" />

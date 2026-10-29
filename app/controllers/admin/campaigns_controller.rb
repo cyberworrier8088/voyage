@@ -3,6 +3,7 @@
 module Admin
   class CampaignsController < BaseController
     before_action :set_campaign, only: %i[show edit update destroy publish unpublish]
+    helper_method :prize_items
 
     # One campaign per region, so the index is the map's regions, each opening its own campaign.
     def index
@@ -78,6 +79,8 @@ module Admin
 
     private
 
+    def prize_items = @prize_items ||= ShopItem.live.campaign_only.order(:name).to_a
+
     def set_campaign = @campaign = Campaign.find(params[:id])
 
     def save_reward_item
@@ -96,7 +99,7 @@ module Admin
                                 { paths_attributes: [ [ :id, :key, :position, :name, :description, :_destroy ] ],
                                   steps_attributes: [ [ :id, :position, :kind, :requirement, :descriptor,
                                                         :lore_after, :path_key, :coins, :gems,
-                                                        :prize, :_destroy ] ] } ])
+                                                        :prize, :prize_item_id, :_destroy ] ] } ])
     end
   end
 end

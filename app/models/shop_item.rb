@@ -12,7 +12,8 @@ class ShopItem < ApplicationRecord
 
   enum :tier, TIERS, validate: true
   enum :kind, KINDS, validate: true, prefix: :kind
-  enum :status, { active: 0, unavailable: 1, hidden: 2 }, validate: true
+  # campaign_only items never list in the shop; campaigns hand them out as step and finish prizes.
+  enum :status, { active: 0, unavailable: 1, hidden: 2, campaign_only: 3 }, validate: true
 
   has_many :shop_item_regions, dependent: :destroy, inverse_of: :shop_item
   has_many :shop_item_sources, dependent: :destroy, inverse_of: :shop_item
@@ -35,7 +36,11 @@ class ShopItem < ApplicationRecord
   # Removed items stay on record for their orders and versions; nobody but admins sees them.
   scope :live, -> { where(deleted_at: nil) }
   scope :removed, -> { where.not(deleted_at: nil) }
-  scope :listed, -> { live.where.not(status: :hidden) }
+  scope :listed, -> { live.where.not(status: %i[hidden campaign_only]) }
+
+  STATUS_TONES = { "active" => :green, "unavailable" => :red, "hidden" => :neutral, "campaign_only" => :grape }.freeze
+
+  def status_tone = STATUS_TONES.fetch(status)
   scope :purchasable, -> { where(tutorial_reward: false) }
 
   # The tutorial reward is only on the shelf for someone who finished the tutorial and hasn't claimed it.

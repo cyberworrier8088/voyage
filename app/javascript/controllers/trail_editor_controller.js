@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // from the DOM after every drag, move, add or remove. The selected node's fields are moved into the
 // inspector; they stay inside the form, so every step still submits.
 export default class extends Controller {
-  static targets = ["list", "path", "paths", "step", "afterLane", "stepTemplate", "pathTemplate", "problems",
+  static targets = ["list", "path", "paths", "step", "afterLane", "stepTemplate", "prizeTemplate", "pathTemplate", "problems",
     "inspector", "empty", "addForkButton", "addPathButton"]
 
   initialize() {
@@ -72,8 +72,10 @@ export default class extends Controller {
   }
 
   addStep(event) {
-    const list = event.currentTarget.parentElement.querySelector(":scope > [data-trail-editor-target~='list']")
-    list.insertAdjacentHTML("beforeend", this.fromTemplate(this.stepTemplateTarget))
+    const list = event.currentTarget.closest(".trail-segment, .trail-branch")
+      .querySelector(":scope > [data-trail-editor-target~='list']")
+    const template = event.params.template === "prize" ? this.prizeTemplateTarget : this.stepTemplateTarget
+    list.insertAdjacentHTML("beforeend", this.fromTemplate(template))
     this.changed()
     this.show(list.lastElementChild)
     this.selected.fields.querySelector("select")?.focus()
@@ -155,17 +157,35 @@ export default class extends Controller {
     })
 
     let position = 0
+    let number = 0
     this.lists().forEach((list) => {
       this.visible(list.children).forEach((step) => {
         position += 1
         step.querySelector("[data-trail-editor-position]").value = position
         step.querySelector("[data-trail-editor-path-key]").value = list.dataset.pathKey
-        step.querySelector("[data-trail-editor-number]").textContent = position
-        this.summarise(step)
+        if (step.dataset.prize === "true") {
+          this.summarisePrize(step)
+        } else {
+          step.querySelector("[data-trail-editor-number]").textContent = ++number
+          this.summarise(step)
+        }
       })
     })
 
     this.showProblems(paths)
+  }
+
+  summarisePrize(step) {
+    const fields = this.fieldsOf(step)
+    const names = [...fields.querySelectorAll("select")]
+      .filter((select) => select.value)
+      .map((select) => select.selectedOptions[0].text)
+    for (const name of ["coins", "gems"]) {
+      const amount = Number(fields.querySelector(`input[name$='[${name}]']`).value)
+      if (amount > 0) names.push(`${amount} ${name}`)
+    }
+    step.querySelector("[data-trail-editor-title]").textContent = names.join(", ") || "Empty prize"
+    step.querySelector("[data-trail-editor-kind]").textContent = "Prize"
   }
 
   summarise(step) {
@@ -180,7 +200,7 @@ export default class extends Controller {
 
   showProblems(paths) {
     const ships = (list) => this.visible(list.children)
-      .filter((step) => this.fieldsOf(step).querySelector("select[name$='[kind]']").value === "ship_project").length
+      .filter((step) => this.fieldsOf(step).querySelector("[name$='[kind]']").value === "ship_project").length
     const lists = this.lists()
     const shared = ships(lists[0]) + (paths.length ? ships(lists.at(-1)) : 0)
     const pathLists = paths.map((path) => path.querySelector(":scope > [data-trail-editor-target~='list']"))
@@ -189,6 +209,10 @@ export default class extends Controller {
     const problems = []
     if (paths.length === 1) problems.push("A fork needs at least two paths.")
     if (fewest < 2) problems.push("Every route needs at least two ship-a-project steps.")
+    if (this.visible(this.stepTargets).some((step) => step.dataset.prize === "true" &&
+      step.querySelector("[data-trail-editor-title]").textContent === "Empty prize")) {
+      problems.push("A prize has nothing in it.")
+    }
     paths.forEach((path, index) => {
       if (this.visible(pathLists[index].children).length) return
       problems.push(`${path.querySelector("[data-trail-editor-title]").textContent} has no steps.`)

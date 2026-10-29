@@ -10,14 +10,14 @@
     <% point = point_of(step.id) %>
     <% state = state_of(step) %>
     <button type="button"
-            class="map-trail__node map-trail__node--<%= state.to_s.dasherize %> <%= here_class(step.id) %>"
+            class="map-trail__node map-trail__node--<%= state.to_s.dasherize %> <%= "map-trail__node--prize" if step.prize? %> <%= here_class(step.id) %>"
             style="<%= position_style(point) %>"
             data-trail-target="node" data-trail-index="<%= step.id %>"
             data-map-x="<%= point[0] %>" data-map-y="<%= point[1] %>"
             data-action="trail#select" aria-pressed="false"
             aria-controls="map-step-<%= campaign.id %>-<%= step.id %>"
-            aria-label="Step <%= number(step) %>: <%= step.descriptor %><%= ", on #{step.path.name}" if step.path %>">
-      <%= state == :done ? "✓" : number(step) %>
+            aria-label="<%= label(step) %>">
+      <%= mark(step, state) %>
     </button>
   <% end %>
 

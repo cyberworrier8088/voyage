@@ -37,7 +37,7 @@
           <td class="tally text-ink-700"><%= item.available_regions.size %> of <%= ShopItemRegion.regions.size %></td>
           <td class="tally text-ink-700"><%= item.unlimited_stock? ? "∞" : item.stock %></td>
           <td><%= render Ui::BadgeComponent.new(item.status.humanize,
-                tone: item.active? ? :green : (item.hidden? ? :neutral : :red)) %></td>
+                tone: item.status_tone) %></td>
         </tr>
       <% end %>
     </tbody>

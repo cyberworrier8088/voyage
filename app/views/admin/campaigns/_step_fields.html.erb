@@ -1,47 +1,61 @@
 <%# locals: (sf:) %>
 <% step = sf.object %>
-<li class="trail-step" data-trail-editor-target="step" data-new-record="<%= step.new_record? %>"
+<li class="trail-step<%= " trail-step--prize" if step.prize? %>" data-trail-editor-target="step"
+    data-new-record="<%= step.new_record? %>" data-prize="<%= step.prize? %>"
     data-has-errors="<%= step.errors.any? %>" <%= "hidden" if step.marked_for_destruction? %>>
   <%= sf.hidden_field :id if step.persisted? %>
   <%= sf.hidden_field :position, data: { trail_editor_position: "" } %>
   <%= sf.hidden_field :path_key, value: step.path&.key.to_s, data: { trail_editor_path_key: "" } %>
   <%= sf.hidden_field :_destroy %>
   <button type="button" class="trail-node" data-action="trail-editor#select">
-    <span class="trail-node__marker" data-trail-editor-number><%= step.position %></span>
+    <% if step.prize? %>
+      <span class="trail-node__marker trail-node__marker--prize" aria-hidden="true"><%= render Ui::IconComponent.new(:gift) %></span>
+    <% else %>
+      <span class="trail-node__marker" data-trail-editor-number><%= step.position %></span>
+    <% end %>
     <span class="trail-node__label">
       <span class="trail-node__title" data-trail-editor-title><%= step.descriptor.presence || "Untitled step" %></span>
       <span class="trail-node__kind" data-trail-editor-kind></span>
     </span>
   </button>
   <div class="trail-inspector__fields" hidden>
-    <div class="grid grid-cols-[1fr_5rem] gap-3">
-      <%= render Ui::FieldComponent.new(form: sf, name: :kind, as: :select, label: "Action",
-            choices: CampaignStep::KIND_LABELS.map { |k, label| [ label, k ] },
-            include_blank: "Choose an action") %>
-      <%= render Ui::FieldComponent.new(form: sf, name: :requirement, as: :number_field, min: 1,
-            label: "Times") %>
-    </div>
-    <%= render Ui::FieldComponent.new(form: sf, name: :descriptor, maxlength: 200, required: true,
-          label: "Title", placeholder: "Ship your first game") %>
-    <%= render Ui::FieldComponent.new(form: sf, name: :lore_after, as: :text_area, rows: 3,
-          label: "Lore after this step", note: "optional") %>
-    <div class="grid grid-cols-[5rem_5rem_1fr] gap-3">
-      <%= render Ui::FieldComponent.new(form: sf, name: :coins, as: :number_field, min: 0, label: "Coins") %>
-      <%= render Ui::FieldComponent.new(form: sf, name: :gems, as: :number_field, min: 0, label: "Gems") %>
-      <%= render Ui::FieldComponent.new(form: sf, name: :prize, as: :select, label: "Prize",
+    <% if step.prize? %>
+      <%= sf.hidden_field :kind %>
+      <%= render Ui::FieldComponent.new(form: sf, name: :prize_item_id, as: :select, label: "Shop item",
+            choices: options_from_collection_for_select(prize_items, :id, :name, step.prize_item_id),
+            include_blank: "None") %>
+    <% else %>
+      <div class="grid grid-cols-[1fr_5rem] gap-3">
+        <%= render Ui::FieldComponent.new(form: sf, name: :kind, as: :select, label: "Action",
+              choices: CampaignStep::KIND_LABELS.map { |k, label| [ label, k ] },
+              include_blank: "Choose an action") %>
+        <%= render Ui::FieldComponent.new(form: sf, name: :requirement, as: :number_field, min: 1,
+              label: "Times") %>
+      </div>
+      <%= render Ui::FieldComponent.new(form: sf, name: :descriptor, maxlength: 200, required: true,
+            label: "Title", placeholder: "Ship your first game") %>
+      <%= render Ui::FieldComponent.new(form: sf, name: :lore_after, as: :text_area, rows: 3,
+            label: "Lore after this step", note: "optional") %>
+    <% end %>
+    <% if step.prize? || step.prize.present? %>
+      <%= render Ui::FieldComponent.new(form: sf, name: :prize, as: :select, label: "Cosmetic",
             choices: grouped_options_for_select(
-              CampaignPrize.all.group_by { |prize| prize.avatar_part? ? "Avatar parts" : "Profile frames" }
+              CampaignPrize.all.group_by(&:group)
                            .transform_values { |prizes| prizes.map { |prize| [ prize.name, prize.to_s ] } },
               step.prize),
             include_blank: "None") %>
+    <% end %>
+    <div class="grid grid-cols-2 gap-3">
+      <%= render Ui::FieldComponent.new(form: sf, name: :coins, as: :number_field, min: 0, label: "Coins") %>
+      <%= render Ui::FieldComponent.new(form: sf, name: :gems, as: :number_field, min: 0, label: "Gems") %>
     </div>
     <div class="flex items-center gap-2">
       <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "↑ Up",
             data: { action: "trail-editor#moveUp" }) %>
       <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "↓ Down",
             data: { action: "trail-editor#moveDown" }) %>
-      <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Delete step", class: "ms-auto",
-            data: { action: "trail-editor#removeStep" }) %>
+      <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: step.prize? ? "Delete prize" : "Delete step",
+            class: "ms-auto", data: { action: "trail-editor#removeStep" }) %>
     </div>
   </div>
 </li>

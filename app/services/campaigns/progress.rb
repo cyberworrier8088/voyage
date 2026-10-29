@@ -8,7 +8,6 @@ module Campaigns
       return if enrollment.nil?
 
       step_done = nil
-      campaign_done = false
 
       enrollment.with_lock do
         step = enrollment.current_step
@@ -24,16 +23,16 @@ module Campaigns
 
         enrollment.step_completions.find_or_create_by!(campaign_step: step)
         step_done = step
-
-        if enrollment.current_step.nil? && !enrollment.at_fork?
-          enrollment.update!(status: :completed, completed_at: Time.current)
-          campaign_done = true
-        end
       end
 
       return nil if step_done.nil?
 
-      extra = reward_step!(enrollment, step_done)
+      extra = reward_step!(enrollment, step_done) + collect_prizes!(enrollment)
+      campaign_done = enrollment.with_lock do
+        next false unless enrollment.active? && enrollment.current_step.nil? && !enrollment.at_fork?
+
+        enrollment.update!(status: :completed, completed_at: Time.current)
+      end
       if campaign_done
         reward!(enrollment, extra: extra)
       else
@@ -47,6 +46,19 @@ module Campaigns
       nil
     end
 
+    # Completes every prize step before the member's current step and pays it out.
+    def self.collect_prizes!(enrollment)
+      steps = enrollment.with_lock do
+        current = enrollment.current_step
+        route = enrollment.at_fork? ? enrollment.campaign.steps_before_fork : enrollment.route
+        reached = current ? route.take_while { it != current } : route
+        done_ids = enrollment.step_completions.pluck(:campaign_step_id)
+        reached.select { it.prize? && done_ids.exclude?(it.id) }
+               .each { enrollment.step_completions.create!(campaign_step: it) }
+      end
+      steps.flat_map { reward_step!(enrollment, it) }
+    end
+
     # Coins and gems go through `grant!`, whose dedup index keeps a step from paying twice; the unlock row is unique too.
     def self.reward_step!(enrollment, step)
       return [] unless step.rewarding?
@@ -57,7 +69,9 @@ module Campaigns
           LedgerEntry.grant!(user: user, kind: :campaign_step_completed, source: step,
                              coins: step.coins, gems: step.gems)
         end
-        if (prize = step.prize_entry)
+        if (prize = step.prize_entry)&.sticker?
+          user.sticker_grants.create_or_find_by!(key: prize.key) { it.source = step }
+        elsif prize
           user.unlocks.find_or_create_by!(kind: prize.kind, key: prize.key) { |unlock| unlock.source = step }
         end
       end

@@ -9,6 +9,7 @@ class CampaignEnrollmentsController < ApplicationController
       redirect_to map_region_path(campaign.region_id),
                   alert: enrollment.errors.full_messages.to_sentence
     else
+      Campaigns::Progress.collect_prizes!(enrollment)
       redirect_to map_region_path(campaign.region_id),
                   notice: "You're on #{campaign.title} now."
     end
@@ -19,6 +20,7 @@ class CampaignEnrollmentsController < ApplicationController
     path = enrollment.campaign.paths.find(params.expect(:path_id))
 
     if enrollment.choose_path!(path)
+      Campaigns::Progress.collect_prizes!(enrollment)
       redirect_to map_region_path(enrollment.campaign.region_id)
     else
       redirect_to map_region_path(enrollment.campaign.region_id),
@@ -39,17 +41,8 @@ class CampaignEnrollmentsController < ApplicationController
     enrollment.with_lock do
       break unless enrollment.reward_pending?
 
-      # Bypasses `place` deliberately: an earned reward is never blocked by price or stock checks.
-      order = ShopOrder.create!(
-        user: current_user, shop_item: campaign.reward_item,
-        item_name: campaign.reward_item.name, quantity: 1, status: :placed,
-        region: ShopItemRegion.region_for_country(current_user.country),
-        shipping_name: current_user.shipping_name,
-        shipping_address: current_user.address_lines.join("\n"),
-        unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0,
-        user_note: params[:user_note].to_s[0, 500].presence,
-        admin_note: "Campaign reward: #{campaign.title}"
-      )
+      order = ShopOrder.place_reward!(user: current_user, item: campaign.reward_item, user_note: params[:user_note],
+                                      admin_note: "Campaign reward: #{campaign.title}")
       enrollment.update!(reward_order: order)
     end
 

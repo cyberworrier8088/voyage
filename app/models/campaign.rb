@@ -169,7 +169,7 @@ class Campaign < ApplicationRecord
     return if merch_name.blank? && merch_description.blank? &&
               merch_image.blank? && merch_fulfilment_instructions.blank?
 
-    item = reward_item || build_reward_item(status: :hidden, gem_cost: 0)
+    item = reward_item || build_reward_item(status: :campaign_only, gem_cost: 0)
     item.name = merch_name if merch_name.present?
     item.description = merch_description if merch_description.present?
     item.fulfilment_instructions = merch_fulfilment_instructions if merch_fulfilment_instructions.present?

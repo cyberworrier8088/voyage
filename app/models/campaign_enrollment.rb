@@ -53,19 +53,19 @@ class CampaignEnrollment < ApplicationRecord
   def route = campaign ? campaign.route_for(self) : []
 
   # First route step without a completion row, derived rather than stored, so an admin reordering steps cannot strand anybody.
-  # Nil while the member stands at the fork, since no path's steps are theirs yet.
+  # Nil while the member stands at the fork, since no path's steps are theirs yet. Prize steps are never current.
   def current_step
     return nil if at_fork?
 
     done_ids = step_completions.pluck(:campaign_step_id)
-    route.find { |step| done_ids.exclude?(step.id) }
+    route.find { |step| !step.prize? && done_ids.exclude?(step.id) }
   end
 
   def at_fork?
     return false if campaign.nil? || path.present? || !campaign.forked?
 
     done_ids = step_completions.pluck(:campaign_step_id)
-    campaign.steps_before_fork.all? { |step| done_ids.include?(step.id) }
+    campaign.steps_before_fork.all? { |step| step.prize? || done_ids.include?(step.id) }
   end
 
   # A path is fixed once a step on it is done; before that the member can still change their mind.

@@ -23,7 +23,7 @@
         </p>
         <div class="mt-2 flex flex-wrap gap-1.5">
           <%= render Ui::BadgeComponent.new(item.status.humanize,
-                tone: item.active? ? :green : (item.hidden? ? :neutral : :red)) %>
+                tone: item.status_tone) %>
           <%= render Ui::BadgeComponent.new("#{item.available_regions.size} of #{ShopItemRegion.regions.size} regions", tone: :sky) %>
           <%= render Ui::BadgeComponent.new(item.unlimited_stock? ? "Unlimited stock" : "#{item.stock} in stock", tone: :neutral) %>
         </div>

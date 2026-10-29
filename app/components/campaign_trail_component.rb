@@ -23,10 +23,21 @@ class CampaignTrailComponent < Ui::BaseComponent
 
   def finish_point = point_of(:finish)
 
-  # A path's steps are numbered along that path's route; shared steps along the member's own route.
+  # A path's steps are numbered along that path's route; shared steps along the member's own route. Prize steps aren't numbered.
   def number(step)
     route = step.path ? campaign.route(step.path) : (@route ||= campaign.route_for(enrollment))
-    route.index(step).to_i + 1
+    route.reject(&:prize?).index(step).to_i + 1
+  end
+
+  def label(step)
+    name = step.prize? ? "Prize" : "Step #{number(step)}"
+    "#{name}: #{step.descriptor}#{", on #{step.path.name}" if step.path}"
+  end
+
+  def mark(step, state)
+    return render(Ui::IconComponent.new(:gift)) if step.prize?
+
+    state == :done ? "✓" : number(step)
   end
 
   def percent(point)

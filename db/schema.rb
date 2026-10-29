@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_26_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -137,9 +137,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_180000) do
     t.bigint "campaign_enrollment_id", null: false
     t.bigint "campaign_step_id", null: false
     t.datetime "created_at", null: false
+    t.datetime "reward_declined_at"
+    t.bigint "reward_order_id"
     t.index ["campaign_enrollment_id", "campaign_step_id"], name: "index_campaign_step_completions_uniqueness", unique: true
     t.index ["campaign_enrollment_id"], name: "index_campaign_step_completions_on_campaign_enrollment_id"
     t.index ["campaign_step_id"], name: "index_campaign_step_completions_on_campaign_step_id"
+    t.index ["reward_order_id"], name: "index_campaign_step_completions_on_reward_order_id"
   end
 
   create_table "campaign_steps", force: :cascade do |t|
@@ -153,11 +156,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_180000) do
     t.text "lore_after"
     t.integer "position", null: false
     t.string "prize"
+    t.bigint "prize_item_id"
     t.integer "requirement", default: 1, null: false
     t.datetime "updated_at", null: false
     t.index ["campaign_id", "position"], name: "index_campaign_steps_on_campaign_id_and_position"
     t.index ["campaign_id"], name: "index_campaign_steps_on_campaign_id"
     t.index ["campaign_path_id"], name: "index_campaign_steps_on_campaign_path_id"
+    t.index ["prize_item_id"], name: "index_campaign_steps_on_prize_item_id"
   end
 
   create_table "campaigns", force: :cascade do |t|
@@ -1063,8 +1068,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_26_180000) do
   add_foreign_key "campaign_step_actions", "campaign_steps"
   add_foreign_key "campaign_step_completions", "campaign_enrollments"
   add_foreign_key "campaign_step_completions", "campaign_steps"
+  add_foreign_key "campaign_step_completions", "shop_orders", column: "reward_order_id"
   add_foreign_key "campaign_steps", "campaign_paths"
   add_foreign_key "campaign_steps", "campaigns"
+  add_foreign_key "campaign_steps", "shop_items", column: "prize_item_id"
   add_foreign_key "campaigns", "shop_items", column: "reward_item_id"
   add_foreign_key "circuit_invitations", "circuits"
   add_foreign_key "circuit_invitations", "users", column: "invitee_id"

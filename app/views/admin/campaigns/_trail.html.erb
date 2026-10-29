@@ -7,6 +7,11 @@
       <%= render "step_fields", sf: sf %>
     <% end %>
   </template>
+  <template data-trail-editor-target="prizeTemplate">
+    <%= f.fields_for :steps, CampaignStep.new(kind: :prize), child_index: "NEW_RECORD" do |sf| %>
+      <%= render "step_fields", sf: sf %>
+    <% end %>
+  </template>
   <template data-trail-editor-target="pathTemplate">
     <%= f.fields_for :paths, CampaignPath.new, child_index: "NEW_RECORD" do |pf| %>
       <%= render "path_lane", f: f, pf: pf, steps: [] %>
@@ -22,7 +27,7 @@
           <% end %>
         <% end %>
       </ol>
-      <button type="button" class="trail-add" title="Add step" aria-label="Add step" data-action="trail-editor#addStep">+</button>
+      <%= render "add_buttons" %>
     </div>
 
     <div class="trail-fork" data-trail-editor-target="paths">
@@ -47,7 +52,7 @@
           <% end %>
         <% end %>
       </ol>
-      <button type="button" class="trail-add" title="Add step" aria-label="Add step" data-action="trail-editor#addStep">+</button>
+      <%= render "add_buttons" %>
     </div>
 
     <span class="trail-node__marker trail-node__marker--finish" title="Finish">★</span>

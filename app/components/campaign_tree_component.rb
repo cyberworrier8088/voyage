@@ -44,6 +44,15 @@ class CampaignTreeComponent < Ui::BaseComponent
 
   def targeted?(path) = enrollment.campaign_path_id == path.id
 
+  def claimable?(step)
+    @claimable ||= if enrollment
+      enrollment.step_completions.includes(:campaign_step).select(&:prize_pending?).to_set(&:campaign_step_id)
+    else
+      Set.new
+    end
+    @claimable.include?(step.id)
+  end
+
   def arrows
     return [] unless steering?
 
@@ -96,6 +105,7 @@ class CampaignTreeComponent < Ui::BaseComponent
   end
 
   def icon(node)
+    return :gift if node.step.prize?
     return :check if state_of(node.step) == :done
 
     KIND_ICONS.fetch(node.step.kind, :map_pin)
@@ -106,7 +116,7 @@ class CampaignTreeComponent < Ui::BaseComponent
     parts = [ step.descriptor ]
     parts << "on #{step.path.name}" if step.path
     parts << "done" if state_of(step) == :done
-    parts << "has a prize" if step.rewarding?
+    parts << "has a prize" if step.rewarding? && !step.prize?
     parts.join(", ")
   end
 

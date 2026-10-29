@@ -63,6 +63,12 @@ Rails.application.routes.draw do
       post :decline_reward
     end
   end
+  resources :campaign_step_prizes, only: [] do
+    member do
+      post :claim
+      post :decline
+    end
+  end
 
   get "/u/:username/card.png", to: "share_cards#show", as: :profile_card,
       constraints: { username: Usernames::SEGMENT }, format: false

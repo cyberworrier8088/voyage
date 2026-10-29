@@ -23,7 +23,7 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_admin_campaign_path(campaign)
     assert_equal 2, campaign.steps.count
     assert_equal "Road patch", campaign.reward_item.name
-    assert campaign.reward_item.hidden?
+    assert campaign.reward_item.campaign_only?
     assert campaign.reward_item.image.attached?
     assert_not campaign.published?
   end

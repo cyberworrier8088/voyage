@@ -19,6 +19,15 @@ class ShopOrder < ApplicationRecord
   validates :admin_note, length: { maximum: 2_000 }, allow_blank: true
   validates :external_note, length: { maximum: 500 }, allow_blank: true
 
+  # Bypasses `place` deliberately: an earned reward is never blocked by price, stock or listing status.
+  def self.place_reward!(user:, item:, user_note:, admin_note:)
+    create!(user: user, shop_item: item, item_name: item.name, quantity: 1, status: :placed,
+            region: ShopItemRegion.region_for_country(user.country),
+            shipping_name: user.shipping_name, shipping_address: user.address_lines.join("\n"),
+            unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0,
+            user_note: user_note.to_s[0, 500].presence, admin_note: admin_note)
+  end
+
   # Balance check + write, and stock check + decrement, are each one transaction so two tabs can't both spend the same coins or stock.
   def self.place(user:, item:, region:, quantity:, option_value_ids: [], user_note: nil,
                  shipping_address: nil, expected_unit_coins: nil, expected_unit_gems: nil)
