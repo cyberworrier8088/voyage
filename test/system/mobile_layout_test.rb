@@ -73,6 +73,18 @@ class MobileLayoutTest < ApplicationSystemTestCase
     assert_empty @overflows
   end
 
+  test "the band and dock clear a notch and home bar" do
+    sign_in_as(@maker)
+    page.driver.browser.execute_cdp("Emulation.setSafeAreaInsetsOverride", insets: { top: 47, bottom: 34 })
+    visit projects_path
+
+    band = find(".band__side", match: :first).rect
+    dock = find(".dock").rect
+    assert_operator band.y, :>=, 47
+    assert_operator dock.y + dock.height, :<=, MobileViewport::HEIGHT - 34
+    screenshot "mobile-notch"
+  end
+
   test "the landing page fits a phone screen" do
     visit root_path
     screenshot "mobile-landing"
