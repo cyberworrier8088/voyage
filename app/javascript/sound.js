@@ -50,13 +50,26 @@ function load(ctx, name) {
   return request
 }
 
+const INTERACTIONS = [ "pointerdown", "keydown", "touchstart" ]
+const queued = new Set()
+let interacted = false
+
+function loadQueued() {
+  interacted = true
+  INTERACTIONS.forEach((type) => window.removeEventListener(type, loadQueued, true))
+  preload(...queued)
+  queued.clear()
+}
+
+INTERACTIONS.forEach((type) => window.addEventListener(type, loadQueued, { capture: true, passive: true }))
+
+// Clips wait for the first interaction so they don't compete with the page's own first load.
 export function preload(...names) {
   if (!wanted()) return
+  if (!interacted) return names.forEach((name) => queued.add(name))
 
   const ctx = audio()
-  if (!ctx) return
-
-  names.forEach((name) => load(ctx, name))
+  if (ctx) names.forEach((name) => load(ctx, name))
 }
 
 // A clip that isn't decoded yet is skipped, not queued: a late blip plays on the wrong letter.
@@ -209,14 +222,28 @@ export function ambience(name, { level = 0.8 } = {}) {
   beds.set(name, bed)
   ambient = bed
 
-  load(ctx, name).then((buffer) => {
+  resumeOnGesture(ctx)
+
+  // A bed can't be heard before the first gesture, so its download waits for one.
+  running(ctx).then(() => beds.get(name) === bed && load(ctx, name)).then((buffer) => {
     if (!buffer || beds.get(name) !== bed) return
 
     schedulePass(ctx, bed, buffer, ctx.currentTime, true)
     if (!bed.stopping) ramp(gain, level, AMBIENCE_FADE)
   })
+}
 
-  resumeOnGesture(ctx)
+function running(ctx) {
+  if (ctx.state === "running") return Promise.resolve()
+
+  return new Promise((resolve) => {
+    const check = () => {
+      if (ctx.state !== "running") return
+      ctx.removeEventListener("statechange", check)
+      resolve()
+    }
+    ctx.addEventListener("statechange", check)
+  })
 }
 
 export function hush(seconds = AMBIENCE_FADE) {

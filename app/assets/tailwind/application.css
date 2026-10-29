@@ -2892,6 +2892,13 @@
     background-size: cover;
     background-position: center;
   }
+  @media (width < 48rem) {
+    .landing-hero__art {
+      background-image:
+        linear-gradient(to bottom, color-mix(in srgb, var(--landing-dark) 20%, transparent) 55%, var(--landing-dark)),
+        url("landing/hero-1280.webp");
+    }
+  }
   .landing-scroll-hint {
     position: absolute;
     bottom: 1.25rem;
