@@ -1,4 +1,4 @@
-<div class="campaign-tree" style="aspect-ratio: 100 / <%= height %>;">
+<div class="campaign-tree" style="<%= size_style %>">
   <svg class="campaign-tree__lines" viewBox="0 0 100 <%= height %>" preserveAspectRatio="none" aria-hidden="true">
     <% (edges + finish_edges).each do |from, to| %>
       <%= tag.line(**line_attrs(from, to), class: [ "campaign-tree__line", line_class(from, to) ]) %>

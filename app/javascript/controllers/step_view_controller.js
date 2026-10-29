@@ -31,7 +31,7 @@ export default class extends Controller {
   }
 
   back(event) {
-    if (!this.open) return
+    if (!this.isOpen) return
 
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -45,7 +45,7 @@ export default class extends Controller {
     this.pickTargets.forEach((node) => node.setAttribute("aria-pressed", "false"))
   }
 
-  get open() {
+  get isOpen() {
     return !this.element.hidden && this.detailTargets.some((detail) => !detail.hidden)
   }
 }

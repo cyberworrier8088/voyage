@@ -35,4 +35,18 @@ class MapZoomTest < ApplicationSystemTestCase
     assert_selector ".overview--explored"
     assert_selector ".emote-bar", visible: :visible
   end
+
+  test "clicking a campaign tree node opens that step's details next to the tree" do
+    visit "/map/#{@campaign.region_id}"
+    node = find(".campaign-tree__node", match: :first)
+    node.click
+    assert_selector ".campaign-steps__item--open .campaign-steps__detail", visible: :visible
+    assert_equal "true", node["aria-pressed"]
+
+    tree = find(".campaign-panel__tree").rect
+    info = find(".campaign-panel__info").rect
+    assert_operator tree.x, :>=, info.x + info.width
+    assert_operator tree.y + tree.height, :<=, page.evaluate_script("window.innerHeight")
+    screenshot "campaign-panel-columns"
+  end
 end

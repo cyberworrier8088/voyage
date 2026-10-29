@@ -110,6 +110,8 @@ class CampaignTreeComponent < Ui::BaseComponent
     parts.join(", ")
   end
 
+  def size_style = "width: #{[ columns.size, 1 ].max * 4.5}rem; height: #{(height * 3.5 / ROW).round(2)}rem;"
+
   def position_style(node) = "left: #{node.x.round(2)}%; top: #{(node.y * 100.0 / height).round(2)}%;"
 
   def arrow_style(arrow) = "#{position_style(arrow)} --angle: #{arrow.angle.round(1)}deg;"
