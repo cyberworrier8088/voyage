@@ -1,6 +1,6 @@
 <%# locals: (doc:) %>
 <%= form_with model: doc, url: doc.persisted? ? admin_doc_path(doc) : admin_docs_path,
-      class: "space-y-6", data: { controller: "markdown-toolbar" } do |f| %>
+      data: dirty_form_data(doc, controller: "markdown-toolbar") do |f| %>
   <%= render Ui::ErrorsComponent.new(doc) %>
 
   <%= render Ui::PanelComponent.new(title: "The doc", accent: :sky) do %>
@@ -44,16 +44,12 @@
     </div>
   <% end %>
 
-  <div class="flex flex-wrap items-center gap-3">
-    <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: doc.persisted? ? "Save doc" : "Create doc") %>
-    <%= render Ui::ButtonComponent.new(:ghost, href: admin_docs_path, label: "Cancel") %>
+  <%= render layout: "admin/save_bar",
+        locals: { label: doc.persisted? ? "Save doc" : "Create doc", cancel_href: admin_docs_path } do %>
     <% if doc.persisted? %>
-      <span class="ml-auto">
-        <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Delete",
-              form_id: "delete_doc") %>
-      </span>
+      <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Delete", form_id: "delete_doc") %>
     <% end %>
-  </div>
+  <% end %>
 <% end %>
 
 <% if doc.persisted? %>

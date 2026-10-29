@@ -2440,8 +2440,18 @@
     width: min(17rem, 22vw);
   }
 
+  .pagedoll--column {
+    display: none;
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+    margin-inline: auto;
+    pointer-events: none;
+  }
+
   @media (min-width: 64rem) {
-    .pagedoll {
+    .pagedoll,
+    .pagedoll--column {
       display: block;
     }
   }

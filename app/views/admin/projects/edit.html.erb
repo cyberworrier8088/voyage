@@ -1,9 +1,11 @@
 <% content_for :title, "Editing #{@project.title}" %>
+<% admin_back_to @project.title_was, admin_project_path(@project) %>
 
 <%= render Ui::PageHeaderComponent.new(title: "Edit #{@project.title}",
       description: "Admin edits bypass the submission lock.") %>
 
-<%= form_with model: @project, url: admin_project_path(@project), method: :patch, class: "space-y-6" do |f| %>
+<%= form_with model: @project, url: admin_project_path(@project), method: :patch,
+      data: dirty_form_data(@project) do |f| %>
   <%= render Ui::ErrorsComponent.new(@project) %>
 
   <%= render Ui::PanelComponent.new(title: "Project", accent: :sky) do %>
@@ -38,8 +40,6 @@
           connectable: false) %>
   <% end %>
 
-  <div class="flex items-center gap-3">
-    <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "Save submission") %>
-    <%= render Ui::ButtonComponent.new(:ghost, href: admin_project_path(@project), label: "Cancel") %>
-  </div>
+  <%= render layout: "admin/save_bar",
+        locals: { label: "Save submission", cancel_href: admin_project_path(@project) } do %><% end %>
 <% end %>

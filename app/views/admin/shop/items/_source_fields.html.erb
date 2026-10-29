@@ -1,0 +1,20 @@
+<%# locals: (sf:) %>
+<div class="grid items-end gap-3 rounded-field bg-ground-100 p-3 sm:grid-cols-[10rem_12rem_minmax(0,1fr)_auto]">
+  <label class="grid gap-1">
+    <span class="caps-label">Region</span>
+    <%= render Ui::InputComponent.new(form: sf, name: :region, as: :select,
+          choices: ShopItemRegion::LABELS.invert.to_a) %>
+  </label>
+  <label class="grid gap-1">
+    <span class="caps-label">Vendor</span>
+    <%= render Ui::InputComponent.new(form: sf, name: :vendor, placeholder: "AliExpress") %>
+  </label>
+  <label class="grid gap-1">
+    <span class="caps-label">Link</span>
+    <%= render Ui::InputComponent.new(form: sf, name: :url, placeholder: "https://…", inputmode: "url",
+          spellcheck: false) %>
+  </label>
+  <label class="flex h-11 items-center gap-2 text-xs font-semibold">
+    <%= render Ui::InputComponent.new(form: sf, name: :_destroy, as: :check_box) %> Remove
+  </label>
+</div>

@@ -1,11 +1,7 @@
 <% content_for :title, "History · #{@item.name}" %>
+<% admin_back_to @item.name, admin_shop_item_path(@item) %>
 
-<%= render Ui::PageHeaderComponent.new(title: "#{@item.name} history") do |header| %>
-  <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: admin_shop_item_path(@item),
-          icon: :arrow_left, label: @item.name) %>
-  <% end %>
-<% end %>
+<%= render Ui::PageHeaderComponent.new(title: "#{@item.name} history") %>
 
 <% if @versions.any? %>
   <ol class="space-y-4">

@@ -1,7 +1,7 @@
 <%# locals: (announcement:) %>
 <%= form_with model: announcement,
       url: announcement.persisted? ? admin_announcement_path(announcement) : admin_announcements_path,
-      class: "space-y-6", data: { controller: "markdown-toolbar" } do |f| %>
+      data: dirty_form_data(announcement, controller: "markdown-toolbar") do |f| %>
   <%= render Ui::ErrorsComponent.new(announcement) %>
 
   <%= render Ui::PanelComponent.new(title: "The announcement", accent: :gold) do %>
@@ -45,15 +45,15 @@
     </div>
   <% end %>
 
-  <div class="flex flex-wrap items-center gap-3">
-    <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: announcement.persisted? ? "Save" : "Create") %>
-    <%= render Ui::ButtonComponent.new(:ghost, href: admin_announcements_path, label: "Cancel") %>
+  <%= render layout: "admin/save_bar",
+        locals: { label: announcement.persisted? ? "Save announcement" : "Create announcement", cancel_href: admin_announcements_path } do %>
     <% if announcement.persisted? %>
-      <span class="ml-auto">
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Remove", method: :delete,
-              href: admin_announcement_path(announcement),
-              form: { data: { turbo_confirm: "Remove #{announcement.title}? It leaves everyone's feed." } }) %>
-      </span>
+      <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Remove", form_id: "remove_announcement") %>
     <% end %>
-  </div>
+  <% end %>
+<% end %>
+
+<% if announcement.persisted? %>
+  <%= form_with(url: admin_announcement_path(announcement), method: :delete, id: "remove_announcement",
+                data: { turbo_confirm: "Remove #{announcement.title_was}? It leaves everyone's feed." }) { } %>
 <% end %>

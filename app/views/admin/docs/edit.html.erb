@@ -1,4 +1,5 @@
 <% content_for :title, "Edit #{@doc.title}" %>
+<% admin_back_to "Docs", admin_docs_path %>
 
 <%= render Ui::PageHeaderComponent.new(title: "Edit #{@doc.title}") do |header| %>
   <% header.with_action do %>

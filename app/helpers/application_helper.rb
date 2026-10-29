@@ -16,6 +16,24 @@ module ApplicationHelper
     safe_join(tags, "\n")
   end
 
+  def admin_back_to(label, href)
+    @admin_back = [ label, href ]
+  end
+
+  # Reviewers share the admin layout but can't open the admin root.
+  def admin_back
+    return @admin_back if @admin_back
+    return [ "Admin", admin_root_path ] if current_user&.admin?
+
+    [ "Review queue", review_root_path ] unless current_page?(review_root_path)
+  end
+
+  def dirty_form_data(record, controller: nil)
+    { controller: token_list(controller, "dirty-form"),
+      action: "input->dirty-form#mark change->dirty-form#mark",
+      dirty_form_dirty_value: record.errors.any? }
+  end
+
   def dialog_error(message)
     tag.p(message, role: "alert", class: "text-sm font-semibold text-red-700")
   end
@@ -63,23 +81,23 @@ module ApplicationHelper
 
   def admin_links
     links = []
-    links << { label: "Review", glyph: "⚖", href: review_root_path } if can_review?
+    links << { group: "Review", label: "Review", glyph: "⚖", href: review_root_path } if can_review?
     return links unless admin?
 
     links + [
-      { label: "Stats", glyph: "↗", href: admin_stats_path },
-      { label: "Unified DB", glyph: "⇈", href: review_unified_reviews_path },
-      { label: "Users", glyph: "☗", href: admin_users_path },
-      { label: "Fulfilment", glyph: "✈", href: fulfilment_root_path },
-      { label: "Projects", glyph: "✉", href: admin_projects_path },
-      { label: "Shop", glyph: "◈", href: admin_shop_items_path },
-      { label: "Campaigns", glyph: "⚑", href: admin_campaigns_path },
-      { label: "Slack drops", glyph: "✚", href: admin_slack_drops_path },
-      { label: "Circuits", glyph: "◎", href: admin_circuits_path },
-      { label: "Docs", glyph: "☰", href: admin_docs_path },
-      { label: "Announcements", glyph: "✎", href: admin_announcements_path },
-      { label: "Config", glyph: "⚙", href: admin_config_path }
-    ].compact
+      { group: "Review", label: "Projects", glyph: "✉", href: admin_projects_path },
+      { group: "Review", label: "Unified DB", glyph: "⇈", href: review_unified_reviews_path },
+      { group: "People", label: "Users", glyph: "☗", href: admin_users_path },
+      { group: "People", label: "Stats", glyph: "↗", href: admin_stats_path },
+      { group: "Shop", label: "Shop", glyph: "◈", href: admin_shop_items_path },
+      { group: "Shop", label: "Fulfilment", glyph: "✈", href: fulfilment_root_path },
+      { group: "Content", label: "Campaigns", glyph: "⚑", href: admin_campaigns_path },
+      { group: "Content", label: "Circuits", glyph: "◎", href: admin_circuits_path },
+      { group: "Content", label: "Docs", glyph: "☰", href: admin_docs_path },
+      { group: "Content", label: "Announcements", glyph: "✎", href: admin_announcements_path },
+      { group: "Content", label: "Slack drops", glyph: "✚", href: admin_slack_drops_path },
+      { group: "Settings", label: "Config", glyph: "⚙", href: admin_config_path }
+    ]
   end
 
   def unified_review_state(review)

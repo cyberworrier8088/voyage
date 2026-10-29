@@ -1,27 +1,31 @@
 <% content_for :title, "Overview" %>
 
-<%= render Ui::PageHeaderComponent.new(
-      title: "Overview",
-      description: admin? ? "Everyone who's signed up, and what they've shipped." :
-                            "The way into the review queue.") %>
+<%= render Ui::PageHeaderComponent.new(title: "Overview") %>
 
-<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <% admin_links.each do |link| %>
-    <%= link_to link[:href], class: "plate lift flex items-center gap-3 px-5 py-4", data: { controller: "press" } do %>
-      <%= render Ui::BadgeComponent.new(link[:glyph], tone: :grape, class: "chip--round", aria: { hidden: true }) %>
-      <span class="font-display text-lg font-bold"><%= link[:label] %></span>
-    <% end %>
+<div class="mb-6 grid gap-x-6 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+  <% admin_links.group_by { |link| link[:group] }.each do |group, links| %>
+    <section aria-label="<%= group %>">
+      <h2 class="caps-label mb-2"><%= group %></h2>
+      <div class="grid grid-cols-2 gap-2">
+        <% links.each do |link| %>
+          <%= link_to link[:href], class: "plate lift flex min-h-11 items-center gap-2 px-3 py-2", data: { controller: "press" } do %>
+            <%= render Ui::BadgeComponent.new(link[:glyph], tone: :grape, class: "chip--round", aria: { hidden: true }) %>
+            <span class="truncate font-display font-bold"><%= link[:label] %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
   <% end %>
 </div>
 
 <% if admin? %>
 <%= render Ui::PanelComponent.new(title: "The program so far", class: "mb-6", accent: :sky) do %>
-  <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+  <dl class="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
     <% [ [ "Users", @user_count, "#{@admin_count} #{'admin'.pluralize(@admin_count)}" ],
          [ "Projects", @project_count, nil ],
          [ "Hackatime linked", @connected_count, "of #{@user_count} users" ],
-         [ "Counted hours", hours(@counted_seconds), "cached, refresh per project" ] ].each do |label, value, hint| %>
-      <div class="flex items-baseline gap-2">
+         [ "Counted hours", hours(@counted_seconds), "cached per project" ] ].each do |label, value, hint| %>
+      <div class="flex flex-col gap-1">
         <dt class="caps-label"><%= label %></dt>
         <dd class="tally font-display text-xl font-bold leading-none"><%= value %></dd>
         <% if hint %>

@@ -1,6 +1,6 @@
 <%# locals: (item:) %>
 <%= form_with model: item, url: item.persisted? ? admin_shop_item_path(item) : admin_shop_items_path,
-      class: "space-y-6" do |f| %>
+      data: dirty_form_data(item) do |f| %>
   <%= render Ui::ErrorsComponent.new(item) %>
 
   <%= render Ui::PanelComponent.new(title: "The item", accent: :sky) do %>
@@ -55,20 +55,24 @@
     <div class="space-y-3">
       <% ShopItemRegion.regions.each_key do |key| %>
         <% row = item.shop_item_regions.find { |r| r.region == key } %>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-field bg-ground-100 px-3 py-2"
+        <div class="group flex flex-wrap items-center gap-x-4 gap-y-2 rounded-field bg-ground-100 px-3 py-2"
              data-region="<%= key %>">
           <%= render Ui::InputComponent.new(name: "shop_item[regions][#{key}][available]", as: :check_box,
                 value: "1", checked: row.nil? || row.available?, id: "regions_#{key}") %>
           <label for="regions_<%= key %>" class="w-32 text-sm font-semibold">
             <%= ShopItemRegion::LABELS.fetch(key) %>
           </label>
-          <%= render Ui::InputComponent.new(name: "shop_item[regions][#{key}][hours]", as: :number_field,
-                value: row&.hours, min: 0, class: "w-24",
-                aria: { label: "Hours for #{ShopItemRegion::LABELS.fetch(key)}" }) %>
-          <span class="text-xs text-ink-500">hours</span>
-          <%= render Ui::InputComponent.new(name: "shop_item[regions][#{key}][reason]",
-                value: row&.unavailable_reason, placeholder: "Why not (banned, no vendor…)", class: "flex-1",
-                aria: { label: "Reason unavailable in #{ShopItemRegion::LABELS.fetch(key)}" }) %>
+          <span class="hidden items-center gap-2 group-has-[:checked]:flex">
+            <%= render Ui::InputComponent.new(name: "shop_item[regions][#{key}][hours]", as: :number_field,
+                  value: row&.hours, min: 0, class: "w-24",
+                  aria: { label: "Hours for #{ShopItemRegion::LABELS.fetch(key)}" }) %>
+            <span class="text-xs text-ink-500">hours</span>
+          </span>
+          <span class="flex-1 group-has-[:checked]:hidden">
+            <%= render Ui::InputComponent.new(name: "shop_item[regions][#{key}][reason]",
+                  value: row&.unavailable_reason, placeholder: "Banned, no vendor…", class: "w-full",
+                  aria: { label: "Reason unavailable in #{ShopItemRegion::LABELS.fetch(key)}" }) %>
+          </span>
         </div>
       <% end %>
     </div>
@@ -76,54 +80,41 @@
 
   <%= render Ui::PanelComponent.new(title: "Sources", accent: :green,
         subtitle: "Where the price came from, per region. For whoever fulfils the order.") do %>
-    <div class="space-y-2">
-      <%= f.fields_for :shop_item_sources do |sf| %>
-        <div class="flex flex-wrap items-center gap-2">
-          <%= sf.label :region, "Region", class: "sr-only" %>
-          <%= render Ui::InputComponent.new(form: sf, name: :region, as: :select,
-                choices: ShopItemRegion::LABELS.invert.to_a, class: "w-full sm:w-40") %>
-          <%= sf.label :vendor, "Vendor", class: "sr-only" %>
-          <%= render Ui::InputComponent.new(form: sf, name: :vendor, placeholder: "Vendor", class: "w-full sm:w-48") %>
-          <%= sf.label :url, "Link", class: "sr-only" %>
-          <%= render Ui::InputComponent.new(form: sf, name: :url, placeholder: "https://…", inputmode: "url", spellcheck: false, class: "w-full sm:flex-1") %>
-          <label class="flex items-center gap-2 text-xs font-semibold">
-            <%= render Ui::InputComponent.new(form: sf, name: :_destroy, as: :check_box) %> Remove
-          </label>
-        </div>
-      <% end %>
+    <div class="space-y-3" data-controller="nested-rows" data-nested-rows-placeholder-value="NEW_SOURCE">
+      <div class="space-y-2" data-nested-rows-target="list">
+        <%= f.fields_for :shop_item_sources do |sf| %>
+          <%= render "admin/shop/items/source_fields", sf: sf %>
+        <% end %>
+      </div>
+      <template data-nested-rows-target="template">
+        <%= f.fields_for :shop_item_sources, ShopItemSource.new, child_index: "NEW_SOURCE" do |sf| %>
+          <%= render "admin/shop/items/source_fields", sf: sf %>
+        <% end %>
+      </template>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, icon: :plus, label: "Add source",
+            data: { action: "nested-rows#add" }) %>
     </div>
   <% end %>
 
   <%= render Ui::PanelComponent.new(title: "Options", accent: :pink,
         subtitle: "Choices the buyer makes that do not change the price, like a colour.") do %>
-    <%= f.fields_for :shop_item_options do |of| %>
-      <div class="mb-4 space-y-2 pb-4">
-        <%= of.label :name, "Option name", class: "sr-only" %>
-        <%= render Ui::InputComponent.new(form: of, name: :name, placeholder: "Option name, like Colour",
-              class: "w-full sm:w-64") %>
-        <%= of.fields_for :shop_option_values do |vf| %>
-          <div class="flex flex-wrap items-center gap-3 sm:ml-6">
-            <%= vf.label :label, "Value", class: "sr-only" %>
-            <%= render Ui::InputComponent.new(form: vf, name: :label, placeholder: "Value, like Space Gray",
-                  class: "w-full sm:w-56") %>
-            <label class="flex items-center gap-2 text-xs font-semibold">
-              <%= render Ui::InputComponent.new(form: vf, name: :available, as: :check_box) %> Available
-            </label>
-            <label class="flex items-center gap-2 text-xs font-semibold">
-              <%= render Ui::InputComponent.new(form: vf, name: :_destroy, as: :check_box) %> Remove
-            </label>
-          </div>
+    <div class="space-y-3" data-controller="nested-rows" data-nested-rows-placeholder-value="NEW_OPTION">
+      <div class="space-y-3" data-nested-rows-target="list">
+        <%= f.fields_for :shop_item_options do |of| %>
+          <%= render "admin/shop/items/option_fields", of: of %>
         <% end %>
       </div>
-    <% end %>
-    <p class="text-xs text-ink-500">Save with one option filled in to get another blank set.</p>
+      <template data-nested-rows-target="template">
+        <%= f.fields_for :shop_item_options, ShopItemOption.new, child_index: "NEW_OPTION" do |of| %>
+          <%= render "admin/shop/items/option_fields", of: of %>
+        <% end %>
+      </template>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, icon: :plus, label: "Add option",
+            data: { action: "nested-rows#add" }) %>
+    </div>
   <% end %>
 
-  <div class="flex items-center gap-3">
-    <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
-          label: item.persisted? ? "Save item" : "Add item") %>
-    <%= render Ui::ButtonComponent.new(:ghost,
-          href: item.persisted? ? admin_shop_item_path(item) : admin_shop_items_path,
-          label: "Cancel") %>
-  </div>
+  <%= render layout: "admin/save_bar",
+        locals: { label: item.persisted? ? "Save item" : "Add item",
+                  cancel_href: item.persisted? ? admin_shop_item_path(item) : admin_shop_items_path } do %><% end %>
 <% end %>

@@ -1,14 +1,14 @@
 <% content_for :title, "Edit sale · #{@item.name}" %>
+<% admin_back_to @item.name, admin_shop_item_path(@item) %>
 
-<%= render Ui::PageHeaderComponent.new(title: "Edit sale on #{@item.name}",
-      back: admin_shop_item_path(@item), back_label: @item.name) %>
+<%= render Ui::PageHeaderComponent.new(title: "Edit sale on #{@item.name}") %>
 
-<div class="page-column mx-auto w-full max-w-2xl px-4 pb-24 pt-4 sm:px-8">
+<div class="max-w-2xl">
   <%= form_with model: @sale, url: admin_shop_item_sale_path(@item, @sale), method: :patch,
-        class: "space-y-6" do |f| %>
+        data: dirty_form_data(@sale) do |f| %>
     <%= render Ui::ErrorsComponent.new(@sale) %>
 
-    <%= render Ui::PanelComponent.new(title: "The sale", accent: :red) do %>
+    <%= render Ui::PanelComponent.new(title: "The sale", accent: :gold) do %>
       <div class="space-y-5">
         <%= render Ui::FieldComponent.new(form: f, name: :coins, as: :number_field, min: 1, required: true,
               label: "Sale price in coins") %>
@@ -22,6 +22,7 @@
       </div>
     <% end %>
 
-    <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Save sale") %>
+    <%= render layout: "admin/save_bar",
+          locals: { label: "Save sale", cancel_href: admin_shop_item_path(@item) } do %><% end %>
   <% end %>
 </div>
