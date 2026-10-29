@@ -15,6 +15,7 @@ class GuestbookSticker < ApplicationRecord
   scope :bottom_up, -> { order(:updated_at, :id) }
   scope :by_placers_in_good_standing, -> { joins(:placer).merge(User.in_good_standing) }
   scope :with_art, -> { where(kind: Stickers.all.map(&:key)) }
+  scope :on_page, -> { with_art.by_placers_in_good_standing.bottom_up.includes(placer: { avatar_attachment: :blob }) }
 
   def self.clamp(value)
     number = Float(value, exception: false)
@@ -33,6 +34,8 @@ class GuestbookSticker < ApplicationRecord
   def entry = Stickers.find(kind)
 
   def movable_by?(someone) = someone.present? && someone == placer
+
+  def removable_by?(someone) = movable_by?(someone) || (someone.present? && someone == user)
 
   private
 

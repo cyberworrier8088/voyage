@@ -30,8 +30,7 @@ class ProfilesController < ApplicationController
     @activity = ProfileActivity.for(user)
     @circuit = user.circuit
     @circuit_members = @circuit&.members&.publicly_visible&.includes(avatar_attachment: :blob)
-    @stickers = user.guestbook_stickers.with_art.by_placers_in_good_standing.bottom_up
-                    .includes(placer: { avatar_attachment: :blob }).to_a
+    @stickers = user.guestbook_stickers.on_page.to_a
     @comments = paginate(user.profile_comments.by_authors_in_good_standing.newest_first
                              .includes(author: { avatar_attachment: :blob }), per: 30, param: :notes_page)
     @mentioned = Mention.where(mentioner: @comments.to_a).includes(:mentionable)

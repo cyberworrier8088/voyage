@@ -22,6 +22,13 @@
               <%= render Ui::IconComponent.new(:arrow_path) %>
             </button>
           <% end %>
+          <% if sticker.removable_by?(viewer) %>
+            <%= button_to guestbook_sticker_path(sticker, username: user.username), method: :delete,
+                  class: "guestbook__remove", aria: { label: "Remove #{art_name(sticker)}" }, title: "Remove",
+                  form: { class: "guestbook__remove-form" } do %>
+              <%= render Ui::IconComponent.new(:x_mark) %>
+            <% end %>
+          <% end %>
         </li>
       <% end %>
     </ol>
@@ -43,7 +50,7 @@
     </ol>
 
     <%= form_with url: guestbook_stickers_path(username: user.username), method: :post, class: "hidden",
-          data: { guestbook_target: "form" } do |form| %>
+          data: { guestbook_target: "form", action: "turbo:submit-end->guestbook#submitted" } do |form| %>
       <%= form.hidden_field :kind, data: { guestbook_target: "kind" } %>
       <%= form.hidden_field :x, data: { guestbook_target: "x" } %>
       <%= form.hidden_field :y, data: { guestbook_target: "y" } %>

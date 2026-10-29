@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
 
 const DRAG_THRESHOLD = 4
 const KEY_ROTATE_STEP = 15
@@ -37,9 +38,8 @@ export default class extends Controller {
       end: (e, cancelled) => {
         const spot = pageBox && !cancelled ? this.spotOn(e, pageBox) : null
         this.hideDragImage(source)
-        // A tap without a drag: the server picks the spot.
-        if (!pageBox && !cancelled) return this.submit(source.dataset.kind, { x: "", y: "" }, tilt)
-        if (spot) this.submit(source.dataset.kind, spot, tilt)
+        if (!pageBox && !cancelled) return this.submit(source, this.randomSpot(), tilt)
+        if (spot) this.submit(source, spot, tilt)
       }
     })
   }
@@ -47,11 +47,11 @@ export default class extends Controller {
   // Enter or Space on a tray sticker.
   placeFromKeyboard(event) {
     if (event.detail !== 0 || !this.hasFormTarget) return
-    this.submit(event.currentTarget.dataset.kind, { x: "", y: "" }, this.randomTilt())
+    this.submit(event.currentTarget, this.randomSpot(), this.randomTilt())
   }
 
   drag(event) {
-    if (event.button !== 0 || !event.isPrimary) return
+    if (event.button !== 0 || !event.isPrimary || event.target.closest(".guestbook__remove")) return
     event.preventDefault()
     this.swallowNextClick = false
 
@@ -154,12 +154,39 @@ export default class extends Controller {
     event.preventDefault()
   }
 
-  submit(kind, spot, tilt) {
-    this.kindTarget.value = kind
+  // The sticker is drawn straight away; the server's reply replaces the whole guestbook, or drops it on failure.
+  submit(source, spot, tilt) {
+    this.showPlaced(source, spot, tilt)
+    source.disabled = true
+    source.classList.add("is-used")
+
+    this.kindTarget.value = source.dataset.kind
     this.xTarget.value = spot.x
     this.yTarget.value = spot.y
     this.rotationTarget.value = tilt
     this.formTarget.requestSubmit()
+  }
+
+  submitted(event) {
+    if (!event.detail.success) Turbo.visit(window.location.href, { action: "replace" })
+  }
+
+  showPlaced(source, spot, tilt) {
+    const sticker = document.createElement("li")
+    sticker.className = "guestbook__sticker is-top"
+    sticker.style.cssText = `--x: ${spot.x}; --y: ${spot.y}; --tilt: ${tilt}deg;`
+    const art = document.createElement("span")
+    art.className = `guestbook__art ${source.classList.contains("guestbook__art--avatar") ? "guestbook__art--avatar" : "guestbook__art--cut"}`
+    art.append(source.querySelector("img").cloneNode(true))
+    sticker.append(art)
+    this.stickerTargets.forEach((other) => other.classList.remove("is-top"))
+    this.pageTarget.querySelector(".guestbook__stickers").append(sticker)
+    this.press(sticker)
+  }
+
+  randomSpot() {
+    const pick = () => (this.marginValue + Math.random() * (1 - 2 * this.marginValue)).toFixed(4)
+    return { x: pick(), y: pick() }
   }
 
   // One request in flight per sticker: a newer drag cancels the older save so replies can't apply out of order.

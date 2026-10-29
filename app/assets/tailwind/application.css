@@ -8130,10 +8130,12 @@
     display: grid;
     gap: 1rem;
     align-items: start;
+    align-content: start;
   }
 
   @media (width >= 64rem) {
     .profile {
+      align-content: normal;
       grid-template-columns: 18.75rem minmax(0, 1fr);
     }
 
@@ -8429,17 +8431,17 @@
     .profile__main {
       align-self: stretch;
     }
-    .profile__main > :last-child {
+    :is(.profile__main, .profile__primary) > :last-child {
       flex: 1 0 auto;
       display: flex;
       flex-direction: column;
     }
-    .profile__main > :last-child > .space-y-4 {
+    :is(.profile__main, .profile__primary) > :last-child > .space-y-4 {
       flex: 1 0 auto;
       display: flex;
       flex-direction: column;
     }
-    .profile__main > :last-child .comment-form {
+    :is(.profile__main, .profile__primary) > :last-child .comment-form {
       margin-top: auto;
     }
   }
@@ -8482,15 +8484,34 @@
   .profile__columns {
     display: grid;
     gap: 1rem;
+    min-width: 0;
+  }
+
+  .profile__primary,
+  .profile__aside {
+    display: contents;
+  }
+
+  .profile__comments {
+    order: 1;
   }
 
   @media (width >= 64rem) {
     .profile__columns {
+      align-self: stretch;
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     }
 
-    .guestbook {
-      grid-column: 2;
+    .profile__primary,
+    .profile__aside {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .profile__comments {
+      order: 0;
     }
   }
 
@@ -8665,6 +8686,37 @@
 
   .guestbook__sticker.is-mine:is(:hover, :focus-within) .guestbook__rotate,
   .guestbook__rotate:focus-visible {
+    opacity: 1;
+  }
+
+  .guestbook__remove-form {
+    position: absolute;
+    top: -0.5rem;
+    left: -0.5rem;
+  }
+
+  .guestbook__remove {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--color-paper-50);
+    box-shadow: var(--shadow-soft-sm);
+    color: var(--color-red-700);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--dur-swap) var(--ease-key);
+  }
+
+  .guestbook__remove .icon {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .guestbook__sticker:not(.is-dragging, .is-rotating):is(:hover, :focus-within) .guestbook__remove,
+  .guestbook__remove:focus-visible {
     opacity: 1;
   }
 
@@ -9792,27 +9844,6 @@
     padding-top: 0.875rem;
   }
 
-  .campaign-panel__reward-frame {
-    position: relative;
-    flex: none;
-  }
-
-  .campaign-panel__reward-star {
-    position: absolute;
-    top: -0.4rem;
-    left: -0.4rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 999px;
-    background-color: var(--color-gold-500);
-    box-shadow: var(--shadow-soft-sm);
-    color: var(--color-ink-900);
-    font-size: 0.75rem;
-    line-height: 1;
-  }
   .campaign-panel__reward--ready {
     box-shadow: inset 0 0 0 2px var(--color-gold-500);
   }
@@ -9835,6 +9866,27 @@
     margin-top: 0.625rem;
   }
 
+  .campaign-panel__reward-frame {
+    position: relative;
+    flex: none;
+  }
+
+  .campaign-panel__reward-star {
+    position: absolute;
+    top: -0.4rem;
+    left: -0.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background-color: var(--color-gold-500);
+    box-shadow: var(--shadow-soft-sm);
+    color: var(--color-ink-900);
+    font-size: 0.75rem;
+    line-height: 1;
+  }
 
   .campaign-panel__reward-picture {
     display: block;
@@ -9959,6 +10011,12 @@
     color: var(--color-ink-500);
   }
 
+  .campaign-steps__item--prize .campaign-steps__mark {
+    background-color: var(--color-gold-500);
+    box-shadow: none;
+    color: var(--color-ink-900);
+  }
+
   .campaign-steps__item--off-path .campaign-steps__mark {
     box-shadow: inset 0 0 0 2px var(--color-ink-300);
     color: var(--color-ink-500);
@@ -10011,12 +10069,6 @@
   .campaign-tree__node:focus-visible {
     outline: none;
   }
-  .campaign-steps__item--prize .campaign-steps__mark {
-    background-color: var(--color-gold-500);
-    box-shadow: none;
-    color: var(--color-ink-900);
-  }
-
 
   .campaign-tree__diamond {
     display: grid;
@@ -10113,6 +10165,29 @@
     pointer-events: none;
   }
 
+  .campaign-tree__node--prize .campaign-tree__diamond {
+    background-color: var(--color-gold-100);
+    box-shadow: inset 0 0 0 2px var(--color-gold-500);
+    color: var(--color-ink-900);
+  }
+
+  .campaign-tree__node--prize.campaign-tree__node--done .campaign-tree__diamond {
+    background-color: var(--color-gold-500);
+    box-shadow: var(--shadow-soft-sm);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .campaign-tree__node--claimable .campaign-tree__diamond {
+      animation: prize-bob 1.2s ease-in-out infinite;
+    }
+  }
+
+  @keyframes prize-bob {
+    50% {
+      translate: 0 -0.2rem;
+    }
+  }
+
   .campaign-tree__node--off-path .campaign-tree__prize {
     fill: var(--color-ground-100);
     stroke: var(--color-ink-300);
@@ -10146,29 +10221,6 @@
   }
 
   .campaign-tree__arrow svg {
-  .campaign-tree__node--prize .campaign-tree__diamond {
-    background-color: var(--color-gold-100);
-    box-shadow: inset 0 0 0 2px var(--color-gold-500);
-    color: var(--color-ink-900);
-  }
-
-  .campaign-tree__node--prize.campaign-tree__node--done .campaign-tree__diamond {
-    background-color: var(--color-gold-500);
-    box-shadow: var(--shadow-soft-sm);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .campaign-tree__node--claimable .campaign-tree__diamond {
-      animation: prize-bob 1.2s ease-in-out infinite;
-    }
-  }
-
-  @keyframes prize-bob {
-    50% {
-      translate: 0 -0.2rem;
-    }
-  }
-
     width: 1.875rem;
     height: 1.875rem;
     rotate: var(--angle);
@@ -10278,6 +10330,17 @@
     background-color: var(--color-green-500);
   }
 
+  .map-trail__node--prize {
+    background-color: var(--color-gold-500);
+    color: var(--color-ink-900);
+  }
+
+  .map-trail__node .icon,
+  .campaign-steps__mark .icon {
+    width: 0.9em;
+    height: 0.9em;
+  }
+
   .map-trail__node--current {
     background-color: var(--color-grape-600);
     color: var(--color-paper-50);
@@ -10330,17 +10393,6 @@
   .empty-state__glyph {
     display: grid;
     place-items: center;
-  .map-trail__node--prize {
-    background-color: var(--color-gold-500);
-    color: var(--color-ink-900);
-  }
-
-  .map-trail__node .icon,
-  .campaign-steps__mark .icon {
-    width: 0.9em;
-    height: 0.9em;
-  }
-
     width: 4rem;
     height: 4rem;
     margin-bottom: 1rem;

@@ -40,7 +40,7 @@ Rails.application.routes.draw do
       constraints: { username: Usernames::SEGMENT }
 
   resources :profile_comments, only: %i[create destroy], path: "u/:username/notes"
-  resources :guestbook_stickers, only: %i[create update], path: "u/:username/guestbook"
+  resources :guestbook_stickers, only: %i[create update destroy], path: "u/:username/guestbook"
 
   get "/u/:username/p/:id", to: redirect("/projects/%{id}"), constraints: { username: Usernames::SEGMENT }
 

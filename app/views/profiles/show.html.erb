@@ -21,8 +21,8 @@
 <div class="profile">
   <%= render ProfileCardComponent.new(user: @user, owner: @owner, pinned: @pinned, card_digest: @card_digest) %>
 
-  <div class="profile__main">
-    <div class="profile__columns">
+  <div class="profile__columns">
+    <div class="profile__primary">
       <section class="profile__section profile__section--cards" aria-labelledby="profile-projects">
         <div class="profile__section-head">
           <h2 id="profile-projects" class="profile__heading">Projects</h2>
@@ -41,6 +41,50 @@
         <% end %>
       </section>
 
+      <% if @circuit %>
+        <%= render Ui::PanelComponent.new(title: "Circuit", subtitle: @circuit.forming? ? "#{@circuit.name}, forming" : @circuit.name,
+              accent: :gold, data: { testid: "profile-circuit" }) do |panel| %>
+          <ul class="flex flex-wrap gap-2" aria-label="Members">
+            <% @circuit_members.each do |member| %>
+              <li class="flex items-center gap-1.5 text-sm">
+                <%= image_tag member.portrait_url, alt: "", loading: "lazy", class: "avatar h-7 w-7" %>
+                <%= user_link(member) %>
+              </li>
+            <% end %>
+          </ul>
+          <dl class="mt-4 pt-2">
+            <div class="kv">
+              <dt class="caps-label">Streak</dt>
+              <dd class="kv__value tally text-gold-700"><%= pluralize(@circuit.current_streak, "week") %><%= " (+#{@circuit.pending_weeks_count} pending)" if @circuit.pending_weeks_count.positive? %></dd>
+            </div>
+            <div class="kv">
+              <dt class="caps-label">Best</dt>
+              <dd class="kv__value tally"><%= pluralize(@circuit.best_streak, "week") %></dd>
+            </div>
+          </dl>
+          <% if @owner %>
+            <% panel.with_footer do %>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open the circuit", href: overview_path(book: "circuit")) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <section id="comments" class="plate profile__section profile__comments" aria-labelledby="profile-comments">
+        <div class="profile__section-head">
+          <h2 id="profile-comments" class="profile__heading">Comments</h2>
+        </div>
+        <%= render CommentsComponent.new(
+              comments: @comments, viewer: current_user,
+              form_url: profile_comments_path(username: @user.username),
+              remove_path: ->(comment) { profile_comment_path(comment, username: @user.username) },
+              field_id: "note_body",
+              mentioned: ->(comment) { @mentioned.fetch(comment.id, []) }) %>
+        <%= render Ui::PagerComponent.new(paged: @comments, noun: "comment", label: "Comment pages") %>
+      </section>
+    </div>
+
+    <div class="profile__aside">
       <section class="plate profile__section" aria-labelledby="profile-activity" data-testid="profile-activity">
         <div class="profile__section-head">
           <h2 id="profile-activity" class="profile__heading">Recent activity</h2>
@@ -54,47 +98,5 @@
 
       <%= render GuestbookComponent.new(user: @user, stickers: @stickers, viewer: current_user) %>
     </div>
-
-    <% if @circuit %>
-      <%= render Ui::PanelComponent.new(title: "Circuit", subtitle: @circuit.forming? ? "#{@circuit.name}, forming" : @circuit.name,
-            accent: :gold, data: { testid: "profile-circuit" }) do |panel| %>
-        <ul class="flex flex-wrap gap-2" aria-label="Members">
-          <% @circuit_members.each do |member| %>
-            <li class="flex items-center gap-1.5 text-sm">
-              <%= image_tag member.portrait_url, alt: "", loading: "lazy", class: "avatar h-7 w-7" %>
-              <%= user_link(member) %>
-            </li>
-          <% end %>
-        </ul>
-        <dl class="mt-4 pt-2">
-          <div class="kv">
-            <dt class="caps-label">Streak</dt>
-            <dd class="kv__value tally text-gold-700"><%= pluralize(@circuit.current_streak, "week") %><%= " (+#{@circuit.pending_weeks_count} pending)" if @circuit.pending_weeks_count.positive? %></dd>
-          </div>
-          <div class="kv">
-            <dt class="caps-label">Best</dt>
-            <dd class="kv__value tally"><%= pluralize(@circuit.best_streak, "week") %></dd>
-          </div>
-        </dl>
-        <% if @owner %>
-          <% panel.with_footer do %>
-            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open the circuit", href: overview_path(book: "circuit")) %>
-          <% end %>
-        <% end %>
-      <% end %>
-    <% end %>
-
-    <section id="comments" class="plate profile__section" aria-labelledby="profile-comments">
-      <div class="profile__section-head">
-        <h2 id="profile-comments" class="profile__heading">Comments</h2>
-      </div>
-      <%= render CommentsComponent.new(
-            comments: @comments, viewer: current_user,
-            form_url: profile_comments_path(username: @user.username),
-            remove_path: ->(comment) { profile_comment_path(comment, username: @user.username) },
-            field_id: "note_body",
-            mentioned: ->(comment) { @mentioned.fetch(comment.id, []) }) %>
-      <%= render Ui::PagerComponent.new(paged: @comments, noun: "comment", label: "Comment pages") %>
-    </section>
   </div>
 </div>

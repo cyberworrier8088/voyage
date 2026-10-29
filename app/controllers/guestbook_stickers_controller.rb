@@ -8,18 +8,15 @@ class GuestbookStickersController < ApplicationController
   def create
     sticker = @page.guestbook_stickers.new(placer: current_user, kind: params[:kind].to_s, **placement)
 
-    unless sticker.save
-      return redirect_to profile_path(@page.username, anchor: "guestbook"),
-                         alert: sticker.errors.full_messages.to_sentence
-    end
+    return back_to_page(alert: sticker.errors.full_messages.to_sentence) unless sticker.save
 
     Notification.batch!(user: @page, actor: current_user, kind: :comment, subject: @page,
                         path: profile_path(@page.username, anchor: "guestbook")) do |others|
       "#{Notification.with_others(current_user.display_name, others)} put stickers in your guestbook."
     end
-    redirect_to profile_path(@page.username, anchor: "guestbook")
+    back_to_page
   rescue ActiveRecord::RecordNotUnique
-    redirect_to profile_path(@page.username, anchor: "guestbook"), alert: "That sticker is already on this page."
+    back_to_page(alert: "That sticker is already on this page.")
   end
 
   def update
@@ -31,7 +28,29 @@ class GuestbookStickersController < ApplicationController
     head :no_content
   end
 
+  def destroy
+    sticker = @page.guestbook_stickers.find(params[:id])
+    raise ActionController::RoutingError, "Not Found" unless sticker.removable_by?(current_user)
+
+    sticker.destroy!
+    back_to_page
+  end
+
   private
+
+  # Swaps only the guestbook: re-rendering the whole profile made a placed sticker take about a second to show.
+  def back_to_page(alert: nil)
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: [
+          turbo_stream.replace("guestbook", GuestbookComponent.new(user: @page, stickers: @page.guestbook_stickers.on_page.to_a,
+                                                                   viewer: current_user)),
+          (turbo_stream.append_all("body", Ui::FlashComponent.new({ alert: alert })) if alert)
+        ].compact
+      end
+      format.html { redirect_to profile_path(@page.username, anchor: "guestbook"), alert: alert }
+    end
+  end
 
   def set_page
     @page = User.find_by(username: Usernames.normalize(params[:username]))

@@ -81,6 +81,40 @@ class GuestbookTest < ActionDispatch::IntegrationTest
     assert_select "#guestbook .guestbook__sticker:not(.is-mine)[data-url]", count: 0
   end
 
+  test "a placer removes their sticker and can place it again, the owner removes any, a stranger none" do
+    mine = GuestbookSticker.create!(user: @page, placer: @visitor, kind: "heart", x: 0.5, y: 0.5)
+    theirs = GuestbookSticker.create!(user: @page, placer: create_user(username: "iselda"), kind: "yay", x: 0.5, y: 0.5)
+    sign_in_as(@visitor)
+
+    get profile_path("bramric")
+    assert_select "#guestbook .guestbook__sticker .guestbook__remove", count: 1
+    assert_select "#guestbook .guestbook__tray-sticker[data-kind=heart][disabled]"
+
+    delete guestbook_sticker_path(theirs, username: "bramric")
+    assert_response :not_found
+    assert GuestbookSticker.exists?(theirs.id)
+
+    delete guestbook_sticker_path(mine, username: "bramric")
+    assert_redirected_to profile_path("bramric", anchor: "guestbook")
+    assert_not GuestbookSticker.exists?(mine.id)
+
+    get profile_path("bramric")
+    assert_select "#guestbook .guestbook__tray-sticker[data-kind=heart]:not([disabled])"
+    post guestbook_stickers_path(username: "bramric"), params: { kind: "heart", x: "0.3", y: "0.3" }, as: :turbo_stream
+    assert_equal %w[heart yay], @page.guestbook_stickers.pluck(:kind).sort
+    assert_select "turbo-stream[action=replace][target=guestbook] template" do
+      assert_select ".guestbook__sticker", count: 2
+      assert_select ".guestbook__tray-sticker[data-kind=heart][disabled]"
+    end
+
+    reset!
+    sign_in_as(@page)
+    get profile_path("bramric")
+    assert_select "#guestbook .guestbook__sticker .guestbook__remove", count: 2
+    delete guestbook_sticker_path(theirs, username: "bramric")
+    assert_not GuestbookSticker.exists?(theirs.id)
+  end
+
   test "a drop near the edge is pulled in and a missing position is given one" do
     sign_in_as(@visitor)
     post guestbook_stickers_path(username: "bramric"), params: { kind: "yay", x: "1.4", y: "-3" }
