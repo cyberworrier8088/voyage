@@ -3,16 +3,19 @@
 class CampaignTrailComponent < Ui::BaseComponent
   include CampaignStepStates
 
-  def initialize(campaign:, enrollment:, layout:, view_box:)
+  def initialize(campaign:, enrollment:, layout:, view_box:, here: nil)
     @campaign = campaign
     @enrollment = enrollment
     @layout = layout
     @view_box = view_box.split.map(&:to_f)
+    @here = here
   end
 
   private
 
-  attr_reader :campaign, :enrollment, :layout
+  attr_reader :campaign, :enrollment, :layout, :here
+
+  def here_class(key) = key == here ? "map-trail__node--here" : nil
 
   def steps = @steps ||= campaign.steps.select { |step| layout.points.key?(step.id) }
 

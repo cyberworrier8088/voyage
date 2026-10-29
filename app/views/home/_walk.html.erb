@@ -8,6 +8,7 @@
    data-walk-art-value="<%= arts.to_json %>"
    data-walk-x-value="<%= panel.sprite[:x] %>" data-walk-y-value="<%= panel.sprite[:y] %>"
    data-walk-facing-value="<%= panel.sprite[:facing] %>"
+   data-walk-pinned-value="<%= panel.campaign.present? %>"
    data-action="explore:depth@window->walk#depth">
   <polygon class="map-walk__ground" points="<%= terrain["walkable"].map { |x, y| "#{x},#{y}" }.join(" ") %>"
            data-action="click->walk#go" />

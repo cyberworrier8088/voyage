@@ -65,6 +65,14 @@ class MapZoomTest < ApplicationSystemTestCase
 
     CampaignEnrollment.create!(user: @user, campaign: campaign, started_at: Time.current, status: :active)
     visit "/map/2"
+    first_step = find(".map-trail-frame[data-region='2'] .map-trail__node--current.map-trail__node--here")
+    walk = find(".map-walk[data-walk-region-value='2']", visible: :all)
+    assert_in_delta first_step["data-map-x"].to_f, walk["data-walk-x"].to_f, 0.1
+    assert_in_delta first_step["data-map-y"].to_f, walk["data-walk-y"].to_f, 0.1
+    assert_no_selector ".map-walk--active", visible: :all
+    page.execute_script("document.querySelector('.map-walk[data-walk-region-value=\"2\"] .map-walk__ground').dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 200, clientY: 400 }))")
+    assert_in_delta first_step["data-map-x"].to_f, walk["data-walk-x"].to_f, 0.1
+    screenshot "map-voyager-pinned"
     within(".map-panel[data-region='2']") do
       assert_selector ".campaign-steps__item--current .campaign-steps__here", text: "You're here"
       assert_selector ".campaign-tree__node--current .campaign-tree__token"

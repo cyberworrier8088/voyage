@@ -13,9 +13,13 @@ const ART = {
 
 // The voyager on one island. A click on open ground walks it there around the obstacle
 // footprints; obstacles whose base is below its feet are redrawn over it so it passes behind them.
+// On an island with a campaign it is pinned to the member's current step and doesn't walk.
 export default class extends Controller {
   static targets = ["sprite", "occluder"]
-  static values = { region: String, walkable: Array, obstacles: Array, art: Object, x: Number, y: Number, facing: String }
+  static values = {
+    region: String, walkable: Array, obstacles: Array, art: Object, x: Number, y: Number, facing: String,
+    pinned: Boolean
+  }
 
   connect() {
     this.place(this.xValue, this.yValue)
@@ -34,13 +38,13 @@ export default class extends Controller {
   depth() {
     const focused = this.focused
     this.spriteTarget.setAttribute("visibility", focused ? "visible" : "hidden")
-    this.element.classList.toggle("map-walk--active", focused)
+    this.element.classList.toggle("map-walk--active", focused && !this.pinnedValue)
     if (!focused) this.stop()
     this.occlude()
   }
 
   go(event) {
-    if (!this.focused) return
+    if (!this.focused || this.pinnedValue) return
     event.preventDefault()
     event.stopPropagation()
     const svg = this.element.ownerSVGElement

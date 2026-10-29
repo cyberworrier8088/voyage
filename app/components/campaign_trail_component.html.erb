@@ -10,7 +10,7 @@
     <% point = point_of(step.id) %>
     <% state = state_of(step) %>
     <button type="button"
-            class="map-trail__node map-trail__node--<%= state.to_s.dasherize %>"
+            class="map-trail__node map-trail__node--<%= state.to_s.dasherize %> <%= here_class(step.id) %>"
             style="<%= position_style(point) %>"
             data-trail-target="node" data-trail-index="<%= step.id %>"
             data-map-x="<%= point[0] %>" data-map-y="<%= point[1] %>"
@@ -22,7 +22,7 @@
   <% end %>
 
   <button type="button"
-          class="map-trail__node map-trail__node--finish <%= "map-trail__node--done" if enrollment&.completed? %>"
+          class="map-trail__node map-trail__node--finish <%= "map-trail__node--done" if enrollment&.completed? %> <%= here_class(:finish) %>"
           style="<%= position_style(finish_point) %>"
           data-trail-target="node" data-trail-index="finish"
           data-map-x="<%= finish_point[0] %>" data-map-y="<%= finish_point[1] %>"

@@ -10228,6 +10228,31 @@
     }
   }
 
+  /* The trail sits above the map svg, so the step under the voyager's feet is drawn as a flat ring it stands in. */
+  .map-trail__node.map-trail__node--here {
+    width: 2.75rem;
+    height: 1.1rem;
+    border: 3px solid var(--color-grape-600);
+    border-top-color: transparent;
+    background-color: color-mix(in oklab, var(--color-grape-600) 25%, transparent);
+    box-shadow: none;
+    color: transparent;
+    animation: none;
+  }
+
+  .map-trail__node--finish.map-trail__node--here {
+    border-color: var(--color-gold-500);
+    border-top-color: transparent;
+    background-color: color-mix(in oklab, var(--color-gold-500) 30%, transparent);
+  }
+
+  .map-trail__node--here:hover,
+  .map-trail__node--here:focus-visible,
+  .map-trail__node--here[aria-pressed="true"] {
+    border-color: var(--color-gold-500);
+    border-top-color: transparent;
+  }
+
   @keyframes trail-pulse {
     50% {
       box-shadow: 0 0 0 8px color-mix(in oklab, var(--color-grape-500) 30%, transparent);

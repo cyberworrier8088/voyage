@@ -31,22 +31,23 @@ module MapCampaigns
     end
   end
 
-  # The voyager stands on the step an enrollment is up to, facing the next one; otherwise on open ground.
+  # The voyager stands on the step an enrollment is up to, facing the next one. Before enrolling it
+  # stands on the first step; on an island without a campaign, on open ground.
   def sprite_start(region, campaign, enrollment, layout)
-    point, facing = nil
+    key, facing = nil
     if enrollment&.completed?
-      point, facing = layout.points[:finish], "south"
-    elsif enrollment
-      done = enrollment.step_completions.pluck(:campaign_step_id).to_set
+      key, facing = :finish, "south"
+    elsif campaign
       route = campaign.route_for(enrollment)
+      done = enrollment ? enrollment.step_completions.pluck(:campaign_step_id).to_set : Set.new
       index = route.index { |step| done.exclude?(step.id) }
       if index
-        point = layout.points[route[index].id]
-        facing = WorldMap.facing(point, layout.points[route[index + 1]&.id || :finish])
+        key = route[index].id
+        facing = WorldMap.facing(layout.points[key], layout.points[route[index + 1]&.id || :finish])
       end
     end
-    point ||= WorldMap.start_point(region)
-    { x: point[0].round(2), y: point[1].round(2), facing: facing || "south" }
+    point = key ? layout.points[key] : WorldMap.start_point(region)
+    { x: point[0].round(2), y: point[1].round(2), facing: facing || "south", key: key }
   end
 
   # The save is read, not written: passive income is paid when the page syncs, so a visit that never
