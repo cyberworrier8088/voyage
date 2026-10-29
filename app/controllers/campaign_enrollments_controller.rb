@@ -9,9 +9,9 @@ class CampaignEnrollmentsController < ApplicationController
       redirect_to map_region_path(campaign.region_id),
                   alert: enrollment.errors.full_messages.to_sentence
     else
-      Campaigns::Progress.collect_prizes!(enrollment)
+      found = Campaigns::Progress.collect_prizes!(enrollment)
       redirect_to map_region_path(campaign.region_id),
-                  notice: "You're on #{campaign.title} now."
+                  notice: [ "You're on #{campaign.title} now.", *found ].join(" ")
     end
   end
 
@@ -20,8 +20,8 @@ class CampaignEnrollmentsController < ApplicationController
     path = enrollment.campaign.paths.find(params.expect(:path_id))
 
     if enrollment.choose_path!(path)
-      Campaigns::Progress.collect_prizes!(enrollment)
-      redirect_to map_region_path(enrollment.campaign.region_id)
+      found = Campaigns::Progress.collect_prizes!(enrollment)
+      redirect_to map_region_path(enrollment.campaign.region_id), notice: found.join(" ").presence
     else
       redirect_to map_region_path(enrollment.campaign.region_id),
                   alert: enrollment.errors.full_messages.to_sentence

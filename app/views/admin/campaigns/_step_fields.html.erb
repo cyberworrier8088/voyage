@@ -22,7 +22,7 @@
     <% if step.prize? %>
       <%= sf.hidden_field :kind %>
       <%= render Ui::FieldComponent.new(form: sf, name: :prize_item_id, as: :select, label: "Shop item",
-            choices: options_from_collection_for_select(prize_items, :id, :name, step.prize_item_id),
+            choices: options_from_collection_for_select((prize_items | [ step.prize_item ].compact), :id, :name, step.prize_item_id),
             include_blank: "None") %>
     <% else %>
       <div class="grid grid-cols-[1fr_5rem] gap-3">

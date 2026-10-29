@@ -37,11 +37,11 @@ class ShopItem < ApplicationRecord
   scope :live, -> { where(deleted_at: nil) }
   scope :removed, -> { where.not(deleted_at: nil) }
   scope :listed, -> { live.where.not(status: %i[hidden campaign_only]) }
+  scope :purchasable, -> { where(tutorial_reward: false) }
 
   STATUS_TONES = { "active" => :green, "unavailable" => :red, "hidden" => :neutral, "campaign_only" => :grape }.freeze
 
   def status_tone = STATUS_TONES.fetch(status)
-  scope :purchasable, -> { where(tutorial_reward: false) }
 
   # The tutorial reward is only on the shelf for someone who finished the tutorial and hasn't claimed it.
   def self.listed_for(user)

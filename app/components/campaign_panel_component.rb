@@ -87,10 +87,12 @@ class CampaignPanelComponent < Ui::BaseComponent
   end
 
   def rewards(step)
+    return [] if step.prize?
+
     list = []
     list << [ "+#{step.coins} coins", :gold ] if step.coins.positive?
     list << [ "+#{pluralize(step.gems, 'gem')}", :grape ] if step.gems.positive?
-    step.prize_names.each { |name| list << [ name, :sky ] } unless step.prize?
+    step.prize_names.each { |name| list << [ name, :sky ] }
     list
   end
 
