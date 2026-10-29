@@ -1,6 +1,6 @@
 <% content_for :title, "New campaign" %>
+<% admin_back_to "Campaigns", admin_campaigns_path %>
 
-<%= render Ui::PageHeaderComponent.new(title: "New campaign", description: @campaign.region_name,
-      back: admin_campaigns_path, back_label: "All campaigns") %>
+<%= render Ui::PageHeaderComponent.new(title: "New campaign", description: @campaign.region_name) %>
 
 <%= render "admin/campaigns/form", campaign: @campaign %>

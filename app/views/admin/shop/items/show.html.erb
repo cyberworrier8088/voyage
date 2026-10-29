@@ -1,14 +1,11 @@
 <% content_for :title, @item.name %>
+<% admin_back_to "Shop items", admin_shop_items_path %>
 
 <%= render Ui::PageHeaderComponent.new(title: @item.name,
       description: @item.removed? ? "Removed from the shop #{time_ago_in_words(@item.deleted_at)} ago." : nil) do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, href: edit_admin_shop_item_path(@item),
           label: "Edit item") %>
-  <% end %>
-  <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: admin_shop_items_path,
-          icon: :arrow_left, label: "All items") %>
   <% end %>
 <% end %>
 
@@ -80,7 +77,7 @@
       <% end %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Sales", accent: :red,
+    <%= render Ui::PanelComponent.new(title: "Sales", accent: :gold,
           subtitle: "One price for a window. The shop honours it while it runs. Sales can't overlap.") do %>
       <% if @item.active_sale %>
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">

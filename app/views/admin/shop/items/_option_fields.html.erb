@@ -1,0 +1,37 @@
+<%# locals: (of:) %>
+<div class="space-y-3 rounded-field bg-ground-100 p-3"
+     data-controller="nested-rows" data-nested-rows-placeholder-value="NEW_VALUE">
+  <div class="flex flex-wrap items-end gap-3">
+    <label class="grid w-full gap-1 sm:w-64">
+      <span class="caps-label">Option</span>
+      <%= render Ui::InputComponent.new(form: of, name: :name, placeholder: "Colour") %>
+    </label>
+    <% if of.object.persisted? %>
+      <label class="flex h-11 items-center gap-2 text-xs font-semibold">
+        <%= render Ui::InputComponent.new(form: of, name: :_destroy, as: :check_box) %> Remove option
+      </label>
+    <% end %>
+  </div>
+
+  <div class="space-y-2 sm:ml-6" data-nested-rows-target="list">
+    <%= of.fields_for :shop_option_values do |vf| %>
+      <%= render "admin/shop/items/value_fields", vf: vf %>
+    <% end %>
+    <% if of.object.new_record? && of.object.shop_option_values.empty? %>
+      <%= of.fields_for :shop_option_values, ShopOptionValue.new, child_index: 0 do |vf| %>
+        <%= render "admin/shop/items/value_fields", vf: vf %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <template data-nested-rows-target="template">
+    <%= of.fields_for :shop_option_values, ShopOptionValue.new, child_index: "NEW_VALUE" do |vf| %>
+      <%= render "admin/shop/items/value_fields", vf: vf %>
+    <% end %>
+  </template>
+
+  <div class="sm:ml-6">
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, icon: :plus, label: "Add value",
+          data: { action: "nested-rows#add" }) %>
+  </div>
+</div>

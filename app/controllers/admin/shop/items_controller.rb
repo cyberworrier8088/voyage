@@ -38,8 +38,6 @@ module Admin
       def new
         @item = ::ShopItem.new
         ShopItemRegion.regions.each_key { |key| @item.shop_item_regions.build(region: key) }
-        @item.shop_item_sources.build
-        @item.shop_item_options.build.shop_option_values.build
       end
 
       def create
@@ -51,15 +49,12 @@ module Admin
           redirect_to admin_shop_item_path(@item), notice: "Item added to the shop."
         else
           fill_missing_regions
-          @item.shop_item_sources.build
           render :new, status: :unprocessable_content
         end
       end
 
       def edit
         fill_missing_regions
-        @item.shop_item_sources.build
-        @item.shop_item_options.build.shop_option_values.build
       end
 
       # Orders take stock while the form is open, so the save is refused when the stock on record no
@@ -89,7 +84,6 @@ module Admin
           redirect_to admin_shop_item_path(@item), notice: "Item updated."
         else
           fill_missing_regions
-          @item.shop_item_sources.build
           render :edit, status: :unprocessable_content
         end
       end
@@ -185,7 +179,7 @@ module Admin
       end
 
       def apply_regions!
-        submitted = params.expect(shop_item: [ { regions: Hash } ])[:regions].to_h
+        submitted = params.expect(shop_item: [ { regions: {} } ])[:regions].to_h
         changes = {}
 
         ShopItemRegion.regions.each_key do |key|

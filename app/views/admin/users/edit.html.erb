@@ -1,14 +1,12 @@
 <% content_for :title, "Editing #{@user.display_name}" %>
+<% admin_back_to @user.display_name, admin_user_path(@user) %>
 
-<%= render Ui::PageHeaderComponent.new(title: "Edit #{@user.display_name}") do |header| %>
-  <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:ghost, href: admin_user_path(@user), label: "Cancel") %>
-  <% end %>
-<% end %>
+<%= render Ui::PageHeaderComponent.new(title: "Edit #{@user.display_name}") %>
 
-<%= form_with model: @user, url: admin_user_path(@user), method: :patch, class: "space-y-6" do |f| %>
+<%= form_with model: @user, url: admin_user_path(@user), method: :patch,
+      data: dirty_form_data(@user) do |f| %>
   <%= render Ui::PanelComponent.new(title: "Identity", accent: :sky,
-        subtitle: "These come from Hack Club Auth and are overwritten on next sign-in unless the claim is missing.") do %>
+        subtitle: "These come from Hack Club Auth. They're overwritten on next sign-in unless the claim is missing.") do %>
     <div class="grid gap-5 sm:grid-cols-2">
       <%= render Ui::FieldComponent.new(form: f, name: :name) %>
       <%= render Ui::FieldComponent.new(form: f, name: :email, as: :email_field, spellcheck: false) %>
@@ -18,9 +16,6 @@
       <%= render Ui::DefinitionListComponent.new do |list| %>
         <% list.with_row(label: "Verification") do %>
           <%= @user.verification_status.presence || "nothing recorded" %>
-          <span class="ml-2 text-xs font-medium text-ink-500">
-            From Hack Club Auth. Not editable here.
-          </span>
         <% end %>
       <% end %>
     </div>
@@ -52,14 +47,12 @@
 
       <%= render Ui::FieldComponent.new(form: f, name: :ship_override, as: :check_box,
             label: "May submit without verification",
-            hint: "Lets them ship while unverified. Voyage's own flag, like aged out: " \
-                  "sign-in never touches it, and it doesn't mark them verified, so the " \
-                  "warning banner stays until Hack Club Auth verifies them.") %>
+            hint: "Lets them ship while unverified. Sign-in never touches this flag. It doesn't mark " \
+                  "them verified, so the warning banner stays until Hack Club Auth verifies them.") %>
 
       <%= render Ui::FieldComponent.new(form: f, name: :aged_out, as: :check_box,
             label: "Aged out",
-            hint: "For somebody who turned 19 during the program. Will enable them to ship " \
-                  "and spend what they already have.") %>
+            hint: "For somebody who turned 19 during the program. Lets them ship and spend what they already have.") %>
     </div>
   <% end %>
 
@@ -72,8 +65,5 @@
     </div>
   <% end %>
 
-  <div class="flex items-center gap-3">
-    <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "Save user") %>
-    <%= render Ui::ButtonComponent.new(:ghost, href: admin_user_path(@user), label: "Cancel") %>
-  </div>
+  <%= render layout: "admin/save_bar", locals: { label: "Save user", cancel_href: admin_user_path(@user) } do %><% end %>
 <% end %>

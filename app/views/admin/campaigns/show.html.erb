@@ -1,4 +1,5 @@
 <% content_for :title, @campaign.title %>
+<% admin_back_to "Campaigns", admin_campaigns_path %>
 
 <%= render Ui::PageHeaderComponent.new(
       title: @campaign.title,

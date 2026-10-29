@@ -1,0 +1,13 @@
+<%# locals: (vf:) %>
+<div class="flex flex-wrap items-end gap-3">
+  <label class="grid w-full gap-1 sm:w-56">
+    <span class="caps-label">Value</span>
+    <%= render Ui::InputComponent.new(form: vf, name: :label, placeholder: "Space Gray") %>
+  </label>
+  <label class="flex h-11 items-center gap-2 text-xs font-semibold">
+    <%= render Ui::InputComponent.new(form: vf, name: :available, as: :check_box) %> Available
+  </label>
+  <label class="flex h-11 items-center gap-2 text-xs font-semibold">
+    <%= render Ui::InputComponent.new(form: vf, name: :_destroy, as: :check_box) %> Remove
+  </label>
+</div>

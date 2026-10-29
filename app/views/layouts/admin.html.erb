@@ -25,10 +25,11 @@
       <div class="h-1.5 w-full bg-grape-600"></div>
 
       <main id="main" tabindex="-1" class="<%= page_column_classes %>">
-        <% unless current_page?(admin_root_path) %>
+        <% back_label, back_href = admin_back %>
+        <% if back_href && !current_page?(admin_root_path) %>
           <p class="mb-4">
-            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the admin panel",
-                  icon: :arrow_left, href: admin_root_path) %>
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: back_label,
+                  icon: :arrow_left, href: back_href) %>
           </p>
         <% end %>
 

@@ -4,7 +4,7 @@
 
 <div class="grid gap-6 lg:grid-cols-2">
   <%= render Ui::PanelComponent.new(
-        title: "Submissions open",
+        title: "Submissions",
         subtitle: submissions_locked? ? "Locked. Participants cannot create or edit." : "Open.",
         tone: submissions_locked? ? :warning : :success) do %>
 
@@ -26,12 +26,12 @@
     <% end %>
 
     <p class="mt-4 text-xs text-ink-500">
-      Locking blocks participants in the model layer as well as the UI. Admins can still edit.
+      Blocks participants in the model layer too, not just the UI. Admins can still edit.
     </p>
   <% end %>
 
   <%= render Ui::PanelComponent.new(
-        title: "Automated checks", accent: :red,
+        title: "Automated checks", accent: :gold,
         subtitle: settings.project_checks_blocking? ? "Hard failures block shipping." : "Every failure is a warning.") do %>
     <%= form_with model: settings, url: admin_settings_path, method: :patch,
           scope: :setting, class: "space-y-3" do |f| %>
@@ -42,7 +42,7 @@
       <p class="text-xs text-ink-500">
         Turn this off if the checks start rejecting good projects; participants will see warnings instead.
       </p>
-      <%= render Ui::ButtonComponent.new(:secondary, type: :submit, size: :sm, label: "Save") %>
+      <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Save checks") %>
     <% end %>
   <% end %>
 
@@ -57,7 +57,7 @@
             label: "Round closes",
             hint: "Shown on the map as remaining time, in each participant's own timezone. " \
                   "Blank hides it entirely, which is the state to leave it in until the date is real.") %>
-      <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Save settings") %>
+      <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Save dates") %>
     <% end %>
 
     <p class="mt-4 text-xs text-ink-500">
@@ -74,8 +74,8 @@
       <%= render Ui::FieldComponent.new(form: f, name: :map_weather, as: :select,
             choices: [ [ "Automatic", "" ] ] + MapWeather::KINDS.map { |kind| [ kind.label, kind.key ] },
             label: "Weather",
-            hint: "Automatic changes the weather every 20 minutes. Any other choice stays until it is set back.") %>
-      <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Save weather") %>
+            hint: "Automatic changes the weather every 20 minutes. Any other choice stays until it's changed back.") %>
+      <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Save weather") %>
     <% end %>
   <% end %>
 </div>

@@ -4,9 +4,9 @@
     <thead class="caps-label">
       <tr>
         <th>User</th>
-        <th>Slack ID</th>
-        <th>Counting from</th>
-        <th>Hackatime</th>
+        <th class="max-md:hidden">Slack ID</th>
+        <th class="max-md:hidden">Counting from</th>
+        <th class="max-md:hidden">Hackatime</th>
         <th class="text-right">Projects</th>
         <th><span class="sr-only">Actions</span></th>
       </tr>
@@ -15,7 +15,7 @@
       <% users.each do |user| %>
         <tr class="lift">
           <td>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <%= link_to user.display_name, admin_user_path(user), class: "link" %>
               <%= role_badge(user) %>
               <% if user.ysws_eligible? %><%= render Ui::BadgeComponent.new("Eligible", tone: :green) %><% end %>
@@ -24,14 +24,14 @@
             </div>
             <p class="text-xs text-ink-500"><%= user.email.presence || "no email" %></p>
           </td>
-          <td class="font-mono text-xs text-ink-700"><%= user.slack_id.presence || "no Slack ID" %></td>
-          <td>
+          <td class="font-mono text-xs text-ink-700 max-md:hidden"><%= user.slack_id.presence || "no Slack ID" %></td>
+          <td class="max-md:hidden">
             <span class="font-semibold"><%= short_date(user.counting_start_on) %></span>
             <% if user.inherits_start_date? %>
               <span class="ml-1 text-xs text-ink-500">(default)</span>
             <% end %>
           </td>
-          <td>
+          <td class="max-md:hidden">
             <%= render Ui::BadgeComponent.new(
                   user.hackatime_connected? ? "Connected" : "Not linked",
                   tone: user.hackatime_connected? ? :green : :neutral) %>

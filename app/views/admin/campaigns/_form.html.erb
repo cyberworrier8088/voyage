@@ -2,7 +2,7 @@
 <%= form_with model: campaign,
       url: campaign.persisted? ? admin_campaign_path(campaign) : admin_campaigns_path,
       class: "project-form",
-      data: { controller: "dirty-form", action: "input->dirty-form#mark change->dirty-form#mark" } do |f| %>
+      data: dirty_form_data(campaign) do |f| %>
   <%= render Ui::ErrorsComponent.new(campaign) %>
 
   <%= f.hidden_field :region_id %>
@@ -23,7 +23,7 @@
       <%= render Ui::PanelComponent.new(title: "Rewards", accent: :green, dense: true,
             subtitle: "Given once, when the last step is done.") do %>
         <div class="space-y-4">
-          <div class="grid grid-cols-[1fr_5rem_1fr_6rem] gap-4">
+          <div class="grid grid-cols-[1fr_5rem] gap-4 sm:grid-cols-[1fr_5rem_1fr_6rem]">
             <%= render Ui::FieldComponent.new(form: f, name: :badge_name, label: "Badge name") %>
             <%= render Ui::FieldComponent.new(form: f, name: :badge_glyph, label: "Glyph", maxlength: 4) %>
             <%= render Ui::FieldComponent.new(form: f, name: :badge_rarity, as: :select, label: "Badge rarity",
