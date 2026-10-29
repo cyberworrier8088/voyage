@@ -27,6 +27,7 @@
             <th>State</th>
             <th class="text-right">Order</th>
             <th class="text-right">Updated</th>
+            <th><span class="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
@@ -47,6 +48,11 @@
               <td class="text-right text-xs text-ink-500">
                 <%= short_date(doc.updated_at) %>
                 <% if doc.updated_by %><span class="block">by <%= doc.updated_by.display_name %></span><% end %>
+              </td>
+              <td class="text-right">
+                <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Delete", method: :delete,
+                      href: admin_doc_path(doc), aria: { label: "Delete #{doc.title}" },
+                      form: { data: { turbo_confirm: "Delete #{doc.title}? Anyone with the link loses it." } }) %>
               </td>
             </tr>
           <% end %>

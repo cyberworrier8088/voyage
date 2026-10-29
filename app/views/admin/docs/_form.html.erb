@@ -49,10 +49,14 @@
     <%= render Ui::ButtonComponent.new(:ghost, href: admin_docs_path, label: "Cancel") %>
     <% if doc.persisted? %>
       <span class="ml-auto">
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Remove", method: :delete,
-              href: admin_doc_path(doc),
-              form: { data: { turbo_confirm: "Remove #{doc.title}? Anyone with the link loses it." } }) %>
+        <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Delete",
+              form_id: "delete_doc") %>
       </span>
     <% end %>
   </div>
+<% end %>
+
+<% if doc.persisted? %>
+  <%= form_with(url: admin_doc_path(doc.slug_was), method: :delete, id: "delete_doc",
+                data: { turbo_confirm: "Delete #{doc.title_was}? Anyone with the link loses it." }) { } %>
 <% end %>
