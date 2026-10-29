@@ -74,8 +74,7 @@ class CampaignPanelComponent < Ui::BaseComponent
   def mark(step, state)
     return "✓" if state == :done
 
-    index = route.index(step)
-    index ? index + 1 : "·"
+    (route.index(step) || campaign.route(step.path).index(step)).to_i + 1
   end
 
   def step_detail(step, state)

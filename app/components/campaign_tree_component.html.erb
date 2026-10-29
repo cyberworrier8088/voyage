@@ -16,6 +16,9 @@
             aria-label="<%= label(node) %>"
             <%= "aria-current=step" if state == :current %>>
       <span class="campaign-tree__diamond" aria-hidden="true"><%= render Ui::IconComponent.new(icon(node)) %></span>
+      <% if state == :current %>
+        <img class="campaign-tree__token" src="<%= enrollment.user.portrait_url %>" alt="">
+      <% end %>
       <% if node.step.rewarding? %>
         <svg class="campaign-tree__prize" viewBox="0 0 16 16" aria-hidden="true">
           <path d="M2 7h12v7H2zM1 4h14v3H1z" />

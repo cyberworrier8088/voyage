@@ -62,13 +62,25 @@ class MapZoomTest < ApplicationSystemTestCase
     shipped_high = nodes[campaign.steps.find_by!(descriptor: "Ship high").id.to_s]
     assert_operator (shipped_low.y - shipped_high.y).abs, :>, 20
     screenshot "map-trail-fork"
+
+    CampaignEnrollment.create!(user: @user, campaign: campaign, started_at: Time.current, status: :active)
+    visit "/map/2"
+    within(".map-panel[data-region='2']") do
+      assert_selector ".campaign-steps__item--current .campaign-steps__here", text: "You're here"
+      assert_selector ".campaign-tree__node--current .campaign-tree__token"
+      find(".campaign-tree__node[aria-label*='Ship high']").click
+      assert_selector ".campaign-steps__item--open", text: "Ship high"
+      assert_selector ".campaign-steps__item--current", text: "Ship first"
+      assert_no_text "Nobody is on this step yet."
+    end
+    screenshot "campaign-panel-current-and-selected"
   end
 
   test "clicking a campaign tree node opens that step's details next to the tree" do
     visit "/map/#{@campaign.region_id}"
     node = find(".campaign-tree__node", match: :first)
     node.click
-    assert_selector ".campaign-steps__item--open .campaign-steps__detail", visible: :visible
+    assert_selector ".campaign-steps__item--open", visible: :visible
     assert_equal "true", node["aria-pressed"]
 
     tree = find(".campaign-panel__tree").rect

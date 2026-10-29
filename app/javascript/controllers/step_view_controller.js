@@ -46,6 +46,6 @@ export default class extends Controller {
   }
 
   get isOpen() {
-    return !this.element.hidden && this.detailTargets.some((detail) => !detail.hidden)
+    return !this.element.hidden && this.stepTargets.some((step) => step.classList.contains(this.openClass))
   }
 }
