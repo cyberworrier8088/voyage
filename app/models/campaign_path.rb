@@ -7,7 +7,12 @@ class CampaignPath < ApplicationRecord
   has_many :enrollments, class_name: "CampaignEnrollment", dependent: :restrict_with_error,
            inverse_of: :path
 
+  # Lets a step on the admin form point at a path that has no id until the form is saved.
+  attr_writer :key
+
   validates :name, presence: true, length: { maximum: 40 }
   validates :position, presence: true,
             numericality: { greater_than_or_equal_to: 1, only_integer: true }
+
+  def key = @key.presence || id&.to_s
 end

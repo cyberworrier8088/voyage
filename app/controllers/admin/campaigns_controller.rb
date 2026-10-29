@@ -26,7 +26,7 @@ module Admin
 
       if @campaign.save && save_reward_item
         AdminAction.record(actor: current_user, target: @campaign, action: "campaign.created")
-        redirect_to admin_campaign_path(@campaign), notice: "Campaign created. It stays locked until published."
+        redirect_to edit_admin_campaign_path(@campaign), notice: "Campaign created. It stays locked until published."
       else
         render :new, status: :unprocessable_content
       end
@@ -38,7 +38,7 @@ module Admin
     def update
       if @campaign.update(campaign_params) && save_reward_item
         AdminAction.record(actor: current_user, target: @campaign, action: "campaign.updated")
-        redirect_to admin_campaign_path(@campaign), notice: "Campaign updated."
+        redirect_to edit_admin_campaign_path(@campaign), notice: "Campaign saved."
       else
         render :edit, status: :unprocessable_content
       end
@@ -93,9 +93,9 @@ module Admin
                                 :badge_name, :badge_glyph, :badge_rarity, :reward_sticker,
                                 :merch_name, :merch_description, :merch_image,
                                 :merch_fulfilment_instructions,
-                                { paths_attributes: [ [ :id, :position, :name, :description, :_destroy ] ],
+                                { paths_attributes: [ [ :id, :key, :position, :name, :description, :_destroy ] ],
                                   steps_attributes: [ [ :id, :position, :kind, :requirement, :descriptor,
-                                                        :lore_after, :campaign_path_id, :coins, :gems,
+                                                        :lore_after, :path_key, :coins, :gems,
                                                         :prize, :_destroy ] ] } ])
     end
   end

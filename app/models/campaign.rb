@@ -17,7 +17,7 @@ class Campaign < ApplicationRecord
   accepts_nested_attributes_for :steps, allow_destroy: true,
                                 reject_if: ->(attrs) { attrs["descriptor"].blank? && attrs["kind"].blank? }
   accepts_nested_attributes_for :paths, allow_destroy: true,
-                                reject_if: ->(attrs) { attrs["name"].blank? && attrs["description"].blank? }
+                                reject_if: ->(attrs) { attrs.values_at("key", "name", "description").all?(&:blank?) }
 
   validates :title, presence: true, length: { maximum: 120 }
   validates :description, presence: true
@@ -30,6 +30,9 @@ class Campaign < ApplicationRecord
   validate :steps_stay_while_people_are_enrolled
   validate :fork_is_one_block
   validate :removed_paths_are_empty
+
+  before_validation :link_steps_to_paths
+  before_save :free_moved_path_positions
 
   scope :published, -> { where.not(published_at: nil) }
 
@@ -84,6 +87,7 @@ class Campaign < ApplicationRecord
   def completed_count = enrollments.completed.count
 
   def publish!
+    errors.add(:base, "A fork needs at least two paths.") if paths.size == 1
     errors.add(:base, "It needs at least two ship-a-project steps on every path.") if fewest_ship_steps < 2
     errors.add(:base, "Every path needs at least one step.") if paths.any? { |path| steps_on(path).empty? }
     errors.add(:base, "It needs a badge name and glyph.") if badge_name.blank? || badge_glyph.blank?
@@ -114,7 +118,7 @@ class Campaign < ApplicationRecord
   # Path steps must sit together in position order, so every route is shared, one path, shared.
   def fork_is_one_block
     kept = steps.reject(&:marked_for_destruction?).sort_by(&:position)
-    forked = kept.map { |step| step.campaign_path_id.present? }
+    forked = kept.map { |step| step.path.present? }
     return unless forked.drop_while(&:!).drop_while(&:itself).any?
 
     errors.add(:base, "Path steps have to sit together, between the shared steps.")
@@ -125,7 +129,7 @@ class Campaign < ApplicationRecord
   def removed_paths_are_empty
     kept = steps.reject(&:marked_for_destruction?)
     paths.select(&:marked_for_destruction?).each do |path|
-      next unless kept.any? { |step| step.campaign_path_id == path.id } || path.enrollments.exists?
+      next unless kept.any? { |step| step.path == path } || path.enrollments.exists?
 
       errors.add(:base, "#{path.name} still has steps or members on it, so it can't be removed.")
     end
@@ -140,6 +144,26 @@ class Campaign < ApplicationRecord
     errors.add(:base, "Steps and paths can't be removed while people are on this campaign.")
   end
   private :steps_stay_while_people_are_enrolled
+
+  # A step saves its new path before the paths association does, and a built path only picks up the
+  # campaign's id on save when the campaign was assigned through the writer.
+  def link_steps_to_paths
+    paths.each { |path| path.campaign = self if path.new_record? }
+    steps.each do |step|
+      next if step.path_key.nil?
+
+      step.path = step.path_key.empty? ? nil : paths.find { |path| path.key == step.path_key }
+    end
+  end
+  private :link_steps_to_paths
+
+  # campaign_paths has a unique (campaign_id, position) index and rows save one at a time, so a swap
+  # or a removal would collide halfway through.
+  def free_moved_path_positions
+    moving = paths.select { |path| path.persisted? && (path.position_changed? || path.marked_for_destruction?) }
+    CampaignPath.where(id: moving.map(&:id)).update_all("position = position + 1000") if moving.any?
+  end
+  private :free_moved_path_positions
 
   def save_reward_item!
     return if merch_name.blank? && merch_description.blank? &&

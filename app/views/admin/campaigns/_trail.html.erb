@@ -1,0 +1,61 @@
+<%# locals: (f:, campaign:) %>
+<% lanes = trail_lanes(campaign) %>
+<div class="trail-editor" data-controller="trail-editor"
+     data-action="input->trail-editor#refresh change->trail-editor#refresh invalid->trail-editor#reveal:capture">
+  <template data-trail-editor-target="stepTemplate">
+    <%= f.fields_for :steps, CampaignStep.new, child_index: "NEW_RECORD" do |sf| %>
+      <%= render "step_fields", sf: sf %>
+    <% end %>
+  </template>
+  <template data-trail-editor-target="pathTemplate">
+    <%= f.fields_for :paths, CampaignPath.new, child_index: "NEW_RECORD" do |pf| %>
+      <%= render "path_lane", f: f, pf: pf, steps: [] %>
+    <% end %>
+  </template>
+
+  <div class="trail-graph">
+    <div class="trail-segment">
+      <ol class="trail-column" data-trail-editor-target="list" data-path-key="" aria-label="Steps before the fork">
+        <% lanes.before.each do |step| %>
+          <%= f.fields_for :steps, step, include_id: false do |sf| %>
+            <%= render "step_fields", sf: sf %>
+          <% end %>
+        <% end %>
+      </ol>
+      <button type="button" class="trail-add" title="Add step" aria-label="Add step" data-action="trail-editor#addStep">+</button>
+    </div>
+
+    <div class="trail-fork" data-trail-editor-target="paths">
+      <% lanes.forks.each do |path, steps| %>
+        <%= f.fields_for :paths, path, include_id: false do |pf| %>
+          <%= render "path_lane", f: f, pf: pf, steps: steps %>
+        <% end %>
+      <% end %>
+    </div>
+    <div class="trail-segment">
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Add fork", icon: :plus,
+            data: { action: "trail-editor#addPath", trail_editor_target: "addForkButton" }) %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Add path", icon: :plus,
+            data: { action: "trail-editor#addPath", trail_editor_target: "addPathButton" }) %>
+    </div>
+
+    <div class="trail-segment" data-trail-editor-target="afterLane">
+      <ol class="trail-column" data-trail-editor-target="list" data-path-key="" aria-label="Steps after the fork">
+        <% lanes.after.each do |step| %>
+          <%= f.fields_for :steps, step, include_id: false do |sf| %>
+            <%= render "step_fields", sf: sf %>
+          <% end %>
+        <% end %>
+      </ol>
+      <button type="button" class="trail-add" title="Add step" aria-label="Add step" data-action="trail-editor#addStep">+</button>
+    </div>
+
+    <span class="trail-node__marker trail-node__marker--finish" title="Finish">★</span>
+  </div>
+
+  <aside class="trail-inspector">
+    <ul class="trail-inspector__problems" data-trail-editor-target="problems" hidden></ul>
+    <div data-trail-editor-target="inspector"></div>
+    <p class="trail-inspector__empty" data-trail-editor-target="empty">Select a step or path.</p>
+  </aside>
+</div>

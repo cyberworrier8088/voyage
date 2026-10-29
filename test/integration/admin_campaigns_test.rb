@@ -20,12 +20,21 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
     }
 
     campaign = Campaign.sole
-    assert_redirected_to admin_campaign_path(campaign)
+    assert_redirected_to edit_admin_campaign_path(campaign)
     assert_equal 2, campaign.steps.count
     assert_equal "Road patch", campaign.reward_item.name
     assert campaign.reward_item.hidden?
     assert campaign.reward_item.image.attached?
     assert_not campaign.published?
+  end
+
+  test "a campaign with one path can't be published" do
+    campaign = Campaign.create!(region_id: 1, title: "The Kiverian Road", description: "A road.",
+                                paths_attributes: [ { key: "only", position: 1, name: "The only road" } ])
+    post publish_admin_campaign_path(campaign)
+    assert_not campaign.reload.published?
+    follow_redirect!
+    assert_select ".toast-stack", text: /A fork needs at least two paths/
   end
 
   test "paths and step rewards round-trip through the form, and publishing checks every path" do
@@ -47,7 +56,7 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
       }
     }
     campaign = Campaign.sole
-    assert_redirected_to admin_campaign_path(campaign)
+    assert_redirected_to edit_admin_campaign_path(campaign)
     assert_equal [ "The low road", "The high road" ], campaign.paths.map(&:name)
     assert_equal 3, campaign.steps.first.coins
     assert_equal "Brass Ring frame", campaign.steps.first.prize_entry.name
@@ -69,11 +78,11 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
 
     patch admin_campaign_path(campaign), params: {
       campaign: { steps_attributes: {
-        "0" => { id: first.id, descriptor: first.descriptor, campaign_path_id: low.id },
-        "1" => { id: last.id, descriptor: last.descriptor, campaign_path_id: high.id }
+        "0" => { id: first.id, descriptor: first.descriptor, path_key: low.id.to_s },
+        "1" => { id: last.id, descriptor: last.descriptor, path_key: high.id.to_s }
       } }
     }
-    assert_redirected_to admin_campaign_path(campaign)
+    assert_redirected_to edit_admin_campaign_path(campaign)
 
     post publish_admin_campaign_path(campaign)
     assert_not campaign.reload.published?
@@ -89,10 +98,50 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
 
     get edit_admin_campaign_path(campaign)
     assert_response :success
-    assert_select "select[name*='campaign_path_id'] option[selected][value='#{low.id}']"
+    assert_select "ol[data-path-key='#{low.id}'] input[name$='[path_key]'][value='#{low.id}']"
     assert_select "select[name*='[prize]'] optgroup[label='Profile frames'] option[selected][value='profile_frame:brass']"
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/admin_campaign_paths.html"), response.body)
+  end
+
+  test "new paths and the steps on them save in one submit, and paths can swap places" do
+    post admin_campaigns_path, params: {
+      campaign: {
+        region_id: 1, title: "The Kiverian Road", description: "A road.",
+        paths_attributes: {
+          "0" => { key: "new-1", position: 1, name: "The low road" },
+          "1" => { key: "new-2", position: 2, name: "The high road" }
+        },
+        steps_attributes: {
+          "0" => { position: 1, kind: "ship_project", requirement: 1, descriptor: "Start", path_key: "" },
+          "1" => { position: 2, kind: "ship_project", requirement: 1, descriptor: "Low", path_key: "new-1" },
+          "2" => { position: 3, kind: "ship_project", requirement: 1, descriptor: "High", path_key: "new-2" },
+          "3" => { position: 4, kind: "ship_project", requirement: 1, descriptor: "End", path_key: "" }
+        }
+      }
+    }
+    campaign = Campaign.sole
+    assert_redirected_to edit_admin_campaign_path(campaign)
+    low, high = campaign.paths.to_a
+    assert_equal [ "Low" ], campaign.steps_on(low).map(&:descriptor)
+    assert_equal [ "High" ], campaign.steps_on(high).map(&:descriptor)
+    assert_equal [ "Start" ], campaign.steps_before_fork.map(&:descriptor)
+    assert_equal [ "End" ], campaign.steps_after_fork.map(&:descriptor)
+
+    patch admin_campaign_path(campaign), params: {
+      campaign: { paths_attributes: {
+        "0" => { id: low.id, key: low.id.to_s, position: 2, name: low.name },
+        "1" => { id: high.id, key: high.id.to_s, position: 1, name: high.name }
+      } }
+    }
+    assert_redirected_to edit_admin_campaign_path(campaign)
+    assert_equal [ "The high road", "The low road" ], campaign.reload.paths.map(&:name)
+
+    patch admin_campaign_path(campaign), params: {
+      campaign: { paths_attributes: { "0" => { id: low.id, key: low.id.to_s, position: 2, name: "" } } }
+    }
+    assert_response :unprocessable_entity
+    assert_select "[role=alert]", text: /name/i
   end
 
   test "the index lists every region and new opens the region's existing campaign" do

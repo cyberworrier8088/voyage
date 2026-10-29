@@ -1,0 +1,32 @@
+<%# locals: (f:, pf:, steps:) %>
+<% key = pf.object.key.presence || "new-NEW_RECORD" %>
+<section class="trail-branch" data-trail-editor-target="path" data-new-record="<%= pf.object.new_record? %>"
+         data-has-errors="<%= pf.object.errors.any? %>" <%= "hidden" if pf.object.marked_for_destruction? %>>
+  <%= pf.hidden_field :id if pf.object.persisted? %>
+  <%= pf.hidden_field :key, value: key %>
+  <%= pf.hidden_field :position, data: { trail_editor_position: "" } %>
+  <%= pf.hidden_field :_destroy %>
+  <button type="button" class="trail-node trail-node--path" data-action="trail-editor#select">
+    <span class="trail-node__marker trail-node__marker--path" aria-hidden="true"></span>
+    <span class="trail-node__label">
+      <span class="trail-node__title" data-trail-editor-title><%= pf.object.name.presence || "Unnamed path" %></span>
+    </span>
+  </button>
+  <div class="trail-inspector__fields" hidden>
+    <%= render Ui::FieldComponent.new(form: pf, name: :name, maxlength: 40, required: true, label: "Path name",
+          placeholder: "The low road") %>
+    <%= render Ui::FieldComponent.new(form: pf, name: :description, label: "Description", note: "optional") %>
+    <div class="flex">
+      <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Delete path", class: "ms-auto",
+            data: { action: "trail-editor#removePath" }) %>
+    </div>
+  </div>
+  <ol class="trail-column" data-trail-editor-target="list" data-path-key="<%= key %>">
+    <% steps.each do |step| %>
+      <%= f.fields_for :steps, step, include_id: false do |sf| %>
+        <%= render "step_fields", sf: sf %>
+      <% end %>
+    <% end %>
+  </ol>
+  <button type="button" class="trail-add" title="Add step" aria-label="Add step" data-action="trail-editor#addStep">+</button>
+</section>

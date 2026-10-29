@@ -19,6 +19,9 @@ class CampaignStep < ApplicationRecord
   has_many :completions, class_name: "CampaignStepCompletion", dependent: :restrict_with_error,
            inverse_of: :campaign_step
 
+  # The admin form's path key: blank for a shared step, nil when the form didn't send one.
+  attr_accessor :path_key
+
   enum :kind, { ship_project: 0, write_devlogs: 1, comment_on_profile: 2,
                 comment_on_project: 3, follow_user: 4, follow_project: 5 }, validate: true
 

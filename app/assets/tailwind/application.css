@@ -872,6 +872,232 @@
     }
   }
 
+  .trail-editor {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    .trail-editor {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      align-items: start;
+    }
+
+    .trail-inspector {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .trail-graph {
+    display: grid;
+    justify-items: center;
+    padding-block: 0.5rem;
+    overflow-x: auto;
+  }
+
+  .trail-segment,
+  .trail-branch {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding-block: 0.375rem;
+  }
+
+  .trail-segment::before,
+  .trail-branch::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: calc(50% - 1px);
+    border-left: 2px solid var(--color-ink-300);
+  }
+
+  .trail-graph > .trail-segment:first-child::before {
+    top: 1.75rem;
+  }
+
+  .trail-segment > *,
+  .trail-branch > * {
+    position: relative;
+  }
+
+  .trail-fork {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(13rem, 1fr);
+  }
+
+  .trail-fork:not(:has(> .trail-branch:not([hidden]))) {
+    display: none;
+  }
+
+  .trail-fork > .trail-branch {
+    padding-block: 1rem;
+    background:
+      linear-gradient(var(--color-ink-300), var(--color-ink-300)) top / 100% 2px no-repeat,
+      linear-gradient(var(--color-ink-300), var(--color-ink-300)) bottom / 100% 2px no-repeat;
+  }
+
+  .trail-fork > .trail-branch:first-child {
+    background-position: right top, right bottom;
+    background-size: 50% 2px;
+  }
+
+  .trail-fork > .trail-branch:last-child {
+    background-position: left top, left bottom;
+    background-size: 50% 2px;
+  }
+
+  .trail-fork > .trail-branch:only-child {
+    background: none;
+  }
+
+  .trail-column {
+    display: grid;
+    justify-items: center;
+    gap: 0.625rem;
+    min-width: 12rem;
+    min-height: 1.5rem;
+    padding-block: 0.625rem;
+  }
+
+  .trail-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 15rem;
+    padding: 0.25rem 0.875rem 0.25rem 0.25rem;
+    border-radius: 999px;
+    background-color: var(--color-paper-50);
+    box-shadow: inset 0 0 0 2px var(--color-ink-300);
+    text-align: left;
+    cursor: grab;
+  }
+
+  .trail-node:hover {
+    box-shadow: inset 0 0 0 2px var(--color-ink-500);
+  }
+
+  .is-selected > .trail-node {
+    background-color: var(--color-grape-100);
+    box-shadow: inset 0 0 0 2px var(--color-grape-600);
+  }
+
+  .trail-node--path {
+    padding-left: 0.5rem;
+    cursor: pointer;
+  }
+
+  .trail-step.sortable-ghost {
+    opacity: 0.4;
+  }
+
+  .trail-node__marker {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background-color: var(--color-paper-50);
+    box-shadow: inset 0 0 0 2px var(--color-ink-500);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+
+  .trail-node__marker--path {
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-inline: 0.25rem;
+    border-radius: 0.125rem;
+    rotate: 45deg;
+    background-color: var(--color-grape-100);
+    box-shadow: inset 0 0 0 2px var(--color-grape-700);
+  }
+
+  .trail-node__marker--finish {
+    position: relative;
+    margin-top: 0.25rem;
+    background-color: var(--color-gold-100);
+    box-shadow: inset 0 0 0 2px var(--color-gold-500);
+  }
+
+  .trail-node__label {
+    display: grid;
+    min-width: 0;
+  }
+
+  .trail-node__title,
+  .trail-node__kind {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .trail-node__title {
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .trail-node__kind {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .trail-node__kind:empty {
+    display: none;
+  }
+
+  .trail-add {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    border: 2px dashed var(--color-ink-300);
+    background-color: var(--color-paper-50);
+    font-weight: 700;
+    color: var(--color-ink-500);
+    cursor: pointer;
+  }
+
+  .trail-add:hover {
+    border-color: var(--color-grape-600);
+    color: var(--color-grape-700);
+  }
+
+  .trail-inspector {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    padding: 1rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-soft-fill);
+  }
+
+  .trail-inspector__problems {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-gold-100);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink-900);
+  }
+
+  .trail-inspector__fields {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .trail-inspector__empty {
+    font-size: var(--text-sm);
+    color: var(--color-ink-500);
+  }
+
   main:has(.save-bar) {
     display: flex;
     flex: 1 0 auto;
