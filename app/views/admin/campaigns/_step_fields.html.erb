@@ -6,7 +6,7 @@
   <%= sf.hidden_field :id if step.persisted? %>
   <%= sf.hidden_field :position, data: { trail_editor_position: "" } %>
   <%= sf.hidden_field :path_key, value: step.path&.key.to_s, data: { trail_editor_path_key: "" } %>
-  <%= sf.hidden_field :_destroy %>
+  <%= sf.hidden_field :_destroy, autocomplete: "off" %>
   <button type="button" class="trail-node" data-action="trail-editor#select">
     <% if step.prize? %>
       <span class="trail-node__marker trail-node__marker--prize" aria-hidden="true"><%= render Ui::IconComponent.new(:gift) %></span>

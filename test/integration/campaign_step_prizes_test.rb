@@ -106,6 +106,18 @@ class CampaignStepPrizesTest < ActionDispatch::IntegrationTest
     assert_equal 1, enrollment.step_completions.joins(:campaign_step).where(campaign_steps: { kind: :prize }).count
   end
 
+  test "removing a step while members are on the campaign names the step" do
+    CampaignEnrollment.start!(user: create_user(username: "bramric"), campaign: @campaign)
+    sign_in_as create_user(admin: true, username: "warden")
+    patch admin_campaign_path(@campaign), params: {
+      campaign: { steps_attributes: { "0" => { id: @prize.id, kind: "prize", _destroy: "1" } } }
+    }
+    assert_response :unprocessable_entity
+    assert_select "[role=alert]", text: /Kiverian patch and #{@sticker.name} sticker can't be removed/
+    File.write(Rails.root.join("tmp/screenshots/campaign_step_removal_blocked.html"), response.body)
+    assert @prize.reload.persisted?
+  end
+
   test "a declined prize can't be claimed, and nobody else can claim it" do
     user = create_user(username: "bramric")
     CampaignEnrollment.start!(user: user, campaign: @campaign)
