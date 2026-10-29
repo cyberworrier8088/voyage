@@ -24,7 +24,7 @@ class ShareCard
   LOGO = Rails.root.join("public", Keep::LOGO_URL.delete_prefix("/")).to_s
 
   # Bump on any drawing change to invalidate every stored card (part of the digest).
-  VERSION = 10
+  VERSION = 11
 
   def self.binary = ENV.fetch("MAGICK_BIN", "magick")
 
@@ -108,10 +108,9 @@ class ShareCard
   # Rotation grows the bounding box; every sticker is padded to this square so its centre stays put.
   STICKER_BOX = (STICKER * Math.sqrt(2)).ceil
   STICKER_LIMIT = 40
-  # A square under the logo on the art side, where nothing is written.
-  STICKER_FIELD = 300
-  STICKER_FIELD_X = WIDTH - STICKER_FIELD - 60
-  STICKER_FIELD_Y = 190
+  # The blank stretch of the colour panel between the summary (or achievements) and the footer.
+  STICKER_FIELD_X = 72
+  STICKER_FIELD_W = 640
 
   # Newest first so the limit keeps the most recently touched stickers.
   def self.card_stickers_for(user)
@@ -122,9 +121,11 @@ class ShareCard
 
   # Avatar stickers become a disc in the placer's card colour: no faces, and no network fetch while drawing.
   def stickers
+    top = (pinned.any? ? summary_y + 90 + CHIP : summary_y + 40) + STICKER / 2
+    height = FOOTER_Y - 12 - STICKER / 2 - top
     card_stickers.includes(:placer).to_a.reverse.flat_map do |sticker|
-      x = STICKER_FIELD_X + (sticker.x.to_f * STICKER_FIELD).round - STICKER_BOX / 2
-      y = STICKER_FIELD_Y + (sticker.y.to_f * STICKER_FIELD).round - STICKER_BOX / 2
+      x = STICKER_FIELD_X + STICKER / 2 + (sticker.x.to_f * (STICKER_FIELD_W - STICKER)).round - STICKER_BOX / 2
+      y = top + (sticker.y.to_f * height).round - STICKER_BOX / 2
       art = sticker.kind == Stickers::AVATAR ? disc(sticker.placer) : cutout(sticker.entry)
       next [] if art.nil?
 
@@ -342,8 +343,9 @@ class ShareCard
   CHIP_GAP = 14
 
   # Pinned badges as the same round gold chips the profile card shows.
+  def pinned = @pinned ||= user.badges.pinned.to_a
+
   def display
-    pinned = user.badges.pinned.to_a
     return [] if pinned.empty?
 
     text(HEAVY, 24, ink_muted, TEXT_X, summary_y + 52, "Achievements") +
