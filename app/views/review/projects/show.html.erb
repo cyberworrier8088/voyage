@@ -1,13 +1,11 @@
 <% content_for :title, "Review · #{@project.title}" %>
 <% list_labels = { "tagged" => "Tagged for you", "waiting" => "Waiting", "flagged" => "Flagged",
                    "rejected" => "Rejected", "approved" => "Approved" }
-   back_label = list_labels.fetch(review_queue_params["list"], "Review") %>
+   admin_back_to(list_labels.fetch(review_queue_params["list"], "Review"), review_root_path(review_queue_params)) %>
 
 <header class="page-header mb-4">
   <div class="page-header__row page-header__row--actions flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
     <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-      <%= render Ui::ButtonComponent.new(:secondary, size: :icon, href: review_root_path(review_queue_params),
-            icon: :arrow_left, aria: { label: "Back to #{back_label}" }, class: "shrink-0") %>
       <h1 class="headline min-w-0 text-2xl sm:text-3xl"><%= @project.title %></h1>
       <%= status_badge(@project) %>
       <% if @queue_position %>
@@ -25,11 +23,11 @@
           <div class="plate absolute right-0 z-30 mt-2 flex w-48 flex-col items-stretch gap-1 p-2">
             <% if @project.claimed_by_id == current_user.id %>
               <%= button_to "Release", review_project_claim_path(@project), method: :delete, params: review_queue_params,
-                    class: "w-full rounded-md px-2 py-1.5 text-left text-sm font-semibold hover:bg-ink-200" %>
+                    class: "min-h-11 w-full rounded-md px-2 text-left text-sm font-semibold hover:bg-ink-200" %>
             <% end %>
             <% if admin? %>
               <%= link_to "Open in admin", admin_project_path(@project),
-                    class: "rounded-md px-2 py-1.5 text-sm font-semibold hover:bg-ink-200" %>
+                    class: "flex min-h-11 items-center rounded-md px-2 text-sm font-semibold hover:bg-ink-200" %>
             <% end %>
           </div>
         </details>

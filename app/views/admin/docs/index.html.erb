@@ -17,7 +17,7 @@
 <%= render Ui::PanelComponent.new(padded: @docs.empty?) do %>
   <% if @docs.any? %>
     <div class="overflow-x-auto" tabindex="0">
-      <table class="table">
+      <table class="table table--stack">
         <thead class="caps-label">
           <tr>
             <th>Heading</th>
@@ -33,21 +33,23 @@
         <tbody>
           <% @docs.each do |doc| %>
             <tr class="lift">
-              <td class="text-ink-700"><%= doc.heading %></td>
-              <td>
+              <td class="text-ink-700" data-label="Heading"><%= doc.heading %></td>
+              <td class="table__primary">
                 <%= link_to doc.title, edit_admin_doc_path(doc), class: "link" %>
                 <span class="block text-xs text-ink-500">/docs/<%= doc.slug %></span>
               </td>
-              <td><%= render Ui::BadgeComponent.new(doc.audience_label, tone: doc.everyone? ? :neutral : :grape) %></td>
-              <td class="text-ink-700"><%= doc.public_access? ? "Public" : "Signed in" %></td>
-              <td>
+              <td data-label="Audience"><%= render Ui::BadgeComponent.new(doc.audience_label, tone: doc.everyone? ? :neutral : :grape) %></td>
+              <td class="text-ink-700" data-label="Visibility"><%= doc.public_access? ? "Public" : "Signed in" %></td>
+              <td data-label="State">
                 <%= render Ui::BadgeComponent.new(doc.published? ? "Published" : "Draft",
                       tone: doc.published? ? :green : :gold) %>
               </td>
-              <td class="tally text-right text-ink-700"><%= doc.position %></td>
-              <td class="text-right text-xs text-ink-500">
-                <%= short_date(doc.updated_at) %>
-                <% if doc.updated_by %><span class="block">by <%= doc.updated_by.display_name %></span><% end %>
+              <td class="tally sm:text-right text-ink-700" data-label="Order"><%= doc.position %></td>
+              <td class="sm:text-right text-xs text-ink-500" data-label="Updated">
+                <span>
+                  <%= short_date(doc.updated_at) %>
+                  <% if doc.updated_by %><span class="block">by <%= doc.updated_by.display_name %></span><% end %>
+                </span>
               </td>
               <td class="text-right">
                 <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Delete", method: :delete,

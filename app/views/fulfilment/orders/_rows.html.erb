@@ -1,6 +1,6 @@
 <%# locals: (orders:) %>
 <div class="overflow-x-auto" tabindex="0">
-  <table class="table">
+  <table class="table table--stack">
     <thead class="caps-label">
       <tr>
         <th>Order</th>
@@ -16,24 +16,28 @@
     <tbody>
       <% orders.each do |order| %>
         <tr class="lift">
-          <td>
+          <td class="table__primary">
             <%= link_to "##{order.id}", fulfilment_order_path(order), class: "link" %>
           </td>
-          <td class="text-ink-700"><%= time_ago_in_words(order.created_at) %> ago</td>
-          <td>
-            <%= link_to order.item_name, fulfilment_order_path(order), class: "link" %>
-            <% if order.option_values.any? %>
-              <p class="text-xs text-ink-500"><%= order.option_values.join(" · ") %></p>
-            <% end %>
+          <td class="text-ink-700" data-label="Placed"><%= time_ago_in_words(order.created_at) %> ago</td>
+          <td data-label="Item">
+            <div>
+              <%= link_to order.item_name, fulfilment_order_path(order), class: "link" %>
+              <% if order.option_values.any? %>
+                <p class="text-xs text-ink-500"><%= order.option_values.join(" · ") %></p>
+              <% end %>
+            </div>
           </td>
-          <td>
-            <%= user_link(order.user) %>
-            <% if order.user.suspended? %><%= render Ui::BadgeComponent.new("Suspended", tone: :red) %><% end %>
+          <td data-label="Buyer">
+            <div>
+              <%= user_link(order.user) %>
+              <% if order.user.suspended? %><%= render Ui::BadgeComponent.new("Suspended", tone: :red) %><% end %>
+            </div>
           </td>
-          <td class="text-ink-700"><%= ShopItemRegion::LABELS.fetch(order.region) %></td>
-          <td class="tally text-ink-700"><%= order.quantity %></td>
-          <td class="font-bold text-gold-700"><%= order.price_line %></td>
-          <td>
+          <td class="text-ink-700" data-label="Region"><%= ShopItemRegion::LABELS.fetch(order.region) %></td>
+          <td class="tally text-ink-700" data-label="Quantity"><%= order.quantity %></td>
+          <td class="font-bold text-gold-700" data-label="Cost"><%= order.price_line %></td>
+          <td data-label="Status">
             <%= render Ui::BadgeComponent.new(order.status.humanize,
                   tone: order.placed? ? :gold : (order.fulfilled? ? :green : :red)) %>
           </td>

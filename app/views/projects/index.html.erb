@@ -34,7 +34,8 @@
   <% end %>
 <% end %>
 
-<%= link_to docs_path, class: "plate lift doc-card projects-guides mb-6 flex items-center gap-3", data: { controller: "press" } do %>
+<%= link_to docs_path, class: class_names("plate lift doc-card projects-guides mb-6 flex items-center gap-3",
+      "max-sm:hidden" => @projects.any?), data: { controller: "press" } do %>
   <%= render Ui::IconComponent.new(:book_open, class: "size-6 shrink-0 text-grape-600") %>
   <span class="min-w-0">
     <span class="block font-display text-base font-bold leading-tight">Guides</span>

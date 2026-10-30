@@ -1,12 +1,13 @@
 <%# locals: (items:, region:) %>
+<% price_label = region ? "Price here" : "Price from" %>
 <div class="overflow-x-auto" tabindex="0">
-  <table class="table table--tight min-w-200">
+  <table class="table table--tight table--stack sm:min-w-200">
     <thead class="caps-label">
       <tr>
         <th>Item</th>
         <th>Tier</th>
         <th>Kind</th>
-        <th><%= region ? "Price here" : "Price from" %></th>
+        <th><%= price_label %></th>
         <th>Regions</th>
         <th>Stock</th>
         <th>Status</th>
@@ -16,27 +17,29 @@
       <% items.each do |item| %>
         <% coins = item.list_price(region) %>
         <tr class="lift">
-          <td>
+          <td class="table__primary">
             <%= link_to item.name, admin_shop_item_path(item), class: "link" %>
             <% if item.featured? %>
               <span class="text-gold-600" title="Featured">★</span>
             <% end %>
           </td>
-          <td class="text-ink-700"><%= item.tier.humanize %></td>
-          <td class="text-ink-700"><%= item.kind_label %></td>
-          <td class="text-ink-700">
+          <td class="text-ink-700" data-label="Tier"><%= item.tier.humanize %></td>
+          <td class="text-ink-700" data-label="Kind"><%= item.kind_label %></td>
+          <td class="text-ink-700" data-label="<%= price_label %>">
             <% if coins.nil? %>
               <span class="text-ink-500">Nowhere</span>
             <% else %>
-              <%= pluralize(coins, "coin") %>
-              <% if item.gemmed? %>
-                <span class="shop-gem-price">+ <%= pluralize(item.gem_cost, "gem") %></span>
-              <% end %>
+              <span>
+                <%= pluralize(coins, "coin") %>
+                <% if item.gemmed? %>
+                  <span class="shop-gem-price">+ <%= pluralize(item.gem_cost, "gem") %></span>
+                <% end %>
+              </span>
             <% end %>
           </td>
-          <td class="tally text-ink-700"><%= item.available_regions.size %> of <%= ShopItemRegion.regions.size %></td>
-          <td class="tally text-ink-700"><%= item.unlimited_stock? ? "∞" : item.stock %></td>
-          <td><%= render Ui::BadgeComponent.new(item.status.humanize,
+          <td class="tally text-ink-700" data-label="Regions"><%= item.available_regions.size %> of <%= ShopItemRegion.regions.size %></td>
+          <td class="tally text-ink-700" data-label="Stock"><%= item.unlimited_stock? ? "∞" : item.stock %></td>
+          <td data-label="Status"><%= render Ui::BadgeComponent.new(item.status.humanize,
                 tone: item.status_tone) %></td>
         </tr>
       <% end %>

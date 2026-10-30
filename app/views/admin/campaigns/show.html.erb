@@ -35,7 +35,7 @@
   <%= render Ui::PanelComponent.new(title: "Steps", padded: false, accent: :gold) do %>
     <% if @campaign.steps.any? %>
       <div class="overflow-x-auto" tabindex="0">
-        <table class="table">
+        <table class="table table--stack">
           <thead class="caps-label">
             <tr>
               <th>#</th>
@@ -49,17 +49,17 @@
           <tbody>
             <% @campaign.steps.each do |step| %>
               <tr>
-                <td class="tally text-ink-500"><%= step.position %></td>
-                <td>
-                  <span class="font-semibold"><%= step.descriptor %></span>
+                <td class="tally text-ink-500 max-sm:hidden"><%= step.position %></td>
+                <td class="table__primary">
+                  <span class="font-semibold"><span class="sm:hidden"><%= step.position %>. </span><%= step.descriptor %></span>
                   <% if step.lore_after.present? %>
                     <p class="mt-1 text-xs italic text-ink-500"><%= truncate(step.lore_after, length: 120) %></p>
                   <% end %>
                 </td>
-                <td class="text-ink-700"><%= step.kind_label %></td>
-                <td class="text-ink-700"><%= step.path&.name || "Shared" %></td>
-                <td class="tally text-right text-ink-700"><%= step.requirement %></td>
-                <td class="text-ink-700">
+                <td class="text-ink-700" data-label="Kind"><%= step.kind_label %></td>
+                <td class="text-ink-700" data-label="Path"><%= step.path&.name || "Shared" %></td>
+                <td class="tally sm:text-right text-ink-700" data-label="Requirement"><%= step.requirement %></td>
+                <td class="text-ink-700" data-label="Rewards">
                   <%= [ ("#{step.coins} coins" if step.coins.positive?), ("#{step.gems} gems" if step.gems.positive?),
                         *step.prize_names ].compact.join(", ") %>
                 </td>

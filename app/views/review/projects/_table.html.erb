@@ -1,6 +1,6 @@
 <%# locals: (projects:, waiting:, group: nil, reship_ids: Set.new) %>
 <div class="overflow-x-auto" tabindex="0">
-  <table class="table table--tight min-w-160">
+  <table class="table table--tight table--stack sm:min-w-160">
     <thead class="caps-label">
       <tr>
         <th>Shipped</th>
@@ -24,8 +24,8 @@
                        ("reship" if reship_ids.include?(project.id)) ].compact
              checks_label, checks_tone = checks_pill(project.current_ship_snapshot&.check_run) %>
           <tr class="<%= class_names("lift", "opacity-50": claimed) %>">
-            <td class="whitespace-nowrap text-ink-500"><%= short_date(project.shipped_at) %></td>
-            <td>
+            <td class="whitespace-nowrap text-ink-500" data-label="Shipped"><%= short_date(project.shipped_at) %></td>
+            <td class="table__primary">
               <%= link_to project.title, review_project_path(project, review_queue_params), class: "link font-bold" %>
               <% if project.description.present? %>
                 <p class="text-xs text-ink-700"><%= truncate(project.description, length: 140) %></p>
@@ -40,15 +40,17 @@
                 </p>
               <% end %>
             </td>
-            <td>
-              <%= user_link(project.user) %>
-              <% if admin? %>
-                <p class="text-xs text-ink-500"><%= project.user.email.presence || "no email" %></p>
-              <% end %>
+            <td data-label="Participant">
+              <div>
+                <%= user_link(project.user) %>
+                <% if admin? %>
+                  <p class="text-xs text-ink-500"><%= project.user.email.presence || "no email" %></p>
+                <% end %>
+              </div>
             </td>
-            <td class="tally text-right font-semibold"><%= project.counted_hours %>h</td>
-            <td><%= render Ui::BadgeComponent.new(checks_label, tone: checks_tone) %></td>
-            <td class="whitespace-nowrap">
+            <td class="tally sm:text-right font-semibold" data-label="Hours"><%= project.counted_hours %>h</td>
+            <td data-label="Checks"><%= render Ui::BadgeComponent.new(checks_label, tone: checks_tone) %></td>
+            <td class="whitespace-nowrap" data-label="<%= waiting ? "Waiting" : "Status" %>">
               <% if waiting %>
                 <span class="font-semibold text-ink-700"><%= waiting_for(project) %></span>
                 <% if claimed %>
