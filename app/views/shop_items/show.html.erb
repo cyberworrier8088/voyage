@@ -99,19 +99,15 @@
               </p>
             <% end %>
             <% if @blockers.include?(:coins) %>
-              <p class="flex items-center gap-1 text-sm font-semibold text-ink-900">
-                Not enough coins.
-                <span class="hint hint--inline">
-                  <button type="button" class="hint__button" aria-label="About coins"
-                          aria-describedby="hint-coins">
-                    <%= render Ui::IconComponent.new(:info) %>
-                  </button>
-                  <span role="tooltip" id="hint-coins" class="hint__bubble">
-                    You have
-                    <%= pluralize(current_user.spendable_coins, "coin") %>. You can earn more coins from shipping projects, writing devlogs and a few more methods.
-                  </span>
-                </span>
-              </p>
+              <% coins_held = current_user.spendable_coins %>
+              <div class="flex flex-col gap-1.5">
+                <%= render Ui::MeterComponent.new(value: coins_held, max: @unit_coins, tone: :gold,
+                      label: "Coins toward #{@item.name}") %>
+                <p class="text-sm text-ink-700">
+                  <span class="font-semibold text-ink-900"><%= coins_held %> of <%= pluralize(@unit_coins, "coin") %>.</span>
+                  <%= link_to "Your projects", projects_path, class: "link" %>
+                </p>
+              </div>
             <% end %>
             <% if @blockers.include?(:gems) %>
               <p class="flex items-center gap-1 text-sm font-semibold text-ink-900">
