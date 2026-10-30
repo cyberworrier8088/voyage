@@ -8643,6 +8643,61 @@
     }
   }
 
+  @media (width >= 64rem) and (height >= 40rem) {
+    body > div:has(> main > .profile) {
+      height: 100dvh;
+    }
+
+    main.page-column:has(> .profile) {
+      flex: 1 1 0;
+      min-height: 0;
+    }
+
+    .profile {
+      flex: 1 1 0;
+    }
+
+    .profile,
+    .profile__columns {
+      min-height: 0;
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .profile-card,
+    .profile__primary,
+    .profile__aside {
+      min-height: 0;
+    }
+
+    .profile-card {
+      overflow-y: auto;
+    }
+
+    .profile__primary > .profile__comments {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .profile__aside > .guestbook {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .guestbook__fit {
+      flex: 1 1 0;
+      min-height: 0;
+      container-type: size;
+    }
+
+    .guestbook__fit > .guestbook__page {
+      width: min(100cqw, 100cqh);
+      margin-inline: auto;
+    }
+  }
+
   .guestbook {
     --sticker: 3.25rem;
   }

@@ -4,34 +4,36 @@
     <h2 id="profile-guestbook" class="profile__heading">Guestbook</h2>
   </div>
 
-  <div class="guestbook__page" data-guestbook-target="page">
-    <ol class="guestbook__stickers" aria-label="Stickers">
-      <% stickers.each do |sticker| %>
-        <li class="guestbook__sticker <%= "is-mine" if sticker.movable_by?(viewer) %>" id="<%= helpers.dom_id(sticker) %>"
-            style="<%= style(sticker) %>" <%= tag.attributes(data: sticker_data(sticker)) %>>
-          <%= link_to profile_path(sticker.placer.username), class: "guestbook__art guestbook__art--#{sticker.kind == Stickers::AVATAR ? "avatar" : "cut"}",
-                aria: { label: "#{art_name(sticker)}, placed by #{sticker.placer.display_name} on #{placed_at(sticker)}" },
-                draggable: false do %>
-            <%= image_tag art_url(sticker), alt: "", loading: "lazy", draggable: false %>
-          <% end %>
-          <span role="tooltip" class="guestbook__tip"><%= tip(sticker) %></span>
-          <% if sticker.movable_by?(viewer) %>
-            <button type="button" class="guestbook__rotate" aria-label="Rotate <%= art_name(sticker) %>"
-                    title="Drag to rotate. Arrow keys move, Shift + arrow keys rotate."
-                    data-action="pointerdown->guestbook#rotate keydown->guestbook#adjustFromKeyboard">
-              <%= render Ui::IconComponent.new(:arrow_path) %>
-            </button>
-          <% end %>
-          <% if sticker.removable_by?(viewer) %>
-            <%= button_to guestbook_sticker_path(sticker, username: user.username), method: :delete,
-                  class: "guestbook__remove", aria: { label: "Remove #{art_name(sticker)}" }, title: "Remove",
-                  form: { class: "guestbook__remove-form" } do %>
-              <%= render Ui::IconComponent.new(:x_mark) %>
+  <div class="guestbook__fit">
+    <div class="guestbook__page" data-guestbook-target="page">
+      <ol class="guestbook__stickers" aria-label="Stickers">
+        <% stickers.each do |sticker| %>
+          <li class="guestbook__sticker <%= "is-mine" if sticker.movable_by?(viewer) %>" id="<%= helpers.dom_id(sticker) %>"
+              style="<%= style(sticker) %>" <%= tag.attributes(data: sticker_data(sticker)) %>>
+            <%= link_to profile_path(sticker.placer.username), class: "guestbook__art guestbook__art--#{sticker.kind == Stickers::AVATAR ? "avatar" : "cut"}",
+                  aria: { label: "#{art_name(sticker)}, placed by #{sticker.placer.display_name} on #{placed_at(sticker)}" },
+                  draggable: false do %>
+              <%= image_tag art_url(sticker), alt: "", loading: "lazy", draggable: false %>
             <% end %>
-          <% end %>
-        </li>
-      <% end %>
-    </ol>
+            <span role="tooltip" class="guestbook__tip"><%= tip(sticker) %></span>
+            <% if sticker.movable_by?(viewer) %>
+              <button type="button" class="guestbook__rotate" aria-label="Rotate <%= art_name(sticker) %>"
+                      title="Drag to rotate. Arrow keys move, Shift + arrow keys rotate."
+                      data-action="pointerdown->guestbook#rotate keydown->guestbook#adjustFromKeyboard">
+                <%= render Ui::IconComponent.new(:arrow_path) %>
+              </button>
+            <% end %>
+            <% if sticker.removable_by?(viewer) %>
+              <%= button_to guestbook_sticker_path(sticker, username: user.username), method: :delete,
+                    class: "guestbook__remove", aria: { label: "Remove #{art_name(sticker)}" }, title: "Remove",
+                    form: { class: "guestbook__remove-form" } do %>
+                <%= render Ui::IconComponent.new(:x_mark) %>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    </div>
   </div>
 
   <% if can_place? %>
