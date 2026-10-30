@@ -8201,11 +8201,10 @@
 
   .profile-card__sigil {
     position: absolute;
-    inset: -30%;
+    inset: 0;
     z-index: -1;
-    width: 160%;
-    height: 160%;
-    transform: rotate(-15deg);
+    width: 100%;
+    height: 100%;
     color: currentColor;
     opacity: 0.08;
     pointer-events: none;
@@ -8457,12 +8456,39 @@
 
   .profile-card__referral {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.25rem 0.5rem;
+    flex-direction: column;
+    gap: 0.25rem;
     width: 100%;
     color: var(--card-ink-muted);
+    text-align: left;
+  }
+
+  .profile-card__referral-field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--card-ink) 12%, transparent);
+    color: var(--card-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .profile-card__copy {
+    flex: none;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-900);
+    font-family: var(--font-display);
+    font-weight: 700;
+    cursor: var(--cursor-pointer);
+  }
+
+  .profile-card__copy:focus-visible {
+    outline: var(--line) solid var(--color-blue-700);
+    outline-offset: 2px;
   }
 
   .profile-card__referral [data-clipboard-target="status"] {

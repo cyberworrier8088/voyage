@@ -7,7 +7,7 @@
       <symbol id="profile-sigil-symbol" viewBox="0 0 70 50">
         <rect width="70" height="50" fill="currentColor" mask="url(#profile-sigil-mask)"/>
       </symbol>
-      <pattern id="profile-sigil-tile" width="140" height="140" patternUnits="userSpaceOnUse">
+      <pattern id="profile-sigil-tile" width="140" height="140" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)">
         <use href="#profile-sigil-symbol" x="14" y="20" width="56" height="40"/>
         <use href="#profile-sigil-symbol" x="84" y="90" width="56" height="40"/>
       </pattern>
@@ -61,7 +61,7 @@
 
   <div class="profile-card__actions">
     <% if owner %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Edit profile", href: helpers.profile_settings_path) %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Edit", href: helpers.profile_settings_path) %>
     <% elsif helpers.signed_in? %>
       <%= render FollowButtonComponent.new(viewer: helpers.current_user, followable: user) %>
     <% end %>
@@ -80,8 +80,10 @@
   <% if owner %>
     <div class="profile-card__referral" data-testid="referral-link" data-controller="clipboard" data-clipboard-done-value="Link copied">
       <span class="caps-label">Referral link</span>
-      <span class="min-w-0 truncate text-sm font-semibold" data-clipboard-target="source"><%= helpers.root_url(ref: user.username) %></span>
-      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Copy", data: { action: "clipboard#copy" }) %>
+      <div class="profile-card__referral-field">
+        <span class="min-w-0 flex-1 truncate" data-clipboard-target="source"><%= helpers.root_url(ref: user.username) %></span>
+        <button type="button" class="profile-card__copy" data-action="clipboard#copy">Copy</button>
+      </div>
       <span data-clipboard-target="status" class="text-xs" aria-live="polite"></span>
     </div>
   <% end %>

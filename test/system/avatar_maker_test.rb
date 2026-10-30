@@ -8,7 +8,7 @@ class AvatarMakerTest < ApplicationSystemTestCase
     sign_in_as(user)
 
     visit profile_path("tilde")
-    click_link "Edit profile"
+    click_link "Edit"
     assert_current_path settings_path(tab: "profile")
     find(".avatar-edit__button").click
     assert_selector "#avatar-dialog[open]"
@@ -70,8 +70,8 @@ class AvatarMakerTest < ApplicationSystemTestCase
     page.driver.browser.manage.window.resize_to(1400, 1100)
 
     click_button "Save avatar"
+    assert_selector ".toast", text: "Avatar saved.", wait: 10
     assert_current_path settings_path(tab: "profile")
-    assert_text "Avatar saved."
     assert_includes find(".avatar-edit__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='left_eye']", visible: :all)[:style],
                     "/left_eye/11"
     screenshot("avatar-maker-settings")
