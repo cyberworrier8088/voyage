@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   root "home#show"
 
   get "/home", to: "home#overview", as: :overview
+  get "/college", to: "college#show", as: :college
   get "/manifest", to: "rails/pwa#manifest", as: :pwa_manifest
 
   post "/auth/:provider", to: "sessions#passthru", as: :auth_request,

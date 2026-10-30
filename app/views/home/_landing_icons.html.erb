@@ -1,0 +1,11 @@
+<%# Not `hidden`: a mask inside a display:none SVG doesn't render. %>
+<svg class="absolute h-0 w-0" aria-hidden="true">
+  <% icons.each do |name| %>
+    <mask id="landing-mask-<%= name %>" style="mask-type: alpha">
+      <image href="<%= image_path("landing/#{name}.png") %>" width="350" height="250"/>
+    </mask>
+    <symbol id="landing-sym-<%= name %>" viewBox="0 0 350 250">
+      <rect width="350" height="250" fill="currentColor" mask="url(#landing-mask-<%= name %>)"/>
+    </symbol>
+  <% end %>
+</svg>
