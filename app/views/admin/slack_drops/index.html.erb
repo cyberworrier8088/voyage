@@ -27,7 +27,7 @@
     <%= render Ui::PanelComponent.new(padded: false) do %>
       <% if @drops.any? %>
         <div class="overflow-x-auto" tabindex="0">
-          <table class="table table--tight">
+          <table class="table table--tight table--stack">
             <thead class="caps-label">
               <tr>
                 <th>Posted</th>
@@ -39,31 +39,35 @@
             <tbody>
               <% @drops.each do |drop| %>
                 <tr>
-                  <td class="whitespace-nowrap text-sm">
-                    <span title="<%= drop.created_at.iso8601 %>"><%= time_ago_in_words(drop.created_at) %> ago</span>
-                    <div class="mt-1">
-                      <%= render Ui::BadgeComponent.new(drop.huddle? ? "Huddle" : "Messages",
-                            tone: drop.huddle? ? :grape : :sky) %>
-                    </div>
+                  <td class="whitespace-nowrap text-sm" data-label="Posted">
+                    <span>
+                      <span title="<%= drop.created_at.iso8601 %>"><%= time_ago_in_words(drop.created_at) %> ago</span>
+                      <span class="mt-1 block">
+                        <%= render Ui::BadgeComponent.new(drop.huddle? ? "Huddle" : "Messages",
+                              tone: drop.huddle? ? :grape : :sky) %>
+                      </span>
+                    </span>
                   </td>
-                  <td class="text-sm">
+                  <td class="table__primary text-sm">
                     <p class="text-ink-900"><%= drop.text.presence || "—" %></p>
                     <p class="mt-1 text-xs">
                       <%= render Ui::ExternalLinkComponent.new(drop.permalink, label: "Open in Slack",
                             placeholder: "Never posted") %>
                     </p>
                   </td>
-                  <td class="text-sm">
+                  <td class="text-sm" data-label="Claimed by">
                     <% if drop.claimed? %>
-                      <%= link_to drop.claimed_by.display_name, admin_user_path(drop.claimed_by), class: "link" %>
-                      <p class="text-xs text-ink-500">
-                        after <%= distance_of_time_in_words(drop.created_at, drop.claimed_at, include_seconds: true) %>
-                      </p>
+                      <span>
+                        <%= link_to drop.claimed_by.display_name, admin_user_path(drop.claimed_by), class: "link" %>
+                        <span class="block text-xs text-ink-500">
+                          after <%= distance_of_time_in_words(drop.created_at, drop.claimed_at, include_seconds: true) %>
+                        </span>
+                      </span>
                     <% else %>
                       <%= render Ui::BadgeComponent.new("Unclaimed", tone: :neutral) %>
                     <% end %>
                   </td>
-                  <td class="tally text-right font-semibold"><%= drop.coins %></td>
+                  <td class="tally sm:text-right font-semibold" data-label="Coins"><%= drop.coins %></td>
                 </tr>
               <% end %>
             </tbody>

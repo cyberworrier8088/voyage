@@ -65,9 +65,18 @@ class MobileLayoutTest < ApplicationSystemTestCase
     sign_in_as(create_reviewer(username: "quirrel"))
     visit projects_path
 
-    assert_selector ".dock__item", count: 7
-    labels = all(".dock__label").map { |label| label.evaluate_script("this.scrollWidth <= this.clientWidth") }
-    assert labels.all?, "a dock label is cut off"
+    current = find(".dock__item.is-here .dock__label")
+    assert current.evaluate_script("this.scrollWidth <= this.clientWidth"), "the current dock label is cut off"
+    widths = all(".dock__item:not(.is-here) .dock__label").map { |label| label.evaluate_script("this.getBoundingClientRect().width") }
+    assert_equal [ 1 ] * 5, widths.map(&:round)
+    assert_selector ".dock__item[aria-current=page]", text: "Projects"
+    assert_equal %w[Map Projects Shop Inventory Feed Guides],
+                 all(".dock__item").map { |item| item.evaluate_script("this.textContent.trim()") }
+    dock = find(".dock").rect
+    assert_equal [ 0, MobileViewport::WIDTH, MobileViewport::HEIGHT ], [ dock.x, dock.width, dock.y + dock.height ].map(&:round)
+
+    find("button.band__button[data-panel=settings]").click
+    within(".menu-panel[data-panel=settings]") { assert_link "Admin", href: admin_root_path }
     screenshot "mobile-reviewer-dock"
     assert_fits_width "reviewer-projects"
     assert_empty @overflows
@@ -80,8 +89,10 @@ class MobileLayoutTest < ApplicationSystemTestCase
 
     band = find(".band__side", match: :first).rect
     dock = find(".dock").rect
+    item = find(".dock__item", match: :first).rect
     assert_operator band.y, :>=, 47
-    assert_operator dock.y + dock.height, :<=, MobileViewport::HEIGHT - 34
+    assert_equal MobileViewport::HEIGHT, (dock.y + dock.height).round
+    assert_operator item.y + item.height, :<=, MobileViewport::HEIGHT - 34
     screenshot "mobile-notch"
   end
 

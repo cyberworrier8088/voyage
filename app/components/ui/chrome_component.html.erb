@@ -169,10 +169,13 @@
           </ul>
         </section>
 
-        <% if staff_links.any? %>
-          <section class="settings-group">
+        <% if staff_links.any? || phone_staff_links.any? %>
+          <section class="<%= class_names("settings-group", "sm:hidden" => staff_links.empty?) %>">
             <h3 class="settings-group__title">Staff</h3>
             <ul class="settings-list">
+              <% phone_staff_links.each do |link| %>
+                <li class="sm:hidden"><%= settings_link(link.label, link.href, aria: { current: link.active ? "page" : nil }) %></li>
+              <% end %>
               <% staff_links.each do |link| %>
                 <li><%= settings_link(link.label, link.href, aria: { current: link.active ? "page" : nil }) %></li>
               <% end %>

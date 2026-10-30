@@ -1,6 +1,6 @@
 <%# locals: (users:) %>
 <div class="overflow-x-auto" tabindex="0">
-  <table class="table">
+  <table class="table table--stack">
     <thead class="caps-label">
       <tr>
         <th>User</th>
@@ -14,7 +14,7 @@
     <tbody>
       <% users.each do |user| %>
         <tr class="lift">
-          <td>
+          <td class="table__primary">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <%= link_to user.display_name, admin_user_path(user), class: "link" %>
               <%= role_badge(user) %>
@@ -22,7 +22,7 @@
               <% if user.suspended? %><%= render Ui::BadgeComponent.new("Suspended", tone: :red) %><% end %>
               <% if user.in_debt? %><%= render Ui::BadgeComponent.new("Owes #{user.debt_coins} coins", tone: :red) %><% end %>
             </div>
-            <p class="text-xs text-ink-500"><%= user.email.presence || "no email" %></p>
+            <p class="text-xs text-ink-500 break-all"><%= user.email.presence || "no email" %></p>
           </td>
           <td class="font-mono text-xs text-ink-700 max-md:hidden"><%= user.slack_id.presence || "no Slack ID" %></td>
           <td class="max-md:hidden">
@@ -36,7 +36,7 @@
                   user.hackatime_connected? ? "Connected" : "Not linked",
                   tone: user.hackatime_connected? ? :green : :neutral) %>
           </td>
-          <td class="tally text-right font-semibold"><%= user.projects_count %></td>
+          <td class="tally sm:text-right font-semibold" data-label="Projects"><%= user.projects_count %></td>
           <td class="text-right">
             <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Edit",
                   href: edit_admin_user_path(user)) %>

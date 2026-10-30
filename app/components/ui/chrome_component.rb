@@ -22,6 +22,7 @@ module Ui
 
     def dock_links = links.select { |link| link.place == :dock }
     def staff_links = links.select { |link| link.place == :staff }
+    def phone_staff_links = dock_links.select { |link| %i[admin fulfilment].include?(link.key) }
 
     def on_home? = dock_links.any? { |link| link.key == :map && link.active }
 

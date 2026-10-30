@@ -12,7 +12,7 @@
 <%= render Ui::PanelComponent.new(padded: @announcements.empty?) do %>
   <% if @announcements.any? %>
     <div class="overflow-x-auto" tabindex="0">
-      <table class="table">
+      <table class="table table--stack">
         <thead class="caps-label">
           <tr>
             <th>Heading</th>
@@ -24,15 +24,17 @@
         <tbody>
           <% @announcements.each do |announcement| %>
             <tr class="lift">
-              <td><%= link_to announcement.title, edit_admin_announcement_path(announcement), class: "link" %></td>
-              <td>
+              <td class="table__primary"><%= link_to announcement.title, edit_admin_announcement_path(announcement), class: "link" %></td>
+              <td data-label="State">
                 <%= render Ui::BadgeComponent.new(announcement.published? ? "Published" : "Draft",
                       tone: announcement.published? ? :green : :gold) %>
               </td>
-              <td class="text-right text-xs text-ink-500"><%= short_date(announcement.published_at) %></td>
-              <td class="text-right text-xs text-ink-500">
-                <%= short_date(announcement.updated_at) %>
-                <% if announcement.created_by %><span class="block">by <%= announcement.created_by.display_name %></span><% end %>
+              <td class="sm:text-right text-xs text-ink-500" data-label="Published"><%= short_date(announcement.published_at) %></td>
+              <td class="sm:text-right text-xs text-ink-500" data-label="Updated">
+                <span>
+                  <%= short_date(announcement.updated_at) %>
+                  <% if announcement.created_by %><span class="block">by <%= announcement.created_by.display_name %></span><% end %>
+                </span>
               </td>
             </tr>
           <% end %>

@@ -21,48 +21,48 @@
 <%= render Ui::PanelComponent.new(class: "mb-6") do %>
   <%= form_with url: admin_shop_items_path, method: :get,
         data: { controller: "submit-on-change" },
-        class: "flex flex-wrap items-end gap-3" do %>
-    <div class="min-w-56 flex-1">
+        class: "grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap" do %>
+    <div class="col-span-2 min-w-56 flex-1">
       <%= label_tag :q, "Search", class: "caps-label mb-1.5 block" %>
       <%= render Ui::InputComponent.new(name: :q, value: params[:q], placeholder: "Name or description") %>
     </div>
 
-    <div class="min-w-36">
+    <div class="sm:min-w-36">
       <%= label_tag :kind, "Category", class: "caps-label mb-1.5 block" %>
       <%= render Ui::InputComponent.new(name: :kind, as: :select, selected: params[:kind],
             choices: [ [ "Every category", "" ] ] + ShopItem::KIND_LABELS.map { |key, label| [ label, key ] },
             data: { action: "change->submit-on-change#submit" }) %>
     </div>
 
-    <div class="min-w-32">
+    <div class="sm:min-w-32">
       <%= label_tag :tier, "Tier", class: "caps-label mb-1.5 block" %>
       <%= render Ui::InputComponent.new(name: :tier, as: :select, selected: params[:tier],
             choices: [ [ "Every tier", "" ] ] + ShopItem.tiers.keys.map { |key| [ key.humanize, key ] },
             data: { action: "change->submit-on-change#submit" }) %>
     </div>
 
-    <div class="min-w-40">
+    <div class="sm:min-w-40">
       <%= label_tag :region, "Sells in", class: "caps-label mb-1.5 block" %>
       <%= render Ui::InputComponent.new(name: :region, as: :select, selected: @region,
             choices: [ [ "Anywhere", "" ] ] + ShopItemRegion::LABELS.map { |key, label| [ label, key ] },
             data: { action: "change->submit-on-change#submit" }) %>
     </div>
 
-    <div class="min-w-32">
+    <div class="sm:min-w-32">
       <%= label_tag :status, "Status", class: "caps-label mb-1.5 block" %>
       <%= render Ui::InputComponent.new(name: :status, as: :select, selected: params[:status],
             choices: [ [ "Any status", "" ] ] + ShopItem.statuses.keys.map { |key| [ key.humanize, key ] },
             data: { action: "change->submit-on-change#submit" }) %>
     </div>
 
-    <div class="min-w-36">
+    <div class="sm:min-w-36">
       <%= label_tag :show, "Show", class: "caps-label mb-1.5 block" %>
       <%= render Ui::InputComponent.new(name: :show, as: :select, selected: params[:show],
             choices: Admin::Shop::ItemsController::SHOWING.map(&:reverse),
             data: { action: "change->submit-on-change#submit" }) %>
     </div>
 
-    <div class="min-w-40">
+    <div class="sm:min-w-40">
       <%= label_tag :sort, "Sort by", class: "caps-label mb-1.5 block" %>
       <%= render Ui::InputComponent.new(name: :sort, as: :select, selected: params[:sort],
             choices: Admin::Shop::ItemsController::SORTS.map(&:reverse),
