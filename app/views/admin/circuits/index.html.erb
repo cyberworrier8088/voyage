@@ -19,7 +19,7 @@
     <%= render Ui::PanelComponent.new(title: "Leaderboard", padded: false) do %>
       <% if @leaderboard.any? %>
         <div class="overflow-x-auto" tabindex="0">
-          <table class="table table--tight">
+          <table class="table table--tight table--stack">
             <thead class="caps-label">
               <tr>
                 <th>Circuit</th>
@@ -32,20 +32,20 @@
             <tbody>
               <% @leaderboard.each do |circuit| %>
                 <tr>
-                  <td class="text-sm">
+                  <td class="table__primary text-sm">
                     <p class="font-semibold text-ink-900"><%= circuit.name %></p>
                     <p class="text-xs text-ink-500"><%= circuit.join_code %></p>
                   </td>
-                  <td class="text-sm">
+                  <td class="text-sm" data-label="Members">
                     <% if circuit.members.any? %>
-                      <%= safe_join(circuit.members.map { |member| link_to member.display_name, admin_user_path(member), class: "link" }, ", ") %>
+                      <span><%= safe_join(circuit.members.map { |member| link_to member.display_name, admin_user_path(member), class: "link" }, ", ") %></span>
                     <% else %>
                       <span class="text-ink-500">nobody</span>
                     <% end %>
                   </td>
-                  <td class="tally text-right font-semibold"><%= circuit.streak_label %></td>
-                  <td class="tally text-right"><%= circuit.best_streak %></td>
-                  <td class="tally text-right"><%= circuit.completed_weeks_count %></td>
+                  <td class="tally sm:text-right font-semibold" data-label="Streak"><%= circuit.streak_label %></td>
+                  <td class="tally sm:text-right" data-label="Best"><%= circuit.best_streak %></td>
+                  <td class="tally sm:text-right" data-label="Completed"><%= circuit.completed_weeks_count %></td>
                 </tr>
               <% end %>
             </tbody>

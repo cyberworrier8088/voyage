@@ -14,7 +14,7 @@
   <div class="shop-item__card plate mt-4 overflow-hidden" data-controller="holo" data-holo-tilt-value="2"
        data-action="pointermove->holo#move pointerleave->holo#rest blur->holo#rest">
     <% if @row&.available? %>
-      <div class="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <div class="grid max-sm:content-start sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <%= tag.div(
               class: class_names("relative h-56 overflow-hidden bg-ground-100",
                                  "sm:h-full sm:min-h-[22rem]",

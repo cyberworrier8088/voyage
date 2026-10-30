@@ -1,6 +1,6 @@
 <%# locals: (reviews:) %>
 <div class="overflow-x-auto" tabindex="0">
-  <table class="table table--tight">
+  <table class="table table--tight table--stack">
     <thead>
       <tr class="caps-label">
         <th>Submission</th>
@@ -15,15 +15,15 @@
     <tbody>
       <% reviews.each do |review| %>
         <tr class="lift">
-          <td class="font-bold"><%= review.project.title %></td>
-          <td><%= user_link(review.project.user) %></td>
-          <td><%= review.reviewer&.display_name || "unattributed" %></td>
-          <td class="tally text-right"><%= review.approved_hours %>h</td>
-          <td class="text-xs text-ink-500">
+          <td class="table__primary font-bold"><%= review.project.title %></td>
+          <td data-label="Submitter"><%= user_link(review.project.user) %></td>
+          <td data-label="Reviewer"><%= review.reviewer&.display_name || "unattributed" %></td>
+          <td class="tally sm:text-right" data-label="Hours"><%= review.approved_hours %>h</td>
+          <td class="text-xs text-ink-500" data-label="Approved">
             <%= time_ago_in_words(review.created_at) %> ago
           </td>
           <% state, tone = unified_review_state(review) %>
-          <td><%= render Ui::BadgeComponent.new(state, tone: tone) %></td>
+          <td data-label="State"><%= render Ui::BadgeComponent.new(state, tone: tone) %></td>
           <td class="text-right">
             <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open",
                   href: review_unified_review_path(review)) %>

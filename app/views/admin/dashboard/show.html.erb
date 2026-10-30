@@ -10,7 +10,7 @@
         <% links.each do |link| %>
           <%= link_to link[:href], class: "plate lift flex min-h-11 items-center gap-2 px-3 py-2", data: { controller: "press" } do %>
             <%= render Ui::BadgeComponent.new(link[:glyph], tone: :grape, class: "chip--round", aria: { hidden: true }) %>
-            <span class="truncate font-display font-bold"><%= link[:label] %></span>
+            <span class="min-w-0 hyphens-auto font-display font-bold leading-tight"><%= link[:label] %></span>
           <% end %>
         <% end %>
       </div>

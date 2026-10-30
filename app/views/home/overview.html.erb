@@ -89,6 +89,8 @@
               <% end %>
               <%= render "home/walk", panel: panel, art: art %>
               <%= lock %>
+              <% cx, cy = WorldMap.center(region) %>
+              <text class="map-label" x="<%= cx %>" y="<%= panel.campaign ? cy : cy + 90 %>" aria-hidden="true"><%= region["name"] %></text>
             <% end %>
           <% elsif region %>
             <g class="map-region map-region--locked" aria-hidden="true">
