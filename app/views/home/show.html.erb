@@ -6,18 +6,8 @@
   <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero.webp"), media: "(width >= 48rem)", fetchpriority: "high" %>
 <% end %>
 
-<%# Not `hidden`: a mask inside a display:none SVG doesn't render. %>
 <% landing_icons = %w[merino-fields pyrospokes quicksand-island mount-blair ferris-city voyager] %>
-<svg class="absolute h-0 w-0" aria-hidden="true">
-  <% landing_icons.each do |name| %>
-    <mask id="landing-mask-<%= name %>" style="mask-type: alpha">
-      <image href="<%= image_path("landing/#{name}.png") %>" width="350" height="250"/>
-    </mask>
-    <symbol id="landing-sym-<%= name %>" viewBox="0 0 350 250">
-      <rect width="350" height="250" fill="currentColor" mask="url(#landing-mask-<%= name %>)"/>
-    </symbol>
-  <% end %>
-</svg>
+<%= render "home/landing_icons", icons: landing_icons %>
 
 <%= render "home/referral", referrer: @referrer, voyagers: @voyagers if @referrer %>
 
