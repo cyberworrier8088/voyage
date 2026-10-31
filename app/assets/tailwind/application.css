@@ -9125,6 +9125,7 @@
 
   .profile-card__copy {
     flex: none;
+    min-height: 2.25rem;
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
     background-color: var(--color-paper-50);
