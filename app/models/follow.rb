@@ -14,6 +14,7 @@ class Follow < Socialization::ActiveRecordStores::Follow
     Campaigns::Progress.record!(user: follower, kind: kind, subject: followable)
     Quests::Weekly.settle!(follower)
   }
+  after_create_commit :record_mutual_follow, if: -> { followable_type == "User" }
   after_create_commit :notify_owner
   after_destroy_commit -> { Quests::Weekly.unsettle!(follower, at: created_at) }
 
@@ -24,6 +25,13 @@ class Follow < Socialization::ActiveRecordStores::Follow
   end
 
   private
+
+  def record_mutual_follow
+    return unless Follow.exists?(follower: followable, followable: follower)
+
+    Campaigns::Progress.record!(user: follower, kind: :mutual_follow, subject: followable)
+    Campaigns::Progress.record!(user: followable, kind: :mutual_follow, subject: follower)
+  end
 
   def notify_owner
     routes = Notification.routes

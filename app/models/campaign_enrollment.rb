@@ -90,7 +90,41 @@ class CampaignEnrollment < ApplicationRecord
 
   def done?(step) = step_completions.exists?(campaign_step: step)
 
-  def progress_on(step) = step_actions.where(campaign_step: step).count
+  def progress_on(step)
+    return step_actions.where(campaign_step: step).count unless step.circuit_streak?
+    return step.requirement if done?(step)
+
+    circuit_streak_on(step)
+  end
+
+  # Mirrors Circuit#recount_streak!: pending weeks are skipped.
+  def circuit_streak_on(step)
+    opened_at = step_opened_at(step)
+    weeks = CircuitWeek.ended
+                       .where(id: CircuitWeekMember.counted.where(user_id: user_id).select(:circuit_week_id))
+                       .where(starts_on: (opened_at.utc.to_date - 7)..)
+                       .includes(:members).newest_first.to_a
+                       .select { it.ends_at > opened_at }
+
+    streak = 0
+    expected = nil
+    weeks.group_by(&:starts_on).each do |starts_on, same_week|
+      break if expected && starts_on != expected
+
+      expected = starts_on - 7
+      if same_week.any? { it.completed? && it.members.count(&:counted?) >= step.min_members }
+        streak += 1
+      elsif same_week.none?(&:pending?)
+        break
+      end
+    end
+    streak
+  end
+
+  def step_opened_at(step)
+    earlier = route.take_while { it != step }.reject(&:prize?).map(&:id)
+    step_completions.where(campaign_step_id: earlier).maximum(:created_at) || started_at || created_at
+  end
 
   def reward_pending? = completed? && reward_order_id.nil? && reward_declined_at.nil?
 end

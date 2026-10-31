@@ -70,6 +70,21 @@ class CircuitPayoutTest < ActionDispatch::IntegrationTest
     assert_equal 1, @circuit.best_streak
   end
 
+  test "the week paying out feeds a circuit streak step for each member" do
+    campaign = create_published_campaign
+    campaign.steps.first.update!(kind: :circuit_streak, min_members: 2, descriptor: "Keep it up")
+    runs = [ @ada, @bex ].map do |user|
+      CampaignEnrollment.start!(user: user, campaign: campaign.reload).tap { it.update!(started_at: 30.days.ago) }
+    end
+
+    approve(@ada_project)
+    assert runs.none? { it.reload.done?(campaign.steps.first) }
+
+    approve(@bex_project)
+    assert runs.all? { it.reload.done?(campaign.steps.first) }
+    assert_equal [ @week, @week ], runs.map { it.step_actions.sole.subject }
+  end
+
   test "hours approved at a lower share can leave a member short of gold" do
     approve(@ada_project, hours: 4)
 

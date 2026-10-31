@@ -32,6 +32,10 @@
         <%= render Ui::FieldComponent.new(form: sf, name: :requirement, as: :number_field, min: 1,
               label: "Times") %>
       </div>
+      <div data-trail-editor-circuit-size <%= "hidden" unless step.circuit_streak? %>>
+        <%= render Ui::FieldComponent.new(form: sf, name: :min_members, as: :number_field,
+              min: Circuit::MIN_SIZE, max: Circuit::MAX_SIZE, label: "Minimum circuit size") %>
+      </div>
       <%= render Ui::FieldComponent.new(form: sf, name: :descriptor, maxlength: 200, required: true,
             label: "Title", placeholder: "Ship your first game") %>
       <%= render Ui::FieldComponent.new(form: sf, name: :lore_after, as: :text_area, rows: 3,

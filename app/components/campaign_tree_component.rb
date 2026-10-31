@@ -13,7 +13,9 @@ class CampaignTreeComponent < Ui::BaseComponent
   COL = 152
   MIN_WIDTH = 288
   KIND_ICONS = { "ship_project" => :sailboat, "write_devlogs" => :quill, "comment_on_profile" => :bottle,
-                 "comment_on_project" => :bottle, "follow_user" => :spyglass, "follow_project" => :compass }.freeze
+                 "comment_on_project" => :bottle, "follow_user" => :spyglass, "follow_project" => :compass,
+                 "mutual_follow" => :arrow_path, "leave_guestbook_sticker" => :star, "find_rainbow_pot" => :sun,
+                 "circuit_streak" => :circuit }.freeze
 
   Node = Data.define(:step, :x, :y)
   Branch = Data.define(:path, :x)

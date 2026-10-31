@@ -25,7 +25,11 @@ module CampaignStepStates
       step.campaign_path_id != enrollment.campaign_path_id
   end
 
-  def progress_on(step) = enrollment ? enrollment.progress_on(step) : 0
+  def progress_on(step)
+    return 0 unless enrollment
+
+    (@progress ||= {})[step.id] ||= enrollment.progress_on(step)
+  end
 
   def counted?(step) = step.requirement > 1
 
