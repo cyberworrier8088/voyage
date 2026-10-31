@@ -12,6 +12,10 @@ class GuestbookSticker < ApplicationRecord
   validate :kind_is_held, on: :create
   validate :page_is_visible, on: :create
 
+  after_create_commit -> {
+    Campaigns::Progress.record!(user: placer, kind: :leave_guestbook_sticker, subject: user)
+  }, unless: -> { placer_id == user_id }
+
   scope :bottom_up, -> { order(:updated_at, :id) }
   scope :by_placers_in_good_standing, -> { joins(:placer).merge(User.in_good_standing) }
   scope :with_art, -> { where(kind: Stickers.all.map(&:key)) }
@@ -33,9 +37,9 @@ class GuestbookSticker < ApplicationRecord
 
   def entry = Stickers.find(kind)
 
-  def movable_by?(someone) = someone.present? && someone == placer
+  def movable_by?(someone) = someone.present? && (someone == placer || someone == user)
 
-  def removable_by?(someone) = movable_by?(someone) || (someone.present? && someone == user)
+  def removable_by?(someone) = movable_by?(someone)
 
   private
 

@@ -10,6 +10,7 @@ class CircuitRingComponent < ViewComponent::Base
   RIM = NODE + 5
   OUTLINE = NODE + 10.5
   LABEL_HALF_WIDTH = 70
+  HOURS_GAP = 20
   RANK = { empty: -1, grey: 0, blue: 1, gold: 2 }.freeze
 
   Node = Data.define(:member, :x, :y, :state) do
@@ -42,15 +43,15 @@ class CircuitRingComponent < ViewComponent::Base
   def view_box
     xs = nodes.map(&:x)
     left = xs.min - LABEL_HALF_WIDTH
-    top = nodes.map { |n| n.empty? || !label_above?(n) ? n.y - OUTLINE : label_y(n) - 14 }.min - 4
-    bottom = nodes.map { |n| n.empty? || label_above?(n) ? n.y + OUTLINE : label_y(n) + 22 }.max + 4
+    top = nodes.map { |n| n.empty? || !label_above?(n) ? n.y - OUTLINE : label_y(n) - 18 }.min - 4
+    bottom = nodes.map { |n| n.empty? || label_above?(n) ? n.y + OUTLINE : label_y(n) + HOURS_GAP + 6 }.max + 4
     [ left, top, xs.max - xs.min + (2 * LABEL_HALF_WIDTH), bottom - top ].map { |v| v.round(1) }.join(" ")
   end
 
   # Nodes in the upper half are labelled above, so the links running down from them don't cross the text.
   def label_above?(node) = node.y < (SIZE / 2.0) - 1
 
-  def label_y(node) = label_above?(node) ? node.y - NODE - 40 : node.y + NODE + 30
+  def label_y(node) = label_above?(node) ? node.y - NODE - HOURS_GAP - 26 : node.y + NODE + 30
 
   def lit?(state) = %i[blue gold].include?(state)
 

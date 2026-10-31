@@ -1,0 +1,11 @@
+<%# locals: (items:, region:, coins_held:, gems_held:, saved_ids:) %>
+<% if items.any? %>
+  <ul class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery-sm" %>">
+    <% items.each do |item| %>
+      <%= render "shop/item", item: item, region: region, coins_held: coins_held, gems_held: gems_held, saved_ids: saved_ids %>
+    <% end %>
+  </ul>
+  <p class="p-4 text-sm text-ink-500" data-shop-search-target="empty" hidden>No saved items match.</p>
+<% else %>
+  <p class="p-4 text-sm text-ink-500">Tap the heart on an item to save it here.</p>
+<% end %>

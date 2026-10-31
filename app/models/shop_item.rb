@@ -21,6 +21,7 @@ class ShopItem < ApplicationRecord
            inverse_of: :shop_item
   has_many :shop_sales, dependent: :destroy, inverse_of: :shop_item
   has_many :shop_orders, dependent: :restrict_with_error
+  has_many :saved_shop_items, dependent: :delete_all
   has_many :shop_item_versions, -> { newest_first }, dependent: :delete_all,
            inverse_of: :shop_item
 
@@ -46,6 +47,12 @@ class ShopItem < ApplicationRecord
   # The tutorial reward is only on the shelf for someone who finished the tutorial and hasn't claimed it.
   def self.listed_for(user)
     user&.tutorial_reward_available? ? listed : listed.purchasable
+  end
+
+  def self.saved_by(user, region:)
+    listed_for(user).joins(:saved_shop_items).where(saved_shop_items: { user_id: user.id })
+                    .order("saved_shop_items.created_at DESC").with_region_data
+                    .select { |item| item.region_row(region)&.available? }
   end
   scope :featured_first, -> { order(featured: :desc) }
   scope :gemmed_first, -> { order(Arel.sql("shop_items.gem_cost > 0 DESC")) }

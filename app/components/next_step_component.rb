@@ -39,10 +39,10 @@ class NextStepComponent < Ui::BaseComponent
       return nil unless user.needs_tutorial_project?
 
       { body: "Finish the two-minute tutorial to earn your first coins for tutorial stickers.",
-        label: "Start the tutorial", href: helpers.new_project_path, variant: :primary }
+        label: "Start the tutorial", href: helpers.new_project_path }
     elsif project.draft?
       { body: "Your practice project is ready. Press Ship to finish the tutorial.",
-        label: "Finish the tutorial", href: helpers.project_path(project), variant: :primary }
+        label: "Finish the tutorial", href: helpers.project_path(project) }
     end
   end
 
@@ -50,7 +50,7 @@ class NextStepComponent < Ui::BaseComponent
     return nil unless user.tutorial_reward_available? && ShopItem.listed.exists?(tutorial_reward: true)
 
     { body: "Your tutorial stickers are waiting for you in the shop.",
-      label: "Go to shop", href: helpers.shop_path, variant: :primary }
+      label: "Go to shop", href: helpers.shop_path }
   end
 
   def connect_hackatime
@@ -59,7 +59,6 @@ class NextStepComponent < Ui::BaseComponent
     {
       body: "Connect Hackatime so your coding time counts. Without it, nothing you build can earn coins.",
       label: "Connect Hackatime",
-      variant: :primary,
       **helpers.provider_button_options("hackatime")
     }
   end
@@ -68,8 +67,7 @@ class NextStepComponent < Ui::BaseComponent
     {
       body: "#{project.title} was rejected. Fix it and ship it again!",
       label: "Open #{project.title}",
-      href: helpers.project_path(project),
-      variant: :primary
+      href: helpers.project_path(project)
     }
   end
 
@@ -83,8 +81,7 @@ class NextStepComponent < Ui::BaseComponent
     {
       body: body,
       label: "Finish #{project.title}",
-      href: helpers.project_path(project),
-      variant: :primary
+      href: helpers.project_path(project)
     }
   end
 
@@ -92,12 +89,12 @@ class NextStepComponent < Ui::BaseComponent
     return nil if projects.any?
 
     if user.tutorial_reward_claimed?
-      return new_project(:primary).merge(
+      return new_project.merge(
         body: "Your tutorial stickers are on the way, so now you can start a real project.",
         label: "Start a project")
     end
 
-    new_project(:primary)
+    new_project
   end
 
   def waiting
@@ -106,18 +103,16 @@ class NextStepComponent < Ui::BaseComponent
     position = projects.find(&:submitted?).review_queue_position
     body = "#{helpers.pluralize(projects.count(&:submitted?), 'project')} in review."
     body += " The newest one is #{position.ordinalize} in queue." if position
-    new_project(:secondary).merge(body: body)
+    new_project.merge(body: body)
   end
 
-  def another = new_project(:primary)
+  def another = new_project
 
-  def new_project(variant)
-    { label: "New project", icon: :plus, href: helpers.new_project_path, variant: variant }
+  def new_project
+    { label: "New project", icon: :plus, href: helpers.new_project_path }
   end
 
-  def projects_summary
-    projects.empty? ? "No projects yet" : helpers.pluralize(projects.size, "project")
-  end
+  def projects_summary = helpers.pluralize(projects.size, "project")
 
   def aged_out_wait
     return nil if user.can_start_projects?
@@ -126,8 +121,7 @@ class NextStepComponent < Ui::BaseComponent
       body: "You're over 18, so you can't start new projects. " \
             "You can finish what you started and spend your coins.",
       label: "Your inventory",
-      href: helpers.inventory_path,
-      variant: :secondary
+      href: helpers.inventory_path
     }
   end
 
@@ -135,8 +129,7 @@ class NextStepComponent < Ui::BaseComponent
     {
       body: Setting.current.default_locked_message,
       label: "Your submissions",
-      href: helpers.projects_path,
-      variant: :secondary
+      href: helpers.projects_path
     }
   end
 

@@ -1,15 +1,17 @@
 <%= tag.div(**wrapper_attrs) do %>
-  <div class="home-row">
-    <span class="home-row__icon" aria-hidden="true">✎</span>
-    <div>
-      <p class="home-row__title"><%= projects_summary %></p>
-      <% if act[:body] %>
-        <p class="next-step__body home-row__sub"><%= act[:body] %></p>
+  <% if projects.any? %>
+    <p class="home-row home-row__title"><%= projects_summary %></p>
+  <% end %>
+  <div class="next-step__note">
+    <% if act[:method] %>
+      <%= button_to act[:label], act[:href], method: act[:method], form: act[:form], class: "next-step__action" %>
+    <% else %>
+      <%= link_to act[:href], class: "next-step__action" do %>
+        <% if act[:icon] == :plus %><span aria-hidden="true">+ </span><% end %><%= act[:label] %>
       <% end %>
-    </div>
-  </div>
-  <div class="next-step__action">
-    <%= render Ui::ButtonComponent.new(act[:variant], label: act[:label], href: act[:href], icon: act[:icon],
-          **act.slice(:method, :form)) %>
+    <% end %>
+    <% if act[:body] %>
+      <p class="next-step__body"><%= act[:body] %></p>
+    <% end %>
   </div>
 <% end %>

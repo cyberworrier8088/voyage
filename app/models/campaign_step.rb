@@ -7,7 +7,11 @@ class CampaignStep < ApplicationRecord
     "comment_on_profile" => "Comment on someone's profile",
     "comment_on_project" => "Comment on someone's devlog",
     "follow_user" => "Follow a user",
-    "follow_project" => "Follow a project"
+    "follow_project" => "Follow a project",
+    "mutual_follow" => "Follow someone who follows you back",
+    "leave_guestbook_sticker" => "Leave a guestbook sticker",
+    "find_rainbow_pot" => "Find the pot of gold at a rainbow's end",
+    "circuit_streak" => "Keep a circuit streak going"
   }.freeze
 
   belongs_to :campaign, inverse_of: :steps
@@ -25,13 +29,17 @@ class CampaignStep < ApplicationRecord
 
   # A prize step has no action: the member collects it on reaching it, see Campaigns::Progress.collect_prizes!.
   enum :kind, { ship_project: 0, write_devlogs: 1, comment_on_profile: 2,
-                comment_on_project: 3, follow_user: 4, follow_project: 5, prize: 6 }, validate: true
+                comment_on_project: 3, follow_user: 4, follow_project: 5, prize: 6,
+                mutual_follow: 7, leave_guestbook_sticker: 8, find_rainbow_pot: 9, circuit_streak: 10 }, validate: true
 
   validates :position, presence: true,
             numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :requirement, numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :descriptor, presence: true, length: { maximum: 200 }
   validates :coins, :gems, numericality: { greater_than_or_equal_to: 0, only_integer: true }
+  validates :min_members, numericality: { only_integer: true, in: Circuit::MIN_SIZE..Circuit::MAX_SIZE,
+                                          message: "must be between #{Circuit::MIN_SIZE} and #{Circuit::MAX_SIZE}" },
+            if: :circuit_streak?
   validates :prize, inclusion: { in: ->(_) { CampaignPrize.all.map(&:to_s) } }, allow_blank: true
   validate :path_belongs_to_campaign
   validate :prize_item_is_campaign_only
@@ -40,6 +48,7 @@ class CampaignStep < ApplicationRecord
   normalizes :prize, with: ->(value) { value.presence }
 
   before_validation :name_after_prizes, if: :prize?
+  before_validation -> { self.min_members = circuit_streak? ? (min_members || Circuit::MIN_SIZE) : nil }
   before_destroy :refuse_while_people_are_on_it
 
   def kind_label = KIND_LABELS.fetch(kind, kind.to_s.humanize)

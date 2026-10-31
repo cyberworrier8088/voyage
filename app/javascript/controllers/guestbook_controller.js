@@ -4,6 +4,8 @@ import { Turbo } from "@hotwired/turbo-rails"
 const DRAG_THRESHOLD = 4
 const KEY_ROTATE_STEP = 15
 const KEY_MOVE_STEP = 0.02
+// Removing a sticker re-renders the guestbook; this keeps it unlocked on the same page.
+let unlockedPath = null
 
 export default class extends Controller {
   static targets = ["page", "sticker", "form", "kind", "x", "y", "rotation"]
@@ -17,11 +19,30 @@ export default class extends Controller {
     this.dragImage?.remove()
   }
 
+  connect() {
+    if (unlockedPath === location.pathname && this.locked) this.setLocked(false)
+  }
+
+  toggleLock() {
+    this.setLocked(!this.locked)
+  }
+
+  setLocked(locked) {
+    this.element.classList.toggle("is-locked", locked)
+    this.element.querySelector(".guestbook__lock")?.setAttribute("aria-pressed", String(!locked))
+    unlockedPath = locked ? null : location.pathname
+  }
+
+  get locked() {
+    return this.element.classList.contains("is-locked")
+  }
+
   dragFromTray(event) {
-    if (event.button !== 0 || !event.isPrimary || !this.hasFormTarget) return
+    const source = event.currentTarget
+    // Chrome still fires pointerdown on a disabled button, so a double-click would place the sticker twice.
+    if (event.button !== 0 || !event.isPrimary || !this.hasFormTarget || source.disabled) return
     event.preventDefault()
 
-    const source = event.currentTarget
     const start = { x: event.clientX, y: event.clientY }
     const tilt = this.randomTilt()
     let pageBox = null
@@ -51,7 +72,7 @@ export default class extends Controller {
   }
 
   drag(event) {
-    if (event.button !== 0 || !event.isPrimary || event.target.closest(".guestbook__remove")) return
+    if (event.button !== 0 || !event.isPrimary || this.locked || event.target.closest(".guestbook__remove")) return
     event.preventDefault()
     this.swallowNextClick = false
 
@@ -156,6 +177,7 @@ export default class extends Controller {
 
   // The sticker is drawn straight away; the server's reply replaces the whole guestbook, or drops it on failure.
   submit(source, spot, tilt) {
+    if (source.disabled) return
     this.showPlaced(source, spot, tilt)
     source.disabled = true
     source.classList.add("is-used")

@@ -1,18 +1,25 @@
 # frozen_string_literal: true
 
-# Draws every step of a campaign as a node: shared steps in one column, the fork's paths side by side,
-# joined by lines, the finish at the bottom. Positions are percentages of the box so the lines and the
-# nodes share one coordinate space.
+# Draws every step of a campaign as a labelled node: shared steps in one column, the fork's paths side by
+# side, joined by right-angled lines that split below the last shared step and rejoin below the longest
+# path. Coordinates are in units of 1/16rem so the SVG lines and the positioned nodes line up.
 class CampaignTreeComponent < Ui::BaseComponent
   include CampaignStepStates
 
-  ROW = 18
-  TOP = 8
-  KIND_ICONS = { "ship_project" => :flag, "write_devlogs" => :pencil, "comment_on_profile" => :chat_bubble,
-                 "comment_on_project" => :chat_bubble, "follow_user" => :user, "follow_project" => :heart }.freeze
+  UNIT = 16.0
+  ROW = 36
+  TOP = 22
+  X0 = 34
+  COL = 152
+  MIN_WIDTH = 288
+  KIND_ICONS = { "ship_project" => :sailboat, "write_devlogs" => :quill, "comment_on_profile" => :bottle,
+                 "comment_on_project" => :bottle, "follow_user" => :spyglass, "follow_project" => :compass,
+                 "mutual_follow" => :arrow_path, "leave_guestbook_sticker" => :star, "find_rainbow_pot" => :sun,
+                 "circuit_streak" => :circuit }.freeze
 
   Node = Data.define(:step, :x, :y)
-  Arrow = Data.define(:path, :x, :y, :angle)
+  Branch = Data.define(:path, :x)
+  Segment = Data.define(:d, :css)
 
   def initialize(campaign:, enrollment:)
     @campaign = campaign
@@ -29,20 +36,37 @@ class CampaignTreeComponent < Ui::BaseComponent
 
   def columns = @columns ||= campaign.paths.map { |path| campaign.steps_on(path) }
 
+  def forked? = columns.any?
+
   def fork_rows = columns.map(&:size).max.to_i
 
-  # A fork at the very start gets an empty first row so its arrows have somewhere to point from.
-  def lead = before.empty? && columns.any? ? 1 : 0
+  def trunk_y(row) = TOP + ROW * row
 
-  def row_count = lead + before.size + fork_rows + after.size + 1
+  def split_y = before.any? ? trunk_y(before.size - 1) + 18 : TOP - 4
 
-  def height = TOP * 2 + ROW * (row_count - 1)
+  def header_y = split_y + 18
 
-  def y_of(row) = TOP + ROW * (row + lead)
+  def fork_y(row) = split_y + 50 + ROW * row
 
-  def steering? = enrollment&.active? && campaign.forked? && !enrollment.path_locked?
+  def merge_y = fork_rows.positive? ? fork_y(fork_rows - 1) + 26 : split_y + 50
 
-  def targeted?(path) = enrollment.campaign_path_id == path.id
+  def after_y(row) = merge_y + 28 + ROW * row
+
+  def finish_y = forked? ? after_y(after.size) : trunk_y(before.size)
+
+  def x_of(index) = X0 + COL * index
+
+  def width = [ MIN_WIDTH, x_of(columns.size - 1) + COL - 10 ].max
+
+  def height = finish_y + 24
+
+  def steering? = enrollment&.active? && forked? && !enrollment.path_locked?
+
+  def targeted?(path) = enrollment&.campaign_path_id == path.id
+
+  def branches = campaign.paths.each_with_index.map { |path, index| Branch.new(path: path, x: x_of(index)) }
+
+  def picked_branch = branches.find { |branch| targeted?(branch.path) }
 
   def claimable?(step)
     @claimable ||= if enrollment
@@ -53,59 +77,68 @@ class CampaignTreeComponent < Ui::BaseComponent
     @claimable.include?(step.id)
   end
 
-  def arrows
-    return [] unless steering?
-
-    origin = before.any? ? node_of(before.last) : Node.new(step: nil, x: 50, y: y_of(-1))
-    campaign.paths.zip(columns).filter_map do |path, column|
-      next if column.empty?
-
-      target = node_of(column.first)
-      dx = target.x - origin.x
-      dy = target.y - origin.y
-      Arrow.new(path: path, x: origin.x + dx / 2, y: origin.y + dy / 2, angle: Math.atan2(dy, dx) * 180 / Math::PI)
-    end
-  end
-
   def nodes
     @nodes ||= begin
-      list = before.each_with_index.map { |step, row| Node.new(step: step, x: 50, y: y_of(row)) }
+      list = before.each_with_index.map { |step, row| Node.new(step: step, x: X0, y: trunk_y(row)) }
       columns.each_with_index do |column, index|
-        x = (index + 0.5) * 100.0 / columns.size
-        column.each_with_index do |step, row|
-          list << Node.new(step: step, x: x, y: y_of(before.size + row))
-        end
+        column.each_with_index { |step, row| list << Node.new(step: step, x: x_of(index), y: fork_y(row)) }
       end
-      after.each_with_index do |step, row|
-        list << Node.new(step: step, x: 50, y: y_of(before.size + fork_rows + row))
-      end
+      after.each_with_index { |step, row| list << Node.new(step: step, x: X0, y: after_y(row)) }
       list
     end
   end
 
-  def finish = @finish ||= Node.new(step: nil, x: 50, y: y_of(row_count - 1))
+  def finish = @finish ||= Node.new(step: nil, x: X0, y: finish_y)
 
   def node_of(step) = nodes.find { |node| node.step == step }
 
-  def edges
-    @edges ||= begin
-      pairs = before.each_cons(2).to_a + after.each_cons(2).to_a
-      columns.each do |column|
-        pairs.concat(column.each_cons(2).to_a)
-        pairs << [ before.last, column.first ] if before.any? && column.any?
-        pairs << [ column.last, after.first ] if after.any? && column.any?
+  def branch?(node) = node.step.campaign_path_id.present?
+
+  # Lines on paths not taken are drawn first so the taken path's lines sit on top where they share the trunk.
+  def segments
+    list = vertical_runs(before) + vertical_runs(after)
+    list.concat(fork_segments) if forked?
+    tail = forked? ? after.last : before.last
+    list << joint(node_of(tail), finish) if tail
+    list.sort_by { |segment| segment.css.include?("--off") ? 0 : 1 }
+  end
+
+  def vertical_runs(steps)
+    steps.each_cons(2).map { |a, b| joint(node_of(a), node_of(b)) }
+  end
+
+  def joint(from, to, path: nil)
+    Segment.new(d: "M#{from.x} #{from.y} V#{to.y}", css: line_class(from, to, path))
+  end
+
+  def fork_segments
+    origin = before.any? ? node_of(before.last) : Node.new(step: nil, x: X0, y: split_y)
+    rejoin = after.any? ? node_of(after.first) : finish
+    branches.zip(columns).flat_map do |branch, column|
+      x = branch.x
+      if column.empty?
+        next [ Segment.new(d: "M#{X0} #{origin.y} V#{split_y} H#{x} V#{merge_y} H#{X0} V#{rejoin.y}",
+                           css: line_class(origin, rejoin, branch.path)) ]
       end
-      pairs.map { |a, b| [ node_of(a), node_of(b) ] }
+
+      first = node_of(column.first)
+      last = node_of(column.last)
+      [ Segment.new(d: "M#{X0} #{origin.y} V#{split_y} H#{x} V#{first.y}", css: line_class(origin, first, branch.path)),
+        *column.each_cons(2).map { |a, b| joint(node_of(a), node_of(b), path: branch.path) },
+        Segment.new(d: "M#{x} #{last.y} V#{merge_y} H#{X0} V#{rejoin.y}", css: line_class(last, rejoin, branch.path)) ]
     end
   end
 
-  def finish_edges
-    tails = after.any? ? [ after.last ] : (columns.any? ? columns.filter_map(&:last) : [ before.last ].compact)
-    tails.map { |step| [ node_of(step), finish ] }
+  def box_style
+    branch = picked_branch
+    top = split_y + 6
+    rem_style(left: branch.x - 24, top: top, width: COL - 14, height: merge_y - 8 - top)
   end
 
+  def header_style(branch) = rem_style(left: branch.x + 14, top: header_y)
+
   def icon(node)
-    return :gift if node.step.prize?
+    return :chest if node.step.prize?
     return :check if state_of(node.step) == :done
 
     KIND_ICONS.fetch(node.step.kind, :map_pin)
@@ -120,21 +153,21 @@ class CampaignTreeComponent < Ui::BaseComponent
     parts.join(", ")
   end
 
-  def size_style = "width: #{[ columns.size, 1 ].max * 4.5}rem; height: #{(height * 3.5 / ROW).round(2)}rem;"
+  def rem_style(**values) = values.map { |key, value| "#{key}: #{(value / UNIT).round(4)}rem;" }.join(" ")
 
-  def position_style(node) = "left: #{node.x.round(2)}%; top: #{(node.y * 100.0 / height).round(2)}%;"
+  def size_style = rem_style(width: width, height: height)
 
-  def arrow_style(arrow) = "#{position_style(arrow)} --angle: #{arrow.angle.round(1)}deg;"
+  def position_style(node) = rem_style(left: node.x, top: node.y)
 
-  def line_attrs(from, to)
-    { x1: from.x.round(2), y1: from.y.round(2), x2: to.x.round(2), y2: to.y.round(2) }
-  end
-
-  def line_class(from, to)
-    return "campaign-tree__line--done" if to.step && state_of(to.step) == :done
-    return "campaign-tree__line--done" if to.step.nil? && enrollment&.completed?
-    return "campaign-tree__line--off" if [ from, to ].any? { |node| node.step && state_of(node.step) == :off_path }
-
-    ""
+  def line_class(from, to, path = nil)
+    css = [ "campaign-tree__line" ]
+    if (to.step && state_of(to.step) == :done) || (to.step.nil? && enrollment&.completed?)
+      css << "campaign-tree__line--done"
+    elsif [ from, to ].any? { |node| node.step && state_of(node.step) == :off_path }
+      css << "campaign-tree__line--off"
+    elsif path && targeted?(path)
+      css << "campaign-tree__line--picked"
+    end
+    css.join(" ")
   end
 end

@@ -63,7 +63,6 @@ module Quests
 
   FIRST_PROJECT = Task.new(
     key: "first_project", name: "Make your first project",
-    line: "Start your first project!",
     glyph: "✦", coins: LedgerEntry::COIN_VALUES.fetch("first_project_created"), target: 1,
     airtable_field: "voyageFirstProject",
     done: ->(user) { user.projects.real.count },

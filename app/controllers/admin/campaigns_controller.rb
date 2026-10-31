@@ -97,7 +97,7 @@ module Admin
                                 :merch_name, :merch_description, :merch_image,
                                 :merch_fulfilment_instructions,
                                 { paths_attributes: [ [ :id, :key, :position, :name, :description, :_destroy ] ],
-                                  steps_attributes: [ [ :id, :position, :kind, :requirement, :descriptor,
+                                  steps_attributes: [ [ :id, :position, :kind, :requirement, :min_members, :descriptor,
                                                         :lore_after, :path_key, :coins, :gems,
                                                         :prize, :prize_item_id, :_destroy ] ] } ])
     end

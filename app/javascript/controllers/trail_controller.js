@@ -2,14 +2,20 @@ import { Controller } from "@hotwired/stimulus"
 
 // The stops on a region's campaign trail. Clicking one asks the region panel to show that step.
 export default class extends Controller {
-  static targets = ["node", "path"]
+  static targets = ["node", "path", "arrow"]
 
   // The map controller connects and draws its first frame before this one, so catch
   // up from whatever viewBox it currently shows rather than assuming a default.
   connect() {
+    this.resizeObserver = new ResizeObserver(() => this.placeArrows())
+    this.resizeObserver.observe(this.element)
     const svg = this.element.closest(".map-stage__zoom")?.querySelector("svg[viewBox]")
     const viewBox = svg?.getAttribute("viewBox").split(" ").map(Number)
     if (viewBox?.length === 4 && !viewBox.some(isNaN)) this.reposition({ detail: { viewBox } })
+  }
+
+  disconnect() {
+    this.resizeObserver.disconnect()
   }
 
   select(event) {
@@ -44,6 +50,25 @@ export default class extends Controller {
       line.setAttribute("y1", from[1])
       line.setAttribute("x2", to[0])
       line.setAttribute("y2", to[1])
+    })
+    this.points = points
+    this.placeArrows()
+  }
+
+  // Percent coordinates stretch with the trail box, so the arrow angle is worked out in pixels.
+  placeArrows() {
+    if (!this.points) return
+    const { offsetWidth: w, offsetHeight: h } = this.element
+    this.arrowTargets.forEach((arrow) => {
+      const from = this.points[arrow.dataset.from]
+      const to = this.points[arrow.dataset.to]
+      if (!from || !to) return
+      const dx = ((to[0] - from[0]) / 100) * w
+      const dy = ((to[1] - from[1]) / 100) * h
+      arrow.style.left = `${(from[0] + to[0]) / 2}%`
+      arrow.style.top = `${(from[1] + to[1]) / 2}%`
+      arrow.style.rotate = `${Math.atan2(dy, dx)}rad`
+      arrow.hidden = Math.hypot(dx, dy) < 64
     })
   }
 }

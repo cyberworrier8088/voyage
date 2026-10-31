@@ -2,6 +2,7 @@
 <% pages = HomeBook::PAGES %>
 <% open = pages.key?(page) %>
 <% current = open ? page : "home" %>
+<% locked_stickers = HomeBook.locked_stickers(current_user) %>
 <div class="home-book-backdrop" aria-hidden="true"></div>
 <div class="home-book <%= "is-open" if open %>" data-controller="book" data-explore-target="aside"
      data-action="keydown.esc@window->book#close click@window->book#closeFromOutside:capture tour:reveal->book#reveal dock:map@window->book#close">
@@ -10,28 +11,29 @@
       <% pages.each do |key, name| %>
         <button type="button" role="tab" id="home-book-tab-<%= key %>" aria-controls="home-book-page-<%= key %>"
                 aria-selected="<%= key == current %>" tabindex="<%= key == current ? 0 : -1 %>"
-                class="home-book__tab home-book__tab--<%= key %>" data-book-target="tab" data-page="<%= key %>"
+                class="home-book__tab home-book__tab--<%= key %> <%= "home-book__tab--sheet" if key.in?(HomeBook::SHEETS) %>"
+                data-book-target="tab" data-page="<%= key %>"
                 data-action="book#select keydown->book#move"><%= name %></button>
       <% end %>
     </div>
 
     <div class="home-book__pages" data-book-target="pages">
       <section class="home-book__panel" id="home-book-page-home" role="tabpanel" aria-labelledby="home-book-tab-home"
-               data-book-target="panel" data-page="home" tabindex="-1" <%= "hidden" unless current == "home" %>>
+               data-book-target="panel" data-page="home" tabindex="-1" <%= "hidden" unless current.in?([ "home", *HomeBook::SHEETS ]) %>>
         <div class="home-book__two-pages">
           <div>
-            <h1 class="headline overview__title">Your voyage</h1>
-            <p class="mt-2 text-sm font-semibold leading-relaxed text-ink-700">
-              Welcome back, <%= current_user.display_name %>.
-            </p>
+            <h1 class="overview__title">
+              My voyage
+              <svg class="overview__underline" viewBox="0 0 224 8" preserveAspectRatio="none" aria-hidden="true"><path d="M3 5c50-3 120-4 218-1"/></svg>
+            </h1>
+            <p class="home-row__sub">Welcome back, <%= current_user.display_name %>.</p>
 
             <div class="home-rows">
               <%= render EndDateComponent.new(ends_on: settings.program_ends_on, today: current_user.today) %>
 
               <%= render CampaignSummaryComponent.new(user: current_user) %>
 
-              <div class="home-row">
-                <span class="home-row__icon" aria-hidden="true">☀</span>
+              <div class="home-row home-row--streak">
                 <p class="home-row__title">
                   <%= current_user.streak_days.zero? ? "No streak yet" : "#{current_user.streak_days}-day streak" %>
                 </p>
@@ -46,6 +48,7 @@
             <%= render QuestBoardComponent.new(user: current_user) %>
           </div>
         </div>
+        <%= render "home/book_stickers", page: "home", locked: locked_stickers %>
       </section>
 
       <section class="home-book__panel" id="home-book-page-weekly" role="tabpanel" aria-labelledby="home-book-tab-weekly"
@@ -53,16 +56,7 @@
         <div class="home-book__two-pages">
           <%= render WeeklyQuestsComponent.new(user: current_user) %>
         </div>
-      </section>
-
-      <section class="home-book__panel" id="home-book-page-activity" role="tabpanel" aria-labelledby="home-book-tab-activity"
-               data-book-target="panel" data-page="activity" tabindex="-1" <%= "hidden" unless current == "activity" %>>
-        <%= render NoticeboardComponent.new %>
-      </section>
-
-      <section class="home-book__panel" id="home-book-page-circuit" role="tabpanel" aria-labelledby="home-book-tab-circuit"
-               data-book-target="panel" data-page="circuit" tabindex="-1" <%= "hidden" unless current == "circuit" %>>
-        <%= render @circuit ? "circuits/circuit" : "circuits/none" %>
+        <%= render "home/book_stickers", page: "weekly", locked: locked_stickers %>
       </section>
     </div>
 
@@ -71,11 +65,26 @@
     </button>
   </div>
 
+  <section class="home-book__panel home-book__sheet home-book__sheet--activity" id="home-book-page-activity" role="tabpanel"
+           aria-labelledby="home-book-tab-activity" data-book-target="panel" data-page="activity" data-sheet tabindex="-1"
+           <%= "hidden" unless current == "activity" %>>
+    <div class="home-book__paper"><%= render NoticeboardComponent.new %></div>
+  </section>
+
+  <section class="home-book__panel home-book__sheet home-book__sheet--circuit" id="home-book-page-circuit" role="tabpanel"
+           aria-labelledby="home-book-tab-circuit" data-book-target="panel" data-page="circuit" data-sheet tabindex="-1"
+           <%= "hidden" unless current == "circuit" %>>
+    <div class="home-book__paper"><%= render @circuit ? "circuits/circuit" : "circuits/none" %></div>
+  </section>
+
   <button type="button" class="home-book__cover" data-book-target="cover" data-action="book#openFromCover"
           aria-expanded="<%= open %>" aria-controls="home-book-spread">
     <span class="home-book__face home-book__face--front">
-      <span class="home-book__label">Your voyage</span>
-      <span class="home-book__hint">Open journal</span>
+      <span class="home-book__label">
+        <%= image_tag "/icon.png", alt: "", class: "home-book__seal" %>
+        <span class="home-book__title">My Voyage Journal</span>
+        <span class="home-book__author">by <%= current_user.display_name %></span>
+      </span>
     </span>
     <span class="home-book__face home-book__face--back" aria-hidden="true"></span>
   </button>

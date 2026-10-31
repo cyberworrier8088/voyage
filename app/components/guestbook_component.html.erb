@@ -1,9 +1,18 @@
-<section id="guestbook" class="plate profile__section guestbook" aria-labelledby="profile-guestbook" data-testid="profile-guestbook"
+<section id="guestbook" class="plate profile__section guestbook <%= "is-locked" if owner? %>" aria-labelledby="profile-guestbook" data-testid="profile-guestbook"
          data-controller="guestbook" data-guestbook-tilt-min-value="<%= TILT_RANGE.min %>" data-guestbook-tilt-max-value="<%= TILT_RANGE.max %>" data-guestbook-margin-value="<%= GuestbookSticker::MARGIN %>">
   <div class="profile__section-head">
     <h2 id="profile-guestbook" class="profile__heading">Guestbook</h2>
+    <% if owner? %>
+      <button type="button" class="guestbook__lock" aria-pressed="false" aria-label="Move stickers" title="Move stickers"
+              data-action="guestbook#toggleLock">
+        <%= render Ui::IconComponent.new(:pencil) %>
+      </button>
+    <% elsif can_place? %>
+      <p class="guestbook__hint">You can place your own stickers in <%= user.display_name %>'s guestbook.</p>
+    <% end %>
   </div>
 
+  <div class="guestbook__body">
   <div class="guestbook__fit">
   <div class="guestbook__page" data-guestbook-target="page">
     <ol class="guestbook__stickers" aria-label="Stickers">
@@ -50,7 +59,10 @@
         </li>
       <% end %>
     </ol>
+  <% end %>
+  </div>
 
+  <% if can_place? %>
     <%= form_with url: guestbook_stickers_path(username: user.username), method: :post, class: "hidden",
           data: { guestbook_target: "form", action: "turbo:submit-end->guestbook#submitted" } do |form| %>
       <%= form.hidden_field :kind, data: { guestbook_target: "kind" } %>

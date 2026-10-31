@@ -85,8 +85,11 @@ Rails.application.routes.draw do
 
   resource :shop, only: :show, controller: "shop" do
     post :skip_tutorial_stickers
+    post :met_shopkeeper
   end
-  resources :shop_items, only: :show, path: "shop/items"
+  resources :shop_items, only: :show, path: "shop/items" do
+    resource :save, only: %i[create destroy], controller: "shop_item_saves"
+  end
   resources :shop_orders, only: [ :create, :show ], path: "shop/orders"
 
   resource :inventory, only: :show, controller: "inventory"

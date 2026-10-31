@@ -8,7 +8,11 @@ module MobileViewport
 end
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  driven_by :selenium, using: :headless_firefox, screen_size: [ 1400, 1100 ]
+  # Headless Firefox reports no hover-capable pointer, which would switch off every @media (hover: hover) rule.
+  driven_by :selenium, using: :headless_firefox, screen_size: [ 1400, 1100 ] do |options|
+    options.add_preference("ui.primaryPointerCapabilities", 6)
+    options.add_preference("ui.allPointerCapabilities", 6)
+  end
 
   Capybara.enable_aria_label = true
 

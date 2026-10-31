@@ -13,10 +13,15 @@ module Campaigns
         step = enrollment.current_step
         break unless step && step.kind == kind.to_s
 
-        begin
-          enrollment.step_actions.create!(campaign_step: step, kind: step.kind, subject: subject)
-        rescue ActiveRecord::RecordNotUnique
-          break
+        if step.circuit_streak?
+          # The streak is worked out from the weeks, so a week paid out again after a revert still rechecks it.
+          enrollment.step_actions.find_or_create_by!(kind: step.kind, subject: subject) { it.campaign_step = step }
+        else
+          begin
+            enrollment.step_actions.create!(campaign_step: step, kind: step.kind, subject: subject)
+          rescue ActiveRecord::RecordNotUnique
+            break
+          end
         end
 
         next if enrollment.progress_on(step) < step.requirement

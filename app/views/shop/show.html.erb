@@ -28,7 +28,7 @@
     <% end %>
 
     <turbo-frame id="shop_book" data-turbo-action="advance">
-    <div class="plate book shop-book" data-controller="tabs" data-tabs-key-value="kind">
+    <div class="plate book shop-book" data-controller="tabs shop-search" data-tabs-key-value="kind">
       <div class="book__bar">
         <div class="book__tabs" role="tablist" aria-label="Category">
           <button type="button" role="tab" data-tabs-target="tab" data-kind="all"
@@ -46,21 +46,23 @@
               <%= ShopItem::KIND_LABELS.fetch(kind, kind.humanize) %>
             </button>
           <% end %>
+          <% if signed_in? %>
+            <button type="button" role="tab" data-tabs-target="tab" data-kind="saved"
+                    id="category-tab-saved" aria-controls="category-panel-saved"
+                    aria-selected="false" tabindex="-1"
+                    data-action="tabs#select keydown->tabs#move" class="book__tab">
+              Saved
+            </button>
+          <% end %>
         </div>
-        <% if signed_in? %>
-          <%= link_to "Orders", inventory_path, class: "book__tab", data: { turbo_frame: "_top" } %>
-        <% end %>
 
         <div class="book__tools">
-          <% if signed_in? %>
-            <%= link_to inventory_path, class: "chip chip--gold",
-                  aria: { label: "Your balance: #{pluralize(@coins_held, 'coin')}#{
-                    " and #{pluralize(@gems_held, 'gem')}" if @gems_held.positive?}. See your orders in the inventory." } do %>
-              <%= currency_icon(:coin) %> <%= pluralize(@coins_held, "coin") %><% if @gems_held.positive? %>
-                <span class="shop-gem-price">+ <%= currency_icon(:gem) %> <%= pluralize(@gems_held, "gem") %></span>
-              <% end %>
-            <% end %>
-          <% end %>
+          <label class="shop-search">
+            <span class="sr-only">Search the shop</span>
+            <%= render Ui::IconComponent.new(:magnifying_glass, class: "shop-search__icon") %>
+            <input type="search" class="field field--sm" placeholder="Search" autocomplete="off"
+                   data-shop-search-target="input" data-action="input->shop-search#filter">
+          </label>
           <%= form_with url: shop_path, method: :get, class: "region-select",
                 data: { controller: "submit-on-change", turbo_frame: "shop_book" } do %>
             <label for="shop_region" class="sr-only">Region</label>
@@ -81,10 +83,11 @@
                    id="category-panel-all" aria-labelledby="category-tab-all" class="shop-category">
             <ul class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery-sm" %>">
               <% @by_price.each do |item| %>
-                <li><%= render list_view("gallery") == "list" ? "shop/item_rows" : "shop/item_card",
-                          item: item, region: @region, coins_held: @coins_held, gems_held: @gems_held %></li>
+                <%= render "shop/item", item: item, region: @region, coins_held: @coins_held,
+                      gems_held: @gems_held, saved_ids: @saved_ids %>
               <% end %>
             </ul>
+            <p class="p-4 text-sm text-ink-500" data-shop-search-target="empty" hidden>Nothing matches that search.</p>
           </section>
           <% end %>
 
@@ -94,10 +97,21 @@
                      class="shop-category">
               <ul class="collection collection--<%= list_view("gallery") == "list" ? "list" : "gallery-sm" %>">
                 <% items.each do |item| %>
-                  <li><%= render list_view("gallery") == "list" ? "shop/item_rows" : "shop/item_card",
-                            item: item, region: @region, coins_held: @coins_held, gems_held: @gems_held %></li>
+                  <%= render "shop/item", item: item, region: @region, coins_held: @coins_held,
+                        gems_held: @gems_held, saved_ids: @saved_ids %>
                 <% end %>
               </ul>
+              <p class="p-4 text-sm text-ink-500" data-shop-search-target="empty" hidden>Nothing matches that search.</p>
+            </section>
+          <% end %>
+
+          <% if signed_in? %>
+            <section data-tabs-target="panel" data-kind="saved" role="tabpanel" hidden
+                     id="category-panel-saved" aria-labelledby="category-tab-saved" class="shop-category">
+              <div id="shop_saved_items">
+                <%= render "shop/saved_items", items: @saved_items, region: @region, coins_held: @coins_held,
+                      gems_held: @gems_held, saved_ids: @saved_ids %>
+              </div>
             </section>
           <% end %>
           <% if categories.empty? %>
@@ -109,7 +123,7 @@
     </turbo-frame>
   </div>
 
-  <div class="shop-stage" data-controller="shop-talk">
+  <div class="shop-stage" data-controller="shop-talk" data-action="click->shop-talk#answer:capture">
     <%= render Ui::SceneComponent.new(
           background_url: @script.background_url("counter"),
           npc: @script.character(:shopkeeper),
@@ -124,6 +138,9 @@
       </svg>
       <%= image_tag "shopkeeper.gif", alt: "", class: "shop-stage__doll", width: 600, height: 510 %>
     </button>
+    <% if signed_in? && !current_user.shopkeeper_met_at? %>
+      <%= form_with url: met_shopkeeper_shop_path, class: "hidden", data: { shop_talk_target: "met" } do %><% end %>
+    <% end %>
   </div>
 </div>
 

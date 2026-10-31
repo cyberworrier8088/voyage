@@ -21,7 +21,7 @@ class GuestbookStickersController < ApplicationController
 
   def update
     sticker = @page.guestbook_stickers.find(params[:id])
-    # 404 rather than 403: a sticker somebody else placed is none of this user's business.
+    # 404 rather than 403, so other people's stickers aren't confirmed to exist.
     raise ActionController::RoutingError, "Not Found" unless sticker.movable_by?(current_user)
 
     sticker.update!(**placement)

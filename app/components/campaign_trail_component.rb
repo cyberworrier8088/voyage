@@ -35,9 +35,10 @@ class CampaignTrailComponent < Ui::BaseComponent
   end
 
   def mark(step, state)
-    return render(Ui::IconComponent.new(:gift)) if step.prize?
+    return render(Ui::IconComponent.new(:chest)) if step.prize?
+    return render(Ui::IconComponent.new(:check)) if state == :done
 
-    state == :done ? "✓" : number(step)
+    render(Ui::IconComponent.new(CampaignTreeComponent::KIND_ICONS.fetch(step.kind, :map_pin)))
   end
 
   def percent(point)
@@ -53,6 +54,11 @@ class CampaignTrailComponent < Ui::BaseComponent
   def line_attrs(from, to)
     (x1, y1), (x2, y2) = percent(point_of(from)), percent(point_of(to))
     { x1: x1, y1: y1, x2: x2, y2: y2, data: { trail_target: "path", from: from, to: to } }
+  end
+
+  def arrow_style(from, to)
+    (x1, y1), (x2, y2) = percent(point_of(from)), percent(point_of(to))
+    "left: #{((x1 + x2) / 2).round(2)}%; top: #{((y1 + y2) / 2).round(2)}%;"
   end
 
   def line_class(from, to)

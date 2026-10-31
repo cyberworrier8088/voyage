@@ -16,6 +16,7 @@ class RainbowsController < ApplicationController
 
     entry = LedgerEntry.grant!(user: current_user, kind: :rainbow_pot, source: rainbow)
     if entry
+      Campaigns::Progress.record!(user: current_user, kind: :find_rainbow_pot, subject: rainbow)
       redirect_to overview_path, notice: "You found #{entry.coins} coins in the pot of gold!"
     else
       redirect_to overview_path, alert: "You already emptied this pot of gold."

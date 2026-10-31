@@ -1,26 +1,46 @@
 <% connected = current_user.hackatime_connected? %>
+<% tabs = [ ("invites" if @received_invitations.any?), "start", "join" ].compact %>
+<% labels = { "invites" => "Invites (#{@received_invitations.size})", "start" => "Start", "join" => "Join" } %>
 
-<div class="circuit-page">
-  <section class="circuit-sky" data-controller="sky">
-    <header>
-      <h2 class="circuit-sky__title">Circuits</h2>
-      <p class="mt-1 text-sm">
-        Team up with <%= Circuit::MIN_SIZE %>–<%= Circuit::MAX_SIZE %> people and keep a weekly streak.
-      </p>
-    </header>
-    <%= render CircuitRingComponent.new(members: [], threshold_hours: @threshold_hours, empty_seats: Circuit::MAX_SIZE) %>
+<div class="circuit-page" data-controller="tabs" data-tabs-key-value="tab">
+  <section class="circuit-sky circuit-sky--banner" data-controller="sky">
+    <h2 class="circuit-sky__title">Circuits</h2>
+    <p class="mt-1 text-sm">
+      Team up with <%= Circuit::MIN_SIZE %>–<%= Circuit::MAX_SIZE %> people and keep a weekly streak.
+    </p>
   </section>
 
-  <div class="circuit-page__body">
-    <% unless connected %>
-      <div class="circuit-panel flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm font-semibold">A circuit counts your Hackatime hours.</p>
-        <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Hackatime", **provider_button_options("hackatime")) %>
-      </div>
-    <% end %>
+  <% unless connected %>
+    <div class="circuit-panel flex flex-wrap items-center justify-between gap-2">
+      <p class="text-sm font-semibold">A circuit counts your Hackatime hours.</p>
+      <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Hackatime", **provider_button_options("hackatime")) %>
+    </div>
+  <% end %>
 
-    <% if @received_invitations.any? %>
-      <ul class="circuit-panel space-y-2" aria-label="Invitations for you">
+  <div class="circuit-page__bar">
+    <div class="circuit-tabs" role="tablist" aria-label="Circuit sections">
+      <% tabs.each_with_index do |name, i| %>
+        <button type="button" role="tab" class="tab <%= 'is-current' if i.zero? %>" data-tabs-target="tab" data-tab="<%= name %>"
+                id="circuit-tab-<%= name %>" aria-controls="circuit-panel-<%= name %>"
+                aria-selected="<%= i.zero? %>" tabindex="<%= i.zero? ? 0 : -1 %>"
+                data-action="tabs#select keydown->tabs#move"><%= labels.fetch(name) %></button>
+      <% end %>
+    </div>
+    <div class="hint hint--inline hint--below" data-controller="hint">
+      <button type="button" class="hint__button" aria-label="How circuits work" aria-describedby="hint-circuit" data-action="hint#toggle">
+        <%= render Ui::IconComponent.new(:info) %>
+      </button>
+      <div role="tooltip" id="hint-circuit" class="hint__bubble">
+        <%= render "circuits/how" %>
+        <p class="mt-2 text-xs text-ink-500"><%= Circuit.needed_line(@days_left, settings) %></p>
+      </div>
+    </div>
+  </div>
+
+  <% if @received_invitations.any? %>
+    <section data-tabs-target="panel" data-tab="invites" role="tabpanel"
+             id="circuit-panel-invites" aria-labelledby="circuit-tab-invites" <%= "hidden" unless tabs.first == "invites" %>>
+      <ul class="space-y-2" aria-label="Invitations for you">
         <% @received_invitations.each do |invitation| %>
           <li class="flex flex-wrap items-center justify-between gap-2">
             <p class="min-w-0 text-sm">
@@ -47,50 +67,30 @@
           </li>
         <% end %>
       </ul>
-    <% end %>
+    </section>
+  <% end %>
 
-    <div class="circuit-start">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="font-display text-lg font-bold">Your circuit</h2>
-        <div class="hint hint--inline hint--below">
-          <button type="button" class="hint__button" aria-label="How circuits work" aria-describedby="hint-circuit">
-            <%= render Ui::IconComponent.new(:info) %>
-          </button>
-          <div role="tooltip" id="hint-circuit" class="hint__bubble">
-            <%= render "circuits/how" %>
-            <p class="mt-2 text-xs text-ink-500"><%= Circuit.needed_line(@days_left, settings) %></p>
-          </div>
-        </div>
+  <section data-tabs-target="panel" data-tab="start" role="tabpanel"
+           id="circuit-panel-start" aria-labelledby="circuit-tab-start" <%= "hidden" unless tabs.first == "start" %>>
+    <%= form_with url: circuit_path, method: :post, scope: :circuit do |f| %>
+      <%= f.label :name, "Circuit name", class: "caps-label mb-1 block" %>
+      <%= render Ui::InputComponent.new(name: "circuit[name]", id: "circuit_name", placeholder: "The Night Shift",
+            required: true, maxlength: 60) %>
+      <div class="mt-3">
+        <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Start circuit", disabled: !connected) %>
       </div>
+    <% end %>
+  </section>
 
-      <fieldset class="view-switch circuit-start__switch">
-        <legend class="sr-only">Start or join a circuit</legend>
-        <input type="radio" name="circuit_mode" id="circuit-mode-start" class="sr-only" checked>
-        <label for="circuit-mode-start" class="view-switch__option">Start one</label>
-        <input type="radio" name="circuit_mode" id="circuit-mode-join" class="sr-only">
-        <label for="circuit-mode-join" class="view-switch__option">Join one</label>
-      </fieldset>
-
-      <%= form_with url: circuit_path, method: :post, scope: :circuit, class: "circuit-start__form" do |f| %>
-        <%= f.label :name, "Circuit name", class: "caps-label mb-1 block" %>
-        <%= render Ui::InputComponent.new(name: "circuit[name]", id: "circuit_name", placeholder: "The Night Shift",
-              required: true, maxlength: 60) %>
-        <div class="mt-3">
-          <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Start circuit", disabled: !connected) %>
-        </div>
-        <p class="mt-3 text-xs text-ink-500">You can invite people once it's started.</p>
-      <% end %>
-
-      <%= form_with url: join_circuit_path, method: :post, class: "circuit-start__form circuit-start__form--join" do %>
-        <%= label_tag :code, "Join code", class: "caps-label mb-1 block" %>
-        <%= render Ui::InputComponent.new(name: :code, id: "code", placeholder: "ABC123", autocomplete: "off",
-              spellcheck: false, required: true, maxlength: 8, class: "uppercase tracking-widest") %>
-        <div class="mt-3">
-          <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Join circuit", disabled: !connected) %>
-        </div>
-      <% end %>
-    </div>
-
-    <%= render "circuits/sketches" %>
-  </div>
+  <section data-tabs-target="panel" data-tab="join" role="tabpanel"
+           id="circuit-panel-join" aria-labelledby="circuit-tab-join" hidden>
+    <%= form_with url: join_circuit_path, method: :post do %>
+      <%= label_tag :code, "Join code", class: "caps-label mb-1 block" %>
+      <%= render Ui::InputComponent.new(name: :code, id: "code", placeholder: "ABC123", autocomplete: "off",
+            spellcheck: false, required: true, maxlength: 8, class: "uppercase tracking-widest") %>
+      <div class="mt-3">
+        <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Join circuit", disabled: !connected) %>
+      </div>
+    <% end %>
+  </section>
 </div>

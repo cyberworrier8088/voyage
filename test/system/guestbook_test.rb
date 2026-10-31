@@ -59,6 +59,66 @@ class GuestbookStickersTest < ApplicationSystemTestCase
     assert_equal "/u/iselda", other.find("a")[:href].then { URI(it).path }
   end
 
+  test "a visitor is told they can add stickers, and a hovered sticker's tip sits above its neighbours" do
+    GuestbookSticker.create!(user: @page, placer: create_user(username: "sly"), kind: "avatar", x: 0.7, y: 0.22, rotation: 0)
+    sign_in_as(@visitor)
+    visit profile_path("bramric")
+
+    assert_selector "#guestbook .guestbook__hint", text: "You can place your own stickers in"
+    assert_no_selector "#guestbook .guestbook__lock"
+    find("#guestbook .guestbook__sticker", match: :first).hover
+    tip = find("#guestbook .guestbook__tip", visible: :visible)
+    on_top = page.evaluate_script(<<~JS, tip.native)
+      ((tip) => {
+        tip.style.pointerEvents = "auto"
+        const box = tip.getBoundingClientRect()
+        return [ [box.left + 4, box.top + 4], [box.right - 4, box.bottom - 4] ]
+          .every(([x, y]) => document.elementFromPoint(x, y)?.closest(".guestbook__tip") === tip)
+      })(arguments[0])
+    JS
+    assert on_top, "the sticker tip is covered"
+    screenshot "guestbook-tip"
+
+    find("#guestbook .guestbook__tray-sticker[data-kind=cassette]").hover
+    sleep 0.3
+    screenshot "guestbook-tray-peel"
+
+    find("#guestbook .guestbook__tray-sticker[data-kind=cassette]").double_click
+    assert_selector "#guestbook .guestbook__tray-sticker.is-used[data-kind=cassette]"
+    sleep 0.5
+    assert_selector "#guestbook .guestbook__sticker", count: 3
+    assert_equal 1, @page.guestbook_stickers.where(placer: @visitor, kind: "cassette").count
+  end
+
+  test "the owner unlocks the guestbook to move or remove stickers others placed" do
+    sign_in_as(@page)
+    visit profile_path("bramric")
+    sticker = @page.guestbook_stickers.sole
+
+    assert_no_selector "#guestbook .guestbook__hint"
+    assert_selector "#guestbook.is-locked"
+    assert_selector "#guestbook .guestbook__tray", visible: :visible
+    placed = find("#guestbook .guestbook__sticker")
+    drag(from: placed, to: find("#guestbook .guestbook__page"), at: [ 0.3, 0.6 ])
+    sleep 0.5
+    assert_in_delta 0.7, sticker.reload.x.to_f, 0.001
+    placed.hover
+    assert_no_selector "#guestbook .guestbook__remove", visible: :visible
+    screenshot "guestbook-owner-locked"
+
+    find("#guestbook .guestbook__lock").click
+    assert_selector "#guestbook .guestbook__lock[aria-pressed=true]"
+    drag(from: placed, to: find("#guestbook .guestbook__page"), at: [ 0.3, 0.6 ])
+    eventually { (sticker.reload.x.to_f - 0.3).abs < 0.03 }
+    assert_in_delta 0.3, sticker.x.to_f, 0.03
+    placed.hover
+    screenshot "guestbook-owner-unlocked"
+    find("#guestbook .guestbook__remove").click
+    assert_no_selector "#guestbook .guestbook__sticker"
+    assert_selector "#guestbook:not(.is-locked) .guestbook__lock[aria-pressed=true]"
+    screenshot "guestbook-owner-removed"
+  end
+
   private
 
   # Pointer-event drags: Selenium's drag_and_drop uses the HTML5 drag API, which the page doesn't listen to.

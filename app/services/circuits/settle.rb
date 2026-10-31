@@ -46,6 +46,7 @@ module Circuits
       @week = week
       @newly_gold = []
       @paid = {}
+      @completed = []
       @unsettled = false
     end
 
@@ -77,6 +78,7 @@ module Circuits
 
       CircuitTickJob.set(wait: RETRY_AFTER).perform_later(@week.circuit_id) if @unsettled
       @week.circuit.recount_streak!
+      @completed.each { Campaigns::Progress.record!(user: it.user, kind: :circuit_streak, subject: @week) }
       announce
       true
     end
@@ -102,6 +104,7 @@ module Circuits
 
     def complete!(members)
       @week.update!(status: :completed)
+      @completed = members
       coins = @week.coins_per_member * members.size
       members.each do |member|
         entry = LedgerEntry.grant!(user: member.user, kind: :circuit_completed, source: @week, coins: coins)

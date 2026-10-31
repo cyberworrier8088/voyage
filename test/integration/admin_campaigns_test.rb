@@ -104,6 +104,27 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/admin_campaign_paths.html"), response.body)
   end
 
+  test "a saved path and the saved steps on it are removed in one submit" do
+    campaign = Campaign.create!(region_id: 1, title: "The Kiverian Road", description: "A road.")
+    low, high = [ "The low road", "The high road" ].each_with_index.map do |name, index|
+      campaign.paths.create!(name: name, position: index + 1)
+    end
+    on_low = campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Low step", path: low)
+    on_high = campaign.steps.create!(position: 2, kind: :ship_project, descriptor: "High step", path: high)
+
+    patch admin_campaign_path(campaign), params: {
+      campaign: { paths_attributes: { "0" => { id: low.id, key: low.id.to_s, name: low.name, _destroy: "1" },
+                                      "1" => { id: high.id, key: high.id.to_s, name: high.name, _destroy: "1" } },
+                  steps_attributes: { "0" => { id: on_low.id, descriptor: on_low.descriptor, path_key: low.id.to_s,
+                                               _destroy: "1" },
+                                      "1" => { id: on_high.id, descriptor: on_high.descriptor, path_key: high.id.to_s,
+                                               _destroy: "1" } } }
+    }
+    assert_redirected_to edit_admin_campaign_path(campaign)
+    assert_empty campaign.reload.paths
+    assert_empty campaign.steps
+  end
+
   test "new paths and the steps on them save in one submit, and paths can swap places" do
     post admin_campaigns_path, params: {
       campaign: {

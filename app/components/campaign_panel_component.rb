@@ -72,7 +72,7 @@ class CampaignPanelComponent < Ui::BaseComponent
 
 
   def mark(step, state)
-    return render(Ui::IconComponent.new(:gift)) if step.prize?
+    return render(Ui::IconComponent.new(:chest)) if step.prize?
     return "✓" if state == :done
 
     actions = (route.include?(step) ? route : campaign.route(step.path)).reject(&:prize?)
@@ -83,7 +83,8 @@ class CampaignPanelComponent < Ui::BaseComponent
     count = if counted?(step)
       state == :ahead ? "#{step.requirement} needed" : "#{progress_on(step)} of #{step.requirement}"
     end
-    [ kind_hint(step), count ].compact.join(" · ")
+    size = "#{step.min_members}+ people" if step.circuit_streak?
+    [ kind_hint(step), size, count ].compact.join(" · ")
   end
 
   def rewards(step)

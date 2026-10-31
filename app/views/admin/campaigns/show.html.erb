@@ -56,7 +56,7 @@
                     <p class="mt-1 text-xs italic text-ink-500"><%= truncate(step.lore_after, length: 120) %></p>
                   <% end %>
                 </td>
-                <td class="text-ink-700" data-label="Kind"><%= step.kind_label %></td>
+                <td class="text-ink-700" data-label="Kind"><%= step.kind_label %><%= ", #{step.min_members}+ people" if step.circuit_streak? %></td>
                 <td class="text-ink-700" data-label="Path"><%= step.path&.name || "Shared" %></td>
                 <td class="tally sm:text-right text-ink-700" data-label="Requirement"><%= step.requirement %></td>
                 <td class="text-ink-700" data-label="Rewards">
