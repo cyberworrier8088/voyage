@@ -6,7 +6,7 @@ class CollegePageTest < ApplicationSystemTestCase
   test "a signed-out visitor sees the college credit page" do
     visit "/college"
 
-    assert_selector "h1", text: "Build real projects. Maybe earn college credit."
+    assert_selector "h1", text: "Earn college credit for building projects."
     assert_link "Request credit", href: "https://forms.hackclub.com/college-credit"
     assert_selector "h2", text: "Earning college credit"
     assert_field "Your email"

@@ -1,7 +1,7 @@
 <% content_for :title, "College credit for teen projects | #{Keep::NAME}" %>
 <% content_for :head do %>
-  <%= tag.link rel: "preload", as: "image", href: image_path("college/group-1280.webp"), media: "(width < 48rem)", fetchpriority: "high" %>
-  <%= tag.link rel: "preload", as: "image", href: image_path("college/group.webp"), media: "(width >= 48rem)", fetchpriority: "high" %>
+  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero-1280.webp"), media: "(width < 48rem)", fetchpriority: "high" %>
+  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero.webp"), media: "(width >= 48rem)", fetchpriority: "high" %>
 <% end %>
 <% credit_form = "https://forms.hackclub.com/college-credit" %>
 
@@ -10,11 +10,19 @@
 
 <section class="landing-hero college-hero">
   <div class="landing-hero__art" aria-hidden="true"></div>
+  <%= render "home/moving_background", icons: landing_icons %>
 
   <a href="https://hackclub.com/"><img style="position: absolute; top: 1.25rem; left: 0; border: 0; width: min(256px, 40vw); z-index: 999;" src="https://assets.hackclub.com/banners/2026.svg" alt="Hack Club"/></a>
 
-  <h1 class="landing-top landing-top--tagline college-hero__title">Build real projects. Maybe earn college credit.</h1>
-  <p class="landing-top">Teens 13 to 18 build real projects for free and can now request university credit for them.</p>
+  <div class="landing-hero__mark">
+    <%= image_tag Keep::LOGO_URL, alt: "Hack Club Voyage", class: "landing-mark college-hero__mark",
+          srcset: { Keep::SMALL_LOGO_URL => "480w", Keep::LOGO_URL => "1600w" }, sizes: "min(50vw, 34rem)",
+          width: 1600, height: 456, fetchpriority: "high" %>
+  </div>
+
+  <h1 class="landing-top landing-top--tagline college-hero__title">Earn college credit for building projects.</h1>
+  <h2 class="landing-top landing-top--tagline college-hero__subtitle">Student, teacher or educator?</h2>
+  <p class="landing-top">Teens 13-18 years old participating in Voyage are now eligible for college credit issued through our partner institution, the <b>University of Silicon Valley</b>.</p>
 
   <div class="college-hero__actions">
     <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Sign up", icon: :play, burst: 2,
@@ -22,32 +30,27 @@
     <%= render Ui::ButtonComponent.new(:secondary, size: :lg, label: "Request credit", href: credit_form,
           target: "_blank", rel: "noopener") %>
   </div>
-
-  <p class="college-hero__caption">Teens at a Hack Club summer event.</p>
 </section>
 
 <section class="landing-info landing-info--build" aria-labelledby="college-what">
   <%= render "home/moving_background", icons: landing_icons.rotate(2) %>
   <div class="landing-info__content college-split">
     <div class="landing-info__copy">
-      <h2 id="college-what" class="headline">What Voyage is</h2>
+      <h2 id="college-what" class="headline">What is Voyage?</h2>
       <p>
-        Your kid picks a project they care about, like a website, a game, a hardware gadget or an app, and builds it.
-        They work at their own pace and log coding time with Hackatime, a time tracker.
-        The code has to be open source, so it's public on a site like GitHub.
+        Voyage is a technical program run by 501(c)(3) nonprofit organization <a href="https://hackclub.com" target="_blank" rel="noopener">Hack Club</a> (EIN 81-2908499). Through building technical projects (software, hardware, games and more), teens explore <b>Voyage's Treasure Island</b>, collaborate with fellow teens, build awesome projects and earn cool prizes to help them keep on building.
       </p>
       <p>
-        It costs nothing. When your kid ships a project, a real person tests it.
-        Approved work earns coins for a shop with stickers, hardware, laptops, iPads, 3D printers and drawing tablets.
-        Shipping is free worldwide.
+        Hack Club is the largest community of technical teen entrepreneurs, engineers, programmers and creatives! In the past, we've partnered with NASA, AMD and GitHub to run the largest STEM event of the summer, distributed millions of dollars in prizes and engineering grants and brought over 100,000 teens together to build technical projects.
       </p>
     </div>
     <ul class="college-photos" aria-label="Photos from Hack Club events">
-      <% [ [ "team", "Four teens smiling at a table of laptops" ],
-           [ "soldering", "Two teens soldering a circuit board" ],
-           [ "building", "Teens working on laptops at a hackathon" ] ].each_with_index do |(file, alt), i| %>
+      <% [ [ "team", "Four teens smiling at a table of laptops", "voyage-green", "top: -1.75rem; left: -1.5rem; --tilt: -10deg" ],
+           [ "soldering", "Two teens soldering a circuit board", nil, nil ],
+           [ "building", "Teens working on laptops at a hackathon", "log-on", "bottom: -1.5rem; right: -0.75rem; --tilt: 9deg" ] ].each_with_index do |(file, alt, sticker, sticker_style), i| %>
         <li class="college-photo plate" style="--i: <%= i %>">
           <%= image_tag "college/#{file}.webp", alt: alt, width: 512, height: 318, loading: "lazy" %>
+          <%= image_tag "landing/stickers/#{sticker}.webp", alt: "", class: "college-sticker", style: sticker_style, loading: "lazy" if sticker %>
         </li>
       <% end %>
     </ul>
@@ -61,78 +64,54 @@
       <h2 id="college-credit" class="headline">Earning college credit</h2>
       <p>
         Students can now earn university credit for software and hardware projects built through Hack Club.
-        The <%= link_to "University of Silicon Valley", "https://usv.edu" %>, Hack Club's partner, issues the credit.
-        It was founded in 1887 and is accredited by the WASC Senior College and University Commission, which the U.S. Department of Education recognizes.
-      </p>
-      <p>
-        A college professor vets every project considered for credit to make sure it meets the course's learning outcomes.
-        There's a fee, paid to the university. Hack Club charges nothing and keeps none of it.
-        It's far cheaper than taking the same course in college.
+        By completing and submitting projects, eligible Voyagers can then apply for college credit issued by <%= link_to "University of Silicon Valley", "https://usv.edu" %> - a WASC Senior College and University Commission accredited institution.
       </p>
       <ol class="college-steps">
         <li>Build and ship your project.</li>
         <li>Request credit at <%= link_to "forms.hackclub.com/college-credit", credit_form %>.</li>
-        <li>A professor vets it against the course's learning outcomes.</li>
       </ol>
     </div>
     <div class="college-photo college-photo--wide plate">
       <%= image_tag "college/celebration.webp", alt: "A crowd of teens celebrating around a table of cakes",
             width: 1200, height: 675, loading: "lazy" %>
+      <%= image_tag "landing/stickers/voyage-red.webp", alt: "", class: "college-sticker",
+            style: "bottom: -2rem; right: -0.75rem; --tilt: 8deg", loading: "lazy" %>
+      <%= image_tag "landing/stickers/cassette.webp", alt: "", class: "college-sticker college-sticker--wide",
+            style: "top: -1.75rem; left: -1.25rem; --tilt: -6deg", loading: "lazy" %>
     </div>
   </div>
 </section>
 
 <section class="landing-info college-parents" aria-labelledby="college-parents">
+  <%= render "home/moving_background", icons: landing_icons.rotate(1) %>
+  <%= image_tag "landing/voyager-writing.webp", alt: "", class: "landing-info__doll", width: 1000, height: 600, loading: "lazy",
+        data: { controller: "cheer", action: "click->cheer#cheer" } %>
   <div class="landing-info__content">
     <h2 id="college-parents" class="headline">Why parents say yes</h2>
     <ul class="college-reasons">
-      <li class="plate">
+      <li class="parchment">
         <b>Free and transparent.</b>
-        Hack Club is a 501(c)(3) nonprofit in Burlington, Vermont, with finances posted at
+        Hack Club's Voyage is free for all teenagers to participate in! Our finances are transparent at
         <%= link_to "hcb.hackclub.com/hq", "https://hcb.hackclub.com/hq" %>.
       </li>
-      <li class="plate"><b>People check the work.</b> A real person tests every shipped project before it earns anything.</li>
-      <li class="plate"><b>It's a portfolio.</b> Projects are open source, so colleges and employers can see what your kid built.</li>
-      <li class="plate"><b>Online, no travel.</b> Your kid works from home on public projects that you can look at any time.</li>
+      <li class="parchment"><b>Become portfolio-ready.</b> Through Voyage, students build and showcase legitimate, resume and portfolio-ready projects.</li>
+      <li class="parchment"><b>Technical grants.</b> We award technical grants (hosting credits, hardware kits, and more funding) so students can iterate and build their projects.</li>
     </ul>
   </div>
 </section>
 
-<section class="marchlands" aria-labelledby="college-faq-title"
+<section class="marchlands"
          data-controller="water-ripples" data-action="pointermove->water-ripples#move pointerleave->water-ripples#leave pointerdown->water-ripples#press">
   <div class="marchlands__scrim" aria-hidden="true"></div>
 
-  <div class="marchlands__grid">
-    <article class="letter parchment">
-      <h2 class="letter__lead">For teachers</h2>
-      <p class="letter__body">
-        You can run Voyage with a class or a club. Students work at their own pace, with step-by-step guides for beginners.
-        Advanced students can go further by requesting university credit for their projects.
-      </p>
-    </article>
-
-    <div class="landing-faq plate">
-      <h2 id="college-faq-title" class="landing-faq__title headline">Questions</h2>
-      <% [ [ "Does the credit transfer?", "The University of Silicon Valley issues it. Each college decides whether to accept transfer credit, so check with the school your kid wants to attend." ],
-           [ "How much does credit cost?", "The fee goes to the university, not Hack Club, and it's far cheaper than the same course in college. The request form has the exact amount and credits." ],
-           [ "Does my kid need experience?", "No. Step-by-step guides walk beginners through a first project." ],
-           [ "Is it safe? Who sees their work?", "Projects must be open source, which means anyone can see them. Everything happens online, with no travel." ],
-           [ "What if they don't want credit?", "Credit is optional. They can still build, ship and earn shop coins." ] ].each do |question, answer| %>
-        <details>
-          <summary><%= question %></summary>
-          <p><%= answer %></p>
-        </details>
-      <% end %>
-    </div>
-  </div>
-
   <div class="landing-outro" id="college-signup">
-    <p class="landing-top landing-top--tagline">Start building today. It's free.</p>
+    <p class="landing-top landing-top--tagline">Start building today!</p>
     <% if signed_in? %>
       <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Start your voyage", icon: :play, burst: 2, href: overview_path) %>
     <% else %>
       <%= render "home/signup", id: "email" %>
     <% end %>
+    <p class="college-outro__note">Teacher or educator? Email us at <%= mail_to "voyage@hackclub.com" %> with questions.</p>
   </div>
 </section>
 

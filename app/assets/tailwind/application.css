@@ -3719,32 +3719,14 @@
   }
 
   .college-hero { min-height: min(85dvh, 48rem); }
-  .college-hero .landing-hero__art {
-    background-image:
-      linear-gradient(to bottom, color-mix(in srgb, var(--landing-dark) 45%, transparent), var(--landing-dark)),
-      url("college/group.webp");
-  }
-  @media (width < 48rem) {
-    .college-hero .landing-hero__art {
-      background-image:
-        linear-gradient(to bottom, color-mix(in srgb, var(--landing-dark) 45%, transparent), var(--landing-dark)),
-        url("college/group-1280.webp");
-    }
-  }
+  .college-hero__mark { max-width: min(50vw, 34rem); }
+  .college-hero__subtitle { margin-top: 0.25rem; font-size: clamp(1.15rem, 2.6vw, 1.6rem); }
   .college-hero__title { max-width: 18ch; font-size: clamp(2rem, 5.5vw, 3.75rem); line-height: 1.1; }
   .college-hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 0.75rem;
-  }
-  .college-hero__caption {
-    position: absolute;
-    right: 1.25rem;
-    bottom: 1rem;
-    margin: 0;
-    font-size: var(--text-sm);
-    opacity: 0.75;
   }
   .college-split { align-items: center; }
   @media (min-width: 64rem) {
@@ -3767,7 +3749,7 @@
     list-style: none;
   }
   .college-photo {
-    overflow: hidden;
+    position: relative;
     padding: 0.4rem;
     rotate: calc((var(--i, 0) - 1) * 2deg);
   }
@@ -3781,6 +3763,22 @@
     border-radius: calc(var(--radius-plate) - 0.3rem);
   }
   .college-photo--wide { --i: 2; }
+  .college-photo img.college-sticker {
+    position: absolute;
+    z-index: 1;
+    width: clamp(3.5rem, 7vw, 5.5rem);
+    aspect-ratio: auto;
+    border-radius: 0;
+    rotate: var(--tilt);
+    pointer-events: none;
+  }
+  .college-photo img.college-sticker--wide { width: clamp(4.5rem, 9vw, 7rem); }
+  @media (max-width: 63.99rem) {
+    .college-split { padding-bottom: 2.5rem; }
+  }
+  @media (min-width: 64rem) {
+    .college-parents .landing-info__content { padding-right: min(24rem, 32vw); }
+  }
   .college-steps {
     display: grid;
     gap: 0.5rem;
@@ -3792,7 +3790,14 @@
     line-height: 1.45;
   }
   .college-steps li::marker { color: var(--color-grape-600); }
-  .college-parents { background-color: var(--color-gold-100); }
+  .college-parents { --landing-icon: var(--color-gold-600); background-color: var(--color-gold-100); }
+  .college-outro__note {
+    margin: 0.75rem 0 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-shadow: -1px 0 0 var(--color-ink-900), 1px 0 0 var(--color-ink-900), 0 -1px 0 var(--color-ink-900), 0 1px 0 var(--color-ink-900);
+  }
+  .college-outro__note a { text-decoration: underline; text-underline-offset: 3px; }
   .college-reasons {
     display: grid;
     gap: 1rem;
@@ -3801,15 +3806,19 @@
     list-style: none;
   }
   @media (min-width: 48rem) {
-    .college-reasons { grid-template-columns: repeat(2, 1fr); }
+    .college-reasons { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
   }
   .college-reasons li {
-    padding: 1.1rem 1.25rem;
+    --parchment-fill: var(--color-paper-50);
+    padding: 1.5rem 1.5rem 1.75rem;
+    rotate: -1.5deg;
     color: var(--color-ink-700);
     font-size: 1.05rem;
     font-weight: 500;
     line-height: 1.5;
   }
+  .college-reasons li:nth-child(2) { rotate: 1.25deg; }
+  .college-reasons li:nth-child(3) { rotate: -0.5deg; }
   .college-reasons b { display: block; color: var(--color-ink-900); font-size: 1.2rem; }
 
   .landing-footer {
