@@ -6,6 +6,11 @@
     <% end %>
   </svg>
 
+  <% layout.edges.each do |from, to| %>
+    <span class="map-trail__arrow<%= " map-trail__arrow--off" if line_class(from, to) %>" style="<%= arrow_style(from, to) %>"
+          data-trail-target="arrow" data-from="<%= from %>" data-to="<%= to %>" aria-hidden="true"></span>
+  <% end %>
+
   <% steps.each do |step| %>
     <% point = point_of(step.id) %>
     <% state = state_of(step) %>

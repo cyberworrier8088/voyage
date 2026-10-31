@@ -10275,7 +10275,8 @@
       pointer-events: none;
     }
     .map-panel:has(.campaign-panel) {
-      width: min(36rem, calc(100vw - 3rem));
+      width: min(44rem, calc(100vw - 3rem));
+      align-items: flex-end;
     }
 
     .map-panel__card {
@@ -10301,7 +10302,7 @@
       grid-template-columns: minmax(0, 1fr) auto;
       grid-template-rows: minmax(0, 1fr);
       gap: 1.5rem;
-      min-height: 0;
+      min-height: min(28rem, 60vh);
     }
     .campaign-panel__info,
     .campaign-panel__tree {
@@ -10309,6 +10310,17 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       padding-right: 0.25rem;
+    }
+    .campaign-panel__tree {
+      height: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-ink-300) transparent;
+    }
+    .campaign-panel .campaign-tree {
+      min-height: 100%;
     }
 
     .map-panel--left {
@@ -10499,7 +10511,8 @@
     margin-top: 0.375rem;
   }
 
-  .campaign-panel__steps .campaign-steps__item:not(.campaign-steps__item--open, .campaign-steps__item--pinned) {
+  .campaign-panel__steps .campaign-steps__item:not(.campaign-steps__item--open, .campaign-steps__item--pinned),
+  .campaign-panel__steps:has(.campaign-steps__item--open) .campaign-steps__item--pinned:not(.campaign-steps__item--open) {
     display: none;
   }
 
@@ -10520,23 +10533,35 @@
 
   .campaign-tree {
     position: relative;
-    margin-inline: auto;
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper-100);
+  }
+
+  .campaign-tree__picked {
+    position: absolute;
+    border-radius: 0.75rem;
+    background-color: var(--color-grape-100);
+    box-shadow: inset 0 0 0 2px var(--color-grape-600);
   }
 
   .campaign-tree__lines {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    top: 0;
+    left: 0;
   }
 
   .campaign-tree__line {
+    fill: none;
     stroke: var(--color-ink-900);
     stroke-width: 2;
     stroke-opacity: 0.5;
-    stroke-dasharray: 5 5;
-    stroke-linecap: round;
+    stroke-dasharray: 4 5;
     vector-effect: non-scaling-stroke;
+  }
+
+  .campaign-tree__line--picked {
+    stroke: var(--color-grape-600);
+    stroke-opacity: 1;
   }
 
   .campaign-tree__line--done {
@@ -10552,14 +10577,78 @@
 
   .campaign-tree__node {
     position: absolute;
-    translate: -50% -50%;
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
+    translate: -1.375rem -50%;
+    display: flex;
+    align-items: center;
     height: 2.75rem;
+    padding-right: 0.375rem;
     border-radius: 999px;
     cursor: var(--cursor-pointer);
     touch-action: manipulation;
+  }
+
+  .campaign-tree__label {
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  .campaign-tree__node--branch .campaign-tree__label {
+    max-width: 5.75rem;
+  }
+
+  .campaign-tree__node--current .campaign-tree__label,
+  .campaign-tree__node--prize .campaign-tree__label,
+  .campaign-tree__node--finish .campaign-tree__label,
+  .campaign-tree__node[aria-pressed="true"] .campaign-tree__label {
+    font-weight: 700;
+    color: var(--color-ink-900);
+  }
+
+  .campaign-tree__node--off-path .campaign-tree__label {
+    color: var(--color-ink-500);
+  }
+
+  .campaign-tree__path {
+    position: absolute;
+    translate: 0 -50%;
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: 800;
+    white-space: nowrap;
+    color: var(--color-ink-500);
+  }
+
+  .campaign-tree__path--picked {
+    color: var(--color-grape-600);
+  }
+
+  .campaign-tree__path--choice {
+    padding: 0.0625rem 0.625rem;
+    border-radius: 999px;
+    background-color: var(--color-soft-fill);
+    cursor: var(--cursor-pointer);
+  }
+
+  .campaign-tree__path--choice input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: var(--cursor-pointer);
+  }
+
+  .campaign-tree__path--choice:has(:checked) {
+    background-color: var(--color-grape-600);
+    color: var(--color-paper-50);
+  }
+
+  .campaign-tree__path--choice:has(:focus-visible) {
+    outline: var(--line) solid var(--color-ink-900);
+    outline-offset: 1px;
   }
 
   .campaign-tree__node:focus-visible {
@@ -10568,9 +10657,11 @@
 
   .campaign-tree__diamond {
     display: grid;
+    flex: none;
     place-items: center;
     width: 1.7rem;
     height: 1.7rem;
+    margin-inline: 0.525rem;
     rotate: 45deg;
     border-radius: 0.25rem;
     background-color: var(--color-paper-50);
@@ -10629,6 +10720,7 @@
   .campaign-tree__node--finish .campaign-tree__diamond {
     width: 2rem;
     height: 2rem;
+    margin-inline: 0.375rem;
     background-color: var(--color-gold-500);
     box-shadow: var(--shadow-soft-sm);
     color: var(--color-ink-900);
@@ -10638,7 +10730,7 @@
   .campaign-tree__prize {
     position: absolute;
     top: 0.05rem;
-    right: 0.05rem;
+    left: 1.8rem;
     width: 0.9rem;
     height: 0.9rem;
     fill: var(--color-gold-500);
@@ -10651,7 +10743,7 @@
     position: absolute;
     right: 100%;
     top: 50%;
-    translate: 0.25rem -50%;
+    translate: 0.625rem -50%;
     width: 1.5rem;
     height: 1.5rem;
     border-radius: 999px;
@@ -10689,67 +10781,6 @@
     stroke: var(--color-ink-300);
   }
 
-  .campaign-tree__arrows {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .campaign-tree__arrow {
-    position: absolute;
-    translate: -50% -50%;
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 999px;
-    color: var(--color-grape-400);
-    cursor: var(--cursor-pointer);
-    pointer-events: auto;
-    touch-action: manipulation;
-  }
-
-  .campaign-tree__arrow input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: var(--cursor-pointer);
-  }
-
-  .campaign-tree__arrow svg {
-    width: 1.875rem;
-    height: 1.875rem;
-    rotate: var(--angle);
-    fill: currentColor;
-    stroke: var(--color-paper-50);
-    stroke-width: 1.5;
-    stroke-linejoin: round;
-    paint-order: stroke;
-    transition: scale var(--dur-tap) var(--ease-key);
-  }
-
-  .campaign-tree__arrow:has(:checked) {
-    color: var(--color-grape-600);
-  }
-
-  .campaign-tree__arrow:has(:checked) svg {
-    scale: 1.25;
-  }
-
-  .campaign-tree__arrows:has(:checked) .campaign-tree__arrow:not(:has(:checked)) {
-    color: var(--color-ink-500);
-  }
-
-  @media (hover: hover) {
-    .campaign-tree__arrows .campaign-tree__arrow:hover {
-      color: var(--color-grape-600);
-    }
-  }
-
-  .campaign-tree__arrow:has(:focus-visible) {
-    outline: var(--line) solid var(--color-ink-900);
-    outline-offset: 1px;
-  }
 
   @media (prefers-reduced-motion: no-preference) {
     .campaign-tree__node--current .campaign-tree__diamond {
@@ -10770,18 +10801,35 @@
     height: 100%;
   }
 
+  .map-trail__path {
+    filter: drop-shadow(0 3px 0 color-mix(in oklab, var(--color-ink-900) 35%, transparent));
+  }
+
   .map-trail__path line {
     fill: none;
-    stroke: var(--color-ink-900);
-    stroke-width: 3;
-    stroke-dasharray: 8 8;
+    stroke: var(--color-paper-50);
+    stroke-width: 11;
     stroke-linecap: round;
-    stroke-opacity: 0.7;
+    stroke-opacity: 0.9;
     vector-effect: non-scaling-stroke;
   }
 
   .map-trail__path line.map-trail__line--off {
-    stroke-opacity: 0.25;
+    stroke-opacity: 0.35;
+  }
+
+  .map-trail__arrow {
+    position: absolute;
+    width: 0.8rem;
+    height: 0.8rem;
+    translate: -50% -50%;
+    background-color: var(--color-ink-300);
+    clip-path: polygon(0 0, 100% 50%, 0 100%, 35% 50%);
+  }
+
+  .map-trail__arrow[hidden],
+  .map-trail__arrow--off {
+    display: none;
   }
 
   .map-trail__node--off-path {
@@ -10789,86 +10837,113 @@
   }
 
   .map-trail__node {
+    --space: var(--color-blue-500);
+    --space-rim: var(--color-blue-700);
     pointer-events: auto;
     position: absolute;
     translate: -50% -50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.4rem;
-    height: 2.4rem;
-    border-radius: 999px;
-    background-color: var(--color-paper-50);
-    box-shadow: var(--shadow-soft-sm);
-    color: var(--color-ink-900);
+    width: 3.1rem;
+    height: 2.1rem;
+    border: 3px solid var(--color-paper-50);
+    border-radius: 50%;
+    background-color: var(--space);
+    box-shadow:
+      inset 0 0.3rem 0 color-mix(in oklab, white 22%, transparent),
+      0 0.3rem 0 var(--space-rim),
+      0 0.5rem 0.6rem color-mix(in oklab, var(--color-ink-900) 35%, transparent);
+    color: var(--color-paper-50);
     font-family: var(--font-display);
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     font-weight: 700;
+    text-shadow: 0 1px 0 var(--space-rim);
     cursor: var(--cursor-pointer);
-    transition: transform var(--dur-tap) var(--ease-key), background-color var(--dur-swap) var(--ease-key);
+    transition: translate var(--dur-tap) var(--ease-key), background-color var(--dur-swap) var(--ease-key);
   }
 
   @media (pointer: coarse) {
     .map-trail__node {
-      width: 2.9rem;
-      height: 2.9rem;
+      width: 3.5rem;
+      height: 2.4rem;
       font-size: 1rem;
     }
   }
 
   .map-trail__node:focus-visible,
   .map-trail__node[aria-pressed="true"] {
-    background-color: var(--color-gold-500);
+    translate: -50% calc(-50% - 0.2rem);
+    border-color: var(--color-gold-300);
   }
 
   @media (hover: hover) {
     .map-trail__node:hover {
-      background-color: var(--color-gold-500);
+      translate: -50% calc(-50% - 0.2rem);
+      border-color: var(--color-gold-300);
     }
   }
 
   .map-trail__node--done {
-    background-color: var(--color-green-500);
+    --space: var(--color-green-500);
+    --space-rim: var(--color-green-700);
   }
 
   .map-trail__node--prize {
-    background-color: var(--color-gold-500);
-    color: var(--color-ink-900);
+    --space: var(--color-pink-500);
+    --space-rim: var(--color-pink-600);
   }
 
-  .map-trail__node .icon,
   .campaign-steps__mark .icon {
     width: 0.9em;
     height: 0.9em;
   }
 
+  .map-trail__node .icon {
+    width: 1.3rem;
+    height: 1.3rem;
+    stroke-width: 2.25;
+    filter: drop-shadow(0 1px 0 var(--space-rim));
+  }
+
   .map-trail__node--current {
-    background-color: var(--color-grape-600);
-    color: var(--color-paper-50);
+    --space: var(--color-grape-500);
+    --space-rim: var(--color-grape-700);
   }
 
   .map-trail__node--finish {
-    width: 2.9rem;
-    height: 2.9rem;
-    background-color: var(--color-gold-500);
-    font-size: 1.15rem;
+    --space: var(--color-gold-500);
+    --space-rim: var(--color-gold-700);
+    width: 3.7rem;
+    height: 2.5rem;
+    font-size: 1.2rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .map-trail__node--current {
-      animation: trail-pulse 2.4s ease-in-out infinite;
+      animation: map-space-pulse 2.4s ease-in-out infinite;
+    }
+  }
+
+  @keyframes map-space-pulse {
+    50% {
+      box-shadow:
+        inset 0 0.3rem 0 color-mix(in oklab, white 22%, transparent),
+        0 0.3rem 0 var(--space-rim),
+        0 0 0 0.6rem color-mix(in oklab, var(--color-grape-500) 30%, transparent);
     }
   }
 
   /* The trail sits above the map svg, so the step under the voyager's feet is drawn as a flat ring it stands in. */
   .map-trail__node.map-trail__node--here {
-    width: 2.75rem;
-    height: 1.1rem;
+    width: 3.1rem;
+    height: 1.3rem;
     border: 3px solid var(--color-grape-600);
     border-top-color: transparent;
     background-color: color-mix(in oklab, var(--color-grape-600) 25%, transparent);
     box-shadow: none;
     color: transparent;
+    text-shadow: none;
     animation: none;
   }
 

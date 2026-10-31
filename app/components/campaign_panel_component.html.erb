@@ -46,49 +46,6 @@
         <% end %>
       </div>
     <% end %>
-    <% if campaign.reward_item %>
-      <div class="plate plate--sunken campaign-panel__reward mt-4">
-        <div class="campaign-panel__reward-row">
-          <% if campaign.reward_item.pictured? %>
-            <div class="campaign-panel__reward-frame">
-              <%= image_tag campaign.reward_item.picture, alt: "", loading: "lazy", class: "campaign-panel__reward-picture" %>
-              <span class="campaign-panel__reward-star" aria-hidden="true">★</span>
-            </div>
-          <% end %>
-          <div class="min-w-0">
-            <p class="caps-label <%= "text-grape-600" if enrollment&.reward_pending? %>"><%= reward_label %></p>
-            <p class="mt-1 text-sm font-bold leading-snug"><%= campaign.reward_item.name %></p>
-            <% if enrollment&.reward_pending? %>
-              <p class="mt-1 text-xs font-semibold leading-snug text-ink-500">Ships like a standard shop order.</p>
-            <% elsif bonus_summary.present? %>
-              <p class="mt-1 text-xs font-semibold leading-snug text-ink-500">plus <%= bonus_summary %></p>
-            <% end %>
-          </div>
-        </div>
-        <% if enrollment&.reward_pending? %>
-          <%= form_with url: claim_reward_campaign_enrollment_path(enrollment), method: :post,
-                class: "campaign-panel__claim" do %>
-            <label for="user_note" class="caps-label block">
-              Order notes (optional)
-            </label>
-            <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note", rows: 2,
-                  maxlength: 500, placeholder: "Please leave it at my building's front desk", class: "mt-1.5") %>
-            <div class="mt-3">
-              <%= render Ui::ButtonComponent.new(:gold, size: :sm, type: :submit, full_width: true, burst: 3,
-                    label: "Claim #{campaign.reward_item.name}") %>
-            </div>
-          <% end %>
-          <div class="mt-2">
-            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "No merch for me, thanks",
-                  href: decline_reward_campaign_enrollment_path(enrollment), method: :post,
-                  form: { data: { turbo_confirm: "Pass on #{campaign.reward_item.name}? " \
-                                                 "This can't be undone." } }) %>
-          </div>
-        <% end %>
-      </div>
-    <% elsif bonus_summary.present? %>
-      <p class="mt-1 text-xs font-semibold text-ink-500">Finish to earn <%= bonus_summary %></p>
-    <% end %>
 
     <% if enrollment.nil? || enrollment.parked? %>
       <div class="mt-5">
@@ -135,10 +92,10 @@
                     tone: :gold, label: "Progress on #{step.descriptor}", class: "mt-2 w-32") %>
             <% end %>
             <% if step.lore_after.present? %>
-              <p class="mt-2 text-xs italic leading-relaxed text-ink-500"><%= step.lore_after %></p>
+              <p class="mt-2 text-xs leading-relaxed text-ink-500"><%= step.lore_after %></p>
             <% end %>
             <% if users_on(step).any? %>
-              <div class="campaign-steps__detail" data-step-view-target="detail" hidden>
+              <div class="campaign-steps__detail">
                 <%= render AvatarStackComponent.new(users: users_on(step).users, total: users_on(step).count, limit: 5) %>
                 <span><%= pluralize(users_on(step).size, "voyager") %> <%= users_on(step).size == 1 ? "is" : "are" %> on this step.</span>
               </div>
@@ -152,7 +109,7 @@
         <span class="campaign-steps__mark" aria-hidden="true">★</span>
         <div class="min-w-0">
           <p class="text-sm font-semibold leading-snug">Finish</p>
-          <div class="campaign-steps__detail" data-step-view-target="detail" hidden>
+          <div class="campaign-steps__detail">
             <% if finishers.any? %>
               <%= render AvatarStackComponent.new(users: finishers.users, total: finishers.count, limit: 5) %>
             <% end %>
@@ -161,6 +118,50 @@
         </div>
       </li>
     </ol>
+
+    <% if campaign.reward_item %>
+      <div class="plate plate--sunken campaign-panel__reward mt-3">
+        <div class="campaign-panel__reward-row">
+          <% if campaign.reward_item.pictured? %>
+            <div class="campaign-panel__reward-frame">
+              <%= image_tag campaign.reward_item.picture, alt: "", loading: "lazy", class: "campaign-panel__reward-picture" %>
+              <span class="campaign-panel__reward-star" aria-hidden="true">★</span>
+            </div>
+          <% end %>
+          <div class="min-w-0">
+            <p class="caps-label <%= "text-grape-600" if enrollment&.reward_pending? %>"><%= reward_label %></p>
+            <p class="mt-1 text-sm font-bold leading-snug"><%= campaign.reward_item.name %></p>
+            <% if enrollment&.reward_pending? %>
+              <p class="mt-1 text-xs font-semibold leading-snug text-ink-500">Ships like a standard shop order.</p>
+            <% elsif bonus_summary.present? %>
+              <p class="mt-1 text-xs font-semibold leading-snug text-ink-500">plus <%= bonus_summary %></p>
+            <% end %>
+          </div>
+        </div>
+        <% if enrollment&.reward_pending? %>
+          <%= form_with url: claim_reward_campaign_enrollment_path(enrollment), method: :post,
+                class: "campaign-panel__claim" do %>
+            <label for="user_note" class="caps-label block">
+              Order notes (optional)
+            </label>
+            <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note", rows: 2,
+                  maxlength: 500, placeholder: "Please leave it at my building's front desk", class: "mt-1.5") %>
+            <div class="mt-3">
+              <%= render Ui::ButtonComponent.new(:gold, size: :sm, type: :submit, full_width: true, burst: 3,
+                    label: "Claim #{campaign.reward_item.name}") %>
+            </div>
+          <% end %>
+          <div class="mt-2">
+            <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "No merch for me, thanks",
+                  href: decline_reward_campaign_enrollment_path(enrollment), method: :post,
+                  form: { data: { turbo_confirm: "Pass on #{campaign.reward_item.name}? " \
+                                                 "This can't be undone." } }) %>
+          </div>
+        <% end %>
+      </div>
+    <% elsif bonus_summary.present? %>
+      <p class="mt-1 text-xs font-semibold text-ink-500">Finish to earn <%= bonus_summary %></p>
+    <% end %>
 
     <% if choosers.any? %>
       <p class="mt-2 text-xs font-semibold text-ink-500"><%= pluralize(choosers.count, "voyager") %> <%= choosers.count == 1 ? "is" : "are" %> choosing a path.</p>

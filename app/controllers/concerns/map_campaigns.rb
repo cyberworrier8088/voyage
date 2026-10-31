@@ -73,10 +73,10 @@ module MapCampaigns
     center_x = (min_x + max_x) / 2.0
     center_y = (min_y + max_y) / 2.0
     side = center_x < WorldMap::WIDTH / 2 ? :right : :left
-    width = [ (max_x - min_x) / 0.64, (max_y - min_y) * 1.15 * WorldMap::ASPECT ].max
+    width = [ (max_x - min_x) / 0.66, (max_y - min_y) * 1.1 * WorldMap::ASPECT ].max
     width = [ width, WorldMap::WIDTH ].min
     height = width / WorldMap::ASPECT
-    x = center_x - width * (side == :right ? 0.33 : 0.67)
+    x = center_x - width * (side == :right ? 0.22 : 0.78)
     y = center_y - height / 2
     x = x.clamp(0, WorldMap::WIDTH - width)
     y = y.clamp(0, WorldMap::HEIGHT - height)

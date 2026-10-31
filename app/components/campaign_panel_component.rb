@@ -72,7 +72,7 @@ class CampaignPanelComponent < Ui::BaseComponent
 
 
   def mark(step, state)
-    return render(Ui::IconComponent.new(:gift)) if step.prize?
+    return render(Ui::IconComponent.new(:chest)) if step.prize?
     return "✓" if state == :done
 
     actions = (route.include?(step) ? route : campaign.route(step.path)).reject(&:prize?)
