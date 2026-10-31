@@ -146,12 +146,14 @@ class Campaign < ApplicationRecord
   end
   private :steps_stay_while_people_are_enrolled
 
-  # A step saves its new path before the paths association does, and a built path only picks up the
-  # campaign's id on save when the campaign was assigned through the writer. Removed steps are skipped because
-  # inverse_of would put them back in path.steps and the path's restrict check would refuse the delete.
+  # A step saves its new path before the paths association does, and that path then saves its other new steps
+  # before the steps association does. A built record only picks up the campaign's id on save when the campaign
+  # was assigned through the writer. Removed steps are skipped because inverse_of would put them back in
+  # path.steps and the path's restrict check would refuse the delete.
   def link_steps_to_paths
     paths.each { |path| path.campaign = self if path.new_record? }
     steps.each do |step|
+      step.campaign = self if step.new_record?
       next if step.path_key.nil? || step.marked_for_destruction?
 
       step.path = step.path_key.empty? ? nil : paths.find { |path| path.key == step.path_key }

@@ -136,15 +136,16 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
         steps_attributes: {
           "0" => { position: 1, kind: "ship_project", requirement: 1, descriptor: "Start", path_key: "" },
           "1" => { position: 2, kind: "ship_project", requirement: 1, descriptor: "Low", path_key: "new-1" },
-          "2" => { position: 3, kind: "ship_project", requirement: 1, descriptor: "High", path_key: "new-2" },
-          "3" => { position: 4, kind: "ship_project", requirement: 1, descriptor: "End", path_key: "" }
+          "2" => { position: 3, kind: "ship_project", requirement: 1, descriptor: "Low again", path_key: "new-1" },
+          "3" => { position: 4, kind: "ship_project", requirement: 1, descriptor: "High", path_key: "new-2" },
+          "4" => { position: 5, kind: "ship_project", requirement: 1, descriptor: "End", path_key: "" }
         }
       }
     }
     campaign = Campaign.sole
     assert_redirected_to edit_admin_campaign_path(campaign)
     low, high = campaign.paths.to_a
-    assert_equal [ "Low" ], campaign.steps_on(low).map(&:descriptor)
+    assert_equal [ "Low", "Low again" ], campaign.steps_on(low).map(&:descriptor)
     assert_equal [ "High" ], campaign.steps_on(high).map(&:descriptor)
     assert_equal [ "Start" ], campaign.steps_before_fork.map(&:descriptor)
     assert_equal [ "End" ], campaign.steps_after_fork.map(&:descriptor)
