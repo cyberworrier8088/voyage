@@ -15,6 +15,8 @@ class GuestbookComponent < Ui::BaseComponent
 
   def can_place? = viewer.present? && viewer.onboarded?
 
+  def owner? = viewer.present? && viewer == user
+
   def tray = @tray ||= Stickers.for(viewer)
 
   def used_kinds = @used_kinds ||= stickers.select { |sticker| sticker.placer_id == viewer&.id }.map(&:kind).to_set

@@ -33,9 +33,9 @@ class GuestbookSticker < ApplicationRecord
 
   def entry = Stickers.find(kind)
 
-  def movable_by?(someone) = someone.present? && someone == placer
+  def movable_by?(someone) = someone.present? && (someone == placer || someone == user)
 
-  def removable_by?(someone) = movable_by?(someone) || (someone.present? && someone == user)
+  def removable_by?(someone) = movable_by?(someone)
 
   private
 

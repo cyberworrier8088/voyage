@@ -9368,9 +9368,15 @@
       flex-direction: column;
     }
 
-    .guestbook__fit {
+    .profile__aside > .guestbook > .guestbook__body {
       flex: 1 1 0;
       min-height: 0;
+    }
+
+    .guestbook__fit {
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
       container-type: size;
     }
 
@@ -9389,7 +9395,6 @@
 
     position: relative;
     aspect-ratio: 1;
-    overflow: hidden;
     border-radius: var(--radius-plate-sm);
     background-color: var(--color-paper-100);
     background-image:
@@ -9433,6 +9438,52 @@
   .guestbook__sticker.is-rotating {
     z-index: 2;
     cursor: grabbing;
+  }
+
+  .guestbook__sticker:is(:hover, :focus-within) {
+    z-index: 3;
+  }
+
+  .guestbook.is-locked .guestbook__sticker.is-mine {
+    cursor: auto;
+  }
+
+  .guestbook.is-locked :is(.guestbook__rotate, .guestbook__remove-form) {
+    display: none;
+  }
+
+  .guestbook__lock {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-left: auto;
+    border-radius: 999px;
+    color: var(--color-ink-700);
+    transition: background-color var(--dur-tap) var(--ease-key);
+  }
+
+  @media (hover: hover) {
+    .guestbook__lock:hover {
+      background-color: var(--color-paper-200);
+    }
+  }
+
+  .guestbook__lock[aria-pressed="true"] {
+    background-color: var(--color-ink-900);
+    color: var(--color-paper-50);
+  }
+
+  .guestbook__lock .icon {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .guestbook__hint {
+    flex-basis: 100%;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-ink-500);
   }
 
   .guestbook__art {
@@ -9585,11 +9636,21 @@
     opacity: 1;
   }
 
+  .guestbook__body {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .guestbook__body > .guestbook__fit {
+    flex: 1 1 0;
+  }
+
   .guestbook__tray {
     display: flex;
+    flex-direction: column;
     flex-wrap: wrap;
+    align-content: flex-start;
     gap: 0.5rem;
-    margin-top: 0.75rem;
     padding: 0.5rem;
     border-radius: var(--radius-plate-sm);
     background-color: var(--color-paper-50);
@@ -9606,12 +9667,67 @@
     background: none;
     cursor: grab;
     touch-action: none;
-    transition: scale var(--dur-tap) var(--ease-key), opacity var(--dur-swap) var(--ease-key);
+    position: relative;
+    transform-origin: 20% 20%;
+    transition:
+      scale var(--dur-tap) var(--ease-key),
+      opacity var(--dur-swap) var(--ease-key),
+      transform var(--dur-tap) var(--ease-key);
   }
 
-  .guestbook__tray-sticker:hover:not(:disabled),
+  .guestbook__tray-sticker::after {
+    content: "";
+    position: absolute;
+    right: 0.2rem;
+    bottom: 0.2rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 0 0 0.35rem 0;
+    background: linear-gradient(315deg, transparent 50%, var(--color-paper-50) 50%);
+    filter: drop-shadow(-1px -1px 1px rgb(35 19 57 / 0.3));
+    scale: 0;
+    transform-origin: 100% 100%;
+    transition: scale var(--dur-tap) var(--ease-key);
+  }
+
   .guestbook__tray-sticker:focus-visible {
-    scale: 1.08;
+    transform: perspective(12rem) rotateX(-10deg) rotateY(10deg) rotate(-3deg) translateY(-2px);
+  }
+
+  .guestbook__tray-sticker.guestbook__art--cut:focus-visible img {
+    filter:
+      drop-shadow(1.5px 0 0 var(--color-paper-50)) drop-shadow(-1.5px 0 0 var(--color-paper-50))
+      drop-shadow(0 1.5px 0 var(--color-paper-50)) drop-shadow(0 -1.5px 0 var(--color-paper-50))
+      drop-shadow(2px 4px 3px rgb(35 19 57 / 0.3));
+  }
+
+  .guestbook__tray-sticker.guestbook__art--avatar:focus-visible img {
+    box-shadow: 0 0 0 var(--line) var(--color-paper-50), 2px 4px 6px rgb(35 19 57 / 0.3);
+  }
+
+  .guestbook__tray-sticker:focus-visible::after {
+    scale: 1;
+  }
+
+  @media (hover: hover) {
+    .guestbook__tray-sticker:hover:not(:disabled) {
+      transform: perspective(12rem) rotateX(-10deg) rotateY(10deg) rotate(-3deg) translateY(-2px);
+    }
+
+    .guestbook__tray-sticker.guestbook__art--cut:hover:not(:disabled) img {
+      filter:
+        drop-shadow(1.5px 0 0 var(--color-paper-50)) drop-shadow(-1.5px 0 0 var(--color-paper-50))
+        drop-shadow(0 1.5px 0 var(--color-paper-50)) drop-shadow(0 -1.5px 0 var(--color-paper-50))
+        drop-shadow(2px 4px 3px rgb(35 19 57 / 0.3));
+    }
+
+    .guestbook__tray-sticker.guestbook__art--avatar:hover:not(:disabled) img {
+      box-shadow: 0 0 0 var(--line) var(--color-paper-50), 2px 4px 6px rgb(35 19 57 / 0.3);
+    }
+
+    .guestbook__tray-sticker:hover:not(:disabled)::after {
+      scale: 1;
+    }
   }
 
   .guestbook__tray-sticker.is-dragging {
