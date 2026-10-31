@@ -4,7 +4,7 @@
       <%= form_with model: current_user, url: profile_settings_path, method: :patch do |f| %>
         <div class="space-y-4">
           <%= render Ui::FieldComponent.new(form: f, name: :tagline, label: "Tagline",
-                maxlength: 120, placeholder: "Building a browser extension that yells at me to stop scrolling.") %>
+                maxlength: 120, placeholder: "come and say hi!") %>
 
           <%= render Ui::FieldComponent.new(form: f, name: :bio, as: :text_area, rows: 8,
                 label: "About you", maxlength: 2000,
@@ -78,7 +78,7 @@
     <% end %>
   </div>
 
-  <div class="space-y-6">
+  <div class="flex flex-col gap-6 self-stretch">
     <%= render Ui::PanelComponent.new(tone: :sunken, title: "Avatar", accent: :grape,
           subtitle: "Shown on your profile card and in the feed.") do %>
       <%= form_with url: avatar_path, method: :patch, id: "avatar-form", html: { autocomplete: "off" },

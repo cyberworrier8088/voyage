@@ -2538,7 +2538,7 @@
     width: 100%;
     max-width: 22rem;
     height: auto;
-    margin-inline: auto;
+    margin: auto auto -1.25rem;
     pointer-events: none;
   }
 
