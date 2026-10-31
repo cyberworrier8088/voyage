@@ -7824,6 +7824,47 @@
     border-radius: 999px;
   }
 
+  .shop-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .shop-search__icon {
+    position: absolute;
+    left: 0.6rem;
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-ink-700);
+    pointer-events: none;
+  }
+
+  .shop-search .field--sm {
+    width: 11rem;
+    padding-left: 1.9rem;
+    border-radius: 999px;
+  }
+
+  .shop-slot {
+    position: relative;
+  }
+
+  .shop-slot > .save-item {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    z-index: 2;
+  }
+
+  .shop-slot > .save-item .key {
+    background: color-mix(in oklab, var(--color-ground-100) 85%, transparent);
+  }
+
+  .save-item.is-saved .key__icon {
+    fill: currentColor;
+    color: var(--color-red-600);
+  }
+
   @media (pointer: coarse) {
     .shop-stage .choice {
       padding-block: 0.7rem;
@@ -11406,11 +11447,13 @@
       flex-wrap: wrap;
       margin-left: 0;
     }
-    .book__tools .region-select {
+    .book__tools .region-select,
+    .book__tools .shop-search {
       flex: 1 1 0;
       min-width: 6rem;
     }
-    .book__tools .region-select .field {
+    .book__tools .region-select .field,
+    .book__tools .shop-search .field {
       width: 100%;
     }
 

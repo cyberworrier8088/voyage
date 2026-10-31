@@ -19,9 +19,16 @@ class ShopController < ApplicationController
                      .select { |item| item.region_row(@region)&.available? }
     @by_price = @items.sort_by { |item| [ item.featured? ? 0 : 1, item.gemmed? ? 0 : 1, item.price_in(@region), item.name ] }
     @kinds = ShopItem.kinds.keys
+    @saved_ids = signed_in? ? current_user.saved_shop_items.pluck(:shop_item_id).to_set : Set.new
+    @saved_items = signed_in? ? ShopItem.saved_by(current_user, region: @region) : []
     @script = Dialogue.scenario("shop")
                       .starring(shopkeeper: { name: "Annie", portrait: "/portraits/quill.svg" })
     @tutorial_stickers = @items.find(&:tutorial_reward?) if current_user&.tutorial_reward_available?
+  end
+
+  def met_shopkeeper
+    current_user.update_column(:shopkeeper_met_at, Time.current) unless current_user.shopkeeper_met_at?
+    head :no_content
   end
 
   def skip_tutorial_stickers

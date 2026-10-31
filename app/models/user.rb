@@ -28,6 +28,7 @@ class User < ApplicationRecord
   has_many :referrals, class_name: "User", foreign_key: :referrer_id, dependent: :nullify, inverse_of: :referrer
 
   has_many :shop_orders, dependent: :restrict_with_error
+  has_many :saved_shop_items, dependent: :delete_all
 
   has_many :campaign_enrollments, dependent: :destroy
   has_many :fish_catches, dependent: :destroy

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_30_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -577,6 +577,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
     t.index ["user_id", "project_id"], name: "index_review_skips_on_user_id_and_project_id", unique: true
   end
 
+  create_table "saved_shop_items", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "shop_item_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["shop_item_id"], name: "index_saved_shop_items_on_shop_item_id"
+    t.index ["user_id", "shop_item_id"], name: "index_saved_shop_items_on_user_id_and_shop_item_id", unique: true
+  end
+
   create_table "settings", force: :cascade do |t|
     t.integer "circuit_coins_per_member", default: 5, null: false
     t.integer "circuit_threshold_seconds", default: 18000, null: false
@@ -1000,6 +1009,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
     t.integer "role", default: 0, null: false
     t.string "share_card_digest"
     t.boolean "ship_override", default: false, null: false
+    t.datetime "shopkeeper_met_at"
     t.string "sigil", null: false
     t.datetime "slack_checked_at"
     t.boolean "slack_dms", default: true, null: false
@@ -1114,6 +1124,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
   add_foreign_key "review_returns", "users", column: "requested_by_id"
   add_foreign_key "review_skips", "projects", on_delete: :cascade
   add_foreign_key "review_skips", "users", on_delete: :cascade
+  add_foreign_key "saved_shop_items", "shop_items"
+  add_foreign_key "saved_shop_items", "users"
   add_foreign_key "shop_item_options", "shop_items"
   add_foreign_key "shop_item_regions", "shop_items"
   add_foreign_key "shop_item_sources", "shop_items"
