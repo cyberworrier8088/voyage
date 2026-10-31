@@ -9,7 +9,9 @@ class CampaignTreeComponent < Ui::BaseComponent
   ROW = 18
   TOP = 8
   KIND_ICONS = { "ship_project" => :flag, "write_devlogs" => :pencil, "comment_on_profile" => :chat_bubble,
-                 "comment_on_project" => :chat_bubble, "follow_user" => :user, "follow_project" => :heart }.freeze
+                 "comment_on_project" => :chat_bubble, "follow_user" => :user, "follow_project" => :heart,
+                 "mutual_follow" => :arrow_path, "leave_guestbook_sticker" => :star, "find_rainbow_pot" => :sun,
+                 "circuit_streak" => :circuit }.freeze
 
   Node = Data.define(:step, :x, :y)
   Arrow = Data.define(:path, :x, :y, :angle)

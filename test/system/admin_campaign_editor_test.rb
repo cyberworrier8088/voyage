@@ -47,4 +47,21 @@ class AdminCampaignEditorTest < ApplicationSystemTestCase
     assert_equal [ "Write it up" ], @campaign.steps_on(path).map(&:descriptor)
     assert_equal [ "Ship a game" ], @campaign.steps_before_fork.map(&:descriptor)
   end
+
+  test "the minimum circuit size shows only for a circuit streak step and saves with it" do
+    visit edit_admin_campaign_path(@campaign)
+    find(".trail-node", text: "Write it up").click
+    assert_no_field "Minimum circuit size"
+
+    select "Keep a circuit streak going", from: "Action"
+    fill_in "Minimum circuit size", with: "3"
+    assert_selector ".trail-node__kind", text: "Keep a circuit streak going ×2"
+    screenshot "admin_campaign_circuit_streak_step"
+
+    click_on "Save campaign"
+    assert_text "Campaign saved."
+    step = @campaign.steps.find_by!(descriptor: "Write it up")
+    assert step.circuit_streak?
+    assert_equal 3, step.min_members
+  end
 end

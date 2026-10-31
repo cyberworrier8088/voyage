@@ -197,6 +197,9 @@ export default class extends Controller {
     step.querySelector("[data-trail-editor-title]").textContent = title || "Untitled step"
     step.querySelector("[data-trail-editor-kind]").textContent =
       kind.value ? `${kind.selectedOptions[0].text}${times > 1 ? ` ×${times}` : ""}` : ""
+    const circuitSize = fields.querySelector("[data-trail-editor-circuit-size]")
+    circuitSize.hidden = kind.value !== "circuit_streak"
+    circuitSize.querySelectorAll("input").forEach((input) => { input.disabled = circuitSize.hidden })
   }
 
   showProblems(paths) {

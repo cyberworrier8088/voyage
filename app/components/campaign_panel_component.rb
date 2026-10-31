@@ -83,7 +83,8 @@ class CampaignPanelComponent < Ui::BaseComponent
     count = if counted?(step)
       state == :ahead ? "#{step.requirement} needed" : "#{progress_on(step)} of #{step.requirement}"
     end
-    [ kind_hint(step), count ].compact.join(" · ")
+    size = "#{step.min_members}+ people" if step.circuit_streak?
+    [ kind_hint(step), size, count ].compact.join(" · ")
   end
 
   def rewards(step)
