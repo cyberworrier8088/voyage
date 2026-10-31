@@ -9274,6 +9274,23 @@
     font-weight: 600;
   }
 
+  .profile-circuit__members {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: 0.5rem;
+  }
+
+  .profile-circuit__member {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.375rem 0.5rem;
+    border-radius: var(--radius-plate-sm);
+    background-color: var(--color-paper-100);
+    font-size: var(--text-sm);
+  }
+
   .profile__columns {
     display: grid;
     gap: 1rem;

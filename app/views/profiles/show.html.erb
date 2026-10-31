@@ -41,35 +41,6 @@
         <% end %>
       </section>
 
-      <% if @circuit %>
-        <%= render Ui::PanelComponent.new(title: "Circuit", subtitle: @circuit.forming? ? "#{@circuit.name}, forming" : @circuit.name,
-              accent: :gold, data: { testid: "profile-circuit" }) do |panel| %>
-          <ul class="flex flex-wrap gap-2" aria-label="Members">
-            <% @circuit_members.each do |member| %>
-              <li class="flex items-center gap-1.5 text-sm">
-                <%= image_tag member.portrait_url, alt: "", loading: "lazy", class: "avatar h-7 w-7" %>
-                <%= user_link(member) %>
-              </li>
-            <% end %>
-          </ul>
-          <dl class="mt-4 pt-2">
-            <div class="kv">
-              <dt class="caps-label">Streak</dt>
-              <dd class="kv__value tally text-gold-700"><%= pluralize(@circuit.current_streak, "week") %><%= " (+#{@circuit.pending_weeks_count} pending)" if @circuit.pending_weeks_count.positive? %></dd>
-            </div>
-            <div class="kv">
-              <dt class="caps-label">Best</dt>
-              <dd class="kv__value tally"><%= pluralize(@circuit.best_streak, "week") %></dd>
-            </div>
-          </dl>
-          <% if @owner %>
-            <% panel.with_footer do %>
-              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open the circuit", href: overview_path(book: "circuit")) %>
-            <% end %>
-          <% end %>
-        <% end %>
-      <% end %>
-
       <section id="comments" class="plate profile__section profile__comments" aria-labelledby="profile-comments">
         <div class="profile__section-head">
           <h2 id="profile-comments" class="profile__heading">Comments</h2>
@@ -95,6 +66,29 @@
           <% end %>
         </ol>
       </section>
+
+      <% if @circuit %>
+        <section class="plate profile__section" aria-labelledby="profile-circuit" data-testid="profile-circuit">
+          <div class="profile__section-head">
+            <h2 id="profile-circuit" class="profile__heading"><span class="sr-only">Circuit: </span><%= @circuit.name %></h2>
+            <%= link_to "Open", overview_path(book: "circuit"), class: "link profile__more" if @owner %>
+          </div>
+          <ul class="profile-circuit__members" aria-label="Members">
+            <% @circuit_members.each do |member| %>
+              <li class="profile-circuit__member">
+                <%= image_tag member.portrait_url, alt: "", loading: "lazy", class: "avatar h-9 w-9" %>
+                <%= user_link(member, class: "truncate") %>
+              </li>
+            <% end %>
+          </ul>
+          <% if @circuit.best_streak.positive? %>
+            <p class="mt-2 text-xs font-semibold text-ink-700">
+              <span class="tally text-gold-700"><%= pluralize(@circuit.current_streak, "week") %> streak</span>
+              · best <%= pluralize(@circuit.best_streak, "week") %>
+            </p>
+          <% end %>
+        </section>
+      <% end %>
 
       <%= render GuestbookComponent.new(user: @user, stickers: @stickers, viewer: current_user) %>
     </div>
