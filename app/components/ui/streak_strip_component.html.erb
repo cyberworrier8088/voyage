@@ -1,5 +1,5 @@
 <%= tag.div(**wrapper_attrs) do %>
   <% window.each do |on| %>
-    <%= tag.span(nil, **pip_attrs(on)) %>
+    <%= tag.span(**day_attrs(on)) do %><%= on.strftime("%a").first.downcase %><% if state(on).in?(%i[kept frozen]) %><%= helpers.journal_circle(index: on.wday) %><% end %><% end %>
   <% end %>
 <% end %>

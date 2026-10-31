@@ -1,7 +1,4 @@
 <%= tag.div(class: wrapper_class) do %>
-  <span class="home-row__icon" aria-hidden="true">☾</span>
-  <div>
-    <p class="end-date__readout home-row__title"><%= readout %> left</p>
-    <p class="end-date__date home-row__sub">The round closes <%= helpers.short_date(@ends_on) %>.</p>
-  </div>
+  <p class="end-date__readout home-row__title"><%= readout %> left</p>
+  <p class="end-date__date home-row__sub">The round closes <%= helpers.short_date(@ends_on) %>.</p>
 <% end %>

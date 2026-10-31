@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class CampaignSummaryComponent < Ui::BaseComponent
+  ROUTE_GAP = 36
+
   def initialize(user:, **options)
     @user = user
     @options = options
@@ -37,6 +39,20 @@ class CampaignSummaryComponent < Ui::BaseComponent
     return campaign.steps_before_fork.size if at_fork?
 
     steps.length
+  end
+
+  def route_x(index) = 8 + (index * ROUTE_GAP)
+
+  def route_trail
+    hops = (steps.size - 1).times.map { |i| "q#{ROUTE_GAP / 2} #{i.even? ? -9 : 9} #{ROUTE_GAP} 0" }
+    "M8 14#{hops.join}"
+  end
+
+  def route_stop(index)
+    x = route_x(index)
+    return "M#{x} 6l2.5 5.5 6 .5-4.5 4 1.5 6-5.5-3.5-5.5 3.5 1.5-6-4.5-4 6-.5z" if index == steps.size - 1
+
+    index.even? ? "M#{x} 9c3 0 5 2 5 5s-2 5-5 5-5-2-5-5 2-5 5-5z" : "M#{x} 9.5c3-.5 4.5 2 4.5 4.5s-2 5-4.5 5-5-2.5-5-5 2.5-4.5 5-4.5z"
   end
 
   def wrapper_attrs = merge_attrs("campaign-summary home-row", @options)

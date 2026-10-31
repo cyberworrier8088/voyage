@@ -1,27 +1,23 @@
 <div class="quests">
   <div class="quests__head">
-    <h2 class="font-display text-lg font-bold">Weekly quests</h2>
-    <span class="quests__count"><%= tasks.count(&:complete?) %> of <%= tasks.length %> done</span>
+    <h2 class="quests__title">Weekly quests</h2>
+    <span class="quests__count"><%= tasks.count(&:complete?) %> / <%= tasks.length %></span>
   </div>
 
   <ul class="quests__list" aria-label="Weekly quests">
-    <% tasks.each do |task| %>
+    <% tasks.each_with_index do |task, index| %>
       <li>
         <%= tag.div(class: class_names("quests__task", "quests__task--done": task.complete?)) do %>
-          <span class="quests__glyph" aria-hidden="true"><%= task.glyph %></span>
+          <%= helpers.journal_checkbox(index: index, done: task.complete?) %>
           <span class="min-w-0">
-            <span class="quests__name block"><%= task.name %></span>
-            <% if task.complete? %>
-              <span class="quests__done block">Done</span>
-            <% else %>
-              <span class="quests__progress">
-                <%= render Ui::MeterComponent.new(value: task.counted, max: task.target,
-                      tone: :gold, label: task.name, class: "quests__meter") %>
-                <%= task.counted %> of <%= task.target %>
-              </span>
+            <span class="quests__name"><%= task.name %></span>
+            <% if !task.complete? && task.target > 1 %>
+              <span class="quests__progress block"><%= task.counted %> of <%= task.target %></span>
             <% end %>
           </span>
-          <span class="quests__reward"><%= helpers.currency_icon(:coin) %> <%= task.coins %></span>
+          <span class="quests__reward" aria-label="<%= pluralize(task.coins, "coin") %>">
+            +<%= task.coins %><%= helpers.journal_circle(index: index) %>
+          </span>
         <% end %>
       </li>
     <% end %>

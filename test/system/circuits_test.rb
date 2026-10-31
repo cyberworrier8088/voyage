@@ -28,16 +28,18 @@ class CircuitsTest < ApplicationSystemTestCase
 
     sign_in_as(@bex)
     visit circuit_path
-    find("label", text: "Join one").click
+    find("[role=tab]", text: "Join").click
     fill_in "Join code", with: code.downcase
     click_on "Join circuit"
 
     assert_text(/days? left this week/)
     assert_selector ".circuit-ring__node", count: 2
     assert_selector ".circuit-ring__edge", count: 1, visible: :all
+    screenshot "circuit-ring"
+    find("[role=tab]", text: "Members").click
     assert_selector ".circuit-members__row", text: "@ada"
     assert_selector ".circuit-members__row", text: "@bex"
-    screenshot "circuit-ring"
+    screenshot "circuit-members"
   end
 
   test "an expired invitation shows as expired and cannot be accepted" do
@@ -72,6 +74,7 @@ class CircuitsTest < ApplicationSystemTestCase
     sign_in_as(@bex)
     visit circuit_path
     assert_selector ".circuit-ring__node", count: 2
+    find("[role=tab]", text: "Members").click
     assert_no_button "Delete circuit"
     accept_confirm { click_on "Leave circuit" }
 
@@ -88,6 +91,7 @@ class CircuitsTest < ApplicationSystemTestCase
 
     sign_in_as(@ada)
     visit circuit_path
+    find("[role=tab]", text: "Invite").click
     assert_no_button "Leave circuit"
     screenshot "circuit-delete-button"
     accept_confirm { click_on "Delete circuit" }

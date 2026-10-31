@@ -33,9 +33,9 @@ module Ui
       day.qualified?(threshold) ? :kept : (on == today ? :open : :missed)
     end
 
-    def pip_attrs(on)
+    def day_attrs(on)
       {
-        class: "streak-strip__pip streak-strip__pip--#{state(on)}",
+        class: class_names("streak-strip__day", "streak-strip__day--#{state(on)}", "is-today": on == today),
         title: sentence(on),
         aria: { hidden: true }
       }

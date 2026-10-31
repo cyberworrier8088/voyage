@@ -14,7 +14,7 @@ module CurrentCircuit
       @week = @circuit.current_week!
       Circuits::Tick.queue(@circuit)
       @members = @week ? @week.counted_members.to_a : []
-      @past_weeks = @circuit.weeks.ended.newest_first.includes(members: :user).limit(12)
+      @past_weeks = @circuit.weeks.ended.newest_first.includes(members: :user).limit(4)
       @sent_invitations = @circuit.invitations.live.newest_first.includes(:invitee, :inviter)
     else
       # Recently lapsed invites stay listed as expired, so the person knows to ask for a new one.

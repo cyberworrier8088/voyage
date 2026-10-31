@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class NoticeboardComponent < Ui::BaseComponent
-  LIMIT = 16
+  LIMIT = 4
 
   Entry = Data.define(:id, :user, :sentence, :at)
 

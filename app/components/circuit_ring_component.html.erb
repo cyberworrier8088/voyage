@@ -1,4 +1,4 @@
-<figure class="circuit-ring <%= 'circuit-ring--closed' if closed? %>">
+<figure class="circuit-ring <%= 'circuit-ring--closed' if closed? %> <%= 'circuit-ring--forming' if @empty_seats.positive? %>">
   <svg class="circuit-ring__svg" viewBox="<%= view_box %>" role="img" aria-label="<%= summary %>">
     <defs>
       <clipPath id="circuit-ring-clip" clipPathUnits="objectBoundingBox">
@@ -48,7 +48,7 @@
             @<%= node.member.user.username %>
           </text>
           <% if node.member.persisted? %>
-            <text class="circuit-ring__hours" x="<%= node.x %>" y="<%= label_y(node) + 16 %>" text-anchor="middle">
+            <text class="circuit-ring__hours" x="<%= node.x %>" y="<%= label_y(node) + CircuitRingComponent::HOURS_GAP %>" text-anchor="middle">
               <%= hours_line(node.member) %>
             </text>
           <% end %>
