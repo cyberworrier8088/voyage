@@ -408,9 +408,14 @@
     border-radius: 4px;
   }
 
-  .link:hover,
   .link:focus-visible {
     color: var(--color-grape-600);
+  }
+
+  @media (hover: hover) {
+    .link:hover {
+      color: var(--color-grape-600);
+    }
   }
 
   .link--quiet {
@@ -533,10 +538,16 @@
     text-underline-offset: 4px;
   }
 
-  .key--ghost:hover:not(:disabled),
   .key--ghost:focus-visible {
     transform: none;
     color: var(--color-red-700);
+  }
+
+  @media (hover: hover) {
+    .key--ghost:hover:not(:disabled) {
+      transform: none;
+      color: var(--color-red-700);
+    }
   }
 
   .key--ghost:active,
@@ -789,8 +800,10 @@
     font-weight: 500;
   }
 
-  .field:hover:not(:focus, :disabled) {
-    box-shadow: var(--shadow-well), var(--shadow-soft-sm);
+  @media (hover: hover) {
+    .field:hover:not(:focus, :disabled) {
+      box-shadow: var(--shadow-well), var(--shadow-soft-sm);
+    }
   }
 
   .field:focus,
@@ -980,8 +993,10 @@
     cursor: grab;
   }
 
-  .trail-node:hover {
-    box-shadow: inset 0 0 0 2px var(--color-ink-500);
+  @media (hover: hover) {
+    .trail-node:hover {
+      box-shadow: inset 0 0 0 2px var(--color-ink-500);
+    }
   }
 
   .is-selected > .trail-node {
@@ -1069,9 +1084,11 @@
     cursor: pointer;
   }
 
-  .trail-add:hover {
-    border-color: var(--color-grape-600);
-    color: var(--color-grape-700);
+  @media (hover: hover) {
+    .trail-add:hover {
+      border-color: var(--color-grape-600);
+      color: var(--color-grape-700);
+    }
   }
 
   .trail-adds {
@@ -1232,9 +1249,14 @@
     cursor: var(--cursor-pointer);
   }
 
-  .field--file:hover::file-selector-button,
   .field--file:focus-visible::file-selector-button {
     background-color: var(--color-gold-100);
+  }
+
+  @media (hover: hover) {
+    .field--file:hover::file-selector-button {
+      background-color: var(--color-gold-100);
+    }
   }
 
   .field--file.is-dragover {
@@ -1298,12 +1320,16 @@
     transform: scale(1);
   }
 
-  .tick:hover:not(:disabled, :checked) {
-    background-color: var(--color-gold-100);
+  @media (hover: hover) {
+    .tick:hover:not(:disabled, :checked) {
+      background-color: var(--color-gold-100);
+    }
   }
 
-  .tick:checked:hover:not(:disabled) {
-    background-color: var(--color-green-400);
+  @media (hover: hover) {
+    .tick:checked:hover:not(:disabled) {
+      background-color: var(--color-green-400);
+    }
   }
 
   .tick:active:not(:disabled) {
@@ -1413,10 +1439,16 @@
     transition: background-color var(--dur-swap) var(--ease-key), color var(--dur-swap) var(--ease-key);
   }
 
-  .toast__dismiss:hover,
   .toast__dismiss:focus-visible {
     background-color: var(--color-ground-200);
     color: var(--color-ink-900);
+  }
+
+  @media (hover: hover) {
+    .toast__dismiss:hover {
+      background-color: var(--color-ground-200);
+      color: var(--color-ink-900);
+    }
   }
 
   .toast.is-leaving {
@@ -1538,9 +1570,14 @@
     cursor: var(--cursor-pointer);
     transition: background-color var(--dur-swap) var(--ease-key);
   }
-  .voyage-promo__dismiss:hover,
   .voyage-promo__dismiss:focus-visible {
     background-color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .voyage-promo__dismiss:hover {
+      background-color: var(--color-ink-700);
+    }
   }
   .voyage-promo__dismiss .icon {
     width: 1rem;
@@ -1990,8 +2027,10 @@
     cursor: var(--cursor-pointer);
   }
 
-  a.band__chip:hover {
-    --chip-fill: var(--color-gold-300);
+  @media (hover: hover) {
+    a.band__chip:hover {
+      --chip-fill: var(--color-gold-300);
+    }
   }
 
   .band__chip .currency-icon {
@@ -2069,8 +2108,10 @@
     text-decoration: none;
   }
 
-  a.band__account:hover {
-    background-color: var(--color-paper-200);
+  @media (hover: hover) {
+    a.band__account:hover {
+      background-color: var(--color-paper-200);
+    }
   }
 
   .band__account--waiting {
@@ -2311,11 +2352,17 @@
     cursor: var(--cursor-help);
   }
 
-  .hint__button:hover,
   .hint__button:focus-visible {
     color: var(--color-ink-900);
     background-color: var(--color-gold-100);
     outline: none;
+  }
+
+  @media (hover: hover) {
+    .hint__button:hover {
+      color: var(--color-ink-900);
+      background-color: var(--color-gold-100);
+    }
   }
 
   .hint__button .icon {
@@ -2369,12 +2416,18 @@
     width: min(20rem, calc(100vw - 2rem));
   }
 
-  .hint:hover .hint__bubble,
   .hint.is-open .hint__bubble,
   .hint__button:focus-visible + .hint__bubble,
   .hint > .key:focus-visible + .hint__bubble {
     opacity: 1;
     visibility: visible;
+  }
+
+  @media (hover: hover) {
+    .hint:hover .hint__bubble {
+      opacity: 1;
+      visibility: visible;
+    }
   }
 
   .tick.switch {
@@ -2422,10 +2475,15 @@
     color: var(--color-ink-900);
   }
 
-  .settings-link:hover,
   .settings-link:focus-visible {
     background-color: var(--color-gold-100);
     outline: none;
+  }
+
+  @media (hover: hover) {
+    .settings-link:hover {
+      background-color: var(--color-gold-100);
+    }
   }
 
   .settings-link__icon {
@@ -2543,9 +2601,14 @@
     text-decoration: none;
     cursor: var(--cursor-pointer);
   }
-  .alerts__item:hover,
   .alerts__item:focus-visible {
     background: var(--color-gold-100);
+  }
+
+  @media (hover: hover) {
+    .alerts__item:hover {
+      background: var(--color-gold-100);
+    }
   }
   .alerts__item:focus-visible {
     outline: none;
@@ -2909,8 +2972,10 @@
     animation: bob var(--dur-jump) ease-in-out infinite;
   }
   .landing-scroll-hint .icon { width: 2.25rem; height: 2.25rem; }
-  .landing-scroll-hint:hover,
   .landing-scroll-hint:focus-visible { opacity: 1; }
+  @media (hover: hover) {
+    .landing-scroll-hint:hover { opacity: 1; }
+  }
   .landing-scroll-hint:focus-visible {
     outline: none;
     border-radius: 999px;
@@ -2940,8 +3005,10 @@
     height: 1em;
     flex: none;
   }
-  .landing-help:hover,
   .landing-help:focus-visible { opacity: 1; }
+  @media (hover: hover) {
+    .landing-help:hover { opacity: 1; }
+  }
   .band__button--guides { display: none; }
   @media (width < 40rem) {
     .landing-help { display: none; }
@@ -3517,9 +3584,11 @@
     rotate: calc((mod(var(--i), 5) - 2) * 0.8deg);
     transition: transform 80ms ease-out, box-shadow 80ms ease-out;
   }
-  a.landing-reel__card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-shine), 0 7px 0 var(--color-ground-300), var(--shadow-lift);
+  @media (hover: hover) {
+    a.landing-reel__card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-shine), 0 7px 0 var(--color-ground-300), var(--shadow-lift);
+    }
   }
   a.landing-reel__card:active,
   a.landing-reel__card.is-pressed {
@@ -3770,8 +3839,10 @@
     font-weight: 700;
     text-decoration: none;
   }
-  .landing-footer__links a:hover {
-    color: var(--color-gold-300);
+  @media (hover: hover) {
+    .landing-footer__links a:hover {
+      color: var(--color-gold-300);
+    }
   }
   .landing-footer__about p {
     margin: 0;
@@ -3784,8 +3855,10 @@
     text-decoration: underline;
     text-underline-offset: 0.15em;
   }
-  .landing-footer__about a:hover {
-    color: var(--color-gold-300);
+  @media (hover: hover) {
+    .landing-footer__about a:hover {
+      color: var(--color-gold-300);
+    }
   }
 
   .marchlands {
@@ -4033,9 +4106,15 @@
   .map-rainbow__pot svg {
     overflow: visible;
   }
-  .map-rainbow__pot:not(:disabled):is(:hover, :focus-visible) svg {
+  .map-rainbow__pot:not(:disabled):focus-visible svg {
     filter: drop-shadow(3px 0 0 var(--color-gold-300)) drop-shadow(-3px 0 0 var(--color-gold-300))
       drop-shadow(0 3px 0 var(--color-gold-300)) drop-shadow(0 -3px 0 var(--color-gold-300));
+  }
+  @media (hover: hover) {
+    .map-rainbow__pot:not(:disabled):hover svg {
+      filter: drop-shadow(3px 0 0 var(--color-gold-300)) drop-shadow(-3px 0 0 var(--color-gold-300))
+        drop-shadow(0 3px 0 var(--color-gold-300)) drop-shadow(0 -3px 0 var(--color-gold-300));
+    }
   }
   .map-rainbow__pot:disabled {
     cursor: var(--cursor-default);
@@ -4990,9 +5069,14 @@
     color: var(--color-ink-900);
   }
 
-  .stat-filter:hover,
   .stat-filter.is-current {
     color: var(--color-ink-900);
+  }
+
+  @media (hover: hover) {
+    .stat-filter:hover {
+      color: var(--color-ink-900);
+    }
   }
 
   .stat-filter.is-current {
@@ -5084,9 +5168,11 @@
     transition: background-color var(--dur-swap) var(--ease-key);
   }
 
-  .review-tabs__tab:hover,
-  .tab:hover {
-    background-color: color-mix(in oklab, var(--tab-fill), var(--color-soft-fill) 60%);
+  @media (hover: hover) {
+    .review-tabs__tab:hover,
+    .tab:hover {
+      background-color: color-mix(in oklab, var(--tab-fill), var(--color-soft-fill) 60%);
+    }
   }
 
   .review-tabs__tab:focus-visible,
@@ -5138,9 +5224,14 @@
     color: var(--color-ink-900);
   }
 
-  .feed-card__title:hover,
   .feed-card__title:focus-visible {
     color: var(--color-grape-600);
+  }
+
+  @media (hover: hover) {
+    .feed-card__title:hover {
+      color: var(--color-grape-600);
+    }
   }
 
   .feed-card__on {
@@ -5475,10 +5566,12 @@
     --key-ink: var(--color-ink-900);
   }
 
-  .devlog-card__deck .key:hover:not(:disabled, .devlog-card__comments *) {
-    transform: none;
-    box-shadow: none;
-    color: var(--color-ink-900);
+  @media (hover: hover) {
+    .devlog-card__deck .key:hover:not(:disabled, .devlog-card__comments *) {
+      transform: none;
+      box-shadow: none;
+      color: var(--color-ink-900);
+    }
   }
 
   .devlog-card__deck .project-links {
@@ -5739,9 +5832,11 @@
     transition: transform 80ms var(--ease-key), box-shadow 80ms var(--ease-key);
   }
 
-  .markdown-bar__key:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-soft-edge), var(--shadow-soft-sm);
+  @media (hover: hover) {
+    .markdown-bar__key:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-soft-edge), var(--shadow-soft-sm);
+    }
   }
 
   .markdown-bar__key:focus-visible {
@@ -5857,9 +5952,14 @@
     color: var(--color-ink-500);
   }
 
-  .doc-nav__anchor:hover,
   .doc-nav__anchor:focus-visible {
     color: var(--color-ink-900);
+  }
+
+  @media (hover: hover) {
+    .doc-nav__anchor:hover {
+      color: var(--color-ink-900);
+    }
   }
 
   .doc-nav__link {
@@ -5872,9 +5972,14 @@
     color: var(--color-ink-700);
   }
 
-  .doc-nav__link:hover,
   .doc-nav__link:focus-visible {
     color: var(--color-ink-900);
+  }
+
+  @media (hover: hover) {
+    .doc-nav__link:hover {
+      color: var(--color-ink-900);
+    }
   }
 
   .doc-nav__link--here {
@@ -6125,7 +6230,9 @@
     box-shadow: 0 3px 0 var(--color-red-700);
   }
 
-  .announcements__close:hover { background-color: var(--color-red-400); }
+  @media (hover: hover) {
+    .announcements__close:hover { background-color: var(--color-red-400); }
+  }
 
   .announcements__close:active {
     transform: translateY(2px);
@@ -6191,7 +6298,9 @@
     clip-path: polygon(100% 0, 0 50%, 100% 100%);
   }
 
-  .announcements__arrow:hover { background-color: var(--color-sky-500); }
+  @media (hover: hover) {
+    .announcements__arrow:hover { background-color: var(--color-sky-500); }
+  }
 
   .announcements__arrow:disabled {
     background-color: var(--color-wood-700);
@@ -6771,9 +6880,14 @@
     vertical-align: -0.1em;
   }
 
-  .choice:hover,
   .choice:focus-visible {
     background-color: var(--color-gold-500);
+  }
+
+  @media (hover: hover) {
+    .choice:hover {
+      background-color: var(--color-gold-500);
+    }
   }
 
   .choice:focus-visible {
@@ -7345,7 +7459,7 @@
     display: flex;
     flex-direction: column;
     width: min(36rem, 100%);
-    max-height: min(28rem, calc(100vh - 15vh - 2rem));
+    max-height: min(28rem, calc(100dvh - 15dvh - 2rem));
     overflow: hidden;
   }
 
@@ -7390,10 +7504,15 @@
     color: var(--color-ink-900);
   }
 
-  .palette__row:hover,
   .palette__row:focus-visible,
   .palette__row[aria-selected="true"] {
     background: var(--color-gold-500);
+  }
+
+  @media (hover: hover) {
+    .palette__row:hover {
+      background: var(--color-gold-500);
+    }
   }
 
   .palette__icon {
@@ -9207,8 +9326,10 @@
     text-decoration: none;
   }
 
-  a.activity-item__text:hover {
-    text-decoration: underline;
+  @media (hover: hover) {
+    a.activity-item__text:hover {
+      text-decoration: underline;
+    }
   }
 
   .activity-item__time {
@@ -9355,9 +9476,15 @@
     fill: transparent;
   }
 
-  .overview:not(.overview--region) .map-fishing:is(:hover, :focus-visible) .map-islets {
+  .overview:not(.overview--region) .map-fishing:focus-visible .map-islets {
     filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
       drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+  }
+  @media (hover: hover) {
+    .overview:not(.overview--region) .map-fishing:hover .map-islets {
+      filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
+        drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+    }
   }
 
   .overview--region .map-fishing {
@@ -9712,9 +9839,15 @@
   .map-tbh__hit {
     fill: transparent;
   }
-  .overview:not(.overview--region) .map-tbh:is(:hover, :focus-visible) .map-islets {
+  .overview:not(.overview--region) .map-tbh:focus-visible .map-islets {
     filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
       drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+  }
+  @media (hover: hover) {
+    .overview:not(.overview--region) .map-tbh:hover .map-islets {
+      filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
+        drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+    }
   }
   .overview--region .map-tbh {
     pointer-events: none;
@@ -9744,8 +9877,10 @@
     transform-origin: 50% 100%;
     transition: transform var(--dur-swap) var(--ease-key);
   }
-  .tbh-spot__creature:hover {
-    transform: scale(1.04);
+  @media (hover: hover) {
+    .tbh-spot__creature:hover {
+      transform: scale(1.04);
+    }
   }
   .tbh-spot__creature:focus-visible {
     outline: 3px solid var(--color-paper-50);
@@ -10018,9 +10153,15 @@
     transition: filter var(--dur-swap) var(--ease-key);
   }
 
-  .overview:not(.overview--region) .overview__stage-svg a.map-region:is(:hover, :focus-visible) .map-art {
+  .overview:not(.overview--region) .overview__stage-svg a.map-region:focus-visible .map-art {
     filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
       drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+  }
+  @media (hover: hover) {
+    .overview:not(.overview--region) .overview__stage-svg a.map-region:hover .map-art {
+      filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
+        drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+    }
   }
 
   .overview--region a.map-region {
@@ -10675,10 +10816,15 @@
     }
   }
 
-  .map-trail__node:hover,
   .map-trail__node:focus-visible,
   .map-trail__node[aria-pressed="true"] {
     background-color: var(--color-gold-500);
+  }
+
+  @media (hover: hover) {
+    .map-trail__node:hover {
+      background-color: var(--color-gold-500);
+    }
   }
 
   .map-trail__node--done {
@@ -10732,11 +10878,17 @@
     background-color: color-mix(in oklab, var(--color-gold-500) 30%, transparent);
   }
 
-  .map-trail__node--here:hover,
   .map-trail__node--here:focus-visible,
   .map-trail__node--here[aria-pressed="true"] {
     border-color: var(--color-gold-500);
     border-top-color: transparent;
+  }
+
+  @media (hover: hover) {
+    .map-trail__node--here:hover {
+      border-color: var(--color-gold-500);
+      border-top-color: transparent;
+    }
   }
 
   @keyframes trail-pulse {
@@ -10770,10 +10922,16 @@
     transition: transform var(--dur-tap) var(--ease-key);
   }
 
-  .avatar-stack__link:hover,
   .avatar-stack__link:focus-visible {
     position: relative;
     z-index: 10;
+  }
+
+  @media (hover: hover) {
+    .avatar-stack__link:hover {
+      position: relative;
+      z-index: 10;
+    }
   }
 
   .kv {
@@ -10837,10 +10995,16 @@
     background-color: var(--color-ground-100);
   }
 
-  .table tbody tr.lift:hover,
   .table tbody tr.lift:focus-within {
     transform: none;
     background-color: var(--color-gold-100);
+  }
+
+  @media (hover: hover) {
+    .table tbody tr.lift:hover {
+      transform: none;
+      background-color: var(--color-gold-100);
+    }
   }
 
   .table--tight th,
@@ -11453,9 +11617,14 @@
     cursor: var(--cursor-pointer);
   }
 
-  .circuit-sky__copy:hover,
   .circuit-sky__copy:focus-visible {
     color: var(--color-yellow-500);
+  }
+
+  @media (hover: hover) {
+    .circuit-sky__copy:hover {
+      color: var(--color-yellow-500);
+    }
   }
 
   .circuit-tabs {
@@ -11751,7 +11920,7 @@
 
   .avatar-maker {
     /* Viewport minus the band, the dock and the page header, so the maker fits without the dock covering it. */
-    --maker-height: calc(100vh - var(--gutter-top) - var(--gutter-bottom) - 4rem);
+    --maker-height: calc(100dvh - var(--gutter-top) - var(--gutter-bottom) - 4rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
@@ -12017,8 +12186,10 @@
     transition: background-color var(--dur-swap) var(--ease-key);
   }
 
-  .avatar-maker__option:hover {
-    background-color: var(--color-ground-300);
+  @media (hover: hover) {
+    .avatar-maker__option:hover {
+      background-color: var(--color-ground-300);
+    }
   }
 
   .avatar-maker__option--none {
@@ -12031,8 +12202,10 @@
     cursor: default;
   }
 
-  .avatar-maker__option--locked:hover {
-    background-color: var(--color-paper-100);
+  @media (hover: hover) {
+    .avatar-maker__option--locked:hover {
+      background-color: var(--color-paper-100);
+    }
   }
 
   .avatar-maker__lock {
@@ -12051,8 +12224,10 @@
     filter: grayscale(1);
   }
 
-  .avatar-maker__options--off .avatar-maker__option:has(:disabled):hover {
-    background-color: var(--color-paper-100);
+  @media (hover: hover) {
+    .avatar-maker__options--off .avatar-maker__option:has(:disabled):hover {
+      background-color: var(--color-paper-100);
+    }
   }
 
   .avatar-maker__note {
