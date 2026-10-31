@@ -72,6 +72,18 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_select ".noticeboard__empty", count: 0
   end
 
+  test "noticeboard entries link to the project behind them" do
+    other = create_user(name: "Iselda", username: "iselda")
+    project = create_project(user: other, title: "Wayward Compass")
+    LedgerEntry.grant!(user: other, kind: :shipped, source: project)
+
+    get overview_path
+
+    assert_select ".noticeboard__what", text: "shipped Wayward Compass"
+    assert_select ".noticeboard__project[href=?]", project_path(project)
+    File.write(Rails.root.join("tmp/noticeboard-linked.html"), css_select(".noticeboard").to_html)
+  end
+
   test "admin grants stay off the noticeboard" do
     other = create_user(name: "Iselda")
     LedgerEntry.grant!(user: other, kind: :granted, coins: 5, actor: create_user(admin: true),

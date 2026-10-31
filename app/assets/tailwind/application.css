@@ -4558,6 +4558,24 @@
     color: var(--color-ink-700);
   }
 
+  .noticeboard__project {
+    font-weight: 700;
+    color: var(--color-ink-900);
+    text-decoration: underline;
+    text-decoration-color: var(--color-ink-300);
+    text-underline-offset: 0.15em;
+  }
+
+  .noticeboard__project:focus-visible {
+    text-decoration-color: currentColor;
+  }
+
+  @media (hover: hover) {
+    .noticeboard__project:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
   .noticeboard__when {
     margin-left: auto;
     white-space: nowrap;
