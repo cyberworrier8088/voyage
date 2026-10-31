@@ -1,5 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
+const REQUIREMENTS = {
+  write_devlogs: [1, 5], comment_on_profile: [1, 3], comment_on_project: [1, 3], follow_user: [1, 5],
+  follow_project: [1, 3], mutual_follow: [1, 2], leave_guestbook_sticker: [1, 3], find_rainbow_pot: [1, 2],
+  circuit_streak: [1, 4]
+}
+
 // A step's column decides its path and its place in the trail, so positions and path keys are rewritten
 // from the DOM after every drag, move, add or remove. The selected node's fields are moved into the
 // inspector; they stay inside the form, so every step still submits.
@@ -89,6 +95,58 @@ export default class extends Controller {
     this.changed()
     this.show(this.pathsTarget.children[this.pathsTarget.children.length - count])
     this.selected.fields.querySelector("input[type=text]")?.focus()
+  }
+
+  // Publishing needs two ship steps per route.
+  randomize() {
+    const existing = this.visible(this.stepTargets).length + this.visible(this.pathTargets).length
+    if (existing && !confirm("Replace the whole trail with random steps?")) return
+
+    this.hide()
+    this.visible(this.stepTargets).forEach((step) => this.discard(step))
+    this.visible(this.pathTargets).forEach((path) => this.discard(path))
+
+    const pathCount = Math.random() < 0.5 ? 0 : this.between(2, 3)
+    for (let i = 1; i <= pathCount; i++) {
+      this.pathsTarget.insertAdjacentHTML("beforeend", this.fromTemplate(this.pathTemplateTarget))
+      this.fieldsOf(this.pathsTarget.lastElementChild).querySelector("input[name$='[name]']").value = `Path ${i}`
+    }
+    this.refresh()
+
+    const extras = [...this.stepTemplateTarget.content.querySelector("select[name$='[kind]']").options]
+      .map((option) => option.value).filter((kind) => kind && kind !== "ship_project")
+    const [before, ...rest] = this.lists()
+    if (pathCount) {
+      this.fillList(before, 1, this.between(0, 2), extras)
+      rest.slice(0, -1).forEach((list) => this.fillList(list, 1, this.between(1, 2), extras))
+      this.fillList(rest.at(-1), 0, this.between(0, 2), extras)
+    } else {
+      this.fillList(before, 2, this.between(2, 4), extras)
+    }
+    this.changed()
+  }
+
+  fillList(list, ships, extraCount, extras) {
+    const kinds = [...Array(ships).fill("ship_project"),
+      ...Array.from({ length: extraCount }, () => extras[Math.floor(Math.random() * extras.length)])]
+    for (let i = kinds.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [kinds[i], kinds[j]] = [kinds[j], kinds[i]]
+    }
+    kinds.forEach((kind) => {
+      list.insertAdjacentHTML("beforeend", this.fromTemplate(this.stepTemplateTarget))
+      const fields = this.fieldsOf(list.lastElementChild)
+      const select = fields.querySelector("select[name$='[kind]']")
+      select.value = kind
+      const [min, max] = REQUIREMENTS[kind] ?? [1, 1]
+      fields.querySelector("input[name$='[requirement]']").value = this.between(min, max)
+      fields.querySelector("input[name$='[descriptor]']").value = select.selectedOptions[0].text
+      if (kind === "circuit_streak") fields.querySelector("input[name$='[min_members]']").value = this.between(2, 4)
+    })
+  }
+
+  between(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1))
   }
 
   removeStep() {
@@ -243,7 +301,9 @@ export default class extends Controller {
     }
   }
 
+  // A counter rather than a random suffix: randomize adds a dozen records in one millisecond.
   fromTemplate(template) {
-    return template.innerHTML.replaceAll("NEW_RECORD", `${Date.now()}${Math.floor(Math.random() * 1000)}`)
+    this.added = (this.added ?? 0) + 1
+    return template.innerHTML.replaceAll("NEW_RECORD", `${Date.now()}${String(this.added).padStart(4, "0")}`)
   }
 }

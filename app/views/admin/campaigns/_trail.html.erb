@@ -59,6 +59,10 @@
   </div>
 
   <aside class="trail-inspector">
+    <div class="flex justify-end">
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Randomize", icon: :arrow_path,
+            data: { action: "trail-editor#randomize" }) %>
+    </div>
     <ul class="trail-inspector__problems" data-trail-editor-target="problems" hidden></ul>
     <div data-trail-editor-target="inspector"></div>
     <p class="trail-inspector__empty" data-trail-editor-target="empty">Select a step or path.</p>

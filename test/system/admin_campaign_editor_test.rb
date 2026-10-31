@@ -48,6 +48,31 @@ class AdminCampaignEditorTest < ApplicationSystemTestCase
     assert_equal [ "Ship a game" ], @campaign.steps_before_fork.map(&:descriptor)
   end
 
+  # Ways it could go wrong: a route left with fewer than two ship steps, a single-path fork, an empty path,
+  # two new steps sharing a form index so one is lost on save, a step without a title, a circuit step without
+  # a size, or the old steps surviving next to the new ones.
+  test "randomize replaces the trail with steps that save as a valid trail" do
+    6.times do |run|
+      visit edit_admin_campaign_path(@campaign)
+      accept_confirm { click_on "Randomize" }
+      assert_no_selector ".trail-inspector__problems li"
+      shown = all(".trail-step:not([hidden])").size
+      screenshot "admin_campaign_randomized_#{run}" if run < 2
+
+      click_on "Save campaign"
+      assert_text "Campaign saved."
+      campaign = @campaign.reload
+      assert_equal shown, campaign.steps.size
+      assert_not_includes campaign.steps.map(&:descriptor), "Write it up"
+      assert campaign.steps.all? { it.descriptor.present? && it.requirement >= 1 }
+      assert campaign.steps.select(&:circuit_streak?).all? { it.min_members.between?(2, 5) }
+      assert_not_equal 1, campaign.paths.size
+      assert campaign.paths.all? { campaign.steps_on(it).any? }
+      routes = campaign.forked? ? campaign.paths.map { campaign.route(it) } : [ campaign.route(nil) ]
+      assert routes.all? { |route| route.count(&:ship_project?) >= 2 }
+    end
+  end
+
   test "the minimum circuit size shows only for a circuit streak step and saves with it" do
     visit edit_admin_campaign_path(@campaign)
     find(".trail-node", text: "Write it up").click
