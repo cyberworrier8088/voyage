@@ -29,6 +29,25 @@ class AdminDocImportsTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/doc-import-images.html").tap { |p| p.dirname.mkpath }, response.body)
   end
 
+  test "a leading image becomes the cover, shown on the doc and its card but not in the excerpt" do
+    upload "shipping.md", "tracking-time.png"
+
+    follow_redirect!
+    doc = Doc.find_by!(slug: "shipping-a-project")
+    image = DocImage.find_by!(name: "tracking-time.png")
+    assert_equal [ "tracking-time.png", "Ship it when it runs." ], [ doc.cover, doc.body ]
+    assert_equal "Ship it when it runs.", doc.excerpt
+
+    delete sign_out_path
+    get docs_path
+    assert_select ".doc-card--cover .doc-card__cover[src=?]", image.url
+    assert_select ".doc-card", text: /tracking-time/, count: 0
+    get doc_path(doc)
+    assert_select ".doc .doc__cover[src=?]", image.url
+    assert_select ".doc-body img", count: 0
+    File.write(Rails.root.join("tmp/screenshots/doc-cover.html").tap { |p| p.dirname.mkpath }, response.body)
+  end
+
   test "a doc that embeds an image missing from the upload is refused" do
     upload "missing-image.md", "tracking-time.png"
 

@@ -15,6 +15,13 @@
         <% Doc.headings.each do |heading| %><option value="<%= heading %>"><% end %>
       </datalist>
 
+      <%= render Ui::FieldComponent.new(form: f, name: :cover, maxlength: 255, placeholder: "shipping-projects.png",
+            list: "doc-images", autocomplete: "off",
+            hint: "Filename of an imported image, shown as a banner above the doc and on its card.") %>
+      <datalist id="doc-images">
+        <% DocImage.order(:name).pluck(:name).each do |name| %><option value="<%= name %>"><% end %>
+      </datalist>
+
       <%= render "projects/markdown_bar" %>
       <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 18, required: true,
             label: "Body", hint: "Markdown. Use ## for sections inside the doc; each one gets a link anchor. Embed an imported image with ![[name.png]].",

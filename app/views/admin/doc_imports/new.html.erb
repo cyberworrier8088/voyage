@@ -24,7 +24,7 @@
       <div class="text-sm text-ink-700">
         <p>Up to <%= DocImport::MAX_FILES %> files: <%= DocImport::MAX_BYTES / 1.megabyte %> MB per markdown file, <%= DocImage::MAX_BYTES / 1.megabyte %> MB per image. If any file has a problem, nothing is imported.</p>
         <p>Frontmatter fields: <code><%= DocImport::FIELDS.join(", ") %></code>. Title and heading are required. Without a slug, it comes from the title. Without <code>published</code>, a new doc is published and an existing doc keeps its state.</p>
-        <p>Embed an uploaded image by filename: <code>![[tracking-time.png]]</code> or <code>![caption](tracking-time.png)</code>.</p>
+        <p>Embed an uploaded image by filename: <code>![[tracking-time.png]]</code> or <code>![caption](tracking-time.png)</code>. An image on the first line becomes the doc's cover, as does <code>cover: name.png</code> in the frontmatter.</p>
       </div>
     </div>
   <% end %>

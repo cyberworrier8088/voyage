@@ -9,8 +9,9 @@ class DocImport
   MAX_FILES = 300
   MAX_BYTES = 1.megabyte
   MODES = %w[merge replace].freeze
-  FIELDS = %w[title heading slug audience position public_access published].freeze
+  FIELDS = %w[title heading slug audience position public_access published cover].freeze
   FRONTMATTER = /\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\z)(.*)\z/m
+  LEADING_IMAGE = /\A(?:#{DocImage::EMBED}|#{DocImage::LINK})[ \t]*\n*/
   AUDITED = %w[title slug heading audience public_access published].freeze
 
   Entry = Data.define(:filename, :doc)
@@ -99,7 +100,12 @@ class DocImport
     slug = fields["slug"].presence&.to_s || fields["title"].to_s.parameterize.truncate(120, omission: "")
     doc = Doc.find_or_initialize_by(slug: slug.strip.downcase)
     published = fields.fetch("published") { doc.new_record? || doc.published? }
-    doc.assign_attributes(fields.merge("body" => body, "published" => published))
+    cover = fields["cover"].presence
+    if cover.nil? && (match = body.match(LEADING_IMAGE)) && match.post_match.present?
+      cover = DocImage.key(match[1] || match[4])
+      body = match.post_match if cover
+    end
+    doc.assign_attributes(fields.merge("body" => body, "published" => published, "cover" => cover))
     return reject(name, doc.errors.full_messages.to_sentence) unless doc.valid?
 
     Entry.new(filename: name, doc: doc)
@@ -127,7 +133,7 @@ class DocImport
   def flag_missing_images(entries, images)
     known = images.map(&:name)
     entries.each do |entry|
-      wanted = DocImage.referenced_keys(entry.doc.body) - known
+      wanted = (DocImage.referenced_keys(entry.doc.body) + [ entry.doc.cover ]).compact.uniq - known
       wanted -= DocImage.where(name: wanted).pluck(:name) if wanted.any? && !replace?
       next if wanted.empty?
 

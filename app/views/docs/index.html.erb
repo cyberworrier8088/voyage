@@ -42,7 +42,11 @@
           <h2 id="<%= heading.parameterize %>" class="font-display text-xl font-bold"><%= heading %></h2>
           <div class="doc-cards mt-3">
             <% docs.each do |doc| %>
-              <%= link_to doc_path(doc), class: "plate lift doc-card", data: { controller: "press" } do %>
+              <%= link_to doc_path(doc), class: class_names("plate lift doc-card", "doc-card--cover" => doc.cover_image),
+                    data: { controller: "press" } do %>
+                <% if doc.cover_image %>
+                  <%= image_tag doc.cover_image.url, alt: "", class: "doc-card__cover" %>
+                <% end %>
                 <p class="font-display text-base font-bold leading-tight"><%= doc.title %></p>
                 <% if doc.excerpt.present? %>
                   <p class="mt-1.5 text-sm leading-relaxed text-ink-700"><%= doc.excerpt %></p>

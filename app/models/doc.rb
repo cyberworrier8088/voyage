@@ -16,13 +16,14 @@ class Doc < ApplicationRecord
 
   belongs_to :updated_by, class_name: "User", optional: true
 
-  before_validation :assign_slug
+  before_validation :normalize_slug_and_cover
 
   validates :title, presence: true, length: { maximum: 120 }
   validates :heading, presence: true, length: { maximum: 80 }
   validates :slug, presence: true, uniqueness: true, length: { maximum: 120 },
                    format: { with: SLUG_FORMAT, message: "can only have lowercase letters, numbers and dashes" }
   validates :body, presence: true
+  validates :cover, length: { maximum: 255 }
   validates :position, numericality: { only_integer: true }
   validate :public_docs_are_for_everyone
 
@@ -50,16 +51,23 @@ class Doc < ApplicationRecord
 
   EXCERPT_LENGTH = 160
 
-  # The first paragraph that isn't a heading, so the index card says what the doc is about.
+  # The first paragraph that isn't a heading or an image, so the index card says what the doc is about.
   def excerpt
-    line = body.to_s.lines.map(&:strip).find { |l| l.present? && !l.start_with?("#") }
+    line = body.to_s.lines.map(&:strip).find { |l| l.present? && !l.start_with?("#", "!") }
     line.to_s.gsub(/[*_`>#\[\]]/, "").truncate(EXCERPT_LENGTH)
+  end
+
+  def cover_image
+    return if cover.blank?
+
+    @cover_image ||= DocImage.find_by(name: DocImage.key(cover))
   end
 
   private
 
-  def assign_slug
+  def normalize_slug_and_cover
     self.slug = slug.presence&.strip&.downcase || title.to_s.parameterize.truncate(120, omission: "")
+    self.cover = cover.presence && DocImage.key(cover)
   end
 
   def public_docs_are_for_everyone

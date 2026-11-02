@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_02_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -294,6 +294,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_100000) do
   create_table "docs", force: :cascade do |t|
     t.integer "audience", default: 0, null: false
     t.text "body", null: false
+    t.string "cover"
     t.datetime "created_at", null: false
     t.string "heading", null: false
     t.integer "position", default: 0, null: false

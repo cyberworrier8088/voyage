@@ -48,7 +48,7 @@ module Admin
     def set_doc = @doc = Doc.find_by!(slug: params[:id])
 
     def doc_params
-      params.expect(doc: [ :title, :slug, :heading, :audience, :position, :public_access, :published, :body ])
+      params.expect(doc: [ :title, :slug, :heading, :audience, :position, :public_access, :published, :body, :cover ])
     end
   end
 end

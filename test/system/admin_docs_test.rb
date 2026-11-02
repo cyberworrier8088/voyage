@@ -35,13 +35,20 @@ class AdminDocsSystemTest < ApplicationSystemTestCase
     visit new_admin_doc_import_path
     screenshot "admin_doc_import_form"
 
-    attach_file "Files", %w[tracking.md tracking-time.png].map { |name| file_fixture("docs/#{name}").to_s }
+    attach_file "Files", %w[tracking.md shipping.md tracking-time.png].map { |name| file_fixture("docs/#{name}").to_s }
     choose "Replace"
     click_on "Import"
 
-    assert_text "1 created, 0 updated, 0 unchanged, 0 deleted, 1 image."
+    assert_text "2 created, 0 updated, 0 unchanged, 0 deleted, 1 image."
     visit doc_path("tracking-time")
     assert_selector ".doc-body img[alt='the timer']"
     screenshot "doc_with_embedded_image"
+
+    visit docs_path
+    assert_selector ".doc-card__cover"
+    screenshot "docs_index_with_cover"
+    visit doc_path("shipping-a-project")
+    assert_selector ".doc__cover"
+    screenshot "doc_with_cover"
   end
 end

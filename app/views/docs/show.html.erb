@@ -6,6 +6,9 @@
   <%= render "docs/nav", sections: @sections, current: @doc %>
 
   <article class="plate doc">
+    <% if (cover = @doc.cover_image) %>
+      <%= image_tag cover.url, alt: "", class: "doc__cover" %>
+    <% end %>
     <div class="doc__meta">
       <p class="text-xs text-ink-500">
         <%= link_to "Guides", docs_path, class: "link link--quiet" %> ·

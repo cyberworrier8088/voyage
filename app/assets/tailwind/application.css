@@ -5437,6 +5437,27 @@
     padding: 1rem 1.25rem;
   }
 
+  .doc-card--cover { padding-top: 0; }
+
+  .doc-card__cover {
+    display: block;
+    width: calc(100% + 2.5rem);
+    max-width: none;
+    aspect-ratio: 5 / 2;
+    object-fit: cover;
+    margin: 0 -1.25rem 0.9rem;
+    border-radius: var(--radius-plate) var(--radius-plate) 0 0;
+  }
+
+  .doc__cover {
+    display: block;
+    width: 100%;
+    max-height: 18rem;
+    object-fit: cover;
+    margin-bottom: 1.5rem;
+    border-radius: var(--radius-plate-sm);
+  }
+
   .doc-start {
     --plate-fill: var(--color-grape-100);
     padding: 1.25rem;
