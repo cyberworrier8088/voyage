@@ -128,6 +128,70 @@ class UxScenariosTest < ApplicationSystemTestCase
     assert returned, "focus did not return to the Ship button"
   end
 
+  test "a brand-new member with nothing sees empty states that fit the phone" do
+    sign_in_as create_user(name: "Jo")
+    { "home" => overview_path, "projects" => projects_path, "inventory" => inventory_path, "feed" => feed_path,
+      "circuit" => circuit_path }.each do |name, path|
+      visit path
+      shoot "empty/#{name}"
+      widths = page.evaluate_script("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+      assert_operator widths[0], :<=, widths[1], "#{name} is #{widths[0]}px wide in #{widths[1]}px"
+    end
+    visit projects_path
+    assert_text "No projects yet"
+  end
+
+  test "the ship dialog traps Tab and closes on a backdrop press" do
+    project = create_project(user: @maker)
+    create_devlog(project)
+    sign_in_as @maker
+    visit project_path(project)
+    click_on "Ship"
+    assert_selector "#ship[open]"
+    30.times { page.driver.browser.action.send_keys(:tab).perform }
+    assert page.evaluate_script("document.querySelector('#ship').contains(document.activeElement)"), "Tab left the dialog"
+    page.driver.browser.action.send_keys(%i[shift tab]).perform
+    assert page.evaluate_script("document.querySelector('#ship').contains(document.activeElement)"), "Shift+Tab left the dialog"
+    shoot "dialog/ship-tab-trapped"
+    page.driver.browser.execute_cdp("Input.dispatchMouseEvent", type: "mousePressed", x: 4, y: 4, button: "left", clickCount: 1)
+    page.driver.browser.execute_cdp("Input.dispatchMouseEvent", type: "mouseReleased", x: 4, y: 4, button: "left", clickCount: 1)
+    assert_no_selector "#ship[open]"
+  end
+
+  test "a 200 percent zoom on a laptop keeps the project page inside the viewport" do
+    project = create_project(user: @maker)
+    create_devlog(project)
+    sign_in_as @maker
+    # 1440x900 at 200% zoom is a 720x450 CSS viewport with a device scale of 2.
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 720, height: 450, deviceScaleFactor: 2, mobile: false)
+    visit project_path(project)
+    shoot "zoom/project-200"
+    widths = page.evaluate_script("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+    assert_operator widths[0], :<=, widths[1], "page is #{widths[0]}px wide in #{widths[1]}px"
+    click_on "Ship"
+    assert_selector "#ship[open]"
+    shoot "zoom/ship-200"
+    box = page.evaluate_script("(() => { const r = document.querySelector('#ship .gate__panel').getBoundingClientRect(); return [r.top, r.bottom, r.left, r.right].map(Math.round) })()")
+    assert box[0] >= 0 && box[1] <= 450 && box[2] >= 0 && box[3] <= 720, "dialog panel at #{box.inspect} in 720x450"
+  end
+
+  test "pages hold their layout when images fail to load" do
+    project = create_shipped_project(user: @maker)
+    sign_in_as @maker
+    page.driver.browser.execute_cdp("Network.enable")
+    page.driver.browser.execute_cdp("Network.setBlockedURLs", urls: [ "*.webp", "*.png", "*.jpg", "*.gif", "*/rails/active_storage/*" ])
+    { "home" => overview_path, "project" => project_path(project), "shop" => shop_path }.each do |name, path|
+      visit path
+      shoot "no-images/#{name}"
+      widths = page.evaluate_script("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+      assert_operator widths[0], :<=, widths[1], "#{name} is #{widths[0]}px wide in #{widths[1]}px"
+      unlabelled = page.evaluate_script("[...document.images].filter((i) => !i.complete || i.naturalWidth === 0).filter((i) => !i.hasAttribute('alt')).length")
+      assert_equal 0, unlabelled, "#{name} has broken images with no alt"
+    end
+  ensure
+    page.driver.browser.execute_cdp("Network.setBlockedURLs", urls: [])
+  end
+
   test "a flash message fits the phone and is announced" do
     sign_in_as create_veteran(hackatime_access_token: "tok")
     visit circuit_path
@@ -141,6 +205,41 @@ class UxScenariosTest < ApplicationSystemTestCase
     covered_by = page.evaluate_script("(() => { const t = document.querySelector('.toast-stack .toast'); const r = t.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + 20, r.top + 8); return t.contains(hit) ? null : hit.tagName + '.' + hit.className })()")
     assert_nil covered_by, "the top of the toast is under #{covered_by}"
     assert_equal "status", page.evaluate_script("document.querySelector('.toast-stack').getAttribute('role')")
+  end
+
+  test "a focused field stays in view when the phone keyboard halves the viewport" do
+    sign_in_as @maker
+    visit new_project_path(idea: "yes")
+    find_field("project[description]").click
+    # Headless Chrome has no on-screen keyboard; a 667px phone with the keyboard up is about 300px tall.
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 375, height: 300, deviceScaleFactor: 1, mobile: true)
+    page.execute_script("document.activeElement.scrollIntoView({ block: 'nearest' })")
+    settle_the_screen
+    shoot "keyboard/description-300"
+    hit = page.evaluate_script("(() => { const f = document.activeElement; const r = f.getBoundingClientRect(); return [f.name, Math.round(r.top), Math.round(r.bottom), document.elementFromPoint(187, Math.max(r.top, 0) + 8) === f] })()")
+    assert_equal "project[description]", hit[0]
+    assert hit[1] < 300 && hit[2] > 0 && hit[3], "field at #{hit[1]}..#{hit[2]} in 300px, #{hit[3] ? 'visible' : 'covered'}"
+  end
+
+  test "a reviewer approves from the phone and a double press on Send pays once" do
+    project = create_shipped_project(user: @maker, hackatime_names: %w[alpha])
+    record_ship_hours(project, seconds: 12 * 3600)
+    sign_in_as create_reviewer
+    visit review_project_path(project)
+    fill_in "review_decision[approved_hours]", with: "8"
+    fill_in "review_decision[hours_justification]", with: "Two evenings are one file open."
+    fill_in "review_decision[justification]", with: "Commits match the rest."
+    fill_in "review_decision[technical_features]", with: "A parser."
+    fill_in "review_decision[message]", with: "Nice parser."
+    click_on "Approve"
+    assert_selector "#review-preview[open]"
+    shoot "review/approve-preview"
+    send_button = within("[data-review-form-target=preview]") { find_button("Send") }
+    page.execute_script("const b = arguments[0]; b.click(); b.click();", send_button)
+    assert_text "approved this", wait: 10
+    shoot "review/approved"
+    assert project.reload.approved?
+    assert_equal 1, project.events.where(kind: :approved).count
   end
 
   private
