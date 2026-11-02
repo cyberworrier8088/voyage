@@ -363,6 +363,7 @@
     font-variant-ligatures: none;
     color: var(--color-ink-900);
     line-height: 1.12;
+    overflow-wrap: anywhere;
   }
 
   .background-pattern {
