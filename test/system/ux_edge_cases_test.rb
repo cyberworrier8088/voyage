@@ -110,6 +110,19 @@ class UxEdgeCasesTest < ApplicationSystemTestCase
     assert_equal "settings", page.evaluate_script("document.activeElement.dataset.panel"), "focus is on #{page.evaluate_script('document.activeElement.tagName')}"
   end
 
+  test "the circuit help bubble stays inside the viewport" do
+    sign_in_as @maker
+    { "phone" => [ 375, 667 ], "desktop" => [ 1440, 900 ] }.each do |device, (w, h)|
+      set_viewport(w, h)
+      visit circuit_path
+      find("button[aria-label='How circuits work']").click
+      assert_selector ".hint.is-open #hint-circuit"
+      shoot "circuit-hint/#{device}"
+      box = page.evaluate_script("(() => { const r = document.getElementById('hint-circuit').getBoundingClientRect(); return [r.top, r.bottom, r.left, r.right].map(Math.round) })()")
+      assert box[0] >= 0 && box[1] <= h && box[2] >= 0 && box[3] <= w, "#{device}: bubble at top #{box[0]} bottom #{box[1]} left #{box[2]} right #{box[3]} in #{w}x#{h}"
+    end
+  end
+
   test "the review preview does not open with an empty message" do
     set_viewport(375, 667)
     sign_in_as create_user(name: "Elderbug", admin: true)
