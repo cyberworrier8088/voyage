@@ -98,6 +98,18 @@ class UxEdgeCasesTest < ApplicationSystemTestCase
     assert_operator height, :<=, 60, "the email field is #{height}px tall on a phone"
   end
 
+  test "closing the settings panel with Done returns focus to the cog" do
+    set_viewport(1440, 900)
+    sign_in_as @maker
+    visit shop_path
+    find("button[data-panel='settings']").click
+    assert_selector ".menu-panel[data-panel='settings']:not([hidden])"
+    within(".menu-panel[data-panel='settings']") { click_on "Done" }
+    assert_no_selector ".menu-panel[data-panel='settings']:not([hidden])"
+    shoot "settings-done/desktop"
+    assert_equal "settings", page.evaluate_script("document.activeElement.dataset.panel"), "focus is on #{page.evaluate_script('document.activeElement.tagName')}"
+  end
+
   test "the review preview does not open with an empty message" do
     set_viewport(375, 667)
     sign_in_as create_user(name: "Elderbug", admin: true)

@@ -48,8 +48,12 @@ export default class extends Controller {
     }).catch(() => {})
   }
 
+  // Hiding a panel that holds focus drops it to body, so focus goes back to the panel's button.
   close() {
+    const button = this.buttonTargets.find((candidate) => candidate.dataset.panel === this.open)
+    const inside = this.panelTargets.some((panel) => panel.contains(document.activeElement))
     this.show(null)
+    if (inside) button?.focus()
   }
 
   // On phones the panels are bottom sheets, closed by dragging them down from the top of their scroll.
@@ -95,7 +99,6 @@ export default class extends Controller {
     if (event.key !== "Escape" || !this.open) return
     const button = this.buttonTargets.find((candidate) => candidate.dataset.panel === this.open)
     this.close()
-    // Escape should not strand focus inside a panel that no longer exists.
     button?.focus()
   }
 
