@@ -22,7 +22,8 @@ class MarkdownText
   }.freeze
 
   # Docs are long-form: a lone newline is a soft wrap, and headings get ids so a section can be linked to.
-  DOCUMENT_OPTIONS = OPTIONS.merge(hard_wrap: false, with_toc_data: true).freeze
+  # They're written by admins, so images are allowed.
+  DOCUMENT_OPTIONS = OPTIONS.merge(hard_wrap: false, with_toc_data: true, no_images: false).freeze
 
   # Announcements are written by admins, so images they chose are allowed.
   ANNOUNCEMENT_OPTIONS = OPTIONS.merge(no_images: false).freeze

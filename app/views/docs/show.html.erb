@@ -26,6 +26,6 @@
       </div>
     </div>
 
-    <div class="doc-body"><%= MarkdownText.render_document(@doc.body) %></div>
+    <div class="doc-body"><%= MarkdownText.render_document(DocImage.resolve(@doc.body)) %></div>
   </article>
 </div>

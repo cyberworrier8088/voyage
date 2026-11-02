@@ -3,21 +3,46 @@
 
 <%= render Ui::PageHeaderComponent.new(
       title: "Import docs",
-      description: "Upload markdown files with frontmatter. Each file creates the doc with its slug, or replaces that doc if it exists.") %>
+      description: "Upload a folder or markdown files with frontmatter. Each file creates the doc with its slug, or replaces that doc if it exists.") %>
 
 <%= form_with url: admin_doc_import_path, scope: :import, multipart: true, class: "space-y-6" do |f| %>
   <%= render Ui::ErrorsComponent.new(@import, heading: true) %>
 
   <%= render Ui::PanelComponent.new(title: "Files", accent: :sky) do %>
     <div class="space-y-4">
-      <%= render Ui::FieldComponent.new(form: f, name: :files, as: :file_field, multiple: true, required: true,
-            label: "Markdown files", accept: ".md,text/markdown",
-            hint: "Up to #{DocImport::MAX_FILES} files, #{DocImport::MAX_BYTES / 1.megabyte} MB each. If any file has a problem, nothing is imported.") %>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <%= f.label :files, "Folder", for: "import_folder", class: "caps-label mb-1.5 block" %>
+          <%= render Ui::InputComponent.new(form: f, name: :files, as: :file_field, multiple: true,
+                id: "import_folder", webkitdirectory: true, aria: { describedby: "import_folder_hint" }) %>
+          <p id="import_folder_hint" class="mt-1.5 text-sm text-ink-700">Every .md and image inside, subfolders included. Other files are skipped.</p>
+        </div>
+        <%= render Ui::FieldComponent.new(form: f, name: :files, as: :file_field, multiple: true,
+              label: "Files", accept: ".md,image/png,image/jpeg,image/webp,image/gif",
+              hint: "Or pick markdown files and images one by one.") %>
+      </div>
       <div class="text-sm text-ink-700">
-        <p>Frontmatter fields: <code><%= DocImport::FIELDS.join(", ") %></code>.</p>
-        <p>Title and heading are required. Without a slug, it comes from the title. Without <code>published</code>, a new doc is published and an existing doc keeps its state. Docs missing from the upload aren't touched.</p>
+        <p>Up to <%= DocImport::MAX_FILES %> files: <%= DocImport::MAX_BYTES / 1.megabyte %> MB per markdown file, <%= DocImage::MAX_BYTES / 1.megabyte %> MB per image. If any file has a problem, nothing is imported.</p>
+        <p>Frontmatter fields: <code><%= DocImport::FIELDS.join(", ") %></code>. Title and heading are required. Without a slug, it comes from the title. Without <code>published</code>, a new doc is published and an existing doc keeps its state.</p>
+        <p>Embed an uploaded image by filename: <code>![[tracking-time.png]]</code> or <code>![caption](tracking-time.png)</code>.</p>
       </div>
     </div>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Existing docs", accent: :gold) do %>
+    <fieldset class="space-y-2">
+      <legend class="sr-only">What happens to docs not in the upload</legend>
+      <label class="flex cursor-pointer items-start gap-2 text-sm">
+        <%= render Ui::InputComponent.new(form: f, name: :mode, as: :radio_button, value: "merge",
+              checked: !@import.replace?, class: "mt-0.5") %>
+        <span><strong>Merge.</strong> Docs and images missing from the upload are left alone.</span>
+      </label>
+      <label class="flex cursor-pointer items-start gap-2 text-sm">
+        <%= render Ui::InputComponent.new(form: f, name: :mode, as: :radio_button, value: "replace",
+              checked: @import.replace?, class: "mt-0.5") %>
+        <span><strong>Replace.</strong> Docs and images missing from the upload are deleted. Anyone with their links loses them.</span>
+      </label>
+    </fieldset>
   <% end %>
 
   <div class="flex justify-end gap-2">

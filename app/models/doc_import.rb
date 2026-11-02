@@ -1,34 +1,52 @@
 # frozen_string_literal: true
 
-# Creates or updates docs from uploaded markdown files with YAML frontmatter, matched by slug.
+# Creates or updates docs from uploaded markdown files with YAML frontmatter, matched by slug, and
+# stores uploaded images by filename so bodies can embed them. Other files in a folder are skipped.
 # Every file is checked first; one bad file imports nothing.
 class DocImport
   include ActiveModel::Model
 
-  MAX_FILES = 50
+  MAX_FILES = 300
   MAX_BYTES = 1.megabyte
+  MODES = %w[merge replace].freeze
   FIELDS = %w[title heading slug audience position public_access published].freeze
   FRONTMATTER = /\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\z)(.*)\z/m
   AUDITED = %w[title slug heading audience public_access published].freeze
 
   Entry = Data.define(:filename, :doc)
 
-  attr_reader :created, :updated, :unchanged
+  attr_reader :mode, :created, :updated, :unchanged, :deleted, :images, :skipped
 
-  def initialize(files:, actor:)
+  def initialize(files:, actor:, mode: "merge")
     @files = Array(files).compact_blank
     @actor = actor
-    @created = @updated = @unchanged = 0
+    @mode = MODES.include?(mode.to_s) ? mode.to_s : "merge"
+    @created = @updated = @unchanged = @deleted = @images = 0
+    @skipped = []
   end
 
-  def run
-    return false unless (entries = prepare)
+  def replace? = mode == "replace"
 
-    Doc.transaction { entries.each { |entry| save(entry.doc) } }
+  def run
+    return false unless (prepared = prepare)
+
+    entries, images = prepared
+    Doc.transaction do
+      delete_missing(entries, images) if replace?
+      images.each(&:save!)
+      entries.each { |entry| save(entry.doc) }
+    end
+    @images = images.size
     true
   end
 
-  def summary = "#{created} created, #{updated} updated, #{unchanged} unchanged."
+  def summary
+    parts = [ "#{created} created", "#{updated} updated", "#{unchanged} unchanged" ]
+    parts << "#{deleted} deleted" if replace?
+    parts << "#{images} #{'image'.pluralize(images)}" if images.positive?
+    parts << "#{skipped.size} other #{'file'.pluralize(skipped.size)} skipped" if skipped.any?
+    "#{parts.join(', ')}."
+  end
 
   private
 
@@ -39,14 +57,25 @@ class DocImport
     errors.add(:base, "Import at most #{MAX_FILES} files at a time.") if files.size > MAX_FILES
     return if errors.any?
 
-    entries = files.filter_map { |file| build(file) }
-    flag_duplicate_slugs(entries)
-    entries if errors.empty?
+    markdown, pictures, others = files.group_by { |file| kind(file) }.values_at(:markdown, :image, :other).map { |list| list || [] }
+    @skipped = others.map { |file| file.original_filename.to_s }
+    images = pictures.filter_map { |file| build_image(file) }
+    entries = markdown.filter_map { |file| build(file) }
+    errors.add(:base, "Choose at least one markdown file.") if markdown.empty?
+    flag_duplicates(entries, images)
+    flag_missing_images(entries, images)
+    [ entries, images ] if errors.empty?
+  end
+
+  def kind(file)
+    name = file.original_filename.to_s
+    return :markdown if name.downcase.end_with?(".md")
+
+    DocImage.image_name?(name) ? :image : :other
   end
 
   def build(file)
     name = file.original_filename.to_s
-    return reject(name, "isn't a .md file") unless name.end_with?(".md")
     return reject(name, "is over #{MAX_BYTES / 1.megabyte} MB") if file.size > MAX_BYTES
 
     text = file.read.force_encoding(Encoding::UTF_8)
@@ -76,12 +105,44 @@ class DocImport
     Entry.new(filename: name, doc: doc)
   end
 
-  def flag_duplicate_slugs(entries)
-    entries.group_by { |entry| entry.doc.slug }.each do |slug, same|
-      next if same.one?
+  def build_image(file)
+    name = file.original_filename.to_s
+    image = DocImage.find_or_initialize_by(name: DocImage.key(name))
+    image.file = { io: file, filename: name }
+    return reject(name, image.errors.full_messages.to_sentence) unless image.valid?
 
-      errors.add(:base, "#{same.map(&:filename).to_sentence} all use the slug #{slug}")
+    image
+  end
+
+  def flag_duplicates(entries, images)
+    entries.group_by { |entry| entry.doc.slug }.each do |slug, same|
+      errors.add(:base, "#{same.map(&:filename).to_sentence} all use the slug #{slug}") unless same.one?
     end
+    images.group_by(&:name).each do |name, same|
+      errors.add(:base, "#{same.size} files are named #{name}; image names must be unique") unless same.one?
+    end
+  end
+
+  # A body may embed an image from this upload or, when merging, one already stored.
+  def flag_missing_images(entries, images)
+    known = images.map(&:name)
+    entries.each do |entry|
+      wanted = DocImage.referenced_keys(entry.doc.body) - known
+      wanted -= DocImage.where(name: wanted).pluck(:name) if wanted.any? && !replace?
+      next if wanted.empty?
+
+      errors.add(:base, "#{entry.filename} embeds #{'an image' if wanted.one?}#{'images' unless wanted.one?} not in the upload: #{wanted.join(', ')}")
+    end
+  end
+
+  def delete_missing(entries, images)
+    Doc.where.not(slug: entries.map { |entry| entry.doc.slug }).find_each do |doc|
+      doc.destroy!
+      AdminAction.record(actor: actor, target: actor, action: "doc.destroyed",
+                         changes: { "title" => { "from" => doc.title, "to" => nil } })
+      @deleted += 1
+    end
+    DocImage.where.not(name: images.map(&:name)).find_each(&:destroy!)
   end
 
   def save(doc)

@@ -5551,6 +5551,13 @@
 
   .doc-body pre code { padding: 0; background: none; }
 
+  .doc-body img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-plate-sm);
+  }
+
   .doc-body hr {
     height: 0;
     border: 0;

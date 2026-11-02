@@ -7,7 +7,8 @@ module Admin
     end
 
     def create
-      @import = DocImport.new(files: params.fetch(:import, {}).permit(files: [])[:files], actor: current_user)
+      attrs = params.fetch(:import, {}).permit(:mode, files: [])
+      @import = DocImport.new(files: attrs[:files], mode: attrs[:mode], actor: current_user)
 
       if @import.run
         redirect_to admin_docs_path, notice: "Docs imported: #{@import.summary}"

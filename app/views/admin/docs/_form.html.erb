@@ -17,7 +17,7 @@
 
       <%= render "projects/markdown_bar" %>
       <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 18, required: true,
-            label: "Body", hint: "Markdown. Use ## for sections inside the doc; each one gets a link anchor.",
+            label: "Body", hint: "Markdown. Use ## for sections inside the doc; each one gets a link anchor. Embed an imported image with ![[name.png]].",
             class: "font-mono text-sm", data: { markdown_toolbar_target: "field" }) %>
     </div>
   <% end %>

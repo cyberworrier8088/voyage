@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_30_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_02_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -282,6 +282,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_150000) do
     t.index ["status", "created_at"], name: "index_devlogs_on_status_and_created_at"
     t.index ["user_id", "created_at"], name: "index_devlogs_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_devlogs_on_user_id"
+  end
+
+  create_table "doc_images", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_doc_images_on_name", unique: true
   end
 
   create_table "docs", force: :cascade do |t|

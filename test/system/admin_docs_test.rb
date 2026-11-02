@@ -29,4 +29,19 @@ class AdminDocsSystemTest < ApplicationSystemTestCase
     assert Doc.exists?(kept.id)
     screenshot "admin_doc_deleted_from_index"
   end
+
+  test "an admin imports a folder of docs and images, then reads the embedded image" do
+    sign_in_as create_user(name: "Elderbug", admin: true)
+    visit new_admin_doc_import_path
+    screenshot "admin_doc_import_form"
+
+    attach_file "Files", %w[tracking.md tracking-time.png].map { |name| file_fixture("docs/#{name}").to_s }
+    choose "Replace"
+    click_on "Import"
+
+    assert_text "1 created, 0 updated, 0 unchanged, 0 deleted, 1 image."
+    visit doc_path("tracking-time")
+    assert_selector ".doc-body img[alt='the timer']"
+    screenshot "doc_with_embedded_image"
+  end
 end
