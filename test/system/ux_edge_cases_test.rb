@@ -69,6 +69,22 @@ class UxEdgeCasesTest < ApplicationSystemTestCase
     assert_equal 0, page.evaluate_script("window.scrollY"), "the page scrolled behind the dialog"
   end
 
+  test "a field error after a phone submit is focused and in view" do
+    set_viewport(375, 667)
+    sign_in_as @maker
+    visit new_project_path(idea: "yes")
+    fill_in "project[title]", with: "Lantern"
+    fill_in "project[description]", with: "A light for the dark."
+    fill_in "project[repo_url]", with: "not a url"
+    click_on "Create project"
+    assert_selector "[aria-invalid=true]"
+    assert_equal "project[repo_url]", page.evaluate_script("document.activeElement.name"), "the invalid field is not focused"
+    sleep 0.3
+    hit = page.evaluate_script("(() => { const f = document.activeElement; const r = f.getBoundingClientRect(); const top = document.elementFromPoint(r.left + 10, r.top + r.height / 2); return [r.top, r.bottom, f === top] })()")
+    assert hit[0] >= 0 && hit[1] <= 667 && hit[2], "the invalid field is at #{hit[0..1].inspect} and #{hit[2] ? 'visible' : 'covered'}"
+    shoot "field-error/new-project-phone"
+  end
+
   private
 
   def set_viewport(width, height)
