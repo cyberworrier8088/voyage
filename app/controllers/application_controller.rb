@@ -12,6 +12,7 @@ class ApplicationController < ActionController::Base
   before_action :require_onboarding!
   before_action :set_current_actor
   after_action :record_visit
+  rescue_from ActionController::InvalidAuthenticityToken, with: :stale_form
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
                 :submissions_locked?, :dock_links?, :full_bleed?, :curtain?, :promo?, :promo_in_band?,
@@ -62,6 +63,12 @@ class ApplicationController < ActionController::Base
   def submissions_locked? = settings.submissions_locked?
 
   def search_term(query) = "%#{ActiveRecord::Base.sanitize_sql_like(query.to_s.strip)}%"
+
+  def stale_form
+    return redirect_to root_path, alert: "Sign in to continue." unless signed_in?
+
+    redirect_back fallback_location: root_path, alert: "That page was out of date, so nothing was saved. Try again."
+  end
 
   def require_authentication!
     if signed_in? && current_user.suspended?
