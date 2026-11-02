@@ -7662,6 +7662,11 @@
     overflow-y: auto;
   }
 
+  html:has(dialog.gate[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
   .gate[hidden] {
     display: none;
   }
