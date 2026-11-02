@@ -371,7 +371,7 @@
     inset: 0;
     z-index: -1;
     background-color: var(--color-ink-900);
-    mask: url("background-pattern.png") repeat 0 0 / 360px 360px;
+    mask: url("background-pattern.webp") repeat 0 0 / 360px 360px;
     opacity: 0.04;
     pointer-events: none;
   }
