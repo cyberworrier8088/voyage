@@ -85,6 +85,19 @@ class UxEdgeCasesTest < ApplicationSystemTestCase
     shoot "field-error/new-project-phone"
   end
 
+  test "the landing email field keeps a usable width on a tablet" do
+    set_viewport(768, 1024)
+    visit root_path
+    shoot "landing-ticket/tablet-portrait"
+    width = page.evaluate_script("document.querySelector('.landing-ticket__field').getBoundingClientRect().width")
+    assert_operator width, :>=, 192, "the email field is #{width}px wide"
+
+    set_viewport(375, 667)
+    shoot "landing-ticket/phone"
+    height = page.evaluate_script("document.querySelector('.landing-ticket__field').getBoundingClientRect().height")
+    assert_operator height, :<=, 60, "the email field is #{height}px tall on a phone"
+  end
+
   test "the review preview does not open with an empty message" do
     set_viewport(375, 667)
     sign_in_as create_user(name: "Elderbug", admin: true)

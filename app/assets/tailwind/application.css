@@ -3169,6 +3169,7 @@
   .landing-ticket {
     --plate-fill: var(--color-paper-50);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
     width: 100%;
@@ -3180,7 +3181,7 @@
     transform: rotate(-1deg);
   }
   .landing-ticket__field {
-    flex: 1;
+    flex: 1 1 12rem;
     min-width: 0;
     font-size: var(--text-base);
   }
@@ -3194,6 +3195,7 @@
     .landing-peek .landing-peek__sticker:nth-child(4) { --peek-x: 58%; }
     .landing-peek .landing-peek__sticker:nth-child(5) { --peek-x: 100%; --peek-size: 3.5rem; }
     .landing-ticket { flex-direction: column; align-items: stretch; padding: 0.75rem; }
+    .landing-ticket__field { flex: none; }
   }
   .landing-signin {
     display: flex;
