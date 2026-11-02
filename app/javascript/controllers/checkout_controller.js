@@ -49,5 +49,7 @@ export default class extends Controller {
     if (this.hasStepsTarget) {
       this.stepsTarget.setAttribute("aria-label", `Step ${this.step + 1} of ${this.stepTargets.length}`)
     }
+    // Hiding the step that held the pressed button drops focus to body.
+    this.stepTargets[this.step].querySelector("input, textarea, button, a[href]")?.focus()
   }
 }
