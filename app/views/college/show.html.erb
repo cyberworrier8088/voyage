@@ -1,4 +1,5 @@
 <% content_for :title, "College credit for teen projects | #{Keep::NAME}" %>
+<% content_for :stylesheets, stylesheet_link_tag("landing") %>
 <% content_for :head do %>
   <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero-1280.webp"), media: "(width < 48rem)", fetchpriority: "high" %>
   <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero.webp"), media: "(width >= 48rem)", fetchpriority: "high" %>

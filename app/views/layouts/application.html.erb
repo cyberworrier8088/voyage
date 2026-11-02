@@ -26,7 +26,8 @@
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="apple-touch-icon" href="/icon.png">
     <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= yield :stylesheets %>
     <% %w[fredoka-latin.woff2 national-park-latin.woff2].each do |font| %>
       <%= preload_link_tag font, as: :font, type: "font/woff2", crossorigin: "anonymous" %>
     <% end %>
