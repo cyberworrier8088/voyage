@@ -17,10 +17,22 @@ class StaleSessionSubmitTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
 
     post projects_path, params: { authenticity_token: token, project: { title: "Lantern", description: "Light" } }
-    File.write(Rails.root.join("tmp/screenshots/stale-session-post.html"), response.body)
     assert_response :redirect
     follow_redirect!
     assert_match(/sign in/i, flash[:alert].to_s)
+    Rails.root.join("tmp/screenshots/stale-session-post.html").tap { |p| p.dirname.mkpath }.write(response.body)
+  end
+
+  test "a JSON post with a stale token gets a 422, not a redirect to a page" do
+    maker = create_user
+    sign_in_as maker
+    get new_project_path
+    old_token = css_select("meta[name=csrf-token]").first["content"]
+    delete sign_out_path, headers: { "X-CSRF-Token" => old_token }
+    sign_in_as maker
+
+    post fishing_cast_path, headers: { "Accept" => "application/json", "X-CSRF-Token" => old_token }
+    assert_response :unprocessable_entity
   end
 
   test "a stale form from a signed-in member goes back to its page with the reason" do

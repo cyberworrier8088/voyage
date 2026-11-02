@@ -65,6 +65,7 @@ class ApplicationController < ActionController::Base
   def search_term(query) = "%#{ActiveRecord::Base.sanitize_sql_like(query.to_s.strip)}%"
 
   def stale_form
+    return head :unprocessable_entity if request.format.json?
     return redirect_to root_path, alert: "Sign in to continue." unless signed_in?
 
     redirect_back fallback_location: root_path, alert: "That page was out of date, so nothing was saved. Try again."
