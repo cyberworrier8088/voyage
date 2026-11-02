@@ -128,6 +128,21 @@ class UxScenariosTest < ApplicationSystemTestCase
     assert returned, "focus did not return to the Ship button"
   end
 
+  test "a flash message fits the phone and is announced" do
+    sign_in_as create_veteran(hackatime_access_token: "tok")
+    visit circuit_path
+    click_on "Join", exact: true
+    fill_in "code", with: "ZZZZZZ"
+    click_on "Join circuit"
+    assert_selector ".toast-stack .toast", wait: 5
+    shoot "flash/bad-join-code"
+    box = page.evaluate_script("(() => { const r = document.querySelector('.toast-stack .toast').getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom].map(Math.round) })()")
+    assert box[0] >= 0 && box[1] <= 375 && box[2] >= 0 && box[3] <= 667, "toast at #{box.inspect} in 375x667"
+    covered_by = page.evaluate_script("(() => { const t = document.querySelector('.toast-stack .toast'); const r = t.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + 20, r.top + 8); return t.contains(hit) ? null : hit.tagName + '.' + hit.className })()")
+    assert_nil covered_by, "the top of the toast is under #{covered_by}"
+    assert_equal "status", page.evaluate_script("document.querySelector('.toast-stack').getAttribute('role')")
+  end
+
   private
 
   def shoot(key)
