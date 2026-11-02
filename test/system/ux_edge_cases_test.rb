@@ -85,6 +85,17 @@ class UxEdgeCasesTest < ApplicationSystemTestCase
     shoot "field-error/new-project-phone"
   end
 
+  test "the review preview does not open with an empty message" do
+    set_viewport(375, 667)
+    sign_in_as create_user(name: "Elderbug", admin: true)
+    visit review_project_path(@project, review_kind: "reject")
+    click_on "Reject"
+    shoot "review-empty-message/phone"
+    assert_no_selector "#review-preview[open]"
+    assert_equal "review_decision[message]", page.evaluate_script("document.activeElement.name"), "the message field is not focused"
+    assert_equal "submitted", @project.reload.status
+  end
+
   private
 
   def set_viewport(width, height)

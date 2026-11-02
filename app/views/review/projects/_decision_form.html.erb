@@ -46,7 +46,7 @@
           placeholder: "Custom physics engine with swept AABB collision, level editor saving to JSON") %>
   </div>
 
-  <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3,
+  <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3, required: true,
         label: "Message to participant",
         placeholder: "Ran the demo, read the last 20 commits, the hours line up.",
         data: { review_form_target: "message" }) %>
