@@ -31,6 +31,7 @@ class HomeController < ApplicationController
     end
     @referrer = referrer_from_param
     remember_referrer(@referrer)
+    @avatar_parts = Onboarding::Applicant.new(session, current_user).avatar_parts
   end
 
   def overview

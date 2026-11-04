@@ -52,7 +52,7 @@ module Onboarding
     def save_avatar!(parts)
       return record.save_avatar!(parts) if signed_in?
 
-      write("avatar" => Avatar.normalize(parts))
+      write("avatar" => Avatar.normalize(parts, unlocked: Avatar::ALL_UNLOCKED))
     end
 
     def save(step)

@@ -544,29 +544,143 @@
     transform: rotate(-2.5deg);
     box-shadow: var(--shadow-shine), 0 var(--drop-plate) 0 var(--band-edge), var(--shadow-lift);
   }
-  .landing-jumpy {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: clamp(1rem, 6vw, 4rem);
-    color: var(--color-paper-50);
-  }
-  .landing-jumpy__item {
+  .landing-maker {
     display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
     justify-items: center;
-    animation: jump-up var(--dur-jump) infinite;
-    animation-delay: calc(var(--i) * 300ms);
-    transition: translate var(--dur-travel) var(--ease-pop);
+    gap: 0.75rem 1rem;
   }
-  .landing-jumpy__item img {
-    width: clamp(4rem, 12vw, 8rem);
-    height: auto;
+  .landing-maker__slots {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .landing-maker__slots--left {
+    justify-self: end;
+  }
+  .landing-maker__slots--right {
+    justify-self: start;
+  }
+  .landing-maker__slot {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-paper-50);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-shadow: 1px 1px 0 var(--color-ink-900);
+    cursor: pointer;
+  }
+  .landing-maker__slots--right .landing-maker__slot {
+    flex-direction: row-reverse;
+  }
+  .landing-maker__slot .avatar-maker__option {
+    width: 2.6rem;
+    border-radius: 0.8rem;
+  }
+  .landing-maker__slot[aria-expanded="true"] .avatar-maker__option {
+    box-shadow: inset 0 0 0 3px var(--color-ink-900), 0 0 0 3px var(--color-paper-50);
+  }
+  .landing-maker__count {
+    position: absolute;
+    right: -0.4rem;
+    bottom: -0.4rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background-color: var(--color-ink-900);
+    color: var(--color-paper-50);
+    font-size: 0.6rem;
+    text-shadow: none;
+  }
+  .landing-maker__color {
+    display: block;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+  }
+  .landing-maker__trays {
+    grid-column: 1 / -1;
+    min-height: 3.3rem;
+  }
+  .landing-maker__tray {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.4rem;
+    border-radius: var(--radius-plate-sm);
+    background-color: color-mix(in srgb, var(--color-ink-900) 18%, transparent);
+  }
+  .landing-maker__tray .avatar-maker__swatch {
+    width: 1.75rem;
+    height: 1.75rem;
+    align-self: center;
+  }
+  .landing-maker .avatar-maker__option {
+    aspect-ratio: 1;
+    cursor: pointer;
+  }
+  .landing-maker__tray .avatar-maker__option {
+    width: 2.5rem;
+  }
+  .landing-maker__tray .avatar-maker__option[aria-pressed="true"] {
+    background-color: var(--color-paper-50);
+    box-shadow: inset 0 0 0 3px var(--color-ink-900);
+  }
+  .landing-maker .avatar-maker__thumb {
+    width: 2rem;
+    height: 2rem;
+  }
+  @media (width < 40rem) {
+    .landing-maker {
+      gap: 0.5rem;
+    }
+    .landing-maker__slot {
+      font-size: 0.7rem;
+    }
+  }
+  .landing-maker .avatar-edit__button {
+    width: clamp(5rem, 14vw, 8rem);
+    height: clamp(5rem, 14vw, 8rem);
     filter: drop-shadow(0.25rem 0.25rem 0 var(--color-ink-900));
+    transition: scale var(--dur-travel) var(--ease-pop);
   }
-  .landing-jumpy__item p {
+  .landing-maker .avatar-edit__button:hover {
+    scale: 1.06;
+  }
+  .landing-maker .avatar-edit__pencil {
+    width: 2rem;
+    height: 2rem;
+  }
+  .landing-maker .avatar-edit__pencil .icon {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .landing-maker__save summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .landing-maker__save summary::-webkit-details-marker {
+    display: none;
+  }
+  .landing-maker__save[open] summary {
+    display: none;
+  }
+  .landing-maker__signup {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .landing-divider__tagline {
     position: relative;
     z-index: 1;
-    margin: -0.5em 0 0;
+    margin: 0.25rem 0 0;
+    color: var(--color-paper-50);
+    text-align: center;
+    animation: jump-up var(--dur-jump) infinite;
     font-family: var(--font-display);
     font-size: clamp(1.6rem, 5vw, 3.2rem);
     font-weight: 800;
@@ -764,7 +878,7 @@
     .landing-scroll-hint,
     .landing-moving__track,
     .landing-moving__icon,
-    .landing-jumpy__item,
+    .landing-divider__tagline,
     .landing-faq details[open] > p {
       animation: none !important;
     }

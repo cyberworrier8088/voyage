@@ -1,0 +1,113 @@
+<%# locals: (parts:) %>
+<%# A try-out maker held in the session, not the account's avatar. Saving goes through onboarding with the email,
+    so the picks reach the account once it exists. %>
+<% slots = Avatar::TABS.slice("headwear", "eyes", "mouth", "neckwear") %>
+<%= form_with url: start_onboarding_path, method: :post, class: "landing-maker", html: { autocomplete: "off" },
+      data: { controller: "avatar dialog" } do |form| %>
+  <%# Each slot shows the current pick and opens that part's tray; the tray tiles check the matching radio in the dialog. %>
+  <% left, right = slots.keys.each_slice(2).to_a %>
+  <% [ [ left, "left" ], [ right, "right" ] ].each do |tabs, side| %>
+    <div class="landing-maker__slots landing-maker__slots--<%= side %>">
+      <% tabs.each do |tab| %>
+        <% layer = slots.fetch(tab).first %>
+        <% group = Avatar::GROUP_OF.fetch(layer) %>
+        <button type="button" class="landing-maker__slot" aria-expanded="<%= tab == slots.keys.first %>"
+                aria-controls="landing-tray-<%= tab %>" data-action="avatar#tray" data-avatar-target="slot" data-tab="<%= tab %>">
+          <span class="avatar-maker__option avatar-maker__option--none" aria-hidden="true">
+            <span class="avatar-maker__tile <%= "avatar-maker__tile--outlined" if Avatar::OUTLINED.include?(layer) %>">
+              <span class="avatar-maker__thumb" data-avatar-target="thumb current" data-group="<%= group %>" data-layer="<%= layer %>"
+                    <%= "hidden" if parts[layer] == Avatar::NONE %>
+                    style="mask-image: url(<%= image_path(Avatar.thumb_path(layer, parts[layer])) if parts[layer] != Avatar::NONE %>); background-color: #<%= parts[Avatar.color_key(group)] %>;"></span>
+              <span class="avatar-maker__thumb avatar-maker__thumb--fixed" data-avatar-target="currentFixed" data-layer="<%= layer %>"
+                    <%= "hidden" unless Avatar.fixed?(layer, parts[layer]) %>
+                    style="background-image: url(<%= image_path(Avatar.fixed_thumb_path(layer, parts[layer])) if Avatar.fixed?(layer, parts[layer]) %>);"></span>
+            </span>
+            <span class="landing-maker__count"><%= Avatar.options(layer).size + (Avatar.optional?(layer) ? 1 : 0) %></span>
+          </span>
+          <%= Avatar::TAB_LABELS.fetch(tab) %>
+        </button>
+      <% end %>
+      <% if side == "left" %>
+        <button type="button" class="landing-maker__slot" aria-expanded="false" aria-controls="landing-tray-body"
+                data-action="avatar#tray" data-avatar-target="slot" data-tab="body">
+          <span class="avatar-maker__option avatar-maker__option--none" aria-hidden="true">
+            <span class="landing-maker__color" data-avatar-target="thumb" data-group="body" style="background-color: #<%= parts["body_color"] %>;"></span>
+            <span class="landing-maker__count"><%= Avatar.colors("body").size %></span>
+          </span>
+          Colour
+        </button>
+      <% else %>
+        <button type="button" class="landing-maker__slot" data-action="avatar#shuffle">
+          <span class="avatar-maker__option avatar-maker__option--none" aria-hidden="true"><%= render Ui::IconComponent.new(:arrow_path) %></span>
+          Shuffle
+        </button>
+      <% end %>
+    </div>
+
+    <% if side == "left" %>
+      <%= render layout: "avatars/editor", locals: { parts: parts, unlocked: Avatar::ALL_UNLOCKED } do %>
+        <% if signed_in? %>
+          <%= render Ui::ButtonComponent.new(:primary, label: "Done", full_width: true, data: { action: "dialog#close" }) %>
+        <% else %>
+          <details class="landing-maker__save">
+            <summary class="key key--primary key--md key--block">Save</summary>
+            <div class="landing-maker__signup">
+              <%= form.label :email, "Your email", class: "sr-only", for: "email-maker" %>
+              <%= render Ui::InputComponent.new(form: form, name: :email, as: :email_field, id: "email-maker", required: true,
+                    autocomplete: "email", placeholder: "orpheus@hackclub.com", value: params[:email]) %>
+              <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Start your voyage", icon: :play, burst: 2, full_width: true) %>
+            </div>
+          </details>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <div class="landing-maker__trays">
+    <% slots.each do |tab, layers| %>
+      <% layer = layers.first %>
+      <% group = Avatar::GROUP_OF.fetch(layer) %>
+      <div class="landing-maker__tray" id="landing-tray-<%= tab %>" <%= "hidden" unless tab == slots.keys.first %>
+           data-avatar-target="tray" data-tab="<%= tab %>">
+        <% options = Avatar.options(layer).first(6) %>
+        <% options.unshift(Avatar::NONE) if Avatar.optional?(layer) %>
+        <% options.each do |name| %>
+          <button type="button" class="avatar-maker__option<%= " avatar-maker__option--none" if name == Avatar::NONE %>"
+                  aria-pressed="<%= parts[layer] == name %>" title="<%= Avatar::TAB_LABELS.fetch(tab) %> <%= name %>"
+                  data-action="avatar#set" data-avatar-target="quick" data-layer="<%= layer %>" data-value="<%= name %>"
+                  data-also="<%= layers.last if layers.many? %>">
+            <span class="sr-only"><%= Avatar::TAB_LABELS.fetch(tab) %> <%= name %></span>
+            <% if name == Avatar::NONE %>
+              <span aria-hidden="true">✕</span>
+            <% else %>
+              <span class="avatar-maker__tile <%= "avatar-maker__tile--outlined" if Avatar::OUTLINED.include?(layer) %>" aria-hidden="true">
+                <span class="avatar-maker__thumb" data-avatar-target="thumb" data-group="<%= group %>"
+                      style="mask-image: url(<%= image_path(Avatar.thumb_path(layer, name)) %>); background-color: #<%= parts[Avatar.color_key(group)] %>;"></span>
+                <% if Avatar.fixed?(layer, name) %>
+                  <span class="avatar-maker__thumb avatar-maker__thumb--fixed"
+                        style="background-image: url(<%= image_path(Avatar.fixed_thumb_path(layer, name)) %>);"></span>
+                <% end %>
+              </span>
+            <% end %>
+          </button>
+        <% end %>
+        <button type="button" class="avatar-maker__option avatar-maker__option--none" title="More"
+                data-action="avatar#show dialog#open" data-tab="<%= tab %>" aria-haspopup="dialog">
+          <span class="sr-only">More <%= Avatar::TAB_LABELS.fetch(tab).downcase %> options</span>
+          <span aria-hidden="true">…</span>
+        </button>
+      </div>
+    <% end %>
+
+    <div class="landing-maker__tray" id="landing-tray-body" hidden role="radiogroup" aria-label="Body colour"
+         data-avatar-target="tray" data-tab="body">
+      <% Avatar.colors("body").each do |hex, label| %>
+        <label class="avatar-maker__swatch" title="<%= label %>" style="background-color: #<%= hex %>;">
+          <%= radio_button_tag "swatch_body_color_home", hex, parts["body_color"] == hex, id: "avatar-body_color-#{hex}-home",
+                data: { action: "change->avatar#paint", group: "body" } %>
+          <span class="sr-only">Body <%= label %></span>
+        </label>
+      <% end %>
+    </div>
+  </div>
+<% end %>

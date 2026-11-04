@@ -2,7 +2,7 @@
 
 module Keep
   NAME = "Voyage"
-  TAGLINE = "Build projects. Earn prizes."
+  TAGLINE = "Explore Treasure Island and find prizes!"
 
   LOGO_URL = "/logo.webp"
   SMALL_LOGO_URL = "/logo-480.webp"

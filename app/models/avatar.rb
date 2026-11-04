@@ -53,6 +53,7 @@ module Avatar
 
   # Prize-only parts: pickable only with an Unlock row keyed "<layer>/<name>".
   LOCKED = { "headwear" => %w[9 17 23 26], "neckwear" => %w[4 10] }.freeze
+  ALL_UNLOCKED = LOCKED.flat_map { |layer, names| names.map { |name| "#{layer}/#{name}" } }.freeze
 
   DEFAULT = { "background" => "circle", "left_eye" => "6", "right_eye" => "6", "mouth" => "2",
               "left_arm" => "1", "right_arm" => "1", "left_hand" => NONE, "right_hand" => NONE,
@@ -147,7 +148,7 @@ module Avatar
   WORDMARK_WIDTH = 520
 
   def self.compose(parts, branded: false)
-    parts = normalize(parts, unlocked: LOCKED.flat_map { |layer, names| names.map { |name| "#{layer}/#{name}" } })
+    parts = normalize(parts, unlocked: ALL_UNLOCKED)
     layers = LAYERS.flat_map do |layer|
       name = layer == "base" ? "body" : parts[layer]
       next [] if name == NONE

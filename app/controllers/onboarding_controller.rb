@@ -18,6 +18,7 @@ class OnboardingController < ApplicationController
   def curtain? = false
 
   def start
+    applicant.save_avatar!(avatar_params) if avatar_params.present? && !signed_in?
     email = params[:email].to_s.strip
     if email.match?(URI::MailTo::EMAIL_REGEXP)
       applicant.start!(email)

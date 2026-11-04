@@ -1,6 +1,5 @@
-<%# locals: (parts:) %>
+<%# locals: (parts:, unlocked: current_user&.unlocked_keys(:avatar_part) || []) %>
 <%# Field names are avatar[...] whichever form this sits in, so the same params reach every controller. %>
-<% unlocked = current_user&.unlocked_keys(:avatar_part) || [] %>
 <div class="plate avatar-maker__picker">
   <div class="avatar-maker__tabs" role="tablist" aria-label="Parts">
     <% Avatar::TABS.each_key.with_index do |tab, index| %>
@@ -75,7 +74,9 @@
                        title="<%= Avatar::LABELS.fetch(layer) %> <%= name %>">
                   <%= a.radio_button layer, name, checked: parts[layer] == name, id: "avatar-#{layer}-#{name}", disabled: lowered || locked,
                         data: { action: "change->avatar#pick", layer: layer, src: image_path(Avatar.path(layer, name)),
+                                thumb: image_path(Avatar.thumb_path(layer, name)),
                                 fixed: Avatar.fixed?(layer, name) ? image_path(Avatar.fixed_path(layer, name)) : nil,
+                                fixed_thumb: Avatar.fixed?(layer, name) ? image_path(Avatar.fixed_thumb_path(layer, name)) : nil,
                                 hand: Avatar::HAND_OF[layer],
                                 raised: (Avatar::HAND_OF.key?(layer) && name == Avatar::RAISED_ARM) || nil,
                                 symmetric: Avatar::FLIPPABLE.include?(layer) ? Avatar.symmetric?(layer, name) : nil } %>

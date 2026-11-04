@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["layer", "fixed", "part", "thumb", "tab", "panel", "color", "hand", "note", "flip"]
+  static targets = ["layer", "fixed", "part", "thumb", "tab", "panel", "color", "hand", "note", "flip", "quick",
+                    "slot", "tray", "current", "currentFixed"]
 
   // Browsers restore form picks on reload and history navigation after the page is drawn, so the preview is
   // rebuilt from whatever is checked, again once the page has fully shown.
@@ -31,7 +32,7 @@ export default class extends Controller {
   pick(event) {
     if (!event.target.checked) return
 
-    const { layer, src, fixed, hand } = event.target.dataset
+    const { layer, src, fixed, hand, thumb, fixedThumb } = event.target.dataset
     // More than one preview can follow the same picks, such as a small portrait next to the full one.
     for (const element of this.layerTargets.filter((target) => target.dataset.layer === layer)) {
       element.style.maskImage = src ? `url(${src})` : ""
@@ -46,6 +47,31 @@ export default class extends Controller {
     if (hand) this.allowHand(hand, event.target.dataset.raised === "true")
     const flip = this.flipTargets.find((target) => target.dataset.layer === layer)
     if (flip) flip.hidden = !src || event.target.dataset.symmetric === "true"
+    for (const button of this.quickTargets.filter((target) => target.dataset.layer === layer)) {
+      button.setAttribute("aria-pressed", button.dataset.value === event.target.value)
+    }
+    for (const current of this.currentTargets.filter((target) => target.dataset.layer === layer)) {
+      current.style.maskImage = src ? `url(${thumb})` : ""
+      current.hidden = !src
+    }
+    for (const overlay of this.currentFixedTargets.filter((target) => target.dataset.layer === layer)) {
+      overlay.style.backgroundImage = fixedThumb ? `url(${fixedThumb})` : ""
+      overlay.hidden = !fixedThumb
+    }
+  }
+
+  // A paired layer (the other eye) follows the same pick.
+  set(event) {
+    const { layer, value, also } = event.currentTarget.dataset
+    this.choose(this.element.querySelector(`input[name="avatar[${layer}]"][value="${value}"]`))
+    if (also) this.choose(this.element.querySelector(`input[name="avatar[${also}]"][value="${value}"]`))
+  }
+
+  tray(event) {
+    const { tab } = event.currentTarget.dataset
+    const open = event.currentTarget.getAttribute("aria-expanded") !== "true"
+    for (const button of this.slotTargets) button.setAttribute("aria-expanded", open && button.dataset.tab === tab)
+    for (const tray of this.trayTargets) tray.hidden = !(open && tray.dataset.tab === tab)
   }
 
   flip(event) {

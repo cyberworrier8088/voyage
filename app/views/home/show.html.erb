@@ -25,7 +25,7 @@
   </h1>
 
   <p class="landing-top landing-top--tagline"><%= Keep::TAGLINE %></p>
-  <p class="landing-top">We're funding prizes, hardware grants and more for teens who make projects. <br/> Free for teenagers 13–18.</p>
+  <p class="landing-top">We're funding prizes, hardware grants and more for teens who make projects as they explore Voyage! <br/> Free for teenagers 13–18.</p>
 
   <% if signed_in? %>
     <p class="mt-4">
@@ -98,15 +98,9 @@
 
 <div class="landing-divider">
   <p class="sr-only"><%= Keep::TAGLINE %></p>
-  <div class="landing-divider__band" data-controller="nudge">
-    <div class="landing-jumpy" aria-hidden="true">
-      <% Keep::TAGLINE.split(/(?<=\.) /).zip(%w[ash cinder]).each_with_index do |(word, key), i| %>
-        <div class="landing-jumpy__item" style="--i: <%= i %>" data-nudge-target="sticker">
-          <%= image_tag Onboarding.portrait_url(key), alt: "", width: 96, height: 96 %>
-          <p><%= word %></p>
-        </div>
-      <% end %>
-    </div>
+  <div class="landing-divider__band">
+    <%= render "home/avatar_maker", parts: @avatar_parts %>
+    <p class="landing-divider__tagline" aria-hidden="true"><%= Keep::TAGLINE %></p>
     <p class="landing-divider__count">
       <% if @voyagers.positive? %>Join <%= number_with_delimiter(@voyagers) %> other <%= "voyager".pluralize(@voyagers) %><% else %>Be the first voyager<% end %>
     </p>
