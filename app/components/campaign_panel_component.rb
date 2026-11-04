@@ -3,6 +3,32 @@
 class CampaignPanelComponent < Ui::BaseComponent
   include CampaignStepStates
 
+  Row = Data.define(:kind, :steps, :state, :number)
+
+  ACTIONS = {
+    "ship_project" => [ "Open projects", :projects_path ],
+    "write_devlogs" => [ "Open projects", :projects_path ],
+    "comment_on_project" => [ "Open feed", :feed_path ],
+    "comment_on_profile" => [ "Open feed", :feed_path ],
+    "follow_user" => [ "Open feed", :feed_path ],
+    "follow_project" => [ "Open feed", :feed_path ],
+    "mutual_follow" => [ "Open feed", :feed_path ],
+    "leave_guestbook_sticker" => [ "Open feed", :feed_path ],
+    "circuit_streak" => [ "Open circuit", :circuit_path ]
+  }.freeze
+
+  FINISH_STATUS = { ahead: "Finish to earn", claimed: "Earned", declined: "Declined" }.freeze
+
+  def self.status_badge(enrollment)
+    return [ "Completed", :green ] if enrollment&.completed?
+    return [ "Paused", :neutral ] if enrollment&.parked?
+
+    [ "Choose a path", :grape ] if enrollment&.active? && enrollment.at_fork?
+  end
+
+  # Before starting, or while another campaign is active, the description sits in the panel; otherwise it is behind the info button.
+  def self.introducing?(enrollment) = enrollment.nil? || enrollment.parked?
+
   def initialize(campaign:, enrollment:, active_enrollment:, crowds:)
     @campaign = campaign
     @enrollment = enrollment
@@ -14,22 +40,17 @@ class CampaignPanelComponent < Ui::BaseComponent
 
   attr_reader :campaign, :enrollment, :active_enrollment, :crowds
 
-  def steps = @steps ||= campaign.steps.to_a
+  def introducing? = self.class.introducing?(enrollment)
 
-  def route = @route ||= campaign.route_for(enrollment)
+  def title_shown
+    !campaign.title.to_s.strip.casecmp?(campaign.region_name)
+  end
 
   def finishers = crowds.finished(campaign)
 
   def choosers = crowds.at_fork(campaign)
 
   def users_on(step) = crowds.on_step(step)
-
-  def walkers
-    @walkers ||= campaign.enrollments.active.includes(user: { avatar_attachment: :blob })
-                         .order(updated_at: :desc).limit(5).map(&:user)
-  end
-
-  def walker_count = @walker_count ||= campaign.enrollments.active.count
 
   def elsewhere
     active_enrollment if active_enrollment && active_enrollment.campaign_id != campaign.id
@@ -48,35 +69,125 @@ class CampaignPanelComponent < Ui::BaseComponent
     parts.to_sentence
   end
 
-  def reward_label
-    return "Your reward is ready!" if enrollment&.reward_pending?
-    return "Earned" if enrollment&.completed?
-
-    "Finish to earn"
-  end
-
-  def title_shown
-    !campaign.title.to_s.strip.casecmp?(campaign.region_name)
-  end
-
-  def status_badge
-    return [ "Completed", :green ] if enrollment&.completed?
-    return [ "Choose a path", :grape ] if at_fork?
-    return [ "Active", :gold ] if enrollment&.active?
-    return [ "Paused", :neutral ] if enrollment&.parked?
-
-    nil
-  end
-
   def at_fork? = enrollment&.active? && enrollment.at_fork?
 
+  def active? = enrollment&.active?
 
-  def mark(step, state)
-    return render(Ui::IconComponent.new(:chest)) if step.prize?
-    return "✓" if state == :done
+  def steering? = active? && enrollment.path.present? && !enrollment.path_locked?
 
-    actions = (route.include?(step) ? route : campaign.route(step.path)).reject(&:prize?)
-    actions.index(step).to_i + 1
+  def other_paths = campaign.paths.reject { |path| path == enrollment.path }
+
+  def rows
+    @rows ||= begin
+      number = 0
+      numbered = ->(steps) { steps.all?(&:prize?) ? nil : (number += 1) }
+      single = ->(step) { Row.new(kind: :step, steps: [ step ], state: state_of(step), number: numbered.([ step ])) }
+
+      list = campaign.steps_before_fork.map(&single)
+      if campaign.forked?
+        if enrollment&.path
+          list << Row.new(kind: :path, steps: [], state: :done, number: nil)
+          list.concat(campaign.steps_on(enrollment.path).map(&single))
+        else
+          list << Row.new(kind: :fork, steps: [], state: at_fork? ? :current : :ahead, number: nil)
+          columns = campaign.paths.map { |path| campaign.steps_on(path) }
+          columns.map(&:size).max.to_i.times do |index|
+            steps = columns.filter_map { |column| column[index] }
+            list << Row.new(kind: :pair, steps: steps, state: :ahead, number: numbered.(steps))
+          end
+        end
+      end
+      list.concat(campaign.steps_after_fork.map(&single))
+      list << Row.new(kind: :finish, steps: [], state: enrollment&.completed? ? :done : :ahead, number: nil)
+    end
+  end
+
+  def row_index(row)
+    case row.kind
+    when :finish then "finish"
+    when :fork, :path then "fork"
+    else row.steps.map(&:id).join(" ")
+    end
+  end
+
+  def row_classes(row)
+    css = [ "campaign-steps__item", "campaign-steps__item--#{row.state.to_s.dasherize}" ]
+    css << "campaign-steps__item--prize" if row.steps.any? && row.steps.all?(&:prize?)
+    css << "campaign-steps__item--finish" if row.kind == :finish
+    css.join(" ")
+  end
+
+  def label(row)
+    case row.kind
+    when :finish then "Finish"
+    when :fork then "Choose a path"
+    when :path then enrollment.path.name
+    when :pair then safe_join(row.steps.map(&:descriptor), tag.span(" or ", class: "campaign-steps__or"))
+    else row.steps.first.descriptor
+    end
+  end
+
+  def mark(row)
+    return icon(:star) if row.kind == :finish
+    return icon(:chest) if row.steps.any? && row.steps.all?(&:prize?)
+    return icon(:check) if row.state == :done
+    return icon(:flag) if row.kind == :fork
+
+    row.number
+  end
+
+  def icon(name) = render(Ui::IconComponent.new(name))
+
+  def meta(row)
+    case row.kind
+    when :fork then "#{choosers.count} choosing" if choosers.any?
+    when :finish then "#{finishers.count} finished" if finishers.any?
+    when :step
+      step = row.steps.first
+      if step.prize?
+        prize_status(step)
+      elsif row.state == :current
+        counted?(step) ? "#{progress_on(step)} of #{step.requirement}" : ("#{users_on(step).count} here" if users_on(step).any?)
+      else
+        rewards(step).first&.first
+      end
+    end
+  end
+
+  def completions
+    @completions ||= enrollment ? enrollment.step_completions.includes(campaign_step: :prize_item).order(:created_at).to_a : []
+  end
+
+  def prize_status(step)
+    completion = completions.find { |c| c.campaign_step_id == step.id }
+    return nil unless completion && step.prize_item_id
+
+    if completion.prize_pending? then "ready"
+    elsif completion.reward_order_id then "claimed"
+    else "declined"
+    end
+  end
+
+  def pending_prizes = completions.select(&:prize_pending?)
+
+  # The newest finished step's lore stays at the top of the side column until another finished step replaces it.
+  def latest_lore
+    return @latest_lore if defined?(@latest_lore)
+
+    @latest_lore = completions.reverse_each.map(&:campaign_step).find { |step| step.lore_after.present? }&.lore_after
+  end
+
+  def has_details?(row)
+    case row.kind
+    when :finish then finishers.any?
+    when :fork then choosers.any?
+    when :path then enrollment.path.description.present?
+    when :pair then true
+    else
+      step = row.steps.first
+      (row.state == :done && step.lore_after.present?) || step_detail(step, row.state).present? ||
+        rewards(step).any? || users_on(step).any?
+    end
   end
 
   def step_detail(step, state)
@@ -84,7 +195,7 @@ class CampaignPanelComponent < Ui::BaseComponent
       state == :ahead ? "#{step.requirement} needed" : "#{progress_on(step)} of #{step.requirement}"
     end
     size = "#{step.min_members}+ people" if step.circuit_streak?
-    [ kind_hint(step), size, count ].compact.join(" · ")
+    [ kind_hint(step), size, count ].compact.join(", ")
   end
 
   def rewards(step)
@@ -97,10 +208,16 @@ class CampaignPanelComponent < Ui::BaseComponent
     list
   end
 
-  def pending_prizes
-    return [] unless enrollment
+  def action_for(step)
+    label, route = ACTIONS[step.kind]
+    [ label, helpers.public_send(route) ] if label
+  end
 
-    @pending_prizes ||= enrollment.step_completions.includes(campaign_step: :prize_item)
-                                  .order(:created_at).select(&:prize_pending?)
+  def finish_state
+    return :pending if enrollment&.reward_pending?
+    return :claimed if enrollment&.reward_order
+    return :declined if enrollment&.completed?
+
+    :ahead
   end
 end

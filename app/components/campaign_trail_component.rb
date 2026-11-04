@@ -3,6 +3,11 @@
 class CampaignTrailComponent < Ui::BaseComponent
   include CampaignStepStates
 
+  KIND_ICONS = { "ship_project" => :sailboat, "write_devlogs" => :quill, "comment_on_profile" => :bottle,
+                 "comment_on_project" => :bottle, "follow_user" => :spyglass, "follow_project" => :compass,
+                 "mutual_follow" => :arrow_path, "leave_guestbook_sticker" => :star, "find_rainbow_pot" => :sun,
+                 "circuit_streak" => :circuit }.freeze
+
   def initialize(campaign:, enrollment:, layout:, view_box:, here: nil)
     @campaign = campaign
     @enrollment = enrollment
@@ -38,7 +43,7 @@ class CampaignTrailComponent < Ui::BaseComponent
     return render(Ui::IconComponent.new(:chest)) if step.prize?
     return render(Ui::IconComponent.new(:check)) if state == :done
 
-    render(Ui::IconComponent.new(CampaignTreeComponent::KIND_ICONS.fetch(step.kind, :map_pin)))
+    render(Ui::IconComponent.new(KIND_ICONS.fetch(step.kind, :map_pin)))
   end
 
   def percent(point)

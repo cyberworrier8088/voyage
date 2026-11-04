@@ -75,8 +75,7 @@ class MapZoomTest < ApplicationSystemTestCase
     CampaignEnrollment.create!(user: @user, campaign: campaign, started_at: Time.current, status: :active)
     CampaignEnrollment.create!(user: create_user(username: "wren"), campaign: campaign, started_at: Time.current, status: :active)
     visit "/map/2"
-    assert_selector ".map-panel[data-region='2'] .campaign-steps__item--current .campaign-steps__detail",
-                    text: "2 voyagers are on this step."
+    assert_selector ".map-panel[data-region='2'] .campaign-steps__item--current .campaign-steps__meta", text: "2 here"
     first_step = find(".map-trail-frame[data-region='2'] .map-trail__node--current.map-trail__node--here")
     walk = find(".map-walk[data-walk-region-value='2']", visible: :all)
     assert_in_delta first_step["data-map-x"].to_f, walk["data-walk-x"].to_f, 0.1
@@ -86,38 +85,45 @@ class MapZoomTest < ApplicationSystemTestCase
     assert_in_delta first_step["data-map-x"].to_f, walk["data-walk-x"].to_f, 0.1
     screenshot "map-voyager-pinned"
     within(".map-panel[data-region='2']") do
-      assert_selector ".campaign-steps__item--current .campaign-steps__here", text: "You're here"
-      assert_selector ".campaign-tree__node--current .campaign-tree__token"
-      assert_selector ".campaign-tree__path", text: "The low road"
-      assert_selector ".campaign-tree__node .campaign-tree__label", text: "Write low"
-      write_low = find(".campaign-tree__node[aria-label*='Write low']").rect
-      rejoined = find(".campaign-tree__node[aria-label='Write it up']").rect
-      assert_operator rejoined.y, :>, write_low.y + write_low.height, "the paths rejoin below the longer path"
+      labels = all(".campaign-steps__label").map { |label| label.text.squish }
+      assert_equal [ "Ship first", "Choose a path", "Ship low or Ship high", "Write low", "Write it up", "Finish" ], labels
+      assert_selector ".campaign-panel__card h4", text: "Ship first"
+      assert_link "Open projects"
       screenshot "campaign-panel-fork"
 
-      find(".campaign-tree__node[aria-label*='Ship high']").click
-      assert_selector ".campaign-steps__item--open", text: "Ship high"
-      assert_no_selector ".campaign-steps__item--current", text: "Ship first"
-      assert_no_text "Nobody is on this step yet."
+      find(".campaign-steps__item--current .campaign-steps__row").click
+      assert_selector ".campaign-steps__item--open", text: "2 voyagers are on this step."
+
+      send_keys :escape
+      assert_no_selector ".campaign-steps__item--open"
+    end
+    assert_selector ".map-panel[data-region='2']", visible: :visible
+
+    find(".map-trail-frame[data-region='2'] .map-trail__node[aria-label*='Ship high']").click
+    within(".map-panel[data-region='2']") do
+      row = find(".campaign-steps__item--open")
+      assert_includes row.text, "Ship high"
+      assert_equal "true", row.find(".campaign-steps__row")["aria-expanded"]
     end
     screenshot "campaign-panel-selected"
   end
 
-  test "clicking a campaign tree node opens that step's details next to the tree" do
+  test "the island ribbon carries the campaign description behind an info button once started" do
     visit "/map/#{@campaign.region_id}"
-    node = find(".campaign-tree__node", match: :first)
-    node.click
-    assert_selector ".campaign-steps__item--open", visible: :visible
-    assert_equal "true", node["aria-pressed"]
-
-    tree = find(".campaign-panel__tree").rect
-    info = find(".campaign-panel__info").rect
-    assert_operator tree.x, :>=, info.x + info.width
-    assert_operator tree.y + tree.height, :<=, page.evaluate_script("window.innerHeight")
-    screenshot "campaign-panel-columns"
+    within(".map-panel[data-region='#{@campaign.region_id}']") do
+      assert_selector ".campaign-panel__description", text: @campaign.description
+      assert_no_selector ".map-panel__info"
+      click_on "Start campaign"
+    end
+    within(".map-panel[data-region='#{@campaign.region_id}']") do
+      assert_no_selector ".campaign-panel__description"
+      find(".map-panel__info .hint__button").click
+      assert_selector ".map-panel__info .hint__bubble", text: @campaign.description, visible: :visible
+    end
+    screenshot "campaign-panel-info"
   end
 
-  test "the campaign tree matches the info column's height and scrolls when it is longer" do
+  test "a long campaign scrolls inside the panel" do
     campaign = Campaign.create!(region_id: 2, title: "The Long Road", description: "Many steps.",
                                 badge_name: "Walker", badge_glyph: "⚑")
     14.times { |i| campaign.steps.create!(position: i + 1, kind: :ship_project, descriptor: "Ship #{i + 1}") }
@@ -126,12 +132,10 @@ class MapZoomTest < ApplicationSystemTestCase
 
     visit "/map/2"
     within(".map-panel[data-region='2']") do
-      tree = find(".campaign-panel__tree")
-      info = find(".campaign-panel__info")
-      assert_in_delta info.rect.height, tree.rect.height, 1
-      assert page.evaluate_script("document.querySelector(\".map-panel[data-region='2'] .campaign-panel__tree\").scrollHeight") >
-             tree.rect.height
+      assert_selector ".campaign-steps__item", count: 15
+      panel = find(".map-panel__card").rect
+      assert_operator panel.y + panel.height, :<=, page.evaluate_script("window.innerHeight")
     end
-    screenshot "campaign-panel-long-tree"
+    screenshot "campaign-panel-long"
   end
 end
