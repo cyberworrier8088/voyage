@@ -31,5 +31,22 @@ class MapPartyTest < ApplicationSystemTestCase
       assert_selector ".map-cursor__name", text: "@birch", wait: 10
       assert_selector "[data-cursors-target=count]", text: "1 other voyager on the map", wait: 5
     end
+
+    using_session(:birch) do
+      page.execute_script("window.dispatchEvent(new Event('blur'))")
+    end
+
+    using_session(:ash) do
+      assert_no_selector ".map-cursor__name", text: "@birch", wait: 5
+      assert_selector "[data-cursors-target=count]", visible: :hidden
+    end
+
+    using_session(:birch) do
+      page.execute_script("window.dispatchEvent(new Event('focus'))")
+    end
+
+    using_session(:ash) do
+      assert_selector ".map-cursor__name", text: "@birch", wait: 5
+    end
   end
 end

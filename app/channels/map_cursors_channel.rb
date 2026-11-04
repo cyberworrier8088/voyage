@@ -7,7 +7,8 @@ class MapCursorsChannel < ApplicationCable::Channel
   EMOTE_COOLDOWN = 0.5
   # Matches the browser's 100ms send interval, less some slack for network jitter.
   MOVE_EVERY = 0.09
-  # Browsers drop a cursor quiet for 30s, so one that moves again after a pause is introduced again.
+  # Browsers drop a cursor quiet for 30s, and a newcomer's roster can miss a join sent while its
+  # stream was still attaching, so identity is re-sent every 20s whether the cursor paused or not.
   INTRODUCE_AFTER = 20
 
   def subscribed
@@ -36,9 +37,10 @@ class MapCursorsChannel < ApplicationCable::Channel
     return unless x.between?(0, 1) && y.between?(0, 1)
     return if @last_move && Time.current - @last_move < MOVE_EVERY
 
-    known = @joined && Time.current - @last_move < INTRODUCE_AFTER
+    known = @joined && Time.current - @introduced_at < INTRODUCE_AFTER
     @joined = true
     @last_move = Time.current
+    @introduced_at = @last_move unless known
     cursor = identity.merge(x: x.round(4), y: y.round(4), p: data["pointer"] == "touch" ? "touch" : "mouse")
     MapParty::Roster.put(@tag, cursor)
     broadcast(known ? cursor.slice(:id, :x, :y, :p).merge(type: "move") : cursor.merge(type: "join"))

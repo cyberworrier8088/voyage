@@ -3234,9 +3234,10 @@
     display: flex;
     align-items: flex-start;
     gap: 0.15rem;
-    transition: transform 100ms linear;
+    transition: transform 100ms linear, opacity 400ms;
     will-change: transform;
   }
+  .map-cursor--idle { opacity: 0.4; }
   .map-cursor--gold { --cursor-ink: var(--color-gold-500); }
   .map-cursor--sky { --cursor-ink: var(--color-sky-400); }
   .map-cursor--grape { --cursor-ink: var(--color-grape-400); }
@@ -3360,7 +3361,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .overview__stage-svg,
-    .map-cursor { transition: none; }
+    .map-cursor { transition: opacity 400ms; }
     .overview__explore,
     .emote-bar { animation: none; }
     .map-emote { animation: emote-still calc(var(--dur-jump) - 200ms) step-end both; }

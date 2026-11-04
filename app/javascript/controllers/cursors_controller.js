@@ -11,19 +11,29 @@ export default class extends Controller {
   }
   static SEND_EVERY = 100
   static STALE_AFTER = 30000
+  static IDLE_AFTER = 8000
+  static LEAVE_AFTER = 3000
   static EMOTE_COOLDOWN = 600
   static EMOTE_LIFE = 2200
 
   connect() {
     this.others = new Map()
     this.onMove = (event) => this.track(event)
-    this.onLeave = () => { if (this.self) this.self.hidden = true }
+    this.onLeave = () => {
+      if (this.self) this.self.hidden = true
+      this.leaving ||= setTimeout(() => this.away(), this.constructor.LEAVE_AFTER)
+    }
+    this.onEnter = () => this.back()
+    this.onBlur = () => this.away()
+    this.onFocus = () => this.back()
     this.onResize = () => { this.box = null; this.schedule() }
     this.onAnyMove = (event) => { this.pointer = { x: event.clientX, y: event.clientY, pointerType: event.pointerType } }
     this.onVisibility = () => document.visibilityState === "hidden" ? this.pause() : this.listen()
     this.onSettingsChanged = () => this.applySetting()
     this.element.addEventListener("pointermove", this.onAnyMove)
     document.addEventListener("visibilitychange", this.onVisibility)
+    window.addEventListener("blur", this.onBlur)
+    window.addEventListener("focus", this.onFocus)
     window.addEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
     this.sweep = setInterval(() => this.expire(), 5000)
     this.applySetting()
@@ -33,6 +43,8 @@ export default class extends Controller {
     this.stop()
     this.element.removeEventListener("pointermove", this.onAnyMove)
     document.removeEventListener("visibilitychange", this.onVisibility)
+    window.removeEventListener("blur", this.onBlur)
+    window.removeEventListener("focus", this.onFocus)
     window.removeEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
     clearInterval(this.sweep)
     this.pause()
@@ -68,8 +80,7 @@ export default class extends Controller {
 
   // A hidden tab stops receiving the room's moves; the server sees it leave.
   pause() {
-    clearTimeout(this.trailing)
-    this.trailing = null
+    this.settle()
     this.subscription?.unsubscribe()
     this.subscription = null
     this.forget()
@@ -93,6 +104,7 @@ export default class extends Controller {
     this.listen()
     this.element.addEventListener("pointermove", this.onMove)
     this.element.addEventListener("pointerleave", this.onLeave)
+    this.element.addEventListener("pointerenter", this.onEnter)
     window.addEventListener("resize", this.onResize)
     window.addEventListener("scroll", this.onResize, { passive: true })
     this.self = this.build({ name: this.nameValue, portrait: this.portraitValue, tone: this.toneValue })
@@ -110,10 +122,11 @@ export default class extends Controller {
     this.inside = false
     this.element.removeEventListener("pointermove", this.onMove)
     this.element.removeEventListener("pointerleave", this.onLeave)
+    this.element.removeEventListener("pointerenter", this.onEnter)
     window.removeEventListener("resize", this.onResize)
     window.removeEventListener("scroll", this.onResize)
-    clearTimeout(this.trailing)
-    this.trailing = null
+    this.settle()
+    this.parked = false
     this.subscription?.perform("away")
     this.clear()
     this.box = null
@@ -122,6 +135,35 @@ export default class extends Controller {
     this.self = null
     this.last = null
     this.count()
+  }
+
+  settle() {
+    clearTimeout(this.trailing)
+    clearTimeout(this.leaving)
+    this.trailing = this.leaving = null
+  }
+
+  // Window focus lost, or the pointer in browser chrome for a few seconds: others stop seeing a
+  // cursor that is not about to move. The room is still listened to.
+  away() {
+    this.settle()
+    if (!this.inside || this.parked) return
+    this.parked = true
+    if (this.self) this.self.hidden = true
+    this.subscription?.perform("away")
+  }
+
+  back() {
+    clearTimeout(this.leaving)
+    this.leaving = null
+    if (!this.parked) return
+    this.parked = false
+    if (this.pointer && this.onStage(this.pointer.x, this.pointer.y)) this.send(this.last)
+  }
+
+  onStage(clientX, clientY) {
+    const box = this.stageBox()
+    return clientX >= box.left && clientX <= box.right && clientY >= box.top && clientY <= box.bottom
   }
 
   build({ name, portrait, tone }) {
@@ -140,12 +182,10 @@ export default class extends Controller {
   // it was, so a reaction fired from the strip still plays beside it.
   track(event) {
     this.box = null
-    const box = this.stageBox()
-    const onStage = event.clientX >= box.left && event.clientX <= box.right &&
-      event.clientY >= box.top && event.clientY <= box.bottom
-    if (onStage) this.follow(event)
+    if (this.onStage(event.clientX, event.clientY)) this.follow(event)
     const point = this.toMap(event.clientX, event.clientY)
     if (!point) return
+    this.parked = false
     this.last = { ...point, pointer: event.pointerType === "touch" ? "touch" : "mouse" }
     const wait = this.constructor.SEND_EVERY - (performance.now() - (this.sentAt || 0))
     if (wait <= 0) return this.flush()
@@ -204,6 +244,11 @@ export default class extends Controller {
     other.y = message.y
     other.seen = Date.now()
     other.node?.classList.toggle("map-cursor--touch", message.p === "touch")
+    if (other.idle) {
+      other.idle = false
+      other.node?.classList.remove("map-cursor--idle")
+      this.count()
+    }
     if (this.inside) this.schedule()
   }
 
@@ -218,6 +263,7 @@ export default class extends Controller {
 
   show(other) {
     other.node = this.build(other)
+    other.node.classList.toggle("map-cursor--idle", Boolean(other.idle))
     this.layerTarget.appendChild(other.node)
   }
 
@@ -229,9 +275,19 @@ export default class extends Controller {
     this.count()
   }
 
+  // A cursor quiet for a while dims and leaves the count; one quiet much longer is dropped.
   expire() {
-    const cutoff = Date.now() - this.constructor.STALE_AFTER
-    this.others.forEach((other, id) => { if (other.seen < cutoff) this.drop(id) })
+    const now = Date.now()
+    let changed = false
+    this.others.forEach((other, id) => {
+      if (other.seen < now - this.constructor.STALE_AFTER) return this.drop(id)
+      const idle = other.seen < now - this.constructor.IDLE_AFTER
+      if (idle === Boolean(other.idle)) return
+      other.idle = idle
+      other.node?.classList.toggle("map-cursor--idle", idle)
+      changed = true
+    })
+    if (changed) this.count()
   }
 
   emote(event) {
@@ -281,7 +337,7 @@ export default class extends Controller {
 
   count() {
     if (!this.hasCountTarget) return
-    const n = this.inside ? this.others.size : 0
+    const n = this.inside ? [ ...this.others.values() ].filter(other => !other.idle).length : 0
     this.countTarget.hidden = n === 0
     this.countTarget.textContent = n === 1 ? "1 other voyager on the map" : `${n} other voyagers on the map`
   }
