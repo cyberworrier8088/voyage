@@ -57,7 +57,7 @@ class NextStepComponent < Ui::BaseComponent
     return nil if user.hackatime_connected? || !user.can_start_projects?
 
     {
-      body: "Connect Hackatime so your coding time counts. Without it, nothing you build can earn coins.",
+      body: "Connect Hackatime so the time you spend coding counts.",
       label: "Connect Hackatime",
       **helpers.provider_button_options("hackatime")
     }
@@ -90,7 +90,7 @@ class NextStepComponent < Ui::BaseComponent
 
     if user.tutorial_reward_claimed?
       return new_project.merge(
-        body: "Your tutorial stickers are on the way, so now you can start a real project.",
+        body: "Your tutorial stickers are on the way! Next step: start a new project.",
         label: "Start a project")
     end
 

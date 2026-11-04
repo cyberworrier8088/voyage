@@ -6,14 +6,12 @@ module Ui
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
         body: "In the world of Voyage, you'll help the island villagers by building technical projects for them." },
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center", pose: "sit",
-        body: "Collaborate with other voyagers, complete quests for NPCs and trade your winnings for prizes in the Voyage shop." },
+        body: "Collaborate with other voyagers, complete campaigns for NPCs and trade your winnings for prizes in the Voyage shop." },
       { target: ".quests__task--first", title: "That's one done", place: "left", pose: "cheer",
-        body: "You finished the tutorial and earned your first coins. Next up is a real project." },
-      { target: ".noticeboard", title: "What everyone's up to", place: "left",
-        body: "See what everyone else is building here." },
+        body: "You finished the tutorial and earned your first coins. Next up: start a real project." },
       { target: ".campaign-summary", title: "Start a campaign", place: "left",
-        body: "Campaigns are quest chains tied to a region of the map. Pick a region to start one and ship " \
-              "projects for it to earn its reward." },
+        body: "The villagers on Treasure Island need help! Click a region, complete its campaign, " \
+              "and they'll reward you with gifts and prizes!" },
       { target: ".next-step", title: "Ever unsure what to do?", place: "bottom", pose: "crouch",
         body: "Come back home! This will tell you what you can do next." }
     ].freeze
@@ -41,7 +39,7 @@ module Ui
       next step unless step[:target] == ".the-work"
 
       step.merge(title: "Name your practice project",
-                 body: "Give it any name and a short description. This one is just for the tutorial.")
+                 body: "Give it any name and a short description. This is just for the tutorial.")
     end.freeze
 
     SHIP_STEP = { target: ".project-ship", title: "Ship your project!", place: "bottom",
@@ -49,9 +47,9 @@ module Ui
 
     TUTORIAL_SHOW_STEPS = [
       { target: ".project-status", title: "Your project's page", place: "bottom", pose: "crouch",
-        body: "Every project gets a page like this. It's where you ship and post updates." },
+        body: "Every project gets its own page. It's where you can post updates about what you're making!" },
       { target: ".project-ship", title: "Press Ship to finish", place: "bottom", hold: true,
-        body: "Press Ship to finish your tutorial project. Real projects require a few more fields and human review!" }
+        body: "Press Ship to finish your tutorial project. P.S. real projects require a few more fields and human review!" }
     ].freeze
 
     TUTORIAL_DONE_STEPS = [
