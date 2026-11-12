@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-class TourTest < ApplicationSystemTestCase
+class TourSystemTest < ApplicationSystemTestCase
   def steps = Ui::TourComponent::HOME_STEPS
   def first_step = steps.first
 

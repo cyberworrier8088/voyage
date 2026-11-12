@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-class CoinHistoryTest < ApplicationSystemTestCase
+class CoinHistorySystemTest < ApplicationSystemTestCase
   test "a member opens their coin history from the inventory" do
     member = create_user(name: "Hornet")
     project = create_project(user: member, title: "Silk Loom")

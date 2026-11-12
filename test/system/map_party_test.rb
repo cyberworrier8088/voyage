@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-class MapPartyTest < ApplicationSystemTestCase
+class MapPartySystemTest < ApplicationSystemTestCase
   test "two voyagers on the map see each other's cursors" do
     ash = create_veteran(name: "Ash", email: "ash@example.com", username: "ash")
     birch = create_veteran(name: "Birch", email: "birch@example.com", username: "birch")

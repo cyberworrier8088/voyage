@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-class NotificationHistoryTest < ApplicationSystemTestCase
+class NotificationHistorySystemTest < ApplicationSystemTestCase
   test "a member opens the full history from the bell" do
     member = create_user(name: "Hornet")
     Notification.record!(user: member, kind: :coins, title: "Your balance went down by 12 coins",

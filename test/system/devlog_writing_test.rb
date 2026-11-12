@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-class DevlogWritingTest < ApplicationSystemTestCase
+class DevlogWritingSystemTest < ApplicationSystemTestCase
   setup do
     @maker = create_user(name: "Cornifer", email: "cornifer@example.com", slack_id: "U0MAPMAKER")
     @project = create_project(user: @maker, hackatime_names: %w[thing])
