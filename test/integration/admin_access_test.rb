@@ -56,12 +56,25 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     project = create_project
     sign_in_as(admin)
 
+    get admin_project_path(project)
+    assert_select "form[action=?][data-turbo-confirm] textarea[name=reason][required]", admin_project_path(project)
+
+    delete admin_project_path(project), params: { reason: " " }
+    assert_not project.reload.deleted?
+    assert_match(/why/i, flash[:alert])
+
     assert_no_difference "Project.including_deleted.count" do
-      delete admin_project_path(project)
+      delete admin_project_path(project), params: { reason: "Copied from a tutorial." }
     end
 
     assert_redirected_to admin_projects_path
     assert project.reload.deleted?
+    assert_equal({ "reason" => "Copied from a tutorial." },
+                 AdminAction.where(target: project, action: "project.deleted").sole.details)
+
+    get admin_project_path(project)
+    assert_select "p", text: /Reason: Copied from a tutorial\./
+    File.write(Rails.root.join("tmp/screenshots/admin_project_deleted.html"), response.body)
 
     get admin_projects_path
     assert_response :success
@@ -82,6 +95,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to admin_project_path(project)
     assert_not project.reload.deleted?
+    assert AdminAction.exists?(target: project, action: "project.restored")
   end
 
   test "an approved submission survives the delete button" do
@@ -90,7 +104,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     project.approve!(reviewer: admin, message: "Good.", justification: nil)
     sign_in_as(admin)
 
-    delete admin_project_path(project)
+    delete admin_project_path(project), params: { reason: "Spam." }
 
     assert_not project.reload.deleted?
     assert_match(/approved submission cannot be deleted/i, flash[:alert])

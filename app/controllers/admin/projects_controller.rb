@@ -46,7 +46,15 @@ module Admin
     end
 
     def destroy
-      if @project.delete_by!(actor: current_user, reason: params[:reason])
+      reason = params[:reason].to_s.strip
+      if reason.empty?
+        return redirect_to admin_project_path(@project), status: :see_other,
+                                                         alert: "Write down why you're deleting it."
+      end
+
+      if @project.delete_by!(actor: current_user, reason: reason)
+        AdminAction.record(actor: current_user, target: @project, action: "project.deleted",
+                           changes: { "reason" => reason })
         redirect_to admin_projects_path, status: :see_other,
                     notice: "Taken down. Still here, marked deleted."
       else
@@ -57,7 +65,9 @@ module Admin
     end
 
     def restore
-      @project.restore_by!(actor: current_user)
+      if @project.restore_by!(actor: current_user)
+        AdminAction.record(actor: current_user, target: @project, action: "project.restored")
+      end
       redirect_to admin_project_path(@project), status: :see_other,
                   notice: "Submission restored."
     end
