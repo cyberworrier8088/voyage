@@ -217,13 +217,25 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert @review.reload.open_return
   end
 
-  test "messages land as internal events" do
+  test "a message to the submitter shows on their project page; one to the reviewer stays internal" do
     sign_in_as(@admin)
     post message_review_unified_review_path(@review),
          params: { recipient: "submitter", text: "Your demo link 404s." }
-
     assert_redirected_to review_unified_review_path(@review)
-    event = @project.events.internal.where(kind: :commented).last
-    assert_includes event.body, "[to the submitter] Your demo link 404s."
+    post message_review_unified_review_path(@review),
+         params: { recipient: "reviewer", text: "Check the demo again." }
+
+    assert_equal "Your demo link 404s.", @project.events.shared.where(kind: :commented).sole.body
+    assert_includes @project.events.internal.where(kind: :commented).sole.body, "Check the demo again."
+
+    sign_in_as(@project.user)
+    get project_path(@project)
+    assert_select "body", text: /Your demo link 404s\./
+    assert_select "body", text: /left a comment/
+    assert_select "body", text: /left a private comment/, count: 0
+    assert_select "body", text: /Check the demo again/, count: 0
+    assert @project.user.notifications.message.exists?
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/reviewer_message_on_project.html"), response.body)
   end
 end

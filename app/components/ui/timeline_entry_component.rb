@@ -45,7 +45,11 @@ module Ui
 
     def connected? = @connected
 
-    def entry = ENTRY.fetch(event.kind, FALLBACK)
+    def entry
+      return ENTRY["commented"].merge(verb: "left a comment") if event.commented? && event.shared?
+
+      ENTRY.fetch(event.kind, FALLBACK)
+    end
 
     def glyph_classes
       tone = entry[:tone]

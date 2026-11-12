@@ -131,9 +131,12 @@ module Review
 
       Notices.unified_message(recipient, text: text, project: @review.project,
                               to_reviewer: to_reviewer)
-      @review.project.events.create!(actor: current_user, kind: :commented,
-                                     visibility: :internal,
-                                     body: "[to the #{to_reviewer ? 'reviewer' : 'submitter'}] #{text}")
+      if to_reviewer
+        @review.project.events.create!(actor: current_user, kind: :commented, visibility: :internal,
+                                       body: "[to the reviewer] #{text}")
+      else
+        @review.project.events.create!(actor: current_user, kind: :commented, visibility: :shared, body: text)
+      end
       redirect_to review_unified_review_path(@review), notice: "Message sent."
     end
 
