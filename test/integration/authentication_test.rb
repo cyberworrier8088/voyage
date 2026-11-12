@@ -106,6 +106,13 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_equal "77", user.hackatime_user_id
     assert_equal "ht_live", user.hackatime_access_token
     assert user.hackatime_connected?
+    first_linked = user.hackatime_connected_at
+    assert first_linked
+
+    travel 1.day do
+      get "/auth/hackatime/callback"
+      assert_equal first_linked, user.reload.hackatime_connected_at
+    end
   end
 
   test "disconnecting Hackatime clears the token" do

@@ -418,7 +418,9 @@ class User < ApplicationRecord
     return if onboarded?
 
     index = Onboarding::STEPS.index(walkable_onboarding_step)
-    update_column(:onboarding_step, self.class.onboarding_steps[Onboarding::STEPS[index + 1] || "done"])
+    next_step = Onboarding::STEPS[index + 1] || "done"
+    update_columns(onboarding_step: self.class.onboarding_steps[next_step],
+                   onboarded_at: (Time.current if next_step == "done"))
 
     return unless onboarded?
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_12_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_12_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1003,6 +1003,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_090000) do
     t.string "guild"
     t.text "hackatime_access_token"
     t.datetime "hackatime_ban_overridden_at"
+    t.datetime "hackatime_connected_at"
     t.datetime "hackatime_nudged_at"
     t.text "hackatime_refresh_token"
     t.date "hackatime_start_on"
@@ -1021,6 +1022,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_090000) do
     t.integer "longest_streak_days", default: 0, null: false
     t.json "muted_notices", default: [], null: false
     t.string "name"
+    t.datetime "onboarded_at"
+    t.datetime "onboarding_skipped_at"
     t.integer "onboarding_step", default: 0, null: false
     t.string "phone"
     t.string "portrait"

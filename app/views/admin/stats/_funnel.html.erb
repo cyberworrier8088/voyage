@@ -1,6 +1,24 @@
 <%= render Ui::PanelComponent.new(title: "Members who signed up in this range", accent: :grape, dense: true) do %>
-  <%= render Ui::BarListComponent.new(rows: @funnel.map { |step|
+  <%= render Ui::BarListComponent.new(rows: @funnel[:steps].map { |step|
         { label: step.label, value: step.count,
           display: step.key == :signed_up ? step.count : "#{step.count} · #{stat_percent(step.conversion)}",
           note: step.median_days && "median #{step.median_days}d" } }) %>
 <% end %>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-2">
+  <%= render Ui::PanelComponent.new(title: "Onboarding", accent: :gold, dense: true) do %>
+    <%= render Ui::BarListComponent.new(tone: :gold, rows: Stats::Funnel::ONBOARDING.map { |key, label|
+          { label: label, value: @funnel[:onboarding][key] } }) %>
+  <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Referrals", accent: :sky, dense: true) do %>
+    <% referrals = @funnel[:referrals] %>
+    <p class="mb-3 text-sm">
+      <span class="tally font-semibold"><%= referrals[:count] %></span> came from a referral link<%= " (#{stat_percent(referrals[:share])})" if referrals[:share] %>.
+    </p>
+    <% if referrals[:top].any? %>
+      <%= render Ui::BarListComponent.new(tone: :sky, rows: referrals[:top].map { |row|
+            { label: link_to(row[:name], admin_user_path(row[:id]), class: "link"), value: row[:count] } }) %>
+    <% end %>
+  <% end %>
+</div>

@@ -39,6 +39,7 @@ class OnboardingSkipTest < ActionDispatch::IntegrationTest
     user = User.find_by!(email: "skipper@example.com")
 
     assert user.onboarded?
+    assert user.onboarding_skipped_at
     assert Notification.exists?(user: user, kind: :welcome)
     assert_equal "skipper", user.username
     assert_nil user.experience_level
@@ -53,5 +54,7 @@ class OnboardingSkipTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_project_path
     assert newcomer.reload.onboarded?
     assert_equal "quickstart", newcomer.username
+    assert newcomer.onboarding_skipped_at
+    assert newcomer.onboarded_at
   end
 end

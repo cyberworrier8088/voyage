@@ -22,7 +22,8 @@ class HackatimeConnectionsController < ApplicationController
       hackatime_access_token: credentials[:token],
       hackatime_refresh_token: credentials[:refresh_token],
       hackatime_token_expires_at: (Time.at(credentials[:expires_at]).utc if credentials[:expires_at]),
-      hackatime_username: info[:github_username].presence
+      hackatime_username: info[:github_username].presence,
+      hackatime_connected_at: current_user.hackatime_connected_at || Time.current
     )
     current_user.record_hackatime_trust!(info.dig(:trust_factor, :trust_level))
 

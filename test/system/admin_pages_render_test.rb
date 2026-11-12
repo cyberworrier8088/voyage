@@ -5,7 +5,8 @@ require "application_system_test_case"
 class AdminPagesRenderTest < ApplicationSystemTestCase
   setup do
     @admin = create_user(name: "Elderbug", admin: true)
-    @maker = create_user(name: "Quirrel")
+    @maker = create_user(name: "Quirrel", onboarded_at: 1.hour.from_now)
+    create_user(name: "Cloth", referrer: @maker, onboarding_skipped_at: Time.current)
     @project = create_shipped_project(user: @maker, title: "Lantern Router")
     @item = ShopItem.create!(name: "Sticker sheet", kind: :fun, description: "Ten stickers.")
     ShopItemRegion::LABELS.each_key { |region| @item.shop_item_regions.create!(region: region, hours: 2) }
@@ -35,6 +36,7 @@ class AdminPagesRenderTest < ApplicationSystemTestCase
       "announcement_new" => new_admin_announcement_path,
       "config" => admin_config_path,
       "stats" => admin_stats_path,
+      "stats_funnel" => admin_stats_path(tab: "funnel"),
       "settings" => settings_path,
       "profile_settings" => profile_settings_path
     }

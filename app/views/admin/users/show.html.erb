@@ -50,6 +50,16 @@
           <%= role_badge(@user) || render(Ui::BadgeComponent.new("Participant", tone: :neutral)) %>
         <% end %>
         <% list.with_row(label: "First seen", value: short_date(@user.created_at)) %>
+        <% list.with_row(label: "Onboarding") do %>
+          <% if !@user.onboarded? %>
+            <%= render Ui::BadgeComponent.new("Not finished", tone: :gold) %>
+          <% elsif @user.onboarding_skipped_at %>
+            Skipped<%= " on #{short_date(@user.onboarding_skipped_at)}" %>
+          <% else %>
+            Finished<%= " on #{short_date(@user.onboarded_at)}" if @user.onboarded_at %>
+          <% end %>
+        <% end %>
+        <% list.with_row(label: "Experience", value: Onboarding::EXPERIENCE_LEVELS.fetch(@user.experience_level.to_s, "—")) %>
         <% list.with_row(label: "Referred by") do %>
           <%= @user.referrer ? link_to(@user.referrer.display_name, admin_user_path(@user.referrer), class: "link") : "—" %>
         <% end %>

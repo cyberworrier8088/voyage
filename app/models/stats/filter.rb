@@ -38,6 +38,8 @@ module Stats
       when "circuit" then scope.where(id: CircuitMembership.active.select(:user_id))
       when "no_circuit" then scope.where.not(id: CircuitMembership.active.select(:user_id))
       when "experienced", "beginner", "unsure" then scope.where(experience_level: segment)
+      when "skipped_onboarding" then scope.where.not(onboarding_skipped_at: nil)
+      when "referred" then scope.where.not(referrer_id: nil)
       else scope
       end
     end
