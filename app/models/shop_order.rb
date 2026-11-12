@@ -213,7 +213,7 @@ class ShopOrder < ApplicationRecord
       return false unless placed? || approved? || awaiting_verification?
 
       update!(status: :on_hold, held_by: actor, held_at: Time.current, hold_reason: reason)
-      AdminAction.record(actor: actor, target: self, action: "order.held")
+      AdminAction.record(actor: actor, target: self, action: "order.held", changes: { "reason" => reason }.compact)
     end
     true
   end

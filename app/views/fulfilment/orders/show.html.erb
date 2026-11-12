@@ -164,8 +164,6 @@
                       href: approve_fulfilment_order_path(@order), method: :post, label: "Approve") %>
               <% end %>
               <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-                    href: hold_fulfilment_order_path(@order), method: :post, label: "Put on hold") %>
-              <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
                     href: refund_fulfilment_order_path(@order), method: :post, label: "Refund",
                     data: { turbo_confirm: "Refund #{@order.price_line} to #{@order.user.display_name}?" }) %>
             </div>
@@ -178,7 +176,7 @@
             <p class="text-sm text-ink-700">
               <% if @order.on_hold? %>
                 <% if @order.held_by %>
-                  Held by <%= @order.held_by.display_name %>.
+                  Held by <%= @order.held_by.display_name %><%= @order.hold_reason.present? ? ": #{@order.hold_reason}" : "." %>
                 <% else %>
                   Held automatically<%= ": #{@order.hold_reason}" if @order.hold_reason.present? %>
                 <% end %>
@@ -194,11 +192,19 @@
                       href: release_fulfilment_order_path(@order), method: :post, label: "Release") %>
                 <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
                       href: approve_fulfilment_order_path(@order), method: :post, label: "Approve") %>
-              <% else %>
-                <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-                      href: hold_fulfilment_order_path(@order), method: :post, label: "Put on hold") %>
               <% end %>
             </div>
+          <% end %>
+        <% end %>
+
+        <% if @order.fulfillable? || @order.awaiting_verification? %>
+          <%= render Ui::PanelComponent.new(title: "Put on hold", accent: :plain, dense: true) do %>
+            <%= form_with url: hold_fulfilment_order_path(@order), method: :post, class: "space-y-2" do %>
+              <%= label_tag :hold_reason, "Reason, only staff see this", class: "caps-label block" %>
+              <%= render Ui::InputComponent.new(name: :reason, as: :text_area, rows: 2, maxlength: 500,
+                    id: "hold_reason", required: true) %>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Put on hold") %>
+            <% end %>
           <% end %>
         <% end %>
 

@@ -182,7 +182,7 @@ class ShopOrderReviewTest < ActionDispatch::IntegrationTest
     post approve_fulfilment_order_path(order)
     assert order.reload.approved?
 
-    post hold_fulfilment_order_path(order)
+    post hold_fulfilment_order_path(order), params: { reason: "Checking the address" }
     assert order.reload.on_hold?
     post fulfil_fulfilment_order_path(order), params: { shop_order: { external_note: "" } }
     assert order.reload.on_hold?, "a held order can't be fulfilled"

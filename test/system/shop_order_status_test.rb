@@ -27,8 +27,9 @@ class ShopOrderStatusTest < ApplicationSystemTestCase
     visit fulfilment_order_path(@order)
     screenshot "fulfilment_order_actions"
 
+    fill_in "Reason, only staff see this", with: "Checking the address."
     click_on "Put on hold"
-    assert_text "Put on hold."
+    assert_text "Held by Iselda: Checking the address."
     assert_no_button "Mark fulfilled"
     screenshot "fulfilment_order_on_hold"
 

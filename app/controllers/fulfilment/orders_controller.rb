@@ -67,7 +67,10 @@ module Fulfilment
     end
 
     def hold
-      transition(@order.hold!(actor: current_user), "Put on hold.", "That order can't be put on hold.")
+      reason = params[:reason].to_s.strip
+      return redirect_to fulfilment_order_path(@order), alert: "Write down why you're holding it." if reason.empty?
+
+      transition(@order.hold!(actor: current_user, reason: reason), "Put on hold.", "That order can't be put on hold.")
     end
 
     def release
