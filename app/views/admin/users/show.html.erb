@@ -70,15 +70,6 @@
       <% end %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Staff note", accent: :plain) do %>
-      <%= form_with url: staff_note_admin_user_path(@user), method: :patch, class: "space-y-3" do |f| %>
-        <%= render Ui::FieldComponent.new(form: f, name: :staff_note, as: :text_area, rows: 3,
-              label: "Note", value: @user.staff_note, maxlength: 2_000,
-              hint: "Staff see this here and on their orders. They never do.") %>
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Save note") %>
-      <% end %>
-    <% end %>
-
     <%= render Ui::PanelComponent.new(title: "Status", accent: :red) do %>
       <% if @user.suspended? %>
         <p class="mb-4 text-sm text-ink-700">
@@ -285,5 +276,25 @@
       <%= render Ui::EmptyStateComponent.new(title: "Nothing ordered") %>
     <% end %>
   <% end %>
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <%= render Ui::PanelComponent.new(title: "Staff note", accent: :plain) do %>
+      <%= form_with url: staff_note_admin_user_path(@user), method: :patch, class: "space-y-3" do |f| %>
+        <%= render Ui::FieldComponent.new(form: f, name: :staff_note, as: :text_area, rows: 3,
+              label: "Note", value: @user.staff_note, maxlength: 2_000,
+              hint: "Staff see this here and on their orders. They never do.") %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Save note") %>
+      <% end %>
+    <% end %>
+
+    <%= render Ui::PanelComponent.new(title: "Send a message", accent: :sky) do %>
+      <%= form_with url: message_admin_user_path(@user), class: "space-y-3" do |f| %>
+        <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3, required: true,
+              label: "Message", maxlength: 2_000,
+              hint: "Goes to their notifications and Slack, signed with your name.") %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Send") %>
+      <% end %>
+    <% end %>
+  </div>
   </div>
 </div>

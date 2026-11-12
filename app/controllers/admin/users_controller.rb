@@ -6,7 +6,7 @@ module Admin
              with: -> { head :too_many_requests }
 
     before_action :set_user, only: %i[show edit update suspend unsuspend disable_drops enable_drops
-                                      override_hackatime_ban clear_hackatime_ban_override staff_note]
+                                      override_hackatime_ban clear_hackatime_ban_override staff_note message]
 
     def index
       users = User.left_joins(:projects)
@@ -104,6 +104,16 @@ module Admin
                            changes: { "staff_note" => [ previous, note ] })
       end
       redirect_to admin_user_path(@user), notice: "Note saved."
+    end
+
+    def message
+      text = params[:message].to_s.strip
+      return redirect_to admin_user_path(@user), alert: "Write a message first." if text.empty?
+      return redirect_to admin_user_path(@user), alert: "Keep it under 2,000 characters." if text.length > 2_000
+
+      Notices.staff_message(@user, text: text, from: current_user)
+      AdminAction.record(actor: current_user, target: @user, action: "user.messaged", changes: { "message" => text })
+      redirect_to admin_user_path(@user), notice: "Message sent."
     end
 
     def update

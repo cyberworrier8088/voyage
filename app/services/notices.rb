@@ -83,6 +83,13 @@ module Notices
                      project: project, message: text)
     end
 
+    def staff_message(user, text:, from:)
+      Notification.record!(user: user, actor: from, kind: :message, title: "#{from.display_name} from the team sent you a message",
+                           body: text, path: routes.notifications_path)
+      Notice.deliver(user: user, category: :staff, template: :staff_message, path: routes.notifications_path,
+                     from: from, message: text)
+    end
+
     # `paid:` distinguishes "paid now" from "counted, waiting on the verdict"; this is the only place that's said.
     def devlog(devlog, approved:, note: nil, paid: false, extra: [])
       bell(devlog.user, :project, devlog.project,
