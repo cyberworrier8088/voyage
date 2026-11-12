@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 module Airtable
-  # Rewritten on fulfil or refund, so the base always carries the current state, not a row per status change.
+  # Rewritten on every status change, so the base always carries the current state, not a row per status change.
   class TransactionRow
-    STATUS = { "placed" => "pending", "fulfilled" => "fulfilled", "refunded" => "refunded" }.freeze
+    STATUS = { "placed" => "pending", "approved" => "pending", "awaiting_verification" => "pending",
+               "on_hold" => "pending", "fulfilled" => "fulfilled", "refunded" => "refunded",
+               "rejected" => "cancelled" }.freeze
 
     def self.for(order) = new(order).fields
 

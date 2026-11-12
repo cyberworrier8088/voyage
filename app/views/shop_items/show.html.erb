@@ -82,6 +82,15 @@
               <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Sign in with Hack Club",
                     **provider_button_options("hack_club")) %>
             </div>
+          <% elsif (refusal = current_user.order_refusal(tutorial: @item.tutorial_reward?)) %>
+            <%= price_tag %>
+            <p class="text-sm font-semibold text-ink-900"><%= refusal %></p>
+            <% if current_user.verification_status.in?([ nil, "needs_submission" ]) %>
+              <div>
+                <%= render Ui::ButtonComponent.new(:leaf, label: "Verify my identity",
+                      href: Rails.application.config.hack_club_auth.base_url, target: "_blank", rel: "noopener") %>
+              </div>
+            <% end %>
           <% elsif @max_quantity.zero? %>
             <%= price_tag %>
             <% if @blockers.include?(:stock) %>
@@ -169,6 +178,11 @@
                     <p class="mt-1 text-sm text-ink-500">
                       You have <%= pluralize(current_user.spendable_coins, "coin") %><%=
                         " and #{pluralize(current_user.spendable_gems, 'gem')}" if @item.gemmed? %>
+                    </p>
+                  <% end %>
+                  <% unless current_user.id_verified? %>
+                    <p class="mt-1 text-sm text-ink-700">
+                      It ships once Hack Club Auth verifies your identity.
                     </p>
                   <% end %>
                 </div>

@@ -8,4 +8,9 @@ section "Your order for *#{slack_order_summary(order)}* was successfully placed!
           mrkdwn_text("*Shop region*\n#{ShopItemRegion::LABELS.fetch(order.region)}")
         ]
 
+if order.awaiting_verification?
+  section "It ships once Hack Club Auth verifies your identity. If you're found ineligible, " \
+          "the order is cancelled and the coins come back.", markdown: true
+end
+
 section slack_quote(order.user_note, label: "Your note on the order"), markdown: true if order.user_note.present?

@@ -1,7 +1,15 @@
 # frozen_string_literal: true
 
 class ShopOrder < ApplicationRecord
-  enum :status, { placed: 0, fulfilled: 1, refunded: 2 }, validate: true, default: :placed
+  enum :status, { placed: 0, fulfilled: 1, refunded: 2, awaiting_verification: 3, on_hold: 4,
+                  rejected: 5, approved: 6 }, validate: true, default: :placed
+
+  # Orders in these statuses gave their coins, gems and stock back.
+  RETURNED_STATUSES = %w[refunded rejected].freeze
+  OPEN_STATUSES = %w[placed approved awaiting_verification on_hold].freeze
+  STATUS_LABELS = { "placed" => "Waiting", "approved" => "Approved", "awaiting_verification" => "Awaiting ID",
+                    "on_hold" => "On hold", "fulfilled" => "Fulfilled", "rejected" => "Rejected",
+                    "refunded" => "Refunded" }.freeze
 
   enum :region, ShopItemRegion.regions, validate: true
 
@@ -9,8 +17,15 @@ class ShopOrder < ApplicationRecord
   belongs_to :shop_item
   belongs_to :fulfilled_by, class_name: "User", optional: true
   belongs_to :refunded_by, class_name: "User", optional: true
+  belongs_to :approved_by, class_name: "User", optional: true
+  belongs_to :held_by, class_name: "User", optional: true
+  belongs_to :rejected_by, class_name: "User", optional: true
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+  scope :counted, -> { where.not(status: RETURNED_STATUSES) }
+  scope :unfinished, -> { where(status: OPEN_STATUSES) }
+
+  FAILED_INTEGRITY = "A project of the buyer's failed its integrity check."
 
   validates :quantity, numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :unit_coins, :total_coins, :unit_gems, :total_gems,
@@ -20,8 +35,11 @@ class ShopOrder < ApplicationRecord
   validates :external_note, length: { maximum: 500 }, allow_blank: true
 
   # Bypasses `place` deliberately: an earned reward is never blocked by price, stock or listing status.
+  # It still waits for a verified ID before it can ship.
   def self.place_reward!(user:, item:, user_note:, admin_note:)
-    create!(user: user, shop_item: item, item_name: item.name, quantity: 1, status: :placed,
+    hold = user.restriction_reason
+    create!(user: user, shop_item: item, item_name: item.name, quantity: 1,
+            status: hold ? :on_hold : user.initial_order_status, hold_reason: hold, held_at: (Time.current if hold),
             region: ShopItemRegion.region_for_country(user.country),
             shipping_name: user.shipping_name, shipping_address: user.address_lines.join("\n"),
             unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0,
@@ -35,6 +53,12 @@ class ShopOrder < ApplicationRecord
     order = new(user: user, shop_item: item, item_name: item.name, region: region,
                 quantity: quantity.to_i, status: :placed, user_note: user_note.presence,
                 shipping_name: user.shipping_name)
+
+    if (refusal = user.order_refusal(tutorial: item.tutorial_reward?))
+      order.errors.add(:base, refusal)
+      return order
+    end
+    order.status = user.initial_order_status
     # Outside the home region the buyer types the address at checkout; inside it the one on file is used.
     order.shipping_address = if order.region_mismatch?
       shipping_address.to_s.strip.presence
@@ -159,13 +183,88 @@ class ShopOrder < ApplicationRecord
   # `note:` is buyer-facing (shown in their fulfilled notice), separate from `admin_note`.
   def fulfil!(actor:, note: nil)
     with_lock do
-      return false unless placed?
+      return false unless placed? || approved?
 
       update!(status: :fulfilled, fulfilled_by: actor, fulfilled_at: Time.current,
              external_note: note.presence)
       AdminAction.record(actor: actor, target: self, action: "order.fulfilled")
     end
     true
+  end
+
+  def fulfillable? = placed? || approved?
+
+  # A nil actor is the automatic review.
+  def approve!(actor:)
+    with_lock do
+      return false unless placed? || on_hold?
+
+      update!(status: :approved, approved_by: actor, approved_at: Time.current)
+      AdminAction.record(actor: actor, target: self, action: "order.approved")
+    end
+    true
+  end
+
+  # `reason:` is set only by automatic holds; a fulfiller's hold is explained in the internal note.
+  def hold!(actor:, reason: nil)
+    with_lock do
+      return false unless placed? || approved? || awaiting_verification?
+
+      update!(status: :on_hold, held_by: actor, held_at: Time.current, hold_reason: reason)
+      AdminAction.record(actor: actor, target: self, action: "order.held")
+    end
+    true
+  end
+
+  def release!(actor:)
+    with_lock do
+      return false unless on_hold?
+
+      update!(status: user.id_verified? ? :placed : :awaiting_verification, hold_reason: nil)
+      AdminAction.record(actor: actor, target: self, action: "order.released")
+    end
+    true
+  end
+
+  # `note:` is the reason the buyer sees.
+  def reject!(actor:, note: nil)
+    with_lock do
+      return false unless status.in?(OPEN_STATUSES)
+
+      update!(status: :rejected, rejected_by: actor, rejected_at: Time.current, external_note: note.presence)
+      shop_item.return_to_stock!(quantity)
+      AdminAction.record(actor: actor, target: self, action: "order.rejected")
+    end
+    true
+  end
+
+  def verification_cleared!
+    with_lock do
+      return false unless awaiting_verification?
+
+      update!(status: :placed)
+    end
+    true
+  end
+
+  # Holds any order from a buyer with a failed integrity check; approves only items marked for it,
+  # bought by a verified buyer whose work has already passed one.
+  # Locked so a fulfiller's decision made after the order was queued for review always stands.
+  def auto_review!
+    with_lock do
+      return unless placed?
+
+      if user.projects.integrity_failed.exists?
+        hold!(actor: nil, reason: FAILED_INTEGRITY) && :on_hold
+      elsif auto_approvable?
+        approve!(actor: nil) && :approved
+      end
+    end
+  end
+
+  def auto_approvable?
+    shop_item.auto_approve? && user.id_verified? && user.order_refusal.nil? &&
+      !region_mismatch? && user.projects.integrity_passed.exists?
   end
 
   def note!(note, actor:)
@@ -178,7 +277,7 @@ class ShopOrder < ApplicationRecord
   # Idempotent by status (double-click refunds once); locked to prevent double-crediting stock.
   def refund!(actor:)
     with_lock do
-      return false unless placed?
+      return false unless status.in?(OPEN_STATUSES)
 
       update!(status: :refunded, refunded_by: actor, refunded_at: Time.current)
       shop_item.return_to_stock!(quantity)

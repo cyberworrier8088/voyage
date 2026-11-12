@@ -4,8 +4,7 @@
   <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
     <nav class="flex flex-wrap gap-2" aria-label="Status">
-      <% statuses = { "" => "All", "placed" => "Waiting", "fulfilled" => "Fulfilled", "refunded" => "Refunded" } %>
-      <% statuses.each do |key, label| %>
+      <% order_status_filters.each do |key, label| %>
         <%= link_to label, fulfilment_root_path(status: key.presence, shop_item_id: params[:shop_item_id], user_id: params[:user_id]),
               class: class_names("tab", "is-current" => params[:status].to_s == key),
               aria: { current: (params[:status].to_s == key ? "page" : nil) } %>

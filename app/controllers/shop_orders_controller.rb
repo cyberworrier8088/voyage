@@ -29,6 +29,7 @@ class ShopOrdersController < ApplicationController
 
     if order.persisted?
       ShopTransactionJob.perform_later(order.id)
+      ShopAutoApproveJob.perform_later(order.id) if order.placed?
       Notices.order_placed(order)
       if item.tutorial_reward?
         Notification.record!(user: current_user, kind: :delivery, subject: order,
@@ -36,6 +37,8 @@ class ShopOrdersController < ApplicationController
                              body: "We'll mail them to the address on your Hack Club account.",
                              path: shop_order_path(order))
         redirect_to overview_path, notice: User::TUTORIAL_DONE_NOTICE
+      elsif order.awaiting_verification?
+        redirect_to shop_path, notice: "Order ##{order.id} placed. It ships once Hack Club Auth verifies your identity."
       else
         redirect_to shop_path,
                     notice: "Order ##{order.id} placed. #{order.item_name} ships once it's fulfilled."

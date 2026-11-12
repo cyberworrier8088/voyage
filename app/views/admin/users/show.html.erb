@@ -21,6 +21,10 @@
         <% list.with_row(label: "Phone", value: @user.phone) %>
         <% list.with_row(label: "Hack Club Auth ID", value: @user.hca_id, mono: true) %>
         <% list.with_row(label: "Verification", value: @user.verification_status) %>
+        <% list.with_row(label: "Verification checked") do %>
+          <%= @user.verification_checked_at ? "#{time_ago_in_words(@user.verification_checked_at)} ago" : "Never" %>
+          <%= "· can't recheck until they sign in again" if @user.hca_access_token.blank? %>
+        <% end %>
         <% if @user.aged_out? %>
           <% list.with_row(label: "Aged out") do %>
             <%= render Ui::BadgeComponent.new("Can only spend what they have", tone: :red) %>
@@ -237,8 +241,7 @@
             <% end %>
 
             <div class="mt-2 flex flex-wrap items-center gap-3">
-              <%= render Ui::BadgeComponent.new(order.status.humanize,
-                    tone: order.placed? ? :gold : (order.fulfilled? ? :green : :red)) %>
+              <%= order_status_badge(order) %>
               <% if order.user_note.present? %>
                 <p class="text-xs text-ink-700">Their note: <%= order.user_note %></p>
               <% end %>

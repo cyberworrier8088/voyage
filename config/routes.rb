@@ -187,6 +187,10 @@ Rails.application.routes.draw do
       member do
         post :fulfil
         post :refund
+        post :approve
+        post :hold
+        post :release
+        post :reject
       end
     end
   end

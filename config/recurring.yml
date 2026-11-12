@@ -19,6 +19,13 @@ production:
   sync_airtable:
     class: AirtableSyncJob
     schedule: "30 16 * * * UTC"
+  refresh_verifications:
+    class: RefreshVerificationsJob
+    schedule: "0 9 * * 1 UTC"
+  refresh_waiting_verifications:
+    class: RefreshVerificationsJob
+    args: [ { scope: "waiting" } ]
+    schedule: every hour at minute 45
   # Matches MapWeather::SLOT, so maps left open follow the automatic weather.
   broadcast_map_weather:
     command: "MapWeatherChannel.broadcast_current"

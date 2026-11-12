@@ -13,8 +13,7 @@
           <% if order.user.suspended? %><%= render Ui::BadgeComponent.new("Suspended", tone: :red) %><% end %>
         </p>
         <div class="mt-2 flex flex-wrap items-center gap-1.5">
-          <%= render Ui::BadgeComponent.new(order.status.humanize,
-                tone: order.placed? ? :gold : (order.fulfilled? ? :green : :red)) %>
+          <%= order_status_badge(order) %>
           <%= render Ui::BadgeComponent.new("× #{order.quantity}", tone: :neutral) %>
           <span class="font-bold text-gold-700 text-sm"><%= order.price_line %></span>
         </div>

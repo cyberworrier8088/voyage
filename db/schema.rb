@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -677,6 +677,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
   end
 
   create_table "shop_items", force: :cascade do |t|
+    t.boolean "auto_approve", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "deleted_at"
     t.text "description"
@@ -707,16 +708,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
 
   create_table "shop_orders", force: :cascade do |t|
     t.text "admin_note"
+    t.datetime "approved_at"
+    t.bigint "approved_by_id"
     t.datetime "created_at", null: false
     t.text "external_note"
     t.datetime "fulfilled_at"
     t.bigint "fulfilled_by_id"
+    t.datetime "held_at"
+    t.bigint "held_by_id"
+    t.string "hold_reason"
     t.string "item_name", null: false
     t.jsonb "option_values", default: [], null: false
     t.integer "quantity", default: 1, null: false
     t.datetime "refunded_at"
     t.bigint "refunded_by_id"
     t.integer "region", null: false
+    t.datetime "rejected_at"
+    t.bigint "rejected_by_id"
     t.text "shipping_address"
     t.string "shipping_name"
     t.bigint "shop_item_id", null: false
@@ -728,9 +736,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.text "user_note"
+    t.index ["approved_by_id"], name: "index_shop_orders_on_approved_by_id"
     t.index ["fulfilled_by_id"], name: "index_shop_orders_on_fulfilled_by_id"
+    t.index ["held_by_id"], name: "index_shop_orders_on_held_by_id"
     t.index ["item_name"], name: "index_shop_orders_on_item_name_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["refunded_by_id"], name: "index_shop_orders_on_refunded_by_id"
+    t.index ["rejected_by_id"], name: "index_shop_orders_on_rejected_by_id"
     t.index ["shop_item_id"], name: "index_shop_orders_on_shop_item_id"
     t.index ["status"], name: "index_shop_orders_on_status"
     t.index ["user_id"], name: "index_shop_orders_on_user_id"
@@ -999,6 +1010,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
     t.string "hackatime_trust_level"
     t.string "hackatime_user_id"
     t.string "hackatime_username"
+    t.text "hca_access_token"
     t.string "hca_id", null: false
     t.text "lapse_access_token"
     t.string "lapse_handle"
@@ -1036,6 +1048,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
     t.datetime "tutorial_reward_declined_at"
     t.datetime "updated_at", null: false
     t.string "username"
+    t.datetime "verification_checked_at"
     t.string "verification_status"
     t.datetime "win_back_messaged_at"
     t.boolean "ysws_eligible", default: false, null: false
@@ -1143,8 +1156,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
   add_foreign_key "shop_option_values", "shop_item_options"
   add_foreign_key "shop_orders", "shop_items"
   add_foreign_key "shop_orders", "users"
+  add_foreign_key "shop_orders", "users", column: "approved_by_id"
   add_foreign_key "shop_orders", "users", column: "fulfilled_by_id"
+  add_foreign_key "shop_orders", "users", column: "held_by_id"
   add_foreign_key "shop_orders", "users", column: "refunded_by_id"
+  add_foreign_key "shop_orders", "users", column: "rejected_by_id"
   add_foreign_key "shop_sales", "shop_items"
   add_foreign_key "slack_drops", "slack_huddles"
   add_foreign_key "slack_drops", "users", column: "claimed_by_id"

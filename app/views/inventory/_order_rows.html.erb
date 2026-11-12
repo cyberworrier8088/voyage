@@ -1,7 +1,5 @@
 <%# locals: (order:) %>
-<% status_label, status_tone = { "placed" => [ "Awaiting", :gold ], "fulfilled" => [ "Fulfilled", :green ],
-                                 "refunded" => [ "Refunded", :red ] }.fetch(order.status) %>
-<article class="order-line" id="<%= dom_id(order) %>" data-status="<%= order.status %>" data-filter-target="row">
+<article class="order-line" id="<%= dom_id(order) %>" data-status="<%= order_filter_group(order) %>" data-filter-target="row">
   <div class="order-line__tile" aria-hidden="true">
     <% if order.shop_item&.pictured? %>
       <%= image_tag order.shop_item.picture, alt: "", loading: "lazy", class: "order-line__picture" %>
@@ -22,7 +20,7 @@
         <%= link_to "Order ##{order.id}", shop_order_path(order), class: "caps-label link link--quiet" %>
         <strong class="font-display text-base"><%= order.item_name %></strong> × <%= order.quantity %>
       </p>
-      <%= render Ui::BadgeComponent.new(status_label, tone: status_tone) %>
+      <%= order_status_badge(order) %>
     </div>
     <% if order.option_values.any? %>
       <p class="mt-0.5 text-xs text-ink-700"><%= order.option_values.join(" · ") %></p>

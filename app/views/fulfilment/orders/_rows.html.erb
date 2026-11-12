@@ -38,8 +38,7 @@
           <td class="tally text-ink-700" data-label="Quantity"><%= order.quantity %></td>
           <td class="font-bold text-gold-700" data-label="Cost"><%= order.price_line %></td>
           <td data-label="Status">
-            <%= render Ui::BadgeComponent.new(order.status.humanize,
-                  tone: order.placed? ? :gold : (order.fulfilled? ? :green : :red)) %>
+            <%= order_status_badge(order) %>
           </td>
         </tr>
       <% end %>

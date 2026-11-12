@@ -22,6 +22,42 @@ class ShopOrderStatusTest < ApplicationSystemTestCase
     screenshot "fulfilment_order_refunded"
   end
 
+  test "a fulfiller holds an order, then rejects it with a reason the buyer sees" do
+    sign_in_as create_user(name: "Iselda", role: :fulfiller)
+    visit fulfilment_order_path(@order)
+    screenshot "fulfilment_order_actions"
+
+    click_on "Put on hold"
+    assert_text "Put on hold."
+    assert_no_button "Mark fulfilled"
+    screenshot "fulfilment_order_on_hold"
+
+    fill_in "Reason, shown to the buyer", with: "This account shares an address with a banned one."
+    accept_confirm { click_on "Reject order" }
+    assert_text "Rejected. Coins and stock have been returned."
+    assert @order.reload.rejected?
+    screenshot "fulfilment_order_rejected"
+
+    sign_in_as @buyer
+    visit inventory_path
+    click_on "Orders"
+    assert_text "This account shares an address with a banned one."
+    screenshot "inventory_order_rejected"
+  end
+
+  test "a member without a verified ID sees why they can't buy, not a checkout" do
+    item = ShopItem.create!(name: "Trail Compass", tier: :micro, kind: :fun)
+    item.shop_item_regions.create!(region: :usa, hours: 1)
+    sign_in_as create_veteran(name: "Zote", ysws_eligible: false, verification_status: "needs_submission",
+                              address_line_1: "1 Crossroads Way", country: "US")
+
+    visit shop_item_path(item, region: "usa")
+    assert_text "You need to verify your identity with Hack Club Auth"
+    assert_link "Verify my identity"
+    assert_no_button "Purchase"
+    screenshot "shop_item_unverified"
+  end
+
   test "a fulfiller copies the address, fulfils, and moves to the next waiting order" do
     later = ShopOrder.create!(user: create_user(name: "Quirrel"), shop_item: @order.shop_item, item_name: "Pocket Lantern",
                               quantity: 1, status: :placed, region: "usa", unit_coins: 60, total_coins: 60,

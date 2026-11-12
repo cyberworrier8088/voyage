@@ -110,6 +110,11 @@ module Notices
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
 
+    def order_rejected(order)
+      Notice.deliver(user: order.user, category: :shop, template: :order_rejected,
+                     path: routes.shop_order_path(order), link_label: "View order", order: order)
+    end
+
     def campaign_step(enrollment, step, next_step:, fork: false, extra: [])
       campaign = enrollment.campaign
 

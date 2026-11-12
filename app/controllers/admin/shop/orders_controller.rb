@@ -7,7 +7,7 @@ module Admin
 
       def index
         orders = ::ShopOrder.newest_first.includes(:user, :shop_item)
-        orders = orders.where(status: params[:status]) if params[:status].in?(%w[placed fulfilled refunded])
+        orders = orders.where(status: params[:status]) if params[:status].in?(::ShopOrder.statuses.keys)
         @orders = paginate(orders)
       end
 
@@ -27,7 +27,7 @@ module Admin
           ShopTransactionJob.perform_later(@order.id)
           redirect_to admin_shop_orders_path, notice: "Marked fulfilled."
         else
-          redirect_to admin_shop_orders_path, alert: "Only a waiting order can be fulfilled."
+          redirect_to admin_shop_orders_path, alert: "Only a waiting or approved order can be fulfilled."
         end
       end
 
@@ -37,7 +37,7 @@ module Admin
           ShopTransactionJob.perform_later(@order.id)
           redirect_to admin_shop_orders_path, notice: "Refunded. The coins are back."
         else
-          redirect_to admin_shop_orders_path, alert: "Only a waiting order can be refunded."
+          redirect_to admin_shop_orders_path, alert: "That order is already closed."
         end
       end
 

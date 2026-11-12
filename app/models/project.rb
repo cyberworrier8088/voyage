@@ -472,6 +472,7 @@ class Project < ApplicationRecord
     else
       withhold_reward!(reason: "The integrity check did not pass after the reward was paid.")
       flag_for_failed_integrity!
+      user.hold_open_orders!(ShopOrder::FAILED_INTEGRITY)
     end
   end
 

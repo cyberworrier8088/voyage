@@ -17,14 +17,13 @@
       <% end %>
 
       <div class="mt-2 flex flex-wrap items-center gap-2">
-        <%= render Ui::BadgeComponent.new(order.status.humanize,
-              tone: order.placed? ? :gold : (order.fulfilled? ? :green : :red)) %>
+        <%= order_status_badge(order) %>
       </div>
       <% if order.user_note.present? %>
         <p class="mt-1 text-xs text-ink-700">Note: <%= order.user_note %></p>
       <% end %>
 
-      <% if order.placed? %>
+      <% if order.fulfillable? %>
         <div class="mt-3 flex flex-wrap items-center gap-2">
           <%= render Ui::ButtonComponent.new(:leaf, size: :sm,
                 href: fulfil_admin_shop_order_path(order), method: :post, label: "Fulfil") %>

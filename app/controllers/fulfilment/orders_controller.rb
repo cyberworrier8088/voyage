@@ -7,7 +7,7 @@ module Fulfilment
 
     def index
       orders = ShopOrder.newest_first.includes(:user, :shop_item)
-      orders = orders.where(status: params[:status]) if params[:status].in?(%w[placed fulfilled refunded])
+      orders = orders.where(status: params[:status]) if params[:status].in?(ShopOrder.statuses.keys)
       orders = orders.where(shop_item_id: params[:shop_item_id]) if params[:shop_item_id].present?
       orders = orders.where(user_id: params[:user_id]) if params[:user_id].present?
 
@@ -27,7 +27,10 @@ module Fulfilment
     def show
       @sources = @order.shop_item.shop_item_sources.select { |s| s.region == @order.region }
       @region_row = @order.shop_item.region_row(@order.region)
-      @next_order = ShopOrder.placed.where.not(id: @order.id).order(:created_at, :id).first unless @order.placed?
+      unless @order.fulfillable?
+        @next_order = ShopOrder.where(status: %w[placed approved]).where.not(id: @order.id)
+                               .order(:created_at, :id).first
+      end
     end
 
     # admin_note is internal; the buyer never sees it.
@@ -54,8 +57,27 @@ module Fulfilment
         ShopTransactionJob.perform_later(@order.id)
         redirect_to fulfilment_order_path(@order), notice: "Marked fulfilled."
       else
-        redirect_to fulfilment_order_path(@order), alert: "Only a pending order can be fulfilled."
+        redirect_to fulfilment_order_path(@order), alert: "Only a waiting or approved order can be fulfilled."
       end
+    end
+
+    def approve
+      transition(@order.approve!(actor: current_user), "Approved.", "Only a waiting or held order can be approved.")
+    end
+
+    def hold
+      transition(@order.hold!(actor: current_user), "Put on hold.", "That order can't be put on hold.")
+    end
+
+    def release
+      transition(@order.release!(actor: current_user), "Released from hold.", "Only a held order can be released.")
+    end
+
+    def reject
+      note = params.expect(shop_order: [ :external_note ])[:external_note]
+      rejected = @order.reject!(actor: current_user, note: note)
+      Notices.order_rejected(@order) if rejected
+      transition(rejected, "Rejected. Coins and stock have been returned.", "That order is already closed.")
     end
 
     def refund
@@ -64,11 +86,20 @@ module Fulfilment
         ShopTransactionJob.perform_later(@order.id)
         redirect_to fulfilment_order_path(@order), notice: "Refunded. Coins have been restored to the user's balance."
       else
-        redirect_to fulfilment_order_path(@order), alert: "Only a pending order can be refunded!"
+        redirect_to fulfilment_order_path(@order), alert: "That order is already closed."
       end
     end
 
     private
+
+    def transition(done, notice, alert)
+      if done
+        ShopTransactionJob.perform_later(@order.id)
+        redirect_to fulfilment_order_path(@order), notice: notice
+      else
+        redirect_to fulfilment_order_path(@order), alert: alert
+      end
+    end
 
     # 404, not a redirect: a page you can't open is a page that isn't there.
     def require_fulfiller!

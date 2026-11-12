@@ -13,7 +13,7 @@ class UserDataExport
   LEDGER_FIELDS = %w[id kind reason coins gems source_type source_id created_at].freeze
   ORDER_FIELDS = %w[id item_name quantity option_values status unit_coins total_coins unit_gems total_gems
                     region shipping_name shipping_address user_note external_note
-                    fulfilled_at refunded_at created_at].freeze
+                    approved_at fulfilled_at rejected_at refunded_at created_at].freeze
   COMMENT_FIELDS = %w[id body created_at].freeze
 
   def initialize(user)
