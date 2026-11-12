@@ -23,6 +23,7 @@ module AuditLogHelper
     "order.rejected" => "Rejected an order", "order.refunded" => "Refunded an order",
     "order.note_changed" => "Changed an order note",
     "order.buyer_note_changed" => "Updated the note to the buyer",
+    "orders.exported" => "Downloaded orders as CSV",
     "user.note_changed" => "Changed a staff note",
     "user.messaged" => "Sent a message"
   }.freeze

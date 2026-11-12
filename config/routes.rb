@@ -188,6 +188,7 @@ Rails.application.routes.draw do
   namespace :fulfilment do
     root "orders#index"
     resources :orders, only: %i[show update] do
+      get :export, on: :collection
       member do
         post :fulfil
         patch :buyer_note

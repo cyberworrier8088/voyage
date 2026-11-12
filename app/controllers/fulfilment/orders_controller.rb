@@ -3,30 +3,20 @@
 module Fulfilment
   class OrdersController < ApplicationController
     before_action :require_fulfiller!
-    before_action :set_order, except: :index
+    before_action :set_order, except: %i[index export]
 
     def index
-      orders = ShopOrder.includes(:user, :shop_item)
-      orders =
-        if params[:status].blank? then orders.where(status: %w[placed approved]).order(:created_at, :id)
-        elsif params[:status].in?(ShopOrder.statuses.keys) then orders.where(status: params[:status]).newest_first
-        else orders.newest_first
-        end
-      orders = orders.where(region: params[:region]) if params[:region].in?(ShopItemRegion::LABELS.keys)
-      orders = orders.where(shop_item_id: params[:shop_item_id]) if params[:shop_item_id].present?
-      orders = orders.where(user_id: params[:user_id]) if params[:user_id].present?
-
-      if params[:q].present?
-        orders = orders.references(:user).where(
-          "shop_orders.item_name ILIKE :t OR users.email ILIKE :t OR users.name ILIKE :t OR " \
-          "users.username ILIKE :t OR users.slack_id ILIKE :t",
-          t: search_term(params[:q])
-        )
-      end
-
-      @orders = paginate(orders)
+      @orders = paginate(filtered_orders)
       @shop_items = ShopItem.order(:name)
       @filtered_user = User.find_by(id: params[:user_id]) if params[:user_id].present?
+    end
+
+    # Includes shipping addresses, so every download is logged.
+    def export
+      export = ShopOrderExport.new(filtered_orders)
+      AdminAction.record(actor: current_user, target: current_user, action: "orders.exported",
+                         changes: { "filters" => params.permit(*EXPORT_FILTERS).to_h.compact_blank })
+      send_data export.to_csv, filename: export.filename, type: "text/csv"
     end
 
     def show
@@ -116,6 +106,27 @@ module Fulfilment
     end
 
     private
+
+    EXPORT_FILTERS = %i[status region shop_item_id user_id q].freeze
+
+    def filtered_orders
+      orders = ShopOrder.includes(:user, :shop_item)
+      orders =
+        if params[:status].blank? then orders.where(status: %w[placed approved]).order(:created_at, :id)
+        elsif params[:status].in?(ShopOrder.statuses.keys) then orders.where(status: params[:status]).newest_first
+        else orders.newest_first
+        end
+      orders = orders.where(region: params[:region]) if params[:region].in?(ShopItemRegion::LABELS.keys)
+      orders = orders.where(shop_item_id: params[:shop_item_id]) if params[:shop_item_id].present?
+      orders = orders.where(user_id: params[:user_id]) if params[:user_id].present?
+      return orders if params[:q].blank?
+
+      orders.references(:user).where(
+        "shop_orders.item_name ILIKE :t OR users.email ILIKE :t OR users.name ILIKE :t OR " \
+        "users.username ILIKE :t OR users.slack_id ILIKE :t",
+        t: search_term(params[:q])
+      )
+    end
 
     def transition(done, notice, alert)
       if done
