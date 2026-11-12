@@ -70,6 +70,18 @@ class CircuitPayoutTest < ActionDispatch::IntegrationTest
     assert_equal 1, @circuit.best_streak
   end
 
+  test "a member who aged out mid-week isn't paid when the week completes, and the others still are" do
+    @bex.update_columns(aged_out: true)
+
+    approve(@ada_project)
+    approve(@bex_project)
+
+    assert @week.reload.completed?
+    assert_equal [ @ada.id ], LedgerEntry.circuit_completed.where(source: @week).pluck(:user_id)
+    get circuit_path
+    File.write(Rails.root.join("tmp/screenshots/circuit_aged_out_payout.html"), response.body)
+  end
+
   test "the week paying out feeds a circuit streak step for each member" do
     campaign = create_published_campaign
     campaign.steps.first.update!(kind: :circuit_streak, min_members: 2, descriptor: "Keep it up")

@@ -81,6 +81,11 @@ class Circuit < ApplicationRecord
     raise Refused, "This circuit is full: #{MAX_SIZE} is the most it holds." if full?
 
     transaction do
+      # Serialises joins so two at once can't both pass the seat check.
+      lock!
+      active_memberships.reset
+      raise Refused, "This circuit is full: #{MAX_SIZE} is the most it holds." if full?
+
       memberships.create!(user: user, joined_at: Time.current)
       active_memberships.reset
       # Joining mid-week counts straight away, so the new member gets a row on this week.
@@ -134,8 +139,11 @@ class Circuit < ApplicationRecord
     monday = CircuitWeek.monday_of(now)
     # create_or_find_by! uses a savepoint, so a lost race inside a caller's transaction still recovers.
     week = weeks.create_or_find_by!(starts_on: monday)
-    missing = active_memberships.pluck(:user_id) - week.members.pluck(:user_id)
+    active_ids = active_memberships.pluck(:user_id)
+    missing = active_ids - week.members.pluck(:user_id)
     week.members.insert_all(missing.map { |user_id| { user_id: user_id } }) if missing.any?
+    # Someone who left and rejoined this week counts on it again.
+    week.members.where(user_id: active_ids).where.not(left_at: nil).update_all(left_at: nil) if week.open?
     week
   end
 
