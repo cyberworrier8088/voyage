@@ -45,8 +45,11 @@ module Admin
     end
 
     def suspend
-      @user.suspend!
-      AdminAction.record(actor: current_user, target: @user, action: "user.suspended")
+      reason = params[:reason].to_s.strip
+      return redirect_to admin_user_path(@user), alert: "Write down why you're suspending them." if reason.empty?
+
+      @user.suspend!(reason: reason)
+      AdminAction.record(actor: current_user, target: @user, action: "user.suspended", changes: { "reason" => reason })
       redirect_to admin_user_path(@user), notice: "Account suspended. Their profile and work are now hidden."
     end
 

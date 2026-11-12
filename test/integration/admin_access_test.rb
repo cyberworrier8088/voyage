@@ -146,12 +146,24 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     user = create_user
     sign_in_as(create_user(admin: true))
 
-    post suspend_admin_user_path(user)
+    get admin_user_path(user)
+    assert_select "form[action=?][data-turbo-confirm] textarea[name=reason][required]", suspend_admin_user_path(user)
+
+    post suspend_admin_user_path(user), params: { reason: " " }
+    assert_not user.reload.suspended?, "a suspension needs a reason"
+
+    post suspend_admin_user_path(user), params: { reason: "Alt account of a banned member." }
     assert user.reload.suspended?
+    assert_equal "Alt account of a banned member.", user.suspension_reason
+    assert_equal({ "reason" => "Alt account of a banned member." },
+                 AdminAction.where(action: "user.suspended").sole.details)
     follow_redirect!
+    assert_select "body", text: /Alt account of a banned member\./
+    File.write(Rails.root.join("tmp/screenshots/admin_user_suspended.html"), response.body)
 
     post unsuspend_admin_user_path(user)
     assert_not user.reload.suspended?
+    assert_nil user.suspension_reason
   end
 
   test "a super admin can appoint a reviewer" do

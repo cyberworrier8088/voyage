@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_12_064700) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_12_071411) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1043,6 +1043,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_064700) do
     t.integer "streak_days", default: 0, null: false
     t.integer "streak_freezes", default: 0, null: false
     t.datetime "suspended_at"
+    t.text "suspension_reason"
     t.string "tagline"
     t.string "time_zone"
     t.datetime "tour_seen_at"

@@ -75,6 +75,9 @@
         <p class="mb-4 text-sm text-ink-700">
           Suspended. Their profile, projects, devlogs and comments are hidden from everyone else.
         </p>
+        <% if @user.suspension_reason.present? %>
+          <p class="mb-4 text-sm"><strong>Reason:</strong> <%= @user.suspension_reason %></p>
+        <% end %>
         <%= render Ui::ButtonComponent.new(:secondary, label: "Lift suspension",
               method: :post, href: unsuspend_admin_user_path(@user)) %>
       <% else %>
@@ -82,8 +85,12 @@
           Suspending signs them out and hides their profile, projects, devlogs and comments
           from everyone else. Their coins and submissions stay as they are.
         </p>
-        <%= render Ui::ButtonComponent.new(:danger, label: "Suspend account",
-              method: :post, href: suspend_admin_user_path(@user)) %>
+        <%= form_with url: suspend_admin_user_path(@user), class: "space-y-3",
+              data: { turbo_confirm: "Suspend #{@user.display_name}? This signs them out and holds their open orders." } do |f| %>
+          <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2, required: true,
+                maxlength: 1000, hint: "Only staff see this.") %>
+          <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Suspend account") %>
+        <% end %>
       <% end %>
 
       <% if @user.hackatime_banned? %>

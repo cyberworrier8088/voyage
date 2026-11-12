@@ -332,13 +332,13 @@ class User < ApplicationRecord
 
   def can_be_viewed_as? = !can_review? && !can_fulfil? && !suspended?
 
-  def suspend!
-    update_column(:suspended_at, Time.current)
+  def suspend!(reason: nil)
+    update_columns(suspended_at: Time.current, suspension_reason: reason.presence)
     circuit&.leave!(self)
     hold_open_orders!(restriction_reason)
   end
 
-  def unsuspend! = update_column(:suspended_at, nil)
+  def unsuspend! = update_columns(suspended_at: nil, suspension_reason: nil)
 
   def slack_drops_disabled? = slack_drops_disabled_at.present?
 
