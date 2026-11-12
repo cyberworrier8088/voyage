@@ -22,7 +22,7 @@ class ShopOrdersController < ApplicationController
     region = params[:region].presence_in(ShopItemRegion::LABELS.keys)
 
     order = ShopOrder.place(user: current_user, item: item, region: region,
-                            quantity: params[:quantity], option_value_ids: params[:option_value_ids],
+                            quantity: params[:quantity], option_value_ids: option_value_ids,
                             user_note: params[:user_note], shipping_address: params[:shipping_address],
                             expected_unit_coins: params[:expected_unit_coins],
                             expected_unit_gems: params[:expected_unit_gems])
@@ -78,6 +78,12 @@ class ShopOrdersController < ApplicationController
   end
 
   private
+
+  # The form keys values by option id; a plain list is accepted too.
+  def option_value_ids
+    ids = params[:option_value_ids]
+    ids.respond_to?(:values) ? ids.values : Array(ids)
+  end
 
   # Matches ShopOrder.newest_first, so the anchor is on the page the redirect lands on.
   def page_of(order)

@@ -21,7 +21,7 @@ class FulfilmentBulkApproveTest < ActionDispatch::IntegrationTest
 
     post bulk_approve_fulfilment_orders_path, params: { order_ids: [ @placed.id, @held.id, @fulfilled.id ] }
     assert_redirected_to fulfilment_root_path
-    assert_equal "Approved 2 orders. 1 skipped: only waiting or held orders can be approved.", flash[:notice]
+    assert_match(/\AApproved 2 orders\. 1 skipped: only waiting or held orders/, flash[:notice])
 
     assert @placed.reload.approved?
     assert @held.reload.approved?

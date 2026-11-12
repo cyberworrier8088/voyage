@@ -105,6 +105,10 @@ class ShopOrder < ApplicationRecord
       order.errors.add(:base, "There's one pack of tutorial stickers per person.")
       return order
     end
+    if (problem = option_problem(item, option_value_ids))
+      order.errors.add(:base, problem)
+      return order
+    end
     order.unit_coins = unit_coins
     order.total_coins = total_coins
     order.unit_gems = item.gem_cost
@@ -155,13 +159,28 @@ class ShopOrder < ApplicationRecord
     order
   end
 
-  def self.option_labels(item, ids)
-    values = ShopOptionValue.where(id: Array(ids)).joins(:shop_item_option)
-                            .where(shop_item_option: { shop_item_id: item.id }, available: true)
-    values.index_by(&:id).values.sort_by { |v| v.shop_item_option.position }
-          .map(&:label)
+  def self.chosen_values(item, ids)
+    ShopOptionValue.where(id: Array(ids)).joins(:shop_item_option).includes(:shop_item_option)
+                   .where(shop_item_option: { shop_item_id: item.id }, available: true)
   end
-  private_class_method :option_labels
+
+  def self.option_labels(item, ids)
+    chosen_values(item, ids).sort_by { |v| v.shop_item_option.position }.map(&:label)
+  end
+
+  # Every option that has something to pick needs exactly one pick.
+  def self.option_problem(item, ids)
+    picks = chosen_values(item, ids).group_by(&:shop_item_option_id)
+    item.shop_item_options.includes(:shop_option_values).each do |option|
+      next unless option.shop_option_values.any?(&:available?)
+
+      count = picks.fetch(option.id, []).size
+      return "Choose a #{option.name.downcase}." if count.zero?
+      return "Choose only one #{option.name.downcase}." if count > 1
+    end
+    nil
+  end
+  private_class_method :chosen_values, :option_labels, :option_problem
 
   def home_region = ShopItemRegion.region_for_country(user.country)
 
@@ -200,6 +219,7 @@ class ShopOrder < ApplicationRecord
   def approve!(actor:)
     with_lock do
       return false unless placed? || on_hold?
+      return false if user.restriction_reason || !user.id_verified?
 
       update!(status: :approved, approved_by: actor, approved_at: Time.current)
       AdminAction.record(actor: actor, target: self, action: "order.approved")

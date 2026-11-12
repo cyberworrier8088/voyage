@@ -4,6 +4,7 @@ module Fulfilment
   class OrdersController < ApplicationController
     before_action :require_fulfiller!
     before_action :set_order, except: %i[index export bulk_approve]
+    before_action :refuse_own_order, except: %i[index export bulk_approve show]
 
     BULK_LIMIT = 100
 
@@ -76,19 +77,25 @@ module Fulfilment
     end
 
     def approve
-      transition(@order.approve!(actor: current_user), "Approved.", "Only a waiting or held order can be approved.")
+      transition(@order.approve!(actor: current_user), "Approved.",
+                 "Only a waiting or held order from a verified, unrestricted buyer can be approved.")
     end
 
     def bulk_approve
       ids = Array(params[:order_ids]).compact_blank.uniq.first(BULK_LIMIT)
       return redirect_back_or_to fulfilment_root_path, alert: "Tick at least one order." if ids.empty?
 
-      approved = ShopOrder.where(id: ids).order(:id).count do |order|
+      orders = ShopOrder.where(id: ids).order(:id)
+      orders = orders.where.not(user_id: current_user.id) unless current_user.super_admin?
+      approved = orders.count do |order|
         order.approve!(actor: current_user).tap { |done| ShopTransactionJob.perform_later(order.id) if done }
       end
       skipped = ids.size - approved
       notice = "Approved #{approved} #{'order'.pluralize(approved)}."
-      notice += " #{skipped} skipped: only waiting or held orders can be approved." if skipped.positive?
+      if skipped.positive?
+        notice += " #{skipped} skipped: only waiting or held orders from verified, unrestricted buyers can be " \
+                  "approved, and never your own."
+      end
       redirect_back_or_to fulfilment_root_path, notice: notice
     end
 
@@ -161,6 +168,12 @@ module Fulfilment
 
     def set_order
       @order = ShopOrder.includes(:user, shop_item: :shop_item_sources).find(params[:id])
+    end
+
+    def refuse_own_order
+      return unless @order.user_id == current_user.id && !current_user.super_admin?
+
+      redirect_to fulfilment_order_path(@order), alert: "Another fulfiller has to handle your own order."
     end
   end
 end

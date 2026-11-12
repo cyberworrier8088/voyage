@@ -1,0 +1,72 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# Ways an order could reach approval it shouldn't: a held order from a buyer with no verified ID or a restricted
+# account, and a fulfiller approving their own order.
+class ShopIntegrityTest < ActionDispatch::IntegrationTest
+  setup do
+    @item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun, stock: 5)
+    @item.shop_item_regions.create!(region: :usa, hours: 1)
+    @fulfiller = create_user(role: :fulfiller, name: "Iselda")
+  end
+
+  def order_for(buyer, status:)
+    ShopOrder.create!(user: buyer, shop_item: @item, item_name: @item.name, quantity: 1, status: status,
+                      region: "usa", unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0)
+  end
+
+  test "a held order from a buyer without a verified ID or with a restricted account can't be approved" do
+    unverified = order_for(create_user(ysws_eligible: false, verification_status: "pending"), status: :on_hold)
+    restricted = order_for(create_veteran, status: :on_hold)
+    restricted.user.update_columns(suspended_at: Time.current)
+    sign_in_as @fulfiller
+
+    post approve_fulfilment_order_path(unverified)
+    assert unverified.reload.on_hold?
+    post bulk_approve_fulfilment_orders_path, params: { order_ids: [ restricted.id ] }
+    assert restricted.reload.on_hold?
+
+    get fulfilment_order_path(unverified)
+    File.write(Rails.root.join("tmp/screenshots/held_order_unverified.html"), response.body)
+  end
+
+  test "an item with two options takes exactly one value for each" do
+    colour = @item.shop_item_options.create!(name: "Colour", position: 0)
+    blue, red = %w[Blue Red].map { colour.shop_option_values.create!(label: it) }
+    size = @item.shop_item_options.create!(name: "Size", position: 1)
+    small = size.shop_option_values.create!(label: "S")
+    buyer = sign_in_as create_veteran(name: "Cornifer", address_line_1: "1 Crossroads Way", country: "US")
+
+    get shop_item_path(@item, region: "usa")
+    File.write(Rails.root.join("tmp/screenshots/shop_item_two_options.html"), response.body)
+    assert_select "input[type=radio][name=?]", "option_value_ids[#{colour.id}]", count: 2
+    assert_select "input[type=radio][name=?]", "option_value_ids[#{size.id}]", count: 1
+
+    place = ->(ids) { post shop_orders_path, params: { item_id: @item.id, region: "usa", quantity: 1, option_value_ids: ids } }
+
+    assert_no_difference -> { buyer.shop_orders.count } do
+      place.call({ colour.id => blue.id })
+      place.call([ blue.id, red.id, small.id ])
+    end
+
+    assert_difference -> { buyer.shop_orders.count }, 1 do
+      place.call({ colour.id => blue.id, size.id => small.id })
+    end
+    assert_equal %w[Blue S], buyer.shop_orders.last.option_values
+  end
+
+  test "a fulfiller can't act on their own order" do
+    @fulfiller.update_columns(verification_status: "verified")
+    own = order_for(@fulfiller, status: :placed)
+    sign_in_as @fulfiller
+
+    post approve_fulfilment_order_path(own)
+    assert own.reload.placed?
+    assert_match(/your own order/, flash[:alert])
+    post bulk_approve_fulfilment_orders_path, params: { order_ids: [ own.id ] }
+    assert own.reload.placed?
+    post fulfil_fulfilment_order_path(own)
+    assert own.reload.placed?
+  end
+end

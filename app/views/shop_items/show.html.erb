@@ -150,7 +150,7 @@
                     <div class="mt-1.5 flex flex-wrap gap-2">
                       <% values.each do |value| %>
                         <label class="option-chip">
-                          <%= radio_button_tag "option_value_ids[]", value.id, false, required: true,
+                          <%= radio_button_tag "option_value_ids[#{option.id}]", value.id, false, required: true,
                                 id: "option_value_#{value.id}", class: "tick" %>
                           <%= value.label %>
                         </label>
@@ -160,7 +160,7 @@
                 <% else %>
                   <div>
                     <label for="option_<%= option.id %>" class="caps-label mb-1.5 block"><%= option.name %></label>
-                    <%= render Ui::InputComponent.new(name: "option_value_ids[]", as: :select,
+                    <%= render Ui::InputComponent.new(name: "option_value_ids[#{option.id}]", as: :select,
                           id: "option_#{option.id}", include_blank: "Choose…", required: true,
                           choices: values.map { |v| [ v.label, v.id ] }) %>
                   </div>
