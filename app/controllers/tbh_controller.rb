@@ -5,7 +5,7 @@
 class TbhController < ApplicationController
   throttle to: 120, within: 1.minute, with: -> { head :too_many_requests }
 
-  before_action :settle
+  around_action :settle
 
   def sync
     render json: payload
@@ -26,9 +26,13 @@ class TbhController < ApplicationController
 
   private
 
+  # Locked for the whole request so two tabs can't both collect the same idle time or spend the same bank.
   def settle
-    @game = current_user.tbh_game || current_user.create_tbh_game!
-    @away = @game.sync!(params[:clicks])
+    @game = current_user.tbh_game || TbhGame.create_or_find_by!(user: current_user)
+    @game.with_lock do
+      @away = @game.sync!(params[:clicks])
+      yield
+    end
   end
 
   def payload

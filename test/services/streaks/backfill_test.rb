@@ -26,6 +26,34 @@ module Streaks
       assert_requested yesterday, times: 1, at_least_times: nil
     end
 
+    test "yesterday is fetched once more when it was last recorded before it ended" do
+      @user.update!(hackatime_start_on: @user.today - 1)
+      yesterday = @user.today - 1
+      travel_to(Time.find_zone(@user.time_zone_or_default).local(yesterday.year, yesterday.month, yesterday.day, 12)) do
+        ActivityDay.record!(user: @user, on: yesterday, seconds: 5.minutes.to_i)
+      end
+      full = stub_day(yesterday, 5.minutes.to_i)
+      stub_day(@user.today, 0)
+
+      2.times { Backfill.call(@user) }
+
+      assert_requested full, times: 1
+    end
+
+    test "yesterday's late hours replace the part recorded before it ended" do
+      @user.update!(hackatime_start_on: @user.today - 1)
+      yesterday = @user.today - 1
+      travel_to(Time.find_zone(@user.time_zone_or_default).local(yesterday.year, yesterday.month, yesterday.day, 12)) do
+        ActivityDay.record!(user: @user, on: yesterday, seconds: 5.minutes.to_i)
+      end
+      stub_day(yesterday, 3.hours.to_i)
+      stub_day(@user.today, 0)
+
+      Backfill.call(@user)
+
+      assert_equal 3.hours.to_i, @user.activity_days.find_by(on: yesterday).seconds
+    end
+
     test "today is refetched every run" do
       @user.update!(hackatime_start_on: @user.today)
       today = stub_day(@user.today, 1.hour.to_i)

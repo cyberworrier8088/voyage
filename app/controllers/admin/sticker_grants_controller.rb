@@ -13,6 +13,8 @@ module Admin
       else
         redirect_to admin_user_path(user), alert: grant.errors.full_messages.to_sentence
       end
+    rescue ActiveRecord::RecordNotUnique
+      redirect_to admin_user_path(user), alert: "They already have that sticker."
     end
 
     def destroy
