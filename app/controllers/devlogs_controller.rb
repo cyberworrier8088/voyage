@@ -3,9 +3,9 @@
 # Hours gating lives on Devlog.gate, not here, so the form and the rule can never disagree.
 class DevlogsController < ApplicationController
   before_action :set_project
-  before_action :set_devlog, only: %i[edit update]
-  before_action :block_while_in_review, only: %i[edit update]
-  before_action :block_after_approval, only: %i[edit update]
+  before_action :set_devlog, only: %i[edit update destroy]
+  before_action :block_while_in_review, only: %i[edit update destroy]
+  before_action :block_after_approval, only: %i[edit update destroy]
   before_action :block_when_locked
   before_action :block_when_aged_out, only: :create
 
@@ -30,6 +30,11 @@ class DevlogsController < ApplicationController
     else
       render :edit, status: :unprocessable_content
     end
+  end
+
+  def destroy
+    @devlog.destroy!
+    redirect_to @project, notice: "Devlog deleted. Its tracked time carries over to your next devlog.", status: :see_other
   end
 
   private

@@ -140,7 +140,7 @@ Rails.application.routes.draw do
       post :refresh
       post :ship
     end
-    resources :devlogs, only: [ :create, :edit, :update ]
+    resources :devlogs, only: [ :create, :edit, :update, :destroy ]
     resource :checks, only: [ :show, :create ], controller: "project_checks"
   end
 

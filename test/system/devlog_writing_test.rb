@@ -12,6 +12,16 @@ class DevlogWritingTest < ApplicationSystemTestCase
 
   def box = find("#devlog_body")
 
+  test "a devlog posted by mistake is deleted from its edit page" do
+    devlog = create_devlog(@project)
+    visit edit_project_devlog_path(@project, devlog)
+    screenshot "devlog_edit_with_delete"
+
+    accept_confirm { click_on "Delete devlog" }
+    assert_text "Devlog deleted."
+    assert_not Devlog.exists?(devlog.id)
+  end
+
   test "the bar writes markdown around what is selected" do
     visit project_path(@project)
 

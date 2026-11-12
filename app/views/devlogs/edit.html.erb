@@ -24,9 +24,15 @@
     <%= render Ui::FieldComponent.new(form: f, name: :link, as: :url_field,
           label: "Link", hint: "Optional.", placeholder: "https://…") %>
 
-    <div class="flex justify-end gap-3">
-      <%= render Ui::ButtonComponent.new(:ghost, href: project_path(@project, anchor: "devlog_#{@devlog.id}"), label: "Cancel") %>
-      <%= render Ui::ButtonComponent.new(:gold, type: :submit, label: "Save changes", icon: :pencil) %>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Delete devlog", form_id: "delete_devlog") %>
+      <div class="flex gap-3">
+        <%= render Ui::ButtonComponent.new(:ghost, href: project_path(@project, anchor: "devlog_#{@devlog.id}"), label: "Cancel") %>
+        <%= render Ui::ButtonComponent.new(:gold, type: :submit, label: "Save changes", icon: :pencil) %>
+      </div>
     </div>
   <% end %>
 <% end %>
+
+<%= form_with(url: project_devlog_path(@project, @devlog), method: :delete, id: "delete_devlog",
+              data: { turbo_confirm: "Delete this devlog? Its comments and likes go with it. This can't be undone." }) { } %>

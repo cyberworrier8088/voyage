@@ -32,6 +32,35 @@ class DevlogEditTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/devlog_edited.html"), response.body)
   end
 
+  test "the owner deletes a devlog posted by mistake, and the next one covers its time" do
+    get edit_project_devlog_path(@project, @devlog)
+    assert_select "form[action=?] input[name=_method][value=delete]", project_devlog_path(@project, @devlog)
+
+    delete project_devlog_path(@project, @devlog)
+
+    assert_redirected_to project_path(@project)
+    assert_not Devlog.exists?(@devlog.id)
+    assert_equal @project.counted_seconds, Devlog.seconds_since_last(@project)
+    follow_redirect!
+    assert_select ".flash, [role=status]", text: /Devlog deleted/
+    File.write(Rails.root.join("tmp/screenshots/devlog_deleted.html"), response.body)
+  end
+
+  test "a reviewed devlog or one under review can't be deleted" do
+    @devlog.update_columns(status: Devlog.statuses[:approved])
+    delete project_devlog_path(@project, @devlog)
+    assert Devlog.exists?(@devlog.id)
+
+    pending = create_devlog(create_project(user: @user, hackatime_names: %w[other]))
+    pending.project.update_columns(status: Project.statuses[:submitted])
+    delete project_devlog_path(pending.project, pending)
+    assert Devlog.exists?(pending.id)
+
+    sign_in_as(create_user)
+    delete project_devlog_path(@project, @devlog)
+    assert_response :not_found
+  end
+
   test "saving without changes leaves the edit time alone" do
     patch project_devlog_path(@project, @devlog), params: { devlog: { body: @devlog.body } }
 
