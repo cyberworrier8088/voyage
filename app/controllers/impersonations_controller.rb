@@ -12,6 +12,8 @@ class ImpersonationsController < ApplicationController
     admin = stop_impersonating
     return redirect_to root_path, notice: "Signed out." unless admin
 
+    AdminAction.record(actor: admin, target: target, action: "user.impersonation_stopped") if target
+
     redirect_to(target ? admin_user_path(target) : admin_root_path, notice: "Back to your own account.")
   end
 

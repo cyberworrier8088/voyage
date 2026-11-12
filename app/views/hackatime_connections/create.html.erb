@@ -11,7 +11,7 @@
       <%= render Ui::EmptyStateComponent.new(
             glyph: "✕",
             title: "Hackatime not connected",
-            description: "Hackatime linking failed. Please retry connecting from your original tab." ) %>
+            description: @reason || "Hackatime linking failed. Please retry connecting from your original tab." ) %>
     <% end %>
   <% end %>
 </div>

@@ -26,6 +26,8 @@ class SessionsController < ApplicationController
     applicant = session[Onboarding::Applicant::KEY]
     referrer_id = session[ReferralLinks::SESSION_KEY]
     user = User.from_omniauth(auth)
+    return redirect_to root_path, alert: "This account is suspended." if user.suspended?
+
     record_referrer(user, referrer_id) if user.previously_new_record?
     sign_in(user)
     session[Onboarding::Applicant::KEY] = applicant if applicant.present?

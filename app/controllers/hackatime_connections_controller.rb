@@ -29,6 +29,9 @@ class HackatimeConnectionsController < ApplicationController
 
     @connected = true
     render :create
+  rescue ActiveRecord::RecordNotUnique
+    @reason = "That Hackatime account is already linked to another Voyage account."
+    render :create, status: :unprocessable_content
   rescue ActiveRecord::RecordInvalid => e
     Rails.logger.error("Hackatime connect failed: #{e.message}")
     render :create, status: :unprocessable_content

@@ -52,7 +52,7 @@ module Impersonation
     return unless impersonating?
 
     started_at = session[STARTED_AT_KEY].to_i
-    still_valid = impersonator&.admin? && Time.zone.at(started_at) > MAX_DURATION.ago
+    still_valid = impersonator&.admin? && !impersonator.suspended? && Time.zone.at(started_at) > MAX_DURATION.ago
     return if still_valid
 
     target = current_user
@@ -63,7 +63,8 @@ module Impersonation
 
   def refuse_writes_while_impersonating
     return unless impersonating?
-    return if request.get? || request.head?
+    # OAuth connect callbacks are GETs that write the signed-in user's account.
+    return if (request.get? || request.head?) && !request.path.start_with?("/auth/")
     return if impersonation_write_allowed?
 
     message = "You're viewing as #{current_user&.display_name}. Nothing can be changed in this mode."

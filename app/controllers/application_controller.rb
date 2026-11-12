@@ -80,7 +80,9 @@ class ApplicationController < ActionController::Base
     end
     return if signed_in?
 
-    session[:return_to] = request.fullpath if request.get? || request.head?
+    if (request.get? || request.head?) && request.format.html? && !request.xhr? && request.headers["Turbo-Frame"].blank?
+      session[:return_to] = request.fullpath
+    end
     redirect_to root_path, alert: "Sign in to continue."
   end
 
