@@ -1,0 +1,25 @@
+<% content_for :title, "Notifications · #{Keep::NAME}" %>
+
+<%= render Ui::PageHeaderComponent.new(title: "Notifications", dense: true) %>
+
+<div class="plate p-4 sm:p-6">
+  <% notes = @notifications.select(&:showable?) %>
+  <% if notes.any? %>
+    <ul class="alerts">
+      <% notes.each do |note| %>
+        <li>
+          <%# Turbo drops the #anchor from redirects, which shop_order_path relies on. %>
+          <%= link_to note.path, class: "alerts__item #{"alerts__item--unread" unless note.read?}", data: { turbo: false } do %>
+            <span class="alerts__title"><%= note.title %></span>
+            <% if note.body.present? %><span class="alerts__body"><%= note.body %></span><% end %>
+            <span class="alerts__when"><%= time_ago_in_words(note.created_at) %> ago</span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <%= render Ui::PagerComponent.new(paged: @notifications, noun: "notification") %>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "Nothing yet", glyph: "◈",
+          description: "Reviews, coins, orders, campaigns, comments and follows show up here.") %>
+  <% end %>
+</div>

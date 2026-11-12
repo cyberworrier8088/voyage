@@ -102,6 +102,7 @@ Rails.application.routes.draw do
   get "/docs", to: redirect("/guides")
   get "/docs/:slug", to: redirect("/guides/%{slug}")
   post "notifications/read", to: "notifications#read", as: :read_notifications
+  resources :notifications, only: :index
 
   get "/map", to: redirect("/home")
   resources :map_regions, only: [ :show ], param: :id, path: "map"
