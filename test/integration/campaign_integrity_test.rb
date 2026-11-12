@@ -39,6 +39,16 @@ class CampaignIntegrityTest < ActionDispatch::IntegrationTest
     assert @enrollment.done?(@campaign.steps.first)
   end
 
+  test "a member who ages out mid-campaign stops progressing and collecting prizes" do
+    @user.update!(aged_out: true)
+    create_devlog(@project)
+    create_devlog(@project)
+
+    assert_equal 0, @enrollment.progress_on(@campaign.steps.first)
+    assert_empty Campaigns::Progress.collect_prizes!(@enrollment)
+    assert_empty @enrollment.step_completions
+  end
+
   test "a suspended member is told they are suspended, not that they are over 18" do
     member = create_user(suspended_at: Time.current)
     enrollment = CampaignEnrollment.start!(user: member, campaign: create_published_campaign(region_id: 2, title: "Blair"))

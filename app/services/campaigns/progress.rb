@@ -3,6 +3,8 @@
 module Campaigns
   module Progress
     def self.record!(user:, kind:, subject:)
+      return unless user.can_earn?
+
       enrollment = user.campaign_enrollments.active
                        .joins(:campaign).merge(Campaign.published).first
       return if enrollment.nil?
@@ -53,6 +55,8 @@ module Campaigns
 
     # Completes every prize step before the member's current step and pays it out.
     def self.collect_prizes!(enrollment)
+      return [] unless enrollment.user.can_earn?
+
       steps = enrollment.with_lock do
         current = enrollment.current_step
         route = enrollment.at_fork? ? enrollment.campaign.steps_before_fork : enrollment.route
