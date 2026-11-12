@@ -48,9 +48,26 @@
     <% end %>
 
     <% if @orders.any? %>
-      <%= render Ui::PanelComponent.new(padded: list_view("list") == "gallery") do %>
-        <%= render list_view("list") == "gallery" ? "cards" : "rows", orders: @orders %>
-      <% end %>
+      <% bulk = list_view("list") == "list" && @orders.any? { |order| order.placed? || order.on_hold? } %>
+      <div class="space-y-3" <%= tag.attributes(data: { controller: "bulk-select" }) if bulk %>>
+        <% if bulk %>
+          <%= form_with url: bulk_approve_fulfilment_orders_path, id: "bulk-orders", class: "flex flex-wrap items-center gap-3",
+                data: { turbo_confirm: "Approve the ticked orders?" } do %>
+            <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, label: "Approve ticked",
+                  data: { bulk_select_target: "submit" }) %>
+            <span class="text-sm text-ink-600" data-bulk-select-target="count" aria-live="polite">
+              Tick waiting or held orders below.
+            </span>
+          <% end %>
+        <% end %>
+        <%= render Ui::PanelComponent.new(padded: list_view("list") == "gallery") do %>
+          <% if list_view("list") == "gallery" %>
+            <%= render "cards", orders: @orders %>
+          <% else %>
+            <%= render "rows", orders: @orders, bulk: bulk %>
+          <% end %>
+        <% end %>
+      </div>
       <%= render Ui::PagerComponent.new(paged: @orders, noun: "order") %>
     <% else %>
       <%= render Ui::PanelComponent.new(padded: false) do %>

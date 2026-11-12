@@ -3,7 +3,9 @@
 module Fulfilment
   class OrdersController < ApplicationController
     before_action :require_fulfiller!
-    before_action :set_order, except: %i[index export]
+    before_action :set_order, except: %i[index export bulk_approve]
+
+    BULK_LIMIT = 100
 
     def index
       @orders = paginate(filtered_orders)
@@ -75,6 +77,19 @@ module Fulfilment
 
     def approve
       transition(@order.approve!(actor: current_user), "Approved.", "Only a waiting or held order can be approved.")
+    end
+
+    def bulk_approve
+      ids = Array(params[:order_ids]).compact_blank.uniq.first(BULK_LIMIT)
+      return redirect_back_or_to fulfilment_root_path, alert: "Tick at least one order." if ids.empty?
+
+      approved = ShopOrder.where(id: ids).order(:id).count do |order|
+        order.approve!(actor: current_user).tap { |done| ShopTransactionJob.perform_later(order.id) if done }
+      end
+      skipped = ids.size - approved
+      notice = "Approved #{approved} #{'order'.pluralize(approved)}."
+      notice += " #{skipped} skipped: only waiting or held orders can be approved." if skipped.positive?
+      redirect_back_or_to fulfilment_root_path, notice: notice
     end
 
     def hold
