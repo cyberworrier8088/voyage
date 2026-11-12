@@ -17,7 +17,17 @@ module Airtable
       prefixed, plain = row.keys.partition { |name| name.start_with?("#{Schema.prefix} - ") }
 
       assert_equal Quests.synced.length + WinBack::TRIGGERS.length, prefixed.length
-      assert_equal [ "User ID", "Email", "Slack ID", "Country", "Birthday" ], plain
+      assert_equal [ "User ID", "Email", "Slack ID", "Country", "Birthday", "Suspended At" ], plain
+    end
+
+    test "a transaction names its user by the same User ID the Users table does" do
+      user = create_user
+      item = ShopItem.create!(name: "Trail cap", status: :hidden)
+      order = ShopOrder.create!(user: user, shop_item: item, item_name: item.name,
+                                quantity: 1, status: :placed, region: "usa",
+                                unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0)
+
+      assert_equal UserRow.for(user)[Schema::USER_KEY], TransactionRow.for(order)[Schema::USER_KEY]
     end
   end
 end

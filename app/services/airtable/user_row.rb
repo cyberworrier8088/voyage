@@ -3,7 +3,7 @@
 module Airtable
   class UserRow
     # Part of the digest, so bumping it re-pushes everybody rather than leaving half the base on the old shape.
-    VERSION = 3
+    VERSION = 4
 
     def initialize(user)
       @user = user
@@ -17,8 +17,11 @@ module Airtable
       Digest::SHA256.hexdigest([ VERSION, fields.to_json ].join(" "))[0, 16]
     end
 
+    # Suspended users keep their row but lose every Loops timestamp, so no audience filter matches them.
     def fields
-      attributes.merge(milestones).merge(win_back)
+      loops = milestones.merge(win_back)
+      loops.transform_values! { nil } if user.suspended?
+      attributes.merge(loops)
     end
 
     private
@@ -31,7 +34,8 @@ module Airtable
         "Email" => user.email,
         "Slack ID" => user.slack_id,
         "Country" => user.country,
-        "Birthday" => user.birthday&.iso8601
+        "Birthday" => user.birthday&.iso8601,
+        "Suspended At" => user.suspended_at&.utc&.iso8601
       }
     end
 

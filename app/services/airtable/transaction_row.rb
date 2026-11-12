@@ -17,7 +17,7 @@ module Airtable
     def fields
       {
         Schema::TRANSACTION_KEY => "voyage-order-#{@order.id}",
-        Schema::USER_KEY => @user.hca_id,
+        Schema::USER_KEY => @user.id.to_s,
         "Item" => @order.item_name,
         "Quantity" => @order.quantity,
         "Region" => ShopItemRegion::LABELS.fetch(@order.region),

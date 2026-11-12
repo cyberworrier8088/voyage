@@ -27,7 +27,9 @@ class AirtableSyncJob < ApplicationJob
     client = Airtable::Client.new
     sent = 0
 
-    batches = User.where(suspended_at: nil, onboarding_step: :done)
+    # Suspended users who were already sent stay in the sweep, so their row is cleared rather than left stale.
+    batches = User.where(onboarding_step: :done)
+                  .merge(User.where(suspended_at: nil).or(User.where.not(airtable_digest: nil)))
                   .find_each.filter_map { |user| pending(user) }
                   .each_slice(Airtable::Client::BATCH_SIZE).to_a
 

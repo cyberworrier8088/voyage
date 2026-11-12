@@ -12,7 +12,9 @@ module Airtable
       { name: "Email", type: "email" },
       { name: "Slack ID", type: "singleLineText" },
       { name: "Country", type: "singleLineText" },
-      { name: "Birthday", type: "date", options: { dateFormat: { name: "iso" } } }
+      { name: "Birthday", type: "date", options: { dateFormat: { name: "iso" } } },
+      { name: "Suspended At", type: "dateTime",
+        options: { dateFormat: { name: "iso" }, timeFormat: { name: "24hour" }, timeZone: "utc" } }
     ].freeze
 
     TRANSACTION_FIELDS = [
