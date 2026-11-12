@@ -15,8 +15,3 @@
     <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "Start your voyage", icon: :play, burst: 2) %>
   <% end %>
 </div>
-<div class="landing-signin">
-  <span>Already have a Hack Club Auth account?</span>
-  <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Sign in with Hack Club",
-        **provider_button_options("hack_club")) %>
-</div>
