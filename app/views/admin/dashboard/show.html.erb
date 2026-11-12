@@ -19,6 +19,17 @@
 </div>
 
 <% if admin? %>
+<%= render Ui::PanelComponent.new(title: "Needs attention", class: "mb-6", accent: :red) do %>
+  <div class="flex flex-wrap gap-2">
+    <% @attention.each do |filter, (label, count)| %>
+      <%= link_to admin_projects_path(filter: filter), class: "plate lift flex min-h-11 items-center gap-2 px-3 py-2" do %>
+        <span class="tally font-display text-lg font-bold"><%= count %></span>
+        <span class="text-sm font-semibold"><%= label %></span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
 <%= render Ui::PanelComponent.new(title: "The program so far", class: "mb-6", accent: :sky) do %>
   <dl class="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
     <% [ [ "Users", @user_count, "#{@admin_count} #{'admin'.pluralize(@admin_count)}" ],

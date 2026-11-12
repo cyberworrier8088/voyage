@@ -15,6 +15,13 @@
       <%= render Ui::InputComponent.new(name: :q, value: params[:q],
             placeholder: "Title, or the submitter's name or email") %>
     </div>
+    <div class="min-w-48">
+      <%= label_tag :filter, "Show", class: "caps-label mb-1.5 block" %>
+      <%= render Ui::InputComponent.new(name: :filter, as: :select, selected: params[:filter],
+            choices: [ [ "Everything", "" ], [ "Fraud check failed", "integrity_failed" ],
+                       [ "Approved, payout not released", "payout_held" ], [ "Flagged", "flagged" ],
+                       [ "Deleted", "deleted" ] ]) %>
+    </div>
     <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Search") %>
   <% end %>
 <% end %>

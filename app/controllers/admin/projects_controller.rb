@@ -13,6 +13,7 @@ module Admin
     def index
       @projects = Project.including_deleted.newest_first
                          .includes(:user, :hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
+      @projects = attention_filtered(@projects, params[:filter])
 
       if params[:q].present?
         @projects = @projects.joins(:user).where(
@@ -73,6 +74,16 @@ module Admin
     end
 
     private
+
+    def attention_filtered(projects, filter)
+      case filter
+      when "integrity_failed" then projects.kept.integrity_failed
+      when "payout_held" then projects.kept.approved.where(released_at: nil)
+      when "flagged" then projects.kept.where.not(flagged_at: nil)
+      when "deleted" then projects.where.not(deleted_at: nil)
+      else projects
+      end
+    end
 
     def set_project
       @project = Project.including_deleted.includes(:user, :hackatime_links).find(params[:id])
