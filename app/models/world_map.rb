@@ -41,6 +41,8 @@ module WorldMap
   TBH_BOUNDS = "-126 188 114 279"
   TBH_ART = { x: -21, y: 176, width: 71, height: 72 }.freeze
 
+  def self.region_id(sigil) = STATES.find { |state| state["sigil"] == sigil }&.fetch("id")
+
   # The art pieces overlap, so they are drawn back to front; a region later in the list also wins clicks on the overlap.
   def self.layers
     (STATES.map { |state| [ state["art"], state ] } + [ [ HOME_ART, nil ] ]).sort_by { |art, _| art["layer"] }

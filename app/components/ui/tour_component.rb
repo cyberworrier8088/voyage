@@ -9,7 +9,7 @@ module Ui
         body: "Collaborate with other voyagers, complete campaigns for NPCs and trade your winnings for prizes in the Voyage shop." },
       { target: ".quests__task--first", title: "That's one done", place: "left", pose: "cheer",
         body: "You finished the tutorial and earned your first coins. Next up: start a real project." },
-      { target: ".campaign-summary", title: "Start a campaign", place: "left",
+      { target: ".campaign-summary li[data-region=\"#{WorldMap.region_id("quicksand-island")}\"]", title: "Start a campaign", place: "left",
         body: "The villagers on Treasure Island need help! Click a region, complete its campaign, " \
               "and they'll reward you with gifts and prizes!" },
       { target: ".next-step", title: "Ever unsure what to do?", place: "bottom", pose: "crouch",
