@@ -251,12 +251,7 @@ Rails.application.routes.draw do
           patch :toggle, on: :member
         end
       end
-      resources :orders, only: %i[index update] do
-        member do
-          post :fulfil
-          post :refund
-        end
-      end
+      get "orders", to: redirect("/fulfilment")
     end
 
     get "config", to: "config#show"

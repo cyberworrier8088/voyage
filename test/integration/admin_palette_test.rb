@@ -31,6 +31,19 @@ class AdminPaletteTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", fulfilment_order_path(order)
   end
 
+  test "the old admin shop orders page sends admins to the fulfilment queue" do
+    sign_in_as(@admin)
+
+    get "/admin/shop/orders"
+    assert_redirected_to "/fulfilment"
+    follow_redirect!
+    assert_response :success
+
+    get admin_palette_path(q: "orders")
+    assert_select "a[href='/admin/shop/orders']", count: 0
+    File.write(Rails.root.join("tmp/screenshots/admin_orders_redirect.html"), response.body)
+  end
+
   test "a slack id hits the exact branch" do
     user = create_user(slack_id: "U0AB12CD34")
     sign_in_as(@admin)

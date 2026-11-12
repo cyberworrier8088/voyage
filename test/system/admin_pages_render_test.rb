@@ -26,7 +26,6 @@ class AdminPagesRenderTest < ApplicationSystemTestCase
       "items" => admin_shop_items_path,
       "item" => admin_shop_item_path(@item),
       "item_edit" => edit_admin_shop_item_path(@item),
-      "orders" => admin_shop_orders_path,
       "campaigns" => admin_campaigns_path,
       "campaign_edit" => edit_admin_campaign_path(@campaign),
       "docs" => admin_docs_path,
