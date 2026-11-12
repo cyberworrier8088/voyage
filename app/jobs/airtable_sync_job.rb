@@ -48,6 +48,9 @@ class AirtableSyncJob < ApplicationJob
     return nil if digest == user.airtable_digest
 
     [ user, digest, fields ]
+  rescue StandardError => e
+    Sentry.capture_exception(e, extra: { user_id: user.id })
+    nil
   end
 
   # Digest stamped only after the write succeeds, so a failed batch retries next run.

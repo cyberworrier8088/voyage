@@ -57,6 +57,10 @@ module Admin
     def suspend
       reason = params[:reason].to_s.strip
       return redirect_to admin_user_path(@user), alert: "Write down why you're suspending them." if reason.empty?
+      return redirect_to admin_user_path(@user), alert: "You can't suspend your own account." if @user == current_user
+      if @user.admin? && !current_user.super_admin?
+        return redirect_to admin_user_path(@user), alert: "Only a super admin can suspend another admin."
+      end
 
       @user.suspend!(reason: reason)
       AdminAction.record(actor: current_user, target: @user, action: "user.suspended", changes: { "reason" => reason })

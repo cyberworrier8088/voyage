@@ -28,7 +28,7 @@ module Airtable
 
         begin
           review.update!(airtable_record_id: record_id, exported_at: Time.current)
-        rescue ActiveRecord::Error => e
+        rescue ActiveRecord::ActiveRecordError => e
           Sentry.capture_exception(e, extra: { hour_review_id: review.id, airtable_record_id: record_id })
         end
 

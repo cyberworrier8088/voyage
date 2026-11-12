@@ -27,6 +27,27 @@ class AirtableSyncJobTest < ActiveSupport::TestCase
     assert_not_requested stub
   end
 
+  test "one user whose row can't be built doesn't stop the others syncing" do
+    broken = create_user
+    fine = create_user
+    stub_airtable(users_url, { records: [] })
+
+    original = Airtable::UserRow.method(:for)
+    Airtable::UserRow.define_singleton_method(:for) do |user|
+      raise NoMethodError, "boom" if user.id == broken.id
+
+      original.call(user)
+    end
+    begin
+      assert_equal 1, AirtableSyncJob.perform_now
+    ensure
+      Airtable::UserRow.define_singleton_method(:for, original)
+    end
+
+    assert_not_nil fine.reload.airtable_synced_at
+    assert_nil broken.reload.airtable_synced_at
+  end
+
   test "stamps the digest so the next sweep sends nothing" do
     user = create_user
     stub_airtable(users_url, { records: [] })

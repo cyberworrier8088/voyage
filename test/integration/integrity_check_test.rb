@@ -82,6 +82,15 @@ class IntegrityCheckTest < ActionDispatch::IntegrationTest
     assert_match(/passed the integrity check/, sent[:text])
   end
 
+  test "an outcome with a status this app doesn't know changes nothing" do
+    post_outcome(status: "needs_review")
+    assert_response :ok
+    assert @project.reload.integrity_pending?
+
+    post fraud_webhook_path, params: { event: "outcome.set", projectId: "joe-1" }, as: :json
+    assert @project.reload.integrity_pending?
+  end
+
   test "a failed check flags the submission for an admin" do
     post_outcome(status: "rejected")
 
