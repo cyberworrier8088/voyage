@@ -7,7 +7,7 @@ class DevlogsController < ApplicationController
   before_action :block_while_in_review, only: %i[edit update destroy]
   before_action :block_after_approval, only: %i[edit update destroy]
   before_action :block_when_locked
-  before_action :block_when_aged_out, only: :create
+  before_action :block_when_suspended, only: :create
 
   def create
     @devlog = @project.devlogs.new(devlog_params)
@@ -64,9 +64,7 @@ class DevlogsController < ApplicationController
     redirect_to @project, alert: settings.default_locked_message
   end
 
-  def block_when_aged_out
-    return if current_user.can_earn?
-
-    redirect_to @project, alert: ProjectsController::AGED_OUT_MESSAGE
+  def block_when_suspended
+    redirect_to @project, alert: "This account is suspended." if current_user.suspended?
   end
 end

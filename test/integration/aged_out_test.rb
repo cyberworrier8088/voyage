@@ -18,16 +18,41 @@ class AgedOutTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "what they already had, they can still edit but no longer ship" do
+  test "what they already had, they can still edit and ship" do
     @user.update!(aged_out: false)
+    edited = create_project(user: @user)
     project = create_project(user: @user)
     @user.update!(aged_out: true)
 
-    patch project_path(project), params: { project: { description: "Now it does more things." } }
+    patch project_path(edited), params: { project: { description: "Now it does more things." } }
+    assert_redirected_to project_path(edited)
+
+    get project_path(project)
+    File.write(Rails.root.join("tmp/screenshots/aged_out_ship.html"), response.body)
+    assert_not_includes response.body, "Your identity needs to be verified"
+
+    assert project.ship!(actor: @user)
+    assert project.reload.submitted?
+  end
+
+  test "they can keep logging work on a project they already had" do
+    @user.update!(aged_out: false)
+    project = create_project(user: @user, hackatime_names: %w[thing])
+    @user.update!(aged_out: true)
+    project.hackatime_links.first.update!(counted_seconds: 8.hours.to_i)
+
+    assert_difference "Devlog.count", 1 do
+      post project_devlogs_path(project),
+           params: { devlog: { body: "Finished the last level and fixed the save file getting wiped on quit." } }
+    end
     assert_redirected_to project_path(project)
+  end
 
-    post ship_project_path(project)
+  test "a suspended member still can't ship" do
+    project = create_project(user: create_user)
+    project.user.update_columns(suspended_at: Time.current)
 
+    assert_not project.ship!(actor: project.user)
     assert project.reload.draft?
   end
 end

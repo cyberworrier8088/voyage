@@ -326,7 +326,8 @@ class User < ApplicationRecord
 
   def last_name_incomplete? = last_name.to_s.strip.length == 1
 
-  def can_ship? = can_earn? && (identity_verified? || ship_override?) && !last_name_incomplete?
+  # Aged-out members can't create projects, so whatever they own they started before and may still ship.
+  def can_ship? = !suspended? && (identity_verified? || ship_override?) && !last_name_incomplete?
 
   def suspended? = suspended_at.present?
 
