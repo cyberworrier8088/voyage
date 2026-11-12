@@ -5,6 +5,16 @@ module ShopOrdersHelper
                          "on_hold" => :pink, "fulfilled" => :green, "rejected" => :red,
                          "refunded" => :red, "cancelled" => :neutral }.freeze
 
+  def buyer_id_badge(user)
+    label, tone =
+      if user.id_verified? then [ "Verified", :green ]
+      elsif user.verification_pending? then [ "Pending", :gold ]
+      elsif user.verification_ineligible? then [ "Ineligible", :red ]
+      else [ "Not submitted", :neutral ]
+      end
+    render Ui::BadgeComponent.new(label, tone: tone)
+  end
+
   def order_status_badge(order)
     render Ui::BadgeComponent.new(ShopOrder::STATUS_LABELS.fetch(order.status),
                                   tone: ORDER_STATUS_TONES.fetch(order.status))

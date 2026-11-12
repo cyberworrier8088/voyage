@@ -27,6 +27,7 @@ module Fulfilment
     def show
       @sources = @order.shop_item.shop_item_sources.select { |s| s.region == @order.region }
       @region_row = @order.shop_item.region_row(@order.region)
+      @earlier_orders = @order.user.shop_orders.where(created_at: ...@order.created_at).count
       unless @order.fulfillable?
         @next_order = ShopOrder.where(status: %w[placed approved]).where.not(id: @order.id)
                                .order(:created_at, :id).first

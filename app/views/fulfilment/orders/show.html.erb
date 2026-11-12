@@ -250,13 +250,30 @@
           <% end %>
         <% end %>
 
-        <%= render Ui::PanelComponent.new(title: "Buyer", accent: :plain, dense: true) do %>
+        <%= render Ui::PanelComponent.new(title: "Buyer", accent: :plain, dense: true, class: "buyer-panel") do %>
           <%= render Ui::DefinitionListComponent.new(inline: true) do |list| %>
             <% list.with_row(label: "Name") do %>
               <%= user_link(@order.user) %>
             <% end %>
             <% list.with_row(label: "Email", value: @order.user.email, mono: true) %>
             <% list.with_row(label: "Slack ID", value: @order.user.slack_id, mono: true) %>
+            <% list.with_row(label: "ID") do %>
+              <%= buyer_id_badge(@order.user) %>
+            <% end %>
+            <% list.with_row(label: "Standing") do %>
+              <% if (restriction = @order.user.restriction_reason) %>
+                <span class="font-semibold text-red-700"><%= restriction %></span>
+              <% else %>
+                <%= render Ui::BadgeComponent.new("Good", tone: :green) %>
+              <% end %>
+            <% end %>
+            <% list.with_row(label: "History") do %>
+              <% if @earlier_orders.zero? %>
+                First order
+              <% else %>
+                <%= link_to pluralize(@earlier_orders, "earlier order"), fulfilment_root_path(user_id: @order.user_id), class: "link" %>
+              <% end %>
+            <% end %>
           <% end %>
         <% end %>
 
