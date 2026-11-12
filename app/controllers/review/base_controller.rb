@@ -5,7 +5,7 @@ module Review
     before_action :require_reviewer!
     layout "admin"
 
-    QUEUE_PARAMS = %i[list q type platform ship sort group page].freeze
+    QUEUE_PARAMS = %i[list q type platform ship sort group mine page].freeze
     SHIPS = %w[first reship].freeze
 
     helper_method :review_queue_params

@@ -21,8 +21,8 @@ module Review
         "waiting" => tagged.awaiting_review.not_assigned_to(current_user).not_skipped_by(current_user),
         # Visible to every reviewer, but only an admin can act on it.
         "flagged" => tagged.submitted.flagged.not_assigned_to(current_user),
-        "rejected" => tagged.rejected.order(updated_at: :desc),
-        "approved" => tagged.approved.order(updated_at: :desc)
+        "rejected" => decided(tagged.rejected, :rejected),
+        "approved" => decided(tagged.approved, :approved)
       }
       @counts = lists.transform_values(&:count)
       @list = params[:list].presence_in(LISTS) || (@counts["tagged"].positive? ? "tagged" : "waiting")
@@ -59,6 +59,11 @@ module Review
     end
 
     private
+
+    def decided(projects, kind)
+      projects = projects.where(id: ProjectEvent.where(actor: current_user, kind: kind).select(:project_id)) if params[:mine].present?
+      projects.order(updated_at: :desc)
+    end
 
     def scope
       Project.not_draft
