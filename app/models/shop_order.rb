@@ -2,14 +2,16 @@
 
 class ShopOrder < ApplicationRecord
   enum :status, { placed: 0, fulfilled: 1, refunded: 2, awaiting_verification: 3, on_hold: 4,
-                  rejected: 5, approved: 6 }, validate: true, default: :placed
+                  rejected: 5, approved: 6, cancelled: 7 }, validate: true, default: :placed
 
   # Orders in these statuses gave their coins, gems and stock back.
-  RETURNED_STATUSES = %w[refunded rejected].freeze
+  RETURNED_STATUSES = %w[refunded rejected cancelled].freeze
+  # Approved orders may already be packed, and held ones are under review.
+  CANCELLABLE_STATUSES = %w[placed awaiting_verification].freeze
   OPEN_STATUSES = %w[placed approved awaiting_verification on_hold].freeze
   STATUS_LABELS = { "placed" => "Waiting", "approved" => "Approved", "awaiting_verification" => "Awaiting ID",
                     "on_hold" => "On hold", "fulfilled" => "Fulfilled", "rejected" => "Rejected",
-                    "refunded" => "Refunded" }.freeze
+                    "refunded" => "Refunded", "cancelled" => "Cancelled" }.freeze
 
   enum :region, ShopItemRegion.regions, validate: true
 
@@ -275,6 +277,19 @@ class ShopOrder < ApplicationRecord
   end
 
   # Idempotent by status (double-click refunds once); locked to prevent double-crediting stock.
+  # The tutorial stickers are part of onboarding, so they can't be cancelled to get the coins back.
+  def cancellable? = status.in?(CANCELLABLE_STATUSES) && !shop_item&.tutorial_reward?
+
+  def cancel!
+    with_lock do
+      return false unless cancellable?
+
+      update!(status: :cancelled, cancelled_at: Time.current)
+      shop_item.return_to_stock!(quantity)
+    end
+    true
+  end
+
   def refund!(actor:)
     with_lock do
       return false unless status.in?(OPEN_STATUSES)

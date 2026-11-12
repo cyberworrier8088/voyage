@@ -7,6 +7,7 @@ class OrderProgressComponent < Ui::BaseComponent
     fulfilled: { glyph: "⚑", glyph_class: "chip--green", label: "Fulfilled", label_class: "font-bold" },
     refunded: { glyph: "↩", glyph_class: "chip--red", label: "Refunded", label_class: "font-bold" },
     rejected: { glyph: "✕", glyph_class: "chip--red", label: "Rejected", label_class: "font-bold" },
+    cancelled: { glyph: "↩", glyph_class: "", label: "Cancelled by you", label_class: "font-bold" },
     pending: { glyph: "…", glyph_class: "order-progress__glyph--pending", label: "Awaiting fulfilment",
                label_class: "font-semibold text-ink-500" }
   }.freeze
@@ -34,6 +35,7 @@ class OrderProgressComponent < Ui::BaseComponent
     return STEPS[:fulfilled].merge(at: order.fulfilled_at, note: order.external_note.presence) if order.fulfilled?
     return STEPS[:refunded].merge(at: order.refunded_at) if order.refunded?
     return STEPS[:rejected].merge(at: order.rejected_at, note: order.external_note.presence) if order.rejected?
+    return STEPS[:cancelled].merge(at: order.cancelled_at) if order.cancelled?
 
     STEPS[:pending].merge(label: WAITING_LABELS.fetch(order.status, STEPS[:pending][:label]))
   end

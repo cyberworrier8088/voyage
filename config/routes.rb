@@ -95,7 +95,9 @@ Rails.application.routes.draw do
   resources :shop_items, only: :show, path: "shop/items" do
     resource :save, only: %i[create destroy], controller: "shop_item_saves"
   end
-  resources :shop_orders, only: [ :create, :show ], path: "shop/orders"
+  resources :shop_orders, only: [ :create, :show ], path: "shop/orders" do
+    member { post :cancel }
+  end
 
   resource :inventory, only: :show, controller: "inventory"
   resource :coins, only: :show

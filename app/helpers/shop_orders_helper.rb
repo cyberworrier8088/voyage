@@ -3,7 +3,7 @@
 module ShopOrdersHelper
   ORDER_STATUS_TONES = { "placed" => :gold, "approved" => :sky, "awaiting_verification" => :grape,
                          "on_hold" => :pink, "fulfilled" => :green, "rejected" => :red,
-                         "refunded" => :red }.freeze
+                         "refunded" => :red, "cancelled" => :neutral }.freeze
 
   def order_status_badge(order)
     render Ui::BadgeComponent.new(ShopOrder::STATUS_LABELS.fetch(order.status),

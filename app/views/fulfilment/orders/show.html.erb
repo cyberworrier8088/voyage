@@ -237,7 +237,8 @@
                  ([ "Held", @order.held_at, @order.held_by ] if @order.held_at),
                  ([ "Fulfilled", @order.fulfilled_at, @order.fulfilled_by ] if @order.fulfilled?),
                  ([ "Rejected", @order.rejected_at, @order.rejected_by ] if @order.rejected?),
-                 ([ "Refunded", @order.refunded_at, @order.refunded_by ] if @order.refunded?) ].compact.each do |label, at, actor| %>
+                 ([ "Refunded", @order.refunded_at, @order.refunded_by ] if @order.refunded?),
+                 ([ "Cancelled", @order.cancelled_at, @order.user ] if @order.cancelled?) ].compact.each do |label, at, actor| %>
               <% list.with_row(label: label) do %>
                 <time datetime="<%= at.iso8601 %>" title="<%= l at, format: :long %>"><%= time_ago_in_words(at) %> ago</time>
                 <% if actor %>by <%= user_link(actor) %><% elsif label != "Placed" %>automatically<% end %>

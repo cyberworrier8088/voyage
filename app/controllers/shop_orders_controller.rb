@@ -55,6 +55,28 @@ class ShopOrdersController < ApplicationController
     end
   end
 
+  def cancel
+    order = current_user.shop_orders.find(params[:id])
+
+    message = if order.cancel!
+      ShopTransactionJob.perform_later(order.id)
+      { notice: "Order ##{order.id} cancelled. Its coins are back in your balance." }
+    else
+      { alert: "Order ##{order.id} can't be cancelled any more." }
+    end
+
+    # A redirect can't carry the #order anchor through a Turbo submit, so the Orders tab would close.
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: [ turbo_stream.replace(order, partial: "inventory/order_rows", locals: { order: order.reload }),
+                               turbo_stream.append_all("body", Ui::FlashComponent.new(message)) ]
+      end
+      format.html do
+        redirect_to inventory_path(page: page_of(order), anchor: helpers.dom_id(order)), flash: message, status: :see_other
+      end
+    end
+  end
+
   private
 
   # Matches ShopOrder.newest_first, so the anchor is on the page the redirect lands on.

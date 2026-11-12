@@ -5,7 +5,7 @@ module Airtable
   class TransactionRow
     STATUS = { "placed" => "pending", "approved" => "pending", "awaiting_verification" => "pending",
                "on_hold" => "pending", "fulfilled" => "fulfilled", "refunded" => "refunded",
-               "rejected" => "cancelled" }.freeze
+               "rejected" => "cancelled", "cancelled" => "cancelled" }.freeze
 
     def self.for(order) = new(order).fields
 
