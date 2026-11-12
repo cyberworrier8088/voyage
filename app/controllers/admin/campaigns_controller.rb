@@ -25,7 +25,8 @@ module Admin
     def create
       @campaign = Campaign.new(campaign_params)
 
-      if @campaign.save && save_reward_item
+      saved = Campaign.transaction { (@campaign.save && save_reward_item) || raise(ActiveRecord::Rollback) }
+      if saved
         AdminAction.record(actor: current_user, target: @campaign, action: "campaign.created")
         redirect_to edit_admin_campaign_path(@campaign), notice: "Campaign created. It stays locked until published."
       else
@@ -37,7 +38,8 @@ module Admin
     end
 
     def update
-      if @campaign.update(campaign_params) && save_reward_item
+      saved = Campaign.transaction { (@campaign.update(campaign_params) && save_reward_item) || raise(ActiveRecord::Rollback) }
+      if saved
         AdminAction.record(actor: current_user, target: @campaign, action: "campaign.updated")
         redirect_to edit_admin_campaign_path(@campaign), notice: "Campaign saved."
       else

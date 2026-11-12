@@ -89,6 +89,11 @@ module Admin
       end
 
       def destroy
+        if (campaign = @item.handed_out_by)
+          return redirect_to admin_shop_item_path(@item), status: :see_other,
+                             alert: "#{campaign.title} hands it out. Unpublish that campaign or change its prize first."
+        end
+
         @item.remove!
         AdminAction.record(actor: current_user, target: @item, action: "shop_item.removed")
         redirect_to admin_shop_items_path, status: :see_other,

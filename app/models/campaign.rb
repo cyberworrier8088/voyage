@@ -30,6 +30,7 @@ class Campaign < ApplicationRecord
   validate :steps_stay_while_people_are_enrolled
   validate :fork_is_one_block
   validate :removed_paths_are_empty
+  validate :stays_publishable, if: -> { published? && !published_at_changed? }
 
   before_validation :link_steps_to_paths
   before_save :free_moved_path_positions
@@ -87,13 +88,7 @@ class Campaign < ApplicationRecord
   def completed_count = enrollments.completed.count
 
   def publish!
-    errors.add(:base, "A fork needs at least two paths.") if paths.size == 1
-    errors.add(:base, "It needs at least two ship-a-project steps on every path.") if fewest_ship_steps < 2
-    errors.add(:base, "Every path needs at least one step.") if paths.any? { |path| steps_on(path).empty? }
-    errors.add(:base, "It needs a badge name and glyph.") if badge_name.blank? || badge_glyph.blank?
-    if reward_item.nil? || !reward_item.pictured?
-      errors.add(:base, "It needs a merch reward with a picture.")
-    end
+    publish_problems.each { errors.add(:base, it) }
     return false if errors.any?
 
     update!(published_at: Time.current)
@@ -101,13 +96,28 @@ class Campaign < ApplicationRecord
 
   def unpublish! = update!(published_at: nil)
 
-  def fewest_ship_steps
-    shared = shared_steps.count(&:ship_project?)
-    return shared unless forked?
+  # Reads the form's unsaved state: removed rows are skipped and steps are matched to paths by object, since new paths have no id yet.
+  def publish_problems
+    kept_paths = paths.reject(&:marked_for_destruction?)
+    kept_steps = steps.reject(&:marked_for_destruction?)
+    on = ->(path) { kept_steps.select { |step| step.path == path } }
+    ships = kept_steps.reject(&:path).count(&:ship_project?)
+    ships += kept_paths.map { |path| on.(path).count(&:ship_project?) }.min if kept_paths.any?
 
-    shared + paths.map { |path| steps_on(path).count(&:ship_project?) }.min
+    problems = []
+    problems << "A fork needs at least two paths." if kept_paths.size == 1
+    problems << "It needs at least two ship-a-project steps on every path." if ships < 2
+    problems << "Every path needs at least one step." if kept_paths.any? { |path| on.(path).empty? }
+    problems << "It needs a badge name and glyph." if badge_name.blank? || badge_glyph.blank?
+    problems << "It needs a merch reward with a picture." if reward_item.nil? || !reward_item.pictured?
+    problems
   end
-  private :fewest_ship_steps
+  private :publish_problems
+
+  def stays_publishable
+    publish_problems.each { errors.add(:base, "It's published, so #{it[0].downcase}#{it[1..]}") }
+  end
+  private :stays_publishable
 
   def step_positions_distinct
     positions = steps.reject(&:marked_for_destruction?).map(&:position)

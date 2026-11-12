@@ -58,6 +58,7 @@ class Devlog < ApplicationRecord
   after_create_commit -> { Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: self) }
   after_create_commit -> { Quests::Weekly.settle!(user) }
   after_destroy_commit -> { Quests::Weekly.unsettle!(user, at: created_at) }
+  after_destroy_commit :uncount_from_unfinished_campaign_steps
 
   def event
     @event ||= project.events.shared.where(kind: :devlogged)
@@ -184,6 +185,14 @@ class Devlog < ApplicationRecord
   def pending_coins = LedgerEntry::COIN_VALUES["devlogged"]
 
   private
+
+  # Otherwise posting, deleting and reposting the same devlog fills a devlog step. Finished steps keep their credit.
+  def uncount_from_unfinished_campaign_steps
+    finished = CampaignStepCompletion.where(campaign_enrollment_id: CampaignStepAction.where(subject: self)
+                                                                                       .select(:campaign_enrollment_id))
+                                     .select(:campaign_step_id)
+    CampaignStepAction.where(subject: self).where.not(campaign_step_id: finished).delete_all
+  end
 
   def inherit_user
     self.user ||= project&.user
