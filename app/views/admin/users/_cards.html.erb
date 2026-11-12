@@ -7,6 +7,8 @@
           <%= link_to user.display_name, admin_user_path(user), class: "link font-bold" %>
           <%= role_badge(user) %>
           <% if user.ysws_eligible? %><%= render Ui::BadgeComponent.new("Eligible", tone: :green) %><% end %>
+          <% if user.suspended? %><%= render Ui::BadgeComponent.new("Suspended", tone: :red) %><% end %>
+          <% if user.hackatime_banned? %><%= render Ui::BadgeComponent.new("Hackatime banned", tone: :red) %><% end %>
         </div>
         <p class="mt-0.5 text-xs text-ink-500"><%= user.email.presence || "no email" %></p>
 

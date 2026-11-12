@@ -18,6 +18,13 @@ module Admin
       users = users.merge(User.reviewers) if params[:filter] == "reviewers"
       users = users.where.not(hackatime_access_token: nil) if params[:filter] == "connected"
       users = users.merge(User.in_debt) if params[:filter] == "in_debt"
+      users = users.where.not(suspended_at: nil) if params[:filter] == "suspended"
+      users = users.where(hackatime_trust_level: User::HACKATIME_BANNED_LEVEL) if params[:filter] == "hackatime_banned"
+      if params[:filter] == "unverified"
+        users = users.where(ysws_eligible: false)
+                     .where("users.verification_status IS DISTINCT FROM 'verified'")
+      end
+      users = users.where.not(role: :participant) if params[:filter] == "staff"
 
       if params[:q].present?
         users = users.where(
