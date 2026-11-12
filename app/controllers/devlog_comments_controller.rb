@@ -18,6 +18,7 @@ class DevlogCommentsController < ApplicationController
       body: comment.body.truncate(140),
       path: devlog_page(helpers.dom_id(comment))
     )
+    notify_earlier_commenters(comment)
     replace_or_back :thread, helpers.dom_id(comment)
   end
 
@@ -28,5 +29,22 @@ class DevlogCommentsController < ApplicationController
 
     comment.destroy!
     replace_or_back :thread
+  end
+
+  private
+
+  # The owner already got a notification above, and anyone @-mentioned gets one from Mentions.
+  def notify_earlier_commenters(comment)
+    skipped = [ current_user.id, @devlog.user_id, *Mentions.users_in(comment.body).ids ]
+    earlier = User.in_good_standing.where.not(id: skipped)
+                  .where(id: @devlog.devlog_comments.where.not(id: comment.id).select(:author_id))
+
+    earlier.find_each do |user|
+      Notification.record!(
+        user: user, actor: current_user, kind: :comment, subject: comment,
+        title: "#{current_user.display_name} also commented on a devlog for #{@devlog.project.title}",
+        body: comment.body.truncate(140), path: devlog_page(helpers.dom_id(comment))
+      )
+    end
   end
 end
