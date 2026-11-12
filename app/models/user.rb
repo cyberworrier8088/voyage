@@ -540,7 +540,9 @@ class User < ApplicationRecord
       self.username = to
       return false unless save
 
-      FormerUsername.create!(user: self, username: previous) if previous.present? && previous != username
+      if previous.present? && previous != username
+        FormerUsername.find_or_create_by!(username: previous) { it.user = self }
+      end
     end
 
     true

@@ -28,6 +28,15 @@ class AdminRenameTest < ActionDispatch::IntegrationTest
     assert_equal %w[bramric quiet-name], [ changes["username"]["from"], changes["username"]["to"] ]
   end
 
+  test "renaming back to an earlier name and away again works" do
+    patch admin_user_path(@user), params: { user: { username: "quiet-name" } }
+    patch admin_user_path(@user), params: { user: { username: "bramric" } }
+    patch admin_user_path(@user), params: { user: { username: "quiet-name" } }
+
+    assert_equal "quiet-name", @user.reload.username
+    assert_equal %w[bramric quiet-name], @user.former_usernames.pluck(:username).sort
+  end
+
   test "a rename to a name that is taken is refused rather than swallowed" do
     create_user(username: "corr")
 

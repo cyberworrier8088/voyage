@@ -14,9 +14,14 @@ class ShareCardsController < ApplicationController
 
     card = user.share_card!
 
-    expires_in CACHE_FOR, public: true
-    fresh_when(etag: user.share_card_digest, last_modified: card.created_at, public: true)
-    return if performed?
+    # Only admins reach a hidden member's card, and a shared cache must not keep it.
+    if user.profile_visible?
+      expires_in CACHE_FOR, public: true
+      fresh_when(etag: user.share_card_digest, last_modified: card.created_at, public: true)
+      return if performed?
+    else
+      response.headers["Cache-Control"] = "private, no-store"
+    end
 
     send_data card.download, type: "image/png", disposition: disposition,
               filename: "#{user.username}-#{Keep::NAME.parameterize}.png"

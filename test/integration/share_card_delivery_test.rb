@@ -59,4 +59,15 @@ class ShareCardDeliveryTest < ActionDispatch::IntegrationTest
   ensure
     ENV["MAGICK_BIN"] = was
   end
+
+  test "an admin viewing a suspended member's card gets a private, uncached response" do
+    @user.suspend!(reason: "abuse")
+    sign_in_as create_user(admin: true)
+
+    get profile_card_path("bramric")
+
+    assert_response :success
+    assert_includes response.headers["Cache-Control"], "no-store"
+    assert_not_includes response.headers["Cache-Control"], "public"
+  end
 end

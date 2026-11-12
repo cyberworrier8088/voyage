@@ -70,6 +70,7 @@ class Notification < ApplicationRecord
   def showable?
     return true if subject_type.blank?
     return false if subject.nil?
+    return false if (comment? || mention?) && subject.try(:mention_author)&.hidden_from_public?
 
     !(subject.respond_to?(:deleted?) && subject.deleted?)
   end

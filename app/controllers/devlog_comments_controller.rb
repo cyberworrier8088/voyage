@@ -12,12 +12,7 @@ class DevlogCommentsController < ApplicationController
 
     return back_to_devlog alert: comment.errors.full_messages.to_sentence unless comment.save
 
-    Notification.record!(
-      user: @devlog.user, actor: current_user, kind: :comment, subject: comment,
-      title: "#{current_user.display_name} commented on your devlog for #{@devlog.project.title}",
-      body: comment.body.truncate(140),
-      path: devlog_page(helpers.dom_id(comment))
-    )
+    notify_owner(comment)
     notify_earlier_commenters(comment)
     replace_or_back :thread, helpers.dom_id(comment)
   end
@@ -32,6 +27,18 @@ class DevlogCommentsController < ApplicationController
   end
 
   private
+
+  # A mentioned owner already hears about it through Mentions.
+  def notify_owner(comment)
+    return if Mentions.users_in(comment.body).exists?(id: @devlog.user_id)
+
+    Notification.record!(
+      user: @devlog.user, actor: current_user, kind: :comment, subject: comment,
+      title: "#{current_user.display_name} commented on your devlog for #{@devlog.project.title}",
+      body: comment.body.truncate(140),
+      path: devlog_page(helpers.dom_id(comment))
+    )
+  end
 
   # The owner already got a notification above, and anyone @-mentioned gets one from Mentions.
   def notify_earlier_commenters(comment)

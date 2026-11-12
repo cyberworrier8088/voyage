@@ -13,12 +13,14 @@ class ProfileCommentsController < ApplicationController
                          alert: comment.errors.full_messages.to_sentence
     end
 
-    Notification.record!(
-      user: @page, actor: current_user, kind: :comment, subject: comment,
-      title: "#{current_user.display_name} commented on your profile.",
-      body: comment.body.truncate(140),
-      path: profile_path(@page.username, anchor: helpers.dom_id(comment))
-    )
+    unless Mentions.users_in(comment.body).exists?(id: @page.id)
+      Notification.record!(
+        user: @page, actor: current_user, kind: :comment, subject: comment,
+        title: "#{current_user.display_name} commented on your profile.",
+        body: comment.body.truncate(140),
+        path: profile_path(@page.username, anchor: helpers.dom_id(comment))
+      )
+    end
     redirect_to profile_path(@page.username, anchor: "comments")
   end
 
