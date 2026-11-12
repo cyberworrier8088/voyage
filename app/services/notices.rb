@@ -38,6 +38,8 @@ module Notices
 
     # Explicit about the amounts so nobody discovers a dip on the coins page unexplained.
     def reverted(project, reason:, coins: 0, gems: 0, extra: [])
+      bell(project.user, :coins, project, "The approval of #{project.title} was reverted",
+           [ removed(coins, gems), reason.presence ].compact.join(" "), routes.project_path(project))
       Notice.deliver(
         user: project.user, category: :verdict, template: :reverted, path: routes.project_path(project),
         project: project, reason: reason, coins: coins, gems: gems, extra: extra
@@ -45,11 +47,15 @@ module Notices
     end
 
     def integrity_passed(project)
+      bell(project.user, :project, project, "#{project.title} passed its integrity check", nil,
+           routes.project_path(project))
       Notice.deliver(user: project.user, category: :verdict, template: :integrity_passed,
                      path: routes.project_path(project), project: project)
     end
 
     def released(project, coins: nil, gems: nil, extra: [])
+      bell(project.user, :coins, project, "Your reward for #{project.title} was released",
+           earned(coins.to_i, gems.to_i), routes.project_path(project))
       Notice.deliver(
         user: project.user, category: :verdict, template: :released, path: routes.project_path(project),
         project: project, coins: coins.to_i, gems: gems.to_i, extra: extra
@@ -70,12 +76,18 @@ module Notices
       category = to_reviewer ? :reviewer : :verdict
       path = to_reviewer ? routes.review_project_path(project) : routes.project_path(project)
 
+      unless to_reviewer
+        bell(user, :message, project, "A reviewer sent you a message about #{project.title}", text, path)
+      end
       Notice.deliver(user: user, category: category, template: :unified_message, path: path,
                      project: project, message: text)
     end
 
     # `paid:` distinguishes "paid now" from "counted, waiting on the verdict"; this is the only place that's said.
     def devlog(devlog, approved:, note: nil, paid: false, extra: [])
+      bell(devlog.user, :project, devlog.project,
+           "A devlog on #{devlog.project.title} was #{approved ? 'approved' : 'rejected'}", note,
+           routes.project_path(devlog.project, anchor: devlog.event&.anchor))
       Notice.deliver(
         user: devlog.user, category: :devlog, template: :devlog,
         path: routes.project_path(devlog.project, anchor: devlog.event&.anchor),
@@ -90,7 +102,10 @@ module Notices
     def grant(entry)
       path = entry.user.username.presence&.then { |name| routes.profile_path(name) } ||
              routes.overview_path
+      amount = "#{entry.coins.abs} #{'coin'.pluralize(entry.coins.abs)}"
+      title = entry.coins.negative? ? "Your balance went down by #{amount}" : "You got #{amount}"
 
+      bell(entry.user, :coins, nil, title, entry.reason, path)
       Notice.deliver(user: entry.user, category: :grant, template: :grant, path: path, entry: entry)
     end
 
@@ -106,11 +121,15 @@ module Notices
     end
 
     def order_refunded(order)
+      bell(order.user, :delivery, order, "Your order for #{order.item_name} was refunded", nil,
+           routes.shop_order_path(order))
       Notice.deliver(user: order.user, category: :shop, template: :order_refunded,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
 
     def order_rejected(order)
+      bell(order.user, :delivery, order, "Your order for #{order.item_name} was rejected", order.external_note,
+           routes.shop_order_path(order))
       Notice.deliver(user: order.user, category: :shop, template: :order_rejected,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
@@ -118,6 +137,8 @@ module Notices
     def campaign_step(enrollment, step, next_step:, fork: false, extra: [])
       campaign = enrollment.campaign
 
+      bell(enrollment.user, :campaign, campaign, "You finished a step on #{campaign.title}", step.descriptor,
+           routes.map_region_path(campaign.region_id))
       Notice.deliver(user: enrollment.user, category: :campaign, template: :campaign_step,
                      path: routes.map_region_path(campaign.region_id),
                      campaign: campaign, step: step, next_step: next_step, fork: fork, extra: extra)
@@ -126,6 +147,8 @@ module Notices
     def campaign_complete(enrollment, extra: [])
       campaign = enrollment.campaign
 
+      bell(enrollment.user, :campaign, campaign, "You finished #{campaign.title}", nil,
+           routes.map_region_path(campaign.region_id))
       Notice.deliver(user: enrollment.user, category: :campaign, template: :campaign_complete,
                      path: routes.map_region_path(campaign.region_id), campaign: campaign, extra: extra)
     end
@@ -177,6 +200,26 @@ module Notices
     end
 
     private
+
+    # Slack DMs depend on the member's settings and Slack account; the bell row is what every member sees.
+    def bell(user, kind, subject, title, body, path)
+      Notification.record!(user: user, kind: kind, subject: subject, title: title,
+                           body: body.to_s.truncate(280).presence, path: path)
+    end
+
+    def earned(coins, gems)
+      parts = []
+      parts << "+#{coins} #{'coin'.pluralize(coins)}" if coins.positive?
+      parts << "+#{gems} #{'gem'.pluralize(gems)}" if gems.positive?
+      parts.join(", ").presence
+    end
+
+    def removed(coins, gems)
+      parts = []
+      parts << "#{coins} #{'coin'.pluralize(coins)}" if coins.positive?
+      parts << "#{gems} #{'gem'.pluralize(gems)}" if gems.positive?
+      "Removed #{parts.join(' and ')}." if parts.any?
+    end
 
     def deliver_standing(user, lines)
       Notice.deliver(user: user, category: :standing, template: :standing, path: routes.inventory_path,
