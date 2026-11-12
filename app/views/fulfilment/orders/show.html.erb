@@ -277,7 +277,7 @@
               <% if @earlier_orders.zero? %>
                 First order
               <% else %>
-                <%= link_to pluralize(@earlier_orders, "earlier order"), fulfilment_root_path(user_id: @order.user_id), class: "link" %>
+                <%= link_to pluralize(@earlier_orders, "earlier order"), fulfilment_root_path(status: "all", user_id: @order.user_id), class: "link" %>
               <% end %>
             <% end %>
           <% end %>

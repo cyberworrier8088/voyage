@@ -5,7 +5,8 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
     <nav class="flex flex-wrap gap-2" aria-label="Status">
       <% order_status_filters.each do |key, label| %>
-        <%= link_to label, fulfilment_root_path(status: key.presence, shop_item_id: params[:shop_item_id], user_id: params[:user_id]),
+        <%= link_to label, fulfilment_root_path(status: key.presence, shop_item_id: params[:shop_item_id],
+                                                user_id: params[:user_id], region: params[:region]),
               class: class_names("tab", "is-current" => params[:status].to_s == key),
               aria: { current: (params[:status].to_s == key ? "page" : nil) } %>
       <% end %>
@@ -26,11 +27,17 @@
           <%= render Ui::InputComponent.new(name: :shop_item_id, as: :select, selected: params[:shop_item_id],
                 choices: [ [ "Every item", "" ] ] + @shop_items.map { |i| [ i.name, i.id ] }) %>
         </div>
+        <div class="min-w-40">
+          <%= label_tag :region, "Region", class: "caps-label mb-1.5 block" %>
+          <%= render Ui::InputComponent.new(name: :region, as: :select, selected: params[:region],
+                choices: [ [ "Every region", "" ] ] + ShopItemRegion::LABELS.map { |key, label| [ label, key ] }) %>
+        </div>
         <% if @filtered_user %>
           <%= hidden_field_tag :user_id, @filtered_user.id %>
           <span class="caps-label">
             Buyer: <%= @filtered_user.display_name %>
-            <%= link_to "Clear", fulfilment_root_path(status: params[:status], q: params[:q], shop_item_id: params[:shop_item_id]),
+            <%= link_to "Clear", fulfilment_root_path(status: params[:status], q: params[:q], shop_item_id: params[:shop_item_id],
+                                                       region: params[:region]),
                   class: "link" %>
           </span>
         <% end %>

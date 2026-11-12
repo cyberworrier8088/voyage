@@ -6,8 +6,13 @@ module Fulfilment
     before_action :set_order, except: :index
 
     def index
-      orders = ShopOrder.newest_first.includes(:user, :shop_item)
-      orders = orders.where(status: params[:status]) if params[:status].in?(ShopOrder.statuses.keys)
+      orders = ShopOrder.includes(:user, :shop_item)
+      orders =
+        if params[:status].blank? then orders.where(status: %w[placed approved]).order(:created_at, :id)
+        elsif params[:status].in?(ShopOrder.statuses.keys) then orders.where(status: params[:status]).newest_first
+        else orders.newest_first
+        end
+      orders = orders.where(region: params[:region]) if params[:region].in?(ShopItemRegion::LABELS.keys)
       orders = orders.where(shop_item_id: params[:shop_item_id]) if params[:shop_item_id].present?
       orders = orders.where(user_id: params[:user_id]) if params[:user_id].present?
 

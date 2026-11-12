@@ -27,5 +27,5 @@ module ShopOrdersHelper
     order.fulfilled? ? "fulfilled" : "refunded"
   end
 
-  def order_status_filters = { "" => "All" }.merge(ShopOrder::STATUS_LABELS)
+  def order_status_filters = { "" => "To ship", "all" => "All" }.merge(ShopOrder::STATUS_LABELS)
 end

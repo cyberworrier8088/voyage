@@ -64,6 +64,10 @@ class ShopOrderStatusTest < ApplicationSystemTestCase
                               quantity: 1, status: :placed, region: "usa", unit_coins: 60, total_coins: 60,
                               unit_gems: 0, total_gems: 0)
     sign_in_as create_user(name: "Iselda", role: :fulfiller)
+    visit fulfilment_root_path
+    assert_selector "a[aria-current=page]", text: "To ship"
+    assert_text "Quirrel"
+    screenshot "fulfilment_queue"
     visit fulfilment_order_path(@order)
 
     assert_selector "address", text: "1 Crossroads Way"

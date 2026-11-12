@@ -26,7 +26,7 @@ class FulfilmentBuyerContextTest < ActionDispatch::IntegrationTest
     assert_select ".buyer-panel", text: /ID\s*Verified/
     assert_select ".buyer-panel", text: /The buyer's account is suspended\./
     assert_select ".buyer-panel", text: /2 earlier orders/
-    assert_select ".buyer-panel a[href=?]", fulfilment_root_path(user_id: @buyer.id)
+    assert_select ".buyer-panel a[href=?]", fulfilment_root_path(status: "all", user_id: @buyer.id)
     assert_select ".buyer-panel a[href=?]", fulfilment_order_path(earlier), count: 0
     File.write(Rails.root.join("tmp/screenshots/fulfilment_buyer_context.html"), response.body)
   end
