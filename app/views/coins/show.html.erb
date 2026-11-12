@@ -1,0 +1,35 @@
+<% content_for :title, "Coin history · #{Keep::NAME}" %>
+
+<%= render Ui::PageHeaderComponent.new(title: "Coin history", dense: true, back: inventory_path,
+      back_label: "Back to inventory",
+      description: "#{number_with_delimiter(current_user.coins)} earned · " \
+                   "#{number_with_delimiter(current_user.spent_coins)} spent in the shop · " \
+                   "#{number_with_delimiter(current_user.spendable_coins)} spendable") %>
+
+<div class="plate p-4 sm:p-6">
+  <% if @entries.any? %>
+    <ul class="divide-y divide-ink-200">
+      <% @entries.each do |entry| %>
+        <li class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-3">
+          <div class="min-w-0">
+            <p class="font-semibold text-ink-900">
+              <%= ledger_label(entry) %><% if (project = ledger_project(entry)) %>:
+                <%= link_to project.title, project_path(project), class: "link" %><% end %>
+            </p>
+            <% if entry.reason.present? %>
+              <p class="text-sm text-ink-700"><%= entry.reason %></p>
+            <% end %>
+            <p class="text-xs text-ink-500"><%= time_ago_in_words(entry.created_at) %> ago</p>
+          </div>
+          <p class="tally font-semibold <%= entry.coins.negative? || entry.gems.negative? ? "text-red-700" : "text-ink-900" %>">
+            <%= [ signed_amount(entry.coins, "coin"), signed_amount(entry.gems, "gem") ].compact.join(", ") %>
+          </p>
+        </li>
+      <% end %>
+    </ul>
+    <%= render Ui::PagerComponent.new(paged: @entries, noun: "entry") %>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "No coins yet", glyph: "◈",
+          description: "Devlogs, approved projects, campaigns and quests pay coins. Each payment shows up here.") %>
+  <% end %>
+</div>

@@ -105,7 +105,7 @@ module Notices
       amount = "#{entry.coins.abs} #{'coin'.pluralize(entry.coins.abs)}"
       title = entry.coins.negative? ? "Your balance went down by #{amount}" : "You got #{amount}"
 
-      bell(entry.user, :coins, nil, title, entry.reason, path)
+      bell(entry.user, :coins, nil, title, entry.reason, routes.coins_path)
       Notice.deliver(user: entry.user, category: :grant, template: :grant, path: path, entry: entry)
     end
 

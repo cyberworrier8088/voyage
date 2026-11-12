@@ -98,6 +98,7 @@ Rails.application.routes.draw do
   resources :shop_orders, only: [ :create, :show ], path: "shop/orders"
 
   resource :inventory, only: :show, controller: "inventory"
+  resource :coins, only: :show
   resources :docs, only: [ :index, :show ], param: :slug, path: "guides"
   get "/docs", to: redirect("/guides")
   get "/docs/:slug", to: redirect("/guides/%{slug}")

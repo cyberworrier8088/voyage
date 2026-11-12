@@ -1,6 +1,10 @@
 <% content_for :title, "Inventory · #{Keep::NAME}" %>
 
-<%= render Ui::PageHeaderComponent.new(title: "Inventory", dense: true) %>
+<%= render Ui::PageHeaderComponent.new(title: "Inventory", dense: true) do |header| %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: coins_path, label: "Coin history") %>
+  <% end %>
+<% end %>
 
 <div class="plate book inventory-book" data-controller="tabs" data-tabs-key-value="tab">
   <div class="book__bar">
