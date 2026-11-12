@@ -156,6 +156,7 @@ class ShopOrder < ApplicationRecord
           raise ActiveRecord::Rollback
         end
       order.option_values = option_labels(item, option_value_ids)
+      order.stock_taken = item.unlimited_stock? ? 0 : order.quantity
       order.save!
     end
 
@@ -268,7 +269,7 @@ class ShopOrder < ApplicationRecord
       return false unless status.in?(OPEN_STATUSES)
 
       update!(status: :rejected, rejected_by: actor, rejected_at: Time.current, external_note: note.presence)
-      shop_item.return_to_stock!(quantity)
+      return_stock!
       AdminAction.record(actor: actor, target: self, action: "order.rejected")
     end
     true
@@ -329,7 +330,7 @@ class ShopOrder < ApplicationRecord
       return false unless cancellable?
 
       update!(status: :cancelled, cancelled_at: Time.current)
-      shop_item.return_to_stock!(quantity)
+      return_stock!
     end
     true
   end
@@ -339,9 +340,18 @@ class ShopOrder < ApplicationRecord
       return false unless status.in?(OPEN_STATUSES)
 
       update!(status: :refunded, refunded_by: actor, refunded_at: Time.current)
-      shop_item.return_to_stock!(quantity)
+      return_stock!
       AdminAction.record(actor: actor, target: self, action: "order.refunded")
     end
     true
+  end
+
+  private
+
+  def return_stock!
+    return unless stock_taken.positive?
+
+    shop_item.return_to_stock!(stock_taken)
+    update_column(:stock_taken, 0)
   end
 end

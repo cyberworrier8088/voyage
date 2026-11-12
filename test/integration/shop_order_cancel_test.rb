@@ -11,7 +11,7 @@ class ShopOrderCancelTest < ActionDispatch::IntegrationTest
 
   def order!(status: :placed, user: @member)
     @item.update!(stock: @item.stock - 1)
-    ShopOrder.create!(user: user, shop_item: @item, item_name: @item.name, quantity: 1, status: status,
+    ShopOrder.create!(user: user, shop_item: @item, item_name: @item.name, quantity: 1, status: status, stock_taken: 1,
                       region: "usa", unit_coins: 30, total_coins: 30, unit_gems: 0, total_gems: 0)
   end
 

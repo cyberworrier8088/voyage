@@ -75,6 +75,25 @@ class ShopIntegrityTest < ActionDispatch::IntegrationTest
     assert order.reload.placed?
   end
 
+  test "closing an order only puts back the stock it took" do
+    buyer = sign_in_as create_veteran(name: "Myla", address_line_1: "2 Mine Path", country: "US")
+    post shop_orders_path, params: { item_id: @item.id, region: "usa", quantity: 2 }
+    bought = buyer.shop_orders.last
+    reward = ShopOrder.place_reward!(user: buyer, item: @item, user_note: nil, admin_note: "Prize")
+    assert_equal 3, @item.reload.stock
+
+    sign_in_as @fulfiller
+    post reject_fulfilment_order_path(reward), params: { shop_order: { external_note: "Out of these." } }
+    assert reward.reload.rejected?
+    assert_equal 3, @item.reload.stock
+
+    post reject_fulfilment_order_path(bought), params: { shop_order: { external_note: "Out of these." } }
+    assert bought.reload.rejected?
+    assert_equal 5, @item.reload.stock
+    post refund_fulfilment_order_path(bought)
+    assert_equal 5, @item.reload.stock
+  end
+
   test "a fulfiller can't act on their own order" do
     @fulfiller.update_columns(verification_status: "verified")
     own = order_for(@fulfiller, status: :placed)
