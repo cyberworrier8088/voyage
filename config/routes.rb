@@ -4,6 +4,8 @@ Rails.application.routes.draw do
   get "/home", to: "home#overview", as: :overview
   get "/college", to: "college#show", as: :college
   get "/manifest", to: "rails/pwa#manifest", as: :pwa_manifest
+  get "/sitemap.xml", to: "sitemaps#show", as: :sitemap, format: false
+  get "/robots.txt", to: "sitemaps#robots", as: :robots, format: false
 
   post "/auth/:provider", to: "sessions#passthru", as: :auth_request,
        constraints: { provider: /hack_club|hackatime|lapse|slack/ }
