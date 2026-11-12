@@ -9,7 +9,6 @@ module Review
 
     SORTS = %w[oldest newest most_hours fewest_hours].freeze
     GROUPS = %w[type ship].freeze
-    SHIPS = %w[first reship].freeze
     LISTS = %w[tagged waiting flagged rejected approved].freeze
 
     def index
@@ -68,19 +67,6 @@ module Review
     end
 
     def set_project = @project = scope.find(params[:id])
-
-    def tag_filtered(relation)
-      @type_filter = params[:type].presence_in(Project.project_types.keys)
-      @platform_filter = params[:platform].presence_in(Project::PLATFORMS.keys)
-      @ship_filter = params[:ship].presence_in(SHIPS)
-      @query = params[:q].to_s.strip.presence
-
-      relation = relation.where(project_type: @type_filter) if @type_filter
-      relation = relation.where("? = ANY (projects.platforms)", @platform_filter) if @platform_filter
-      relation = relation.public_send(@ship_filter == "reship" ? :reshipped : :first_shipped) if @ship_filter
-      relation = relation.matching(search_term(@query)) if @query
-      relation
-    end
 
     # With no sort chosen each list keeps its own order, under the grouping if any.
     def arranged(relation)
