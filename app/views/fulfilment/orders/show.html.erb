@@ -293,6 +293,11 @@
                 <%= link_to pluralize(@earlier_orders, "earlier order"), fulfilment_root_path(status: "all", user_id: @order.user_id), class: "link" %>
               <% end %>
             <% end %>
+            <% if @order.user.staff_note.present? %>
+              <% list.with_row(label: "Staff note") do %>
+                <span class="whitespace-pre-line"><%= @order.user.staff_note %></span>
+              <% end %>
+            <% end %>
           <% end %>
         <% end %>
 

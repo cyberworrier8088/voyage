@@ -226,6 +226,7 @@ Rails.application.routes.draw do
         post :enable_drops
         post :override_hackatime_ban
         post :clear_hackatime_ban_override
+        patch :staff_note
       end
       resource :impersonation, only: :create
       resources :coin_adjustments, only: [ :create ]

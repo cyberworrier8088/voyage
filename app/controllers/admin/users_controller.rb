@@ -6,7 +6,7 @@ module Admin
              with: -> { head :too_many_requests }
 
     before_action :set_user, only: %i[show edit update suspend unsuspend disable_drops enable_drops
-                                      override_hackatime_ban clear_hackatime_ban_override]
+                                      override_hackatime_ban clear_hackatime_ban_override staff_note]
 
     def index
       users = User.left_joins(:projects)
@@ -89,6 +89,21 @@ module Admin
       @user.clear_hackatime_ban_override!
       AdminAction.record(actor: current_user, target: @user, action: "user.hackatime_ban_override_cleared")
       redirect_to admin_user_path(@user), notice: "Override removed."
+    end
+
+    def staff_note
+      note = params[:staff_note].to_s.strip.presence
+      if note && note.length > 2_000
+        return redirect_to admin_user_path(@user), alert: "Keep the note under 2,000 characters."
+      end
+
+      previous = @user.staff_note
+      if note != previous
+        @user.update_column(:staff_note, note)
+        AdminAction.record(actor: current_user, target: @user, action: "user.note_changed",
+                           changes: { "staff_note" => [ previous, note ] })
+      end
+      redirect_to admin_user_path(@user), notice: "Note saved."
     end
 
     def update
