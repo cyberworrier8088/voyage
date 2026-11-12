@@ -18,7 +18,12 @@ module Review
                            alert: "That justification is too long."
       end
 
-      review_return.resolve!(text, by: current_user)
+      if review_return.resolve!(text, by: current_user)
+        Notification.record!(user: review_return.requested_by, actor: current_user, kind: :review,
+                             subject: review.project, body: text.truncate(140),
+                             title: "#{current_user.display_name} rewrote the justification for #{review.project.title}",
+                             path: review_unified_review_path(review))
+      end
       redirect_to review_project_path(review.project),
                   notice: "Corrected justification saved and written to Airtable."
     rescue Airtable::Client::Error

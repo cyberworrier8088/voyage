@@ -185,6 +185,7 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
 
   test "the reviewer sees and resolves their return" do
     ReviewReturn.create!(hour_review: @review, requested_by: @admin, reason: "Too thin.")
+    @review.update_column(:technical_features, "Built a thing.")
     stub_airtable(record_url, { id: "recExp", fields: {} })
 
     sign_in_as(@reviewer)
@@ -195,6 +196,8 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     get review_project_path(@project)
 
     assert_select "blockquote", text: /Too thin\./
+    assert_select "textarea[name=corrected_justification]", text: @review.technical_features
+    File.write(Rails.root.join("tmp/screenshots/review_return_form.html"), response.body)
 
     with_ysws do
       patch review_return_path(@review.open_return),
@@ -204,6 +207,10 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_redirected_to review_project_path(@project)
     assert_nil @review.reload.open_return
     assert_requested(:patch, record_url)
+
+    note = @admin.notifications.sole
+    assert_equal "#{@reviewer.display_name} rewrote the justification for #{@project.title}", note.title
+    assert_equal review_unified_review_path(@review), note.path
   end
 
   test "another reviewer cannot resolve someone else's return" do

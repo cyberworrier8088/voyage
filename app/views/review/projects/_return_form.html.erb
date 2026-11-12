@@ -12,6 +12,8 @@
   <%= form_with url: review_return_path(review_return), method: :patch, class: "space-y-3" do |f| %>
     <%= render Ui::FieldComponent.new(form: f, name: :corrected_justification,
           as: :text_area, rows: 4, label: "Corrected justification",
+          value: review_return.hour_review.technical_features,
+          hint: "Starts from the justification that was returned.",
           placeholder: "22 hours matches the Hackatime total once the AI-assisted commits are excluded") %>
 
     <div class="flex justify-end">
