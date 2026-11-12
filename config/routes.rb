@@ -183,6 +183,7 @@ Rails.application.routes.draw do
       end
     end
     resources :returns, only: [ :update ]
+    resource :bulk_assignment, only: :create
   end
 
   namespace :fulfilment do

@@ -123,7 +123,25 @@
       <%= render "review/projects/cards", projects: @projects, waiting: waiting, group: @group, reship_ids: @reship_ids %>
     </div>
   <% else %>
-    <%= render "review/projects/table", projects: @projects, waiting: waiting, group: @group, reship_ids: @reship_ids %>
+    <div <%= tag.attributes(data: { controller: "bulk-select" }) if waiting %>>
+      <% if waiting %>
+        <%= form_with url: review_bulk_assignment_path, id: "bulk-tag",
+              class: "flex flex-wrap items-end gap-2 border-b border-ink-100 px-4 py-3" do %>
+          <% review_queue_params.each do |key, value| %><%= hidden_field_tag key, value, id: nil %><% end %>
+          <div class="min-w-48">
+            <%= label_tag :reviewer_id, "Tag reviewer", class: "caps-label mb-1.5 block" %>
+            <%= render Ui::InputComponent.new(name: :reviewer_id, as: :select, required: true,
+                  choices: [ [ "Pick a reviewer", "" ] ] + User.reviewers.order(:username, :name).map { |r| [ r.display_name, r.id ] }) %>
+          </div>
+          <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Tag ticked",
+                data: { bulk_select_target: "submit" }) %>
+          <span class="mb-3 text-sm text-ink-600" data-bulk-select-target="count" aria-live="polite">
+            Tick submissions below.
+          </span>
+        <% end %>
+      <% end %>
+      <%= render "review/projects/table", projects: @projects, waiting: waiting, group: @group, reship_ids: @reship_ids %>
+    </div>
   <% end %>
 <% end %>
 <%= render Ui::PagerComponent.new(paged: @projects, noun: "submission", label: "Pages") %>
