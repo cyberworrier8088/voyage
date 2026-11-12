@@ -45,4 +45,21 @@ class ReviewStaffNotificationsTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /Elderbug cleared your flag on Mantis Claw/
     File.write(Rails.root.join("tmp/screenshots/review_staff_notifications.html"), response.body)
   end
+
+  test "the reviewer who rejected a project hears when it's shipped again" do
+    sign_in_as @reviewer
+    post review_project_decision_path(@project), params: {
+      review_decision: { verdict: "reject", message: "The demo link is dead." }
+    }
+    assert @project.reload.rejected?
+
+    assert @project.ship!(actor: @project.user, summary: "Fixed the demo link.")
+    note = @reviewer.notifications.where(kind: :review).sole
+    assert_equal "Mantis Claw was shipped again after you rejected it", note.title
+    assert_equal review_project_path(@project), note.path
+
+    get notifications_path
+    assert_select "body", text: /shipped again after you rejected it/
+    File.write(Rails.root.join("tmp/screenshots/review_reship_notification.html"), response.body)
+  end
 end

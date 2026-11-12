@@ -297,6 +297,7 @@ class Project < ApplicationRecord
     return false unless user.can_ship?
 
     snapshot = nil
+    rejected_by = events.rejected.order(:id).last&.actor if rejected?
     Notices.standing_change(user, alone: true) do
       transaction do
         kind = shipped_before? ? :reshipped : :shipped
@@ -322,6 +323,11 @@ class Project < ApplicationRecord
     HackatimeRefreshJob.perform_later(id)
     FraudSubmissionJob.perform_later(id)
     Campaigns::Progress.record!(user: user, kind: :ship_project, subject: self)
+    if rejected_by&.can_review?
+      Notification.record!(user: rejected_by, actor: actor, kind: :review, subject: self,
+                           title: "#{title} was shipped again after you rejected it",
+                           path: Rails.application.routes.url_helpers.review_project_path(self))
+    end
 
     true
   end
