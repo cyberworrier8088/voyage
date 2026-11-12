@@ -39,7 +39,7 @@ class ShopOrder < ApplicationRecord
   # Bypasses `place` deliberately: an earned reward is never blocked by price, stock or listing status.
   # It still waits for a verified ID before it can ship.
   def self.place_reward!(user:, item:, user_note:, admin_note:)
-    hold = user.restriction_reason
+    hold = user.restriction_reason || country_hold_reason(user)
     create!(user: user, shop_item: item, item_name: item.name, quantity: 1,
             status: hold ? :on_hold : user.initial_order_status, hold_reason: hold, held_at: (Time.current if hold),
             region: ShopItemRegion.region_for_country(user.country),
@@ -61,6 +61,9 @@ class ShopOrder < ApplicationRecord
       return order
     end
     order.status = user.initial_order_status
+    if (hold = country_hold_reason(user))
+      order.assign_attributes(status: :on_hold, hold_reason: hold, held_at: Time.current)
+    end
     # Outside the home region the buyer types the address at checkout; inside it the one on file is used.
     order.shipping_address = if order.region_mismatch?
       shipping_address.to_s.strip.presence
@@ -159,6 +162,17 @@ class ShopOrder < ApplicationRecord
     order
   end
 
+  # Pricing falls back to the USA region for a country no region lists, so a person checks where it ships.
+  def self.country_hold_reason(user)
+    return if ShopItemRegion.covers_country?(user.country)
+
+    if user.country.blank?
+      "The buyer has no country on file."
+    else
+      "The buyer's country (#{user.country.squish}) isn't in any shop region."
+    end
+  end
+
   def self.chosen_values(item, ids)
     ShopOptionValue.where(id: Array(ids)).joins(:shop_item_option).includes(:shop_item_option)
                    .where(shop_item_option: { shop_item_id: item.id }, available: true)
@@ -180,7 +194,7 @@ class ShopOrder < ApplicationRecord
     end
     nil
   end
-  private_class_method :chosen_values, :option_labels, :option_problem
+  private_class_method :country_hold_reason, :chosen_values, :option_labels, :option_problem
 
   def home_region = ShopItemRegion.region_for_country(user.country)
 

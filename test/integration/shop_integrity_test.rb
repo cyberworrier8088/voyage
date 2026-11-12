@@ -56,6 +56,25 @@ class ShopIntegrityTest < ActionDispatch::IntegrationTest
     assert_equal %w[Blue S], buyer.shop_orders.last.option_values
   end
 
+  test "an order from a country no region covers is held for an admin to check" do
+    buyer = sign_in_as create_veteran(name: "Quirrel", address_line_1: "4 Lake Road", country: "Iceland")
+
+    assert_difference -> { buyer.shop_orders.count }, 1 do
+      post shop_orders_path, params: { item_id: @item.id, region: "usa", quantity: 1 }
+    end
+    order = buyer.shop_orders.last
+    assert order.on_hold?
+    assert_match(/Iceland/, order.hold_reason)
+
+    sign_in_as @fulfiller
+    get fulfilment_order_path(order)
+    File.write(Rails.root.join("tmp/screenshots/held_order_unknown_country.html"), response.body)
+    assert_includes response.body, "Iceland"
+
+    post release_fulfilment_order_path(order)
+    assert order.reload.placed?
+  end
+
   test "a fulfiller can't act on their own order" do
     @fulfiller.update_columns(verification_status: "verified")
     own = order_for(@fulfiller, status: :placed)

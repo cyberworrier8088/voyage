@@ -35,6 +35,8 @@ class ShopItemRegion < ApplicationRecord
     countries.each { |country| map[country] = region }
   end.freeze
 
+  def self.covers_country?(country) = COUNTRY_REGIONS.key?(country.to_s.downcase.squish)
+
   def self.region_for_country(country)
     COUNTRY_REGIONS[country.to_s.downcase.squish].presence || "usa"
   end
