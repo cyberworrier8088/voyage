@@ -190,6 +190,7 @@ Rails.application.routes.draw do
     resources :orders, only: %i[show update] do
       member do
         post :fulfil
+        patch :buyer_note
         post :refund
         post :approve
         post :hold

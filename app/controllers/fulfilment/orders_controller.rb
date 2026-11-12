@@ -67,6 +67,22 @@ module Fulfilment
       end
     end
 
+    def buyer_note
+      note = params.expect(shop_order: [ :external_note ])[:external_note]
+      changed = @order.external_note
+      unless @order.buyer_note!(note, actor: current_user)
+        alert = @order.errors.full_messages.to_sentence.presence || "Only a fulfilled order's note can be changed here."
+        return redirect_to fulfilment_order_path(@order), alert: alert
+      end
+
+      if @order.external_note.present? && @order.external_note != changed
+        Notification.record!(user: @order.user, actor: current_user, kind: :delivery, subject: @order,
+                             title: "Update on your #{@order.item_name} order",
+                             body: @order.external_note, path: shop_order_path(@order))
+      end
+      redirect_to fulfilment_order_path(@order), notice: "Note to the buyer saved."
+    end
+
     def approve
       transition(@order.approve!(actor: current_user), "Approved.", "Only a waiting or held order can be approved.")
     end

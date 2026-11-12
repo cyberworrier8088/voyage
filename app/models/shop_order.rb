@@ -269,6 +269,16 @@ class ShopOrder < ApplicationRecord
       !region_mismatch? && user.projects.integrity_passed.exists?
   end
 
+  def buyer_note!(note, actor:)
+    with_lock do
+      return false unless fulfilled? && update(external_note: note.to_s.strip.presence)
+      return true unless saved_change_to_external_note?
+
+      AdminAction.record(actor: actor, target: self, action: "order.buyer_note_changed")
+    end
+    true
+  end
+
   def note!(note, actor:)
     return false unless update(admin_note: note)
 

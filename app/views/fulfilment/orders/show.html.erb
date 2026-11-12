@@ -250,8 +250,21 @@
                 <% if actor %>by <%= user_link(actor) %><% elsif label != "Placed" %>automatically<% end %>
               <% end %>
             <% end %>
-            <% if (@order.fulfilled? || @order.rejected?) && @order.external_note.present? %>
+            <% if @order.rejected? && @order.external_note.present? %>
               <% list.with_row(label: "Note to buyer", value: @order.external_note) %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <% if @order.fulfilled? %>
+          <%= render Ui::PanelComponent.new(title: "Note to the buyer", accent: :green, dense: true) do %>
+            <%= form_with model: @order, url: buyer_note_fulfilment_order_path(@order), method: :patch,
+                  class: "space-y-2" do |f| %>
+              <%= f.label :external_note, "Tracking number or update", class: "sr-only" %>
+              <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
+                    maxlength: 500, value: @order.external_note, placeholder: "USPS 9400 1000 0000 0000 0000 00") %>
+              <p class="text-xs text-ink-500">The buyer gets a notification when this changes.</p>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Save note") %>
             <% end %>
           <% end %>
         <% end %>
