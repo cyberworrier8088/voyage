@@ -300,6 +300,10 @@ class Project < ApplicationRecord
     rejected_by = events.rejected.order(:id).last&.actor if rejected?
     Notices.standing_change(user, alone: true) do
       transaction do
+        # A second request that loaded the project before the first ship landed must see it as shipped.
+        lock!
+        next unless shippable?
+
         kind = shipped_before? ? :reshipped : :shipped
         assign_attributes(tags.to_h.with_indifferent_access
                               .slice(:platforms, :submitted_elsewhere, :elsewhere_programs,
@@ -318,6 +322,7 @@ class Project < ApplicationRecord
       end
     end
     forget_ship_state
+    return false unless snapshot
 
     ShipSnapshotFetchJob.perform_later(snapshot.id)
     HackatimeRefreshJob.perform_later(id)

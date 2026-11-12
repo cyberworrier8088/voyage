@@ -13,6 +13,7 @@ module Review
       unless @project.decidable?
         return refuse("Devlogs are reviewed with the submission. This one waits until the project is shipped again.")
       end
+      return refuse("This submission is flagged. An admin reviews its devlogs.") unless @project.decidable_by?(current_user)
       if note.to_s.length > Devlog::NOTE_MAX
         return refuse("Devlog comments can only be #{Devlog::NOTE_MAX} characters.")
       end

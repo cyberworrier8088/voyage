@@ -89,6 +89,7 @@ module Ui
 
       reader = helpers.current_user
       return false if reader.blank? || !reader.can_review?
+      return false unless devlog.project.decidable_by?(reader)
 
       devlog.user_id != reader.id || reader.can_review_own_work?
     end
