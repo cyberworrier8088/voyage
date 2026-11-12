@@ -184,6 +184,18 @@
       <% end %>
     <% end %>
 
+    <%= render Ui::PanelComponent.new(title: "Staff history", accent: :sky) do |panel| %>
+      <% panel.with_action do %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Full log",
+              href: admin_audit_log_path(target_type: "User", target_id: @user.id)) %>
+      <% end %>
+      <% if @staff_actions.any? %>
+        <%= render "admin/audit_log/rows", actions: @staff_actions %>
+      <% else %>
+        <p class="text-sm text-ink-700">No staff action on this account yet.</p>
+      <% end %>
+    <% end %>
+
     <%= render Ui::PanelComponent.new(title: "Hackatime", accent: :green,
           tone: @user.hackatime_connected? ? :success : :default) do %>
       <%= render Ui::DefinitionListComponent.new do |list| %>

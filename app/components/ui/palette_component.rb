@@ -14,6 +14,7 @@ module Ui
       [
         [ "Admin dashboard", helpers.admin_root_path ],
         [ "Users", helpers.admin_users_path ],
+        [ "Audit log", helpers.admin_audit_log_path ],
         [ "Projects", helpers.admin_projects_path ],
         [ "Campaigns", helpers.admin_campaigns_path ],
         [ "Docs", helpers.admin_docs_path ],

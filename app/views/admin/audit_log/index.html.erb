@@ -1,0 +1,36 @@
+<% content_for :title, "Audit log" %>
+
+<%= render Ui::PageHeaderComponent.new(title: "Audit log", description: "Every staff action, newest first.") %>
+
+<%= render Ui::PanelComponent.new(class: "mb-6") do %>
+  <%= form_with url: admin_audit_log_path, method: :get, class: "flex flex-wrap items-end gap-3" do %>
+    <div class="min-w-48">
+      <%= label_tag :actor_id, "Done by", class: "caps-label mb-1.5 block" %>
+      <%= render Ui::InputComponent.new(name: :actor_id, as: :select, selected: params[:actor_id],
+            choices: [ [ "Anyone", "" ] ] + @actors.map { |user| [ user.display_name, user.id ] }) %>
+    </div>
+    <div class="min-w-40">
+      <%= label_tag :group, "Kind", class: "caps-label mb-1.5 block" %>
+      <%= render Ui::InputComponent.new(name: :group, as: :select, selected: params[:group],
+            choices: [ [ "Everything", "" ] ] + AuditLogHelper::GROUPS.map { |key, label| [ label, key ] }) %>
+    </div>
+    <% if params[:target_type].present? %>
+      <%= hidden_field_tag :target_type, params[:target_type] %>
+      <%= hidden_field_tag :target_id, params[:target_id] %>
+    <% end %>
+    <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Filter") %>
+    <% if params[:target_type].present? %>
+      <%= link_to "Showing one #{params[:target_type].underscore.humanize.downcase} · clear", admin_audit_log_path, class: "link text-sm" %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<%= render Ui::PanelComponent.new do %>
+  <% if @actions.any? %>
+    <%= render "admin/audit_log/rows", actions: @actions %>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "Nothing logged", description: "No staff actions match these filters.") %>
+  <% end %>
+<% end %>
+
+<%= render Ui::PagerComponent.new(paged: @actions, noun: "action") %>

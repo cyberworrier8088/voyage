@@ -203,6 +203,7 @@ Rails.application.routes.draw do
     root "dashboard#show"
     get "palette" => "palette#show"
     get "stats" => "stats#show"
+    get "audit_log" => "audit_log#index"
     resources :campaigns do
       member do
         post :publish

@@ -20,6 +20,7 @@ class AdminPagesRenderTest < ApplicationSystemTestCase
       "users" => admin_users_path,
       "user" => admin_user_path(@maker),
       "user_edit" => edit_admin_user_path(@maker),
+      "audit_log" => admin_audit_log_path,
       "projects" => admin_projects_path,
       "project" => admin_project_path(@project),
       "project_edit" => edit_admin_project_path(@project),

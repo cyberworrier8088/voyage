@@ -1,0 +1,19 @@
+<%# locals: (actions:) %>
+<ul class="divide-y divide-ink-200">
+  <% actions.each do |action| %>
+    <li class="audit-row flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
+      <div class="min-w-0">
+        <p class="text-sm">
+          <strong><%= action.actor ? link_to(action.actor.display_name, admin_user_path(action.actor), class: "link") : "Deleted user" %></strong>
+          · <%= audit_label(action) %> · <%= audit_target_link(action) %>
+        </p>
+        <% audit_details(action).each do |key, text| %>
+          <p class="mt-0.5 break-words text-xs text-ink-700"><span class="font-semibold"><%= key %>:</span> <%= text %></p>
+        <% end %>
+      </div>
+      <time class="text-xs text-ink-500" datetime="<%= action.created_at.iso8601 %>" title="<%= l action.created_at, format: :long %>">
+        <%= time_ago_in_words(action.created_at) %> ago
+      </time>
+    </li>
+  <% end %>
+</ul>
