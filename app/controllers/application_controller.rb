@@ -8,6 +8,7 @@ class ApplicationController < ActionController::Base
   allow_browser versions: :modern
 
   before_action :require_authentication!
+  include Impersonation
   before_action :require_hackatime_standing!
   before_action :require_onboarding!
   before_action :set_current_actor
@@ -50,6 +51,7 @@ class ApplicationController < ActionController::Base
   # The session key keeps this to one insert per user per day.
   def record_visit
     return unless signed_in? && request.get?
+    return if impersonating?
 
     today = current_user.today.iso8601
     return if session[:visit_day] == today

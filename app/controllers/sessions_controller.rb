@@ -11,6 +11,8 @@ class SessionsController < ApplicationController
 
   def hackatime_restriction_exempt? = true
 
+  def impersonation_write_allowed? = action_name == "destroy"
+
   def passthru
     redirect_to root_path, alert: "#{params[:provider].to_s.titleize} sign-in is not configured on this server."
   end

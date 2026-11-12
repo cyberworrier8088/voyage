@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   delete "/slack", to: "slack_connections#destroy", as: :slack_connection
   match "/auth/failure", to: "sessions#failure", via: [ :get, :post ]
   delete "/sign_out", to: "sessions#destroy", as: :sign_out
+  resource :impersonation, only: :destroy
   delete "/hackatime", to: "hackatime_connections#destroy", as: :hackatime_connection
   get "/hackatime/status", to: "hackatime_connections#status", as: :hackatime_status
   get "/hackatime/picker", to: "hackatime_connections#picker", as: :hackatime_picker
@@ -212,6 +213,7 @@ Rails.application.routes.draw do
         post :override_hackatime_ban
         post :clear_hackatime_ban_override
       end
+      resource :impersonation, only: :create
       resources :coin_adjustments, only: [ :create ]
       resources :sticker_grants, only: [ :create, :destroy ]
     end

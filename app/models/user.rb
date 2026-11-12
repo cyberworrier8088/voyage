@@ -246,6 +246,8 @@ class User < ApplicationRecord
 
   def suspended? = suspended_at.present?
 
+  def can_be_viewed_as? = !can_review? && !can_fulfil? && !suspended?
+
   def suspend!
     update_column(:suspended_at, Time.current)
     circuit&.leave!(self)

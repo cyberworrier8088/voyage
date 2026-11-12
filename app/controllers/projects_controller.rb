@@ -30,7 +30,7 @@ class ProjectsController < ApplicationController
 
     @outcome = Outcome.for(@project)
     @celebrate = @outcome.present? && @project.outcome_seen_key != @outcome.key
-    @project.update_column(:outcome_seen_key, @outcome.key) if @celebrate
+    @project.update_column(:outcome_seen_key, @outcome.key) if @celebrate && !impersonating?
 
     if current_user.tour_seen_at.nil? && current_user.projects.real.count <= 1
       @tour_steps = Ui::TourComponent.show_steps(@project, current_user)
