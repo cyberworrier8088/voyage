@@ -25,7 +25,8 @@ module AuditLogHelper
     "order.buyer_note_changed" => "Updated the note to the buyer",
     "orders.exported" => "Downloaded orders as CSV",
     "user.note_changed" => "Changed a staff note",
-    "user.messaged" => "Sent a message"
+    "user.messaged" => "Sent a message",
+    "users.messaged" => "Messaged a group"
   }.freeze
 
   def audit_label(action) = LABELS.fetch(action.action) { action.action.tr("._", "  ").capitalize }

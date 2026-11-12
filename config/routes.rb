@@ -222,6 +222,7 @@ Rails.application.routes.draw do
       resources :images, only: :destroy, controller: "announcement_images"
     end
     resources :users, only: [ :index, :show, :edit, :update ] do
+      post :bulk_message, on: :collection
       member do
         post :suspend
         post :unsuspend

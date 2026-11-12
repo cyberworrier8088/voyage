@@ -8,33 +8,35 @@ module Admin
     before_action :set_user, only: %i[show edit update suspend unsuspend disable_drops enable_drops
                                       override_hackatime_ban clear_hackatime_ban_override staff_note message]
 
+    BULK_MESSAGE_LIMIT = 1_000
+
     def index
-      users = User.left_joins(:projects)
-                  .select("users.*, COUNT(projects.id) AS projects_count")
-                  .group("users.id")
-                  .order(created_at: :desc)
-
-      users = users.merge(User.admins) if params[:filter] == "admins"
-      users = users.merge(User.reviewers) if params[:filter] == "reviewers"
-      users = users.where.not(hackatime_access_token: nil) if params[:filter] == "connected"
-      users = users.merge(User.in_debt) if params[:filter] == "in_debt"
-      users = users.where.not(suspended_at: nil) if params[:filter] == "suspended"
-      users = users.where(hackatime_trust_level: User::HACKATIME_BANNED_LEVEL) if params[:filter] == "hackatime_banned"
-      if params[:filter] == "unverified"
-        users = users.where(ysws_eligible: false)
-                     .where("users.verification_status IS DISTINCT FROM 'verified'")
-      end
-      users = users.where.not(role: :participant) if params[:filter] == "staff"
-
-      if params[:q].present?
-        users = users.where(
-          "users.email ILIKE :t OR users.name ILIKE :t OR users.username ILIKE :t OR " \
-          "users.slack_id ILIKE :t OR users.hca_id ILIKE :t",
-          t: search_term(params[:q])
-        )
-      end
-
+      users = filtered_users.left_joins(:projects)
+                            .select("users.*, COUNT(projects.id) AS projects_count")
+                            .group("users.id")
+                            .order(created_at: :desc)
       @users = paginate(users, per: 50)
+      @bulk_count = filtered_users.where.not(id: current_user.id).count if bulk_filtered?
+    end
+
+    def bulk_message
+      text = params[:message].to_s.strip
+      back = admin_users_path(params.permit(:filter, :q).to_h.compact_blank)
+      return redirect_to back, alert: "Filter or search first, so the message has a group." unless bulk_filtered?
+      return redirect_to back, alert: "Write a message first." if text.empty?
+      return redirect_to back, alert: "Keep it under 2,000 characters." if text.length > 2_000
+
+      ids = filtered_users.where.not(id: current_user.id).pluck(:id)
+      if ids.size > BULK_MESSAGE_LIMIT
+        return redirect_to back, alert: "That's #{ids.size} people. Narrow it to #{BULK_MESSAGE_LIMIT} or fewer."
+      end
+      return redirect_to back, alert: "Nobody matches." if ids.empty?
+
+      BulkStaffMessageJob.perform_later(user_ids: ids, text: text, from_id: current_user.id)
+      AdminAction.record(actor: current_user, target: current_user, action: "users.messaged",
+                         changes: { "message" => text, "recipients" => ids.size,
+                                    "filters" => params.permit(:filter, :q).to_h.compact_blank })
+      redirect_to back, notice: "Sending to #{ids.size} #{'person'.pluralize(ids.size)}."
     end
 
     def show
@@ -134,6 +136,31 @@ module Admin
     end
 
     private
+
+    FILTERS = {
+      "admins" => -> { merge(User.admins) },
+      "reviewers" => -> { merge(User.reviewers) },
+      "staff" => -> { where.not(role: :participant) },
+      "connected" => -> { where.not(hackatime_access_token: nil) },
+      "hackatime_banned" => -> { where(hackatime_trust_level: User::HACKATIME_BANNED_LEVEL) },
+      "unverified" => -> { where(ysws_eligible: false).where("users.verification_status IS DISTINCT FROM 'verified'") },
+      "suspended" => -> { where.not(suspended_at: nil) },
+      "in_debt" => -> { merge(User.in_debt) }
+    }.freeze
+
+    def filtered_users
+      users = User.all
+      users = users.instance_exec(&FILTERS[params[:filter]]) if FILTERS.key?(params[:filter])
+      return users if params[:q].blank?
+
+      users.where(
+        "users.email ILIKE :t OR users.name ILIKE :t OR users.username ILIKE :t OR " \
+        "users.slack_id ILIKE :t OR users.hca_id ILIKE :t",
+        t: search_term(params[:q])
+      )
+    end
+
+    def bulk_filtered? = FILTERS.key?(params[:filter]) || params[:q].present?
 
     def set_user
       @user = User.find(params[:id])
