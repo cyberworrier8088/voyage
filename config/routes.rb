@@ -82,7 +82,9 @@ Rails.application.routes.draw do
   resource :avatar, only: %i[update destroy], controller: "avatars" do
     get :export
   end
-  resource :settings, only: [ :show, :update ]
+  resource :settings, only: [ :show, :update ] do
+    get :export
+  end
 
   resource :shop, only: :show, controller: "shop" do
     post :skip_tutorial_stickers

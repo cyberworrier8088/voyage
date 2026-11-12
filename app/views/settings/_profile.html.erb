@@ -157,6 +157,14 @@
       <% end %>
     <% end %>
 
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Your data", accent: :gold,
+          subtitle: "Download everything you've entered here: your profile, projects, devlogs, coins and orders.") do |panel| %>
+      <% panel.with_action do %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Download",
+              href: export_settings_path, data: { turbo: false }) %>
+      <% end %>
+    <% end %>
+
     <%= image_tag "pagedoll.webp", alt: "", class: "pagedoll--column", width: 720, height: 379, loading: "lazy" %>
   </div>
 </div>

@@ -3,6 +3,9 @@
 class SettingsController < ApplicationController
   TABS = %w[profile preferences].freeze
 
+  throttle to: 5, within: 1.hour, only: :export, by: -> { current_user.id },
+           with: -> { redirect_to settings_path, alert: "You can download your data 5 times an hour. Try again later." }
+
   def show
     @tab = params[:tab].presence_in(TABS) || TABS.first
     @avatar_parts = Avatar.normalize(current_user.avatar_parts.presence || Avatar::DEFAULT,
@@ -13,5 +16,12 @@ class SettingsController < ApplicationController
     current_user.keep_notices!(params.permit(notices: [])[:notices])
 
     redirect_to settings_path(tab: "preferences"), notice: "Saved."
+  end
+
+  def export
+    return redirect_to settings_path, alert: "Admins can't download someone else's data." if impersonating?
+
+    export = UserDataExport.new(current_user)
+    send_data export.to_json, filename: export.filename, type: :json, disposition: :attachment
   end
 end
