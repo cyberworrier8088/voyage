@@ -23,68 +23,73 @@
 </header>
 
 <section id="premise">
-  <h2>How's it work?</h2>
-  <p>There are four steps:</p>
-
-  <div id="explore">
-    <div class="speechbubble">
-      <h3>Explore Treasure Island</h3>
-      <p>
-        Voyage takes place in Treasure Island, a bustling world inhabited by Voyagers!<br><br>
-        Make your own Voyager, complete quests, and hang out with friends on the website or in the Hack Club Slack!
-      </p>
-    </div>
-    <%= image_tag("explore-purple.png", :alt => "Hack Club Voyage") %>
+  <div>
+    <h2>How's it work?</h2>
+    <p>There are four steps:</p>
   </div>
 
-  <div id="joincampaign">
-    <div class="speechbubble">
-      <h3>Join a campaign</h3>
-      <p>
-        Each region of Treasure Island has campaigns and quests you can join!<br><br>
-        Start a team of up to 4 people for extra rewards, or go solo!
-      </p>
+  <% [[
+        "explore",
+        "Explore Treasure Island",
+        "Voyage takes place in Treasure Island, a bustling world inhabited by Voyagers!<br><br>Make your own Voyager, complete quests, and hang out with friends on the website or in the Hack Club Slack!",
+        [["explore-purple.webp", "Purple voyager on a search"]]
+      ],
+      [
+        "joincampaign",
+        "Join a campaign",
+        "Each region of Treasure Island has campaigns and quests you can join!<br><br>Start a team of up to 4 people for extra rewards, or go solo!",
+        [
+          ["campaign-greenpurple.webp", "Green voyager excitedly ushering a purple voyager"],
+          ["campaign-red.webp", "Red voyager waving to the left"]
+        ]
+      ],
+      [
+        "buildprojects",
+        "Build projects, get coins",
+        "Build any technical project you want and make your idea come to life! We’ve also got guides for beginners.<br><br>Once you’re finished, publish your project for the world to see, and earn coins and gems to spend in the shop!",
+        [
+          ["build-purplered.webp", "Purple voyager with a bag of money and a red voyager soldering on the floor"],
+          ["build-green.webp", "Green voyager coding on a laptop"]
+        ]
+      ]
+    ].each do |id, header, description, images| %>
+    <div id="<%= id %>">
+      <div class="speechbubble">
+        <h3><%= header %></h3>
+        <p><%= sanitize description %></p>
+      </div>
+      <% images.each do |file, alt| %>
+        <%= image_tag "landing/#{file}", alt: alt %>
+      <% end %>
     </div>
-    <%= image_tag("campaign-greenpurple.png", :alt => "Hack Club Voyage") %>
-    <%= image_tag("campaign-red.png", :alt => "Hack Club Voyage") %>
-  </div>
-
-  <div id="buildprojects">
-    <div class="speechbubble">
-      <h3>Explore Treasure Island</h3>
-      <p>
-        Build any technical project you want and make your idea come to life! We’ve also got guides for beginners.<br><br>
-        Once you’re finished, publish your project for the world to see, and earn coins and gems to spend in the shop!
-      </p>
-    </div>
-    <%= image_tag("build-purplered.png", :alt => "Hack Club Voyage") %>
-    <%= image_tag("build-green.png", :alt => "Hack Club Voyage") %>
-  </div>
+  <% end %>
 
   <div id="getprizes">
     <h3>Get prizes!</h3>
     <p>All for free, shipped right to your door!</p>
     <div id="prizeslist">
-      <%= image_tag("rpi5.png", :alt => "Hack Club Voyage") %>
-      <%= image_tag("ipad.png", :alt => "Hack Club Voyage") %>
-      <%= image_tag("fw12.png", :alt => "Hack Club Voyage") %>
-      <%= image_tag("stickers.png", :alt => "Hack Club Voyage") %>
-      <%= image_tag("rpizero", :alt => "Hack Club Voyage") %>
-      <%= image_tag("bambua1.png", :alt => "Hack Club Voyage") %>
-      <%= image_tag("drawingtablet.png", :alt => "Hack Club Voyage") %>
-      <%= image_tag("blahaj.png", :alt => "Hack Club Voyage") %>
+      <% [["rpi5.webp", "Raspberry Pi 5"],
+          ["ipad.webp", "iPad"], ["laptop.webp", "Framework Laptop 13 Pro"],
+          ["stickers.webp", "Hack Club stickers"], ["rpi0.webp", "Raspberry Pi Zero 2W"],
+          ["3dp.webp", "Bambu A1 Mini 3d printer"], ["tablet.webp", "Drawing tablet"],
+          ["blahaj.webp", "Ikea Blahaj plush"],
+      ].each do |file, alt| %>
+        <%= image_tag "landing/prizes/#{file}", alt: alt %>
+      <% end %>
     </div>
     <div id="grass-divider">
-      <%= image_tag("build-purplered.png", :alt => "Hack Club Voyage") %>
-      <%= image_tag("build-green.png", :alt => "Hack Club Voyage") %>
-      <%= image_tag("grass-bg.png", :alt => "Hack Club Voyage") %>
+      <%= image_tag "landing/prizes-redgreen.webp", alt: "" %>
+      <%= image_tag "landing/prizes-purple.webp", alt: "" %>
     </div>
   </div>
 </section>
 
 <section id="dirt">
-  <h2>FAQ</h2>
-  <p>(Frequently asked questions)</p>
+  <div>
+    <h2>FAQ</h2>
+    <p>(Frequently asked questions)</p>
+  </div>
+  <div>
   <% [["Can I join?", "Anyone in the world, as long as you're 13-18 years old!" ],
       [ "Is Voyage actually free?", "Yes! Voyage is entirely free, and there is no cost to winning prizes. For those who live outside USA, you may have to pay a customs fee for in-person packages." ],
       [ "When does Voyage end?", "Voyage stats on [date start] to [date end]!" ],
@@ -96,8 +101,9 @@
     ].each do |question, answer| %>
     <details>
       <summary><%= question %></summary>
-      <p><%= answer %></p>
+      <p><%= sanitize answer %></p>
     </details>
   <% end %>
+  </div>
   <%= render "home/footer" %>
 </section>

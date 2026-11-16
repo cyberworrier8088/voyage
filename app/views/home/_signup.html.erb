@@ -1,12 +1,12 @@
 <% stickers = sticker_images %>
 <div class="landing-ticket-stack">
-  <% if stickers.any? %>
+  <%# if stickers.any? %>
     <div class="landing-peek" aria-hidden="true" data-controller="peek">
       <% stickers.first(5).each_with_index do |file, i| %>
         <%= image_tag file, alt: "", class: "landing-peek__sticker", style: "--i: #{i}", width: 96, height: 96 %>
       <% end %>
     </div>
-  <% end %>
+  <%# end %>
   <%= form_with url: start_onboarding_path, method: :post, class: "landing-ticket plate" do |form| %>
     <span class="landing-stickers">Free stickers!</span>
     <%= form.label :email, "Your email", class: "sr-only", for: id %>
