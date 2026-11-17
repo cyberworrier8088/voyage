@@ -1,0 +1,14 @@
+<%# locals: (icons:) %>
+<div class="landing-hero__art" aria-hidden="true"></div>
+<%= render "home/moving_background", icons: icons %>
+
+<a href="https://hackclub.com/"><img style="position: absolute; top: 1.25rem; left: 0; border: 0; width: min(256px, 40vw); z-index: 999;" src="https://assets.hackclub.com/banners/2026.svg" alt="Hack Club"/></a>
+
+<h1 class="landing-hero__mark">
+  <%= image_tag Keep::LOGO_URL, alt: "Hack Club Voyage", class: "landing-mark",
+        srcset: { Keep::SMALL_LOGO_URL => "480w", Keep::LOGO_URL => "1600w" }, sizes: "min(60vw, 46rem)",
+        width: 1600, height: 456, fetchpriority: "high" %>
+</h1>
+
+<p class="landing-top landing-top--tagline"><%= Keep::TAGLINE %></p>
+<p class="landing-top">We're funding prizes, hardware grants and more for teens who make projects as they explore Voyage! <br/> Free for teenagers 13–18.</p>

@@ -7,6 +7,7 @@ class ApplicationController < ActionController::Base
 
   allow_browser versions: :modern
 
+  before_action :require_launch!
   before_action :require_authentication!
   include Impersonation
   before_action :require_hackatime_standing!
@@ -16,7 +17,7 @@ class ApplicationController < ActionController::Base
   rescue_from ActionController::InvalidAuthenticityToken, with: :stale_form
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
-                :submissions_locked?, :dock_links?, :full_bleed?, :curtain?, :promo?, :promo_in_band?,
+                :submissions_locked?, :rsvp_stage?, :dock_links?, :full_bleed?, :curtain?, :promo?, :promo_in_band?,
                 :landing?
 
   private
@@ -63,6 +64,18 @@ class ApplicationController < ActionController::Base
   def settings = @settings ||= Setting.current
 
   def submissions_locked? = settings.submissions_locked?
+
+  def rsvp_stage? = settings.rsvp_stage?
+
+  # Before launch only the RSVP page and sign-in answer; admins keep the whole site to switch the stage back.
+  def require_launch!
+    return unless rsvp_stage?
+    return if admin? || prelaunch_page?
+
+    redirect_to root_path
+  end
+
+  def prelaunch_page? = false
 
   def search_term(query) = "%#{ActiveRecord::Base.sanitize_sql_like(query.to_s.strip)}%"
 

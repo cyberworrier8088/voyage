@@ -9,6 +9,8 @@ class SessionsController < ApplicationController
 
   def onboarding_exempt? = true
 
+  def prelaunch_page? = true
+
   def hackatime_restriction_exempt? = true
 
   def impersonation_write_allowed? = action_name == "destroy"
@@ -20,6 +22,10 @@ class SessionsController < ApplicationController
   def create
     auth = request.env["omniauth.auth"]
     return failure if auth.blank?
+    # Checked before from_omniauth, which would create the account.
+    if rsvp_stage? && !User.find_by(hca_id: auth.uid)&.admin?
+      return redirect_to root_path, alert: "Voyage isn't open yet. Only staff can sign in right now."
+    end
 
     # Must read before sign_in: it calls reset_session, wiping these.
     destination = session[:return_to]
@@ -30,6 +36,7 @@ class SessionsController < ApplicationController
 
     record_referrer(user, referrer_id) if user.previously_new_record?
     sign_in(user)
+    Rsvp.claim!(user)
     session[Onboarding::Applicant::KEY] = applicant if applicant.present?
     lost_username = Onboarding::Applicant.apply(session, user)
 

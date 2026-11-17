@@ -1,0 +1,46 @@
+<% content_for :title, "#{Keep::NAME} · #{Keep::TAGLINE}" %>
+<% content_for :stylesheets, stylesheet_link_tag("landing") %>
+<% content_for :head do %>
+  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero-1280.webp"), media: "(width < 48rem)", fetchpriority: "high" %>
+  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero.webp"), media: "(width >= 48rem)", fetchpriority: "high" %>
+<% end %>
+
+<% landing_icons = %w[merino-fields pyrospokes quicksand-island mount-blair ferris-city voyager] %>
+<%= render "home/landing_icons", icons: landing_icons %>
+
+<section class="landing-hero landing-hero--rsvp">
+  <%= render "home/hero_intro", icons: landing_icons %>
+
+  <div class="landing-ticket-stack">
+    <% if @rsvped %>
+      <p class="landing-ticket landing-rsvp__done plate">You're on the list. We'll see you at launch.</p>
+    <% else %>
+      <%= form_with url: rsvp_path, method: :post, class: "landing-ticket plate" do |form| %>
+        <span class="landing-rsvp__reward">
+          <span class="landing-rsvp__avatar avatar-edit__preview" aria-hidden="true">
+            <%= render "avatars/layers", parts: @avatar_parts.merge(Rsvp.reward_layer => Rsvp.reward_name) %>
+          </span>
+          RSVP now and the traffic cone hat is yours at launch.
+        </span>
+        <%= form.label :email, "Your email", class: "sr-only", for: "email" %>
+        <%= render Ui::InputComponent.new(form: form, name: :email, as: :email_field, id: "email", required: true,
+              autocomplete: "email", placeholder: "orpheus@hackclub.com", class: "landing-ticket__field") %>
+        <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "RSVP", icon: :play, burst: 2) %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% unless signed_in? %>
+    <div class="landing-rsvp__staff">
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Staff sign in", **provider_button_options("hack_club")) %>
+    </div>
+  <% end %>
+</section>
+
+<div class="landing-divider">
+  <p class="sr-only"><%= Keep::TAGLINE %></p>
+  <div class="landing-divider__band">
+    <%= render "home/avatar_maker", parts: @avatar_parts, rsvp: true %>
+    <p class="landing-divider__tagline" aria-hidden="true"><%= Keep::TAGLINE %></p>
+  </div>
+</div>

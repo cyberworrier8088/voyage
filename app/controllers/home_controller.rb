@@ -10,6 +10,8 @@ class HomeController < ApplicationController
   # The signed-out page is the most visited one, so the picks are held for a few minutes and only the
   # chosen rows are loaded per visit.
   def show
+    return show_rsvp if rsvp_stage?
+
     reel_ids = Rails.cache.fetch("landing/reel_ids", expires_in: 5.minutes) do
       ShipSnapshot.listed.joins(project: :user).merge(User.publicly_visible)
                   .order(decided_at: :desc, id: :desc).limit(12).pluck(:id)
@@ -46,6 +48,15 @@ class HomeController < ApplicationController
   end
 
   private
+
+  def show_rsvp
+    @avatar_parts = Avatar.normalize(Onboarding::Applicant.new(session, current_user).avatar_parts,
+                                     unlocked: Rsvp.preview_unlocked)
+    @rsvped = session[:rsvped]
+    render :rsvp
+  end
+
+  def prelaunch_page? = action_name == "show"
 
   def landing? = action_name == "show"
 

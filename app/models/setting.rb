@@ -3,11 +3,13 @@
 # Exactly one row ever exists: the `singleton` column is always 0 and carries a unique index, so a create race hits the database constraint instead of producing two sources of truth.
 class Setting < ApplicationRecord
   SINGLETON = 0
+  LAUNCH_STAGES = { "rsvp" => "RSVP only", "live" => "Live" }.freeze
 
   validates :singleton, inclusion: { in: [ SINGLETON ] }, uniqueness: true
   validates :circuit_coins_per_member, numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validates :circuit_threshold_seconds, numericality: { greater_than: 0, only_integer: true }
   validates :map_weather, inclusion: { in: MapWeather::KINDS.map(&:key) }, allow_nil: true
+  validates :launch_stage, inclusion: { in: LAUNCH_STAGES.keys }
 
   normalizes :map_weather, with: ->(value) { value.presence }
 
@@ -29,6 +31,8 @@ class Setting < ApplicationRecord
   private_class_method :fetch_row
 
   def self.submissions_locked? = current.submissions_locked?
+
+  def rsvp_stage? = launch_stage == "rsvp"
 
   def self.lock!(message = nil)
     current.update!(submissions_locked: true, locked_message: message.presence)

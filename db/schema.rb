@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_12_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_17_140100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -586,6 +586,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_150000) do
     t.index ["user_id", "project_id"], name: "index_review_skips_on_user_id_and_project_id", unique: true
   end
 
+  create_table "rsvps", force: :cascade do |t|
+    t.jsonb "avatar_parts", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.string "email", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_rsvps_on_email", unique: true
+  end
+
   create_table "saved_shop_items", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "shop_item_id", null: false
@@ -601,6 +609,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_150000) do
     t.datetime "created_at", null: false
     t.date "default_hackatime_start_on"
     t.integer "devlog_interval_seconds", default: 28800, null: false
+    t.string "launch_stage", default: "live", null: false
     t.string "locked_message"
     t.string "map_weather"
     t.date "program_ends_on"

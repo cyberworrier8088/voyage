@@ -42,7 +42,7 @@
                   <%= "hidden" if unread_count.zero? %>><%= unread_count %></span>
           </span>
         <% end %>
-        <% if helpers.landing? %>
+        <% if helpers.landing? && !helpers.rsvp_stage? %>
           <%= link_to helpers.doc_path("what-is-voyage"), class: "band__button band__button--guides",
                 aria: { label: "Guides" }, data: { controller: "press" } do %>
             <%= render Ui::IconComponent.new(:question_mark_circle, class: "band__button-icon") %>

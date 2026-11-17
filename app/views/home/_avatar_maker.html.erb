@@ -1,8 +1,8 @@
-<%# locals: (parts:) %>
-<%# A try-out maker held in the session, not the account's avatar. Saving goes through onboarding with the email,
-    so the picks reach the account once it exists. %>
+<%# locals: (parts:, rsvp: false) %>
+<%# A try-out maker held in the session, not the account's avatar. Saving goes through onboarding (or the RSVP before
+    launch) with the email, so the picks reach the account once it exists. %>
 <% slots = Avatar::TABS.slice("headwear", "eyes", "mouth", "neckwear") %>
-<%= form_with url: start_onboarding_path, method: :post, class: "landing-maker", html: { autocomplete: "off" },
+<%= form_with url: rsvp ? rsvp_path : start_onboarding_path, method: :post, class: "landing-maker", html: { autocomplete: "off" },
       data: { controller: "avatar dialog" } do |form| %>
   <%# Each slot shows the current pick and opens that part's tray; the tray tiles check the matching radio in the dialog. %>
   <% left, right = slots.keys.each_slice(2).to_a %>
@@ -45,17 +45,18 @@
     </div>
 
     <% if side == "left" %>
-      <%= render layout: "avatars/editor", locals: { parts: parts, unlocked: Avatar::ALL_UNLOCKED } do %>
+      <% editor = rsvp ? { unlocked: Rsvp.preview_unlocked, locked_note: "RSVP to get the cone hat when Voyage opens." } : { unlocked: Avatar::ALL_UNLOCKED } %>
+      <%= render layout: "avatars/editor", locals: { parts: parts, **editor } do %>
         <% if signed_in? %>
           <%= render Ui::ButtonComponent.new(:primary, label: "Done", full_width: true, data: { action: "dialog#close" }) %>
         <% else %>
           <details class="landing-maker__save">
-            <summary class="key key--primary key--md key--block">Save</summary>
+            <summary class="key key--primary key--md key--block"><%= rsvp ? "Save avatar" : "Save" %></summary>
             <div class="landing-maker__signup">
               <%= form.label :email, "Your email", class: "sr-only", for: "email-maker" %>
               <%= render Ui::InputComponent.new(form: form, name: :email, as: :email_field, id: "email-maker", required: true,
                     autocomplete: "email", placeholder: "orpheus@hackclub.com", value: params[:email]) %>
-              <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Start your voyage", icon: :play, burst: 2, full_width: true) %>
+              <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: rsvp ? "RSVP" : "Start your voyage", icon: :play, burst: 2, full_width: true) %>
             </div>
           </details>
         <% end %>
@@ -71,12 +72,18 @@
            data-avatar-target="tray" data-tab="<%= tab %>">
         <% options = Avatar.options(layer).first(6) %>
         <% options.unshift(Avatar::NONE) if Avatar.optional?(layer) %>
+        <% options |= [ Rsvp.reward_name ] if rsvp && layer == Rsvp.reward_layer %>
         <% options.each do |name| %>
-          <button type="button" class="avatar-maker__option<%= " avatar-maker__option--none" if name == Avatar::NONE %>"
-                  aria-pressed="<%= parts[layer] == name %>" title="<%= Avatar::TAB_LABELS.fetch(tab) %> <%= name %>"
+          <% locked = rsvp && "#{layer}/#{name}" == Rsvp::REWARD %>
+          <% title = locked ? "RSVP to unlock the cone hat" : "#{Avatar::TAB_LABELS.fetch(tab)} #{name}" %>
+          <button type="button" class="avatar-maker__option<%= " avatar-maker__option--none" if name == Avatar::NONE %><%= " avatar-maker__option--locked" if locked %>"
+                  aria-pressed="<%= parts[layer] == name %>" title="<%= title %>" <%= "disabled" if locked %>
                   data-action="avatar#set" data-avatar-target="quick" data-layer="<%= layer %>" data-value="<%= name %>"
                   data-also="<%= layers.last if layers.many? %>">
-            <span class="sr-only"><%= Avatar::TAB_LABELS.fetch(tab) %> <%= name %></span>
+            <span class="sr-only"><%= title %></span>
+            <% if locked %>
+              <%= render Ui::IconComponent.new(:lock, class: "avatar-maker__lock") %>
+            <% end %>
             <% if name == Avatar::NONE %>
               <span aria-hidden="true">✕</span>
             <% else %>
