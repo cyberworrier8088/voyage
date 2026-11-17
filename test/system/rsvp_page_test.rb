@@ -18,21 +18,19 @@ class RsvpPageTest < ApplicationSystemTestCase
     screenshot("rsvp-maker")
 
     fill_in "email", with: "orpheus@example.com"
-    click_link "Download image"
-    url = CGI.unescape(find(".landing-maker__download")["href"])
-    assert_includes url, "/rsvp/avatar?"
-    assert_includes url, "avatar[headwear]=2"
-    assert_not_includes url, "orpheus"
+    assert_no_link "Download image"
 
     find(".avatar-edit__button").click
     within("dialog[open]") do
       click_link "Download image"
-      assert_includes CGI.unescape(find_link("Download image")["href"]), "avatar[headwear]=2"
+      url = CGI.unescape(find_link("Download image")["href"])
+      assert_includes url, "/rsvp/avatar?"
+      assert_includes url, "avatar[headwear]=2"
+      assert_not_includes url, "orpheus"
       screenshot("rsvp-editor")
       click_button "Done"
     end
 
-    fill_in "email", with: "orpheus@example.com"
     click_button "RSVP"
 
     assert_selector ".landing-rsvp__done", text: "You're on the list."

@@ -304,12 +304,6 @@
     width: min(100%, 30rem);
     margin-top: 3.5rem;
   }
-  .landing-maker__download {
-    grid-column: 1 / -1;
-    justify-self: center;
-    color: var(--color-paper-50);
-    text-shadow: 0.1rem 0.1rem 0 var(--color-ink-900);
-  }
   .landing-maker__badge {
     position: absolute;
     top: -0.45rem;
