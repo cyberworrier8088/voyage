@@ -1,5 +1,5 @@
 <div class="map-trail" data-controller="trail"
-     data-action="map-zoom:frame@window->trail#reposition step-view:back@window->trail#clear explore:depth@window->trail#clear">
+     data-action="map-zoom:frame@window->trail#reposition island-view:frame@window->trail#follow step-view:back@window->trail#clear explore:depth@window->trail#clear">
   <svg class="map-trail__path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <% layout.edges.each do |from, to| %>
       <%= tag.line(**line_attrs(from, to), class: line_class(from, to)) %>

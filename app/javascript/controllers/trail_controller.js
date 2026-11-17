@@ -9,6 +9,10 @@ export default class extends Controller {
   connect() {
     this.resizeObserver = new ResizeObserver(() => this.placeArrows())
     this.resizeObserver.observe(this.element)
+    this.restore()
+  }
+
+  restore() {
     const svg = this.element.closest(".map-stage__zoom")?.querySelector("svg[viewBox]")
     const viewBox = svg?.getAttribute("viewBox").split(" ").map(Number)
     if (viewBox?.length === 4 && !viewBox.some(isNaN)) this.reposition({ detail: { viewBox } })
@@ -34,10 +38,26 @@ export default class extends Controller {
 
   reposition({ detail: { viewBox } }) {
     const [vx, vy, vw, vh] = viewBox
+    this.place((x, y) => [((x - vx) / vw) * 100, ((y - vy) / vh) * 100])
+  }
+
+  // The 3D island view sends a projection from map units to client pixels on every frame it draws,
+  // and null when it closes.
+  follow({ detail: { project } }) {
+    if (!project) return this.restore()
+    if (this.element.closest("[hidden]")) return
+    const box = this.element.getBoundingClientRect()
+    if (!box.width || !box.height) return
+    this.place((x, y) => {
+      const p = project(x, y)
+      return [((p.x - box.left) / box.width) * 100, ((p.y - box.top) / box.height) * 100]
+    }, box)
+  }
+
+  place(percent, box) {
     const points = {}
     this.nodeTargets.forEach((node) => {
-      const x = ((Number(node.dataset.mapX) - vx) / vw) * 100
-      const y = ((Number(node.dataset.mapY) - vy) / vh) * 100
+      const [x, y] = percent(Number(node.dataset.mapX), Number(node.dataset.mapY))
       node.style.left = `${x}%`
       node.style.top = `${y}%`
       points[node.dataset.trailIndex] = [x, y]
@@ -52,13 +72,12 @@ export default class extends Controller {
       line.setAttribute("y2", to[1])
     })
     this.points = points
-    this.placeArrows()
+    this.placeArrows(box)
   }
 
   // Percent coordinates stretch with the trail box, so the arrow angle is worked out in pixels.
-  placeArrows() {
+  placeArrows({ width: w, height: h } = { width: this.element.offsetWidth, height: this.element.offsetHeight }) {
     if (!this.points) return
-    const { offsetWidth: w, offsetHeight: h } = this.element
     this.arrowTargets.forEach((arrow) => {
       const from = this.points[arrow.dataset.from]
       const to = this.points[arrow.dataset.to]

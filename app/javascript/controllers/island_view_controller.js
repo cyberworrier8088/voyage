@@ -49,8 +49,24 @@ export default class extends Controller {
 
   hide() {
     this.wanted = null
+    if (this.element.classList.contains("island-view--on")) this.dispatch("frame", { target: window, detail: { project: null } })
     this.toggle(false)
     this.view?.pause()
+  }
+
+  frame() {
+    if (!this.shown) return
+    const box = this.canvasTarget.getBoundingClientRect()
+    const scale = this.spec.scale
+    this.dispatch("frame", {
+      target: window,
+      detail: {
+        project: (x, y) => {
+          const p = this.view.project(x * scale, y * scale)
+          return { x: box.left + p.x, y: box.top + p.y }
+        }
+      }
+    })
   }
 
   reset() {
@@ -83,7 +99,8 @@ export default class extends Controller {
     const view = await mount(this.canvasTarget, {
       spec: this.spec, heightUrl: this.heightValue, spriteUrl: this.spritesValue, worker,
       region: this.spec.regions.indexOf(region.slug), start: [region.start[0] * scale, region.start[1] * scale],
-      onSlow: () => this.fallback()
+      onSlow: () => this.fallback(),
+      onFrame: () => this.frame()
     })
     if (!this.element.isConnected) {
       view.destroy()

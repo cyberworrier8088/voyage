@@ -3096,7 +3096,7 @@
 
   .overview__stage-svg {
     transform-origin: 50% 50%;
-    transition: transform var(--dur-travel) var(--ease-key);
+    transition: transform var(--dur-travel) var(--ease-key), opacity var(--dur-travel) var(--ease-key);
   }
   .overview--explored {
     overflow: clip;
@@ -9110,6 +9110,17 @@
 
   [data-island-view] .map-walk__sprite {
     visibility: hidden;
+  }
+
+  [data-island-view] .map-stage__zoom {
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  [data-island-view] .overview__stage-svg {
+    opacity: 0;
+    visibility: hidden;
+    transition: transform var(--dur-travel) var(--ease-key), opacity var(--dur-travel) var(--ease-key), visibility 0s linear var(--dur-travel);
   }
 
   .map-trail-frame .map-trail {
