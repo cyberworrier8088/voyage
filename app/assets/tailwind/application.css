@@ -9085,6 +9085,33 @@
     pointer-events: none;
   }
 
+  .island-view {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--dur-travel) var(--ease-key), visibility 0s linear var(--dur-travel);
+  }
+
+  .island-view--on {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--dur-travel) var(--ease-key);
+  }
+
+  .island-view__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    cursor: var(--cursor-pointer);
+    touch-action: none;
+  }
+
+  [data-island-view] .map-walk__sprite {
+    visibility: hidden;
+  }
+
   .map-trail-frame .map-trail {
     inset: 0;
   }

@@ -1,0 +1,13 @@
+<%# locals: (panels:) %>
+<% regions = panels.to_h do |panel|
+     region = panel.region
+     [ region["id"].to_s, { slug: region["sigil"], outline: region["polygons"].flatten(1), start: panel.sprite.values_at(:x, :y) } ]
+   end %>
+<div class="island-view" data-controller="island-view"
+     data-island-view-spec-value="<%= WorldMap.versioned("/map3/world/spec.json") %>"
+     data-island-view-height-value="<%= WorldMap.versioned("/map3/world/height.png") %>"
+     data-island-view-sprites-value="<%= WorldMap.versioned("/map3/world/sprites.png") %>"
+     data-island-view-regions-value="<%= regions.to_json %>"
+     data-action="explore:depth@window->island-view#depth turbo:before-cache@document->island-view#reset">
+  <canvas class="island-view__canvas" data-island-view-target="canvas" aria-label="Island view: click the ground to walk, drag or press Q and E to turn"></canvas>
+</div>

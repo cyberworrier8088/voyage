@@ -115,6 +115,7 @@
         <%= render "home/tbh_spot", game: @tbh_game %>
       <% end %>
     </div>
+    <%= render "home/island_view", panels: @map_panels if signed_in? %>
     <div class="map-weather__tint" aria-hidden="true"></div>
     <canvas class="map-weather" data-weather-target="canvas" aria-hidden="true"></canvas>
     <div class="map-weather__flash" data-weather-target="flash" aria-hidden="true"></div>
