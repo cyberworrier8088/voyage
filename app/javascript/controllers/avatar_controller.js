@@ -22,6 +22,17 @@ export default class extends Controller {
     }
   }
 
+  // Sends only the avatar fields, so a typed email never ends up in the download URL.
+  download(event) {
+    const link = event.currentTarget
+    const url = new URL(link.href)
+    url.search = ""
+    for (const [key, value] of new FormData(this.element)) {
+      if (key.startsWith("avatar[")) url.searchParams.append(key, value)
+    }
+    link.href = url
+  }
+
   show(event) {
     const { tab } = event.currentTarget.dataset
     for (const button of this.tabTargets) button.setAttribute("aria-selected", button.dataset.tab === tab)

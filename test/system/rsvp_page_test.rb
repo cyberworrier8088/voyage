@@ -12,10 +12,25 @@ class RsvpPageTest < ApplicationSystemTestCase
     screenshot("rsvp-hero")
 
     find(".landing-maker__slot--reward").click
-    assert_selector "#landing-tray-headwear .landing-maker__reward[aria-pressed='true'] .landing-maker__badge"
+    assert_selector "#landing-tray-headwear .landing-maker__reward[aria-pressed='true'][title='An accessory exclusive to RSVPs'] .landing-maker__badge"
     find("#landing-tray-headwear button[data-value='2']").click
     assert_no_selector ".landing-maker__slot--reward .landing-maker__badge"
     screenshot("rsvp-maker")
+
+    fill_in "email", with: "orpheus@example.com"
+    click_link "Download image"
+    url = CGI.unescape(find(".landing-maker__download")["href"])
+    assert_includes url, "/rsvp/avatar?"
+    assert_includes url, "avatar[headwear]=2"
+    assert_not_includes url, "orpheus"
+
+    find(".avatar-edit__button").click
+    within("dialog[open]") do
+      click_link "Download image"
+      assert_includes CGI.unescape(find_link("Download image")["href"]), "avatar[headwear]=2"
+      screenshot("rsvp-editor")
+      click_button "Done"
+    end
 
     fill_in "email", with: "orpheus@example.com"
     click_button "RSVP"

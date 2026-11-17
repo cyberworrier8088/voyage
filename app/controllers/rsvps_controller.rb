@@ -5,6 +5,7 @@ class RsvpsController < ApplicationController
 
   throttle to: 10, within: 1.minute, only: :create,
            with: -> { redirect_to root_path, alert: "You've tried that a few times. Wait a minute and try again." }
+  throttle to: 20, within: 1.minute, only: :avatar, with: -> { head :too_many_requests }
 
   def prelaunch_page? = true
 
@@ -18,6 +19,11 @@ class RsvpsController < ApplicationController
     Onboarding::Applicant.new(session, current_user).save_avatar!(avatar_params) if avatar_params.present? && !signed_in?
     session[:rsvped] = true
     redirect_to root_path
+  end
+
+  def avatar
+    send_data Avatar.compose(avatar_params, branded: true), filename: "voyage-avatar.png", type: "image/png",
+                                                             disposition: "attachment"
   end
 
   private

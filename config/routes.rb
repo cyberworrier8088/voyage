@@ -26,7 +26,9 @@ Rails.application.routes.draw do
   get "/lapse/link", to: "lapse_connections#link", as: :lapse_link
 
   post "/onboarding/start", to: "onboarding#start", as: :start_onboarding
-  resource :rsvp, only: :create
+  resource :rsvp, only: :create do
+    get :avatar
+  end
   resource :onboarding_skip, path: "onboarding/skip", only: %i[show update]
   resource :username_availability, path: "usernames/availability", only: :show
   get "/onboarding/:step", to: "onboarding#show", as: :onboarding,

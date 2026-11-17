@@ -62,6 +62,16 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     assert_equal name, Rsvp.sole.avatar_parts[layer]
   end
 
+  test "a visitor downloads their avatar as a branded PNG before RSVPing" do
+    get avatar_rsvp_path, params: { avatar: { Rsvp.reward_layer => Rsvp.reward_name, mouth: "3" } }
+
+    assert_response :success
+    assert_equal "image/png", response.media_type
+    assert_match(/attachment; filename="voyage-avatar.png"/, response.headers["Content-Disposition"])
+    assert response.body.start_with?("\x89PNG".b)
+    File.binwrite(Rails.root.join("tmp/screenshots/rsvp-avatar-download.png"), response.body)
+  end
+
   test "a bad email is rejected" do
     post rsvp_path, params: { email: "not-an-email" }
 

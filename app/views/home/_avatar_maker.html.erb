@@ -17,7 +17,7 @@
                 aria-controls="landing-tray-<%= tab %>" data-action="avatar#tray" data-avatar-target="slot" data-tab="<%= tab %>">
           <span class="avatar-maker__option avatar-maker__option--none" aria-hidden="true">
             <% if rsvp && layer == Rsvp.reward_layer %>
-              <%= render Ui::IconComponent.new(:ticket, class: "landing-maker__badge") %>
+              <span title="An accessory exclusive to RSVPs"><%= render Ui::IconComponent.new(:ticket, class: "landing-maker__badge") %></span>
             <% end %>
             <span class="avatar-maker__tile <%= "avatar-maker__tile--outlined" if Avatar::OUTLINED.include?(layer) %>">
               <span class="avatar-maker__thumb" data-avatar-target="thumb current" data-group="<%= group %>" data-layer="<%= layer %>"
@@ -53,6 +53,11 @@
       <%= render layout: "avatars/editor", locals: { parts: parts, unlocked: Avatar::ALL_UNLOCKED } do %>
         <% if signed_in? || rsvp %>
           <%= render Ui::ButtonComponent.new(:primary, label: "Done", full_width: true, data: { action: "dialog#close" }) %>
+          <% if rsvp %>
+            <div class="avatar-maker__links">
+              <a href="<%= avatar_rsvp_path %>" class="link" data-action="avatar#download" data-turbo="false" download>Download image</a>
+            </div>
+          <% end %>
         <% else %>
           <details class="landing-maker__save">
             <summary class="key key--primary key--md key--block">Save</summary>
@@ -79,7 +84,7 @@
         <% options |= [ Rsvp.reward_name ] if rsvp && layer == Rsvp.reward_layer %>
         <% options.each do |name| %>
           <% reward = rsvp && "#{layer}/#{name}" == Rsvp::REWARD %>
-          <% title = reward ? "RSVP to unlock the cone hat" : "#{Avatar::TAB_LABELS.fetch(tab)} #{name}" %>
+          <% title = reward ? "An accessory exclusive to RSVPs" : "#{Avatar::TAB_LABELS.fetch(tab)} #{name}" %>
           <button type="button" class="avatar-maker__option<%= " avatar-maker__option--none" if name == Avatar::NONE %><%= " landing-maker__reward" if reward %>"
                   aria-pressed="<%= parts[layer] == name %>" title="<%= title %>"
                   data-action="avatar#set" data-avatar-target="quick" data-layer="<%= layer %>" data-value="<%= name %>"
@@ -141,5 +146,7 @@
         </div>
       <% end %>
     </div>
+    <a href="<%= avatar_rsvp_path %>" class="link landing-maker__download" data-action="avatar#download" data-turbo="false"
+       download>Download image</a>
   <% end %>
 <% end %>
