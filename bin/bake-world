@@ -1,0 +1,126 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# dependencies = ["pillow", "numpy", "scipy"]
+# ///
+"""Bake the 3D island view: public/map3/world/{height.png,sprites.png,spec.json}.
+
+Reads app/assets/data/world/voyage.json and the island specs it lists. Commit the output.
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "script/bake_world"))
+from bake import bake_sprites, bake_world, map_rect  # noqa: E402
+
+DATA = ROOT / "app/assets/data/world"
+OUT = ROOT / "public/map3/world"
+NOT_MATERIAL_KEYS = {"type", "on", "profile", "pattern", "name", "source"}
+
+
+def rename(value, names, key=None):
+    if isinstance(value, dict):
+        return {k: rename(v, names, k) for k, v in value.items()}
+    if isinstance(value, list):
+        return [rename(v, names, key) for v in value]
+    if isinstance(value, str) and key not in NOT_MATERIAL_KEYS:
+        return names.get(value, value)
+    return value
+
+
+def merge_world(world, specs, baked):
+    """One engine spec for the whole map: region positions move from art pixels to world units."""
+    S = world["scale"]
+    materials, classes, terrain, features, edges = {}, [], [], [], []
+    world_area = baked["size"][0] * baked["size"][1]
+    for ri, spec in enumerate(specs):
+        rect = map_rect(ROOT, spec)
+        with Image.open(ROOT / spec["art"]) as im:
+            rs = im.width / rect["width"]
+        area = (rect["width"] * S) * (rect["height"] * S)
+
+        def pos(u, v):
+            return [round((rect["x"] + u / rs) * S, 2), round((rect["y"] + v / rs) * S, 2)]
+
+        names = {}
+        for name, value in spec["materials"].items():
+            new = name if materials.get(name, value) == value else f"{spec['slug']}-{name}"
+            materials[new] = value
+            names[name] = new
+        for c in spec["ground"]["classes"]:
+            c = rename(c, names) | {"region": ri}
+            if c.get("tufts"):
+                c["tufts"] = round(c["tufts"] * world_area / area)
+            classes.append(c)
+        for t in spec.get("terrain", []):
+            t = rename(t, names) | {"region": ri}
+            t["u"], t["v"] = pos(t["u"], t["v"])
+            terrain.append(t)
+        for f in spec.get("features", []):
+            f = rename(f, names) | {"region": ri}
+            if "u" in f:
+                f["u"], f["v"] = pos(f["u"], f["v"])
+            for k in ("from", "to"):
+                if k in f:
+                    f[k] = pos(f[k][0], f[k][1]) + f[k][2:]
+            if "items" in f:
+                f["items"] = [pos(it[0], it[1]) + it[2:] for it in f["items"]]
+            features.append(f)
+        edges += [rename(e, names, "edge") for e in spec.get("edges", [])]
+
+    bridges = len(specs)
+    materials["bridge"] = world["bridgeMaterial"]
+    materials["bridgeRail"] = world["bridgeMaterial"][0]
+    classes.append({"name": "bridge", "material": "bridge", "cliff": "bridgeRail", "patch": 0.1,
+                    "stripes": {"angle": 90, "period": 7, "width": 0.25, "shade": -0.3}, "region": bridges})
+    for b, (t0, t1) in zip(world.get("bridges", []), baked["bridge_spans"]):
+        (fx, fy), (tx, ty) = [[c * S for c in p] for p in (b["from"], b["to"])]
+        x0, y0 = fx + (tx - fx) * t0, fy + (ty - fy) * t0
+        x1, y1 = fx + (tx - fx) * t1, fy + (ty - fy) * t1
+        L = math.hypot(x1 - x0, y1 - y0)
+        nx, ny = -(y1 - y0) / L, (x1 - x0) / L
+        off = b["width"] * S / 2 - 3
+        for s in (-1, 1):
+            a, c = [x0 + nx * off * s, y0 + ny * off * s], [x1 + nx * off * s, y1 + ny * off * s]
+            features.append({"type": "beam", "from": a + [12], "to": c + [12], "r": 1.4, "mat": "bridgeRail", "region": bridges})
+            steps = max(1, int(L / 26))
+            for k in range(steps + 1):
+                p = [a[0] + (c[0] - a[0]) * k / steps, a[1] + (c[1] - a[1]) * k / steps]
+                features.append({"type": "beam", "from": p + [0], "to": p + [13], "r": 1.8, "mat": "bridgeRail", "region": bridges})
+
+    return {
+        "name": world["name"],
+        "materials": materials,
+        "water": world.get("water"),
+        "edges": edges,
+        "ground": {"classes": classes},
+        "terrain": terrain,
+        "features": features,
+        "spawn": [world["spawn"][0] * S, world["spawn"][1] * S],
+        "scale": S,
+        "regions": [spec["slug"] for spec in specs],
+        "seed": 11,
+    }
+
+
+def main():
+    world = json.loads((DATA / "voyage.json").read_text())
+    islands = {p.stem: json.loads(p.read_text()) | {"slug": p.stem} for p in (DATA / "islands").glob("*.json")}
+    specs = sorted((islands[s] for s in world["regions"]), key=lambda s: map_rect(ROOT, s)["layer"])
+    OUT.mkdir(parents=True, exist_ok=True)
+    info = bake_world(world, specs, ROOT, OUT)
+    (OUT / "preview.png").unlink(missing_ok=True)
+    bake_sprites(ROOT, OUT)
+    spec = merge_world(world, specs, info)
+    (OUT / "spec.json").write_text(json.dumps(spec, separators=(",", ":")))
+    print(f"{OUT.relative_to(ROOT)}: {len(spec['materials'])} materials, {len(spec['ground']['classes'])} classes, "
+          f"land components {info['components'][:4]}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,95 @@
+{
+  "name": "Ferris City",
+  "region": 5,
+  "art": "public/map3/purple.webp",
+  "spawn": [520, 540],
+  "materials": {
+    "ground": ["#7a468a", "#8a539a", "#9d67a6", "#b382ba"],
+    "path": ["#a07587", "#b3889a", "#c69daa", "#dbbcc6"],
+    "edge": ["#4c1270", "#5f1a88", "#7428a0", "#8c45b5"],
+    "plattop": ["#7f4a8a", "#8e5598", "#9e66a8", "#b17ebb"],
+    "platside": ["#4c1272", "#5d1a88", "#6e2799", "#8240ad"],
+    "steel": "#d0507e",
+    "rim": "#3a2550",
+    "cabpink": "#c24f7d",
+    "cabblue": "#6268c0",
+    "stucco": ["#9c7a85", "#c09aa4", "#dbb8bf", "#f0d8dc"],
+    "roofred": ["#8e2f4e", "#b13d63", "#d0587c", "#e57d9b"],
+    "roofblue": ["#424a9a", "#5560b5", "#6e7dd0", "#93a1e3"],
+    "bpink": ["#5c1981", "#7a2a8f", "#9a3a8a", "#b0467c"],
+    "bblue": ["#3f1a7a", "#4f2c90", "#5c4aa8", "#6665bb"],
+    "winpink": "#e05a90",
+    "winblue": "#7f8ee8",
+    "water": "#6fa3e0",
+    "car": "#5a6ac8"
+  },
+  "water": { "shades": ["#2e3f86", "#3a52a0", "#5672bd", "#8da4dc"] },
+  "ground": {
+    "classes": [
+      { "name": "ground", "material": "ground", "cliff": "edge", "level": 0, "patch": 0.3, "tol": 40,
+        "colors": ["#975ca0", "#9d67a6", "#a06aa8", "#9b62a3", "#8f579a"] },
+      { "name": "path", "material": "path", "cliff": "edge", "level": 0, "patch": 0.15, "tol": 28,
+        "colors": ["#c097a7", "#bf96a4", "#c8a1b3", "#b88f9f"] }
+    ],
+    "mask": {
+      "source": "alpha",
+      "skirt": 24,
+      "minArea": 20000,
+      "exclude": [{ "rect": [285, 0, 525, 190] }, { "rect": [640, 80, 1040, 215] }]
+    },
+    "height": { "min": 8, "max": 8 }
+  },
+  "terrain": [
+    { "type": "plateau", "u": 410, "v": 262, "rx": 135, "rz": 60, "h": 42, "power": 2.4, "mat": "platside", "cap": "plattop", "capAbove": 0, "capSlope": false }
+  ],
+  "features": [
+    { "type": "wheel", "u": 410, "v": 262, "on": "top", "y": 112, "r": 92, "rot": 0, "spokes": 10, "depth": 5, "mat": "rim", "hub": "steel", "spokeR": 0.9,
+      "cabins": { "mats": ["cabpink", "cabblue"], "size": 13, "roof": "rim", "window": "rim" }, "legs": { "mat": "steel", "spread": 34, "r": 3 } },
+
+    { "type": "box", "u": 192, "v": 440, "w": 120, "d": 95, "h": 62, "rot": -12, "mat": "stucco", "windows": { "mat": "roofred", "cell": 18, "size": 9, "from": 10, "top": 14 }, "roof": { "type": "gable", "mat": "stucco", "h": 30, "overhang": 6 } },
+    { "type": "cylinder", "u": 345, "v": 462, "r": 24, "h": 6, "mat": "stucco", "open": true, "wall": 3, "depth": 3, "floor": "water", "rim": "stucco" },
+    { "type": "cylinder", "u": 345, "v": 462, "r": 4, "h": 18, "mat": "stucco", "top": "water" },
+    { "type": "box", "u": 255, "v": 515, "w": 26, "d": 18, "h": 18, "mat": "stucco", "roof": { "type": "gable", "mat": "roofblue", "h": 9 } },
+    { "type": "box", "u": 300, "v": 518, "w": 26, "d": 18, "h": 18, "mat": "stucco", "roof": { "type": "gable", "mat": "roofred", "h": 9 } },
+    { "type": "box", "u": 348, "v": 522, "w": 26, "d": 18, "h": 18, "mat": "stucco", "roof": { "type": "gable", "mat": "roofblue", "h": 9 } },
+    { "type": "box", "u": 312, "v": 402, "w": 28, "d": 20, "h": 20, "mat": "stucco", "roof": { "type": "gable", "mat": "roofblue", "h": 10 } },
+    { "type": "box", "u": 398, "v": 418, "w": 36, "d": 26, "h": 22, "rot": -15, "mat": "stucco", "roof": { "type": "gable", "mat": "roofred", "h": 12 } },
+    { "type": "box", "u": 440, "v": 410, "w": 36, "d": 26, "h": 22, "rot": -15, "mat": "stucco", "roof": { "type": "gable", "mat": "roofblue", "h": 12 } },
+    { "type": "box", "u": 545, "v": 482, "w": 30, "d": 20, "h": 22, "mat": "stucco", "roof": { "type": "gable", "mat": "roofblue", "h": 10 } },
+
+    { "type": "panel", "u": 638, "v": 268, "y0": 46, "w": 185, "d": 55, "rot": -6, "mat": "roofred", "frame": "roofred" },
+    { "type": "beam", "from": [585, 285, 0], "to": [585, 285, 46], "r": 3, "mat": "stucco" },
+    { "type": "beam", "from": [700, 290, 0], "to": [700, 290, 46], "r": 3, "mat": "stucco" },
+    { "type": "box", "u": 648, "v": 305, "w": 40, "d": 22, "h": 32, "mat": "stucco", "roof": { "type": "flat", "mat": "roofred" } },
+    { "type": "box", "u": 588, "v": 315, "w": 22, "d": 14, "h": 24, "mat": "roofred" },
+    { "type": "box", "u": 640, "v": 330, "w": 30, "d": 18, "h": 12, "mat": "car" },
+
+    { "type": "box", "u": 628, "v": 436, "w": 54, "d": 36, "h": 32, "mat": "bpink", "windows": { "mat": "winpink", "cell": 8, "size": 5 } },
+    { "type": "box", "u": 690, "v": 472, "w": 60, "d": 44, "h": 66, "mat": "bblue", "windows": { "mat": "winblue", "cell": 10, "size": 6 } },
+    { "type": "box", "u": 705, "v": 405, "w": 58, "d": 44, "h": 70, "mat": "bpink", "windows": { "mat": "winpink", "cell": 9, "size": 5 } },
+    { "type": "box", "u": 752, "v": 470, "w": 44, "d": 40, "h": 82, "mat": "bpink", "windows": { "mat": "winpink", "cell": 9, "size": 5 } },
+    { "type": "box", "u": 775, "v": 362, "w": 54, "d": 42, "h": 72, "mat": "bblue", "windows": { "mat": "winblue", "cell": 10, "size": 6 } },
+    { "type": "box", "u": 818, "v": 300, "w": 40, "d": 34, "h": 72, "mat": "bpink", "windows": { "mat": "winpink", "cell": 9, "size": 5 } },
+    { "type": "box", "u": 820, "v": 505, "w": 72, "d": 48, "h": 46, "mat": "bpink", "windows": { "mat": "winpink", "cell": 10, "size": 6 } },
+    { "type": "box", "u": 835, "v": 400, "w": 52, "d": 44, "h": 92, "mat": "bpink", "windows": { "mat": "winpink", "cell": 10, "size": 6 } },
+    { "type": "box", "u": 925, "v": 330, "w": 50, "d": 44, "h": 165, "mat": "bblue", "windows": { "mat": "winpink", "cell": 10, "size": 5 }, "roof": { "type": "gable", "mat": "roofblue", "h": 22 } },
+    { "type": "box", "u": 885, "v": 478, "w": 66, "d": 52, "h": 104, "mat": "bblue", "windows": { "mat": "winblue", "cell": 11, "size": 7 } },
+    { "type": "box", "u": 972, "v": 495, "w": 90, "d": 58, "h": 88, "mat": "bpink", "windows": { "mat": "winpink", "cell": 11, "size": 7 } },
+    { "type": "box", "u": 1004, "v": 395, "w": 54, "d": 44, "h": 72, "mat": "bblue", "windows": { "mat": "winblue", "cell": 10, "size": 6 } },
+    { "type": "box", "u": 1055, "v": 475, "w": 40, "d": 34, "h": 50, "mat": "bblue", "windows": { "mat": "winblue", "cell": 9, "size": 5 } },
+    { "type": "box", "u": 1060, "v": 375, "w": 48, "d": 40, "h": 80, "mat": "bpink", "windows": { "mat": "winpink", "cell": 9, "size": 5 } },
+    { "type": "box", "u": 958, "v": 382, "w": 48, "d": 40, "h": 60, "mat": "bpink", "windows": { "mat": "winpink", "cell": 9, "size": 5 } },
+    { "type": "box", "u": 1018, "v": 322, "w": 40, "d": 34, "h": 62, "mat": "bpink", "windows": { "mat": "winpink", "cell": 9, "size": 5 } },
+    { "type": "cylinder", "u": 705, "v": 348, "r": 5, "h": 135, "mat": "rim" },
+    { "type": "cylinder", "u": 988, "v": 345, "r": 6, "h": 175, "mat": "rim" },
+
+    { "type": "box", "u": 452, "v": 470, "w": 14, "d": 5, "h": 4, "rot": 70, "mat": "roofred" },
+    { "type": "box", "u": 565, "v": 548, "w": 14, "d": 5, "h": 4, "rot": 20, "mat": "roofred" },
+    { "type": "box", "u": 765, "v": 612, "w": 14, "d": 5, "h": 4, "rot": 10, "mat": "roofblue" },
+    { "type": "beam", "from": [468, 432, 0], "to": [468, 432, 16], "r": 1.2, "mat": "rim", "solid": false },
+    { "type": "beam", "from": [470, 538, 0], "to": [470, 538, 16], "r": 1.2, "mat": "rim", "solid": false },
+    { "type": "beam", "from": [642, 584, 0], "to": [642, 584, 16], "r": 1.2, "mat": "rim", "solid": false },
+    { "type": "beam", "from": [842, 628, 0], "to": [842, 628, 16], "r": 1.2, "mat": "rim", "solid": false },
+    { "type": "puffs", "mat": "winpink", "solid": false, "items": [[468, 432, 17, 2.4], [470, 538, 17, 2.4], [642, 584, 17, 2.4], [842, 628, 17, 2.4]] }
+  ]
+}

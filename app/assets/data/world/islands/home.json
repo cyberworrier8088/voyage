@@ -1,0 +1,58 @@
+{
+  "name": "Lighthouse",
+  "standalone": false,
+  "art": "public/map3/home.webp",
+  "mapRect": { "x": 583.73, "y": 326.13, "width": 320.27, "height": 294.67, "layer": 3 },
+  "materials": {
+    "sand": ["#b48a64", "#cca27c", "#d8b794", "#e8d0b2"],
+    "stone": ["#8f9fbe", "#aebcd6", "#c5d0e3", "#e2e9f3"],
+    "inlay": "#47598e",
+    "cream": ["#c79c88", "#e0b8a8", "#ecc6be", "#f7e2da"],
+    "red": ["#7e3a35", "#9c4a43", "#af5f55", "#c97b70"],
+    "ink": "#2a1f3d",
+    "padYellow": "#e4d079",
+    "padGreen": "#3fae6d",
+    "padPurple": "#983dc6",
+    "padPink": "#dc2e7d",
+    "bird": "#5f80c8"
+  },
+  "ground": {
+    "classes": [
+      { "name": "sand", "material": "sand", "cliff": "stone", "level": 0, "patch": 0.25, "tol": 36,
+        "colors": ["#d8b794", "#ddb58e", "#e4cbad", "#d4b999", "#cca27c", "#cca27e"] },
+      { "name": "stone", "material": "stone", "cliff": "stone", "level": 0, "patch": 0.15, "tol": 30,
+        "colors": ["#c5d3e3", "#c6d0e3", "#c5cfe2"] },
+      { "name": "inlay", "material": "inlay", "cliff": "stone", "level": 0, "patch": 0.1, "tol": 30,
+        "colors": ["#47598e"] }
+    ],
+    "mask": {
+      "source": "alpha",
+      "skirt": 30,
+      "minArea": 20000,
+      "exclude": [{ "rect": [262, 0, 450, 268] }],
+      "include": [{ "ellipse": [355, 420, 95, 38], "class": "sand" }]
+    },
+    "height": { "min": 8, "max": 8 }
+  },
+  "features": [
+    { "type": "cylinder", "u": 312, "v": 425, "r": 3, "h": 28, "mat": "cream" },
+    { "type": "cylinder", "u": 398, "v": 425, "r": 3, "h": 28, "mat": "cream" },
+    { "type": "cylinder", "u": 325, "v": 400, "r": 3, "h": 28, "mat": "cream" },
+    { "type": "cylinder", "u": 385, "v": 400, "r": 3, "h": 28, "mat": "cream" },
+    { "type": "cylinder", "u": 325, "v": 450, "r": 3, "h": 28, "mat": "cream" },
+    { "type": "cylinder", "u": 385, "v": 450, "r": 3, "h": 28, "mat": "cream" },
+    { "type": "cylinder", "u": 355, "v": 395, "r": 3, "h": 28, "mat": "cream" },
+    { "type": "cylinder", "u": 355, "v": 455, "r": 3, "h": 28, "mat": "cream" },
+    { "type": "cylinder", "u": 355, "v": 425, "y0": 26, "r": 50, "rTop": 37, "h": 160, "mat": "cream",
+      "bands": [{ "from": 0, "to": 0.14, "mat": "red" }, { "from": 0.3, "to": 0.44, "mat": "red" }, { "from": 0.6, "to": 0.74, "mat": "red" }, { "from": 0.88, "to": 1, "mat": "red" }] },
+    { "type": "cylinder", "u": 355, "v": 425, "y0": 186, "r": 58, "h": 3, "mat": "ink", "top": "cream" },
+    { "type": "cylinder", "u": 355, "v": 425, "y0": 189, "r": 58, "h": 9, "mat": "ink", "open": true, "wall": 1.6, "depth": 8, "floor": "cream", "rim": "ink", "crenels": 26, "crenelHeight": 3 },
+    { "type": "cylinder", "u": 355, "v": 425, "y0": 189, "r": 25, "h": 30, "mat": "red", "roof": { "mat": "red", "h": 32, "overhang": 6 } },
+    { "type": "puffs", "mat": "bird", "items": [[355, 425, 259, 6], [363, 425, 262, 4]] },
+
+    { "type": "box", "u": 95, "v": 372, "w": 62, "d": 42, "h": 7, "rot": 105, "mat": "stone", "roof": { "type": "flat", "mat": "padYellow" } },
+    { "type": "box", "u": 612, "v": 355, "w": 62, "d": 42, "h": 7, "rot": 75, "mat": "stone", "roof": { "type": "flat", "mat": "padGreen" } },
+    { "type": "box", "u": 238, "v": 532, "w": 62, "d": 42, "h": 7, "rot": 20, "mat": "stone", "roof": { "type": "flat", "mat": "padPurple" } },
+    { "type": "box", "u": 592, "v": 545, "w": 62, "d": 42, "h": 7, "rot": -20, "mat": "stone", "roof": { "type": "flat", "mat": "padPink" } }
+  ]
+}
