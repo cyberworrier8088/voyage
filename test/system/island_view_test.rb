@@ -11,6 +11,7 @@ class IslandViewTest < ApplicationSystemTestCase
     visit "/map/#{@campaign.region_id}"
     assert_selector ".island-view.island-view--on", wait: 30
     assert_selector ".overview[data-island-view]"
+    assert_no_selector ".map-cursor--self", visible: :all
     assert_equal "hidden", page.evaluate_script(
       "getComputedStyle(document.querySelector('.map-walk[data-walk-region-value=\"1\"] .map-walk__sprite')).visibility")
     sleep 3
@@ -33,5 +34,25 @@ class IslandViewTest < ApplicationSystemTestCase
     send_keys :escape
     assert_no_selector ".island-view.island-view--on"
     assert_no_selector ".overview[data-island-view]"
+    assert_selector ".map-cursor--self", visible: :all
+  end
+
+  test "a locked region opens in 3D too" do
+    visit "/map/3"
+    assert_selector ".map-panel[data-region='3']", visible: :visible
+    assert_selector ".island-view.island-view--on", wait: 30
+    sleep 3
+    screenshot "island-view-locked"
+  end
+
+  test "a phone-width screen keeps the flat map and its walker" do
+    page.driver.browser.manage.window.resize_to(MobileViewport::WIDTH, MobileViewport::HEIGHT)
+    visit "/map/#{@campaign.region_id}"
+    assert_selector ".map-panel[data-region='1']", visible: :visible
+    sleep 2
+    assert_no_selector ".island-view.island-view--on"
+    assert_equal "visible", page.evaluate_script(
+      "getComputedStyle(document.querySelector('.map-walk[data-walk-region-value=\"1\"] .map-walk__sprite')).visibility")
+    screenshot "island-view-phone-fallback"
   end
 end
