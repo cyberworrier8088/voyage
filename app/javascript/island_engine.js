@@ -3,7 +3,9 @@
 // and depth outlines. One island = one spec object + a baked height map.
 
 export const ZS = 1.2;
-const P = 0.62, PITCH_MIN = 0.4, PITCH_MAX = 1.05;
+// The map art is drawn at the pitch where depth foreshortening (sin pitch) cancels ZS.
+const P = Math.asin(1 / ZS), PITCH_MIN = 0.4, PITCH_MAX = 1.05;
+const YAW_STEP = Math.PI / 12, YAW_LIMIT = Math.PI / 4;
 const LIGHT = norm3(-0.55, 0.75, 0.4);
 const OUTLINE_T = 14;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
@@ -11,7 +13,7 @@ const EMPTY = 65535, SPRITE_PX = 65534, XRAY = 65533, RESERVED = 65532, MAX_MATE
 // Palette index offset for points outside the focused region; pix holds material * 4 + shade, plus this.
 const GREY = 1024, NO_REGION = 255;
 const CHUNK = 64;
-const DEFAULT_WATER = { outline: "#241931", shades: ["#2a5f93", "#3577b0", "#4f93cb", "#86bfe6"], foam: "#eef5f2" };
+const DEFAULT_WATER = { outline: "#241931", shades: ["#2a5f93", "#3577b0", "#4f93cb", "#86bfe6"] };
 const FACING = ["east", "southeast", "south", "southwest", "west", "northwest", "north", "northeast"];
 const SPRITE_ROW = {
   south: [0, false], southwest: [1, false], west: [2, false], northwest: [3, false], north: [4, false],
@@ -28,8 +30,6 @@ function shadeLit(dot, extra) {
   return s < 0 ? 0 : s > 1 ? 1 : s;
 }
 function shadeOf(n, extra = 0) { return shadeLit(n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2], extra); }
-const SIN_LUT = Float32Array.from({ length: 1024 }, (_, i) => Math.sin((i / 1024) * Math.PI * 2));
-function fsin(a) { return SIN_LUT[((a * (1024 / (Math.PI * 2))) | 0) & 1023]; }
 function hash(x, y) { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 export function noise(x, y) {
   const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
@@ -463,7 +463,7 @@ function setupMaterials(spec) {
       INK[GREY + m * 4 + i] = rgba(ink(grey(body)));
     });
   });
-  const OUT32 = rgba(OUTLINE), FOAM32 = rgba(hex(water.foam)), WATER32 = water.shades.map((h) => rgba(hex(h)));
+  const OUT32 = rgba(OUTLINE);
   const classes = spec.ground.classes.map((c) => ({
     m: mat(c.material), cliff: mat(c.cliff ?? c.material), cliffShade: c.cliffShade ?? 0, bands: !!c.cliffBands, icicles: c.icicles ?? 0,
     tufts: c.tufts ?? 0, patch: c.patch ?? 0.3, stripes: c.stripes, region: c.region,
@@ -479,7 +479,7 @@ function setupMaterials(spec) {
   });
   const edgeAgainst = new Int16Array(MAX_MATERIALS).fill(-1);
   for (const e of spec.edges ?? []) edgeAgainst[mat(e.mat)] = mat(e.against);
-  return { mat, PAL, INK, OUT32, FOAM32, WATER32, classes, terrain, edgeAgainst };
+  return { mat, PAL, INK, OUT32, classes, terrain, edgeAgainst };
 }
 
 // Ground grid and chunked point cloud for one spec. `hd` is the baked height map's RGBA pixels.
@@ -515,23 +515,7 @@ export function buildScene(spec, hd) {
       if (feat[k] < 2) fidx[k] = -1;
       top[k] = base[k] + feat[k];
     }
-    const dist = new Float32Array(n);
-    for (let k = 0; k < n; k++) dist[k] = mask[k] ? 0 : 1e6;
-    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
-      const k = j * gw + i;
-      if (i > 0) dist[k] = Math.min(dist[k], dist[k - 1] + 1);
-      if (j > 0) dist[k] = Math.min(dist[k], dist[k - gw] + 1);
-      if (i > 0 && j > 0) dist[k] = Math.min(dist[k], dist[k - gw - 1] + 1.414);
-      if (i < gw - 1 && j > 0) dist[k] = Math.min(dist[k], dist[k - gw + 1] + 1.414);
-    }
-    for (let j = gh - 1; j >= 0; j--) for (let i = gw - 1; i >= 0; i--) {
-      const k = j * gw + i;
-      if (i < gw - 1) dist[k] = Math.min(dist[k], dist[k + 1] + 1);
-      if (j < gh - 1) dist[k] = Math.min(dist[k], dist[k + gw] + 1);
-      if (i < gw - 1 && j < gh - 1) dist[k] = Math.min(dist[k], dist[k + gw + 1] + 1.414);
-      if (i > 0 && j < gh - 1) dist[k] = Math.min(dist[k], dist[k + gw - 1] + 1.414);
-    }
-    return { gw, gh, W: gw * 2, H: gh * 2, base, cls, mask, feat, fidx, top, dist, blocked: new Uint8Array(n) };
+    return { gw, gh, W: gw * 2, H: gh * 2, base, cls, mask, feat, fidx, top, blocked: new Uint8Array(n) };
   }
 
   const sampleGrid = (arr, u, v) => gridSample(G, arr, u, v);
@@ -731,7 +715,7 @@ export async function mount(canvas, {
 }) {
   const startedAt = performance.now();
   const ctx = canvas.getContext("2d");
-  const { PAL, INK, OUT32, FOAM32, WATER32, classes, edgeAgainst } = setupMaterials(spec);
+  const { PAL, INK, OUT32, classes, edgeAgainst } = setupMaterials(spec);
   const [himg, simg] = await Promise.all([loadImage(heightUrl), loadImage(spriteUrl)]);
   const hd = pixels(himg);
   let scene;
@@ -766,23 +750,17 @@ export async function mount(canvas, {
     if (found) [player.u, player.v] = found;
   }
   const cam = { x: 0, y: 0, z: 0 };
-  let reveal = Infinity, yaw = 0, targetYaw = 0, K = 0.45, introStart = 0, introOn = !params.has("static"), maxDelay = 0;
+  let yaw = 0, targetYaw = 0, K = 0.45;
   if (params.has("yaw")) yaw = targetYaw = (+params.get("yaw") * Math.PI) / 180;
   let pitch = P, SP = Math.sin(P), CP = Math.cos(P);
-  // With a frame the camera holds a region in view (centre at screen fraction x, y); without one it follows the player.
-  let frame = null, zoom = 1, shiftX = 0, shiftY = 0, lastC = 1, lastS = 0, lastOx = 0, lastOy = 0, paused = false;
+  // While tracking, the camera turns about (u, v) on the water plane and `view` places the map:
+  // { x, y } is where map unit 0,0 falls in canvas CSS pixels at yaw 0, s is CSS pixels per map unit.
+  // Without tracking it follows the player.
+  let track = null, shiftX = 0, shiftY = 0, lastC = 1, lastS = 0, lastOx = 0, lastOy = 0, lastK = K, lastSP = SP, paused = false;
   const setPitch = (p) => { pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, p)); SP = Math.sin(pitch); CP = Math.cos(pitch); };
   if (params.has("pitch")) setPitch((+params.get("pitch") * Math.PI) / 180);
   if (params.has("zoom")) K = +params.get("zoom");
   if (params.has("face")) { const a = (+params.get("face") * Math.PI) / 180; player.dirX = Math.cos(a); player.dirZ = Math.sin(a); }
-
-  const introSpeed = Math.max(650, Math.hypot(G.W, G.H * ZS) / 2);
-  const delayOf = (i) => Math.hypot(X[i] - player.u, Z[i] - player.v * ZS) / introSpeed + hash(i, 7) * 0.12;
-  for (let c = 0; c + 1 < chunkStart.length; c++) {
-    const b = chunkBox.subarray(c * 6, c * 6 + 6);
-    const far = Math.hypot(Math.max(Math.abs(b[0] - player.u), Math.abs(b[1] - player.u)), Math.max(Math.abs(b[4] - player.v * ZS), Math.abs(b[5] - player.v * ZS)));
-    maxDelay = Math.max(maxDelay, far / introSpeed + 0.12);
-  }
 
   const walkCache = G.walk;
 
@@ -954,26 +932,19 @@ export async function mount(canvas, {
     }
     if (player.moving) player.t += dt;
     const a = Math.min(1, dt * 6);
-    if (frame) {
-      cam.x += (frame.cx - cam.x) * a; cam.z += (frame.cz - cam.z) * a; cam.y += (frame.cy - cam.y) * a;
-      K += (fitZoom() * zoom - K) * a;
-      shiftX += ((frame.x - 0.5) * W - shiftX) * a; shiftY += ((frame.y - 0.5) * H - shiftY) * a;
+    if (track) {
+      cam.x += (track.u - cam.x) * a; cam.z += (track.v * ZS - cam.z) * a; cam.y = 0;
+      const v = track.view();
+      if (v) {
+        const px = canvas.clientWidth / W, py = canvas.clientHeight / H, perUnit = v.s / spec.scale;
+        K = perUnit / px;
+        shiftX = (v.x + perUnit * cam.x) / px - W / 2;
+        shiftY = (v.y + (perUnit * cam.z) / ZS) / py - H / 2;
+      }
     } else {
       cam.x += (player.u - cam.x) * a; cam.z += (player.v * ZS - cam.z) * a; cam.y += (groundY(player.u, player.v) + 40 - cam.y) * a;
       shiftX -= shiftX * a; shiftY -= shiftY * a;
     }
-  }
-
-  // The zoom that fits the framed outline, at the current yaw, inside the room around the frame centre.
-  function fitZoom() {
-    const c = Math.cos(yaw), s = Math.sin(yaw);
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const [u, v] of frame.outline) {
-      const x = u - frame.cx, z = v * ZS - frame.cz, px = c * x - s * z, py = (s * x + c * z) * SP;
-      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
-    }
-    const roomX = 2 * Math.min(frame.x, 1 - frame.x) * W * frame.fill, roomY = 2 * Math.min(frame.y, 1 - frame.y) * H * frame.fill;
-    return Math.min(1.35, Math.max(0.1, Math.min(roomX / (x1 - x0), roomY / (y1 - y0 + 60 * CP))));
   }
 
   function render(now) {
@@ -985,12 +956,9 @@ export async function mount(canvas, {
     zb.fill(-1e9); pix.fill(EMPTY);
     // Ground points sit 2 units apart in u and 2*ZS in z; the splat must cover that gap on screen.
     const splat = Math.max(1, Math.min(3, Math.ceil(Math.max(2 * K, 2 * ZS * SP * K) - 0.1)));
-    const tIntro = params.has("intro") ? +params.get("intro") : (now - introStart) / 1000;
-    const intro = introOn && tIntro < maxDelay + 0.7;
-    const drop = intro ? 140 : 0;
     visited = 0;
     for (let c = 0; c + 1 < chunkStart.length; c++) {
-      const bx0 = chunkBox[c * 6], bx1 = chunkBox[c * 6 + 1], by0 = chunkBox[c * 6 + 2] - drop, by1 = chunkBox[c * 6 + 3];
+      const bx0 = chunkBox[c * 6], bx1 = chunkBox[c * 6 + 1], by0 = chunkBox[c * 6 + 2], by1 = chunkBox[c * 6 + 3];
       const bz0 = chunkBox[c * 6 + 4], bz1 = chunkBox[c * 6 + 5];
       const xa = ax * bx0, xb = ax * bx1, za = bx * bz0, zb2 = bx * bz1;
       const minX = ox + Math.min(xa, xb) + Math.min(za, zb2), maxX = ox + Math.max(xa, xb) + Math.max(za, zb2);
@@ -999,12 +967,7 @@ export async function mount(canvas, {
       if (maxX < 0 || maxY < 0 || minX >= W || minY >= H) continue;
       visited += chunkStart[c + 1] - chunkStart[c];
       for (let i = chunkStart[c], end = chunkStart[c + 1]; i < end; i++) {
-      let y = Y[i];
-      if (intro) {
-        const age = tIntro - delayOf(i);
-        if (age < 0) continue;
-        if (age < 0.6) { const q = 1 - age / 0.6; y -= q * q * 140; }
-      }
+      const y = Y[i];
       if (y < -1) continue;
       const x = X[i], z = Z[i];
       const fx = ox + ax * x + bx * z, fy = oy + ay * x + by * z + gy * y;
@@ -1024,11 +987,10 @@ export async function mount(canvas, {
     }
     }
     fillHoles();
-    if (!intro || tIntro > 0.4) drawPlayer(ox, oy, ax, bx, ay, by, gy, dzx, dzz, c, s);
-    reveal = intro ? Math.max(0, tIntro - 0.55) * introSpeed : Infinity;
-    compose(now / 1000, ox, oy, c, s);
+    drawPlayer(ox, oy, ax, bx, ay, by, gy, dzx, dzz, c, s);
+    compose();
     ctx.putImageData(img, 0, 0);
-    lastC = c; lastS = s; lastOx = ox; lastOy = oy;
+    lastC = c; lastS = s; lastOx = ox; lastOy = oy; lastK = K; lastSP = SP;
     onFrame();
   }
 
@@ -1080,35 +1042,14 @@ export async function mount(canvas, {
     }
   }
 
-  function compose(t, ox, oy, c, s) {
-    const invK = 1 / K, invKS = 1 / (K * SP), dxs = c * invK, dzs = (-s * invK) / ZS;
+  // Water pixels stay transparent so the map's own water canvas shows through.
+  function compose() {
     const solid = (q) => q !== EMPTY && q !== XRAY;
-    const tFoam = t * 1.8, tA = t * 1.2, tB = t * 0.4, tC = t * 0.9, introWater = reveal !== Infinity;
-    let cachedAt = -2, foam = false, level = 0;
     for (let sy = 0; sy < H; sy++) {
-      const zr = (sy - oy) * invKS, xr0 = -ox * invK;
-      let x = c * xr0 + s * zr, z = (-s * xr0 + c * zr) / ZS;
-      for (let sx = 0; sx < W; sx++, x += dxs, z += dzs) {
+      for (let sx = 0; sx < W; sx++) {
       const k = sy * W + sx, p = pix[k];
       if (p === EMPTY) {
-        if ((sx > 0 && solid(pix[k - 1])) || (sx < W - 1 && solid(pix[k + 1])) || (sy > 0 && solid(pix[k - W])) || (sy < H - 1 && solid(pix[k + W]))) { buf32[k] = OUT32; continue; }
-        if (introWater && Math.hypot(x - player.u, (z - player.v) * ZS) > reveal) { buf32[k] = WATER32[1]; continue; }
-        // Water is sampled on even columns and reused for the odd column next to it.
-        if ((sx & 1) === 0 || cachedAt !== k - 1) {
-          let dist = 99;
-          if (x > -40 && z > -40 && x < G.W + 40 && z < G.H + 40) {
-            const q = cellAt(x < 1 ? 1 : x > G.W - 2 ? G.W - 2 : x, z < 1 ? 1 : z > G.H - 2 ? G.H - 2 : z);
-            if (q >= 0) dist = G.dist[q] * 2 + Math.max(0, -x, x - G.W, -z, z - G.H);
-          }
-          foam = dist < 10 && dist < 7 + 3 * fsin(tFoam + (x + z) * 0.03);
-          level = 0.5 + (dist < 60 ? (1 - dist / 60) * 1.4 : 0);
-          if (fsin(x * 0.05 + tA + fsin(z * 0.025 + tB) * 2) + fsin(z * 0.07 - tC + x * 0.01) > 1.55) level += 1.2;
-        }
-        cachedAt = k;
-        if (foam) { buf32[k] = FOAM32; continue; }
-        let i = Math.floor(level + BAYER[(sx & 3) | ((sy & 3) << 2)]);
-        if (i > 3) i = 3;
-        buf32[k] = WATER32[i];
+        buf32[k] = (sx > 0 && solid(pix[k - 1])) || (sx < W - 1 && solid(pix[k + 1])) || (sy > 0 && solid(pix[k - W])) || (sy < H - 1 && solid(pix[k + W])) ? OUT32 : 0;
         continue;
       }
       if (p === XRAY) { buf32[k] = OUT32; continue; }
@@ -1130,7 +1071,7 @@ export async function mount(canvas, {
     }
   }
 
-  // The first 90 frames after the intro decide whether this device keeps the 3D view.
+  // The first 90 frames decide whether this device keeps the 3D view.
   let last = 0, raf = 0, timed = 0, timedMs = 0;
   // The next frame is requested first so a callback that pauses or destroys the view can cancel it.
   function loop(now) {
@@ -1139,7 +1080,7 @@ export async function mount(canvas, {
     update(dt);
     const t0 = performance.now();
     render(now);
-    if (timed < 90 && now - introStart > (maxDelay + 0.7) * 1000) {
+    if (timed < 90) {
       timedMs += performance.now() - t0;
       if (++timed === 90 && timedMs / 90 > 28) onSlow(timedMs / 90);
     }
@@ -1147,22 +1088,19 @@ export async function mount(canvas, {
 
   resize();
   cam.x = player.u; cam.z = player.v * ZS; cam.y = groundY(player.u, player.v) + 40;
-  introStart = performance.now();
 
   const onKeyDown = (e) => {
     if (paused || e.defaultPrevented || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-    if (e.code === "KeyQ") targetYaw -= Math.PI / 4;
-    else if (e.code === "KeyE") targetYaw += Math.PI / 4;
-    else if (e.code === "KeyR") { introOn = true; introStart = performance.now(); }
+    if (e.key === "ArrowLeft") targetYaw = Math.max(-YAW_LIMIT, targetYaw - YAW_STEP);
+    else if (e.key === "ArrowRight") targetYaw = Math.min(YAW_LIMIT, targetYaw + YAW_STEP);
+    else return;
+    e.preventDefault();
   };
-  // A press that moves under 6px is a click (walk); more is a drag (rotate).
+  // A press that moves under 6px is a click (walk); a longer drag does nothing.
   let drag = null;
-  const onDown = (e) => { drag = { x: e.clientX, x0: e.clientX, y0: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); };
+  const onDown = (e) => { drag = { x0: e.clientX, y0: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); };
   const onMove = (e) => {
-    if (drag === null) return;
-    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.moved = true;
-    if (drag.moved) { targetYaw += (e.clientX - drag.x) * 0.008; yaw = targetYaw; }
-    drag.x = e.clientX;
+    if (drag && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.moved = true;
   };
   const onUp = (e) => {
     if (drag && !drag.moved) {
@@ -1173,11 +1111,6 @@ export async function mount(canvas, {
     drag = null;
   };
   const onCancel = () => { drag = null; };
-  const onWheel = (e) => {
-    e.preventDefault();
-    if (frame) zoom = Math.min(3, Math.max(0.5, zoom * Math.exp(-e.deltaY * 0.0015)));
-    else K = Math.min(1.35, Math.max(0.1, K * Math.exp(-e.deltaY * 0.0015)));
-  };
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
   addEventListener("keydown", onKeyDown);
@@ -1185,7 +1118,6 @@ export async function mount(canvas, {
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointercancel", onCancel);
-  canvas.addEventListener("wheel", onWheel, { passive: false });
 
   const buildMs = performance.now() - startedAt;
   if (params.has("sim")) {
@@ -1193,13 +1125,13 @@ export async function mount(canvas, {
     const walk = (u, v) => { const t = performance.now(); walkTo(u, v); pathMs = performance.now() - t; };
     if (params.has("walkto")) { const [u, v] = params.get("walkto").split(",").map(Number); walk(u, v); }
     if (params.has("click")) {
-      render(introStart + 1e7);
+      render(performance.now());
       const [fx, fy] = params.get("click").split(",").map(Number), hit = pick(fx * W, fy * H);
       picked = hit ? ` pick=${hit[0].toFixed(0)},${hit[1].toFixed(0)}` : " pick=none";
       if (hit) walk(hit[0], hit[1]);
     }
     const corners = player.path.length;
-    let now = introStart;
+    let now = performance.now();
     for (let f = 0; f < +params.get("sim") * 60; f++) { now += 1000 / 60; update(1 / 60); }
     const t1 = performance.now();
     for (let f = 0; f < 10; f++) render(now);
@@ -1208,7 +1140,7 @@ export async function mount(canvas, {
     const hold = () => { render(now); raf = requestAnimationFrame(hold); };
     raf = requestAnimationFrame(hold);
   } else {
-    render(introStart);
+    render(performance.now());
     raf = requestAnimationFrame(loop);
   }
 
@@ -1222,13 +1154,22 @@ export async function mount(canvas, {
       walkRegion = r ?? null;
       player.path = [];
     },
-    // `outline` is the region's [u, v] points; x and y are the screen fractions its centre lands on.
-    frameRegion(outline, { x = 0.5, y = 0.5, fill = 0.9 } = {}) {
-      if (!outline?.length) { frame = null; return; }
-      const us = outline.map((p) => p[0]), vs = outline.map((p) => p[1]);
-      const cu = (Math.min(...us) + Math.max(...us)) / 2, cv = (Math.min(...vs) + Math.max(...vs)) / 2;
-      frame = { outline, x, y, fill, cx: cu, cz: cv * ZS, cy: sampleGrid(G.top, cu, cv) };
-      zoom = 1;
+    track(u, v, view) {
+      track = view ? { u, v, view } : null;
+    },
+    straighten() {
+      targetYaw = 0;
+    },
+    settled() {
+      return Math.abs(targetYaw - yaw) < 1e-3;
+    },
+    // Map units to canvas CSS pixels on the water plane, as drawn in the last frame: x' = a x + c y + e, y' = b x + d y + f.
+    ground() {
+      const px = canvas.clientWidth / W, py = canvas.clientHeight / H, k = lastK * spec.scale;
+      return {
+        a: px * k * lastC, c: -px * k * lastS * ZS, e: px * lastOx,
+        b: py * k * lastSP * lastS, d: py * k * lastSP * lastC * ZS, f: py * lastOy,
+      };
     },
     // Puts the player on the walkable cell nearest (u, v).
     place(u, v) {
@@ -1238,6 +1179,7 @@ export async function mount(canvas, {
     },
     pause() {
       paused = true;
+      yaw = targetYaw;
       cancelAnimationFrame(raf);
     },
     resume() {
@@ -1254,7 +1196,6 @@ export async function mount(canvas, {
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onCancel);
-      canvas.removeEventListener("wheel", onWheel);
     },
   };
 }

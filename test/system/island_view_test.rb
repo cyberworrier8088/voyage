@@ -19,7 +19,7 @@ class IslandViewTest < ApplicationSystemTestCase
 
     node = find(".map-trail-frame[data-region='1'] .map-trail__node[data-trail-index='finish']")
     before = node.rect
-    send_keys "e"
+    send_keys :right, :right, :right, :right
     assert eventually { (node.rect.x - before.x).abs > 20 || (node.rect.y - before.y).abs > 20 }, "trail stop didn't follow the rotation"
     sleep 1
     screenshot "island-view-rotated"

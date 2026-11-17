@@ -4,6 +4,7 @@ const NARROW = "(max-width: 40rem)"
 
 // The focused island as a walkable 3D scene over the map. The scene is built on the first focus
 // and kept for the page; devices that can't run it, or run it slowly, keep the flat map and its walker.
+// The camera follows the map's own zoom, so at rest the island sits exactly on the map art.
 export default class extends Controller {
   static targets = ["canvas"]
   static values = { spec: String, height: String, sprites: String, regions: Object }
@@ -13,6 +14,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    clearTimeout(this.hiding)
     this.view?.destroy()
     this.view = null
     this.loading = null
@@ -22,6 +24,10 @@ export default class extends Controller {
 
   get overview() {
     return this.element.closest("[data-explore-depth]")
+  }
+
+  get map() {
+    return this.overview?.querySelector("[data-map-zoom-target='map']")
   }
 
   depth() {
@@ -36,35 +42,77 @@ export default class extends Controller {
     this.wanted = id
     const view = await this.load(region)
     if (!view || this.wanted !== id) return
+    clearTimeout(this.hiding)
     if (this.shown !== id) {
       const scale = this.spec.scale
+      const xs = region.outline.map(([x]) => x), ys = region.outline.map(([, y]) => y)
+      const centre = [(Math.min(...xs) + Math.max(...xs)) / 2 * scale, (Math.min(...ys) + Math.max(...ys)) / 2 * scale]
       view.setFocus(this.spec.regions.indexOf(region.slug))
-      view.frameRegion(region.outline.map(([x, y]) => [x * scale, y * scale]), this.placement(id))
+      view.straighten()
+      view.track(...centre, () => this.mapView())
       view.place(region.start[0] * scale, region.start[1] * scale)
       this.shown = id
     }
+    this.live = true
     view.resume()
     this.toggle(true)
   }
 
+  // The view keeps rendering through the fade and until it has turned back to the map's angle,
+  // because the water under the map follows it until then.
   hide() {
     this.wanted = null
-    if (this.element.classList.contains("island-view--on")) this.dispatch("frame", { target: window, detail: { project: null } })
+    const on = this.element.classList.contains("island-view--on")
     this.toggle(false)
-    this.view?.pause()
+    if (!this.view || !on) return this.view?.pause()
+    this.view.straighten()
+    const fade = performance.now() + this.fadeMs()
+    clearTimeout(this.hiding)
+    const finish = () => {
+      if (performance.now() < fade || !this.view?.settled()) return (this.hiding = setTimeout(finish, 50))
+      this.view.pause()
+      this.release()
+    }
+    finish()
+  }
+
+  fadeMs() {
+    return Math.max(...getComputedStyle(this.element).transitionDuration.split(",").map((d) => parseFloat(d) * (d.includes("ms") ? 1 : 1000)))
+  }
+
+  // Where map unit 0,0 falls on the canvas and CSS pixels per map unit, read from the map SVG's live box.
+  mapView() {
+    const svg = this.map
+    if (!svg) return null
+    const { x: vx, y: vy, width: vw, height: vh } = svg.viewBox.baseVal
+    const box = svg.getBoundingClientRect()
+    const canvas = this.canvasTarget.getBoundingClientRect()
+    const s = Math.min(box.width / vw, box.height / vh)
+    return {
+      x: box.left - canvas.left + (box.width - vw * s) / 2 - vx * s,
+      y: box.top - canvas.top + (box.height - vh * s) / 2 - vy * s,
+      s
+    }
+  }
+
+  release() {
+    this.live = false
+    this.dispatch("frame", { target: window, detail: { project: null } })
   }
 
   frame() {
-    if (!this.shown) return
+    if (!this.live) return
     const box = this.canvasTarget.getBoundingClientRect()
     const scale = this.spec.scale
+    const ground = this.view.ground()
     this.dispatch("frame", {
       target: window,
       detail: {
         project: (x, y) => {
           const p = this.view.project(x * scale, y * scale)
           return { x: box.left + p.x, y: box.top + p.y }
-        }
+        },
+        ground: { ...ground, e: ground.e + box.left, f: ground.f + box.top }
       }
     })
   }
@@ -114,20 +162,10 @@ export default class extends Controller {
 
   fallback() {
     this.unavailable = true
-    this.hide()
+    clearTimeout(this.hiding)
+    this.toggle(false)
     this.view?.destroy()
     this.view = null
-  }
-
-  // The island centres in the open span beside the region panel, sized to that span.
-  placement(id) {
-    const card = document.querySelector(`.map-panel[data-region="${id}"] .map-panel__card`)
-    const stage = this.element.getBoundingClientRect()
-    const box = card?.getBoundingClientRect()
-    if (!box?.width || box.top >= stage.bottom || box.bottom <= stage.top) return {}
-    const left = Math.max(0, box.left - stage.left)
-    const right = Math.max(0, stage.right - box.right)
-    const [a, b] = left >= right ? [0, left] : [stage.width - right, stage.width]
-    return { x: (a + b) / 2 / stage.width }
+    this.release()
   }
 }
