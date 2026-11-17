@@ -16,6 +16,20 @@ class IslandViewTest < ApplicationSystemTestCase
     sleep 3
     screenshot "island-view-region"
 
+    node = find(".map-trail-frame[data-region='1'] .map-trail__node[data-trail-index='finish']")
+    before = node.rect
+    send_keys "e"
+    assert eventually { (node.rect.x - before.x).abs > 20 || (node.rect.y - before.y).abs > 20 }, "trail stop didn't follow the rotation"
+    sleep 1
+    screenshot "island-view-rotated"
+
+    node.click
+    assert_equal "true", node["aria-pressed"]
+    assert_selector ".map-panel[data-region='1'] .campaign-steps__item--open"
+
+    send_keys :escape
+    assert_no_selector ".campaign-steps__item--open"
+    assert_selector ".island-view.island-view--on"
     send_keys :escape
     assert_no_selector ".island-view.island-view--on"
     assert_no_selector ".overview[data-island-view]"
