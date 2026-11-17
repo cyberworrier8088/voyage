@@ -1102,7 +1102,9 @@ export async function mount(canvas, {
 
   // The first 90 frames after the intro decide whether this device keeps the 3D view.
   let last = 0, raf = 0, timed = 0, timedMs = 0;
+  // The next frame is requested first so a callback that pauses or destroys the view can cancel it.
   function loop(now) {
+    raf = requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
     update(dt);
     const t0 = performance.now();
@@ -1111,7 +1113,6 @@ export async function mount(canvas, {
       timedMs += performance.now() - t0;
       if (++timed === 90 && timedMs / 90 > 28) onSlow(timedMs / 90);
     }
-    raf = requestAnimationFrame(loop);
   }
 
   resize();

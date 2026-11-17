@@ -108,6 +108,7 @@ export default class extends Controller {
       view.destroy()
       return null
     }
+    view.pause()
     return (this.view = view)
   }
 
