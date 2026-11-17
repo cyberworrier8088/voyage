@@ -132,16 +132,17 @@
               <% rewards(step).each do |label, tone| %><%= render Ui::BadgeComponent.new(label, tone: tone) %><% end %>
             </p>
           <% end %>
-          <% if action_for(step) || steering? %>
+          <% if (action = action_for(step)) %>
             <div class="campaign-panel__actions">
-              <% if (action = action_for(step)) %>
-                <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: action[0], href: action[1]) %>
-              <% end %>
-              <% if steering? %>
-                <% other_paths.each do |path| %>
-                  <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Switch to #{path.name}",
-                        href: choose_path_campaign_enrollment_path(enrollment), method: :post, params: { path_id: path.id }) %>
-                <% end %>
+              <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: action[0], href: action[1]) %>
+            </div>
+          <% end %>
+          <% if steering? %>
+            <div class="campaign-panel__switch">
+              <% other_paths.each do |path| %>
+                <%= button_to "Switch to #{path.name}", choose_path_campaign_enrollment_path(enrollment),
+                      params: { path_id: path.id }, class: "campaign-panel__switch-link", form_class: "contents",
+                      form: { data: { turbo_confirm: format(SWITCH_CONFIRMATION, path: path.name) } } %>
               <% end %>
             </div>
           <% end %>

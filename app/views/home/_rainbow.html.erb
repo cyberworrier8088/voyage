@@ -4,7 +4,7 @@
 <% cx, cy, rx, ry, band = 800, 330, 620, 280, 9 %>
 <g class="map-rainbow" aria-hidden="true">
   <g>
-    <% %w[#e5534b #f08a3c #f5cf4a #6cc24a #4aa3df #5b63c9 #9a5bc9].each_with_index do |color, i| %>
+    <% %w[#e65160 #b77235 #e7cd65 #6fbe55 #2494cc #2150a7 #9f3880].each_with_index do |color, i| %>
       <path d="M<%= cx - rx + i * band %>,<%= cy %> A<%= rx - i * band %>,<%= ry - i * band %> 0 0 1 <%= cx + rx - i * band %>,<%= cy %>"
             fill="none" stroke="<%= color %>" stroke-width="<%= band + 1 %>" />
     <% end %>

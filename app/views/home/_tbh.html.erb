@@ -3,10 +3,12 @@
 <div class="map-panel map-panel--left" role="region" aria-labelledby="tbh-title"
      data-explore-target="panel" data-region="tbh" hidden>
   <div class="plate map-panel__card">
-    <h2 id="tbh-title" class="map-panel__title" tabindex="-1" data-explore-target="heading">The tbh islet</h2>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: :arrow_left, href: overview_path,
-          aria: { label: "Back to the map" }, title: "Back to the map",
-          data: { action: "explore#unfocus" }, class: "map-panel__back") %>
+    <header class="map-panel__head">
+      <h2 id="tbh-title" class="map-panel__title" tabindex="-1" data-explore-target="heading">The tbh islet</h2>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: :arrow_left, href: overview_path,
+            aria: { label: "Back to the map" }, title: "Back to the map",
+            data: { action: "explore#unfocus" }, class: "map-panel__back") %>
+    </header>
     <div class="plate-scroll map-panel__scroll tbh-panel" data-controller="tabs" data-tabs-key-value="tab">
       <div class="tbh-tabs" role="tablist" aria-label="Islet sections">
         <% tabs.each_with_index do |(key, label), i| %>

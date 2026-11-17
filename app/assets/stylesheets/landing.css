@@ -225,7 +225,6 @@
     width: 100%;
     padding: 0.6rem 0.6rem 0.6rem 0.75rem;
     border: 0;
-    background-image: var(--grain);
     box-shadow: var(--shadow-shine), 0 var(--drop-plate) 0 var(--color-ground-300), var(--shadow-lift);
     text-align: left;
     transform: rotate(-1deg);
@@ -624,7 +623,6 @@
 
     padding: 2.5rem 8% 2rem;
     background-color: var(--color-blue-600);
-    background-image: var(--grain);
     transform: rotate(-2.5deg);
     box-shadow: var(--shadow-shine), 0 var(--drop-plate) 0 var(--band-edge), var(--shadow-lift);
   }
@@ -789,7 +787,7 @@
 
   .landing-divider--reel { z-index: 2; margin: -2rem 0 -2.5rem; }
   .landing-divider__band--reel {
-    --band-edge: #a9cde0;
+    --band-edge: var(--color-sky-400);
 
     padding: 1.25rem 0 1.75rem;
     background-color: var(--color-blue-100);
@@ -845,7 +843,6 @@
     margin-bottom: 5px;
     overflow: hidden;
     border: 0;
-    background-image: var(--grain);
     box-shadow: var(--shadow-shine), 0 5px 0 var(--color-ground-300), var(--shadow-lift-sm);
     color: var(--color-ink-900);
     font-size: var(--text-sm);
@@ -896,7 +893,6 @@
   }
   .landing-faq {
     border: 0;
-    background-image: var(--grain);
     box-shadow: var(--shadow-shine), 0 var(--drop-plate) 0 var(--color-ground-300), var(--shadow-lift);
   }
   .landing-faq {

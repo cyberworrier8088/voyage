@@ -1,8 +1,7 @@
 <% content_for :title, "Guides · #{Keep::NAME}" %>
 
 <%= render "docs/header", title: "Guides",
-      description: signed_in? ? "Short guides to help you build, track your time and ship your projects." :
-                                "Short guides on building, tracking your time and shipping projects. Sign in to start your own Voyage." %>
+      description: ("Sign in to start your own Voyage." unless signed_in?) %>
 
 <% if @docs.empty? %>
   <%= render Ui::PanelComponent.new do %>

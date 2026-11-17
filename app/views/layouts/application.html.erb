@@ -28,7 +28,7 @@
     <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= yield :stylesheets %>
-    <% %w[fredoka-latin.woff2 national-park-latin.woff2].each do |font| %>
+    <% %w[fredoka-latin.woff2 balsamiq-sans-bold-latin.woff2].each do |font| %>
       <%= preload_link_tag font, as: :font, type: "font/woff2", crossorigin: "anonymous" %>
     <% end %>
     <%= javascript_importmap_tags %>

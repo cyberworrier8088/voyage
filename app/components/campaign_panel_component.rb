@@ -19,6 +19,8 @@ class CampaignPanelComponent < Ui::BaseComponent
 
   FINISH_STATUS = { ahead: "Finish to earn", claimed: "Earned", declined: "Declined" }.freeze
 
+  SWITCH_CONFIRMATION = "Switch to %{path}? You can't switch paths again once you finish any step on one."
+
   def self.status_badge(enrollment)
     return [ "Completed", :green ] if enrollment&.completed?
     return [ "Paused", :neutral ] if enrollment&.parked?
