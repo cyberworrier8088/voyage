@@ -60,6 +60,8 @@ def merge_world(world, specs, baked):
         for t in spec.get("terrain", []):
             t = rename(t, names) | {"region": ri}
             t["u"], t["v"] = pos(t["u"], t["v"])
+            if "arch" in t:
+                t["arch"]["u"], t["arch"]["v0"] = pos(t["arch"]["u"], t["arch"]["v0"])
             terrain.append(t)
         for f in spec.get("features", []):
             f = rename(f, names) | {"region": ri}

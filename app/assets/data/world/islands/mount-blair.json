@@ -4,16 +4,19 @@
   "art": "public/map3/blue.webp",
   "spawn": [520, 495],
   "materials": {
-    "snow": ["#8fb0c8", "#b4d3e6", "#d6e8f3", "#f4f9fc"],
-    "ice": ["#2c64aa", "#4789cc", "#6fb0de", "#9fd0ee"],
-    "cliff": ["#1f4f94", "#2f6fbd", "#4790d6", "#6aaee6"],
+    "snow": ["#8fb0c8", "#aac9de", "#c4dcea", "#dceaf3"],
+    "frost": ["#8ab6d6", "#a9cce4", "#c6e0f0", "#e2f0f8"],
+    "ice": ["#4583c6", "#66a2d8", "#8bbde3", "#acd3ec"],
+    "line": ["#1b4596", "#2252a6", "#2a5eb4", "#3169c0"],
+    "deep": ["#1d4b9a", "#2558aa", "#2d65b8", "#3570c4"],
+    "cliff": ["#2a68b8", "#3a7cca", "#4b8fd8", "#5ea0e0"],
     "flag": "#d65aa5",
     "pole": "#3b2f56"
   },
   "water": { "shades": ["#24507f", "#2f6699", "#4a85b8", "#7fb3d8"] },
   "ground": {
     "classes": [
-      { "name": "snow", "material": "snow", "cliff": "cliff", "level": 0, "patch": 0.3, "tol": 45,
+      { "name": "snow", "material": "snow", "cliff": "cliff", "icicles": 9, "level": 0, "patch": 0.3, "tol": 45,
         "colors": ["#b4d3e6", "#b7d2e4", "#9ac6de", "#c8dfec", "#56abde", "#8bc3de"] }
     ],
     "mask": {
@@ -22,16 +25,22 @@
       "exclude": [{ "poly": [[0, 0], [1225, 0], [1225, 290], [1110, 280], [840, 255], [600, 205], [360, 240], [0, 235]] }],
       "minArea": 20000
     },
-    "height": { "min": 10, "max": 10 }
+    "height": { "min": 22, "max": 22 }
   },
   "terrain": [
-    { "type": "peak", "u": 600, "v": 330, "rx": 260, "rz": 125, "h": 245, "sharp": 1.25, "mat": "ice", "cap": "snow", "capAbove": 0.78 },
-    { "type": "peak", "u": 985, "v": 385, "rx": 190, "rz": 95, "h": 150, "sharp": 1.3, "mat": "ice", "cap": "snow", "capAbove": 0.75 },
-    { "type": "peak", "u": 175, "v": 325, "rx": 185, "rz": 80, "h": 95, "sharp": 3, "mat": "ice", "cap": "snow", "capAbove": 0.7 },
+    { "type": "peak", "u": 615, "v": 340, "rx": 290, "rz": 130, "h": 170, "sharp": 1.3, "sides": 5, "rot": -90,
+      "mat": "ice", "cap": "frost", "capAbove": 0.97, "capSlope": false, "lines": [0.6], "line": "line",
+      "arch": { "u": 700, "w": 200, "h": 105, "v0": 340, "mat": "deep", "rim": "line" } },
+    { "type": "peak", "u": 605, "v": 320, "rx": 205, "rz": 120, "h": 330, "sharp": 1, "sides": 4,
+      "mat": "ice", "cap": "frost", "capAbove": 0.9, "drip": 0.07, "capSlope": false, "lines": [0.72], "line": "line" },
+    { "type": "peak", "u": 1025, "v": 395, "rx": 200, "rz": 120, "h": 230, "sharp": 1, "sides": 4, "rot": 45,
+      "mat": "ice", "cap": "frost", "capAbove": 0.86, "drip": 0.1, "capSlope": false, "lines": [0.45], "line": "line" },
+    { "type": "plateau", "u": 185, "v": 290, "rx": 180, "rz": 55, "h": 70, "power": 5, "mat": "ice", "cap": "frost", "capAbove": 0.99, "capSlope": false },
+    { "type": "plateau", "u": 165, "v": 355, "rx": 135, "rz": 40, "h": 36, "power": 5, "mat": "ice", "cap": "frost", "capAbove": 0.99, "capSlope": false },
     { "type": "rock", "u": 210, "v": 455, "rx": 22, "rz": 14, "h": 14, "mat": "snow" }
   ],
   "features": [
-    { "type": "beam", "on": "top", "from": [600, 330, -4], "to": [600, 330, 62], "r": 1.6, "mat": "pole" },
-    { "type": "panel", "on": "top", "u": 622, "v": 330, "y0": 50, "w": 40, "d": 20, "tilt": 90, "mat": "flag" }
+    { "type": "beam", "on": "top", "from": [605, 320, -4], "to": [605, 320, 62], "r": 1.6, "mat": "pole" },
+    { "type": "panel", "on": "top", "u": 627, "v": 320, "y0": 50, "w": 40, "d": 20, "tilt": 90, "mat": "flag" }
   ]
 }

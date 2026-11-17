@@ -37,6 +37,11 @@ export function noise(x, y) {
   const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
+// Icicle profile along u: 0 to 1, one pointed tooth every 7 units with a random length.
+function tooth(u) {
+  const c = Math.floor(u / 7), s = u / 7 - c;
+  return (1 - Math.abs(2 * s - 1)) ** 2 * (0.3 + 0.7 * hash(c, 17));
+}
 
 // A material is either four hex shades (dark to light) or one hex that gets expanded.
 function makeRamp(v) {
@@ -57,7 +62,17 @@ function pixels(im) {
 // Height-field features: return a height above the baked ground at art pixel (u, v), or 0.
 export const TERRAIN = {
   peak(f, u, v) {
-    const d = Math.hypot((u - f.u) / f.rx, (v - f.v) / f.rz);
+    const x = (u - f.u) / f.rx, z = (v - f.v) / f.rz;
+    let d;
+    if (f.sides) {
+      const n = f.sides, r0 = ((f.rot ?? 0) * Math.PI) / 180;
+      d = 0;
+      for (let k = 0; k < n; k++) {
+        const a = r0 + (k * 2 * Math.PI) / n, q = x * Math.cos(a) + z * Math.sin(a);
+        if (q > d) d = q;
+      }
+      d /= Math.cos(Math.PI / n);
+    } else d = Math.hypot(x, z);
     if (d >= 1) return 0;
     const rug = 1 + (f.rough ?? 0.12) * (noise(u * 0.04, v * 0.04) - 0.5) + 0.05 * (noise(u * 0.13, v * 0.13) - 0.5);
     return f.h * (1 - Math.pow(d, f.sharp ?? 1.7)) * rug;
@@ -450,12 +465,17 @@ function setupMaterials(spec) {
   });
   const OUT32 = rgba(OUTLINE), FOAM32 = rgba(hex(water.foam)), WATER32 = water.shades.map((h) => rgba(hex(h)));
   const classes = spec.ground.classes.map((c) => ({
-    m: mat(c.material), cliff: mat(c.cliff ?? c.material), cliffShade: c.cliffShade ?? 0, bands: !!c.cliffBands,
+    m: mat(c.material), cliff: mat(c.cliff ?? c.material), cliffShade: c.cliffShade ?? 0, bands: !!c.cliffBands, icicles: c.icicles ?? 0,
     tufts: c.tufts ?? 0, patch: c.patch ?? 0.3, stripes: c.stripes, region: c.region,
   }));
   const terrain = (spec.terrain ?? []).map((f) => {
     if (!TERRAIN[f.type]) throw new Error(`${spec.name}: unknown terrain type "${f.type}"`);
-    return { f, fn: TERRAIN[f.type], m: mat(f.mat), side: mat(f.side ?? f.mat), cap: f.cap ? mat(f.cap) : -1, capAbove: f.capAbove ?? 0.86, capSlope: f.capSlope ?? true, region: f.region };
+    return {
+      f, fn: TERRAIN[f.type], m: mat(f.mat), side: mat(f.side ?? f.mat), cap: f.cap ? mat(f.cap) : -1,
+      capAbove: f.capAbove ?? 0.86, capSlope: f.capSlope ?? true, drip: f.drip ?? 0, region: f.region,
+      lines: f.lines ?? [], line: f.line ? mat(f.line) : -1,
+      arch: f.arch ? { ...f.arch, m: mat(f.arch.mat), rim: mat(f.arch.rim ?? f.arch.mat) } : null,
+    };
   });
   const edgeAgainst = new Int16Array(MAX_MATERIALS).fill(-1);
   for (const e of spec.edges ?? []) edgeAgainst[mat(e.mat)] = mat(e.against);
@@ -548,12 +568,21 @@ export function buildScene(spec, hd) {
       region = classes[cls[k]].region ?? NO_REGION;
       let m, extra;
       if (tf) {
-        const fh = feat[k], fmax = tf.f.h;
-        const capped = tf.cap >= 0 && (fh >= tf.capAbove * fmax ||
+        const fh = feat[k], fmax = tf.f.h, t = fh / fmax;
+        const capped = tf.cap >= 0 && (t >= tf.capAbove - tf.drip * tooth(u) ||
           (tf.capSlope && ny > 0.72 && fh > 0.26 * fmax) ||
           (tf.capSlope && ny > 0.6 && noise(u * 0.06, v * 0.06) > 0.72 && fh > 0.17 * fmax));
         m = capped ? tf.cap : tf.m;
         extra = (noise(u * 0.1, v * 0.1) - 0.5) * 0.24;
+        if (tf.line >= 0) {
+          const wob = (noise(u * 0.02, v * 0.02) - 0.5) * 0.05;
+          for (const L of tf.lines) if (Math.abs(t - L - wob) < 0.012) { m = tf.line; extra = 0; }
+        }
+        const a = tf.arch;
+        if (a && v >= a.v0 && Math.abs(u - a.u) < a.w / 2) {
+          const top = a.h * Math.sqrt(1 - ((2 * (u - a.u)) / a.w) ** 2);
+          if (fh < top) { m = top - fh < 3 || Math.abs(u - a.u) > a.w / 2 - 4 ? a.rim : a.m; extra = 0; }
+        }
       } else {
         const ju = (noise(u * 0.3, v * 0.3) - 0.5) * 11, jv = (noise(v * 0.3 + 9, u * 0.3) - 0.5) * 11;
         const kc = cellAt(u + ju, v + jv);
@@ -578,9 +607,10 @@ export function buildScene(spec, hd) {
         const cl = Math.hypot(nx, 0.25, nz) || 1, cliffLight = (nx * LIGHT[0] + 0.25 * LIGHT[1] + nz * LIGHT[2]) / cl;
         const base = tf ? 0 : c.cliffShade, banded = !tf && c.bands, phase = banded ? noise(u * 0.05, v * 0.05) * 6 : 0;
         const flat = shadeLit(cliffLight, base);
+        const drip = !tf && c.icicles ? 1.5 + c.icicles * tooth(u + v * 0.5) : 0;
         for (let y = h - 1.8; y > lo; y -= 1.8) {
           const s = banded ? shadeLit(cliffLight, base + Math.sin(y * 0.45 + phase) * 0.08) : flat;
-          push(u + (rnd() - 0.5) * 2, y, (v + (rnd() - 0.5) * 2) * ZS, cm, s);
+          push(u + (rnd() - 0.5) * 2, y, (v + (rnd() - 0.5) * 2) * ZS, h - y < drip ? c.m : cm, s);
         }
       }
     }
