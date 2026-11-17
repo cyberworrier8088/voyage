@@ -18,7 +18,7 @@
 <% end %>
 <div class="overview overview--explored <%= "overview--region" if @focus_region %>"
      data-controller="<%= signed_in? ? "explore cursors fishing tbh" : "explore" %>"
-     data-action="explore:enter->cursors#start book:toggle->cursors#journal explore:depth->fishing#depth explore:depth->tbh#depth pagehide@window->tbh#flush keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
+     data-action="explore:enter->cursors#start book:toggle->cursors#journal island-view:toggle->cursors#island explore:depth->fishing#depth explore:depth->tbh#depth pagehide@window->tbh#flush keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
      data-explore-map-zoom-outlet=".map-stage__zoom"
      data-explore-focus-value="<%= @focus_region&.dig("id") %>"
      data-explore-home-title-value="<%= "Home · #{Keep::NAME}" %>"

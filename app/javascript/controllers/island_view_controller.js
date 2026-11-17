@@ -74,8 +74,10 @@ export default class extends Controller {
   }
 
   toggle(on) {
+    if (this.element.classList.contains("island-view--on") === on) return
     this.element.classList.toggle("island-view--on", on)
     this.overview?.toggleAttribute("data-island-view", on)
+    this.dispatch("toggle", { detail: { open: on } })
   }
 
   load(region) {

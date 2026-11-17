@@ -98,8 +98,15 @@ export default class extends Controller {
     else if (this.alwaysValue || this.element.dataset.exploreDepth) this.start()
   }
 
+  // Cursors are placed on the flat map, which the 3D island view covers.
+  island({ detail: { open } }) {
+    this.islandOpen = open
+    if (open) this.stop()
+    else if (this.alwaysValue || this.element.dataset.exploreDepth) this.start()
+  }
+
   start() {
-    if (this.inside || this.journalOpen || !this.allowed()) return
+    if (this.inside || this.journalOpen || this.islandOpen || !this.allowed()) return
     this.inside = true
     this.listen()
     this.element.addEventListener("pointermove", this.onMove)
@@ -314,7 +321,7 @@ export default class extends Controller {
   }
 
   showEmote(message) {
-    if (!this.reactionsValue || this.journalOpen) return
+    if (!this.reactionsValue || this.journalOpen || this.islandOpen) return
     const bubble = document.createElement("span")
     bubble.className = "map-emote"
     const image = document.createElement("img")
