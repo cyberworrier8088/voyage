@@ -143,21 +143,11 @@ module Review
     private
 
     def set_review
-      @review = HourReview.where.not(airtable_record_id: nil)
-                          .includes(:reviewer, project: :user).find(params[:id])
+      @review = HourReview.exported.includes(:reviewer, project: :user).find(params[:id])
     end
 
-    def exported = HourReview.where.not(airtable_record_id: nil)
-
     def scope_for(tab)
-      case tab
-      when "submitted" then exported.where.not(unified_submitted_at: nil)
-      when "returned" then exported.where(id: ReviewReturn.open.select(:hour_review_id))
-      when "reverted" then exported.reverted
-      else
-        exported.live.where(unified_submitted_at: nil)
-                .where.not(id: ReviewReturn.open.select(:hour_review_id))
-      end
+      HourReview.exported.in_state(tab == "awaiting" ? :awaiting_second_pass : tab)
     end
 
     def tab_counts = TABS.index_with { |tab| scope_for(tab).count }

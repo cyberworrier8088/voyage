@@ -15,5 +15,5 @@ class ProjectSheetComponent < Ui::BaseComponent
 
   def approved_hours = project.approved_seconds.positive? ? project.approved_hours : nil
 
-  def coins_pending? = owner && project.approved? && !project.reward_released?
+  def coins_pending? = owner && project.awaiting_release?
 end

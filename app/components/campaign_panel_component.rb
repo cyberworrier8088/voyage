@@ -162,13 +162,10 @@ class CampaignPanelComponent < Ui::BaseComponent
     completion = completions.find { |c| c.campaign_step_id == step.id }
     return nil unless completion && step.prize_item_id
 
-    if completion.prize_pending? then "ready"
-    elsif completion.reward_order_id then "claimed"
-    else "declined"
-    end
+    { pending: "ready", claimed: "claimed", declined: "declined" }.fetch(completion.reward_state)
   end
 
-  def pending_prizes = completions.select(&:prize_pending?)
+  def pending_prizes = completions.select(&:reward_pending?)
 
   # The newest finished step's lore stays at the top of the side column until another finished step replaces it.
   def latest_lore

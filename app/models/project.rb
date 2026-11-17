@@ -62,6 +62,7 @@ class Project < ApplicationRecord
   scope :assigned_to, ->(user) { where(id: ProjectAssignment.where(reviewer_id: user.id).select(:project_id)) }
   scope :not_assigned_to, ->(user) { where.not(id: ProjectAssignment.where(reviewer_id: user.id).select(:project_id)) }
   scope :reviewed, -> { where(status: [ :approved, :rejected ]) }
+  scope :awaiting_release, -> { approved.where(released_at: nil) }
   scope :claimable_by, lambda { |user|
     where("projects.claimed_by_id IS NULL OR projects.claimed_by_id = ? OR projects.claimed_until < ?",
           user.id, Time.current)
@@ -150,6 +151,13 @@ class Project < ApplicationRecord
 
   # Approved by a reviewer but the integrity check hasn't released the reward yet; a reship now would drop that round.
   def awaiting_release? = approved? && !reward_released?
+
+  # Deletion and flags are separate from this.
+  def reward_state
+    return status.to_sym unless approved?
+
+    reward_released? ? :released : :awaiting_release
+  end
 
   # Any kept project of a visible owner is public, whatever its review status; the review
   # verdict itself is never shown outside the owner's and reviewers' pages.
@@ -488,7 +496,7 @@ class Project < ApplicationRecord
   end
 
   def release_reward!(announce: true, override_by: nil)
-    return false unless approved? && !reward_released?
+    return false unless awaiting_release?
     return false if integrity_blocking? && override_by.nil?
 
     released = nil
@@ -504,7 +512,7 @@ class Project < ApplicationRecord
   # An admin's release past a held integrity check; recorded so the override is visible later.
   def release_by!(actor:, reason:)
     raise ArgumentError, "a manual release needs a reason" if reason.blank?
-    return false unless approved? && !reward_released?
+    return false unless awaiting_release?
 
     released = release_reward!(override_by: actor)
     return false unless released
@@ -522,7 +530,7 @@ class Project < ApplicationRecord
     extra = Notices.standing_change(user) do
       transaction do
         lock!
-        next unless approved? && reward_released?
+        next unless reward_state == :released
 
         self.bypass_submission_lock = true
         update!(released_at: nil)
@@ -875,7 +883,7 @@ class Project < ApplicationRecord
   def grant_release!(override_by: nil)
     entries = transaction do
       lock! # re-checked under lock — verdict, webhook, and a revert can race here
-      next if reward_released? || !approved?
+      next unless awaiting_release?
       next if integrity_blocking? && override_by.nil?
 
       self.bypass_submission_lock = true

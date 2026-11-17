@@ -78,7 +78,7 @@ module Admin
     def attention_filtered(projects, filter)
       case filter
       when "integrity_failed" then projects.kept.integrity_failed
-      when "payout_held" then projects.kept.approved.where(released_at: nil)
+      when "payout_held" then projects.kept.awaiting_release
       when "flagged" then projects.kept.where.not(flagged_at: nil)
       when "deleted" then projects.where.not(deleted_at: nil)
       else projects

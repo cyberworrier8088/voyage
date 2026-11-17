@@ -16,7 +16,7 @@ module Admin
       @counted_seconds = HackatimeLink.sum(:counted_seconds)
       @attention = {
         "integrity_failed" => [ "Fraud check failed", Project.integrity_failed.count ],
-        "payout_held" => [ "Payout not released", Project.approved.where(released_at: nil).count ],
+        "payout_held" => [ "Payout not released", Project.awaiting_release.count ],
         "flagged" => [ "Flagged", Project.where.not(flagged_at: nil).count ]
       }
     end

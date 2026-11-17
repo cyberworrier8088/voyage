@@ -48,7 +48,7 @@ class CampaignStepPrizesTest < ActionDispatch::IntegrationTest
     create_shipped_project(user: user)
     enrollment = user.campaign_enrollments.sole
     completion = enrollment.step_completions.find_by!(campaign_step: @prize)
-    assert completion.prize_pending?
+    assert completion.reward_pending?
     assert_equal @second, enrollment.current_step
     assert user.sticker_grants.exists?(key: @sticker.key)
 

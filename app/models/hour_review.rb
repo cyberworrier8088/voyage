@@ -27,6 +27,21 @@ class HourReview < ApplicationRecord
   scope :newest_first, -> { order(created_at: :desc) }
   scope :live, -> { where(reverted_at: nil) }
   scope :reverted, -> { where.not(reverted_at: nil) }
+  scope :exported, -> { where.not(airtable_record_id: nil) }
+  scope :with_open_return, -> { where(id: ReviewReturn.open.select(:hour_review_id)) }
+  scope :without_open_return, -> { where.not(id: ReviewReturn.open.select(:hour_review_id)) }
+
+  # Mirrors #state, so each round is in exactly one of these.
+  def self.in_state(state)
+    case state.to_sym
+    when :reverted then reverted
+    when :not_exported then live.where(airtable_record_id: nil)
+    when :returned then live.exported.with_open_return
+    when :submitted then live.exported.without_open_return.where.not(unified_submitted_at: nil)
+    when :awaiting_second_pass then live.exported.without_open_return.where(unified_submitted_at: nil)
+    else raise ArgumentError, "unknown hour review state: #{state}"
+    end
+  end
 
   def window_ai_seconds = [ ai_seconds, tracked_seconds ].min
 
@@ -50,13 +65,22 @@ class HourReview < ApplicationRecord
 
   def adjusted? = approved_seconds != computed_seconds
 
-  def exported? = exported_at.present?
+  def exported? = airtable_record_id.present?
 
   def reverted? = reverted_at.present?
 
   def unified_submitted? = unified_submitted_at.present?
 
   def corrected? = corrected_at.present?
+
+  def state
+    if reverted? then :reverted
+    elsif !exported? then :not_exported
+    elsif open_return then :returned
+    elsif unified_submitted? then :submitted
+    else :awaiting_second_pass
+    end
+  end
 
   def correctable? = !reverted? && !unified_submitted? && current_round?
 

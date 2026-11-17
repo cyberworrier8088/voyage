@@ -170,6 +170,20 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_not_requested :patch, record_url
   end
 
+  test "a submitted round that was later reverted is listed only under Reverted" do
+    @review.update!(unified_submitted_at: 1.hour.ago, reverted_at: Time.current, reverted_by_id: @admin.id)
+
+    sign_in_as(@admin)
+    get review_unified_reviews_path(tab: "submitted")
+
+    assert_response :success
+    File.write(Rails.root.join("tmp/screenshots/unified_review_tabs.html"), response.body)
+    assert_includes response.body, "Submitted (0)"
+    assert_includes response.body, "Reverted (1)"
+    assert_includes response.body, "Awaiting second pass (0)"
+    assert_equal :reverted, @review.reload.state
+  end
+
   test "returning opens a return and logs it internally" do
     sign_in_as(@admin)
     post return_review_review_unified_review_path(@review),

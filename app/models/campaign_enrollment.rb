@@ -2,9 +2,10 @@
 
 # A partial unique index guarantees at most one active enrollment per user; parking keeps the progress rows so switching back resumes.
 class CampaignEnrollment < ApplicationRecord
+  include RewardClaim
+
   belongs_to :campaign, inverse_of: :enrollments
   belongs_to :user
-  belongs_to :reward_order, class_name: "ShopOrder", optional: true
   belongs_to :path, class_name: "CampaignPath", foreign_key: :campaign_path_id, optional: true,
              inverse_of: :enrollments
 
@@ -127,5 +128,5 @@ class CampaignEnrollment < ApplicationRecord
     step_completions.where(campaign_step_id: earlier).maximum(:created_at) || started_at || created_at
   end
 
-  def reward_pending? = completed? && reward_order_id.nil? && reward_declined_at.nil?
+  def reward_offered? = completed?
 end

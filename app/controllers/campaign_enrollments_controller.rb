@@ -38,12 +38,9 @@ class CampaignEnrollmentsController < ApplicationController
                                 "then sign out and back in to claim your reward."
     end
 
-    enrollment.with_lock do
-      break unless enrollment.reward_pending?
-
-      order = ShopOrder.place_reward!(user: current_user, item: campaign.reward_item, user_note: params[:user_note],
-                                      admin_note: "Campaign reward: #{campaign.title}")
-      enrollment.update!(reward_order: order)
+    enrollment.claim_reward! do
+      ShopOrder.place_reward!(user: current_user, item: campaign.reward_item, user_note: params[:user_note],
+                              admin_note: "Campaign reward: #{campaign.title}")
     end
 
     if enrollment.reward_order_id.present?
@@ -59,11 +56,7 @@ class CampaignEnrollmentsController < ApplicationController
   def decline_reward
     enrollment = current_user.campaign_enrollments.find(params[:id])
 
-    enrollment.with_lock do
-      break unless enrollment.reward_pending?
-
-      enrollment.update!(reward_declined_at: Time.current)
-    end
+    enrollment.decline_reward!
 
     redirect_to map_region_path(enrollment.campaign.region_id)
   end

@@ -101,13 +101,12 @@ module ApplicationHelper
     ]
   end
 
-  def unified_review_state(review)
-    return [ "Reverted", :red ] if review.reverted?
-    return [ "Returned", :red ] if review.open_return
-    return [ "Submitted", :green ] if review.unified_submitted?
+  UNIFIED_REVIEW_BADGES = {
+    reverted: [ "Reverted", :red ], not_exported: [ "Not exported", :neutral ], returned: [ "Returned", :red ],
+    submitted: [ "Submitted", :green ], awaiting_second_pass: [ "Awaiting second pass", :gold ]
+  }.freeze
 
-    [ "Awaiting second pass", :gold ]
-  end
+  def unified_review_state(review) = UNIFIED_REVIEW_BADGES.fetch(review.state)
 
   def admin_area? = controller_path.start_with?("admin/")
 
@@ -246,9 +245,10 @@ module ApplicationHelper
 
     label, tone = STATUS_BADGES.fetch(project.status, [ project.status.humanize, :neutral ])
     phrase =
-      if project.submitted? && position then "#{label}, #{position.ordinalize} in queue"
-      elsif project.awaiting_release? then "#{label}, payout on hold"
-      elsif project.approved? && coins.positive? then "#{label}, #{number_with_delimiter(coins)} coins paid"
+      case project.reward_state
+      when :submitted then position ? "#{label}, #{position.ordinalize} in queue" : label
+      when :awaiting_release then "#{label}, payout on hold"
+      when :released then coins.positive? ? "#{label}, #{number_with_delimiter(coins)} coins paid" : label
       else label
       end
     [ phrase, tone ]
