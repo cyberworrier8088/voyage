@@ -50,9 +50,9 @@ class HomeController < ApplicationController
   private
 
   def show_rsvp
-    @avatar_parts = Avatar.normalize(Onboarding::Applicant.new(session, current_user).avatar_parts,
-                                     unlocked: Rsvp.preview_unlocked)
     @rsvped = session[:rsvped]
+    @avatar_parts = Avatar.normalize(Onboarding::Applicant.new(session, current_user).avatar_parts, unlocked: Avatar::ALL_UNLOCKED)
+    @avatar_parts = @avatar_parts.merge(Rsvp.reward_layer => Rsvp.reward_name) unless @rsvped
     render :rsvp
   end
 

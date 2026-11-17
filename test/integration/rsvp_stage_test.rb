@@ -36,11 +36,30 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     assert_equal 1, Rsvp.count
   end
 
-  test "an RSVP cannot pick the reward headwear before launch" do
+  test "a signed-in member is sent back to the RSVP page from every other page" do
+    Setting.current.update!(launch_stage: "live")
+    sign_in_as(create_user)
+    Setting.current.update!(launch_stage: "rsvp")
+
+    samples = { step: Onboarding::STEPS.first, provider: "hack_club", username: "orpheus" }
+    checked = Rails.application.routes.routes.filter_map do |route|
+      controller, action = route.defaults.values_at(:controller, :action)
+      next unless route.verb == "GET" && "#{controller.to_s.camelize}Controller".safe_constantize.try(:<, ApplicationController)
+      next if controller.in?(%w[sessions rsvps]) || [ controller, action ] == %w[home show]
+
+      path = route.path.spec.to_s.gsub(/\([^()]*\)/, "").gsub(/[:*](\w+)/) { samples.fetch(Regexp.last_match(1).to_sym, "1") }
+      get path
+      assert_redirected_to root_path, "#{path} (#{controller}##{action}) is reachable in the RSVP stage"
+      path
+    end
+    assert_operator checked.size, :>, 50
+  end
+
+  test "an RSVP keeps the reward headwear picked before launch" do
     layer, name = Rsvp::REWARD.split("/")
     post rsvp_path, params: { email: "orpheus@example.com", avatar: { layer => name } }
 
-    assert_not_equal name, Rsvp.sole.avatar_parts[layer]
+    assert_equal name, Rsvp.sole.avatar_parts[layer]
   end
 
   test "a bad email is rejected" do

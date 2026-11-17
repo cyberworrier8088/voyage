@@ -1,7 +1,8 @@
-<%# locals: (parts:, rsvp: false) %>
+<%# locals: (parts:, rsvp: false, rsvped: false) %>
 <%# A try-out maker held in the session, not the account's avatar. Saving goes through onboarding (or the RSVP before
     launch) with the email, so the picks reach the account once it exists. %>
 <% slots = Avatar::TABS.slice("headwear", "eyes", "mouth", "neckwear") %>
+<% open_tab = slots.keys.first unless rsvp %>
 <%= form_with url: rsvp ? rsvp_path : start_onboarding_path, method: :post, class: "landing-maker", html: { autocomplete: "off" },
       data: { controller: "avatar dialog" } do |form| %>
   <%# Each slot shows the current pick and opens that part's tray; the tray tiles check the matching radio in the dialog. %>
@@ -11,9 +12,13 @@
       <% tabs.each do |tab| %>
         <% layer = slots.fetch(tab).first %>
         <% group = Avatar::GROUP_OF.fetch(layer) %>
-        <button type="button" class="landing-maker__slot" aria-expanded="<%= tab == slots.keys.first %>"
+        <button type="button" class="landing-maker__slot<%= " landing-maker__slot--reward" if rsvp && layer == Rsvp.reward_layer %>"
+                aria-expanded="<%= tab == open_tab %>"
                 aria-controls="landing-tray-<%= tab %>" data-action="avatar#tray" data-avatar-target="slot" data-tab="<%= tab %>">
           <span class="avatar-maker__option avatar-maker__option--none" aria-hidden="true">
+            <% if rsvp && layer == Rsvp.reward_layer %>
+              <%= render Ui::IconComponent.new(:ticket, class: "landing-maker__badge") %>
+            <% end %>
             <span class="avatar-maker__tile <%= "avatar-maker__tile--outlined" if Avatar::OUTLINED.include?(layer) %>">
               <span class="avatar-maker__thumb" data-avatar-target="thumb current" data-group="<%= group %>" data-layer="<%= layer %>"
                     <%= "hidden" if parts[layer] == Avatar::NONE %>
@@ -45,18 +50,17 @@
     </div>
 
     <% if side == "left" %>
-      <% editor = rsvp ? { unlocked: Rsvp.preview_unlocked, locked_note: "RSVP to get the cone hat when Voyage opens." } : { unlocked: Avatar::ALL_UNLOCKED } %>
-      <%= render layout: "avatars/editor", locals: { parts: parts, **editor } do %>
-        <% if signed_in? %>
+      <%= render layout: "avatars/editor", locals: { parts: parts, unlocked: Avatar::ALL_UNLOCKED } do %>
+        <% if signed_in? || rsvp %>
           <%= render Ui::ButtonComponent.new(:primary, label: "Done", full_width: true, data: { action: "dialog#close" }) %>
         <% else %>
           <details class="landing-maker__save">
-            <summary class="key key--primary key--md key--block"><%= rsvp ? "Save avatar" : "Save" %></summary>
+            <summary class="key key--primary key--md key--block">Save</summary>
             <div class="landing-maker__signup">
               <%= form.label :email, "Your email", class: "sr-only", for: "email-maker" %>
               <%= render Ui::InputComponent.new(form: form, name: :email, as: :email_field, id: "email-maker", required: true,
                     autocomplete: "email", placeholder: "orpheus@hackclub.com", value: params[:email]) %>
-              <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: rsvp ? "RSVP" : "Start your voyage", icon: :play, burst: 2, full_width: true) %>
+              <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Start your voyage", icon: :play, burst: 2, full_width: true) %>
             </div>
           </details>
         <% end %>
@@ -68,21 +72,21 @@
     <% slots.each do |tab, layers| %>
       <% layer = layers.first %>
       <% group = Avatar::GROUP_OF.fetch(layer) %>
-      <div class="landing-maker__tray" id="landing-tray-<%= tab %>" <%= "hidden" unless tab == slots.keys.first %>
+      <div class="landing-maker__tray" id="landing-tray-<%= tab %>" <%= "hidden" unless tab == open_tab %>
            data-avatar-target="tray" data-tab="<%= tab %>">
         <% options = Avatar.options(layer).first(6) %>
         <% options.unshift(Avatar::NONE) if Avatar.optional?(layer) %>
         <% options |= [ Rsvp.reward_name ] if rsvp && layer == Rsvp.reward_layer %>
         <% options.each do |name| %>
-          <% locked = rsvp && "#{layer}/#{name}" == Rsvp::REWARD %>
-          <% title = locked ? "RSVP to unlock the cone hat" : "#{Avatar::TAB_LABELS.fetch(tab)} #{name}" %>
-          <button type="button" class="avatar-maker__option<%= " avatar-maker__option--none" if name == Avatar::NONE %><%= " avatar-maker__option--locked" if locked %>"
-                  aria-pressed="<%= parts[layer] == name %>" title="<%= title %>" <%= "disabled" if locked %>
+          <% reward = rsvp && "#{layer}/#{name}" == Rsvp::REWARD %>
+          <% title = reward ? "RSVP to unlock the cone hat" : "#{Avatar::TAB_LABELS.fetch(tab)} #{name}" %>
+          <button type="button" class="avatar-maker__option<%= " avatar-maker__option--none" if name == Avatar::NONE %><%= " landing-maker__reward" if reward %>"
+                  aria-pressed="<%= parts[layer] == name %>" title="<%= title %>"
                   data-action="avatar#set" data-avatar-target="quick" data-layer="<%= layer %>" data-value="<%= name %>"
                   data-also="<%= layers.last if layers.many? %>">
             <span class="sr-only"><%= title %></span>
-            <% if locked %>
-              <%= render Ui::IconComponent.new(:lock, class: "avatar-maker__lock") %>
+            <% if reward %>
+              <%= render Ui::IconComponent.new(:ticket, class: "landing-maker__badge") %>
             <% end %>
             <% if name == Avatar::NONE %>
               <span aria-hidden="true">✕</span>
@@ -117,4 +121,25 @@
       <% end %>
     </div>
   </div>
+
+  <% if rsvp %>
+    <div class="landing-ticket-stack landing-maker__ticket">
+      <% if rsvped %>
+        <p class="landing-ticket landing-rsvp__done plate">You're on the list. We'll see you at launch.</p>
+      <% else %>
+        <div class="landing-peek is-seen" aria-hidden="true">
+          <% sticker_images.first(5).each_with_index do |file, i| %>
+            <%= image_tag file, alt: "", class: "landing-peek__sticker", style: "--i: #{i}", width: 96, height: 96 %>
+          <% end %>
+        </div>
+        <div class="landing-ticket plate">
+          <span class="landing-stickers">Free stickers!</span>
+          <%= form.label :email, "Your email", class: "sr-only", for: "email" %>
+          <%= render Ui::InputComponent.new(form: form, name: :email, as: :email_field, id: "email", required: true,
+                autocomplete: "email", placeholder: "orpheus@hackclub.com", class: "landing-ticket__field") %>
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "RSVP", icon: :play, burst: 2) %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
 <% end %>

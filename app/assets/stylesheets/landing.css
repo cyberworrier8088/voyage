@@ -259,28 +259,73 @@
     text-shadow: -1px 0 0 var(--color-ink-900), 1px 0 0 var(--color-ink-900), 0 -1px 0 var(--color-ink-900), 0 1px 0 var(--color-ink-900);
   }
   .landing-signin .key { text-shadow: none; }
-  .landing-rsvp__reward {
-    display: flex;
-    flex: 1 1 100%;
+  .landing-hero--rsvp {
     align-items: center;
-    gap: 0.6rem;
-    color: var(--color-ink-900);
-    font-weight: 700;
-    line-height: 1.3;
+    gap: 0.5rem;
+    min-height: 100dvh;
+    text-align: center;
+    padding-left: var(--gutter-x);
+    padding-right: var(--gutter-x);
+    padding-bottom: 5rem;
   }
-  .landing-rsvp__avatar {
-    flex: none;
-    width: 4.5rem;
-    height: 4.5rem;
+  .landing-hero--rsvp .landing-mark { max-height: 13dvh; }
+  @media (min-width: 64rem) {
+    .landing-hero--rsvp {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-content: center;
+      align-items: center;
+      gap: 0.75rem 4rem;
+      padding-left: calc(var(--gutter-x) + 3rem);
+      padding-right: calc(var(--gutter-x) + 3rem);
+      text-align: left;
+    }
+    .landing-hero--rsvp > :is(.landing-hero__mark, .landing-top) { grid-column: 1; justify-self: start; }
+    .landing-hero--rsvp .landing-mark { max-height: 22dvh; max-width: 100%; }
+    .landing-hero--rsvp .landing-top:not(.landing-top--tagline) { max-width: 30rem; }
+    .landing-hero--rsvp > a { display: contents; }
+    .landing-hero--rsvp > .landing-maker { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+    .landing-hero--rsvp .landing-top--tagline { line-height: 1.2; }
+    .landing-hero--rsvp .landing-maker .avatar-edit__button { width: clamp(10rem, 14vw, 13rem); height: clamp(10rem, 14vw, 13rem); }
+    .landing-hero--rsvp .landing-maker__slot .avatar-maker__option { width: 3rem; }
   }
+  .landing-hero--rsvp .landing-top:not(.landing-top--tagline) { max-width: 36rem; font-size: clamp(0.9rem, 2vw, 1.1rem); }
+  .landing-hero--rsvp .landing-maker { gap: 0.75rem 1.5rem; margin-top: 1rem; }
+  .landing-hero--rsvp .landing-maker :is(.landing-maker__slot, .landing-maker__tray .avatar-maker__option, .landing-maker__tray .avatar-maker__swatch) {
+    filter: drop-shadow(0.2rem 0.2rem 0 var(--color-ink-900));
+  }
+  .landing-hero--rsvp .landing-maker__slot { font-size: 0; gap: 0; }
+  .landing-hero--rsvp .landing-maker__count { display: none; }
+  .landing-hero--rsvp .landing-maker__trays { min-height: 0; }
+  .landing-hero--rsvp .landing-maker__tray { background: none; }
+  .landing-hero--rsvp .landing-maker .avatar-edit__button { width: clamp(8rem, 18vw, 10rem); height: clamp(8rem, 18vw, 10rem); }
+  .landing-maker__ticket {
+    grid-column: 1 / -1;
+    width: min(100%, 30rem);
+    margin-top: 3.5rem;
+  }
+  .landing-maker__badge {
+    position: absolute;
+    top: -0.45rem;
+    right: -0.45rem;
+    width: 1.3rem;
+    height: 1.3rem;
+    padding: 0.2rem;
+    border-radius: 999px;
+    background-color: var(--color-ink-900);
+    color: var(--color-gold-300);
+  }
+  .landing-maker__slot--reward .landing-maker__badge { display: none; }
+  .landing-maker .landing-maker__tray .avatar-maker__option.landing-maker__reward,
+  .landing-maker:has(.landing-maker__reward[aria-pressed="true"]) .landing-maker__slot--reward .avatar-maker__option {
+    position: relative;
+    background-color: var(--color-gold-300);
+  }
+  .landing-maker:has(.landing-maker__reward[aria-pressed="true"]) .landing-maker__slot--reward .landing-maker__badge { display: block; }
   .landing-rsvp__done {
     margin: 0;
     color: var(--color-ink-900);
     font-weight: 700;
-  }
-  .landing-hero--rsvp {
-    min-height: auto;
-    padding-bottom: 7rem;
   }
   .landing-rsvp__staff {
     position: absolute;

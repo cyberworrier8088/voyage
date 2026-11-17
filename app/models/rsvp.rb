@@ -13,12 +13,9 @@ class Rsvp < ApplicationRecord
 
   def self.reward_name = REWARD.split("/").last
 
-  # Every locked part except the reward, so visitors can try the others on.
-  def self.preview_unlocked = Avatar::ALL_UNLOCKED - [ REWARD ]
-
   def self.record!(email, avatar_parts)
     create_or_find_by!(email: email) do |rsvp|
-      rsvp.avatar_parts = avatar_parts.present? ? Avatar.normalize(avatar_parts, unlocked: preview_unlocked) : {}
+      rsvp.avatar_parts = avatar_parts.present? ? Avatar.normalize(avatar_parts, unlocked: Avatar::ALL_UNLOCKED) : {}
     end
   end
 
