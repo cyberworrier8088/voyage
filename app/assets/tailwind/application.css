@@ -11490,8 +11490,10 @@
       top: 0;
     }
 
+    /* Size containment keeps the picker from setting the row height, so it matches the preview column and scrolls. */
     .avatar-maker--dialog .avatar-maker__picker {
-      height: var(--maker-height);
+      contain: size;
+      max-height: none;
     }
   }
 
