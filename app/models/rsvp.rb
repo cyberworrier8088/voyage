@@ -9,6 +9,8 @@ class Rsvp < ApplicationRecord
   # Uniqueness is left to the index so create_or_find_by! can absorb a repeat RSVP.
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
 
+  after_create_commit { RsvpSyncJob.perform_later(id) }
+
   def self.reward_layer = REWARD.split("/").first
 
   def self.reward_name = REWARD.split("/").last

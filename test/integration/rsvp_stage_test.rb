@@ -55,6 +55,28 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     assert_operator checked.size, :>, 50
   end
 
+  test "an RSVP is sent to Airtable once" do
+    Rails.application.config.airtable.pat = "pat-test"
+    Rails.application.config.airtable.base_id = "appTest"
+    url = airtable_records_url(Airtable::Schema.rsvps_table)
+    stub_airtable(url, { records: [] })
+
+    perform_enqueued_jobs do
+      post rsvp_path, params: { email: "Orpheus@Example.com" }
+      post rsvp_path, params: { email: "orpheus@example.com" }
+    end
+
+    body = nil
+    assert_requested(:patch, url, times: 1) { |request| body = request.body }
+    assert_equal({ "Email" => "orpheus@example.com", "RSVPed At" => Rsvp.sole.created_at.utc.iso8601 },
+                 JSON.parse(body).dig("records", 0, "fields"))
+    Rails.root.join("tmp/screenshots").mkpath
+    File.write(Rails.root.join("tmp/screenshots/rsvp-airtable-request.json"), body)
+  ensure
+    Rails.application.config.airtable.pat = nil
+    Rails.application.config.airtable.base_id = nil
+  end
+
   test "an RSVP keeps the reward headwear picked before launch" do
     layer, name = Rsvp::REWARD.split("/")
     post rsvp_path, params: { email: "orpheus@example.com", avatar: { layer => name } }
