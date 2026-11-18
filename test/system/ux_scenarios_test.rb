@@ -49,7 +49,7 @@ class UxScenariosTest < ApplicationSystemTestCase
     sign_in_as @maker
     visit settings_path(tab: "profile")
     fill_in "user[tagline]", with: "x" * 130
-    click_on "Save bio"
+    within(find_field("user[tagline]").ancestor("form")) { click_on "Save" }
     shoot "forms/profile-tagline-long"
     puts "TAGLINE LONG: " + report_errors + " | value kept: " + page.evaluate_script("document.querySelector('[name=\"user[tagline]\"]').value.length").to_s
   end

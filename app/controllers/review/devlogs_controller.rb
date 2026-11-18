@@ -7,7 +7,7 @@ module Review
 
     def update
       if @devlog.user_id == current_user.id && !current_user.can_review_own_work?
-        return refuse("You cannot review your own devlog.")
+        return refuse("You can't review your own devlog.")
       end
       return refuse("That devlog has already been reviewed.") unless @devlog.pending?
       unless @project.decidable?

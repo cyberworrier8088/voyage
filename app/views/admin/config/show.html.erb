@@ -14,17 +14,17 @@
             hint: "RSVP emails get #{Avatar::LABELS.fetch(Rsvp.reward_layer).downcase} #{Rsvp.reward_name} when they sign in after launch.") %>
       <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Save stage") %>
     <% end %>
-    <p class="mt-4 text-xs text-ink-500"><%= pluralize(Rsvp.count, "RSVP") %> so far.</p>
+    <p class="mt-4 text-xs text-ink-500"><%= pluralize(Rsvp.count, "RSVP") %></p>
   <% end %>
 
   <%= render Ui::PanelComponent.new(
         title: "Submissions",
-        subtitle: submissions_locked? ? "Locked. Participants cannot create or edit." : "Open.",
+        subtitle: submissions_locked? ? "Locked. Participants can't create or edit." : "Open.",
         tone: submissions_locked? ? :warning : :success) do %>
 
     <% if submissions_locked? %>
       <p class="mb-4 text-sm text-ink-700">
-        Participants currently see: <em class="font-semibold text-red-700"><%= settings.default_locked_message %></em>
+        Participants currently see: <strong class="text-red-700"><%= settings.default_locked_message %></strong>
       </p>
       <%= render Ui::ButtonComponent.new(:primary, href: unlock_admin_settings_path, method: :post,
             label: "Unlock submissions") %>
@@ -40,13 +40,12 @@
     <% end %>
 
     <p class="mt-4 text-xs text-ink-500">
-      Blocks participants in the model layer too, not just the UI. Admins can still edit.
+      Admins can still edit.
     </p>
   <% end %>
 
   <%= render Ui::PanelComponent.new(
-        title: "Automated checks", accent: :gold,
-        subtitle: settings.project_checks_blocking? ? "Hard failures block shipping." : "Every failure is a warning.") do %>
+        title: "Automated checks", accent: :gold) do %>
     <%= form_with model: settings, url: admin_settings_path, method: :patch,
           scope: :setting, class: "space-y-3" do |f| %>
       <label class="flex items-center gap-2 text-sm font-semibold">
@@ -54,7 +53,7 @@
         Block shipping on hard failures (missing README, dead demo link, private repo)
       </label>
       <p class="text-xs text-ink-500">
-        Turn this off if the checks start rejecting good projects; participants will see warnings instead.
+        Turn this off if the checks reject good projects. Participants see warnings instead.
       </p>
       <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Save checks") %>
     <% end %>
@@ -69,8 +68,7 @@
             hint: "Applies to every user without their own override. Blank means all time counts.") %>
       <%= render Ui::FieldComponent.new(form: f, name: :program_ends_on, as: :date_field,
             label: "Round closes",
-            hint: "Shown on the map as remaining time, in each participant's own timezone. " \
-                  "Blank hides it entirely, which is the state to leave it in until the date is real.") %>
+            hint: "Shown on the map as time remaining, in each participant's timezone. Leave blank until the date is final.") %>
       <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Save dates") %>
     <% end %>
 

@@ -92,7 +92,7 @@
               method: :post, href: unsuspend_admin_user_path(@user)) %>
       <% else %>
         <p class="mb-4 text-sm text-ink-700">
-          Suspending signs them out and hides their profile, projects, devlogs and comments
+          Suspending signs them out, holds their open orders and hides their profile, projects, devlogs and comments
           from everyone else. Their coins and submissions stay as they are.
         </p>
         <%= form_with url: suspend_admin_user_path(@user), class: "space-y-3",
@@ -114,7 +114,7 @@
                   method: :post, href: clear_hackatime_ban_override_admin_user_path(@user)) %>
           <% else %>
             <p class="mb-3 text-sm text-ink-700">
-              Banned on Hackatime. Every page shows them a ban notice, and they can't
+              Banned on Hackatime. Every page shows them a ban notice. They can't
               submit, review or spend coins.
             </p>
             <%= render Ui::ButtonComponent.new(:secondary, label: "Override ban",
@@ -133,7 +133,7 @@
                 method: :post, href: enable_drops_admin_user_path(@user)) %>
         <% else %>
           <p class="mb-3 text-sm text-ink-700">
-            They can claim Cecil's coin drops in Slack. Disable this if they misuse it.
+            They can claim Cecil's coin drops in Slack.
           </p>
           <%= render Ui::ButtonComponent.new(:secondary, label: "Disable Slack drops",
                 method: :post, href: disable_drops_admin_user_path(@user)) %>
@@ -226,8 +226,7 @@
       <% end %>
 
       <p class="mt-4 text-xs text-ink-500">
-        Only time logged on or after the counting start date counts toward this
-        user's submissions. Override it per user on the edit page.
+        Override the start date on the edit page.
       </p>
     <% end %>
   </div>
@@ -243,7 +242,7 @@
       </div>
       <%= render Ui::PagerComponent.new(paged: @projects, noun: "submission") %>
     <% else %>
-      <%= render Ui::EmptyStateComponent.new(title: "Nothing shipped") %>
+      <%= render Ui::EmptyStateComponent.new(title: "No submissions") %>
     <% end %>
   <% end %>
 
@@ -279,11 +278,11 @@
         <% end %>
       </div>
       <p class="mt-3 text-xs text-ink-500">
-        <%= link_to "See all their orders in the fulfilment queue", fulfilment_root_path(status: "all", user_id: @user.id),
-              class: "link" %> to fulfil or refund.
+        <%= link_to "Open in fulfilment queue", fulfilment_root_path(status: "all", user_id: @user.id),
+              class: "link" %>
       </p>
     <% else %>
-      <%= render Ui::EmptyStateComponent.new(title: "Nothing ordered") %>
+      <%= render Ui::EmptyStateComponent.new(title: "No orders") %>
     <% end %>
   <% end %>
 
@@ -292,7 +291,7 @@
       <%= form_with url: staff_note_admin_user_path(@user), method: :patch, class: "space-y-3" do |f| %>
         <%= render Ui::FieldComponent.new(form: f, name: :staff_note, as: :text_area, rows: 3,
               label: "Note", value: @user.staff_note, maxlength: 2_000,
-              hint: "Staff see this here and on their orders. They never do.") %>
+              hint: "Visible to staff here and on their orders. The user never sees it.") %>
         <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Save note") %>
       <% end %>
     <% end %>

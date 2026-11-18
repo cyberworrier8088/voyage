@@ -44,6 +44,6 @@
     <%= render Ui::PagerComponent.new(paged: @announcements, noun: "announcement") %>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(title: "Nothing announced yet",
-          description: "Write the first one. It pops up on the map for everyone who hasn't seen it.") %>
+          description: "Write the first one.") %>
   <% end %>
 <% end %>

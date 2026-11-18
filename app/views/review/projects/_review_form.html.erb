@@ -1,7 +1,7 @@
 <%# locals: (project:, decision:, active_kind:) %>
 <% decidable = project.decidable_by?(current_user)
    kinds = []
-   kinds += [ [ "Approval", "approve" ], [ "Reject", "reject" ] ] if decidable
+   kinds += [ [ "Approve", "approve" ], [ "Reject", "reject" ] ] if decidable
    kinds << [ "Comment", "comment" ]
    kinds << [ "Flag for admin", "flag" ] unless project.flagged?
    kinds << [ "Return to the queue", "unflag" ] if project.flagged? && admin?
@@ -14,7 +14,7 @@
      <%= tag.attributes(data: { review_form_default_hours_value: review.computed_hours }) if decidable %>>
   <%= form_with url: review_project_path(project), method: :get, class: "flex items-end gap-3" do %>
     <div class="flex-1">
-      <%= label_tag :review_kind, "Decision", class: "caps-label mb-1.5 block" %>
+      <%= label_tag :review_kind, "Decision", class: "sr-only" %>
       <%= render Ui::InputComponent.new(name: :review_kind, as: :select, choices: kinds,
             selected: active_kind,
             data: { review_form_target: "kind", action: "change->review-form#show" }) %>

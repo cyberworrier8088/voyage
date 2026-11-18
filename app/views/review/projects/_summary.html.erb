@@ -7,7 +7,7 @@
   <%# Rows saved before URL validation existed can hold javascript: hrefs. %>
   <% if Ui::ExternalLinkComponent.safe_url?(project.demo_url) %>
     <% panel.with_action do %>
-      <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Open the demo",
+      <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Demo",
             href: project.demo_url, target: "_blank", rel: "noopener") %>
     <% end %>
   <% end %>

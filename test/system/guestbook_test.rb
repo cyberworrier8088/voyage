@@ -59,12 +59,11 @@ class GuestbookStickersTest < ApplicationSystemTestCase
     assert_equal "/u/iselda", other.find("a")[:href].then { URI(it).path }
   end
 
-  test "a visitor is told they can add stickers, and a hovered sticker's tip sits above its neighbours" do
+  test "a visitor can't unlock the guestbook, and a hovered sticker's tip sits above its neighbours" do
     GuestbookSticker.create!(user: @page, placer: create_user(username: "sly"), kind: "avatar", x: 0.7, y: 0.22, rotation: 0)
     sign_in_as(@visitor)
     visit profile_path("bramric")
 
-    assert_selector "#guestbook .guestbook__hint", text: "You can place your own stickers in"
     assert_no_selector "#guestbook .guestbook__lock"
     find("#guestbook .guestbook__sticker", match: :first).hover
     tip = find("#guestbook .guestbook__tip", visible: :visible)
@@ -95,7 +94,6 @@ class GuestbookStickersTest < ApplicationSystemTestCase
     visit profile_path("bramric")
     sticker = @page.guestbook_stickers.sole
 
-    assert_no_selector "#guestbook .guestbook__hint"
     assert_selector "#guestbook.is-locked"
     assert_selector "#guestbook .guestbook__tray", visible: :visible
     placed = find("#guestbook .guestbook__sticker")

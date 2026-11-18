@@ -13,7 +13,7 @@
   <div class="landing-hero__art" aria-hidden="true"></div>
   <%= render "home/moving_background", icons: landing_icons %>
 
-  <a href="https://hackclub.com/"><img style="position: absolute; top: 1.25rem; left: 0; border: 0; width: min(256px, 40vw); z-index: 999;" src="https://assets.hackclub.com/banners/2026.svg" alt="Hack Club"/></a>
+  <a href="https://hackclub.com/"><img class="college-hero__banner" src="https://assets.hackclub.com/banners/2026.svg" alt="Hack Club"/></a>
 
   <div class="landing-hero__mark">
     <%= image_tag Keep::LOGO_URL, alt: "Hack Club Voyage", class: "landing-mark college-hero__mark",
@@ -22,7 +22,6 @@
   </div>
 
   <h1 class="landing-top landing-top--tagline college-hero__title">Earn college credit for building projects.</h1>
-  <h2 class="landing-top landing-top--tagline college-hero__subtitle">Student, teacher or educator?</h2>
   <p class="landing-top">Teens 13-18 years old participating in Voyage are now eligible for college credit issued through our partner institution, the <b>University of Silicon Valley</b>.</p>
 
   <div class="college-hero__actions">
@@ -65,7 +64,7 @@
       <h2 id="college-credit" class="headline">Earning college credit</h2>
       <p>
         Students can now earn university credit for software and hardware projects built through Hack Club.
-        By completing and submitting projects, eligible Voyagers can then apply for college credit issued by <%= link_to "University of Silicon Valley", "https://usv.edu" %> - a WASC Senior College and University Commission accredited institution.
+        By completing and submitting projects, eligible Voyagers can then apply for college credit issued by <%= link_to "University of Silicon Valley", "https://usv.edu" %>, which is accredited by the WASC Senior College and University Commission.
       </p>
       <ol class="college-steps">
         <li>Build and ship your project.</li>
@@ -88,14 +87,14 @@
   <%= image_tag "landing/voyager-writing.webp", alt: "", class: "landing-info__doll", width: 1000, height: 600, loading: "lazy",
         data: { controller: "cheer", action: "click->cheer#cheer" } %>
   <div class="landing-info__content">
-    <h2 id="college-parents" class="headline">Why parents say yes</h2>
+    <h2 id="college-parents" class="headline">For parents</h2>
     <ul class="college-reasons">
       <li class="parchment">
-        <b>Free and transparent.</b>
-        Hack Club's Voyage is free for all teenagers to participate in! Our finances are transparent at
+        <b>Free.</b>
+        Voyage is free for all teens! Our finances are public at
         <%= link_to "hcb.hackclub.com/hq", "https://hcb.hackclub.com/hq" %>.
       </li>
-      <li class="parchment"><b>Become portfolio-ready.</b> Through Voyage, students build and showcase legitimate, resume and portfolio-ready projects.</li>
+      <li class="parchment"><b>Portfolio projects.</b> Students build projects they can add to a resume or portfolio.</li>
       <li class="parchment"><b>Technical grants.</b> We award technical grants (hosting credits, hardware kits, and more funding) so students can iterate and build their projects.</li>
     </ul>
   </div>

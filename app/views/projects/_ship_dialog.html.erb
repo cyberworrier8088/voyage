@@ -3,7 +3,7 @@
       inline: true, panel_class: "space-y-3",
       data: { ship_dialog_target: "dialog", action: "close->ship-dialog#closed" }) do %>
     <%= turbo_frame_tag "project_checks", src: project_checks_path(project), loading: :lazy, class: "block" do %>
-      <p class="text-sm text-ink-700">Checking your repo and demo…</p>
+      <p class="text-sm text-ink-700">Checking your repository and playable URL…</p>
     <% end %>
 
     <%= form_with url: ship_project_path(project), scope: :project, id: "ship-form", class: "space-y-3",
@@ -54,7 +54,7 @@
         <div data-ship-dialog-target="elsewhere" <%= "hidden" unless project.submitted_elsewhere == true %>>
           <%= f.label :elsewhere_programs, "Which ones", class: "caps-label mt-2 block" %>
           <%= render Ui::InputComponent.new(form: f, name: :elsewhere_programs, value: project.elsewhere_programs,
-                maxlength: 200, placeholder: "Boba Drops") %>
+                maxlength: 200) %>
         </div>
       </fieldset>
 
@@ -98,7 +98,7 @@
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button, icon: :plus, label: "Add another link",
                 data: { action: "ship-dialog#addTutorialLink" }) %>
           <p class="text-sm font-semibold text-red-700" data-ship-dialog-target="tutorialProblem" hidden role="alert">
-            Add at least one link!
+            Add at least one link.
           </p>
         </div>
       </fieldset>

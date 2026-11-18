@@ -102,7 +102,7 @@
               <%= render Ui::ButtonComponent.new(:gold, size: :sm, type: :submit, burst: 3, label: "Claim") %>
               <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Decline",
                     href: decline_campaign_step_prize_path(completion), method: :post,
-                    form: { data: { turbo_confirm: "Pass on #{item.name}? This can't be undone." } }) %>
+                    form: { data: { turbo_confirm: "Decline #{item.name}? This can't be undone." } }) %>
             </div>
           <% end %>
         </div>
@@ -185,7 +185,7 @@
                 <%= render Ui::ButtonComponent.new(:gold, size: :sm, type: :submit, burst: 3, label: "Claim #{item.name}") %>
                 <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Decline",
                       href: decline_reward_campaign_enrollment_path(enrollment), method: :post,
-                      form: { data: { turbo_confirm: "Pass on #{item.name}? This can't be undone." } }) %>
+                      form: { data: { turbo_confirm: "Decline #{item.name}? This can't be undone." } }) %>
               </div>
             <% end %>
           <% end %>

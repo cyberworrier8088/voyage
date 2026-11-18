@@ -196,7 +196,7 @@ module Admin
       end
 
       if @user.super_admin? && role != "super_admin" && last_super_admin?
-        flash[:alert] = "You cannot demote the last super admin."
+        flash[:alert] = "You can't demote the last super admin."
         return permitted.except(:role)
       end
 

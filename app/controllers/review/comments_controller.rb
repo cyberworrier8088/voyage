@@ -16,7 +16,7 @@ module Review
         Notices.unified_message(project.user, text: event.body, project: project, to_reviewer: false) if event.shared?
         redirect_to review_project_path(project), notice: notice_for(event)
       else
-        redirect_to review_project_path(project), alert: "Comment cannot be empty."
+        redirect_to review_project_path(project), alert: "Comment can't be empty."
       end
     end
 

@@ -1,4 +1,4 @@
-<%= render Ui::PanelComponent.new(title: "Members who signed up in this range", accent: :grape, dense: true) do %>
+<%= render Ui::PanelComponent.new(title: "Signup funnel", accent: :grape, dense: true) do %>
   <%= render Ui::BarListComponent.new(rows: @funnel[:steps].map { |step|
         { label: step.label, value: step.count,
           display: step.key == :signed_up ? step.count : "#{step.count} · #{stat_percent(step.conversion)}",

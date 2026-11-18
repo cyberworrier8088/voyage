@@ -38,7 +38,7 @@
       <%= render Ui::IconComponent.new(:shopping_bag, class: "palette__icon") %>
       <span class="palette__primary"><%= order.item_name %></span>
       <span class="palette__context">
-        #<%= order.id %> · <%= order.user.display_name %> · <%= order.status %>
+        #<%= order.id %> · <%= order.user.display_name %> · <%= order.status.humanize %>
       </span>
     </a>
   <% end %>

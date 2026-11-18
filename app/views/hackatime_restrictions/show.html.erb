@@ -5,7 +5,7 @@
     <%= render Ui::EmptyStateComponent.new(
           glyph: "✕",
           title: "Account restricted",
-          description: "Hackatime has banned this account, so projects, the shop and your coins are " \
+          description: "Hackatime has banned this account. Projects, the shop and your coins are " \
                        "locked. If the ban is lifted, reconnect Hackatime to update your status. " \
                        "If you think this is a mistake, contact the #{Keep::NAME} team.") do |state| %>
       <% state.with_action do %>

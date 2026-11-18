@@ -3,9 +3,7 @@
       data: { controller: "press" }) do %>
   <div class="plate__art">
     <%= helpers.project_screenshot_tag(project, loading: "lazy",
-          class: "h-full w-full object-cover transition-transform " \
-                 "duration-(--dur-travel) group-hover:scale-[1.04] " \
-                 "group-focus-visible:scale-[1.04]") %>
+          class: "h-full w-full object-cover") %>
   </div>
 
   <div class="p-4">
@@ -22,13 +20,13 @@
 
   <div class="plate__strip flex flex-wrap items-center gap-1.5 !py-2.5">
     <% if project.deleted? %>
-      <%= render Ui::BadgeComponent.new("Deleted", tone: :red, icon: "⊘") %>
+      <%= render Ui::BadgeComponent.new("Deleted", tone: :red) %>
     <% end %>
     <%= helpers.status_badge(project) if show_status %>
     <% if show_status && (position = project.review_queue_position) %>
       <%= render Ui::BadgeComponent.new("#{position.ordinalize} in queue", tone: :sky, class: "queue-badge") %>
     <% end %>
-    <%= render Ui::BadgeComponent.new("#{hours}h", tone: hours.positive? ? :green : :neutral, icon: "⌛") %>
+    <%= render Ui::BadgeComponent.new("#{hours}h", tone: hours.positive? ? :green : :neutral) %>
     <%= render Ui::BadgeComponent.new("#{link_count} linked", tone: :sky, icon: "⛓",
           title: pluralize(link_count, "Hackatime project")) %>
   </div>

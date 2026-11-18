@@ -6,12 +6,12 @@
       <%= render Ui::EmptyStateComponent.new(
             glyph: "✔",
             title: "Hackatime connected",
-            description: "You can now close this tab and return to your original tab." ) %>
+            description: "Close this tab and go back to the one you started from." ) %>
     <% else %>
       <%= render Ui::EmptyStateComponent.new(
             glyph: "✕",
             title: "Hackatime not connected",
-            description: @reason || "Hackatime linking failed. Please retry connecting from your original tab." ) %>
+            description: @reason || "Try again from the tab you started from." ) %>
     <% end %>
   <% end %>
 </div>

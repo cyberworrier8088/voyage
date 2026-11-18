@@ -40,7 +40,7 @@
     <%= render ProjectSheetComponent.new(project: @project, owner: false) %>
 
     <div class="project-page__main">
-    <%= render Ui::PanelComponent.new(title: "Devlogs", accent: :sky) do %>
+    <%= render Ui::PanelComponent.new(title: "Devlogs") do %>
       <% if @devlogs.any? %>
         <ol class="devlog-timeline">
           <% @devlogs.each do |devlog| %>

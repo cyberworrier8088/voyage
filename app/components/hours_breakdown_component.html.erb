@@ -23,7 +23,7 @@
         <% if snapshot.failed? %>
           The Hackatime fetch failed: <%= snapshot.fetch_error %>
         <% else %>
-          The Hackatime hours have not been fetched yet.
+          The Hackatime hours haven't been fetched yet.
         <% end %>
       </p>
     <% end %>
@@ -42,14 +42,12 @@
               data-hours-filter-target="row" data-name="<%= row[:name] %>"
               data-seconds="<%= row[:seconds] %>" data-ai-seconds="<%= row[:ai_seconds] %>">
             <span class="truncate font-semibold"><%= row[:name] %></span>
-            <span class="shrink-0 text-ink-500">
-              <% if fetched? %>
+            <% if fetched? %>
+              <span class="shrink-0 text-ink-500">
                 <span class="tally font-semibold text-ink-900"><%= row[:hours] %>h</span>
                 · <%= row[:ai_hours] %>h AI
-              <% else %>
-                not fetched
-              <% end %>
-            </span>
+              </span>
+            <% end %>
           </li>
         <% end %>
       </ul>

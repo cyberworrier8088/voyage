@@ -4,26 +4,19 @@ import { reducedMotion } from "settings"
 const KEY = "keep:promo-dismissed"
 
 export default class extends Controller {
-  static SHOWN = "is-shown"
+  static LEAVING = "is-leaving"
 
   connect() {
     if (this.dismissed()) return this.element.remove()
 
     this.element.hidden = false
-    this.frame = requestAnimationFrame(() => {
-      this.frame = requestAnimationFrame(() => this.element.classList.add(this.constructor.SHOWN))
-    })
-  }
-
-  disconnect() {
-    cancelAnimationFrame(this.frame)
   }
 
   dismiss() {
     this.remember()
     if (reducedMotion()) return this.element.remove()
 
-    this.element.classList.remove(this.constructor.SHOWN)
+    this.element.classList.add(this.constructor.LEAVING)
     const leaving = this.element.getAnimations().find((a) => a instanceof CSSTransition)
     if (!leaving) return this.element.remove()
 

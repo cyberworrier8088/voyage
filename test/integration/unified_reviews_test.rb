@@ -54,7 +54,7 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     with_ysws { get review_unified_review_path(@review) }
 
     assert_response :success
-    assert_select "p", text: /could not be fetched/
+    assert_select "p", text: /Only Voyage's own data is shown/
     assert_select "dd", text: /recExp/
   end
 
@@ -155,7 +155,7 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
            params: { approved_hours: "4", reason: "Typed 10 for 1.0." }
     end
 
-    assert_match(/Airtable could not be updated/, flash[:alert])
+    assert_match(/Airtable couldn't be updated/, flash[:alert])
     assert_equal 10.0, review.reload.approved_hours
   end
 

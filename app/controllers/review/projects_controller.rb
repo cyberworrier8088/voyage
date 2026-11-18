@@ -5,7 +5,7 @@ module Review
     before_action :set_project, only: %i[show fetch_hours]
 
     throttle to: 6, within: 1.minute, only: :fetch_hours, by: -> { current_user.id },
-             with: -> { redirect_to review_project_path(params[:id]), alert: "Easy now. Try again in a moment." }
+             with: -> { redirect_to review_project_path(params[:id]), alert: "Try again in a moment." }
 
     SORTS = %w[oldest newest most_hours fewest_hours].freeze
     GROUPS = %w[type ship].freeze
@@ -54,7 +54,7 @@ module Review
       if result.ok?
         redirect_to review_project_path(@project), notice: "Hackatime hours fetched."
       else
-        redirect_to review_project_path(@project), alert: "Could not fetch: #{result.error}"
+        redirect_to review_project_path(@project), alert: "Couldn't fetch: #{result.error}"
       end
     end
 

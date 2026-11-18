@@ -1,8 +1,7 @@
 <% content_for :title, "Slack drops" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      title: "Slack drops",
-      description: "Coins Cecil drops in the Slack channel, and who claimed them.") %>
+      title: "Slack drops") %>
 
 <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
   <%= render Ui::StatComponent.new(label: "Drops", value: @total, tone: :sky) %>

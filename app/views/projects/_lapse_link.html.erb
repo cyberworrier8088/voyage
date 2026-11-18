@@ -5,10 +5,9 @@
       <p class="text-sm text-ink-700">
         Connected as <span class="font-semibold">@<%= current_user.lapse_handle.presence || "you" %></span>.
       </p>
-      <%= render Ui::BadgeComponent.new("Linked", tone: :green) %>
     <% else %>
       <p class="max-w-prose text-sm text-ink-700">
-        Not connected. Use Lapse to count time on hardware and art.
+        Count time on hardware and art with Lapse.
       </p>
       <%= render Ui::ButtonComponent.new(:sky, size: :sm, type: :submit, label: "Connect Lapse",
             class: "lapse-connect", form_id: "lapse_connect",

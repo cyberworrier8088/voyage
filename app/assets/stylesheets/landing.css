@@ -32,6 +32,14 @@
     z-index: -2;
     opacity: 0.14;
   }
+  .landing-hero__banner {
+    position: absolute;
+    top: 1.25rem;
+    left: 0;
+    z-index: 999;
+    width: min(256px, 40vw);
+    border: 0;
+  }
   .landing-hero__art {
     position: absolute;
     inset: 0;
@@ -750,20 +758,6 @@
     display: grid;
     gap: 0.5rem;
   }
-  .landing-divider__tagline {
-    position: relative;
-    z-index: 1;
-    margin: 0.25rem 0 0;
-    color: var(--color-paper-50);
-    text-align: center;
-    animation: jump-up var(--dur-jump) infinite;
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 5vw, 3.2rem);
-    font-weight: 800;
-    text-shadow:
-      -3px 0 0 var(--color-ink-900), 3px 0 0 var(--color-ink-900), 0 -3px 0 var(--color-ink-900), 0 3px 0 var(--color-ink-900),
-      -3px -3px 0 var(--color-ink-900), 3px -3px 0 var(--color-ink-900), -3px 3px 0 var(--color-ink-900), 3px 3px 0 var(--color-ink-900);
-  }
   .landing-divider__count {
     margin: 1rem 0 0;
     color: var(--color-ink-900);
@@ -771,12 +765,6 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     text-align: center;
-  }
-  @keyframes jump-up {
-    0% { transform: translateY(0); color: var(--color-paper-50); }
-    15% { transform: translateY(-10px); color: var(--color-gold-300); }
-    30% { transform: translateY(0); color: var(--color-paper-50); }
-    100% { transform: translateY(0); }
   }
 
   .landing-divider--reel { z-index: 2; margin: -2rem 0 -2.5rem; }
@@ -952,7 +940,6 @@
     .landing-scroll-hint,
     .landing-moving__track,
     .landing-moving__icon,
-    .landing-divider__tagline,
     .landing-faq details[open] > p {
       animation: none !important;
     }
@@ -963,7 +950,7 @@
 
   .college-hero { min-height: min(85dvh, 48rem); }
   .college-hero__mark { max-width: min(50vw, 34rem); }
-  .college-hero__subtitle { margin-top: 0.25rem; font-size: clamp(1.15rem, 2.6vw, 1.6rem); }
+  .college-hero__banner { position: absolute; top: 1.25rem; left: 0; border: 0; width: min(256px, 40vw); z-index: 999; }
   .college-hero__title { max-width: 18ch; font-size: clamp(2rem, 5.5vw, 3.75rem); line-height: 1.1; }
   .college-hero__actions {
     display: flex;
@@ -1095,7 +1082,6 @@
     margin: 1rem 0 0;
     color: var(--color-paper-50);
     font-family: var(--font-display);
-    font-style: italic;
   }
   .landing-footer__links ul {
     margin: 0;

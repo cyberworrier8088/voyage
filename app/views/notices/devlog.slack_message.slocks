@@ -2,12 +2,12 @@ if approved
   header "✅ Devlog approved"
   section "Your devlog on #{slack_title(project)} was approved!", markdown: true
   unless paid
-    context [ mrkdwn_text("⏳ The coins land with the submission once a reviewer approves that too.") ]
+    context [ mrkdwn_text("⏳ You get the coins with the submission once a reviewer approves it too.") ]
   end
 else
   header "↩️ Devlog rejected"
   section "Your devlog on #{slack_title(project)} was rejected. " \
-          "You do not lose anything, and you can write the next one as soon as you have the hours.",
+          "You can write the next one as soon as you have the hours.",
           markdown: true
 end
 

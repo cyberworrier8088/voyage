@@ -45,7 +45,7 @@
   <div class="space-y-6">
     <%= render Ui::PanelComponent.new(title: "Submitter", accent: :sky) do %>
       <%= render Ui::DefinitionListComponent.new do |list| %>
-        <% list.with_row(label: "User") do %>
+        <% list.with_row(label: "Name") do %>
           <%= link_to @project.user.display_name, admin_user_path(@project.user), class: "link" %>
         <% end %>
         <% list.with_row(label: "Email", value: @project.user.email) %>

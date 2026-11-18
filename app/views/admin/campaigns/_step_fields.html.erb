@@ -28,7 +28,7 @@
       <div class="grid grid-cols-[1fr_5rem] gap-3">
         <%= render Ui::FieldComponent.new(form: sf, name: :kind, as: :select, label: "Action",
               choices: CampaignStep::KIND_LABELS.map { |k, label| [ label, k ] },
-              include_blank: "Choose an action") %>
+              include_blank: true) %>
         <%= render Ui::FieldComponent.new(form: sf, name: :requirement, as: :number_field, min: 1,
               label: "Times") %>
       </div>
@@ -54,9 +54,9 @@
       <%= render Ui::FieldComponent.new(form: sf, name: :gems, as: :number_field, min: 0, label: "Gems") %>
     </div>
     <div class="flex items-center gap-2">
-      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "↑ Up",
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Up",
             data: { action: "trail-editor#moveUp" }) %>
-      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "↓ Down",
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Down",
             data: { action: "trail-editor#moveDown" }) %>
       <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: step.prize? ? "Delete prize" : "Delete step",
             class: "ms-auto", data: { action: "trail-editor#removeStep" }) %>

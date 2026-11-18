@@ -61,7 +61,7 @@ class CampaignPanelComponent < Ui::BaseComponent
   def switch_confirmation
     return nil unless elsewhere
 
-    "Switching campaigns will save your progress. You can change your active campaign at any time."
+    "Switching campaigns saves your progress."
   end
 
   def bonus_summary

@@ -28,7 +28,7 @@
       <% if devlog.media_video? %>
         <video src="<%= url_for(devlog.media_for_display) %>" controls preload="metadata"></video>
       <% else %>
-        <%= image_tag devlog.media_for_display, alt: "Attached to this update", loading: "lazy" %>
+        <%= image_tag devlog.media_for_display, alt: "Attached to this devlog", loading: "lazy" %>
       <% end %>
     </div>
   <% end %>

@@ -13,7 +13,7 @@ module Admin
         log(setting, "settings.updated", changes) if changes.any?
         redirect_to back_path, notice: "Settings saved."
       else
-        redirect_to back_path, alert: setting.errors.full_messages.to_sentence.presence || "Could not save settings."
+        redirect_to back_path, alert: setting.errors.full_messages.to_sentence.presence || "Couldn't save settings."
       end
     end
 

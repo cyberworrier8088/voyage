@@ -125,7 +125,7 @@ class CircuitsTest < ApplicationSystemTestCase
     assert_selector ".stat", text: "100%"
     fill_in "Coins per member", with: 8
     fill_in "Hours a week", with: 4.5
-    click_on "Save circuit settings"
+    click_on "Save"
 
     assert_field "Coins per member", with: "8"
     assert_equal 8, Setting.current.circuit_coins_per_member

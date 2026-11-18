@@ -1,7 +1,7 @@
 header "🛒 Order ##{order.id} placed"
 
-section "Your order for *#{slack_order_summary(order)}* was successfully placed! " \
-        "You can keep track of its progress in #{slack_link(shop_order_path(order), 'your inventory')}.",
+section "Your order for *#{slack_order_summary(order)}* is in. " \
+        "Track it in #{slack_link(shop_order_path(order), 'your inventory')}.",
         markdown: true,
         fields: [
           mrkdwn_text("*Total*\n#{order.price_line}"),

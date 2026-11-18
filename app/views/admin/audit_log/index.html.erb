@@ -1,6 +1,6 @@
 <% content_for :title, "Audit log" %>
 
-<%= render Ui::PageHeaderComponent.new(title: "Audit log", description: "Every staff action, newest first.") %>
+<%= render Ui::PageHeaderComponent.new(title: "Audit log") %>
 
 <%= render Ui::PanelComponent.new(class: "mb-6") do %>
   <%= form_with url: admin_audit_log_path, method: :get, class: "flex flex-wrap items-end gap-3" do %>

@@ -1,8 +1,7 @@
 <% content_for :title, "Circuits" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      title: "Circuits",
-      description: "Groups keeping a weekly streak together, and what the streaks pay.") %>
+      title: "Circuits") %>
 
 <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
   <%= render Ui::StatComponent.new(label: "Active circuits", value: @active_count, tone: :sky,
@@ -70,7 +69,7 @@
       <%= render Ui::FieldComponent.new(form: f, name: :circuit_threshold_hours, as: :number_field,
             label: "Hours a week", min: 0.5, step: 0.5,
             hint: "Logged hours for blue, approved hours for gold.") %>
-      <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Save circuit settings") %>
+      <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Save") %>
     <% end %>
   <% end %>
 </div>

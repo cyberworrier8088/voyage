@@ -9,7 +9,7 @@
 
   <div class="project-form__cols">
     <div class="space-y-5">
-      <%= render Ui::PanelComponent.new(title: "The campaign", accent: :sky, dense: true,
+      <%= render Ui::PanelComponent.new(title: "Campaign", accent: :sky, dense: true,
             subtitle: "Publishing unlocks #{campaign.region_name} on the map.") do %>
         <div class="space-y-4">
           <%= render Ui::FieldComponent.new(form: f, name: :title, required: true, maxlength: 120) %>
@@ -66,16 +66,7 @@
     <%= render "trail", f: f, campaign: campaign %>
   <% end %>
 
-  <div class="save-bar">
-    <span class="save-bar__start">
-      <span class="save-bar__status" data-dirty-form-target="status" hidden>Unsaved changes</span>
-      <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit,
-            label: campaign.persisted? ? "Save campaign" : "Create campaign") %>
-    </span>
-    <span class="save-bar__end">
-      <%= render Ui::ButtonComponent.new(:secondary,
-            href: campaign.persisted? ? admin_campaign_path(campaign) : admin_campaigns_path,
-            label: "Cancel") %>
-    </span>
-  </div>
+  <%= render layout: "admin/save_bar",
+        locals: { label: campaign.persisted? ? "Save campaign" : "Create campaign",
+                  cancel_href: campaign.persisted? ? admin_campaign_path(campaign) : admin_campaigns_path } do %><% end %>
 <% end %>

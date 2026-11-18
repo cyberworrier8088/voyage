@@ -6,12 +6,12 @@
       <%= render Ui::EmptyStateComponent.new(
             glyph: "✔",
             title: "Lapse connected",
-            description: "You can now close this tab and return to your original tab." ) %>
+            description: "Close this tab and go back to the one you started from." ) %>
     <% else %>
       <%= render Ui::EmptyStateComponent.new(
             glyph: "✕",
             title: "Lapse not connected",
-            description: "Lapse linking failed. Please retry connecting from your original tab." ) %>
+            description: "Try again from the tab you started from." ) %>
     <% end %>
   <% end %>
 </div>

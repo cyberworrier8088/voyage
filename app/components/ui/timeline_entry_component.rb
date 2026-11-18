@@ -116,7 +116,7 @@ module Ui
 
       render Ui::ButtonComponent.new(:ghost, size: :sm, method: :delete,
                                      href: helpers.undo_review_project_devlog_path(devlog.project, devlog),
-                                     label: "↩ Undo")
+                                     label: "Undo")
     end
 
     def unanswered? = @reviewable && devlog&.pending?

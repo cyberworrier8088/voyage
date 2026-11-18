@@ -25,7 +25,7 @@
   <% elsif @tab == :for_you %>
     <%= render Ui::EmptyStateComponent.new(
           title: "No devlogs for you yet",
-          description: "Devlogs from the projects and voyagers you follow will appear here.") do |empty| %>
+          description: "Follow a project or a voyager to see their devlogs here.") do |empty| %>
       <% empty.with_action do %>
         <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Latest devlogs", href: feed_path) %>
       <% end %>
@@ -40,8 +40,7 @@
           description: "Projects will appear here once a voyager posts their first devlog.") %>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(
-          title: "No devlogs yet",
-          description: "Devlogs from other voyagers will appear here.") %>
+          title: "No devlogs yet") %>
   <% end %>
   </div>
 </div>

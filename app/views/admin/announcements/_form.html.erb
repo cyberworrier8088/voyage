@@ -4,7 +4,7 @@
       data: dirty_form_data(announcement, controller: "markdown-toolbar") do |f| %>
   <%= render Ui::ErrorsComponent.new(announcement) %>
 
-  <%= render Ui::PanelComponent.new(title: "The announcement", accent: :gold) do %>
+  <%= render Ui::PanelComponent.new(title: "Announcement", accent: :gold) do %>
     <div class="space-y-5">
       <%= render Ui::FieldComponent.new(form: f, name: :title, required: true, maxlength: 120,
             label: "Heading") %>
@@ -41,7 +41,7 @@
       <%= render Ui::FieldComponent.new(form: f, name: :images, as: :file_field, multiple: true,
             label: announcement.images.attached? ? "Add more" : "Upload",
             accept: Announcement::IMAGE_TYPES.join(","),
-            hint: "Up to 5MB each. Uploaded on save; then press Insert to drop one into the body.") %>
+            hint: "Up to 5MB each. Uploaded on save.") %>
     </div>
   <% end %>
 

@@ -32,7 +32,7 @@ class NotificationHistoryTest < ActionDispatch::IntegrationTest
     Notification.record!(user: create_user, kind: :coins, title: "Someone else's coins", path: "/home")
     get notifications_path
     assert_select "li", text: /Someone else's coins/, count: 0
-    assert_match "Nothing yet", response.body
+    assert_match "No notifications", response.body
 
     delete sign_out_path
     get notifications_path

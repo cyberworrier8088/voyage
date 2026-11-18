@@ -2,9 +2,8 @@
 
 <%= render Ui::PageHeaderComponent.new(title: "Coin history", dense: true, back: inventory_path,
       back_label: "Back to inventory",
-      description: "#{number_with_delimiter(current_user.coins)} earned · " \
-                   "#{number_with_delimiter(current_user.spent_coins)} spent in the shop · " \
-                   "#{number_with_delimiter(current_user.spendable_coins)} spendable") %>
+      description: "#{number_with_delimiter(current_user.spendable_coins)} spendable · " \
+                   "#{number_with_delimiter(current_user.spent_coins)} spent in the shop") %>
 
 <div class="plate p-4 sm:p-6">
   <% if @entries.any? %>
@@ -30,6 +29,6 @@
     <%= render Ui::PagerComponent.new(paged: @entries, noun: "entry") %>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(title: "No coins yet", glyph: "◈",
-          description: "Devlogs, approved projects, campaigns and quests pay coins. Each payment shows up here.") %>
+          description: "Devlogs, approved projects, campaigns and quests pay coins.") %>
   <% end %>
 </div>

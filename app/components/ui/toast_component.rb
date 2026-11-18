@@ -5,7 +5,7 @@ module Ui
     TONES = {
       success: :check,
       alert: :exclamation,
-      info: :star
+      info: :info
     }.freeze
 
     DELAYS = {

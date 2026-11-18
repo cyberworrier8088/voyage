@@ -127,7 +127,7 @@ class ProjectsController < ApplicationController
                       acknowledged_checks: acknowledged_checks & run.warnings.map(&:key))
       redirect_to @project, notice: "Shipped! It's now in the review queue."
     else
-      redirect_to @project, alert: "That project is already in the review queue!"
+      redirect_to @project, alert: "That project is already in the review queue."
     end
   rescue ActiveRecord::RecordInvalid => e
     ship_failed(e.record.errors.full_messages.to_sentence)
@@ -139,7 +139,7 @@ class ProjectsController < ApplicationController
       redirect_to @project, notice: "Hackatime time refreshed."
       StreaksBackfillJob.perform_later(current_user.id)
     else
-      redirect_to @project, alert: "Could not refresh: #{result.error}"
+      redirect_to @project, alert: "Couldn't refresh: #{result.error}"
     end
   end
 

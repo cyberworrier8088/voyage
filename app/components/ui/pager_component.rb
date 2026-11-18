@@ -21,7 +21,7 @@ module Ui
     end
 
     def summary
-      "Page #{paged.page} of #{paged.pages} · #{helpers.pluralize(paged.total, @noun)} in all"
+      "Page #{paged.page} of #{paged.pages} · #{helpers.pluralize(paged.total, @noun)}"
     end
   end
 end

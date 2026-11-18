@@ -55,7 +55,7 @@
                 data: { turbo_confirm: "Approve the ticked orders?" } do %>
             <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, label: "Approve ticked",
                   data: { bulk_select_target: "submit" }) %>
-            <span class="text-sm text-ink-600" data-bulk-select-target="count" aria-live="polite">
+            <span class="text-sm text-ink-500" data-bulk-select-target="count" aria-live="polite">
               Tick waiting or held orders below.
             </span>
           <% end %>

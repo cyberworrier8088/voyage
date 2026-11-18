@@ -1,24 +1,24 @@
 <% content_for :title, "Unified DB reviews" %>
 
 <%= render Ui::PageHeaderComponent.new(title: "Unified DB reviews",
-      description: "The second pass over exported rounds. Open one to read the full Airtable record.") do |header| %>
+      description: "The second pass over exported rounds.") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
   <% end %>
   <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Back to the queue",
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Queue",
           icon: :arrow_left, href: review_root_path) %>
   <% end %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary,
           href: review_unified_reviews_path(tab: @tab, stats: params[:stats].present? ? nil : "1"),
-          label: params[:stats].present? ? "Hide reviewer stats" : "Reviewer stats") %>
+          label: params[:stats].present? ? "Hide stats" : "Stats") %>
   <% end %>
 <% end %>
 
 <% if @stats %>
   <%= render Ui::PanelComponent.new(title: "Reviewers", class: "mb-6", padded: false, accent: :sky,
-        subtitle: "Everyone who can review, busiest first. Decisions are approvals plus rejections.") do %>
+        subtitle: "Busiest first.") do %>
     <div class="overflow-x-auto" tabindex="0">
       <table class="table table--tight">
         <thead>
@@ -58,9 +58,9 @@
   <% end %>
 </nav>
 
-<%= render Ui::PanelComponent.new(title: "Exported rounds", padded: @reviews.empty? || list_view("list") == "gallery") do %>
+<%= render Ui::PanelComponent.new(padded: @reviews.empty? || list_view("list") == "gallery") do %>
   <% if @reviews.empty? %>
-    <%= render Ui::EmptyStateComponent.new(title: "No rounds waiting") %>
+    <%= render Ui::EmptyStateComponent.new(title: "No rounds") %>
   <% else %>
     <%= render list_view("list") == "gallery" ? "cards" : "rows", reviews: @reviews %>
   <% end %>

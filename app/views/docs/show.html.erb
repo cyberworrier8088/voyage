@@ -1,6 +1,6 @@
 <% content_for :title, "#{@doc.title} · Guides · #{Keep::NAME}" %>
 
-<%= render "docs/header", title: @doc.title, description: @doc.heading %>
+<%= render "docs/header", title: @doc.title %>
 
 <div class="doc-layout">
   <%= render "docs/nav", sections: @sections, current: @doc %>

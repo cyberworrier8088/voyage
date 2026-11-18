@@ -125,8 +125,7 @@
         </div>
         <%= render Ui::PagerComponent.new(paged: @orders, noun: "order") %>
       <% else %>
-        <%= render Ui::EmptyStateComponent.new(title: "No orders yet", glyph: "◈",
-              description: "Items you buy in the shop show up here until they reach you.") do |empty| %>
+        <%= render Ui::EmptyStateComponent.new(title: "No orders yet", glyph: "◈") do |empty| %>
           <% empty.with_action do %>
             <%= render Ui::ButtonComponent.new(:primary, label: "Open the shop", href: shop_path) %>
           <% end %>

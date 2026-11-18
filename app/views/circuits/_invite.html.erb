@@ -2,7 +2,7 @@
   <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1" data-controller="clipboard" data-clipboard-done-value="Link copied">
     <span class="caps-label">Invite link</span>
     <span class="min-w-0 truncate text-sm font-semibold" data-clipboard-target="source"><%= invite_url(current_user.username) %></span>
-    <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Copy invite link", data: { action: "clipboard#copy" }) %>
+    <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Copy", aria: { label: "Copy invite link" }, data: { action: "clipboard#copy" }) %>
     <span data-clipboard-target="status" class="text-xs text-ink-500" aria-live="polite"></span>
   </div>
 <% end %>
@@ -36,7 +36,7 @@
           <%= user_link(invitation.invitee) %>
           <span class="text-xs text-ink-500">· expires in <%= distance_of_time_in_words(Time.current, invitation.expires_at) %></span>
         </span>
-        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Withdraw",
+        <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Delete",
               href: circuit_invitation_path(invitation), method: :delete) %>
       </li>
     <% end %>

@@ -28,7 +28,7 @@ module Review
 
     def submit
       return redirect_to review_unified_review_path(@review),
-                         alert: "A reverted round cannot be submitted." if @review.reverted?
+                         alert: "A reverted round can't be submitted." if @review.reverted?
       return redirect_to review_unified_review_path(@review),
                          alert: "This round was already submitted." if @review.unified_submitted?
 
@@ -40,13 +40,13 @@ module Review
       redirect_to review_unified_review_path(@review), notice: "Submitted to the Unified DB."
     rescue Airtable::Client::Error
       redirect_to review_unified_review_path(@review),
-                  alert: "Airtable could not be updated, so nothing was submitted. Try again."
+                  alert: "Airtable couldn't be updated, so nothing was submitted. Try again."
     end
 
     def revert
       reason = params[:reason].to_s.strip
       return redirect_to review_unified_review_path(@review),
-                         alert: "A revert needs a reason; the submitter reads it." if reason.blank?
+                         alert: "A revert needs a reason. The submitter reads it." if reason.blank?
       return redirect_to review_unified_review_path(@review),
                          alert: "That reason is too long." if reason.length > 2_000
 
@@ -59,10 +59,10 @@ module Review
       if @review.project.revert!(actor: current_user, reason: reason, remove_airtable: remove)
         if remove
           redirect_to review_project_path(@review.project),
-                      notice: "Approval reverted and its YSWS record deleted; the submitter has the reason."
+                      notice: "Approval reverted and its YSWS record deleted. The submitter has the reason."
         else
           redirect_to review_unified_review_path(@review),
-                      notice: "Approval reverted; the submitter has the reason."
+                      notice: "Approval reverted. The submitter has the reason."
         end
       else
         redirect_to review_unified_review_path(@review),
@@ -70,13 +70,13 @@ module Review
       end
     rescue Airtable::Client::Error
       redirect_to review_unified_review_path(@review),
-                  alert: "The Airtable record could not be deleted, so nothing was reverted. Try again."
+                  alert: "The Airtable record couldn't be deleted, so nothing was reverted. Try again."
     end
 
     def return_review
       reason = params[:reason].to_s.strip
       return redirect_to review_unified_review_path(@review),
-                         alert: "A return needs a reason; the reviewer reads it." if reason.blank?
+                         alert: "A return needs a reason. The reviewer reads it." if reason.blank?
       return redirect_to review_unified_review_path(@review),
                          alert: "That reason is too long." if reason.length > 2_000
       return redirect_to review_unified_review_path(@review),
@@ -110,11 +110,11 @@ module Review
         redirect_to review_unified_review_path(@review), notice: "Hours corrected, in Airtable too."
       else
         redirect_to review_unified_review_path(@review),
-                    alert: @review.errors.full_messages.to_sentence.presence || "That could not be saved."
+                    alert: @review.errors.full_messages.to_sentence.presence || "That couldn't be saved."
       end
     rescue Airtable::Client::Error
       redirect_to review_unified_review_path(@review),
-                  alert: "Airtable could not be updated, so nothing was changed. Try again."
+                  alert: "Airtable couldn't be updated, so nothing was changed. Try again."
     end
 
     def message

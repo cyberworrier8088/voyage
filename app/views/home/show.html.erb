@@ -25,7 +25,7 @@
 
   <% if submissions_locked? %>
     <p class="mt-4">
-      <%= render Ui::BadgeComponent.new(settings.default_locked_message, tone: :red, icon: "🔒",
+      <%= render Ui::BadgeComponent.new(settings.default_locked_message, tone: :red,
             class: "!whitespace-normal") %>
     </p>
   <% end %>
@@ -34,7 +34,7 @@
     <%= render Ui::IconComponent.new(:chevron_down) %>
   </a>
   <%= link_to doc_path("what-is-voyage"), class: "landing-help" do %>
-    Lost? Click here for guides
+    Lost? Read the guides
     <%= render Ui::IconComponent.new(:arrow_top_right_on_square) %>
   <% end %>
 </section>
@@ -67,7 +67,7 @@
   <div class="landing-showcase">
     <p id="landing-showcase-caption" class="landing-showcase__caption">Past projects made by Hack Clubbers</p>
     <ul class="landing-showcase__list" data-reveal-target="mark" aria-labelledby="landing-showcase-caption">
-      <% [ [ "specter", "Specter", "Yessa, 18", "A  game where a knight tries to escape a haunted cave while chased by his own ghost." ],
+      <% [ [ "specter", "Specter", "Yessa, 18", "A game where a knight tries to escape a haunted cave while chased by his own ghost." ],
            [ "angstromio", "AngstromIO Devboard", "Clément, 17", "A pocket-sized ATtiny1616 devboard with a built-in dual CH340 UPDI programmer." ],
            [ "brew-keeb", "Brew Keeb", "Alexander, 16", "A fully documented custom keyboard with RGB, an OLED and a USB hub." ] ].each_with_index do |(file, title, author, description), i| %>
         <li class="landing-reel__card landing-showcase__card landing-showcase__card--<%= i %> plate" style="--i: <%= i %>" tabindex="0">
@@ -85,10 +85,8 @@
 <% end %>
 
 <div class="landing-divider">
-  <p class="sr-only"><%= Keep::TAGLINE %></p>
   <div class="landing-divider__band">
     <%= render "home/avatar_maker", parts: @avatar_parts %>
-    <p class="landing-divider__tagline" aria-hidden="true"><%= Keep::TAGLINE %></p>
     <p class="landing-divider__count">
       <% if @voyagers.positive? %>Join <%= number_with_delimiter(@voyagers) %> other <%= "voyager".pluralize(@voyagers) %><% else %>Be the first voyager<% end %>
     </p>

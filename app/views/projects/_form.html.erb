@@ -11,7 +11,7 @@
     <% end %>
 
     <%= render Ui::PanelComponent.new(title: "Time tracked",
-          subtitle: (if locked then "Locked while in review." elsif first || tutorial then "Optional. You can link this later." end),
+          subtitle: ("Optional." if first || tutorial),
           class: "time-tracked") do %>
       <fieldset <%= "disabled" if locked %> class="contents">
       <div data-controller="connect-watch"

@@ -4,7 +4,7 @@ won = []
 won << mrkdwn_text("*Gems*\n💎 #{campaign.gem_reward}") if campaign.gem_reward.positive?
 won << mrkdwn_text("*Badge*\n🏅 #{slack_escape(campaign.badge_name)}") if campaign.badge_name.present?
 
-section "You have beaten *#{slack_escape(campaign.title)}*!", markdown: true, fields: won.presence
+section "You beat *#{slack_escape(campaign.title)}*!", markdown: true, fields: won.presence
 
 if campaign.reward_item
   section "🎁 *#{slack_escape(campaign.reward_item.name)}* is waiting on the region page, " \

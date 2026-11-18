@@ -23,12 +23,12 @@
 
   <%= render Ui::PanelComponent.new(title: "Public page", accent: :pink) do %>
     <div class="grid gap-5 sm:grid-cols-2">
-      <%= render Ui::FieldComponent.new(form: f, name: :username, label: "Name in the address",
+      <%= render Ui::FieldComponent.new(form: f, name: :username, label: "Username",
             hint: @user.username.present? ? "Now at /u/#{@user.username}." : "No page yet.") %>
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Standing", accent: :gold) do %>
+  <%= render Ui::PanelComponent.new(title: "Access", accent: :gold) do %>
     <div class="space-y-4">
       <% if current_user.can_assign_roles? %>
         <div class="max-w-sm">
@@ -47,8 +47,8 @@
 
       <%= render Ui::FieldComponent.new(form: f, name: :ship_override, as: :check_box,
             label: "May submit without verification",
-            hint: "Lets them ship while unverified. Sign-in never touches this flag. It doesn't mark " \
-                  "them verified, so the warning banner stays until Hack Club Auth verifies them.") %>
+            hint: "Lets them ship while unverified. Sign-in doesn't change it. " \
+                  "The warning banner stays until Hack Club Auth verifies them.") %>
 
       <%= render Ui::FieldComponent.new(form: f, name: :aged_out, as: :check_box,
             label: "Aged out",

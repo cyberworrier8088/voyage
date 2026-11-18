@@ -77,7 +77,7 @@
           <% end %>
         <% elsif chrome? %>
           <span class="band__divider" aria-hidden="true"></span>
-          <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Sign up now", icon: :play,
+          <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Sign up", icon: :play,
                 href: helpers.root_path, class: "band__signup") %>
         <% end %>
       </div>
@@ -114,7 +114,7 @@
             <p class="mt-3 text-sm"><%= link_to "See all notifications", helpers.notifications_path, class: "link" %></p>
           <% else %>
             <p class="text-sm leading-relaxed text-ink-500">
-              Nothing yet. Reviews, coins, orders, campaigns, comments and follows show up here.
+              No notifications yet.
             </p>
           <% end %>
         <% end %>
@@ -164,7 +164,7 @@
             <% if current_user %>
               <li><%= settings_link("Replay the tutorial", helpers.overview_path(tour: 1)) %></li>
               <% if latest_project %>
-                <li><%= settings_link("Explain updates again", helpers.project_path(latest_project, tour: "devlog")) %></li>
+                <li><%= settings_link("Replay the devlog tutorial", helpers.project_path(latest_project, tour: "devlog")) %></li>
               <% end %>
             <% end %>
           </ul>
@@ -275,7 +275,7 @@
             <%= helpers.currency_icon(:coin) %> <span data-chest-target="coinsNumber">0</span> coins
           </li>
           <li class="chest__reward chip chip--sky" data-chest-target="hours">
-            <span aria-hidden="true">⌛</span> <span data-chest-target="hoursNumber">0</span>h approved
+            <span data-chest-target="hoursNumber">0</span>h approved
           </li>
           <li class="chest__reward chip chip--grape" data-chest-target="gem">
             <%= helpers.currency_icon(:gem) %> 1 gem
@@ -289,7 +289,7 @@
             Skip this animation next time
           </label>
           <div class="flex flex-wrap justify-center gap-2">
-            <%= render Ui::ButtonComponent.new(:primary, size: :md, label: "Open the project",
+            <%= render Ui::ButtonComponent.new(:primary, size: :md, label: "Open project",
                   href: "#", data: { chest_target: "link" }) %>
             <%= render Ui::ButtonComponent.new(:secondary, size: :md, type: :button, label: "Close",
                   data: { action: "chest#close" }) %>

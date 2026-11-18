@@ -346,7 +346,7 @@ export default class extends Controller {
     if (!this.hasCountTarget) return
     const n = this.inside ? [ ...this.others.values() ].filter(other => !other.idle).length : 0
     this.countTarget.hidden = n === 0
-    this.countTarget.textContent = n === 1 ? "1 other voyager on the map" : `${n} other voyagers on the map`
+    this.countTarget.textContent = n === 1 ? "1 other voyager" : `${n} other voyagers`
   }
 
   place() {

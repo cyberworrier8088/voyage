@@ -74,12 +74,12 @@
           </div>
         <% else %>
           <p class="font-display text-lg font-bold text-grape-600">Tutorial finished</p>
-          <p class="mt-2 text-sm leading-relaxed text-ink-700">The tutorial's done, so it's time to start a real project.</p>
+          <p class="mt-2 text-sm leading-relaxed text-ink-700">Time to start a real project.</p>
         <% end %>
       <% else %>
         <p class="font-display text-lg font-bold text-grape-600">Press Ship to finish</p>
         <p class="mt-2 text-sm leading-relaxed text-ink-700">
-          This is a practice project for the tutorial, not your real first one. Press Ship to finish the tutorial.
+          This is a practice project for the tutorial, not your real first one.
         </p>
       <% end %>
     <% end %>
@@ -108,9 +108,9 @@
     <% if @project.shippable? && !@project.user.can_ship? %>
       <p class="text-sm font-semibold text-ink-900">
         <% if @project.user.last_name_incomplete? %>
-          Shipping is locked until your Hack Club Auth account has your correct personal details. Refer to the banner at the top of the page!
+          Shipping is locked until your Hack Club Auth account has your correct personal details.
         <% else %>
-          Shipping is locked until your identity is verified on Hack Club Auth. Refer to the banner at the top of the page!
+          Shipping is locked until your identity is verified on Hack Club Auth.
         <% end %>
       </p>
     <% end %>
@@ -134,7 +134,7 @@
     <% end %>
 
     <% if !tutorial || @project.shared_events.any? %>
-      <%= render Ui::PanelComponent.new(title: "History", id: "history", accent: :grape) do %>
+      <%= render Ui::PanelComponent.new(title: "History", id: "history") do %>
         <%= render Ui::TimelineComponent.new(events: @project.shared_events, owner: @project.user) %>
       <% end %>
     <% end %>

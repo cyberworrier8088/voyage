@@ -34,7 +34,7 @@
           <% if rung.next_level %>
             Level <%= level %>, <%= number_with_delimiter(rung.to_go) %> to level <%= rung.next_level.last %>.
           <% else %>
-            Level <%= level %>, the top of the track.
+            Level <%= level %>, the highest level.
           <% end %>
         </p>
       </div>
@@ -56,7 +56,7 @@
               <% end %>
             </div>
             <p class="text-xs text-ink-500">
-              <%= link_to "Pin it on your shelf", inventory_path, class: "link" %>.
+              <%= link_to "Pin in your inventory", inventory_path, class: "link" %>
             </p>
           <% end %>
         </div>

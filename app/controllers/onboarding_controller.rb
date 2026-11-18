@@ -79,7 +79,7 @@ class OnboardingController < ApplicationController
     return if signed_in?
 
     session[:return_to] = onboarding_path(@step)
-    redirect_to root_path, alert: "Sign in with Hack Club Auth to continue on Voyage!"
+    redirect_to root_path, alert: "Sign in with Hack Club Auth to continue on Voyage."
   end
 
   def avatar_params

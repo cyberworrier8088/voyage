@@ -69,7 +69,7 @@ class AvatarMakerTest < ApplicationSystemTestCase
     screenshot("avatar-maker-short")
     page.driver.browser.manage.window.resize_to(1400, 1100)
 
-    click_button "Save avatar"
+    within(".avatar-edit") { click_button "Save" }
     assert_selector ".toast", text: "Avatar saved.", wait: 10
     assert_current_path settings_path(tab: "profile")
     assert_includes find(".avatar-edit__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='left_eye']", visible: :all)[:style],

@@ -2,7 +2,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       title: "Campaigns",
-      description: "One quest chain per map region. Pick a region to edit its campaign; a draft keeps its region locked.") %>
+      description: "One campaign per map region. A draft keeps its region locked.") %>
 
 <div class="collection collection--gallery">
   <% WorldMap::STATES.each do |region| %>
@@ -17,10 +17,10 @@
             <%= render Ui::BadgeComponent.new("No campaign yet", tone: :neutral) %>
           <% elsif campaign.published? %>
             <%= render Ui::BadgeComponent.new("Published", tone: :green) %>
-            <%= render Ui::BadgeComponent.new("#{campaign.steps.size} steps", tone: :sky) %>
+            <%= render Ui::BadgeComponent.new(pluralize(campaign.steps.size, "step"), tone: :sky) %>
           <% else %>
             <%= render Ui::BadgeComponent.new("Draft, region locked", tone: :neutral) %>
-            <%= render Ui::BadgeComponent.new("#{campaign.steps.size} steps", tone: :sky) %>
+            <%= render Ui::BadgeComponent.new(pluralize(campaign.steps.size, "step"), tone: :sky) %>
           <% end %>
         </div>
         <% if campaign %>

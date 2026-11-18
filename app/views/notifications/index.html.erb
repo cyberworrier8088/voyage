@@ -19,7 +19,6 @@
     </ul>
     <%= render Ui::PagerComponent.new(paged: @notifications, noun: "notification") %>
   <% else %>
-    <%= render Ui::EmptyStateComponent.new(title: "Nothing yet", glyph: "◈",
-          description: "Reviews, coins, orders, campaigns, comments and follows show up here.") %>
+    <%= render Ui::EmptyStateComponent.new(title: "No notifications", glyph: "◈") %>
   <% end %>
 </div>

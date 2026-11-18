@@ -64,21 +64,20 @@
   </div>
 
   <div class="space-y-6">
-    <%= render Ui::PanelComponent.new(title: "At a glance") do %>
+    <%= render Ui::PanelComponent.new(title: "Details") do %>
       <%= render Ui::DefinitionListComponent.new do |list| %>
         <% list.with_row(label: "Tier", value: @item.tier.humanize) %>
         <% list.with_row(label: "Kind", value: @item.kind_label) %>
         <% list.with_row(label: "Status", value: @item.status.humanize) %>
         <% list.with_row(label: "Stock", value: @item.unlimited_stock? ? "Unlimited" : @item.stock) %>
-        <% list.with_row(label: "Featured", value: @item.featured? ? "Yes, pinned to the top" : "No") %>
+        <% list.with_row(label: "Featured", value: @item.featured? ? "Yes" : "No") %>
         <% list.with_row(label: "Gems",
               value: @item.gemmed? ? "#{pluralize(@item.gem_cost, 'gem')} on top of the coins" : "None") %>
-        <% list.with_row(label: "Sale", value: @item.active_sale ? "#{@item.active_sale.coins} coins" : "None") %>
       <% end %>
     <% end %>
 
     <%= render Ui::PanelComponent.new(title: "Sales", accent: :gold,
-          subtitle: "One price for a window. The shop honours it while it runs. Sales can't overlap.") do %>
+          subtitle: "Sales can't overlap.") do %>
       <% if @item.active_sale %>
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p class="text-sm font-semibold">
@@ -117,17 +116,16 @@
         </ul>
       <% end %>
 
-      <%= form_with url: sale_admin_shop_item_path(@item), method: :post, class: "space-y-3" do %>
+      <%= form_with url: sale_admin_shop_item_path(@item), scope: :shop_sale, method: :post, class: "space-y-3" do |f| %>
         <p class="caps-label">Schedule a sale</p>
-        <%= render Ui::InputComponent.new(name: "shop_sale[coins]", as: :number_field, min: 1,
-              required: true, placeholder: "Sale price in coins", aria: { label: "Sale price in coins" }) %>
-        <%= render Ui::InputComponent.new(name: "shop_sale[label]", placeholder: "Label (optional)",
-              aria: { label: "Sale label" }) %>
-        <%= render Ui::InputComponent.new(name: "shop_sale[starts_at]", as: :datetime_local_field,
-              required: true, aria: { label: "Sale starts at" }) %>
-        <%= render Ui::InputComponent.new(name: "shop_sale[ends_at]", as: :datetime_local_field,
-              required: true, aria: { label: "Sale ends at" }) %>
-        <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, label: "Save the sale") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :coins, as: :number_field, min: 1,
+              required: true, label: "Price in coins") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :label, label: "Label", note: "optional") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :starts_at, as: :datetime_local_field,
+              required: true, label: "Starts") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :ends_at, as: :datetime_local_field,
+              required: true, label: "Ends") %>
+        <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, label: "Save") %>
       <% end %>
 
       <% if @past_sales.any? %>
@@ -154,9 +152,9 @@
       <% if @item.removed? %>
         <p class="mb-3 text-sm text-ink-700">Nobody can see or order it. Its orders and history stay on record.</p>
         <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-              href: restore_admin_shop_item_path(@item), method: :patch, label: "Put it back in the shop") %>
+              href: restore_admin_shop_item_path(@item), method: :patch, label: "Restore") %>
       <% else %>
-        <p class="mb-3 text-sm text-ink-700">Takes it off the shop. Orders and history stay, and it can be restored.</p>
+        <p class="mb-3 text-sm text-ink-700">Takes it off the shop. Orders and history stay. It can be restored.</p>
         <%= render Ui::ButtonComponent.new(:danger, size: :sm,
               href: admin_shop_item_path(@item), method: :delete,
               label: "Remove from the shop",

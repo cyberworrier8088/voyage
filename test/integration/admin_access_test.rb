@@ -107,7 +107,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     delete admin_project_path(project), params: { reason: "Spam." }
 
     assert_not project.reload.deleted?
-    assert_match(/approved submission cannot be deleted/i, flash[:alert])
+    assert_match(/approved submission can't be deleted/i, flash[:alert])
   end
 
   test "a non-admin cannot see or edit another user's submission" do

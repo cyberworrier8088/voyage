@@ -16,7 +16,7 @@ class SessionsController < ApplicationController
   def impersonation_write_allowed? = action_name == "destroy"
 
   def passthru
-    redirect_to root_path, alert: "#{params[:provider].to_s.titleize} sign-in is not configured on this server."
+    redirect_to root_path, alert: "#{params[:provider].to_s.titleize} sign-in isn't configured on this server."
   end
 
   def create
@@ -63,13 +63,13 @@ class SessionsController < ApplicationController
   # Fixed copy keyed on OmniAuth's error type: the provider's raw error text is attacker-influenced.
   FAILURE_MESSAGES = Hash.new("Sign-in failed. Please try again.").merge(
     "access_denied" => "Sign-in was cancelled. You can try again anytime.",
-    "csrf_detected" => "Your sign-in could not be matched to this browser session. " \
-                       "Check that you are on #{Rails.application.config.app_url}, " \
-                       "make sure cookies are enabled, and try again.",
-    "invalid_scope" => "This app asked Hack Club Auth for access it is not registered " \
-                       "for. That is a bug on our side. Please report it.",
-    "timeout" => "Hack Club Auth did not answer in time. Please try again.",
-    "failed_to_connect" => "We could not reach Hack Club Auth. Please try again shortly."
+    "csrf_detected" => "Your sign-in couldn't be matched to this browser session. " \
+                       "Check that you're on #{Rails.application.config.app_url} " \
+                       "and that cookies are enabled, then try again.",
+    "invalid_scope" => "This app asked Hack Club Auth for access it isn't registered " \
+                       "for. That's a bug on our side. Please report it.",
+    "timeout" => "Hack Club Auth didn't answer in time. Please try again.",
+    "failed_to_connect" => "We couldn't reach Hack Club Auth. Please try again shortly."
   ).freeze
 
   private

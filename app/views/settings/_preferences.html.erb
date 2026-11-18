@@ -1,8 +1,6 @@
 <div class="grid items-start gap-6 lg:grid-cols-2">
-  <%= render Ui::PanelComponent.new(tone: :sunken, title: "Slack DMs", accent: :gold,
-        subtitle: "Which site actions send you a Slack message.") do %>
+  <%= render Ui::PanelComponent.new(tone: :sunken, title: "Slack DMs") do %>
     <%= form_with url: settings_path, method: :patch do %>
-      <p class="caps-label mb-2">Message me about</p>
       <%= hidden_field_tag "notices[]", "", id: nil %>
       <ul class="settings-list">
         <% Notice::OPTIONAL.each do |category| %>
@@ -25,7 +23,7 @@
     </p>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(tone: :sunken, title: "Playback", accent: :sky,
+  <%= render Ui::PanelComponent.new(tone: :sunken, title: "Playback",
         subtitle: "Saved in this browser. Sound and volume are in the settings menu.") do %>
     <ul class="settings-list" data-controller="playback-settings">
       <% %w[typing transitions chest].each do |key| %>

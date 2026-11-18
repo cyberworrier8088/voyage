@@ -3,7 +3,7 @@ if approved
   section "Your submission #{slack_title(project)} was approved!", markdown: true
   if held
     context [ mrkdwn_text("⏳ Your project is still undergoing an integrity check. " \
-                          "You will be notified as soon as it is reviewed!") ]
+                          "You'll be notified as soon as it's reviewed!") ]
   end
 else
   header "↩️ Submission rejected"

@@ -65,7 +65,7 @@ class NextStepComponent < Ui::BaseComponent
 
   def rework(project)
     {
-      body: "#{project.title} was rejected. Fix it and ship it again!",
+      body: "#{project.title} was rejected. Fix it and ship it again.",
       label: "Open #{project.title}",
       href: helpers.project_path(project)
     }
@@ -118,7 +118,7 @@ class NextStepComponent < Ui::BaseComponent
     return nil if user.can_start_projects?
 
     {
-      body: "You're over 18, so you can't start new projects. " \
+      body: "You can't start new projects because you're over 18. " \
             "You can finish what you started and spend your coins.",
       label: "Your inventory",
       href: helpers.inventory_path

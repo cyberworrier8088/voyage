@@ -14,7 +14,9 @@
         </p>
         <div class="mt-2 flex flex-wrap items-center gap-1.5">
           <%= order_status_badge(order) %>
-          <%= render Ui::BadgeComponent.new("× #{order.quantity}", tone: :neutral) %>
+          <% if order.quantity > 1 %>
+            <%= render Ui::BadgeComponent.new("× #{order.quantity}", tone: :neutral) %>
+          <% end %>
           <span class="font-bold text-gold-700 text-sm"><%= order.price_line %></span>
         </div>
       </div>

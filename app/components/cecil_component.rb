@@ -31,7 +31,7 @@ class CecilComponent < Ui::BaseComponent
     return unless note
 
     Message.new(label: "View project", href: note.path, variant: :secondary,
-                line: "#{note.subject.title} was rejected. The reviewer left a note, so have a read when you can.")
+                line: "#{note.subject.title} was rejected. The reviewer left a note.")
   end
 
   def streak_at_risk
@@ -87,7 +87,7 @@ class CecilComponent < Ui::BaseComponent
 
   def idle
     line = if real_projects.any?(&:submitted?)
-      "Your project's in the review queue. Why not go fishing at the jetty while you wait?"
+      "Your project's in the review queue. Why not go fishing at the jetty?"
     else
       "Nothing urgent today. You could start another project, or come fishing at the jetty with me."
     end

@@ -9,7 +9,7 @@ class NoticeboardComponent < Ui::BaseComponent
   # not for a public feed.
   PUBLIC_KINDS = %w[shipped reshipped approved devlogged onboarding_completed].freeze
 
-  # No amount shown — earnings belong on the user's own sheet, not a public feed.
+  # No amount shown: earnings belong on the user's own sheet, not a public feed.
   SENTENCES = {
     "shipped" => "shipped something",
     "approved" => "had a submission approved",

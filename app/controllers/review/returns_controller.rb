@@ -28,7 +28,7 @@ module Review
                   notice: "Corrected justification saved and written to Airtable."
     rescue Airtable::Client::Error
       redirect_to review_project_path(review.project),
-                  alert: "Airtable could not be updated, so the return stays open. Try again."
+                  alert: "Airtable couldn't be updated, so the return stays open. Try again."
     end
   end
 end

@@ -11,16 +11,16 @@ class LedgerComponent < Ui::BaseComponent
     "granted" => { glyph: "✚", tone: :gold, text: "Granted" },
     "high_quality" => { glyph: "◆", tone: :grape, text: "A reviewer called your work high quality" },
     "campaign_completed" => { glyph: "★", tone: :gold, text: "Beat a campaign" },
-    "approval_reversed" => { glyph: "⊘", tone: :red, text: "An approval was reverted" },
-    "quality_reversed" => { glyph: "⊘", tone: :red, text: "A quality bonus was reverted" },
-    "devlog_reversed" => { glyph: "⊘", tone: :red, text: "A devlog payout was reverted" },
-    "slack_drop" => { glyph: "✚", tone: :gold, text: "Caught a coin event in Slack" },
+    "approval_reversed" => { glyph: "⊘", tone: :red, text: "An approval was reversed" },
+    "quality_reversed" => { glyph: "⊘", tone: :red, text: "A quality bonus was reversed" },
+    "devlog_reversed" => { glyph: "⊘", tone: :red, text: "A devlog payout was reversed" },
+    "slack_drop" => { glyph: "✚", tone: :gold, text: "Claimed a coin drop in Slack" },
     "rainbow_pot" => { glyph: "◈", tone: :gold, text: "Found the pot of gold at the end of a rainbow" },
     "weekly_quest" => { glyph: "☼", tone: :gold, text: "Finished a weekly quest" },
     "weekly_quest_reversed" => { glyph: "⊘", tone: :red, text: "A weekly quest payout was reversed" }
   }.freeze
 
-  FALLBACK = { glyph: "·", tone: :neutral, text: "Something happened" }.freeze
+  FALLBACK = { glyph: "·", tone: :neutral, text: "Other activity" }.freeze
 
   def initialize(entries:, empty_message: "You haven't earned anything yet.")
     @entries = entries

@@ -23,11 +23,11 @@
           <div class="plate absolute right-0 z-30 mt-2 flex w-48 flex-col items-stretch gap-1 p-2">
             <% if @project.claimed_by_id == current_user.id %>
               <%= button_to "Release", review_project_claim_path(@project), method: :delete, params: review_queue_params,
-                    class: "min-h-11 w-full rounded-md px-2 text-left text-sm font-semibold hover:bg-ink-200" %>
+                    class: "min-h-11 w-full rounded-md px-2 text-left text-sm font-semibold hover:bg-paper-200" %>
             <% end %>
             <% if admin? %>
               <%= link_to "Open in admin", admin_project_path(@project),
-                    class: "flex min-h-11 items-center rounded-md px-2 text-sm font-semibold hover:bg-ink-200" %>
+                    class: "flex min-h-11 items-center rounded-md px-2 text-sm font-semibold hover:bg-paper-200" %>
             <% end %>
           </div>
         </details>
@@ -44,7 +44,7 @@
 
     <%= render "review/projects/summary", project: @project, review: @decision.hour_review %>
 
-    <%= render Ui::PanelComponent.new(title: "Timeline", class: "review-reviews", dense: true,
+    <%= render Ui::PanelComponent.new(class: "review-reviews", dense: true,
           data: { controller: "tabs", tabs_key_value: "pane" }) do |panel| %>
       <% panel.with_action do %>
         <div class="review-tabs !p-0" role="tablist" aria-label="Timeline, Lapses and past reviews">
@@ -66,7 +66,7 @@
       <div role="tabpanel" data-pane="timeline" id="pane-panel-timeline" aria-labelledby="pane-tab-timeline"
            data-tabs-target="panel">
         <%= render Ui::TimelineComponent.new(events: @events, recent: 5, since: @last_reship_at,
-              reviewable: true, empty_message: "Nothing yet. It hasn't even shipped.") %>
+              reviewable: true, empty_message: "No events yet.") %>
       </div>
 
       <div role="tabpanel" data-pane="lapses" id="pane-panel-lapses" aria-labelledby="pane-tab-lapses"
@@ -99,13 +99,13 @@
     <% unless @project.decidable_by?(current_user) %>
       <p class="mb-3 text-sm font-semibold text-ink-700">
         <% if @project.flagged? %>
-          It's flagged for an admin, so only an admin can decide it.
+          Flagged for an admin. Only an admin can decide it.
         <% elsif @project.approved? %>
-          Approved. There's nothing left to decide.
+          Nothing left to decide.
         <% elsif @project.rejected? %>
           Rejected. It returns to the queue once the participant ships again.
         <% else %>
-          It hasn't shipped yet, so there's nothing to decide.
+          It hasn't shipped yet.
         <% end %>
         You can still comment on it.
       </p>

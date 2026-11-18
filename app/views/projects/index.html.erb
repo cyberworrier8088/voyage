@@ -15,7 +15,7 @@
 
 <% if submissions_locked? %>
   <%= render Ui::PanelComponent.new(tone: :warning, class: "mb-6") do %>
-    <p class="text-sm font-semibold text-ink-900">🔒 <%= settings.default_locked_message %></p>
+    <p class="text-sm font-semibold text-ink-900"><%= settings.default_locked_message %></p>
   <% end %>
 <% end %>
 
@@ -39,7 +39,6 @@
   <%= render Ui::IconComponent.new(:book_open, class: "size-6 shrink-0 text-grape-600") %>
   <span class="min-w-0">
     <span class="block font-display text-base font-bold leading-tight">Guides</span>
-    <span class="mt-0.5 block text-sm leading-relaxed text-ink-700">How to pick a project, track your time and ship it.</span>
   </span>
   <%= render Ui::IconComponent.new(:arrow_right, class: "ml-auto size-5 shrink-0 text-ink-500") %>
 <% end %>
@@ -50,7 +49,6 @@
 <% else %>
   <%= render Ui::PanelComponent.new(padded: false) do %>
     <%= render Ui::EmptyStateComponent.new(
-          glyph: "✦",
           title: "No projects yet") do |empty| %>
       <% if !submissions_locked? && current_user.can_start_projects? %>
         <% empty.with_action do %>

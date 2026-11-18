@@ -30,12 +30,12 @@
   </div>
 <% end %>
 
-<%= render Ui::PanelComponent.new(title: "The program so far", class: "mb-6", accent: :sky) do %>
+<%= render Ui::PanelComponent.new(title: "Totals", class: "mb-6", accent: :sky) do %>
   <dl class="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
     <% [ [ "Users", @user_count, "#{@admin_count} #{'admin'.pluralize(@admin_count)}" ],
          [ "Projects", @project_count, nil ],
          [ "Hackatime linked", @connected_count, "of #{@user_count} users" ],
-         [ "Counted hours", hours(@counted_seconds), "cached per project" ] ].each do |label, value, hint| %>
+         [ "Counted hours", hours(@counted_seconds), nil ] ].each do |label, value, hint| %>
       <div class="flex flex-col gap-1">
         <dt class="caps-label"><%= label %></dt>
         <dd class="tally font-display text-xl font-bold leading-none"><%= value %></dd>

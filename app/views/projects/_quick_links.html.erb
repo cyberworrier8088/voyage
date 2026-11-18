@@ -7,7 +7,7 @@
   <% end %>
   <% if Ui::ExternalLinkComponent.safe_url?(project.demo_url) %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: project.demo_url,
-          label: "Demo ↗", target: "_blank", rel: "noopener") %>
+          label: "Playable URL ↗", target: "_blank", rel: "noopener") %>
   <% end %>
   <% if (joe = joe_project_url(project)) %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: joe,

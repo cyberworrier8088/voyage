@@ -26,7 +26,6 @@
               My voyage
               <svg class="overview__underline" viewBox="0 0 224 8" preserveAspectRatio="none" aria-hidden="true"><path d="M3 5c50-3 120-4 218-1"/></svg>
             </h1>
-            <p class="home-row__sub">Welcome back, <%= current_user.display_name %>.</p>
 
             <div class="home-rows">
               <%= render EndDateComponent.new(ends_on: settings.program_ends_on, today: current_user.today) %>
@@ -60,7 +59,7 @@
       </section>
     </div>
 
-    <button type="button" class="home-book__ribbon" data-action="book#close" aria-label="Close the journal" title="Close">
+    <button type="button" class="home-book__ribbon" data-action="book#close" aria-label="Close the journal">
       <span aria-hidden="true">Close</span>
     </button>
   </div>

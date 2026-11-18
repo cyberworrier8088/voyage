@@ -1,23 +1,19 @@
 <% content_for :title, "Guides · #{Keep::NAME}" %>
 
-<%= render "docs/header", title: "Guides",
-      description: ("Sign in to start your own Voyage." unless signed_in?) %>
+<%= render "docs/header", title: "Guides" %>
 
 <% if @docs.empty? %>
   <%= render Ui::PanelComponent.new do %>
     <%= render Ui::EmptyStateComponent.new(title: "No guides yet",
-          description: signed_in? ? "No guides yet" : "Sign in to see more.") %>
+          description: ("Sign in to see more." unless signed_in?)) %>
   <% end %>
 <% else %>
   <div class="doc-layout">
     <div class="min-w-0 space-y-8">
       <% if @start.any? %>
         <section class="plate doc-start" aria-labelledby="<%= Doc::START_HEADING.parameterize %>">
-          <div class="flex flex-wrap items-center gap-3">
-            <h2 id="<%= Doc::START_HEADING.parameterize %>" class="font-display text-2xl font-bold">Start here</h2>
-            <%= render Ui::BadgeComponent.new("New to #{Keep::NAME}?", tone: :grape) %>
-          </div>
-          <p class="mt-1 text-sm font-semibold text-ink-700">Read these in order. They cover what it is, how your time is tracked and how to ship your first project.</p>
+          <h2 id="<%= Doc::START_HEADING.parameterize %>" class="font-display text-2xl font-bold">Start here</h2>
+          <p class="mt-1 text-sm font-semibold text-ink-700">Read these in order.</p>
           <ol class="doc-cards mt-4">
             <% @start.each_with_index do |doc, index| %>
               <li class="contents">

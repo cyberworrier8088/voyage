@@ -57,11 +57,11 @@ module Admin
         AdminAction.record(actor: current_user, target: @project, action: "project.deleted",
                            changes: { "reason" => reason })
         redirect_to admin_projects_path, status: :see_other,
-                    notice: "Taken down. Still here, marked deleted."
+                    notice: "Deleted. The submission is kept and marked as deleted."
       else
         # Only reachable for an approved submission, which nobody can delete.
         redirect_to admin_project_path(@project), status: :see_other,
-                    alert: "An approved submission cannot be deleted."
+                    alert: "An approved submission can't be deleted."
       end
     end
 
