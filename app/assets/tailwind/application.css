@@ -10562,6 +10562,119 @@
     background-color: color-mix(in oklab, var(--color-gold-500) 30%, transparent);
   }
 
+  .map-trail__crowd {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 0.2rem);
+    width: max-content;
+    translate: 0 -50%;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+  }
+  .map-trail__crowd img {
+    max-width: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    margin-left: -0.4rem;
+    border: 2px solid var(--color-paper-50);
+    border-radius: 50%;
+    background-color: var(--color-paper-200);
+    object-fit: cover;
+  }
+  .map-trail__crowd img:first-child {
+    margin-left: 0;
+  }
+  .map-trail__crowd-more {
+    margin-left: 0.2rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-900);
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-shadow: none;
+  }
+
+  .map-trail__count {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    translate: -50% 0.35rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background-color: var(--color-grape-600);
+    color: var(--color-paper-50);
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-shadow: none;
+    white-space: nowrap;
+  }
+  .map-trail__node[style*="--progress"]::after {
+    content: "";
+    position: absolute;
+    inset: -0.45rem;
+    border-radius: 50%;
+    background: conic-gradient(var(--color-gold-500) var(--progress), color-mix(in oklab, var(--color-paper-50) 55%, transparent) 0);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 0.3rem), #000 calc(100% - 0.3rem + 1px));
+    pointer-events: none;
+  }
+
+  .map-trail__fork-tag {
+    pointer-events: auto;
+    position: absolute;
+    translate: -50% calc(-100% - 1.6rem);
+    white-space: nowrap;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 9rem;
+    padding: 0.15rem 0.55rem;
+    border: 2px solid var(--color-grape-600);
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-900);
+    line-height: 1.2;
+    text-align: center;
+    cursor: var(--cursor-pointer);
+  }
+  .map-trail__fork-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .map-trail__fork-rewards {
+    color: var(--color-grape-700);
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  .map-trail__fork-tag:focus-visible {
+    outline: 3px solid var(--color-gold-500);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .map-trail__fork-tag:hover {
+      border-color: var(--color-gold-500);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .map-trail__node--fresh {
+      animation: map-space-fresh 900ms var(--ease-key) 3;
+    }
+  }
+  @keyframes map-space-fresh {
+    40% {
+      box-shadow:
+        inset 0 0.3rem 0 color-mix(in oklab, white 22%, transparent),
+        0 0.3rem 0 var(--space-rim),
+        0 0 0 0.8rem color-mix(in oklab, var(--color-gold-500) 45%, transparent);
+    }
+  }
+
   .map-trail__node--here:focus-visible,
   .map-trail__node--here[aria-pressed="true"] {
     border-color: var(--color-gold-500);

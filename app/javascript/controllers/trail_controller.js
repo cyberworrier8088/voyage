@@ -1,10 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 
 const HERE = "map-trail__node--here"
+const FRESH = "map-trail__node--fresh"
 
 // The stops on a region's campaign trail. Clicking one asks the region panel to show that step.
 export default class extends Controller {
-  static targets = ["node", "path", "arrow"]
+  static targets = ["node", "path", "arrow", "tag"]
+  static values = { enrollment: String, done: Array, here: String }
 
   // The map controller connects and draws its first frame before this one, so catch
   // up from whatever viewBox it currently shows rather than assuming a default.
@@ -13,6 +15,33 @@ export default class extends Controller {
     this.resizeObserver = new ResizeObserver(() => this.placeArrows())
     this.resizeObserver.observe(this.element)
     this.restore()
+    this.compare()
+    this.seen()
+  }
+
+  get storageKey() {
+    return `trail-seen:${this.enrollmentValue}`
+  }
+
+  // Steps finished since this browser last showed the region pulse, and the island view walks the voyager
+  // from where it stood then. Nothing is shown on the first visit, or when storage is unavailable.
+  compare() {
+    if (!this.enrollmentValue) return
+    let last = null
+    try { last = JSON.parse(localStorage.getItem(this.storageKey)) } catch {}
+    if (!last || !Array.isArray(last.done)) return
+    const fresh = this.doneValue.filter((id) => !last.done.includes(id))
+    if (!fresh.length) return
+    this.nodeTargets.forEach((n) => n.classList.toggle(FRESH, fresh.includes(n.dataset.trailIndex)))
+    if (last.here && last.here !== this.hereValue) this.element.dataset.walkFrom = last.here
+  }
+
+  // Records the progress as seen once its region is open.
+  seen() {
+    if (!this.enrollmentValue) return
+    const overview = this.element.closest("[data-explore-depth]")
+    if (overview?.dataset.exploreDepth !== "region" || overview.dataset.exploreRegion !== this.region) return
+    try { localStorage.setItem(this.storageKey, JSON.stringify({ done: this.doneValue, here: this.hereValue })) } catch {}
   }
 
   restore() {
@@ -72,6 +101,11 @@ export default class extends Controller {
       node.style.left = `${x}%`
       node.style.top = `${y}%`
       points[node.dataset.trailIndex] = [x, y]
+    })
+    this.tagTargets.forEach((tag) => {
+      const [x, y] = percent(Number(tag.dataset.mapX), Number(tag.dataset.mapY))
+      tag.style.left = `${x}%`
+      tag.style.top = `${y}%`
     })
     this.pathTargets.forEach((line) => {
       const from = points[line.dataset.from]

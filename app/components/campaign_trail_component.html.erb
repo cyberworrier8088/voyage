@@ -1,5 +1,5 @@
-<div class="map-trail" data-controller="trail"
-     data-action="map-zoom:frame@window->trail#reposition island-view:frame@window->trail#follow step-view:back@window->trail#clear explore:depth@window->trail#clear">
+<%= tag.div class: "map-trail", data: { controller: "trail", **progress_data,
+      action: "map-zoom:frame@window->trail#reposition island-view:frame@window->trail#follow step-view:back@window->trail#clear explore:depth@window->trail#clear explore:depth@window->trail#seen" } do %>
   <svg class="map-trail__path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <% layout.edges.each do |from, to| %>
       <%= tag.line(**line_attrs(from, to), class: line_class(from, to)) %>
@@ -11,21 +11,39 @@
           data-trail-target="arrow" data-from="<%= from %>" data-to="<%= to %>" aria-hidden="true"></span>
   <% end %>
 
+  <% if fork_tags? %>
+    <% fork_tags.each do |tag| %>
+      <button type="button" class="map-trail__fork-tag" style="<%= position_style(tag[:point]) %>"
+              data-trail-target="tag" data-trail-index="fork"
+              data-map-x="<%= tag[:point][0] %>" data-map-y="<%= tag[:point][1] %>"
+              data-action="trail#select" aria-controls="map-step-<%= campaign.id %>-fork"
+              aria-label="Path: <%= tag[:path].name %>. Opens path choice">
+        <span class="map-trail__fork-name"><%= tag[:path].name %></span>
+        <% if tag[:rewards].any? %><span class="map-trail__fork-rewards"><%= tag[:rewards].join(" · ") %></span><% end %>
+      </button>
+    <% end %>
+  <% end %>
+
   <% steps.each do |step| %>
     <% point = point_of(step.id) %>
     <% state = state_of(step) %>
+    <% count = counted_progress(step, state) %>
+    <% crowd = crowd_on(step.id) %>
     <button type="button"
             class="map-trail__node map-trail__node--<%= state.to_s.dasherize %> <%= "map-trail__node--prize" if step.prize? %> <%= here_class(step.id) %>"
-            style="<%= position_style(point) %>"
+            style="<%= position_style(point) %><%= " --progress: #{(count[0] * 100.0 / count[1]).round(1)}%;" if count %>"
             data-trail-target="node" data-trail-index="<%= step.id %>"
             data-map-x="<%= point[0] %>" data-map-y="<%= point[1] %>"
             data-action="trail#select" aria-pressed="false"
             aria-controls="map-step-<%= campaign.id %>-<%= step.id %>"
-            aria-label="<%= label(step) %>">
+            aria-label="<%= node_label(step, state) %>">
       <%= mark(step, state) %>
+      <% if count %><span class="map-trail__count" aria-hidden="true"><%= count[0] %>/<%= count[1] %></span><% end %>
+      <%= crowd_tag(crowd) %>
     </button>
   <% end %>
 
+  <% finishers = crowd_on(:finish) %>
   <button type="button"
           class="map-trail__node map-trail__node--finish <%= "map-trail__node--done" if enrollment&.completed? %> <%= here_class(:finish) %>"
           style="<%= position_style(finish_point) %>"
@@ -33,8 +51,8 @@
           data-map-x="<%= finish_point[0] %>" data-map-y="<%= finish_point[1] %>"
           data-action="trail#select" aria-pressed="false"
           aria-controls="map-step-<%= campaign.id %>-finish"
-          aria-label="Campaign finish">
+          aria-label="Campaign finish<%= crowd_label(:finish, finishers) %>">
     ★
+    <%= crowd_tag(finishers) %>
   </button>
-
-</div>
+<% end %>

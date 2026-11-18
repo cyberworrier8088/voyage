@@ -80,6 +80,7 @@ export default class extends Controller {
       this.arrived = null
       this.destination = null
       this.standing = undefined
+      this.walkSinceLastVisit(region)
     }
     this.live = true
     view.resume()
@@ -205,6 +206,19 @@ export default class extends Controller {
     const scale = this.spec.scale
     if (!this.view.walkTo(Number(node.dataset.mapX) * scale, Number(node.dataset.mapY) * scale)) return
     this.arrived = this.destination = String(index)
+  }
+
+  // The trail marks where the voyager stood on the last visit when steps were finished since then.
+  walkSinceLastVisit(region) {
+    const trail = document.querySelector(`.map-trail-frame[data-region="${this.shown}"] .map-trail[data-walk-from]`)
+    if (!trail) return
+    const from = this.node(trail.dataset.walkFrom)
+    delete trail.dataset.walkFrom
+    if (!from) return
+    const scale = this.spec.scale
+    this.view.place(Number(from.dataset.mapX) * scale, Number(from.dataset.mapY) * scale)
+    if (!this.view.walkTo(region.start[0] * scale, region.start[1] * scale)) return this.view.place(region.start[0] * scale, region.start[1] * scale)
+    this.arrived = this.destination = trail.dataset.trailHereValue || null
   }
 
   // A click on the ground replaces any walk to a trail stop.
