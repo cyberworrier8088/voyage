@@ -75,7 +75,7 @@ class MapZoomTest < ApplicationSystemTestCase
     CampaignEnrollment.create!(user: @user, campaign: campaign, started_at: Time.current, status: :active)
     CampaignEnrollment.create!(user: create_user(username: "wren"), campaign: campaign, started_at: Time.current, status: :active)
     visit "/map/2"
-    assert_selector ".map-panel[data-region='2'] .campaign-steps__item--current .campaign-steps__meta", text: "1 here"
+    assert_selector ".map-panel[data-region='2'] .campaign-steps__item--current .avatar-stack__face", count: 1
     first_step = find(".map-trail-frame[data-region='2'] .map-trail__node--current.map-trail__node--here")
     walk = find(".map-walk[data-walk-region-value='2']", visible: :all)
     assert_in_delta first_step["data-map-x"].to_f, walk["data-walk-x"].to_f, 0.1
@@ -86,7 +86,7 @@ class MapZoomTest < ApplicationSystemTestCase
     screenshot "map-voyager-pinned"
     within(".map-panel[data-region='2']") do
       labels = all(".campaign-steps__label").map { |label| label.text.squish }
-      assert_equal [ "Ship first", "Choose a path", "Ship low or Ship high", "Write low", "Write it up", "Finish" ], labels
+      assert_equal [ "Ship first", "Choose a path", "Ship low", "Write low", "Ship high", "Write it up", "Finish" ], labels
       assert_selector ".campaign-panel__card h4", text: "Ship first"
       assert_link "Open projects"
       screenshot "campaign-panel-fork"

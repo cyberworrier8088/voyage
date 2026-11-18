@@ -3,7 +3,12 @@
 class CampaignPanelComponent < Ui::BaseComponent
   include CampaignStepStates
 
-  Row = Data.define(:kind, :steps, :state, :number)
+  # children: step rows inside a :path band, or Columns inside a :fork band.
+  Row = Data.define(:kind, :steps, :state, :number, :children) do
+    def initialize(children: [], **) = super
+  end
+
+  Column = Data.define(:path, :rows)
 
   ACTIONS = {
     "ship_project" => [ "Open projects", :projects_path ],
@@ -82,21 +87,24 @@ class CampaignPanelComponent < Ui::BaseComponent
   def rows
     @rows ||= begin
       number = 0
-      numbered = ->(steps) { steps.all?(&:prize?) ? nil : (number += 1) }
-      single = ->(step) { Row.new(kind: :step, steps: [ step ], state: state_of(step), number: numbered.([ step ])) }
+      single = ->(step) do
+        Row.new(kind: :step, steps: [ step ], state: state_of(step), number: (number += 1 unless step.prize?))
+      end
 
       list = campaign.steps_before_fork.map(&single)
       if campaign.forked?
         if enrollment&.path
-          list << Row.new(kind: :path, steps: [], state: :done, number: nil)
-          list.concat(campaign.steps_on(enrollment.path).map(&single))
+          children = campaign.steps_on(enrollment.path).map(&single)
+          state = children.all? { |child| child.state == :done } ? :done : :ahead
+          list << Row.new(kind: :path, steps: [], state: state, number: nil, children: children)
         else
-          list << Row.new(kind: :fork, steps: [], state: at_fork? ? :current : :ahead, number: nil)
-          columns = campaign.paths.map { |path| campaign.steps_on(path) }
-          columns.map(&:size).max.to_i.times do |index|
-            steps = columns.filter_map { |column| column[index] }
-            list << Row.new(kind: :pair, steps: steps, state: :ahead, number: numbered.(steps))
+          start = number
+          columns = campaign.paths.map do |path|
+            number = start
+            Column.new(path: path, rows: campaign.steps_on(path).map(&single))
           end
+          number = start + columns.map { |column| column.rows.count(&:number) }.max.to_i
+          list << Row.new(kind: :fork, steps: [], state: at_fork? ? :current : :ahead, number: nil, children: columns)
         end
       end
       list.concat(campaign.steps_after_fork.map(&single))
@@ -116,24 +124,33 @@ class CampaignPanelComponent < Ui::BaseComponent
     css = [ "campaign-steps__item", "campaign-steps__item--#{row.state.to_s.dasherize}" ]
     css << "campaign-steps__item--prize" if row.steps.any? && row.steps.all?(&:prize?)
     css << "campaign-steps__item--finish" if row.kind == :finish
+    css << "campaign-steps__band" if row.kind.in?(%i[fork path])
     css.join(" ")
   end
 
   def label(row)
     case row.kind
     when :finish then "Finish"
-    when :fork then "Choose a path"
-    when :path then enrollment.path.name
-    when :pair then safe_join(row.steps.map(&:descriptor), tag.span(" or ", class: "campaign-steps__or"))
     else row.steps.first.descriptor
     end
   end
 
+  def crowd(row)
+    case row.kind
+    when :finish then finishers
+    when :step then users_on(row.steps.first) unless row.steps.first.prize?
+    end
+  end
+
+  def meter?(row)
+    row.kind == :step && row.state == :current && counted?(row.steps.first)
+  end
+
   def mark(row)
     return icon(:star) if row.kind == :finish
+    return icon(:flag) if row.kind.in?(%i[fork path])
     return icon(:chest) if row.steps.any? && row.steps.all?(&:prize?)
     return icon(:check) if row.state == :done
-    return icon(:flag) if row.kind == :fork
 
     row.number
   end
@@ -142,14 +159,12 @@ class CampaignPanelComponent < Ui::BaseComponent
 
   def meta(row)
     case row.kind
-    when :fork then "#{choosers.count} choosing" if choosers.any?
-    when :finish then "#{finishers.count} finished" if finishers.any?
     when :step
       step = row.steps.first
       if step.prize?
         prize_status(step)
       elsif row.state == :current
-        counted?(step) ? "#{progress_on(step)} of #{step.requirement}" : ("#{users_on(step).count} here" if users_on(step).any?)
+        "#{progress_on(step)} of #{step.requirement}" if counted?(step)
       else
         rewards(step).first&.first
       end
@@ -192,9 +207,6 @@ class CampaignPanelComponent < Ui::BaseComponent
   def has_details?(row)
     case row.kind
     when :finish then finishers.any? || campaign.reward_item.present? || bonus_summary.present?
-    when :fork then choosers.any?
-    when :path then enrollment.path.description.present?
-    when :pair then true
     else
       step = row.steps.first
       return users_on(step).any? if carded?(row)

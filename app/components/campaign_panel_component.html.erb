@@ -7,8 +7,7 @@
   <% end %>
 
   <div class="campaign-panel__columns">
-    <ol class="campaign-steps" aria-label="Campaign steps">
-      <% rows.each do |row| %>
+    <% item = proc do |row| %>
         <% id = "map-step-#{campaign.id}-#{row_index(row).split.first}" %>
         <li class="<%= row_classes(row) %>" id="<%= id %>" data-step-view-target="step" data-index="<%= row_index(row) %>"
             <%= "aria-current=step" if row.state == :current %>>
@@ -19,7 +18,17 @@
             <span class="campaign-steps__label">
               <% if row.state == :done %><span class="sr-only">Done: </span><% end %><%= label(row) %>
             </span>
+            <% if (people = crowd(row)) %>
+              <%= render AvatarStackComponent.new(users: people.users, total: people.count, limit: 3, size: :sm, linked: false) %>
+              <% if people.any? %><span class="sr-only"><%= people.count %> here</span><% end %>
+            <% end %>
             <% if (text = meta(row)) %><span class="campaign-steps__meta"><%= text %></span><% end %>
+          <% end %>
+
+          <% if meter?(row) %>
+            <% step = row.steps.first %>
+            <%= render Ui::MeterComponent.new(value: progress_on(step), max: step.requirement, tone: :gold,
+                  label: "Progress on #{step.descriptor}", class: "campaign-steps__meter") %>
           <% end %>
 
           <% if has_details?(row) %>
@@ -31,22 +40,6 @@
                     <%= render AvatarStackComponent.new(users: finishers.users, total: finishers.count, limit: 5) %>
                     <span><%= pluralize(finishers.count, "voyager") %> <%= finishers.count == 1 ? "has" : "have" %> beaten this campaign!</span>
                   </div>
-                <% end %>
-              <% when :fork %>
-                <div class="campaign-steps__crowd">
-                  <%= render AvatarStackComponent.new(users: choosers.users, total: choosers.count, limit: 5) %>
-                  <span><%= pluralize(choosers.count, "voyager") %> <%= choosers.count == 1 ? "is" : "are" %> choosing a path.</span>
-                </div>
-              <% when :path %>
-                <p><%= enrollment.path.description %></p>
-              <% when :pair %>
-                <% row.steps.each do |step| %>
-                  <p><b><%= step.path.name %>:</b> <%= step.descriptor %></p>
-                  <% if rewards(step).any? %>
-                    <p class="campaign-steps__rewards">
-                      <% rewards(step).each do |label, tone| %><%= render Ui::BadgeComponent.new(label, tone: tone) %><% end %>
-                    </p>
-                  <% end %>
                 <% end %>
               <% else %>
                 <% step = row.steps.first %>
@@ -69,6 +62,57 @@
             </div>
           <% end %>
         </li>
+    <% end %>
+
+    <ol class="campaign-steps" aria-label="Campaign steps">
+      <% rows.each do |row| %>
+        <% if row.kind.in?(%i[fork path]) %>
+          <li class="<%= row_classes(row) %>" id="map-step-<%= campaign.id %>-fork" data-step-view-target="step" data-index="fork"
+              <%= "aria-current=step" if row.state == :current %>>
+            <div class="campaign-steps__row campaign-steps__head">
+              <span class="campaign-steps__flag" aria-hidden="true"><%= mark(row) %></span>
+              <span class="campaign-steps__label"><%= row.kind == :fork ? "Choose a path" : enrollment.path.name %></span>
+              <% if row.kind == :fork %>
+                <%= render AvatarStackComponent.new(users: choosers.users, total: choosers.count, limit: 5, size: :sm) %>
+              <% elsif steering? %>
+                <% other_paths.each do |path| %>
+                  <%= button_to "Switch to #{path.name}", choose_path_campaign_enrollment_path(enrollment),
+                        params: { path_id: path.id }, class: "campaign-steps__switch", form_class: "contents",
+                        form: { data: { turbo_confirm: format(SWITCH_CONFIRMATION, path: path.name) } } %>
+                <% end %>
+              <% end %>
+            </div>
+            <% if row.kind == :fork %>
+              <div class="campaign-steps__columns">
+                <% row.children.each do |column| %>
+                  <div class="campaign-steps__column">
+                    <h4 class="campaign-steps__path"><%= column.path.name %></h4>
+                    <% if column.path.description.present? %>
+                      <p class="campaign-steps__path-description"><%= column.path.description %></p>
+                    <% end %>
+                    <ol class="campaign-steps__nested">
+                      <% column.rows.each { |child| item.(child) } %>
+                    </ol>
+                    <% if at_fork? %>
+                      <%= render Ui::ButtonComponent.new(:primary, size: :sm, full_width: true,
+                            href: choose_path_campaign_enrollment_path(enrollment), method: :post,
+                            params: { path_id: column.path.id }) do %>Pick<span class="sr-only"> <%= column.path.name %></span><% end %>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            <% else %>
+              <% if enrollment.path.description.present? %>
+                <p class="campaign-steps__path-description"><%= enrollment.path.description %></p>
+              <% end %>
+              <ol class="campaign-steps__nested">
+                <% row.children.each { |child| item.(child) } %>
+              </ol>
+            <% end %>
+          </li>
+        <% else %>
+          <% item.(row) %>
+        <% end %>
       <% end %>
     </ol>
 
@@ -109,17 +153,9 @@
       <% end %>
 
       <% if at_fork? %>
-        <div class="campaign-panel__card campaign-panel__card--sunken campaign-panel__fork">
-          <% if latest_lore %><p class="campaign-panel__lore"><%= latest_lore %></p><% end %>
-          <% campaign.paths.each do |path| %>
-            <%= button_to choose_path_campaign_enrollment_path(enrollment), params: { path_id: path.id },
-                  class: "campaign-panel__path", form_class: "contents" do %>
-              <span class="campaign-panel__path-mark" aria-hidden="true"></span>
-              <span class="campaign-panel__path-name"><%= path.name %></span>
-              <% if path.description.present? %><span class="campaign-panel__path-description"><%= path.description %></span><% end %>
-            <% end %>
-          <% end %>
-        </div>
+        <% if latest_lore %>
+          <div class="campaign-panel__card campaign-panel__card--sunken"><p class="campaign-panel__lore mb-0"><%= latest_lore %></p></div>
+        <% end %>
       <% elsif active? && current_step %>
         <% step = current_step %>
         <div class="campaign-panel__card campaign-panel__card--white">
@@ -127,10 +163,6 @@
           <h4 class="campaign-panel__step"><%= step.descriptor %></h4>
           <% if step_detail(step, :current).present? %>
             <p class="campaign-panel__hint"><%= step_detail(step, :current) %></p>
-          <% end %>
-          <% if counted?(step) %>
-            <%= render Ui::MeterComponent.new(value: progress_on(step), max: step.requirement,
-                  tone: :gold, label: "Progress on #{step.descriptor}", class: "mt-2") %>
           <% end %>
           <% if rewards(step).any? %>
             <p class="campaign-steps__rewards">
@@ -140,15 +172,6 @@
           <% if (action = action_for(step)) %>
             <div class="campaign-panel__actions">
               <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: action[0], href: action[1]) %>
-            </div>
-          <% end %>
-          <% if steering? %>
-            <div class="campaign-panel__switch">
-              <% other_paths.each do |path| %>
-                <%= button_to "Switch to #{path.name}", choose_path_campaign_enrollment_path(enrollment),
-                      params: { path_id: path.id }, class: "campaign-panel__switch-link", form_class: "contents",
-                      form: { data: { turbo_confirm: format(SWITCH_CONFIRMATION, path: path.name) } } %>
-              <% end %>
             </div>
           <% end %>
         </div>
