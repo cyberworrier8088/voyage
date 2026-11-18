@@ -1,5 +1,6 @@
 :root {
   --landing-outline-hero: -3px 0 0 #363255, 3px 0 0 #363255, 0 -3px 0 #363255, 0 3px 0 #363255, -3px -3px 0 #363255, 3px -3px 0 #363255, -3px 3px 0 #363255, 3px 3px 0 #363255;
+  --landing-outline-hero-heavy: -4px 0 0 #363255, 4px 0 0 #363255, 0 -4px 0 #363255, 0 4px 0 #363255, -4px -4px 0 #363255, 4px -4px 0 #363255, -4px 4px 0 #363255, 4px 4px 0 #363255;
   --landing-outline-hero-light: -2px 0 0 #363255, 2px 0 0 #363255, 0 -2px 0 #363255, 0 2px 0 #363255, -2px -2px 0 #363255, 2px -2px 0 #363255, -2px 2px 0 #363255, 2px 2px 0 #363255;
   --landing-outline-sky: -2px 0 0 #2251A7, 2px 0 0 #2251A7, 0 -2px 0 #2251A7, 0 2px 0 #2251A7, -2px -2px 0 #2251A7, 2px -2px 0 #2251A7, -2px 2px 0 #2251A7, 2px 2px 0 #2251A7;
   --landing-outline-dirt: -2px 0 0 #7C4C36, 2px 0 0 #7C4C36, 0 -2px 0 #7C4C36, 0 2px 0 #7C4C36, -2px -2px 0 #7C4C36, 2px -2px 0 #7C4C36, -2px 2px 0 #7C4C36, 2px 2px 0 #7C4C36;
@@ -21,10 +22,14 @@ main {
     background-size: cover; background-position: 55% 25%;
     height: 110vh; position: relative; margin-bottom: -10vh;
     padding: 15vh 10% 0;
-    h1>img { width: 100%; max-width: 30rem; margin: auto auto 1rem; }
+    h1>img {
+      width: 100%; max-width: 30rem; margin: auto auto 1rem;
+      filter:drop-shadow(0 18px 30px rgb(90 52 81 / 0.45));
+    }
     >p {
       color: #F4EEDB; font-family: var(--font-heading);
-      text-align: center; text-shadow: var(--landing-outline-hero-light);
+      text-align: center;
+      text-shadow: var(--landing-outline-hero-light);
       &:first-of-type {
         font-size: 1.5rem; font-weight: bold; line-height: 95%;
         text-shadow: var(--landing-outline-hero);
@@ -32,28 +37,30 @@ main {
       &:last-of-type { text-shadow: var(--landing-outline-sky);}
     }
   }
-  section#premise {
+  #premise {
     background-image: url("landing/clouds-bg.webp"), linear-gradient(to bottom, #99CBEB, #247BCC);
     background-size: cover; background-repeat: no-repeat; background-position: center top;
     position: relative; overflow-x: clip;
     >div:first-of-type {
       width: 100%; margin: auto 1rem 2rem;
+      text-align: center;
       p {
         font-size: 1.25rem; color: #F4EEDB;
         text-shadow: var(--landing-outline-sky);
       }
     }
     >div:not(:first-of-type) {
-      position: relative; margin-bottom: 9rem;
+      position: relative;
       padding: 0 1rem;
-      >div:first-child {
+      max-width: 30rem; margin: 0 auto 9rem;
+      .speechbubble {
         background-color: #F4EEDB; border-radius: 1.75rem; padding: 0.75rem;
         position: relative; transform: rotateZ(-1.5deg);
         filter: drop-shadow(0 0.5rem 0 #e6d9c0);
         p { color: #801F6D; margin: 0.5rem 0 0; }
         h3 {
-          color: #801F6D; text-align: center;
-          font-size: 1.5rem; border-radius: 2rem; padding: 0.25rem 0.5rem;
+          color: #661055; text-align: center;
+          font-size: 1.5rem; border-radius: 2rem; padding: 0.5rem 0.75rem;
           background-color: #E4A0D0; background-image: url("background-pattern-25.webp"); background-size: 15rem;
           background-blend-mode: overlay;
         }
@@ -69,46 +76,46 @@ main {
         position: absolute; right: -4rem;
       }
       &:nth-of-type(3) {
-        div:first-child {
+        .speechbubble {
           transform: rotateZ(1.5deg);
-          p, h3 { color: #227918; }
+          p, h3 { color: #17620E; }
           h3 { background-color: #B7E889;}
           &::after { left: 42%; transform: rotateY(180deg); }
         }
         .premise-voyager:first-of-type { left: -2rem; }
       }
       &:nth-of-type(4) {
-        div:first-child {
+        .speechbubble {
           transform: rotateZ(-1.5deg);
-          p, h3 { color: #975216; }
+          p, h3 { color: #8B4A11; }
           h3 { background-color: #F1E78E;}
           &::after { right: 25%; }
         }
         .premise-voyager:first-of-type { left: 0; }
       }
-      &:last-of-type {
-        text-align: center; padding-top: 1rem; position: relative;
-        margin-bottom: 0;
-        h3 { font-size: 3rem; line-height: 95%; text-shadow: var(--landing-outline-hero); }
-        p { font-size: 1.25rem; color: #F4EEDB; text-shadow: var(--landing-outline-sky); }
-        #prizeslist {
-          position: relative; z-index: 2; height: 40rem; max-width: 22rem; margin: 1rem auto 0;
-          /* margin-bottom: -10rem; */
-          img { position: absolute; width: 50%; height: auto; }
-          img:nth-child(2) { right: 5%; width: 40%; }
-          img:nth-child(3) { top: 22%; left: 5%; width: 40%; }
-          img:nth-child(4) { top: 12%; right: 0; }
-          img:nth-child(5) { top: 35%; left: 0; width: 45%; }
-          img:nth-child(6) { top: 45%; right: 0; }
-          img:nth-child(7) { top: 46%; left: 0; width: 60%;}
-          img:nth-child(8) { top: 62%; right: 0; }
-        }
-        #grass-divider {
-          position: absolute; z-index: 2; width: 100%; height: 12rem;
-          bottom: -4rem; left: -0.5rem; overflow: hidden;
-          img { position: absolute; bottom: 0; left: -1.5rem; }
-          img:first-child { left: unset; right: -2rem; bottom: 2.5rem; }
-        }
+    }
+    #getprizes {
+      text-align: center; padding-top: 1rem; position: relative;
+      margin-bottom: 0;
+      h3 { font-size: 3rem; line-height: 95%; text-shadow: var(--landing-outline-hero); }
+      p { font-size: 1.25rem; color: #F4EEDB; text-shadow: var(--landing-outline-sky); }
+      #prizeslist {
+        position: relative; z-index: 2; height: 40rem; max-width: 22rem; margin: 1rem auto 0;
+        /* margin-bottom: -10rem; */
+        img { position: absolute; width: 50%; height: auto; }
+        img:nth-child(2) { right: 5%; width: 40%; }
+        img:nth-child(3) { top: 22%; left: 5%; width: 40%; }
+        img:nth-child(4) { top: 12%; right: 0; }
+        img:nth-child(5) { top: 35%; left: 0; width: 45%; }
+        img:nth-child(6) { top: 45%; right: 0; }
+        img:nth-child(7) { top: 46%; left: 0; width: 60%;}
+        img:nth-child(8) { top: 62%; right: 0; }
+      }
+      #grass-divider {
+        position: absolute; z-index: 2; width: 100%; height: 12rem;
+        bottom: -4rem; left: -0.5rem; overflow: hidden;
+        img { position: absolute; bottom: 0; left: -1.5rem; }
+        img:first-child { left: unset; right: -2rem; bottom: 2.5rem; }
       }
     }
     &::before {
@@ -125,7 +132,7 @@ main {
     }
   }
 
-  section#dirt {
+  #dirt {
     background-image: linear-gradient(to bottom, #B19070, #9A7258);
     position: relative; padding-top: 9rem;
     >div:first-of-type {
@@ -141,19 +148,20 @@ main {
       padding: 1rem; position: relative;
       details {
         border-radius: 1rem; position: relative; z-index: 1;
+        width: 100%; max-width: 30rem; margin: auto;
         summary {
           background-color: #E4A0D0; border-radius: 0.75rem; padding: 0.5rem 1rem;
           background-image: url("background-pattern-25.webp"); background-size: 15rem;
           background-blend-mode: overlay;
-          font-weight: 600; color: #801F6D;
+          font-weight: 600; color: #661055;
         }
         p { background-color: #F3EEDB; border-radius: 0.75rem; padding: 0.5rem 1rem; }
       }
       details:open { background-color: #F3EEDB; }
-      details:nth-child(5n+2) { summary { background-color: #9DD7EE; color: #2150A7; background-position: 25% 25%; } }
-      details:nth-child(5n+3) { summary { background-color: #F6B8BE; color: #B62028; background-position: 30% 10%; } }
-      details:nth-child(5n+4) { summary { background-color: #B7E889; color: #217818; background-position: 50% 80%; } }
-      details:nth-child(5n+5) { summary { background-color: #F0E68E; color: #975216; background-position: 75% 50%; } }
+      details:nth-child(5n+2) { summary { background-color: #9DD7EE; color: #1A489E; background-position: 25% 25%; } }
+      details:nth-child(5n+3) { summary { background-color: #F6B8BE; color: #99141A; background-position: 30% 10%; } }
+      details:nth-child(5n+4) { summary { background-color: #B7E889; color: #17620E; background-position: 50% 80%; } }
+      details:nth-child(5n+5) { summary { background-color: #F0E68E; color: #8B4A11; background-position: 75% 50%; } }
       &::before {
         content: ""; bottom: 0; left: 0; width: 100%; height: calc(100% + 10rem);
         background: transparent url("landing/tunnel.webp") repeat-y;
@@ -161,19 +169,17 @@ main {
         position: absolute;
       }
     }
-    img:last-of-type { width: 100%; height: auto;  max-width: 40rem; margin: auto; }
-    footer { background-color: #936850; }
+    >img{ width: 100%; height: auto;  max-width: 40rem; margin: auto; }
+    footer {
+      background-color: #82573F;
+      color: #F3EEDB;
+    }
     &::before {
       content: ""; top: -6rem; width: 100%; height: 15rem;
       background: transparent url("landing/grass-divider.webp") no-repeat;
       background-size: cover; background-position: center bottom;
       position: absolute; z-index: 1;
     }
-  }
-}
-@media screen and (min-width: 67rem) {
-  main {
-    header { background-image: linear-gradient(to bottom, color-mix(in srgb, #5A3452 20%, transparent) 55%, #5A3452), url("landing/hero.webp");}
   }
 }
 
@@ -253,10 +259,86 @@ main {
   .landing-ticket .key { flex: none; }
   @media (max-width: 40rem) {
     .landing-peek .landing-peek__sticker { --peek-size: 4rem; }
-    .landing-peek .landing-peek__sticker:nth-child(1) { --peek-x: 74%; --peek-size: 5rem; }
+    .landing-peek .landing-peek__sticker:nth-child(1) { --peek-x: 80%; --peek-size: 5rem; }
     .landing-peek .landing-peek__sticker:nth-child(2) { --peek-x: 95%; --peek-size: 3.5rem; }
-    .landing-peek .landing-peek__sticker:nth-child(3) { --peek-x: 90%; --peek-size: 4.5rem; }
+    .landing-peek .landing-peek__sticker:nth-child(3) { --peek-x: 87%; --peek-size: 4.5rem; }
     .landing-ticket { flex-direction: column; align-items: stretch; padding: 0.75rem; }
     .landing-ticket__field { flex: none; }
+  }
+}
+
+/* tablet */
+@media screen and (min-width: 40rem) {
+  main {
+    header {
+      padding: 15vh 15% 0 5vw;
+      h1>img { margin: 0 0 1.5rem;}
+      >p { text-align: left; }
+      >p:first-of-type { font-size: 2rem;}
+      .landing-ticket-stack { margin: 4rem 0 1.5rem; }
+    }
+    #premise {
+      margin-top: 3rem;
+      h2 { font-size: 4rem; text-shadow: var(--landing-outline-hero-heavy);}
+      >div:first-of-type>p:first-of-type { font-size: 1.5rem;}
+      >div:not(:first-of-type) {
+        max-width: 40rem; padding: 0 2rem; margin-bottom: 12rem;
+        .speechbubble {
+          padding: 1rem; border-radius: 2rem;
+          h3 { font-size: 2rem; padding: 0.75rem 1rem; }
+        }
+        .premise-voyager { width: 20rem; right: -2rem; }
+        &:nth-of-type(3) {
+          .premise-voyager:first-of-type { left: 0; }
+        }
+        &:nth-of-type(4) {
+          .premise-voyager:first-of-type { left: 2rem; }
+        }
+      }
+      #getprizes {
+        max-width: 100%; padding-bottom: 8rem;
+        h2 { font-size: 4rem; text-shadow: var(--landing-outline-hero-heavy);}
+        >p:first-of-type { font-size: 1.5rem; }
+        #prizeslist {
+          max-width: 100%; width: 40rem;
+          img { width: 38%; left: 30%; top: 5%; }
+          img:nth-child(2) { left: unset; top: 0; right: 0; width: 30%; }
+          img:nth-child(3) { top: 35%; left: 35%; width: 32%; }
+          img:nth-child(4) { top: 18%; left: unset; right: -2%; width: 35%; }
+          img:nth-child(5) { top: 0; left: 0; width: 35%; }
+          img:nth-child(6) { top: 67%; left: 10%; width: 45%;}
+          img:nth-child(7) { top: 18%; left: -5%; width: 50%; }
+          img:nth-child(8) { top: 62%; left: unset; right: 5%; width: 40%; transform: rotateZ(15deg);}
+        }
+        #grass-divider {
+          height: 15rem; padding-top: 2rem;
+          img:first-of-type { right: 8%; bottom: 1rem;}
+          img:last-of-type { left: 8%; bottom: -2.5rem;}
+        }
+      }
+    }
+    #dirt {
+      &::before { height: 18rem;}
+      padding-top: 12rem;
+      >div:first-of-type {
+        h2 { font-size: 4rem; text-shadow: var(--landing-outline-hero-heavy);}
+        p { font-size: 1.5rem; }
+      }
+      >div:nth-of-type(2) {
+        details {
+          max-width: 40rem;
+          summary { font-size: 1.15rem; }
+        }
+        &::before { background-size: min(70%, 31.5rem); }
+      }
+      >img { max-width: 45rem;}
+    }
+  }
+}
+/* @media screen and (min-width: 50rem ) { */
+/* } */
+@media screen and (min-width: 67rem) {
+  main {
+    header { background-image: linear-gradient(to bottom, color-mix(in srgb, #5A3452 20%, transparent) 55%, #5A3452), url("landing/hero.webp");}
   }
 }
