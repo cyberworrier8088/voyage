@@ -6397,45 +6397,73 @@
   }
 
   .curtain {
+    --tooth: 6.25vh;
+    --stagger: 28ms;
     position: fixed;
     z-index: 100;
     inset: 0;
+    overflow: hidden;
     pointer-events: none;
     visibility: hidden;
-    transition: visibility 0s linear var(--dur-gate);
   }
 
   html.keep-curtained .curtain {
     pointer-events: auto;
-    visibility: visible;
-    transition-delay: 0s;
   }
 
-  .curtain__half {
+  html.keep-curtained .curtain,
+  html.keep-curtained-lifting .curtain {
+    visibility: visible;
+  }
+
+  .curtain__row {
     position: absolute;
-    left: 0;
-    right: 0;
-    height: 51%;
-    background-color: var(--color-grape-600);
-    background-image: repeating-conic-gradient(rgb(255 255 255 / 0.12) 0 25%, transparent 0 50%);
-    background-size: 56px 56px;
-    transition: transform var(--dur-gate) var(--ease-key);
+    top: calc(var(--row) * 12.5%);
+    left: calc(-1 * var(--tooth));
+    width: calc(100% + 2 * var(--tooth));
+    height: calc(12.5% + 1px);
+    background-color: var(--color-ink-900);
+    clip-path: polygon(0 0, calc(100% - var(--tooth)) 0, 100% 50%, calc(100% - var(--tooth)) 100%,
+      0 100%, var(--tooth) 50%);
+    transform: translateX(-100%);
     will-change: transform;
   }
 
-  .curtain__half--top {
-    top: 0;
-    transform: translateY(-101%);
+  .curtain__row::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-paper-300);
+    mask: url("background-pattern.webp") repeat 0 calc(var(--row) * -12.5vh) / 360px 360px;
+    opacity: 0.12;
   }
 
-  .curtain__half--bottom {
-    bottom: 0;
-    transform: translateY(101%);
+  html.keep-curtained .curtain__row {
+    transform: translateX(0);
+    transition: transform 340ms cubic-bezier(0.55, 0, 1, 0.45) calc(var(--row) * var(--stagger));
   }
 
-  html.keep-curtained .curtain__half {
-    transform: translateY(0);
-    transition-duration: var(--dur-travel);
+  html.keep-curtained-lifting .curtain__row {
+    transform: translateX(100%);
+    transition: transform 380ms cubic-bezier(0, 0.55, 0.45, 1) calc(var(--row) * var(--stagger));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .curtain__row,
+    html.keep-curtained-lifting .curtain__row {
+      transform: none;
+      opacity: 0;
+    }
+
+    html.keep-curtained .curtain__row {
+      transform: none;
+      opacity: 1;
+      transition: opacity var(--dur-travel) linear;
+    }
+
+    html.keep-curtained-lifting .curtain__row {
+      transition: opacity var(--dur-travel) linear;
+    }
   }
 
   .curtain__card {
@@ -6459,15 +6487,6 @@
     width: clamp(6rem, 18vw, 12rem);
     height: auto;
     animation: curtain-breathe 1.6s ease-in-out infinite;
-  }
-
-  .curtain__message {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: 700;
-    color: var(--color-paper-50);
-    paint-order: stroke fill;
-    -webkit-text-stroke: 0.12em var(--color-ink-900);
   }
 
   .curtain__bar {

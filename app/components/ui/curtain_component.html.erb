@@ -1,10 +1,10 @@
 <div class="curtain" data-controller="curtain" aria-hidden="true">
-  <div class="curtain__half curtain__half--top"></div>
-  <div class="curtain__half curtain__half--bottom"></div>
+  <% ROWS.times do |row| %>
+    <span class="curtain__row" style="--row: <%= row %>"></span>
+  <% end %>
 
   <div class="curtain__card">
     <%= image_tag Keep::SMALL_LOGO_URL, alt: "", aria: { hidden: true }, class: "curtain__sigil" %>
-    <p class="curtain__message">Loading…</p>
     <div class="curtain__bar"><span></span></div>
   </div>
 </div>

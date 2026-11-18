@@ -2,5 +2,6 @@
 
 module Ui
   class CurtainComponent < BaseComponent
+    ROWS = 8
   end
 end

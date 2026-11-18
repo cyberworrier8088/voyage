@@ -32,7 +32,7 @@ class ApplicationController < ActionController::Base
 
   def promo_in_band? = promo?
 
-  def curtain? = false
+  def curtain? = true
 
   def current_user
     return @current_user if defined?(@current_user)
