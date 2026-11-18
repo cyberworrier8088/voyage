@@ -58,10 +58,19 @@ export default class extends Controller {
   frameFor({ region, frame, narrow, bounds }) {
     if (this.stackedQuery.matches) return this.parse(narrow || frame)
     const panel = document.querySelector(`.map-panel[data-map-fit][data-region="${region}"]`)
-    return (panel && this.fit(bounds, this.parse(frame), panel)) || this.parse(frame)
+    return (panel && this.fit(this.trailBounds(region) || bounds, this.parse(frame), panel)) || this.parse(frame)
   }
 
-  // Fits the region into the part of the stage the panel leaves free, never closer than the server's frame.
+  // A campaign's stops, with room for their labels, so the island can run under the panel.
+  trailBounds(region) {
+    const nodes = [...document.querySelectorAll(`.map-trail-frame[data-region="${region}"] .map-trail__node`)]
+    if (nodes.length < 2) return null
+    const xs = nodes.map((n) => Number(n.dataset.mapX)), ys = nodes.map((n) => Number(n.dataset.mapY))
+    const pad = 40
+    return [Math.min(...xs) - pad, Math.min(...ys) - pad * 2, Math.max(...xs) + pad, Math.max(...ys) + pad]
+  }
+
+  // Fits the region into the part of the stage the panel, top bar and dock leave free, never closer than the server's frame.
   fit(bounds, frame, panel) {
     if (!bounds || !frame) return null
     const stage = this.element.getBoundingClientRect()
@@ -71,7 +80,10 @@ export default class extends Controller {
     const onRight = card.left + card.width / 2 > stage.left + stage.width / 2
     const left = onRight ? stage.left + gap : card.right + gap
     const right = onRight ? card.left - gap : stage.right - gap
-    const top = card.top - stage.top, bottom = card.bottom - stage.top
+    const band = document.querySelector(".band")?.getBoundingClientRect()
+    const dock = document.querySelector(".dock")?.getBoundingClientRect()
+    const top = Math.min(card.top, band?.height ? band.bottom + gap : card.top) - stage.top
+    const bottom = Math.max(card.bottom, dock?.height ? dock.top - gap : card.bottom) - stage.top
     const freeW = right - left, freeH = bottom - top
     if (freeW <= 0 || freeH <= 0) return null
     const [minX, minY, maxX, maxY] = bounds
