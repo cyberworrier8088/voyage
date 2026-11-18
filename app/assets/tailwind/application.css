@@ -10613,6 +10613,9 @@
     mask: radial-gradient(farthest-side, transparent calc(100% - 0.3rem), #000 calc(100% - 0.3rem + 1px));
     pointer-events: none;
   }
+  .map-trail__node--here[style*="--progress"]::after {
+    content: none;
+  }
 
   .map-trail__fork-tag {
     pointer-events: auto;
@@ -10661,7 +10664,7 @@
       box-shadow:
         inset 0 0.3rem 0 color-mix(in oklab, white 22%, transparent),
         0 0.3rem 0 var(--space-rim),
-        0 0 0 0.8rem color-mix(in oklab, var(--color-gold-500) 45%, transparent);
+        0 0 0 0.45rem color-mix(in oklab, var(--color-gold-500) 40%, transparent);
     }
   }
 
