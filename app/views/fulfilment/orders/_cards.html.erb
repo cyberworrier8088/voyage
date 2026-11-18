@@ -4,7 +4,7 @@
     <%= link_to fulfilment_order_path(order), class: "plate lift block" do %>
       <div class="plate__body">
         <p class="caps-label">#<%= order.id %> · <%= time_ago_in_words(order.created_at) %> ago</p>
-        <h3 class="mt-1 font-display text-base font-bold leading-tight"><%= order.item_name %></h3>
+        <h3 class="mt-1 font-heading text-base font-bold leading-tight"><%= order.item_name %></h3>
         <% if order.option_values.any? %>
           <p class="mt-0.5 text-xs text-ink-500"><%= order.option_values.join(" · ") %></p>
         <% end %>

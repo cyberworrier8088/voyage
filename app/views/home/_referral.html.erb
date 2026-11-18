@@ -15,7 +15,7 @@
         data: { action: "modal#close" }, aria: { label: "Close" }) %>
 
   <%= image_tag referrer.portrait_url, alt: "", class: "avatar referral__avatar" %>
-  <h2 id="referral-title" class="font-display text-2xl font-bold">@<%= referrer.username %> wants you to join them on <%= Keep::NAME %>!</h2>
+  <h2 id="referral-title" class="font-heading text-2xl font-bold">@<%= referrer.username %> wants you to join them on <%= Keep::NAME %>!</h2>
 
   <%= form_with url: start_onboarding_path, method: :post, class: "referral__form" do |form| %>
     <%= form.label :email, "Your email", class: "sr-only", for: "referral-email" %>

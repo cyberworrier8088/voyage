@@ -5,7 +5,7 @@
     <%= link_to review_unified_review_path(review), class: "plate lift block" do %>
       <div class="plate__body">
         <p class="caps-label"><%= review.project.user.display_name %></p>
-        <h3 class="mt-1 font-display text-base font-bold leading-tight"><%= review.project.title %></h3>
+        <h3 class="mt-1 font-heading text-base font-bold leading-tight"><%= review.project.title %></h3>
         <p class="mt-1 text-xs text-ink-500">
           Reviewer: <%= review.reviewer&.display_name || "unattributed" %> ·
           <%= time_ago_in_words(review.created_at) %> ago

@@ -7,26 +7,24 @@ reused from `app/assets/fonts` because those are woff2, which no rasteriser
 reads.
 
 ```
-NationalPark-Regular.ttf   share card: the summary line
-NationalPark-Bold.ttf      share card: the name, the level line, the achievements heading
+Fredoka-Medium.ttf         share card: the summary and footer lines
+BalsamiqSans-Bold.ttf      share card: the name, level, headings; og.jpg: the tagline pill
 BadgeGlyphs.ttf            share card: the six badge glyphs on the pinned-badge chips
-BalsamiqSans-Bold.ttf      og.jpg: the tagline pill
 ```
 
 All are [SIL Open Font License 1.1](https://openfontlicense.org/), cut from
 the same files the page serves.
 
-## National Park
+## Fredoka
 
-The web copy is variable across weights 200 to 800. ImageMagick renders a
-variable font at its default instance, so each weight the card uses is a static
-cut of the Latin web file:
+The web copy is variable across weights 300 to 700. ImageMagick renders a
+variable font at its default instance, so the card uses a static cut of the
+Latin web file at the body weight:
 
 ```sh
 pip install --user fonttools brotli
-fonttools ttLib.woff2 decompress app/assets/fonts/national-park-latin.woff2 -o np.ttf
-fonttools varLib.instancer np.ttf wght=400 -o vendor/fonts/NationalPark-Regular.ttf
-fonttools varLib.instancer np.ttf wght=700 -o vendor/fonts/NationalPark-Bold.ttf
+fonttools ttLib.woff2 decompress app/assets/fonts/fredoka-latin.woff2 -o fredoka.ttf
+fonttools varLib.instancer fredoka.ttf wght=500 -o vendor/fonts/Fredoka-Medium.ttf
 ```
 
 ## Balsamiq Sans
@@ -43,8 +41,8 @@ the page draw in two different faces.
 ## BadgeGlyphs
 
 A 3K subset: U+2691 and U+2694 from Noto Sans Symbols, U+270E, U+2714, U+2726
-and U+2739 from Noto Sans Symbols 2, merged with `fonttools merge`. National
-Park has none of these code points, so a new glyph in `Badges::ENTRIES` needs
+and U+2739 from Noto Sans Symbols 2, merged with `fonttools merge`. Fredoka
+and Balsamiq Sans have none of these code points, so a new glyph in `Badges::ENTRIES` needs
 adding to the subset:
 
 ```sh

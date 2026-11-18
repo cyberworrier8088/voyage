@@ -19,7 +19,7 @@
 <% if @gate %>
   <%= render Ui::DialogComponent.new(id: "idea-gate", labelled_by: "idea-gate-title", open: true) do %>
       <% if @idea == "no" %>
-        <h2 id="idea-gate-title" class="font-display text-2xl font-bold">
+        <h2 id="idea-gate-title" class="font-heading text-2xl font-bold">
           A personal website
         </h2>
         <p class="mt-3 text-sm leading-relaxed text-ink-700">
@@ -38,7 +38,7 @@
                 href: new_project_path(idea: "yes")) %>
         </div>
       <% else %>
-        <h2 id="idea-gate-title" class="font-display text-2xl font-bold">
+        <h2 id="idea-gate-title" class="font-heading text-2xl font-bold">
           Do you know what project you want to make?
         </h2>
         <p class="mt-3 text-sm leading-relaxed text-ink-700">

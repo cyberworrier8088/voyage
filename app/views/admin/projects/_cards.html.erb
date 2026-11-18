@@ -4,7 +4,7 @@
     <%= link_to admin_project_path(project), class: "plate lift block" do %>
       <div class="plate__body">
         <p class="caps-label"><%= project.user.display_name %></p>
-        <h3 class="mt-1 font-display text-base font-bold leading-tight"><%= project.title %></h3>
+        <h3 class="mt-1 font-heading text-base font-bold leading-tight"><%= project.title %></h3>
         <div class="mt-2 flex flex-wrap gap-1.5">
           <% if project.deleted? %>
             <%= render Ui::BadgeComponent.new("Deleted", tone: :red) %>

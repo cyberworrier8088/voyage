@@ -11,7 +11,7 @@
           class: "plate lift block" do %>
       <div class="plate__body">
         <p class="font-display text-2xl leading-none"><%= region_sigil(region) %></p>
-        <h3 class="mt-2 font-display text-base font-bold leading-tight"><%= region["fullName"] %></h3>
+        <h3 class="mt-2 font-heading text-base font-bold leading-tight"><%= region["fullName"] %></h3>
         <div class="mt-2 flex flex-wrap gap-1.5">
           <% if campaign.nil? %>
             <%= render Ui::BadgeComponent.new("No campaign yet", tone: :neutral) %>

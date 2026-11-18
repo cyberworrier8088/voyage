@@ -33,7 +33,7 @@
         <div class="flex flex-col gap-4 p-5 sm:p-6">
           <div>
             <div class="flex items-start justify-between gap-2">
-              <h1 class="font-display text-2xl font-bold leading-tight"><%= @item.name %></h1>
+              <h1 class="font-heading text-2xl font-bold leading-tight"><%= @item.name %></h1>
               <%= render SaveItemButtonComponent.new(viewer: current_user, item: @item, region: @region,
                     saved: signed_in? && current_user.saved_shop_items.exists?(shop_item: @item)) %>
             </div>
@@ -213,7 +213,7 @@
       </div>
     <% else %>
       <div class="p-6">
-        <h1 class="font-display text-2xl font-bold"><%= @item.name %></h1>
+        <h1 class="font-heading text-2xl font-bold"><%= @item.name %></h1>
         <p class="mt-3 text-sm text-ink-700">
           Unfortunately, this doesn't currently ship to <%= ShopItemRegion::LABELS.fetch(@region) %>.
         </p>

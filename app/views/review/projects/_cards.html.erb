@@ -9,7 +9,7 @@
       <%= link_to review_project_path(project, review_queue_params), class: class_names("plate lift block", "opacity-50": claimed) do %>
         <div class="plate__body">
           <p class="caps-label"><%= project.user.display_name %></p>
-          <h3 class="mt-1 font-display text-base font-bold leading-tight"><%= project.title %></h3>
+          <h3 class="mt-1 font-heading text-base font-bold leading-tight"><%= project.title %></h3>
           <% if project.description.present? %>
             <p class="mt-1 text-xs text-ink-700"><%= truncate(project.description, length: 100) %></p>
           <% end %>

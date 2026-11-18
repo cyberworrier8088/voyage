@@ -657,7 +657,7 @@
 
   .plate__title {
     min-width: 0;
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: var(--text-lg);
     font-weight: 700;
     color: var(--color-ink-900);
@@ -2303,7 +2303,7 @@
 
   .settings-group__title {
     margin-bottom: 0.25rem;
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: 1rem;
     font-weight: 700;
   }
@@ -4620,7 +4620,7 @@
   }
 
   .feed-card__title {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-weight: 700;
     color: var(--color-ink-900);
   }
@@ -4734,7 +4734,7 @@
   }
 
   .project-head__title {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: 2rem;
     font-weight: 700;
     line-height: 1.1;
@@ -4795,7 +4795,7 @@
   }
 
   .project-next__title {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: 1.125rem;
     font-weight: 700;
   }
@@ -5142,7 +5142,7 @@
   .devlog-body h1,
   .devlog-body h2,
   .devlog-body h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: 1.05rem;
     font-weight: 700;
   }
@@ -5490,7 +5490,7 @@
   .doc-body h2,
   .doc-body h3,
   .doc-body h4 {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-weight: 700;
     line-height: 1.25;
     scroll-margin-top: calc(var(--top-bar) + 1rem);
@@ -6625,7 +6625,7 @@
   }
 
   .tour__title {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: var(--text-base);
     font-weight: 700;
   }
@@ -7481,7 +7481,7 @@
 
   .inventory-badges__label {
     margin-bottom: 0.5rem;
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: var(--text-sm);
     font-weight: 600;
     color: var(--color-ink-700);
@@ -7544,7 +7544,7 @@
   }
 
   .inventory-badges__name {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: 0.8125rem;
     font-weight: 700;
     line-height: 1.1;
@@ -7802,7 +7802,7 @@
     -webkit-line-clamp: 2;
     overflow: hidden;
     overflow-wrap: anywhere;
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: 1.0625rem;
     font-weight: 700;
     line-height: 1.25;
@@ -7859,7 +7859,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: 1.0625rem;
     font-weight: 700;
   }
@@ -7891,7 +7891,7 @@
 
   .profile-card {
     --card-fill: var(--color-sky-500);
-    --plate-fill: oklch(from var(--card-fill) l calc(c * 0.55) h);
+    --plate-fill: var(--card-fill);
     --card-ink: var(--color-ink-900);
     --card-ink-muted: var(--color-ink-700);
     --card-ink-faint: var(--color-ink-500);
@@ -7920,7 +7920,7 @@
     pointer-events: none;
   }
 
-  .profile-card--sky { --card-fill: var(--color-sky-500); }
+  .profile-card--sky { --card-fill: var(--color-sky-500); --card-gold: var(--color-ink-900); }
   .profile-card--gold { --card-fill: var(--color-gold-300); }
   .profile-card--straw { --card-fill: var(--color-gold-500); }
   .profile-card--eggshell { --card-fill: var(--color-paper-100); }
@@ -7933,8 +7933,6 @@
     --card-green: var(--color-ink-900);
   }
 
-  /* Fuchsia and azure at full strength fall under 4.5:1 against light text, so the fill is deepened. */
-  .profile-card--pink,
   .profile-card--grape,
   .profile-card--blue,
   .profile-card--ink {
@@ -7957,7 +7955,7 @@
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 999px;
-    background-color: oklch(from var(--card-fill) l calc(c * 0.55) h);
+    background-color: var(--card-fill);
     box-shadow: var(--shadow-soft-sm);
     cursor: var(--cursor-pointer);
   }
@@ -7978,9 +7976,9 @@
     outline-offset: 2px;
   }
 
-  .profile-card--pink { --card-fill: color-mix(in srgb, var(--color-pink-500), var(--color-ink-900) 20%); }
+  .profile-card--pink { --card-fill: var(--color-pink-500); }
   .profile-card--grape { --card-fill: var(--color-grape-500); }
-  .profile-card--blue { --card-fill: color-mix(in srgb, var(--color-blue-500), var(--color-ink-900) 20%); }
+  .profile-card--blue { --card-fill: var(--color-blue-700); }
   .profile-card--ink { --card-fill: var(--color-ink-900); }
 
   .profile-card__portrait {
@@ -8070,7 +8068,7 @@
   }
 
   .profile-card__name {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: 1.625rem;
     font-weight: 700;
     line-height: 1;
@@ -8328,7 +8326,7 @@
   }
 
   .profile__heading {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: 1.125rem;
     font-weight: 700;
     color: var(--color-grape-600);
@@ -8866,7 +8864,7 @@
   }
 
   .ship-card__title {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: 1.0625rem;
     font-weight: 700;
     line-height: 1.25;
@@ -10523,6 +10521,8 @@
   .map-trail__node--finish {
     --space: var(--color-gold-500);
     --space-rim: var(--color-gold-700);
+    color: var(--color-ink-900);
+    text-shadow: none;
     width: 3.7rem;
     height: 2.5rem;
     font-size: 1.2rem;
@@ -10695,7 +10695,7 @@
     height: 4rem;
     margin-bottom: 1rem;
     border-radius: 999px;
-    background-color: #d7eeee;
+    background-color: var(--color-sky-100);
     font-size: var(--text-2xl);
     line-height: 1;
   }
@@ -11331,7 +11331,7 @@
   }
 
   .circuit-sky__title {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: var(--text-2xl);
     font-weight: 700;
     line-height: 1.1;
@@ -11551,7 +11551,7 @@
   }
 
   .circuit-ring__name {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: 19px;
     font-weight: 600;
     fill: var(--color-paper-50);

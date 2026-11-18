@@ -76,7 +76,7 @@
           <section class="inventory-badges__detail" role="tabpanel" data-tabs-target="panel" data-badge="<%= entry.key %>"
                    id="badge-<%= entry.key %>" aria-labelledby="badge-tile-<%= entry.key %>" <%= "hidden" unless entry.key == selected %>>
             <%= render BadgeIconComponent.new(glyph: entry.glyph, rarity: entry.rarity, held: badge.present?, size: 96) %>
-            <h3 class="mt-2 font-display text-xl font-bold"><%= entry.name %></h3>
+            <h3 class="mt-2 font-heading text-xl font-bold"><%= entry.name %></h3>
             <% if badge %>
               <p class="inventory-badges__rarity inventory-badges__rarity--<%= entry.rarity %>"><%= entry.rarity.to_s.capitalize %></p>
               <p class="mt-3 text-sm text-ink-700"><%= entry.condition %></p>

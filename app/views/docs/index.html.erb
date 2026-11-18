@@ -38,7 +38,7 @@
       <% end %>
       <% @sections.except(Doc::START_HEADING).each do |heading, docs| %>
         <section aria-labelledby="<%= heading.parameterize %>">
-          <h2 id="<%= heading.parameterize %>" class="font-display text-xl font-bold"><%= heading %></h2>
+          <h2 id="<%= heading.parameterize %>" class="font-heading text-xl font-bold"><%= heading %></h2>
           <div class="doc-cards mt-3">
             <% docs.each do |doc| %>
               <%= link_to doc_path(doc), class: class_names("plate lift doc-card", "doc-card--cover" => doc.cover_image),
@@ -78,7 +78,7 @@
       </nav>
       <% unless signed_in? %>
         <aside class="plate flex min-w-0 flex-col gap-3 bg-grape-100 p-5" aria-labelledby="docs-sign-in">
-          <h2 id="docs-sign-in" class="font-display text-lg font-bold">Sign in to see more</h2>
+          <h2 id="docs-sign-in" class="font-heading text-lg font-bold">Sign in to see more</h2>
           <%= render Ui::ButtonComponent.new(:grape, label: "Sign in with Hack Club", class: "self-start",
                 **provider_button_options("hack_club")) %>
         </aside>

@@ -5,7 +5,7 @@
     <div class="outcome__step flex items-start gap-3" data-outcome-target="step">
       <span class="<%= crest_classes %>" aria-hidden="true"><%= render Ui::IconComponent.new(crest_icon) %></span>
       <div class="min-w-0 space-y-1">
-        <h2 class="font-display text-xl font-bold"><%= headline %></h2>
+        <h2 class="font-heading text-xl font-bold"><%= headline %></h2>
         <% if line %>
           <p class="text-sm text-ink-700 <%= 'review-queue' if @line %>"><%= line %></p>
         <% end %>
