@@ -3702,6 +3702,10 @@
     opacity: 0;
     pointer-events: none;
   }
+  .overview--region .cecil,
+  .overview:has(.home-book.is-open) .cecil {
+    visibility: hidden;
+  }
 
   .cecil {
     position: fixed;
@@ -3714,7 +3718,7 @@
     gap: 0.5rem;
     max-width: calc(100vw - 2 * var(--gutter-x));
     pointer-events: none;
-    transition: opacity var(--dur-swap) var(--ease-key);
+    transition: opacity var(--dur-swap) var(--ease-key), visibility var(--dur-swap);
   }
 
   .cecil__bubble {
@@ -9077,6 +9081,46 @@
     cursor: var(--cursor-pointer);
     touch-action: none;
   }
+  .island-view__canvas:focus-visible {
+    outline: 3px solid var(--color-gold-500);
+    outline-offset: -3px;
+  }
+
+  .island-view__marker {
+    position: absolute;
+    width: 1.75rem;
+    height: 0.75rem;
+    translate: -50% -50%;
+    border: 3px solid var(--color-gold-500);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .island-view__turns,
+  .island-view__hint {
+    position: absolute;
+    bottom: var(--gutter-bottom);
+    left: var(--gutter-x);
+  }
+  .island-view__turns {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .island-view__hint {
+    margin: 0;
+    margin-bottom: 3.5rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-900);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .overview:has(.map-panel--left:not([hidden])) :is(.island-view__turns, .island-view__hint) {
+    left: auto;
+    right: calc(1rem + 2.75rem + var(--gutter-x));
+  }
 
   [data-island-view] .map-walk__sprite {
     visibility: hidden;
@@ -9799,13 +9843,19 @@
   }
 
   .overview:not(.overview--region) .overview__stage-svg a.map-region:focus-visible .map-art {
-    filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
-      drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+    filter: drop-shadow(7px 0 0 var(--color-gold-500)) drop-shadow(-7px 0 0 var(--color-gold-500))
+      drop-shadow(0 7px 0 var(--color-gold-500)) drop-shadow(0 -7px 0 var(--color-gold-500));
+  }
+  .overview:not(.overview--region) a.map-region:focus-visible .map-label {
+    display: inline;
   }
   @media (hover: hover) {
     .overview:not(.overview--region) .overview__stage-svg a.map-region:hover .map-art {
-      filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
-        drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+      filter: drop-shadow(7px 0 0 var(--color-gold-500)) drop-shadow(-7px 0 0 var(--color-gold-500))
+        drop-shadow(0 7px 0 var(--color-gold-500)) drop-shadow(0 -7px 0 var(--color-gold-500));
+    }
+    .overview:not(.overview--region) a.map-region:hover .map-label {
+      display: inline;
     }
   }
 
@@ -9920,7 +9970,7 @@
       pointer-events: none;
     }
     .map-panel:has(.campaign-panel) {
-      width: min(44rem, calc(100vw - 3rem));
+      width: min(28rem, calc(100vw - 3rem));
       align-items: flex-end;
     }
 
@@ -9949,11 +9999,6 @@
       scrollbar-width: thin;
       scrollbar-color: var(--color-ink-300) transparent;
     }
-    .campaign-panel__columns {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: start;
-    }
-
     .map-panel--left {
       left: var(--gutter-x);
     }
@@ -9962,6 +10007,25 @@
       right: calc(1rem + 2.75rem + var(--gutter-x));
     }
 
+  }
+  @media (min-width: 80rem) {
+    .map-panel:has(.campaign-panel) {
+      width: min(44rem, calc(100vw - 3rem));
+    }
+    .campaign-panel__columns {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  @media (width < 64rem) {
+    .overview--region .journal-open {
+      display: none;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    .overview .map-panel {
+      margin-right: calc(2.75rem + 0.75rem);
+    }
   }
 
   .map-panel__scroll {
@@ -10023,6 +10087,14 @@
   .campaign-panel__card {
     padding: 0.75rem;
     border-radius: var(--radius-field);
+  }
+  .campaign-panel__card.is-flashing {
+    animation: campaign-card-flash 900ms var(--ease-key);
+  }
+  @keyframes campaign-card-flash {
+    30% {
+      box-shadow: 0 0 0 3px var(--color-gold-500);
+    }
   }
 
   .campaign-panel__card--white {
@@ -10301,6 +10373,9 @@
   .campaign-steps__item--open .campaign-steps__more {
     display: grid;
     gap: 0.375rem;
+  }
+  .campaign-steps__item--open .campaign-steps__more:not(:has(*)) {
+    display: none;
   }
 
   .campaign-steps__rewards {

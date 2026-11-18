@@ -26,10 +26,12 @@
             <div class="campaign-steps__more" id="<%= id %>-more">
               <% case row.kind %>
               <% when :finish %>
-                <div class="campaign-steps__crowd">
-                  <%= render AvatarStackComponent.new(users: finishers.users, total: finishers.count, limit: 5) %>
-                  <span><%= pluralize(finishers.count, "voyager") %> <%= finishers.count == 1 ? "has" : "have" %> beaten this campaign!</span>
-                </div>
+                <% if finishers.any? %>
+                  <div class="campaign-steps__crowd">
+                    <%= render AvatarStackComponent.new(users: finishers.users, total: finishers.count, limit: 5) %>
+                    <span><%= pluralize(finishers.count, "voyager") %> <%= finishers.count == 1 ? "has" : "have" %> beaten this campaign!</span>
+                  </div>
+                <% end %>
               <% when :fork %>
                 <div class="campaign-steps__crowd">
                   <%= render AvatarStackComponent.new(users: choosers.users, total: choosers.count, limit: 5) %>
@@ -48,12 +50,14 @@
                 <% end %>
               <% else %>
                 <% step = row.steps.first %>
-                <% if row.state == :done && step.lore_after.present? %><p class="campaign-steps__lore"><%= step.lore_after %></p><% end %>
-                <% if step_detail(step, row.state).present? %><p><%= step_detail(step, row.state) %></p><% end %>
-                <% if rewards(step).any? %>
-                  <p class="campaign-steps__rewards">
-                    <% rewards(step).each do |label, tone| %><%= render Ui::BadgeComponent.new(label, tone: tone) %><% end %>
-                  </p>
+                <% unless carded?(row) %>
+                  <% if row.state == :done && step.lore_after.present? %><p class="campaign-steps__lore"><%= step.lore_after %></p><% end %>
+                  <% if step_detail(step, row.state).present? %><p><%= step_detail(step, row.state) %></p><% end %>
+                  <% if detail_rewards(row, step).any? %>
+                    <p class="campaign-steps__rewards">
+                      <% detail_rewards(row, step).each do |label, tone| %><%= render Ui::BadgeComponent.new(label, tone: tone) %><% end %>
+                    </p>
+                  <% end %>
                 <% end %>
                 <% if users_on(step).any? %>
                   <div class="campaign-steps__crowd">
@@ -87,6 +91,7 @@
             <p class="min-w-0 flex-1 text-sm font-bold leading-snug"><%= item.name %></p>
           </div>
           <%= form_with url: claim_campaign_step_prize_path(completion), method: :post, class: "campaign-panel__claim" do %>
+            <% if address_missing? %><%= render "shared/missing_address", css: "campaign-panel__hint", ending: "to claim it" %><% end %>
             <details class="campaign-panel__notes">
               <summary>Order notes (optional)</summary>
               <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note_#{completion.id}", rows: 2,
@@ -151,7 +156,8 @@
 
       <% if campaign.reward_item %>
         <% item = campaign.reward_item %>
-        <div class="campaign-panel__card <%= finish_state == :pending ? "campaign-panel__card--ready" : "campaign-panel__card--sunken" %>">
+        <div class="campaign-panel__card <%= finish_state == :pending ? "campaign-panel__card--ready" : "campaign-panel__card--sunken" %>"
+             data-step-view-target="reward">
           <% if finish_state != :ahead && latest_lore %><p class="campaign-panel__lore"><%= latest_lore %></p><% end %>
           <div class="campaign-panel__reward">
             <% if item.pictured? %>
@@ -168,6 +174,7 @@
           </div>
           <% if finish_state == :pending %>
             <%= form_with url: claim_reward_campaign_enrollment_path(enrollment), method: :post, class: "campaign-panel__claim" do %>
+              <% if address_missing? %><%= render "shared/missing_address", css: "campaign-panel__hint", ending: "to claim it" %><% end %>
               <details class="campaign-panel__notes">
                 <summary>Order notes (optional)</summary>
                 <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note", rows: 2,
@@ -184,7 +191,7 @@
           <% end %>
         </div>
       <% elsif bonus_summary.present? %>
-        <div class="campaign-panel__card campaign-panel__card--sunken">
+        <div class="campaign-panel__card campaign-panel__card--sunken" data-step-view-target="reward">
           <% if enrollment&.completed? && latest_lore %><p class="campaign-panel__lore"><%= latest_lore %></p><% end %>
           <p class="text-sm"><span class="campaign-panel__hint"><%= enrollment&.completed? ? "Earned" : "Finish to earn" %></span> <%= bonus_summary %></p>
         </div>

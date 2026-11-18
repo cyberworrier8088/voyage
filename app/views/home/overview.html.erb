@@ -106,7 +106,7 @@
 
       <% if signed_in? %>
         <% @map_panels.select(&:campaign).each do |panel| %>
-          <div class="map-trail-frame" data-map-zoom-target="trail" data-region="<%= panel.region["id"] %>" hidden>
+          <div class="map-trail-frame" data-map-zoom-target="trail" data-region="<%= panel.region["id"] %>" data-view-box="<%= panel.frame %>" hidden>
             <%= render CampaignTrailComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
                   layout: panel.layout, view_box: panel.frame, here: panel.sprite[:key]) %>
           </div>

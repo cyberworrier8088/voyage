@@ -1,13 +1,22 @@
 <%# locals: (panels:) %>
-<% regions = panels.to_h do |panel|
+<% regions = panels.select(&:campaign).to_h do |panel|
      region = panel.region
      [ region["id"].to_s, { slug: region["sigil"], outline: region["polygons"].flatten(1), start: panel.sprite.values_at(:x, :y) } ]
    end %>
-<div class="island-view" data-controller="island-view"
+<div class="island-view" id="island-view" data-turbo-permanent data-controller="island-view"
      data-island-view-spec-value="<%= WorldMap.versioned("/map3/world/spec.json") %>"
      data-island-view-height-value="<%= WorldMap.versioned("/map3/world/height.png") %>"
      data-island-view-sprites-value="<%= WorldMap.versioned("/map3/world/sprites.png") %>"
      data-island-view-regions-value="<%= regions.to_json %>"
-     data-action="explore:depth@window->island-view#depth turbo:before-cache@document->island-view#reset">
-  <canvas class="island-view__canvas" data-island-view-target="canvas" role="img" aria-label="Island view: click the ground to walk, press the left and right arrow keys to turn"></canvas>
+     data-action="explore:depth@window->island-view#depth turbo:before-cache@document->island-view#reset turbo:before-render@document->island-view#adopt trail:select@window->island-view#walkToNode keydown@window->island-view#turned">
+  <canvas class="island-view__canvas" data-island-view-target="canvas" data-action="pointerup->island-view#freeWalk" role="img" tabindex="0"
+          aria-label="Island view. Click the ground to walk. Drag, press the arrow keys, or use the turn buttons to rotate."></canvas>
+  <span class="island-view__marker" data-island-view-target="marker" aria-hidden="true" hidden></span>
+  <p class="island-view__hint" data-island-view-target="hint" hidden>Click to walk. Drag or use the arrow keys to turn.</p>
+  <div class="island-view__turns">
+    <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: :arrow_left, aria: { label: "Turn left" }, title: "Turn left",
+          data: { action: "island-view#turnLeft" }) %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: :arrow_right, aria: { label: "Turn right" }, title: "Turn right",
+          data: { action: "island-view#turnRight" }) %>
+  </div>
 </div>

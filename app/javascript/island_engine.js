@@ -1089,23 +1089,37 @@ export async function mount(canvas, {
   resize();
   cam.x = player.u; cam.z = player.v * ZS; cam.y = groundY(player.u, player.v) + 40;
 
+  const turn = (steps) => { targetYaw = Math.min(YAW_LIMIT, Math.max(-YAW_LIMIT, targetYaw + steps * YAW_STEP)); };
+  // Arrow keys turn the island unless a control or a text field has focus.
+  const CONTROLS = "input, textarea, select, button, a[href], summary, [contenteditable], [tabindex]:not([tabindex='-1'])";
   const onKeyDown = (e) => {
-    if (paused || e.defaultPrevented || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-    if (e.key === "ArrowLeft") targetYaw = Math.max(-YAW_LIMIT, targetYaw - YAW_STEP);
-    else if (e.key === "ArrowRight") targetYaw = Math.min(YAW_LIMIT, targetYaw + YAW_STEP);
+    if (paused || e.defaultPrevented || (e.target !== canvas && e.target.closest?.(CONTROLS))) return;
+    if (e.key === "ArrowLeft") turn(-1);
+    else if (e.key === "ArrowRight") turn(1);
     else return;
     e.preventDefault();
   };
-  // A press that moves under 6px is a click (walk); a longer drag does nothing.
+  // The water plane under a canvas point, from the last frame's ground transform.
+  function waterAt(cx, cy) {
+    const g = api.ground(), det = g.a * g.d - g.b * g.c;
+    if (Math.abs(det) < 1e-9) return null;
+    const x = ((cx - g.e) * g.d - (cy - g.f) * g.c) / det, y = ((cy - g.f) * g.a - (cx - g.e) * g.b) / det;
+    return [x * spec.scale, y * spec.scale];
+  }
+  // A press that moves under 6px is a click (walk); a longer horizontal drag turns the island.
   let drag = null;
-  const onDown = (e) => { drag = { x0: e.clientX, y0: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); };
+  const onDown = (e) => { drag = { x0: e.clientX, y0: e.clientY, yaw0: targetYaw, moved: false }; canvas.setPointerCapture(e.pointerId); };
   const onMove = (e) => {
-    if (drag && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.moved = true;
+    if (!drag) return;
+    const dx = e.clientX - drag.x0;
+    if (Math.hypot(dx, e.clientY - drag.y0) > 6) drag.moved = true;
+    if (drag.moved) targetYaw = Math.min(YAW_LIMIT, Math.max(-YAW_LIMIT, drag.yaw0 - (dx / canvas.clientWidth) * Math.PI));
   };
   const onUp = (e) => {
     if (drag && !drag.moved) {
       const r = canvas.getBoundingClientRect();
-      const hit = pick(((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H);
+      const hit = pick(((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H) ||
+        waterAt(e.clientX - r.left, e.clientY - r.top);
       if (hit) walkTo(hit[0], hit[1]);
     }
     drag = null;
@@ -1144,10 +1158,16 @@ export async function mount(canvas, {
     raf = requestAnimationFrame(loop);
   }
 
-  return {
+  const api = {
     points: N,
     walkTo,
     project,
+    turn,
+    // Where the player stands and where its current walk ends, in world units.
+    position() {
+      const end = player.path[player.path.length - 1];
+      return { u: player.u, v: player.v, moving: player.path.length > 0, target: end ? [end[0], end[1]] : null };
+    },
     // Grey every region but `r` and keep walking inside it; null shows and opens the whole world.
     setFocus(r) {
       focus = r ?? -1;
@@ -1198,4 +1218,5 @@ export async function mount(canvas, {
       canvas.removeEventListener("pointercancel", onCancel);
     },
   };
+  return api;
 }

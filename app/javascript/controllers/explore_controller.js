@@ -61,7 +61,7 @@ export default class extends Controller {
     ambience("lightwaves")
     document.title = `${title} · ${this.homeTitleValue.split(" · ").pop()}`
     if (event.initial !== true) this.address(`/map/${region}`)
-    this.mapZoomOutlet.focus({ region, frame, narrow, animate: true })
+    this.mapZoomOutlet.focus({ region, frame, narrow, bounds: this.region.bounds, animate: true })
     this.headingTargets.find((h) => h.closest("[data-region]")?.dataset.region === region)?.focus({ preventScroll: true })
   }
 

@@ -169,6 +169,8 @@ class CampaignPanelComponent < Ui::BaseComponent
 
   def pending_prizes = completions.select(&:reward_pending?)
 
+  def address_missing? = !helpers.current_user&.address_on_file?
+
   # The newest finished step's lore stays at the top of the side column until another finished step replaces it.
   def latest_lore
     return @latest_lore if defined?(@latest_lore)
@@ -176,16 +178,29 @@ class CampaignPanelComponent < Ui::BaseComponent
     @latest_lore = completions.reverse_each.map(&:campaign_step).find { |step| step.lore_after.present? }&.lore_after
   end
 
+  # The side column already shows this step's card, so its row only adds the crowd.
+  def carded?(row)
+    row.kind == :step && active? && !at_fork? && row.steps.first == current_step
+  end
+
+  # Badges in a row's details, minus the one its meta already shows.
+  def detail_rewards(row, step)
+    shown = meta(row)
+    rewards(step).reject { |label, _| label == shown }
+  end
+
   def has_details?(row)
     case row.kind
-    when :finish then finishers.any?
+    when :finish then finishers.any? || campaign.reward_item.present? || bonus_summary.present?
     when :fork then choosers.any?
     when :path then enrollment.path.description.present?
     when :pair then true
     else
       step = row.steps.first
+      return users_on(step).any? if carded?(row)
+
       (row.state == :done && step.lore_after.present?) || step_detail(step, row.state).present? ||
-        rewards(step).any? || users_on(step).any?
+        detail_rewards(row, step).any? || users_on(step).any?
     end
   end
 

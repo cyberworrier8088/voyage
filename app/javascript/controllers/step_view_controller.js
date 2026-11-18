@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // A trail stop or step row click expands that step inside the region panel's step list. The back
 // button and Escape collapse the open step first, and only then leave the region.
 export default class extends Controller {
-  static targets = ["step"]
+  static targets = ["step", "reward"]
   static classes = ["open"]
 
   show(event) {
@@ -28,6 +28,16 @@ export default class extends Controller {
     })
     shown?.querySelector(".campaign-steps__row")?.focus({ preventScroll: true })
     shown?.scrollIntoView({ block: "nearest" })
+    if (index === "finish") this.flashReward()
+  }
+
+  flashReward() {
+    if (!this.hasRewardTarget) return
+    const card = this.rewardTarget
+    card.scrollIntoView({ block: "nearest" })
+    card.classList.remove("is-flashing")
+    void card.offsetWidth
+    card.classList.add("is-flashing")
   }
 
   back(event) {

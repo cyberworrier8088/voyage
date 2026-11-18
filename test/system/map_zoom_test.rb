@@ -75,7 +75,7 @@ class MapZoomTest < ApplicationSystemTestCase
     CampaignEnrollment.create!(user: @user, campaign: campaign, started_at: Time.current, status: :active)
     CampaignEnrollment.create!(user: create_user(username: "wren"), campaign: campaign, started_at: Time.current, status: :active)
     visit "/map/2"
-    assert_selector ".map-panel[data-region='2'] .campaign-steps__item--current .campaign-steps__meta", text: "2 here"
+    assert_selector ".map-panel[data-region='2'] .campaign-steps__item--current .campaign-steps__meta", text: "1 here"
     first_step = find(".map-trail-frame[data-region='2'] .map-trail__node--current.map-trail__node--here")
     walk = find(".map-walk[data-walk-region-value='2']", visible: :all)
     assert_in_delta first_step["data-map-x"].to_f, walk["data-walk-x"].to_f, 0.1
@@ -92,7 +92,7 @@ class MapZoomTest < ApplicationSystemTestCase
       screenshot "campaign-panel-fork"
 
       find(".campaign-steps__item--current .campaign-steps__row").click
-      assert_selector ".campaign-steps__item--open", text: "2 voyagers are on this step."
+      assert_selector ".campaign-steps__item--open", text: "1 voyager is on this step."
 
       send_keys :escape
       assert_no_selector ".campaign-steps__item--open"

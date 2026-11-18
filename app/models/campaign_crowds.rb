@@ -32,13 +32,15 @@ class CampaignCrowds
                         WHERE c.campaign_enrollment_id = e.id AND c.campaign_step_id = s.id)
       ORDER BY s.position LIMIT 1
     ) next_step ON TRUE
-    WHERE e.campaign_id IN (:ids)
+    WHERE e.campaign_id IN (:ids) AND (CAST(:except AS bigint) IS NULL OR e.user_id <> :except)
   SQL
 
-  def self.for(campaign_ids) = new(campaign_ids)
+  # `except` leaves out the viewer, so a crowd only ever counts other people.
+  def self.for(campaign_ids, except: nil) = new(campaign_ids, except)
 
-  def initialize(campaign_ids)
+  def initialize(campaign_ids, except = nil)
     @campaign_ids = campaign_ids
+    @except = except
   end
 
   def on_step(step) = crowds.fetch([ :step, step.id ], EMPTY)
@@ -49,7 +51,7 @@ class CampaignCrowds
 
   private
 
-  attr_reader :campaign_ids
+  attr_reader :campaign_ids, :except
 
   def crowds
     @crowds ||= campaign_ids.empty? ? {} : build
@@ -75,7 +77,7 @@ class CampaignCrowds
   # One row per shown user plus one row per otherwise-empty group, so every group carries its total.
   def ranked_sql
     positions = ActiveRecord::Base.sanitize_sql_array(
-      [ POSITIONS_SQL, { completed: CampaignEnrollment.statuses[:completed], ids: campaign_ids } ]
+      [ POSITIONS_SQL, { completed: CampaignEnrollment.statuses[:completed], ids: campaign_ids, except: except } ]
     )
     <<~SQL.squish
       SELECT * FROM (

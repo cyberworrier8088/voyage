@@ -36,11 +36,7 @@
   <div data-checkout-target="step">
     <p class="caps-label">Ship to</p>
     <% if !current_user.address_on_file? && !away %>
-      <p class="mt-2 text-sm font-semibold text-ink-900">
-        There's no shipping address on your Hack Club Auth account.
-        <%= link_to "Add one", Rails.application.config.hack_club_auth.base_url, class: "link",
-              target: "_blank", rel: "noopener" %>, then sign out and back in so it shows up here.
-      </p>
+      <%= render "shared/missing_address", css: "mt-2 text-sm font-semibold text-ink-900" %>
     <% else %>
       <div class="plate plate--sunken mt-2 px-4 py-3 leading-snug">
         <p class="font-semibold"><%= current_user.shipping_name %></p>

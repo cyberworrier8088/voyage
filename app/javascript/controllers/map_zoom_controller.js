@@ -9,7 +9,7 @@ export default class extends Controller {
   static targets = ["map", "trail"]
 
   connect() {
-    this.resizeObserver = new ResizeObserver(() => this.layoutTrail())
+    this.resizeObserver = new ResizeObserver(() => this.refit())
     this.resizeObserver.observe(this.element)
     this.state ||= "map"
   }
@@ -17,6 +17,11 @@ export default class extends Controller {
   // An outlet can be called before its own connect() has run, so the query is made on first use.
   get narrowQuery() {
     return (this.narrow ||= window.matchMedia("(max-width: 40rem)"))
+  }
+
+  // Below this width the region panel stacks under the map instead of sitting beside it.
+  get stackedQuery() {
+    return (this.stacked ||= window.matchMedia("(width < 64rem)"))
   }
 
   disconnect() {
@@ -33,12 +38,14 @@ export default class extends Controller {
     this.state = "map"
   }
 
-  focus({ region, frame, narrow, animate = true }) {
-    const box = this.parse(this.narrowQuery.matches && narrow ? narrow : frame)
+  focus({ region, frame, narrow, bounds, animate = true }) {
+    this.request = { region, frame, narrow, bounds }
+    const box = this.frameFor(this.request)
     this.unbake()
     this.region = region
     this.frame = box
-    const finish = () => this.bake(box, region)
+    this.state = "region"
+    const finish = () => this.bake(this.frame, region)
     if (!animate || this.instant) {
       this.element.style.transition = "none"
       this.element.style.transform = this.frameTransform(box)
@@ -46,7 +53,47 @@ export default class extends Controller {
       return
     }
     this.glide(this.frameTransform(box), true, finish)
-    this.state = "region"
+  }
+
+  frameFor({ region, frame, narrow, bounds }) {
+    if (this.stackedQuery.matches) return this.parse(narrow || frame)
+    const panel = document.querySelector(`.map-panel[data-map-fit][data-region="${region}"]`)
+    return (panel && this.fit(bounds, this.parse(frame), panel)) || this.parse(frame)
+  }
+
+  // Fits the region into the part of the stage the panel leaves free, never closer than the server's frame.
+  fit(bounds, frame, panel) {
+    if (!bounds || !frame) return null
+    const stage = this.element.getBoundingClientRect()
+    const card = panel.getBoundingClientRect()
+    if (!card.width || !stage.width) return null
+    const gap = 24
+    const onRight = card.left + card.width / 2 > stage.left + stage.width / 2
+    const left = onRight ? stage.left + gap : card.right + gap
+    const right = onRight ? card.left - gap : stage.right - gap
+    const top = card.top - stage.top, bottom = card.bottom - stage.top
+    const freeW = right - left, freeH = bottom - top
+    if (freeW <= 0 || freeH <= 0) return null
+    const [minX, minY, maxX, maxY] = bounds
+    const W = stage.width, H = stage.height
+    const s = Math.min(freeW * 0.9 / (maxX - minX), freeH * 0.9 / (maxY - minY), Math.min(W / frame[2], H / frame[3]))
+    const w = W / s, h = H / s
+    let x = (minX + maxX) / 2 - (left - stage.left + freeW / 2) / s
+    let y = (minY + maxY) / 2 - (top + freeH / 2) / s
+    if (w <= FULL[2]) x = Math.min(Math.max(x, 0), FULL[2] - w)
+    y = Math.min(Math.max(y, -top / s), FULL[3] - h + (H - bottom) / s)
+    return [x, y, w, h].map((n) => Math.round(n * 100) / 100)
+  }
+
+  refit() {
+    if (this.baked && this.request && this.state === "region") {
+      const box = this.frameFor(this.request)
+      if (box && box.join(" ") !== this.frame?.join(" ")) {
+        this.frame = box
+        return this.bake(box, this.region)
+      }
+    }
+    this.layoutTrail()
   }
 
   glide(transform, animate, then) {
@@ -93,16 +140,16 @@ export default class extends Controller {
     this.baked = false
   }
 
-  // The trail box is the rectangle the frame paints into, so its percentage stops land on the map.
+  // Each trail's stops are percentages of the box the server laid it out in, so the trail covers that box on screen.
   layoutTrail() {
     if (!this.baked || !this.frame) return
     const matrix = this.mapTarget.getScreenCTM()
     if (!matrix) return
-    const [x, y, w, h] = this.frame
     const stage = this.element.getBoundingClientRect()
-    const a = new DOMPoint(x, y).matrixTransform(matrix)
-    const b = new DOMPoint(x + w, y + h).matrixTransform(matrix)
     this.trailTargets.forEach((trail) => {
+      const [x, y, w, h] = this.parse(trail.dataset.viewBox) || this.frame
+      const a = new DOMPoint(x, y).matrixTransform(matrix)
+      const b = new DOMPoint(x + w, y + h).matrixTransform(matrix)
       trail.style.left = `${a.x - stage.left}px`
       trail.style.top = `${a.y - stage.top}px`
       trail.style.width = `${b.x - a.x}px`

@@ -1,0 +1,6 @@
+<%# locals: (css: "", ending: "so it shows up here") %>
+<p class="<%= css %>">
+  There's no shipping address on your Hack Club Auth account.
+  <%= link_to "Add one", Rails.application.config.hack_club_auth.base_url, class: "link",
+        target: "_blank", rel: "noopener" %>, then sign out and back in <%= ending %>.
+</p>

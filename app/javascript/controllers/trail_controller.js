@@ -1,5 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
+const HERE = "map-trail__node--here"
+
 // The stops on a region's campaign trail. Clicking one asks the region panel to show that step.
 export default class extends Controller {
   static targets = ["node", "path", "arrow"]
@@ -7,6 +9,7 @@ export default class extends Controller {
   // The map controller connects and draws its first frame before this one, so catch
   // up from whatever viewBox it currently shows rather than assuming a default.
   connect() {
+    this.home = this.nodeTargets.find((n) => n.classList.contains(HERE)) || null
     this.resizeObserver = new ResizeObserver(() => this.placeArrows())
     this.resizeObserver.observe(this.element)
     this.restore()
@@ -43,8 +46,11 @@ export default class extends Controller {
 
   // The 3D island view sends a projection from map units to client pixels on every frame it draws,
   // and null when it closes.
-  follow({ detail: { project } }) {
-    if (!project) return this.restore()
+  follow({ detail: { project, here } }) {
+    if (!project) {
+      this.markHere(this.home)
+      return this.restore()
+    }
     if (this.element.closest("[hidden]")) return
     const box = this.element.getBoundingClientRect()
     if (!box.width || !box.height) return
@@ -52,6 +58,11 @@ export default class extends Controller {
       const p = project(x, y)
       return [((p.x - box.left) / box.width) * 100, ((p.y - box.top) / box.height) * 100]
     }, box)
+    if (here !== undefined) this.markHere(this.nodeTargets.find((n) => n.dataset.trailIndex === here) || null)
+  }
+
+  markHere(node) {
+    this.nodeTargets.forEach((n) => n.classList.toggle(HERE, n === node))
   }
 
   place(percent, box) {
