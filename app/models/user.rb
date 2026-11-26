@@ -278,8 +278,8 @@ class User < ApplicationRecord
   end
 
   def hold_open_orders!(reason, statuses: %w[placed approved awaiting_verification])
-    shop_orders.where(status: statuses).find_each do |order|
-      ShopTransactionJob.perform_later(order.id) if order.hold!(actor: nil, reason: reason)
+    shop_orders.where(status: statuses).to_a.count do |order|
+      order.hold!(actor: nil, reason: reason).tap { |held| ShopTransactionJob.perform_later(order.id) if held }
     end
   end
 

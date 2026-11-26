@@ -25,14 +25,39 @@ module Notices
       Notice.deliver(user: user, category: :welcome, template: :welcome, path: routes.overview_path)
     end
 
-    def verdict(project, verdict:, reason:, extra: [], anchor: nil)
+    def verdict(project, verdict:, reason:, extra: [], anchor: nil, hours: nil, coins: 0, gems: 0)
       approved = verdict.to_sym == :approved
 
       Notice.deliver(
         user: project.user, category: :verdict, template: :verdict,
         path: routes.project_path(project, anchor: anchor),
         project: project, approved: approved, held: approved && project.integrity_blocking?,
+        check_failed: project.integrity_failed?, hours: hours, coins: coins, gems: gems,
         reason: reason, extra: extra
+      )
+    end
+
+    # The fraud service's reason and trust score are for staff only and never go in this message.
+    def integrity_failed(project, coins: 0, gems: 0, orders_held: 0, extra: [])
+      bell(project.user, :project, project, "Integrity check didn't pass for #{project.title}",
+           removed(coins, gems), routes.project_path(project))
+      Notice.deliver(
+        user: project.user, category: :verdict, template: :integrity_failed, path: routes.project_path(project),
+        project: project, coins: coins, gems: gems, orders_held: orders_held, extra: extra
+      )
+    end
+
+    # `repaid` is [coins before, coins after], or nil when the round's coins were unpaid or unchanged.
+    def hours_corrected(review, from_hours:, repaid:, reason:)
+      project = review.project
+      hours = "#{from_hours} → #{review.approved_hours}"
+
+      bell(project.user, :project, project, "Approved hours corrected on #{project.title}",
+           [ "#{hours} hours.", reason ].join(" "), routes.project_path(project))
+      Notice.deliver(
+        user: project.user, category: :verdict, template: :hours_corrected, path: routes.project_path(project),
+        project: project, hours: hours, repaid: repaid, paid: project.reward_released?,
+        balance: project.user.reload.coins, reason: reason
       )
     end
 

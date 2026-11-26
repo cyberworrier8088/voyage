@@ -103,6 +103,7 @@ class HourReview < ApplicationRecord
       return false
     end
 
+    repaid = nil
     begin
       transaction do
         save!
@@ -111,7 +112,7 @@ class HourReview < ApplicationRecord
         AdminAction.record(actor: by, target: project, action: "hour_review.correct",
                            changes: { "hour_review_id" => id, "reason" => reason,
                                       "approved_seconds" => { "from" => was, "to" => seconds } })
-        project.repay_round!(self, actor: by, reason: reason)
+        repaid = project.repay_round!(self, actor: by, reason: reason)
         Airtable::YswsRecord.patch_hours!(self) if exported?
       end
     rescue Airtable::Client::Error
@@ -119,6 +120,7 @@ class HourReview < ApplicationRecord
       raise
     end
     Circuits::Settle.for_project(project)
+    Notices.hours_corrected(self, from_hours: hours(was), repaid: repaid, reason: reason) if approved_seconds != was
     true
   end
 
