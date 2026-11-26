@@ -71,6 +71,10 @@
     <% end %>
     <%= render Ui::ChromeComponent.new(current_user: current_user, settings: settings,
           links: dock_links? ? dock_links : []) %>
+    <% if signed_in? && !impersonating? %>
+      <%= form_with url: auth_request_path(provider: :hack_club, address_refresh: 1), id: "address-refresh",
+            data: { turbo: false }, html: { hidden: true } do %><% end %>
+    <% end %>
     <%= render Ui::FlashComponent.new(flash) %>
     <%= render Ui::PaletteComponent.new(user: current_user) %>
 

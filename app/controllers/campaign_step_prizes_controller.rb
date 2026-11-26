@@ -7,8 +7,7 @@ class CampaignStepPrizesController < ApplicationController
     step = @completion.campaign_step
     unless current_user.address_on_file?
       return redirect_to map_region_path(step.campaign.region_id),
-                         alert: "There's no shipping address on your Hack Club Auth account. Add one, " \
-                                "then sign out and back in to claim your prize."
+                         alert: "You have no shipping address. Add one to claim this prize."
     end
 
     @completion.claim_reward! do

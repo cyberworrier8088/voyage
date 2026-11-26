@@ -1,0 +1,5 @@
+<%# locals: (origin:) %>
+<%# The button belongs to the form in the layout because it is rendered inside other forms. %>
+<% if impersonating? %>.<% else %>, then
+  <button type="submit" form="address-refresh" name="origin" value="<%= origin %>" class="link">Refresh address</button>.
+<% end %>

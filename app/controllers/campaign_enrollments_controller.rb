@@ -34,8 +34,7 @@ class CampaignEnrollmentsController < ApplicationController
 
     unless current_user.address_on_file?
       return redirect_to map_region_path(campaign.region_id),
-                         alert: "There's no shipping address on your Hack Club Auth account. Add one, " \
-                                "then sign out and back in to claim your reward."
+                         alert: "You have no shipping address. Add one to claim this reward."
     end
 
     enrollment.claim_reward! do

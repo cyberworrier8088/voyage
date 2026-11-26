@@ -92,8 +92,7 @@ class ShopOrder < ApplicationRecord
       return order
     end
     if !order.region_mismatch? && order.shipping_address.blank?
-      order.errors.add(:base, "There's no shipping address on your Hack Club Auth account. Add one, " \
-                              "then sign out and back in so it shows up here.")
+      order.errors.add(:base, "You have no shipping address. Add one to place this order.")
       return order
     end
 

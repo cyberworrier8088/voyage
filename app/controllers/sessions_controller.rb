@@ -28,11 +28,14 @@ class SessionsController < ApplicationController
     end
 
     # Must read before sign_in: it calls reset_session, wiping these.
-    destination = session[:return_to]
+    refreshing = request.env["omniauth.params"]&.key?("address_refresh")
+    destination = refreshing ? local_path(request.env["omniauth.origin"]) : session[:return_to]
     applicant = session[Onboarding::Applicant::KEY]
     referrer_id = session[ReferralLinks::SESSION_KEY]
+    signed_in_as = current_user
     user = User.from_omniauth(auth)
     return redirect_to root_path, alert: "This account is suspended." if user.suspended?
+    return redirect_to(destination || overview_path, address_result(user)) if refreshing && signed_in_as == user
 
     record_referrer(user, referrer_id) if user.previously_new_record?
     sign_in(user)
@@ -76,6 +79,17 @@ class SessionsController < ApplicationController
 
   def record_referrer(user, referrer_id)
     user.update_column(:referrer_id, referrer_id) if referrer_id && User.exists?(referrer_id)
+  end
+
+  # The origin is sent by the browser, so only a path on this site is followed.
+  def local_path(value)
+    value if value.is_a?(String) && value.match?(%r{\A/(?!/)[^\\[:space:][:cntrl:]]*\z})
+  end
+
+  def address_result(user)
+    return { notice: "Shipping address updated." } if user.address_on_file?
+
+    { alert: "Hack Club Auth still has no shipping address for you. Add one there, then try again." }
   end
 
   def after_sign_in_path(user)
