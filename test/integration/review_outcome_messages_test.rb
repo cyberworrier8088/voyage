@@ -51,7 +51,7 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  def correct(hours:, reason:)
+  def correct(hours:, reason:, member_reason: reason)
     review = @project.reload.hour_reviews.sole
     review.update!(airtable_record_id: "recExp", exported_at: Time.current)
     config = Rails.application.config.airtable
@@ -61,7 +61,8 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
                   { id: "recExp", fields: {} })
     sign_in_as create_user(admin: true)
     with_airtable do
-      post correct_hours_review_unified_review_path(review), params: { approved_hours: hours, reason: reason }
+      post correct_hours_review_unified_review_path(review),
+           params: { approved_hours: hours, reason: reason, member_reason: member_reason }
     end
     assert_equal "Hours corrected, in Airtable too.", flash[:notice], "#{response.status} #{flash[:alert]}"
   ensure
@@ -162,7 +163,9 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
   test "an hours correction on a paid round states both amounts, the reason and the balance" do
     approve
 
-    sent = messages_from { correct(hours: "4", reason: "Typed 10 for 4 <oops>.") }
+    sent = messages_from do
+      correct(hours: "4", reason: "Reviewer counted a tutorial clone.", member_reason: "Typed 10 for 4 <oops>.")
+    end
     save("hours-corrected", sent.sole[:text])
 
     text = sent.sole[:text]
@@ -176,8 +179,16 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     assert_includes text, @user.reload.coins.to_s
     assert_equal 1, bell_titles.grep(/hours/i).size
 
+    member_text = [ text, *@user.notifications.pluck(:body), *@user.ledger_entries.pluck(:reason) ].join(" ")
+    assert_no_match(/tutorial clone/, member_text)
+    assert_includes @user.ledger_entries.pluck(:reason), "Typed 10 for 4 <oops>."
+
     follow_redirect!
-    assert_select "body", text: /The member reads this\./
+    assert_select "label", text: "Reason, only staff see this"
+    assert_select "label", text: "Reason, shown to the member"
+    assert_select "dd", text: /Reviewer counted a tutorial clone\./
+    assert_select "dd", text: /Typed 10 for 4 <oops>\./
+    File.write(SAVED.join("hours-corrected-review-page.html"), response.body)
   end
 
   test "an hours correction on a round not paid yet states the hours and no coin amounts" do

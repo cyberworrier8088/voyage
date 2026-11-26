@@ -84,12 +84,15 @@ module Review
     def correct_hours
       reason = params[:reason].to_s.strip
       hours = params[:approved_hours].to_s.strip
+      member_reason = params[:member_reason].to_s.strip
       return refuse "A correction needs a reason." if reason.blank?
-      return refuse "That reason is too long." if reason.length > 2_000
+      return refuse "Write a reason for the member too." if member_reason.blank?
+      return refuse "That reason is too long." if reason.length > 2_000 || member_reason.length > 500
       return refuse "The hours have to be a number." unless hours.match?(/\A\d+(\.\d+)?\z/)
       return refuse "Only the latest approved round can be corrected, and not after it was reverted or submitted." unless @review.correctable?
 
-      if @review.correct_hours!(seconds: (hours.to_f * 3600).round, by: current_user, reason: reason)
+      if @review.correct_hours!(seconds: (hours.to_f * 3600).round, by: current_user, reason: reason,
+                                member_reason: member_reason)
         redirect_to review_unified_review_path(@review), notice: "Hours corrected, in Airtable too."
       else
         refuse @review.errors.full_messages.to_sentence.presence || "That couldn't be saved."

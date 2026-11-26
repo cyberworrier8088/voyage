@@ -133,8 +133,12 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
       assert_equal "A correction needs a reason.", flash[:alert]
       assert_equal 10.0, review.reload.approved_hours
 
+      post correct_hours_review_unified_review_path(review), params: { approved_hours: "4", reason: "Typo." }
+      assert_equal "Write a reason for the member too.", flash[:alert]
+      assert_equal 10.0, review.reload.approved_hours
+
       post correct_hours_review_unified_review_path(review),
-           params: { approved_hours: "4", reason: "Typed 10 for 1.0." }
+           params: { approved_hours: "4", reason: "Typed 10 for 1.0.", member_reason: "A typing mistake." }
     end
 
     assert_redirected_to review_unified_review_path(review)
@@ -152,7 +156,7 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     sign_in_as(@admin)
     with_ysws do
       post correct_hours_review_unified_review_path(review),
-           params: { approved_hours: "4", reason: "Typed 10 for 1.0." }
+           params: { approved_hours: "4", reason: "Typed 10 for 1.0.", member_reason: "A typing mistake." }
     end
 
     assert_match(/Airtable couldn't be updated/, flash[:alert])

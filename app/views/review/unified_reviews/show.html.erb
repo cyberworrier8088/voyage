@@ -75,6 +75,9 @@
         <% list.with_row(label: "Approved hours", value: "#{@review.approved_hours}h") %>
         <% if @review.corrected? %>
           <% list.with_row(label: "Corrected", value: "#{@review.corrected_at.to_fs(:long)}: #{@review.correction_reason}") %>
+          <% if (member_reason = @review.correction_member_reason) %>
+            <% list.with_row(label: "Member was told", value: member_reason) %>
+          <% end %>
         <% end %>
         <% list.with_row(label: "Approved", value: @review.created_at.to_fs(:long)) %>
         <% list.with_row(label: "Exported", value: @review.exported_at&.to_fs(:long)) %>
@@ -108,8 +111,11 @@
                 step: 0.1, min: 0, max: @review.tracked_hours, label: "Approved hours",
                 value: @review.approved_hours) %>
           <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2,
-                label: "Reason", hint: "The member reads this.",
+                label: "Reason, only staff see this",
                 placeholder: "The reviewer typed 14 for 1.4") %>
+          <%= render Ui::FieldComponent.new(form: f, name: :member_reason, as: :text_area, rows: 2,
+                label: "Reason, shown to the member", maxlength: 500,
+                placeholder: "The hours were entered wrong") %>
           <div class="flex justify-end">
             <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Correct",
                   data: { turbo_confirm: "Change the approved hours for this ship?" }) %>
