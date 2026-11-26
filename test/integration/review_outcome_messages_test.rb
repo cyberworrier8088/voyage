@@ -158,6 +158,7 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
 
     assert_equal "verdict", sent.sole[:category]
     assert_empty @user.notifications.where(subject: order)
+    assert_match(/orders are on hold/, @user.notifications.where(subject: @project).order(:id).last.body)
     assert order.reload.on_hold?
     assert_match(/order/i, sent.sole[:text])
   end

@@ -51,8 +51,9 @@ module Notices
 
     # The fraud service's reason and trust score are for staff only and never go in this message.
     def integrity_failed(project, coins: 0, gems: 0, orders_held: 0, extra: [])
+      held = "Your open shop orders are on hold until then too." if orders_held.positive?
       bell(project.user, :project, project, "#{project.title} needs another review",
-           removed(coins, gems), routes.project_path(project))
+           [ removed(coins, gems), held ].compact_blank.join(" "), routes.project_path(project))
       Notice.deliver(
         user: project.user, category: :verdict, template: :integrity_failed, path: routes.project_path(project),
         project: project, coins: coins, gems: gems, orders_held: orders_held, extra: extra
