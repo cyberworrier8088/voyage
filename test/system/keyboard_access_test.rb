@@ -68,6 +68,17 @@ class KeyboardAccessTest < ApplicationSystemTestCase
 
     find(".tbh-spot__creature").click
     assert_selector ".tbh-spot__bank", text: "6"
+
+    execute_script(<<~JS)
+      const creature = document.querySelector(".tbh-spot__creature")
+      creature.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
+      creature.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }))
+      for (let i = 0; i < 5; i++) {
+        creature.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", repeat: true, bubbles: true }))
+        creature.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }))
+      }
+    JS
+    assert_selector ".tbh-spot__bank", text: "7"
     screenshot "keyboard-access/tbh"
   end
 

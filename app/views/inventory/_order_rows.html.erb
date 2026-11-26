@@ -13,6 +13,9 @@
       <% end %>
     </span>
   </div>
+  <span class="sr-only">
+    Cost: <%= pluralize(order.total_coins, "coin") %><% if order.total_gems.positive? %> and <%= pluralize(order.total_gems, "gem") %><% end %>
+  </span>
 
   <div class="min-w-0">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">

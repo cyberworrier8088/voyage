@@ -92,10 +92,16 @@ export default class extends Controller {
     return this.state.bank + this.state.rate * since + this.pending * this.state.click_power
   }
 
+  key(event) {
+    this.repeating = event.repeat
+  }
+
   click(event) {
     if (event.button !== 0 && event.pointerType === "mouse") return
     // A pointer press is already counted on pointerdown; a click with detail 0 comes from Enter or Space.
     if (event.type === "click" && event.detail !== 0) return
+    // A held Enter repeats the click; each press counts once.
+    if (event.type === "click" && this.repeating) return
     this.pending += 1
     press()
     this.creatureTarget.classList.remove("is-pressed")
