@@ -491,8 +491,10 @@ class Project < ApplicationRecord
     else
       removed = withhold_reward!(reason: "The integrity check did not pass after the reward was paid.")
       flag_for_failed_integrity!
-      orders_held = user.hold_open_orders!(ShopOrder::FAILED_INTEGRITY, announce: false)
-      Notices.integrity_failed(self, orders_held: orders_held, **removed)
+      # A draft or rejected project with nothing removed has no review left to wait for.
+      one_message = submitted? || approved? || removed[:coins].positive? || removed[:gems].positive?
+      orders_held = user.hold_open_orders!(ShopOrder::FAILED_INTEGRITY, announce: !one_message)
+      Notices.integrity_failed(self, orders_held: orders_held, **removed) if one_message
     end
   end
 

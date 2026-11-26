@@ -163,6 +163,27 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     assert_match(/order/i, sent.sole[:text])
   end
 
+  test "a failed check on a rejected project sends no review message, and a held order sends its own" do
+    hold_for_integrity
+    sign_in_as @reviewer
+    post review_project_decision_path(@project), params: {
+      review_decision: { verdict: "reject", message: "The demo link is dead." }
+    }
+    assert @project.reload.rejected?
+    item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun, stock: 5)
+    order = ShopOrder.create!(user: @user, shop_item: item, item_name: item.name, quantity: 1, status: :placed,
+                              region: "usa", unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0)
+
+    sent = messages_from { fail_integrity }
+    save("integrity-failed-after-rejection", sent.map { |m| m[:text] }.join("\n\n---\n\n"))
+
+    assert_equal %w[shop], sent.pluck(:category)
+    assert_no_match(/second look/, sent.sole[:text])
+    assert_empty bell_titles.grep(/needs another review/)
+    assert order.reload.on_hold?
+    assert_equal 1, @user.notifications.where(subject: order).count
+  end
+
   test "an hours correction on a paid round states both amounts, the reason and the balance" do
     approve
     item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun, stock: 5)
