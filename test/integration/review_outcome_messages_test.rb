@@ -98,7 +98,7 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     assert_match(/integrity check/, sent[:text])
   end
 
-  test "an approval after a failed check says the check did not pass" do
+  test "an approval after a failed check says staff are reviewing it again, without naming the check" do
     hold_for_integrity
     fail_integrity
 
@@ -107,7 +107,8 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     save("approved-after-failed-check", sent[:text])
 
     assert_no_match(/still undergoing/, sent[:text])
-    assert_match(/didn't pass|did not pass/, sent[:text])
+    assert_match(/second look/, sent[:text])
+    assert_no_match(/integrity|pass/i, sent[:text])
   end
 
   test "a failed check before the reward is paid sends one message without the fraud service's words" do
@@ -120,9 +121,10 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     text = sent.sole[:text]
     assert_equal "verdict", sent.sole[:category]
     assert_includes text, "Tide &lt;Clock&gt; &amp; Co"
-    assert_match(/integrity check/, text)
-    assert_no_match(/scripted|trust|admin reverted/i, text)
-    assert_equal 1, bell_titles.grep(/integrity check/).size
+    assert_match(/second look/, text)
+    assert_no_match(/integrity|pass|scripted|trust|admin reverted/i, text)
+    assert_equal 1, bell_titles.grep(/needs another review/).size
+    assert_empty bell_titles.grep(/integrity/i)
   end
 
   test "a failed check after the reward is paid states the coins removed and blames no admin" do
@@ -137,10 +139,11 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     text = sent.sole[:text]
     assert_includes text, "Tide &lt;Clock&gt; &amp; Co"
     assert_includes text, paid.to_s
-    assert_no_match(/admin|reverted|scripted/i, text)
+    assert_no_match(/admin|reverted|scripted|integrity/i, text)
     assert @project.reload.approved?
     assert_empty bell_titles.grep(/reverted/)
-    assert_equal 1, bell_titles.grep(/integrity check/).size
+    assert_equal 1, bell_titles.grep(/needs another review/).size
+    assert_no_match(/integrity/i, @user.ledger_entries.order(:id).last.reason.to_s)
   end
 
   test "a failed check on a member with an open order says the order is on hold" do

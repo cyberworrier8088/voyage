@@ -526,6 +526,9 @@ class Project < ApplicationRecord
 
   # Takes back a released round's grants but leaves the approval standing, so a later pass or a manual release pays it again.
   # Returns the amounts removed, zero when nothing had been paid.
+  # Members read ledger reasons on the coins page, so this one leaves out why the reward was withheld.
+  WITHHELD_LEDGER_REASON = "Removed for now while a staff member takes a second look at the review."
+
   def withhold_reward!(reason:)
     reversals = []
     extra = Notices.standing_change(user) do
@@ -536,7 +539,7 @@ class Project < ApplicationRecord
         self.bypass_submission_lock = true
         update!(released_at: nil)
         since = revertible_review&.created_at || events.where(kind: :approved).maximum(:created_at)
-        reversals = reverse_round_grants!(since: since, actor: nil, reason: reason)
+        reversals = reverse_round_grants!(since: since, actor: nil, reason: WITHHELD_LEDGER_REASON)
         events.create!(kind: :commented, visibility: :internal,
                        body: "Reward withheld: #{reason} #{-reversals.sum(&:coins)} coins taken back.")
       end

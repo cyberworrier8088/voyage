@@ -8,8 +8,8 @@ if approved
 
   section "Your submission #{slack_title(project)} was approved!", markdown: true, fields: earned.presence
   if held && check_failed
-    context [ mrkdwn_text("⚠️ The integrity check didn't pass. Your approval stands, but the reward is on hold " \
-                          "until a staff member reviews it.") ]
+    context [ mrkdwn_text("🕐 A staff member is taking a second look at this review. Your approval stands, " \
+                          "but the reward is on hold until that's finished.") ]
   elsif held
     context [ mrkdwn_text("⏳ The integrity check is still running, so your coins haven't been paid yet. " \
                           "You'll get a message once the check passes and the coins are paid.") ]

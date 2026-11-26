@@ -39,7 +39,7 @@ module Notices
 
     # The fraud service's reason and trust score are for staff only and never go in this message.
     def integrity_failed(project, coins: 0, gems: 0, orders_held: 0, extra: [])
-      bell(project.user, :project, project, "Integrity check didn't pass for #{project.title}",
+      bell(project.user, :project, project, "#{project.title} needs another review",
            removed(coins, gems), routes.project_path(project))
       Notice.deliver(
         user: project.user, category: :verdict, template: :integrity_failed, path: routes.project_path(project),

@@ -1,16 +1,18 @@
-header "⚠️ Integrity check didn't pass"
+header "🕐 Your review needs a bit longer"
 
 taken = []
 taken << mrkdwn_text("*Coins removed*\n🪙 #{coins}") if coins.positive?
 taken << mrkdwn_text("*Gems removed*\n💎 #{gems}") if gems.positive?
 
-lines = [ "The integrity check for #{slack_title(project)} didn't pass, so a staff member will review it." ]
+lines = [ "A staff member is taking a second look at the review for #{slack_title(project)}. " \
+          "It may take a little longer than usual. You don't need to do anything." ]
 if taken.any?
-  lines << "Your coins were removed, but your approval still stands. They'll be paid again if the review clears it."
+  lines << "Your coins were removed for now, but your approval still stands. " \
+           "You'll get them again once the review is finished and everything's fine."
 elsif project.approved?
   lines << "Your reward stays on hold until then."
 end
-lines << "Your open shop orders were put on hold too." if orders_held.positive?
+lines << "Your open shop orders are on hold until then too." if orders_held.positive?
 
 section lines.join(" "), markdown: true, fields: taken.presence
 section slack_lines(extra), markdown: true if extra.any?
