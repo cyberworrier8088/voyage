@@ -105,11 +105,11 @@ module Notices
         bell(user, :message, project, "A reviewer sent you a message about #{project.title}", text, path)
       end
       Notice.deliver(user: user, category: category, template: :unified_message, path: path,
-                     project: project, message: text)
+                     project: project, message: text, to_reviewer: to_reviewer)
     end
 
     def staff_message(user, text:, from:)
-      Notification.record!(user: user, actor: from, kind: :message, title: "#{from.display_name} from the team sent you a message",
+      Notification.record!(user: user, actor: from, kind: :message, title: "#{from.display_name} sent you a message",
                            body: text, path: routes.notifications_path)
       Notice.deliver(user: user, category: :staff, template: :staff_message, path: routes.notifications_path,
                      from: from, message: text)
@@ -127,18 +127,18 @@ module Notices
       )
     end
 
-    def mention(user, by:, path:)
-      Notice.deliver(user: user, category: :mention, template: :mention, path: path, by: by)
+    def mention(user, by:, path:, text:, where:)
+      Notice.deliver(user: user, category: :mention, template: :mention, path: path, by: by, text: text,
+                     where: where)
     end
 
     def grant(entry)
-      path = entry.user.username.presence&.then { |name| routes.profile_path(name) } ||
-             routes.overview_path
       amount = "#{entry.coins.abs} #{'coin'.pluralize(entry.coins.abs)}"
       title = entry.coins.negative? ? "Your balance went down by #{amount}" : "You got #{amount}"
 
       bell(entry.user, :coins, nil, title, entry.reason, routes.coins_path)
-      Notice.deliver(user: entry.user, category: :grant, template: :grant, path: path, entry: entry)
+      Notice.deliver(user: entry.user, category: :grant, template: :grant, path: routes.coins_path,
+                     link_label: "View coin history", entry: entry, balance: entry.user.spendable_coins)
     end
 
     def order_placed(order)
@@ -200,7 +200,8 @@ module Notices
 
     def hackatime_nudge(user)
       Notice.deliver(user: user, category: :reminder, template: :hackatime_nudge,
-                     path: routes.profile_settings_path, link_label: "Open settings")
+                     path: routes.profile_settings_path, link_label: "Open settings",
+                     project: user.projects.real.order(created_at: :desc).first)
     end
 
     def win_back(user, trigger)
@@ -210,11 +211,18 @@ module Notices
         Notice.deliver(user: user, category: :reminder, template: :win_back_lapsed_with_draft,
                        path: routes.project_path(project), link_label: "Open draft", project: project)
       when "circuit_short_hours"
+        member = CircuitWeekMember.counted.joins(:circuit_week).includes(circuit_week: :circuit)
+                                  .find_by(user: user, circuit_weeks: { starts_on: CircuitWeek.current_starts_on })
+        return false if member.nil?
+
         Notice.deliver(user: user, category: :reminder, template: :win_back_circuit_short_hours,
-                       path: routes.circuit_path, link_label: "Check circuit")
+                       path: routes.circuit_path, link_label: "Check circuit", member: member,
+                       needed: Setting.current.circuit_threshold_hours)
       when "coins_unspent"
+        balance = user.spendable_coins
         Notice.deliver(user: user, category: :reminder, template: :win_back_coins_unspent,
-                       path: routes.shop_path, link_label: "Visit shop")
+                       path: routes.shop_path, link_label: "Visit shop", balance: balance,
+                       item: priciest_item_within(balance, user))
       else
         false
       end
@@ -252,6 +260,16 @@ module Notices
       bell(order.user, :delivery, order, title, nil, routes.shop_order_path(order))
       Notice.deliver(user: order.user, category: :shop, template: template,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
+    end
+
+    # Coins only, in stock and offered in the member's own region, so the message never names something they can't buy.
+    def priciest_item_within(balance, user)
+      region = ShopItemRegion.region_for_country(user.country)
+
+      ShopItem.listed.purchasable.with_region_data
+              .reject(&:gemmed?).select(&:in_stock?)
+              .select { |item| item.price_in(region)&.between?(1, balance) }
+              .max_by { |item| item.price_in(region) }
     end
 
     def earned(coins, gems)

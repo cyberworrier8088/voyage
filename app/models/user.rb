@@ -427,7 +427,7 @@ class User < ApplicationRecord
 
     AssignUsernameJob.perform_later(user_id: id)
     Notices.welcome(self)
-    Notification.record!(user: self, kind: :welcome, title: "Welcome to Voyage",
+    Notification.record!(user: self, kind: :welcome, title: "Welcome to #{Keep::NAME}",
                          body: "Finish the two-minute tutorial to earn #{ShopItem::TUTORIAL_PRICE} coins for tutorial stickers.",
                          path: Notification.routes.overview_path)
   end

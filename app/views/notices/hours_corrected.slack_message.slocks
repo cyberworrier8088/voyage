@@ -12,4 +12,4 @@ unless paid
                         "They'll be paid at the new figure later.") ]
 end
 
-section slack_quote(reason, label: "The reason given"), markdown: true
+section slack_quote(reason, label: "Reason"), markdown: true

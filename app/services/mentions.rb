@@ -37,7 +37,8 @@ module Mentions
         title: "#{author.display_name} mentioned you",
         body: text.to_s.truncate(140), path: path
       )
-      Notices.mention(user, by: author, path: path)
+      Notices.mention(user, by: author, path: path, text: text,
+                      where: "a #{record.model_name.human.downcase}")
     end
   end
 
