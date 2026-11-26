@@ -277,9 +277,11 @@ class User < ApplicationRecord
     "You need to verify your identity with Hack Club Auth before you can order prizes."
   end
 
-  def hold_open_orders!(reason, statuses: %w[placed approved awaiting_verification])
+  # `announce: false` is for a caller that sends one message covering every held order.
+  def hold_open_orders!(reason, statuses: %w[placed approved awaiting_verification], announce: true)
     shop_orders.where(status: statuses).to_a.count do |order|
-      order.hold!(actor: nil, reason: reason).tap { |held| ShopTransactionJob.perform_later(order.id) if held }
+      order.hold!(actor: nil, reason: reason, announce: announce)
+           .tap { |held| ShopTransactionJob.perform_later(order.id) if held }
     end
   end
 
@@ -336,7 +338,7 @@ class User < ApplicationRecord
   def suspend!(reason: nil)
     update_columns(suspended_at: Time.current, suspension_reason: reason.presence)
     circuit&.leave!(self)
-    Notices.account_suspended(self, orders_held: hold_open_orders!(restriction_reason))
+    Notices.account_suspended(self, orders_held: hold_open_orders!(restriction_reason, announce: false))
   end
 
   def unsuspend! = update_columns(suspended_at: nil, suspension_reason: nil)
@@ -364,7 +366,7 @@ class User < ApplicationRecord
     update_columns(attributes)
     return unless newly_banned && hackatime_restricted?
 
-    Notices.hackatime_banned(self, orders_held: hold_open_orders!(restriction_reason))
+    Notices.hackatime_banned(self, orders_held: hold_open_orders!(restriction_reason, announce: false))
   end
 
   def override_hackatime_ban! = update_column(:hackatime_ban_overridden_at, Time.current)

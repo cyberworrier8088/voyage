@@ -5,6 +5,8 @@ class ApplicationController < ActionController::Base
   include Pagination
   include ListView
 
+  SUSPENDED_ALERT = "This account is suspended. If you think this is a mistake, email #{Keep::CONTACT_EMAIL}.".freeze
+
   allow_browser versions: :modern
 
   before_action :require_launch!
@@ -105,7 +107,7 @@ class ApplicationController < ActionController::Base
   def require_authentication!
     if signed_in? && current_user.suspended?
       reset_session
-      return redirect_to root_path, alert: "This account is suspended. If you think this is a mistake, email #{Keep::CONTACT_EMAIL}."
+      return redirect_to root_path, alert: SUSPENDED_ALERT
     end
     return if signed_in?
 

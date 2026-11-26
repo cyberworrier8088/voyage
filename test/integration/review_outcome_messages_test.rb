@@ -153,15 +153,20 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     order = ShopOrder.create!(user: @user, shop_item: item, item_name: item.name, quantity: 1, status: :placed,
                               region: "usa", unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0)
 
-    sent = messages_from { fail_integrity }.select { |m| m[:category] == "verdict" }
+    sent = messages_from { fail_integrity }
     save("integrity-failed-with-order", sent.sole[:text])
 
+    assert_equal "verdict", sent.sole[:category]
+    assert_empty @user.notifications.where(subject: order)
     assert order.reload.on_hold?
     assert_match(/order/i, sent.sole[:text])
   end
 
   test "an hours correction on a paid round states both amounts, the reason and the balance" do
     approve
+    item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun, stock: 5)
+    ShopOrder.create!(user: @user, shop_item: item, item_name: item.name, quantity: 1, status: :placed,
+                      region: "usa", unit_coins: 3, total_coins: 3, unit_gems: 0, total_gems: 0)
 
     sent = messages_from do
       correct(hours: "4", reason: "Reviewer counted a tutorial clone.", member_reason: "Typed 10 for 4 <oops>.")
@@ -176,7 +181,7 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     assert_includes text, ShopItem.coins_for_hours(10).to_s
     assert_includes text, ShopItem.coins_for_hours(4).to_s
     assert_includes text, "Typed 10 for 4 &lt;oops&gt;."
-    assert_includes text, @user.reload.coins.to_s
+    assert_includes text, "*Your coin balance*\n🪙 #{@user.reload.spendable_coins}"
     assert_equal 1, bell_titles.grep(/hours/i).size
 
     member_text = [ text, *@user.notifications.pluck(:body), *@user.ledger_entries.pluck(:reason) ].join(" ")

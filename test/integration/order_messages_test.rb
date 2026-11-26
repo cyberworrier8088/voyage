@@ -97,10 +97,11 @@ class OrderMessagesTest < ActionDispatch::IntegrationTest
   test "an automatic hold sends a message and an automatic approval does not" do
     order = order_for
 
-    held = shop_messages_from { @buyer.suspend!(reason: "Shared account.") }.sole
+    @buyer.update_columns(verification_status: "ineligible")
+    held = shop_messages_from { @buyer.settle_waiting_orders! }.sole
     save("held-automatically", held[:text])
     assert order.reload.on_hold?
-    assert_no_match(/suspend|Shared account/i, held[:text])
+    assert_no_match(/ineligible/i, held[:text])
 
     quiet = order_for(create_veteran(verification_status: "verified"))
     assert_empty shop_messages_from { quiet.approve!(actor: nil) }

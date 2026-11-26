@@ -69,7 +69,7 @@ module Notices
       Notice.deliver(
         user: project.user, category: :verdict, template: :hours_corrected, path: routes.project_path(project),
         project: project, hours: hours, repaid: repaid, paid: project.reward_released?,
-        balance: project.user.reload.coins, reason: reason
+        balance: project.user.reload.spendable_coins, reason: reason
       )
     end
 
@@ -287,7 +287,6 @@ module Notices
 
     private
 
-    # Slack DMs depend on the member's settings and Slack account; the bell row is what every member sees.
     # True even when the DM is muted, so the caller's throttle covers the bell row too.
     def remind(user, kind, subject, title, path:, **message)
       bell(user, kind, subject, title, nil, path)
@@ -295,6 +294,7 @@ module Notices
       true
     end
 
+    # Slack DMs depend on the member's settings and Slack account; the bell row is what every member sees.
     def bell(user, kind, subject, title, body, path)
       Notification.record!(user: user, kind: kind, subject: subject, title: title,
                            body: body.to_s.truncate(280).presence, path: path)

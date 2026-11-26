@@ -8,13 +8,13 @@ class MissingNoticesTest < ActionDispatch::IntegrationTest
   SAVED = Rails.root.join("tmp/screenshots/missing-notices")
   CONTACT = "voyage@hackclub.com"
 
-  def messages_from(category)
+  def messages_from(category = nil)
     already = enqueued_jobs.size
     yield
     enqueued_jobs.drop(already)
                  .select { |job| job["job_class"] == "SlackDmJob" }
                  .map { |job| job["arguments"].first.symbolize_keys }
-                 .select { |message| message[:category] == category }
+                 .select { |message| category.nil? || message[:category] == category }
   end
 
   def save(name, text)
@@ -33,11 +33,13 @@ class MissingNoticesTest < ActionDispatch::IntegrationTest
     order = open_order(member)
     sign_in_as create_user(admin: true)
 
-    sent = messages_from("staff") do
+    sent = messages_from do
       post suspend_admin_user_path(member), params: { reason: "Alt account of a banned member." }
     end.sole
     save("suspended.txt", sent[:text])
 
+    assert_equal "staff", sent[:category]
+    assert_empty member.notifications.where(subject: order)
     assert member.reload.suspended?
     assert order.reload.on_hold?
     assert_includes sent[:text], "suspended"
@@ -54,6 +56,10 @@ class MissingNoticesTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
     assert_includes flash[:alert], CONTACT
     assert_no_match(/Internal note/, flash[:alert])
+
+    get "/auth/hack_club/callback"
+    assert_redirected_to root_path
+    assert_includes flash[:alert], CONTACT
   end
 
   test "a Hackatime ban sends one message, and the restricted page gives a contact address" do

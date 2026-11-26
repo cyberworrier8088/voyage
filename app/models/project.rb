@@ -491,7 +491,7 @@ class Project < ApplicationRecord
     else
       removed = withhold_reward!(reason: "The integrity check did not pass after the reward was paid.")
       flag_for_failed_integrity!
-      orders_held = user.hold_open_orders!(ShopOrder::FAILED_INTEGRITY)
+      orders_held = user.hold_open_orders!(ShopOrder::FAILED_INTEGRITY, announce: false)
       Notices.integrity_failed(self, orders_held: orders_held, **removed)
     end
   end
@@ -524,11 +524,11 @@ class Project < ApplicationRecord
     true
   end
 
-  # Takes back a released round's grants but leaves the approval standing, so a later pass or a manual release pays it again.
-  # Returns the amounts removed, zero when nothing had been paid.
   # Members read ledger reasons on the coins page, so this one leaves out why the reward was withheld.
   WITHHELD_LEDGER_REASON = "Removed for now while a staff member takes a second look at the review."
 
+  # Takes back a released round's grants but leaves the approval standing, so a later pass or a manual release pays it again.
+  # Returns the amounts removed, zero when nothing had been paid.
   def withhold_reward!(reason:)
     reversals = []
     extra = Notices.standing_change(user) do

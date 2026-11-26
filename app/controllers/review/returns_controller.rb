@@ -12,7 +12,6 @@ module Review
       # Checked before resolve! so Airtable is never patched with text the model would then refuse to save.
       return reject_form("That justification is too long.", review_project_path(review.project)) if text.length > 5_000
 
-
       if review_return.resolve!(text, by: current_user)
         Notification.record!(user: review_return.requested_by, actor: current_user, kind: :review,
                              subject: review.project, body: text.truncate(140),

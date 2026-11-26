@@ -243,14 +243,14 @@ class ShopOrder < ApplicationRecord
   end
 
   # `reason:` is set only by automatic holds; a fulfiller's hold is explained in the internal note.
-  def hold!(actor:, reason: nil)
+  def hold!(actor:, reason: nil, announce: true)
     with_lock do
       return false unless placed? || approved? || awaiting_verification?
 
       update!(status: :on_hold, held_by: actor, held_at: Time.current, hold_reason: reason)
       AdminAction.record(actor: actor, target: self, action: "order.held", changes: { "reason" => reason }.compact)
     end
-    Notices.order_held(self)
+    Notices.order_held(self) if announce
     true
   end
 

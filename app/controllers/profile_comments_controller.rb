@@ -10,7 +10,6 @@ class ProfileCommentsController < ApplicationController
 
     return reject_form(comment.errors.full_messages.to_sentence, profile_path(@page.username)) unless comment.save
 
-
     unless Mentions.users_in(comment.body).exists?(id: @page.id)
       Notification.record!(
         user: @page, actor: current_user, kind: :comment, subject: comment,
