@@ -27,10 +27,8 @@ module Review
     end
 
     def submit
-      return redirect_to review_unified_review_path(@review),
-                         alert: "A reverted round can't be submitted." if @review.reverted?
-      return redirect_to review_unified_review_path(@review),
-                         alert: "This round was already submitted." if @review.unified_submitted?
+      return refuse "A reverted round can't be submitted." if @review.reverted?
+      return refuse "This round was already submitted." if @review.unified_submitted?
 
       Airtable::YswsRecord.submit!(@review)
       @review.update!(unified_submitted_at: Time.current, unified_submitted_by_id: current_user.id)
@@ -39,21 +37,15 @@ module Review
                          changes: { "hour_review_id" => @review.id })
       redirect_to review_unified_review_path(@review), notice: "Submitted to the Unified DB."
     rescue Airtable::Client::Error
-      redirect_to review_unified_review_path(@review),
-                  alert: "Airtable couldn't be updated, so nothing was submitted. Try again."
+      refuse "Airtable couldn't be updated, so nothing was submitted. Try again."
     end
 
     def revert
       reason = params[:reason].to_s.strip
-      return redirect_to review_unified_review_path(@review),
-                         alert: "A revert needs a reason. The submitter reads it." if reason.blank?
-      return redirect_to review_unified_review_path(@review),
-                         alert: "That reason is too long." if reason.length > 2_000
+      return refuse "A revert needs a reason. The submitter reads it." if reason.blank?
+      return refuse "That reason is too long." if reason.length > 2_000
 
-      unless @review.current_round?
-        return redirect_to review_unified_review_path(@review),
-                           alert: "Only the latest approved round can be reverted."
-      end
+      return refuse "Only the latest approved round can be reverted." unless @review.current_round?
 
       remove = ActiveModel::Type::Boolean.new.cast(params[:remove_airtable])
       if @review.project.revert!(actor: current_user, reason: reason, remove_airtable: remove)
@@ -65,22 +57,17 @@ module Review
                       notice: "Approval reverted. The submitter has the reason."
         end
       else
-        redirect_to review_unified_review_path(@review),
-                    alert: "This approval was already reverted."
+        refuse "This approval was already reverted."
       end
     rescue Airtable::Client::Error
-      redirect_to review_unified_review_path(@review),
-                  alert: "The Airtable record couldn't be deleted, so nothing was reverted. Try again."
+      refuse "The Airtable record couldn't be deleted, so nothing was reverted. Try again."
     end
 
     def return_review
       reason = params[:reason].to_s.strip
-      return redirect_to review_unified_review_path(@review),
-                         alert: "A return needs a reason. The reviewer reads it." if reason.blank?
-      return redirect_to review_unified_review_path(@review),
-                         alert: "That reason is too long." if reason.length > 2_000
-      return redirect_to review_unified_review_path(@review),
-                         alert: "This round is already returned." if @review.open_return
+      return refuse "A return needs a reason. The reviewer reads it." if reason.blank?
+      return refuse "That reason is too long." if reason.length > 2_000
+      return refuse "This round is already returned." if @review.open_return
 
       review_return = ReviewReturn.create!(hour_review: @review, requested_by: current_user,
                                            reason: reason)
@@ -91,43 +78,34 @@ module Review
       redirect_to review_unified_review_path(@review), notice: "Returned to the reviewer."
     rescue ActiveRecord::RecordNotUnique
       # Two admins (or a double-click) raced past the open_return check.
-      redirect_to review_unified_review_path(@review), alert: "This round is already returned."
+      refuse "This round is already returned."
     end
 
     def correct_hours
       reason = params[:reason].to_s.strip
       hours = params[:approved_hours].to_s.strip
-      return redirect_to review_unified_review_path(@review),
-                         alert: "A correction needs a reason." if reason.blank?
-      return redirect_to review_unified_review_path(@review),
-                         alert: "That reason is too long." if reason.length > 2_000
-      return redirect_to review_unified_review_path(@review),
-                         alert: "The hours have to be a number." unless hours.match?(/\A\d+(\.\d+)?\z/)
-      return redirect_to review_unified_review_path(@review),
-                         alert: "Only the latest approved round can be corrected, and not after it was reverted or submitted." unless @review.correctable?
+      return refuse "A correction needs a reason." if reason.blank?
+      return refuse "That reason is too long." if reason.length > 2_000
+      return refuse "The hours have to be a number." unless hours.match?(/\A\d+(\.\d+)?\z/)
+      return refuse "Only the latest approved round can be corrected, and not after it was reverted or submitted." unless @review.correctable?
 
       if @review.correct_hours!(seconds: (hours.to_f * 3600).round, by: current_user, reason: reason)
         redirect_to review_unified_review_path(@review), notice: "Hours corrected, in Airtable too."
       else
-        redirect_to review_unified_review_path(@review),
-                    alert: @review.errors.full_messages.to_sentence.presence || "That couldn't be saved."
+        refuse @review.errors.full_messages.to_sentence.presence || "That couldn't be saved."
       end
     rescue Airtable::Client::Error
-      redirect_to review_unified_review_path(@review),
-                  alert: "Airtable couldn't be updated, so nothing was changed. Try again."
+      refuse "Airtable couldn't be updated, so nothing was changed. Try again."
     end
 
     def message
       text = params[:text].to_s.strip
-      return redirect_to review_unified_review_path(@review),
-                         alert: "Write the message first." if text.blank?
-      return redirect_to review_unified_review_path(@review),
-                         alert: "That message is too long." if text.length > 2_000
+      return refuse "Write the message first." if text.blank?
+      return refuse "That message is too long." if text.length > 2_000
 
       to_reviewer = params[:recipient] == "reviewer"
       recipient = to_reviewer ? @review.reviewer : @review.project.user
-      return redirect_to review_unified_review_path(@review),
-                         alert: "This round has no reviewer on record." if recipient.nil?
+      return refuse "This round has no reviewer on record." if recipient.nil?
 
       Notices.unified_message(recipient, text: text, project: @review.project,
                               to_reviewer: to_reviewer)
@@ -141,6 +119,8 @@ module Review
     end
 
     private
+
+    def refuse(message) = reject_form(message, review_unified_review_path(@review))
 
     def set_review
       @review = HourReview.exported.includes(:reviewer, project: :user).find(params[:id])

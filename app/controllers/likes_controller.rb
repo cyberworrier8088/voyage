@@ -3,7 +3,7 @@
 class LikesController < ApplicationController
   include PublicDevlogs
 
-  throttle to: 30, within: 1.minute, only: :create, with: -> { head :too_many_requests }
+  throttle to: 30, within: 1.minute, only: :create, with: -> { throttled_form }
 
   before_action :set_devlog
 

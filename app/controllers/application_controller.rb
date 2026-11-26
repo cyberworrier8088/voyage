@@ -79,6 +79,22 @@ class ApplicationController < ActionController::Base
 
   def search_term(query) = "%#{ActiveRecord::Base.sanitize_sql_like(query.to_s.strip)}%"
 
+  # A Turbo form post gets the message as a toast and stays on the page, so the typed text is kept.
+  def reject_form(message, fallback, status: :unprocessable_content)
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.append_all("body", Ui::FlashComponent.new({ alert: message })), status: status
+      end
+      format.html { redirect_to fallback, alert: message }
+      format.any { head status }
+    end
+  end
+
+  def throttled_form
+    reject_form("You're doing that too fast. Wait a minute, then try again.",
+                url_from(request.referer) || root_path, status: :too_many_requests)
+  end
+
   def stale_form
     return head :unprocessable_entity if request.format.json?
     return redirect_to root_path, alert: "Sign in to continue." unless signed_in?

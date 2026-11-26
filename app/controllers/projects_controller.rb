@@ -14,7 +14,7 @@ class ProjectsController < ApplicationController
   before_action :require_owner_editable!, only: %i[update destroy]
 
   throttle to: 6, within: 1.minute, only: :refresh,
-           with: -> { redirect_to projects_path, alert: "Try again in a moment." }
+           with: -> { throttled_form }
 
   def index
     @projects = paginate(current_user.projects.real.newest_first.includes(:hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD),

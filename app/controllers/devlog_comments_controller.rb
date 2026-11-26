@@ -3,14 +3,16 @@
 class DevlogCommentsController < ApplicationController
   include PublicDevlogs
 
-  throttle to: 10, within: 1.minute, only: :create, with: -> { head :too_many_requests }
+  throttle to: 10, within: 1.minute, only: :create, with: -> { throttled_form }
 
   before_action :set_devlog
 
   def create
     comment = @devlog.devlog_comments.new(author: current_user, body: params[:body])
 
-    return back_to_devlog alert: comment.errors.full_messages.to_sentence unless comment.save
+    unless comment.save
+      return reject_form(comment.errors.full_messages.to_sentence, url_from(request.referer) || devlog_page)
+    end
 
     notify_owner(comment)
     notify_earlier_commenters(comment)
