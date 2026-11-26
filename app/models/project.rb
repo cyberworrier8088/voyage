@@ -487,7 +487,7 @@ class Project < ApplicationRecord
 
   def apply_integrity!(passed:)
     if passed
-      release_reward! || Notices.integrity_passed(self)
+      release_reward! || ((submitted? || approved?) && Notices.integrity_passed(self))
     else
       removed = withhold_reward!(reason: "The integrity check did not pass after the reward was paid.")
       flag_for_failed_integrity!

@@ -182,6 +182,13 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     assert_empty bell_titles.grep(/needs another review/)
     assert order.reload.on_hold?
     assert_equal 1, @user.notifications.where(subject: order).count
+
+    passed = messages_from do
+      post fraud_webhook_path, params: { event: "outcome.set", projectId: "joe-1",
+                                         outcome: { status: "approved", reviewedAt: Time.current.iso8601 } }, as: :json
+    end
+    save("integrity-passed-after-rejection", passed.map { |m| m[:text] }.join("\n\n---\n\n"))
+    assert_empty passed
   end
 
   test "an hours correction on a paid round states both amounts, the reason and the balance" do
