@@ -36,6 +36,18 @@ class OrderMessagesTest < ActionDispatch::IntegrationTest
 
   def bells(order) = Notification.where(user: order.user, subject: order).order(:id).pluck(:title)
 
+  test "a buyer's note can't inject Slack links or mentions into the order message" do
+    sign_in_as @buyer
+
+    placed = shop_messages_from do
+      post shop_orders_path, params: { item_id: @item.id, region: "usa", quantity: 1,
+                                       user_note: "<!channel> see <https://x.example|here> & thanks" }
+    end.sole
+    save("placed-with-note", placed[:text])
+
+    assert_includes placed[:text], "&lt;!channel&gt; see &lt;https://x.example|here&gt; &amp; thanks"
+  end
+
   test "one order sends a message at each state change a staff member makes" do
     order = order_for
     sign_in_as @fulfiller
