@@ -11,7 +11,7 @@ class CampaignEnrollmentsController < ApplicationController
     else
       found = Campaigns::Progress.collect_prizes!(enrollment)
       redirect_to map_region_path(campaign.region_id),
-                  notice: [ "You're on #{campaign.title} now.", *found ].join(" ")
+                  notice: [ "You joined #{campaign.title}!", *found ].join(" ")
     end
   end
 
@@ -44,8 +44,7 @@ class CampaignEnrollmentsController < ApplicationController
 
     if enrollment.reward_order_id.present?
       redirect_to map_region_path(campaign.region_id),
-                  notice: "Order ##{enrollment.reward_order_id} placed. " \
-                          "#{campaign.reward_item.name} ships once it's fulfilled."
+                  notice: "Order ##{enrollment.reward_order_id} placed!"
     else
       redirect_to map_region_path(campaign.region_id),
                   alert: "There's no reward to claim right now."

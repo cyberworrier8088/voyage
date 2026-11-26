@@ -91,12 +91,9 @@
 
   <% unless @campaign.enrollments.any? %>
     <%= render Ui::PanelComponent.new(tone: :warning, title: "Remove") do %>
-      <p class="mb-3 text-sm text-ink-700">
-        Nobody has started this campaign, so it can be removed.
-      </p>
       <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Remove campaign",
             href: admin_campaign_path(@campaign), method: :delete,
-            form: { data: { turbo_confirm: "Remove #{@campaign.title} for good?" } }) %>
+            form: { data: { turbo_confirm: "Remove #{@campaign.title}? This can't be undone." } }) %>
     <% end %>
   <% end %>
 </div>

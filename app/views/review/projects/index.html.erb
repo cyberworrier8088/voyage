@@ -73,7 +73,7 @@
               "rejected" => "Rejected", "approved" => "Approved" } %>
 <% if @returns_to_me.any? %>
   <%= render Ui::PanelComponent.new(title: "Returned to you", class: "mt-4", accent: :red,
-        subtitle: "An admin asked for a better justification. The approval stands.",
+        subtitle: "The approval stands. Rewrite the justification.",
         padded: true) do %>
     <ul class="space-y-3">
       <% @returns_to_me.each do |review_return| %>

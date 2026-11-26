@@ -19,7 +19,7 @@ class FulfilmentHoldTest < ActionDispatch::IntegrationTest
 
     post hold_fulfilment_order_path(@order), params: { reason: "  " }
     assert @order.reload.placed?
-    assert_match(/why/i, flash[:alert])
+    assert_match(/reason/i, flash[:alert])
 
     post hold_fulfilment_order_path(@order), params: { reason: "Address looks like a reshipper." }
     assert @order.reload.on_hold?

@@ -88,10 +88,10 @@ class AppPolishTest < ActionDispatch::IntegrationTest
     post shop_orders_path, params: { item_id: item.id, region: "usa", quantity: 1 }
     order = buyer.shop_orders.last
     assert_redirected_to inventory_path(page: 1, show: "shop_order_#{order.id}")
-    assert_equal "Order ##{order.id} placed. Pocket Lantern ships once it's fulfilled.", flash[:notice]
+    assert_equal "Order ##{order.id} placed!", flash[:notice]
     follow_redirect!
     save "order-placed"
-    assert_includes response.body, "Order ##{order.id} placed. Pocket Lantern ships once it&#39;s fulfilled."
+    assert_includes response.body, "Order ##{order.id} placed!"
   end
 
   test "a rejection can't go out as an unedited template, and the form keeps unsent text" do

@@ -50,14 +50,14 @@ module Admin
       reason = params[:reason].to_s.strip
       if reason.empty?
         return redirect_to admin_project_path(@project), status: :see_other,
-                                                         alert: "Write down why you're deleting it."
+                                                         alert: "Enter a reason to delete this submission."
       end
 
       if @project.delete_by!(actor: current_user, reason: reason)
         AdminAction.record(actor: current_user, target: @project, action: "project.deleted",
                            changes: { "reason" => reason })
         redirect_to admin_projects_path, status: :see_other,
-                    notice: "Deleted. The submission is kept and marked as deleted."
+                    notice: "Submission deleted. Restore it from its page."
       else
         # Only reachable for an approved submission, which nobody can delete.
         redirect_to admin_project_path(@project), status: :see_other,

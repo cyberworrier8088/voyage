@@ -166,7 +166,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :unprocessable_content
-    assert_match "only an admin can decide it", response.body
+    assert_match "Only an admin can decide it", response.body
     assert project.reload.submitted?
   end
 
@@ -453,7 +453,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :unprocessable_content
-    assert_match "cannot review your own submission", response.body
+    assert_match "can&#39;t review your own submission", response.body
     assert project.reload.submitted?
   end
 

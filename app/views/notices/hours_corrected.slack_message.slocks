@@ -8,7 +8,7 @@ end
 
 section "A staff member corrected the approved hours on #{slack_title(project)}.", markdown: true, fields: changed
 unless paid
-  context [ mrkdwn_text("Your coins for this round haven't been paid yet, so only the hours changed. " \
+  context [ mrkdwn_text("Your coins for this round haven't been paid yet. Only the hours changed. " \
                         "They'll be paid at the new figure later.") ]
 end
 

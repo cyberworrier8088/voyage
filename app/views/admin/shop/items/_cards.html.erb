@@ -13,7 +13,7 @@
         <p class="mt-0.5 text-xs text-ink-500"><%= item.tier.humanize %> · <%= item.kind_label %></p>
         <p class="mt-2 text-sm text-ink-700">
           <% if coins.nil? %>
-            <span class="text-ink-500">Nowhere</span>
+            <span class="text-ink-500">—</span>
           <% else %>
             <%= pluralize(coins, "coin") %>
             <% if item.gemmed? %>

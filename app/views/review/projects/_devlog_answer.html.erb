@@ -1,13 +1,13 @@
 <%# locals: (devlog:) %>
 <%= form_with url: review_project_devlog_path(devlog.project, devlog), method: :patch,
       scope: :devlog, class: "devlog-answer mt-2 flex flex-wrap items-center gap-2" do |f| %>
-  <label class="sr-only" for="devlog_review_note_<%= devlog.id %>">Note on this update</label>
+  <label class="sr-only" for="devlog_review_note_<%= devlog.id %>">Note on this devlog</label>
   <%= render Ui::InputComponent.new(form: f, name: :review_note, id: "devlog_review_note_#{devlog.id}",
-        maxlength: 500, placeholder: "A note. Required if you reject this update.",
+        maxlength: 500, placeholder: "A note. Required if you reject this devlog.",
         class: "min-w-[12rem] flex-1 py-1.5 text-xs") %>
 
-  <%= render Ui::ButtonComponent.new(:leaf, size: :sm, type: :submit, icon: :check, label: "Count",
-        name: "verdict", value: "approve", aria: { label: "Count this update" }) %>
+  <%= render Ui::ButtonComponent.new(:leaf, size: :sm, type: :submit, icon: :check, label: "Approve",
+        name: "verdict", value: "approve", aria: { label: "Approve this devlog" }) %>
   <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, icon: :x_mark, label: "Reject",
-        name: "verdict", value: "reject", aria: { label: "Reject this update" }) %>
+        name: "verdict", value: "reject", aria: { label: "Reject this devlog" }) %>
 <% end %>

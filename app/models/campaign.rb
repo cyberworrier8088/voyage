@@ -131,7 +131,7 @@ class Campaign < ApplicationRecord
     forked = kept.map { |step| step.path.present? }
     return unless forked.drop_while(&:!).drop_while(&:itself).any?
 
-    errors.add(:base, "Path steps have to sit together, between the shared steps.")
+    errors.add(:base, "Path steps have to be next to each other, between the shared steps.")
   end
   private :fork_is_one_block
 
@@ -141,7 +141,7 @@ class Campaign < ApplicationRecord
     paths.select(&:marked_for_destruction?).each do |path|
       next unless kept.any? { |step| step.path == path } || path.enrollments.exists?
 
-      errors.add(:base, "#{path.name} still has steps or members on it, so it can't be removed.")
+      errors.add(:base, "#{path.name} can't be removed while it has steps or members.")
     end
   end
   private :removed_paths_are_empty

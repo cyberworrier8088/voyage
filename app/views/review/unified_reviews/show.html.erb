@@ -93,8 +93,7 @@
     <% end %>
 
     <% if @review.open_return %>
-      <%= render Ui::PanelComponent.new(title: "Open return", padded: true, accent: :red,
-            subtitle: "Waiting on the reviewer's corrected justification.") do %>
+      <%= render Ui::PanelComponent.new(title: "Open return", padded: true, accent: :red) do %>
         <blockquote class="rounded-field bg-red-50 px-3 py-2 text-sm text-ink-700">
           <%= @review.open_return.reason %>
         </blockquote>
@@ -138,7 +137,7 @@
       <% if @revertible %>
       <%= render Ui::PanelComponent.new(title: "Revert the approval", padded: true, accent: :red,
             subtitle: @review.project.approved? ? "Rejects the submission and reverts awarded coins." :
-                      "Reverts this round's coins; the later ship stays as it is.") do %>
+                      "Reverts this round's coins. The later ship is unchanged.") do %>
         <%= form_with url: revert_review_unified_review_path(@review), namespace: "revert",
                       class: "space-y-3" do |f| %>
           <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,
@@ -158,7 +157,7 @@
 
       <% if @review.open_return.nil? %>
         <%= render Ui::PanelComponent.new(title: "Return to the reviewer", padded: true, accent: :gold,
-              subtitle: "The approval stands; the reviewer rewrites the justification.") do %>
+              subtitle: "The approval stands. The reviewer rewrites the justification.") do %>
           <%= form_with url: return_review_review_unified_review_path(@review), namespace: "return",
                         class: "space-y-3" do |f| %>
             <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,

@@ -61,7 +61,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
 
     delete admin_project_path(project), params: { reason: " " }
     assert_not project.reload.deleted?
-    assert_match(/why/i, flash[:alert])
+    assert_match(/reason/i, flash[:alert])
 
     assert_no_difference "Project.including_deleted.count" do
       delete admin_project_path(project), params: { reason: "Copied from a tutorial." }

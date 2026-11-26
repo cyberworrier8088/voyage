@@ -93,7 +93,7 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
       campaign: { paths_attributes: { "0" => { id: low.id, name: low.name, _destroy: "1" } } }
     }
     assert_response :unprocessable_entity
-    assert_select "[role=alert]", text: /still has steps/
+    assert_select "[role=alert]", text: /can't be removed while it has steps/
     assert low.reload.persisted?
 
     get edit_admin_campaign_path(campaign)
@@ -212,7 +212,7 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
 
     delete admin_shop_item_path(item)
     assert_not item.reload.removed?
-    assert_match(/The Kiverian Road hands it out/, flash[:alert])
+    assert_match(/The Kiverian Road uses it as a prize/, flash[:alert])
 
     campaign.unpublish!
     delete admin_shop_item_path(item)

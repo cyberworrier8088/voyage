@@ -114,9 +114,9 @@ class SlackDrop < ApplicationRecord
     elsif user.slack_drops_disabled? || user.suspended?
       Refusal.new(text: "An admin has disabled your ability to collect drops.")
     elsif user.hackatime_restricted?
-      Refusal.new(text: "Your account is banned on Hackatime, so you can't collect drops.")
+      Refusal.new(text: "Your account is banned on Hackatime. You can't collect drops.")
     elsif user.aged_out?
-      Refusal.new(text: "You're over 18, so you can't collect drops any more.")
+      Refusal.new(text: "You're over 18. You can't collect drops any more.")
     elsif huddle? && !slack_huddle.present_for?(slack_id, SlackHuddle::MIN_PRESENCE)
       Refusal.new(text: "You haven't been in the huddle for more than five minutes.")
     end

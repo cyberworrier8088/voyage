@@ -31,7 +31,7 @@
   <% end %>
 
   <%= render Ui::PanelComponent.new(tone: :sunken, title: "Playback",
-        subtitle: "Saved in this browser. Sound and volume are in the settings menu.") do %>
+        subtitle: "Saved in this browser.") do %>
     <ul class="settings-list" data-controller="playback-settings">
       <% %w[typing transitions chest].each do |key| %>
         <%= playback_switch(key, data: { playback_settings_target: "switch",

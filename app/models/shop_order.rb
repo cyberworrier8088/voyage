@@ -72,15 +72,15 @@ class ShopOrder < ApplicationRecord
     end
 
     if region_row.nil? || !region_row.available?
-      order.errors.add(:base, "That item does not ship to your region.")
+      order.errors.add(:base, "That item doesn't ship to your region.")
       return order
     end
     unless item.active?
-      order.errors.add(:base, "#{item.name} is not available right now.")
+      order.errors.add(:base, "#{item.name} isn't available right now.")
       return order
     end
     if order.quantity < 1
-      order.errors.add(:base, "At least one, please.")
+      order.errors.add(:base, "Quantity must be at least 1.")
       return order
     end
     # The browsing region is the buyer's pick, so an order outside their address's region needs an address in that region.
@@ -100,7 +100,7 @@ class ShopOrder < ApplicationRecord
     total_coins = unit_coins * order.quantity
     # A zero price means a mispriced region/sale, not a freebie.
     if unit_coins.to_i < 1
-      order.errors.add(:base, "That item is not priced for your region right now.")
+      order.errors.add(:base, "That item isn't priced for your region right now.")
       return order
     end
     if item.tutorial_reward? && order.quantity != 1

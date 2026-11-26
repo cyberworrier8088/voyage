@@ -25,7 +25,7 @@ class CampaignEnrollment < ApplicationRecord
       enrollment = find_or_initialize_by(user: user, campaign: campaign)
 
       unless campaign.published?
-        enrollment.errors.add(:base, "That campaign is not open.")
+        enrollment.errors.add(:base, "That campaign isn't open.")
         break
       end
       unless user.can_earn?
@@ -34,7 +34,7 @@ class CampaignEnrollment < ApplicationRecord
         break
       end
       if enrollment.completed?
-        enrollment.errors.add(:base, "You have already beaten this campaign.")
+        enrollment.errors.add(:base, "You've already beaten this campaign.")
         break
       end
       # A fresh record defaults to active, so persisted? is what separates "already running" from "not started yet".
@@ -80,7 +80,7 @@ class CampaignEnrollment < ApplicationRecord
       if new_path.campaign_id != campaign_id
         errors.add(:base, "That path belongs to a different campaign.")
       elsif completed?
-        errors.add(:base, "You have already beaten this campaign.")
+        errors.add(:base, "You've already beaten this campaign.")
       elsif path_locked? && path != new_path
         errors.add(:base, "You've finished a step on #{path.name}, so you can't switch paths.")
       else

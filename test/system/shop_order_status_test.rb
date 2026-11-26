@@ -41,7 +41,7 @@ class ShopOrderStatusTest < ApplicationSystemTestCase
 
     fill_in "Reason, shown to the buyer", with: "This account shares an address with a banned one."
     accept_confirm { click_on "Reject order" }
-    assert_text "Rejected. Coins and stock have been returned."
+    assert_text "Rejected."
     assert @order.reload.rejected?
     screenshot "fulfilment_order_rejected"
 

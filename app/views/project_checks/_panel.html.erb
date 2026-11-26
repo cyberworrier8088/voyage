@@ -14,10 +14,10 @@
 
   <% if run.nil? %>
     <%= form_with url: project_checks_path(project), method: :post, data: { check_run_target: "form" } do %>
-      <p class="text-sm text-ink-700">Checking your repo and demo…</p>
+      <p class="text-sm text-ink-700">Checking your repository and playable URL…</p>
     <% end %>
   <% elsif pending %>
-    <p class="text-sm text-ink-700">Checking your repo and demo…</p>
+    <p class="text-sm text-ink-700">Checking your repository and playable URL…</p>
   <% elsif run.errored? || run.stalled? %>
     <p class="text-sm text-ink-700">Checks couldn't run. You can still ship.</p>
   <% else %>
@@ -70,7 +70,7 @@
         <summary class="cursor-pointer">
           <span class="text-green-700" aria-hidden="true">✔</span> <%= pluralize(passed.size, "check") %> passed
         </summary>
-        <p class="mt-1 text-ink-500"><%= passed.map(&:label).join(" · ") %></p>
+        <p class="mt-1 text-ink-500"><%= passed.map(&:label).join(", ") %></p>
       </details>
     <% end %>
   <% end %>

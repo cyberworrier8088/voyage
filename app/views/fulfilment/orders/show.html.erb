@@ -21,7 +21,7 @@
   <div class="space-y-3">
     <% if @order.user.suspended? && @order.fulfillable? %>
       <p class="plate plate--sunken p-4 text-sm font-semibold text-red-700" role="alert">
-        This buyer's account is suspended. Check with an admin before fulfilling; refunding returns the stock.
+        This buyer's account is suspended. Check with an admin before fulfilling. Refunding returns the stock.
       </p>
     <% end %>
 
@@ -176,9 +176,8 @@
                 <% else %>
                   Held automatically<%= ": #{@order.hold_reason}" if @order.hold_reason.present? %>
                 <% end %>
-                Release it to send it back to the queue.
               <% else %>
-                Hack Club Auth hasn't verified this buyer yet. The order moves to the queue on its own once they're verified.
+                The order moves to the queue once Hack Club Auth verifies the buyer.
                 It's rejected if they're found ineligible.
               <% end %>
             </p>

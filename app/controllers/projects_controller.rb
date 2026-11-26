@@ -79,7 +79,7 @@ class ProjectsController < ApplicationController
         redirect_to @project,
                     notice: "Saved. Ship your project here when it's finished!"
       else
-        redirect_to @project, notice: "Draft saved. Ship it when it's ready."
+        redirect_to @project, notice: "Draft saved."
       end
     else
       flash.now[:alert] = @project.errors.full_messages.to_sentence
@@ -215,7 +215,7 @@ class ProjectsController < ApplicationController
     return if @project.owner_editable?
 
     redirect_to @project, alert: "A project can't be edited while it's being reviewed. " \
-                                 "Please contact a site admin if you need to do so."
+                                 "Contact a site admin if it needs a change."
   end
 
   def block_when_locked

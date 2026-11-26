@@ -158,7 +158,7 @@
         <%= render Ui::ButtonComponent.new(:danger, size: :sm,
               href: admin_shop_item_path(@item), method: :delete,
               label: "Remove from the shop",
-              data: { turbo_confirm: "Remove #{@item.name}?" }) %>
+              data: { turbo_confirm: "Remove #{@item.name}? You can restore it later." }) %>
       <% end %>
     <% end %>
   </div>

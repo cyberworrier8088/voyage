@@ -7,8 +7,7 @@
                 maxlength: 120, placeholder: "come and say hi!") %>
 
           <%= render Ui::FieldComponent.new(form: f, name: :bio, as: :text_area, rows: 8,
-                label: "About you", maxlength: 2000,
-                hint: "Up to 2000 characters.") %>
+                label: "About you", maxlength: 2000) %>
 
           <fieldset>
             <legend class="caps-label mb-2">Card colour</legend>
@@ -78,8 +77,7 @@
   </div>
 
   <div class="flex flex-col gap-6 self-stretch">
-    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Avatar",
-          subtitle: "Shown on your profile card and in the feed.") do %>
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Avatar") do %>
       <%= form_with url: avatar_path, method: :patch, id: "avatar-form", html: { autocomplete: "off" },
             data: { controller: "avatar dialog" } do %>
         <div class="avatar-edit">
@@ -129,8 +127,7 @@
     <% end %>
 
     <%= render Ui::PanelComponent.new(tone: :sunken,
-          title: "Hackatime",
-          subtitle: ("Track your coding hours." unless current_user.hackatime_connected?)) do |panel| %>
+          title: "Hackatime") do |panel| %>
       <% panel.with_action do %>
         <% if current_user.hackatime_connected? %>
           <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: hackatime_connection_path,
@@ -146,7 +143,7 @@
 
     <%= render Ui::PanelComponent.new(tone: :sunken,
           title: "Lapse",
-          subtitle: current_user.lapse_connected? ? "Connected as @#{current_user.lapse_handle.presence || current_user.lapse_user_id}." : "Timelapse your hardware and art work.") do |panel| %>
+          subtitle: ("Connected as @#{current_user.lapse_handle.presence || current_user.lapse_user_id}." if current_user.lapse_connected?)) do |panel| %>
       <% panel.with_action do %>
         <% if current_user.lapse_connected? %>
           <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: lapse_connection_path,

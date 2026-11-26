@@ -13,7 +13,6 @@
       <% if @start.any? %>
         <section class="plate doc-start" aria-labelledby="<%= Doc::START_HEADING.parameterize %>">
           <h2 id="<%= Doc::START_HEADING.parameterize %>" class="font-display text-2xl font-bold">Start here</h2>
-          <p class="mt-1 text-sm font-semibold text-ink-700">Read these in order.</p>
           <ol class="doc-cards mt-4">
             <% @start.each_with_index do |doc, index| %>
               <li class="contents">

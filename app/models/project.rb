@@ -543,7 +543,7 @@ class Project < ApplicationRecord
         since = revertible_review&.created_at || events.where(kind: :approved).maximum(:created_at)
         reversals = reverse_round_grants!(since: since, actor: nil, reason: WITHHELD_LEDGER_REASON)
         events.create!(kind: :commented, visibility: :internal,
-                       body: "Reward withheld: #{reason} #{-reversals.sum(&:coins)} coins taken back.")
+                       body: "Reward withheld: #{reason} #{-reversals.sum(&:coins)} coins removed.")
       end
     end
     Circuits::Settle.for_project(self) if reversals.any?
@@ -841,8 +841,8 @@ class Project < ApplicationRecord
 
     if review.window_ai_seconds.positive?
       lines << if review.ai_reduced
-        "#{review.ai_hours}h of that is AI coding, counted at a third, " \
-        "so #{review.ai_deduction_hours}h were removed."
+        "#{review.ai_hours}h of that is AI coding, counted at a third. " \
+        "#{review.ai_deduction_hours}h were removed."
       else
         "#{review.ai_hours}h of that is AI coding, counted in full: the " \
         "reduction was switched off."

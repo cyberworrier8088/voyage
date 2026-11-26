@@ -16,7 +16,7 @@ class CircuitInvitation < ApplicationRecord
 
   def self.invite!(circuit:, inviter:, invitee:)
     raise Circuit::Refused, "Only a member can invite people." unless circuit.member?(inviter)
-    raise Circuit::Refused, "That's you." if invitee == inviter
+    raise Circuit::Refused, "You can't invite yourself." if invitee == inviter
     raise Circuit::Refused, "#{invitee.display_name} is already in a circuit." if invitee.circuit
     raise Circuit::Refused, "This circuit is full: #{Circuit::MAX_SIZE} is the most it holds." if circuit.full?
 
@@ -63,7 +63,7 @@ class CircuitInvitation < ApplicationRecord
   end
 
   def cancel!(by:)
-    raise Circuit::Refused, "Only a member can withdraw an invitation." unless circuit.member?(by)
+    raise Circuit::Refused, "Only a member can delete an invitation." unless circuit.member?(by)
 
     update!(status: :cancelled) if pending?
   end

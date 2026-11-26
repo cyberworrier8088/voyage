@@ -28,7 +28,7 @@ module ProjectChecks
     end
 
     def source_present
-      return pass(:source_present, "The repository is large, so this was assumed.") if ctx.tree.truncated
+      return pass(:source_present, "The repository is too large to scan. This check passed by default.") if ctx.tree.truncated
 
       source = paths.reject { |path| non_source?(path) }
       if source.empty?

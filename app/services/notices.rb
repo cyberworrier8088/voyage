@@ -221,7 +221,7 @@ module Notices
     end
 
     def hackatime_nudge(user)
-      remind(user, :project, nil, "Hackatime isn't connected, so hours aren't counted",
+      remind(user, :project, nil, "Connect Hackatime to count your hours",
              template: :hackatime_nudge, path: routes.profile_settings_path, link_label: "Open settings",
              project: user.projects.real.order(created_at: :desc).first)
     end
@@ -341,7 +341,7 @@ module Notices
       lines = []
 
       if user.level != before.level
-        lines << "You're level #{user.level} now."
+        lines << "You're level #{user.level}!"
       end
 
       earned = user.badges.reject { |badge| before.badge_keys.include?(badge.key) }

@@ -80,7 +80,7 @@ module Ui
       { target: ".project-devlogs", title: "When you can post", place: "left",
         body: "You can post a devlog after 3 hours on a project, then once every 8 hours." },
       { target: ".project-devlogs", title: "What a devlog earns", place: "left", pose: "crouch",
-        body: "Each approved devlog earns #{LedgerEntry::COIN_VALUES['devlogged']} coins on top of the coins for your hours. Again, devlogging is optional." }
+        body: "Each approved devlog earns #{LedgerEntry::COIN_VALUES['devlogged']} coins on top of the coins for your hours." }
     ].freeze
 
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze

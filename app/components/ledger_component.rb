@@ -3,7 +3,7 @@
 class LedgerComponent < Ui::BaseComponent
   STYLE = {
     "onboarding_completed" => { glyph: "✦", tone: :gold, text: "Finished onboarding" },
-    "first_project_created" => { glyph: "✎", tone: :grape, text: "Started your first submission" },
+    "first_project_created" => { glyph: "✎", tone: :grape, text: "Started your first project" },
     "shipped" => { glyph: "⚑", tone: :gold, text: "Shipped" },
     "reshipped" => { glyph: "↺", tone: :green, text: "Reworked a submission and shipped it again" },
     "approved" => { glyph: "✔", tone: :green, text: "A reviewer approved your work" },

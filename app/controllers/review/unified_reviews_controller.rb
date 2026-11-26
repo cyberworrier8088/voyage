@@ -51,10 +51,10 @@ module Review
       if @review.project.revert!(actor: current_user, reason: reason, remove_airtable: remove)
         if remove
           redirect_to review_project_path(@review.project),
-                      notice: "Approval reverted and its YSWS record deleted. The submitter has the reason."
+                      notice: "Approval reverted and its YSWS record deleted."
         else
           redirect_to review_unified_review_path(@review),
-                      notice: "Approval reverted. The submitter has the reason."
+                      notice: "Approval reverted."
         end
       else
         refuse "This approval was already reverted."

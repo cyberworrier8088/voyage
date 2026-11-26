@@ -37,12 +37,12 @@ class ReviewDecision
                              "work on top of it. Add more of your own implementation and reship." },
     "tutorial" => { label: "Too close to a tutorial",
                     text: "This project follows a tutorial or template too closely, without enough " \
-                          "original work added on top. Build out more of your own ideas and resubmit." },
+                          "original work added on top. Build out more of your own ideas and reship." },
     "broken_link" => { label: "Repo/demo link 404s",
-                       text: "The repository or demo link doesn't load (404). Fix the link and resubmit." },
+                       text: "The repository or demo link doesn't load (404). Fix the link and reship." },
     "unlisted_video" => { label: "Demo video not public",
                           text: "Your demo video is unlisted or private. Demo videos have to be public: change " \
-                                "its visibility to public and resubmit." }
+                                "its visibility to public and reship." }
   }.freeze
 
   AUTOMATED_HARDWARE_CHECKS = { "readme_render" => "readme_visual",
@@ -188,7 +188,7 @@ class ReviewDecision
   rescue ActiveRecord::RecordInvalid => e
     # Usually a lost race (Project#decide! checks under a lock), but check rather than assume.
     errors.add(:base, if project.reload.decidable?
-      e.record.errors.full_messages.to_sentence.presence || "That could not be saved."
+      e.record.errors.full_messages.to_sentence.presence || "That couldn't be saved."
     else
       "This submission has already been reviewed."
     end)
@@ -240,7 +240,7 @@ class ReviewDecision
     return if project.blank? || linked_names.none?
     return if snapshot&.fetched?
 
-    errors.add(:base, "The Hackatime hours for this ship have not been fetched" \
+    errors.add(:base, "The Hackatime hours for this ship haven't been fetched" \
                       "#{snapshot&.failed? ? " (#{snapshot.fetch_error})" : ""}. Fetch them first.")
   end
 
@@ -274,13 +274,13 @@ class ReviewDecision
     return unless project&.flagged?
     return if reviewer&.admin?
 
-    errors.add(:base, "This submission has been flagged for an admin, so only an admin can decide it.")
+    errors.add(:base, "This submission has been flagged. Only an admin can decide it.")
   end
 
   def reviewer_must_be_a_reviewer
     return if reviewer&.can_review?
 
-    errors.add(:base, "You are not a reviewer.")
+    errors.add(:base, "You're not a reviewer.")
   end
 
   def rejection_must_add_to_its_template
@@ -295,6 +295,6 @@ class ReviewDecision
     return unless project.user_id == reviewer.id
     return if reviewer.can_review_own_work?
 
-    errors.add(:base, "You cannot review your own submission.")
+    errors.add(:base, "You can't review your own submission.")
   end
 end

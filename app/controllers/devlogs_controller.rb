@@ -55,7 +55,7 @@ class DevlogsController < ApplicationController
   def block_after_approval
     return if @devlog.pending?
 
-    redirect_to @project, alert: "This devlog has been reviewed, so it can't be edited any more."
+    redirect_to @project, alert: "Reviewed devlogs can't be edited."
   end
 
   def block_when_locked

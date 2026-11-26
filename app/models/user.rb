@@ -267,10 +267,10 @@ class User < ApplicationRecord
   # Nil when an order may be placed. A pending ID still orders, held as awaiting verification;
   # the tutorial stickers also wait for an ID not yet submitted, so new members can finish the tutorial.
   def order_refusal(tutorial: false)
-    return "Your account is restricted, so the shop is closed to you." if restriction_reason
+    return "Your account is restricted. You can't order from the shop." if restriction_reason
     return nil if id_verified? || verification_pending?
     if verification_ineligible?
-      return "Hack Club Auth marked your account as not eligible, so you can't order prizes."
+      return "Hack Club Auth marked your account as not eligible. You can't order prizes."
     end
     return nil if tutorial
 
@@ -445,7 +445,7 @@ class User < ApplicationRecord
 
   def needs_tutorial_project? = tour_seen_at.nil? && projects.none?
 
-  TUTORIAL_DONE_NOTICE = "You completed the tutorial. Time to start a real project."
+  TUTORIAL_DONE_NOTICE = "You completed the tutorial!"
 
   def tutorial_finished? = projects.where(tutorial: true, status: :approved).exists?
 

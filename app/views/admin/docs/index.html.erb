@@ -1,8 +1,7 @@
 <% content_for :title, "Docs" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      title: "Docs",
-      description: "Drafts are visible only to admins.") do |header| %>
+      title: "Docs") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Read the docs", href: docs_path) %>
   <% end %>
@@ -63,7 +62,6 @@
     </div>
     <%= render Ui::PagerComponent.new(paged: @docs, noun: "doc") %>
   <% else %>
-    <%= render Ui::EmptyStateComponent.new(title: "No docs yet",
-          description: "Write the first one.") %>
+    <%= render Ui::EmptyStateComponent.new(title: "No docs yet") %>
   <% end %>
 <% end %>

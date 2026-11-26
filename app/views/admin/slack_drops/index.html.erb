@@ -100,8 +100,7 @@
       <% end %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Drops disabled", accent: :red,
-          subtitle: "Turn back on from their user page.") do %>
+    <%= render Ui::PanelComponent.new(title: "Drops disabled", accent: :red) do %>
       <% if @disabled_users.any? %>
         <ul class="space-y-1 text-sm">
           <% @disabled_users.each do |user| %>

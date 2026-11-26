@@ -32,7 +32,7 @@ class AppPolishSystemTest < ApplicationSystemTestCase
     fill_in "region_confirm", with: "USA"
     click_on "Place order"
 
-    assert_text "placed. Pocket Lantern ships once it's fulfilled."
+    assert_text "Order ##{buyer.shop_orders.last.id} placed!"
     assert_selector "#shop_order_#{buyer.shop_orders.last.id}", visible: :visible
     screenshot "app-polish/order-placed"
   end
