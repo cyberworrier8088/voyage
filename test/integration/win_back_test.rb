@@ -64,6 +64,9 @@ class WinBackTest < ActionDispatch::IntegrationTest
     assert_not_nil rows[short.id.to_s]["Loops - voyageCircuitShortHours"]
     assert_not_nil rows[rich.id.to_s]["Loops - voyageCoinsUnspent"]
     assert_nil rows[active.id.to_s]["Loops - voyageLapsedWithDraft"]
+    [ lapsed, active, unlinked, short, rich ].each do |member|
+      assert_equal Airtable::UserRow.for(member.reload), rows[member.id.to_s]
+    end
 
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/win_back_airtable.json"), JSON.pretty_generate(upserts))

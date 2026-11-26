@@ -33,10 +33,10 @@ class AirtableSyncJobTest < ActiveSupport::TestCase
     stub_airtable(users_url, { records: [] })
 
     original = Airtable::UserRow.method(:for)
-    Airtable::UserRow.define_singleton_method(:for) do |user|
+    Airtable::UserRow.define_singleton_method(:for) do |user, *rest|
       raise NoMethodError, "boom" if user.id == broken.id
 
-      original.call(user)
+      original.call(user, *rest)
     end
     begin
       assert_equal 1, AirtableSyncJob.perform_now

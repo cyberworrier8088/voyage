@@ -11,23 +11,53 @@ module Airtable
     # An upper bound, so the first sync after deploy doesn't put every old account in an audience.
     LOOK_BACK = WinBack::LOOK_BACK
 
-    # Each value is when the state began, so Loops can filter by age.
+    # Each returns user id => when the state began, so Loops can filter by age.
     AUDIENCES = {
-      "voyageOnboardingUnfinished" => ->(user) { user.created_at if !user.onboarded? && user.created_at >= LOOK_BACK.ago },
-      "voyageAwaitingVerification" => lambda { |user|
-        user.shop_orders.awaiting_verification.where(created_at: LOOK_BACK.ago..).minimum(:created_at)
+      "voyageOnboardingUnfinished" => lambda { |users|
+        users.reject(&:onboarded?).select { |user| user.created_at >= LOOK_BACK.ago }.to_h { |user| [ user.id, user.created_at ] }
       },
-      "voyageTutorialStickersOrdered" => lambda { |user|
-        user.shop_orders.where(status: %i[placed approved fulfilled], created_at: LOOK_BACK.ago..)
-            .joins(:shop_item).where(shop_items: { tutorial_reward: true }).minimum(:created_at)
+      "voyageAwaitingVerification" => lambda { |users|
+        ShopOrder.awaiting_verification.where(user_id: users.map(&:id), created_at: LOOK_BACK.ago..)
+                 .group(:user_id).minimum(:created_at)
+      },
+      "voyageTutorialStickersOrdered" => lambda { |users|
+        ShopOrder.where(user_id: users.map(&:id), status: %i[placed approved fulfilled], created_at: LOOK_BACK.ago..)
+                 .joins(:shop_item).where(shop_items: { tutorial_reward: true }).group(:user_id).minimum(:created_at)
       }
     }.freeze
 
-    def initialize(user)
-      @user = user
+    # Reads what the rows of many users need in one query each, so a sweep doesn't query per user.
+    class Lookup
+      def initialize(users)
+        ids = users.map(&:id)
+        @audiences = AUDIENCES.transform_values { |at| at.call(users) }
+        @earned = LedgerEntry.where(user_id: ids).group(:user_id).sum(:coins)
+        @spent = ShopOrder.counted.where(user_id: ids).group(:user_id).sum(:total_coins)
+        @drafts = Project.real.draft.where(user_id: ids).includes(:hackatime_links)
+                         .order(updated_at: :desc).group_by(&:user_id).transform_values(&:first)
+        @marks = WinBackMark.where(user_id: ids).pluck(:user_id, :key, :marked_at)
+                            .group_by(&:first).transform_values { |rows| rows.to_h { |_, key, at| [ key, at ] } }
+      end
+
+      def audience_at(name, user) = @audiences.fetch(name)[user.id]
+
+      def draft(user) = @drafts[user.id]
+
+      def marks(user) = @marks.fetch(user.id, {})
+
+      # The same sum as User#spendable_coins.
+      def coins(user)
+        declined = user.tutorial_reward_declined? ? ShopItem::TUTORIAL_PRICE : 0
+        @earned.fetch(user.id, 0) - @spent.fetch(user.id, 0) - declined
+      end
     end
 
-    def self.for(user) = new(user).fields
+    def initialize(user, lookup = Lookup.new([ user ]))
+      @user = user
+      @lookup = lookup
+    end
+
+    def self.for(user, lookup = Lookup.new([ user ])) = new(user, lookup).fields
 
     def self.digest_for(user) = digest(self.for(user))
 
@@ -44,9 +74,11 @@ module Airtable
 
     private
 
-    attr_reader :user
+    attr_reader :user, :lookup
 
     def attributes
+      draft = lookup.draft(user)
+
       {
         Schema::USER_KEY => user.id.to_s,
         "Email" => user.email,
@@ -55,20 +87,14 @@ module Airtable
         "Birthday" => user.birthday&.iso8601,
         "Suspended At" => user.suspended_at&.utc&.iso8601,
         "First Name" => user.postal_first_name.presence || user.username.presence || NAME_FALLBACK,
-        "Coins" => user.spendable_coins,
+        "Coins" => lookup.coins(user),
         "Draft Title" => draft&.title,
         "Draft Hours" => draft&.tracked_hours&.round
       }
     end
 
-    def draft
-      return @draft if defined?(@draft)
-
-      @draft = user.projects.real.draft.order(updated_at: :desc).first
-    end
-
     def audiences
-      AUDIENCES.to_h { |name, at| [ "#{Schema.prefix} - #{name}", at.call(user)&.utc&.iso8601 ] }
+      AUDIENCES.keys.to_h { |name| [ "#{Schema.prefix} - #{name}", lookup.audience_at(name, user)&.utc&.iso8601 ] }
     end
 
     def milestones
@@ -77,7 +103,7 @@ module Airtable
     end
 
     def win_back
-      marked = WinBackMark.where(user: user).pluck(:key, :marked_at).to_h
+      marked = lookup.marks(user)
 
       WinBack::TRIGGERS.to_h do |trigger|
         [ Schema.field_name(trigger), marked[trigger.key]&.utc&.iso8601 ]
