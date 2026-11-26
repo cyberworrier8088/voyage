@@ -25,12 +25,12 @@ class OnboardingFlowTest < ActionDispatch::IntegrationTest
 
     get new_project_path(idea: "no")
     beginner = Onboarding::STARTERS.fetch("beginner")
-    assert_select "#idea-gate a.starter", count: 3
-    beginner.each { |starter| assert_select "#idea-gate a.starter[href=?]", starter_path(starter), text: /#{starter[:title]}/ }
+    assert_select "#idea-step a.starter", count: 3
+    beginner.each { |starter| assert_select "#idea-step a.starter[href=?]", starter_path(starter), text: /#{starter[:title]}/ }
     save "starters-beginner"
 
     get starter_path(beginner.second)
-    assert_select "dialog#idea-gate", count: 0
+    assert_select "#idea-step", count: 0
     assert_select "input[name=?][value=?]", "project[title]", beginner.second[:title]
     assert_select "textarea[name=?]", "project[description]", text: beginner.second[:description]
     # A draft typed on the blank form is stored under another key, so it can't replace the starter's text.

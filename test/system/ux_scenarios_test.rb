@@ -23,6 +23,25 @@ class UxScenariosTest < ApplicationSystemTestCase
     assert_equal "project[title]", page.evaluate_script("document.activeElement.name"), "focus did not move to the first missing field"
   end
 
+  test "a first project starts with the idea question on the page and no dialog" do
+    first_timer = create_user(tour_seen_at: nil).tap { |user| create_tutorial_project(user) }
+    sign_in_as first_timer
+    visit new_project_path
+    assert_selector "#idea-step", text: "Do you know what project you want to make?"
+    assert_no_selector "dialog[open]"
+    assert_no_field "project[title]"
+    shoot "forms/idea-question"
+
+    click_on "Not yet :("
+    assert_selector "#idea-step a.starter", minimum: 1
+    scroll_to find_link("I have my own idea!"), align: :center
+    shoot "forms/idea-starters"
+
+    click_on "I have my own idea!"
+    assert_no_selector "#idea-step"
+    assert_field "project[title]"
+  end
+
   test "a bad repository link on the project form is refused with the field named" do
     sign_in_as @maker
     visit new_project_path(idea: "yes")
