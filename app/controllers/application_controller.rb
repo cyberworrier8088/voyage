@@ -105,7 +105,7 @@ class ApplicationController < ActionController::Base
   def require_authentication!
     if signed_in? && current_user.suspended?
       reset_session
-      return redirect_to root_path, alert: "This account is suspended."
+      return redirect_to root_path, alert: "This account is suspended. If you think this is a mistake, email #{Keep::CONTACT_EMAIL}."
     end
     return if signed_in?
 

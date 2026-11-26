@@ -1,0 +1,8 @@
+header "Hackatime banned your account"
+
+lines = [ "Hackatime banned your Hackatime account, so your #{Keep::NAME} projects, the shop and your coins are locked." ]
+lines << "Your open shop orders are on hold." if orders_held.positive?
+lines << "If Hackatime lifts the ban, reconnect Hackatime in #{Keep::NAME} to unlock them. " \
+         "If you think this is a mistake, email #{Keep::CONTACT_EMAIL}."
+
+section lines.join(" "), markdown: true

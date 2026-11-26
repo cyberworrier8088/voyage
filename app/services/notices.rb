@@ -37,6 +37,18 @@ module Notices
       )
     end
 
+    # The suspension reason is a staff record and never goes in this message.
+    def account_suspended(user, orders_held: 0)
+      Notice.deliver(user: user, category: :staff, template: :account_suspended, path: routes.root_path,
+                     link_label: "Open #{Keep::NAME}", orders_held: orders_held)
+    end
+
+    def hackatime_banned(user, orders_held: 0)
+      Notice.deliver(user: user, category: :staff, template: :hackatime_banned,
+                     path: routes.hackatime_restriction_path, link_label: "Reconnect Hackatime",
+                     orders_held: orders_held)
+    end
+
     # The fraud service's reason and trust score are for staff only and never go in this message.
     def integrity_failed(project, coins: 0, gems: 0, orders_held: 0, extra: [])
       bell(project.user, :project, project, "#{project.title} needs another review",
@@ -206,6 +218,12 @@ module Notices
 
     def win_back(user, trigger)
       case trigger.key
+      when "hackatime_unlinked"
+        # HackatimeNudgeJob covers members who never connected.
+        return false unless user.hackatime_access_token.present? && user.hackatime_token_expired?
+
+        Notice.deliver(user: user, category: :reminder, template: :hackatime_expired,
+                       path: routes.settings_path(tab: "profile"), link_label: "Open settings")
       when "lapsed_with_draft"
         project = user.projects.real.draft.order(updated_at: :desc).first or return false
         Notice.deliver(user: user, category: :reminder, template: :win_back_lapsed_with_draft,

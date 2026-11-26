@@ -1,0 +1,7 @@
+header "Your account is suspended"
+
+lines = [ "Your #{Keep::NAME} account is suspended. You can't sign in while it's suspended." ]
+lines << "Your open shop orders are on hold." if orders_held.positive?
+lines << "If you think this is a mistake, email #{Keep::CONTACT_EMAIL}."
+
+section lines.join(" "), markdown: true

@@ -336,7 +336,7 @@ class User < ApplicationRecord
   def suspend!(reason: nil)
     update_columns(suspended_at: Time.current, suspension_reason: reason.presence)
     circuit&.leave!(self)
-    hold_open_orders!(restriction_reason)
+    Notices.account_suspended(self, orders_held: hold_open_orders!(restriction_reason))
   end
 
   def unsuspend! = update_columns(suspended_at: nil, suspension_reason: nil)
@@ -362,7 +362,9 @@ class User < ApplicationRecord
     attributes[:hackatime_ban_overridden_at] = nil unless level == HACKATIME_BANNED_LEVEL
     newly_banned = level == HACKATIME_BANNED_LEVEL && !hackatime_banned?
     update_columns(attributes)
-    hold_open_orders!(restriction_reason) if newly_banned && hackatime_restricted?
+    return unless newly_banned && hackatime_restricted?
+
+    Notices.hackatime_banned(self, orders_held: hold_open_orders!(restriction_reason))
   end
 
   def override_hackatime_ban! = update_column(:hackatime_ban_overridden_at, Time.current)
