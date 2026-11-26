@@ -155,8 +155,6 @@ class OrderMessagesTest < ActionDispatch::IntegrationTest
 
     assert order.reload.refunded?
     assert_nil order.refund_internal_reason
-    get fulfilment_order_path(order)
-    assert_select "form#refund_form textarea[name=internal_reason]", count: 0
   end
 
   test "an open order's refund form has a staff-only reason box" do

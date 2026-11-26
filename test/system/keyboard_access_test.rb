@@ -89,8 +89,6 @@ class KeyboardAccessTest < ApplicationSystemTestCase
     assert_selector ".overview--explored"
 
     %w[alerts settings].each do |name|
-      next unless has_selector?("button.band__button[data-panel='#{name}']", wait: 0)
-
       execute_script("document.querySelector(\"button.band__button[data-panel='#{name}']\").focus()")
       keys(:enter)
       inside = "document.querySelector(\".menu-panel[data-panel='#{name}']\").contains(document.activeElement)"

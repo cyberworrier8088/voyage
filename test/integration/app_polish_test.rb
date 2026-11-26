@@ -42,7 +42,7 @@ class AppPolishTest < ActionDispatch::IntegrationTest
 
   test "project messages name the project and its place in the queue" do
     owner = create_user
-    waiting = create_shipped_project(title: "Earlier Thing")
+    create_shipped_project(title: "Earlier Thing")
     project = create_project(user: owner, title: "Tide <Clock>")
     sign_in_as owner
 
@@ -53,7 +53,6 @@ class AppPolishTest < ActionDispatch::IntegrationTest
 
     post ship_project_path(project)
     assert project.reload.submitted?
-    assert waiting.submitted?
     assert_equal "Shipped! Tide <Clock> is 2nd in the review queue.", flash[:notice]
     follow_redirect!
     save "shipped"

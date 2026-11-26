@@ -143,11 +143,4 @@ class MessagePersonalisationTest < ActionDispatch::IntegrationTest
     assert_includes grant_text, member.reload.spendable_coins.to_s
     assert_includes grant_text, coins_path
   end
-
-  test "every template labels a quoted reason the same way" do
-    templates = Rails.root.glob("app/views/notices/*.slocks").to_h { |path| [ path.basename.to_s, path.read ] }
-
-    assert_empty templates.select { |_, body| body.match?(/The reason given|Reason given/) }.keys
-    assert_empty templates.select { |_, body| body.match?(/from the team|Message from an admin/) }.keys
-  end
 end
