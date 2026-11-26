@@ -80,6 +80,7 @@ class ReviewDecision
   }, if: -> { approving? && project && linked_names.none? }
   validate :hours_must_be_fetched, if: :approving?
   validate :hardware_must_be_confirmed, if: :hardware_gated?
+  validate :rejection_must_add_to_its_template, unless: :approving?
 
   validate :project_must_be_open
   validate :devlogs_must_be_answered
@@ -280,6 +281,12 @@ class ReviewDecision
     return if reviewer&.can_review?
 
     errors.add(:base, "You are not a reviewer.")
+  end
+
+  def rejection_must_add_to_its_template
+    return unless REJECTION_TEMPLATES.each_value.any? { |template| template[:text] == message.to_s.squish }
+
+    errors.add(:base, "Add what this member needs to change before you send this rejection.")
   end
 
   # Super admins are exempt from the self-review ban so somebody can always finish a submission nobody else can reach.

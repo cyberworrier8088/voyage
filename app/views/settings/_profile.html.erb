@@ -109,7 +109,8 @@
 
       <%# The buttons above submit these, since a form can't sit inside the maker's own. %>
       <% if current_user.slack_photo_connected? %>
-        <%= form_with url: slack_connection_path, method: :delete, id: "slack-disconnect" do %><% end %>
+        <%= form_with url: slack_connection_path, method: :delete, id: "slack-disconnect",
+              data: { turbo_confirm: "Disconnect Slack? Voyage will stop setting your avatar as your Slack photo." } do %><% end %>
       <% else %>
         <%= form_with **provider_form_options("slack"), id: "slack-connect" do %><% end %>
       <% end %>
@@ -133,7 +134,9 @@
       <% panel.with_action do %>
         <% if current_user.hackatime_connected? %>
           <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: hackatime_connection_path,
-                method: :delete, label: "Disconnect") %>
+                method: :delete, label: "Disconnect",
+                form: { data: { turbo_confirm: "Disconnect Hackatime? Voyage will stop reading your coding time. " \
+                                               "Hours already recorded on your projects stay. You can reconnect later." } }) %>
         <% else %>
           <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Hackatime",
                 **provider_button_options("hackatime")) %>
@@ -147,7 +150,9 @@
       <% panel.with_action do %>
         <% if current_user.lapse_connected? %>
           <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: lapse_connection_path,
-                method: :delete, label: "Disconnect") %>
+                method: :delete, label: "Disconnect",
+                form: { data: { turbo_confirm: "Disconnect Lapse? Voyage will stop reading your timelapses. " \
+                                               "Hours already recorded on your projects stay. You can reconnect later." } }) %>
         <% else %>
           <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Lapse",
                 **provider_button_options("lapse")) %>

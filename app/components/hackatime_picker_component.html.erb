@@ -50,7 +50,8 @@
       </div>
     <% else %>
       <div class="plate plate--sunken p-4 text-sm text-ink-700">
-        No Hackatime projects yet. They'll show up here once you start coding.
+        No Hackatime projects yet. Start coding and they'll show up here.
+        <%= link_to "Open Hackatime", Rails.application.config.hackatime.base_url, class: "link", target: "_blank", rel: "noopener" %>
       </div>
     <% end %>
   <% end %>

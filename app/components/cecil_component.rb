@@ -23,7 +23,7 @@ class CecilComponent < Ui::BaseComponent
     return unless note
 
     Message.new(label: "Open chest", variant: :gold, chest: note,
-                line: "Good news! A project got approved. There's a chest of coins with your name on it.")
+                line: "#{note.subject&.title&.truncate(60) || 'A project'} was approved. There's a chest of coins with your name on it.")
   end
 
   def rejection

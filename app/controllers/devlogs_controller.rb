@@ -13,7 +13,7 @@ class DevlogsController < ApplicationController
     @devlog = @project.devlogs.new(devlog_params)
 
     if @devlog.save
-      redirect_to @project, notice: "Devlog posted."
+      redirect_to @project, notice: "Devlog posted on #{@project.title.truncate(60)}."
     else
       @tour = false
       @devlog_tour = false
@@ -26,7 +26,7 @@ class DevlogsController < ApplicationController
 
   def update
     if @devlog.edit!(devlog_params)
-      redirect_to project_path(@project, anchor: "devlog_#{@devlog.id}"), notice: "Devlog updated."
+      redirect_to project_path(@project, anchor: "devlog_#{@devlog.id}"), notice: "Devlog on #{@project.title.truncate(60)} was updated."
     else
       render :edit, status: :unprocessable_content
     end

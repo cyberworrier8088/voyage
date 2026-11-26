@@ -36,6 +36,10 @@ class OnboardingFlowTest < ActionDispatch::IntegrationTest
     # A draft typed on the blank form is stored under another key, so it can't replace the starter's text.
     assert_select "form[data-draft-keeper-key-value=?]", "voyage:new-project:#{beginner.second[:key]}"
     save "starter-prefilled"
+
+    post projects_path, params: { starter: beginner.second[:key], project: { title: "", description: "Mine." } }
+    assert_response :unprocessable_content
+    assert_select "form[data-draft-keeper-key-value=?]", "voyage:new-project:#{beginner.second[:key]}"
   end
 
   test "an experienced member gets the experienced starters, and an unsure one the beginner starters" do

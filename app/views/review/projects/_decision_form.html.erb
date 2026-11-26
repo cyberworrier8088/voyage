@@ -1,7 +1,9 @@
 <%# locals: (project:, decision:, verdict:) %>
 <%= form_with model: decision, url: review_project_decision_path(project),
       scope: :review_decision, id: "review_decision_form", class: "space-y-3",
-      data: { action: "submit->review-form#guardHardware submit->review-form#preview" } do |f| %>
+      data: { action: "submit->review-form#guardHardware submit->review-form#preview",
+              controller: "draft-keeper", draft_keeper_key_value: "voyage:review:#{project.id}:#{project.ship_history.size}",
+              draft_keeper_sent_to_value: "^/review" } do |f| %>
   <%= f.hidden_field :verdict, value: (%w[approve reject].include?(verdict) ? verdict : "reject"),
         data: { review_form_target: "verdict" } %>
   <%= hidden_field_tag :open_next, "0", id: nil, data: { review_form_target: "openNext" } %>
@@ -23,7 +25,7 @@
   <div class="space-y-3" data-review-form-target="quality" <%= "hidden" unless verdict == "approve" %>>
     <%= render Ui::FieldComponent.new(form: f, name: :justification, as: :text_area, rows: 2,
           label: "Hour justification", required: true, disabled: verdict != "approve",
-          data: { review_form_target: "hoursFields" },
+          data: { review_form_target: "hoursFields", draft_keeper_target: "field" },
           placeholder: "Commits match the hours claimed, nothing looks off") %>
 
     <% if note.present? || previous.present? %>
@@ -42,14 +44,14 @@
           label: (previous.present? ? "New technical features since the last ship" : "Technical features"),
           required: true, disabled: verdict != "approve",
           hint: ("Added after the earlier ships' features in Airtable." if previous.present?),
-          data: { review_form_target: "hoursFields" },
+          data: { review_form_target: "hoursFields", draft_keeper_target: "field" },
           placeholder: "Custom physics engine with swept AABB collision, level editor saving to JSON") %>
   </div>
 
   <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3, required: true,
         label: "Message to participant",
         placeholder: "Ran the demo, read the last 20 commits, the hours line up.",
-        data: { review_form_target: "message" }) %>
+        data: { review_form_target: "message", draft_keeper_target: "field" }) %>
 
   <div class="space-y-3" data-review-form-target="quality" <%= "hidden" unless verdict == "approve" %>>
     <% tracking_needed = project.hackatime_links.none? %>

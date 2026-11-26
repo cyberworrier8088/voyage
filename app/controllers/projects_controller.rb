@@ -88,6 +88,7 @@ class ProjectsController < ApplicationController
       @idea = idea_answer || "yes"
       @ready = first || tutorial
       @gate = false
+      @starter = Onboarding.starters_for(current_user.experience_level).find { |starter| starter[:key] == params[:starter] }
       @available_hackatime_projects = available_hackatime_projects
       render :new, status: :unprocessable_content
     end
@@ -101,7 +102,7 @@ class ProjectsController < ApplicationController
   def update
     if @project.update(project_params)
       HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
-      redirect_to @project, notice: "Project updated."
+      redirect_to @project, notice: "#{@project.title.truncate(60)} was updated."
     else
       flash.now[:alert] = @project.errors.full_messages.to_sentence
       @available_hackatime_projects = available_hackatime_projects
@@ -111,7 +112,7 @@ class ProjectsController < ApplicationController
 
   def destroy
     if @project.delete_by!(actor: current_user, reason: "Deleted by the owner.")
-      redirect_to projects_path, notice: "Project deleted.", status: :see_other
+      redirect_to projects_path, notice: "#{@project.title.truncate(60)} was deleted.", status: :see_other
     else
       redirect_to @project, alert: "Approved projects can't be deleted.", status: :see_other
     end
@@ -127,7 +128,8 @@ class ProjectsController < ApplicationController
 
     if @project.ship!(actor: current_user, tags: ship_params, summary: summary, check_run: run,
                       acknowledged_checks: acknowledged_checks & run.warnings.map(&:key))
-      redirect_to @project, notice: "Shipped! It's now in the review queue."
+      place = @project.review_queue_position&.ordinalize
+      redirect_to @project, notice: "Shipped! #{@project.title.truncate(60)} is #{"#{place} " if place}in the review queue."
     else
       redirect_to @project, alert: "That project is already in the review queue."
     end

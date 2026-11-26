@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["field"]
-  static values = { key: String }
+  static values = { key: String, sentTo: { type: String, default: "/projects/\\d+" } }
 
   connect() {
     this.restore()
@@ -16,12 +16,12 @@ export default class extends Controller {
     this.element.removeEventListener("turbo:submit-end", this.clearOnSuccess)
   }
 
-  // Turbo "success" includes a bounced redirect too, so only a landing on the project's own page confirms it went through.
+  // Turbo "success" includes a bounced redirect too, so only a redirect to a page matching sentTo confirms it went through.
   clearOnSuccess = (event) => {
     if (!event.detail?.success) return
 
     const url = event.detail.fetchResponse?.response?.url || ""
-    if (/\/projects\/\d+/.test(url)) this.clear()
+    if (new RegExp(this.sentToValue).test(new URL(url, window.location.href).pathname)) this.clear()
   }
 
   save = () => {

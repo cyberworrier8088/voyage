@@ -37,7 +37,9 @@
           <span class="text-xs text-ink-500">· expires in <%= distance_of_time_in_words(Time.current, invitation.expires_at) %></span>
         </span>
         <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Delete",
-              href: circuit_invitation_path(invitation), method: :delete) %>
+              href: circuit_invitation_path(invitation), method: :delete,
+              form: { data: { turbo_confirm: "Delete the invitation to #{invitation.invitee.display_name}? " \
+                                             "They won't be able to accept it." } }) %>
       </li>
     <% end %>
   </ul>

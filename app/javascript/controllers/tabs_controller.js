@@ -59,6 +59,8 @@ export default class extends Controller {
   #revealHashTarget() {
     let id
     try { id = decodeURIComponent(window.location.hash.slice(1)) } catch { return }
+    // Turbo drops the #anchor from a form redirect, so a redirect names its target in ?show= instead.
+    id ||= new URLSearchParams(window.location.search).get("show")
     const target = id && document.getElementById(id)
     const panel = target && this.panelTargets.find((p) => p.contains(target))
     if (!panel) return

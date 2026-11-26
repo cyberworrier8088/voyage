@@ -7844,7 +7844,8 @@
     text-align: center;
   }
 
-  .shop-price__buy {
+  .shop-price__buy,
+  .shop-price__short {
     padding-right: 0.5rem;
   }
 

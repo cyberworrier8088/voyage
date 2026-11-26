@@ -12,8 +12,10 @@
     <span class="shop-price__cost">~<%= pluralize(item.hours_in(region), "hour") %></span>
     <span class="sr-only">of work</span>
   <% else %>
-    <% unless short.positive? %>
+    <% if !short.positive? %>
       <span class="shop-price__buy">Buy</span>
+    <% elsif coins > coins_held %>
+      <span class="shop-price__short"><%= coins - coins_held %> short</span>
     <% end %>
     <span class="shop-price__cost"><%= currency_icon(:coin) %><%= coins %></span>
     <% if item.gemmed? %>

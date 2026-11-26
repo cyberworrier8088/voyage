@@ -29,6 +29,10 @@
     <%= render Ui::PagerComponent.new(paged: @entries, noun: "entry") %>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(title: "No coins yet", glyph: "◈",
-          description: "Devlogs, approved projects, campaigns and quests pay coins.") %>
+          description: "Devlogs, approved projects, campaigns and quests pay coins.") do |empty| %>
+      <% empty.with_action do %>
+        <%= render Ui::ButtonComponent.new(:primary, label: "Projects", href: projects_path) %>
+      <% end %>
+    <% end %>
   <% end %>
 </div>
