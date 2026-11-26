@@ -60,6 +60,11 @@ class SessionsController < ApplicationController
     strategy = request.env["omniauth.error.strategy"]&.name || params[:strategy]
     Rails.logger.warn("OmniAuth failure: #{reason} (#{strategy}): #{request.env['omniauth.error']&.message}")
 
+    if current_user && request.env["omniauth.params"]&.key?("back") && strategy.to_s.in?(%w[hackatime lapse])
+      return redirect_to url_from(request.env["omniauth.origin"]) || overview_path,
+                         alert: "#{strategy.to_s.capitalize} wasn't connected. Try again."
+    end
+
     redirect_to root_path, alert: FAILURE_MESSAGES.fetch(reason.to_s, FAILURE_MESSAGES.default)
   end
 

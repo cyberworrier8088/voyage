@@ -51,7 +51,9 @@ class ProjectsController < ApplicationController
     @tutorial = tutorial_project?
     return redirect_to current_user.tutorial_project if current_user.tutorial_project&.draft?
 
-    @project = current_user.projects.new(@tutorial ? Project::TUTORIAL_FIELDS : { title: suggested_title })
+    @starters = Onboarding.starters_for(current_user.experience_level)
+    @starter = @starters.find { |starter| starter[:key] == params[:starter] } if idea_answer == "no"
+    @project = current_user.projects.new(@tutorial ? Project::TUTORIAL_FIELDS : @starter.to_h.slice(:title, :description))
     @project.hackatime_links.build
     @first = !@tutorial && first_project?
     @idea = idea_answer
@@ -167,8 +169,6 @@ class ProjectsController < ApplicationController
 
     idea_answer == "yes" || (idea_answer == "no" && params[:ack].present?)
   end
-
-  def suggested_title = idea_answer == "no" ? "Personal website" : nil
 
   def ship_params
     params.fetch(:project, {}).permit(:submitted_elsewhere, :elsewhere_programs,

@@ -3544,6 +3544,34 @@
     font-size: 0.9375rem;
   }
 
+  .starter {
+    display: block;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--color-paper-300);
+    border-radius: 0.5rem;
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-900);
+    text-decoration: none;
+  }
+  .starter:focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-focus);
+  }
+  @media (hover: hover) {
+    .starter:hover {
+      background-color: var(--color-paper-100);
+    }
+  }
+  .starter__title {
+    display: block;
+    font-weight: 700;
+  }
+  .starter__pitch {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--color-ink-700);
+  }
+
   .noticeboard {
     padding: 1rem 1.125rem 1.125rem;
   }
@@ -5900,6 +5928,10 @@
 
   .scene--revealing .scene__curtain {
     animation: scene-fade-in 2.4s var(--ease-key) 0.4s both;
+  }
+
+  .scene--skipped .scene__curtain {
+    display: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

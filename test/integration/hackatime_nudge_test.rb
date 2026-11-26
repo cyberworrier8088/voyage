@@ -7,11 +7,12 @@ class HackatimeNudgeTest < ActionDispatch::IntegrationTest
 
   test "the home page asks an unlinked member to connect, and stops once they have" do
     user = create_user(name: "Tiso")
+    create_project(user: user)
     sign_in_as(user)
 
     get overview_path
 
-    assert_select ".next-step form[action=?] button", "/auth/hackatime", text: "Connect Hackatime"
+    assert_select ".next-step form[action=?] button", "/auth/hackatime?back=1", text: "Connect Hackatime"
     assert_select "#home-book-page-home .quests__task--lit[href=?] .quests__name", profile_settings_path,
                   text: "Connect Hackatime"
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))

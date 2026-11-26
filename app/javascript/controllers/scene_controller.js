@@ -17,6 +17,7 @@ export default class extends Controller {
   static MIN_RATE = 0.1
   static BLIP_GAP = 55
   static BLIP_ON = /[\p{L}\p{N}]/u
+  static PASSIVE_KEYS = ["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock"]
 
   connect() {
     if (this.lineTargets.length === 0) return
@@ -70,7 +71,8 @@ export default class extends Controller {
     this.settle()
     clearTimeout(this.opening)
     clearTimeout(this.loading)
-    this.element.classList.remove("scene--revealing", "scene--waiting")
+    this.element.classList.remove("scene--revealing", "scene--waiting", "scene--skipped")
+    this.skipped = false
     clearTimeout(this.popTimer)
     this.popping = false
     delete this.element.dataset.pop
@@ -100,7 +102,8 @@ export default class extends Controller {
 
   advance(event) {
     if (event?.target?.closest?.("[data-scene-target='modal'], [data-scene-target='ask'], [data-scene-target='choices']")) return
-    if (this.finished || this.popping || this.opening) return
+    if (this.opening) return this.skipOpening()
+    if (this.finished || this.popping) return
 
     // A click event with detail 0 comes from Enter or Space on the focused button.
     if (event?.type === "click") this.byKeyboard = event.detail === 0
@@ -122,6 +125,13 @@ export default class extends Controller {
 
   // The Continue button is hidden while a line types, which drops focus to the body.
   onKeydown = (event) => {
+    if (this.opening) {
+      const shortcut = event.ctrlKey || event.metaKey || event.altKey
+      if (event.repeat || shortcut || this.constructor.PASSIVE_KEYS.includes(event.key)) return
+      if (document.activeElement !== document.body) return
+      if (event.key === "Enter" || event.key === " ") event.preventDefault()
+      return this.skipOpening()
+    }
     if (event.key !== "Enter" && event.key !== " ") return
     if (event.repeat || event.defaultPrevented || document.activeElement !== document.body) return
     if (this.finished || document.querySelector("dialog[open]")) return
@@ -531,11 +541,14 @@ export default class extends Controller {
       this.open()
     }
     curtain?.addEventListener("animationend", lifted)
-    const introUntil = curtain?.querySelector(".scene__intro") ? performance.now() + this.constructor.INTRO_MS : 0
+    // The intro only says that sound is on.
+    const intro = curtain?.querySelector(".scene__intro")
+    if (intro) intro.hidden = !chosen(SETTINGS.sound)
+    const introUntil = intro && !intro.hidden ? performance.now() + this.constructor.INTRO_MS : 0
 
     const begin = () => {
       clearTimeout(this.loading)
-      if (this.element.classList.contains("scene--revealing")) return
+      if (this.skipped || this.element.classList.contains("scene--revealing")) return
 
       const wait = introUntil - performance.now()
       if (wait > 0) {
@@ -553,6 +566,13 @@ export default class extends Controller {
     } else {
       begin()
     }
+  }
+
+  skipOpening() {
+    this.skipped = true
+    clearTimeout(this.loading)
+    this.element.classList.add("scene--skipped")
+    this.open()
   }
 
   open() {

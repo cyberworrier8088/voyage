@@ -147,7 +147,7 @@
       <h2 id="landing-faq-title" class="landing-faq__title headline">Questions</h2>
       <% [ [ "Who can join?", "Anyone in the world, as long as you're 13-18 years old!" ],
            [ "Is this actually free?", "Yes! Participating in Hack Club's Voyage is completely free and we cover costs and shipping for prizes." ],
-           [ "What counts as a project?", "All kinds of technical projects count as long as they're open source (on a site like GitHub). Our guides will walk you through it." ],
+           [ "What counts as a project?", safe_join([ "All kinds of technical projects count as long as they're open source (on a site like GitHub). ", link_to("Our guides", docs_path, class: "link"), " will walk you through it." ]) ],
            [ "How do I get prizes?", "Once you ship your project, a human will test it and review it to make sure it works. You'll then receive coins and gems which you can spend on prizes." ],
            [ "What can I get with coins?", "See the prize carousel above! The Voyage shop offers everything from plushies to keyboards to Macbooks, and we're always adding more." ] ].each do |question, answer| %>
         <details>

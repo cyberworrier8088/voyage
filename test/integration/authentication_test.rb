@@ -26,7 +26,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     sign_in_as(create_user)
     get settings_path(tab: "profile")
     assert_select "form[action=?][data-turbo=?]",
-                  auth_request_path(provider: "hackatime"), "false"
+                  auth_request_path(provider: "hackatime", back: 1), "false"
   end
 
   test "the reset button is nowhere to be found outside development" do

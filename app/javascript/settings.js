@@ -27,7 +27,7 @@ export function write(key, value) {
 // Reflects the stored choice alone, not reduced-motion — a box that unticks itself would lie once that changes.
 export function chosen(key) {
   const stored = read(key)
-  if (stored === null) return true
+  if (stored === null) return key !== SETTINGS.sound
 
   return stored !== "off"
 }

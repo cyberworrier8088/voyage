@@ -145,7 +145,8 @@ module ApplicationHelper
   end
 
   def provider_button_options(provider)
-    { href: auth_request_path(provider: provider), method: :post,
+    back = { back: 1 } if provider.to_s.in?(%w[hackatime lapse])
+    { href: auth_request_path(provider: provider, **back.to_h), method: :post,
       form: { data: { turbo: false } } }
   end
 
