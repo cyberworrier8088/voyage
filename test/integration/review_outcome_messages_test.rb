@@ -205,8 +205,13 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     paid = @user.reload.coins
 
     sent = messages_from { fail_integrity }
-    save("integrity-failed-rejected-reship", sent.pluck(:text).join("\n\n---\n\n"))
+    @project.reload
+    save("integrity-failed-rejected-reship",
+         JSON.pretty_generate(integrity_passed: @project.integrity_passed?, flagged: @project.flagged?,
+                              coins: @user.reload.coins, messages: sent.pluck(:text)))
 
+    assert_equal false, @project.integrity_passed?
+    assert @project.flagged?
     assert_empty sent
     assert_equal paid, @user.reload.coins
     assert_empty bell_titles.grep(/needs another review/)
