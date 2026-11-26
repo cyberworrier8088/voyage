@@ -90,6 +90,7 @@ class MissingNoticesTest < ActionDispatch::IntegrationTest
     assert devlog.reload.approved?
     assert_includes sent[:text], "Tide Clock"
     assert_includes sent[:text], "approved"
+    assert_includes sent[:text], "/settings?tab=preferences|Choose which messages you get"
     assert_includes bell_titles(project.user), "A devlog on Tide Clock was approved"
   end
 
