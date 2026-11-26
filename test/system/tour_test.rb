@@ -47,6 +47,42 @@ class TourSystemTest < ApplicationSystemTestCase
     assert_selector ".tour__card", text: first_step[:title]
   end
 
+  test "the tutorial form can be finished without connecting Hackatime" do
+    maker = create_user(name: "Tiso", email: "tiso@example.com", slack_id: "U0TISO", tour_seen_at: nil)
+    sign_in_as(maker)
+
+    visit new_project_path
+    fill_in "Title", with: "Practice project"
+    fill_in "Description", with: "A page about me."
+    2.times { next_step }
+
+    assert_selector ".tour__card", text: "Connect Hackatime"
+    assert_selector ".tour__card button", text: "Skip"
+    assert_selector ".tour__card button", text: "Next"
+    screenshot("tour-hackatime-step-optional")
+
+    next_step
+    assert_selector ".tour__card", text: Ui::TourComponent::FORM_STEPS.last[:title]
+    click_on "Create project"
+
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_SHOW_STEPS.first[:title]
+    assert maker.projects.sole.tutorial?
+  end
+
+  test "Escape on the tutorial form saves the practice project like Skip does" do
+    maker = create_user(name: "Zote", email: "zote@example.com", slack_id: "U0ZOTE", tour_seen_at: nil)
+    sign_in_as(maker)
+
+    visit new_project_path
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_FORM_STEPS.first[:title]
+    page.driver.browser.action.send_keys(:escape).perform
+
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_SHOW_STEPS.first[:title]
+    assert maker.projects.sole.tutorial?
+    assert_nil maker.reload.tour_seen_at
+    screenshot("tour-escape-keeps-tutorial")
+  end
+
   test "the last step ends it" do
     visit overview_path
 
