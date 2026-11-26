@@ -31,6 +31,7 @@ module Airtable
       def initialize(users)
         ids = users.map(&:id)
         @audiences = AUDIENCES.transform_values { |at| at.call(users) }
+        @milestones = Quests.synced.to_h { |task| [ task.key, task.at&.call(ids) || {} ] }
         @earned = LedgerEntry.where(user_id: ids).group(:user_id).sum(:coins)
         @spent = ShopOrder.counted.where(user_id: ids).group(:user_id).sum(:total_coins)
         @drafts = Project.real.draft.where(user_id: ids).includes(:hackatime_links)
@@ -40,6 +41,8 @@ module Airtable
       end
 
       def audience_at(name, user) = @audiences.fetch(name)[user.id]
+
+      def milestone_at(task, user) = @milestones.fetch(task.key)[user.id]
 
       def draft(user) = @drafts[user.id]
 
@@ -99,7 +102,7 @@ module Airtable
 
     def milestones
       Quests.synced.index_by { |task| Schema.field_name(task) }
-            .transform_values { |task| Quests.completed_at(user, task)&.utc&.iso8601 }
+            .transform_values { |task| lookup.milestone_at(task, user)&.utc&.iso8601 }
     end
 
     def win_back
