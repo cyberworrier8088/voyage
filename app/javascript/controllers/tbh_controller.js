@@ -94,6 +94,8 @@ export default class extends Controller {
 
   click(event) {
     if (event.button !== 0 && event.pointerType === "mouse") return
+    // A pointer press is already counted on pointerdown; a click with detail 0 comes from Enter or Space.
+    if (event.type === "click" && event.detail !== 0) return
     this.pending += 1
     press()
     this.creatureTarget.classList.remove("is-pressed")
@@ -107,8 +109,10 @@ export default class extends Controller {
     const span = document.createElement("span")
     span.className = "tbh-burst"
     span.textContent = `+${formatCount(this.state.click_power)}`
-    span.style.left = `${event.clientX - box.left}px`
-    span.style.top = `${event.clientY - box.top}px`
+    const creature = this.creatureTarget.getBoundingClientRect()
+    const keyboard = event.type === "click"
+    span.style.left = `${(keyboard ? creature.left + creature.width / 2 : event.clientX) - box.left}px`
+    span.style.top = `${(keyboard ? creature.top + creature.height / 2 : event.clientY) - box.top}px`
     span.addEventListener("animationend", () => span.remove())
     this.burstsTarget.append(span)
   }

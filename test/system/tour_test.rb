@@ -43,7 +43,7 @@ class TourSystemTest < ApplicationSystemTestCase
     screenshot("tour-held-step-blocks-page")
 
     visit overview_path
-    assert_selector ".overview h1", text: "My voyage"
+    assert_selector ".overview h2", text: "My voyage"
     assert_selector ".tour__card", text: first_step[:title]
   end
 

@@ -33,6 +33,7 @@ export default class extends Controller {
     if (this.stillness && this.hasVideoBackdrop) this.backdropTarget.pause()
     this.typed = []
     window.addEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
+    document.addEventListener("keydown", this.onKeydown)
     preload("press", "blip", ...new Set([ this.youVoiceValue, this.npcVoiceValue ].filter(Boolean)))
     this.measureBox()
 
@@ -57,6 +58,7 @@ export default class extends Controller {
 
   disconnect() {
     window.removeEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
+    document.removeEventListener("keydown", this.onKeydown)
     this.boxWatcher?.disconnect()
     this.boxWatcher = null
     cancelAnimationFrame(this.measured)
@@ -100,6 +102,8 @@ export default class extends Controller {
     if (event?.target?.closest?.("[data-scene-target='modal'], [data-scene-target='ask'], [data-scene-target='choices']")) return
     if (this.finished || this.popping || this.opening) return
 
+    // A click event with detail 0 comes from Enter or Space on the focused button.
+    if (event?.type === "click") this.byKeyboard = event.detail === 0
     press()
     if (this.typing) return this.settle()
 
@@ -114,6 +118,18 @@ export default class extends Controller {
 
     this.index += 1
     this.paint()
+  }
+
+  // The Continue button is hidden while a line types, which drops focus to the body.
+  onKeydown = (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return
+    if (event.repeat || event.defaultPrevented || document.activeElement !== document.body) return
+    if (this.finished || document.querySelector("dialog[open]")) return
+    if (this.hasChoicesTarget && !this.choicesTarget.hidden) return
+
+    event.preventDefault()
+    this.byKeyboard = true
+    this.advance()
   }
 
   // Without a name, the menu that closes the scene.
@@ -398,7 +414,7 @@ export default class extends Controller {
     const asking = this.hasChoicesTarget && !this.choicesTarget.hidden
     if (this.hasCaretTarget && !this.finished && !asking) {
       this.caretTarget.hidden = false
-      if (this.refocus) this.caretTarget.focus()
+      if (this.refocus || this.byKeyboard) this.caretTarget.focus()
     }
     this.refocus = false
   }

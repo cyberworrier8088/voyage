@@ -99,7 +99,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get "/auth/hackatime/callback"
 
     assert_response :success
-    assert_select "h3", text: "Hackatime connected"
+    assert_select "h2", text: "Hackatime connected"
     assert_select ".dock a", count: 0
     user.reload
 

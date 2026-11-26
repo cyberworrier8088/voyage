@@ -62,12 +62,12 @@
 
     <%= render Ui::VoyagePromoComponent.new if promo? && !promo_in_band? %>
     <% unless signed_in? || full_bleed? || dock_links? %>
-      <div class="site-logo">
+      <nav class="site-logo" aria-label="Main">
         <%= link_to root_path, class: "plate band__logo", aria: { label: Keep::NAME }, data: { controller: "press" } do %>
           <%= image_tag Keep::SMALL_LOGO_URL, alt: "", width: 480, height: 137, class: "band__logo-wordmark" %>
           <%= image_tag Keep::ICON_URL, alt: "", width: 512, height: 512, class: "band__logo-icon" %>
         <% end %>
-      </div>
+      </nav>
     <% end %>
     <%= render Ui::ChromeComponent.new(current_user: current_user, settings: settings,
           links: dock_links? ? dock_links : []) %>

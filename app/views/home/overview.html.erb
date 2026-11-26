@@ -23,6 +23,7 @@
      data-explore-focus-value="<%= @focus_region&.dig("id") %>"
      data-explore-home-title-value="<%= "Home · #{Keep::NAME}" %>"
      <%= tag.attributes(data: player) %>>
+  <h1 class="sr-only" data-explore-target="title" data-home="Your map and journal">Your map and journal</h1>
   <div class="overview__stage map-weather--<%= weather.key %>" data-explore-target="stage" data-cursors-target="stage"
        data-controller="water weather" data-weather-kind-value="<%= weather.key %>"
        data-water-shore-value="<%= WorldMap.versioned("/map3/shore.png") %>" data-water-width-value="<%= WorldMap::WIDTH %>"
