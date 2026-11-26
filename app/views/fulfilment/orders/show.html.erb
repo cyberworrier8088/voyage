@@ -212,6 +212,9 @@
               <%= f.label :external_note, "Reason, shown to the buyer", class: "caps-label block", for: "refund_note" %>
               <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
                     maxlength: 500, id: "refund_note", required: true) %>
+              <%= label_tag :refund_internal_reason, "Reason, only staff see this (optional)", class: "caps-label block" %>
+              <%= render Ui::InputComponent.new(name: :internal_reason, as: :text_area, rows: 2, maxlength: 2_000,
+                    id: "refund_internal_reason") %>
               <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Refund") %>
             <% end %>
           <% end %>
@@ -259,8 +262,11 @@
                 <% if actor %>by <%= user_link(actor) %><% elsif label != "Placed" %>automatically<% end %>
               <% end %>
             <% end %>
-            <% if @order.rejected? && @order.external_note.present? %>
+            <% if (@order.rejected? || @order.refunded?) && @order.external_note.present? %>
               <% list.with_row(label: "Note to buyer", value: @order.external_note) %>
+            <% end %>
+            <% if @order.refunded? && (internal_reason = @order.refund_internal_reason) %>
+              <% list.with_row(label: "Staff-only reason", value: internal_reason) %>
             <% end %>
           <% end %>
         <% end %>

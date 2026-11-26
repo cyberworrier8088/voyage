@@ -338,16 +338,21 @@ class ShopOrder < ApplicationRecord
     true
   end
 
-  # `note:` is the reason the buyer sees.
-  def refund!(actor:, note: nil)
+  # `note:` is the reason the buyer sees. `internal_reason:` is staff-only.
+  def refund!(actor:, note: nil, internal_reason: nil)
     with_lock do
       return false unless status.in?(OPEN_STATUSES)
 
       update!(status: :refunded, refunded_by: actor, refunded_at: Time.current, external_note: note.presence)
       return_stock!
-      AdminAction.record(actor: actor, target: self, action: "order.refunded")
+      AdminAction.record(actor: actor, target: self, action: "order.refunded",
+                         changes: { "internal_reason" => internal_reason.presence }.compact)
     end
     true
+  end
+
+  def refund_internal_reason
+    AdminAction.where(target: self, action: "order.refunded").order(:id).last&.details&.dig("internal_reason")
   end
 
   private

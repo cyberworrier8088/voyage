@@ -107,6 +107,55 @@ class OrderMessagesTest < ActionDispatch::IntegrationTest
     assert quiet.reload.approved?
   end
 
+  test "a refund keeps the staff-only reason away from the buyer" do
+    order = order_for
+    sign_in_as @fulfiller
+
+    refunded = shop_messages_from do
+      post refund_fulfilment_order_path(order),
+           params: { shop_order: { external_note: "This item is out of stock." },
+                     internal_reason: "Supplier dropped us, see the vendor thread." }
+    end.sole
+    assert order.reload.refunded?
+    assert_equal "This item is out of stock.", order.external_note
+    assert_equal "Supplier dropped us, see the vendor thread.", order.refund_internal_reason
+    assert_no_match(/Supplier/, refunded[:text])
+    assert_empty Notification.where(user: @buyer).pluck(:title, :body).flatten.compact.grep(/Supplier/)
+
+    get fulfilment_order_path(order)
+    assert_select "dd", text: /Supplier dropped us/
+    save("refund-staff-page.html", response.body)
+
+    sign_in_as @buyer
+    get shop_order_path(order)
+    follow_redirect!
+    assert_response :success
+    assert_includes response.body, "This item is out of stock."
+    assert_no_match(/Supplier/, response.body)
+  end
+
+  test "a refund without a staff-only reason still goes through" do
+    order = order_for
+    sign_in_as @fulfiller
+
+    post refund_fulfilment_order_path(order), params: { shop_order: { external_note: "Wrong region." } }
+
+    assert order.reload.refunded?
+    assert_nil order.refund_internal_reason
+    get fulfilment_order_path(order)
+    assert_select "form#refund_form textarea[name=internal_reason]", count: 0
+  end
+
+  test "an open order's refund form has a staff-only reason box" do
+    order = order_for
+    sign_in_as @fulfiller
+
+    get fulfilment_order_path(order)
+
+    assert_select "form#refund_form textarea[name=internal_reason]:not([required])"
+    assert_select "form#refund_form textarea[name=?][required]", "shop_order[external_note]"
+  end
+
   test "a refund or a rejection without a reason is refused on the server" do
     order = order_for
     sign_in_as @fulfiller

@@ -15,8 +15,12 @@ class ShopOrderStatusTest < ApplicationSystemTestCase
     visit fulfilment_order_path(@order)
 
     fill_in "refund_note", with: "Out of stock."
+    fill_in "refund_internal_reason", with: "Supplier stopped making these."
+    find("#refund_form").scroll_to(:center)
+    screenshot "fulfilment_order_refund_form"
     accept_confirm { click_button "Refund" }
     assert_text "Refunded."
+    assert_text "Supplier stopped making these."
 
     assert @order.reload.refunded?
     assert_equal "Out of stock.", @order.external_note
