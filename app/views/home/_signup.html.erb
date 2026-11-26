@@ -12,7 +12,7 @@
     <span class="landing-stickers">Free stickers!</span>
     <%= form.label :email, "Your email", class: "sr-only", for: id %>
     <%= render Ui::InputComponent.new(form: form, name: :email, as: :email_field, id: id, required: true,
-          autocomplete: "email", placeholder: "orpheus@hackclub.com", value: flash[:rejected_email], class: "landing-ticket__field",
+          autocomplete: "email", placeholder: "orpheus@hackclub.com", value: flash[:rejected_email] || params[:email], class: "landing-ticket__field",
           aria: ({ invalid: true, describedby: "#{id}-error" } if rejected)) %>
     <% if rejected %>
       <p id="<%= id %>-error" class="field-note field-note--required">That email doesn't look right. Check it for typos.</p>
