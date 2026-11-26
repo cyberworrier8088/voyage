@@ -239,6 +239,7 @@ class ShopOrder < ApplicationRecord
       update!(status: :approved, approved_by: actor, approved_at: Time.current)
       AdminAction.record(actor: actor, target: self, action: "order.approved")
     end
+    Notices.order_approved(self) if actor
     true
   end
 
@@ -250,6 +251,7 @@ class ShopOrder < ApplicationRecord
       update!(status: :on_hold, held_by: actor, held_at: Time.current, hold_reason: reason)
       AdminAction.record(actor: actor, target: self, action: "order.held", changes: { "reason" => reason }.compact)
     end
+    Notices.order_held(self)
     true
   end
 
@@ -260,6 +262,7 @@ class ShopOrder < ApplicationRecord
       update!(status: user.id_verified? ? :placed : :awaiting_verification, hold_reason: nil)
       AdminAction.record(actor: actor, target: self, action: "order.released")
     end
+    Notices.order_released(self)
     true
   end
 
@@ -281,6 +284,7 @@ class ShopOrder < ApplicationRecord
 
       update!(status: :placed)
     end
+    Notices.order_verified(self)
     true
   end
 
@@ -335,11 +339,12 @@ class ShopOrder < ApplicationRecord
     true
   end
 
-  def refund!(actor:)
+  # `note:` is the reason the buyer sees.
+  def refund!(actor:, note: nil)
     with_lock do
       return false unless status.in?(OPEN_STATUSES)
 
-      update!(status: :refunded, refunded_by: actor, refunded_at: Time.current)
+      update!(status: :refunded, refunded_by: actor, refunded_at: Time.current, external_note: note.presence)
       return_stock!
       AdminAction.record(actor: actor, target: self, action: "order.refunded")
     end

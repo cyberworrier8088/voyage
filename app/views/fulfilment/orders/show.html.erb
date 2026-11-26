@@ -154,7 +154,7 @@
               <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
                     maxlength: 500, placeholder: "Ships Monday via USPS, tracking to follow") %>
             <% end %>
-            <%# Outside the fulfil form: Refund is its own form, and browsers drop nested forms. %>
+            <%# Outside the fulfil form: Approve is its own form, and browsers drop nested forms. %>
             <div class="mt-2 flex flex-wrap items-center gap-3">
               <%= render Ui::ButtonComponent.new(:leaf, size: :sm, type: :submit, form_id: "fulfil_form",
                     label: "Mark fulfilled", burst: 2, tone: :green) %>
@@ -162,9 +162,6 @@
                 <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
                       href: approve_fulfilment_order_path(@order), method: :post, label: "Approve") %>
               <% end %>
-              <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-                    href: refund_fulfilment_order_path(@order), method: :post, label: "Refund",
-                    data: { turbo_confirm: "Refund #{@order.price_line} to #{@order.user.display_name}?" }) %>
             </div>
           <% end %>
         <% end %>
@@ -203,6 +200,19 @@
               <%= render Ui::InputComponent.new(name: :reason, as: :text_area, rows: 2, maxlength: 500,
                     id: "hold_reason", required: true) %>
               <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Put on hold") %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <% if @order.fulfillable? %>
+          <%= render Ui::PanelComponent.new(title: "Refund", accent: :plain, dense: true) do %>
+            <%= form_with model: @order, url: refund_fulfilment_order_path(@order), method: :post,
+                  id: "refund_form", class: "space-y-2",
+                  data: { turbo_confirm: "Refund #{@order.price_line} to #{@order.user.display_name}?" } do |f| %>
+              <%= f.label :external_note, "Reason, shown to the buyer", class: "caps-label block", for: "refund_note" %>
+              <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
+                    maxlength: 500, id: "refund_note", required: true) %>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Refund") %>
             <% end %>
           <% end %>
         <% end %>

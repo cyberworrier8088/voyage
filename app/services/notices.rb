@@ -152,8 +152,17 @@ module Notices
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
 
+    # The hold reason is for staff only, so neither the message nor the bell row carries it.
+    def order_held(order) = order_state(order, :order_held, "Order on hold: #{order.item_name}")
+
+    def order_released(order) = order_state(order, :order_released, "#{order.item_name} is off hold")
+
+    def order_approved(order) = order_state(order, :order_approved, "#{order.item_name} was approved")
+
+    def order_verified(order) = order_state(order, :order_verified, "Identity verified for #{order.item_name}")
+
     def order_refunded(order)
-      bell(order.user, :delivery, order, "Your order for #{order.item_name} was refunded", nil,
+      bell(order.user, :delivery, order, "Your order for #{order.item_name} was refunded", order.external_note,
            routes.shop_order_path(order))
       Notice.deliver(user: order.user, category: :shop, template: :order_refunded,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
@@ -237,6 +246,12 @@ module Notices
     def bell(user, kind, subject, title, body, path)
       Notification.record!(user: user, kind: kind, subject: subject, title: title,
                            body: body.to_s.truncate(280).presence, path: path)
+    end
+
+    def order_state(order, template, title)
+      bell(order.user, :delivery, order, title, nil, routes.shop_order_path(order))
+      Notice.deliver(user: order.user, category: :shop, template: template,
+                     path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
 
     def earned(coins, gems)

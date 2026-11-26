@@ -111,14 +111,19 @@ module Fulfilment
     end
 
     def reject
-      note = params.expect(shop_order: [ :external_note ])[:external_note]
+      note = params.expect(shop_order: [ :external_note ])[:external_note].to_s.strip
+      return redirect_to fulfilment_order_path(@order), alert: "Write down why you're rejecting it." if note.empty?
+
       rejected = @order.reject!(actor: current_user, note: note)
       Notices.order_rejected(@order) if rejected
       transition(rejected, "Rejected. Coins and stock have been returned.", "That order is already closed.")
     end
 
     def refund
-      if @order.refund!(actor: current_user)
+      note = params.expect(shop_order: [ :external_note ])[:external_note].to_s.strip
+      return redirect_to fulfilment_order_path(@order), alert: "Write down why you're refunding it." if note.empty?
+
+      if @order.refund!(actor: current_user, note: note)
         Notices.order_refunded(@order)
         ShopTransactionJob.perform_later(@order.id)
         redirect_to fulfilment_order_path(@order), notice: "Refunded. Coins have been restored to the user's balance."

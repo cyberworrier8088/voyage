@@ -14,10 +14,12 @@ class ShopOrderStatusTest < ApplicationSystemTestCase
     sign_in_as create_user(name: "Iselda", role: :fulfiller)
     visit fulfilment_order_path(@order)
 
-    accept_confirm { click_on "Refund" }
+    fill_in "refund_note", with: "Out of stock."
+    accept_confirm { click_button "Refund" }
     assert_text "Refunded."
 
     assert @order.reload.refunded?
+    assert_equal "Out of stock.", @order.external_note
     assert_nil @order.fulfilled_at
     screenshot "fulfilment_order_refunded"
   end
