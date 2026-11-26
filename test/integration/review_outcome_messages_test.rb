@@ -236,13 +236,13 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
   end
 
   test "a staff member's name and a draft's title are escaped" do
-    staff = create_user(admin: true, name: "<!channel> Lurien")
-    draft = create_project(user: @user, title: "Draft <!here> & more")
+    sign_in_as create_user(admin: true, name: "<!channel> Lurien")
+    create_project(user: @user, title: "Draft <!here> & more")
+    VisitDay.record!(@user, on: 10.days.ago.to_date)
 
     sent = messages_from do
-      Notices.staff_message(@user, text: "Hello.", from: staff)
-      Notice.deliver(user: @user, category: :reminder, template: :win_back_lapsed_with_draft,
-                     path: project_path(draft), project: draft)
+      post message_admin_user_path(@user), params: { message: "Hello." }
+      WinBackSweepJob.perform_now
     end
     save("escaped-names", sent.map { |m| m[:text] }.join("\n\n---\n\n"))
 

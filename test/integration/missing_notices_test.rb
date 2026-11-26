@@ -151,41 +151,66 @@ class MissingNoticesTest < ActionDispatch::IntegrationTest
     assert_select ".alerts__title", text: "@zote declined the invitation to The Night Shift"
   end
 
-  test "reminders and order confirmations write a bell row even when the member muted the DM" do
-    member = create_veteran(muted_notices: %w[reminder], slack_dms: false)
-    order = open_order(member)
-    draft = create_project(user: member, title: "Tide Clock")
+  def priced_item
+    ShopItem.create!(name: "Lumafly Lantern", tier: :micro, kind: :fun, stock: 5)
+            .tap { |item| item.shop_item_regions.create!(region: :usa, hours: 1) }
+  end
+
+  test "a placed order writes a bell row when the member has Slack DMs off" do
+    item = priced_item
+    member = sign_in_as create_veteran(slack_dms: false, address_line_1: "1 Crossroads Way", country: "US",
+                                       verification_status: "verified")
 
     assert_no_enqueued_jobs(only: SlackDmJob) do
-      Notices.order_placed(order)
-      Notices.hackatime_nudge(member)
-      Notices.win_back(member, WinBack.find("lapsed_with_draft"))
-      Notices.win_back(member, WinBack.find("coins_unspent"))
+      post shop_orders_path, params: { item_id: item.id, region: "usa", quantity: 1 }
     end
 
-    rows = member.notifications.order(:id)
-    save("bell-rows.txt", rows.map { |row| "#{row.kind}: #{row.title} -> #{row.path}" }.join("\n"))
-    assert_equal 4, rows.count
-    assert_equal shop_order_path(order), rows.first.path
-    assert_includes rows.map(&:path), project_path(draft)
-    assert_includes rows.map(&:path), shop_path
+    order = member.shop_orders.sole
+    assert_equal shop_order_path(order), member.notifications.where(subject: order).sole.path
+  end
 
-    sign_in_as member
+  test "the Hackatime reminder writes one bell row when the member has Slack DMs off" do
+    member = travel_to(3.days.ago) { create_user(time_zone: "Asia/Tokyo", slack_dms: false) }
+
+    travel_to(Time.current.in_time_zone("Asia/Tokyo").change(hour: 17, min: 20)) do
+      assert_no_enqueued_jobs(only: SlackDmJob) { 2.times { HackatimeNudgeJob.perform_now } }
+    end
+
+    assert_equal profile_settings_path, member.notifications.sole.path
+  end
+
+  test "the draft and unspent coin reminders write one bell row each when the member muted reminders" do
+    priced_item
+    connected = { hackatime_access_token: "tok", hackatime_token_expires_at: nil, muted_notices: %w[reminder] }
+    lapsed = travel_to(10.days.ago) { create_user(**connected) }
+    draft = travel_to(10.days.ago) { create_project(user: lapsed, title: "Tide Clock") }
+    VisitDay.record!(lapsed, on: 10.days.ago.to_date)
+    rich = travel_to(20.days.ago) { create_veteran(**connected) }
+
+    assert_no_enqueued_jobs(only: SlackDmJob) { 2.times { WinBackSweepJob.perform_now } }
+
+    rows = Notification.where(user: [ lapsed, rich ]).order(:id)
+    save("bell-rows.txt", rows.map { |row| "#{row.kind}: #{row.title} -> #{row.path}" }.join("\n"))
+    assert_equal project_path(draft), lapsed.notifications.sole.path
+    assert_equal shop_path, rich.notifications.sole.path
+
+    sign_in_as lapsed
     get notifications_path
     assert_response :success
     save("bell-list.html", response.body)
-    rows.each { |row| assert_select ".alerts__title", text: row.title }
+    assert_select ".alerts__title", text: lapsed.notifications.sole.title
   end
 
-  test "a new level writes a bell row" do
-    member = create_user
+  test "a first ship that earns a badge writes a bell row" do
+    project = create_project
+    member = sign_in_as project.user
 
-    lines = Notices.standing_change(member, alone: true) do
-      LedgerEntry.grant!(user: member, kind: :approved, coins: 5_000)
-    end
+    post ship_project_path(project)
 
-    assert_predicate lines, :any?
-    assert_equal lines.join(" "), member.notifications.order(:id).last.body
+    assert project.reload.submitted?
+    row = member.notifications.find_by!(title: "You've earned a new level or badge")
+    save("standing-bell-row.txt", row.body)
+    assert_match(/badge|level/i, row.body)
   end
 
   test "an expired Hackatime connection sends a reminder once, and a never-connected member gets none from the sweep" do
