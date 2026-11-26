@@ -191,6 +191,27 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     assert_empty passed
   end
 
+  test "a failed check on a rejected reship of a paid project removes no coins and sends nothing" do
+    approve
+    sign_in_as @user
+    post ship_project_path(@project),
+         params: { project: { project_type: "software", platforms: %w[web], reship_summary: "Added tides." } }
+    sign_in_as @reviewer
+    post review_project_decision_path(@project), params: {
+      review_decision: { verdict: "reject", message: "The demo link is dead." }
+    }
+    assert @project.reload.rejected?
+    @project.update_columns(fraud_project_id: "joe-1")
+    paid = @user.reload.coins
+
+    sent = messages_from { fail_integrity }
+    save("integrity-failed-rejected-reship", sent.pluck(:text).join("\n\n---\n\n"))
+
+    assert_empty sent
+    assert_equal paid, @user.reload.coins
+    assert_empty bell_titles.grep(/needs another review/)
+  end
+
   test "an hours correction on a paid round states both amounts, the reason and the balance" do
     approve
     item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun, stock: 5)

@@ -65,6 +65,6 @@ class DevlogsController < ApplicationController
   end
 
   def block_when_suspended
-    redirect_to @project, alert: "This account is suspended." if current_user.suspended?
+    redirect_to @project, alert: SUSPENDED_ALERT if current_user.suspended?
   end
 end
