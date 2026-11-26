@@ -64,12 +64,14 @@ class OnboardingFlowTest < ActionDispatch::IntegrationTest
 
   test "a malformed email comes back in the field with the error next to it" do
     post start_onboarding_path, params: { email: "nova@" }
+    assert_redirected_to root_path
     follow_redirect!
 
     assert_select "form.landing-ticket", minimum: 1 do
       assert_select "input[name=email][value=?][aria-invalid=true][aria-describedby]", "nova@"
       assert_select ".field-note--required", text: /email/i
     end
+    assert_select ".toast", count: 0
     save "email-error"
   end
 

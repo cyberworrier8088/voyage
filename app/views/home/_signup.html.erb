@@ -1,5 +1,5 @@
 <% stickers = sticker_images %>
-<% rejected = params[:email].present? && !params[:email].to_s.match?(URI::MailTo::EMAIL_REGEXP) %>
+<% rejected = flash[:rejected_email].present? %>
 <div class="landing-ticket-stack">
   <% if stickers.any? %>
     <div class="landing-peek" aria-hidden="true" data-controller="peek">
@@ -12,7 +12,7 @@
     <span class="landing-stickers">Free stickers!</span>
     <%= form.label :email, "Your email", class: "sr-only", for: id %>
     <%= render Ui::InputComponent.new(form: form, name: :email, as: :email_field, id: id, required: true,
-          autocomplete: "email", placeholder: "orpheus@hackclub.com", value: params[:email], class: "landing-ticket__field",
+          autocomplete: "email", placeholder: "orpheus@hackclub.com", value: flash[:rejected_email], class: "landing-ticket__field",
           aria: ({ invalid: true, describedby: "#{id}-error" } if rejected)) %>
     <% if rejected %>
       <p id="<%= id %>-error" class="field-note field-note--required">That email doesn't look right. Check it for typos.</p>

@@ -26,7 +26,7 @@ class OnboardingController < ApplicationController
     elsif email.empty?
       redirect_to root_path, alert: "Add your email to start."
     else
-      redirect_to root_path(email: email.first(254))
+      redirect_to root_path, flash: { rejected_email: email.first(254) }
     end
   end
 
