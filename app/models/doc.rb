@@ -43,7 +43,22 @@ class Doc < ApplicationRecord
 
   def self.headings = distinct.order(:heading).pluck(:heading)
 
+  def self.next_position(heading) = where(heading: heading).maximum(:position).to_i + 1
+
   def to_param = slug
+
+  # Renumbers the whole heading, because docs that share a position sort by title and a swap would not move them.
+  def move(offset)
+    transaction do
+      docs = Doc.where(heading: heading).in_order.lock.to_a
+      from = docs.index(self)
+      to = from + offset
+      next unless to.between?(0, docs.size - 1)
+
+      docs.insert(to, docs.delete_at(from))
+      docs.each.with_index(1) { |doc, position| doc.update_columns(position: position) unless doc.position == position }
+    end
+  end
 
   def audience_label = AUDIENCE_LABELS.fetch(audience)
 

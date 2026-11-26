@@ -24,7 +24,6 @@
             <th>Audience</th>
             <th>Visibility</th>
             <th>State</th>
-            <th class="text-right">Order</th>
             <th class="text-right">Updated</th>
             <th><span class="sr-only">Actions</span></th>
           </tr>
@@ -43,17 +42,24 @@
                 <%= render Ui::BadgeComponent.new(doc.published? ? "Published" : "Draft",
                       tone: doc.published? ? :green : :gold) %>
               </td>
-              <td class="tally sm:text-right text-ink-700" data-label="Order"><%= doc.position %></td>
               <td class="sm:text-right text-xs text-ink-500" data-label="Updated">
                 <span>
                   <%= short_date(doc.updated_at) %>
                   <% if doc.updated_by %><span class="block">by <%= doc.updated_by.display_name %></span><% end %>
                 </span>
               </td>
-              <td class="text-right">
-                <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Delete", method: :delete,
-                      href: admin_doc_path(doc), aria: { label: "Delete #{doc.title}" },
-                      form: { data: { turbo_confirm: "Delete #{doc.title}? Anyone with the link loses it." } }) %>
+              <td>
+                <div class="flex items-center justify-end gap-2">
+                  <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Up", method: :patch,
+                        href: move_admin_doc_path(doc, direction: "up", page: params[:page].presence),
+                        disabled: @first_ids.include?(doc.id), aria: { label: "Move #{doc.title} up" }) %>
+                  <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Down", method: :patch,
+                        href: move_admin_doc_path(doc, direction: "down", page: params[:page].presence),
+                        disabled: @last_ids.include?(doc.id), aria: { label: "Move #{doc.title} down" }) %>
+                  <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Delete", method: :delete,
+                        href: admin_doc_path(doc), aria: { label: "Delete #{doc.title}" },
+                        form: { data: { turbo_confirm: "Delete #{doc.title}? Anyone with the link loses it." } }) %>
+                </div>
               </td>
             </tr>
           <% end %>

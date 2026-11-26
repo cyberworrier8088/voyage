@@ -246,7 +246,9 @@ Rails.application.routes.draw do
     resources :slack_drops, only: [ :index ]
     resources :circuits, only: [ :index ]
     resource :doc_import, only: %i[new create]
-    resources :docs, except: :show
+    resources :docs, except: :show do
+      member { patch :move }
+    end
 
     namespace :shop do
       resource :export, only: :show
