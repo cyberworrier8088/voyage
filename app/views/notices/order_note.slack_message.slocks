@@ -1,0 +1,5 @@
+header "Your delivery note was updated"
+
+section "Staff updated the delivery note on Order ##{order.id} for *#{slack_order_summary(order)}*. " \
+        "The note is below.", markdown: true
+section slack_quote(order.external_note, label: "The fulfiller wrote"), markdown: true

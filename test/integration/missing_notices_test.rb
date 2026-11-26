@@ -74,6 +74,113 @@ class MissingNoticesTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", "mailto:#{CONTACT}"
   end
 
+  def bell_titles(user) = user.notifications.order(:id).pluck(:title)
+
+  test "an approved devlog sends a message and a bell row" do
+    project = create_shipped_project(hackatime_names: %w[thing], title: "Tide Clock")
+    record_ship_hours(project, seconds: 3600)
+    devlog = create_devlog(project)
+    sign_in_as create_reviewer
+
+    sent = messages_from("devlog") do
+      patch review_project_devlog_path(project, devlog), params: { verdict: "approve" }
+    end.sole
+    save("devlog-approved.txt", sent[:text])
+
+    assert devlog.reload.approved?
+    assert_includes sent[:text], "Tide Clock"
+    assert_includes sent[:text], "approved"
+    assert_includes bell_titles(project.user), "A devlog on Tide Clock was approved"
+  end
+
+  test "a changed delivery note on a fulfilled order sends the note, and an unchanged one sends nothing" do
+    buyer = create_veteran
+    order = open_order(buyer)
+    order.update!(status: :fulfilled, fulfilled_at: Time.current)
+    sign_in_as create_user(role: :fulfiller)
+
+    sent = messages_from("shop") do
+      patch buyer_note_fulfilment_order_path(order), params: { shop_order: { external_note: "Tracking: 1Z999 <UPS>" } }
+    end.sole
+    save("order-note.txt", sent[:text])
+    assert_includes sent[:text], "Order ##{order.id}"
+    assert_includes sent[:text], "1Z999"
+    assert_equal 1, buyer.notifications.where(subject: order).count
+
+    again = messages_from("shop") do
+      patch buyer_note_fulfilment_order_path(order), params: { shop_order: { external_note: "Tracking: 1Z999 <UPS>" } }
+      patch buyer_note_fulfilment_order_path(order), params: { shop_order: { external_note: " " } }
+    end
+    assert_empty again
+  end
+
+  test "the inviter hears when a circuit invitation is accepted or declined" do
+    inviter = create_user(name: "Hornet", username: "hornet")
+    circuit = create_circuit(inviter, name: "The Night Shift")
+    joiner = create_user(username: "quirrel", hackatime_access_token: "tok", hackatime_token_expires_at: nil)
+    refuser = create_user(username: "zote")
+    accepted = CircuitInvitation.invite!(circuit: circuit, inviter: inviter, invitee: joiner)
+    declined = CircuitInvitation.invite!(circuit: circuit, inviter: inviter, invitee: refuser)
+
+    sign_in_as joiner
+    sent = messages_from("circuit") { post accept_circuit_invitation_path(accepted) }
+               .select { |message| message[:user_id] == inviter.id }.sole
+    save("invitation-accepted.txt", sent[:text])
+    assert_includes sent[:text], "@quirrel"
+    assert_includes sent[:text], "The Night Shift"
+
+    sign_in_as refuser
+    sent = messages_from("circuit") { post decline_circuit_invitation_path(declined) }.sole
+    save("invitation-declined.txt", sent[:text])
+    assert_equal inviter.id, sent[:user_id]
+    assert_includes sent[:text], "@zote"
+    assert_empty(messages_from("circuit") { post decline_circuit_invitation_path(declined) })
+
+    assert_equal 2, inviter.notifications.where(subject: [ accepted, declined ]).count
+
+    sign_in_as inviter
+    get notifications_path
+    assert_select ".alerts__title", text: "@quirrel joined The Night Shift"
+    assert_select ".alerts__title", text: "@zote declined the invitation to The Night Shift"
+  end
+
+  test "reminders and order confirmations write a bell row even when the member muted the DM" do
+    member = create_veteran(muted_notices: %w[reminder], slack_dms: false)
+    order = open_order(member)
+    draft = create_project(user: member, title: "Tide Clock")
+
+    assert_no_enqueued_jobs(only: SlackDmJob) do
+      Notices.order_placed(order)
+      Notices.hackatime_nudge(member)
+      Notices.win_back(member, WinBack.find("lapsed_with_draft"))
+      Notices.win_back(member, WinBack.find("coins_unspent"))
+    end
+
+    rows = member.notifications.order(:id)
+    save("bell-rows.txt", rows.map { |row| "#{row.kind}: #{row.title} -> #{row.path}" }.join("\n"))
+    assert_equal 4, rows.count
+    assert_equal shop_order_path(order), rows.first.path
+    assert_includes rows.map(&:path), project_path(draft)
+    assert_includes rows.map(&:path), shop_path
+
+    sign_in_as member
+    get notifications_path
+    assert_response :success
+    save("bell-list.html", response.body)
+    rows.each { |row| assert_select ".alerts__title", text: row.title }
+  end
+
+  test "a new level writes a bell row" do
+    member = create_user
+
+    lines = Notices.standing_change(member, alone: true) do
+      LedgerEntry.grant!(user: member, kind: :approved, coins: 5_000)
+    end
+
+    assert_predicate lines, :any?
+    assert_equal lines.join(" "), member.notifications.order(:id).last.body
+  end
+
   test "an expired Hackatime connection sends a reminder once, and a never-connected member gets none from the sweep" do
     expired = travel_to(10.days.ago) { connected_user(name: "Quirrel") }
     expired.update_columns(hackatime_token_expires_at: 1.hour.ago)

@@ -51,12 +51,15 @@ class CircuitInvitation < ApplicationRecord
       circuit.admit!(invitee)
       update!(status: :accepted)
     end
+    Notices.circuit_invitation_answered(self)
   end
 
   def decline!(by:)
     raise Circuit::Refused, "That invitation isn't yours." unless by == invitee
+    return unless pending?
 
-    update!(status: :declined) if pending?
+    update!(status: :declined)
+    Notices.circuit_invitation_answered(self)
   end
 
   def cancel!(by:)

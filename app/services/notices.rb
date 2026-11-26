@@ -153,7 +153,16 @@ module Notices
                      link_label: "View coin history", entry: entry, balance: entry.user.spendable_coins)
     end
 
+    def order_note(order)
+      bell(order.user, :delivery, order, "Update on your #{order.item_name} order", order.external_note,
+           routes.shop_order_path(order))
+      Notice.deliver(user: order.user, category: :shop, template: :order_note,
+                     path: routes.shop_order_path(order), link_label: "View order", order: order)
+    end
+
     def order_placed(order)
+      bell(order.user, :delivery, order, "Your #{order.item_name} order was placed", nil,
+           routes.shop_order_path(order))
       Notice.deliver(user: order.user, category: :shop, template: :order_placed,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
@@ -211,9 +220,9 @@ module Notices
     end
 
     def hackatime_nudge(user)
-      Notice.deliver(user: user, category: :reminder, template: :hackatime_nudge,
-                     path: routes.profile_settings_path, link_label: "Open settings",
-                     project: user.projects.real.order(created_at: :desc).first)
+      remind(user, :project, nil, "Hackatime isn't connected, so hours aren't counted",
+             template: :hackatime_nudge, path: routes.profile_settings_path, link_label: "Open settings",
+             project: user.projects.real.order(created_at: :desc).first)
     end
 
     def win_back(user, trigger)
@@ -222,25 +231,26 @@ module Notices
         # HackatimeNudgeJob covers members who never connected.
         return false unless user.hackatime_access_token.present? && user.hackatime_token_expired?
 
-        Notice.deliver(user: user, category: :reminder, template: :hackatime_expired,
-                       path: routes.settings_path(tab: "profile"), link_label: "Open settings")
+        remind(user, :project, nil, "Your Hackatime connection expired", template: :hackatime_expired,
+               path: routes.settings_path(tab: "profile"), link_label: "Open settings")
       when "lapsed_with_draft"
         project = user.projects.real.draft.order(updated_at: :desc).first or return false
-        Notice.deliver(user: user, category: :reminder, template: :win_back_lapsed_with_draft,
-                       path: routes.project_path(project), link_label: "Open draft", project: project)
+        remind(user, :project, project, "Your draft #{project.title} is waiting",
+               template: :win_back_lapsed_with_draft, path: routes.project_path(project),
+               link_label: "Open draft", project: project)
       when "circuit_short_hours"
         member = CircuitWeekMember.counted.joins(:circuit_week).includes(circuit_week: :circuit)
                                   .find_by(user: user, circuit_weeks: { starts_on: CircuitWeek.current_starts_on })
         return false if member.nil?
 
-        Notice.deliver(user: user, category: :reminder, template: :win_back_circuit_short_hours,
-                       path: routes.circuit_path, link_label: "Check circuit", member: member,
-                       needed: Setting.current.circuit_threshold_hours)
+        remind(user, :circuit, member.circuit_week.circuit, "Your circuit's week ends soon",
+               template: :win_back_circuit_short_hours, path: routes.circuit_path, link_label: "Check circuit",
+               member: member, needed: Setting.current.circuit_threshold_hours)
       when "coins_unspent"
         balance = user.spendable_coins
-        Notice.deliver(user: user, category: :reminder, template: :win_back_coins_unspent,
-                       path: routes.shop_path, link_label: "Visit shop", balance: balance,
-                       item: priciest_item_within(balance, user))
+        remind(user, :coins, nil, "You have #{balance} #{'coin'.pluralize(balance)} to spend in the shop",
+               template: :win_back_coins_unspent, path: routes.shop_path, link_label: "Visit shop",
+               balance: balance, item: priciest_item_within(balance, user))
       else
         false
       end
@@ -249,6 +259,15 @@ module Notices
     def streak_ended(user, was:)
       Notice.deliver(user: user, category: :streak, template: :streak_ended, path: routes.overview_path,
                      was: was)
+    end
+
+    def circuit_invitation_answered(invitation)
+      invitee = invitation.invitee.display_name
+      title = invitation.accepted? ? "#{invitee} joined #{invitation.circuit.name}" :
+                                     "#{invitee} declined the invitation to #{invitation.circuit.name}"
+      bell(invitation.inviter, :circuit, invitation, title, nil, routes.circuit_path)
+      Notice.deliver(user: invitation.inviter, category: :circuit, template: :circuit_invitation_answered,
+                     path: routes.circuit_path, link_label: "Open circuit", invitation: invitation)
     end
 
     def circuit_invited(invitation)
@@ -269,6 +288,13 @@ module Notices
     private
 
     # Slack DMs depend on the member's settings and Slack account; the bell row is what every member sees.
+    # True even when the DM is muted, so the caller's throttle covers the bell row too.
+    def remind(user, kind, subject, title, path:, **message)
+      bell(user, kind, subject, title, nil, path)
+      Notice.deliver(user: user, category: :reminder, path: path, **message)
+      true
+    end
+
     def bell(user, kind, subject, title, body, path)
       Notification.record!(user: user, kind: kind, subject: subject, title: title,
                            body: body.to_s.truncate(280).presence, path: path)
@@ -305,6 +331,7 @@ module Notices
     end
 
     def deliver_standing(user, lines)
+      bell(user, :project, nil, "You've earned a new level or badge", lines.join(" "), routes.inventory_path)
       Notice.deliver(user: user, category: :standing, template: :standing, path: routes.inventory_path,
                      lines: lines)
     end

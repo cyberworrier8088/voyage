@@ -10,6 +10,7 @@ class SocialIntegrityTest < ActionDispatch::IntegrationTest
     @owner = create_user(username: "bramric")
     @project = create_shipped_project(user: @owner)
     @devlog = create_devlog(@project)
+    Notification.where(user: @owner).delete_all
     @visitor = create_user(username: "cornifer")
   end
 

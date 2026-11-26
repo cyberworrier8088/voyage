@@ -68,11 +68,7 @@ module Fulfilment
         return redirect_to fulfilment_order_path(@order), alert: alert
       end
 
-      if @order.external_note.present? && @order.external_note != changed
-        Notification.record!(user: @order.user, actor: current_user, kind: :delivery, subject: @order,
-                             title: "Update on your #{@order.item_name} order",
-                             body: @order.external_note, path: shop_order_path(@order))
-      end
+      Notices.order_note(@order) if @order.external_note.present? && @order.external_note != changed
       redirect_to fulfilment_order_path(@order), notice: "Note to the buyer saved."
     end
 

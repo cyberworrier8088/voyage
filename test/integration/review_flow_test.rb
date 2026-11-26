@@ -370,7 +370,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to review_project_path(project)
     assert project.events.reload.last.internal?
-    assert_empty project.user.notifications
+    assert_empty project.user.notifications.message
   end
 
   test "a comment can be forwarded to the participant instead, and they're told about it" do
@@ -382,8 +382,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     }
 
     assert project.events.reload.last.shared?
-    note = project.user.notifications.sole
-    assert note.message?
+    note = project.user.notifications.message.sole
     assert_equal "Which platforms did you test on?", note.body
   end
 

@@ -45,7 +45,7 @@ module Review
     end
 
     def approve_it
-      @devlog.approve!(reviewer: current_user, note: note)
+      Notices.devlog(@devlog, approved: true, note: note) if @devlog.approve!(reviewer: current_user, note: note)
       done("Approved.")
     end
 
