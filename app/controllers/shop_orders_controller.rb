@@ -22,23 +22,27 @@ class ShopOrdersController < ApplicationController
     region = params[:region].presence_in(ShopItemRegion::LABELS.keys)
 
     order = ShopOrder.place(user: current_user, item: item, region: region,
-                            quantity: params[:quantity], option_value_ids: params[:option_value_ids],
+                            quantity: params[:quantity], option_value_ids: option_value_ids,
                             user_note: params[:user_note], shipping_address: params[:shipping_address],
                             expected_unit_coins: params[:expected_unit_coins],
                             expected_unit_gems: params[:expected_unit_gems])
 
     if order.persisted?
       ShopTransactionJob.perform_later(order.id)
+      ShopAutoApproveJob.perform_later(order.id) if order.placed?
       Notices.order_placed(order)
       if item.tutorial_reward?
         Notification.record!(user: current_user, kind: :delivery, subject: order,
                              title: "Your tutorial stickers are coming",
-                             body: "We'll mail them to the address on your Hack Club account.",
+                             body: "We'll mail them to the address on your Hack Club Auth account.",
                              path: shop_order_path(order))
         redirect_to overview_path, notice: User::TUTORIAL_DONE_NOTICE
+      elsif order.awaiting_verification?
+        redirect_to placed_order_path(order),
+                    notice: "Order ##{order.id} placed. It ships once Hack Club Auth verifies your identity."
       else
-        redirect_to shop_path,
-                    notice: "Order ##{order.id} placed. #{order.item_name} ships once it's fulfilled."
+        redirect_to placed_order_path(order),
+                    notice: "Order ##{order.id} placed!"
       end
     else
       message = order.errors.full_messages.to_sentence
@@ -52,7 +56,38 @@ class ShopOrdersController < ApplicationController
     end
   end
 
+  def cancel
+    order = current_user.shop_orders.find(params[:id])
+
+    message = if order.cancel!
+      ShopTransactionJob.perform_later(order.id)
+      { notice: "Order ##{order.id} cancelled. Its coins are back in your balance." }
+    else
+      { alert: "Order ##{order.id} can't be cancelled any more." }
+    end
+
+    # A redirect can't carry the #order anchor through a Turbo submit, so the Orders tab would close.
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: [ turbo_stream.replace(order, partial: "inventory/order_rows", locals: { order: order.reload }),
+                               turbo_stream.append_all("body", Ui::FlashComponent.new(message)) ]
+      end
+      format.html do
+        redirect_to inventory_path(page: page_of(order), anchor: helpers.dom_id(order)), flash: message, status: :see_other
+      end
+    end
+  end
+
   private
+
+  # The form keys values by option id; a plain list is accepted too.
+  def option_value_ids
+    ids = params[:option_value_ids]
+    ids.respond_to?(:values) ? ids.values : Array(ids)
+  end
+
+  # Turbo drops the #anchor from a form redirect, so the tabs controller reads ?show= to open the Orders tab.
+  def placed_order_path(order) = inventory_path(page: page_of(order), show: helpers.dom_id(order))
 
   # Matches ShopOrder.newest_first, so the anchor is on the page the redirect lands on.
   def page_of(order)

@@ -37,6 +37,7 @@ module Onboarding
     def skip!
       return write("skipped" => true) unless signed_in?
 
+      @user.update_column(:onboarding_skipped_at, Time.current) unless @user.onboarded?
       Onboarding::STEPS.size.times { @user.advance_onboarding! }
     end
 

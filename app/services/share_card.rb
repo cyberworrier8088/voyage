@@ -16,15 +16,15 @@ class ShareCard
   HEIGHT = 630
 
   FONT_DIR = Rails.root.join("vendor/fonts")
-  BODY = FONT_DIR.join("NationalPark-Regular.ttf").to_s
-  HEAVY = FONT_DIR.join("NationalPark-Bold.ttf").to_s
+  BODY = FONT_DIR.join("Fredoka-Medium.ttf").to_s
+  HEAVY = FONT_DIR.join("BalsamiqSans-Bold.ttf").to_s
   GLYPHS = FONT_DIR.join("BadgeGlyphs.ttf").to_s
 
   HERO = Rails.root.join("app/assets/images/landing/hero.webp").to_s
   LOGO = Rails.root.join("public", Keep::LOGO_URL.delete_prefix("/")).to_s
 
   # Bump on any drawing change to invalidate every stored card (part of the digest).
-  VERSION = 11
+  VERSION = 12
 
   def self.binary = ENV.fetch("MAGICK_BIN", "magick")
 
@@ -175,12 +175,9 @@ class ShareCard
   # text on it is dark or light.
   FILLS = {
     "sky" => "sky-500", "gold" => "gold-300", "straw" => "gold-500", "eggshell" => "paper-100",
-    "green" => "green-500", "pink" => "pink-500", "grape" => "grape-500", "blue" => "blue-500", "ink" => "ink-900"
+    "green" => "green-500", "pink" => "pink-500", "grape" => "grape-500", "blue" => "blue-700", "ink" => "ink-900"
   }.freeze
-  DEEPENED = %w[pink blue].freeze
-  LIGHT_INK = %w[pink grape blue ink].freeze
-  # --plate-fill keeps 55% of the chroma in oklch.
-  CHROMA = 0.55
+  LIGHT_INK = %w[grape blue ink].freeze
 
   FADE_FROM = 440
   FADE_TO = 1040
@@ -198,47 +195,13 @@ class ShareCard
       "-gravity", "NorthWest", "-geometry", "+#{PORTRAIT_X + 180}+#{HEIGHT - SIGIL_H + 30}", "-compose", "over", "-composite" ]
   end
 
-  def fill_colour
-    hex = colour(FILLS.fetch(user.card_color, FILLS["sky"]))
-    hex = mix(hex, colour("ink-900"), 0.2) if DEEPENED.include?(user.card_color)
-    desaturate(hex, CHROMA)
-  end
-
-  # sRGB -> OKLab, scale a and b (chroma), back: the same maths as
-  # oklch(from <colour> l calc(c * 0.55) h) in CSS.
-  def desaturate(hex, factor)
-    r, g, b = hex.delete("#").scan(/../).map { |c| to_linear(c.to_i(16) / 255.0) }
-    l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
-    m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
-    s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
-    lab_l = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s
-    lab_a = (1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s) * factor
-    lab_b = (0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s) * factor
-    l = (lab_l + 0.3963377774 * lab_a + 0.2158037573 * lab_b)**3
-    m = (lab_l - 0.1055613458 * lab_a - 0.0638541728 * lab_b)**3
-    s = (lab_l - 0.0894841775 * lab_a - 1.2914855480 * lab_b)**3
-    rgb = [
-      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-      -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
-    ]
-    format("#%02x%02x%02x", *rgb.map { |c| (from_linear(c).clamp(0, 1) * 255).round })
-  end
-
-  def to_linear(c) = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055)**2.4
-
-  def from_linear(c) = c <= 0.0031308 ? c * 12.92 : 1.055 * (c**(1 / 2.4)) - 0.055
+  def fill_colour = colour(FILLS.fetch(user.card_color, FILLS["sky"]))
 
   def light_ink? = LIGHT_INK.include?(user.card_color)
 
   def ink = light_ink? ? colour("paper-50") : colour("ink-900")
 
   def ink_muted = light_ink? ? colour("paper-100") : colour("ink-700")
-
-  def mix(a, b, weight)
-    pair = [ a, b ].map { |hex| hex.delete("#").scan(/../).map { |c| c.to_i(16) } }
-    format("#%02x%02x%02x", *pair.transpose.map { |x, y| (x * (1 - weight) + y * weight).round })
-  end
 
   def sigil_path
     name = User::SIGILS.include?(user.sigil) ? user.sigil : User::SIGILS.first

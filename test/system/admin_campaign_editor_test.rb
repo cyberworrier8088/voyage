@@ -27,7 +27,7 @@ class AdminCampaignEditorTest < ApplicationSystemTestCase
 
     find(".trail-node", text: "Write it up").click
     assert_field "Title", with: "Write it up"
-    click_on "↓ Down"
+    click_on "Down"
     within(".trail-branch", text: "The low road") { assert_selector ".trail-step", text: "Write it up" }
     assert_no_selector ".trail-inspector__problems", text: "The low road has no steps"
     page.execute_script("window.scrollTo(0, 0)")

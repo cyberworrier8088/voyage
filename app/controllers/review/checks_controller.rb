@@ -5,7 +5,7 @@ module Review
     before_action :set_project
 
     throttle to: 6, within: 1.minute, only: :create, by: -> { current_user.id },
-             with: -> { redirect_to review_project_checks_path(params[:project_id]), alert: "Easy now. Try again in a moment." }
+             with: -> { redirect_to review_project_checks_path(params[:project_id]), alert: "Try again in a moment." }
 
     def show
       @run = @project.check_runs.newest_first.first

@@ -54,7 +54,7 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     with_ysws { get review_unified_review_path(@review) }
 
     assert_response :success
-    assert_select "p", text: /could not be fetched/
+    assert_select "p", text: /Only Voyage's own data is shown/
     assert_select "dd", text: /recExp/
   end
 
@@ -133,8 +133,12 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
       assert_equal "A correction needs a reason.", flash[:alert]
       assert_equal 10.0, review.reload.approved_hours
 
+      post correct_hours_review_unified_review_path(review), params: { approved_hours: "4", reason: "Typo." }
+      assert_equal "Write a reason for the member too.", flash[:alert]
+      assert_equal 10.0, review.reload.approved_hours
+
       post correct_hours_review_unified_review_path(review),
-           params: { approved_hours: "4", reason: "Typed 10 for 1.0." }
+           params: { approved_hours: "4", reason: "Typed 10 for 1.0.", member_reason: "A typing mistake." }
     end
 
     assert_redirected_to review_unified_review_path(review)
@@ -152,10 +156,10 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     sign_in_as(@admin)
     with_ysws do
       post correct_hours_review_unified_review_path(review),
-           params: { approved_hours: "4", reason: "Typed 10 for 1.0." }
+           params: { approved_hours: "4", reason: "Typed 10 for 1.0.", member_reason: "A typing mistake." }
     end
 
-    assert_match(/Airtable could not be updated/, flash[:alert])
+    assert_match(/Airtable couldn't be updated/, flash[:alert])
     assert_equal 10.0, review.reload.approved_hours
   end
 
@@ -168,6 +172,20 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_redirected_to review_unified_review_path(@review)
     assert_not @review.reload.unified_submitted?
     assert_not_requested :patch, record_url
+  end
+
+  test "a submitted round that was later reverted is listed only under Reverted" do
+    @review.update!(unified_submitted_at: 1.hour.ago, reverted_at: Time.current, reverted_by_id: @admin.id)
+
+    sign_in_as(@admin)
+    get review_unified_reviews_path(tab: "submitted")
+
+    assert_response :success
+    File.write(Rails.root.join("tmp/screenshots/unified_review_tabs.html"), response.body)
+    assert_includes response.body, "Submitted (0)"
+    assert_includes response.body, "Reverted (1)"
+    assert_includes response.body, "Awaiting second pass (0)"
+    assert_equal :reverted, @review.reload.state
   end
 
   test "returning opens a return and logs it internally" do
@@ -185,6 +203,7 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
 
   test "the reviewer sees and resolves their return" do
     ReviewReturn.create!(hour_review: @review, requested_by: @admin, reason: "Too thin.")
+    @review.update_column(:technical_features, "Built a thing.")
     stub_airtable(record_url, { id: "recExp", fields: {} })
 
     sign_in_as(@reviewer)
@@ -195,6 +214,8 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     get review_project_path(@project)
 
     assert_select "blockquote", text: /Too thin\./
+    assert_select "textarea[name=corrected_justification]", text: @review.technical_features
+    File.write(Rails.root.join("tmp/screenshots/review_return_form.html"), response.body)
 
     with_ysws do
       patch review_return_path(@review.open_return),
@@ -204,6 +225,10 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_redirected_to review_project_path(@project)
     assert_nil @review.reload.open_return
     assert_requested(:patch, record_url)
+
+    note = @admin.notifications.sole
+    assert_equal "#{@reviewer.display_name} rewrote the justification for #{@project.title}", note.title
+    assert_equal review_unified_review_path(@review), note.path
   end
 
   test "another reviewer cannot resolve someone else's return" do
@@ -217,13 +242,25 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert @review.reload.open_return
   end
 
-  test "messages land as internal events" do
+  test "a message to the submitter shows on their project page; one to the reviewer stays internal" do
     sign_in_as(@admin)
     post message_review_unified_review_path(@review),
          params: { recipient: "submitter", text: "Your demo link 404s." }
-
     assert_redirected_to review_unified_review_path(@review)
-    event = @project.events.internal.where(kind: :commented).last
-    assert_includes event.body, "[to the submitter] Your demo link 404s."
+    post message_review_unified_review_path(@review),
+         params: { recipient: "reviewer", text: "Check the demo again." }
+
+    assert_equal "Your demo link 404s.", @project.events.shared.where(kind: :commented).sole.body
+    assert_includes @project.events.internal.where(kind: :commented).sole.body, "Check the demo again."
+
+    sign_in_as(@project.user)
+    get project_path(@project)
+    assert_select "body", text: /Your demo link 404s\./
+    assert_select "body", text: /left a comment/
+    assert_select "body", text: /left a private comment/, count: 0
+    assert_select "body", text: /Check the demo again/, count: 0
+    assert @project.user.notifications.message.exists?
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/reviewer_message_on_project.html"), response.body)
   end
 end

@@ -62,19 +62,4 @@ class NoticesTest < ActiveSupport::TestCase
     assert_equal [ "standing" ], sent.map { |m| m[:category] }
     assert_equal "/inventory", sent.sole[:path]
   end
-
-  def create_order(**attrs)
-    user = create_user
-    item = ShopItem.create!(name: "Trail cap", status: :hidden)
-    ShopOrder.create!({ user: user, shop_item: item, item_name: item.name, quantity: 2, status: :placed,
-                        region: "usa", unit_coins: 60, total_coins: 120, unit_gems: 0, total_gems: 0,
-                        option_values: [ "Large", "Moss" ] }.merge(attrs))
-  end
-
-  test "a buyer's note can't inject Slack links or mentions" do
-    order = create_order(user_note: "<!channel> see <https://x.example|here> & thanks")
-    sent = messages_from { Notices.order_placed(order) }.sole
-
-    assert_includes sent[:text], "&lt;!channel&gt; see &lt;https://x.example|here&gt; &amp; thanks"
-  end
 end

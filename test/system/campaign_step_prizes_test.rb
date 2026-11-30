@@ -35,8 +35,8 @@ class CampaignStepPrizesSystemTest < ApplicationSystemTestCase
     create_shipped_project(user: user)
     sign_in_as user
     visit "/map/1"
-    within(".campaign-panel__reward--ready") { assert_button "Claim" }
-    assert_selector ".campaign-tree__node--claimable"
+    within(".campaign-panel__card--ready") { assert_button "Claim" }
+    assert_selector ".campaign-steps__item--prize", text: "ready"
     screenshot "campaign_step_prize_claim"
   end
 

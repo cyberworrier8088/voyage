@@ -11,7 +11,7 @@ class CampaignEnrollmentsController < ApplicationController
     else
       found = Campaigns::Progress.collect_prizes!(enrollment)
       redirect_to map_region_path(campaign.region_id),
-                  notice: [ "You're on #{campaign.title} now.", *found ].join(" ")
+                  notice: [ "You joined #{campaign.title}!", *found ].join(" ")
     end
   end
 
@@ -34,22 +34,17 @@ class CampaignEnrollmentsController < ApplicationController
 
     unless current_user.address_on_file?
       return redirect_to map_region_path(campaign.region_id),
-                         alert: "There's no shipping address on your Hack Club Auth account. Add one, " \
-                                "then sign out and back in to claim your reward."
+                         alert: "You have no shipping address. Add one to claim this reward."
     end
 
-    enrollment.with_lock do
-      break unless enrollment.reward_pending?
-
-      order = ShopOrder.place_reward!(user: current_user, item: campaign.reward_item, user_note: params[:user_note],
-                                      admin_note: "Campaign reward: #{campaign.title}")
-      enrollment.update!(reward_order: order)
+    enrollment.claim_reward! do
+      ShopOrder.place_reward!(user: current_user, item: campaign.reward_item, user_note: params[:user_note],
+                              admin_note: "Campaign reward: #{campaign.title}")
     end
 
     if enrollment.reward_order_id.present?
       redirect_to map_region_path(campaign.region_id),
-                  notice: "Order ##{enrollment.reward_order_id} placed. " \
-                          "#{campaign.reward_item.name} ships once it's fulfilled."
+                  notice: "Order ##{enrollment.reward_order_id} placed!"
     else
       redirect_to map_region_path(campaign.region_id),
                   alert: "There's no reward to claim right now."
@@ -59,11 +54,7 @@ class CampaignEnrollmentsController < ApplicationController
   def decline_reward
     enrollment = current_user.campaign_enrollments.find(params[:id])
 
-    enrollment.with_lock do
-      break unless enrollment.reward_pending?
-
-      enrollment.update!(reward_declined_at: Time.current)
-    end
+    enrollment.decline_reward!
 
     redirect_to map_region_path(enrollment.campaign.region_id)
   end

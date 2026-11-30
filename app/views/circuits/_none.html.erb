@@ -50,7 +50,7 @@
                 <% if invitation.expired? %>
                   expired <%= time_ago_in_words(invitation.expires_at) %> ago
                 <% else %>
-                  open for <%= distance_of_time_in_words(Time.current, invitation.expires_at) %> more
+                  expires in <%= distance_of_time_in_words(Time.current, invitation.expires_at) %>
                 <% end %>
               </span>
             </p>
@@ -87,7 +87,7 @@
     <%= form_with url: join_circuit_path, method: :post do %>
       <%= label_tag :code, "Join code", class: "caps-label mb-1 block" %>
       <%= render Ui::InputComponent.new(name: :code, id: "code", placeholder: "ABC123", autocomplete: "off",
-            spellcheck: false, required: true, maxlength: 8, class: "uppercase tracking-widest") %>
+            spellcheck: false, required: true, maxlength: 8, class: "uppercase") %>
       <div class="mt-3">
         <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Join circuit", disabled: !connected) %>
       </div>

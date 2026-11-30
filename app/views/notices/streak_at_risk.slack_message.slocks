@@ -1,4 +1,4 @@
 header "🔥 Your streak is at risk"
 
-section "You have not logged any tracked time today.", markdown: true,
+section "You haven't logged any tracked time today.", markdown: true,
         fields: [ mrkdwn_text("*Current streak*\n🔥 #{slack_amount(user.streak_days, 'day')}") ]

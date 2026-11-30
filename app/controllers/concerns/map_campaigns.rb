@@ -13,7 +13,7 @@ module MapCampaigns
     @regions = WorldMap::STATES
     campaigns = Campaign.published.includes(:paths, steps: :path, reward_item: { image_attachment: AttachedMedia::DISPLAY_PRELOAD }).index_by(&:region_id)
     @unlocked_region_ids = campaigns.keys.to_set
-    crowds = CampaignCrowds.for(campaigns.values.map(&:id))
+    crowds = CampaignCrowds.for(campaigns.values.map(&:id), except: current_user&.id)
     enrollments = {}
     if signed_in?
       @active_enrollment = current_user.campaign_enrollments.active.includes(:campaign).first
@@ -31,12 +31,19 @@ module MapCampaigns
     end
   end
 
-  # The voyager stands on the step an enrollment is up to, facing the next one. Before enrolling it
-  # stands on the first step; on an island without a campaign, on open ground.
+  # The voyager stands on the step an enrollment is up to, facing the next one. At a fork it stands on
+  # the last shared step, facing between the path heads. Before enrolling it stands on the first step;
+  # on an island without a campaign, on open ground.
   def sprite_start(region, campaign, enrollment, layout)
-    key, facing = nil
+    key, facing, point = nil
     if enrollment&.completed?
       key, facing = :finish, "south"
+    elsif enrollment&.active? && enrollment.at_fork? &&
+          (heads = campaign.paths.filter_map { |path| layout.points[campaign.steps_on(path).first&.id] }).any?
+      ahead = heads.transpose.map { |values| values.sum / values.size }
+      key = campaign.steps_before_fork.last&.id
+      point = key ? layout.points[key] : ahead
+      facing = WorldMap.facing(point, ahead) if key
     elsif campaign
       route = campaign.route_for(enrollment)
       done = enrollment ? enrollment.step_completions.pluck(:campaign_step_id).to_set : Set.new
@@ -46,7 +53,7 @@ module MapCampaigns
         facing = WorldMap.facing(layout.points[key], layout.points[route[index + 1]&.id || :finish])
       end
     end
-    point = key ? layout.points[key] : WorldMap.start_point(region)
+    point ||= key ? layout.points[key] : WorldMap.start_point(region)
     { x: point[0].round(2), y: point[1].round(2), facing: facing || "south", key: key }
   end
 

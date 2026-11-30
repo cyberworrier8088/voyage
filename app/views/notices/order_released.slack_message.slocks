@@ -1,0 +1,8 @@
+header "▶️ Order ##{order.id} is off hold"
+
+if order.awaiting_verification?
+  section "The hold on *#{slack_order_summary(order)}* is over. It ships once Hack Club Auth verifies your identity.",
+          markdown: true
+else
+  section "Your order for *#{slack_order_summary(order)}* is off hold and back in line to be fulfilled.", markdown: true
+end

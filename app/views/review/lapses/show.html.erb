@@ -1,10 +1,10 @@
 <%= turbo_frame_tag "review_lapses" do %>
   <% if @project.user.hackatime_user_id.blank? %>
-    <p class="text-sm text-ink-500">Lapse files timelapses under a Hackatime account, and this participant has not connected one.</p>
+    <p class="text-sm text-ink-500">Lapse files timelapses under a Hackatime account. This participant hasn't connected one.</p>
   <% elsif @project.hackatime_links.empty? %>
-    <p class="text-sm text-ink-500">No Hackatime projects are linked, so there is nothing to look up on Lapse.</p>
+    <p class="text-sm text-ink-500">No Hackatime projects are linked.</p>
   <% elsif !@result.ok? %>
-    <p class="text-sm text-red-700">Lapse could not be reached: <%= @result.error %>. Open the tab again to retry.</p>
+    <p class="text-sm text-red-700">Couldn't reach Lapse: <%= @result.error %>. Open the tab again to retry.</p>
   <% elsif @result.timelapses.empty? %>
     <p class="text-sm text-ink-500">
       Nothing on Lapse for <%= @project.hackatime_links.map(&:hackatime_project_name).to_sentence %>.

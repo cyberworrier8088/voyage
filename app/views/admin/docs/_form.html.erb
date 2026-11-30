@@ -3,7 +3,7 @@
       data: dirty_form_data(doc, controller: "markdown-toolbar") do |f| %>
   <%= render Ui::ErrorsComponent.new(doc) %>
 
-  <%= render Ui::PanelComponent.new(title: "The doc", accent: :sky) do %>
+  <%= render Ui::PanelComponent.new(title: "Doc", accent: :sky) do %>
     <div class="space-y-5">
       <div class="grid gap-5 sm:grid-cols-2">
         <%= render Ui::FieldComponent.new(form: f, name: :title, required: true, maxlength: 120) %>
@@ -24,19 +24,17 @@
 
       <%= render "projects/markdown_bar" %>
       <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 18, required: true,
-            label: "Body", hint: "Markdown. Use ## for sections inside the doc; each one gets a link anchor. Embed an imported image with ![[name.png]].",
+            label: "Body", hint: "Markdown. Use ## for sections. Each one gets a link anchor. Embed an imported image with ![[name.png]].",
             class: "font-mono text-sm", data: { markdown_toolbar_target: "field" }) %>
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Who reads it", accent: :gold) do %>
+  <%= render Ui::PanelComponent.new(title: "Visibility", accent: :gold) do %>
     <div class="space-y-5">
-      <div class="grid gap-5 sm:grid-cols-3">
+      <div class="grid gap-5 sm:grid-cols-2">
         <%= render Ui::FieldComponent.new(form: f, name: :audience, as: :select,
               choices: Doc::AUDIENCE_LABELS.map { |key, label| [ label, key ] },
               hint: "Reviewers and fulfillers see their own docs plus everyone's. Admins see all.") %>
-        <%= render Ui::FieldComponent.new(form: f, name: :position, as: :number_field, label: "Order",
-              hint: "Lower comes first within its heading. Ties sort by title.") %>
         <%= render Ui::FieldComponent.new(form: f, name: :slug, maxlength: 120,
               hint: "The address under /docs. Left blank, it comes from the title.") %>
       </div>

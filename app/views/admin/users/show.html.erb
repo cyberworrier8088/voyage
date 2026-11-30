@@ -3,6 +3,10 @@
 
 <%= render Ui::PageHeaderComponent.new(title: @user.display_name) do |header| %>
   <% header.with_action do %>
+    <% if @user.can_be_viewed_as? %>
+      <%= render Ui::ButtonComponent.new(:secondary, label: "View as user", method: :post,
+            href: admin_user_impersonation_path(@user)) %>
+    <% end %>
     <%= render Ui::ButtonComponent.new(:primary, href: edit_admin_user_path(@user), label: "Edit user") %>
   <% end %>
 <% end %>
@@ -17,6 +21,10 @@
         <% list.with_row(label: "Phone", value: @user.phone) %>
         <% list.with_row(label: "Hack Club Auth ID", value: @user.hca_id, mono: true) %>
         <% list.with_row(label: "Verification", value: @user.verification_status) %>
+        <% list.with_row(label: "Verification checked") do %>
+          <%= @user.verification_checked_at ? "#{time_ago_in_words(@user.verification_checked_at)} ago" : "Never" %>
+          <%= "· can't recheck until they sign in again" if @user.hca_access_token.blank? %>
+        <% end %>
         <% if @user.aged_out? %>
           <% list.with_row(label: "Aged out") do %>
             <%= render Ui::BadgeComponent.new("Can only spend what they have", tone: :red) %>
@@ -42,6 +50,16 @@
           <%= role_badge(@user) || render(Ui::BadgeComponent.new("Participant", tone: :neutral)) %>
         <% end %>
         <% list.with_row(label: "First seen", value: short_date(@user.created_at)) %>
+        <% list.with_row(label: "Onboarding") do %>
+          <% if !@user.onboarded? %>
+            <%= render Ui::BadgeComponent.new("Not finished", tone: :gold) %>
+          <% elsif @user.onboarding_skipped_at %>
+            Skipped<%= " on #{short_date(@user.onboarding_skipped_at)}" %>
+          <% else %>
+            Finished<%= " on #{short_date(@user.onboarded_at)}" if @user.onboarded_at %>
+          <% end %>
+        <% end %>
+        <% list.with_row(label: "Experience", value: Onboarding::EXPERIENCE_LEVELS.fetch(@user.experience_level.to_s, "—")) %>
         <% list.with_row(label: "Referred by") do %>
           <%= @user.referrer ? link_to(@user.referrer.display_name, admin_user_path(@user.referrer), class: "link") : "—" %>
         <% end %>
@@ -67,15 +85,22 @@
         <p class="mb-4 text-sm text-ink-700">
           Suspended. Their profile, projects, devlogs and comments are hidden from everyone else.
         </p>
+        <% if @user.suspension_reason.present? %>
+          <p class="mb-4 text-sm"><strong>Reason:</strong> <%= @user.suspension_reason %></p>
+        <% end %>
         <%= render Ui::ButtonComponent.new(:secondary, label: "Lift suspension",
               method: :post, href: unsuspend_admin_user_path(@user)) %>
       <% else %>
         <p class="mb-4 text-sm text-ink-700">
-          Suspending signs them out and hides their profile, projects, devlogs and comments
+          Suspending signs them out, holds their open orders and hides their profile, projects, devlogs and comments
           from everyone else. Their coins and submissions stay as they are.
         </p>
-        <%= render Ui::ButtonComponent.new(:danger, label: "Suspend account",
-              method: :post, href: suspend_admin_user_path(@user)) %>
+        <%= form_with url: suspend_admin_user_path(@user), class: "space-y-3",
+              data: { turbo_confirm: "Suspend #{@user.display_name}? This signs them out and holds their open orders." } do |f| %>
+          <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2, required: true,
+                maxlength: 1000, hint: "Only staff see this.") %>
+          <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Suspend account") %>
+        <% end %>
       <% end %>
 
       <% if @user.hackatime_banned? %>
@@ -89,7 +114,7 @@
                   method: :post, href: clear_hackatime_ban_override_admin_user_path(@user)) %>
           <% else %>
             <p class="mb-3 text-sm text-ink-700">
-              Banned on Hackatime. Every page shows them a ban notice, and they can't
+              Banned on Hackatime. Every page shows them a ban notice. They can't
               submit, review or spend coins.
             </p>
             <%= render Ui::ButtonComponent.new(:secondary, label: "Override ban",
@@ -102,22 +127,17 @@
         <% if @user.slack_drops_disabled? %>
           <p class="mb-3 text-sm text-ink-700">
             Slack coin drops disabled <%= time_ago_in_words(@user.slack_drops_disabled_at) %> ago.
-            Pressing a drop's claim button tells them so.
           </p>
           <%= render Ui::ButtonComponent.new(:secondary, label: "Enable Slack drops",
                 method: :post, href: enable_drops_admin_user_path(@user)) %>
         <% else %>
-          <p class="mb-3 text-sm text-ink-700">
-            They can claim Cecil's coin drops in Slack. Disable this if they misuse it.
-          </p>
           <%= render Ui::ButtonComponent.new(:secondary, label: "Disable Slack drops",
                 method: :post, href: disable_drops_admin_user_path(@user)) %>
         <% end %>
       </div>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(title: "Guestbook stickers", accent: :pink,
-          subtitle: "Special stickers this user holds, from campaigns or granted here.") do %>
+    <%= render Ui::PanelComponent.new(title: "Guestbook stickers", accent: :pink) do %>
       <% if @sticker_grants.any? %>
         <ul class="mb-4 flex flex-wrap gap-2">
           <% @sticker_grants.each do |grant| %>
@@ -169,6 +189,18 @@
       <% end %>
     <% end %>
 
+    <%= render Ui::PanelComponent.new(title: "Staff history", accent: :sky) do |panel| %>
+      <% panel.with_action do %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Full log",
+              href: admin_audit_log_path(target_type: "User", target_id: @user.id)) %>
+      <% end %>
+      <% if @staff_actions.any? %>
+        <%= render "admin/audit_log/rows", actions: @staff_actions %>
+      <% else %>
+        <p class="text-sm text-ink-700">No staff action on this account yet.</p>
+      <% end %>
+    <% end %>
+
     <%= render Ui::PanelComponent.new(title: "Hackatime", accent: :green,
           tone: @user.hackatime_connected? ? :success : :default) do %>
       <%= render Ui::DefinitionListComponent.new do |list| %>
@@ -187,11 +219,6 @@
           <% end %>
         <% end %>
       <% end %>
-
-      <p class="mt-4 text-xs text-ink-500">
-        Only time logged on or after the counting start date counts toward this
-        user's submissions. Override it per user on the edit page.
-      </p>
     <% end %>
   </div>
 
@@ -206,7 +233,7 @@
       </div>
       <%= render Ui::PagerComponent.new(paged: @projects, noun: "submission") %>
     <% else %>
-      <%= render Ui::EmptyStateComponent.new(title: "Nothing shipped") %>
+      <%= render Ui::EmptyStateComponent.new(title: "No submissions") %>
     <% end %>
   <% end %>
 
@@ -233,8 +260,7 @@
             <% end %>
 
             <div class="mt-2 flex flex-wrap items-center gap-3">
-              <%= render Ui::BadgeComponent.new(order.status.humanize,
-                    tone: order.placed? ? :gold : (order.fulfilled? ? :green : :red)) %>
+              <%= order_status_badge(order) %>
               <% if order.user_note.present? %>
                 <p class="text-xs text-ink-700">Their note: <%= order.user_note %></p>
               <% end %>
@@ -243,12 +269,32 @@
         <% end %>
       </div>
       <p class="mt-3 text-xs text-ink-500">
-        <%= link_to "See all their orders in the fulfilment queue", fulfilment_root_path(user_id: @user.id),
-              class: "link" %> to fulfil or refund.
+        <%= link_to "Open in fulfilment queue", fulfilment_root_path(status: "all", user_id: @user.id),
+              class: "link" %>
       </p>
     <% else %>
-      <%= render Ui::EmptyStateComponent.new(title: "Nothing ordered") %>
+      <%= render Ui::EmptyStateComponent.new(title: "No orders") %>
     <% end %>
   <% end %>
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <%= render Ui::PanelComponent.new(title: "Staff note", accent: :plain) do %>
+      <%= form_with url: staff_note_admin_user_path(@user), method: :patch, class: "space-y-3" do |f| %>
+        <%= render Ui::FieldComponent.new(form: f, name: :staff_note, as: :text_area, rows: 3,
+              label: "Note", value: @user.staff_note, maxlength: 2_000,
+              hint: "Staff only. Shown here and on their orders.") %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Save note") %>
+      <% end %>
+    <% end %>
+
+    <%= render Ui::PanelComponent.new(title: "Send a message", accent: :sky) do %>
+      <%= form_with url: message_admin_user_path(@user), class: "space-y-3" do |f| %>
+        <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3, required: true,
+              label: "Message", maxlength: 2_000,
+              hint: "Goes to their notifications and Slack, signed with your name.") %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Send") %>
+      <% end %>
+    <% end %>
+  </div>
   </div>
 </div>

@@ -100,7 +100,8 @@ class SafeHttp
     end
   rescue Net::OpenTimeout, Net::ReadTimeout => e
     raise Timeout, "#{uri.host} timed out (#{e.class.name.demodulize})"
-  rescue SocketError, OpenSSL::SSL::SSLError, SystemCallError, IOError, EOFError => e
+  rescue SocketError, OpenSSL::SSL::SSLError, SystemCallError, IOError, EOFError,
+         Net::HTTPBadResponse, Net::ProtocolError, Zlib::Error => e
     raise Error, "#{uri.host}: #{e.message}"
   end
 

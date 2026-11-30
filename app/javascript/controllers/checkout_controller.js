@@ -17,7 +17,7 @@ export default class extends Controller {
   }
 
   open() {
-    const fields = this.element.querySelectorAll("#quantity, [name='option_value_ids[]']")
+    const fields = this.element.querySelectorAll("#quantity, [name^='option_value_ids[']")
     for (const field of fields) if (!field.reportValidity()) return
 
     this.dialogTarget.showModal()

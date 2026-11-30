@@ -110,6 +110,7 @@ export default class extends Controller {
     }
 
     this.messageTarget.value = text
+    this.messageTarget.dispatchEvent(new Event("input", { bubbles: true }))
     this.messageTarget.focus()
   }
 

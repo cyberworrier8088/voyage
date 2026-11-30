@@ -3,13 +3,64 @@
 module Airtable
   class UserRow
     # Part of the digest, so bumping it re-pushes everybody rather than leaving half the base on the old shape.
-    VERSION = 3
+    VERSION = 5
 
-    def initialize(user)
-      @user = user
+    # Loops skips an email when one of its tags has no value, so the first name always needs one.
+    NAME_FALLBACK = "there"
+
+    # An upper bound, so the first sync after deploy doesn't put every old account in an audience.
+    LOOK_BACK = WinBack::LOOK_BACK
+
+    # Each returns user id => when the state began, so Loops can filter by age.
+    AUDIENCES = {
+      "voyageOnboardingUnfinished" => lambda { |users|
+        users.reject(&:onboarded?).select { |user| user.created_at >= LOOK_BACK.ago }.to_h { |user| [ user.id, user.created_at ] }
+      },
+      "voyageAwaitingVerification" => lambda { |users|
+        ShopOrder.awaiting_verification.where(user_id: users.map(&:id), created_at: LOOK_BACK.ago..)
+                 .group(:user_id).minimum(:created_at)
+      },
+      "voyageTutorialStickersOrdered" => lambda { |users|
+        ShopOrder.where(user_id: users.map(&:id), status: %i[placed approved fulfilled], created_at: LOOK_BACK.ago..)
+                 .joins(:shop_item).where(shop_items: { tutorial_reward: true }).group(:user_id).minimum(:created_at)
+      }
+    }.freeze
+
+    # Reads what the rows of many users need in one query each, so a sweep doesn't query per user.
+    class Lookup
+      def initialize(users)
+        ids = users.map(&:id)
+        @audiences = AUDIENCES.transform_values { |at| at.call(users) }
+        @milestones = Quests.synced.to_h { |task| [ task.key, task.at&.call(ids) || {} ] }
+        @earned = LedgerEntry.where(user_id: ids).group(:user_id).sum(:coins)
+        @spent = ShopOrder.counted.where(user_id: ids).group(:user_id).sum(:total_coins)
+        @drafts = Project.real.draft.where(user_id: ids).includes(:hackatime_links)
+                         .order(updated_at: :desc).group_by(&:user_id).transform_values(&:first)
+        @marks = WinBackMark.where(user_id: ids).pluck(:user_id, :key, :marked_at)
+                            .group_by(&:first).transform_values { |rows| rows.to_h { |_, key, at| [ key, at ] } }
+      end
+
+      def audience_at(name, user) = @audiences.fetch(name)[user.id]
+
+      def milestone_at(task, user) = @milestones.fetch(task.key)[user.id]
+
+      def draft(user) = @drafts[user.id]
+
+      def marks(user) = @marks.fetch(user.id, {})
+
+      # The same sum as User#spendable_coins.
+      def coins(user)
+        declined = user.tutorial_reward_declined? ? ShopItem::TUTORIAL_PRICE : 0
+        @earned.fetch(user.id, 0) - @spent.fetch(user.id, 0) - declined
+      end
     end
 
-    def self.for(user) = new(user).fields
+    def initialize(user, lookup = Lookup.new([ user ]))
+      @user = user
+      @lookup = lookup
+    end
+
+    def self.for(user, lookup = Lookup.new([ user ])) = new(user, lookup).fields
 
     def self.digest_for(user) = digest(self.for(user))
 
@@ -17,31 +68,45 @@ module Airtable
       Digest::SHA256.hexdigest([ VERSION, fields.to_json ].join(" "))[0, 16]
     end
 
+    # Suspended users keep their row but lose every Loops timestamp, so no audience filter matches them.
     def fields
-      attributes.merge(milestones).merge(win_back)
+      loops = milestones.merge(win_back, audiences)
+      loops.transform_values! { nil } if user.suspended?
+      attributes.merge(loops)
     end
 
     private
 
-    attr_reader :user
+    attr_reader :user, :lookup
 
     def attributes
+      draft = lookup.draft(user)
+
       {
         Schema::USER_KEY => user.id.to_s,
         "Email" => user.email,
         "Slack ID" => user.slack_id,
         "Country" => user.country,
-        "Birthday" => user.birthday&.iso8601
+        "Birthday" => user.birthday&.iso8601,
+        "Suspended At" => user.suspended_at&.utc&.iso8601,
+        "First Name" => user.postal_first_name.presence || user.username.presence || NAME_FALLBACK,
+        "Coins" => lookup.coins(user),
+        "Draft Title" => draft&.title,
+        "Draft Hours" => draft&.tracked_hours&.round
       }
+    end
+
+    def audiences
+      AUDIENCES.keys.to_h { |name| [ "#{Schema.prefix} - #{name}", lookup.audience_at(name, user)&.utc&.iso8601 ] }
     end
 
     def milestones
       Quests.synced.index_by { |task| Schema.field_name(task) }
-            .transform_values { |task| Quests.completed_at(user, task)&.utc&.iso8601 }
+            .transform_values { |task| lookup.milestone_at(task, user)&.utc&.iso8601 }
     end
 
     def win_back
-      marked = WinBackMark.where(user: user).pluck(:key, :marked_at).to_h
+      marked = lookup.marks(user)
 
       WinBack::TRIGGERS.to_h do |trigger|
         [ Schema.field_name(trigger), marked[trigger.key]&.utc&.iso8601 ]

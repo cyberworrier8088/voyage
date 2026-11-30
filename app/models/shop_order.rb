@@ -1,7 +1,17 @@
 # frozen_string_literal: true
 
 class ShopOrder < ApplicationRecord
-  enum :status, { placed: 0, fulfilled: 1, refunded: 2 }, validate: true, default: :placed
+  enum :status, { placed: 0, fulfilled: 1, refunded: 2, awaiting_verification: 3, on_hold: 4,
+                  rejected: 5, approved: 6, cancelled: 7 }, validate: true, default: :placed
+
+  # Orders in these statuses gave their coins, gems and stock back.
+  RETURNED_STATUSES = %w[refunded rejected cancelled].freeze
+  # Approved orders may already be packed, and held ones are under review.
+  CANCELLABLE_STATUSES = %w[placed awaiting_verification].freeze
+  OPEN_STATUSES = %w[placed approved awaiting_verification on_hold].freeze
+  STATUS_LABELS = { "placed" => "Waiting", "approved" => "Approved", "awaiting_verification" => "Awaiting ID",
+                    "on_hold" => "On hold", "fulfilled" => "Fulfilled", "rejected" => "Rejected",
+                    "refunded" => "Refunded", "cancelled" => "Cancelled" }.freeze
 
   enum :region, ShopItemRegion.regions, validate: true
 
@@ -9,8 +19,15 @@ class ShopOrder < ApplicationRecord
   belongs_to :shop_item
   belongs_to :fulfilled_by, class_name: "User", optional: true
   belongs_to :refunded_by, class_name: "User", optional: true
+  belongs_to :approved_by, class_name: "User", optional: true
+  belongs_to :held_by, class_name: "User", optional: true
+  belongs_to :rejected_by, class_name: "User", optional: true
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
+  scope :counted, -> { where.not(status: RETURNED_STATUSES) }
+  scope :unfinished, -> { where(status: OPEN_STATUSES) }
+
+  FAILED_INTEGRITY = "A project of the buyer's failed its integrity check."
 
   validates :quantity, numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :unit_coins, :total_coins, :unit_gems, :total_gems,
@@ -20,8 +37,11 @@ class ShopOrder < ApplicationRecord
   validates :external_note, length: { maximum: 500 }, allow_blank: true
 
   # Bypasses `place` deliberately: an earned reward is never blocked by price, stock or listing status.
+  # It still waits for a verified ID before it can ship.
   def self.place_reward!(user:, item:, user_note:, admin_note:)
-    create!(user: user, shop_item: item, item_name: item.name, quantity: 1, status: :placed,
+    hold = user.restriction_reason || country_hold_reason(user)
+    create!(user: user, shop_item: item, item_name: item.name, quantity: 1,
+            status: hold ? :on_hold : user.initial_order_status, hold_reason: hold, held_at: (Time.current if hold),
             region: ShopItemRegion.region_for_country(user.country),
             shipping_name: user.shipping_name, shipping_address: user.address_lines.join("\n"),
             unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0,
@@ -35,6 +55,15 @@ class ShopOrder < ApplicationRecord
     order = new(user: user, shop_item: item, item_name: item.name, region: region,
                 quantity: quantity.to_i, status: :placed, user_note: user_note.presence,
                 shipping_name: user.shipping_name)
+
+    if (refusal = user.order_refusal(tutorial: item.tutorial_reward?))
+      order.errors.add(:base, refusal)
+      return order
+    end
+    order.status = user.initial_order_status
+    if (hold = country_hold_reason(user))
+      order.assign_attributes(status: :on_hold, hold_reason: hold, held_at: Time.current)
+    end
     # Outside the home region the buyer types the address at checkout; inside it the one on file is used.
     order.shipping_address = if order.region_mismatch?
       shipping_address.to_s.strip.presence
@@ -43,15 +72,15 @@ class ShopOrder < ApplicationRecord
     end
 
     if region_row.nil? || !region_row.available?
-      order.errors.add(:base, "That item does not ship to your region.")
+      order.errors.add(:base, "That item doesn't ship to your region.")
       return order
     end
     unless item.active?
-      order.errors.add(:base, "#{item.name} is not available right now.")
+      order.errors.add(:base, "#{item.name} isn't available right now.")
       return order
     end
     if order.quantity < 1
-      order.errors.add(:base, "At least one, please.")
+      order.errors.add(:base, "Quantity must be at least 1.")
       return order
     end
     # The browsing region is the buyer's pick, so an order outside their address's region needs an address in that region.
@@ -63,8 +92,7 @@ class ShopOrder < ApplicationRecord
       return order
     end
     if !order.region_mismatch? && order.shipping_address.blank?
-      order.errors.add(:base, "There's no shipping address on your Hack Club Auth account. Add one, " \
-                              "then sign out and back in so it shows up here.")
+      order.errors.add(:base, "You have no shipping address. Add one to place this order.")
       return order
     end
 
@@ -72,11 +100,15 @@ class ShopOrder < ApplicationRecord
     total_coins = unit_coins * order.quantity
     # A zero price means a mispriced region/sale, not a freebie.
     if unit_coins.to_i < 1
-      order.errors.add(:base, "That item is not priced for your region right now.")
+      order.errors.add(:base, "That item isn't priced for your region right now.")
       return order
     end
     if item.tutorial_reward? && order.quantity != 1
       order.errors.add(:base, "There's one pack of tutorial stickers per person.")
+      return order
+    end
+    if (problem = option_problem(item, option_value_ids))
+      order.errors.add(:base, problem)
       return order
     end
     order.unit_coins = unit_coins
@@ -123,19 +155,46 @@ class ShopOrder < ApplicationRecord
           raise ActiveRecord::Rollback
         end
       order.option_values = option_labels(item, option_value_ids)
+      order.stock_taken = item.unlimited_stock? ? 0 : order.quantity
       order.save!
     end
 
     order
   end
 
-  def self.option_labels(item, ids)
-    values = ShopOptionValue.where(id: Array(ids)).joins(:shop_item_option)
-                            .where(shop_item_option: { shop_item_id: item.id }, available: true)
-    values.index_by(&:id).values.sort_by { |v| v.shop_item_option.position }
-          .map(&:label)
+  # Pricing falls back to the USA region for a country no region lists, so a person checks where it ships.
+  def self.country_hold_reason(user)
+    return if ShopItemRegion.covers_country?(user.country)
+
+    if user.country.blank?
+      "The buyer has no country on file."
+    else
+      "The buyer's country (#{user.country.squish}) isn't in any shop region."
+    end
   end
-  private_class_method :option_labels
+
+  def self.chosen_values(item, ids)
+    ShopOptionValue.where(id: Array(ids)).joins(:shop_item_option).includes(:shop_item_option)
+                   .where(shop_item_option: { shop_item_id: item.id }, available: true)
+  end
+
+  def self.option_labels(item, ids)
+    chosen_values(item, ids).sort_by { |v| v.shop_item_option.position }.map(&:label)
+  end
+
+  # Every option that has something to pick needs exactly one pick.
+  def self.option_problem(item, ids)
+    picks = chosen_values(item, ids).group_by(&:shop_item_option_id)
+    item.shop_item_options.includes(:shop_option_values).each do |option|
+      next unless option.shop_option_values.any?(&:available?)
+
+      count = picks.fetch(option.id, []).size
+      return "Choose a #{option.name.downcase}." if count.zero?
+      return "Choose only one #{option.name.downcase}." if count > 1
+    end
+    nil
+  end
+  private_class_method :country_hold_reason, :chosen_values, :option_labels, :option_problem
 
   def home_region = ShopItemRegion.region_for_country(user.country)
 
@@ -159,11 +218,101 @@ class ShopOrder < ApplicationRecord
   # `note:` is buyer-facing (shown in their fulfilled notice), separate from `admin_note`.
   def fulfil!(actor:, note: nil)
     with_lock do
-      return false unless placed?
+      return false unless placed? || approved?
 
       update!(status: :fulfilled, fulfilled_by: actor, fulfilled_at: Time.current,
              external_note: note.presence)
       AdminAction.record(actor: actor, target: self, action: "order.fulfilled")
+    end
+    true
+  end
+
+  def fulfillable? = placed? || approved?
+
+  # A nil actor is the automatic review.
+  def approve!(actor:)
+    with_lock do
+      return false unless placed? || on_hold?
+      return false if user.restriction_reason || !user.id_verified?
+
+      update!(status: :approved, approved_by: actor, approved_at: Time.current)
+      AdminAction.record(actor: actor, target: self, action: "order.approved")
+    end
+    Notices.order_approved(self) if actor
+    true
+  end
+
+  # `reason:` is set only by automatic holds; a fulfiller's hold is explained in the internal note.
+  def hold!(actor:, reason: nil, announce: true)
+    with_lock do
+      return false unless placed? || approved? || awaiting_verification?
+
+      update!(status: :on_hold, held_by: actor, held_at: Time.current, hold_reason: reason)
+      AdminAction.record(actor: actor, target: self, action: "order.held", changes: { "reason" => reason }.compact)
+    end
+    Notices.order_held(self) if announce
+    true
+  end
+
+  def release!(actor:)
+    with_lock do
+      return false unless on_hold?
+
+      update!(status: user.id_verified? ? :placed : :awaiting_verification, hold_reason: nil)
+      AdminAction.record(actor: actor, target: self, action: "order.released")
+    end
+    Notices.order_released(self)
+    true
+  end
+
+  # `note:` is the reason the buyer sees.
+  def reject!(actor:, note: nil)
+    with_lock do
+      return false unless status.in?(OPEN_STATUSES)
+
+      update!(status: :rejected, rejected_by: actor, rejected_at: Time.current, external_note: note.presence)
+      return_stock!
+      AdminAction.record(actor: actor, target: self, action: "order.rejected")
+    end
+    true
+  end
+
+  def verification_cleared!
+    with_lock do
+      return false unless awaiting_verification?
+
+      update!(status: :placed)
+    end
+    Notices.order_verified(self)
+    true
+  end
+
+  # Holds any order from a buyer with a failed integrity check; approves only items marked for it,
+  # bought by a verified buyer whose work has already passed one.
+  # Locked so a fulfiller's decision made after the order was queued for review always stands.
+  def auto_review!
+    with_lock do
+      return unless placed?
+
+      if user.projects.integrity_failed.exists?
+        hold!(actor: nil, reason: FAILED_INTEGRITY) && :on_hold
+      elsif auto_approvable?
+        approve!(actor: nil) && :approved
+      end
+    end
+  end
+
+  def auto_approvable?
+    shop_item.auto_approve? && user.id_verified? && user.order_refusal.nil? &&
+      !region_mismatch? && user.projects.integrity_passed.exists?
+  end
+
+  def buyer_note!(note, actor:)
+    with_lock do
+      return false unless fulfilled? && update(external_note: note.to_s.strip.presence)
+      return true unless saved_change_to_external_note?
+
+      AdminAction.record(actor: actor, target: self, action: "order.buyer_note_changed")
     end
     true
   end
@@ -176,14 +325,42 @@ class ShopOrder < ApplicationRecord
   end
 
   # Idempotent by status (double-click refunds once); locked to prevent double-crediting stock.
-  def refund!(actor:)
-    with_lock do
-      return false unless placed?
+  # The tutorial stickers are part of onboarding, so they can't be cancelled to get the coins back.
+  def cancellable? = status.in?(CANCELLABLE_STATUSES) && !shop_item&.tutorial_reward?
 
-      update!(status: :refunded, refunded_by: actor, refunded_at: Time.current)
-      shop_item.return_to_stock!(quantity)
-      AdminAction.record(actor: actor, target: self, action: "order.refunded")
+  def cancel!
+    with_lock do
+      return false unless cancellable?
+
+      update!(status: :cancelled, cancelled_at: Time.current)
+      return_stock!
     end
     true
+  end
+
+  # `note:` is the reason the buyer sees. `internal_reason:` is staff-only.
+  def refund!(actor:, note: nil, internal_reason: nil)
+    with_lock do
+      return false unless status.in?(OPEN_STATUSES)
+
+      update!(status: :refunded, refunded_by: actor, refunded_at: Time.current, external_note: note.presence)
+      return_stock!
+      AdminAction.record(actor: actor, target: self, action: "order.refunded",
+                         changes: { "internal_reason" => internal_reason.presence }.compact)
+    end
+    true
+  end
+
+  def refund_internal_reason
+    AdminAction.where(target: self, action: "order.refunded").order(:id).last&.details&.dig("internal_reason")
+  end
+
+  private
+
+  def return_stock!
+    return unless stock_taken.positive?
+
+    shop_item.return_to_stock!(stock_taken)
+    update_column(:stock_taken, 0)
   end
 end

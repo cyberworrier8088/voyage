@@ -166,7 +166,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :unprocessable_content
-    assert_match "only an admin can decide it", response.body
+    assert_match "Only an admin can decide it", response.body
     assert project.reload.submitted?
   end
 
@@ -370,9 +370,10 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to review_project_path(project)
     assert project.events.reload.last.internal?
+    assert_empty project.user.notifications.message
   end
 
-  test "a comment can be forwarded to the participant instead" do
+  test "a comment can be forwarded to the participant instead, and they're told about it" do
     project = create_shipped_project
     sign_in_as create_reviewer
 
@@ -381,6 +382,8 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     }
 
     assert project.events.reload.last.shared?
+    note = project.user.notifications.message.sole
+    assert_equal "Which platforms did you test on?", note.body
   end
 
   test "sending a submission back requires a reason" do
@@ -450,7 +453,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :unprocessable_content
-    assert_match "cannot review your own submission", response.body
+    assert_match "can&#39;t review your own submission", response.body
     assert project.reload.submitted?
   end
 

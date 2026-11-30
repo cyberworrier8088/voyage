@@ -1,13 +1,18 @@
 <div class="flex items-center">
-  <div class="flex -space-x-2">
+  <div class="flex <%= @size == :sm ? "-space-x-1.5" : "-space-x-2" %>">
     <% shown.each do |user| %>
-      <%= link_to profile_path(user.username), title: user.display_name, class: "avatar-stack__link" do %>
-        <%= image_tag user.portrait_url, alt: user.display_name, loading: "lazy",
-              class: "avatar h-7 w-7" %>
+      <% if @linked %>
+        <%= link_to profile_path(user.username), title: user.display_name, class: "avatar-stack__link" do %>
+          <%= image_tag user.portrait_url, alt: user.display_name, loading: "lazy", class: "avatar #{face_size}" %>
+        <% end %>
+      <% else %>
+        <span class="avatar-stack__face">
+          <%= image_tag user.portrait_url, alt: "", loading: "lazy", class: "avatar #{face_size}" %>
+        </span>
       <% end %>
     <% end %>
   </div>
   <% if overflow.positive? %>
-    <span class="ml-2 text-xs font-semibold text-ink-500">+<%= overflow %></span>
+    <span class="<%= @size == :sm ? "ml-1" : "ml-2" %> text-xs font-semibold text-ink-500">+<%= overflow %></span>
   <% end %>
 </div>

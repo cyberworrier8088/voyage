@@ -83,7 +83,7 @@ module Stats
     end
 
     def shop
-      orders = ShopOrder.where(user_id: ids, created_at: window).where.not(status: :refunded)
+      orders = ShopOrder.counted.where(user_id: ids, created_at: window)
       earned = LedgerEntry.where(user_id: ids, created_at: window).where("coins > 0").sum(:coins)
       { orders: orders.count, buyers: orders.distinct.count(:user_id),
         buyer_share: Stats.ratio(orders.distinct.count(:user_id), active),

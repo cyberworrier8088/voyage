@@ -5,7 +5,8 @@ module Review
     before_action :require_reviewer!
     layout "admin"
 
-    QUEUE_PARAMS = %i[list q type platform ship sort group page].freeze
+    QUEUE_PARAMS = %i[list q type platform ship sort group mine page].freeze
+    SHIPS = %w[first reship].freeze
 
     helper_method :review_queue_params
 
@@ -17,8 +18,21 @@ module Review
     def review_queue_params = params.permit(*QUEUE_PARAMS).to_h.compact_blank
 
     def next_in_queue
-      Project.awaiting_review.where.not(user: current_user)
-             .claimable_by(current_user).not_skipped_by(current_user).first
+      tag_filtered(Project.awaiting_review).where.not(user: current_user)
+                                           .claimable_by(current_user).not_skipped_by(current_user).first
+    end
+
+    def tag_filtered(relation)
+      @type_filter = params[:type].presence_in(Project.project_types.keys)
+      @platform_filter = params[:platform].presence_in(Project::PLATFORMS.keys)
+      @ship_filter = params[:ship].presence_in(SHIPS)
+      @query = params[:q].to_s.strip.presence
+
+      relation = relation.where(project_type: @type_filter) if @type_filter
+      relation = relation.where("? = ANY (projects.platforms)", @platform_filter) if @platform_filter
+      relation = relation.public_send(@ship_filter == "reship" ? :reshipped : :first_shipped) if @ship_filter
+      relation = relation.matching(search_term(@query)) if @query
+      relation
     end
   end
 end

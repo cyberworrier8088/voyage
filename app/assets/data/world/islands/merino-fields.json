@@ -1,0 +1,92 @@
+{
+  "name": "Merino Fields",
+  "region": 3,
+  "art": "public/map3/yellow.webp",
+  "spawn": [470, 420],
+  "materials": {
+    "grass": ["#3c7d5a", "#4f9670", "#67a77f", "#86bc96"],
+    "path": ["#8f857a", "#a69c90", "#b9afa5", "#d2cabf"],
+    "field": ["#7c6650", "#9a8670", "#b5a090", "#cbbaa8"],
+    "dirt": ["#3d3a55", "#55527a", "#6a688d", "#8a88aa"],
+    "metal": "#5d6378",
+    "tank": "#5f6577",
+    "brick": "#b0562f",
+    "sail": "#d8d4e2",
+    "solar": ["#2c2f52", "#3e4373", "#575f96", "#7a84b8"],
+    "frame": "#c9cbe0",
+    "wood": "#b45b2c",
+    "cow": "#e8e6ee",
+    "spot": "#3a3550",
+    "hay": ["#9a7432", "#b88a3a", "#d1a24a", "#e6c372"]
+  },
+  "water": { "shades": ["#2a5f93", "#3577b0", "#4f93cb", "#86bfe6"] },
+  "edges": [{ "mat": "grass", "against": "path" }, { "mat": "grass", "against": "field" }],
+  "ground": {
+    "classes": [
+      { "name": "grass", "material": "grass", "cliff": "dirt", "cliffBands": true, "level": 0.55, "tufts": 380, "patch": 0.3, "tol": 42,
+        "colors": ["#67a77f", "#529a72", "#5fa37b", "#4a9068", "#74ad86", "#3f8560", "#5a9f78"] },
+      { "name": "path", "material": "path", "cliff": "dirt", "level": 0.35, "patch": 0.2, "tol": 30,
+        "colors": ["#b9afa5", "#b0a69a", "#a89d90", "#c2b8ad"] },
+      { "name": "field_diag", "material": "field", "cliff": "dirt", "level": 1, "patch": 0.15, "stripes": { "angle": 45, "period": 16, "width": 0.3 } },
+      { "name": "field_rows", "material": "field", "cliff": "dirt", "level": 1, "patch": 0.15, "stripes": { "angle": 90, "period": 15, "width": 0.3 } },
+      { "name": "field_back", "material": "field", "cliff": "dirt", "level": 1, "patch": 0.15, "stripes": { "angle": -45, "period": 16, "width": 0.3 } }
+    ],
+    "mask": {
+      "source": "colors",
+      "minArea": 20000,
+      "include": [
+        { "ellipse": [180, 140, 45, 25], "class": "grass" },
+        { "ellipse": [820, 200, 40, 22], "class": "grass" }
+      ]
+    },
+    "overrides": [
+      { "poly": [[45, 265], [110, 212], [250, 218], [258, 250], [200, 288], [120, 300], [52, 288]], "class": "field_diag" },
+      { "poly": [[178, 518], [340, 506], [362, 560], [400, 640], [470, 718], [445, 738], [232, 705], [202, 620]], "class": "field_rows" },
+      { "poly": [[512, 560], [560, 500], [700, 476], [880, 540], [890, 592], [820, 630], [600, 636], [522, 612]], "class": "field_back" }
+    ],
+    "height": { "min": 6, "max": 20, "blur": 5, "lo": 0, "hi": 1, "gamma": 1 }
+  },
+  "features": [
+    { "type": "beam", "from": [158, 152, 0], "to": [165, 140, 58], "r": 2, "mat": "metal" },
+    { "type": "beam", "from": [204, 152, 0], "to": [196, 140, 58], "r": 2, "mat": "metal" },
+    { "type": "beam", "from": [158, 125, 0], "to": [165, 133, 58], "r": 2, "mat": "metal" },
+    { "type": "beam", "from": [204, 125, 0], "to": [196, 133, 58], "r": 2, "mat": "metal" },
+    { "type": "beam", "from": [158, 152, 26], "to": [204, 152, 26], "r": 1.2, "mat": "metal" },
+    { "type": "cylinder", "u": 181, "v": 138, "y0": 58, "r": 30, "h": 40, "mat": "tank", "roof": { "mat": "metal", "h": 18, "overhang": 4 } },
+
+    { "type": "cylinder", "u": 822, "v": 198, "r": 22, "rTop": 15, "h": 30, "mat": "brick", "roof": { "mat": "wood", "h": 16, "overhang": 3 } },
+    { "type": "wheel", "u": 822, "v": 185, "y": 34, "r": 44, "rot": 35, "rim": false, "spokes": 4, "phase": 0.5, "mat": "wood", "blades": { "w": 10, "mat": "sail" }, "solid": false },
+
+    { "type": "panel", "u": 627, "v": 318, "y0": 8, "w": 160, "d": 120, "rot": 30, "tilt": 10, "cells": [2, 2], "grid": 4, "mat": "solar", "frame": "frame", "legs": true },
+
+    { "type": "cylinder", "u": 82, "v": 352, "r": 4, "h": 24, "mat": "wood", "top": "wood" },
+    { "type": "cylinder", "u": 323, "v": 338, "r": 4, "h": 24, "mat": "wood", "top": "wood" },
+    { "type": "cylinder", "u": 408, "v": 470, "r": 4, "h": 24, "mat": "wood", "top": "wood" },
+    { "type": "cylinder", "u": 165, "v": 482, "r": 4, "h": 24, "mat": "wood", "top": "wood" },
+    { "type": "beam", "from": [82, 352, 8], "to": [323, 338, 8], "r": 2, "mat": "wood" },
+    { "type": "beam", "from": [82, 352, 17], "to": [323, 338, 17], "r": 2, "mat": "wood" },
+    { "type": "beam", "from": [323, 338, 8], "to": [408, 470, 8], "r": 2, "mat": "wood" },
+    { "type": "beam", "from": [323, 338, 17], "to": [408, 470, 17], "r": 2, "mat": "wood" },
+    { "type": "beam", "from": [408, 470, 8], "to": [165, 482, 8], "r": 2, "mat": "wood" },
+    { "type": "beam", "from": [408, 470, 17], "to": [165, 482, 17], "r": 2, "mat": "wood" },
+    { "type": "beam", "from": [165, 482, 8], "to": [82, 352, 8], "r": 2, "mat": "wood" },
+    { "type": "beam", "from": [165, 482, 17], "to": [82, 352, 17], "r": 2, "mat": "wood" },
+
+    { "type": "box", "u": 165, "v": 405, "w": 16, "d": 30, "h": 14, "y0": 6, "rot": 10, "mat": "cow", "spots": "spot" },
+    { "type": "box", "u": 168, "v": 418, "w": 11, "d": 11, "h": 11, "y0": 12, "mat": "cow", "spots": "spot" },
+    { "type": "box", "u": 252, "v": 385, "w": 34, "d": 16, "h": 14, "y0": 6, "rot": -5, "mat": "cow", "spots": "spot" },
+    { "type": "box", "u": 274, "v": 383, "w": 11, "d": 11, "h": 11, "y0": 12, "mat": "cow", "spots": "spot" },
+    { "type": "box", "u": 222, "v": 448, "w": 32, "d": 16, "h": 14, "y0": 6, "rot": 15, "mat": "cow", "spots": "spot" },
+    { "type": "box", "u": 238, "v": 432, "w": 11, "d": 11, "h": 11, "y0": 12, "mat": "cow", "spots": "spot" },
+    { "type": "box", "u": 320, "v": 438, "w": 34, "d": 16, "h": 14, "y0": 6, "rot": -10, "mat": "cow", "spots": "spot" },
+    { "type": "box", "u": 296, "v": 432, "w": 11, "d": 11, "h": 11, "y0": 12, "mat": "cow", "spots": "spot" },
+
+    { "type": "cylinder", "u": 205, "v": 565, "r": 7, "h": 9, "mat": "hay" },
+    { "type": "cylinder", "u": 262, "v": 625, "r": 7, "h": 9, "mat": "hay" },
+    { "type": "cylinder", "u": 645, "v": 545, "r": 7, "h": 9, "mat": "hay" },
+    { "type": "cylinder", "u": 765, "v": 565, "r": 7, "h": 9, "mat": "hay" },
+    { "type": "beam", "from": [432, 472, 0], "to": [432, 472, 14], "r": 1.4, "mat": "wood" },
+    { "type": "box", "u": 432, "v": 472, "w": 14, "d": 2, "h": 6, "y0": 9, "rot": 30, "mat": "wood", "solid": false },
+    { "type": "puffs", "mat": "dirt", "solid": true, "items": [[880, 700, 2, 7], [892, 706, 1, 4]] }
+  ]
+}

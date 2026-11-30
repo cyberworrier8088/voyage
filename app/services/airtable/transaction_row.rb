@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 module Airtable
-  # Rewritten on fulfil or refund, so the base always carries the current state, not a row per status change.
+  # Rewritten on every status change, so the base always carries the current state, not a row per status change.
   class TransactionRow
-    STATUS = { "placed" => "pending", "fulfilled" => "fulfilled", "refunded" => "refunded" }.freeze
+    STATUS = { "placed" => "pending", "approved" => "pending", "awaiting_verification" => "pending",
+               "on_hold" => "pending", "fulfilled" => "fulfilled", "refunded" => "refunded",
+               "rejected" => "cancelled", "cancelled" => "cancelled" }.freeze
 
     def self.for(order) = new(order).fields
 
@@ -15,7 +17,7 @@ module Airtable
     def fields
       {
         Schema::TRANSACTION_KEY => "voyage-order-#{@order.id}",
-        Schema::USER_KEY => @user.hca_id,
+        Schema::USER_KEY => @user.id.to_s,
         "Item" => @order.item_name,
         "Quantity" => @order.quantity,
         "Region" => ShopItemRegion::LABELS.fetch(@order.region),

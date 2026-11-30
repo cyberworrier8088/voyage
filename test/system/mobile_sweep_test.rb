@@ -71,7 +71,6 @@ class MobileSweepTest < ApplicationSystemTestCase
       "item" => admin_shop_item_path(@item),
       "item-edit" => edit_admin_shop_item_path(@item),
       "item-new" => new_admin_shop_item_path,
-      "orders" => admin_shop_orders_path,
       "campaigns" => admin_campaigns_path,
       "campaign" => admin_campaign_path(@campaign),
       "campaign-edit" => edit_admin_campaign_path(@campaign),

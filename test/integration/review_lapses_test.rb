@@ -39,12 +39,12 @@ class ReviewLapsesTest < ActionDispatch::IntegrationTest
 
     @maker.update!(hackatime_user_id: nil)
     get review_project_lapses_path(@project)
-    assert_select "turbo-frame#review_lapses", text: /has not connected one/
+    assert_select "turbo-frame#review_lapses", text: /hasn't connected one/
 
     @maker.update!(hackatime_user_id: "4821")
     stub_request(:get, LAPSE_URL).with(query: hash_including({})).to_return(status: 502, body: "down")
     get review_project_lapses_path(@project)
-    assert_select "turbo-frame#review_lapses", text: /Lapse could not be reached/
+    assert_select "turbo-frame#review_lapses", text: /Couldn't reach Lapse/
 
     @project.hackatime_links.delete_all
     get review_project_lapses_path(@project)

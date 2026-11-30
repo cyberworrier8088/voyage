@@ -1,8 +1,14 @@
-<%# locals: (orders:) %>
+<%# locals: (orders:, bulk: false) %>
 <div class="overflow-x-auto" tabindex="0">
   <table class="table table--stack">
     <thead class="caps-label">
       <tr>
+        <% if bulk %>
+          <th>
+            <input type="checkbox" class="tick" aria-label="Tick every waiting or held order on this page"
+                   data-bulk-select-target="all" data-action="bulk-select#toggleAll">
+          </th>
+        <% end %>
         <th>Order</th>
         <th>Placed</th>
         <th>Item</th>
@@ -16,6 +22,15 @@
     <tbody>
       <% orders.each do |order| %>
         <tr class="lift">
+          <% if bulk %>
+            <td data-label="Tick">
+              <% if order.placed? || order.on_hold? %>
+                <input type="checkbox" class="tick" form="bulk-orders" name="order_ids[]" value="<%= order.id %>"
+                       aria-label="Tick order #<%= order.id %>"
+                       data-bulk-select-target="item" data-action="bulk-select#update">
+              <% end %>
+            </td>
+          <% end %>
           <td class="table__primary">
             <%= link_to "##{order.id}", fulfilment_order_path(order), class: "link" %>
           </td>
@@ -38,8 +53,7 @@
           <td class="tally text-ink-700" data-label="Quantity"><%= order.quantity %></td>
           <td class="font-bold text-gold-700" data-label="Cost"><%= order.price_line %></td>
           <td data-label="Status">
-            <%= render Ui::BadgeComponent.new(order.status.humanize,
-                  tone: order.placed? ? :gold : (order.fulfilled? ? :green : :red)) %>
+            <%= order_status_badge(order) %>
           </td>
         </tr>
       <% end %>

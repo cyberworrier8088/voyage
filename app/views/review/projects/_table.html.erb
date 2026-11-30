@@ -3,6 +3,12 @@
   <table class="table table--tight table--stack sm:min-w-160">
     <thead class="caps-label">
       <tr>
+        <% if waiting %>
+          <th>
+            <input type="checkbox" class="tick" aria-label="Tick every submission on this page"
+                   data-bulk-select-target="all" data-action="bulk-select#toggleAll">
+          </th>
+        <% end %>
         <th>Shipped</th>
         <th>Submission</th>
         <th>Participant</th>
@@ -15,7 +21,7 @@
       <tbody>
         <% if group %>
           <tr class="table__group">
-            <th colspan="6" scope="colgroup"><%= review_group_label(rows.first, group, reship_ids) %></th>
+            <th colspan="<%= waiting ? 7 : 6 %>" scope="colgroup"><%= review_group_label(rows.first, group, reship_ids) %></th>
           </tr>
         <% end %>
         <% rows.each do |project| %>
@@ -24,6 +30,13 @@
                        ("reship" if reship_ids.include?(project.id)) ].compact
              checks_label, checks_tone = checks_pill(project.current_ship_snapshot&.check_run) %>
           <tr class="<%= class_names("lift", "opacity-50": claimed) %>">
+            <% if waiting %>
+              <td data-label="Tick">
+                <input type="checkbox" class="tick" form="bulk-tag" name="project_ids[]" value="<%= project.id %>"
+                       aria-label="Tick <%= project.title %>"
+                       data-bulk-select-target="item" data-action="bulk-select#update">
+              </td>
+            <% end %>
             <td class="whitespace-nowrap text-ink-500" data-label="Shipped"><%= short_date(project.shipped_at) %></td>
             <td class="table__primary">
               <%= link_to project.title, review_project_path(project, review_queue_params), class: "link font-bold" %>

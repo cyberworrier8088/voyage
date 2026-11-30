@@ -23,8 +23,10 @@ class OnboardingController < ApplicationController
     if email.match?(URI::MailTo::EMAIL_REGEXP)
       applicant.start!(email)
       redirect_to onboarding_path(step: Onboarding::FIRST_STEP)
-    else
+    elsif email.empty?
       redirect_to root_path, alert: "Add your email to start."
+    else
+      redirect_to root_path, flash: { rejected_email: email.first(254) }
     end
   end
 
@@ -79,7 +81,7 @@ class OnboardingController < ApplicationController
     return if signed_in?
 
     session[:return_to] = onboarding_path(@step)
-    redirect_to root_path, alert: "Sign in with Hack Club Auth to continue on Voyage!"
+    redirect_to root_path, alert: "Sign in with Hack Club Auth to continue on Voyage."
   end
 
   def avatar_params

@@ -25,9 +25,10 @@ module Admin
     def create
       @campaign = Campaign.new(campaign_params)
 
-      if @campaign.save && save_reward_item
+      saved = Campaign.transaction { (@campaign.save && save_reward_item) || raise(ActiveRecord::Rollback) }
+      if saved
         AdminAction.record(actor: current_user, target: @campaign, action: "campaign.created")
-        redirect_to edit_admin_campaign_path(@campaign), notice: "Campaign created. It stays locked until published."
+        redirect_to edit_admin_campaign_path(@campaign), notice: "Campaign created."
       else
         render :new, status: :unprocessable_content
       end
@@ -37,7 +38,8 @@ module Admin
     end
 
     def update
-      if @campaign.update(campaign_params) && save_reward_item
+      saved = Campaign.transaction { (@campaign.update(campaign_params) && save_reward_item) || raise(ActiveRecord::Rollback) }
+      if saved
         AdminAction.record(actor: current_user, target: @campaign, action: "campaign.updated")
         redirect_to edit_admin_campaign_path(@campaign), notice: "Campaign saved."
       else
@@ -48,8 +50,7 @@ module Admin
     def destroy
       if @campaign.enrollments.any?
         return redirect_to admin_campaign_path(@campaign),
-                           alert: "People have started this campaign, so it can't be removed. " \
-                                  "Unpublish it instead."
+                           alert: "People have started this campaign. Unpublish it instead of removing it."
       end
 
       @campaign.destroy!
@@ -63,7 +64,7 @@ module Admin
     def publish
       if @campaign.publish!
         AdminAction.record(actor: current_user, target: @campaign, action: "campaign.published")
-        redirect_to admin_campaign_path(@campaign), notice: "Published. The region is open."
+        redirect_to admin_campaign_path(@campaign), notice: "Published."
       else
         redirect_to admin_campaign_path(@campaign),
                     alert: @campaign.errors.full_messages.to_sentence
@@ -74,7 +75,7 @@ module Admin
       @campaign.unpublish!
       AdminAction.record(actor: current_user, target: @campaign, action: "campaign.unpublished")
       redirect_to admin_campaign_path(@campaign),
-                  notice: "Unpublished. The region is locked and progress is frozen."
+                  notice: "Unpublished."
     end
 
     private

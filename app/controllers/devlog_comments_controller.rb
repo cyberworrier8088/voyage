@@ -3,21 +3,19 @@
 class DevlogCommentsController < ApplicationController
   include PublicDevlogs
 
-  throttle to: 10, within: 1.minute, only: :create, with: -> { head :too_many_requests }
+  throttle to: 10, within: 1.minute, only: :create, with: -> { throttled_form }
 
   before_action :set_devlog
 
   def create
     comment = @devlog.devlog_comments.new(author: current_user, body: params[:body])
 
-    return back_to_devlog alert: comment.errors.full_messages.to_sentence unless comment.save
+    unless comment.save
+      return reject_form(comment.errors.full_messages.to_sentence, url_from(request.referer) || devlog_page)
+    end
 
-    Notification.record!(
-      user: @devlog.user, actor: current_user, kind: :comment, subject: comment,
-      title: "#{current_user.display_name} commented on your devlog for #{@devlog.project.title}",
-      body: comment.body.truncate(140),
-      path: devlog_page(helpers.dom_id(comment))
-    )
+    notify_owner(comment)
+    notify_earlier_commenters(comment)
     replace_or_back :thread, helpers.dom_id(comment)
   end
 
@@ -28,5 +26,34 @@ class DevlogCommentsController < ApplicationController
 
     comment.destroy!
     replace_or_back :thread
+  end
+
+  private
+
+  # A mentioned owner already hears about it through Mentions.
+  def notify_owner(comment)
+    return if Mentions.users_in(comment.body).exists?(id: @devlog.user_id)
+
+    Notification.record!(
+      user: @devlog.user, actor: current_user, kind: :comment, subject: comment,
+      title: "#{current_user.display_name} commented on your devlog for #{@devlog.project.title}",
+      body: comment.body.truncate(140),
+      path: devlog_page(helpers.dom_id(comment))
+    )
+  end
+
+  # The owner already got a notification above, and anyone @-mentioned gets one from Mentions.
+  def notify_earlier_commenters(comment)
+    skipped = [ current_user.id, @devlog.user_id, *Mentions.users_in(comment.body).ids ]
+    earlier = User.in_good_standing.where.not(id: skipped)
+                  .where(id: @devlog.devlog_comments.where.not(id: comment.id).select(:author_id))
+
+    earlier.find_each do |user|
+      Notification.record!(
+        user: user, actor: current_user, kind: :comment, subject: comment,
+        title: "#{current_user.display_name} also commented on a devlog for #{@devlog.project.title}",
+        body: comment.body.truncate(140), path: devlog_page(helpers.dom_id(comment))
+      )
+    end
   end
 end

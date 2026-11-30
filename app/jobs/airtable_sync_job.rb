@@ -27,8 +27,10 @@ class AirtableSyncJob < ApplicationJob
     client = Airtable::Client.new
     sent = 0
 
-    batches = User.where(suspended_at: nil, onboarding_step: :done)
-                  .find_each.filter_map { |user| pending(user) }
+    # Suspended users who were already sent stay in the sweep, so their row is cleared rather than left stale.
+    current = User.where(onboarding_step: :done).or(User.where(created_at: Airtable::UserRow::LOOK_BACK.ago..))
+    batches = User.where(suspended_at: nil).merge(current).or(User.where.not(airtable_digest: nil))
+                  .find_in_batches.flat_map { |users| pending_in(users) }
                   .each_slice(Airtable::Client::BATCH_SIZE).to_a
 
     batches.each_with_index do |batch, index|
@@ -42,12 +44,20 @@ class AirtableSyncJob < ApplicationJob
 
   private
 
-  def pending(user)
-    fields = Airtable::UserRow.for(user)
+  def pending_in(users)
+    lookup = Airtable::UserRow::Lookup.new(users)
+    users.filter_map { |user| pending(user, lookup) }
+  end
+
+  def pending(user, lookup)
+    fields = Airtable::UserRow.for(user, lookup)
     digest = Airtable::UserRow.digest(fields)
     return nil if digest == user.airtable_digest
 
     [ user, digest, fields ]
+  rescue StandardError => e
+    Sentry.capture_exception(e, extra: { user_id: user.id })
+    nil
   end
 
   # Digest stamped only after the write succeeds, so a failed batch retries next run.

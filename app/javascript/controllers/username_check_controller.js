@@ -11,6 +11,8 @@ export default class extends Controller {
     invalid: "needs 2 to 30 letters, digits, hyphens or underscores, starting with a letter or digit."
   }
 
+  static UNCHECKED = "We couldn't check that username. We'll check it again when you continue."
+
   disconnect() {
     clearTimeout(this.timer)
     this.abort?.abort()
@@ -35,13 +37,19 @@ export default class extends Controller {
         credentials: "same-origin",
         signal: this.abort.signal
       })
-      if (!response.ok) return
+      if (!response.ok) return this.unchecked()
 
       const result = await response.json()
       if (this.inputTarget.value.trim().toLowerCase() === result.name) this.show(result)
     } catch (error) {
-      if (error.name !== "AbortError") throw error
+      if (error.name !== "AbortError") this.unchecked()
     }
+  }
+
+  // The server checks the name again on submit, so the field is not marked wrong.
+  unchecked() {
+    this.show(null)
+    if (this.hasNoteTarget) this.noteTarget.textContent = this.constructor.UNCHECKED
   }
 
   show(result) {

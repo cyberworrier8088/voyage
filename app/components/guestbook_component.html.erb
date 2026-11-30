@@ -7,8 +7,6 @@
               data-action="guestbook#toggleLock">
         <%= render Ui::IconComponent.new(:pencil) %>
       </button>
-    <% elsif can_place? %>
-      <p class="guestbook__hint">You can place your own stickers in <%= user.display_name %>'s guestbook.</p>
     <% end %>
   </div>
 

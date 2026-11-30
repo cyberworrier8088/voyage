@@ -14,12 +14,12 @@ module Ui
       [
         [ "Admin dashboard", helpers.admin_root_path ],
         [ "Users", helpers.admin_users_path ],
+        [ "Audit log", helpers.admin_audit_log_path ],
         [ "Projects", helpers.admin_projects_path ],
         [ "Campaigns", helpers.admin_campaigns_path ],
         [ "Docs", helpers.admin_docs_path ],
         [ "Announcements", helpers.admin_announcements_path ],
         [ "Shop items", helpers.admin_shop_items_path ],
-        [ "Shop orders", helpers.admin_shop_orders_path ],
         [ "Fulfilment", helpers.fulfilment_root_path ],
         [ "Review queue", helpers.review_root_path ],
         [ "Config", helpers.admin_config_path ]

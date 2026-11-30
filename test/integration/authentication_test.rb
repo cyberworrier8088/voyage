@@ -26,7 +26,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     sign_in_as(create_user)
     get settings_path(tab: "profile")
     assert_select "form[action=?][data-turbo=?]",
-                  auth_request_path(provider: "hackatime"), "false"
+                  auth_request_path(provider: "hackatime", back: 1), "false"
   end
 
   test "the reset button is nowhere to be found outside development" do
@@ -99,13 +99,20 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     get "/auth/hackatime/callback"
 
     assert_response :success
-    assert_select "h3", text: "Hackatime connected"
+    assert_select "h2", text: "Hackatime connected"
     assert_select ".dock a", count: 0
     user.reload
 
     assert_equal "77", user.hackatime_user_id
     assert_equal "ht_live", user.hackatime_access_token
     assert user.hackatime_connected?
+    first_linked = user.hackatime_connected_at
+    assert first_linked
+
+    travel 1.day do
+      get "/auth/hackatime/callback"
+      assert_equal first_linked, user.reload.hackatime_connected_at
+    end
   end
 
   test "disconnecting Hackatime clears the token" do

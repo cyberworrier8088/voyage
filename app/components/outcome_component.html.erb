@@ -5,7 +5,7 @@
     <div class="outcome__step flex items-start gap-3" data-outcome-target="step">
       <span class="<%= crest_classes %>" aria-hidden="true"><%= render Ui::IconComponent.new(crest_icon) %></span>
       <div class="min-w-0 space-y-1">
-        <h2 class="font-display text-xl font-bold"><%= headline %></h2>
+        <h2 class="font-heading text-xl font-bold"><%= headline %></h2>
         <% if line %>
           <p class="text-sm text-ink-700 <%= 'review-queue' if @line %>"><%= line %></p>
         <% end %>
@@ -34,7 +34,7 @@
           <% if rung.next_level %>
             Level <%= level %>, <%= number_with_delimiter(rung.to_go) %> to level <%= rung.next_level.last %>.
           <% else %>
-            Level <%= level %>, the top of the track.
+            Level <%= level %>, the highest level.
           <% end %>
         </p>
       </div>
@@ -56,7 +56,7 @@
               <% end %>
             </div>
             <p class="text-xs text-ink-500">
-              <%= link_to "Pin it on your shelf", inventory_path, class: "link" %>.
+              <%= link_to "Pin in your inventory", inventory_path, class: "link" %>
             </p>
           <% end %>
         </div>

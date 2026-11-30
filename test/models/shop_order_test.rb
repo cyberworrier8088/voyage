@@ -4,7 +4,7 @@ require "test_helper"
 
 class ShopOrderTest < ActiveSupport::TestCase
   setup do
-    @user = create_user(address_line_1: "1 Crossroads Way")
+    @user = create_user(address_line_1: "1 Crossroads Way", country: "US")
     LedgerEntry.grant!(user: @user, kind: :granted, coins: 1_000, reason: "Test funds")
     @item = ShopItem.create!(name: "Test Shark", tier: :small)
     @item.shop_item_regions.create!(region: :usa, hours: 6)
@@ -34,7 +34,7 @@ class ShopOrderTest < ActiveSupport::TestCase
     order = ShopOrder.place(user: @user, item: @item, region: "india", quantity: 1)
 
     assert_not order.persisted?
-    assert_match(/does not ship/, order.errors.full_messages.to_sentence)
+    assert_match(/doesn't ship/, order.errors.full_messages.to_sentence)
   end
 
   test "an order is refused when the coins will not cover it" do

@@ -5,8 +5,12 @@ import { SETTINGS, enabled } from "settings"
 export default class extends Controller {
   static CLOSED = "keep-curtained"
   static SLOW = "keep-curtained--slow"
+  static LIFTING = "keep-curtained-lifting"
   static PATIENCE = 420
   static SAFETY = 6000
+  // The lift transition plus the last row's stagger delay, from .curtain__row in application.css.
+  // Not cleared on disconnect: turbo:render can start the lift on the outgoing body's controller.
+  static LIFT_MS = 380 + 7 * 28
 
   connect() {
     if (document.documentElement.classList.contains(this.constructor.CLOSED)) {
@@ -15,7 +19,6 @@ export default class extends Controller {
 
     // Listens on `document`, not this element: turbo:visit fires on the way out, after this body may be gone.
     document.addEventListener("turbo:visit", this.close)
-    document.addEventListener("turbo:submit-start", this.close)
     document.addEventListener("turbo:load", this.open)
     document.addEventListener("turbo:render", this.open)
     document.addEventListener("turbo:frame-load", this.open)
@@ -24,7 +27,6 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("turbo:visit", this.close)
-    document.removeEventListener("turbo:submit-start", this.close)
     document.removeEventListener("turbo:load", this.open)
     document.removeEventListener("turbo:render", this.open)
     document.removeEventListener("turbo:frame-load", this.open)
@@ -48,6 +50,8 @@ export default class extends Controller {
     if (this.constructor.framed(event)) return
     if (document.documentElement.classList.contains(this.constructor.CLOSED)) return
 
+    clearTimeout(this.liftTimer)
+    document.documentElement.classList.remove(this.constructor.LIFTING)
     document.documentElement.classList.add(this.constructor.CLOSED)
     this.slowTimer = setTimeout(() => {
       document.documentElement.classList.add(this.constructor.SLOW)
@@ -58,6 +62,12 @@ export default class extends Controller {
   open = () => {
     clearTimeout(this.slowTimer)
     clearTimeout(this.safetyTimer)
-    document.documentElement.classList.remove(this.constructor.CLOSED, this.constructor.SLOW)
+    const html = document.documentElement
+    if (!html.classList.contains(this.constructor.CLOSED)) return
+
+    html.classList.remove(this.constructor.CLOSED, this.constructor.SLOW)
+    html.classList.add(this.constructor.LIFTING)
+    clearTimeout(this.liftTimer)
+    this.liftTimer = setTimeout(() => html.classList.remove(this.constructor.LIFTING), this.constructor.LIFT_MS)
   }
 }

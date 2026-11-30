@@ -12,15 +12,13 @@ module Quests
     def synced? = airtable_field.present?
   end
 
-  def self.nth_entry_at(kind, target)
-    lambda do |user|
-      LedgerEntry.where(user: user, kind: kind).order(:created_at, :id)
-           .offset(target - 1).limit(1).pick(:created_at)
-    end
+  # Both return user id => time for many users in one query, for the Airtable sync.
+  def self.first_entry_at(kind)
+    ->(user_ids) { LedgerEntry.where(user_id: user_ids, kind: kind).group(:user_id).minimum(:created_at) }
   end
 
-  def self.nth_project_at(target)
-    ->(user) { user.projects.real.order(:created_at, :id).offset(target - 1).limit(1).pick(:created_at) }
+  def self.first_project_at
+    ->(user_ids) { Project.real.where(user_id: user_ids).group(:user_id).minimum(:created_at) }
   end
 
   CATALOGUE = [
@@ -30,7 +28,7 @@ module Quests
       glyph: "⚑", coins: LedgerEntry::COIN_VALUES.fetch("shipped"), target: 1,
       airtable_field: "voyageShippedFirstProject",
       done: ->(user) { LedgerEntry.where(user: user, kind: :shipped).count },
-      at: nth_entry_at(:shipped, 1)
+      at: first_entry_at(:shipped)
     ),
     Task.new(
       key: "devlog_one", name: "Write a devlog",
@@ -38,7 +36,7 @@ module Quests
       glyph: "✎", coins: LedgerEntry::COIN_VALUES.fetch("devlogged"), target: 1,
       airtable_field: "voyageWroteDevlog",
       done: ->(user) { LedgerEntry.where(user: user, kind: :devlogged).count },
-      at: nth_entry_at(:devlogged, 1)
+      at: first_entry_at(:devlogged)
     ),
     Task.new(
       key: "draft_two", name: "Start a second project",
@@ -57,7 +55,7 @@ module Quests
       glyph: "⟲", coins: LedgerEntry::COIN_VALUES.fetch("reshipped"), target: 1,
       airtable_field: "voyageReshipped",
       done: ->(user) { LedgerEntry.where(user: user, kind: :reshipped).count },
-      at: nth_entry_at(:reshipped, 1)
+      at: first_entry_at(:reshipped)
     )
   ].freeze
 
@@ -66,7 +64,7 @@ module Quests
     glyph: "✦", coins: LedgerEntry::COIN_VALUES.fetch("first_project_created"), target: 1,
     airtable_field: "voyageFirstProject",
     done: ->(user) { user.projects.real.count },
-    at: nth_project_at(1), route: :new_project_path
+    at: first_project_at, route: :new_project_path
   )
 
   # Finishing the walkthrough is what finishes onboarding — same act.
@@ -76,7 +74,7 @@ module Quests
     glyph: "◈", coins: LedgerEntry::COIN_VALUES.fetch("onboarding_completed"), target: 1,
     airtable_field: "voyageOnboardingCompleted",
     done: ->(user) { LedgerEntry.where(user: user, kind: :onboarding_completed).count },
-    at: nth_entry_at(:onboarding_completed, 1)
+    at: first_entry_at(:onboarding_completed)
   )
 
   CONNECT_HACKATIME = Task.new(
@@ -95,7 +93,7 @@ module Quests
       glyph: "✔", coins: 0, target: 1, internal: true,
       airtable_field: "voyageFirstApproval",
       done: ->(user) { LedgerEntry.where(user: user, kind: :approved).count },
-      at: nth_entry_at(:approved, 1)
+      at: first_entry_at(:approved)
     )
   ].freeze
 
@@ -124,8 +122,6 @@ module Quests
   def self.find(key) = BY_KEY[key.to_s]
 
   def self.synced = BY_KEY.values.select(&:synced?).sort_by(&:airtable_field)
-
-  def self.completed_at(user, task) = task.at&.call(user)
 
   def self.pin_first_project?(user) = user.projects.real.none? || user.tour_seen_at.nil?
   private_class_method :pin_first_project?

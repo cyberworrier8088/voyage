@@ -89,6 +89,7 @@ module ApplicationHelper
       { group: "Review", label: "Unified DB", glyph: "⇈", href: review_unified_reviews_path },
       { group: "People", label: "Users", glyph: "☗", href: admin_users_path },
       { group: "People", label: "Stats", glyph: "↗", href: admin_stats_path },
+      { group: "People", label: "Audit log", glyph: "⌕", href: admin_audit_log_path },
       { group: "Shop", label: "Shop", glyph: "◈", href: admin_shop_items_path },
       { group: "Shop", label: "Fulfilment", glyph: "✈", href: fulfilment_root_path },
       { group: "Content", label: "Campaigns", glyph: "⚑", href: admin_campaigns_path },
@@ -100,13 +101,12 @@ module ApplicationHelper
     ]
   end
 
-  def unified_review_state(review)
-    return [ "Reverted", :red ] if review.reverted?
-    return [ "Returned", :red ] if review.open_return
-    return [ "Submitted", :green ] if review.unified_submitted?
+  UNIFIED_REVIEW_BADGES = {
+    reverted: [ "Reverted", :red ], not_exported: [ "Not exported", :neutral ], returned: [ "Returned", :red ],
+    submitted: [ "Submitted", :green ], awaiting_second_pass: [ "Awaiting second pass", :gold ]
+  }.freeze
 
-    [ "Awaiting second pass", :gold ]
-  end
+  def unified_review_state(review) = UNIFIED_REVIEW_BADGES.fetch(review.state)
 
   def admin_area? = controller_path.start_with?("admin/")
 
@@ -145,7 +145,8 @@ module ApplicationHelper
   end
 
   def provider_button_options(provider)
-    { href: auth_request_path(provider: provider), method: :post,
+    back = { back: 1 } if provider.to_s.in?(%w[hackatime lapse])
+    { href: auth_request_path(provider: provider, **back.to_h), method: :post,
       form: { data: { turbo: false } } }
   end
 
@@ -245,9 +246,10 @@ module ApplicationHelper
 
     label, tone = STATUS_BADGES.fetch(project.status, [ project.status.humanize, :neutral ])
     phrase =
-      if project.submitted? && position then "#{label}, #{position.ordinalize} in queue"
-      elsif project.awaiting_release? then "#{label}, payout on hold"
-      elsif project.approved? && coins.positive? then "#{label}, #{number_with_delimiter(coins)} coins paid"
+      case project.reward_state
+      when :submitted then position ? "#{label}, #{position.ordinalize} in queue" : label
+      when :awaiting_release then "#{label}, payout on hold"
+      when :released then coins.positive? ? "#{label}, #{number_with_delimiter(coins)} coins paid" : label
       else label
       end
     [ phrase, tone ]

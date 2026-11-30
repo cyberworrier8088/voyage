@@ -1,8 +1,7 @@
 <% content_for :title, "Campaigns" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      title: "Campaigns",
-      description: "One quest chain per map region. Pick a region to edit its campaign; a draft keeps its region locked.") %>
+      title: "Campaigns") %>
 
 <div class="collection collection--gallery">
   <% WorldMap::STATES.each do |region| %>
@@ -11,16 +10,16 @@
           class: "plate lift block" do %>
       <div class="plate__body">
         <p class="font-display text-2xl leading-none"><%= region_sigil(region) %></p>
-        <h3 class="mt-2 font-display text-base font-bold leading-tight"><%= region["fullName"] %></h3>
+        <h3 class="mt-2 font-heading text-base font-bold leading-tight"><%= region["fullName"] %></h3>
         <div class="mt-2 flex flex-wrap gap-1.5">
           <% if campaign.nil? %>
             <%= render Ui::BadgeComponent.new("No campaign yet", tone: :neutral) %>
           <% elsif campaign.published? %>
             <%= render Ui::BadgeComponent.new("Published", tone: :green) %>
-            <%= render Ui::BadgeComponent.new("#{campaign.steps.size} steps", tone: :sky) %>
+            <%= render Ui::BadgeComponent.new(pluralize(campaign.steps.size, "step"), tone: :sky) %>
           <% else %>
             <%= render Ui::BadgeComponent.new("Draft, region locked", tone: :neutral) %>
-            <%= render Ui::BadgeComponent.new("#{campaign.steps.size} steps", tone: :sky) %>
+            <%= render Ui::BadgeComponent.new(pluralize(campaign.steps.size, "step"), tone: :sky) %>
           <% end %>
         </div>
         <% if campaign %>

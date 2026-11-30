@@ -14,9 +14,10 @@
 
 <% submit_on_change = { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
 <% chosen = { type: @type_filter, platform: @platform_filter, ship: @ship_filter, sort: @sort, group: @group }.compact
-   filtered = chosen.any? || @query %>
+   filtered = chosen.any? || @query || params[:mine].present? %>
 <%= form_with url: review_root_path, method: :get, class: "mt-3 flex flex-wrap items-center gap-3" do %>
   <%= hidden_field_tag :list, @list, id: nil %>
+  <%= hidden_field_tag :mine, "1", id: nil if params[:mine].present? %>
   <div class="w-full sm:w-64">
     <%= render Ui::InputComponent.new(name: :q, as: :search_field, value: @query,
           placeholder: "Title or participant", aria: { label: "Search" }, data: submit_on_change) %>
@@ -72,7 +73,7 @@
               "rejected" => "Rejected", "approved" => "Approved" } %>
 <% if @returns_to_me.any? %>
   <%= render Ui::PanelComponent.new(title: "Returned to you", class: "mt-4", accent: :red,
-        subtitle: "An admin asked for a better justification. The approval stands.",
+        subtitle: "The approval stands. Rewrite the justification.",
         padded: true) do %>
     <ul class="space-y-3">
       <% @returns_to_me.each do |review_return| %>
@@ -101,6 +102,12 @@
     <% if @list == "waiting" && !@sort %>
       <span class="ml-auto text-xs text-ink-500">Oldest first</span>
     <% end %>
+    <% if %w[rejected approved].include?(@list) %>
+      <% mine = params[:mine].present? %>
+      <%= link_to mine ? "Everyone's" : "Only mine",
+            review_root_path(review_queue_params.except("page", "mine").merge(mine ? {} : { mine: "1" })),
+            class: "link ml-auto text-sm" %>
+    <% end %>
   </nav>
 
   <% if @projects.empty? %>
@@ -116,7 +123,25 @@
       <%= render "review/projects/cards", projects: @projects, waiting: waiting, group: @group, reship_ids: @reship_ids %>
     </div>
   <% else %>
-    <%= render "review/projects/table", projects: @projects, waiting: waiting, group: @group, reship_ids: @reship_ids %>
+    <div <%= tag.attributes(data: { controller: "bulk-select" }) if waiting %>>
+      <% if waiting %>
+        <%= form_with url: review_bulk_assignment_path, id: "bulk-tag",
+              class: "flex flex-wrap items-end gap-2 px-4 py-3" do %>
+          <% review_queue_params.each do |key, value| %><%= hidden_field_tag key, value, id: nil %><% end %>
+          <div class="min-w-48">
+            <%= label_tag :reviewer_id, "Tag reviewer", class: "caps-label mb-1.5 block" %>
+            <%= render Ui::InputComponent.new(name: :reviewer_id, as: :select, required: true,
+                  choices: [ [ "Reviewer", "" ] ] + User.reviewers.order(:username, :name).map { |r| [ r.display_name, r.id ] }) %>
+          </div>
+          <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Tag ticked",
+                data: { bulk_select_target: "submit" }) %>
+          <span class="mb-3 text-sm text-ink-500" data-bulk-select-target="count" aria-live="polite">
+            Tick submissions below.
+          </span>
+        <% end %>
+      <% end %>
+      <%= render "review/projects/table", projects: @projects, waiting: waiting, group: @group, reship_ids: @reship_ids %>
+    </div>
   <% end %>
 <% end %>
 <%= render Ui::PagerComponent.new(paged: @projects, noun: "submission", label: "Pages") %>

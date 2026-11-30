@@ -8,11 +8,11 @@
         data: dirty_form_data(@sale) do |f| %>
     <%= render Ui::ErrorsComponent.new(@sale) %>
 
-    <%= render Ui::PanelComponent.new(title: "The sale", accent: :gold) do %>
+    <%= render Ui::PanelComponent.new(title: "Sale", accent: :gold) do %>
       <div class="space-y-5">
         <%= render Ui::FieldComponent.new(form: f, name: :coins, as: :number_field, min: 1, required: true,
               label: "Sale price in coins") %>
-        <%= render Ui::FieldComponent.new(form: f, name: :label, maxlength: 80, hint: "Optional.") %>
+        <%= render Ui::FieldComponent.new(form: f, name: :label, maxlength: 80, note: "optional") %>
         <div class="grid gap-5 sm:grid-cols-2">
           <%= render Ui::FieldComponent.new(form: f, name: :starts_at, as: :datetime_local_field, required: true) %>
           <%= render Ui::FieldComponent.new(form: f, name: :ends_at, as: :datetime_local_field, required: true) %>

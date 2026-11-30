@@ -5,7 +5,8 @@ require "application_system_test_case"
 class AdminPagesRenderTest < ApplicationSystemTestCase
   setup do
     @admin = create_user(name: "Elderbug", admin: true)
-    @maker = create_user(name: "Quirrel")
+    @maker = create_user(name: "Quirrel", onboarded_at: 1.hour.from_now)
+    create_user(name: "Cloth", referrer: @maker, onboarding_skipped_at: Time.current)
     @project = create_shipped_project(user: @maker, title: "Lantern Router")
     @item = ShopItem.create!(name: "Sticker sheet", kind: :fun, description: "Ten stickers.")
     ShopItemRegion::LABELS.each_key { |region| @item.shop_item_regions.create!(region: region, hours: 2) }
@@ -20,13 +21,13 @@ class AdminPagesRenderTest < ApplicationSystemTestCase
       "users" => admin_users_path,
       "user" => admin_user_path(@maker),
       "user_edit" => edit_admin_user_path(@maker),
+      "audit_log" => admin_audit_log_path,
       "projects" => admin_projects_path,
       "project" => admin_project_path(@project),
       "project_edit" => edit_admin_project_path(@project),
       "items" => admin_shop_items_path,
       "item" => admin_shop_item_path(@item),
       "item_edit" => edit_admin_shop_item_path(@item),
-      "orders" => admin_shop_orders_path,
       "campaigns" => admin_campaigns_path,
       "campaign_edit" => edit_admin_campaign_path(@campaign),
       "docs" => admin_docs_path,
@@ -35,6 +36,7 @@ class AdminPagesRenderTest < ApplicationSystemTestCase
       "announcement_new" => new_admin_announcement_path,
       "config" => admin_config_path,
       "stats" => admin_stats_path,
+      "stats_funnel" => admin_stats_path(tab: "funnel"),
       "settings" => settings_path,
       "profile_settings" => profile_settings_path
     }

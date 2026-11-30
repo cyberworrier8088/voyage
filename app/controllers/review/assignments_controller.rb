@@ -11,6 +11,11 @@ module Review
       before = project.assigned_reviewers.to_a
 
       project.retag!(actor: current_user, reviewers: reviewers)
+      (project.assigned_reviewers.to_a - before).each do |reviewer|
+        Notification.record!(user: reviewer, actor: current_user, kind: :review, subject: project,
+                             title: "#{current_user.display_name} tagged you on #{project.title}",
+                             path: review_project_path(project))
+      end
 
       redirect_to review_project_path(project), notice: notice_for(before, project.assigned_reviewers.to_a)
     end

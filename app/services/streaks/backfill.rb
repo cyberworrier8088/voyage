@@ -37,13 +37,18 @@ module Streaks
     def fetch_missing_days
       known = @user.activity_days.pluck(:on).to_set
       fetched = 0
+      yesterday = @user.today - 1
+      # Yesterday recorded while it was still today holds only part of the day.
+      day_ended_at = Time.find_zone(@user.time_zone_or_default).local(@user.today.year, @user.today.month, @user.today.day)
+      known.delete(yesterday) if @user.activity_days.where(on: yesterday).where(updated_at: ...day_ended_at).exists?
 
       dates_to_check.each do |date|
         next if known.include?(date) && date != @user.today
         break if fetched >= @limit
 
         seconds = client.total_seconds(start_date: date, end_date: date)
-        ActivityDay.record!(user: @user, on: date, seconds: seconds, source: :tracked)
+        day = ActivityDay.record!(user: @user, on: date, seconds: seconds, source: :tracked)
+        day.touch if date == yesterday && !day.saved_changes?
         fetched += 1
       end
 

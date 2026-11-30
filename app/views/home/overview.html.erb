@@ -18,15 +18,16 @@
 <% end %>
 <div class="overview overview--explored <%= "overview--region" if @focus_region %>"
      data-controller="<%= signed_in? ? "explore cursors fishing tbh" : "explore" %>"
-     data-action="explore:enter->cursors#start book:toggle->cursors#journal explore:depth->fishing#depth explore:depth->tbh#depth pagehide@window->tbh#flush keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
+     data-action="explore:enter->cursors#start book:toggle->cursors#journal island-view:toggle->cursors#island explore:depth->fishing#depth explore:depth->tbh#depth pagehide@window->tbh#flush keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
      data-explore-map-zoom-outlet=".map-stage__zoom"
      data-explore-focus-value="<%= @focus_region&.dig("id") %>"
      data-explore-home-title-value="<%= "Home · #{Keep::NAME}" %>"
      <%= tag.attributes(data: player) %>>
+  <h1 class="sr-only" data-explore-target="title" data-home="Your map and journal">Your map and journal</h1>
   <div class="overview__stage map-weather--<%= weather.key %>" data-explore-target="stage" data-cursors-target="stage"
        data-controller="water weather" data-weather-kind-value="<%= weather.key %>"
        data-water-shore-value="<%= WorldMap.versioned("/map3/shore.png") %>" data-water-width-value="<%= WorldMap::WIDTH %>"
-       data-water-height-value="<%= WorldMap::HEIGHT %>">
+       data-water-height-value="<%= WorldMap::HEIGHT %>" data-action="island-view:frame@window->water#island">
     <div class="map-grain" aria-hidden="true"></div>
     <div class="map-stage__zoom" data-controller="map-zoom">
       <svg class="overview__stage-svg" viewBox="<%= WorldMap::VIEW_BOX %>" role="group"
@@ -106,15 +107,16 @@
 
       <% if signed_in? %>
         <% @map_panels.select(&:campaign).each do |panel| %>
-          <div class="map-trail-frame" data-map-zoom-target="trail" data-region="<%= panel.region["id"] %>" hidden>
+          <div class="map-trail-frame" data-map-zoom-target="trail" data-region="<%= panel.region["id"] %>" data-view-box="<%= panel.frame %>" hidden>
             <%= render CampaignTrailComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
-                  layout: panel.layout, view_box: panel.frame, here: panel.sprite[:key]) %>
+                  layout: panel.layout, view_box: panel.frame, here: panel.sprite[:key], crowds: panel.crowds) %>
           </div>
         <% end %>
         <%= render "home/fishing_spot" %>
         <%= render "home/tbh_spot", game: @tbh_game %>
       <% end %>
     </div>
+    <%= render "home/island_view", panels: @map_panels if signed_in? %>
     <div class="map-weather__tint" aria-hidden="true"></div>
     <canvas class="map-weather" data-weather-target="canvas" aria-hidden="true"></canvas>
     <div class="map-weather__flash" data-weather-target="flash" aria-hidden="true"></div>

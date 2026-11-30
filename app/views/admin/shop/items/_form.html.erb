@@ -3,19 +3,18 @@
       data: dirty_form_data(item) do |f| %>
   <%= render Ui::ErrorsComponent.new(item) %>
 
-  <%= render Ui::PanelComponent.new(title: "The item", accent: :sky) do %>
+  <%= render Ui::PanelComponent.new(title: "Item", accent: :sky) do %>
     <div class="space-y-5">
       <%= render Ui::FieldComponent.new(form: f, name: :name, required: true, maxlength: 120) %>
       <div class="grid gap-5 sm:grid-cols-2">
         <%= render Ui::FieldComponent.new(form: f, name: :tier, as: :select,
-              choices: ShopItem.tiers.keys.map { |t| [ t.humanize, t ] }, include_blank: "Choose a tier",
-              hint: "The price band the catalogue priced it in.") %>
+              choices: ShopItem.tiers.keys.map { |t| [ t.humanize, t ] }, include_blank: true,
+              hint: "Price band from the catalogue.") %>
         <%= render Ui::FieldComponent.new(form: f, name: :kind, as: :select,
               choices: ShopItem.kinds.keys.map { |k| [ ShopItem::KIND_LABELS.fetch(k, k.humanize), k ] },
               hint: "A re-import sets this back.") %>
       </div>
-      <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 3,
-            hint: "What the participant reads on the item's page.") %>
+      <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 3) %>
       <% if item.image.attachment&.persisted? %>
         <div class="max-w-xs overflow-hidden rounded-field">
           <%= image_tag item.image, alt: "Current picture of #{item.name}",
@@ -24,8 +23,8 @@
       <% end %>
       <%= render Ui::FieldComponent.new(form: f, name: :image, as: :file_field,
             label: "Picture", accept: ShopItem::IMAGE_TYPES.join(","),
-            hint: "A picture of the prize, up to 5MB. Choosing a new file replaces the one on it now.") %>
-      <%= render Ui::FieldComponent.new(form: f, name: :image_url, label: "Or a path on this site",
+            hint: "Up to 5MB. Replaces the current picture.") %>
+      <%= render Ui::FieldComponent.new(form: f, name: :image_url, label: "Image path",
             hint: "Like /shop/pico.webp. Leave blank if you attached a picture above.") %>
       <%= f.hidden_field :stock_was, value: item.stock_in_database if item.persisted? %>
       <div class="grid gap-5 sm:grid-cols-2">
@@ -36,17 +35,21 @@
               hint: "Unavailable and hidden both stay on the shop, marked.") %>
       </div>
       <%= render Ui::FieldComponent.new(form: f, name: :gem_cost, as: :number_field, min: 0, max: 100,
-            label: "Gems", hint: "On top of the coin price, in every region. " \
-                                 "0 for the ordinary case. A gemmed item is drawn holographic.") %>
+            label: "Gems", hint: "Charged on top of the coin price, in every region. " \
+                                 "0 for none. Items with gems show a holographic card.") %>
       <%= render Ui::FieldComponent.new(form: f, name: :featured, as: :check_box,
             label: "Feature this item",
             hint: "Pins it to the top of every tab it appears on, and marks the card.") %>
+      <%= render Ui::FieldComponent.new(form: f, name: :auto_approve, as: :check_box,
+            label: "Approve orders automatically",
+            hint: "Only for verified buyers with a project that passed its integrity check. " \
+                  "Orders from anyone with a failed check go on hold.") %>
       <%= render Ui::FieldComponent.new(form: f, name: :tutorial_reward, as: :check_box,
             label: "Tutorial reward",
             hint: "Priced at the tutorial payout, one per person. Only listed for someone who just finished the tutorial.") %>
       <%= render Ui::FieldComponent.new(form: f, name: :fulfilment_instructions, as: :text_area,
             rows: 4, label: "Fulfilment instructions",
-            hint: "For staff only: how to actually get one to the buyer.") %>
+            hint: "Staff only. How to get the item to the buyer.") %>
     </div>
   <% end %>
 
@@ -70,7 +73,7 @@
           </span>
           <span class="flex-1 group-has-[:checked]:hidden">
             <%= render Ui::InputComponent.new(name: "shop_item[regions][#{key}][reason]",
-                  value: row&.unavailable_reason, placeholder: "Banned, no vendor…", class: "w-full",
+                  value: row&.unavailable_reason, placeholder: "No vendor", class: "w-full",
                   aria: { label: "Reason unavailable in #{ShopItemRegion::LABELS.fetch(key)}" }) %>
           </span>
         </div>
@@ -78,8 +81,7 @@
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Sources", accent: :green,
-        subtitle: "Where the price came from, per region. For whoever fulfils the order.") do %>
+  <%= render Ui::PanelComponent.new(title: "Sources", accent: :green) do %>
     <div class="space-y-3" data-controller="nested-rows" data-nested-rows-placeholder-value="NEW_SOURCE">
       <div class="space-y-2" data-nested-rows-target="list">
         <%= f.fields_for :shop_item_sources do |sf| %>
@@ -97,7 +99,7 @@
   <% end %>
 
   <%= render Ui::PanelComponent.new(title: "Options", accent: :pink,
-        subtitle: "Choices the buyer makes that do not change the price, like a colour.") do %>
+        subtitle: "Choices the buyer makes that don't change the price, like a colour.") do %>
     <div class="space-y-3" data-controller="nested-rows" data-nested-rows-placeholder-value="NEW_OPTION">
       <div class="space-y-3" data-nested-rows-target="list">
         <%= f.fields_for :shop_item_options do |of| %>

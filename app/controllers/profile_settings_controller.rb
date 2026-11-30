@@ -10,9 +10,8 @@ class ProfileSettingsController < ApplicationController
     current_user.assign_attributes(words_params)
 
     unless current_user.save
-      return redirect_to settings_path(tab: "profile"),
-                         alert: current_user.errors.full_messages.to_sentence.presence ||
-                                "Failed to save."
+      return reject_form(current_user.errors.full_messages.to_sentence.presence || "Failed to save.",
+                         settings_path(tab: "profile"))
     end
 
     redirect_to settings_path(tab: "profile"), notice: "Saved."

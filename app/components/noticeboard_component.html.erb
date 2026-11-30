@@ -1,5 +1,5 @@
-<%= tag.div(class: "plate plate--accent-sky noticeboard") do %>
-  <h2 class="font-display text-lg font-bold">Recent activity</h2>
+<%= tag.div(class: "plate noticeboard") do %>
+  <h2 class="font-heading text-lg font-bold">Recent activity</h2>
 
   <% if entries.any? %>
     <ul class="noticeboard__list">
@@ -13,7 +13,7 @@
     </ul>
   <% else %>
     <p class="noticeboard__empty">
-      Quiet so far.
+      No activity yet.
     </p>
   <% end %>
 <% end %>

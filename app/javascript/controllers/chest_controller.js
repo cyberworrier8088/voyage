@@ -29,7 +29,7 @@ export default class extends Controller {
     this.gemTarget.hidden = !this.approved || !p.gem
     this.linkTarget.href = p.href
     this.noteTarget.textContent = this.approved && !p.paid && !p.coins
-      ? "The payout lands once the integrity check on your hours clears."
+      ? "You'll get the payout once the integrity check on your hours passes."
       : p.note || ""
     this.rootTarget.classList.toggle("is-plain", !this.approved)
     this.chestTarget.classList.remove("is-rattling", "is-open")

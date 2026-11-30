@@ -3,6 +3,9 @@
 # A second, optional OAuth handshake on top of an existing session; it never creates or identifies a user.
 class HackatimeConnectionsController < ApplicationController
   include HackatimeProjects
+  include ConnectionResult
+
+  NOT_CONNECTED = "Hackatime wasn't connected. Try again."
 
   # Exempt so the callback can land mid-onboarding, otherwise require_onboarding! would bounce it first.
   def onboarding_exempt? = true
@@ -22,15 +25,18 @@ class HackatimeConnectionsController < ApplicationController
       hackatime_access_token: credentials[:token],
       hackatime_refresh_token: credentials[:refresh_token],
       hackatime_token_expires_at: (Time.at(credentials[:expires_at]).utc if credentials[:expires_at]),
-      hackatime_username: info[:github_username].presence
+      hackatime_username: info[:github_username].presence,
+      hackatime_connected_at: current_user.hackatime_connected_at || Time.current
     )
     current_user.record_hackatime_trust!(info.dig(:trust_factor, :trust_level))
 
-    @connected = true
-    render :create
+    finish_connection(true, "Hackatime connected.")
+  rescue ActiveRecord::RecordNotUnique
+    finish_connection(false, NOT_CONNECTED, status: :unprocessable_content,
+                      reason: "That Hackatime account is already linked to another Voyage account.")
   rescue ActiveRecord::RecordInvalid => e
     Rails.logger.error("Hackatime connect failed: #{e.message}")
-    render :create, status: :unprocessable_content
+    finish_connection(false, NOT_CONNECTED, status: :unprocessable_content)
   end
 
   def status

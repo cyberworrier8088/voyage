@@ -7,7 +7,7 @@
       data: { checkout_target: "dialog", action: "close->checkout#closed" }) do %>
   <div class="flex items-start justify-between gap-4">
     <div class="space-y-2">
-      <h2 id="checkout-title" class="font-display text-2xl font-bold leading-tight">Confirm purchase</h2>
+      <h2 id="checkout-title" class="font-heading text-2xl font-bold leading-tight">Confirm purchase</h2>
       <ol class="checkout-steps" aria-label="Step 1 of 3" data-checkout-target="steps">
         <% 3.times do %>
           <li class="checkout-steps__mark" data-checkout-target="mark" aria-hidden="true"></li>
@@ -36,11 +36,8 @@
   <div data-checkout-target="step">
     <p class="caps-label">Ship to</p>
     <% if !current_user.address_on_file? && !away %>
-      <p class="mt-2 text-sm font-semibold text-ink-900">
-        There's no shipping address on your Hack Club Auth account.
-        <%= link_to "Add one", Rails.application.config.hack_club_auth.base_url, class: "link",
-              target: "_blank", rel: "noopener" %>, then sign out and back in so it shows up here.
-      </p>
+      <%= render "shared/missing_address", css: "mt-2 text-sm font-semibold text-ink-900",
+            origin: shop_item_path(item, region: region) %>
     <% else %>
       <div class="plate plate--sunken mt-2 px-4 py-3 leading-snug">
         <p class="font-semibold"><%= current_user.shipping_name %></p>
@@ -63,7 +60,7 @@
       <% else %>
         <p class="mt-2 text-sm text-ink-700">
           Wrong? <%= link_to "Update it on Hack Club Auth", Rails.application.config.hack_club_auth.base_url,
-                       class: "link", target: "_blank", rel: "noopener" %>, then sign out and back in.
+                       class: "link", target: "_blank", rel: "noopener" %><%= render "shared/address_refresh", origin: shop_item_path(item, region: region) %>
         </p>
       <% end %>
       <div class="mt-4 flex justify-end">

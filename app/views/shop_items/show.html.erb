@@ -7,7 +7,7 @@
           href: shop_path(region: @region)) %>
     <% if admin? %>
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-            href: edit_admin_shop_item_path(@item), label: "Edit this item") %>
+            href: edit_admin_shop_item_path(@item), label: "Edit") %>
     <% end %>
   </div>
 
@@ -33,7 +33,7 @@
         <div class="flex flex-col gap-4 p-5 sm:p-6">
           <div>
             <div class="flex items-start justify-between gap-2">
-              <h1 class="font-display text-2xl font-bold leading-tight"><%= @item.name %></h1>
+              <h1 class="font-heading text-2xl font-bold leading-tight"><%= @item.name %></h1>
               <%= render SaveItemButtonComponent.new(viewer: current_user, item: @item, region: @region,
                     saved: signed_in? && current_user.saved_shop_items.exists?(shop_item: @item)) %>
             </div>
@@ -74,7 +74,7 @@
           <% if !@item.active? %>
             <%= price_tag %>
             <p class="text-sm font-semibold text-ink-900">
-              This is <%= @item.status.humanize.downcase %> right now and can't be bought.
+              This is <%= @item.status.humanize.downcase %> and can't be bought.
             </p>
           <% elsif !signed_in? %>
             <p class="text-sm text-ink-700">Sign in to buy this with the coins you earn from shipping projects.</p>
@@ -82,6 +82,15 @@
               <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Sign in with Hack Club",
                     **provider_button_options("hack_club")) %>
             </div>
+          <% elsif (refusal = current_user.order_refusal(tutorial: @item.tutorial_reward?)) %>
+            <%= price_tag %>
+            <p class="text-sm font-semibold text-ink-900"><%= refusal %></p>
+            <% if current_user.verification_status.in?([ nil, "needs_submission" ]) %>
+              <div>
+                <%= render Ui::ButtonComponent.new(:leaf, label: "Verify my identity",
+                      href: Rails.application.config.hack_club_auth.base_url, target: "_blank", rel: "noopener") %>
+              </div>
+            <% end %>
           <% elsif @max_quantity.zero? %>
             <%= price_tag %>
             <% if @blockers.include?(:stock) %>
@@ -90,23 +99,20 @@
               </p>
             <% end %>
             <% if @blockers.include?(:coins) %>
-              <p class="flex items-center gap-1 text-sm font-semibold text-ink-900">
-                Not enough coins.
-                <span class="hint hint--inline">
-                  <button type="button" class="hint__button" aria-label="About coins"
-                          aria-describedby="hint-coins">
-                    <%= render Ui::IconComponent.new(:info) %>
-                  </button>
-                  <span role="tooltip" id="hint-coins" class="hint__bubble">
-                    You have
-                    <%= pluralize(current_user.spendable_coins, "coin") %>. You can earn more coins from shipping projects, writing devlogs and a few more methods.
-                  </span>
-                </span>
-              </p>
+              <% coins_held = current_user.spendable_coins %>
+              <div class="flex flex-col gap-1.5">
+                <%= render Ui::MeterComponent.new(value: coins_held, max: @unit_coins, tone: :gold,
+                      label: "Coins toward #{@item.name}") %>
+                <p class="text-sm text-ink-700">
+                  <span class="font-semibold text-ink-900"><%= coins_held %> of <%= pluralize(@unit_coins, "coin") %>.</span>
+                  <%= link_to "Your projects", projects_path, class: "link" %>
+                </p>
+              </div>
             <% end %>
             <% if @blockers.include?(:gems) %>
               <p class="flex items-center gap-1 text-sm font-semibold text-ink-900">
-                Not enough gems.
+                <% gems_short = @item.gem_cost - current_user.spendable_gems %>
+                You need <%= gems_short %> more <%= "gem".pluralize(gems_short) %>.
                 <span class="hint hint--inline">
                   <button type="button" class="hint__button" aria-label="About gems"
                           aria-describedby="hint-gems">
@@ -114,7 +120,7 @@
                   </button>
                   <span role="tooltip" id="hint-gems" class="hint__bubble">
                     You have
-                    <%= pluralize(current_user.spendable_gems, "gem") %>. Gems are rare. Earn them from completing quests or being awarded them by reviewers!
+                    <%= pluralize(current_user.spendable_gems, "gem") %>. Quests and reviewers award gems.
                   </span>
                 </span>
               </p>
@@ -141,7 +147,7 @@
                     <div class="mt-1.5 flex flex-wrap gap-2">
                       <% values.each do |value| %>
                         <label class="option-chip">
-                          <%= radio_button_tag "option_value_ids[]", value.id, false, required: true,
+                          <%= radio_button_tag "option_value_ids[#{option.id}]", value.id, false, required: true,
                                 id: "option_value_#{value.id}", class: "tick" %>
                           <%= value.label %>
                         </label>
@@ -151,8 +157,8 @@
                 <% else %>
                   <div>
                     <label for="option_<%= option.id %>" class="caps-label mb-1.5 block"><%= option.name %></label>
-                    <%= render Ui::InputComponent.new(name: "option_value_ids[]", as: :select,
-                          id: "option_#{option.id}", include_blank: "Choose…", required: true,
+                    <%= render Ui::InputComponent.new(name: "option_value_ids[#{option.id}]", as: :select,
+                          id: "option_#{option.id}", include_blank: true, required: true,
                           choices: values.map { |v| [ v.label, v.id ] }) %>
                   </div>
                 <% end %>
@@ -169,6 +175,11 @@
                     <p class="mt-1 text-sm text-ink-500">
                       You have <%= pluralize(current_user.spendable_coins, "coin") %><%=
                         " and #{pluralize(current_user.spendable_gems, 'gem')}" if @item.gemmed? %>
+                    </p>
+                  <% end %>
+                  <% unless current_user.id_verified? %>
+                    <p class="mt-1 text-sm text-ink-700">
+                      It ships once Hack Club Auth verifies your identity.
                     </p>
                   <% end %>
                 </div>
@@ -199,9 +210,9 @@
       </div>
     <% else %>
       <div class="p-6">
-        <h1 class="font-display text-2xl font-bold"><%= @item.name %></h1>
+        <h1 class="font-heading text-2xl font-bold"><%= @item.name %></h1>
         <p class="mt-3 text-sm text-ink-700">
-          Unfortunately, this doesn't currently ship to <%= ShopItemRegion::LABELS.fetch(@region) %>.
+          This doesn't ship to <%= ShopItemRegion::LABELS.fetch(@region) %>.
         </p>
       </div>
     <% end %>

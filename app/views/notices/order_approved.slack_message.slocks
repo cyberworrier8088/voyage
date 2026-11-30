@@ -1,0 +1,4 @@
+header "✅ Order ##{order.id} approved"
+
+section "Your order for *#{slack_order_summary(order)}* was approved. You'll get a message once it's fulfilled.",
+        markdown: true

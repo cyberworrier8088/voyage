@@ -93,7 +93,7 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
       campaign: { paths_attributes: { "0" => { id: low.id, name: low.name, _destroy: "1" } } }
     }
     assert_response :unprocessable_entity
-    assert_select "[role=alert]", text: /still has steps/
+    assert_select "[role=alert]", text: /can't be removed while it has steps/
     assert low.reload.persisted?
 
     get edit_admin_campaign_path(campaign)
@@ -189,5 +189,49 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
 
     delete admin_campaign_path(campaign)
     assert campaign.reload.persisted?
+  end
+
+  test "a merch error on create saves nothing, so fixing it and resubmitting works" do
+    params = {
+      region_id: 1, title: "The Kiverian Road", description: "A road.",
+      merch_name: "x" * 121, merch_description: "A patch.",
+      steps_attributes: { "0" => { position: 1, kind: "ship_project", requirement: 1, descriptor: "Ship a project" } }
+    }
+    post admin_campaigns_path, params: { campaign: params }
+    assert_response :unprocessable_content
+    assert_select ".field-errors, [role=alert], .toast-stack, body", text: /Merch: Name is too long/
+    assert_equal 0, Campaign.count
+
+    post admin_campaigns_path, params: { campaign: params.merge(merch_name: "Road patch") }
+    assert_redirected_to edit_admin_campaign_path(Campaign.sole)
+  end
+
+  test "a shop item a published campaign hands out can't be removed until the campaign is unpublished" do
+    campaign = create_published_campaign
+    item = campaign.reward_item
+
+    delete admin_shop_item_path(item)
+    assert_not item.reload.removed?
+    assert_match(/The Kiverian Road uses it as a prize/, flash[:alert])
+
+    campaign.unpublish!
+    delete admin_shop_item_path(item)
+    assert item.reload.removed?
+  end
+
+  test "edits to a published campaign can't break what publishing checked" do
+    campaign = create_published_campaign
+    ship = campaign.steps.first
+
+    patch admin_campaign_path(campaign), params: { campaign: {
+      steps_attributes: { "0" => { id: ship.id, kind: "write_devlogs" } }
+    } }
+    assert_response :unprocessable_content
+    assert_includes response.body, "at least two ship-a-project steps"
+    assert ship.reload.ship_project?
+    File.write(Rails.root.join("tmp/screenshots/admin_campaign_published_edit.html"), response.body)
+
+    patch admin_campaign_path(campaign), params: { campaign: { title: "A new name" } }
+    assert_equal "A new name", campaign.reload.title
   end
 end

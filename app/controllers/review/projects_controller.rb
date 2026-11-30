@@ -5,11 +5,10 @@ module Review
     before_action :set_project, only: %i[show fetch_hours]
 
     throttle to: 6, within: 1.minute, only: :fetch_hours, by: -> { current_user.id },
-             with: -> { redirect_to review_project_path(params[:id]), alert: "Easy now. Try again in a moment." }
+             with: -> { redirect_to review_project_path(params[:id]), alert: "Try again in a moment." }
 
     SORTS = %w[oldest newest most_hours fewest_hours].freeze
     GROUPS = %w[type ship].freeze
-    SHIPS = %w[first reship].freeze
     LISTS = %w[tagged waiting flagged rejected approved].freeze
 
     def index
@@ -22,8 +21,8 @@ module Review
         "waiting" => tagged.awaiting_review.not_assigned_to(current_user).not_skipped_by(current_user),
         # Visible to every reviewer, but only an admin can act on it.
         "flagged" => tagged.submitted.flagged.not_assigned_to(current_user),
-        "rejected" => tagged.rejected.order(updated_at: :desc),
-        "approved" => tagged.approved.order(updated_at: :desc)
+        "rejected" => decided(tagged.rejected, :rejected),
+        "approved" => decided(tagged.approved, :approved)
       }
       @counts = lists.transform_values(&:count)
       @list = params[:list].presence_in(LISTS) || (@counts["tagged"].positive? ? "tagged" : "waiting")
@@ -55,11 +54,16 @@ module Review
       if result.ok?
         redirect_to review_project_path(@project), notice: "Hackatime hours fetched."
       else
-        redirect_to review_project_path(@project), alert: "Could not fetch: #{result.error}"
+        redirect_to review_project_path(@project), alert: "Couldn't fetch: #{result.error}"
       end
     end
 
     private
+
+    def decided(projects, kind)
+      projects = projects.where(id: ProjectEvent.where(actor: current_user, kind: kind).select(:project_id)) if params[:mine].present?
+      projects.order(updated_at: :desc)
+    end
 
     def scope
       Project.not_draft
@@ -68,19 +72,6 @@ module Review
     end
 
     def set_project = @project = scope.find(params[:id])
-
-    def tag_filtered(relation)
-      @type_filter = params[:type].presence_in(Project.project_types.keys)
-      @platform_filter = params[:platform].presence_in(Project::PLATFORMS.keys)
-      @ship_filter = params[:ship].presence_in(SHIPS)
-      @query = params[:q].to_s.strip.presence
-
-      relation = relation.where(project_type: @type_filter) if @type_filter
-      relation = relation.where("? = ANY (projects.platforms)", @platform_filter) if @platform_filter
-      relation = relation.public_send(@ship_filter == "reship" ? :reshipped : :first_shipped) if @ship_filter
-      relation = relation.matching(search_term(@query)) if @query
-      relation
-    end
 
     # With no sort chosen each list keeps its own order, under the grouping if any.
     def arranged(relation)

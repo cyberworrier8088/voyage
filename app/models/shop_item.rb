@@ -181,6 +181,13 @@ class ShopItem < ApplicationRecord
 
   def remove! = update!(deleted_at: Time.current)
 
+  # The published campaign that gives this item as its finish reward or a step prize, if any.
+  def handed_out_by
+    Campaign.published.where(reward_item_id: id)
+            .or(Campaign.published.where(id: CampaignStep.where(prize_item_id: id).select(:campaign_id)))
+            .first
+  end
+
   def restore! = update!(deleted_at: nil)
 
   def unlimited_stock? = stock.nil?
@@ -242,6 +249,6 @@ class ShopItem < ApplicationRecord
     return if image_url.blank? || local_image_url?
 
     errors.add(:image_url, "must be a path on this site, like /shop/pico.webp. " \
-                           "Attach a picture instead to upload one.")
+                           "Attach a picture to upload one.")
   end
 end

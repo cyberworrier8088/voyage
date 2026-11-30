@@ -30,17 +30,11 @@
     <% end %>
   </div>
 
-  <% if @preview %>
-    <p class="project-preview-note mb-4 text-sm font-semibold text-ink-700">
-      This is how other people see your project.
-    </p>
-  <% end %>
-
   <div class="project-page">
     <%= render ProjectSheetComponent.new(project: @project, owner: false) %>
 
     <div class="project-page__main">
-    <%= render Ui::PanelComponent.new(title: "Devlogs", accent: :sky) do %>
+    <%= render Ui::PanelComponent.new(title: "Devlogs") do %>
       <% if @devlogs.any? %>
         <ol class="devlog-timeline">
           <% @devlogs.each do |devlog| %>

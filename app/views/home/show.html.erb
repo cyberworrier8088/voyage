@@ -1,9 +1,22 @@
 <% content_for :title, "#{Keep::NAME} · #{Keep::TAGLINE}" %>
 <% content_for :stylesheets, stylesheet_link_tag("landing") %>
+<%# The hero is a CSS background; these media queries must match the .landing-home header breakpoint.
+    Not preload_link_tag: its Link header drops `media`, so both files would download. %>
+<% content_for :head do %>
+  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero-1280.webp"), media: "(width < 67rem)", fetchpriority: "high" %>
+  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero.webp"), media: "(width >= 67rem)", fetchpriority: "high" %>
+<% end %>
 
+<%= render "home/referral", referrer: @referrer, voyagers: @voyagers if @referrer %>
+
+<div class="landing-home">
 <header>
+  <a href="https://hackclub.com/"><img class="landing-hero__banner" src="https://assets.hackclub.com/banners/2026.svg" alt="Hack Club"/></a>
+
   <h1 class="landing-hero__mark">
-    <%= image_tag Keep::LOGO_URL, alt: "Hack Club Voyage", fetchpriority: "high" %>
+    <%= image_tag Keep::LOGO_URL, alt: "Hack Club Voyage",
+          srcset: { Keep::SMALL_LOGO_URL => "480w", Keep::LOGO_URL => "1600w" }, sizes: "min(80vw, 40rem)",
+          width: 1600, height: 456, fetchpriority: "high" %>
   </h1>
 
   <p>Explore Treasure Island, join a campaign, get prizes</p>
@@ -16,8 +29,13 @@
     <%= render "home/signup", id: "email" %>
   <% end %>
 
-  <p>For teenagers 13-18,</p>
-  <p>Made with &lt;3 by Annabel and Nick for Hack Club</p>
+  <% if submissions_locked? %>
+    <div class="landing-home__locked">
+      <%= render Ui::BadgeComponent.new(settings.default_locked_message, tone: :red, class: "!whitespace-normal") %>
+    </div>
+  <% end %>
+
+  <p>For teenagers 13–18</p>
 </header>
 
 <section id="premise">
@@ -39,7 +57,7 @@
     [
       "joincampaign",
       "Join a campaign",
-      "Each region of Treasure Island has campaigns and quests you can join!<br><br>Start a team of up to 4 people for extra rewards, or go solo!",
+      "Each region of Treasure Island has campaigns and quests you can join!<br><br>Start a circuit of #{Circuit::MIN_SIZE} to #{Circuit::MAX_SIZE} people for extra rewards, or go solo!",
       [
         ["campaign-greenpurple.webp", "Green voyager excitedly ushering a purple voyager"],
         ["campaign-red.webp", "Red voyager waving to the left"]
@@ -99,10 +117,9 @@
     <% [
       ["Can I join?", "Anyone in the world, as long as you're 13-18 years old!"],
       ["Is Voyage actually free?", "Yes! Voyage is entirely free, and there is no cost to winning prizes. For those who live outside USA, you may have to pay a customs fee for in-person packages."],
-      ["When does Voyage end?", "Voyage stats on [date start] to [date end]!"],
       ["What counts as a project?", "A Voyage project needs to be open-source (preferably on Github)."],
       ["Can I make hardware projects?", "Yes! Both hardware and software projects can be submitted for Voyage!"],
-      ["Can I work in teams?", "i have no idea"],
+      ["Can I work in teams?", "Yes! You can join a circuit of #{Circuit::MIN_SIZE} to #{Circuit::MAX_SIZE} people, or work solo. If every member logs enough approved hours in a week, the whole circuit earns bonus coins!"],
       ["Can I submit to another Hack Club program?", "Double-dipping isn't allowed, sorry!"],
       ["I have more questions!", "Ask a question in <a href='https://hackclub.enterprise.slack.com/archives/C0C5F8JGX4H'>#voyage-help</a> on Hack Club Slack, or send an email to <a href='mailto:voyage@hackclub.com'>voyage@hackclub.com</a>!"]
     ].each do |question, answer| %>
@@ -115,3 +132,4 @@
   <%= image_tag "landing/tunnel-bottom.webp", alt: "Red voyager poking their head in room to the end of a tunnel, decorated by a 'h' picture frame and fairy lights. A purple and green voyager greet the red voyager inside." %>
   <%= render "home/footer" %>
 </section>
+</div>

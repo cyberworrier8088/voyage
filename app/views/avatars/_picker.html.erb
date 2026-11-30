@@ -1,4 +1,4 @@
-<%# locals: (parts:, unlocked: current_user&.unlocked_keys(:avatar_part) || []) %>
+<%# locals: (parts:, unlocked: current_user&.unlocked_keys(:avatar_part) || [], locked_note: "Locked: win these in campaign steps on the map") %>
 <%# Field names are avatar[...] whichever form this sits in, so the same params reach every controller. %>
 <div class="plate avatar-maker__picker">
   <div class="avatar-maker__tabs" role="tablist" aria-label="Parts">
@@ -96,7 +96,7 @@
               <% end %>
             </div>
             <% if Avatar.options(layer).any? { |name| Avatar.locked?(layer, name) && unlocked.exclude?("#{layer}/#{name}") } %>
-              <p class="avatar-maker__note">Locked: win these in campaign steps on the map</p>
+              <p class="avatar-maker__note"><%= locked_note %></p>
             <% end %>
           <% end %>
         </div>

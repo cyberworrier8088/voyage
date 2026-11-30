@@ -34,6 +34,35 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_equal "0 · 0%", rows.fetch("Ordered from the shop")
   end
 
+  test "funnel times onboarding, splits finished from skipped and credits referrers" do
+    @returner.update_columns(onboarded_at: Time.utc(2026, 9, 22, 12), referrer_id: @admin.id)
+    @lapsed.update_columns(onboarded_at: Time.utc(2026, 9, 22, 12), onboarding_skipped_at: Time.utc(2026, 9, 22, 12))
+    stuck = create_user(created_at: Time.utc(2026, 9, 25), onboarding_step: :character)
+    create_project(user: stuck, tutorial: true)
+
+    get admin_stats_path(tab: "funnel", range: "30d")
+    assert_response :success
+    save_body("funnel_onboarding")
+
+    rows = css_select(".bar-list__row").to_h do |row|
+      [ row.at(".bar-list__label").text, [ row.at(".tally").text, row.at(".bar-list__note")&.text ] ]
+    end
+    assert_equal [ "2 · 67%", "median 2.0d" ], rows.fetch("Finished onboarding")
+    assert_equal "1 · 33%", rows.fetch("Created a project").first
+    assert_equal "1", rows.fetch("Stopped at the experience question").first
+    assert_equal "1", rows.fetch("Skipped the story").first
+    assert_equal "1", rows.fetch("Finished the story").first
+    assert_equal "1", rows.fetch(@admin.display_name).first
+    assert_select "p", text: /1 came from a referral link \(33%\)/
+
+    get admin_stats_path(tab: "funnel", range: "30d", segment: "skipped_onboarding")
+    signed_up = css_select(".bar-list__row").find { |row| row.at(".bar-list__label").text == "Signed up" }
+    assert_equal "1", signed_up.at(".tally").text
+
+    get admin_user_path(@lapsed)
+    assert_select "dd", text: /Skipped on/
+  end
+
   test "retention shows the share who came back, per window" do
     get admin_stats_path(tab: "retention")
     assert_response :success

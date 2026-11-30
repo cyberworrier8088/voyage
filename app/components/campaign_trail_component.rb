@@ -3,17 +3,98 @@
 class CampaignTrailComponent < Ui::BaseComponent
   include CampaignStepStates
 
-  def initialize(campaign:, enrollment:, layout:, view_box:, here: nil)
+  KIND_ICONS = { "ship_project" => :sailboat, "write_devlogs" => :quill, "comment_on_profile" => :bottle,
+                 "comment_on_project" => :bottle, "follow_user" => :spyglass, "follow_project" => :compass,
+                 "mutual_follow" => :arrow_path, "leave_guestbook_sticker" => :star, "find_rainbow_pot" => :sun,
+                 "circuit_streak" => :circuit }.freeze
+
+  CROWD_SHOWN = 3
+
+  def initialize(campaign:, enrollment:, layout:, view_box:, here: nil, crowds: nil)
     @campaign = campaign
     @enrollment = enrollment
     @layout = layout
     @view_box = view_box.split.map(&:to_f)
     @here = here
+    @crowds = crowds
   end
 
   private
 
-  attr_reader :campaign, :enrollment, :layout, :here
+  attr_reader :campaign, :enrollment, :layout, :here, :crowds
+
+  def progress_data
+    return {} unless enrollment
+
+    done = done_ids.map(&:to_s) + (enrollment.completed? ? [ "finish" ] : [])
+    { trail_enrollment_value: enrollment.id, trail_done_value: done.to_json, trail_here_value: here.to_s }
+  end
+
+  # Members standing at the fork are drawn on the last shared step, where their voyager waits.
+  def crowd_on(key)
+    return CampaignCrowds::EMPTY unless crowds
+    return crowds.finished(campaign) if key == :finish
+
+    crowd = crowds.on_step(step_by_id(key))
+    return crowd unless campaign.forked? && campaign.steps_before_fork.last&.id == key
+
+    fork = crowds.at_fork(campaign)
+    CampaignCrowds::Crowd.new(users: crowd.users + fork.users, count: crowd.count + fork.count)
+  end
+
+  def crowd_tag(crowd)
+    return unless crowd.any?
+
+    faces = crowd.users.select(&:profile_visible?).first(CROWD_SHOWN)
+    tag.span(class: "map-trail__crowd", aria: { hidden: true }) do
+      safe_join(faces.map { |user| image_tag(user.portrait_url, alt: "", loading: "lazy") } +
+                [ (tag.span("+#{crowd.count - faces.size}", class: "map-trail__crowd-more") if crowd.count > faces.size) ])
+    end
+  end
+
+  def crowd_label(key, crowd)
+    return "" unless crowd.any?
+
+    n = crowd.count
+    if key == :finish
+      n == 1 ? ". 1 player finished" : ". #{n} players finished"
+    else
+      n == 1 ? ". 1 other player is here" : ". #{n} other players are here"
+    end
+  end
+
+  def counted_progress(step, state)
+    [ progress_on(step), step.requirement ] if state == :current && counted?(step)
+  end
+
+  def node_label(step, state)
+    count = counted_progress(step, state)
+    "#{label(step)}#{". #{count[0]} of #{count[1]} done" if count}#{crowd_label(step.id, crowd_on(step.id))}"
+  end
+
+  def fork_tags?
+    campaign.forked? && enrollment&.path.nil? && !enrollment&.completed?
+  end
+
+  # Each path's tag sits above its first step.
+  def fork_tags
+    campaign.paths.filter_map do |path|
+      steps = campaign.steps_on(path)
+      head = steps.first
+      next unless head && layout.points.key?(head.id)
+
+      { path: path, point: point_of(head.id), rewards: path_rewards(steps) }
+    end
+  end
+
+  def path_rewards(steps)
+    coins = steps.sum(&:coins)
+    gems = steps.sum(&:gems)
+    list = []
+    list << "+#{coins} coins" if coins.positive?
+    list << "+#{pluralize(gems, 'gem')}" if gems.positive?
+    list + steps.flat_map(&:prize_names)
+  end
 
   def here_class(key) = key == here ? "map-trail__node--here" : nil
 
@@ -38,7 +119,7 @@ class CampaignTrailComponent < Ui::BaseComponent
     return render(Ui::IconComponent.new(:chest)) if step.prize?
     return render(Ui::IconComponent.new(:check)) if state == :done
 
-    render(Ui::IconComponent.new(CampaignTreeComponent::KIND_ICONS.fetch(step.kind, :map_pin)))
+    render(Ui::IconComponent.new(KIND_ICONS.fetch(step.kind, :map_pin)))
   end
 
   def percent(point)

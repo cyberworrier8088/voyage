@@ -7,6 +7,10 @@ export default class extends Controller {
   static values = { delay: { type: Number, default: 3000 } }
 
   connect() {
+    // A repeated failure replaces its earlier toast, since error toasts stay until dismissed.
+    document.querySelectorAll(".toast").forEach((toast) => {
+      if (toast !== this.element && toast.textContent.trim() === this.element.textContent.trim()) toast.remove()
+    })
     this.start()
   }
 

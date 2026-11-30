@@ -1,0 +1,20 @@
+<% content_for :title, "#{Keep::NAME} · #{Keep::TAGLINE}" %>
+<% content_for :stylesheets, stylesheet_link_tag("landing") %>
+<% content_for :head do %>
+  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero-1280.webp"), media: "(width < 48rem)", fetchpriority: "high" %>
+  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero.webp"), media: "(width >= 48rem)", fetchpriority: "high" %>
+<% end %>
+
+<% landing_icons = %w[merino-fields pyrospokes quicksand-island mount-blair ferris-city voyager] %>
+<%= render "home/landing_icons", icons: landing_icons %>
+
+<section class="landing-hero landing-hero--rsvp">
+  <%= render "home/hero_intro", icons: landing_icons %>
+  <%= render "home/avatar_maker", parts: @avatar_parts, rsvp: true, rsvped: @rsvped %>
+
+  <% unless signed_in? %>
+    <div class="landing-rsvp__staff">
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Staff sign in", **provider_button_options("hack_club")) %>
+    </div>
+  <% end %>
+</section>

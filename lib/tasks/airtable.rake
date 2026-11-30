@@ -42,4 +42,15 @@ namespace :airtable do
       puts "#{name}: #{missing.empty? ? 'already up to date' : "added #{missing.length}"}"
     end
   end
+
+  desc "Push every shop order to the Transactions table again"
+  task resync_orders: :environment do
+    abort "Airtable is not configured." unless Airtable::Client.configured?
+
+    ShopOrder.find_each do |order|
+      ShopTransactionJob.perform_now(order.id)
+      sleep AirtableSyncJob::PAUSE_BETWEEN_BATCHES
+    end
+    puts "pushed #{ShopOrder.count} orders"
+  end
 end

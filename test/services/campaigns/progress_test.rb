@@ -96,7 +96,7 @@ class CampaignsProgressTest < ActiveSupport::TestCase
     assert_equal 2, entry.gems
     assert_equal 0, entry.coins
     assert user.badges.exists?(key: campaign.badge_key)
-    assert_includes texts.sole, "beaten *The Kiverian Road*"
+    assert_includes texts.sole, "beat *The Kiverian Road*"
     assert_includes texts.sole, "Road patch"
     assert_includes texts.sole, "Roadwalker"
   end

@@ -35,7 +35,7 @@
 
   <% if user.in_debt? %>
     <p class="profile-card__debt">
-      A reversal took back coins you had already spent. You owe <%= helpers.pluralize(user.debt_coins, "coin") %>, so the shop is closed to you until new coins cover it.
+      A reversal removed coins you had already spent. You owe <%= helpers.pluralize(user.debt_coins, "coin") %>. The shop is closed until new coins cover it.
     </p>
   <% end %>
 

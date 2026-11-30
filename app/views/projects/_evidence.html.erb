@@ -1,10 +1,10 @@
 <%# locals: (project:, dates:) %>
 <%= render Ui::DefinitionListComponent.new do |list| %>
   <% list.with_row(label: "Repository") do %>
-    <%= render Ui::ExternalLinkComponent.new(project.repo_url) %>
+    <%= render Ui::ExternalLinkComponent.new(project.repo_url, label: project.repo_url.to_s.sub(%r{\Ahttps?://}, "")) %>
   <% end %>
   <% list.with_row(label: "Playable URL") do %>
-    <%= render Ui::ExternalLinkComponent.new(project.demo_url) %>
+    <%= render Ui::ExternalLinkComponent.new(project.demo_url, label: project.demo_url.to_s.sub(%r{\Ahttps?://}, "")) %>
   <% end %>
   <% dates.each do |label, date| %>
     <% list.with_row(label: label, value: short_date(date)) %>

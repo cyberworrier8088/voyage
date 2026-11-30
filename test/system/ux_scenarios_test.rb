@@ -23,6 +23,25 @@ class UxScenariosTest < ApplicationSystemTestCase
     assert_equal "project[title]", page.evaluate_script("document.activeElement.name"), "focus did not move to the first missing field"
   end
 
+  test "a first project starts with the idea question on the page and no dialog" do
+    first_timer = create_user(tour_seen_at: nil).tap { |user| create_tutorial_project(user) }
+    sign_in_as first_timer
+    visit new_project_path
+    assert_selector "#idea-step", text: "Do you know what project you want to make?"
+    assert_no_selector "dialog[open]"
+    assert_no_field "project[title]"
+    shoot "forms/idea-question"
+
+    click_on "Not yet :("
+    assert_selector "#idea-step a.starter", minimum: 1
+    scroll_to find_link("I have my own idea!"), align: :center
+    shoot "forms/idea-starters"
+
+    click_on "I have my own idea!"
+    assert_no_selector "#idea-step"
+    assert_field "project[title]"
+  end
+
   test "a bad repository link on the project form is refused with the field named" do
     sign_in_as @maker
     visit new_project_path(idea: "yes")
@@ -49,7 +68,7 @@ class UxScenariosTest < ApplicationSystemTestCase
     sign_in_as @maker
     visit settings_path(tab: "profile")
     fill_in "user[tagline]", with: "x" * 130
-    click_on "Save bio"
+    within(find_field("user[tagline]").ancestor("form")) { click_on "Save" }
     shoot "forms/profile-tagline-long"
     puts "TAGLINE LONG: " + report_errors + " | value kept: " + page.evaluate_script("document.querySelector('[name=\"user[tagline]\"]').value.length").to_s
   end

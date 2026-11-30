@@ -1,14 +1,13 @@
 <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
   <div class="space-y-6">
-    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Your bio", accent: :sky) do %>
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Your bio") do %>
       <%= form_with model: current_user, url: profile_settings_path, method: :patch do |f| %>
         <div class="space-y-4">
           <%= render Ui::FieldComponent.new(form: f, name: :tagline, label: "Tagline",
                 maxlength: 120, placeholder: "come and say hi!") %>
 
           <%= render Ui::FieldComponent.new(form: f, name: :bio, as: :text_area, rows: 8,
-                label: "About you", maxlength: 2000,
-                hint: "Up to 2000 characters.") %>
+                label: "About you", maxlength: 2000) %>
 
           <fieldset>
             <legend class="caps-label mb-2">Card colour</legend>
@@ -47,24 +46,23 @@
         </div>
 
         <div class="mt-4">
-          <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Save bio", type: :submit) %>
+          <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Save", type: :submit) %>
         </div>
       <% end %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Shipping", accent: :gold,
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Shipping",
           subtitle: "Only fulfilment staff and site admins from Voyage HQ can see your address.") do %>
       <% address = [ current_user.address_line_1, current_user.address_line_2,
                      [ current_user.city, current_user.state, current_user.postal_code ].compact_blank.join(", "),
                      current_user.country ].compact_blank %>
-      <p class="caps-label">Prizes ship to</p>
       <% hca = link_to("Hack Club Auth account", Rails.configuration.hack_club_auth.base_url,
                        target: "_blank", rel: "noopener", class: "link") %>
       <% if address.any? %>
         <p class="mt-1 text-sm font-semibold leading-relaxed"><%= safe_join(address, tag.br) %></p>
-        <p class="mt-2 text-xs text-ink-500">Wrong? Fix it on your <%= hca %> and sign in again.</p>
+        <p class="mt-2 text-xs text-ink-500">Wrong? Fix it on your <%= hca %><%= render "shared/address_refresh", origin: settings_path(tab: "profile") %></p>
       <% else %>
-        <p class="mt-1 text-sm text-ink-500">No address yet. Set it in your <%= hca %>, then sign in again.</p>
+        <p class="mt-1 text-sm text-ink-500">No address yet. Set it in your <%= hca %><%= render "shared/address_refresh", origin: settings_path(tab: "profile") %></p>
       <% end %>
 
       <%= form_with model: current_user, url: profile_settings_path, method: :patch, class: "mt-4" do |f| %>
@@ -72,20 +70,19 @@
               placeholder: "+1 555 000 0000",
               hint: "Required for prize deliveries!") %>
         <div class="mt-3">
-          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save phone number", type: :submit) %>
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save", type: :submit) %>
         </div>
       <% end %>
     <% end %>
   </div>
 
   <div class="flex flex-col gap-6 self-stretch">
-    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Avatar", accent: :grape,
-          subtitle: "Shown on your profile card and in the feed.") do %>
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Avatar") do %>
       <%= form_with url: avatar_path, method: :patch, id: "avatar-form", html: { autocomplete: "off" },
             data: { controller: "avatar dialog" } do %>
         <div class="avatar-edit">
           <%= render layout: "avatars/editor", locals: { parts: @avatar_parts } do %>
-            <%= render Ui::ButtonComponent.new(:primary, label: "Save avatar", type: :submit, full_width: true) %>
+            <%= render Ui::ButtonComponent.new(:primary, label: "Save", type: :submit, full_width: true) %>
             <% if current_user.slack_photo_connected? %>
               <label class="avatar-maker__push">
                 <%= render Ui::InputComponent.new(name: "slack_photo", as: :check_box, value: "1", checked: true) %>
@@ -105,13 +102,13 @@
               <% end %>
             </div>
           <% end %>
-          <p class="text-sm text-ink-700">Tap your avatar to change it.</p>
         </div>
       <% end %>
 
       <%# The buttons above submit these, since a form can't sit inside the maker's own. %>
       <% if current_user.slack_photo_connected? %>
-        <%= form_with url: slack_connection_path, method: :delete, id: "slack-disconnect" do %><% end %>
+        <%= form_with url: slack_connection_path, method: :delete, id: "slack-disconnect",
+              data: { turbo_confirm: "Disconnect Slack? Voyage will stop setting your avatar as your Slack photo." } do %><% end %>
       <% else %>
         <%= form_with **provider_form_options("slack"), id: "slack-connect" do %><% end %>
       <% end %>
@@ -121,21 +118,22 @@
       <% end %>
     <% end %>
 
-    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Referrals", accent: :gold,
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Referrals",
           subtitle: "Only you can see this.") do %>
       <p class="text-sm" data-testid="referral-count">
         <span class="font-semibold"><%= pluralize(current_user.referrals.count, "person", plural: "people") %></span>
-        signed up from your referral link.
+        signed up.
       </p>
     <% end %>
 
     <%= render Ui::PanelComponent.new(tone: :sunken,
-          title: "Hackatime", accent: :pink,
-          subtitle: current_user.hackatime_connected? ? "Connected. Your coding hours are being tracked!" : "Not connected. Link your Hackatime account to track time spent coding!") do |panel| %>
+          title: "Hackatime") do |panel| %>
       <% panel.with_action do %>
         <% if current_user.hackatime_connected? %>
           <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: hackatime_connection_path,
-                method: :delete, label: "Disconnect") %>
+                method: :delete, label: "Disconnect",
+                form: { data: { turbo_confirm: "Disconnect Hackatime? Voyage will stop reading your coding time. " \
+                                               "Hours already recorded on your projects stay. You can reconnect later." } }) %>
         <% else %>
           <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Hackatime",
                 **provider_button_options("hackatime")) %>
@@ -144,16 +142,26 @@
     <% end %>
 
     <%= render Ui::PanelComponent.new(tone: :sunken,
-          title: "Lapse", accent: :sky,
-          subtitle: current_user.lapse_connected? ? "Connected as @#{current_user.lapse_handle.presence || current_user.lapse_user_id}." : "Not connected. Link your Lapse account to timelapse time spent on hardware, art, etc!") do |panel| %>
+          title: "Lapse",
+          subtitle: ("Connected as @#{current_user.lapse_handle.presence || current_user.lapse_user_id}." if current_user.lapse_connected?)) do |panel| %>
       <% panel.with_action do %>
         <% if current_user.lapse_connected? %>
           <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: lapse_connection_path,
-                method: :delete, label: "Disconnect") %>
+                method: :delete, label: "Disconnect",
+                form: { data: { turbo_confirm: "Disconnect Lapse? Voyage will stop reading your timelapses. " \
+                                               "Hours already recorded on your projects stay. You can reconnect later." } }) %>
         <% else %>
           <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Lapse",
                 **provider_button_options("lapse")) %>
         <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Your data",
+          subtitle: "Your profile, projects, devlogs, coins and orders.") do |panel| %>
+      <% panel.with_action do %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Download",
+              href: export_settings_path, data: { turbo: false }) %>
       <% end %>
     <% end %>
 

@@ -14,7 +14,7 @@ class ProjectsController < ApplicationController
   before_action :require_owner_editable!, only: %i[update destroy]
 
   throttle to: 6, within: 1.minute, only: :refresh,
-           with: -> { redirect_to projects_path, alert: "Try again in a moment." }
+           with: -> { throttled_form }
 
   def index
     @projects = paginate(current_user.projects.real.newest_first.includes(:hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD),
@@ -30,7 +30,7 @@ class ProjectsController < ApplicationController
 
     @outcome = Outcome.for(@project)
     @celebrate = @outcome.present? && @project.outcome_seen_key != @outcome.key
-    @project.update_column(:outcome_seen_key, @outcome.key) if @celebrate
+    @project.update_column(:outcome_seen_key, @outcome.key) if @celebrate && !impersonating?
 
     if current_user.tour_seen_at.nil? && current_user.projects.real.count <= 1
       @tour_steps = Ui::TourComponent.show_steps(@project, current_user)
@@ -51,7 +51,9 @@ class ProjectsController < ApplicationController
     @tutorial = tutorial_project?
     return redirect_to current_user.tutorial_project if current_user.tutorial_project&.draft?
 
-    @project = current_user.projects.new(@tutorial ? Project::TUTORIAL_FIELDS : { title: suggested_title })
+    @starters = Onboarding.starters_for(current_user.experience_level)
+    @starter = @starters.find { |starter| starter[:key] == params[:starter] } if idea_answer == "no"
+    @project = current_user.projects.new(@tutorial ? Project::TUTORIAL_FIELDS : @starter.to_h.slice(:title, :description))
     @project.hackatime_links.build
     @first = !@tutorial && first_project?
     @idea = idea_answer
@@ -77,7 +79,7 @@ class ProjectsController < ApplicationController
         redirect_to @project,
                     notice: "Saved. Ship your project here when it's finished!"
       else
-        redirect_to @project, notice: "Draft saved. Ship it when it's ready."
+        redirect_to @project, notice: "Draft saved."
       end
     else
       flash.now[:alert] = @project.errors.full_messages.to_sentence
@@ -86,6 +88,7 @@ class ProjectsController < ApplicationController
       @idea = idea_answer || "yes"
       @ready = first || tutorial
       @gate = false
+      @starter = Onboarding.starters_for(current_user.experience_level).find { |starter| starter[:key] == params[:starter] }
       @available_hackatime_projects = available_hackatime_projects
       render :new, status: :unprocessable_content
     end
@@ -99,7 +102,7 @@ class ProjectsController < ApplicationController
   def update
     if @project.update(project_params)
       HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
-      redirect_to @project, notice: "Project updated."
+      redirect_to @project, notice: "#{@project.title.truncate(60)} was updated."
     else
       flash.now[:alert] = @project.errors.full_messages.to_sentence
       @available_hackatime_projects = available_hackatime_projects
@@ -109,7 +112,7 @@ class ProjectsController < ApplicationController
 
   def destroy
     if @project.delete_by!(actor: current_user, reason: "Deleted by the owner.")
-      redirect_to projects_path, notice: "Project deleted.", status: :see_other
+      redirect_to projects_path, notice: "#{@project.title.truncate(60)} was deleted.", status: :see_other
     else
       redirect_to @project, alert: "Approved projects can't be deleted.", status: :see_other
     end
@@ -125,9 +128,10 @@ class ProjectsController < ApplicationController
 
     if @project.ship!(actor: current_user, tags: ship_params, summary: summary, check_run: run,
                       acknowledged_checks: acknowledged_checks & run.warnings.map(&:key))
-      redirect_to @project, notice: "Shipped! It's now in the review queue."
+      place = @project.review_queue_position&.ordinalize
+      redirect_to @project, notice: "Shipped! #{@project.title.truncate(60)} is #{"#{place} " if place}in the review queue."
     else
-      redirect_to @project, alert: "That project is already in the review queue!"
+      redirect_to @project, alert: "That project is already in the review queue."
     end
   rescue ActiveRecord::RecordInvalid => e
     ship_failed(e.record.errors.full_messages.to_sentence)
@@ -139,7 +143,7 @@ class ProjectsController < ApplicationController
       redirect_to @project, notice: "Hackatime time refreshed."
       StreaksBackfillJob.perform_later(current_user.id)
     else
-      redirect_to @project, alert: "Could not refresh: #{result.error}"
+      redirect_to @project, alert: "Couldn't refresh: #{result.error}"
     end
   end
 
@@ -167,8 +171,6 @@ class ProjectsController < ApplicationController
 
     idea_answer == "yes" || (idea_answer == "no" && params[:ack].present?)
   end
-
-  def suggested_title = idea_answer == "no" ? "Personal website" : nil
 
   def ship_params
     params.fetch(:project, {}).permit(:submitted_elsewhere, :elsewhere_programs,
@@ -213,7 +215,7 @@ class ProjectsController < ApplicationController
     return if @project.owner_editable?
 
     redirect_to @project, alert: "A project can't be edited while it's being reviewed. " \
-                                 "Please contact a site admin if you need to do so."
+                                 "Contact a site admin if it needs a change."
   end
 
   def block_when_locked

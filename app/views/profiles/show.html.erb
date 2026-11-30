@@ -83,8 +83,11 @@
           </ul>
           <% if @circuit.best_streak.positive? %>
             <p class="mt-2 text-xs font-semibold text-ink-700">
-              <span class="tally text-gold-700"><%= pluralize(@circuit.current_streak, "week") %> streak</span>
-              · best <%= pluralize(@circuit.best_streak, "week") %>
+              <% if @circuit.current_streak.positive? %>
+                <span class="tally text-gold-700"><%= @circuit.current_streak %>-week streak</span>
+                ·
+              <% end %>
+              best <%= pluralize(@circuit.best_streak, "week") %>
             </p>
           <% end %>
         </section>

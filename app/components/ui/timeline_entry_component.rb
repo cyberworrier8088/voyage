@@ -45,7 +45,11 @@ module Ui
 
     def connected? = @connected
 
-    def entry = ENTRY.fetch(event.kind, FALLBACK)
+    def entry
+      return ENTRY["commented"].merge(verb: "left a comment") if event.commented? && event.shared?
+
+      ENTRY.fetch(event.kind, FALLBACK)
+    end
 
     def glyph_classes
       tone = entry[:tone]
@@ -85,6 +89,7 @@ module Ui
 
       reader = helpers.current_user
       return false if reader.blank? || !reader.can_review?
+      return false unless devlog.project.decidable_by?(reader)
 
       devlog.user_id != reader.id || reader.can_review_own_work?
     end
@@ -111,7 +116,7 @@ module Ui
 
       render Ui::ButtonComponent.new(:ghost, size: :sm, method: :delete,
                                      href: helpers.undo_review_project_devlog_path(devlog.project, devlog),
-                                     label: "↩ Undo")
+                                     label: "Undo")
     end
 
     def unanswered? = @reviewable && devlog&.pending?

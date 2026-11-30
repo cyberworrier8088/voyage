@@ -70,6 +70,9 @@ gem "socialization", "~> 3.0"
 # because only the catalogue import task ever loads it.
 gem "rubyzip", require: false
 
+# Fulfilment order export. No longer a default gem as of Ruby 3.4.
+gem "csv", "~> 3.3", require: false
+
 # Error reporting, tracing and profiling. stackprof must load before sentry-ruby.
 gem "stackprof"
 gem "sentry-ruby"

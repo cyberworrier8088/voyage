@@ -14,7 +14,8 @@ const FRAGMENT = `
 precision highp float;
 uniform float time;
 uniform float height;
-uniform vec3 view;
+uniform vec2 origin;
+uniform mat2 toMap;
 uniform vec2 mapSize;
 uniform sampler2D shore;
 uniform float hasShore;
@@ -66,7 +67,7 @@ float bayer4(vec2 a) {
 
 void main() {
   vec2 screen = vec2(gl_FragCoord.x, height - gl_FragCoord.y);
-  vec2 map = (screen - view.xy) / view.z;
+  vec2 map = toMap * (screen - origin);
   float t = time;
 
   vec2 warp = vec2(noise(map / 70.0 + t * vec2(0.05, 0.02)),
@@ -182,7 +183,7 @@ export default class extends Controller {
     const position = gl.getAttribLocation(program, "position")
     gl.enableVertexAttribArray(position)
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
-    this.uniforms = Object.fromEntries(["time", "height", "view", "mapSize", "shore", "hasShore"]
+    this.uniforms = Object.fromEntries(["time", "height", "origin", "toMap", "mapSize", "shore", "hasShore"]
       .map((name) => [name, gl.getUniformLocation(program, name)]))
     return true
   }
@@ -241,16 +242,36 @@ export default class extends Controller {
     step()
   }
 
-  // Where the map's own units fall on the canvas, read from the SVG's live box so glides are followed.
-  #view() {
+  // The 3D island view is a rotated, tilted map; while it's open the water takes its ground projection.
+  island({ detail }) {
+    this.ground = detail.project ? detail.ground : null
+    if (this.gl && !this.#animating()) this.#draw()
+  }
+
+  // Map units to page pixels, x' = a x + c y + e, y' = b x + d y + f. Without the island view it's
+  // read from the SVG's live box so glides are followed.
+  #mapToPage() {
+    if (this.ground) return this.ground
     const svg = this.mapTarget
     const [vx, vy, vw, vh] = svg.getAttribute("viewBox").split(" ").map(Number)
     const box = svg.getBoundingClientRect()
-    const stage = this.canvas.getBoundingClientRect()
     const s = Math.min(box.width / vw, box.height / vh)
-    const x = box.left - stage.left + (box.width - vw * s) / 2 - vx * s
-    const y = box.top - stage.top + (box.height - vh * s) / 2 - vy * s
-    return [x * this.scale, y * this.scale, s * this.scale]
+    return {
+      a: s, b: 0, c: 0, d: s,
+      e: box.left + (box.width - vw * s) / 2 - vx * s,
+      f: box.top + (box.height - vh * s) / 2 - vy * s
+    }
+  }
+
+  // The canvas pixel of map unit 0,0, and the column-major matrix taking canvas pixels to map units.
+  #view() {
+    const { a, b, c, d, e, f } = this.#mapToPage()
+    const stage = this.canvas.getBoundingClientRect()
+    const det = (a * d - b * c) * this.scale
+    return {
+      origin: [(e - stage.left) * this.scale, (f - stage.top) * this.scale],
+      toMap: [d / det, -b / det, -c / det, a / det]
+    }
   }
 
   #draw() {
@@ -258,7 +279,9 @@ export default class extends Controller {
     const u = this.uniforms
     gl.uniform1f(u.time, (performance.now() - this.start) / 1000)
     gl.uniform1f(u.height, this.canvas.height)
-    gl.uniform3f(u.view, ...this.#view())
+    const { origin, toMap } = this.#view()
+    gl.uniform2f(u.origin, ...origin)
+    gl.uniformMatrix2fv(u.toMap, false, toMap)
     gl.uniform2f(u.mapSize, this.widthValue, this.heightValue)
     gl.uniform1i(u.shore, 0)
     gl.uniform1f(u.hasShore, this.shoreReady ? 1 : 0)

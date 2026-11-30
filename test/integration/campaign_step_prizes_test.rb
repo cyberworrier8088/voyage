@@ -48,14 +48,14 @@ class CampaignStepPrizesTest < ActionDispatch::IntegrationTest
     create_shipped_project(user: user)
     enrollment = user.campaign_enrollments.sole
     completion = enrollment.step_completions.find_by!(campaign_step: @prize)
-    assert completion.prize_pending?
+    assert completion.reward_pending?
     assert_equal @second, enrollment.current_step
     assert user.sticker_grants.exists?(key: @sticker.key)
 
     get map_region_path(@campaign.region_id)
     assert_select "form[action=?]", claim_campaign_step_prize_path(completion)
-    assert_select ".campaign-panel__reward--ready", text: /Kiverian patch/
-    assert_select ".campaign-tree__node--claimable", count: 1
+    assert_select ".campaign-panel__card--ready", text: /Kiverian patch/
+    assert_select ".campaign-steps__item--prize", text: /ready/
     File.write(Rails.root.join("tmp/screenshots/campaign_step_prize_claim.html"), response.body)
 
     post claim_campaign_step_prize_path(completion), params: { user_note: "Green please" }

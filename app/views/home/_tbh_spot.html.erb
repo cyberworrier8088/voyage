@@ -8,7 +8,7 @@
     <span class="tbh-spot__rate"><span data-tbh-target="rate"><%= tbh_rate(game.rate) %></span> per second</span>
   </div>
   <button type="button" class="tbh-spot__creature" data-tbh-target="creature" aria-label="Click the tbh"
-          data-action="pointerdown->tbh#click contextmenu->tbh#ignore">
+          data-action="pointerdown->tbh#click click->tbh#click keydown->tbh#key keyup->tbh#key contextmenu->tbh#ignore">
     <%= image_tag WorldMap.versioned("/map3/tbh.webp"), alt: "", draggable: false, skip_pipeline: true %>
   </button>
   <div class="tbh-spot__bursts" data-tbh-target="bursts" aria-hidden="true"></div>

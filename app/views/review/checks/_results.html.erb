@@ -17,6 +17,7 @@
     <% run.result_list.sort_by { |r| [ r.failed? ? 0 : 1, %w[hard soft suggestion info].index(r.severity).to_i ] }.each do |result| %>
       <li class="flex gap-2 text-sm">
         <span class="w-4 shrink-0 text-center" aria-hidden="true"><%= { "pass" => "✔", "fail" => "✖", "skipped" => "–", "error" => "?" }[result.status] %></span>
+        <span class="sr-only"><%= { "pass" => "Passed", "fail" => "Failed", "skipped" => "Skipped", "error" => "Error" }[result.status] %>:</span>
         <span class="min-w-0">
           <span class="font-semibold <%= 'text-red-700' if result.failed? && result.hard? %>"><%= result.label %></span>
           <span class="text-xs text-ink-500">

@@ -9,23 +9,37 @@ class SessionsController < ApplicationController
 
   def onboarding_exempt? = true
 
+  def prelaunch_page? = true
+
   def hackatime_restriction_exempt? = true
 
+  def impersonation_write_allowed? = action_name == "destroy"
+
   def passthru
-    redirect_to root_path, alert: "#{params[:provider].to_s.titleize} sign-in is not configured on this server."
+    redirect_to root_path, alert: "#{params[:provider].to_s.titleize} sign-in isn't configured on this server."
   end
 
   def create
     auth = request.env["omniauth.auth"]
     return failure if auth.blank?
+    # Checked before from_omniauth, which would create the account.
+    if rsvp_stage? && !User.find_by(hca_id: auth.uid)&.admin?
+      return redirect_to root_path, alert: "Voyage isn't open yet. Only staff can sign in right now."
+    end
 
     # Must read before sign_in: it calls reset_session, wiping these.
-    destination = session[:return_to]
+    refreshing = request.env["omniauth.params"]&.key?("address_refresh")
+    destination = refreshing ? local_path(request.env["omniauth.origin"]) : session[:return_to]
     applicant = session[Onboarding::Applicant::KEY]
     referrer_id = session[ReferralLinks::SESSION_KEY]
+    signed_in_as = current_user
     user = User.from_omniauth(auth)
+    return redirect_to root_path, alert: SUSPENDED_ALERT if user.suspended?
+    return redirect_to(destination || overview_path, address_result(user)) if refreshing && signed_in_as == user
+
     record_referrer(user, referrer_id) if user.previously_new_record?
     sign_in(user)
+    Rsvp.claim!(user)
     session[Onboarding::Applicant::KEY] = applicant if applicant.present?
     lost_username = Onboarding::Applicant.apply(session, user)
 
@@ -46,25 +60,41 @@ class SessionsController < ApplicationController
     strategy = request.env["omniauth.error.strategy"]&.name || params[:strategy]
     Rails.logger.warn("OmniAuth failure: #{reason} (#{strategy}): #{request.env['omniauth.error']&.message}")
 
+    if current_user && request.env["omniauth.params"]&.key?("back") && strategy.to_s.in?(%w[hackatime lapse])
+      return redirect_to url_from(request.env["omniauth.origin"]) || overview_path,
+                         alert: "#{strategy.to_s.capitalize} wasn't connected. Try again."
+    end
+
     redirect_to root_path, alert: FAILURE_MESSAGES.fetch(reason.to_s, FAILURE_MESSAGES.default)
   end
 
   # Fixed copy keyed on OmniAuth's error type: the provider's raw error text is attacker-influenced.
   FAILURE_MESSAGES = Hash.new("Sign-in failed. Please try again.").merge(
     "access_denied" => "Sign-in was cancelled. You can try again anytime.",
-    "csrf_detected" => "Your sign-in could not be matched to this browser session. " \
-                       "Check that you are on #{Rails.application.config.app_url}, " \
-                       "make sure cookies are enabled, and try again.",
-    "invalid_scope" => "This app asked Hack Club Auth for access it is not registered " \
-                       "for. That is a bug on our side. Please report it.",
-    "timeout" => "Hack Club Auth did not answer in time. Please try again.",
-    "failed_to_connect" => "We could not reach Hack Club Auth. Please try again shortly."
+    "csrf_detected" => "Your sign-in couldn't be matched to this browser session. " \
+                       "Check that you're on #{Rails.application.config.app_url} " \
+                       "and that cookies are enabled, then try again.",
+    "invalid_scope" => "This app asked Hack Club Auth for access it isn't registered " \
+                       "for. That's a bug on our side. Please report it.",
+    "timeout" => "Hack Club Auth didn't answer in time. Please try again.",
+    "failed_to_connect" => "We couldn't reach Hack Club Auth. Please try again shortly."
   ).freeze
 
   private
 
   def record_referrer(user, referrer_id)
     user.update_column(:referrer_id, referrer_id) if referrer_id && User.exists?(referrer_id)
+  end
+
+  # The origin is sent by the browser, so only a path on this site is followed.
+  def local_path(value)
+    value if value.is_a?(String) && value.match?(%r{\A/(?!/)[^\\[:space:][:cntrl:]]*\z})
+  end
+
+  def address_result(user)
+    return { notice: "Shipping address updated." } if user.address_on_file?
+
+    { alert: "Hack Club Auth still has no shipping address for you. Add one there, then try again." }
   end
 
   def after_sign_in_path(user)

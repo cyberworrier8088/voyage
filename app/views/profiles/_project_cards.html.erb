@@ -8,7 +8,7 @@
   <span class="ship-card__meta">
     <%= status_badge(project) %>
     <% if project.counted_hours.positive? %>
-      <span class="chip chip--green"><%= project.counted_hours %>h</span>
+      <%= render Ui::BadgeComponent.new("#{project.counted_hours}h", tone: :green) %>
     <% end %>
   </span>
 <% end %>

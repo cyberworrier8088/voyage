@@ -4,16 +4,16 @@
     <% coins = item.list_price(region) %>
     <%= link_to admin_shop_item_path(item), class: "plate lift block" do %>
       <div class="plate__body">
-        <p class="caps-label"><%= item.tier.humanize %> · <%= item.kind_label %></p>
-        <h3 class="mt-1 font-display text-base font-bold leading-tight">
+        <h3 class="font-heading text-base font-bold leading-tight">
           <%= item.name %>
           <% if item.featured? %>
             <span class="text-gold-600" title="Featured">★</span>
           <% end %>
         </h3>
+        <p class="mt-0.5 text-xs text-ink-500"><%= item.tier.humanize %> · <%= item.kind_label %></p>
         <p class="mt-2 text-sm text-ink-700">
           <% if coins.nil? %>
-            <span class="text-ink-500">Priced nowhere</span>
+            <span class="text-ink-500">—</span>
           <% else %>
             <%= pluralize(coins, "coin") %>
             <% if item.gemmed? %>

@@ -62,6 +62,7 @@ class Project < ApplicationRecord
   scope :assigned_to, ->(user) { where(id: ProjectAssignment.where(reviewer_id: user.id).select(:project_id)) }
   scope :not_assigned_to, ->(user) { where.not(id: ProjectAssignment.where(reviewer_id: user.id).select(:project_id)) }
   scope :reviewed, -> { where(status: [ :approved, :rejected ]) }
+  scope :awaiting_release, -> { approved.where(released_at: nil) }
   scope :claimable_by, lambda { |user|
     where("projects.claimed_by_id IS NULL OR projects.claimed_by_id = ? OR projects.claimed_until < ?",
           user.id, Time.current)
@@ -150,6 +151,13 @@ class Project < ApplicationRecord
 
   # Approved by a reviewer but the integrity check hasn't released the reward yet; a reship now would drop that round.
   def awaiting_release? = approved? && !reward_released?
+
+  # Deletion and flags are separate from this.
+  def reward_state
+    return status.to_sym unless approved?
+
+    reward_released? ? :released : :awaiting_release
+  end
 
   # Any kept project of a visible owner is public, whatever its review status; the review
   # verdict itself is never shown outside the owner's and reviewers' pages.
@@ -297,8 +305,13 @@ class Project < ApplicationRecord
     return false unless user.can_ship?
 
     snapshot = nil
+    rejected_by = events.rejected.order(:id).last&.actor if rejected?
     Notices.standing_change(user, alone: true) do
       transaction do
+        # A second request that loaded the project before the first ship landed must see it as shipped.
+        lock!
+        next unless shippable?
+
         kind = shipped_before? ? :reshipped : :shipped
         assign_attributes(tags.to_h.with_indifferent_access
                               .slice(:platforms, :submitted_elsewhere, :elsewhere_programs,
@@ -317,11 +330,17 @@ class Project < ApplicationRecord
       end
     end
     forget_ship_state
+    return false unless snapshot
 
     ShipSnapshotFetchJob.perform_later(snapshot.id)
     HackatimeRefreshJob.perform_later(id)
     FraudSubmissionJob.perform_later(id)
     Campaigns::Progress.record!(user: user, kind: :ship_project, subject: self)
+    if rejected_by&.can_review?
+      Notification.record!(user: rejected_by, actor: actor, kind: :review, subject: self,
+                           title: "#{title} was shipped again after you rejected it",
+                           path: Rails.application.routes.url_helpers.review_project_path(self))
+    end
 
     true
   end
@@ -468,21 +487,24 @@ class Project < ApplicationRecord
 
   def apply_integrity!(passed:)
     if passed
-      release_reward! || Notices.integrity_passed(self)
+      release_reward! || ((submitted? || approved?) && Notices.integrity_passed(self))
     else
-      withhold_reward!(reason: "The integrity check did not pass after the reward was paid.")
+      removed = withhold_reward!(reason: "The integrity check did not pass after the reward was paid.")
       flag_for_failed_integrity!
+      # A draft or rejected project has no review left to wait for, and nothing is removed from it.
+      one_message = submitted? || approved?
+      orders_held = user.hold_open_orders!(ShopOrder::FAILED_INTEGRITY, announce: !one_message)
+      Notices.integrity_failed(self, orders_held: orders_held, **removed) if one_message
     end
   end
 
-  def release_reward!(announce: true, override_by: nil)
-    return false unless approved? && !reward_released?
+  def release_reward!(override_by: nil)
+    return false unless awaiting_release?
     return false if integrity_blocking? && override_by.nil?
 
     released = nil
     extra = Notices.standing_change(user) { released = grant_release!(override_by: override_by) }
     return false if released.nil?
-    return true unless announce
 
     Notices.released(self, coins: released.sum(&:coins), gems: gems_released, extra: extra)
     Notification.reward_released!(self)
@@ -492,7 +514,7 @@ class Project < ApplicationRecord
   # An admin's release past a held integrity check; recorded so the override is visible later.
   def release_by!(actor:, reason:)
     raise ArgumentError, "a manual release needs a reason" if reason.blank?
-    return false unless approved? && !reward_released?
+    return false unless awaiting_release?
 
     released = release_reward!(override_by: actor)
     return false unless released
@@ -504,28 +526,28 @@ class Project < ApplicationRecord
     true
   end
 
+  # Members read ledger reasons on the coins page, so this one leaves out why the reward was withheld.
+  WITHHELD_LEDGER_REASON = "Removed for now while a staff member takes a second look at the review."
+
   # Takes back a released round's grants but leaves the approval standing, so a later pass or a manual release pays it again.
+  # Returns the amounts removed, zero when nothing had been paid.
   def withhold_reward!(reason:)
     reversals = []
     extra = Notices.standing_change(user) do
       transaction do
         lock!
-        next unless approved? && reward_released?
+        next unless reward_state == :released
 
         self.bypass_submission_lock = true
         update!(released_at: nil)
         since = revertible_review&.created_at || events.where(kind: :approved).maximum(:created_at)
-        reversals = reverse_round_grants!(since: since, actor: nil, reason: reason)
+        reversals = reverse_round_grants!(since: since, actor: nil, reason: WITHHELD_LEDGER_REASON)
         events.create!(kind: :commented, visibility: :internal,
-                       body: "Reward withheld: #{reason} #{-reversals.sum(&:coins)} coins taken back.")
+                       body: "Reward withheld: #{reason} #{-reversals.sum(&:coins)} coins removed.")
       end
     end
-    return false if reversals.empty?
-
-    Notices.reverted(self, reason: reason, coins: -reversals.sum(&:coins),
-                     gems: -reversals.sum(&:gems), extra: extra)
-    Circuits::Settle.for_project(self)
-    true
+    Circuits::Settle.for_project(self) if reversals.any?
+    { coins: -reversals.sum(&:coins), gems: -reversals.sum(&:gems), extra: extra }
   end
 
   # The latest approved round still standing; after a reship it is the previous approval.
@@ -749,6 +771,7 @@ class Project < ApplicationRecord
       LedgerEntry.grant!(user: user, kind: :approved, source: self, coins: coins, actor: actor, once: false)
       events.create!(actor: actor, kind: :commented, visibility: :internal,
                      body: "Reward adjusted from #{grant.coins} to #{coins} coins to match the corrected hours.")
+      [ grant.coins, coins ]
     end
   end
 
@@ -756,11 +779,15 @@ class Project < ApplicationRecord
 
   def decide!(verdict, reviewer:, body:, justification: nil, hours: nil, high_quality: false,
               details: {})
+    released = nil
     extra = Notices.standing_change(user) do
-      record_decision(verdict, reviewer, body, justification, hours, high_quality, details)
+      released = record_decision(verdict, reviewer, body, justification, hours, high_quality, details)
     end
     entry = events.shared.where(kind: verdict).last
-    Notices.verdict(self, verdict: verdict, reason: body, extra: extra, anchor: entry&.anchor)
+    review = hour_reviews.find_by(id: entry&.details&.dig("hour_review_id"))
+    Notices.verdict(self, verdict: verdict, reason: body, extra: extra, anchor: entry&.anchor,
+                    hours: review&.approved_hours, coins: released.to_a.sum(&:coins),
+                    gems: released.to_a.sum(&:gems))
     Notification.review!(self, reason: body, gem: high_quality && verdict.to_sym == :approved)
   end
 
@@ -785,8 +812,9 @@ class Project < ApplicationRecord
                      visibility: :internal) if justification.present?
     end
 
-    release_reward!(announce: false) if verdict == :approved
-    Circuits::Settle.for_project(self) if verdict == :approved
+    return unless verdict == :approved
+
+    grant_release!.tap { Circuits::Settle.for_project(self) }
   end
 
   # The name is copied in so a renamed or deleted account still reads as it
@@ -813,8 +841,8 @@ class Project < ApplicationRecord
 
     if review.window_ai_seconds.positive?
       lines << if review.ai_reduced
-        "#{review.ai_hours}h of that is AI coding, counted at a third, " \
-        "so #{review.ai_deduction_hours}h were removed."
+        "#{review.ai_hours}h of that is AI coding, counted at a third. " \
+        "#{review.ai_deduction_hours}h were removed."
       else
         "#{review.ai_hours}h of that is AI coding, counted in full: the " \
         "reduction was switched off."
@@ -863,7 +891,7 @@ class Project < ApplicationRecord
   def grant_release!(override_by: nil)
     entries = transaction do
       lock! # re-checked under lock — verdict, webhook, and a revert can race here
-      next if reward_released? || !approved?
+      next unless awaiting_release?
       next if integrity_blocking? && override_by.nil?
 
       self.bypass_submission_lock = true

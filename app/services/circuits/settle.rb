@@ -20,9 +20,13 @@ module Circuits
     def self.close!(week)
       return unless week.open? && week.ended?
 
-      week.counted_members.each do |member|
-        Refresh.call(member, force: true) if member.refreshed_at.nil? || member.refreshed_at < week.ends_at
+      unanswered = week.counted_members.includes(:user).count do |member|
+        next false unless member.refreshed_at.nil? || member.refreshed_at < week.ends_at || !member.logged?
+
+        !Refresh.call(member, force: true) && !member.logged? && member.user.hackatime_connected?
       end
+      # Hackatime being down at close shouldn't miss the week; the hourly sweep tries again for a day.
+      return if unanswered.positive? && Time.current < week.ends_at + CLOSE_RETRY_FOR
 
       week.with_lock do
         return unless week.open?
@@ -84,6 +88,7 @@ module Circuits
     end
 
     RETRY_AFTER = 15.minutes
+    CLOSE_RETRY_FOR = 1.day
 
     private
 
@@ -107,6 +112,8 @@ module Circuits
       @completed = members
       coins = @week.coins_per_member * members.size
       members.each do |member|
+        next unless member.user.can_earn?
+
         entry = LedgerEntry.grant!(user: member.user, kind: :circuit_completed, source: @week, coins: coins)
         @paid[member] = entry.coins if entry
       end
@@ -178,7 +185,7 @@ module Circuits
         Notification.record!(
           user: member.user, kind: :circuit, subject: @week.circuit,
           title: "You're gold for the #{@week.label_in_sentence}",
-          body: "Your approved hours cover the week. The coins land once the whole circuit is gold.",
+          body: "Your approved hours cover the week. You get the coins once the rest of the circuit is approved too.",
           path: Notification.routes.circuit_path
         )
         Notices.circuit_gold(member)

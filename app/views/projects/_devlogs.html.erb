@@ -1,5 +1,5 @@
 <%# locals: (project:, devlog:) %>
-<%= render Ui::PanelComponent.new(title: "New devlog", accent: :gold,
+<%= render Ui::PanelComponent.new(title: "New devlog",
       subtitle: "Optional. Approved devlogs earn " \
                 "#{LedgerEntry::COIN_VALUES['devlogged']} coins once the project passes review.",
       class: "project-devlogs", id: "devlogs") do %>
@@ -22,7 +22,7 @@
           accept: Devlog::MEDIA_TYPES.join(",")) %>
 
     <%= render Ui::FieldComponent.new(form: f, name: :link, as: :url_field,
-          label: "Link", hint: "Optional. Add a link to your project's progress at this stage e.g GitHub release, demo video.",
+          label: "Link", hint: "Optional. For example, a GitHub release.",
           placeholder: "https://…") %>
 
     <div class="flex justify-end">

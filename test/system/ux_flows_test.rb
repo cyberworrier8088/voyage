@@ -15,8 +15,8 @@ class UxFlowsTest < ApplicationSystemTestCase
       Capybara.reset_sessions!
       set_viewport(w, h)
       visit root_path
-      page.execute_script("document.querySelector('.letter').scrollIntoView({ block: 'center' })")
-      check_page "#{device}/landing-letter"
+      page.execute_script("document.querySelector('#dirt').scrollIntoView({ block: 'start' })")
+      check_page "#{device}/landing-faq"
       page.execute_script("window.scrollTo(0, 0)")
       within(first(".landing-ticket")) do
         fill_in "Your email", with: "#{device}-stranger@example.com"

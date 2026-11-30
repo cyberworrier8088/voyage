@@ -13,6 +13,7 @@ module Admin
     def index
       @projects = Project.including_deleted.newest_first
                          .includes(:user, :hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
+      @projects = attention_filtered(@projects, params[:filter])
 
       if params[:q].present?
         @projects = @projects.joins(:user).where(
@@ -46,23 +47,43 @@ module Admin
     end
 
     def destroy
-      if @project.delete_by!(actor: current_user, reason: params[:reason])
+      reason = params[:reason].to_s.strip
+      if reason.empty?
+        return redirect_to admin_project_path(@project), status: :see_other,
+                                                         alert: "Enter a reason to delete this submission."
+      end
+
+      if @project.delete_by!(actor: current_user, reason: reason)
+        AdminAction.record(actor: current_user, target: @project, action: "project.deleted",
+                           changes: { "reason" => reason })
         redirect_to admin_projects_path, status: :see_other,
-                    notice: "Taken down. Still here, marked deleted."
+                    notice: "Submission deleted. Restore it from its page."
       else
         # Only reachable for an approved submission, which nobody can delete.
         redirect_to admin_project_path(@project), status: :see_other,
-                    alert: "An approved submission cannot be deleted."
+                    alert: "An approved submission can't be deleted."
       end
     end
 
     def restore
-      @project.restore_by!(actor: current_user)
+      if @project.restore_by!(actor: current_user)
+        AdminAction.record(actor: current_user, target: @project, action: "project.restored")
+      end
       redirect_to admin_project_path(@project), status: :see_other,
                   notice: "Submission restored."
     end
 
     private
+
+    def attention_filtered(projects, filter)
+      case filter
+      when "integrity_failed" then projects.kept.integrity_failed
+      when "payout_held" then projects.kept.awaiting_release
+      when "flagged" then projects.kept.where.not(flagged_at: nil)
+      when "deleted" then projects.where.not(deleted_at: nil)
+      else projects
+      end
+    end
 
     def set_project
       @project = Project.including_deleted.includes(:user, :hackatime_links).find(params[:id])

@@ -1,6 +1,5 @@
-<%# locals: (parts:, unlocked: current_user&.unlocked_keys(:avatar_part) || []) %>
-<%# A preview that opens the maker in a dialog. Sits inside a form with the `avatar` and `dialog` controllers, so the
-    picks go up with that form; the block fills the actions under the stage. %>
+<%# locals: (parts:, unlocked: current_user&.unlocked_keys(:avatar_part) || [], locked_note: nil) %>
+<%# Must sit inside a form with the `avatar` and `dialog` controllers: picks submit with that form. The block fills the actions under the stage. %>
 <%= render "avatars/outline_filter" %>
 <button type="button" class="avatar-edit__button" data-action="dialog#open" aria-haspopup="dialog">
   <span class="avatar-edit__preview" aria-hidden="true">
@@ -18,6 +17,6 @@
       <%= render "avatars/stage", parts: parts %>
       <%= yield %>
     </div>
-    <%= render "avatars/picker", parts: parts, unlocked: unlocked %>
+    <%= render "avatars/picker", parts: parts, unlocked: unlocked, **{ locked_note: }.compact %>
   </div>
 <% end %>

@@ -93,10 +93,31 @@ export default class extends Controller {
     this.buttonTargets.forEach((button) => {
       button.setAttribute("aria-expanded", String(button.dataset.panel === name))
     })
+
+    this.openPanel?.focus({ preventScroll: true })
+  }
+
+  get openPanel() {
+    return this.panelTargets.find((panel) => panel.dataset.panel === this.open)
+  }
+
+  keepTabInside(event) {
+    const panel = this.openPanel
+    const stops = [...panel.querySelectorAll("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])")]
+      .filter((stop) => !stop.disabled && stop.getClientRects().length > 0)
+    const here = document.activeElement
+    const edge = event.shiftKey ? stops[0] : stops.at(-1)
+    if (panel.contains(here) && here !== panel && here !== edge) return
+
+    event.preventDefault()
+    const next = (event.shiftKey ? stops.at(-1) : stops[0]) ?? panel
+    next.focus()
   }
 
   onKeydown = (event) => {
-    if (event.key !== "Escape" || !this.open) return
+    if (!this.open) return
+    if (event.key === "Tab") return this.keepTabInside(event)
+    if (event.key !== "Escape") return
     const button = this.buttonTargets.find((candidate) => candidate.dataset.panel === this.open)
     this.close()
     button?.focus()

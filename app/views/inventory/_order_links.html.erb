@@ -1,6 +1,10 @@
 <%# locals: (order:) %>
 <div class="flex flex-wrap items-center justify-end gap-2 text-xs"
      data-controller="share" data-share-url-value="<%= shop_order_url(order) %>">
+  <% if order.user == current_user && order.cancellable? %>
+    <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Cancel order", href: cancel_shop_order_path(order),
+          method: :post, form: { data: { turbo_confirm: "Cancel order ##{order.id}? Its coins go back to your balance." } }) %>
+  <% end %>
   <% if current_user.can_fulfil? %>
     <%= link_to "Fulfilment ↗", fulfilment_order_path(order), class: "link link--quiet" %>
   <% end %>

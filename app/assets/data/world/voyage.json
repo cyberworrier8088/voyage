@@ -1,0 +1,16 @@
+{
+  "name": "Voyage",
+  "scale": 1.6875,
+  "size": [1600, 1200],
+  "regions": ["mount-blair", "merino-fields", "quicksand-island", "home", "ferris-city", "pyrospokes"],
+  "spawn": [745, 572],
+  "water": { "shades": ["#24467f", "#2c5896", "#4677b4", "#7fa9d8"] },
+  "bridgeMaterial": ["#6b4129", "#8a5636", "#a86c45", "#c4895e"],
+  "bridgeHeight": 8,
+  "fill": [{ "rect": [905, 690, 1020, 800] }],
+  "bridges": [
+    { "from": [745, 470], "to": [745, 330], "width": 34 },
+    { "from": [655, 560], "to": [655, 730], "width": 34 },
+    { "from": [870, 520], "to": [1000, 520], "width": 34 }
+  ]
+}

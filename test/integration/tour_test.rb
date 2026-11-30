@@ -22,6 +22,18 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_equal 1, LedgerEntry.where(user: @user, kind: :onboarding_completed).count
   end
 
+  test "the campaign step points at the Quicksand Island campaign" do
+    create_published_campaign(region_id: WorldMap.region_id("quicksand-island"), title: "Sinking Sands")
+    create_published_campaign(region_id: WorldMap.region_id("mount-blair"), title: "Up the Mountain")
+
+    get overview_path(tour: 1)
+    File.write(Rails.root.join("tmp/screenshots/tour_campaign_step.html"), response.body)
+
+    steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
+    target = steps.find { it["title"] == "Start a campaign" }["target"]
+    assert_select target, count: 1, text: /Sinking Sands/
+  end
+
   test "the settings panel can ask for the home walk again" do
     @user.update!(tour_seen_at: Time.current)
 

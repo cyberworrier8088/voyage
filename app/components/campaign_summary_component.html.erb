@@ -30,7 +30,7 @@
     <p class="home-row__title">Campaigns</p>
     <ul class="home-row__sub flex flex-wrap gap-x-3">
       <% campaigns.each do |open_campaign| %>
-        <li>
+        <li data-region="<%= open_campaign.region_id %>">
           <%= helpers.region_sigil(open_campaign.region) %>
           <%= link_to open_campaign.title, map_region_path(open_campaign.region_id), class: "home-row__link" %>
         </li>

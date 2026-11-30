@@ -10,7 +10,7 @@ module Ui
     }.freeze
 
     def initialize(flash)
-      @messages = flash.to_h.select { |_, value| value.present? }
+      @messages = flash.to_h.select { |key, value| TONES.key?(key.to_s) && value.present? }
     end
 
     def render? = @messages.any?
@@ -19,6 +19,6 @@ module Ui
 
     attr_reader :messages
 
-    def tone_for(key) = TONES.fetch(key.to_s, :info)
+    def tone_for(key) = TONES.fetch(key.to_s)
   end
 end

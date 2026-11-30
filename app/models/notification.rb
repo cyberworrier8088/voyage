@@ -5,7 +5,7 @@ class Notification < ApplicationRecord
   belongs_to :subject, polymorphic: true, optional: true
 
   enum :kind, { review: 0, delivery: 1, streak: 2, comment: 3, mention: 4, circuit: 5, like: 6, follow: 7,
-                welcome: 8 }
+                welcome: 8, coins: 9, campaign: 10, message: 11, project: 12 }
 
   validates :title, :path, presence: true
 
@@ -70,6 +70,7 @@ class Notification < ApplicationRecord
   def showable?
     return true if subject_type.blank?
     return false if subject.nil?
+    return false if (comment? || mention?) && subject.try(:mention_author)&.hidden_from_public?
 
     !(subject.respond_to?(:deleted?) && subject.deleted?)
   end

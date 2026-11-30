@@ -1,7 +1,7 @@
-<aside class="plate plate--ink voyage-promo <%= "voyage-promo--band" if band? %>" aria-labelledby="voyage-promo-title" data-controller="promo" hidden>
+<section class="plate plate--ink voyage-promo <%= "voyage-promo--band" if band? %>" aria-labelledby="voyage-promo-title" data-controller="promo" hidden>
   <p class="text-sm leading-relaxed">
     <strong id="voyage-promo-title" class="font-display text-base">Built on <%= Keep::NAME %>.</strong>
-    Complete a <%= Keep::NAME %> today - build projects, learn to code and win awesome prizes
+    Complete a <%= Keep::NAME %> today: build projects, learn to code and win awesome prizes.
   </p>
   <div class="voyage-promo__actions">
     <%= render Ui::ButtonComponent.new(:grape, size: :sm, label: "Start your own", href: helpers.root_path) %>
@@ -10,4 +10,4 @@
     <button type="button" class="voyage-promo__dismiss tap-target" data-action="promo#dismiss"
             aria-label="Dismiss banner"><%= render Ui::IconComponent.new(:x_mark) %></button>
   </div>
-</aside>
+</section>

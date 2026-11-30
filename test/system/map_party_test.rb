@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-class MapPartyTest < ApplicationSystemTestCase
+class MapPartySystemTest < ApplicationSystemTestCase
   test "two voyagers on the map see each other's cursors" do
     ash = create_veteran(name: "Ash", email: "ash@example.com", username: "ash")
     birch = create_veteran(name: "Birch", email: "birch@example.com", username: "birch")
@@ -29,7 +29,7 @@ class MapPartyTest < ApplicationSystemTestCase
 
     using_session(:ash) do
       assert_selector ".map-cursor__name", text: "@birch", wait: 10
-      assert_selector "[data-cursors-target=count]", text: "1 other voyager on the map", wait: 5
+      assert_selector "[data-cursors-target=count]", exact_text: "1 other voyager", wait: 5
     end
 
     using_session(:birch) do

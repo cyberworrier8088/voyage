@@ -2,9 +2,10 @@
 
 # A partial unique index guarantees at most one active enrollment per user; parking keeps the progress rows so switching back resumes.
 class CampaignEnrollment < ApplicationRecord
+  include RewardClaim
+
   belongs_to :campaign, inverse_of: :enrollments
   belongs_to :user
-  belongs_to :reward_order, class_name: "ShopOrder", optional: true
   belongs_to :path, class_name: "CampaignPath", foreign_key: :campaign_path_id, optional: true,
              inverse_of: :enrollments
 
@@ -24,15 +25,16 @@ class CampaignEnrollment < ApplicationRecord
       enrollment = find_or_initialize_by(user: user, campaign: campaign)
 
       unless campaign.published?
-        enrollment.errors.add(:base, "That campaign is not open.")
+        enrollment.errors.add(:base, "That campaign isn't open.")
         break
       end
       unless user.can_earn?
-        enrollment.errors.add(:base, "You're over 18, so you can't start a campaign.")
+        enrollment.errors.add(:base, user.suspended? ? "Your account is suspended, so you can't start a campaign." :
+                                                       "You're over 18, so you can't start a campaign.")
         break
       end
       if enrollment.completed?
-        enrollment.errors.add(:base, "You have already beaten this campaign.")
+        enrollment.errors.add(:base, "You've already beaten this campaign.")
         break
       end
       # A fresh record defaults to active, so persisted? is what separates "already running" from "not started yet".
@@ -78,7 +80,7 @@ class CampaignEnrollment < ApplicationRecord
       if new_path.campaign_id != campaign_id
         errors.add(:base, "That path belongs to a different campaign.")
       elsif completed?
-        errors.add(:base, "You have already beaten this campaign.")
+        errors.add(:base, "You've already beaten this campaign.")
       elsif path_locked? && path != new_path
         errors.add(:base, "You've finished a step on #{path.name}, so you can't switch paths.")
       else
@@ -126,5 +128,5 @@ class CampaignEnrollment < ApplicationRecord
     step_completions.where(campaign_step_id: earlier).maximum(:created_at) || started_at || created_at
   end
 
-  def reward_pending? = completed? && reward_order_id.nil? && reward_declined_at.nil?
+  def reward_offered? = completed?
 end

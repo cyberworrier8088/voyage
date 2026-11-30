@@ -32,6 +32,6 @@ class ProfileComment < ApplicationRecord
   private
 
   def the_page_is_readable
-    errors.add(:base, "That page is not accepting notes.") unless user&.profile_visible?
+    errors.add(:base, "That page isn't accepting notes.") unless user&.profile_visible?
   end
 end

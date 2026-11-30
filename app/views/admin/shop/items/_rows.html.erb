@@ -27,7 +27,7 @@
           <td class="text-ink-700" data-label="Kind"><%= item.kind_label %></td>
           <td class="text-ink-700" data-label="<%= price_label %>">
             <% if coins.nil? %>
-              <span class="text-ink-500">Nowhere</span>
+              <span class="text-ink-500">—</span>
             <% else %>
               <span>
                 <%= pluralize(coins, "coin") %>

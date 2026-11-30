@@ -29,6 +29,6 @@ class Like < Socialization::ActiveRecordStores::Like
   end
 
   def the_target_is_visible
-    errors.add(:base, "That page is not available.") unless likeable&.project&.publicly_viewable?
+    errors.add(:base, "That page isn't available.") unless likeable&.project&.publicly_viewable?
   end
 end

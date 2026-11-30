@@ -14,12 +14,55 @@ class ShopOrderStatusTest < ApplicationSystemTestCase
     sign_in_as create_user(name: "Iselda", role: :fulfiller)
     visit fulfilment_order_path(@order)
 
-    accept_confirm { click_on "Refund" }
+    fill_in "refund_note", with: "Out of stock."
+    fill_in "refund_internal_reason", with: "Supplier stopped making these."
+    find("#refund_form").scroll_to(:center)
+    screenshot "fulfilment_order_refund_form"
+    accept_confirm { click_button "Refund" }
     assert_text "Refunded."
+    assert_text "Supplier stopped making these."
 
     assert @order.reload.refunded?
+    assert_equal "Out of stock.", @order.external_note
     assert_nil @order.fulfilled_at
     screenshot "fulfilment_order_refunded"
+  end
+
+  test "a fulfiller holds an order, then rejects it with a reason the buyer sees" do
+    sign_in_as create_user(name: "Iselda", role: :fulfiller)
+    visit fulfilment_order_path(@order)
+    screenshot "fulfilment_order_actions"
+
+    fill_in "Reason, only staff see this", with: "Checking the address."
+    click_on "Put on hold"
+    assert_text "Held by Iselda: Checking the address."
+    assert_no_button "Mark fulfilled"
+    screenshot "fulfilment_order_on_hold"
+
+    fill_in "Reason, shown to the buyer", with: "This account shares an address with a banned one."
+    accept_confirm { click_on "Reject order" }
+    assert_text "Rejected."
+    assert @order.reload.rejected?
+    screenshot "fulfilment_order_rejected"
+
+    sign_in_as @buyer
+    visit inventory_path
+    click_on "Orders"
+    assert_text "This account shares an address with a banned one."
+    screenshot "inventory_order_rejected"
+  end
+
+  test "a member without a verified ID sees why they can't buy, not a checkout" do
+    item = ShopItem.create!(name: "Trail Compass", tier: :micro, kind: :fun)
+    item.shop_item_regions.create!(region: :usa, hours: 1)
+    sign_in_as create_veteran(name: "Zote", ysws_eligible: false, verification_status: "needs_submission",
+                              address_line_1: "1 Crossroads Way", country: "US")
+
+    visit shop_item_path(item, region: "usa")
+    assert_text "You need to verify your identity with Hack Club Auth"
+    assert_link "Verify my identity"
+    assert_no_button "Purchase"
+    screenshot "shop_item_unverified"
   end
 
   test "a fulfiller copies the address, fulfils, and moves to the next waiting order" do
@@ -27,6 +70,10 @@ class ShopOrderStatusTest < ApplicationSystemTestCase
                               quantity: 1, status: :placed, region: "usa", unit_coins: 60, total_coins: 60,
                               unit_gems: 0, total_gems: 0)
     sign_in_as create_user(name: "Iselda", role: :fulfiller)
+    visit fulfilment_root_path
+    assert_selector "a[aria-current=page]", text: "To ship"
+    assert_text "Quirrel"
+    screenshot "fulfilment_queue"
     visit fulfilment_order_path(@order)
 
     assert_selector "address", text: "1 Crossroads Way"

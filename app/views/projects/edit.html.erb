@@ -6,7 +6,7 @@
 <% if @locked %>
   <%= render Ui::PanelComponent.new(tone: :warning, class: "review-lock mb-6") do %>
     <p class="text-sm font-semibold text-ink-900">
-      Your project is in review, so these fields can't be changed until the review is finished.
+      Your project is in review. You can't edit it until the review is finished.
     </p>
   <% end %>
 <% end %>

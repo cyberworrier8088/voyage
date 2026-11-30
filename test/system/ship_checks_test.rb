@@ -44,11 +44,28 @@ class ShipChecksTest < ApplicationSystemTestCase
 
     visit project_path(project)
     assert_selector ".project-ship[aria-disabled=true]"
-    assert_no_selector "#ship-blockers", visible: :visible
-    find(".project-ship").click
-    assert_selector "#ship-blockers", visible: :visible, text: /Add a repository URL/
-    assert_selector "#ship-blockers", text: /Add a demo URL/
+    assert_selector ".project-ship[aria-describedby=ship-blockers]"
+    assert_selector "#ship-blockers", visible: :visible, text: /a repository URL/
+    assert_selector "#ship-blockers", text: /a demo URL/
     assert_no_selector "#ship-form"
     screenshot "ship_blockers"
+  end
+
+  test "a greyed ship button says when shipping is paused or identity is unverified" do
+    sign_in_as(@maker)
+    Setting.current.update!(submissions_locked: true)
+    visit project_path(@project)
+    assert_selector ".project-ship[aria-disabled=true][aria-describedby=ship-blockers]"
+    assert_selector "#ship-blockers", text: "Shipping is paused right now."
+    assert_no_selector "#ship-form"
+    screenshot "ship_blockers_paused"
+
+    Setting.current.update!(submissions_locked: false)
+    @maker.update!(ysws_eligible: false)
+    visit project_path(@project)
+    assert_selector ".project-ship[aria-disabled=true]"
+    assert_selector "#ship-blockers", text: "Shipping is locked until your identity is verified on Hack Club Auth."
+    assert_no_text "Shipping is paused right now."
+    screenshot "ship_blockers_identity"
   end
 end

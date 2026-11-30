@@ -42,7 +42,7 @@
                   <%= "hidden" if unread_count.zero? %>><%= unread_count %></span>
           </span>
         <% end %>
-        <% if helpers.landing? %>
+        <% if helpers.landing? && !helpers.rsvp_stage? %>
           <%= link_to helpers.doc_path("what-is-voyage"), class: "band__button band__button--guides",
                 aria: { label: "Guides" }, data: { controller: "press" } do %>
             <%= render Ui::IconComponent.new(:question_mark_circle, class: "band__button-icon") %>
@@ -77,7 +77,7 @@
           <% end %>
         <% elsif chrome? %>
           <span class="band__divider" aria-hidden="true"></span>
-          <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Sign up now", icon: :play,
+          <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Sign up", icon: :play,
                 href: helpers.root_path, class: "band__signup") %>
         <% end %>
       </div>
@@ -111,9 +111,10 @@
                 </li>
               <% end %>
             </ul>
+            <p class="mt-3 text-sm"><%= link_to "See all notifications", helpers.notifications_path, class: "link" %></p>
           <% else %>
             <p class="text-sm leading-relaxed text-ink-500">
-              Nothing yet. Reviews, orders, streaks, comments, likes and follows show up here.
+              No notifications yet.
             </p>
           <% end %>
         <% end %>
@@ -163,7 +164,7 @@
             <% if current_user %>
               <li><%= settings_link("Replay the tutorial", helpers.overview_path(tour: 1)) %></li>
               <% if latest_project %>
-                <li><%= settings_link("Explain updates again", helpers.project_path(latest_project, tour: "devlog")) %></li>
+                <li><%= settings_link("Replay the devlog tutorial", helpers.project_path(latest_project, tour: "devlog")) %></li>
               <% end %>
             <% end %>
           </ul>
@@ -235,7 +236,7 @@
       <div class="chest-modal__backdrop" data-action="click->chest#close"></div>
       <div class="plate chest-modal__panel" data-action="click->chest#skip">
         <p class="caps-label" data-chest-target="kicker">Review</p>
-        <h2 id="chest-title" class="font-display text-2xl font-bold" data-chest-target="title"></h2>
+        <h2 id="chest-title" class="font-heading text-2xl font-bold" data-chest-target="title"></h2>
         <div class="chest" data-chest-target="chest" aria-hidden="true">
           <svg class="chest__lid-inside" viewBox="0 0 120 110">
             <path d="M14 50 L6 8 H114 L106 50 Z" fill="var(--chest-wood-dark)" stroke="var(--color-ink-900)" stroke-width="3" stroke-linejoin="round" />
@@ -274,7 +275,7 @@
             <%= helpers.currency_icon(:coin) %> <span data-chest-target="coinsNumber">0</span> coins
           </li>
           <li class="chest__reward chip chip--sky" data-chest-target="hours">
-            <span aria-hidden="true">⌛</span> <span data-chest-target="hoursNumber">0</span>h approved
+            <span data-chest-target="hoursNumber">0</span>h approved
           </li>
           <li class="chest__reward chip chip--grape" data-chest-target="gem">
             <%= helpers.currency_icon(:gem) %> 1 gem
@@ -288,7 +289,7 @@
             Skip this animation next time
           </label>
           <div class="flex flex-wrap justify-center gap-2">
-            <%= render Ui::ButtonComponent.new(:primary, size: :md, label: "Open the project",
+            <%= render Ui::ButtonComponent.new(:primary, size: :md, label: "Open project",
                   href: "#", data: { chest_target: "link" }) %>
             <%= render Ui::ButtonComponent.new(:secondary, size: :md, type: :button, label: "Close",
                   data: { action: "chest#close" }) %>

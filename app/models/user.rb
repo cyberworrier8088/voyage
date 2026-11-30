@@ -62,6 +62,7 @@ class User < ApplicationRecord
   encrypts :hackatime_refresh_token
   encrypts :lapse_access_token
   encrypts :slack_user_token
+  encrypts :hca_access_token
 
   validates :hca_id, presence: true, uniqueness: true
 
@@ -89,10 +90,11 @@ class User < ApplicationRecord
   scope :publicly_visible, -> { in_good_standing.where.not(username: nil) }
   # SQL form of in_debt?.
   scope :in_debt, -> {
-    where(<<~SQL.squish, refunded: ShopOrder.statuses[:refunded], tutorial: ShopItem::TUTORIAL_PRICE)
+    returned = ShopOrder.statuses.values_at(*ShopOrder::RETURNED_STATUSES)
+    where(<<~SQL.squish, returned: returned, tutorial: ShopItem::TUTORIAL_PRICE)
       (SELECT COALESCE(SUM(ledger_entries.coins), 0) FROM ledger_entries WHERE ledger_entries.user_id = users.id)
       < (SELECT COALESCE(SUM(shop_orders.total_coins), 0) FROM shop_orders
-         WHERE shop_orders.user_id = users.id AND shop_orders.status <> :refunded)
+         WHERE shop_orders.user_id = users.id AND shop_orders.status NOT IN (:returned))
         + CASE WHEN users.tutorial_reward_declined_at IS NULL THEN 0 ELSE :tutorial END
     SQL
   }
@@ -170,12 +172,16 @@ class User < ApplicationRecord
       user.country = address[:country]
     end
 
-    user.assign_hca_profile(HackClubAuth::Me.fetch(auth.dig(:credentials, :token)))
+    token = auth.dig(:credentials, :token)
+    user.hca_access_token = token if token.present?
+    user.verification_checked_at = Time.current if raw.key?("verification_status")
+    user.assign_hca_profile(HackClubAuth::Me.fetch(token))
 
     user.role = :super_admin if user.new_record? && bootstrap_admin?(user)
 
     # Provider updates are nobody's admin action, even when an admin is re-signing in.
     Current.set(actor: nil) { user.save! }
+    user.settle_waiting_orders!
     user
   end
 
@@ -240,18 +246,102 @@ class User < ApplicationRecord
 
   def identity_verified? = ysws_eligible?
 
+  def verification_pending? = verification_status == "pending"
+
+  def verification_ineligible? = verification_status == "ineligible"
+
+  # Wider than identity_verified?: Hack Club Auth drops ysws_eligible at 19, and an aged-out member
+  # still spends what they earned before.
+  def id_verified? = identity_verified? || verification_status == "verified"
+
+  def initial_order_status = id_verified? ? :placed : :awaiting_verification
+
+  def restriction_reason
+    if suspended?
+      "The buyer's account is suspended."
+    elsif hackatime_restricted?
+      "Hackatime banned the buyer."
+    end
+  end
+
+  # Nil when an order may be placed. A pending ID still orders, held as awaiting verification;
+  # the tutorial stickers also wait for an ID not yet submitted, so new members can finish the tutorial.
+  def order_refusal(tutorial: false)
+    return "Your account is restricted. You can't order from the shop." if restriction_reason
+    return nil if id_verified? || verification_pending?
+    if verification_ineligible?
+      return "Hack Club Auth marked your account as not eligible. You can't order prizes."
+    end
+    return nil if tutorial
+
+    "You need to verify your identity with Hack Club Auth before you can order prizes."
+  end
+
+  # `announce: false` is for a caller that sends one message covering every held order.
+  def hold_open_orders!(reason, statuses: %w[placed approved awaiting_verification], announce: true)
+    shop_orders.where(status: statuses).to_a.count do |order|
+      order.hold!(actor: nil, reason: reason, announce: announce)
+           .tap { |held| ShopTransactionJob.perform_later(order.id) if held }
+    end
+  end
+
+  # The weekly recheck; sign-in also refreshes these through the OIDC claims.
+  def refresh_verification!
+    return false if hca_access_token.blank?
+
+    identity = HackClubAuth::Me.fetch!(hca_access_token)
+    apply_verification!(status: identity["verification_status"], eligible: identity["ysws_eligible"])
+    true
+  rescue HackClubAuth::Me::Unauthorized
+    update_columns(hca_access_token: nil)
+    false
+  rescue HackClubAuth::Me::Error => e
+    Rails.logger.warn("[hca] verification refresh for user #{id} failed: #{e.message}")
+    false
+  end
+
+  # Columns only: a provider refresh must not fail on an unrelated validation, and is nobody's admin edit.
+  def apply_verification!(status:, eligible:)
+    attributes = { verification_checked_at: Time.current }
+    attributes[:verification_status] = status if status.present?
+    attributes[:ysws_eligible] = ActiveModel::Type::Boolean.new.cast(eligible) || false unless eligible.nil?
+    update_columns(attributes)
+    settle_waiting_orders!
+  end
+
+  # Orders held for an ID move on once Hack Club Auth has an answer, and only then.
+  def settle_waiting_orders!
+    if verification_ineligible?
+      shop_orders.awaiting_verification.find_each do |order|
+        if order.reject!(actor: nil, note: "Hack Club Auth couldn't verify you as eligible.")
+          Notices.order_rejected(order)
+          ShopTransactionJob.perform_later(order.id)
+        end
+      end
+      hold_open_orders!("Hack Club Auth marked the buyer ineligible.", statuses: %w[placed approved])
+    elsif id_verified?
+      shop_orders.awaiting_verification.find_each do |order|
+        ShopAutoApproveJob.perform_later(order.id) if order.verification_cleared!
+      end
+    end
+  end
+
   def last_name_incomplete? = last_name.to_s.strip.length == 1
 
-  def can_ship? = can_earn? && (identity_verified? || ship_override?) && !last_name_incomplete?
+  # Aged-out members can't create projects, so whatever they own they started before and may still ship.
+  def can_ship? = !suspended? && (identity_verified? || ship_override?) && !last_name_incomplete?
 
   def suspended? = suspended_at.present?
 
-  def suspend!
-    update_column(:suspended_at, Time.current)
+  def can_be_viewed_as? = !can_review? && !can_fulfil? && !suspended?
+
+  def suspend!(reason: nil)
+    update_columns(suspended_at: Time.current, suspension_reason: reason.presence)
     circuit&.leave!(self)
+    Notices.account_suspended(self, orders_held: hold_open_orders!(restriction_reason, announce: false))
   end
 
-  def unsuspend! = update_column(:suspended_at, nil)
+  def unsuspend! = update_columns(suspended_at: nil, suspension_reason: nil)
 
   def slack_drops_disabled? = slack_drops_disabled_at.present?
 
@@ -272,7 +362,11 @@ class User < ApplicationRecord
 
     attributes = { hackatime_trust_level: level, hackatime_trust_checked_at: Time.current }
     attributes[:hackatime_ban_overridden_at] = nil unless level == HACKATIME_BANNED_LEVEL
+    newly_banned = level == HACKATIME_BANNED_LEVEL && !hackatime_banned?
     update_columns(attributes)
+    return unless newly_banned && hackatime_restricted?
+
+    Notices.hackatime_banned(self, orders_held: hold_open_orders!(restriction_reason, announce: false))
   end
 
   def override_hackatime_ban! = update_column(:hackatime_ban_overridden_at, Time.current)
@@ -329,13 +423,15 @@ class User < ApplicationRecord
     return if onboarded?
 
     index = Onboarding::STEPS.index(walkable_onboarding_step)
-    update_column(:onboarding_step, self.class.onboarding_steps[Onboarding::STEPS[index + 1] || "done"])
+    next_step = Onboarding::STEPS[index + 1] || "done"
+    update_columns(onboarding_step: self.class.onboarding_steps[next_step],
+                   onboarded_at: (Time.current if next_step == "done"))
 
     return unless onboarded?
 
     AssignUsernameJob.perform_later(user_id: id)
     Notices.welcome(self)
-    Notification.record!(user: self, kind: :welcome, title: "Welcome to Voyage",
+    Notification.record!(user: self, kind: :welcome, title: "Welcome to #{Keep::NAME}",
                          body: "Finish the two-minute tutorial to earn #{ShopItem::TUTORIAL_PRICE} coins for tutorial stickers.",
                          path: Notification.routes.overview_path)
   end
@@ -349,12 +445,12 @@ class User < ApplicationRecord
 
   def needs_tutorial_project? = tour_seen_at.nil? && projects.none?
 
-  TUTORIAL_DONE_NOTICE = "You completed the tutorial. Time to start a real project."
+  TUTORIAL_DONE_NOTICE = "You completed the tutorial!"
 
   def tutorial_finished? = projects.where(tutorial: true, status: :approved).exists?
 
   def tutorial_reward_claimed?
-    shop_orders.joins(:shop_item).where(shop_items: { tutorial_reward: true }).where.not(status: :refunded).exists?
+    shop_orders.counted.joins(:shop_item).where(shop_items: { tutorial_reward: true }).exists?
   end
 
   def tutorial_reward_declined? = tutorial_reward_declined_at.present?
@@ -384,7 +480,7 @@ class User < ApplicationRecord
   end
 
   def spent_coins
-    shop_orders.where.not(status: :refunded).sum(:total_coins) +
+    shop_orders.counted.sum(:total_coins) +
       (tutorial_reward_declined? ? ShopItem::TUTORIAL_PRICE : 0)
   end
 
@@ -395,7 +491,7 @@ class User < ApplicationRecord
 
   def debt_coins = in_debt? ? -spendable_coins : 0
 
-  def spent_gems = shop_orders.where.not(status: :refunded).sum(:total_gems)
+  def spent_gems = shop_orders.counted.sum(:total_gems)
 
   def spendable_gems = gems - spent_gems
 
@@ -449,7 +545,9 @@ class User < ApplicationRecord
       self.username = to
       return false unless save
 
-      FormerUsername.create!(user: self, username: previous) if previous.present? && previous != username
+      if previous.present? && previous != username
+        FormerUsername.find_or_create_by!(username: previous) { it.user = self }
+      end
     end
 
     true

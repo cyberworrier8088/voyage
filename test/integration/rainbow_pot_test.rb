@@ -59,6 +59,7 @@ class RainbowPotTest < ActionDispatch::IntegrationTest
       post rainbow_claim_path
     end
     assert_equal 8, @finder.reload.coins
-    assert_equal slot, Rainbow.sole.slot
+    assert_equal 1, Rainbow.where(slot: slot).count
+    assert_equal 1, LedgerEntry.where(user: @finder, kind: :rainbow_pot).count
   end
 end

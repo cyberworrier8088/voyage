@@ -43,7 +43,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     @project = create_shipped_project(hackatime_names: %w[alpha])
     approve
     assert_response :unprocessable_entity
-    assert_select "body", text: /have not been fetched/
+    assert_select "body", text: /haven't been fetched/
 
     @project.current_ship_snapshot.update!(fetch_error: "Hackatime request failed")
     approve

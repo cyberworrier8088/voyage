@@ -8,7 +8,7 @@ class ToursController < ApplicationController
 
     mark(column)
     # Onboarding completes here, not on the form's last step: seeing the walkthrough is what counts.
-    LedgerEntry.grant!(user: current_user, kind: :onboarding_completed) if key == :walkthrough
+    LedgerEntry.grant!(user: current_user, kind: :onboarding_completed) if key == :walkthrough && current_user.can_earn?
 
     head :no_content
   end

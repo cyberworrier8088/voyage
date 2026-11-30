@@ -65,6 +65,6 @@ class ReviewQueueArrangementTest < ActionDispatch::IntegrationTest
   end
 
   def queue_titles
-    css_select("[data-list=waiting] tbody td:nth-child(2) a.link").map { |link| link.text.strip }
+    css_select("[data-list=waiting] tbody td.table__primary a.link").map { |link| link.text.strip }
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_17_140100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -586,6 +586,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
     t.index ["user_id", "project_id"], name: "index_review_skips_on_user_id_and_project_id", unique: true
   end
 
+  create_table "rsvps", force: :cascade do |t|
+    t.jsonb "avatar_parts", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.string "email", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_rsvps_on_email", unique: true
+  end
+
   create_table "saved_shop_items", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "shop_item_id", null: false
@@ -601,6 +609,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
     t.datetime "created_at", null: false
     t.date "default_hackatime_start_on"
     t.integer "devlog_interval_seconds", default: 28800, null: false
+    t.string "launch_stage", default: "live", null: false
     t.string "locked_message"
     t.string "map_weather"
     t.date "program_ends_on"
@@ -677,6 +686,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
   end
 
   create_table "shop_items", force: :cascade do |t|
+    t.boolean "auto_approve", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "deleted_at"
     t.text "description"
@@ -707,20 +717,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
 
   create_table "shop_orders", force: :cascade do |t|
     t.text "admin_note"
+    t.datetime "approved_at"
+    t.bigint "approved_by_id"
+    t.datetime "cancelled_at"
     t.datetime "created_at", null: false
     t.text "external_note"
     t.datetime "fulfilled_at"
     t.bigint "fulfilled_by_id"
+    t.datetime "held_at"
+    t.bigint "held_by_id"
+    t.string "hold_reason"
     t.string "item_name", null: false
     t.jsonb "option_values", default: [], null: false
     t.integer "quantity", default: 1, null: false
     t.datetime "refunded_at"
     t.bigint "refunded_by_id"
     t.integer "region", null: false
+    t.datetime "rejected_at"
+    t.bigint "rejected_by_id"
     t.text "shipping_address"
     t.string "shipping_name"
     t.bigint "shop_item_id", null: false
     t.integer "status", default: 0, null: false
+    t.integer "stock_taken", default: 0, null: false
     t.integer "total_coins", null: false
     t.integer "total_gems", default: 0, null: false
     t.integer "unit_coins", null: false
@@ -728,9 +747,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.text "user_note"
+    t.index ["approved_by_id"], name: "index_shop_orders_on_approved_by_id"
     t.index ["fulfilled_by_id"], name: "index_shop_orders_on_fulfilled_by_id"
+    t.index ["held_by_id"], name: "index_shop_orders_on_held_by_id"
     t.index ["item_name"], name: "index_shop_orders_on_item_name_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["refunded_by_id"], name: "index_shop_orders_on_refunded_by_id"
+    t.index ["rejected_by_id"], name: "index_shop_orders_on_rejected_by_id"
     t.index ["shop_item_id"], name: "index_shop_orders_on_shop_item_id"
     t.index ["status"], name: "index_shop_orders_on_status"
     t.index ["user_id"], name: "index_shop_orders_on_user_id"
@@ -991,6 +1013,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
     t.string "guild"
     t.text "hackatime_access_token"
     t.datetime "hackatime_ban_overridden_at"
+    t.datetime "hackatime_connected_at"
     t.datetime "hackatime_nudged_at"
     t.text "hackatime_refresh_token"
     t.date "hackatime_start_on"
@@ -999,6 +1022,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
     t.string "hackatime_trust_level"
     t.string "hackatime_user_id"
     t.string "hackatime_username"
+    t.text "hca_access_token"
     t.string "hca_id", null: false
     t.text "lapse_access_token"
     t.string "lapse_handle"
@@ -1008,6 +1032,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
     t.integer "longest_streak_days", default: 0, null: false
     t.json "muted_notices", default: [], null: false
     t.string "name"
+    t.datetime "onboarded_at"
+    t.datetime "onboarding_skipped_at"
     t.integer "onboarding_step", default: 0, null: false
     t.string "phone"
     t.string "portrait"
@@ -1025,17 +1051,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
     t.datetime "slack_drops_disabled_at"
     t.string "slack_id"
     t.text "slack_user_token"
+    t.text "staff_note"
     t.string "state"
     t.datetime "streak_computed_at"
     t.integer "streak_days", default: 0, null: false
     t.integer "streak_freezes", default: 0, null: false
     t.datetime "suspended_at"
+    t.text "suspension_reason"
     t.string "tagline"
     t.string "time_zone"
     t.datetime "tour_seen_at"
     t.datetime "tutorial_reward_declined_at"
     t.datetime "updated_at", null: false
     t.string "username"
+    t.datetime "verification_checked_at"
     t.string "verification_status"
     t.datetime "win_back_messaged_at"
     t.boolean "ysws_eligible", default: false, null: false
@@ -1143,8 +1172,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110000) do
   add_foreign_key "shop_option_values", "shop_item_options"
   add_foreign_key "shop_orders", "shop_items"
   add_foreign_key "shop_orders", "users"
+  add_foreign_key "shop_orders", "users", column: "approved_by_id"
   add_foreign_key "shop_orders", "users", column: "fulfilled_by_id"
+  add_foreign_key "shop_orders", "users", column: "held_by_id"
   add_foreign_key "shop_orders", "users", column: "refunded_by_id"
+  add_foreign_key "shop_orders", "users", column: "rejected_by_id"
   add_foreign_key "shop_sales", "shop_items"
   add_foreign_key "slack_drops", "slack_huddles"
   add_foreign_key "slack_drops", "users", column: "claimed_by_id"

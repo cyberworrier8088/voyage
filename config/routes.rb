@@ -4,6 +4,8 @@ Rails.application.routes.draw do
   get "/home", to: "home#overview", as: :overview
   get "/college", to: "college#show", as: :college
   get "/manifest", to: "rails/pwa#manifest", as: :pwa_manifest
+  get "/sitemap.xml", to: "sitemaps#show", as: :sitemap, format: false
+  get "/robots.txt", to: "sitemaps#robots", as: :robots, format: false
 
   post "/auth/:provider", to: "sessions#passthru", as: :auth_request,
        constraints: { provider: /hack_club|hackatime|lapse|slack/ }
@@ -14,6 +16,7 @@ Rails.application.routes.draw do
   delete "/slack", to: "slack_connections#destroy", as: :slack_connection
   match "/auth/failure", to: "sessions#failure", via: [ :get, :post ]
   delete "/sign_out", to: "sessions#destroy", as: :sign_out
+  resource :impersonation, only: :destroy
   delete "/hackatime", to: "hackatime_connections#destroy", as: :hackatime_connection
   get "/hackatime/status", to: "hackatime_connections#status", as: :hackatime_status
   get "/hackatime/picker", to: "hackatime_connections#picker", as: :hackatime_picker
@@ -23,6 +26,9 @@ Rails.application.routes.draw do
   get "/lapse/link", to: "lapse_connections#link", as: :lapse_link
 
   post "/onboarding/start", to: "onboarding#start", as: :start_onboarding
+  resource :rsvp, only: :create do
+    get :avatar
+  end
   resource :onboarding_skip, path: "onboarding/skip", only: %i[show update]
   resource :username_availability, path: "usernames/availability", only: :show
   get "/onboarding/:step", to: "onboarding#show", as: :onboarding,
@@ -81,7 +87,9 @@ Rails.application.routes.draw do
   resource :avatar, only: %i[update destroy], controller: "avatars" do
     get :export
   end
-  resource :settings, only: [ :show, :update ]
+  resource :settings, only: [ :show, :update ] do
+    get :export
+  end
 
   resource :shop, only: :show, controller: "shop" do
     post :skip_tutorial_stickers
@@ -90,13 +98,17 @@ Rails.application.routes.draw do
   resources :shop_items, only: :show, path: "shop/items" do
     resource :save, only: %i[create destroy], controller: "shop_item_saves"
   end
-  resources :shop_orders, only: [ :create, :show ], path: "shop/orders"
+  resources :shop_orders, only: [ :create, :show ], path: "shop/orders" do
+    member { post :cancel }
+  end
 
   resource :inventory, only: :show, controller: "inventory"
+  resource :coins, only: :show
   resources :docs, only: [ :index, :show ], param: :slug, path: "guides"
   get "/docs", to: redirect("/guides")
   get "/docs/:slug", to: redirect("/guides/%{slug}")
   post "notifications/read", to: "notifications#read", as: :read_notifications
+  resources :notifications, only: :index
 
   get "/map", to: redirect("/home")
   resources :map_regions, only: [ :show ], param: :id, path: "map"
@@ -135,7 +147,7 @@ Rails.application.routes.draw do
       post :refresh
       post :ship
     end
-    resources :devlogs, only: [ :create, :edit, :update ]
+    resources :devlogs, only: [ :create, :edit, :update, :destroy ]
     resource :checks, only: [ :show, :create ], controller: "project_checks"
   end
 
@@ -174,14 +186,22 @@ Rails.application.routes.draw do
       end
     end
     resources :returns, only: [ :update ]
+    resource :bulk_assignment, only: :create
   end
 
   namespace :fulfilment do
     root "orders#index"
     resources :orders, only: %i[show update] do
+      get :export, on: :collection
+      post :bulk_approve, on: :collection
       member do
         post :fulfil
+        patch :buyer_note
         post :refund
+        post :approve
+        post :hold
+        post :release
+        post :reject
       end
     end
   end
@@ -190,6 +210,7 @@ Rails.application.routes.draw do
     root "dashboard#show"
     get "palette" => "palette#show"
     get "stats" => "stats#show"
+    get "audit_log" => "audit_log#index"
     resources :campaigns do
       member do
         post :publish
@@ -204,6 +225,7 @@ Rails.application.routes.draw do
       resources :images, only: :destroy, controller: "announcement_images"
     end
     resources :users, only: [ :index, :show, :edit, :update ] do
+      post :bulk_message, on: :collection
       member do
         post :suspend
         post :unsuspend
@@ -211,7 +233,10 @@ Rails.application.routes.draw do
         post :enable_drops
         post :override_hackatime_ban
         post :clear_hackatime_ban_override
+        patch :staff_note
+        post :message
       end
+      resource :impersonation, only: :create
       resources :coin_adjustments, only: [ :create ]
       resources :sticker_grants, only: [ :create, :destroy ]
     end
@@ -221,7 +246,9 @@ Rails.application.routes.draw do
     resources :slack_drops, only: [ :index ]
     resources :circuits, only: [ :index ]
     resource :doc_import, only: %i[new create]
-    resources :docs, except: :show
+    resources :docs, except: :show do
+      member { patch :move }
+    end
 
     namespace :shop do
       resource :export, only: :show
@@ -237,12 +264,7 @@ Rails.application.routes.draw do
           patch :toggle, on: :member
         end
       end
-      resources :orders, only: %i[index update] do
-        member do
-          post :fulfil
-          post :refund
-        end
-      end
+      get "orders", to: redirect("/fulfilment")
     end
 
     get "config", to: "config#show"

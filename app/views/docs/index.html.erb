@@ -1,24 +1,18 @@
 <% content_for :title, "Guides · #{Keep::NAME}" %>
 
-<%= render "docs/header", title: "Guides",
-      description: signed_in? ? "Short guides to help you build, track your time and ship your projects." :
-                                "Short guides on building, tracking your time and shipping projects. Sign in to start your own Voyage." %>
+<%= render "docs/header", title: "Guides" %>
 
 <% if @docs.empty? %>
   <%= render Ui::PanelComponent.new do %>
     <%= render Ui::EmptyStateComponent.new(title: "No guides yet",
-          description: signed_in? ? "No guides yet" : "Sign in to see more.") %>
+          description: ("Sign in to see more." unless signed_in?)) %>
   <% end %>
 <% else %>
   <div class="doc-layout">
     <div class="min-w-0 space-y-8">
       <% if @start.any? %>
         <section class="plate doc-start" aria-labelledby="<%= Doc::START_HEADING.parameterize %>">
-          <div class="flex flex-wrap items-center gap-3">
-            <h2 id="<%= Doc::START_HEADING.parameterize %>" class="font-display text-2xl font-bold">Start here</h2>
-            <%= render Ui::BadgeComponent.new("New to #{Keep::NAME}?", tone: :grape) %>
-          </div>
-          <p class="mt-1 text-sm font-semibold text-ink-700">Read these in order. They cover what it is, how your time is tracked and how to ship your first project.</p>
+          <h2 id="<%= Doc::START_HEADING.parameterize %>" class="font-display text-2xl font-bold">Start here</h2>
           <ol class="doc-cards mt-4">
             <% @start.each_with_index do |doc, index| %>
               <li class="contents">
@@ -39,7 +33,7 @@
       <% end %>
       <% @sections.except(Doc::START_HEADING).each do |heading, docs| %>
         <section aria-labelledby="<%= heading.parameterize %>">
-          <h2 id="<%= heading.parameterize %>" class="font-display text-xl font-bold"><%= heading %></h2>
+          <h2 id="<%= heading.parameterize %>" class="font-heading text-xl font-bold"><%= heading %></h2>
           <div class="doc-cards mt-3">
             <% docs.each do |doc| %>
               <%= link_to doc_path(doc), class: class_names("plate lift doc-card", "doc-card--cover" => doc.cover_image),
@@ -79,7 +73,7 @@
       </nav>
       <% unless signed_in? %>
         <aside class="plate flex min-w-0 flex-col gap-3 bg-grape-100 p-5" aria-labelledby="docs-sign-in">
-          <h2 id="docs-sign-in" class="font-display text-lg font-bold">Sign in to see more</h2>
+          <h2 id="docs-sign-in" class="font-heading text-lg font-bold">Sign in to see more</h2>
           <%= render Ui::ButtonComponent.new(:grape, label: "Sign in with Hack Club", class: "self-start",
                 **provider_button_options("hack_club")) %>
         </aside>

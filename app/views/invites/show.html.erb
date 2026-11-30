@@ -6,22 +6,21 @@
 
   <%= image_tag @inviter.portrait_url, alt: "", class: "avatar invite-hero__avatar", loading: "eager" %>
   <h1 class="headline invite-hero__title">@<%= @inviter.username %> invited you to join <%= Keep::NAME %></h1>
-  <p class="landing-top landing-top--tagline">Build projects, earn prizes.</p>
   <p class="landing-top">A free Hack Club program for teenagers 13–18. Ship what you make and spend your coins in the shop.</p>
 
   <% if signed_in? %>
     <p class="mt-4">
-      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Go in", icon: :arrow_right, href: overview_path) %>
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Start your voyage", icon: :arrow_right, href: overview_path) %>
     </p>
   <% else %>
     <%= render "home/signup", id: "email" %>
   <% end %>
 </section>
 
-<%= render "home/band", label: "Prizes you can earn with coins", items: @prizes, tilt: "right", link: shop_path if @prizes.any? %>
+<%= render "home/band", label: "Prizes", items: @prizes, tilt: "right", link: shop_path if @prizes.any? %>
 
 <section class="landing-info invite-outro">
-  <p class="landing-top">Sign in with Hack Club and the tutorial takes about two minutes.</p>
+  <p class="landing-top">Sign in with Hack Club to start the tutorial.</p>
   <p class="mt-2">
     <%= link_to "See what #{Keep::NAME} is about", root_path, class: "link" %>
   </p>

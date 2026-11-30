@@ -1,5 +1,5 @@
 <%# locals: (f:, screenshot: false, links: true, locked: false) %>
-<% lock = locked ? { disabled: true, note: "locked" } : {} %>
+<% lock = locked ? { disabled: true } : {} %>
 <div class="space-y-5">
   <%= render Ui::FieldComponent.new(form: f, name: :title, required: true,
         placeholder: "Tide clock", maxlength: 120,
@@ -12,7 +12,7 @@
 
   <% if links %>
   <fieldset <%= "disabled" if locked %>>
-    <legend class="caps-label mb-1.5">Type <span class="field-note"><%= locked ? "locked" : "needed to ship" %></span></legend>
+    <legend class="caps-label mb-1.5">Type <span class="field-note"><%= "needed to ship" unless locked %></span></legend>
     <div class="flex flex-wrap gap-x-5 gap-y-2">
       <% Project.project_types.each_key do |type| %>
         <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
@@ -29,7 +29,7 @@
     <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository", note: "needed to ship",
           placeholder: "https://github.com/orpheus/tide-clock", inputmode: "url", spellcheck: false,
           autocapitalize: "off", **lock) %>
-    <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Demo link", note: "needed to ship",
+    <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Playable URL", note: "needed to ship",
           placeholder: "https://tide-clock.vercel.app", inputmode: "url", spellcheck: false,
           autocapitalize: "off", **lock) %>
   </div>

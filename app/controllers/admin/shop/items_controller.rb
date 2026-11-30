@@ -89,6 +89,11 @@ module Admin
       end
 
       def destroy
+        if (campaign = @item.handed_out_by)
+          return redirect_to admin_shop_item_path(@item), status: :see_other,
+                             alert: "#{campaign.title} uses it as a prize. Unpublish that campaign or change its prize first."
+        end
+
         @item.remove!
         AdminAction.record(actor: current_user, target: @item, action: "shop_item.removed")
         redirect_to admin_shop_items_path, status: :see_other,
@@ -98,7 +103,7 @@ module Admin
       def restore
         @item.restore!
         AdminAction.record(actor: current_user, target: @item, action: "shop_item.restored")
-        redirect_to admin_shop_item_path(@item), notice: "Item is back in the shop."
+        redirect_to admin_shop_item_path(@item), notice: "Item restored."
       end
 
       def sale
@@ -166,7 +171,7 @@ module Admin
 
       def item_params
         params.expect(shop_item: [ :name, :tier, :kind, :description, :image, :image_url, :stock, :status,
-                                   :featured, :tutorial_reward, :gem_cost, :fulfilment_instructions,
+                                   :featured, :auto_approve, :tutorial_reward, :gem_cost, :fulfilment_instructions,
                                    { shop_item_sources_attributes: [ [ :id, :region, :vendor, :url, :_destroy ] ],
                                      shop_item_options_attributes: [
                                        [ :id, :name, :position, :_destroy,

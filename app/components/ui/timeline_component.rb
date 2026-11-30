@@ -8,7 +8,7 @@ module Ui
     # What happened to the work, then what staff did about it, then the paper trail. Edits are
     # off until asked for: they are the noisiest kind and rarely what a reviewer came to read.
     GROUPS = [
-      Group.new(key: "ships", label: "Ships and updates", on: true,
+      Group.new(key: "ships", label: "Ships and devlogs", on: true,
                 kinds: %w[shipped reshipped devlogged approved rejected reverted]),
       Group.new(key: "admin", label: "Admin", on: true,
                 kinds: %w[commented justified flagged unflagged returned hours assigned unassigned

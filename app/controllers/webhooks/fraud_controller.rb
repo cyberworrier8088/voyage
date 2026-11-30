@@ -37,6 +37,11 @@ module Webhooks
         return
       end
 
+      unless %w[approved rejected].include?(outcome[:status])
+        Rails.logger.warn("[fraud] outcome status #{outcome[:status].inspect} for #{params[:projectId]}, ignoring")
+        return
+      end
+
       passed = outcome[:status] == "approved"
       reviewed_at = parse_time(outcome[:reviewedAt])
 

@@ -29,7 +29,7 @@
     <header class="circuit-sky__head">
       <h2 class="circuit-sky__title min-w-0"><%= @circuit.name %></h2>
       <% if !forming && @circuit.current_streak.zero? %>
-        <p class="circuit-sky__streak">No streak yet<%= tag.span(", #{pending} pending", class: "circuit-sky__muted") if pending.positive? %></p>
+        <%= tag.p("#{pending} pending", class: "circuit-sky__streak") if pending.positive? %>
       <% elsif !forming %>
         <p class="circuit-sky__streak">
           <svg class="circuit-sky__coin" viewBox="-22 -22 44 44" aria-hidden="true">
@@ -60,7 +60,7 @@
       <%= render CircuitRingComponent.new(members: @members, threshold_hours: @threshold_hours) %>
       <p class="circuit-sky__line circuit-sky__muted">
         <% if Circuit.round_over? %>
-          The round has ended, so weeks are no longer scored.
+          The round has ended. Weeks aren't scored.
         <% else %>
           <%= pluralize(@days_left, "day") %> left · <%= @week ? @week.payout_each : 0 %> coins each
         <% end %>
@@ -76,10 +76,10 @@
         <div class="mt-3 flex justify-end">
           <% if @circuit.sole_member?(current_user) %>
             <%= button_to "Delete circuit", circuit_path, method: :delete, class: "circuit-page__leave",
-                  form: { data: { turbo_confirm: "Delete #{@circuit.name}? You're the only member, so it closes for good and any open invitations are withdrawn." } } %>
+                  form: { data: { turbo_confirm: "Delete #{@circuit.name}? You're the only member. Its open invitations are deleted too." } } %>
           <% else %>
             <%= button_to "Leave circuit", circuit_path, method: :delete, class: "circuit-page__leave",
-                  form: { data: { turbo_confirm: "Leave #{@circuit.name}? Coins from finished weeks stay yours, but this week's payout goes on without you." } } %>
+                  form: { data: { turbo_confirm: "Leave #{@circuit.name}? You keep coins from finished weeks. This week's payout goes on without you." } } %>
           <% end %>
         </div>
       <% end %>

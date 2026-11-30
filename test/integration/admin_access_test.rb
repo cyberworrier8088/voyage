@@ -56,12 +56,25 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     project = create_project
     sign_in_as(admin)
 
+    get admin_project_path(project)
+    assert_select "form[action=?][data-turbo-confirm] textarea[name=reason][required]", admin_project_path(project)
+
+    delete admin_project_path(project), params: { reason: " " }
+    assert_not project.reload.deleted?
+    assert_match(/reason/i, flash[:alert])
+
     assert_no_difference "Project.including_deleted.count" do
-      delete admin_project_path(project)
+      delete admin_project_path(project), params: { reason: "Copied from a tutorial." }
     end
 
     assert_redirected_to admin_projects_path
     assert project.reload.deleted?
+    assert_equal({ "reason" => "Copied from a tutorial." },
+                 AdminAction.where(target: project, action: "project.deleted").sole.details)
+
+    get admin_project_path(project)
+    assert_select "p", text: /Reason: Copied from a tutorial\./
+    File.write(Rails.root.join("tmp/screenshots/admin_project_deleted.html"), response.body)
 
     get admin_projects_path
     assert_response :success
@@ -82,6 +95,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to admin_project_path(project)
     assert_not project.reload.deleted?
+    assert AdminAction.exists?(target: project, action: "project.restored")
   end
 
   test "an approved submission survives the delete button" do
@@ -90,10 +104,10 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     project.approve!(reviewer: admin, message: "Good.", justification: nil)
     sign_in_as(admin)
 
-    delete admin_project_path(project)
+    delete admin_project_path(project), params: { reason: "Spam." }
 
     assert_not project.reload.deleted?
-    assert_match(/approved submission cannot be deleted/i, flash[:alert])
+    assert_match(/approved submission can't be deleted/i, flash[:alert])
   end
 
   test "a non-admin cannot see or edit another user's submission" do
@@ -146,12 +160,24 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     user = create_user
     sign_in_as(create_user(admin: true))
 
-    post suspend_admin_user_path(user)
+    get admin_user_path(user)
+    assert_select "form[action=?][data-turbo-confirm] textarea[name=reason][required]", suspend_admin_user_path(user)
+
+    post suspend_admin_user_path(user), params: { reason: " " }
+    assert_not user.reload.suspended?, "a suspension needs a reason"
+
+    post suspend_admin_user_path(user), params: { reason: "Alt account of a banned member." }
     assert user.reload.suspended?
+    assert_equal "Alt account of a banned member.", user.suspension_reason
+    assert_equal({ "reason" => "Alt account of a banned member." },
+                 AdminAction.where(action: "user.suspended").sole.details)
     follow_redirect!
+    assert_select "body", text: /Alt account of a banned member\./
+    File.write(Rails.root.join("tmp/screenshots/admin_user_suspended.html"), response.body)
 
     post unsuspend_admin_user_path(user)
     assert_not user.reload.suspended?
+    assert_nil user.suspension_reason
   end
 
   test "a super admin can appoint a reviewer" do

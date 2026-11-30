@@ -18,12 +18,6 @@
       <%= render Ui::ButtonComponent.new(:secondary, href: restore_admin_project_path(@project),
             method: :post, label: "Restore project") %>
     <% end %>
-  <% elsif @project.deletable? %>
-    <% header.with_action do %>
-      <%= render Ui::ButtonComponent.new(:danger, href: admin_project_path(@project), method: :delete,
-            form: { data: { turbo_confirm: "Delete this submission? This action can be reversed." } },
-            label: "Delete this project") %>
-    <% end %>
   <% end %>
 <% end %>
 
@@ -32,6 +26,9 @@
     <p class="text-sm font-semibold text-red-700">
       Deleted <%= time_ago_in_words(@project.deleted_at) %> ago. This is visible only to admins.
     </p>
+    <% if (reason = @project.events.where(kind: :deleted).order(:created_at).last&.body).present? %>
+      <p class="mt-1 text-sm text-ink-700">Reason: <%= reason %></p>
+    <% end %>
   <% end %>
 <% end %>
 
@@ -48,7 +45,7 @@
   <div class="space-y-6">
     <%= render Ui::PanelComponent.new(title: "Submitter", accent: :sky) do %>
       <%= render Ui::DefinitionListComponent.new do |list| %>
-        <% list.with_row(label: "User") do %>
+        <% list.with_row(label: "Name") do %>
           <%= link_to @project.user.display_name, admin_user_path(@project.user), class: "link" %>
         <% end %>
         <% list.with_row(label: "Email", value: @project.user.email) %>
@@ -72,6 +69,17 @@
 
     <%= render Ui::PanelComponent.new(title: "Fraud review", accent: :red) do %>
       <%= render "projects/integrity", project: @project %>
+    <% end %>
+
+    <% if @project.deletable? && !@project.deleted? %>
+      <%= render Ui::PanelComponent.new(title: "Delete", accent: :red) do %>
+        <%= form_with url: admin_project_path(@project), method: :delete, class: "space-y-3",
+              data: { turbo_confirm: "Delete this submission? You can restore it later." } do |form| %>
+          <%= render Ui::FieldComponent.new(form: form, name: :reason, as: :text_area, required: true,
+                label: "Reason", hint: "Only staff see this.", maxlength: 1000, rows: 2) %>
+          <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Delete this project") %>
+        <% end %>
+      <% end %>
     <% end %>
   </div>
 </div>

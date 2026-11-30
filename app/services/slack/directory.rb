@@ -20,6 +20,12 @@ module Slack
       profile = look_up(user)
       user.slack_checked_at = Time.current
 
+      if profile && User.where.not(id: user.id).exists?(slack_id: profile.id)
+        Rails.logger.warn("[slack] #{profile.id} already belongs to another user, not linking user #{user.id}")
+        user.update_columns(slack_checked_at: user.slack_checked_at)
+        return false
+      end
+
       if profile
         user.slack_id = profile.id
         user.time_zone = profile.time_zone if user.time_zone.blank? && profile.time_zone.present?

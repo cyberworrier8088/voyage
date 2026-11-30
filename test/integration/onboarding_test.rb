@@ -96,6 +96,8 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     post finish_onboarding_path(step: "first_project")
 
     assert @newcomer.reload.onboarded?
+    assert @newcomer.onboarded_at
+    assert_nil @newcomer.onboarding_skipped_at
     assert_redirected_to new_project_path
 
     get projects_path

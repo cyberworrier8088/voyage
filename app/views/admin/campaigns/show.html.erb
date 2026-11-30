@@ -53,7 +53,7 @@
                 <td class="table__primary">
                   <span class="font-semibold"><span class="sm:hidden"><%= step.position %>. </span><%= step.descriptor %></span>
                   <% if step.lore_after.present? %>
-                    <p class="mt-1 text-xs italic text-ink-500"><%= truncate(step.lore_after, length: 120) %></p>
+                    <p class="mt-1 text-xs text-ink-500"><%= truncate(step.lore_after, length: 120) %></p>
                   <% end %>
                 </td>
                 <td class="text-ink-700" data-label="Kind"><%= step.kind_label %><%= ", #{step.min_members}+ people" if step.circuit_streak? %></td>
@@ -91,12 +91,9 @@
 
   <% unless @campaign.enrollments.any? %>
     <%= render Ui::PanelComponent.new(tone: :warning, title: "Remove") do %>
-      <p class="mb-3 text-sm text-ink-700">
-        Nobody has started this campaign, so it can still be removed outright.
-      </p>
       <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Remove campaign",
             href: admin_campaign_path(@campaign), method: :delete,
-            form: { data: { turbo_confirm: "Remove #{@campaign.title} for good?" } }) %>
+            form: { data: { turbo_confirm: "Remove #{@campaign.title}? This can't be undone." } }) %>
     <% end %>
   <% end %>
 </div>

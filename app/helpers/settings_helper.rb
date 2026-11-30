@@ -6,8 +6,8 @@ module SettingsHelper
     "typing" => [ "Dialogue typing", "Types dialogue lines one character at a time." ],
     "transitions" => [ "Page transitions", "Plays the loading screen transition between pages." ],
     "chest" => [ "Reward chest animation",
-                 "Opens a chest when a review is returned instead of showing the result at once." ],
-    "sound" => [ "Sound", "Button SFX/other website audio." ],
+                 "Opens a chest when a review is returned." ],
+    "sound" => [ "Sound", "Plays button sounds and other site audio." ],
     "cursors" => [ "Multiplayer cursors",
                    "Shows other people's cursors and reactions on the map and shares yours with them." ]
   }.freeze

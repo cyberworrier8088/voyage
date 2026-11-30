@@ -5,7 +5,7 @@ export default class extends Controller {
   static values = { url: String, card: String }
 
   copyLink() {
-    this.#write(navigator.clipboard.writeText(this.urlValue), "Link copied to your clipboard",
+    this.#write(navigator.clipboard.writeText(this.urlValue), "Link copied",
                 this.urlValue)
   }
 
@@ -20,7 +20,7 @@ export default class extends Controller {
     const png = fetch(this.cardValue).then((response) => response.blob())
     this.#write(
       navigator.clipboard.write([new ClipboardItem({ "image/png": png })]),
-      "Card copied to your clipboard",
+      "Card copied",
       this.urlValue
     )
   }

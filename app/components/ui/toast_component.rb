@@ -5,7 +5,7 @@ module Ui
     TONES = {
       success: :check,
       alert: :exclamation,
-      info: :star
+      info: :info
     }.freeze
 
     DELAYS = {
@@ -27,7 +27,8 @@ module Ui
 
     def dismissible? = @dismissible
 
-    def delay = @delay || DELAYS.fetch(tone)
+    # A dismissible error stays until it is dismissed, so nobody has to read it against a timer.
+    def delay = @delay || (tone == :alert && dismissible? ? 0 : DELAYS.fetch(tone))
 
     def glyph = TONES.fetch(tone)
   end

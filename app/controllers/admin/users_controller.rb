@@ -6,28 +6,37 @@ module Admin
              with: -> { head :too_many_requests }
 
     before_action :set_user, only: %i[show edit update suspend unsuspend disable_drops enable_drops
-                                      override_hackatime_ban clear_hackatime_ban_override]
+                                      override_hackatime_ban clear_hackatime_ban_override staff_note message]
+
+    BULK_MESSAGE_LIMIT = 1_000
 
     def index
-      users = User.left_joins(:projects)
-                  .select("users.*, COUNT(projects.id) AS projects_count")
-                  .group("users.id")
-                  .order(created_at: :desc)
-
-      users = users.merge(User.admins) if params[:filter] == "admins"
-      users = users.merge(User.reviewers) if params[:filter] == "reviewers"
-      users = users.where.not(hackatime_access_token: nil) if params[:filter] == "connected"
-      users = users.merge(User.in_debt) if params[:filter] == "in_debt"
-
-      if params[:q].present?
-        users = users.where(
-          "users.email ILIKE :t OR users.name ILIKE :t OR users.username ILIKE :t OR " \
-          "users.slack_id ILIKE :t OR users.hca_id ILIKE :t",
-          t: search_term(params[:q])
-        )
-      end
-
+      users = filtered_users.left_joins(:projects)
+                            .select("users.*, COUNT(projects.id) AS projects_count")
+                            .group("users.id")
+                            .order(created_at: :desc)
       @users = paginate(users, per: 50)
+      @bulk_count = filtered_users.where.not(id: current_user.id).count if bulk_filtered?
+    end
+
+    def bulk_message
+      text = params[:message].to_s.strip
+      back = admin_users_path(params.permit(:filter, :q).to_h.compact_blank)
+      return redirect_to back, alert: "Filter or search first to choose who gets the message." unless bulk_filtered?
+      return redirect_to back, alert: "Write a message first." if text.empty?
+      return redirect_to back, alert: "Keep it under 2,000 characters." if text.length > 2_000
+
+      ids = filtered_users.where.not(id: current_user.id).pluck(:id)
+      if ids.size > BULK_MESSAGE_LIMIT
+        return redirect_to back, alert: "That's #{ids.size} people. Narrow it to #{BULK_MESSAGE_LIMIT} or fewer."
+      end
+      return redirect_to back, alert: "Nobody matches." if ids.empty?
+
+      BulkStaffMessageJob.perform_later(user_ids: ids, text: text, from_id: current_user.id)
+      AdminAction.record(actor: current_user, target: current_user, action: "users.messaged",
+                         changes: { "message" => text, "recipients" => ids.size,
+                                    "filters" => params.permit(:filter, :q).to_h.compact_blank })
+      redirect_to back, notice: "Sending to #{ids.size} #{'person'.pluralize(ids.size)}."
     end
 
     def show
@@ -36,6 +45,7 @@ module Admin
       @orders = @user.shop_orders.newest_first.includes(:shop_item).limit(10)
       @sticker_grants = @user.sticker_grants.order(:created_at)
       @grantable_stickers = Stickers.special.reject { |entry| @sticker_grants.any? { it.key == entry.key } }
+      @staff_actions = AdminAction.where(target: @user).newest_first.includes(:actor, :target).limit(5)
       return unless current_user.super_admin?
 
       @adjustments = @user.ledger_entries.granted.newest_first.includes(:actor).limit(5)
@@ -45,9 +55,16 @@ module Admin
     end
 
     def suspend
-      @user.suspend!
-      AdminAction.record(actor: current_user, target: @user, action: "user.suspended")
-      redirect_to admin_user_path(@user), notice: "Account suspended. Their profile and work are now hidden."
+      reason = params[:reason].to_s.strip
+      return redirect_to admin_user_path(@user), alert: "Enter a reason to suspend this account." if reason.empty?
+      return redirect_to admin_user_path(@user), alert: "You can't suspend your own account." if @user == current_user
+      if @user.admin? && !current_user.super_admin?
+        return redirect_to admin_user_path(@user), alert: "Only a super admin can suspend another admin."
+      end
+
+      @user.suspend!(reason: reason)
+      AdminAction.record(actor: current_user, target: @user, action: "user.suspended", changes: { "reason" => reason })
+      redirect_to admin_user_path(@user), notice: "Account suspended."
     end
 
     def unsuspend
@@ -59,25 +76,50 @@ module Admin
     def disable_drops
       @user.update_column(:slack_drops_disabled_at, Time.current)
       AdminAction.record(actor: current_user, target: @user, action: "user.drops_disabled")
-      redirect_to admin_user_path(@user), notice: "They can no longer claim Slack coin drops."
+      redirect_to admin_user_path(@user), notice: "Slack drops disabled."
     end
 
     def enable_drops
       @user.update_column(:slack_drops_disabled_at, nil)
       AdminAction.record(actor: current_user, target: @user, action: "user.drops_enabled")
-      redirect_to admin_user_path(@user), notice: "They can claim Slack coin drops again."
+      redirect_to admin_user_path(@user), notice: "Slack drops enabled."
     end
 
     def override_hackatime_ban
       @user.override_hackatime_ban!
       AdminAction.record(actor: current_user, target: @user, action: "user.hackatime_ban_overridden")
-      redirect_to admin_user_path(@user), notice: "They can use the site despite their Hackatime ban."
+      redirect_to admin_user_path(@user), notice: "Hackatime ban overridden."
     end
 
     def clear_hackatime_ban_override
       @user.clear_hackatime_ban_override!
       AdminAction.record(actor: current_user, target: @user, action: "user.hackatime_ban_override_cleared")
       redirect_to admin_user_path(@user), notice: "Override removed."
+    end
+
+    def staff_note
+      note = params[:staff_note].to_s.strip.presence
+      if note && note.length > 2_000
+        return redirect_to admin_user_path(@user), alert: "Keep the note under 2,000 characters."
+      end
+
+      previous = @user.staff_note
+      if note != previous
+        @user.update_column(:staff_note, note)
+        AdminAction.record(actor: current_user, target: @user, action: "user.note_changed",
+                           changes: { "staff_note" => [ previous, note ] })
+      end
+      redirect_to admin_user_path(@user), notice: "Note saved."
+    end
+
+    def message
+      text = params[:message].to_s.strip
+      return redirect_to admin_user_path(@user), alert: "Write a message first." if text.empty?
+      return redirect_to admin_user_path(@user), alert: "Keep it under 2,000 characters." if text.length > 2_000
+
+      Notices.staff_message(@user, text: text, from: current_user)
+      AdminAction.record(actor: current_user, target: @user, action: "user.messaged", changes: { "message" => text })
+      redirect_to admin_user_path(@user), notice: "Message sent."
     end
 
     def update
@@ -98,6 +140,31 @@ module Admin
     end
 
     private
+
+    FILTERS = {
+      "admins" => -> { merge(User.admins) },
+      "reviewers" => -> { merge(User.reviewers) },
+      "staff" => -> { where.not(role: :participant) },
+      "connected" => -> { where.not(hackatime_access_token: nil) },
+      "hackatime_banned" => -> { where(hackatime_trust_level: User::HACKATIME_BANNED_LEVEL) },
+      "unverified" => -> { where(ysws_eligible: false).where("users.verification_status IS DISTINCT FROM 'verified'") },
+      "suspended" => -> { where.not(suspended_at: nil) },
+      "in_debt" => -> { merge(User.in_debt) }
+    }.freeze
+
+    def filtered_users
+      users = User.all
+      users = users.instance_exec(&FILTERS[params[:filter]]) if FILTERS.key?(params[:filter])
+      return users if params[:q].blank?
+
+      users.where(
+        "users.email ILIKE :t OR users.name ILIKE :t OR users.username ILIKE :t OR " \
+        "users.slack_id ILIKE :t OR users.hca_id ILIKE :t",
+        t: search_term(params[:q])
+      )
+    end
+
+    def bulk_filtered? = FILTERS.key?(params[:filter]) || params[:q].present?
 
     def set_user
       @user = User.find(params[:id])
@@ -129,7 +196,7 @@ module Admin
       end
 
       if @user.super_admin? && role != "super_admin" && last_super_admin?
-        flash[:alert] = "You cannot demote the last super admin."
+        flash[:alert] = "You can't demote the last super admin."
         return permitted.except(:role)
       end
 

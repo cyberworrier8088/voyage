@@ -48,9 +48,10 @@ class HourReviewTest < ActiveSupport::TestCase
                      hours: project.next_hour_review(reviewer: reviewer))
     review = project.reload.hour_reviews.sole
 
-    assert_raises(ArgumentError) { review.correct_hours!(seconds: 4 * 3600, by: admin, reason: " ") }
-    assert_not review.correct_hours!(seconds: 40 * 3600, by: admin, reason: "Generous.")
-    assert review.correct_hours!(seconds: 4 * 3600, by: admin, reason: "Typed 10 for 1.0.")
+    assert_raises(ArgumentError) { review.correct_hours!(seconds: 4 * 3600, by: admin, reason: " ", member_reason: "Typo.") }
+    assert_raises(ArgumentError) { review.correct_hours!(seconds: 4 * 3600, by: admin, reason: "Typo.", member_reason: " ") }
+    assert_not review.correct_hours!(seconds: 40 * 3600, by: admin, reason: "Generous.", member_reason: "Generous.")
+    assert review.correct_hours!(seconds: 4 * 3600, by: admin, reason: "Typed 10 for 1.0.", member_reason: "A typing mistake.")
 
     review.reload
     assert_equal 4.0, review.approved_hours
@@ -74,7 +75,7 @@ class HourReviewTest < ActiveSupport::TestCase
     assert_equal paid, LedgerEntry.where(user: user, kind: :approved, source: project).sum(:coins)
 
     coins_before = user.coins
-    assert review.correct_hours!(seconds: 4 * 3600, by: admin, reason: "Typed 10 for 1.0.")
+    assert review.correct_hours!(seconds: 4 * 3600, by: admin, reason: "Typed 10 for 1.0.", member_reason: "A typing mistake.")
 
     corrected = ShopItem.coins_for_hours(4)
     assert_equal coins_before - paid + corrected, user.reload.coins
@@ -94,9 +95,9 @@ class HourReviewTest < ActiveSupport::TestCase
     review = project.reload.hour_reviews.sole
 
     review.update!(unified_submitted_at: Time.current)
-    assert_not review.correct_hours!(seconds: 3600, by: admin, reason: "Late.")
+    assert_not review.correct_hours!(seconds: 3600, by: admin, reason: "Late.", member_reason: "Late.")
 
     review.update!(unified_submitted_at: nil, reverted_at: Time.current)
-    assert_not review.correct_hours!(seconds: 3600, by: admin, reason: "Late.")
+    assert_not review.correct_hours!(seconds: 3600, by: admin, reason: "Late.", member_reason: "Late.")
   end
 end

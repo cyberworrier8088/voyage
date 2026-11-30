@@ -58,6 +58,7 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     project = create_shipped_project
     project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
     project.update_columns(deleted_at: Time.current)
+    Notification.where(user: project.user, subject_id: nil).delete_all
     sign_in_as(project.user)
 
     get overview_path

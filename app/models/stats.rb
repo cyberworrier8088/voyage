@@ -13,7 +13,9 @@ module Stats
     "no_circuit" => "Not in a circuit",
     "experienced" => "Experienced",
     "beginner" => "Beginner",
-    "unsure" => "Unsure of level"
+    "unsure" => "Unsure of level",
+    "skipped_onboarding" => "Skipped onboarding",
+    "referred" => "Came from a referral"
   }.freeze
 
   # Targets the page marks each figure against; ratios are 0..1.

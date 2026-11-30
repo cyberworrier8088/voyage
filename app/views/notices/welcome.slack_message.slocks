@@ -1,5 +1,4 @@
-header "👋 Welcome to #{Keep::NAME}"
+header "👋 Welcome to #{Keep::NAME}!"
 
-section "Welcome to #{Keep::NAME}, *#{slack_escape(user.display_name)}*. " \
-        "First thing to do is ship something: put together a submission " \
-        "with a screenshot, then send it to a reviewer.", markdown: true
+section "*#{slack_escape(user.display_name)}*, your first step is the two-minute tutorial. " \
+        "It pays #{ShopItem::TUTORIAL_PRICE} coins, enough for the tutorial stickers in the shop.", markdown: true

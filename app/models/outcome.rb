@@ -80,7 +80,7 @@ class Outcome
   def summary(line: self.line)
     parts = [ [ headline, line ].compact.join(" ") ]
     parts << "This earned #{coins} coins." if paid?
-    parts << "You're level #{level} now." if leveled_up?
+    parts << "You're level #{level}!" if leveled_up?
     parts << "New badge: #{badges.map(&:name).to_sentence}." if badges.any?
     parts.join(" ")
   end

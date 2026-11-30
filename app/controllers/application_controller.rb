@@ -5,9 +5,13 @@ class ApplicationController < ActionController::Base
   include Pagination
   include ListView
 
+  SUSPENDED_ALERT = "This account is suspended. If you think this is a mistake, email #{Keep::CONTACT_EMAIL}.".freeze
+
   allow_browser versions: :modern
 
+  before_action :require_launch!
   before_action :require_authentication!
+  include Impersonation
   before_action :require_hackatime_standing!
   before_action :require_onboarding!
   before_action :set_current_actor
@@ -15,7 +19,7 @@ class ApplicationController < ActionController::Base
   rescue_from ActionController::InvalidAuthenticityToken, with: :stale_form
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
-                :submissions_locked?, :dock_links?, :full_bleed?, :curtain?, :promo?, :promo_in_band?,
+                :submissions_locked?, :rsvp_stage?, :dock_links?, :full_bleed?, :curtain?, :promo?, :promo_in_band?,
                 :landing?
 
   private
@@ -30,7 +34,7 @@ class ApplicationController < ActionController::Base
 
   def promo_in_band? = promo?
 
-  def curtain? = false
+  def curtain? = true
 
   def current_user
     return @current_user if defined?(@current_user)
@@ -50,6 +54,7 @@ class ApplicationController < ActionController::Base
   # The session key keeps this to one insert per user per day.
   def record_visit
     return unless signed_in? && request.get?
+    return if impersonating?
 
     today = current_user.today.iso8601
     return if session[:visit_day] == today
@@ -62,7 +67,35 @@ class ApplicationController < ActionController::Base
 
   def submissions_locked? = settings.submissions_locked?
 
+  def rsvp_stage? = settings.rsvp_stage?
+
+  # Before launch only the RSVP page and sign-in answer; admins keep the whole site to switch the stage back.
+  def require_launch!
+    return unless rsvp_stage?
+    return if admin? || prelaunch_page?
+
+    redirect_to root_path
+  end
+
+  def prelaunch_page? = false
+
   def search_term(query) = "%#{ActiveRecord::Base.sanitize_sql_like(query.to_s.strip)}%"
+
+  # A Turbo form post gets the message as a toast and stays on the page, so the typed text is kept.
+  def reject_form(message, fallback, status: :unprocessable_content)
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.append_all("body", Ui::FlashComponent.new({ alert: message })), status: status
+      end
+      format.html { redirect_to fallback, alert: message }
+      format.any { head status }
+    end
+  end
+
+  def throttled_form
+    reject_form("You're doing that too fast. Wait a minute, then try again.",
+                url_from(request.referer) || root_path, status: :too_many_requests)
+  end
 
   def stale_form
     return head :unprocessable_entity if request.format.json?
@@ -74,11 +107,13 @@ class ApplicationController < ActionController::Base
   def require_authentication!
     if signed_in? && current_user.suspended?
       reset_session
-      return redirect_to root_path, alert: "This account is suspended."
+      return redirect_to root_path, alert: SUSPENDED_ALERT
     end
     return if signed_in?
 
-    session[:return_to] = request.fullpath if request.get? || request.head?
+    if (request.get? || request.head?) && request.format.html? && !request.xhr? && request.headers["Turbo-Frame"].blank?
+      session[:return_to] = request.fullpath
+    end
     redirect_to root_path, alert: "Sign in to continue."
   end
 

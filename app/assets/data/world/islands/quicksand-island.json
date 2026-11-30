@@ -1,0 +1,55 @@
+{
+  "name": "Quicksand Island",
+  "region": 1,
+  "art": "public/map3/green.webp",
+  "spawn": [300, 560],
+  "materials": {
+    "grass": ["#5b7a2e", "#7f9f3c", "#91b144", "#a5bc59"],
+    "sand": ["#a88e5e", "#c4ab78", "#e0cc98", "#efe0b6"],
+    "dirt": ["#4a271d", "#6e3c2d", "#8e5543", "#a8704f"],
+    "rock": ["#5e3328", "#8e5543", "#bb835f", "#d39d76"],
+    "trunk": ["#4e2d21", "#714331", "#8e5543", "#a86a4c"],
+    "leaf": ["#55752a", "#7ea03a", "#a5bc59", "#c3d27a"],
+    "nut": ["#2e1b17", "#4a2b20", "#6b402e", "#86553b"],
+    "pink": ["#8c3a62", "#c4578a", "#e57fb0", "#f6b3d2"],
+    "white": ["#a59cb2", "#cfc8d8", "#eeeaf2", "#ffffff"]
+  },
+  "edges": [{ "mat": "grass", "against": "sand" }],
+  "ground": {
+    "classes": [
+      { "name": "grass", "material": "grass", "cliff": "dirt", "cliffBands": true, "level": 1, "tufts": 420, "patch": 0.35, "tol": 38,
+        "colors": ["#91b144", "#a5bc59", "#8fb145", "#b9bb77", "#8c904c", "#98b64c", "#a5b861"] },
+      { "name": "sand", "material": "sand", "cliffShade": -0.2, "level": 0, "patch": 0.2, "tol": 30,
+        "colors": ["#e0cc98", "#d6bf88", "#c9b07a"] }
+    ],
+    "mask": {
+      "source": "colors",
+      "minArea": 100000,
+      "exclude": [{ "obstacle": 0, "above": 50 }, { "obstacle": 1, "above": 50 }],
+      "include": [
+        { "footprint": 0, "rx": 40, "ry": 30, "class": "grass" },
+        { "footprint": 1, "rx": 40, "ry": 30, "class": "grass" },
+        { "ellipse": [575, 205, 170, 95], "class": "grass" },
+        { "ellipse": [700, 245, 80, 50], "class": "grass" },
+        { "ellipse": [110, 665, 95, 95] }, { "ellipse": [145, 750, 60, 40] }, { "ellipse": [75, 800, 45, 40] },
+        { "ellipse": [42, 880, 34, 28] }, { "ellipse": [72, 912, 22, 18] }
+      ]
+    },
+    "overrides": [{ "rect": [0, 770, 9999, 9999], "class": "sand" }],
+    "height": { "min": 4, "max": 50, "blur": 22, "lo": 0.2, "hi": 0.8, "gamma": 1.2 }
+  },
+  "terrain": [
+    { "type": "peak", "u": 585, "v": 185, "rx": 175, "rz": 105, "h": 235, "mat": "rock", "cap": "grass" },
+    { "type": "peak", "u": 712, "v": 240, "rx": 88, "rz": 62, "h": 118, "mat": "rock", "cap": "grass", "capAbove": 2 },
+    { "type": "rock", "u": 108, "v": 690, "rx": 80, "rz": 52, "h": 95, "mat": "rock" },
+    { "type": "rock", "u": 148, "v": 752, "rx": 50, "rz": 30, "h": 52, "mat": "rock" },
+    { "type": "rock", "u": 42, "v": 884, "rx": 26, "rz": 20, "h": 36, "mat": "rock" },
+    { "type": "rock", "u": 72, "v": 914, "rx": 15, "rz": 11, "h": 20, "mat": "rock" }
+  ],
+  "features": [
+    { "type": "palm", "u": 219, "v": 384, "du": -34, "h": 180, "fronds": 8, "len": 120, "phase": 0.2 },
+    { "type": "palm", "u": 396, "v": 252, "du": 30, "h": 150, "fronds": 7, "len": 100, "phase": 1.1 },
+    { "type": "umbrella", "u": 66, "v": 806, "h": 52, "r": 32 },
+    { "type": "lounger", "u": 60, "v": 832 }
+  ]
+}

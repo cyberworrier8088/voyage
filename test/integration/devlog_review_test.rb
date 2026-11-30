@@ -103,7 +103,7 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
 
     patch review_project_devlog_path(mine, devlog), params: { verdict: "approve" }
 
-    assert_equal "You cannot review your own devlog.", flash[:alert]
+    assert_equal "You can't review your own devlog.", flash[:alert]
     assert devlog.reload.pending?
   end
 
