@@ -213,9 +213,11 @@
     --peek-y: calc(var(--peek-rest) - 30%);
     animation: landing-peek 550ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 130ms) backwards, landing-prize-wiggle 600ms ease-out;
   }
-  .landing-peek__sticker:nth-child(1) { --peek-x: 90%; --peek-rest: -48%; --peek-tilt: -20deg; --peek-size: 6rem; z-index: 2; }
-  .landing-peek__sticker:nth-child(2) { --peek-x: 90%; --peek-rest: -49%; --peek-tilt: 10deg; --peek-size: 5rem; z-index: 1; }
-  .landing-peek__sticker:nth-child(3) { --peek-x: 66%; --peek-rest: -56%; --peek-tilt: -10deg; --peek-size: 5rem; z-index: 0; }
+  .landing-peek__sticker:nth-child(1) { --peek-x: 82%; --peek-rest: -48%; --peek-tilt: -20deg; --peek-size: 6rem; z-index: 1; }
+  .landing-peek__sticker:nth-child(2) { --peek-x: 88%; --peek-rest: -52%; --peek-tilt: 8deg; --peek-size: 4rem; z-index: 3; }
+  .landing-peek__sticker:nth-child(3) { --peek-x: 92%; --peek-rest: -46%; --peek-tilt: 36deg; --peek-size: 5.5rem; z-index: 2; }
+  .landing-peek__sticker:nth-child(4) { --peek-x: 66%; --peek-rest: -56%; --peek-tilt: -30deg; --peek-size: 5rem; z-index: 0; }
+  .landing-peek__sticker:nth-child(5) { --peek-x: 106%; --peek-rest: -72%; --peek-tilt: 34deg; z-index: 0; }
   @keyframes landing-peek {
     from { opacity: 0; translate: 0 60%; scale: 0.6; }
   }
@@ -244,9 +246,11 @@
   @media (max-width: 40rem) {
     .landing-ticket-stack:has(.landing-peek) { margin-top: 3.5rem; }
     .landing-peek .landing-peek__sticker { --peek-size: 4rem; }
-    .landing-peek .landing-peek__sticker:nth-child(1) { --peek-x: 80%; --peek-size: 5rem; }
-    .landing-peek .landing-peek__sticker:nth-child(2) { --peek-x: 95%; --peek-size: 3.5rem; }
+    .landing-peek .landing-peek__sticker:nth-child(1) { --peek-x: 74%; --peek-size: 5rem; }
+    .landing-peek .landing-peek__sticker:nth-child(2) { --peek-x: 82%; --peek-size: 3.5rem; }
     .landing-peek .landing-peek__sticker:nth-child(3) { --peek-x: 87%; --peek-size: 4.5rem; }
+    .landing-peek .landing-peek__sticker:nth-child(4) { --peek-x: 58%; }
+    .landing-peek .landing-peek__sticker:nth-child(5) { --peek-x: 100%; --peek-size: 3.5rem; }
     .landing-ticket { flex-direction: column; align-items: stretch; padding: 0.75rem; }
     .landing-ticket__field { flex: none; }
   }
@@ -1217,6 +1221,14 @@
     .landing-ticket-stack { margin: 1.5rem auto 0; }
     .landing-signin { margin: 1rem 0 1.5rem; color: #F4EEDB; text-shadow: var(--landing-outline-hero-light); }
     .landing-home__locked { margin-top: 1rem; text-align: center; }
+    .landing-peek__sticker:nth-child(1) { --peek-x: 90%; --peek-rest: -48%; --peek-tilt: -20deg; --peek-size: 6rem; z-index: 2; }
+    .landing-peek__sticker:nth-child(2) { --peek-x: 90%; --peek-rest: -49%; --peek-tilt: 10deg; --peek-size: 5rem; z-index: 1; }
+    .landing-peek__sticker:nth-child(3) { --peek-x: 66%; --peek-rest: -56%; --peek-tilt: -10deg; --peek-size: 5rem; z-index: 0; }
+    @media (max-width: 40rem) {
+      .landing-peek__sticker:nth-child(1) { --peek-x: 80%; --peek-size: 5rem; }
+      .landing-peek__sticker:nth-child(2) { --peek-x: 95%; --peek-size: 3.5rem; }
+      .landing-peek__sticker:nth-child(3) { --peek-x: 87%; --peek-size: 4.5rem; }
+    }
   }
   #premise {
     background-image: linear-gradient(to bottom, #99CBEB, #247BCC);

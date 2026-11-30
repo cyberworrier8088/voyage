@@ -79,7 +79,7 @@
         <p><%= sanitize description %></p>
       </div>
       <% images.each do |file, alt| %>
-        <%= image_tag "landing/#{file}", alt: "#{alt}", class: "premise-voyager"%>
+        <%= image_tag "landing/#{file}", alt: alt, class: "premise-voyager", loading: "lazy" %>
       <% end %>
     </div>
   <% end %>
@@ -98,12 +98,12 @@
         ["ipad.webp", "iPad"], 
         ["blahaj.webp", "Ikea Blahaj plush"]
       ].each do |file, alt| %>
-        <%= image_tag "landing/prizes/#{file}", alt: alt %>
+        <%= image_tag "landing/prizes/#{file}", alt: alt, loading: "lazy" %>
       <% end %>
     </div>
     <div id="grass-divider">
-      <%= image_tag "landing/prizes-redgreen.webp", alt: "Red and green voyager dancing together", class: "premise-voyager" %>
-      <%= image_tag "landing/prizes-purple.webp", alt: "Purple voyager taking a picture", class: "premise-voyager" %>
+      <%= image_tag "landing/prizes-redgreen.webp", alt: "Red and green voyager dancing together", class: "premise-voyager", loading: "lazy" %>
+      <%= image_tag "landing/prizes-purple.webp", alt: "Purple voyager taking a picture", class: "premise-voyager", loading: "lazy" %>
     </div>
   </div>
 </section>
@@ -129,7 +129,7 @@
       </details>
     <% end %>
   </div>
-  <%= image_tag "landing/tunnel-bottom.webp", alt: "Red voyager poking their head in room to the end of a tunnel, decorated by a 'h' picture frame and fairy lights. A purple and green voyager greet the red voyager inside." %>
+  <%= image_tag "landing/tunnel-bottom.webp", alt: "Red voyager poking their head in room to the end of a tunnel, decorated by a 'h' picture frame and fairy lights. A purple and green voyager greet the red voyager inside.", loading: "lazy" %>
   <%= render "home/footer" %>
 </section>
 </div>
