@@ -17,7 +17,7 @@ h2 {
 main {
   header {
     background-color: #3F6FCB;
-    background-image: linear-gradient(to bottom, color-mix(in srgb, #5A3452 20%, transparent) 55%, #5A3452), url("landing/hero-1280.webp");
+    background-image: linear-gradient(to bottom, color-mix(in srgb, #41223B 20%, transparent) 55%, #41223B), url("landing/hero-1280.webp");
     background-repeat: no-repeat;
     background-size: cover; background-position: 55% 25%;
     height: 110vh; position: relative; margin-bottom: -10vh;
@@ -38,11 +38,25 @@ main {
     }
   }
   #premise {
-    background-image: url("landing/clouds-bg.webp"), linear-gradient(to bottom, #99CBEB, #247BCC);
+    /* background-image: url("landing/clouds-bg.webp"), linear-gradient(to bottom, #99CBEB, #247BCC); */
+    background-image: linear-gradient(to bottom, #99CBEB, #247BCC);
     background-size: cover; background-repeat: no-repeat; background-position: center top;
     position: relative; overflow-x: clip;
+    .pirate-line {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      transform: translate(var(--pl-x, 0px), var(--pl-y, 0px)) scale(var(--pl-scale, 1));
+      display: none; pointer-events: none; mix-blend-mode: multiply;
+    }
+    .pirate-line--phone { --pl-x: 0px; --pl-y: 0px; --pl-scale: 1; }
+    .pirate-line--tablet { --pl-x: 0px; --pl-y: 0px; --pl-scale: 1; }
+    .pirate-line--computer { --pl-x: 0px; --pl-y: 0px; --pl-scale: 1; }
+    .pirate-line path {
+      vector-effect: non-scaling-stroke;
+      stroke: #0F49B6; stroke-opacity: 0.5; stroke-width: 6px;
+      stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16px 12px;
+    }
     >div:first-of-type {
-      width: 100%; margin: auto 1rem 2rem;
+      width: 100%; margin: auto 1rem 4rem;
       text-align: center;
       p {
         font-size: 1.25rem; color: #F4EEDB;
@@ -52,7 +66,7 @@ main {
     >div:not(:first-of-type) {
       position: relative;
       padding: 0 1rem;
-      max-width: 30rem; margin: 0 auto 9rem;
+      max-width: 30rem; margin: 0 auto 10rem;
       .speechbubble {
         background-color: #F4EEDB; border-radius: 1.75rem; padding: 0.75rem;
         position: relative; transform: rotateZ(-1.5deg);
@@ -282,7 +296,7 @@ main {
       h2 { font-size: 4rem; text-shadow: var(--landing-outline-hero-heavy);}
       >div:first-of-type>p:first-of-type { font-size: 1.5rem;}
       >div:not(:first-of-type) {
-        max-width: 40rem; padding: 0 2rem; margin-bottom: 12rem;
+        max-width: 40rem; padding: 0 2rem; margin-bottom: 14rem;
         .speechbubble {
           padding: 1rem; border-radius: 2rem;
           h3 { font-size: 2rem; padding: 0.75rem 1rem; }
@@ -339,6 +353,29 @@ main {
 /* } */
 @media screen and (min-width: 67rem) {
   main {
-    header { background-image: linear-gradient(to bottom, color-mix(in srgb, #5A3452 20%, transparent) 55%, #5A3452), url("landing/hero.webp");}
+    header {
+      background-image: linear-gradient(to bottom, color-mix(in srgb, #41223B 20%, transparent) 55%, #41223B), url("landing/hero.webp");
+      padding-left: 8vw;
+      h1>img { max-width: 40rem;} 
+    }
+    #premise>#getprizes>#grass-divider {
+      img:first-of-type { right: 15%; bottom: 1.25rem; }
+      img:last-of-type { left: 15%; bottom: -3rem; }
+    }
+    #dirt {
+      padding-top:20rem;
+      &::before { height: 25rem; }
+      div:last-of-type::before { height: calc(100% + 15rem); }
+    }
   }
+}
+
+@media screen and (max-width: 39.99rem) {
+  main #premise .pirate-line--phone { display: block; }
+}
+@media screen and (min-width: 40rem) and (max-width: 66.99rem) {
+  main #premise .pirate-line--tablet { display: block; }
+}
+@media screen and (min-width: 67rem) {
+  main #premise .pirate-line--computer { display: block; }
 }

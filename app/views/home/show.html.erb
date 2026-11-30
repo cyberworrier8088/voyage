@@ -21,6 +21,9 @@
 </header>
 
 <section id="premise">
+  <% %w[phone tablet computer].each do |variant| %>
+    <%= render "home/pirate_line", variant: variant %>
+  <% end %>
   <div>
     <h2>How's it work?</h2>
     <p>There are four steps:</p>
