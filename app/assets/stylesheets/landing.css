@@ -204,6 +204,22 @@ main {
     /* max-width: 40rem; */
     margin: 1.5rem auto 2.5rem;
   }
+  .landing-stickers {
+    position: absolute;
+    top: -1rem;
+    left: 1.5rem;
+    padding: 0.15rem 0.8rem;
+    border-radius: 4px;
+    background-color: var(--color-gold-300);
+    box-shadow: 0 3px 0 var(--color-gold-400);
+    color: var(--color-ink-900);
+    font-family: var(--font-heading);
+    font-size: var(--text-base);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    transform: rotate(-3deg);
+  }
   .landing-peek {
     position: absolute;
     inset: 0;
@@ -278,6 +294,73 @@ main {
     .landing-peek .landing-peek__sticker:nth-child(3) { --peek-x: 87%; --peek-size: 4.5rem; }
     .landing-ticket { flex-direction: column; align-items: stretch; padding: 0.75rem; }
     .landing-ticket__field { flex: none; }
+  }
+
+  .landing-footer {
+    padding: 3.5rem var(--gutter-x) 4rem;
+    background: var(--color-ink-900);
+    color: var(--color-ink-300);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .landing-footer__grid {
+    display: grid;
+    gap: 2.5rem;
+    max-width: 68rem;
+    margin-inline: auto;
+  }
+  @media (min-width: 48rem) {
+    .landing-footer__grid {
+      grid-template-columns: 14rem auto 1fr;
+      gap: 3.5rem;
+    }
+  }
+  .landing-footer__logo {
+    display: block;
+    width: 12rem;
+  }
+  .landing-footer__logo img {
+    width: 100%;
+    height: auto;
+  }
+  .landing-footer__made {
+    margin: 1rem 0 0;
+    color: var(--color-paper-50);
+    font-family: var(--font-display);
+    font-style: italic;
+  }
+  .landing-footer__links ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .landing-footer__links a {
+    color: var(--color-paper-50);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .landing-footer__links a:hover {
+      color: var(--color-gold-300);
+    }
+  }
+  .landing-footer__about p {
+    margin: 0;
+  }
+  .landing-footer__about p + p {
+    margin-top: 1rem;
+  }
+  .landing-footer__about a {
+    color: var(--color-paper-50);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  @media (hover: hover) {
+    .landing-footer__about a:hover {
+      color: var(--color-gold-300);
+    }
   }
 }
 
