@@ -13,9 +13,8 @@ module Avatar
   # Bottom to top.
   LAYERS = %w[background left_arm right_arm base left_hand right_hand left_eye right_eye mouth neckwear headwear].freeze
   OPTIONAL = %w[left_arm right_arm left_hand right_hand neckwear headwear].freeze
-  # Outlined so a body the same colour as its background still reads.
-  OUTLINED = %w[left_arm right_arm base left_hand right_hand neckwear headwear].freeze
-  OUTLINE = 20
+  # These layers take any number of items, stored as a list; the rest take one item.
+  MULTI = %w[headwear neckwear].freeze
   # Parts that can be mirrored to the other side of the head.
   FLIPPABLE = %w[headwear].freeze
   CHOSEN = (LAYERS - %w[base]).freeze
@@ -30,6 +29,13 @@ module Avatar
   GROUP_LABELS = { "background" => "Background", "body" => "Body", "arms" => "Arms", "hands" => "Hands",
                    "face" => "Face", "neckwear" => "Neckwear", "headwear" => "Headwear" }.freeze
   GROUP_OF = GROUPS.flat_map { |group, layers| layers.map { |layer| [ layer, group ] } }.to_h.freeze
+
+  # White in these layers takes the group colour; black takes the ink colour. Neckwear has no ink of its own, so its black
+  # is a darker shade of its colour.
+  TWO_TONE = %w[left_eye right_eye mouth left_arm right_arm left_hand right_hand neckwear].freeze
+  INK_KEYS = { "face" => "face_ink", "arms" => "arms_ink", "hands" => "hands_ink" }.freeze
+  INK_LABELS = { "face_ink" => "Face line", "arms_ink" => "Arm line", "hands_ink" => "Hand line" }.freeze
+  SHADE = 0.55
 
   # The hand artwork sits where only the raised arm reaches, so a hand without that arm floats.
   RAISED_ARM = "4"
@@ -46,10 +52,14 @@ module Avatar
   PALETTE = { "6ee3e5" => "Pearl Aqua", "f6e67e" => "Light Gold", "e65160" => "Lobster Pink",
               "9f3880" => "Raspberry Plum", "2494cc" => "Blue Bell", "6fbe55" => "Moss Green",
               "e7cd65" => "Straw Gold" }.freeze
+  # Any six digit hex colour is kept; PALETTE only supplies the colours that random avatars are dealt.
+  HEX = /\A\h{6}\z/
   DARK = "231339"
   DARK_NAME = "Dark Amethyst"
   # The page background (--color-ground-200), so the saved png never shows white or transparent corners.
   PAPER = "f3eedb"
+  BACKDROP = "backdrop_color"
+  BACKDROP_LABEL = "Backdrop"
 
   # Prize-only parts: pickable only with an Unlock row keyed "<layer>/<name>".
   LOCKED = { "headwear" => %w[9 17 23 26], "neckwear" => %w[4 10] }.freeze
@@ -57,11 +67,15 @@ module Avatar
 
   DEFAULT = { "background" => "circle", "left_eye" => "6", "right_eye" => "6", "mouth" => "2",
               "left_arm" => "1", "right_arm" => "1", "left_hand" => NONE, "right_hand" => NONE,
-              "neckwear" => NONE, "headwear" => NONE,
+              "neckwear" => [], "headwear" => [],
               "background_color" => "f6e67e", "body_color" => "2494cc", "arms_color" => "2494cc",
               "hands_color" => "6ee3e5",
               "face_color" => DARK, "neckwear_color" => "e65160", "headwear_color" => "9f3880",
+              "face_ink" => DARK, "arms_ink" => DARK, "hands_ink" => DARK, BACKDROP => PAPER,
               "headwear_flip" => "0" }.freeze
+
+  # Strong parameters for a form that posts avatar parts: list layers take an array of items, or a single item.
+  def self.permitted_keys = DEFAULT.keys + MULTI.map { |key| { key => [] } }
 
   def self.options(layer)
     @options ||= {}
@@ -111,9 +125,15 @@ module Avatar
   end
 
   # Unknown keys are dropped and unknown or locked values fall back to the default, so a stale form never breaks a save.
+  # A list layer keeps the valid items it was given, in catalogue order.
   def self.normalize(parts, unlocked: [])
     parts = (parts || {}).to_h.stringify_keys
     shapes = CHOSEN.index_with do |layer|
+      if MULTI.include?(layer)
+        given = Array(parts[layer]).map(&:to_s)
+        next options(layer).select { |name| given.include?(name) && allowed?(layer, name, unlocked) }
+      end
+
       value = parts[layer].to_s
       next value if options(layer).include?(value) && allowed?(layer, value, unlocked)
       next NONE if optional?(layer) && value == NONE
@@ -121,10 +141,9 @@ module Avatar
       DEFAULT.fetch(layer)
     end
     HAND_OF.each { |arm, hand| shapes[hand] = NONE unless shapes[arm] == RAISED_ARM }
-    colors = GROUPS.keys.to_h do |group|
-      key = color_key(group)
+    colors = (GROUPS.keys.map { |group| color_key(group) } + INK_KEYS.values + [ BACKDROP ]).to_h do |key|
       value = parts[key].to_s.downcase
-      [ key, colors(group).key?(value) ? value : DEFAULT.fetch(key) ]
+      [ key, value.match?(HEX) ? value : DEFAULT.fetch(key) ]
     end
     flips = FLIPPABLE.to_h { |layer| [ flip_key(layer), parts[flip_key(layer)].to_s == "1" ? "1" : "0" ] }
     shapes.merge(colors, flips)
@@ -132,12 +151,27 @@ module Avatar
 
   def self.color_of(parts, layer) = parts.fetch(color_key(GROUP_OF.fetch(layer)))
 
+  def self.chosen(parts, layer) = Array(parts[layer]) - [ NONE ]
+
+  def self.ink_group(layer) = layer == "neckwear" ? "neckwear_shade" : INK_KEYS.fetch(GROUP_OF.fetch(layer))
+
+  def self.ink_of(parts, layer)
+    group = ink_group(layer)
+    group == "neckwear_shade" ? shade(color_of(parts, "neckwear")) : parts.fetch(group)
+  end
+
+  def self.shade(hex) = hex.scan(/../).map { |channel| format("%02x", (channel.hex * SHADE).round) }.join
+
   def self.random
     parts = CHOSEN.to_h do |layer|
       free = options(layer).reject { |name| locked?(layer, name) }
+      next [ layer, free.sample(rand(0..2)) ] if MULTI.include?(layer)
+
       [ layer, (free + (optional?(layer) ? [ NONE ] : [])).sample ]
     end
     GROUPS.each_key { |group| parts[color_key(group)] = colors(group).keys.sample }
+    parts[color_key("background")] = (colors("background").keys - [ parts[color_key("body")] ]).sample
+    INK_KEYS.each { |group, key| parts[key] = (colors("face").keys - [ parts[color_key(group)] ]).sample }
     FLIPPABLE.each { |layer| parts[flip_key(layer)] = [ "0", "1" ].sample }
     normalize(parts)
   end
@@ -150,26 +184,34 @@ module Avatar
   def self.compose(parts, branded: false)
     parts = normalize(parts, unlocked: ALL_UNLOCKED)
     layers = LAYERS.flat_map do |layer|
-      name = layer == "base" ? "body" : parts[layer]
-      next [] if name == NONE
-
-      flipped = FLIPPABLE.include?(layer) && parts[flip_key(layer)] == "1"
-      alpha = Vips::Image.new_from_file(ROOT.join(layer, "#{name}.png").to_s)[3]
-      alpha = alpha.fliphor if flipped
-      stack = [ tint(alpha, color_of(parts, layer)) ]
-      if fixed?(layer, name)
-        fixed = Vips::Image.new_from_file(ROOT.join("#{layer}_fixed", "#{name}.png").to_s)
-        fixed = fixed.fliphor if flipped
-        stack << fixed
-        alpha = alpha.maxpair(fixed[3])
-      end
-      stack.unshift(tint(outline(alpha), DARK)) if OUTLINED.include?(layer)
-      stack
+      names = if layer == "base" then [ "body" ]
+              elsif MULTI.include?(layer) then parts[layer]
+              else [ parts[layer] ]
+              end
+      names.flat_map { |name| name == NONE ? [] : layer_stack(parts, layer, name) }
     end
-    paper = Vips::Image.black(CANVAS, CANVAS).new_from_image(PAPER.scan(/../).map(&:hex)).copy(interpretation: :srgb)
+    paper = Vips::Image.black(CANVAS, CANVAS).new_from_image(parts.fetch(BACKDROP).scan(/../).map(&:hex)).copy(interpretation: :srgb)
     image = layers.reduce(paper) { |stack, layer| stack.composite2(layer, :over) }
     image = brand(image) if branded
     image.resize(SIZE.fdiv(CANVAS)).write_to_buffer(".png")
+  end
+
+  def self.layer_stack(parts, layer, name)
+    flipped = FLIPPABLE.include?(layer) && parts[flip_key(layer)] == "1"
+    source = Vips::Image.new_from_file(ROOT.join(layer, "#{name}.png").to_s)
+    source = source.fliphor if flipped
+    if TWO_TONE.include?(layer)
+      white = source[0].cast(:float) / 255
+      return [ tint((source[3] * white.linear(-1, 1)).cast(:uchar), ink_of(parts, layer)),
+               tint((source[3] * white).cast(:uchar), color_of(parts, layer)) ]
+    end
+
+    stack = [ tint(source[3], color_of(parts, layer)) ]
+    if fixed?(layer, name)
+      fixed = Vips::Image.new_from_file(ROOT.join("#{layer}_fixed", "#{name}.png").to_s)
+      stack << (flipped ? fixed.fliphor : fixed)
+    end
+    stack
   end
 
   def self.brand(image)
@@ -185,16 +227,5 @@ module Avatar
     alpha.new_from_image(hex.scan(/../).map(&:hex)).bandjoin(alpha).copy(interpretation: :srgb)
   end
 
-  # Grows the shape by OUTLINE pixels in every direction with a disc, so corners stay round.
-  def self.outline(alpha)
-    @disc ||= begin
-      size = OUTLINE * 2 + 1
-      rows = Array.new(size) do |y|
-        Array.new(size) { |x| ((x - OUTLINE)**2 + (y - OUTLINE)**2 <= OUTLINE**2) ? 255 : 128 }
-      end
-      Vips::Image.new_from_array(rows)
-    end
-    (alpha > 127).morph(@disc, :dilate)
-  end
-  private_class_method :tint, :outline, :brand
+  private_class_method :tint, :brand, :layer_stack
 end

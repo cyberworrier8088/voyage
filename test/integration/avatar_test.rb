@@ -18,7 +18,7 @@ class AvatarTest < ActionDispatch::IntegrationTest
 
     user.unlocks.create!(kind: :avatar_part, key: "headwear/9")
     patch avatar_path, params: { avatar: { headwear: "9" } }
-    assert_equal "9", user.reload.avatar_parts["headwear"]
+    assert_equal [ "9" ], user.reload.avatar_parts["headwear"]
 
     get settings_path(tab: "profile")
     assert_select ".avatar-maker__option--locked input[value='9']", count: 0
@@ -29,15 +29,15 @@ class AvatarTest < ActionDispatch::IntegrationTest
     user = create_user(username: "tilde", avatar_url: "https://avatars.slack-edge.com/old.png")
     sign_in_as(user)
 
-    patch avatar_path, params: { avatar: { left_eye: "3", right_eye: "3", mouth: "9", neckwear: "none", headwear: "14",
+    patch avatar_path, params: { avatar: { left_eye: "3", right_eye: "3", mouth: "9", neckwear: "none", headwear: [ "14", "2" ],
                                            headwear_flip: "1", bogus: "x" } }
     assert_redirected_to settings_path(tab: "profile")
 
     user.reload
     assert_equal "3", user.avatar_parts["left_eye"]
-    assert_equal "14", user.avatar_parts["headwear"]
+    assert_equal [ "2", "14" ], user.avatar_parts["headwear"]
     assert_equal "1", user.avatar_parts["headwear_flip"]
-    assert_equal "none", user.avatar_parts["neckwear"]
+    assert_equal [], user.avatar_parts["neckwear"]
     assert_equal "circle", user.avatar_parts["background"]
     assert_not user.avatar_parts.key?("bogus")
     assert user.avatar.attached?
@@ -54,15 +54,43 @@ class AvatarTest < ActionDispatch::IntegrationTest
     user = create_user(username: "tilde")
     sign_in_as(user)
 
-    patch avatar_path, params: { avatar: { left_eye: "99", background: "../etc", body_color: "231339", face_color: "ffffff",
+    patch avatar_path, params: { avatar: { left_eye: "99", background: "../etc", body_color: "#ff0000", face_color: "red",
                                            headwear_flip: "yes" } }
     assert_redirected_to settings_path(tab: "profile")
     assert_equal Avatar::DEFAULT.slice("left_eye", "background", "body_color", "face_color", "headwear_flip"),
                  user.reload.avatar_parts.slice("left_eye", "background", "body_color", "face_color", "headwear_flip")
+  end
 
-    patch avatar_path, params: { avatar: { face_color: "231339", neckwear_color: "6FBE55" } }
-    assert_equal({ "face_color" => "231339", "neckwear_color" => "6fbe55" },
-                 user.reload.avatar_parts.slice("face_color", "neckwear_color"))
+  test "any six digit hex colour is kept, lowercased" do
+    user = create_user(username: "tilde")
+    sign_in_as(user)
+
+    patch avatar_path, params: { avatar: { body_color: "123ABC", face_color: "ffffff", neckwear_color: "6FBE55" } }
+    assert_equal({ "body_color" => "123abc", "face_color" => "ffffff", "neckwear_color" => "6fbe55" },
+                 user.reload.avatar_parts.slice("body_color", "face_color", "neckwear_color"))
+  end
+
+  test "headwear and neckwear keep every item chosen, in catalogue order, and draw them all" do
+    assert_equal [ "2", "14" ], Avatar.normalize(Avatar::DEFAULT.merge("headwear" => %w[14 2]))["headwear"]
+    assert_not_equal Avatar.compose(Avatar::DEFAULT.merge("headwear" => [ "2" ])),
+                     Avatar.compose(Avatar::DEFAULT.merge("headwear" => %w[14 2]))
+  end
+
+  test "the backdrop colour is what shows behind the avatar in the saved picture" do
+    corner = ->(png) { Vips::Image.new_from_buffer(png, "").getpoint(0, 0).first(3) }
+
+    assert_equal [ 0xf3, 0xee, 0xdb ], corner.(Avatar.compose(Avatar::DEFAULT))
+    assert_equal [ 0x12, 0x34, 0x56 ], corner.(Avatar.compose(Avatar::DEFAULT.merge("backdrop_color" => "123456")))
+  end
+
+  test "the black in a two-tone part is drawn in its ink colour" do
+    pure_blue = lambda do |png|
+      image = Vips::Image.new_from_buffer(png, "")
+      ((image[0] == 0) & (image[1] == 0) & (image[2] == 255)).avg
+    end
+
+    assert_equal 0, pure_blue.(Avatar.compose(Avatar::DEFAULT))
+    assert_operator pure_blue.(Avatar.compose(Avatar::DEFAULT.merge("arms_ink" => "0000ff"))), :>, 0
   end
 
   test "the Slack push is queued only when Slack is connected and asked for" do

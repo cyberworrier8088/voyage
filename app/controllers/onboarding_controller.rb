@@ -7,7 +7,7 @@ class OnboardingController < ApplicationController
   before_action :require_current_step!, only: %i[show update finish]
   before_action :require_account!, only: :finish
 
-  helper_method :applicant
+  helper_method :applicant, :claiming_username?
 
   def onboarding_exempt? = true
 
@@ -35,11 +35,12 @@ class OnboardingController < ApplicationController
   end
 
   def update
-    applicant.save_avatar!(avatar_params) if @step == Onboarding::LAST_STEP && avatar_params.present?
+    claiming = claiming_username?
+    applicant.save_avatar!(avatar_params) if claiming && avatar_params.present?
     applicant.assign(step_params)
 
-    if applicant.save(@step)
-      applicant.advance! unless @step == Onboarding::LAST_STEP
+    if applicant.save(claiming ? Onboarding::LAST_STEP : @step)
+      applicant.advance! unless claiming || @step == Onboarding::LAST_STEP
       redirect_to onboarding_path(applicant.step)
     else
       render @step, status: :unprocessable_content
@@ -84,15 +85,19 @@ class OnboardingController < ApplicationController
     redirect_to root_path, alert: "Sign in with Hack Club Auth to continue on Voyage."
   end
 
+  # Read before the answers are assigned, so a refused username still shows the form it came from.
+  def claiming_username?
+    return @claiming_username if defined?(@claiming_username)
+
+    @claiming_username = @step == Onboarding::LAST_STEP || applicant.record.username.blank?
+  end
+
   def avatar_params
     parts = params[:avatar]
-    parts.is_a?(ActionController::Parameters) ? parts.permit(*Avatar::DEFAULT.keys) : {}
+    parts.is_a?(ActionController::Parameters) ? parts.permit(*Avatar.permitted_keys) : {}
   end
 
   def step_params
-    case @step
-    when "character" then params.expect(user: [ :experience_level ])
-    when Onboarding::LAST_STEP then params.expect(user: [ :username ])
-    end
+    claiming_username? ? params.expect(user: [ :username ]) : params.expect(user: [ :experience_level ])
   end
 end

@@ -301,7 +301,7 @@
   .landing-hero--rsvp .landing-maker__slot {
     filter: drop-shadow(0 0 6px rgb(0 0 0 / 0.7)) drop-shadow(0 10px 16px rgb(0 0 0 / 0.45));
   }
-  .landing-hero--rsvp .landing-maker :is(.landing-maker__slot, .landing-maker__tray) :is(.avatar-maker__option, .avatar-maker__swatch) {
+  .landing-hero--rsvp .landing-maker :is(.landing-maker__slot, .landing-maker__tray) .avatar-maker__option {
     filter: drop-shadow(0.2rem 0.2rem 0 var(--color-ink-900));
   }
   .landing-maker .avatar-edit__pencil { width: 2.25rem; height: 2.25rem; }
@@ -744,10 +744,8 @@
     border-radius: var(--radius-plate-sm);
     background-color: color-mix(in srgb, var(--color-ink-900) 18%, transparent);
   }
-  .landing-maker__tray .avatar-maker__swatch {
-    width: 1.75rem;
-    height: 1.75rem;
-    align-self: center;
+  .landing-maker__tray .avatar-maker__color {
+    width: min(100%, 18rem);
   }
   .landing-maker .avatar-maker__option {
     aspect-ratio: 1;
@@ -1109,25 +1107,26 @@
     background-image: linear-gradient(to bottom, color-mix(in srgb, #41223B 20%, transparent) 55%, #41223B), url("landing/hero-1280.webp");
     background-repeat: no-repeat;
     background-size: cover; background-position: 55% 25%;
-    height: 110vh; position: relative; margin-bottom: -10vh;
-    padding: 15vh 10% 0;
+    height: 110vh; position: relative; margin-bottom: -5vh;
+    padding: 16vh 10% 0;
     h1>img {
       width: 100%; max-width: 30rem; margin: auto auto 1rem;
       filter:drop-shadow(0 18px 30px rgb(90 52 81 / 0.45));
     }
     >p {
-      color: #F4EEDB; font-family: var(--font-heading);
+      color: #F4EEDB; font-family: var(--font-sans);
       text-align: center;
       text-shadow: var(--landing-outline-hero-light);
       &:first-of-type {
         font-size: 1.5rem; font-weight: bold; line-height: 95%;
         text-shadow: var(--landing-outline-hero);
+        font-family: var(--font-heading);
       }
       &.landing-home__age { text-shadow: var(--landing-outline-sky);}
     }
     .landing-home__start { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin: 1.5rem 0; }
     .landing-ticket-stack { margin: 1.5rem auto 0; }
-    .landing-signin { margin: 1rem 0 1.5rem; color: #F4EEDB; text-shadow: var(--landing-outline-hero-light); }
+    .landing-signin { margin: 1rem 0 0.5rem; color: #F4EEDB; text-shadow: var(--landing-outline-hero-light); }
     .landing-home__locked { margin-top: 1rem; text-align: center; }
     .landing-peek__sticker:nth-child(1) { --peek-x: 90%; --peek-rest: -48%; --peek-tilt: -20deg; --peek-size: 6rem; z-index: 2; }
     .landing-peek__sticker:nth-child(2) { --peek-x: 90%; --peek-rest: -49%; --peek-tilt: 10deg; --peek-size: 5rem; z-index: 1; }
@@ -1211,13 +1210,14 @@
       p { font-size: 1.25rem; color: #F4EEDB; text-shadow: var(--landing-outline-sky); }
       #prizeslist {
         position: relative; z-index: 2; height: 40rem; max-width: 22rem; margin: 1rem auto 0;
-        img { position: absolute; width: 50%; height: auto; }
+        img { position: absolute; width: 50%; height: auto; cursor: grab;}
+        img:hover { transform: scale(1.05) rotateZ(5deg); }
         img:nth-child(2) { right: 5%; width: 40%; }
         img:nth-child(3) { top: 22%; left: 5%; width: 40%; }
-        img:nth-child(4) { top: 12%; right: 0; }
+        img:nth-child(4) { top: 10%; right: 0; }
         img:nth-child(5) { top: 35%; left: 0; width: 45%; }
         img:nth-child(6) { top: 45%; right: 0; }
-        img:nth-child(7) { top: 46%; left: 0; width: 60%;}
+        img:nth-child(7) { top: 55%; left: 0; width: 45%;}
         img:nth-child(8) { top: 62%; right: 0; }
       }
       #grass-divider {
@@ -1297,7 +1297,7 @@
 @media screen and (min-width: 40rem) {
   .landing-home {
     header {
-      padding: 15vh 15% 0 5vw;
+      padding: 19vh 15% 0 5vw;
       h1>img { margin: 0 0 1.5rem;}
       >p { text-align: left; }
       >p:first-of-type { font-size: 2rem;}
@@ -1334,8 +1334,8 @@
           img:nth-child(3) { top: 35%; left: 35%; width: 32%; }
           img:nth-child(4) { top: 18%; left: unset; right: -2%; width: 35%; }
           img:nth-child(5) { top: 0; left: 0; width: 35%; }
-          img:nth-child(6) { top: 67%; left: 10%; width: 45%;}
-          img:nth-child(7) { top: 18%; left: -5%; width: 50%; }
+          img:nth-child(6) { top: 67%; left: 10%; width: 40%;}
+          img:nth-child(7) { top: 30%; left: -5%; width: 35%; }
           img:nth-child(8) { top: 62%; left: unset; right: 5%; width: 40%; transform: rotateZ(15deg);}
         }
         #grass-divider {
@@ -1367,7 +1367,7 @@
   .landing-home {
     header {
       background-image: linear-gradient(to bottom, color-mix(in srgb, #41223B 20%, transparent) 55%, #41223B), url("landing/hero.webp");
-      padding-left: 8vw;
+      padding-left: 8vw; padding-top: 20vh;
       h1>img { max-width: 40rem;}
     }
     #premise>#getprizes>#grass-divider {
@@ -1442,6 +1442,7 @@
 @media screen and (min-width: 40rem) {
   .landing-home.college {
     header {
+      padding-top: 18vh;
       .college__mark img { margin: 0 0 1.5rem; max-width: 32rem; }
       h1 { font-size: 3.25rem; text-align: left; margin: 0 0 1rem; text-shadow: var(--landing-outline-hero-heavy); }
       >p:first-of-type { font-size: 1.3rem; margin: 0; }
@@ -1482,9 +1483,5 @@
 
 .landing-home :is(#premise, #dirt) > div:first-of-type h2.pill-heading,
 .landing-home #premise :is(#getprizes, #college-outro) h3.pill-heading {
-  font-size: 2.25rem; line-height: 1.1; color: var(--color-ink-900); text-shadow: none;
-}
-@media screen and (min-width: 40rem) {
-  .landing-home :is(#premise, #dirt) > div:first-of-type h2.pill-heading,
-  .landing-home #premise :is(#getprizes, #college-outro) h3.pill-heading { font-size: 3rem; }
+  line-height: 1.1;
 }

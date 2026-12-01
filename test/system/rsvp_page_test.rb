@@ -25,7 +25,7 @@ class RsvpPageTest < ApplicationSystemTestCase
       click_link "Download image"
       url = CGI.unescape(find_link("Download image")["href"])
       assert_includes url, "/rsvp/avatar?"
-      assert_includes url, "avatar[headwear]=2"
+      assert_includes url, "avatar[headwear][]=2"
       assert_not_includes url, "orpheus"
       screenshot("rsvp-editor")
       click_button "Done"
@@ -34,7 +34,7 @@ class RsvpPageTest < ApplicationSystemTestCase
     click_button "RSVP"
 
     assert_selector ".landing-rsvp__done", text: "You're on the list."
-    assert_equal "2", Rsvp.sole.avatar_parts["headwear"]
+    assert_equal [ "2" ], Rsvp.sole.avatar_parts["headwear"]
     screenshot("rsvp-done")
   end
 

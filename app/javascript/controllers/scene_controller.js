@@ -29,7 +29,7 @@ export default class extends Controller {
     this.picked = null
     this.initialBackground = this.hasBackdropTarget ? this.backdropTarget.getAttribute("src") : null
     this.initialFocus = this.element.dataset.focus
-    this.initialFigure = this.element.dataset.figure
+    this.initialFigures = { you: this.element.dataset.figure, npc: this.element.dataset.npcFigure }
     this.stillness = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (this.stillness && this.hasVideoBackdrop) this.backdropTarget.pause()
     this.typed = []
@@ -81,7 +81,7 @@ export default class extends Controller {
     silence({ fade: true })
     if (this.initialFocus) this.element.dataset.focus = this.initialFocus
     else delete this.element.dataset.focus
-    this.showFigure(this.initialFigure)
+    this.showFigures()
 
     this.element.classList.remove("scene--js")
     this.lineTargets.forEach((line) => {
@@ -202,9 +202,12 @@ export default class extends Controller {
       field.dispatchEvent(new Event("change", { bubbles: true }))
     }
 
-    this.write({ side: "you", speaker: this.youValue, voice: this.youVoiceValue, text: chosen.dataset.say })
+    const { sayYouFigure, sayNpcFigure, replyYouFigure, replyNpcFigure } = chosen.dataset
+    this.write({ side: "you", speaker: this.youValue, voice: this.youVoiceValue, text: chosen.dataset.say,
+                 youFigure: sayYouFigure, npcFigure: sayNpcFigure })
     if (chosen.dataset.reply) {
-      this.write({ side: "npc", speaker: this.npcValue, voice: this.npcVoiceValue, text: chosen.dataset.reply })
+      this.write({ side: "npc", speaker: this.npcValue, voice: this.npcVoiceValue, text: chosen.dataset.reply,
+                   youFigure: replyYouFigure, npcFigure: replyNpcFigure })
     }
 
     if (this.hasCaretTarget) this.caretTarget.hidden = false
@@ -241,7 +244,7 @@ export default class extends Controller {
     choices[index]?.focus()
   }
 
-  write({ side, speaker, voice, text }) {
+  write({ side, speaker, voice, text, youFigure, npcFigure }) {
     const line = document.createElement("div")
     line.className = "scene__line"
     line.dataset.sceneTarget = "line"
@@ -249,6 +252,8 @@ export default class extends Controller {
     line.dataset.side = side
     line.dataset.speaker = speaker
     if (voice) line.dataset.voice = voice
+    if (youFigure) line.dataset.youFigure = youFigure
+    if (npcFigure) line.dataset.npcFigure = npcFigure
     line.hidden = true
 
     const label = document.createElement("span")
@@ -301,14 +306,22 @@ export default class extends Controller {
 
     if (this.hasSpeakerTarget) this.speakerTarget.textContent = line.dataset.speaker || ""
     this.repaintBackdrop()
-    this.showFigure(this.latest("figure") || this.initialFigure)
+    this.showFigures()
     if (!(type && this.type(line))) this.cry(line)
   }
 
-  showFigure(key) {
-    if (!key) return
+  showFigures() {
+    const shown = { you: this.latestFigure("you"), npc: this.latestFigure("npc") }
 
-    this.figureTargets.forEach((figure) => (figure.hidden = figure.dataset.key !== key))
+    this.figureTargets.forEach((figure) => {
+      const key = shown[figure.dataset.side]
+      if (key) figure.hidden = figure.dataset.key !== key
+    })
+  }
+
+  latestFigure(side) {
+    const key = side === "you" ? "youFigure" : "npcFigure"
+    return this.latest(key) || this.initialFigures[side]
   }
 
   cry(line) {

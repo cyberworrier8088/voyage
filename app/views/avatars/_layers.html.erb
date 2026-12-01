@@ -1,19 +1,30 @@
 <%# locals: (parts:) %>
 <% Avatar::LAYERS.each do |layer| %>
+  <% multi = Avatar::MULTI.include?(layer) %>
   <% name = layer == "base" ? "body" : parts[layer] %>
-  <% mask = name == Avatar::NONE ? "" : "mask-image: url(#{image_path(Avatar.path(layer, name))});" %>
   <% flipped = Avatar::FLIPPABLE.include?(layer) && parts[Avatar.flip_key(layer)] == "1" %>
-  <%= tag.div class: [ "avatar-maker__part", ("avatar-maker__part--outlined" if Avatar::OUTLINED.include?(layer)),
-                       ("avatar-maker__part--flipped" if flipped) ], hidden: name == Avatar::NONE,
+  <% items = multi ? Avatar.options(layer) : [ name ] %>
+  <%= tag.div class: [ "avatar-maker__part", ("avatar-maker__part--flipped" if flipped) ],
+        hidden: !multi && name == Avatar::NONE,
         data: { avatar_target: "part", layer: layer } do %>
-    <%= tag.div class: "avatar-maker__layer", hidden: name == Avatar::NONE,
-          style: "#{mask} background-color: ##{Avatar.color_of(parts, layer)};",
-          data: { avatar_target: "layer", layer: layer, group: Avatar::GROUP_OF.fetch(layer) } %>
-    <% if Avatar::CHOSEN.include?(layer) %>
-      <% fixed = Avatar.fixed?(layer, name) %>
-      <%= tag.div class: "avatar-maker__layer avatar-maker__layer--fixed", hidden: !fixed,
-            style: fixed ? "background-image: url(#{image_path(Avatar.fixed_path(layer, name))});" : "",
-            data: { avatar_target: "fixed", layer: layer } %>
+    <% items.each do |item| %>
+      <% shown = multi ? Array(parts[layer]).include?(item) : item != Avatar::NONE %>
+      <% mask = item == Avatar::NONE ? "" : "mask-image: url(#{image_path(Avatar.path(layer, item))});" %>
+      <% extra = multi ? { item: item } : {} %>
+      <% if Avatar::TWO_TONE.include?(layer) %>
+        <%= tag.div class: "avatar-maker__layer", hidden: !shown,
+              style: "#{mask} background-color: ##{Avatar.ink_of(parts, layer)};",
+              data: { avatar_target: "layer", layer: layer, group: Avatar.ink_group(layer) }.merge(extra) %>
+      <% end %>
+      <%= tag.div class: [ "avatar-maker__layer", ("avatar-maker__layer--tone" if Avatar::TWO_TONE.include?(layer)) ],
+            hidden: !shown, style: "#{mask} background-color: ##{Avatar.color_of(parts, layer)};",
+            data: { avatar_target: "layer", layer: layer, group: Avatar::GROUP_OF.fetch(layer) }.merge(extra) %>
+      <% if Avatar::CHOSEN.include?(layer) %>
+        <% fixed = Avatar.fixed?(layer, item) %>
+        <%= tag.div class: "avatar-maker__layer avatar-maker__layer--fixed", hidden: !(shown && fixed),
+              style: fixed ? "background-image: url(#{image_path(Avatar.fixed_path(layer, item))});" : "",
+              data: { avatar_target: "fixed", layer: layer }.merge(extra) %>
+      <% end %>
     <% end %>
   <% end %>
 <% end %>

@@ -19,10 +19,10 @@ module Ui
     renders_many :choices, "ChoiceComponent"
 
     class LineComponent < BaseComponent
-      attr_reader :speaker, :character, :side, :background_url, :voice, :focus, :figure, :hold_at, :menu
+      attr_reader :speaker, :character, :side, :background_url, :voice, :focus, :figures, :hold_at, :menu
 
       # `speaker` is the name shown; `character` is who is really talking, when the line hides that.
-      def initialize(speaker:, side: :npc, character: nil, background_url: nil, voice: nil, focus: nil, figure: nil,
+      def initialize(speaker:, side: :npc, character: nil, background_url: nil, voice: nil, focus: nil, figures: {},
                      hold_at: nil, menu: nil)
         @speaker = speaker
         @character = character
@@ -30,7 +30,7 @@ module Ui
         @background_url = background_url
         @voice = voice
         @focus = focus.to_s if FOCUS.include?(focus.to_s)
-        @figure = figure
+        @figures = figures
         @hold_at = hold_at
         @menu = menu
       end
@@ -38,7 +38,7 @@ module Ui
       def call
         tag.div(class: "scene__line", hidden: false, data: {
           scene_target: "line", speaker: speaker, character: character, side: side, background: background_url,
-          voice: voice, focus: focus, figure: figure, hold_at: hold_at, menu: menu
+          voice: voice, focus: focus, you_figure: figures[:you], npc_figure: figures[:npc], hold_at: hold_at, menu: menu
         }.compact) do
           tag.span(speaker, class: "scene__line-speaker") + tag.div(content, class: "scene__line-body")
         end
@@ -50,7 +50,8 @@ module Ui
     class ChoiceComponent < BaseComponent
       attr_reader :menu
 
-      def initialize(say:, reply: nil, field: nil, value: nil, menu: nil, submit: nil, after: nil)
+      def initialize(say:, reply: nil, field: nil, value: nil, menu: nil, submit: nil, after: nil,
+                     say_figures: {}, reply_figures: {})
         @say = say
         @reply = reply
         @field = field
@@ -58,6 +59,8 @@ module Ui
         @menu = menu
         @submit = submit
         @after = after
+        @say_figures = say_figures
+        @reply_figures = reply_figures
       end
 
       def call
@@ -65,11 +68,13 @@ module Ui
                    data: { scene_target: "choice",
                            action: "click->scene#pick keydown->scene#navigate",
                            say: @say, reply: @reply, field: @field, value: @value, submit: @submit,
-                           after: @after }.compact)
+                           after: @after,
+                           say_you_figure: @say_figures[:you], say_npc_figure: @say_figures[:npc],
+                           reply_you_figure: @reply_figures[:you], reply_npc_figure: @reply_figures[:npc] }.compact)
       end
     end
 
-    def initialize(background_url:, npc:, you:, open: false, repeat: false, focus: nil, figure: nil, fade_in: false,
+    def initialize(background_url:, npc:, you:, open: false, repeat: false, focus: nil, figure: nil, npc_figure: nil, fade_in: false,
                    ambience: nil, bubble: false, submit: nil, persist_backdrop: false)
       @background_url = background_url
       # Keeps a video backdrop playing when Turbo swaps the scene for the next one.
@@ -80,6 +85,7 @@ module Ui
       @focus = focus.to_s if FOCUS.include?(focus.to_s)
       # Key of the figure shown until a line names another; see `data-scene-target="figure"`.
       @figure_key = figure
+      @npc_figure_key = npc_figure
       @fade_in = fade_in && !open
       @ambience = ambience
       @npc = npc
@@ -94,7 +100,8 @@ module Ui
         menu = "line-#{index}" if choices.any?
         with_line(speaker: line.name, side: line.side, voice: line.speaker.voice,
                   character: (line.speaker.name if line.name != line.speaker.name),
-                  background_url: line.background_url, focus: line.focus, figure: line.figure,
+                  background_url: line.background_url, focus: line.focus,
+                  figures: { you: line.figure_for(:you), npc: line.figure_for(:npc) },
                   hold_at: line.hold_at, menu: menu) { line.text }
         choices.each { |choice| offer(choice, menu: menu) }
       end
@@ -106,7 +113,9 @@ module Ui
 
     def offer(choice, menu: nil)
       with_choice(say: choice.say, reply: choice.reply, field: choice.field, value: choice.value, menu: menu,
-                  submit: choice.submit, after: choice.after)
+                  submit: choice.submit, after: choice.after,
+                  say_figures: { you: choice.say_figure_for(:you), npc: choice.say_figure_for(:npc) },
+                  reply_figures: { you: choice.reply_figure_for(:you), npc: choice.reply_figure_for(:npc) })
     end
 
     def menus = choices.group_by(&:menu)
@@ -121,7 +130,7 @@ module Ui
       { class: class_names("scene", "scene--film": video_backdrop?, "scene--bubble": @bubble),
         data: { controller: "scene", scene_open_value: open, scene_repeat_value: @repeat,
                 scene_fade_in_value: fade_in, scene_ambience_value: ambience, scene_submit_value: @submit,
-                focus: focus, figure: figure_key,
+                focus: focus, figure: figure_key, npc_figure: @npc_figure_key,
                 scene_you_value: you.name, scene_npc_value: npc.name,
                 scene_you_voice_value: you.voice, scene_npc_voice_value: npc.voice,
                 action: "click->scene#advance" } }

@@ -1,7 +1,7 @@
 <% if !applicant.accepted? %>
   <%= render "offer", wavering: params[:say] == "nervous" %>
 <% elsif applicant.record.username.blank? %>
-  <%= render "claim" %>
+  <%= render "claim", step: Onboarding::LAST_STEP, scene: "quest_taken" %>
 <% elsif !signed_in? %>
   <%= render "gate" %>
 <% else %>

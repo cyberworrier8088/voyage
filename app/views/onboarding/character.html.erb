@@ -1,22 +1,25 @@
-<%= render layout: "shell", locals: { step: "character", scene: "character" } do |scene| %>
+<% if claiming_username? %>
+  <%= render "claim", step: "character", scene: "character" %>
+<% else %>
+  <%= render layout: "shell", locals: { step: "character", scene: "experience" } do |scene| %>
+    <% scene.with_ask do %>
+      <%# Filled in and submitted by the answer picked in the dialogue; shown only without JS or with errors. %>
+      <%= form_with model: applicant.record, scope: :user, id: "character",
+            url: onboarding_path(step: "character"), method: :patch do |f| %>
 
-  <% scene.with_ask do %>
-    <%# Filled in and submitted by the answer picked in the dialogue; shown only without JS or with errors. %>
-    <%= form_with model: applicant.record, scope: :user, id: "character",
-          url: onboarding_path(step: "character"), method: :patch do |f| %>
-
-      <% if applicant.record.errors.any? %>
-        <div class="mb-4"><%= render Ui::ErrorsComponent.new(applicant.record) %></div>
-      <% end %>
-
-      <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "Continue") %>
-
-      <div class="sr-only" role="radiogroup" aria-label="Experience">
-        <% Onboarding::EXPERIENCE_LEVELS.each do |value, label| %>
-          <%= f.radio_button :experience_level, value, data: { choice_field: "user_experience_level" } %>
-          <%= f.label :experience_level, label, value: value %>
+        <% if applicant.record.errors.any? %>
+          <div class="mb-4"><%= render Ui::ErrorsComponent.new(applicant.record) %></div>
         <% end %>
-      </div>
+
+        <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "Continue") %>
+
+        <div class="sr-only" role="radiogroup" aria-label="Experience">
+          <% Onboarding::EXPERIENCE_LEVELS.each do |value, label| %>
+            <%= f.radio_button :experience_level, value, data: { choice_field: "user_experience_level" } %>
+            <%= f.label :experience_level, label, value: value %>
+          <% end %>
+        </div>
+      <% end %>
     <% end %>
   <% end %>
 <% end %>

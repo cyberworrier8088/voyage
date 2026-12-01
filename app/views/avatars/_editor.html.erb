@@ -1,8 +1,8 @@
 <%# locals: (parts:, unlocked: current_user&.unlocked_keys(:avatar_part) || [], locked_note: nil) %>
 <%# Must sit inside a form with the `avatar` and `dialog` controllers: picks submit with that form. The block fills the actions under the stage. %>
-<%= render "avatars/outline_filter" %>
 <button type="button" class="avatar-edit__button" data-action="dialog#open" aria-haspopup="dialog">
-  <span class="avatar-edit__preview" aria-hidden="true">
+  <span class="avatar-edit__preview" aria-hidden="true" style="background-color: #<%= parts[Avatar::BACKDROP] %>;"
+        data-avatar-target="layer" data-group="<%= Avatar::BACKDROP %>">
     <%= render "avatars/layers", parts: parts %>
   </span>
   <span class="avatar-edit__pencil" aria-hidden="true"><%= render Ui::IconComponent.new(:pencil) %></span>
