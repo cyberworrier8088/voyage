@@ -72,15 +72,15 @@ class ShopOrder < ApplicationRecord
     end
 
     if region_row.nil? || !region_row.available?
-      order.errors.add(:base, "That item does not ship to your region.")
+      order.errors.add(:base, "That item doesn't ship to your region.")
       return order
     end
     unless item.active?
-      order.errors.add(:base, "#{item.name} is not available right now.")
+      order.errors.add(:base, "#{item.name} isn't available right now.")
       return order
     end
     if order.quantity < 1
-      order.errors.add(:base, "At least one, please.")
+      order.errors.add(:base, "Quantity must be at least 1.")
       return order
     end
     # The browsing region is the buyer's pick, so an order outside their address's region needs an address in that region.
@@ -92,8 +92,7 @@ class ShopOrder < ApplicationRecord
       return order
     end
     if !order.region_mismatch? && order.shipping_address.blank?
-      order.errors.add(:base, "There's no shipping address on your Hack Club Auth account. Add one, " \
-                              "then sign out and back in so it shows up here.")
+      order.errors.add(:base, "You have no shipping address. Add one to place this order.")
       return order
     end
 
@@ -101,7 +100,7 @@ class ShopOrder < ApplicationRecord
     total_coins = unit_coins * order.quantity
     # A zero price means a mispriced region/sale, not a freebie.
     if unit_coins.to_i < 1
-      order.errors.add(:base, "That item is not priced for your region right now.")
+      order.errors.add(:base, "That item isn't priced for your region right now.")
       return order
     end
     if item.tutorial_reward? && order.quantity != 1
@@ -239,17 +238,19 @@ class ShopOrder < ApplicationRecord
       update!(status: :approved, approved_by: actor, approved_at: Time.current)
       AdminAction.record(actor: actor, target: self, action: "order.approved")
     end
+    Notices.order_approved(self) if actor
     true
   end
 
   # `reason:` is set only by automatic holds; a fulfiller's hold is explained in the internal note.
-  def hold!(actor:, reason: nil)
+  def hold!(actor:, reason: nil, announce: true)
     with_lock do
       return false unless placed? || approved? || awaiting_verification?
 
       update!(status: :on_hold, held_by: actor, held_at: Time.current, hold_reason: reason)
       AdminAction.record(actor: actor, target: self, action: "order.held", changes: { "reason" => reason }.compact)
     end
+    Notices.order_held(self) if announce
     true
   end
 
@@ -260,6 +261,7 @@ class ShopOrder < ApplicationRecord
       update!(status: user.id_verified? ? :placed : :awaiting_verification, hold_reason: nil)
       AdminAction.record(actor: actor, target: self, action: "order.released")
     end
+    Notices.order_released(self)
     true
   end
 
@@ -281,6 +283,7 @@ class ShopOrder < ApplicationRecord
 
       update!(status: :placed)
     end
+    Notices.order_verified(self)
     true
   end
 
@@ -335,15 +338,21 @@ class ShopOrder < ApplicationRecord
     true
   end
 
-  def refund!(actor:)
+  # `note:` is the reason the buyer sees. `internal_reason:` is staff-only.
+  def refund!(actor:, note: nil, internal_reason: nil)
     with_lock do
       return false unless status.in?(OPEN_STATUSES)
 
-      update!(status: :refunded, refunded_by: actor, refunded_at: Time.current)
+      update!(status: :refunded, refunded_by: actor, refunded_at: Time.current, external_note: note.presence)
       return_stock!
-      AdminAction.record(actor: actor, target: self, action: "order.refunded")
+      AdminAction.record(actor: actor, target: self, action: "order.refunded",
+                         changes: { "internal_reason" => internal_reason.presence }.compact)
     end
     true
+  end
+
+  def refund_internal_reason
+    AdminAction.where(target: self, action: "order.refunded").order(:id).last&.details&.dig("internal_reason")
   end
 
   private

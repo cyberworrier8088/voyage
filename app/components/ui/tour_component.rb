@@ -27,8 +27,8 @@ module Ui
         body: "A name and a short description are enough to start. It doesn't need to be final!" },
       { target: ".time-tracked", title: "Link your project to Hackatime", place: "left",
         body: "We track the time you spend building your project using a plugin called Hackatime." },
-      { target: ".hackatime-connect", title: "Connect Hackatime", place: "left", hold: true,
-        body: "Click here to connect your Hackatime account to Voyage." },
+      { target: ".hackatime-connect", title: "Connect Hackatime", place: "left", open: true,
+        body: "You can connect Hackatime here. It's optional, so press Next to do it later." },
       { target: ".hackatime-list", title: "Pick your Hackatime projects", place: "left", open: true,
         body: "Once you install Hackatime and start coding, your projects will appear in this list." },
       { target: ".project-save", title: "You're done!", place: "left", hold: true,
@@ -80,7 +80,7 @@ module Ui
       { target: ".project-devlogs", title: "When you can post", place: "left",
         body: "You can post a devlog after 3 hours on a project, then once every 8 hours." },
       { target: ".project-devlogs", title: "What a devlog earns", place: "left", pose: "crouch",
-        body: "Each approved devlog earns #{LedgerEntry::COIN_VALUES['devlogged']} coins on top of the coins for your hours. Again, devlogging is optional." }
+        body: "Each approved devlog earns #{LedgerEntry::COIN_VALUES['devlogged']} coins on top of the coins for your hours." }
     ].freeze
 
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze

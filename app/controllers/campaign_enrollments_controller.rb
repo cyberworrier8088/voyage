@@ -11,7 +11,7 @@ class CampaignEnrollmentsController < ApplicationController
     else
       found = Campaigns::Progress.collect_prizes!(enrollment)
       redirect_to map_region_path(campaign.region_id),
-                  notice: [ "You're on #{campaign.title} now.", *found ].join(" ")
+                  notice: [ "You joined #{campaign.title}!", *found ].join(" ")
     end
   end
 
@@ -34,8 +34,7 @@ class CampaignEnrollmentsController < ApplicationController
 
     unless current_user.address_on_file?
       return redirect_to map_region_path(campaign.region_id),
-                         alert: "There's no shipping address on your Hack Club Auth account. Add one, " \
-                                "then sign out and back in to claim your reward."
+                         alert: "You have no shipping address. Add one to claim this reward."
     end
 
     enrollment.claim_reward! do
@@ -45,8 +44,7 @@ class CampaignEnrollmentsController < ApplicationController
 
     if enrollment.reward_order_id.present?
       redirect_to map_region_path(campaign.region_id),
-                  notice: "Order ##{enrollment.reward_order_id} placed. " \
-                          "#{campaign.reward_item.name} ships once it's fulfilled."
+                  notice: "Order ##{enrollment.reward_order_id} placed!"
     else
       redirect_to map_region_path(campaign.region_id),
                   alert: "There's no reward to claim right now."

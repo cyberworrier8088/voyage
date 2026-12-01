@@ -13,7 +13,7 @@ class DevlogsController < ApplicationController
     @devlog = @project.devlogs.new(devlog_params)
 
     if @devlog.save
-      redirect_to @project, notice: "Devlog posted."
+      redirect_to @project, notice: "Devlog posted on #{@project.title.truncate(60)}."
     else
       @tour = false
       @devlog_tour = false
@@ -26,7 +26,7 @@ class DevlogsController < ApplicationController
 
   def update
     if @devlog.edit!(devlog_params)
-      redirect_to project_path(@project, anchor: "devlog_#{@devlog.id}"), notice: "Devlog updated."
+      redirect_to project_path(@project, anchor: "devlog_#{@devlog.id}"), notice: "Devlog on #{@project.title.truncate(60)} was updated."
     else
       render :edit, status: :unprocessable_content
     end
@@ -55,7 +55,7 @@ class DevlogsController < ApplicationController
   def block_after_approval
     return if @devlog.pending?
 
-    redirect_to @project, alert: "This devlog has been reviewed, so it can't be edited any more."
+    redirect_to @project, alert: "Reviewed devlogs can't be edited."
   end
 
   def block_when_locked
@@ -65,6 +65,6 @@ class DevlogsController < ApplicationController
   end
 
   def block_when_suspended
-    redirect_to @project, alert: "This account is suspended." if current_user.suspended?
+    redirect_to @project, alert: SUSPENDED_ALERT if current_user.suspended?
   end
 end

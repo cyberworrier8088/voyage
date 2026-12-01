@@ -4,6 +4,8 @@
 # identifies a user. Lapse hands out 30-day tokens and its refresh grant is not usable, so nothing is refreshed;
 # an expired token means connecting again.
 class LapseConnectionsController < ApplicationController
+  include ConnectionResult
+
   def onboarding_exempt? = true
 
   def create
@@ -20,11 +22,10 @@ class LapseConnectionsController < ApplicationController
       lapse_token_expires_at: (Time.at(credentials[:expires_at]).utc if credentials[:expires_at])
     )
 
-    @connected = true
-    render :create
+    finish_connection(true, "Lapse connected.")
   rescue ActiveRecord::RecordInvalid => e
     Rails.logger.error("Lapse connect failed: #{e.message}")
-    render :create, status: :unprocessable_content
+    finish_connection(false, "Lapse wasn't connected. Try again.", status: :unprocessable_content)
   end
 
   def status

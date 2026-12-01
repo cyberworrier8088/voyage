@@ -64,7 +64,7 @@
             <div class="landing-maker__signup">
               <%= form.label :email, "Your email", class: "sr-only", for: "email-maker" %>
               <%= render Ui::InputComponent.new(form: form, name: :email, as: :email_field, id: "email-maker", required: true,
-                    autocomplete: "email", placeholder: "orpheus@hackclub.com", value: params[:email]) %>
+                    autocomplete: "email", placeholder: "orpheus@hackclub.com", value: flash[:rejected_email] || params[:email]) %>
               <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Start your voyage", icon: :play, burst: 2, full_width: true) %>
             </div>
           </details>

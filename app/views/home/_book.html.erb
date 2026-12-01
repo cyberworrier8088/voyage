@@ -22,10 +22,10 @@
                data-book-target="panel" data-page="home" tabindex="-1" <%= "hidden" unless current.in?([ "home", *HomeBook::SHEETS ]) %>>
         <div class="home-book__two-pages">
           <div>
-            <h1 class="overview__title">
+            <h2 class="overview__title">
               My voyage
               <svg class="overview__underline" viewBox="0 0 224 8" preserveAspectRatio="none" aria-hidden="true"><path d="M3 5c50-3 120-4 218-1"/></svg>
-            </h1>
+            </h2>
 
             <div class="home-rows">
               <%= render EndDateComponent.new(ends_on: settings.program_ends_on, today: current_user.today) %>

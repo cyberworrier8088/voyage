@@ -34,7 +34,7 @@ class ShopOrderTest < ActiveSupport::TestCase
     order = ShopOrder.place(user: @user, item: @item, region: "india", quantity: 1)
 
     assert_not order.persisted?
-    assert_match(/does not ship/, order.errors.full_messages.to_sentence)
+    assert_match(/doesn't ship/, order.errors.full_messages.to_sentence)
   end
 
   test "an order is refused when the coins will not cover it" do

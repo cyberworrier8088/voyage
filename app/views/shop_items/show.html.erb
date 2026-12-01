@@ -111,7 +111,8 @@
             <% end %>
             <% if @blockers.include?(:gems) %>
               <p class="flex items-center gap-1 text-sm font-semibold text-ink-900">
-                Not enough gems.
+                <% gems_short = @item.gem_cost - current_user.spendable_gems %>
+                You need <%= gems_short %> more <%= "gem".pluralize(gems_short) %>.
                 <span class="hint hint--inline">
                   <button type="button" class="hint__button" aria-label="About gems"
                           aria-describedby="hint-gems">

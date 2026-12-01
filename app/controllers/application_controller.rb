@@ -5,6 +5,8 @@ class ApplicationController < ActionController::Base
   include Pagination
   include ListView
 
+  SUSPENDED_ALERT = "This account is suspended. If you think this is a mistake, email #{Keep::CONTACT_EMAIL}.".freeze
+
   allow_browser versions: :modern
 
   before_action :require_launch!
@@ -79,6 +81,22 @@ class ApplicationController < ActionController::Base
 
   def search_term(query) = "%#{ActiveRecord::Base.sanitize_sql_like(query.to_s.strip)}%"
 
+  # A Turbo form post gets the message as a toast and stays on the page, so the typed text is kept.
+  def reject_form(message, fallback, status: :unprocessable_content)
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.append_all("body", Ui::FlashComponent.new({ alert: message })), status: status
+      end
+      format.html { redirect_to fallback, alert: message }
+      format.any { head status }
+    end
+  end
+
+  def throttled_form
+    reject_form("You're doing that too fast. Wait a minute, then try again.",
+                url_from(request.referer) || root_path, status: :too_many_requests)
+  end
+
   def stale_form
     return head :unprocessable_entity if request.format.json?
     return redirect_to root_path, alert: "Sign in to continue." unless signed_in?
@@ -89,7 +107,7 @@ class ApplicationController < ActionController::Base
   def require_authentication!
     if signed_in? && current_user.suspended?
       reset_session
-      return redirect_to root_path, alert: "This account is suspended."
+      return redirect_to root_path, alert: SUSPENDED_ALERT
     end
     return if signed_in?
 

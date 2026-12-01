@@ -33,10 +33,10 @@ class AirtableSyncJobTest < ActiveSupport::TestCase
     stub_airtable(users_url, { records: [] })
 
     original = Airtable::UserRow.method(:for)
-    Airtable::UserRow.define_singleton_method(:for) do |user|
+    Airtable::UserRow.define_singleton_method(:for) do |user, *rest|
       raise NoMethodError, "boom" if user.id == broken.id
 
-      original.call(user)
+      original.call(user, *rest)
     end
     begin
       assert_equal 1, AirtableSyncJob.perform_now
@@ -46,6 +46,28 @@ class AirtableSyncJobTest < ActiveSupport::TestCase
 
     assert_not_nil fine.reload.airtable_synced_at
     assert_nil broken.reload.airtable_synced_at
+  end
+
+  test "a member who hasn't finished onboarding is synced" do
+    newcomer = create_user(onboarding_step: :character)
+    stub_airtable(users_url, { records: [] })
+
+    assert_equal 1, AirtableSyncJob.perform_now
+
+    assert_requested(:patch, users_url) do |request|
+      fields = JSON.parse(request.body)["records"].first["fields"]
+      fields["User ID"] == newcomer.id.to_s &&
+        fields["#{Airtable::Schema.prefix} - voyageOnboardingUnfinished"] == newcomer.created_at.utc.iso8601
+    end
+  end
+
+  test "a member who stalled in onboarding before the look-back is never sent" do
+    travel_to((Airtable::UserRow::LOOK_BACK + 1.day).ago) { create_user(onboarding_step: :character) }
+    stub = stub_airtable(users_url, { records: [] })
+
+    assert_equal 0, AirtableSyncJob.perform_now
+
+    assert_not_requested stub
   end
 
   test "stamps the digest so the next sweep sends nothing" do

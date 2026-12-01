@@ -2,5 +2,5 @@ actions [ button(link_label.truncate(75), "open_link", url: slack_url(path), sty
 
 context [
   mrkdwn_text("#{Keep::NAME} · #{category.name} · " \
-              "#{slack_link(settings_path,'Choose which messages you get')}")
+              "#{slack_link(settings_path(tab: "preferences"), 'Choose which messages you get')}")
 ]

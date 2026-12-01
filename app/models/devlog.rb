@@ -94,7 +94,7 @@ class Devlog < ApplicationRecord
   end
 
   def self.gate(project)
-    return "You cannot devlog to this project currently." unless project.devloggable?
+    return "You can't devlog to this project right now." unless project.devloggable?
 
     short = PROJECT_MINIMUM_SECONDS - project.counted_seconds
     if short.positive?

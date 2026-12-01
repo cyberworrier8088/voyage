@@ -16,6 +16,14 @@
                   class="text-xs text-ink-500"><%= helpers.short_date(at) %></time>
           <% end %>
         </p>
+        <% if step[:waiting_on] == :awaiting_verification %>
+          <p class="mt-1 text-xs leading-relaxed text-ink-700">
+            It ships once you verify your identity.
+            <%= link_to "Verify with Hack Club Auth", verification_url, class: "link", target: "_blank", rel: "noopener" %>
+          </p>
+        <% elsif step[:waiting_on] == :on_hold %>
+          <p class="mt-1 text-xs leading-relaxed text-ink-700">You don't need to do anything.</p>
+        <% end %>
         <% if step[:note] %>
           <blockquote class="mt-1 text-xs leading-relaxed text-ink-700">Note from the shop: <%= step[:note] %></blockquote>
         <% end %>

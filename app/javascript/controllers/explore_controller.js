@@ -5,7 +5,7 @@ import { ambience, silence } from "sound"
 // map. The address and the title follow the depth through Turbo's history, so reloads, bookmarks
 // and the back button land on the same view.
 export default class extends Controller {
-  static targets = ["aside", "stage", "controls", "bar", "panel", "heading"]
+  static targets = ["aside", "stage", "controls", "bar", "panel", "heading", "title"]
   static outlets = ["map-zoom"]
   static values = { focus: String, homeTitle: String }
   static OPEN = "overview--explored"
@@ -43,6 +43,7 @@ export default class extends Controller {
     this.sync()
     ambience("waves")
     document.title = this.homeTitleValue
+    if (this.hasTitleTarget) this.titleTarget.textContent = this.titleTarget.dataset.home
     if (address) this.address("/home")
     this.mapZoomOutlet.map(animate)
   }
@@ -60,6 +61,7 @@ export default class extends Controller {
     this.sync()
     ambience("lightwaves")
     document.title = `${title} · ${this.homeTitleValue.split(" · ").pop()}`
+    if (this.hasTitleTarget) this.titleTarget.textContent = title
     if (event.initial !== true) this.address(`/map/${region}`)
     this.mapZoomOutlet.focus({ region, frame, narrow, bounds: this.region.bounds, animate: true })
     this.headingTargets.find((h) => h.closest("[data-region]")?.dataset.region === region)?.focus({ preventScroll: true })

@@ -1,19 +1,25 @@
 <% content_for :title, "#{Keep::NAME} · #{Keep::TAGLINE}" %>
 <% content_for :stylesheets, stylesheet_link_tag("landing") %>
-<%# The hero is a CSS background; these media queries must match .landing-hero__art's.
+<%# The hero is a CSS background; these media queries must match the .landing-home header breakpoint.
     Not preload_link_tag: its Link header drops `media`, so both files would download. %>
 <% content_for :head do %>
-  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero-1280.webp"), media: "(width < 48rem)", fetchpriority: "high" %>
-  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero.webp"), media: "(width >= 48rem)", fetchpriority: "high" %>
+  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero-1280.webp"), media: "(width < 67rem)", fetchpriority: "high" %>
+  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero.webp"), media: "(width >= 67rem)", fetchpriority: "high" %>
 <% end %>
-
-<% landing_icons = %w[merino-fields pyrospokes quicksand-island mount-blair ferris-city voyager] %>
-<%= render "home/landing_icons", icons: landing_icons %>
 
 <%= render "home/referral", referrer: @referrer, voyagers: @voyagers if @referrer %>
 
-<section class="landing-hero">
-  <%= render "home/hero_intro", icons: landing_icons %>
+<div class="landing-home">
+<header>
+  <a href="https://hackclub.com/"><img class="landing-hero__banner" src="https://assets.hackclub.com/banners/2026.svg" alt="Hack Club"/></a>
+
+  <h1 class="landing-hero__mark">
+    <%= image_tag Keep::LOGO_URL, alt: "Hack Club Voyage",
+          srcset: { Keep::SMALL_LOGO_URL => "480w", Keep::LOGO_URL => "1600w" }, sizes: "min(80vw, 40rem)",
+          width: 1600, height: 456, fetchpriority: "high" %>
+  </h1>
+
+  <p>Explore Treasure Island, join a campaign, get prizes</p>
 
   <% if signed_in? %>
     <p class="mt-4">
@@ -24,146 +30,106 @@
   <% end %>
 
   <% if submissions_locked? %>
-    <p class="mt-4">
-      <%= render Ui::BadgeComponent.new(settings.default_locked_message, tone: :red,
-            class: "!whitespace-normal") %>
-    </p>
+    <div class="landing-home__locked">
+      <%= render Ui::BadgeComponent.new(settings.default_locked_message, tone: :red, class: "!whitespace-normal") %>
+    </div>
   <% end %>
 
-  <a href="#landing-build" class="landing-scroll-hint" aria-label="Scroll down">
-    <%= render Ui::IconComponent.new(:chevron_down) %>
-  </a>
-  <%= link_to doc_path("what-is-voyage"), class: "landing-help" do %>
-    Lost? Read the guides
-    <%= render Ui::IconComponent.new(:arrow_top_right_on_square) %>
+  <p>For teenagers 13–18</p>
+</header>
+
+<section id="premise">
+  <% %w[phone tablet computer].each do |variant| %>
+    <%= render "home/pirate_line", variant: variant %>
   <% end %>
+  <div>
+    <h2>How's it work?</h2>
+    <p>There are four steps:</p>
+  </div>
+
+  <% [
+    [
+      "explore",
+      "Explore Treasure Island",
+      "Voyage takes place in Treasure Island, a bustling world inhabited by Voyagers!<br><br>Make your own Voyager, complete quests, and hang out with friends on the website or in the Hack Club Slack!",
+      [["explore-purple.webp", "Purple voyager on a search"]]
+    ],
+    [
+      "joincampaign",
+      "Join a campaign",
+      "Each region of Treasure Island has campaigns and quests you can join!<br><br>Start a circuit of #{Circuit::MIN_SIZE} to #{Circuit::MAX_SIZE} people for extra rewards, or go solo!",
+      [
+        ["campaign-greenpurple.webp", "Green voyager excitedly ushering a purple voyager"],
+        ["campaign-red.webp", "Red voyager waving to the left"]
+      ]
+    ],
+    [
+      "buildprojects",
+      "Build projects, get coins",
+      "Build any technical project you want and make your idea come to life! We’ve also got guides for beginners.<br><br>Once you’re finished, publish your project for the world to see, and earn coins and gems to spend in the shop!",
+      [
+        ["build-purplered.webp", "Purple voyager with a bag of money and a red voyager soldering on the floor"],
+        ["build-green.webp", "Green voyager coding on a laptop"]
+      ]
+    ]
+  ].each do |id, header, description, images| %>
+    <div id="<%= id %>">
+      <div class="speechbubble">
+        <h3><%= header %></h3>
+        <p><%= sanitize description %></p>
+      </div>
+      <% images.each do |file, alt| %>
+        <%= image_tag "landing/#{file}", alt: alt, class: "premise-voyager", loading: "lazy" %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div id="getprizes">
+    <h3>Get prizes!</h3>
+    <p>All for free, shipped right to your door!</p>
+    <div id="prizeslist">
+      <% [
+        ["laptop.webp", "Framework Laptop 13 Pro"],
+        ["rpi0.webp", "Raspberry Pi Zero 2W"],
+        ["stickers.webp", "Hack Club stickers"], 
+        ["3dp.webp", "Bambu A1 Mini 3d printer"],
+        ["rpi5.webp", "Raspberry Pi 5"],
+        ["tablet.webp", "Drawing tablet"],
+        ["ipad.webp", "iPad"], 
+        ["blahaj.webp", "Ikea Blahaj plush"]
+      ].each do |file, alt| %>
+        <%= image_tag "landing/prizes/#{file}", alt: alt, loading: "lazy" %>
+      <% end %>
+    </div>
+    <div id="grass-divider">
+      <%= image_tag "landing/prizes-redgreen.webp", alt: "Red and green voyager dancing together", class: "premise-voyager", loading: "lazy" %>
+      <%= image_tag "landing/prizes-purple.webp", alt: "Purple voyager taking a picture", class: "premise-voyager", loading: "lazy" %>
+    </div>
+  </div>
 </section>
 
-<section class="landing-info landing-info--build" aria-labelledby="landing-build" data-controller="reveal">
-  <%= render "home/moving_background", icons: landing_icons.rotate(2) %>
-  <div class="landing-info__doll landing-voyager" data-controller="cheer" data-action="click->cheer#cheer">
-    <% %w[writing look-left look-up look-right].each do |pose| %>
-      <%= image_tag "landing/voyager-#{pose}.webp", alt: "", class: "landing-voyager__pose landing-voyager__pose--#{pose}",
-            width: 1000, height: 600, loading: "lazy" %>
+<section id="dirt">
+  <div>
+    <h2>FAQ</h2>
+    <p>(Frequently asked questions)</p>
+  </div>
+  <div>
+    <% [
+      ["Can I join?", "Anyone in the world, as long as you're 13-18 years old!"],
+      ["Is Voyage actually free?", "Yes! Voyage is entirely free, and there is no cost to winning prizes. For those who live outside USA, you may have to pay a customs fee for in-person packages."],
+      ["What counts as a project?", "A Voyage project needs to be open-source (preferably on GitHub). <a href='#{docs_path}'>Our guides</a> will walk you through it."],
+      ["Can I make hardware projects?", "Yes! Both hardware and software projects can be submitted for Voyage!"],
+      ["Can I work in teams?", "Yes! You can join a circuit of #{Circuit::MIN_SIZE} to #{Circuit::MAX_SIZE} people, or work solo. If every member logs enough approved hours in a week, the whole circuit earns bonus coins!"],
+      ["Can I submit to another Hack Club program?", "Double-dipping isn't allowed, sorry!"],
+      ["I have more questions!", "Ask a question in <a href='https://hackclub.enterprise.slack.com/archives/C0C5F8JGX4H'>#voyage-help</a> on Hack Club Slack, or send an email to <a href='mailto:voyage@hackclub.com'>voyage@hackclub.com</a>!"]
+    ].each do |question, answer| %>
+      <details>
+        <summary><%= question %></summary>
+        <p><%= sanitize answer %></p>
+      </details>
     <% end %>
   </div>
-
-  <div class="landing-info__content">
-    <div class="landing-info__copy">
-      <h2 id="landing-build" class="headline">Build awesome projects</h2>
-      <p class="landing-info__lead">
-        Learn to code, create and build the technical projects you've always wanted to in the land of Hack Club's Voyage.
-      </p>
-      <p>
-        The land of Voyage is looking for builders - ship any project, from websites, hardware, games and more, and earn real prizes in return!
-      </p>
-      <p>
-        Complete quests with your friends and explore Treasure Island to win <b>laptops, iPads, 3D printers, drawing tablets and more</b>.
-      </p>
-    </div>
-
-  </div>
-
-  <div class="landing-showcase">
-    <p id="landing-showcase-caption" class="landing-showcase__caption">Past projects made by Hack Clubbers</p>
-    <ul class="landing-showcase__list" data-reveal-target="mark" aria-labelledby="landing-showcase-caption">
-      <% [ [ "specter", "Specter", "Yessa, 18", "A game where a knight tries to escape a haunted cave while chased by his own ghost." ],
-           [ "angstromio", "AngstromIO Devboard", "Clément, 17", "A pocket-sized ATtiny1616 devboard with a built-in dual CH340 UPDI programmer." ],
-           [ "brew-keeb", "Brew Keeb", "Alexander, 16", "A fully documented custom keyboard with RGB, an OLED and a USB hub." ] ].each_with_index do |(file, title, author, description), i| %>
-        <li class="landing-reel__card landing-showcase__card landing-showcase__card--<%= i %> plate" style="--i: <%= i %>" tabindex="0">
-          <%= image_tag "landing/projects/#{file}.webp", alt: "", width: 480, height: 270, loading: "lazy" %>
-          <p><%= title %> <span class="landing-reel__by"><%= author %></span></p>
-          <p class="landing-showcase__desc"><%= description %></p>
-        </li>
-      <% end %>
-    </ul>
-  </div>
+  <%= image_tag "landing/tunnel-bottom.webp", alt: "Red voyager poking their head in room to the end of a tunnel, decorated by a 'h' picture frame and fairy lights. A purple and green voyager greet the red voyager inside.", loading: "lazy" %>
+  <%= render "home/footer" %>
 </section>
-
-<% if @reel.any? %>
-  <%= render "home/band", label: "Created lately", items: @reel, tilt: "left", link: feed_path %>
-<% end %>
-
-<div class="landing-divider">
-  <div class="landing-divider__band">
-    <%= render "home/avatar_maker", parts: @avatar_parts %>
-    <p class="landing-divider__count">
-      <% if @voyagers.positive? %>Join <%= number_with_delimiter(@voyagers) %> other <%= "voyager".pluralize(@voyagers) %><% else %>Be the first voyager<% end %>
-    </p>
-  </div>
 </div>
-
-<section class="landing-info landing-info--ship" aria-labelledby="landing-ship" data-controller="reveal">
-  <%= render "home/moving_background", icons: landing_icons.rotate(4) %>
-  <%= image_tag "pagedoll.webp", alt: "", class: "landing-info__doll", width: 720, height: 379, loading: "lazy",
-        data: { controller: "cheer", action: "click->cheer#cheer" } %>
-  <div class="landing-prize-slots" data-reveal-target="mark">
-    <% [ [ "laptop", "Framework laptop", 320, 238 ],
-         [ "tablet", "Wacom drawing tablet", 320, 207 ],
-         [ "blahaj", "Blåhaj shark plush", 320, 165 ] ].each_with_index do |(file, alt, width, height), i| %>
-      <span class="landing-prize-slot landing-prize-slot--<%= i + 1 %>" style="--i: <%= i %>">
-        <%= image_tag "landing/prizes/#{file}.webp", alt: alt, width: width, height: height, loading: "lazy" %>
-      </span>
-    <% end %>
-  </div>
-
-  <div class="landing-info__content">
-    <div class="landing-info__copy">
-      <h2 id="landing-ship" class="headline">Earn cool prizes</h2>
-      <p>
-        <b>No experience required!</b> Build your own projects, or follow one of our handy guides.
-      </p>
-      <p>
-        Ship your project for the world to see, and trade the coins you earn from sharing your project for <b>awesome prizes</b> - available anywhere in the world.
-      </p>
-    </div>
-
-  </div>
-</section>
-
-<% if @prizes.any? %>
-  <%= render "home/band", label: "Prizes", items: @prizes, tilt: "right", link: shop_path %>
-<% end %>
-
-<section class="marchlands" id="marchlands" aria-labelledby="landing-faq-title"
-         data-controller="water-ripples" data-action="pointermove->water-ripples#move pointerleave->water-ripples#leave pointerdown->water-ripples#press">
-  <div class="marchlands__scrim" aria-hidden="true"></div>
-
-  <div class="marchlands__grid">
-    <article class="letter parchment">
-      <p class="letter__lead">Dear voyager,</p>
-      <p class="letter__body">
-        Treasure Island needs builders. Travel across our lands, complete our quests and bring us real projects. We'll reward you handsomely.
-      </p>
-      <p class="letter__body">
-        Spend your hard-earned coins on stickers, hardware and other gear. We'll gratefully deliver it to you anywhere in the world.
-      </p>
-      <p class="letter__sign">
-        Cecil
-      </p>
-    </article>
-
-    <div class="landing-faq plate">
-      <h2 id="landing-faq-title" class="landing-faq__title headline">Questions</h2>
-      <% [ [ "Who can join?", "Anyone in the world, as long as you're 13-18 years old!" ],
-           [ "Is this actually free?", "Yes! Participating in Hack Club's Voyage is completely free and we cover costs and shipping for prizes." ],
-           [ "What counts as a project?", "All kinds of technical projects count as long as they're open source (on a site like GitHub). Our guides will walk you through it." ],
-           [ "How do I get prizes?", "Once you ship your project, a human will test it and review it to make sure it works. You'll then receive coins and gems which you can spend on prizes." ],
-           [ "What can I get with coins?", "See the prize carousel above! The Voyage shop offers everything from plushies to keyboards to Macbooks, and we're always adding more." ] ].each do |question, answer| %>
-        <details>
-          <summary><%= question %></summary>
-          <p><%= answer %></p>
-        </details>
-      <% end %>
-    </div>
-  </div>
-
-  <% unless signed_in? %>
-    <div class="landing-outro">
-      <p class="landing-top landing-top--tagline">Start your Voyage now!</p>
-      <%= render "home/signup", id: "email-again" %>
-    </div>
-  <% end %>
-</section>
-
-<%= render "home/footer" %>

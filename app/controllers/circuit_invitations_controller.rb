@@ -8,7 +8,7 @@ class CircuitInvitationsController < ApplicationController
     return redirect_to circuit_page_path, alert: "Form or join a circuit before inviting anyone." if circuit.nil?
 
     invitee = User.find_by(username: Usernames.normalize(params[:username]))
-    return redirect_to circuit_page_path, alert: "Nobody goes by @#{params[:username].to_s.strip.delete_prefix('@')}. Check the spelling, or send them the code instead." if invitee.nil?
+    return redirect_to circuit_page_path, alert: "No one has the username @#{params[:username].to_s.strip.delete_prefix('@')}. Check the spelling or send them the code." if invitee.nil?
 
     invitation = CircuitInvitation.invite!(circuit: circuit, inviter: current_user, invitee: invitee)
     redirect_to circuit_page_path, notice: "Invitation sent to #{invitation.invitee.display_name}. It's open for three days."
@@ -34,7 +34,7 @@ class CircuitInvitationsController < ApplicationController
   def destroy
     invitation = CircuitInvitation.find(params[:id])
     invitation.cancel!(by: current_user)
-    redirect_to circuit_page_path, notice: "Invitation withdrawn."
+    redirect_to circuit_page_path, notice: "Invitation deleted."
   rescue Circuit::Refused => e
     redirect_to circuit_page_path, alert: e.message
   end

@@ -5,9 +5,10 @@
     <%= render Ui::EmptyStateComponent.new(
           glyph: "✕",
           title: "Account restricted",
-          description: "Hackatime has banned this account. Projects, the shop and your coins are " \
-                       "locked. If the ban is lifted, reconnect Hackatime to update your status. " \
-                       "If you think this is a mistake, contact the #{Keep::NAME} team.") do |state| %>
+          description: safe_join([ "Hackatime has banned this account. Projects, the shop and your coins are " \
+                                   "locked. If the ban is lifted, reconnect Hackatime to update your status. " \
+                                   "If you think this is a mistake, email ",
+                                   mail_to(Keep::CONTACT_EMAIL, nil, class: "underline"), "." ])) do |state| %>
       <% state.with_action do %>
         <div class="flex flex-wrap justify-center gap-3">
           <%= render Ui::ButtonComponent.new(:sky, label: "Reconnect Hackatime",

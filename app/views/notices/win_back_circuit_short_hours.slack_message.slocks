@@ -1,3 +1,9 @@
 header "⏳ Your circuit's week ends soon"
 
-section "Your circuit's week ends in about 2 days and your share of hours isn't logged yet. A short session now helps the whole group.", markdown: true
+week = member.circuit_week
+days = week.days_left
+ends = days > 1 ? "in #{days} days" : "today"
+logged = format("%g", member.logged_seconds.fdiv(3600).round(1))
+
+section "Your circuit's week ends #{ends}. You've logged #{logged}h of #{format('%g', needed)}h for " \
+        "*#{slack_escape(week.circuit.name)}*. A session now helps the whole circuit.", markdown: true

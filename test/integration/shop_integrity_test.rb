@@ -90,7 +90,7 @@ class ShopIntegrityTest < ActionDispatch::IntegrationTest
     post reject_fulfilment_order_path(bought), params: { shop_order: { external_note: "Out of these." } }
     assert bought.reload.rejected?
     assert_equal 5, @item.reload.stock
-    post refund_fulfilment_order_path(bought)
+    post refund_fulfilment_order_path(bought), params: { shop_order: { external_note: "Out of these." } }
     assert_equal 5, @item.reload.stock
   end
 

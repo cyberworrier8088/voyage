@@ -1,8 +1,7 @@
 <% content_for :title, "Campaigns" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      title: "Campaigns",
-      description: "One campaign per map region. A draft keeps its region locked.") %>
+      title: "Campaigns") %>
 
 <div class="collection collection--gallery">
   <% WorldMap::STATES.each do |region| %>

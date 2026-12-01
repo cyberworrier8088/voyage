@@ -4,7 +4,8 @@
 
 <%= form_with model: project, class: class_names("project-form", "project-form--locked": locked),
       data: project.persisted? ? dirty_form_data(project) :
-                                 { controller: "draft-keeper", draft_keeper_key_value: "voyage:new-project" } do |f| %>
+                                 { controller: "draft-keeper", draft_keeper_key_value: [ "voyage:new-project", @starter&.fetch(:key) ].compact.join(":") } do |f| %>
+  <%= hidden_field_tag :starter, @starter[:key], id: nil if @starter %>
   <div class="project-form__cols">
     <%= render Ui::PanelComponent.new(title: tutorial ? "Your practice project" : "Your project", class: "the-work") do %>
       <%= render "projects/work_fields", f: f, screenshot: !first && !tutorial, links: !tutorial, locked: locked %>

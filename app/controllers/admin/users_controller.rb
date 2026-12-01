@@ -22,7 +22,7 @@ module Admin
     def bulk_message
       text = params[:message].to_s.strip
       back = admin_users_path(params.permit(:filter, :q).to_h.compact_blank)
-      return redirect_to back, alert: "Filter or search first, so the message has a group." unless bulk_filtered?
+      return redirect_to back, alert: "Filter or search first to choose who gets the message." unless bulk_filtered?
       return redirect_to back, alert: "Write a message first." if text.empty?
       return redirect_to back, alert: "Keep it under 2,000 characters." if text.length > 2_000
 
@@ -56,7 +56,7 @@ module Admin
 
     def suspend
       reason = params[:reason].to_s.strip
-      return redirect_to admin_user_path(@user), alert: "Write down why you're suspending them." if reason.empty?
+      return redirect_to admin_user_path(@user), alert: "Enter a reason to suspend this account." if reason.empty?
       return redirect_to admin_user_path(@user), alert: "You can't suspend your own account." if @user == current_user
       if @user.admin? && !current_user.super_admin?
         return redirect_to admin_user_path(@user), alert: "Only a super admin can suspend another admin."
@@ -64,7 +64,7 @@ module Admin
 
       @user.suspend!(reason: reason)
       AdminAction.record(actor: current_user, target: @user, action: "user.suspended", changes: { "reason" => reason })
-      redirect_to admin_user_path(@user), notice: "Account suspended. Their profile and work are now hidden."
+      redirect_to admin_user_path(@user), notice: "Account suspended."
     end
 
     def unsuspend
@@ -76,19 +76,19 @@ module Admin
     def disable_drops
       @user.update_column(:slack_drops_disabled_at, Time.current)
       AdminAction.record(actor: current_user, target: @user, action: "user.drops_disabled")
-      redirect_to admin_user_path(@user), notice: "They can no longer claim Slack coin drops."
+      redirect_to admin_user_path(@user), notice: "Slack drops disabled."
     end
 
     def enable_drops
       @user.update_column(:slack_drops_disabled_at, nil)
       AdminAction.record(actor: current_user, target: @user, action: "user.drops_enabled")
-      redirect_to admin_user_path(@user), notice: "They can claim Slack coin drops again."
+      redirect_to admin_user_path(@user), notice: "Slack drops enabled."
     end
 
     def override_hackatime_ban
       @user.override_hackatime_ban!
       AdminAction.record(actor: current_user, target: @user, action: "user.hackatime_ban_overridden")
-      redirect_to admin_user_path(@user), notice: "They can use the site despite their Hackatime ban."
+      redirect_to admin_user_path(@user), notice: "Hackatime ban overridden."
     end
 
     def clear_hackatime_ban_override

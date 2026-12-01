@@ -43,7 +43,7 @@
       <%= render Ui::FieldComponent.new(form: f, name: :auto_approve, as: :check_box,
             label: "Approve orders automatically",
             hint: "Only for verified buyers with a project that passed its integrity check. " \
-                  "Orders from anyone with a failed check go on hold instead.") %>
+                  "Orders from anyone with a failed check go on hold.") %>
       <%= render Ui::FieldComponent.new(form: f, name: :tutorial_reward, as: :check_box,
             label: "Tutorial reward",
             hint: "Priced at the tutorial payout, one per person. Only listed for someone who just finished the tutorial.") %>
@@ -81,8 +81,7 @@
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Sources", accent: :green,
-        subtitle: "Where the price came from, per region.") do %>
+  <%= render Ui::PanelComponent.new(title: "Sources", accent: :green) do %>
     <div class="space-y-3" data-controller="nested-rows" data-nested-rows-placeholder-value="NEW_SOURCE">
       <div class="space-y-2" data-nested-rows-target="list">
         <%= f.fields_for :shop_item_sources do |sf| %>

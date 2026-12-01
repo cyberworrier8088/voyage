@@ -14,10 +14,16 @@ class ShopOrderStatusTest < ApplicationSystemTestCase
     sign_in_as create_user(name: "Iselda", role: :fulfiller)
     visit fulfilment_order_path(@order)
 
-    accept_confirm { click_on "Refund" }
+    fill_in "refund_note", with: "Out of stock."
+    fill_in "refund_internal_reason", with: "Supplier stopped making these."
+    find("#refund_form").scroll_to(:center)
+    screenshot "fulfilment_order_refund_form"
+    accept_confirm { click_button "Refund" }
     assert_text "Refunded."
+    assert_text "Supplier stopped making these."
 
     assert @order.reload.refunded?
+    assert_equal "Out of stock.", @order.external_note
     assert_nil @order.fulfilled_at
     screenshot "fulfilment_order_refunded"
   end
@@ -35,7 +41,7 @@ class ShopOrderStatusTest < ApplicationSystemTestCase
 
     fill_in "Reason, shown to the buyer", with: "This account shares an address with a banned one."
     accept_confirm { click_on "Reject order" }
-    assert_text "Rejected. Coins and stock have been returned."
+    assert_text "Rejected."
     assert @order.reload.rejected?
     screenshot "fulfilment_order_rejected"
 

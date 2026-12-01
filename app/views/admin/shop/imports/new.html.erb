@@ -18,7 +18,7 @@
             hint: "Off: only items without a picture download one. On: every item with an image URL downloads again.") %>
       <div class="text-sm text-ink-700">
         <p>Item fields: <code><%= ShopExport::SCALAR.join(", ") %></code>, plus <code>image</code> (a URL to download), <code>regions</code>, <code>sources</code> and <code>options</code>.</p>
-        <p>A field left out of an item is kept as it is. A <code>regions</code>, <code>sources</code> or <code>options</code> list that is present replaces that list on the item. Items missing from the file aren't touched. Removed items aren't matched, so a removed name is created again.</p>
+        <p>A field left out of an item is kept as it is. A <code>regions</code>, <code>sources</code> or <code>options</code> list that is present replaces that list on the item. Items missing from the file aren't touched. Removed items aren't matched. A removed name is created again.</p>
       </div>
     </div>
   <% end %>

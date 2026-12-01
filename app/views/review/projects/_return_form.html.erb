@@ -1,6 +1,6 @@
 <%# locals: (review_return:) %>
 <%= render Ui::PanelComponent.new(title: "Returned by an admin", padded: true, accent: :red,
-      subtitle: "The approval stands; the justification needs a rewrite. " \
+      subtitle: "The approval stands. Rewrite the justification. " \
                 "Saving writes it to the Airtable record.") do %>
   <p class="mb-3 text-sm text-ink-700">
     <%= review_return.requested_by.display_name %> wrote:

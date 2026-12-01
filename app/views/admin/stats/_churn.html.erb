@@ -15,7 +15,7 @@
 <div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
   <%= render Ui::PanelComponent.new(title: "Weekly churn", accent: :red, dense: true) do %>
     <%= render Ui::LineChartComponent.new(
-          title: "Share of last week's active members who did not return",
+          title: "Share of last week's active members who didn't return",
           x_labels: weeks.map { |w| w[:starts_on].strftime("%-d %b") },
           format: ->(value) { stat_percent(value) },
           series: [ { label: "Churn", values: weeks.map { |w| w[:churn_rate] }, tone: :red } ]) %>

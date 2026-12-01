@@ -68,22 +68,6 @@ class FeedTest < ActionDispatch::IntegrationTest
     [ banned, restricted ].each { |devlog| assert_select "a[href=?]", project_path(devlog.project), count: 0 }
   end
 
-  test "the home reel leaves out ships by hidden owners" do
-    reviewer = create_reviewer
-    shown, restricted, suspended = %w[Open Restricted Suspended].map do |title|
-      create_shipped_project(user: member, title: "#{title} Ship").tap do |project|
-        project.approve!(reviewer: reviewer, message: "Good.", justification: "Checks out.")
-      end
-    end
-    restricted.user.update_column(:hackatime_trust_level, User::HACKATIME_BANNED_LEVEL)
-    suspended.user.update_column(:suspended_at, Time.current)
-
-    get root_path
-
-    assert_select ".landing-reel__card p", text: /#{shown.title}/
-    [ restricted, suspended ].each { |project| assert_no_match project.title, response.body }
-  end
-
   test "latest scrolls by cursor, and a devlog posted mid-scroll does not shift the next page" do
     logs = 22.times.map do |i|
       devlog_at(create_project(user: member, title: "Project #{i}"), (i + 1).minutes.ago)

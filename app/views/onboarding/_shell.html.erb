@@ -3,8 +3,13 @@
 <% open = local_assigns[:open] || you.errors.any? || answered?(you, step) %>
 <% figure = (script_scene.lines.filter_map(&:figure).last if open) || script_scene.figure %>
 
+<% heading = { "character" => "Coding experience", "first_project" => "Accept project and sign in" }.fetch(step) %>
+<% title = "#{heading} · #{Keep::NAME}" %>
+<% content_for :title, title %>
+
 <%# Steps swap inside this frame so the scene, its video and the URL carry on between them. %>
 <%= turbo_frame_tag "onboarding", class: "block" do %>
+<h1 class="sr-only" data-controller="page-title" data-page-title-text-value="<%= title %>"><%= heading %></h1>
 <%= render Ui::SceneComponent.new(
       persist_backdrop: true,
       background_url: script_scene.background_url,

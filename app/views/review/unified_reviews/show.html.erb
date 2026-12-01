@@ -75,6 +75,9 @@
         <% list.with_row(label: "Approved hours", value: "#{@review.approved_hours}h") %>
         <% if @review.corrected? %>
           <% list.with_row(label: "Corrected", value: "#{@review.corrected_at.to_fs(:long)}: #{@review.correction_reason}") %>
+          <% if (member_reason = @review.correction_member_reason) %>
+            <% list.with_row(label: "Member was told", value: member_reason) %>
+          <% end %>
         <% end %>
         <% list.with_row(label: "Approved", value: @review.created_at.to_fs(:long)) %>
         <% list.with_row(label: "Exported", value: @review.exported_at&.to_fs(:long)) %>
@@ -90,8 +93,7 @@
     <% end %>
 
     <% if @review.open_return %>
-      <%= render Ui::PanelComponent.new(title: "Open return", padded: true, accent: :red,
-            subtitle: "Waiting on the reviewer's corrected justification.") do %>
+      <%= render Ui::PanelComponent.new(title: "Open return", padded: true, accent: :red) do %>
         <blockquote class="rounded-field bg-red-50 px-3 py-2 text-sm text-ink-700">
           <%= @review.open_return.reason %>
         </blockquote>
@@ -101,15 +103,18 @@
     <% if @review.correctable? %>
       <%= render Ui::PanelComponent.new(title: "Correct the hours", padded: true, accent: :gold,
             subtitle: "Changes the approved hours here and in Airtable, up to the " \
-                      "#{@review.tracked_hours}h tracked this ship. Coins aren't affected.") do %>
+                      "#{@review.tracked_hours}h tracked this ship. Coins already paid are re-paid at the new figure.") do %>
         <%= form_with url: correct_hours_review_unified_review_path(@review), namespace: "correct",
                       class: "space-y-3" do |f| %>
           <%= render Ui::FieldComponent.new(form: f, name: :approved_hours, as: :number_field,
                 step: 0.1, min: 0, max: @review.tracked_hours, label: "Approved hours",
                 value: @review.approved_hours) %>
           <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2,
-                label: "Reason", hint: "Logged.",
+                label: "Reason, only staff see this",
                 placeholder: "The reviewer typed 14 for 1.4") %>
+          <%= render Ui::FieldComponent.new(form: f, name: :member_reason, as: :text_area, rows: 2,
+                label: "Reason, shown to the member", maxlength: 500,
+                placeholder: "The hours were entered wrong") %>
           <div class="flex justify-end">
             <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Correct",
                   data: { turbo_confirm: "Change the approved hours for this ship?" }) %>
@@ -132,7 +137,7 @@
       <% if @revertible %>
       <%= render Ui::PanelComponent.new(title: "Revert the approval", padded: true, accent: :red,
             subtitle: @review.project.approved? ? "Rejects the submission and reverts awarded coins." :
-                      "Reverts this round's coins; the later ship stays as it is.") do %>
+                      "Reverts this round's coins. The later ship is unchanged.") do %>
         <%= form_with url: revert_review_unified_review_path(@review), namespace: "revert",
                       class: "space-y-3" do |f| %>
           <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,
@@ -152,7 +157,7 @@
 
       <% if @review.open_return.nil? %>
         <%= render Ui::PanelComponent.new(title: "Return to the reviewer", padded: true, accent: :gold,
-              subtitle: "The approval stands; the reviewer rewrites the justification.") do %>
+              subtitle: "The approval stands. The reviewer rewrites the justification.") do %>
           <%= form_with url: return_review_review_unified_review_path(@review), namespace: "return",
                         class: "space-y-3" do |f| %>
             <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,

@@ -7,8 +7,7 @@
                 maxlength: 120, placeholder: "come and say hi!") %>
 
           <%= render Ui::FieldComponent.new(form: f, name: :bio, as: :text_area, rows: 8,
-                label: "About you", maxlength: 2000,
-                hint: "Up to 2000 characters.") %>
+                label: "About you", maxlength: 2000) %>
 
           <fieldset>
             <legend class="caps-label mb-2">Card colour</legend>
@@ -61,9 +60,9 @@
                        target: "_blank", rel: "noopener", class: "link") %>
       <% if address.any? %>
         <p class="mt-1 text-sm font-semibold leading-relaxed"><%= safe_join(address, tag.br) %></p>
-        <p class="mt-2 text-xs text-ink-500">Wrong? Fix it on your <%= hca %> and sign in again.</p>
+        <p class="mt-2 text-xs text-ink-500">Wrong? Fix it on your <%= hca %><%= render "shared/address_refresh", origin: settings_path(tab: "profile") %></p>
       <% else %>
-        <p class="mt-1 text-sm text-ink-500">No address yet. Set it in your <%= hca %>, then sign in again.</p>
+        <p class="mt-1 text-sm text-ink-500">No address yet. Set it in your <%= hca %><%= render "shared/address_refresh", origin: settings_path(tab: "profile") %></p>
       <% end %>
 
       <%= form_with model: current_user, url: profile_settings_path, method: :patch, class: "mt-4" do |f| %>
@@ -78,8 +77,7 @@
   </div>
 
   <div class="flex flex-col gap-6 self-stretch">
-    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Avatar",
-          subtitle: "Shown on your profile card and in the feed.") do %>
+    <%= render Ui::PanelComponent.new(tone: :sunken, title: "Avatar") do %>
       <%= form_with url: avatar_path, method: :patch, id: "avatar-form", html: { autocomplete: "off" },
             data: { controller: "avatar dialog" } do %>
         <div class="avatar-edit">
@@ -109,7 +107,8 @@
 
       <%# The buttons above submit these, since a form can't sit inside the maker's own. %>
       <% if current_user.slack_photo_connected? %>
-        <%= form_with url: slack_connection_path, method: :delete, id: "slack-disconnect" do %><% end %>
+        <%= form_with url: slack_connection_path, method: :delete, id: "slack-disconnect",
+              data: { turbo_confirm: "Disconnect Slack? Voyage will stop setting your avatar as your Slack photo." } do %><% end %>
       <% else %>
         <%= form_with **provider_form_options("slack"), id: "slack-connect" do %><% end %>
       <% end %>
@@ -128,12 +127,13 @@
     <% end %>
 
     <%= render Ui::PanelComponent.new(tone: :sunken,
-          title: "Hackatime",
-          subtitle: ("Track your coding hours." unless current_user.hackatime_connected?)) do |panel| %>
+          title: "Hackatime") do |panel| %>
       <% panel.with_action do %>
         <% if current_user.hackatime_connected? %>
           <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: hackatime_connection_path,
-                method: :delete, label: "Disconnect") %>
+                method: :delete, label: "Disconnect",
+                form: { data: { turbo_confirm: "Disconnect Hackatime? Voyage will stop reading your coding time. " \
+                                               "Hours already recorded on your projects stay. You can reconnect later." } }) %>
         <% else %>
           <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Hackatime",
                 **provider_button_options("hackatime")) %>
@@ -143,11 +143,13 @@
 
     <%= render Ui::PanelComponent.new(tone: :sunken,
           title: "Lapse",
-          subtitle: current_user.lapse_connected? ? "Connected as @#{current_user.lapse_handle.presence || current_user.lapse_user_id}." : "Timelapse your hardware and art work.") do |panel| %>
+          subtitle: ("Connected as @#{current_user.lapse_handle.presence || current_user.lapse_user_id}." if current_user.lapse_connected?)) do |panel| %>
       <% panel.with_action do %>
         <% if current_user.lapse_connected? %>
           <%= render Ui::ButtonComponent.new(:danger, size: :sm, href: lapse_connection_path,
-                method: :delete, label: "Disconnect") %>
+                method: :delete, label: "Disconnect",
+                form: { data: { turbo_confirm: "Disconnect Lapse? Voyage will stop reading your timelapses. " \
+                                               "Hours already recorded on your projects stay. You can reconnect later." } }) %>
         <% else %>
           <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Connect Lapse",
                 **provider_button_options("lapse")) %>

@@ -249,6 +249,6 @@ class ShopItem < ApplicationRecord
     return if image_url.blank? || local_image_url?
 
     errors.add(:image_url, "must be a path on this site, like /shop/pico.webp. " \
-                           "Attach a picture instead to upload one.")
+                           "Attach a picture to upload one.")
   end
 end

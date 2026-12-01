@@ -1,9 +1,18 @@
 if approved
   header "✅ Submission approved"
-  section "Your submission #{slack_title(project)} was approved!", markdown: true
-  if held
-    context [ mrkdwn_text("⏳ Your project is still undergoing an integrity check. " \
-                          "You'll be notified as soon as it's reviewed!") ]
+
+  earned = []
+  earned << mrkdwn_text("*Approved hours*\n⏱️ #{hours}") if hours
+  earned << mrkdwn_text("*Coins awarded*\n🪙 #{coins}") if coins.positive?
+  earned << mrkdwn_text("*Gems for high quality work*\n💎 #{gems}") if gems.positive?
+
+  section "Your submission #{slack_title(project)} was approved!", markdown: true, fields: earned.presence
+  if held && check_failed
+    context [ mrkdwn_text("🕐 A staff member is taking a second look at this review. Your approval stands, " \
+                          "but the reward is on hold until that's finished.") ]
+  elsif held
+    context [ mrkdwn_text("⏳ The integrity check is still running, so your coins haven't been paid yet. " \
+                          "You'll get a message once the check passes and the coins are paid.") ]
   end
 else
   header "↩️ Submission rejected"

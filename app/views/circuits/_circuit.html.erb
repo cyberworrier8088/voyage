@@ -60,7 +60,7 @@
       <%= render CircuitRingComponent.new(members: @members, threshold_hours: @threshold_hours) %>
       <p class="circuit-sky__line circuit-sky__muted">
         <% if Circuit.round_over? %>
-          The round has ended, so weeks are no longer scored.
+          The round has ended. Weeks aren't scored.
         <% else %>
           <%= pluralize(@days_left, "day") %> left · <%= @week ? @week.payout_each : 0 %> coins each
         <% end %>

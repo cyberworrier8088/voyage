@@ -23,8 +23,10 @@ class OnboardingController < ApplicationController
     if email.match?(URI::MailTo::EMAIL_REGEXP)
       applicant.start!(email)
       redirect_to onboarding_path(step: Onboarding::FIRST_STEP)
-    else
+    elsif email.empty?
       redirect_to root_path, alert: "Add your email to start."
+    else
+      redirect_to root_path, flash: { rejected_email: email.first(254) }
     end
   end
 

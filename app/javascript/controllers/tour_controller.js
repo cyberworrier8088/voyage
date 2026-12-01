@@ -107,7 +107,7 @@ export default class extends Controller {
   }
 
   onKeydown = (event) => {
-    if (event.key === "Escape" && !this.held) return this.finish()
+    if (event.key === "Escape" && !this.held) return this.skipTarget.click()
 
     if (this.typing && (event.key === "Enter" || event.key === " ") && document.activeElement === this.cardTarget) {
       event.preventDefault()

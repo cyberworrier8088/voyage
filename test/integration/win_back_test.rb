@@ -55,7 +55,7 @@ class WinBackTest < ActionDispatch::IntegrationTest
 
     upserts = []
     stub_request(:any, airtable_records_url(Airtable::Schema.users_table))
-      .to_return { |request| upserts << JSON.parse(request.body); { status: 200, body: { records: [] }.to_json } }
+      .to_return { |request| upserts << JSON.parse(request.body); { status: 200, body: { records: [] }.to_json, headers: { "Content-Type" => "application/json" } } }
     AirtableSyncJob.perform_now
 
     rows = upserts.flat_map { |body| body["records"] }.map { |record| record["fields"] }.index_by { |f| f["User ID"] }
@@ -64,6 +64,10 @@ class WinBackTest < ActionDispatch::IntegrationTest
     assert_not_nil rows[short.id.to_s]["Loops - voyageCircuitShortHours"]
     assert_not_nil rows[rich.id.to_s]["Loops - voyageCoinsUnspent"]
     assert_nil rows[active.id.to_s]["Loops - voyageLapsedWithDraft"]
+    [ lapsed, active, unlinked, short, rich ].each do |member|
+      assert_equal Airtable::UserRow.for(member.reload), rows[member.id.to_s]
+      assert_equal Airtable::UserRow.digest(rows[member.id.to_s]), member.airtable_digest
+    end
 
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/win_back_airtable.json"), JSON.pretty_generate(upserts))

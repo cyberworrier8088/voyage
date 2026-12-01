@@ -44,7 +44,7 @@ class HackatimeLink < ApplicationRecord
   def keep_if_reviewed
     return unless reviewed?
 
-    errors.add(:base, "#{hackatime_project_name} has approved hours on this project, so it can't be unlinked.")
+    errors.add(:base, "#{hackatime_project_name} has approved hours on this project and can't be unlinked.")
     throw :abort
   end
 

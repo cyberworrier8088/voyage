@@ -31,7 +31,7 @@ module Admin
 
       # A sale that already ran stays on record for the price history; only one still ahead can go.
       def destroy
-        return redirect_to admin_shop_item_path(@item), alert: "A sale that has started stays on record." unless @sale.upcoming?
+        return redirect_to admin_shop_item_path(@item), alert: "A sale that has started can't be cancelled." unless @sale.upcoming?
 
         @sale.destroy!
         @item.record_version!(actor: current_user, diff: { "sale" => { "from" => @sale.summary, "to" => "cancelled" } })

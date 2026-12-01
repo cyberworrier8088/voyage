@@ -9,7 +9,7 @@ class AvatarsController < ApplicationController
 
     redirect_to settings_path(tab: "profile"), notice: push ? "Avatar saved. Your Slack photo is updating." : "Avatar saved."
   rescue ActiveRecord::RecordInvalid => e
-    redirect_to settings_path(tab: "profile"), alert: e.record.errors.full_messages.to_sentence.presence || "Failed to save."
+    reject_form(e.record.errors.full_messages.to_sentence.presence || "Failed to save.", settings_path(tab: "profile"))
   end
 
   # Downloads the picks as they stand in the form, saved or not.

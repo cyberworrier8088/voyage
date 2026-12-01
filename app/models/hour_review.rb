@@ -91,8 +91,9 @@ class HourReview < ApplicationRecord
   def open_return = review_returns.open.first
 
   # Airtable is patched last inside the transaction: a failed patch rolls the row back, and a failed save never reaches Airtable.
-  def correct_hours!(seconds:, by:, reason:)
-    raise ArgumentError, "a correction needs a reason" if reason.blank?
+  # `reason` is for staff only. `member_reason` goes in the member's DM, notification and coin ledger.
+  def correct_hours!(seconds:, by:, reason:, member_reason:)
+    raise ArgumentError, "a correction needs both reasons" if reason.blank? || member_reason.blank?
     return false unless correctable?
 
     was = approved_seconds
@@ -103,15 +104,16 @@ class HourReview < ApplicationRecord
       return false
     end
 
+    repaid = nil
     begin
       transaction do
         save!
         project.events.create!(actor: by, kind: :hours, visibility: :internal,
                                body: "Corrected from #{hours(was)}h to #{approved_hours}h: #{reason}")
         AdminAction.record(actor: by, target: project, action: "hour_review.correct",
-                           changes: { "hour_review_id" => id, "reason" => reason,
+                           changes: { "hour_review_id" => id, "reason" => reason, "member_reason" => member_reason,
                                       "approved_seconds" => { "from" => was, "to" => seconds } })
-        project.repay_round!(self, actor: by, reason: reason)
+        repaid = project.repay_round!(self, actor: by, reason: member_reason)
         Airtable::YswsRecord.patch_hours!(self) if exported?
       end
     rescue Airtable::Client::Error
@@ -119,7 +121,13 @@ class HourReview < ApplicationRecord
       raise
     end
     Circuits::Settle.for_project(project)
+    Notices.hours_corrected(self, from_hours: hours(was), repaid: repaid, reason: member_reason) if approved_seconds != was
     true
+  end
+
+  def correction_member_reason
+    AdminAction.where(target: project, action: "hour_review.correct").order(:id).reverse_each
+               .find { |action| action.details&.dig("hour_review_id") == id }&.details&.dig("member_reason")
   end
 
   def approved_hours = hours(approved_seconds)

@@ -16,7 +16,7 @@ class AdminMessageUserTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_user_path(member)
     note = member.notifications.sole
     assert_equal "message", note.kind
-    assert_equal "Elderbug from the team sent you a message", note.title
+    assert_equal "Elderbug sent you a message", note.title
     assert_equal "Your address is missing a postcode. Fix it in settings?", note.body
     logged = AdminAction.find_by!(target: member, action: "user.messaged")
     assert_equal "Your address is missing a postcode. Fix it in settings?", logged.details["message"]

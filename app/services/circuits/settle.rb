@@ -185,7 +185,7 @@ module Circuits
         Notification.record!(
           user: member.user, kind: :circuit, subject: @week.circuit,
           title: "You're gold for the #{@week.label_in_sentence}",
-          body: "Your approved hours cover the week. The coins land once the whole circuit is gold.",
+          body: "Your approved hours cover the week. You get the coins once the rest of the circuit is approved too.",
           path: Notification.routes.circuit_path
         )
         Notices.circuit_gold(member)

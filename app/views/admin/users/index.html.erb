@@ -37,7 +37,7 @@
         <%= hidden_field_tag :q, params[:q], id: nil if params[:q].present? %>
         <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3, required: true,
               label: "Message", maxlength: 2_000,
-              hint: "Includes every page of results, not only this one. Sent as a notification and a Slack DM, signed with your name. You don't get a copy.") %>
+              hint: "Sent as a notification and a Slack DM to everyone in the results, signed with your name. You don't get a copy.") %>
         <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit,
               label: "Send to #{@bulk_count} #{'person'.pluralize(@bulk_count)}") %>
       <% end %>

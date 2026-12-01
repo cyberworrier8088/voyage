@@ -91,7 +91,7 @@ module Admin
       def destroy
         if (campaign = @item.handed_out_by)
           return redirect_to admin_shop_item_path(@item), status: :see_other,
-                             alert: "#{campaign.title} hands it out. Unpublish that campaign or change its prize first."
+                             alert: "#{campaign.title} uses it as a prize. Unpublish that campaign or change its prize first."
         end
 
         @item.remove!
@@ -103,7 +103,7 @@ module Admin
       def restore
         @item.restore!
         AdminAction.record(actor: current_user, target: @item, action: "shop_item.restored")
-        redirect_to admin_shop_item_path(@item), notice: "Item is back in the shop."
+        redirect_to admin_shop_item_path(@item), notice: "Item restored."
       end
 
       def sale

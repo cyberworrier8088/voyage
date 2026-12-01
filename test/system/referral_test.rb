@@ -21,7 +21,7 @@ class ReferralSystemTest < ApplicationSystemTestCase
 
     click_on "Close"
     assert_no_selector "dialog#referral[open]"
-    assert_selector ".landing-hero"
+    assert_selector ".landing-home header"
   end
 
   test "the owner's profile shows their referral link" do

@@ -1,8 +1,7 @@
 <% content_for :title, "Submissions" %>
 
 <%= render Ui::PageHeaderComponent.new(
-      title: "Submissions",
-      description: "All submissions (including drafts)") do |header| %>
+      title: "Submissions") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
   <% end %>

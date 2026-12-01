@@ -11,7 +11,7 @@ class LapseConnectionTest < ActionDispatch::IntegrationTest
     get "/auth/lapse/callback"
 
     assert_response :success
-    assert_select "h3", text: "Lapse connected"
+    assert_select "h2", text: "Lapse connected"
     user.reload
 
     assert_equal "lp_77", user.lapse_user_id

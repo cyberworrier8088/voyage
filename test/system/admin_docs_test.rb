@@ -30,6 +30,19 @@ class AdminDocsSystemTest < ApplicationSystemTestCase
     screenshot "admin_doc_deleted_from_index"
   end
 
+  test "an admin moves a doc down inside its heading" do
+    %w[Alpha Beta Gamma].each { |title| Doc.create!(title: title, heading: "Start", body: "Text.", published: true) }
+    sign_in_as create_user(name: "Elderbug", admin: true)
+    visit admin_docs_path
+
+    click_on "Move Alpha down"
+
+    assert_selector "tbody tr:nth-child(2)", text: "Alpha"
+    assert_equal %w[Beta Alpha Gamma], Doc.in_order.pluck(:title)
+    assert_button "Move Beta up", disabled: true
+    screenshot "admin_docs_reordered"
+  end
+
   test "an admin imports a folder of docs and images, then reads the embedded image" do
     sign_in_as create_user(name: "Elderbug", admin: true)
     visit new_admin_doc_import_path

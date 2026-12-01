@@ -18,7 +18,7 @@ module Badges
   CATALOGUE = [
     Entry.new(
       key: "first_ship", name: "First Light",
-      condition: "Ship your first submission.",
+      condition: "Ship your first project.",
       rarity: :common, glyph: "⚑",
       earned: ->(user) { LedgerEntry.exists?(user: user, kind: :shipped) },
       progress: ->(user) { [ LedgerEntry.where(user: user, kind: :shipped).count, 1 ] }
@@ -32,14 +32,14 @@ module Badges
     ),
     Entry.new(
       key: "approved", name: "Signed Off",
-      condition: "Have a submission approved.",
+      condition: "Have a project approved.",
       rarity: :rare, glyph: "✔",
       earned: ->(user) { LedgerEntry.exists?(user: user, kind: :approved) },
       progress: ->(user) { [ LedgerEntry.where(user: user, kind: :approved).count, 1 ] }
     ),
     Entry.new(
       key: "five_ships", name: "Steady Hand",
-      condition: "Ship five submissions.",
+      condition: "Ship five projects.",
       rarity: :rare, glyph: "⚔",
       earned: ->(user) { LedgerEntry.where(user: user, kind: :shipped).count >= 5 },
       progress: ->(user) { [ LedgerEntry.where(user: user, kind: :shipped).count, 5 ] }

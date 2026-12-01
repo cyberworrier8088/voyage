@@ -267,19 +267,21 @@ class User < ApplicationRecord
   # Nil when an order may be placed. A pending ID still orders, held as awaiting verification;
   # the tutorial stickers also wait for an ID not yet submitted, so new members can finish the tutorial.
   def order_refusal(tutorial: false)
-    return "Your account is restricted, so the shop is closed to you." if restriction_reason
+    return "Your account is restricted. You can't order from the shop." if restriction_reason
     return nil if id_verified? || verification_pending?
     if verification_ineligible?
-      return "Hack Club Auth marked your account as not eligible, so you can't order prizes."
+      return "Hack Club Auth marked your account as not eligible. You can't order prizes."
     end
     return nil if tutorial
 
     "You need to verify your identity with Hack Club Auth before you can order prizes."
   end
 
-  def hold_open_orders!(reason, statuses: %w[placed approved awaiting_verification])
-    shop_orders.where(status: statuses).find_each do |order|
-      ShopTransactionJob.perform_later(order.id) if order.hold!(actor: nil, reason: reason)
+  # `announce: false` is for a caller that sends one message covering every held order.
+  def hold_open_orders!(reason, statuses: %w[placed approved awaiting_verification], announce: true)
+    shop_orders.where(status: statuses).to_a.count do |order|
+      order.hold!(actor: nil, reason: reason, announce: announce)
+           .tap { |held| ShopTransactionJob.perform_later(order.id) if held }
     end
   end
 
@@ -336,7 +338,7 @@ class User < ApplicationRecord
   def suspend!(reason: nil)
     update_columns(suspended_at: Time.current, suspension_reason: reason.presence)
     circuit&.leave!(self)
-    hold_open_orders!(restriction_reason)
+    Notices.account_suspended(self, orders_held: hold_open_orders!(restriction_reason, announce: false))
   end
 
   def unsuspend! = update_columns(suspended_at: nil, suspension_reason: nil)
@@ -362,7 +364,9 @@ class User < ApplicationRecord
     attributes[:hackatime_ban_overridden_at] = nil unless level == HACKATIME_BANNED_LEVEL
     newly_banned = level == HACKATIME_BANNED_LEVEL && !hackatime_banned?
     update_columns(attributes)
-    hold_open_orders!(restriction_reason) if newly_banned && hackatime_restricted?
+    return unless newly_banned && hackatime_restricted?
+
+    Notices.hackatime_banned(self, orders_held: hold_open_orders!(restriction_reason, announce: false))
   end
 
   def override_hackatime_ban! = update_column(:hackatime_ban_overridden_at, Time.current)
@@ -427,7 +431,7 @@ class User < ApplicationRecord
 
     AssignUsernameJob.perform_later(user_id: id)
     Notices.welcome(self)
-    Notification.record!(user: self, kind: :welcome, title: "Welcome to Voyage",
+    Notification.record!(user: self, kind: :welcome, title: "Welcome to #{Keep::NAME}",
                          body: "Finish the two-minute tutorial to earn #{ShopItem::TUTORIAL_PRICE} coins for tutorial stickers.",
                          path: Notification.routes.overview_path)
   end
@@ -441,7 +445,7 @@ class User < ApplicationRecord
 
   def needs_tutorial_project? = tour_seen_at.nil? && projects.none?
 
-  TUTORIAL_DONE_NOTICE = "You completed the tutorial. Time to start a real project."
+  TUTORIAL_DONE_NOTICE = "You completed the tutorial!"
 
   def tutorial_finished? = projects.where(tutorial: true, status: :approved).exists?
 

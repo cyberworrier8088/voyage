@@ -68,11 +68,7 @@ module Fulfilment
         return redirect_to fulfilment_order_path(@order), alert: alert
       end
 
-      if @order.external_note.present? && @order.external_note != changed
-        Notification.record!(user: @order.user, actor: current_user, kind: :delivery, subject: @order,
-                             title: "Update on your #{@order.item_name} order",
-                             body: @order.external_note, path: shop_order_path(@order))
-      end
+      Notices.order_note(@order) if @order.external_note.present? && @order.external_note != changed
       redirect_to fulfilment_order_path(@order), notice: "Note to the buyer saved."
     end
 
@@ -101,7 +97,7 @@ module Fulfilment
 
     def hold
       reason = params[:reason].to_s.strip
-      return redirect_to fulfilment_order_path(@order), alert: "Write down why you're holding it." if reason.empty?
+      return redirect_to fulfilment_order_path(@order), alert: "Give a reason for the hold." if reason.empty?
 
       transition(@order.hold!(actor: current_user, reason: reason), "Put on hold.", "That order can't be put on hold.")
     end
@@ -111,17 +107,22 @@ module Fulfilment
     end
 
     def reject
-      note = params.expect(shop_order: [ :external_note ])[:external_note]
+      note = params.expect(shop_order: [ :external_note ])[:external_note].to_s.strip
+      return redirect_to fulfilment_order_path(@order), alert: "Give a reason for the rejection." if note.empty?
+
       rejected = @order.reject!(actor: current_user, note: note)
       Notices.order_rejected(@order) if rejected
-      transition(rejected, "Rejected. Coins and stock have been returned.", "That order is already closed.")
+      transition(rejected, "Rejected.", "That order is already closed.")
     end
 
     def refund
-      if @order.refund!(actor: current_user)
+      note = params.expect(shop_order: [ :external_note ])[:external_note].to_s.strip
+      return redirect_to fulfilment_order_path(@order), alert: "Give a reason for the refund." if note.empty?
+
+      if @order.refund!(actor: current_user, note: note, internal_reason: params[:internal_reason].to_s.strip.first(2_000))
         Notices.order_refunded(@order)
         ShopTransactionJob.perform_later(@order.id)
-        redirect_to fulfilment_order_path(@order), notice: "Refunded. Coins have been restored to the user's balance."
+        redirect_to fulfilment_order_path(@order), notice: "Refunded."
       else
         redirect_to fulfilment_order_path(@order), alert: "That order is already closed."
       end

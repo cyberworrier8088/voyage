@@ -62,6 +62,6 @@ class Follow < Socialization::ActiveRecordStores::Follow
       when User then followable.profile_visible?
       when Project then followable.publicly_viewable?
       end
-    errors.add(:base, "That page is not available.") unless visible
+    errors.add(:base, "That page isn't available.") unless visible
   end
 end

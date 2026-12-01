@@ -2,7 +2,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       title: "Announcements",
-      description: "Each published one is shown on the map to anyone who hasn't read it yet.") do |header| %>
+      description: "Published announcements show on the map until read.") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "New announcement", icon: :plus,
           href: new_admin_announcement_path) %>
@@ -43,7 +43,6 @@
     </div>
     <%= render Ui::PagerComponent.new(paged: @announcements, noun: "announcement") %>
   <% else %>
-    <%= render Ui::EmptyStateComponent.new(title: "Nothing announced yet",
-          description: "Write the first one.") %>
+    <%= render Ui::EmptyStateComponent.new(title: "Nothing announced yet") %>
   <% end %>
 <% end %>

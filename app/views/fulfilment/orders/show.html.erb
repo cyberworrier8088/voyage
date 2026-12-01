@@ -21,7 +21,7 @@
   <div class="space-y-3">
     <% if @order.user.suspended? && @order.fulfillable? %>
       <p class="plate plate--sunken p-4 text-sm font-semibold text-red-700" role="alert">
-        This buyer's account is suspended. Check with an admin before fulfilling; refunding returns the stock.
+        This buyer's account is suspended. Check with an admin before fulfilling. Refunding returns the stock.
       </p>
     <% end %>
 
@@ -154,7 +154,7 @@
               <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
                     maxlength: 500, placeholder: "Ships Monday via USPS, tracking to follow") %>
             <% end %>
-            <%# Outside the fulfil form: Refund is its own form, and browsers drop nested forms. %>
+            <%# Outside the fulfil form: Approve is its own form, and browsers drop nested forms. %>
             <div class="mt-2 flex flex-wrap items-center gap-3">
               <%= render Ui::ButtonComponent.new(:leaf, size: :sm, type: :submit, form_id: "fulfil_form",
                     label: "Mark fulfilled", burst: 2, tone: :green) %>
@@ -162,9 +162,6 @@
                 <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
                       href: approve_fulfilment_order_path(@order), method: :post, label: "Approve") %>
               <% end %>
-              <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
-                    href: refund_fulfilment_order_path(@order), method: :post, label: "Refund",
-                    data: { turbo_confirm: "Refund #{@order.price_line} to #{@order.user.display_name}?" }) %>
             </div>
           <% end %>
         <% end %>
@@ -179,9 +176,8 @@
                 <% else %>
                   Held automatically<%= ": #{@order.hold_reason}" if @order.hold_reason.present? %>
                 <% end %>
-                Release it to send it back to the queue.
               <% else %>
-                Hack Club Auth hasn't verified this buyer yet. The order moves to the queue on its own once they're verified.
+                The order moves to the queue once Hack Club Auth verifies the buyer.
                 It's rejected if they're found ineligible.
               <% end %>
             </p>
@@ -203,6 +199,22 @@
               <%= render Ui::InputComponent.new(name: :reason, as: :text_area, rows: 2, maxlength: 500,
                     id: "hold_reason", required: true) %>
               <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Put on hold") %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <% if @order.fulfillable? %>
+          <%= render Ui::PanelComponent.new(title: "Refund", accent: :plain, dense: true) do %>
+            <%= form_with model: @order, url: refund_fulfilment_order_path(@order), method: :post,
+                  id: "refund_form", class: "space-y-2",
+                  data: { turbo_confirm: "Refund #{@order.price_line} to #{@order.user.display_name}?" } do |f| %>
+              <%= f.label :external_note, "Reason, shown to the buyer", class: "caps-label block", for: "refund_note" %>
+              <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
+                    maxlength: 500, id: "refund_note", required: true) %>
+              <%= label_tag :refund_internal_reason, "Reason, only staff see this (optional)", class: "caps-label block" %>
+              <%= render Ui::InputComponent.new(name: :internal_reason, as: :text_area, rows: 2, maxlength: 2_000,
+                    id: "refund_internal_reason") %>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Refund") %>
             <% end %>
           <% end %>
         <% end %>
@@ -249,8 +261,11 @@
                 <% if actor %>by <%= user_link(actor) %><% elsif label != "Placed" %>automatically<% end %>
               <% end %>
             <% end %>
-            <% if @order.rejected? && @order.external_note.present? %>
+            <% if (@order.rejected? || @order.refunded?) && @order.external_note.present? %>
               <% list.with_row(label: "Note to buyer", value: @order.external_note) %>
+            <% end %>
+            <% if @order.refunded? && (internal_reason = @order.refund_internal_reason) %>
+              <% list.with_row(label: "Staff-only reason", value: internal_reason) %>
             <% end %>
           <% end %>
         <% end %>

@@ -33,10 +33,13 @@ class OrderProgressComponent < Ui::BaseComponent
 
   def closing_step
     return STEPS[:fulfilled].merge(at: order.fulfilled_at, note: order.external_note.presence) if order.fulfilled?
-    return STEPS[:refunded].merge(at: order.refunded_at) if order.refunded?
+    return STEPS[:refunded].merge(at: order.refunded_at, note: order.external_note.presence) if order.refunded?
     return STEPS[:rejected].merge(at: order.rejected_at, note: order.external_note.presence) if order.rejected?
     return STEPS[:cancelled].merge(at: order.cancelled_at) if order.cancelled?
 
-    STEPS[:pending].merge(label: WAITING_LABELS.fetch(order.status, STEPS[:pending][:label]))
+    STEPS[:pending].merge(label: WAITING_LABELS.fetch(order.status, STEPS[:pending][:label]),
+                          waiting_on: (order.status.to_sym if order.awaiting_verification? || order.on_hold?))
   end
+
+  def verification_url = Rails.application.config.hack_club_auth.base_url
 end

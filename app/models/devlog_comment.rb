@@ -37,6 +37,6 @@ class DevlogComment < ApplicationRecord
   private
 
   def the_page_is_readable
-    errors.add(:base, "You cannot leave a comment on this project.") unless devlog&.project&.publicly_viewable?
+    errors.add(:base, "You can't comment on this project.") unless devlog&.project&.publicly_viewable?
   end
 end

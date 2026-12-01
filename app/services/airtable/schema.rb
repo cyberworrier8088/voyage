@@ -14,7 +14,11 @@ module Airtable
       { name: "Country", type: "singleLineText" },
       { name: "Birthday", type: "date", options: { dateFormat: { name: "iso" } } },
       { name: "Suspended At", type: "dateTime",
-        options: { dateFormat: { name: "iso" }, timeFormat: { name: "24hour" }, timeZone: "utc" } }
+        options: { dateFormat: { name: "iso" }, timeFormat: { name: "24hour" }, timeZone: "utc" } },
+      { name: "First Name", type: "singleLineText" },
+      { name: "Coins", type: "number", options: { precision: 0 } },
+      { name: "Draft Title", type: "singleLineText" },
+      { name: "Draft Hours", type: "number", options: { precision: 0 } }
     ].freeze
 
     TRANSACTION_FIELDS = [
@@ -66,7 +70,9 @@ module Airtable
 
     def self.win_back_fields = WinBack::TRIGGERS.map { |trigger| timestamp_field(field_name(trigger)) }
 
-    def self.user_fields = USER_ATTRIBUTES + quest_fields + win_back_fields
+    def self.audience_fields = UserRow::AUDIENCES.keys.map { |name| timestamp_field("#{prefix} - #{name}") }
+
+    def self.user_fields = USER_ATTRIBUTES + quest_fields + win_back_fields + audience_fields
 
     def self.tables
       { users_table => user_fields, transactions_table => TRANSACTION_FIELDS, rsvps_table => RSVP_FIELDS }
