@@ -1169,7 +1169,7 @@
         filter: drop-shadow(0 0.5rem 0 #e6d9c0);
         p { color: #801F6D; margin: 0.5rem 0 0; }
         h3 {
-          color: #661055; text-align: center;
+          color: var(--color-ink-900); text-align: center;
           font-size: 1.5rem; border-radius: 2rem; padding: 0.5rem 0.75rem;
           background-color: #E4A0D0; background-image: url("background-pattern-25.webp"); background-size: 15rem;
           background-blend-mode: overlay;
@@ -1188,7 +1188,7 @@
       &:nth-of-type(3) {
         .speechbubble {
           transform: rotateZ(1.5deg);
-          p, h3 { color: #17620E; }
+          p { color: #17620E; }
           h3 { background-color: #B7E889;}
           &::after { left: 42%; transform: rotateY(180deg); }
         }
@@ -1197,7 +1197,7 @@
       &:nth-of-type(4) {
         .speechbubble {
           transform: rotateZ(-1.5deg);
-          p, h3 { color: #8B4A11; }
+          p { color: #8B4A11; }
           h3 { background-color: #F1E78E;}
           &::after { right: 25%; }
         }
@@ -1478,4 +1478,13 @@
 }
 @media screen and (min-width: 67rem) {
   .landing-home #premise .pirate-line--computer { display: block; }
+}
+
+.landing-home :is(#premise, #dirt) > div:first-of-type h2.pill-heading,
+.landing-home #premise :is(#getprizes, #college-outro) h3.pill-heading {
+  font-size: 2.25rem; line-height: 1.1; color: var(--color-ink-900); text-shadow: none;
+}
+@media screen and (min-width: 40rem) {
+  .landing-home :is(#premise, #dirt) > div:first-of-type h2.pill-heading,
+  .landing-home #premise :is(#getprizes, #college-outro) h3.pill-heading { font-size: 3rem; }
 }

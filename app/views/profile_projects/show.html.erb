@@ -7,7 +7,7 @@
     <section class="profile__section profile__section--cards" aria-labelledby="profile-projects">
       <div class="profile__section-head">
         <%= link_to "@#{@user.username}", profile_path(@user.username), class: "link text-sm" %>
-        <h2 id="profile-projects" class="profile__heading">Projects</h2>
+        <h2 id="profile-projects" class="pill-heading pill-heading--inline profile__heading">Projects</h2>
         <span class="profile__count"><%= pluralize(@projects.total, "project") %></span>
       </div>
       <% if @projects.any? || @owner %>

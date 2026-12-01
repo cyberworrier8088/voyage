@@ -25,7 +25,7 @@
     <div class="profile__primary">
       <section class="profile__section profile__section--cards" aria-labelledby="profile-projects">
         <div class="profile__section-head">
-          <h2 id="profile-projects" class="profile__heading">Projects</h2>
+          <h2 id="profile-projects" class="pill-heading pill-heading--inline profile__heading">Projects</h2>
           <% if @approved_count.positive? || @in_review_count.positive? %>
             <span class="profile__count"><%= [ ("#{@approved_count} approved" if @approved_count.positive?),
                                                ("#{@in_review_count} in review" if @in_review_count.positive?) ].compact.join(", ") %></span>
@@ -43,7 +43,7 @@
 
       <section id="comments" class="plate profile__section profile__comments" aria-labelledby="profile-comments">
         <div class="profile__section-head">
-          <h2 id="profile-comments" class="profile__heading">Comments</h2>
+          <h2 id="profile-comments" class="pill-heading profile__heading">Comments</h2>
         </div>
         <%= render CommentsComponent.new(
               comments: @comments, viewer: current_user,
@@ -58,7 +58,7 @@
     <div class="profile__aside">
       <section class="plate profile__section" aria-labelledby="profile-activity" data-testid="profile-activity">
         <div class="profile__section-head">
-          <h2 id="profile-activity" class="profile__heading">Recent activity</h2>
+          <h2 id="profile-activity" class="pill-heading profile__heading">Recent activity</h2>
         </div>
         <ol class="activity-list">
           <% @activity.each do |item| %>
@@ -70,7 +70,7 @@
       <% if @circuit %>
         <section class="plate profile__section" aria-labelledby="profile-circuit" data-testid="profile-circuit">
           <div class="profile__section-head">
-            <h2 id="profile-circuit" class="profile__heading"><span class="sr-only">Circuit: </span><%= @circuit.name %></h2>
+            <h2 id="profile-circuit" class="pill-heading profile__heading"><span class="sr-only">Circuit: </span><%= @circuit.name %></h2>
             <%= link_to "Open", overview_path(book: "circuit"), class: "link profile__more" if @owner %>
           </div>
           <ul class="profile-circuit__members" aria-label="Members">

@@ -6,7 +6,7 @@
   <% done, needed, words = Devlog.seconds_since_last(project), Devlog.interval_seconds, "since your last devlog" %>
 <% end %>
 <section class="plate project-next project-devlogs" aria-labelledby="next-devlog">
-  <h2 id="next-devlog" class="project-next__title">Next devlog</h2>
+  <h2 id="next-devlog" class="pill-heading pill-heading--sky project-next__title">Next devlog</h2>
   <p class="project-next__words"><%= hours_words(done) %> of <%= hours_words(needed) %> <%= words %></p>
   <%= render Ui::MeterComponent.new(value: done, max: needed, tone: :sky, label: gate) %>
   <span class="devlog-gate sr-only"><%= gate %></span>

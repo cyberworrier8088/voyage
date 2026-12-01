@@ -40,7 +40,7 @@
       <% selected = (@entries.find { |entry| @held.key?(entry.key) } || @entries.first)&.key %>
       <div class="inventory-badges" data-controller="tabs" data-tabs-key-value="badge">
         <div>
-          <h2 class="inventory-badges__label">Pinned to your profile</h2>
+          <h2 class="pill-heading pill-heading--inline pill-heading--gold inventory-badges__label">Pinned to your profile</h2>
           <ul class="inventory-badges__pinned">
             <% Badge::PIN_LIMIT.times do |i| %>
               <% if (badge = pinned[i]) %>
@@ -54,7 +54,7 @@
             <% end %>
           </ul>
 
-          <h2 class="inventory-badges__label mt-4"><%= @entries.count { |entry| @held.key?(entry.key) } %> of <%= @entries.size %> earned</h2>
+          <h2 class="pill-heading pill-heading--inline pill-heading--gold inventory-badges__label mt-4"><%= @entries.count { |entry| @held.key?(entry.key) } %> of <%= @entries.size %> earned</h2>
           <div class="inventory-badges__grid" role="tablist" aria-label="Badges">
             <% @entries.each do |entry| %>
               <% held = @held.key?(entry.key) %>

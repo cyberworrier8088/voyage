@@ -12,7 +12,7 @@
     <div class="min-w-0 space-y-8">
       <% if @start.any? %>
         <section class="plate doc-start" aria-labelledby="<%= Doc::START_HEADING.parameterize %>">
-          <h2 id="<%= Doc::START_HEADING.parameterize %>" class="font-display text-2xl font-bold">Start here</h2>
+          <h2 id="<%= Doc::START_HEADING.parameterize %>" class="pill-heading text-2xl">Start here</h2>
           <ol class="doc-cards mt-4">
             <% @start.each_with_index do |doc, index| %>
               <li class="contents">
@@ -33,7 +33,7 @@
       <% end %>
       <% @sections.except(Doc::START_HEADING).each do |heading, docs| %>
         <section aria-labelledby="<%= heading.parameterize %>">
-          <h2 id="<%= heading.parameterize %>" class="font-heading text-xl font-bold"><%= heading %></h2>
+          <h2 id="<%= heading.parameterize %>" class="pill-heading pill-heading--inline pill-heading--green text-xl"><%= heading %></h2>
           <div class="doc-cards mt-3">
             <% docs.each do |doc| %>
               <%= link_to doc_path(doc), class: class_names("plate lift doc-card", "doc-card--cover" => doc.cover_image),

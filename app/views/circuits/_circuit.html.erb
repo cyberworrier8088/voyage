@@ -27,7 +27,7 @@
   <section class="circuit-sky" data-controller="sky" data-tabs-target="panel" data-tab="ring" role="tabpanel"
            id="circuit-panel-ring" aria-labelledby="circuit-tab-ring">
     <header class="circuit-sky__head">
-      <h2 class="circuit-sky__title min-w-0"><%= @circuit.name %></h2>
+      <h2 class="pill-heading pill-heading--inline pill-heading--gold circuit-sky__title min-w-0"><%= @circuit.name %></h2>
       <% if !forming && @circuit.current_streak.zero? %>
         <%= tag.p("#{pending} pending", class: "circuit-sky__streak") if pending.positive? %>
       <% elsif !forming %>

@@ -653,6 +653,41 @@
     padding: 0.9rem 1.25rem 0;
   }
 
+  .pill-heading,
+  .doc .doc-body h2 {
+    --pill-fill: var(--color-grape-300);
+    --pill-pattern: var(--color-grape-500);
+    position: relative;
+    isolation: isolate;
+    display: block;
+    padding: 0.3em 0.9em;
+    border-radius: 999px;
+    background-color: var(--pill-fill);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--color-ink-900);
+    text-align: center;
+  }
+  .pill-heading::before,
+  .doc .doc-body h2::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--pill-pattern);
+    mask: url("background-pattern.webp") repeat 0 0 / 240px 240px;
+    opacity: 0.25;
+    pointer-events: none;
+  }
+  .pill-heading--inline { display: inline-block; }
+  .pill-heading--start,
+  .doc .doc-body h2 { text-align: left; }
+  .pill-heading--sky { --pill-fill: var(--color-sky-400); --pill-pattern: var(--color-blue-500); }
+  .pill-heading--gold { --pill-fill: var(--color-gold-300); --pill-pattern: var(--color-gold-500); }
+  .pill-heading--green { --pill-fill: var(--color-green-200); --pill-pattern: var(--color-green-500); }
+
   .plate__title {
     min-width: 0;
     font-family: var(--font-heading);
@@ -4803,9 +4838,7 @@
   }
 
   .project-next__title {
-    font-family: var(--font-heading);
     font-size: 1.125rem;
-    font-weight: 700;
   }
 
   .project-next__words {
@@ -7510,10 +7543,7 @@
 
   .inventory-badges__label {
     margin-bottom: 0.5rem;
-    font-family: var(--font-heading);
     font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--color-ink-700);
   }
 
   .inventory-badges__pinned {
@@ -8356,11 +8386,10 @@
   }
 
   .profile__heading {
-    font-family: var(--font-heading);
+    flex: 1;
     font-size: 1.125rem;
-    font-weight: 700;
-    color: var(--color-grape-600);
   }
+  .profile__heading.pill-heading--inline { flex: none; }
 
   .profile__count {
     font-size: 0.875rem;
@@ -9460,20 +9489,7 @@
     flex: none;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.625rem 0.625rem 0.625rem 1.25rem;
-    border-radius: calc(var(--radius-plate) - var(--line)) calc(var(--radius-plate) - var(--line)) 0 0;
-    background-color: var(--color-grape-300);
-  }
-  .map-panel__head::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background-color: var(--color-grape-500);
-    mask: url("background-pattern.webp") repeat 0 0 / 240px 240px;
-    opacity: 0.25;
-    pointer-events: none;
+    padding: 0.625rem;
   }
   .map-panel__back {
     flex: none;
@@ -9481,13 +9497,11 @@
   }
   .map-panel__title {
     display: flex;
+    flex: 1;
     align-items: center;
     gap: 0.5rem;
     min-width: 0;
-    font-family: var(--font-heading);
     font-size: var(--text-2xl);
-    line-height: 1.1;
-    color: var(--color-ink-900);
     outline: none;
   }
   .fishing__tally {
@@ -11428,10 +11442,7 @@
   }
 
   .circuit-sky__title {
-    font-family: var(--font-heading);
     font-size: var(--text-2xl);
-    font-weight: 700;
-    line-height: 1.1;
   }
 
   .circuit-sky__streak {
