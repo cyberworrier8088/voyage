@@ -1,7 +1,9 @@
 <% script_scene = script.scene(scene) %>
 <% you = applicant.record %>
 <% open = local_assigns[:open] || you.errors.any? || answered?(you, step) %>
-<% figure = (script_scene.lines.filter_map(&:figure).last if open) || script_scene.figure %>
+<% last_figure = ->(side) { script_scene.lines.filter_map { |line| line.figure_for(side) }.last if open } %>
+<% figure = last_figure.(:you) || script_scene.figure %>
+<% npc_figure = last_figure.(:npc) || script_scene.npc_figure %>
 
 <% heading = { "character" => "Coding experience", "first_project" => "Accept project and sign in" }.fetch(step) %>
 <% title = "#{heading} · #{Keep::NAME}" %>
@@ -15,6 +17,7 @@
       background_url: script_scene.background_url,
       focus: script_scene.focus,
       figure: script_scene.figure,
+      npc_figure: script_scene.npc_figure,
       fade_in: script_scene.fade_in?,
       ambience: script_scene.ambience,
       npc: script.character(:cecil),
@@ -24,12 +27,14 @@
       open: open) do |stage| %>
 
   <% stage.with_figure do %>
-    <% %w[dozing slumped scratching awake].each do |key| %>
+    <% %w[gasp left-awkward right-awkward pumped shy smile squeal still talk].each do |key| %>
       <%= image_tag "/figures/nova-#{key}.webp", alt: "", class: "scene__figure scene__figure--seat-left",
-            hidden: key != figure, data: { scene_target: "figure", key: key } %>
+            hidden: key != figure, data: { scene_target: "figure", side: "you", key: key } %>
     <% end %>
-    <%= image_tag "/figures/cecil-front.gif", alt: "", class: "scene__figure scene__figure--seat-right scene__figure--front" %>
-    <%= image_tag "/figures/cecil-looking.gif", alt: "", class: "scene__figure scene__figure--seat-right scene__figure--looking" %>
+    <% %w[awkward-left awkward-right shy snore still-left still-right talk-left talk-right wake].each do |key| %>
+      <%= image_tag "/figures/cecil-#{key}.webp", alt: "", class: "scene__figure scene__figure--seat-right",
+            hidden: key != npc_figure, data: { scene_target: "figure", side: "npc", key: key } %>
+    <% end %>
   <% end %>
 
   <% stage.with_intro do %>

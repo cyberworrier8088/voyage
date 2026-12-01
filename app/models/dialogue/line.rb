@@ -22,7 +22,8 @@ module Dialogue
 
     def focus = @data[:focus]
 
-    def figure = @data[:figure]
+    # `figure` sets the speaker's own figure; `you_figure` and `npc_figure` set either side's.
+    def figure_for(side) = @data[:"#{side}_figure"] || (@data[:figure] if side == self.side)
 
     # Seconds into a video backdrop at which it pauses once this line is reached.
     def hold_at = @data[:hold_at]

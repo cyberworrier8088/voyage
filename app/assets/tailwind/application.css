@@ -5901,22 +5901,19 @@
   }
 
   .scene[data-focus="left"] .scene__figure { --pan: 0.12; }
-  .scene[data-focus="right"] .scene__figure { --pan: 0.88; }
+  .scene[data-focus="right"] .scene__figure { --pan: 0.69; }
 
   .scene__figure--seat-left {
-    --x: 752;
-    --y: 540;
-    --w: 319;
+    --x: 780;
+    --y: 492;
+    --w: 320;
   }
 
   .scene__figure--seat-right {
-    --x: 1092;
-    --y: 501;
-    --w: 292;
+    --x: 1104;
+    --y: 513;
+    --w: 320;
   }
-
-  .scene[data-side="you"] .scene__figure--front,
-  .scene:not([data-side="you"]) .scene__figure--looking { visibility: hidden; }
 
   /* The backdrop and figures fit between the bars, so the bottom bar hides nothing of them. */
   .scene--film {
@@ -6204,6 +6201,7 @@
   }
 
   .scene__ask-inner {
+    translate: 0px 0px;
     pointer-events: auto;
     width: min(32rem, 100%);
     max-height: 100%;
@@ -6270,6 +6268,7 @@
   }
 
   .scene__modal-inner {
+    translate: 0px 0px;
     pointer-events: auto;
     width: min(48rem, 100%);
     max-height: 100%;
@@ -6300,6 +6299,7 @@
   }
 
   .scene__choices-list {
+    translate: 24px 0px;
     pointer-events: auto;
     display: flex;
     flex-direction: column;
@@ -6383,8 +6383,8 @@
     .scene--bubble .scene__box {
       --unit: max(calc(100cqw / 3000), calc(var(--stage-height) / 1000));
       --pan: 0.5;
-      --x: 1208;
-      --y: 490;
+      --x: 1225;
+      --y: 500;
       --width: min(30rem, 60cqw);
       --head: calc((100cqw - 3000 * var(--unit)) * var(--pan) + var(--x) * var(--unit));
       --centre: clamp(calc(var(--width) / 2 + 1rem), var(--head), calc(100cqw - var(--width) / 2 - 1rem));
@@ -6409,11 +6409,11 @@
     }
 
     .scene--bubble[data-focus="left"] .scene__box { --pan: 0.12; }
-    .scene--bubble[data-focus="right"] .scene__box { --pan: 0.88; }
+    .scene--bubble[data-focus="right"] .scene__box { --pan: 0.69; }
 
     .scene--bubble[data-side="you"] .scene__box {
-      --x: 964;
-      --y: 530;
+      --x: 986;
+      --y: 500;
     }
 
     .scene--bubble[data-pop="out"] .scene__box {
@@ -6904,7 +6904,7 @@
   }
 
   .gate__panel {
-    --pop-from: 0.88;
+    --pop-from: 0.69;
     --pop-near: 0.975;
     --pop-over: 1.04;
 

@@ -1,4 +1,3 @@
-# `{{ name }}` bindings are escaped; this file itself is source, not user input, so its markup is rendered as-is.
 title: Onboarding
 
 cast:
@@ -21,115 +20,191 @@ scenes:
     background: train
     ambience: train
     focus: left
-    figure: dozing
+    figure: still
+    npc_figure: snore
     fade_in: true
     lines:
-      - speaker: cecil
-        as: "???"
-        text: Hey, you! You're finally awake. I'm Cecil, your guide.
+      - speaker: you
+        figure: squeal
+        text: AAAHHHH!!!
 
       - speaker: you
-        figure: slumped
-        text: Where am I? What's a Voyage?
-
-      - speaker: cecil
-        figure: scratching
-        text: >-
-          Oh, let me explain!
-          You're here as part of your VOYAGE, a grand expedition that teenagers aged 13-18 take every year!
-
-      - speaker: cecil
-        text: >-
-          The world of Treasure Island needs builders. You'll take on quests to build websites, apps and
-          hardware for the islanders.
-
+        figure: talk
+        text: I’m so excited!! My Voyage starts today!
 
       - speaker: you
-        figure: awake
-        text: I see, what do I get out of it?
+        figure: talk
+        text: Me and [X] other teenagers are gonna go on a grand expedition all around Treasure Island!
+
+      - speaker: you
+        figure: talk
+        text: We’re gonna build lots of websites, apps, and hardware for all the residents, and then earn treasure so we can buy prizes like iPads and laptops!
+
+      - speaker: you
+        figure: squeal
+        text: And I get free stickers once I finish the tutorial! I can’t wait!!!!!
+
+      - speaker: you
+        figure: left-awkward
+        text: Oh no, I’ve conveniently forgotten my username for the purpose of onboarding! What’s my name again?
+
+  experience:
+    background: train
+    ambience: train
+    focus: left
+    figure: right-awkward
+    npc_figure: snore
+    lines:
+      - speaker: you
+        figure: right-awkward
+        text: I should sign into Hack Club Auth after so I don’t forget again.
+
+      - speaker: you
+        figure: talk
+        text: My guide Cecil said he’s gonna bring me to the Hotspot to start my Voyage!
+
+      - speaker: you
+        figure: gasp
+        text: Isn’t that right, Cecil?
 
       - speaker: cecil
-        text: In exchange for completing quests and building projects, you'll earn treasure you can trade for iPads, laptops and more.
+        text: zzzzz
 
       - speaker: cecil
-        text: >-
-          Complete the tutorial, and you'll get free stickers - on us!
+        you_figure: right-awkward
+        figure: wake
+        text: Huh? I’m awake! I wasn’t sleeping!
+
+      - speaker: you
+        figure: talk
+        npc_figure: still-left
+        text: Are we there yet?
 
       - speaker: cecil
-        text: Now then. What kind of builder are you?
+        figure: awkward-left
+        you_figure: left-awkward
+        text: ...No.
+
+      - speaker: cecil
+        you_figure: still
+        figure: talk-left
+        text: Before we get there, I should ask. How experienced are you?
 
     choices:
       - say: I'm very experienced!
+        figure: pumped
+        npc_figure: still-left 
         field: user_experience_level
         value: experienced
         submit: character
-        reply: The islanders can't wait to see what you make.
+        reply: You’ll fit right in with the residents of Treasure Island!
+        reply_figure: shy
+        reply_you_figure: still
 
       - say: I'm kind of new to coding and hardware.
+        figure: talk
+        npc_figure: still-left 
         field: user_experience_level
         value: beginner
         submit: character
-        reply: The islanders can't wait to see what you make. They'll help you along the way.
+        reply: That’s good to hear. The residents of Treasure Island will be there if you need help.
+        reply_figure: talk-left
+        reply_you_figure: still
 
-      - say: "Honestly? I'm completely free this week and this seemed like a good use of it."
+      - say: Uhh, I'm kinda just here for the vibes...
+        figure: shy
+        npc_figure: still-left 
         field: user_experience_level
         value: unsure
         submit: character
-        reply: No rush at all. The islanders will help you along the way.
+        reply: Well, everybody starts somewhere. The residents of Treasure Island will be there to help you along the way.
+        reply_figure: shy
+        reply_you_figure: smile
 
   quest_offer:
     background: train
     ambience: train
     focus: left
-    figure: awake
+    figure: still
+    npc_figure: still-left
     lines:
       - speaker: cecil
+        npc_figure: talk-left
         text: The village islanders like quality projects, so make something you're proud of.
 
       - speaker: cecil
+        figure: talk-right
+        you_figure: gasp
         focus: right
         hold_at: 0.1
         text: This is our stop. Are you ready?
+
+    choices:
+      - say: I'm ready!
+        figure: pumped
+        npc_figure: still-left
+        submit: accept-quest
+
+      - say: I'm not sure...
+        figure: shy
+        npc_figure: still-left
+        submit: waver
 
   quest_wavering:
     background: train
     ambience: train
     focus: right
-    figure: awake
+    figure: still
+    npc_figure: still-left
     lines:
       - speaker: cecil
+        you_figure: smile
+        npc_figure: shy
         hold_at: 0.1
         text: Don't worry. Everyone starts somewhere.
 
       - speaker: cecil
-        text: >-
-          You'll be added to our Slack chat room soon, where past voyagers are happy to help if you get stuck. Are you ready?
+        you_figure: still
+        npc_figure: talk-right
+        text: Once we hop off, I’ll add you to the Slack chatroom so you can meet the other Voyagers.
+
+    choices:
+      - say: I'm ready!
+        figure: pumped
+        npc_figure: still-left
+        submit: accept-quest
 
   quest_taken:
     background: train
     ambience: train
     focus: right
-    figure: awake
+    figure: still
+    npc_figure: still-left
     lines:
       - speaker: cecil
+        you_figure: smile
+        npc_figure: shy
         hold_at: 0.1
-        text: Good. Grab your things, the doors are opening. What should I call you?
+        text: That's the spirit. Let's go!
 
   quest_claim:
     background: train
     ambience: train
     focus: right
-    figure: awake
+    figure: still
+    npc_figure: still-left
     lines:
       - speaker: cecil
+        npc_figure: shy
         hold_at: 0.1
-        text: Almost there. Sign in with Hack Club Auth to save your username and avatar.
+        text: Almost there. Signing in with Hack Club Auth is what saves your username and your avatar.
 
   quest_done:
     background: train
     ambience: train
     focus: right
-    figure: awake
+    figure: still
+    npc_figure: still-left
     lines:
       - speaker: cecil
         hold_at: 0.1

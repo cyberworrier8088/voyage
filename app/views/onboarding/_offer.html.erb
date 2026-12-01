@@ -2,9 +2,6 @@
 <%= render layout: "shell", locals: {
       step: Onboarding::LAST_STEP,
       scene: wavering ? "quest_wavering" : "quest_offer" } do |scene| %>
-  <% scene.with_choice(say: "I'm ready!", submit: "accept-quest") %>
-  <% scene.with_choice(say: "I'm not sure...", submit: "waver") unless wavering %>
-
   <%# Submitted by the choice picked in the dialogue; shown only without JS. %>
   <% scene.with_ask do %>
     <div class="space-y-3">

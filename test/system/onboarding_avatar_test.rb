@@ -11,14 +11,6 @@ class OnboardingAvatarTest < ApplicationSystemTestCase
     end
     assert_current_path onboarding_path(step: "character")
 
-    # The dialogue drives the forms; submitting them directly skips the scripted lines.
-    assert_selector "#character", visible: :all, wait: 10
-    execute_script(<<~JS)
-      document.querySelector("#user_experience_level_experienced").checked = true
-      document.getElementById("character").requestSubmit()
-    JS
-    assert_selector "#accept-quest", visible: :all, wait: 10
-    execute_script('document.getElementById("accept-quest").requestSubmit()')
     assert_selector ".avatar-edit__button", visible: :all, wait: 10
     play_until_ask
     screenshot("onboarding-avatar-claim")
@@ -43,6 +35,15 @@ class OnboardingAvatarTest < ApplicationSystemTestCase
 
     fill_in "user[username]", with: "bramwyn"
     click_button "Continue"
+
+    # The dialogue drives the forms; submitting them directly skips the scripted lines.
+    assert_selector "#character", visible: :all, wait: 10
+    execute_script(<<~JS)
+      document.querySelector("#user_experience_level_experienced").checked = true
+      document.getElementById("character").requestSubmit()
+    JS
+    assert_selector "#accept-quest", visible: :all, wait: 10
+    execute_script('document.getElementById("accept-quest").requestSubmit()')
     assert_text "Hack Club Auth", wait: 10
 
     # The request phase is POST-only, so the callback is visited directly as sign_in_as does.

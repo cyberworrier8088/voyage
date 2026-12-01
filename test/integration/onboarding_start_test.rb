@@ -12,14 +12,15 @@ class OnboardingStartTest < ActionDispatch::IntegrationTest
     get "/auth/hack_club/callback"
     assert_redirected_to onboarding_path(step: "character")
 
+    get onboarding_path(step: "character")
+    assert_select "input[name=?]", "user[username]"
+    patch onboarding_path(step: "character"), params: { user: { username: "bramwyn" } }
+    assert_redirected_to onboarding_path(step: "character")
+
     patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
     assert_redirected_to onboarding_path(step: Onboarding::LAST_STEP)
 
     post accept_onboarding_path(step: Onboarding::LAST_STEP)
-    get onboarding_path(step: Onboarding::LAST_STEP)
-    assert_select "input[name=?]", "user[username]"
-
-    patch onboarding_path(step: Onboarding::LAST_STEP), params: { user: { username: "bramwyn" } }
     get onboarding_path(step: Onboarding::LAST_STEP)
     assert_select "input[name=login_hint]", count: 0
     assert_select "form[action=?]", finish_onboarding_path(step: Onboarding::LAST_STEP)
