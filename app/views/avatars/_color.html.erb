@@ -1,0 +1,14 @@
+<%# locals: (key:, label:) %>
+<div class="avatar-maker__color" data-group="<%= key %>">
+  <span class="avatar-maker__color-preview" aria-hidden="true"></span>
+  <div class="avatar-maker__sliders">
+    <p class="avatar-maker__color-name"><%= label %></p>
+    <% [ [ "hue", "Hue" ], [ "saturation", "Saturation" ], [ "lightness", "Lightness" ] ].each do |channel, name| %>
+      <label class="avatar-maker__slider">
+        <span><%= name %></span>
+        <input type="range" min="0" max="24" step="1" data-channel="<%= channel %>"
+               aria-label="<%= label %> <%= name.downcase %>" data-action="input->avatar#tint change->avatar#tint">
+      </label>
+    <% end %>
+  </div>
+</div>

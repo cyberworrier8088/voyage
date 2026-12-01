@@ -1,5 +1,42 @@
 import { Controller } from "@hotwired/stimulus"
 
+// Saturation and lightness are percentages, hue is degrees; the result is six lowercase hex digits.
+const hslToHex = (hue, saturation, lightness) => {
+  const s = saturation / 100
+  const l = lightness / 100
+  const a = s * Math.min(l, 1 - l)
+  const channel = (n) => {
+    const k = (n + hue / 30) % 12
+    const value = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))
+    return Math.round(value * 255).toString(16).padStart(2, "0")
+  }
+  return channel(0) + channel(8) + channel(4)
+}
+
+// Each slider has 25 snapped positions. Hue spreads over the colour wheel; saturation and lightness run from 0 to 100.
+const sliderValue = (name, position) => (name === "hue" ? (position * 360) / 25 : (position * 100) / 24)
+const sliderPosition = (name, value) => (name === "hue" ? Math.round((value * 25) / 360) % 25 : Math.round((value * 24) / 100))
+
+const shadeHex = (hex) => hex.match(/../g).map((pair) => Math.round(parseInt(pair, 16) * 0.55).toString(16).padStart(2, "0")).join("")
+
+const hexToHsl = (hex) => {
+  const [r, g, b] = hex.match(/../g).map((pair) => parseInt(pair, 16) / 255)
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const delta = max - min
+  const lightness = (max + min) / 2
+  const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1))
+  let hue = 0
+  if (delta !== 0 && max === r) hue = ((g - b) / delta) % 6
+  else if (delta !== 0 && max === g) hue = (b - r) / delta + 2
+  else if (delta !== 0) hue = (r - g) / delta + 4
+  return {
+    hue: Math.round((hue * 60 + 360) % 360) % 360,
+    saturation: Math.round(saturation * 100),
+    lightness: Math.round(lightness * 100),
+  }
+}
+
 export default class extends Controller {
   static targets = ["layer", "fixed", "part", "thumb", "tab", "panel", "color", "hand", "note", "flip", "quick",
                     "slot", "tray", "current", "currentFixed"]
@@ -20,6 +57,7 @@ export default class extends Controller {
     for (const input of this.element.querySelectorAll(".avatar-maker__parts input:checked")) {
       input.dispatchEvent(new Event("change", { bubbles: true }))
     }
+    for (const field of this.colorTargets) this.paintGroup(field.dataset.group, field.value)
   }
 
   // Sends only the avatar fields, so a typed email never ends up in the download URL.
@@ -49,7 +87,6 @@ export default class extends Controller {
       element.style.maskImage = src ? `url(${src})` : ""
       element.hidden = !src
     }
-    // The wrapper carries the outline filter; some browsers keep painting a filtered element after its child is hidden.
     for (const part of this.partTargets.filter((target) => target.dataset.layer === layer)) part.hidden = !src
     for (const overlay of this.fixedTargets.filter((target) => target.dataset.layer === layer)) {
       overlay.style.backgroundImage = fixed ? `url(${fixed})` : ""
@@ -71,11 +108,50 @@ export default class extends Controller {
     }
   }
 
-  // A paired layer (the other eye) follows the same pick.
+  // A paired layer (the other eye) follows the same pick. A list layer keeps only the item picked.
   set(event) {
     const { layer, value, also } = event.currentTarget.dataset
-    this.choose(this.element.querySelector(`input[name="avatar[${layer}]"][value="${value}"]`))
-    if (also) this.choose(this.element.querySelector(`input[name="avatar[${also}]"][value="${value}"]`))
+    this.clearItems(layer, value)
+    this.choose(this.inputFor(layer, value))
+    if (also) this.choose(this.inputFor(also, value))
+  }
+
+  inputFor(layer, value) {
+    return this.element.querySelector(`input[name^="avatar[${layer}]"][value="${value}"]`)
+  }
+
+  clearItems(layer, keep) {
+    for (const box of this.element.querySelectorAll(`input[type=checkbox][data-item][data-layer="${layer}"]`)) {
+      if (box.value === keep || !box.checked) continue
+
+      box.checked = false
+      box.dispatchEvent(new Event("change", { bubbles: true }))
+    }
+  }
+
+  // Each item of a list layer shows or hides its own art. The landing slot shows the first item chosen.
+  toggle(event) {
+    const { layer, item } = event.target.dataset
+    const { checked } = event.target
+    for (const element of [ ...this.layerTargets, ...this.fixedTargets ]) {
+      if (element.dataset.layer === layer && element.dataset.item === item) element.hidden = !checked
+    }
+    const boxes = [ ...this.element.querySelectorAll(`input[type=checkbox][data-item][data-layer="${layer}"]`) ]
+    const first = boxes.find((box) => box.checked)
+    const flip = this.flipTargets.find((target) => target.dataset.layer === layer)
+    if (flip) flip.hidden = !boxes.some((box) => box.checked && box.dataset.symmetric !== "true")
+    for (const button of this.quickTargets.filter((target) => target.dataset.layer === layer)) {
+      const value = button.dataset.value
+      button.setAttribute("aria-pressed", value === "none" ? !first : Boolean(this.inputFor(layer, value)?.checked))
+    }
+    for (const current of this.currentTargets.filter((target) => target.dataset.layer === layer)) {
+      current.style.maskImage = first ? `url(${first.dataset.thumb})` : ""
+      current.hidden = !first
+    }
+    for (const overlay of this.currentFixedTargets.filter((target) => target.dataset.layer === layer)) {
+      overlay.style.backgroundImage = first?.dataset.fixedThumb ? `url(${first.dataset.fixedThumb})` : ""
+      overlay.hidden = !first?.dataset.fixedThumb
+    }
   }
 
   tray(event) {
@@ -110,19 +186,40 @@ export default class extends Controller {
     this.choose(this.element.querySelector(`input[name="avatar[${event.currentTarget.dataset.layer}]"][data-raised=true]`))
   }
 
-  // Swatches are not submitted: each group has one hidden field, and the same group can be offered on more
-  // than one tab, so every swatch set for it follows the pick.
-  paint(event) {
-    const { group } = event.target.dataset
-    const { value } = event.target
+  // Sliders are not submitted: each group has one hidden field, and the same group can be offered on more than
+  // one tab, so every slider set for it follows the change. The slider being dragged keeps its own values.
+  tint(event) {
+    const wrapper = event.target.closest(".avatar-maker__color")
+    const channel = (name) => sliderValue(name, Number(wrapper.querySelector(`input[data-channel="${name}"]`).value))
+    this.paintGroup(wrapper.dataset.group, hslToHex(channel("hue"), channel("saturation"), channel("lightness")), wrapper)
+  }
+
+  setSliders(wrapper, hsl) {
+    for (const [name, value] of Object.entries(hsl)) {
+      wrapper.querySelector(`input[data-channel="${name}"]`).value = sliderPosition(name, value)
+    }
+  }
+
+  // The saturation and lightness tracks show the colour as it is now, so each group carries its current hue.
+  tracks(wrapper) {
+    for (const name of [ "hue", "saturation", "lightness" ]) {
+      const value = sliderValue(name, Number(wrapper.querySelector(`input[data-channel="${name}"]`).value))
+      wrapper.style.setProperty(`--${name}`, name === "hue" ? value : `${value}%`)
+    }
+  }
+
+  paintGroup(group, hex, source = null) {
+    if (group === "neckwear") this.paintGroup("neckwear_shade", shadeHex(hex))
     for (const element of [...this.layerTargets, ...this.thumbTargets]) {
-      if (element.dataset.group === group) element.style.backgroundColor = `#${value}`
+      if (element.dataset.group === group) element.style.backgroundColor = `#${hex}`
     }
     for (const field of this.colorTargets) {
-      if (field.dataset.group === group) field.value = value
+      if (field.dataset.group === group) field.value = hex
     }
-    for (const input of this.element.querySelectorAll(`input[type=radio][data-group="${group}"]`)) {
-      input.checked = input.value === value
+    for (const wrapper of this.element.querySelectorAll(`.avatar-maker__color[data-group="${group}"]`)) {
+      wrapper.querySelector(".avatar-maker__color-preview").style.backgroundColor = `#${hex}`
+      if (wrapper !== source) this.setSliders(wrapper, hexToHsl(hex))
+      this.tracks(wrapper)
     }
   }
 
@@ -142,9 +239,18 @@ export default class extends Controller {
       const unique = [...new Map(inputs.map((input) => [input.value, input])).values()]
       if (unique.length) this.choose(unique[Math.floor(Math.random() * unique.length)])
     }
-    for (const box of this.element.querySelectorAll(".avatar-maker__parts input[type=checkbox][data-layer]")) {
+    for (const box of this.element.querySelectorAll(".avatar-maker__parts input[type=checkbox][data-layer]:not([data-item])")) {
       box.checked = Math.random() < 0.5
       box.dispatchEvent(new Event("change", { bubbles: true }))
+    }
+    const items = [ ...this.element.querySelectorAll(".avatar-maker__parts input[type=checkbox][data-item]") ]
+    for (const layer of new Set(items.map((box) => box.dataset.layer))) {
+      const boxes = items.filter((box) => box.dataset.layer === layer && !box.disabled)
+      const picked = boxes.sort(() => Math.random() - 0.5).slice(0, Math.floor(Math.random() * 3))
+      for (const box of boxes) {
+        box.checked = picked.includes(box)
+        box.dispatchEvent(new Event("change", { bubbles: true }))
+      }
     }
   }
 

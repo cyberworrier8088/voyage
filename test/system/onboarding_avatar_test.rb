@@ -29,7 +29,7 @@ class OnboardingAvatarTest < ApplicationSystemTestCase
     choose "Left eye 3", allow_label_click: true
     click_button "Done"
     assert_no_selector "#avatar-dialog[open]"
-    eye = find(".avatar-edit__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='left_eye']", visible: :all)
+    eye = find(".avatar-edit__preview .avatar-maker__layer--tone[data-avatar-target=layer][data-layer='left_eye']", visible: :all)
     assert_includes eye[:style], "/left_eye/3"
     screenshot("onboarding-avatar-claim-edited")
 

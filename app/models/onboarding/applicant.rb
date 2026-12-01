@@ -45,9 +45,9 @@ module Onboarding
 
     # The random deal is held in the session so it stays the same across reloads until it's saved to an account.
     def avatar_parts
-      return record.avatar_parts if signed_in? && record.custom_avatar?
-
-      bag["avatar"].presence || Avatar.random.tap { |parts| write("avatar" => parts) }
+      stored = signed_in? && record.custom_avatar? ? record.avatar_parts : bag["avatar"].presence
+      parts = stored || Avatar.random.tap { |random| write("avatar" => random) }
+      Avatar.normalize(parts, unlocked: Avatar::ALL_UNLOCKED)
     end
 
     def save_avatar!(parts)

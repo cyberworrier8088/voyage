@@ -48,6 +48,14 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/onboarding-character-after-claim.html"), response.body)
   end
 
+  test "a saved avatar from before the ink colours still shows the username step" do
+    @newcomer.update!(avatar_parts: Avatar::DEFAULT.except("face_ink", "arms_ink", "hands_ink"))
+
+    get onboarding_path(step: "character")
+    assert_response :success
+    assert_select ".scene__ask input[name=?]", "user[username]"
+  end
+
   test "a refused name keeps the name form up" do
     create_user(username: "hornet")
 

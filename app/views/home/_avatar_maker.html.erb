@@ -19,13 +19,19 @@
             <% if rsvp && layer == Rsvp.reward_layer %>
               <span title="An accessory exclusive to RSVPs"><%= render Ui::IconComponent.new(:ticket, class: "landing-maker__badge") %></span>
             <% end %>
-            <span class="avatar-maker__tile <%= "avatar-maker__tile--outlined" if Avatar::OUTLINED.include?(layer) %>">
-              <span class="avatar-maker__thumb" data-avatar-target="thumb current" data-group="<%= group %>" data-layer="<%= layer %>"
-                    <%= "hidden" if parts[layer] == Avatar::NONE %>
-                    style="mask-image: url(<%= image_path(Avatar.thumb_path(layer, parts[layer])) if parts[layer] != Avatar::NONE %>); background-color: #<%= parts[Avatar.color_key(group)] %>;"></span>
+            <% current = Avatar.chosen(parts, layer).first || Avatar::NONE %>
+            <span class="avatar-maker__tile">
+              <% if Avatar::TWO_TONE.include?(layer) %>
+                <span class="avatar-maker__thumb avatar-maker__thumb--ink" data-avatar-target="thumb current" data-group="<%= Avatar.ink_group(layer) %>" data-layer="<%= layer %>"
+                      <%= "hidden" if current == Avatar::NONE %>
+                      style="mask-image: url(<%= image_path(Avatar.thumb_path(layer, current)) if current != Avatar::NONE %>); background-color: #<%= Avatar.ink_of(parts, layer) %>;"></span>
+              <% end %>
+              <span class="avatar-maker__thumb<%= " avatar-maker__thumb--tone" if Avatar::TWO_TONE.include?(layer) %>" data-avatar-target="thumb current" data-group="<%= group %>" data-layer="<%= layer %>"
+                    <%= "hidden" if current == Avatar::NONE %>
+                    style="mask-image: url(<%= image_path(Avatar.thumb_path(layer, current)) if current != Avatar::NONE %>); background-color: #<%= parts[Avatar.color_key(group)] %>;"></span>
               <span class="avatar-maker__thumb avatar-maker__thumb--fixed" data-avatar-target="currentFixed" data-layer="<%= layer %>"
-                    <%= "hidden" unless Avatar.fixed?(layer, parts[layer]) %>
-                    style="background-image: url(<%= image_path(Avatar.fixed_thumb_path(layer, parts[layer])) if Avatar.fixed?(layer, parts[layer]) %>);"></span>
+                    <%= "hidden" unless Avatar.fixed?(layer, current) %>
+                    style="background-image: url(<%= image_path(Avatar.fixed_thumb_path(layer, current)) if Avatar.fixed?(layer, current) %>);"></span>
             </span>
             <span class="landing-maker__count"><%= Avatar.options(layer).size + (Avatar.optional?(layer) ? 1 : 0) %></span>
           </span>
@@ -37,7 +43,6 @@
                 data-action="avatar#tray" data-avatar-target="slot" data-tab="body">
           <span class="avatar-maker__option avatar-maker__option--none" aria-hidden="true">
             <span class="landing-maker__color" data-avatar-target="thumb" data-group="body" style="background-color: #<%= parts["body_color"] %>;"></span>
-            <span class="landing-maker__count"><%= Avatar.colors("body").size %></span>
           </span>
           Colour
         </button>
@@ -86,7 +91,7 @@
           <% reward = rsvp && "#{layer}/#{name}" == Rsvp::REWARD %>
           <% title = reward ? "An accessory exclusive to RSVPs" : "#{Avatar::TAB_LABELS.fetch(tab)} #{name}" %>
           <button type="button" class="avatar-maker__option<%= " avatar-maker__option--none" if name == Avatar::NONE %><%= " landing-maker__reward" if reward %>"
-                  aria-pressed="<%= parts[layer] == name %>" title="<%= title %>"
+                  aria-pressed="<%= name == Avatar::NONE ? Avatar.chosen(parts, layer).empty? : Avatar.chosen(parts, layer).include?(name) %>" title="<%= title %>"
                   data-action="avatar#set" data-avatar-target="quick" data-layer="<%= layer %>" data-value="<%= name %>"
                   data-also="<%= layers.last if layers.many? %>">
             <span class="sr-only"><%= title %></span>
@@ -96,8 +101,12 @@
             <% if name == Avatar::NONE %>
               <span aria-hidden="true">✕</span>
             <% else %>
-              <span class="avatar-maker__tile <%= "avatar-maker__tile--outlined" if Avatar::OUTLINED.include?(layer) %>" aria-hidden="true">
-                <span class="avatar-maker__thumb" data-avatar-target="thumb" data-group="<%= group %>"
+              <span class="avatar-maker__tile" aria-hidden="true">
+                <% if Avatar::TWO_TONE.include?(layer) %>
+                  <span class="avatar-maker__thumb avatar-maker__thumb--ink" data-avatar-target="thumb" data-group="<%= Avatar.ink_group(layer) %>"
+                        style="mask-image: url(<%= image_path(Avatar.thumb_path(layer, name)) %>); background-color: #<%= Avatar.ink_of(parts, layer) %>;"></span>
+                <% end %>
+                <span class="avatar-maker__thumb<%= " avatar-maker__thumb--tone" if Avatar::TWO_TONE.include?(layer) %>" data-avatar-target="thumb" data-group="<%= group %>"
                       style="mask-image: url(<%= image_path(Avatar.thumb_path(layer, name)) %>); background-color: #<%= parts[Avatar.color_key(group)] %>;"></span>
                 <% if Avatar.fixed?(layer, name) %>
                   <span class="avatar-maker__thumb avatar-maker__thumb--fixed"
@@ -115,15 +124,9 @@
       </div>
     <% end %>
 
-    <div class="landing-maker__tray" id="landing-tray-body" hidden role="radiogroup" aria-label="Body colour"
+    <div class="landing-maker__tray" id="landing-tray-body" hidden role="group" aria-label="Body colour"
          data-avatar-target="tray" data-tab="body">
-      <% Avatar.colors("body").each do |hex, label| %>
-        <label class="avatar-maker__swatch" title="<%= label %>" style="background-color: #<%= hex %>;">
-          <%= radio_button_tag "swatch_body_color_home", hex, parts["body_color"] == hex, id: "avatar-body_color-#{hex}-home",
-                data: { action: "change->avatar#paint", group: "body" } %>
-          <span class="sr-only">Body <%= label %></span>
-        </label>
-      <% end %>
+      <%= render "avatars/color", key: "body", label: Avatar::GROUP_LABELS.fetch("body") %>
     </div>
   </div>
 

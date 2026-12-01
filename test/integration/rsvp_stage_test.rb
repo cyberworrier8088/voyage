@@ -22,14 +22,14 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
   end
 
   test "an RSVP stores the email and the avatar once" do
-    post rsvp_path, params: { email: " Orpheus@Example.com ", avatar: { headwear: "1", mouth: "3" } }
+    post rsvp_path, params: { email: " Orpheus@Example.com ", avatar: { headwear: [ "1" ], mouth: "3" } }
     assert_redirected_to root_path
     follow_redirect!
     assert_select ".landing-rsvp__done"
 
     rsvp = Rsvp.sole
     assert_equal "orpheus@example.com", rsvp.email
-    assert_equal "1", rsvp.avatar_parts["headwear"]
+    assert_equal [ "1" ], rsvp.avatar_parts["headwear"]
 
     post rsvp_path, params: { email: "ORPHEUS@example.com" }
     assert_redirected_to root_path
@@ -81,7 +81,7 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     layer, name = Rsvp::REWARD.split("/")
     post rsvp_path, params: { email: "orpheus@example.com", avatar: { layer => name } }
 
-    assert_equal name, Rsvp.sole.avatar_parts[layer]
+    assert_equal [ name ], Rsvp.sole.avatar_parts[layer]
   end
 
   test "a visitor downloads their avatar as a branded PNG before RSVPing" do

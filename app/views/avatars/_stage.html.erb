@@ -1,6 +1,7 @@
 <%# locals: (parts:) %>
 <div class="avatar-maker__stage">
-  <div class="plate plate--sunken avatar-maker__preview" aria-hidden="true">
+  <div class="plate plate--sunken avatar-maker__preview" aria-hidden="true"
+       style="background-color: #<%= parts[Avatar::BACKDROP] %>;" data-avatar-target="layer" data-group="<%= Avatar::BACKDROP %>">
     <%= render "avatars/layers", parts: parts %>
   </div>
   <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: :arrow_path, class: "avatar-maker__shuffle",

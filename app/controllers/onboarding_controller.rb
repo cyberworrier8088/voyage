@@ -94,7 +94,7 @@ class OnboardingController < ApplicationController
 
   def avatar_params
     parts = params[:avatar]
-    parts.is_a?(ActionController::Parameters) ? parts.permit(*Avatar::DEFAULT.keys) : {}
+    parts.is_a?(ActionController::Parameters) ? parts.permit(*Avatar.permitted_keys) : {}
   end
 
   def step_params

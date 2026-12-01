@@ -301,7 +301,7 @@
   .landing-hero--rsvp .landing-maker__slot {
     filter: drop-shadow(0 0 6px rgb(0 0 0 / 0.7)) drop-shadow(0 10px 16px rgb(0 0 0 / 0.45));
   }
-  .landing-hero--rsvp .landing-maker :is(.landing-maker__slot, .landing-maker__tray) :is(.avatar-maker__option, .avatar-maker__swatch) {
+  .landing-hero--rsvp .landing-maker :is(.landing-maker__slot, .landing-maker__tray) .avatar-maker__option {
     filter: drop-shadow(0.2rem 0.2rem 0 var(--color-ink-900));
   }
   .landing-maker .avatar-edit__pencil { width: 2.25rem; height: 2.25rem; }
@@ -744,10 +744,8 @@
     border-radius: var(--radius-plate-sm);
     background-color: color-mix(in srgb, var(--color-ink-900) 18%, transparent);
   }
-  .landing-maker__tray .avatar-maker__swatch {
-    width: 1.75rem;
-    height: 1.75rem;
-    align-self: center;
+  .landing-maker__tray .avatar-maker__color {
+    width: min(100%, 18rem);
   }
   .landing-maker .avatar-maker__option {
     aspect-ratio: 1;
