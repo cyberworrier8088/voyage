@@ -78,7 +78,7 @@ class OnboardingFlowTest < ActionDispatch::IntegrationTest
   test "the questions on the front page link the guides" do
     get root_path
 
-    assert_select ".landing-faq a[href=?]", docs_path
+    assert_select "#dirt details a[href=?]", docs_path
   end
 
   private
