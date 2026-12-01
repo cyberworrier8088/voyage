@@ -5,7 +5,8 @@
 <% figure = last_figure.(:you) || script_scene.figure %>
 <% npc_figure = last_figure.(:npc) || script_scene.npc_figure %>
 
-<% heading = { "character" => "Coding experience", "first_project" => "Accept project and sign in" }.fetch(step) %>
+<% heading = { "character" => claiming_username? ? "Username" : "Coding experience",
+                "first_project" => "Accept project and sign in" }.fetch(step) %>
 <% title = "#{heading} · #{Keep::NAME}" %>
 <% content_for :title, title %>
 

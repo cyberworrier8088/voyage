@@ -13,11 +13,15 @@
     <%= fields_for :avatar do |a| %>
       <% Avatar::GROUPS.each_key do |group| %>
         <% key = Avatar.color_key(group) %>
-        <%= a.hidden_field key, value: parts[key], id: "avatar-#{key}", data: { avatar_target: "color", group: group } %>
+        <%= a.hidden_field key, value: parts[key], id: "avatar-#{key}",
+              data: { avatar_target: "color", group: group, palette: Avatar.colors(group).keys.join(" ") } %>
       <% end %>
-      <% (Avatar::INK_LABELS.keys + [ Avatar::BACKDROP ]).each do |key| %>
-        <%= a.hidden_field key, value: parts[key], id: "avatar-#{key}", data: { avatar_target: "color", group: key } %>
+      <% Avatar::INK_KEYS.each do |group, key| %>
+        <%= a.hidden_field key, value: parts[key], id: "avatar-#{key}",
+              data: { avatar_target: "color", group: key, palette: Avatar.colors("face").keys.join(" "), fill: group } %>
       <% end %>
+      <%= a.hidden_field Avatar::BACKDROP, value: parts[Avatar::BACKDROP], id: "avatar-#{Avatar::BACKDROP}",
+            data: { avatar_target: "color", group: Avatar::BACKDROP } %>
       <% Avatar::TABS.each.with_index do |(tab, layers), index| %>
         <% group = Avatar::GROUP_OF.fetch(layers.first) %>
         <% key = Avatar.color_key(group) %>

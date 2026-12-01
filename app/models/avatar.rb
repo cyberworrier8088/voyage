@@ -170,7 +170,8 @@ module Avatar
       [ layer, (free + (optional?(layer) ? [ NONE ] : [])).sample ]
     end
     GROUPS.each_key { |group| parts[color_key(group)] = colors(group).keys.sample }
-    INK_KEYS.values.each { |key| parts[key] = colors("face").keys.sample }
+    parts[color_key("background")] = (colors("background").keys - [ parts[color_key("body")] ]).sample
+    INK_KEYS.each { |group, key| parts[key] = (colors("face").keys - [ parts[color_key(group)] ]).sample }
     FLIPPABLE.each { |layer| parts[flip_key(layer)] = [ "0", "1" ].sample }
     normalize(parts)
   end

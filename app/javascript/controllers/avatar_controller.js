@@ -54,7 +54,7 @@ export default class extends Controller {
   }
 
   sync() {
-    for (const input of this.element.querySelectorAll(".avatar-maker__parts input:checked")) {
+    for (const input of this.element.querySelectorAll(".avatar-maker__parts :is(input:checked, input[type=checkbox])")) {
       input.dispatchEvent(new Event("change", { bubbles: true }))
     }
     for (const field of this.colorTargets) this.paintGroup(field.dataset.group, field.value)
@@ -251,6 +251,20 @@ export default class extends Controller {
         box.checked = picked.includes(box)
         box.dispatchEvent(new Event("change", { bubbles: true }))
       }
+    }
+    this.shuffleColors()
+  }
+
+  // Mirrors Avatar.random: the background never matches the body, and an ink never matches the colour it outlines.
+  shuffleColors() {
+    const sample = (list) => list[Math.floor(Math.random() * list.length)]
+    const fields = this.colorTargets.filter((field) => field.dataset.palette)
+    const valueOf = (group) => fields.find((field) => field.dataset.group === group)?.value
+    const avoidOf = (field) => field.dataset.fill || (field.dataset.group === "background" ? "body" : null)
+    const order = (field) => (field.dataset.fill ? 2 : field.dataset.group === "background" ? 1 : 0)
+    for (const field of fields.sort((a, b) => order(a) - order(b))) {
+      const avoid = avoidOf(field) && valueOf(avoidOf(field))
+      this.paintGroup(field.dataset.group, sample(field.dataset.palette.split(" ").filter((hex) => hex !== avoid)))
     }
   }
 

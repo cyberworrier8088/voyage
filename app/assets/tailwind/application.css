@@ -6201,7 +6201,6 @@
   }
 
   .scene__ask-inner {
-    translate: 0px 0px;
     pointer-events: auto;
     width: min(32rem, 100%);
     max-height: 100%;
@@ -6268,7 +6267,6 @@
   }
 
   .scene__modal-inner {
-    translate: 0px 0px;
     pointer-events: auto;
     width: min(48rem, 100%);
     max-height: 100%;
@@ -6299,7 +6297,6 @@
   }
 
   .scene__choices-list {
-    translate: 24px 0px;
     pointer-events: auto;
     display: flex;
     flex-direction: column;
@@ -6904,7 +6901,7 @@
   }
 
   .gate__panel {
-    --pop-from: 0.69;
+    --pop-from: 0.88;
     --pop-near: 0.975;
     --pop-over: 1.04;
 

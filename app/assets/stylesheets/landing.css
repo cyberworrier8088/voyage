@@ -1483,12 +1483,5 @@
 
 .landing-home :is(#premise, #dirt) > div:first-of-type h2.pill-heading,
 .landing-home #premise :is(#getprizes, #college-outro) h3.pill-heading {
-  /* font-size: 2.25rem; */
   line-height: 1.1;
-  /* color: var(--color-ink-900); */
-  /* text-shadow: none; */
 }
-/* @media screen and (min-width: 40rem) { */
-  /* .landing-home :is(#premise, #dirt) > div:first-of-type h2.pill-heading, */
-  /* .landing-home #premise :is(#getprizes, #college-outro) h3.pill-heading { font-size: 3rem; } */
-/* } */

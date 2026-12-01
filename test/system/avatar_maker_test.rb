@@ -104,6 +104,11 @@ class AvatarMakerTest < ApplicationSystemTestCase
     8.times do
       click_button "Shuffle"
       assert_selector ".avatar-maker__parts input[type=radio]:checked", count: Avatar::CHOSEN.size - Avatar::MULTI.size, visible: :all
+      colour = ->(key) { find("#avatar-#{key}", visible: :all).value }
+      assert_includes Avatar::PALETTE.keys, colour.("body_color")
+      assert_includes Avatar::PALETTE.keys, colour.("arms_color")
+      assert_not_equal colour.("body_color"), colour.("background_color")
+      assert_not_equal colour.("arms_color"), colour.("arms_ink")
       Avatar::HAND_OF.each do |arm, hand|
         raised = find("input[name='avatar[#{arm}]']:checked", visible: :all).value == Avatar::RAISED_ARM
         chosen = find("input[name='avatar[#{hand}]']:checked", visible: :all).value
