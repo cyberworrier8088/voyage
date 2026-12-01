@@ -681,6 +681,7 @@
     opacity: 0.25;
     pointer-events: none;
   }
+  body:has(> .background-pattern) .pill-heading::before { display: none; }
   .pill-heading--inline { display: inline-block; }
   .pill-heading--start,
   .doc .doc-body h2 { text-align: left; }
