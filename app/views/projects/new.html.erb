@@ -3,7 +3,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       title: title,
-      back: (projects_path unless @first || @tutorial), back_label: "All projects") %>
+      back: (projects_path unless @first || @tutorial), back_label: "All projects", centered: @gate) %>
 
 <% if @tutorial %>
   <div class="mb-6">
@@ -16,7 +16,7 @@
 <% end %>
 
 <% if @gate %>
-  <%= render Ui::PanelComponent.new(id: "idea-step", class: "max-w-2xl") do %>
+  <%= render Ui::PanelComponent.new(id: "idea-step", class: "mx-auto max-w-2xl") do %>
       <% if @idea == "no" %>
         <h2 class="font-heading text-2xl font-bold">
           Here are a few ideas to get you started
