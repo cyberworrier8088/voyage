@@ -72,7 +72,7 @@
 
 <% end %>
 
-<% if you.username.blank? || step != Onboarding::LAST_STEP %>
+<% unless step == Onboarding::LAST_STEP && applicant.accepted? && you.username.present? %>
   <%# Outside the scene so a click here doesn't advance the dialogue. %>
   <div data-controller="dialog">
     <%= link_to "Skip tutorial", onboarding_skip_path, class: "plate scene-skip",

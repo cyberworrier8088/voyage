@@ -95,6 +95,20 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert @newcomer.onboarding_first_project?
   end
 
+  test "skip tutorial stays on the quest step until the quest is accepted" do
+    @newcomer.update!(username: "bramwyn")
+    patch onboarding_path(step: "character"), params: { user: { experience_level: "experienced" } }
+
+    get onboarding_path(step: "first_project")
+    assert_select "a.scene-skip", text: "Skip tutorial"
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/onboarding-first-project-skip.html"), response.body)
+
+    post accept_onboarding_path(step: "first_project")
+    get onboarding_path(step: "first_project")
+    assert_select "a.scene-skip", count: 0
+  end
+
   test "a class that is not on the list is refused" do
     @newcomer.update!(username: "bramwyn")
     patch onboarding_path(step: "character"), params: { user: { experience_level: "wizard" } }
