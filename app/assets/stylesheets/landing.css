@@ -297,7 +297,14 @@
     .landing-hero--rsvp .landing-maker__slot .avatar-maker__option { width: 3rem; }
   }
   .landing-hero--rsvp .landing-top:not(.landing-top--tagline) { max-width: 36rem; font-size: clamp(0.9rem, 2vw, 1.1rem); }
-  .landing-hero--rsvp .landing-maker { gap: 0.75rem 1.5rem; margin-top: 1rem; }
+  .landing-hero--rsvp .landing-maker {
+    gap: 0.75rem 1.5rem;
+    margin-top: 1rem;
+    justify-self: center;
+    padding: 1rem;
+    border-radius: var(--radius-plate);
+    background-color: color-mix(in srgb, var(--color-ink-900) 35%, transparent);
+  }
   .landing-hero--rsvp .landing-maker :is(.landing-maker__slot, .landing-maker__tray) :is(.avatar-maker__option, .avatar-maker__swatch) {
     filter: drop-shadow(0.2rem 0.2rem 0 var(--color-ink-900));
   }
