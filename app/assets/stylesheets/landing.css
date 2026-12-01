@@ -993,108 +993,12 @@
     .landing-reel__card { transform: none !important; }
   }
 
-  .college-hero { min-height: min(85dvh, 48rem); }
-  .college-hero__mark { max-width: min(50vw, 34rem); }
-  .college-hero__banner { position: absolute; top: 1.25rem; left: 0; border: 0; width: min(256px, 40vw); z-index: 999; }
-  .college-hero__title { max-width: 18ch; font-size: clamp(2rem, 5.5vw, 3.75rem); line-height: 1.1; }
-  .college-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 0.75rem;
-  }
-  .college-split { align-items: center; }
-  @media (min-width: 64rem) {
-    .college-split { grid-template-columns: 1fr 1fr; }
-    .college-split--flip > .landing-info__copy { order: 1; }
-  }
-  .landing-info__copy a,
-  .college-reasons a {
+  .landing-info__copy a {
     color: var(--color-blue-700);
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .college-photos {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .college-photo {
-    position: relative;
-    padding: 0.4rem;
-    rotate: calc((var(--i, 0) - 1) * 2deg);
-  }
-  .college-photo:first-child { grid-column: 1 / -1; }
-  .college-photo img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    border-radius: calc(var(--radius-plate) - 0.3rem);
-  }
-  .college-photo--wide { --i: 2; }
-  .college-photo img.college-sticker {
-    position: absolute;
-    z-index: 1;
-    width: clamp(3.5rem, 7vw, 5.5rem);
-    aspect-ratio: auto;
-    border-radius: 0;
-    rotate: var(--tilt);
-    pointer-events: none;
-  }
-  .college-photo img.college-sticker--wide { width: clamp(4.5rem, 9vw, 7rem); }
-  @media (max-width: 63.99rem) {
-    .college-split { padding-bottom: 2.5rem; }
-  }
-  @media (min-width: 64rem) {
-    .college-parents .landing-info__content { padding-right: min(24rem, 32vw); }
-  }
-  .college-steps {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0;
-    padding-left: 1.5rem;
-    max-width: 46ch;
-    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
-    font-weight: 700;
-    line-height: 1.45;
-  }
-  .college-steps li::marker { color: var(--color-grape-600); }
-  .college-parents { --landing-icon: var(--color-gold-600); background-color: var(--color-gold-100); }
-  .college-outro__note {
-    margin: 0.75rem 0 0;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    text-shadow: -1px 0 0 var(--color-ink-900), 1px 0 0 var(--color-ink-900), 0 -1px 0 var(--color-ink-900), 0 1px 0 var(--color-ink-900);
-  }
-  .college-outro__note a { text-decoration: underline; text-underline-offset: 3px; }
-  .college-reasons {
-    display: grid;
-    gap: 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  @media (min-width: 48rem) {
-    .college-reasons { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-  }
-  .college-reasons li {
-    --parchment-fill: var(--color-paper-50);
-    padding: 1.5rem 1.5rem 1.75rem;
-    rotate: -1.5deg;
-    color: var(--color-ink-700);
-    font-size: 1.05rem;
-    font-weight: 500;
-    line-height: 1.5;
-  }
-  .college-reasons li:nth-child(2) { rotate: 1.25deg; }
-  .college-reasons li:nth-child(3) { rotate: -0.5deg; }
-  .college-reasons b { display: block; color: var(--color-ink-900); font-size: 1.2rem; }
 
   .landing-footer {
     padding: 3.5rem var(--gutter-x) 4rem;
@@ -1219,8 +1123,9 @@
         font-size: 1.5rem; font-weight: bold; line-height: 95%;
         text-shadow: var(--landing-outline-hero);
       }
-      &:last-of-type { text-shadow: var(--landing-outline-sky);}
+      &.landing-home__age { text-shadow: var(--landing-outline-sky);}
     }
+    .landing-home__start { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin: 1.5rem 0; }
     .landing-ticket-stack { margin: 1.5rem auto 0; }
     .landing-signin { margin: 1rem 0 1.5rem; color: #F4EEDB; text-shadow: var(--landing-outline-hero-light); }
     .landing-home__locked { margin-top: 1rem; text-align: center; }
@@ -1323,13 +1228,15 @@
       }
     }
     &::before {
-      content: ""; top: -12rem; width: 100%; height: 12rem;
+      content: ""; bottom: 100%; width: 100%;
+      aspect-ratio: 2527 / 351; min-height: 12rem;
       background: transparent url("landing/cloud-divider.svg") no-repeat;
       background-size: cover; background-position: center bottom;
       position: absolute; z-index: 1;
     }
     &::after {
-      content: ""; bottom: 0; width: 100%; height: 25rem;
+      content: ""; bottom: 0; width: 100%;
+      aspect-ratio: 1920 / 661; min-height: 25rem;
       background: transparent url("landing/bottom-cloud.svg") no-repeat;
       background-size: cover; background-position: center bottom;
       position: absolute;
@@ -1395,7 +1302,7 @@
       >p { text-align: left; }
       >p:first-of-type { font-size: 2rem;}
       .landing-ticket-stack { margin: 4rem 0 0; }
-      .landing-signin { justify-content: flex-start; }
+      .landing-signin, .landing-home__start { justify-content: flex-start; }
       .landing-home__locked { text-align: left; }
     }
     #premise {
@@ -1471,6 +1378,94 @@
       padding-top:20rem;
       &::before { height: 25rem; }
       div:last-of-type::before { height: calc(100% + 15rem); }
+    }
+  }
+}
+
+.landing-home.college {
+  header {
+    height: auto; min-height: 110vh; padding-bottom: 14rem;
+    .college__mark img {
+      width: 100%; max-width: 24rem; height: auto; margin: 0 auto 1rem;
+      filter: drop-shadow(0 18px 30px rgb(90 52 81 / 0.45));
+    }
+    h1 {
+      font-size: 2.25rem; text-align: center; max-width: 18ch; margin: 0 auto 1rem;
+      text-shadow: var(--landing-outline-hero);
+    }
+    >p:first-of-type {
+      font-size: 1.15rem; font-weight: 600; line-height: 1.35;
+      max-width: 36rem; margin: 0 auto;
+      text-shadow: var(--landing-outline-hero-light);
+    }
+  }
+  #premise {
+    >div:first-of-type { margin-bottom: 3rem; }
+    >div:not(:first-of-type) { z-index: 1; margin-bottom: 5rem; }
+    .college__talk { display: flex; flex-direction: column; }
+    .college__voyager { width: 16rem; height: auto; margin-top: 2.5rem; }
+    .college__talk .college__voyager { align-self: flex-end; }
+    >div:nth-of-type(3) .college__talk .college__voyager { align-self: center; }
+    .college__talk + .college__photo { margin-top: 1.5rem; }
+    .college__outro-row {
+      display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 0 1rem;
+      .college__photo { grid-column: 1 / -1; grid-row: 1; }
+      .college__voyager { width: 100%; margin-top: 1rem; }
+    }
+    .speechbubble {
+      a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+      ol { list-style: decimal; padding-left: 1.5rem; margin-top: 0.5rem; font-weight: 600; }
+    }
+    #college-outro {
+      text-align: center; padding-bottom: max(16rem, 30vw); margin-bottom: 0;
+      h3 { font-size: 3rem; line-height: 95%; text-shadow: var(--landing-outline-hero); margin-bottom: 2rem; }
+      .college__photo { rotate: -1.5deg; margin-top: 0; }
+    }
+  }
+}
+.college__photo {
+  position: relative; margin-top: 3.5rem; rotate: 2deg;
+  border: 0.5rem solid #F4EEDB; border-radius: 1.25rem;
+  filter: drop-shadow(0 0.5rem 0 #e6d9c0);
+  >img:first-child {
+    display: block; width: 100%; height: auto;
+    aspect-ratio: 16 / 10; object-fit: cover; border-radius: 0.75rem;
+  }
+  .college__sticker {
+    position: absolute; z-index: 1; width: clamp(3.5rem, 9vw, 5.5rem);
+    rotate: var(--tilt); pointer-events: none;
+  }
+  .college__sticker--wide { width: clamp(4.5rem, 11vw, 7rem); }
+}
+.landing-home.college #premise >div:nth-of-type(3) .college__photo { rotate: -2deg; }
+
+@media screen and (min-width: 40rem) {
+  .landing-home.college {
+    header {
+      .college__mark img { margin: 0 0 1.5rem; max-width: 32rem; }
+      h1 { font-size: 3.25rem; text-align: left; margin: 0 0 1rem; text-shadow: var(--landing-outline-hero-heavy); }
+      >p:first-of-type { font-size: 1.3rem; margin: 0; }
+    }
+    #premise {
+      >div:not(:first-of-type) { margin-bottom: 7rem; }
+      #college-outro { max-width: 48rem; padding-bottom: max(20rem, 30vw); h3 { font-size: 4rem; text-shadow: var(--landing-outline-hero-heavy); } }
+    }
+  }
+}
+
+@media screen and (min-width: 67rem) {
+  .landing-home.college #premise {
+    >div:not(:first-of-type) {
+      max-width: 72rem; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+    }
+    >div:nth-of-type(3) .college__photo { order: -1; }
+    .college__talk + .college__photo { margin-top: 0; }
+    .college__talk .college__voyager { width: 20rem; margin-top: 1.5rem; }
+    #college-outro {
+      display: block; max-width: 76rem;
+      .college__outro-row { grid-template-columns: 1fr 2fr 1fr; gap: 1rem; }
+      .college__outro-row .college__photo { grid-column: 2; }
+      .college__outro-row .college__voyager { width: 100%; margin-bottom: -1rem; }
     }
   }
 }

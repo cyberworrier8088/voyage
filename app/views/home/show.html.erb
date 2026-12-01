@@ -22,9 +22,9 @@
   <p>Explore Treasure Island, join a campaign, get prizes</p>
 
   <% if signed_in? %>
-    <p class="mt-4">
+    <div class="landing-home__start">
       <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Start your voyage", icon: :play, burst: 2, href: overview_path) %>
-    </p>
+    </div>
   <% else %>
     <%= render "home/signup", id: "email" %>
   <% end %>
@@ -35,7 +35,7 @@
     </div>
   <% end %>
 
-  <p>For teenagers 13–18</p>
+  <p class="landing-home__age">For teenagers 13–18</p>
 </header>
 
 <section id="premise">

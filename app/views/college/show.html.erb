@@ -1,118 +1,126 @@
 <% content_for :title, "College credit for teen projects | #{Keep::NAME}" %>
 <% content_for :stylesheets, stylesheet_link_tag("landing") %>
 <% content_for :head do %>
-  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero-1280.webp"), media: "(width < 48rem)", fetchpriority: "high" %>
-  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero.webp"), media: "(width >= 48rem)", fetchpriority: "high" %>
+  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero-1280.webp"), media: "(width < 67rem)", fetchpriority: "high" %>
+  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero.webp"), media: "(width >= 67rem)", fetchpriority: "high" %>
 <% end %>
 <% credit_form = "https://forms.hackclub.com/college-credit" %>
 
-<% landing_icons = %w[merino-fields pyrospokes quicksand-island mount-blair ferris-city voyager] %>
-<%= render "home/landing_icons", icons: landing_icons %>
+<div class="landing-home college">
+<header>
+  <a href="https://hackclub.com/"><img class="landing-hero__banner" src="https://assets.hackclub.com/banners/2026.svg" alt="Hack Club"/></a>
 
-<section class="landing-hero college-hero">
-  <div class="landing-hero__art" aria-hidden="true"></div>
-  <%= render "home/moving_background", icons: landing_icons %>
-
-  <a href="https://hackclub.com/"><img class="college-hero__banner" src="https://assets.hackclub.com/banners/2026.svg" alt="Hack Club"/></a>
-
-  <div class="landing-hero__mark">
-    <%= image_tag Keep::LOGO_URL, alt: "Hack Club Voyage", class: "landing-mark college-hero__mark",
-          srcset: { Keep::SMALL_LOGO_URL => "480w", Keep::LOGO_URL => "1600w" }, sizes: "min(50vw, 34rem)",
+  <div class="college__mark">
+    <%= image_tag Keep::LOGO_URL, alt: "Hack Club Voyage",
+          srcset: { Keep::SMALL_LOGO_URL => "480w", Keep::LOGO_URL => "1600w" }, sizes: "min(80vw, 32rem)",
           width: 1600, height: 456, fetchpriority: "high" %>
   </div>
 
-  <h1 class="landing-top landing-top--tagline college-hero__title">Earn college credit for building projects.</h1>
-  <p class="landing-top">Teens 13-18 years old participating in Voyage are eligible for college credit issued through our partner institution, the <b>University of Silicon Valley</b>.</p>
+  <h1>Earn college credit for building projects.</h1>
+  <p>Teens 13-18 years old participating in Voyage are eligible for college credit issued through our partner institution, the <b>University of Silicon Valley</b>.</p>
 
-  <div class="college-hero__actions">
-    <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Sign up", icon: :play, burst: 2,
-          href: signed_in? ? overview_path : "#college-signup") %>
+  <% unless signed_in? %>
+    <%= render "home/signup", id: "email" %>
+  <% end %>
+
+  <div class="landing-home__start">
+    <% if signed_in? %>
+      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Start your voyage", icon: :play, burst: 2, href: overview_path) %>
+    <% end %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :lg, label: "Request credit", href: credit_form,
           target: "_blank", rel: "noopener") %>
   </div>
-</section>
+</header>
 
-<section class="landing-info landing-info--build" aria-labelledby="college-what">
-  <%= render "home/moving_background", icons: landing_icons.rotate(2) %>
-  <div class="landing-info__content college-split">
-    <div class="landing-info__copy">
-      <h2 id="college-what" class="headline">What is Voyage?</h2>
-      <p>
-        Voyage is a technical program run by 501(c)(3) nonprofit organization <a href="https://hackclub.com" target="_blank" rel="noopener">Hack Club</a> (EIN 81-2908499). Through building technical projects (software, hardware, games and more), teens explore <b>Voyage's Treasure Island</b>, collaborate with fellow teens, build awesome projects and earn cool prizes to help them keep on building.
-      </p>
-      <p>
-        Hack Club is the largest community of technical teen entrepreneurs, engineers, programmers and creatives! In the past, we've partnered with NASA, AMD and GitHub to run the largest STEM event of the summer, distributed millions of dollars in prizes and engineering grants and brought over 100,000 teens together to build technical projects.
-      </p>
+<section id="premise">
+  <div>
+    <h2>Earning college credit</h2>
+  </div>
+
+  <div>
+    <div class="college__talk">
+      <div class="speechbubble">
+        <h3>What is Voyage?</h3>
+        <p>
+          Voyage is a technical program run by 501(c)(3) nonprofit organization <a href="https://hackclub.com" target="_blank" rel="noopener">Hack Club</a> (EIN 81-2908499). Through building technical projects (software, hardware, games and more), teens explore <b>Voyage's Treasure Island</b>, collaborate with fellow teens, build awesome projects and earn cool prizes to help them keep on building.
+        </p>
+      </div>
+      <%= image_tag "landing/explore-purple.webp", alt: "Purple voyager on a search", class: "college__voyager", width: 900, height: 550, loading: "lazy" %>
     </div>
-    <ul class="college-photos" aria-label="Photos from Hack Club events">
-      <% [ [ "team", "Four teens smiling at a table of laptops", "voyage-green", "top: -1.75rem; left: -1.5rem; --tilt: -10deg" ],
-           [ "soldering", "Two teens soldering a circuit board", nil, nil ],
-           [ "building", "Teens working on laptops at a hackathon", "log-on", "bottom: -1.5rem; right: -0.75rem; --tilt: 9deg" ] ].each_with_index do |(file, alt, sticker, sticker_style), i| %>
-        <li class="college-photo plate" style="--i: <%= i %>">
-          <%= image_tag "college/#{file}.webp", alt: alt, width: 512, height: 318, loading: "lazy" %>
-          <%= image_tag "landing/stickers/#{sticker}.webp", alt: "", class: "college-sticker", style: sticker_style, loading: "lazy" if sticker %>
-        </li>
-      <% end %>
-    </ul>
+    <div class="college__photo">
+      <%= image_tag "college/team.webp", alt: "Four teens smiling at a table of laptops", width: 512, height: 318, loading: "lazy" %>
+      <%= image_tag "landing/stickers/voyage-green.webp", alt: "", class: "college__sticker", style: "top: -1.75rem; left: -1.5rem; --tilt: -10deg", loading: "lazy" %>
+    </div>
+  </div>
+
+  <div>
+    <div class="college__talk">
+      <div class="speechbubble">
+        <h3>Hack Club</h3>
+        <p>
+          Hack Club is the largest community of technical teen entrepreneurs, engineers, programmers and creatives! In the past, we've partnered with NASA, AMD and GitHub to run the largest STEM event of the summer, distributed millions of dollars in prizes and engineering grants and brought over 100,000 teens together to build technical projects.
+        </p>
+      </div>
+      <%= image_tag "landing/campaign-greenpurple.webp", alt: "Green voyager excitedly ushering a purple voyager", class: "college__voyager", width: 900, height: 550, loading: "lazy" %>
+    </div>
+    <div class="college__photo">
+      <%= image_tag "college/soldering.webp", alt: "Two teens soldering a circuit board", width: 512, height: 318, loading: "lazy" %>
+    </div>
+  </div>
+
+  <div>
+    <div class="college__talk">
+      <div class="speechbubble">
+        <h3>University of Silicon Valley</h3>
+        <p>
+          Students can earn university credit for software and hardware projects built through Hack Club.
+          By completing and submitting projects, eligible Voyagers can then apply for college credit issued by <%= link_to "University of Silicon Valley", "https://usv.edu" %>, which is accredited by the WASC Senior College and University Commission.
+        </p>
+        <ol>
+          <li>Build and ship your project.</li>
+          <li>Request credit at <%= link_to "forms.hackclub.com/college-credit", credit_form %>.</li>
+        </ol>
+      </div>
+      <%= image_tag "landing/build-green.webp", alt: "Green voyager coding on a laptop", class: "college__voyager", width: 900, height: 550, loading: "lazy" %>
+    </div>
+    <div class="college__photo">
+      <%= image_tag "college/building.webp", alt: "Teens working on laptops at a hackathon", width: 512, height: 318, loading: "lazy" %>
+      <%= image_tag "landing/stickers/log-on.webp", alt: "", class: "college__sticker", style: "bottom: -1.5rem; right: -0.75rem; --tilt: 9deg", loading: "lazy" %>
+    </div>
+  </div>
+
+  <div id="college-outro">
+    <h3>Start building today!</h3>
+    <div class="college__outro-row">
+      <%= image_tag "landing/prizes-redgreen.webp", alt: "Red and green voyager dancing together", class: "college__voyager", width: 900, height: 550, loading: "lazy" %>
+      <div class="college__photo">
+        <%= image_tag "college/celebration.webp", alt: "A crowd of teens celebrating around a table of cakes", width: 1200, height: 675, loading: "lazy" %>
+        <%= image_tag "landing/stickers/voyage-red.webp", alt: "", class: "college__sticker", style: "bottom: -2rem; right: -0.75rem; --tilt: 8deg", loading: "lazy" %>
+        <%= image_tag "landing/stickers/cassette.webp", alt: "", class: "college__sticker college__sticker--wide", style: "top: -1.75rem; left: -1.25rem; --tilt: -6deg", loading: "lazy" %>
+      </div>
+      <%= image_tag "landing/prizes-purple.webp", alt: "Purple voyager taking a picture", class: "college__voyager", width: 900, height: 550, loading: "lazy" %>
+    </div>
   </div>
 </section>
 
-<section class="landing-info landing-info--ship" aria-labelledby="college-credit">
-  <%= render "home/moving_background", icons: landing_icons.rotate(4) %>
-  <div class="landing-info__content college-split college-split--flip">
-    <div class="landing-info__copy">
-      <h2 id="college-credit" class="headline">Earning college credit</h2>
-      <p>
-        Students can earn university credit for software and hardware projects built through Hack Club.
-        By completing and submitting projects, eligible Voyagers can then apply for college credit issued by <%= link_to "University of Silicon Valley", "https://usv.edu" %>, which is accredited by the WASC Senior College and University Commission.
-      </p>
-      <ol class="college-steps">
-        <li>Build and ship your project.</li>
-        <li>Request credit at <%= link_to "forms.hackclub.com/college-credit", credit_form %>.</li>
-      </ol>
-    </div>
-    <div class="college-photo college-photo--wide plate">
-      <%= image_tag "college/celebration.webp", alt: "A crowd of teens celebrating around a table of cakes",
-            width: 1200, height: 675, loading: "lazy" %>
-      <%= image_tag "landing/stickers/voyage-red.webp", alt: "", class: "college-sticker",
-            style: "bottom: -2rem; right: -0.75rem; --tilt: 8deg", loading: "lazy" %>
-      <%= image_tag "landing/stickers/cassette.webp", alt: "", class: "college-sticker college-sticker--wide",
-            style: "top: -1.75rem; left: -1.25rem; --tilt: -6deg", loading: "lazy" %>
-    </div>
+<section id="dirt">
+  <div>
+    <h2>For parents</h2>
   </div>
-</section>
-
-<section class="landing-info college-parents" aria-labelledby="college-parents">
-  <%= render "home/moving_background", icons: landing_icons.rotate(1) %>
-  <%= image_tag "landing/voyager-writing.webp", alt: "", class: "landing-info__doll", width: 1000, height: 600, loading: "lazy",
-        data: { controller: "cheer", action: "click->cheer#cheer" } %>
-  <div class="landing-info__content">
-    <h2 id="college-parents" class="headline">For parents</h2>
-    <ul class="college-reasons">
-      <li class="parchment">
-        <b>Free.</b>
-        Voyage is free for all teens! Our finances are public at
-        <%= link_to "hcb.hackclub.com/hq", "https://hcb.hackclub.com/hq" %>.
-      </li>
-      <li class="parchment"><b>Portfolio projects.</b> Students build projects they can add to a resume or portfolio.</li>
-      <li class="parchment"><b>Technical grants.</b> We award technical grants (hosting credits, hardware kits, and more funding) so students can iterate and build their projects.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="marchlands"
-         data-controller="water-ripples" data-action="pointermove->water-ripples#move pointerleave->water-ripples#leave pointerdown->water-ripples#press">
-  <div class="marchlands__scrim" aria-hidden="true"></div>
-
-  <div class="landing-outro" id="college-signup">
-    <p class="landing-top landing-top--tagline">Start building today!</p>
-    <% if signed_in? %>
-      <%= render Ui::ButtonComponent.new(:primary, size: :lg, label: "Start your voyage", icon: :play, burst: 2, href: overview_path) %>
-    <% else %>
-      <%= render "home/signup", id: "email" %>
+  <div>
+    <% [
+      ["Free", "Voyage is free for all teens! Our finances are public at <a href='https://hcb.hackclub.com/hq'>hcb.hackclub.com/hq</a>."],
+      ["Portfolio projects", "Students build projects they can add to a resume or portfolio."],
+      ["Technical grants", "We award technical grants (hosting credits, hardware kits, and more funding) so students can iterate and build their projects."],
+      ["Teacher or educator?", "Email us at <a href='mailto:voyage@hackclub.com'>voyage@hackclub.com</a> with questions."]
+    ].each do |question, answer| %>
+      <details>
+        <summary><%= question %></summary>
+        <p><%= sanitize answer %></p>
+      </details>
     <% end %>
-    <p class="college-outro__note">Teacher or educator? Email us at <%= mail_to "voyage@hackclub.com" %> with questions.</p>
   </div>
+  <%= image_tag "landing/tunnel-bottom.webp", alt: "Red voyager poking their head in room to the end of a tunnel, decorated by a 'h' picture frame and fairy lights. A purple and green voyager greet the red voyager inside.", loading: "lazy" %>
+  <%= render "home/footer" %>
 </section>
-
-<%= render "home/footer" %>
+</div>
