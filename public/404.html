@@ -4,35 +4,63 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f3eedb">
+  <meta name="theme-color" content="#99cbeb">
   <title>Page not found · Voyage</title>
   <link rel="icon" href="/icon.png" type="image/png">
+  <link rel="preload" href="/errors/balsamiq-sans-bold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    @font-face { font-family: "Balsamiq Sans"; src: url("/errors/balsamiq-sans-bold-latin.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+    @font-face { font-family: "Fredoka"; src: url("/errors/fredoka-latin.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
     *, *::before, *::after { box-sizing: border-box; margin: 0; }
-    body { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px;
-           background: #f3eedb; color: #231339;
-           font-family: "Nunito", "Varela Round", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif; }
-    main { width: 100%; max-width: 30rem; text-align: center; }
-    img { width: 200px; height: auto; margin-bottom: 32px; }
-    .card { background: #fffaf0; border: 3px solid #231339; border-radius: 20px; padding: 32px 24px;
-            box-shadow: 0 6px 0 #231339; }
-    .code { font-size: 0.875rem; font-weight: 800; letter-spacing: 0.08em; color: #685d7c; }
-    h1 { margin-top: 8px; font-size: 1.75rem; line-height: 1.2; }
-    p { margin-top: 12px; line-height: 1.5; color: #483a5f; }
-    a.button { display: inline-block; margin-top: 24px; padding: 12px 22px; border-radius: 999px;
-               background: #231339; color: #fffaf0; font-weight: 800; text-decoration: none; }
-    a.button:focus-visible { outline: 3px solid #e8c860; outline-offset: 3px; }
+    body {
+      min-height: 100dvh; display: grid; place-items: center; padding: 2rem 1rem 12rem;
+      position: relative; overflow-x: clip;
+      background: linear-gradient(to bottom, #99cbeb, #247bcc);
+      color: #801f6d;
+      font-family: "Fredoka", "Nunito", "Varela Round", ui-rounded, system-ui, sans-serif;
+    }
+    body::after {
+      content: ""; position: absolute; inset: auto 0 0; z-index: 0;
+      aspect-ratio: 1920 / 661; min-height: 14rem;
+      background: url("/errors/bottom-cloud.svg") no-repeat center bottom / cover;
+    }
+    main { position: relative; z-index: 1; width: 100%; max-width: 26rem; text-align: center; }
+    .logo { display: block; width: min(14rem, 60vw); height: auto; margin: 0 auto 1.5rem; }
+    .bubble {
+      position: relative; padding: 0.75rem 0.75rem 1.25rem; border-radius: 1.75rem;
+      background: #f4eedb; transform: rotate(-1.5deg);
+      filter: drop-shadow(0 0.5rem 0 #e6d9c0);
+    }
+    .bubble::after {
+      content: ""; position: absolute; right: 30%; bottom: -3rem; width: 10rem; height: 3rem;
+      background: url("/errors/speech-1.svg") no-repeat top right / contain;
+    }
+    h1 {
+      padding: 0.5rem 0.75rem; border-radius: 2rem;
+      background: #e4a0d0 url("/errors/background-pattern-25.webp") 0 0 / 15rem;
+      background-blend-mode: overlay;
+      color: #661055; font-family: "Balsamiq Sans", ui-rounded, sans-serif; font-size: 1.5rem; line-height: 1.1;
+    }
+    p { margin-top: 0.75rem; line-height: 1.45; }
+    a.button {
+      display: inline-block; margin-top: 1rem; padding: 0.7rem 1.4rem; border-radius: 999px;
+      background: #902c76; color: #fff; font-weight: 600; text-decoration: none;
+      box-shadow: 0 4px 0 #5f1a4e;
+    }
+    a.button:hover { background: #9f3880; }
+    a.button:focus-visible { outline: 3px solid #f0e68e; outline-offset: 3px; }
+    .voyager { display: block; width: min(16rem, 70vw); height: auto; margin: 2.5rem 0 0 auto; }
   </style>
 </head>
 <body>
   <main>
-    <img src="/logo-480.webp" alt="Voyage" width="480" height="137">
-    <div class="card">
-      <p class="code">404</p>
-      <h1>This page doesn't exist</h1>
-      <p>The link may be old, or the page was moved or taken down.</p>
+    <a href="/"><img class="logo" src="/logo-480.webp" alt="Voyage home" width="480" height="137"></a>
+    <div class="bubble">
+      <h1>404: page not found</h1>
+      <p>This page doesn't exist. The link may be old, or the page was moved or taken down.</p>
       <a class="button" href="/">Go home</a>
     </div>
+    <img class="voyager" src="/errors/explore-purple.webp" alt="" width="900" height="550">
   </main>
 </body>
 </html>
