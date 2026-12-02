@@ -40,7 +40,7 @@ class MessagePersonalisationTest < ActionDispatch::IntegrationTest
     assert_match(/tutorial/i, text)
     assert_no_match(/screenshot/i, text)
     assert_match(/tutorial/i, bell.body)
-    assert_equal "Welcome to #{Keep::NAME}", bell.title
+    assert_equal "Welcome to #{Keep::NAME}!", bell.title
     save("welcome-bell", "#{bell.title}\n#{bell.body}")
   end
 

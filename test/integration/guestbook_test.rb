@@ -15,7 +15,7 @@ class GuestbookTest < ActionDispatch::IntegrationTest
     sticker = @page.guestbook_stickers.sole
     assert_equal [ "yay", 0.25, 0.6, -7 ], [ sticker.kind, sticker.x.to_f, sticker.y.to_f, sticker.rotation ]
     post guestbook_stickers_path(username: "bramric"), params: { kind: "heart", x: "0.5", y: "0.5" }
-    assert_equal [ "@cornifer put stickers in your guestbook." ], @page.notifications.pluck(:title)
+    assert_equal [ "@cornifer put stickers in your guestbook" ], @page.notifications.pluck(:title)
 
     reset!
     get profile_path("bramric")

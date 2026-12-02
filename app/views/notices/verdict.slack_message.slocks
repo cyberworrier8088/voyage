@@ -8,15 +8,15 @@ if approved
 
   section "Your submission #{slack_title(project)} was approved!", markdown: true, fields: earned.presence
   if held && check_failed
-    context [ mrkdwn_text("🕐 A staff member is taking a second look at this review. Your approval stands, " \
-                          "but the reward is on hold until that's finished.") ]
+    context [ mrkdwn_text("🕐 A staff member is double-checking this review. Your approval stands, " \
+                          "but the reward is on hold until they finish.") ]
   elsif held
-    context [ mrkdwn_text("⏳ The integrity check is still running, so your coins haven't been paid yet. " \
-                          "You'll get a message once the check passes and the coins are paid.") ]
+    context [ mrkdwn_text("⏳ Your coins aren't paid yet because the integrity check is still running. " \
+                          "We'll message you once it passes and the coins are paid.") ]
   end
 else
   header "↩️ Submission rejected"
-  section "Your submission #{slack_title(project)} was rejected. Fix it and reship it!", markdown: true
+  section "Your submission #{slack_title(project)} was rejected. Fix it and reship it.", markdown: true
 end
 
 section slack_quote(reason, label: "The reviewer wrote"), markdown: true if reason.present?

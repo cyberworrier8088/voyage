@@ -39,7 +39,7 @@ class InAppNoticesTest < ActionDispatch::IntegrationTest
     sign_in_as create_user(role: :fulfiller)
     post reject_fulfilment_order_path(order), params: { shop_order: { external_note: "Out of stock for good." } }
 
-    assert_includes bell_titles, "Your order for Pocket Lantern was rejected"
+    assert_includes bell_titles, "Pocket Lantern was rejected"
 
     sign_in_as @member
     get overview_path

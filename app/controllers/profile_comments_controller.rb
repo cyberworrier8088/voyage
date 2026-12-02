@@ -13,7 +13,7 @@ class ProfileCommentsController < ApplicationController
     unless Mentions.users_in(comment.body).exists?(id: @page.id)
       Notification.record!(
         user: @page, actor: current_user, kind: :comment, subject: comment,
-        title: "#{current_user.display_name} commented on your profile.",
+        title: "#{current_user.display_name} commented on your profile",
         body: comment.body.truncate(140),
         path: profile_path(@page.username, anchor: helpers.dom_id(comment))
       )

@@ -257,7 +257,7 @@ class Project < ApplicationRecord
   end
 
   TUTORIAL_FIELDS = { title: "Practice project",
-                      description: "A practice project for the tutorial. It's never reviewed." }.freeze
+                      description: "A practice project for the tutorial. Nobody reviews it." }.freeze
 
   TUTORIAL_SCREENSHOT = Rails.root.join("public/tutorial-screenshot.png")
 
@@ -275,7 +275,7 @@ class Project < ApplicationRecord
       update!(status: :approved, shipped_at: Time.current)
       events.create!(actor: actor, kind: :shipped, visibility: :shared)
       events.create!(actor: nil, kind: :approved, visibility: :shared,
-                     body: "Practice project for the tutorial, approved automatically.")
+                     body: "Approved automatically because it's the practice project for the tutorial.")
       LedgerEntry.grant!(user: user, kind: :onboarding_completed)
     end
     true

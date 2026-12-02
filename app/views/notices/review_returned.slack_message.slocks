@@ -1,4 +1,4 @@
 header "📝 Review returned"
 
-section "Your review of #{slack_title(project)} was returned by an admin.", markdown: true
+section "An admin returned your review of #{slack_title(project)}.", markdown: true
 section slack_quote(reason, label: "Reason"), markdown: true

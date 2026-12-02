@@ -7,8 +7,8 @@ won << mrkdwn_text("*Badge*\n🏅 #{slack_escape(campaign.badge_name)}") if camp
 section "You beat *#{slack_escape(campaign.title)}*!", markdown: true, fields: won.presence
 
 if campaign.reward_item
-  section "🎁 *#{slack_escape(campaign.reward_item.name)}* is waiting on the region page. " \
-          "Claim it there or skip it.", markdown: true
+  section "🎁 *#{slack_escape(campaign.reward_item.name)}* is waiting for you! " \
+          "Claim it on the region page, or skip it.", markdown: true
 end
 
 section slack_lines(extra), markdown: true if extra.any?

@@ -65,7 +65,7 @@ module Notices
       project = review.project
       hours = "#{from_hours} → #{review.approved_hours}"
 
-      bell(project.user, :project, project, "Approved hours corrected on #{project.title}",
+      bell(project.user, :project, project, "We corrected the approved hours on #{project.title}",
            [ "#{hours} hours.", reason ].join(" "), routes.project_path(project))
       Notice.deliver(
         user: project.user, category: :verdict, template: :hours_corrected, path: routes.project_path(project),
@@ -76,7 +76,7 @@ module Notices
 
     # Explicit about the amounts so nobody discovers a dip on the coins page unexplained.
     def reverted(project, reason:, coins: 0, gems: 0, extra: [])
-      bell(project.user, :coins, project, "The approval of #{project.title} was reverted",
+      bell(project.user, :coins, project, "An admin reversed the approval of #{project.title}",
            [ removed(coins, gems), reason.presence ].compact.join(" "), routes.project_path(project))
       Notice.deliver(
         user: project.user, category: :verdict, template: :reverted, path: routes.project_path(project),
@@ -92,7 +92,7 @@ module Notices
     end
 
     def released(project, coins: nil, gems: nil, extra: [])
-      bell(project.user, :coins, project, "Your reward for #{project.title} was released",
+      bell(project.user, :coins, project, "Your reward for #{project.title} was released!",
            earned(coins.to_i, gems.to_i), routes.project_path(project))
       Notice.deliver(
         user: project.user, category: :verdict, template: :released, path: routes.project_path(project),
@@ -147,7 +147,7 @@ module Notices
 
     def grant(entry)
       amount = "#{entry.coins.abs} #{'coin'.pluralize(entry.coins.abs)}"
-      title = entry.coins.negative? ? "Your balance went down by #{amount}" : "You got #{amount}"
+      title = entry.coins.negative? ? "Your balance went down by #{amount}" : "You got #{amount}!"
 
       bell(entry.user, :coins, nil, title, entry.reason, routes.coins_path)
       Notice.deliver(user: entry.user, category: :grant, template: :grant, path: routes.coins_path,
@@ -162,7 +162,7 @@ module Notices
     end
 
     def order_placed(order)
-      bell(order.user, :delivery, order, "Your #{order.item_name} order was placed", nil,
+      bell(order.user, :delivery, order, "Your #{order.item_name} order is in!", nil,
            routes.shop_order_path(order))
       Notice.deliver(user: order.user, category: :shop, template: :order_placed,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
@@ -179,19 +179,19 @@ module Notices
 
     def order_released(order) = order_state(order, :order_released, "#{order.item_name} is off hold")
 
-    def order_approved(order) = order_state(order, :order_approved, "#{order.item_name} was approved")
+    def order_approved(order) = order_state(order, :order_approved, "#{order.item_name} was approved!")
 
     def order_verified(order) = order_state(order, :order_verified, "Identity verified for #{order.item_name}")
 
     def order_refunded(order)
-      bell(order.user, :delivery, order, "Your order for #{order.item_name} was refunded", order.external_note,
+      bell(order.user, :delivery, order, "#{order.item_name} was refunded", order.external_note,
            routes.shop_order_path(order))
       Notice.deliver(user: order.user, category: :shop, template: :order_refunded,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
 
     def order_rejected(order)
-      bell(order.user, :delivery, order, "Your order for #{order.item_name} was rejected", order.external_note,
+      bell(order.user, :delivery, order, "#{order.item_name} was rejected", order.external_note,
            routes.shop_order_path(order))
       Notice.deliver(user: order.user, category: :shop, template: :order_rejected,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
@@ -200,7 +200,7 @@ module Notices
     def campaign_step(enrollment, step, next_step:, fork: false, extra: [])
       campaign = enrollment.campaign
 
-      bell(enrollment.user, :campaign, campaign, "You finished a step on #{campaign.title}", step.descriptor,
+      bell(enrollment.user, :campaign, campaign, "You finished a step on #{campaign.title}!", step.descriptor,
            routes.map_region_path(campaign.region_id))
       Notice.deliver(user: enrollment.user, category: :campaign, template: :campaign_step,
                      path: routes.map_region_path(campaign.region_id),
@@ -210,7 +210,7 @@ module Notices
     def campaign_complete(enrollment, extra: [])
       campaign = enrollment.campaign
 
-      bell(enrollment.user, :campaign, campaign, "You finished #{campaign.title}", nil,
+      bell(enrollment.user, :campaign, campaign, "You finished #{campaign.title}!", nil,
            routes.map_region_path(campaign.region_id))
       Notice.deliver(user: enrollment.user, category: :campaign, template: :campaign_complete,
                      path: routes.map_region_path(campaign.region_id), campaign: campaign, extra: extra)

@@ -108,7 +108,7 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     save("approved-after-failed-check", sent[:text])
 
     assert_no_match(/still undergoing/, sent[:text])
-    assert_match(/second look/, sent[:text])
+    assert_match(/double-checking/, sent[:text])
     assert_no_match(/integrity|pass/i, sent[:text])
   end
 
@@ -122,7 +122,7 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     text = sent.sole[:text]
     assert_equal "verdict", sent.sole[:category]
     assert_includes text, "Tide &lt;Clock&gt; &amp; Co"
-    assert_match(/second look/, text)
+    assert_match(/double-checking/, text)
     assert_no_match(/integrity|pass|scripted|trust|admin reverted/i, text)
     assert_equal 1, bell_titles.grep(/needs another review/).size
     assert_empty bell_titles.grep(/integrity/i)
@@ -178,7 +178,7 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     save("integrity-failed-after-rejection", sent.map { |m| m[:text] }.join("\n\n---\n\n"))
 
     assert_equal %w[shop], sent.pluck(:category)
-    assert_no_match(/second look/, sent.sole[:text])
+    assert_no_match(/double-checking/, sent.sole[:text])
     assert_empty bell_titles.grep(/needs another review/)
     assert order.reload.on_hold?
     assert_equal 1, @user.notifications.where(subject: order).count

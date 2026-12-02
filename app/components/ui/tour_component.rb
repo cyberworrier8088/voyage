@@ -4,70 +4,70 @@ module Ui
   class TourComponent < BaseComponent
     HOME_STEPS = [
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
-        body: "In the world of Voyage, you'll help the island villagers by building technical projects for them." },
+        body: "Welcome to the island! You'll help the villagers by building technical projects for them." },
       { target: nil, title: "Campaigns and prizes", place: "center", pose: "sit",
-        body: "Collaborate with other voyagers, complete campaigns for NPCs and trade your winnings for prizes in the Voyage shop." },
+        body: "Team up with other voyagers and finish campaigns for NPCs. Then trade what you win for prizes in the Voyage shop!" },
       { target: ".quests__task--first", title: "That's one done", place: "left", pose: "cheer",
-        body: "You finished the tutorial and earned your first coins. Next up: start a real project." },
+        body: "You finished the tutorial and earned your first coins! Now start a real project." },
       { target: ".campaign-summary li[data-region=\"#{WorldMap.region_id("quicksand-island")}\"]", title: "Start a campaign", place: "left",
-        body: "The villagers on Treasure Island need help! Click a region and complete its campaign. " \
-              "They'll reward you with gifts and prizes!" },
+        body: "The villagers on Treasure Island need help! Click a region and finish its campaign " \
+              "to get gifts and prizes from them." },
       { target: ".next-step", title: "Ever unsure what to do?", place: "bottom", pose: "crouch",
-        body: "Come back home! This will tell you what you can do next." }
+        body: "Head home and this will show you what to do next." }
     ].freeze
 
     FIRST_QUEST_STEP = {
       target: ".quests__task--lit", title: "Your first quest", place: "left", hold: true,
-      body: "Complete your first quest by starting your first project."
+      body: "Start your first project to finish your first quest."
     }.freeze
 
     FORM_STEPS = [
       { target: ".the-work", title: "Create your project", place: "bottom",
         require: [ "#project_title", "#project_description" ],
-        body: "A name and a short description are enough to start. It doesn't need to be final!" },
+        body: "All you need is a name and a short description. They don't have to be final!" },
       { target: ".time-tracked", title: "Link your project to Hackatime", place: "left",
-        body: "We track the time you spend building your project using a plugin called Hackatime." },
+        body: "Hackatime is a plugin that tracks the time you spend building your project." },
       { target: ".hackatime-connect", title: "Connect Hackatime", place: "left", open: true,
-        body: "You can connect Hackatime here. It's optional, so press Next to do it later." },
+        body: "Connect Hackatime here, or press Next to do it later. It's optional!" },
       { target: ".hackatime-list", title: "Pick your Hackatime projects", place: "left", open: true,
-        body: "Once you install Hackatime and start coding, your projects will appear in this list." },
+        body: "After you install Hackatime and start coding, your projects will show up in this list." },
       { target: ".project-save", title: "You're done!", place: "left", hold: true,
-        body: "Press Create to make your first project." }
+        body: "Press Create to make your first project!" }
     ].freeze
 
     TUTORIAL_FORM_STEPS = FORM_STEPS.map do |step|
       next step unless step[:target] == ".the-work"
 
       step.merge(title: "Name your practice project",
-                 body: "Give it any name and a short description. This is just for the tutorial.")
+                 body: "Name it anything and add a short description. It's just for the tutorial!")
     end.freeze
 
     SHIP_STEP = { target: ".project-ship", title: "Ship your project!", place: "bottom",
-                  body: "Ship your project when it's in a demoable state! A real human reviewer will check over it." }.freeze
+                  body: "Ready to demo? Ship it, then a reviewer will check it over!" }.freeze
 
     TUTORIAL_SHOW_STEPS = [
       { target: ".project-status", title: "Your project's page", place: "bottom", pose: "crouch",
-        body: "Every project gets its own page. It's where you can post updates about what you're making!" },
+        body: "Every project has its own page for posting updates about what you're making!" },
       { target: ".project-ship", title: "Press Ship to finish", place: "bottom", hold: true,
-        body: "Real projects need a few more fields and a human review." }
+        body: "Real projects have a few more fields to fill in. A person reviews them too." }
     ].freeze
 
     TUTORIAL_DONE_STEPS = [
       { target: ".dock__item--shop", title: "Open the shop", place: "top", hold: true, pose: "crouch-sparkle",
-        body: "Tap Shop in the dock to spend the coins you just earned from the tutorial project!" }
+        body: "The tutorial project earned you coins! Tap Shop in the dock to spend them." }
     ].freeze
 
     SHOP_STEPS = [
       { target: ".tutorial-stickers", title: "Spend your coins", place: "bottom", hold: true, pose: "cheer",
-        body: "You'll earn coins for every project you ship. Spend them here on items in the shop." }
+        body: "Every project you ship earns coins. This is where you spend them on items in the shop!" }
     ].freeze
 
     LINKS_STEP = { target: ".project-links-wanted", title: "Open sourcing your project", place: "bottom",
-                   body: "Add a GitHub link (or other Git host) and a live demo so a reviewer can actually test out your work." }.freeze
+                   body: "Add a GitHub link (or other Git host) and a live demo. Reviewers need to test your work." }.freeze
 
     SHOW_STEPS = [
       { target: ".project-status", title: "Your project's page", place: "bottom", pose: "sit",
-        body: "Come back here any time to edit it." },
+        body: "You can come back and edit it any time." },
       SHIP_STEP,
       { target: ".band__logo", title: "Next up!", place: "bottom", hold: true,
         body: "Click here to go home." }
@@ -75,12 +75,12 @@ module Ui
 
     DEVLOG_STEPS = [
       { target: ".project-devlogs", title: "Devlogs", place: "left", pose: "sit",
-        body: "Devlogging means journalling about your progress on your project. It's fully optional! " \
-              "Write a few paragraphs about what you built, bugs you ran into, and show off what it looks like!" },
+        body: "Devlogs are journal entries about how your project is going. They're fully optional! " \
+              "Write a few paragraphs about what you built and the bugs you ran into, then show off what it looks like." },
       { target: ".project-devlogs", title: "When you can post", place: "left",
-        body: "You can post a devlog after 3 hours on a project, then once every 8 hours." },
+        body: "You can post your first devlog after 3 hours on a project, and one every 8 hours after that." },
       { target: ".project-devlogs", title: "What a devlog earns", place: "left", pose: "crouch",
-        body: "Each approved devlog earns #{LedgerEntry::COIN_VALUES['devlogged']} coins on top of the coins for your hours." }
+        body: "Approved devlogs earn #{LedgerEntry::COIN_VALUES['devlogged']} coins each. Your hours earn coins too!" }
     ].freeze
 
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze

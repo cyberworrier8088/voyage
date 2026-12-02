@@ -1,4 +1,5 @@
 header "👋 Welcome to #{Keep::NAME}!"
 
-section "*#{slack_escape(user.display_name)}*, your first step is the two-minute tutorial. " \
-        "It pays #{ShopItem::TUTORIAL_PRICE} coins, enough for the tutorial stickers in the shop.", markdown: true
+section "*#{slack_escape(user.display_name)}*, start with the two-minute tutorial! " \
+        "Finish it to earn #{ShopItem::TUTORIAL_PRICE} coins, then spend them on the tutorial stickers in the shop.",
+        markdown: true

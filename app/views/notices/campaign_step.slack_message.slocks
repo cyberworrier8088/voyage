@@ -9,7 +9,7 @@ won << mrkdwn_text("*Prize*\n🎁 #{slack_escape(step.prize_entry.name)}") if st
 section "You earned:", markdown: true, fields: won if won.any?
 
 if fork
-  section "*Next:* the trail splits here. Pick your path on the campaign's region page.", markdown: true
+  section "*Next:* choose a path on the campaign's region page.", markdown: true
 elsif next_step
   section "*Next:* #{slack_escape(next_step.descriptor)}", markdown: true
 end

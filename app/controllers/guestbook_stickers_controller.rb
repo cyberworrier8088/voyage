@@ -12,7 +12,7 @@ class GuestbookStickersController < ApplicationController
 
     Notification.batch!(user: @page, actor: current_user, kind: :comment, subject: @page,
                         path: profile_path(@page.username, anchor: "guestbook")) do |others|
-      "#{Notification.with_others(current_user.display_name, others)} put stickers in your guestbook."
+      "#{Notification.with_others(current_user.display_name, others)} put stickers in your guestbook"
     end
     back_to_page
   rescue ActiveRecord::RecordNotUnique

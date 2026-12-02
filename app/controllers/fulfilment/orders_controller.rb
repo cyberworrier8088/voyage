@@ -49,7 +49,7 @@ module Fulfilment
         Notices.order_fulfilled(@order)
         Notification.record!(
           user: @order.user, kind: :delivery, subject: @order,
-          title: "Your #{@order.item_name} was marked as fulfilled!",
+          title: "#{@order.item_name} was fulfilled!",
           body: @order.external_note.presence,
           path: shop_order_path(@order)
         )

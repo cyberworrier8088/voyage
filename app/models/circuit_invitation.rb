@@ -29,7 +29,7 @@ class CircuitInvitation < ApplicationRecord
     Notification.record!(
       user: invitee, kind: :circuit, subject: circuit,
       title: "#{inviter.display_name} invited you to #{circuit.name}",
-      body: "A circuit: everyone logs #{Setting.current.circuit_threshold_hours}h a week and everyone gets paid.",
+      body: "When everyone in a circuit logs #{Setting.current.circuit_threshold_hours}h a week, everyone gets paid.",
       path: Notification.routes.circuit_path
     )
     Notices.circuit_invited(invitation)

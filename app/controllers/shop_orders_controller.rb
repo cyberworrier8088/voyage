@@ -33,7 +33,7 @@ class ShopOrdersController < ApplicationController
       Notices.order_placed(order)
       if item.tutorial_reward?
         Notification.record!(user: current_user, kind: :delivery, subject: order,
-                             title: "Your tutorial stickers are coming",
+                             title: "Your tutorial stickers are coming!",
                              body: "We'll mail them to the address on your Hack Club Auth account.",
                              path: shop_order_path(order))
         redirect_to overview_path, notice: User::TUTORIAL_DONE_NOTICE

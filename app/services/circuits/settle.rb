@@ -184,8 +184,8 @@ module Circuits
 
         Notification.record!(
           user: member.user, kind: :circuit, subject: @week.circuit,
-          title: "You're gold for the #{@week.label_in_sentence}",
-          body: "Your approved hours cover the week. You get the coins once the rest of the circuit is approved too.",
+          title: "You're gold for the #{@week.label_in_sentence}!",
+          body: "Your approved hours cover the week! The coins come once the rest of the circuit is approved too.",
           path: Notification.routes.circuit_path
         )
         Notices.circuit_gold(member)
@@ -194,8 +194,8 @@ module Circuits
       @paid.each do |member, coins|
         Notification.record!(
           user: member.user, kind: :circuit, subject: @week.circuit,
-          title: "#{@week.circuit.name} finished the #{@week.label_in_sentence}",
-          body: "Everyone's hours are approved: #{coins} #{'coin'.pluralize(coins)} are yours.",
+          title: "#{@week.circuit.name} finished the #{@week.label_in_sentence}!",
+          body: "Everyone's hours are approved! You get #{coins} #{'coin'.pluralize(coins)}.",
           path: Notification.routes.circuit_path
         )
         Notices.circuit_completed(member, coins: coins)

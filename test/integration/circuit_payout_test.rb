@@ -46,7 +46,7 @@ class CircuitPayoutTest < ActionDispatch::IntegrationTest
     assert_not member(@bex).gold?
     assert @week.reload.pending?
     assert_equal 0, LedgerEntry.circuit_completed.count
-    assert_equal "You're gold for the week of #{@week.starts_on.strftime('%-d %b')}",
+    assert_equal "You're gold for the week of #{@week.starts_on.strftime('%-d %b')}!",
                  @ada.notifications.circuit.last.title
 
     approve(@bex_project)
