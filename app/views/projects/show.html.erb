@@ -10,6 +10,7 @@
   <%= render Ui::ButtonComponent.new(:secondary, size: :sm, icon: :arrow_left, label: "All projects", href: projects_path) %>
 </p>
 
+<div class="project-top">
 <header class="project-head project-status">
   <div class="project-head__line">
     <h1 class="project-head__title"><%= @project.title %></h1>
@@ -46,6 +47,7 @@
     <%= render Ui::ButtonComponent.new(:secondary, href: project_path(@project, view: "public"), icon: :arrow_right, label: "Public view", class: "project-public-view") %>
   <% end %>
 </div>
+</div>
 
 <% if tutorial %>
   <div class="tutorial-note mb-6">
@@ -74,6 +76,14 @@
 
 <% unless tutorial %>
   <div class="project-notes" id="ship-blockers">
+    <% if @project.user == current_user && !current_user.hackatime_connected? %>
+      <div class="project-notes__hackatime">
+        <p class="text-sm font-semibold text-ink-900">Connect Hackatime to post devlogs and ship this project.</p>
+        <%= form_with(**provider_form_options("hackatime")) do %>
+          <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, label: "Connect Hackatime") %>
+        <% end %>
+      </div>
+    <% end %>
     <% if @project.rejected? %>
       <p class="text-sm font-semibold text-ink-700">Reship your project once you've fixed what the reviewer requested!</p>
     <% end %>

@@ -4807,6 +4807,39 @@
     margin-block: 1rem 1.5rem;
   }
 
+  @media (width >= 48rem) {
+    .project-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .project-top > .project-head {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .project-top > .project-head__actions {
+      flex: none;
+      justify-content: flex-end;
+      max-width: 50%;
+      margin-top: 0;
+    }
+  }
+
+  .project-notes__hackatime {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .project-notes .project-notes__hackatime p {
+    margin-bottom: 0;
+  }
+
   .project-head__actions .hint__bubble {
     left: 0;
     right: auto;
