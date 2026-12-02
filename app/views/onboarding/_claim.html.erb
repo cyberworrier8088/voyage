@@ -10,6 +10,11 @@
         <%= render Ui::ErrorsComponent.new(applicant.record) %>
       <% end %>
 
+      <p class="claim-avatar__hint" aria-hidden="true">
+        Click here to customize your Voyager!
+        <svg viewBox="0 0 40 40"><path d="M37 5C24 3 10 9 7 31"/><path d="M1 24l6 8 7-6"/></svg>
+      </p>
+
       <div class="claim-avatar">
         <%= render layout: "avatars/editor", locals: { parts: parts } do %>
           <%= render Ui::ButtonComponent.new(:primary, label: "Done", type: :button, full_width: true,
