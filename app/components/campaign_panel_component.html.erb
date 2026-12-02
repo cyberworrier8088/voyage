@@ -1,13 +1,15 @@
 <% scene = proc do |s, shown| %>
-  <div class="campaign-scene__stage" data-step-view-target="stage" data-index="<%= s.index %>" <%= "hidden" unless shown %>>
+  <div class="campaign-scene__stage" data-step-view-target="stage" data-index="<%= s.index %>"
+       data-controller="typed-line" data-typed-line-key-value="<%= line_key(s) %>"
+       data-typed-line-speaker-value="<%= s.speaker.name %>" <%= "hidden" unless shown %>>
     <% if s.speaker.portrait %>
       <img class="campaign-scene__portrait" src="<%= s.speaker.portrait %>" alt="" loading="lazy">
     <% end %>
-    <div class="campaign-scene__box">
+    <div class="campaign-scene__box" data-action="click->typed-line#skip">
       <% if s.speaker.name %>
         <span class="campaign-scene__speaker campaign-scene__speaker--<%= s.speaker.tone %>"><%= s.speaker.name %></span>
       <% end %>
-      <p class="campaign-scene__line"><%= s.line %></p>
+      <p class="campaign-scene__line" data-typed-line-target="text"><%= s.line %></p>
     </div>
   </div>
 <% end %>

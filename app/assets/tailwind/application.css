@@ -10244,6 +10244,10 @@
   .campaign-scene__speaker--green { background-color: var(--color-green-700); }
   .campaign-scene__speaker--gold { background-color: var(--color-gold-600); color: var(--color-ink-900); }
 
+  .campaign-scene__stage[data-typing] .campaign-scene__box {
+    cursor: var(--cursor-pointer);
+  }
+
   .campaign-scene__line {
     font-size: var(--text-sm);
     line-height: 1.45;

@@ -193,6 +193,9 @@ class CampaignPanelComponent < Ui::BaseComponent
     @main_scene = (Scene.new(index: "main", speaker: speaker, line: line) if line.present?)
   end
 
+  # Keyed on the text too, so an edited line types again.
+  def line_key(scene) = "#{campaign.id}:#{Digest::MD5.hexdigest(scene.line)[0, 10]}"
+
   def extra_scenes
     replays = stops.select { |stop| stop.step && stop.state == :done && stop.step.lore_after.present? }
                    .map { |stop| Scene.new(index: stop.index, speaker: speaker_for(stop.step), line: stop.step.lore_after) }

@@ -88,6 +88,22 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
     screenshot "campaign_scene_finished"
   end
 
+  test "a line types out the first time it's shown and appears whole after that" do
+    page.driver.browser.manage.window.resize_to(1280, 800)
+    sign_in_as @user
+    visit "/map/1"
+    stage = ".map-panel:not([hidden]) .campaign-scene__stage:not([hidden])"
+    assert_selector "#{stage}[data-typing]"
+    assert_operator find("#{stage} .campaign-scene__line").text.length, :<, @campaign.lore.length
+    find("#{stage} .campaign-scene__box").click
+    assert_no_selector "#{stage}[data-typing]"
+    assert_selector "#{stage} .campaign-scene__line", exact_text: @campaign.lore
+
+    visit "/map/1"
+    assert_selector "#{stage} .campaign-scene__line", exact_text: @campaign.lore
+    assert_no_selector "#{stage}[data-typing]", wait: 0.5
+  end
+
   test "an item prize waits in the panel with the line of the step that gave it" do
     page.driver.browser.manage.window.resize_to(1280, 800)
     enrollment = CampaignEnrollment.start!(user: @user, campaign: @campaign)
