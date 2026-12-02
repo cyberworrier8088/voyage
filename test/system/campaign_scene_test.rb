@@ -193,6 +193,9 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
     visit "/map/1"
     assert_selector ".campaign-scene__speaker", text: "Fenn"
     assert_no_sideways_scroll
+    start = find(".map-panel:not([hidden]) .campaign-scene__cards").rect
+    assert_operator find(".map-panel:not([hidden]) .campaign-scene__reward").rect.y, :>, start.y + start.height - 1,
+                    "the reward sits under the Start button on a phone"
     screenshot "campaign_scene_phone_before_start"
 
     CampaignEnrollment.start!(user: @user, campaign: @campaign)

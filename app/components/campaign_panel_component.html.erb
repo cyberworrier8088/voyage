@@ -124,10 +124,53 @@
     <% if caption %><p class="campaign-route__caption"><%= caption %></p><% end %>
   </div>
 
-  <div class="campaign-scene__stages" aria-live="polite"
-       <% if (art = region_art) %>style="background-image: url('<%= art %>')"<% end %>>
-    <% scene.(main_scene, true) if main_scene %>
-    <% extra_scenes.each { |s| scene.(s, false) } %>
+  <div class="campaign-scene__side">
+    <div class="campaign-scene__stages" aria-live="polite"
+         <% if (art = region_art) %>style="background-image: url('<%= art %>')"<% end %>>
+      <% scene.(main_scene, true) if main_scene %>
+      <% extra_scenes.each { |s| scene.(s, false) } %>
+    </div>
+
+    <% if campaign.reward_item %>
+      <% item = campaign.reward_item %>
+      <article class="campaign-scene__card campaign-scene__reward <%= "campaign-scene__card--ready" if finish_state == :pending %>"
+               data-step-view-target="reward">
+        <div class="campaign-scene__reward-head">
+          <% if item.pictured? %><%= image_tag item.picture, alt: "", loading: "lazy", class: "campaign-scene__picture" %><% end %>
+          <div class="min-w-0">
+            <% if (status = FINISH_STATUS[finish_state]) %><p class="campaign-scene__status"><%= status %></p><% end %>
+            <p class="campaign-scene__task"><%= item.name %></p>
+            <% if bonus_summary.present? %><p class="campaign-scene__hint">plus <%= bonus_summary %></p><% end %>
+            <% if finish_state == :claimed %><p class="campaign-scene__hint">Order <%= enrollment.reward_order.status %></p><% end %>
+          </div>
+        </div>
+        <% if finish_state == :pending %>
+          <%= form_with url: claim_reward_campaign_enrollment_path(enrollment), method: :post, class: "campaign-scene__claim" do %>
+            <% if address_missing? %><%= render "shared/missing_address", css: "campaign-scene__hint", origin: helpers.map_region_path(campaign.region_id) %><% end %>
+            <details class="campaign-scene__notes">
+              <summary>Order notes (optional)</summary>
+              <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note_reward_#{enrollment.id}", rows: 2,
+                    maxlength: 500, placeholder: "Please leave it at my building's front desk", class: "mt-1.5",
+                    aria: { label: "Order notes" }) %>
+            </details>
+            <div class="campaign-scene__actions">
+              <%= render Ui::ButtonComponent.new(:gold, size: :md, type: :submit, burst: 3, label: "Claim #{item.name}") %>
+              <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Decline",
+                    href: decline_reward_campaign_enrollment_path(enrollment), method: :post,
+                    form: { data: { turbo_confirm: "Decline #{item.name}? This can't be undone." } }) %>
+            </div>
+          <% end %>
+        <% end %>
+        <% finisher_crowd.() %>
+      </article>
+    <% elsif bonus_summary.present? || finishers.any? %>
+      <article class="campaign-scene__card campaign-scene__reward" data-step-view-target="reward">
+        <% if bonus_summary.present? %>
+          <p class="campaign-scene__hint"><%= completed? ? "Earned" : "Finish to earn" %> <%= bonus_summary %></p>
+        <% end %>
+        <% finisher_crowd.() %>
+      </article>
+    <% end %>
   </div>
 
   <div class="campaign-scene__cards" id="campaign-cards-<%= campaign.id %>">
@@ -181,47 +224,6 @@
         <% end %>
       <% elsif active? && (now = stops.find { |stop| stop.state == :current && stop.step }) %>
         <% step_card.(now, true) %>
-      <% end %>
-
-      <% if campaign.reward_item %>
-        <% item = campaign.reward_item %>
-        <article class="campaign-scene__card campaign-scene__reward <%= "campaign-scene__card--ready" if finish_state == :pending %>"
-                 data-step-view-target="reward">
-          <div class="campaign-scene__reward-head">
-            <% if item.pictured? %><%= image_tag item.picture, alt: "", loading: "lazy", class: "campaign-scene__picture" %><% end %>
-            <div class="min-w-0">
-              <% if (status = FINISH_STATUS[finish_state]) %><p class="campaign-scene__status"><%= status %></p><% end %>
-              <p class="campaign-scene__task"><%= item.name %></p>
-              <% if bonus_summary.present? %><p class="campaign-scene__hint">plus <%= bonus_summary %></p><% end %>
-              <% if finish_state == :claimed %><p class="campaign-scene__hint">Order <%= enrollment.reward_order.status %></p><% end %>
-            </div>
-          </div>
-          <% if finish_state == :pending %>
-            <%= form_with url: claim_reward_campaign_enrollment_path(enrollment), method: :post, class: "campaign-scene__claim" do %>
-              <% if address_missing? %><%= render "shared/missing_address", css: "campaign-scene__hint", origin: helpers.map_region_path(campaign.region_id) %><% end %>
-              <details class="campaign-scene__notes">
-                <summary>Order notes (optional)</summary>
-                <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note_reward_#{enrollment.id}", rows: 2,
-                      maxlength: 500, placeholder: "Please leave it at my building's front desk", class: "mt-1.5",
-                      aria: { label: "Order notes" }) %>
-              </details>
-              <div class="campaign-scene__actions">
-                <%= render Ui::ButtonComponent.new(:gold, size: :md, type: :submit, burst: 3, label: "Claim #{item.name}") %>
-                <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Decline",
-                      href: decline_reward_campaign_enrollment_path(enrollment), method: :post,
-                      form: { data: { turbo_confirm: "Decline #{item.name}? This can't be undone." } }) %>
-              </div>
-            <% end %>
-          <% end %>
-          <% finisher_crowd.() %>
-        </article>
-      <% elsif bonus_summary.present? || finishers.any? %>
-        <article class="campaign-scene__card campaign-scene__reward" data-step-view-target="reward">
-          <% if bonus_summary.present? %>
-            <p class="campaign-scene__hint"><%= completed? ? "Earned" : "Finish to earn" %> <%= bonus_summary %></p>
-          <% end %>
-          <% finisher_crowd.() %>
-        </article>
       <% end %>
     </div>
 
