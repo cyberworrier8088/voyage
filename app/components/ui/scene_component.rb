@@ -126,6 +126,13 @@ module Ui
 
     def backdrop_poster = background_url.delete_suffix(".mp4") + ".jpg"
 
+    # Firefox builds without a full H.264 decoder (Fedora's) can only play the VP9 copy.
+    # A <source> list fell back to the mp4 after a Turbo visit, so the webm goes in src.
+    def backdrop_webm
+      url = background_url.delete_suffix(".mp4") + ".webm"
+      url if Rails.public_path.join(url.delete_prefix("/")).exist?
+    end
+
     def wrapper_attrs
       { class: class_names("scene", "scene--film": video_backdrop?, "scene--bubble": @bubble),
         data: { controller: "scene", scene_open_value: open, scene_repeat_value: @repeat,

@@ -27,10 +27,11 @@ export default class extends Controller {
     this.finished = false
     this.chosen = false
     this.picked = null
-    this.initialBackground = this.hasBackdropTarget ? this.backdropTarget.getAttribute("src") : null
+    this.initialBackground = this.hasBackdropTarget ? this.backdropTarget.dataset.url : null
     this.initialFocus = this.element.dataset.focus
     this.initialFigures = { you: this.element.dataset.figure, npc: this.element.dataset.npcFigure }
     this.stillness = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (this.hasVideoBackdrop && this.backdropTarget.error) this.backdropFailed()
     if (this.stillness && this.hasVideoBackdrop) this.backdropTarget.pause()
     this.typed = []
     window.addEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
@@ -487,7 +488,28 @@ export default class extends Controller {
 
   // Reassigning an unchanged src restarts a video backdrop from its first frame.
   setBackdrop(url) {
-    if (this.backdropTarget.getAttribute("src") !== url) this.backdropTarget.src = url
+    if (!url || this.backdropTarget.dataset.url === url) return
+
+    this.backdropTarget.dataset.url = url
+    delete this.backdropTarget.dataset.fallback
+    delete this.backdropTarget.dataset.retried
+    this.backdropTarget.src = url
+  }
+
+  // Firefox fails the first request of a video that Turbo built in its detached document; a reload succeeds.
+  backdropFailed() {
+    const video = this.backdropTarget
+    if (!video.dataset.retried) {
+      video.dataset.retried = "true"
+      video.load()
+      return
+    }
+
+    const fallback = video.dataset.fallback
+    if (!fallback) return
+
+    delete video.dataset.fallback
+    video.src = fallback
   }
 
   get hasVideoBackdrop() {

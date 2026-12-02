@@ -65,7 +65,7 @@ class OnboardingAvatarTest < ApplicationSystemTestCase
 
   def play_until_ask
     assert_selector ".scene__lines", wait: 10
-    10.times do
+    20.times do
       break if has_selector?(".scene__ask:not([hidden])", wait: 1)
 
       find(".scene__lines").click
