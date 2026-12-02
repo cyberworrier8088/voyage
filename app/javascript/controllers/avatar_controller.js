@@ -13,28 +13,29 @@ const hslToHex = (hue, saturation, lightness) => {
   return channel(0) + channel(8) + channel(4)
 }
 
-// Each slider has 25 snapped positions. Hue spreads over the colour wheel; saturation and lightness run from 0 to 100.
-const sliderValue = (name, position) => (name === "hue" ? (position * 360) / 25 : (position * 100) / 24)
-const sliderPosition = (name, value) => (name === "hue" ? Math.round((value * 25) / 360) % 25 : Math.round((value * 24) / 100))
+// The hue slider has 25 snapped positions around the colour wheel.
+const hueValue = (position) => (position * 360) / 25
+const huePosition = (hue) => Math.round((hue * 25) / 360) % 25
+
+// Matches Avatar::OFF_BODY and Avatar::SIMILAR_DISTANCE.
+const OFF_BODY = ["background", "face", "hands", "neckwear", "headwear"]
+const similar = (hex, other) => {
+  const channels = (value) => value.match(/../g).map((pair) => parseInt(pair, 16))
+  const [a, b] = [channels(hex), channels(other)]
+  return a.reduce((sum, value, index) => sum + (value - b[index]) ** 2, 0) < 60 ** 2
+}
 
 const shadeHex = (hex) => hex.match(/../g).map((pair) => Math.round(parseInt(pair, 16) * 0.55).toString(16).padStart(2, "0")).join("")
 
-const hexToHsl = (hex) => {
+const hexToHue = (hex) => {
   const [r, g, b] = hex.match(/../g).map((pair) => parseInt(pair, 16) / 255)
   const max = Math.max(r, g, b)
-  const min = Math.min(r, g, b)
-  const delta = max - min
-  const lightness = (max + min) / 2
-  const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1))
+  const delta = max - Math.min(r, g, b)
   let hue = 0
   if (delta !== 0 && max === r) hue = ((g - b) / delta) % 6
   else if (delta !== 0 && max === g) hue = (b - r) / delta + 2
   else if (delta !== 0) hue = (r - g) / delta + 4
-  return {
-    hue: Math.round((hue * 60 + 360) % 360) % 360,
-    saturation: Math.round(saturation * 100),
-    lightness: Math.round(lightness * 100),
-  }
+  return Math.round((hue * 60 + 360) % 360) % 360
 }
 
 export default class extends Controller {
@@ -190,22 +191,7 @@ export default class extends Controller {
   // one tab, so every slider set for it follows the change. The slider being dragged keeps its own values.
   tint(event) {
     const wrapper = event.target.closest(".avatar-maker__color")
-    const channel = (name) => sliderValue(name, Number(wrapper.querySelector(`input[data-channel="${name}"]`).value))
-    this.paintGroup(wrapper.dataset.group, hslToHex(channel("hue"), channel("saturation"), channel("lightness")), wrapper)
-  }
-
-  setSliders(wrapper, hsl) {
-    for (const [name, value] of Object.entries(hsl)) {
-      wrapper.querySelector(`input[data-channel="${name}"]`).value = sliderPosition(name, value)
-    }
-  }
-
-  // The saturation and lightness tracks show the colour as it is now, so each group carries its current hue.
-  tracks(wrapper) {
-    for (const name of [ "hue", "saturation", "lightness" ]) {
-      const value = sliderValue(name, Number(wrapper.querySelector(`input[data-channel="${name}"]`).value))
-      wrapper.style.setProperty(`--${name}`, name === "hue" ? value : `${value}%`)
-    }
+    this.paintGroup(wrapper.dataset.group, hslToHex(hueValue(Number(event.target.value)), 100, 50), wrapper)
   }
 
   paintGroup(group, hex, source = null) {
@@ -218,8 +204,7 @@ export default class extends Controller {
     }
     for (const wrapper of this.element.querySelectorAll(`.avatar-maker__color[data-group="${group}"]`)) {
       wrapper.querySelector(".avatar-maker__color-preview").style.backgroundColor = `#${hex}`
-      if (wrapper !== source) this.setSliders(wrapper, hexToHsl(hex))
-      this.tracks(wrapper)
+      if (wrapper !== source) wrapper.querySelector("input[data-channel=hue]").value = huePosition(hexToHue(hex))
     }
   }
 
@@ -255,16 +240,28 @@ export default class extends Controller {
     this.shuffleColors()
   }
 
-  // Mirrors Avatar.random: the background never matches the body, and an ink never matches the colour it outlines.
+  // Mirrors Avatar.random: everything but the arms stays off the body colour, an ink stays off its fill,
+  // and the background stays off every part colour while the palette allows it.
   shuffleColors() {
     const sample = (list) => list[Math.floor(Math.random() * list.length)]
     const fields = this.colorTargets.filter((field) => field.dataset.palette)
     const valueOf = (group) => fields.find((field) => field.dataset.group === group)?.value
-    const avoidOf = (field) => field.dataset.fill || (field.dataset.group === "background" ? "body" : null)
-    const order = (field) => (field.dataset.fill ? 2 : field.dataset.group === "background" ? 1 : 0)
+    const parts = fields.filter((field) => !field.dataset.fill && field.dataset.group !== "background")
+    const avoidOf = (field) => {
+      if (field.dataset.fill) return [ valueOf(field.dataset.fill), valueOf("body") ]
+      if (field.dataset.group === "background") return parts.map((part) => part.value)
+      return OFF_BODY.includes(field.dataset.group) ? [ valueOf("body") ] : []
+    }
+    const order = (field) => {
+      if (field.dataset.group === "body") return 0
+      if (field.dataset.fill) return 3
+      return field.dataset.group === "background" ? 2 : 1
+    }
+    const allowed = (palette, avoid) => palette.filter((hex) => !avoid.some((other) => similar(hex, other)))
     for (const field of fields.sort((a, b) => order(a) - order(b))) {
-      const avoid = avoidOf(field) && valueOf(avoidOf(field))
-      this.paintGroup(field.dataset.group, sample(field.dataset.palette.split(" ").filter((hex) => hex !== avoid)))
+      const palette = field.dataset.palette.split(" ")
+      const choices = allowed(palette, avoidOf(field).filter(Boolean))
+      this.paintGroup(field.dataset.group, sample(choices.length ? choices : allowed(palette, [ valueOf("body") ])))
     }
   }
 

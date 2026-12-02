@@ -87,6 +87,16 @@ module Avatar
 
   def self.allowed?(layer, name, unlocked) = !locked?(layer, name) || unlocked.include?("#{layer}/#{name}")
 
+  # Random avatars keep these groups off the body colour; arms may match it, like the default.
+  # The background also avoids every other part colour unless the palette runs out.
+  OFF_BODY = %w[background face hands neckwear headwear].freeze
+  # Closer than this in RGB counts as the same colour, so Light Gold and Straw Gold never sit on each other.
+  SIMILAR_DISTANCE = 60
+
+  def self.similar?(hex, other)
+    hex.scan(/../).zip(other.scan(/../)).sum { |a, b| (a.hex - b.hex)**2 } < SIMILAR_DISTANCE**2
+  end
+
   def self.colors(group)
     group == "face" ? PALETTE.merge(DARK => DARK_NAME) : PALETTE
   end
@@ -169,9 +179,16 @@ module Avatar
 
       [ layer, (free + (optional?(layer) ? [ NONE ] : [])).sample ]
     end
-    GROUPS.each_key { |group| parts[color_key(group)] = colors(group).keys.sample }
-    parts[color_key("background")] = (colors("background").keys - [ parts[color_key("body")] ]).sample
-    INK_KEYS.each { |group, key| parts[key] = (colors("face").keys - [ parts[color_key(group)] ]).sample }
+    body = parts[color_key("body")] = colors("body").keys.sample
+    pick = lambda do |group, avoid|
+      allowed = ->(others) { colors(group).keys.reject { |hex| others.any? { |other| similar?(hex, other) } } }
+      (allowed.(avoid).presence || allowed.([ body ])).sample
+    end
+    (GROUPS.keys - [ "body", "background" ]).each do |group|
+      parts[color_key(group)] = pick.(group, OFF_BODY.include?(group) ? [ body ] : [])
+    end
+    parts[color_key("background")] = pick.("background", (GROUPS.keys - [ "background" ]).map { |group| parts[color_key(group)] })
+    INK_KEYS.each { |group, key| parts[key] = pick.("face", [ parts[color_key(group)], body ]) }
     FLIPPABLE.each { |layer| parts[flip_key(layer)] = [ "0", "1" ].sample }
     normalize(parts)
   end
