@@ -95,14 +95,15 @@
       <% end %>
       <span class="campaign-fork__name"><%= path.name %></span>
       <% if !choosing && path.description.present? %>
-        <span class="campaign-fork__description"><%= path.description %></span>
+        <span class="campaign-fork__description" title="<%= path.description %>"><%= path.description %></span>
       <% end %>
-      <span class="campaign-fork__tasks">
-        <% path_tasks(path).each do |task| %><span><%= task.descriptor %></span><% end %>
+      <span class="campaign-fork__row">
+        <% tasks = path_tasks(path).map(&:descriptor).to_sentence %>
+        <span class="campaign-fork__tasks" title="<%= tasks %>"><%= tasks %></span>
+        <% if (prizes = path_prizes(path)).any? %>
+          <span class="campaign-scene__prizes"><% visuals.(prizes) %></span>
+        <% end %>
       </span>
-      <% if (prizes = path_prizes(path)).any? %>
-        <span class="campaign-scene__prizes"><% visuals.(prizes) %></span>
-      <% end %>
     <% end %>
   <% end %>
 <% end %>

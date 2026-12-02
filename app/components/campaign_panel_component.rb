@@ -128,7 +128,7 @@ class CampaignPanelComponent < Ui::BaseComponent
 
   def stop_mark(stop)
     return icon(:star) if stop.kind == :finish
-    return icon(:flag) if stop.kind == :fork
+    return icon(:fork) if stop.kind == :fork
     return icon(:chest) if stop.kind == :prize
     return icon(:check) if stop.state == :done
 
