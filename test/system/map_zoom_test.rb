@@ -75,7 +75,7 @@ class MapZoomTest < ApplicationSystemTestCase
     CampaignEnrollment.create!(user: @user, campaign: campaign, started_at: Time.current, status: :active)
     CampaignEnrollment.create!(user: create_user(username: "wren"), campaign: campaign, started_at: Time.current, status: :active)
     visit "/map/2"
-    assert_selector ".map-panel[data-region='2'] .campaign-steps__item--current .avatar-stack__face", count: 1
+    assert_selector ".map-panel[data-region='2'] .campaign-scene__card .avatar-stack__link", count: 1
     first_step = find(".map-trail-frame[data-region='2'] .map-trail__node--current.map-trail__node--here")
     walk = find(".map-walk[data-walk-region-value='2']", visible: :all)
     assert_in_delta first_step["data-map-x"].to_f, walk["data-walk-x"].to_f, 0.1
@@ -85,25 +85,25 @@ class MapZoomTest < ApplicationSystemTestCase
     assert_in_delta first_step["data-map-x"].to_f, walk["data-walk-x"].to_f, 0.1
     screenshot "map-voyager-pinned"
     within(".map-panel[data-region='2']") do
-      labels = all(".campaign-steps__label").map { |label| label.text.squish }
-      assert_equal [ "Ship first", "Choose a path", "Ship low", "Write low", "Ship high", "Write it up", "Finish" ], labels
-      assert_selector ".campaign-panel__card h4", text: "Ship first"
+      titles = all(".campaign-route__stop").map { |stop| stop["title"] }
+      assert_equal [ "Ship first", "Pick a path", "Write it up", campaign.reward_item.name ], titles
+      assert_selector ".campaign-scene__task", text: "Ship first"
       assert_link "Open projects"
       screenshot "campaign-panel-fork"
 
-      find(".campaign-steps__item--current .campaign-steps__row").click
-      assert_selector ".campaign-steps__item--open", text: "1 voyager is on this step."
+      find(".campaign-route__stop[title='Write it up']").click
+      assert_selector ".campaign-scene__view", text: "Write it up"
+      assert_no_link "Open projects"
 
       send_keys :escape
-      assert_no_selector ".campaign-steps__item--open"
+      assert_link "Open projects"
     end
     assert_selector ".map-panel[data-region='2']", visible: :visible
 
     find(".map-trail-frame[data-region='2'] .map-trail__node[aria-label*='Ship high']").click
     within(".map-panel[data-region='2']") do
-      row = find(".campaign-steps__item--open")
-      assert_includes row.text, "Ship high"
-      assert_equal "true", row.find(".campaign-steps__row")["aria-expanded"]
+      assert_selector ".campaign-scene__view", text: "Ship high"
+      assert_equal "true", find(".campaign-route__stop[title='Pick a path']")["aria-pressed"]
     end
     screenshot "campaign-panel-selected"
   end
@@ -111,12 +111,13 @@ class MapZoomTest < ApplicationSystemTestCase
   test "the island ribbon carries the campaign description behind an info button once started" do
     visit "/map/#{@campaign.region_id}"
     within(".map-panel[data-region='#{@campaign.region_id}']") do
-      assert_selector ".campaign-panel__description", text: @campaign.description
+      assert_text @campaign.description
       assert_no_selector ".map-panel__info"
       click_on "Start campaign"
     end
     within(".map-panel[data-region='#{@campaign.region_id}']") do
-      assert_no_selector ".campaign-panel__description"
+      assert_no_selector ".campaign-scene__description"
+      assert_no_selector ".campaign-scene__line", text: @campaign.description
       find(".map-panel__info .hint__button").click
       assert_selector ".map-panel__info .hint__bubble", text: @campaign.description, visible: :visible
     end
@@ -132,7 +133,7 @@ class MapZoomTest < ApplicationSystemTestCase
 
     visit "/map/2"
     within(".map-panel[data-region='2']") do
-      assert_selector ".campaign-steps__item", count: 15
+      assert_selector ".campaign-route__stop", count: 15
       panel = find(".map-panel__card").rect
       assert_operator panel.y + panel.height, :<=, page.evaluate_script("window.innerHeight")
     end

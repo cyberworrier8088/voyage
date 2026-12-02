@@ -54,8 +54,8 @@ class CampaignStepPrizesTest < ActionDispatch::IntegrationTest
 
     get map_region_path(@campaign.region_id)
     assert_select "form[action=?]", claim_campaign_step_prize_path(completion)
-    assert_select ".campaign-panel__card--ready", text: /Kiverian patch/
-    assert_select ".campaign-steps__item--prize", text: /ready/
+    assert_select ".campaign-scene__card--ready", text: /Kiverian patch/
+    assert_select ".campaign-scene__status", text: "Ready to claim"
     File.write(Rails.root.join("tmp/screenshots/campaign_step_prize_claim.html"), response.body)
 
     post claim_campaign_step_prize_path(completion), params: { user_note: "Green please" }

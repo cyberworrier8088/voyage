@@ -15,8 +15,16 @@
           <%= render Ui::FieldComponent.new(form: f, name: :title, required: true, maxlength: 120) %>
           <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 2,
                 required: true, hint: "Shown in the region panel.") %>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <%= render Ui::FieldComponent.new(form: f, name: :npc_name, label: "NPC name", maxlength: 40,
+                  note: "optional", placeholder: "Fenn") %>
+            <%= render Ui::FieldComponent.new(form: f, name: :npc_portrait, as: :file_field, label: "NPC portrait",
+                  note: "optional", accept: ShopItem::IMAGE_TYPES.join(","), hint: "Up to 2 MB.") %>
+          </div>
           <%= render Ui::FieldComponent.new(form: f, name: :lore, as: :text_area, rows: 3, note: "optional",
-                hint: "Shown above the trail.") %>
+                hint: "The NPC says this before the campaign starts.") %>
+          <%= render Ui::FieldComponent.new(form: f, name: :lore_finish, as: :text_area, rows: 2, label: "Finish lore",
+                note: "optional", hint: "The NPC says this after the last step.") %>
         </div>
       <% end %>
 

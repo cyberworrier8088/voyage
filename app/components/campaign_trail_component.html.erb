@@ -16,7 +16,7 @@
       <button type="button" class="map-trail__fork-tag" style="<%= position_style(tag[:point]) %>"
               data-trail-target="tag" data-trail-index="fork"
               data-map-x="<%= tag[:point][0] %>" data-map-y="<%= tag[:point][1] %>"
-              data-action="trail#select" aria-controls="map-step-<%= campaign.id %>-fork"
+              data-action="trail#select" aria-controls="campaign-cards-<%= campaign.id %>"
               aria-label="Path: <%= tag[:path].name %>. Opens path choice">
         <span class="map-trail__fork-name"><%= tag[:path].name %></span>
         <% if tag[:rewards].any? %><span class="map-trail__fork-rewards"><%= tag[:rewards].join(" · ") %></span><% end %>
@@ -35,7 +35,7 @@
             data-trail-target="node" data-trail-index="<%= step.id %>"
             data-map-x="<%= point[0] %>" data-map-y="<%= point[1] %>"
             data-action="trail#select" aria-pressed="false"
-            aria-controls="map-step-<%= campaign.id %>-<%= step.id %>"
+            aria-controls="campaign-cards-<%= campaign.id %>"
             aria-label="<%= node_label(step, state) %>">
       <%= mark(step, state) %>
       <% if count %><span class="map-trail__count" aria-hidden="true"><%= count[0] %>/<%= count[1] %></span><% end %>
@@ -50,7 +50,7 @@
           data-trail-target="node" data-trail-index="finish"
           data-map-x="<%= finish_point[0] %>" data-map-y="<%= finish_point[1] %>"
           data-action="trail#select" aria-pressed="false"
-          aria-controls="map-step-<%= campaign.id %>-finish"
+          aria-controls="campaign-cards-<%= campaign.id %>"
           aria-label="Campaign finish<%= crowd_label(:finish, finishers) %>">
     ★
     <%= crowd_tag(finishers) %>

@@ -24,12 +24,13 @@ class IslandViewTest < ApplicationSystemTestCase
     sleep 1
     screenshot "island-view-rotated"
 
-    node.click
-    assert_equal "true", node["aria-pressed"]
-    assert_selector ".map-panel[data-region='1'] .campaign-steps__item--open"
+    step = find(".map-trail-frame[data-region='1'] .map-trail__node[data-trail-index='#{@campaign.steps.first.id}']")
+    step.click
+    assert_equal "true", step["aria-pressed"]
+    assert_selector ".map-panel[data-region='1'] .campaign-route__stop[aria-pressed='true']"
 
     send_keys :escape
-    assert_no_selector ".campaign-steps__item--open"
+    assert_no_selector ".campaign-route__stop[aria-pressed='true']"
     assert_selector ".island-view.island-view--on"
     send_keys :escape
     assert_no_selector ".island-view.island-view--on"
@@ -79,7 +80,7 @@ class IslandViewTest < ApplicationSystemTestCase
     node.click
     assert_selector ".island-view__marker:not([hidden])"
     assert eventually(timeout: 15) { node[:class].include?("map-trail__node--here") }, "voyager didn't reach the finish"
-    assert_selector ".map-panel[data-region='1'] .campaign-steps__item--finish.campaign-steps__item--open"
+    assert_selector ".map-panel[data-region='1'] .campaign-scene__reward.is-flashing"
     screenshot "island-view-walked-to-finish"
   end
 

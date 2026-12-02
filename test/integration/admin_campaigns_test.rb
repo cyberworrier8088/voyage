@@ -37,6 +37,35 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
     assert_select ".toast-stack", text: /A fork needs at least two paths/
   end
 
+  test "the campaign and each path save their NPC name, portrait and lines" do
+    post admin_campaigns_path, params: {
+      campaign: {
+        region_id: 1, title: "Merino Fields", description: "Sheep.", lore: "Shearing season's close!",
+        lore_finish: "The valley's talking about you!", npc_name: "  Fenn ", npc_portrait: screenshot_upload,
+        paths_attributes: { "0" => { position: 1, name: "Weaver", description: "Leave a mark!", npc_name: "Odile",
+                                     npc_portrait: screenshot_upload } }
+      }
+    }
+    campaign = Campaign.sole
+    assert_redirected_to edit_admin_campaign_path(campaign)
+    assert_equal [ "Fenn", "The valley's talking about you!" ], [ campaign.npc_name, campaign.lore_finish ]
+    assert campaign.npc_portrait.attached?
+    assert_equal "Odile", campaign.paths.sole.npc_name
+    assert campaign.paths.sole.npc_portrait.attached?
+
+    get edit_admin_campaign_path(campaign)
+    assert_select "input[name='campaign[npc_name]'][value='Fenn']"
+    assert_select "input[name='campaign[paths_attributes][0][npc_name]'][value='Odile']"
+
+    patch admin_campaign_path(campaign), params: { campaign: { npc_name: "" } }
+    assert_nil campaign.reload.npc_name
+    assert campaign.npc_portrait.attached?, "a blank file field keeps the portrait"
+
+    campaign.npc_portrait.attach(io: StringIO.new("x" * 3.megabytes), filename: "big.png", content_type: "image/png")
+    assert_not campaign.valid?
+    assert_includes campaign.errors[:npc_portrait].to_sentence, "smaller than 2MB"
+  end
+
   test "paths and step rewards round-trip through the form, and publishing checks every path" do
     post admin_campaigns_path, params: {
       campaign: {

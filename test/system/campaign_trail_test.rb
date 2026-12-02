@@ -39,7 +39,7 @@ class CampaignTrailSystemTest < ApplicationSystemTestCase
     assert_equal [ "The low road", "The high road" ], tags.map { |tag| tag.find(".map-trail__fork-name").text }
     assert_includes tags.first.text, "+5 coins"
     tags.last.click
-    assert_selector ".map-panel[data-region='1'] .campaign-steps__item--open .campaign-steps__row", text: "Choose a path"
+    assert_selector ".map-panel[data-region='1'] label.campaign-fork__reply", text: "The high road"
     screenshot "campaign-trail-fork"
   end
 

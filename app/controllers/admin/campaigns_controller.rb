@@ -93,11 +93,12 @@ module Admin
     end
 
     def campaign_params
-      params.expect(campaign: [ :region_id, :title, :description, :lore, :gem_reward,
-                                :badge_name, :badge_glyph, :badge_rarity, :reward_sticker,
+      params.expect(campaign: [ :region_id, :title, :description, :lore, :lore_finish, :npc_name, :npc_portrait,
+                                :gem_reward, :badge_name, :badge_glyph, :badge_rarity, :reward_sticker,
                                 :merch_name, :merch_description, :merch_image,
                                 :merch_fulfilment_instructions,
-                                { paths_attributes: [ [ :id, :key, :position, :name, :description, :_destroy ] ],
+                                { paths_attributes: [ [ :id, :key, :position, :name, :description, :npc_name,
+                                                        :npc_portrait, :_destroy ] ],
                                   steps_attributes: [ [ :id, :position, :kind, :requirement, :min_members, :descriptor,
                                                         :lore_after, :path_key, :coins, :gems,
                                                         :prize, :prize_item_id, :_destroy ] ] } ])

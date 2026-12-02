@@ -35,8 +35,8 @@ class CampaignStepPrizesSystemTest < ApplicationSystemTestCase
     create_shipped_project(user: user)
     sign_in_as user
     visit "/map/1"
-    within(".campaign-panel__card--ready") { assert_button "Claim" }
-    assert_selector ".campaign-steps__item--prize", text: "ready"
+    within(".campaign-scene__card--ready") { assert_button "Claim Kiverian patch" }
+    assert_selector ".campaign-route__stop--prize.campaign-route__stop--done"
     screenshot "campaign_step_prize_claim"
   end
 

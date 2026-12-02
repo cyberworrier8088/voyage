@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class CampaignPath < ApplicationRecord
+  include NpcPortrait
+
   belongs_to :campaign, inverse_of: :paths
   has_many :steps, -> { order(:position) }, class_name: "CampaignStep", dependent: :restrict_with_error,
            inverse_of: :path

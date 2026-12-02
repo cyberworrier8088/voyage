@@ -11,7 +11,11 @@ module MapCampaigns
   # never waits on the server; the page only fetches again when a form changes something.
   def load_map_campaigns
     @regions = WorldMap::STATES
-    campaigns = Campaign.published.includes(:paths, steps: :path, reward_item: { image_attachment: AttachedMedia::DISPLAY_PRELOAD }).index_by(&:region_id)
+    campaigns = Campaign.published.includes(
+      { paths: { npc_portrait_attachment: AttachedMedia::DISPLAY_PRELOAD } },
+      { npc_portrait_attachment: AttachedMedia::DISPLAY_PRELOAD },
+      { steps: :path }, { reward_item: { image_attachment: AttachedMedia::DISPLAY_PRELOAD } }
+    ).index_by(&:region_id)
     @unlocked_region_ids = campaigns.keys.to_set
     crowds = CampaignCrowds.for(campaigns.values.map(&:id), except: current_user&.id)
     enrollments = {}

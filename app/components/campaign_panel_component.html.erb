@@ -1,224 +1,239 @@
-<div class="campaign-panel">
-  <% if introducing? %>
-    <p class="campaign-panel__description">
-      <% if title_shown %><b><%= campaign.title %>.</b><% end %>
-      <%= campaign.description %>
-    </p>
-  <% end %>
-
-  <div class="campaign-panel__columns">
-    <% item = proc do |row| %>
-        <% id = "map-step-#{campaign.id}-#{row_index(row).split.first}" %>
-        <li class="<%= row_classes(row) %>" id="<%= id %>" data-step-view-target="step" data-index="<%= row_index(row) %>"
-            <%= "aria-current=step" if row.state == :current %>>
-          <%= content_tag(has_details?(row) ? :button : :div, class: "campaign-steps__row",
-                **(has_details?(row) ? { type: "button", aria: { expanded: false, controls: "#{id}-more" },
-                                         data: { action: "step-view#toggle" } } : {})) do %>
-            <span class="campaign-steps__mark" aria-hidden="true"><%= mark(row) %></span>
-            <span class="campaign-steps__label">
-              <% if row.state == :done %><span class="sr-only">Done: </span><% end %><%= label(row) %>
-            </span>
-            <% if (people = crowd(row)) %>
-              <%= render AvatarStackComponent.new(users: people.users, total: people.count, limit: 3, size: :sm, linked: false) %>
-              <% if people.any? %><span class="sr-only"><%= people.count %> here</span><% end %>
-            <% end %>
-            <% if (text = meta(row)) %><span class="campaign-steps__meta"><%= text %></span><% end %>
-          <% end %>
-
-          <% if meter?(row) %>
-            <% step = row.steps.first %>
-            <%= render Ui::MeterComponent.new(value: progress_on(step), max: step.requirement, tone: :gold,
-                  label: "Progress on #{step.descriptor}", class: "campaign-steps__meter") %>
-          <% end %>
-
-          <% if has_details?(row) %>
-            <div class="campaign-steps__more" id="<%= id %>-more">
-              <% case row.kind %>
-              <% when :finish %>
-                <% if finishers.any? %>
-                  <div class="campaign-steps__crowd">
-                    <%= render AvatarStackComponent.new(users: finishers.users, total: finishers.count, limit: 5) %>
-                    <span><%= pluralize(finishers.count, "voyager") %> <%= finishers.count == 1 ? "has" : "have" %> beaten this campaign!</span>
-                  </div>
-                <% end %>
-              <% else %>
-                <% step = row.steps.first %>
-                <% unless carded?(row) %>
-                  <% if row.state == :done && step.lore_after.present? %><p class="campaign-steps__lore"><%= step.lore_after %></p><% end %>
-                  <% if step_detail(step, row.state).present? %><p><%= step_detail(step, row.state) %></p><% end %>
-                  <% if detail_rewards(row, step).any? %>
-                    <p class="campaign-steps__rewards">
-                      <% detail_rewards(row, step).each do |label, tone| %><%= render Ui::BadgeComponent.new(label, tone: tone) %><% end %>
-                    </p>
-                  <% end %>
-                <% end %>
-                <% if users_on(step).any? %>
-                  <div class="campaign-steps__crowd">
-                    <%= render AvatarStackComponent.new(users: users_on(step).users, total: users_on(step).count, limit: 5) %>
-                    <span><%= pluralize(users_on(step).size, "voyager") %> <%= users_on(step).size == 1 ? "is" : "are" %> on this step.</span>
-                  </div>
-                <% end %>
-              <% end %>
-            </div>
-          <% end %>
-        </li>
+<% scene = proc do |s, shown| %>
+  <div class="campaign-scene__stage" data-step-view-target="stage" data-index="<%= s.index %>" <%= "hidden" unless shown %>>
+    <% if s.speaker.portrait %>
+      <img class="campaign-scene__portrait" src="<%= s.speaker.portrait %>" alt="" loading="lazy">
     <% end %>
+    <div class="campaign-scene__box">
+      <% if s.speaker.name %>
+        <span class="campaign-scene__speaker campaign-scene__speaker--<%= s.speaker.tone %>"><%= s.speaker.name %></span>
+      <% end %>
+      <p class="campaign-scene__line"><%= s.line %></p>
+    </div>
+  </div>
+<% end %>
 
-    <ol class="campaign-steps" aria-label="Campaign steps">
-      <% rows.each do |row| %>
-        <% if row.kind.in?(%i[fork path]) %>
-          <li class="<%= row_classes(row) %>" id="map-step-<%= campaign.id %>-fork" data-step-view-target="step" data-index="fork"
-              <%= "aria-current=step" if row.state == :current %>>
-            <div class="campaign-steps__row campaign-steps__head">
-              <span class="campaign-steps__flag" aria-hidden="true"><%= mark(row) %></span>
-              <span class="campaign-steps__label"><%= row.kind == :fork ? "Choose a path" : enrollment.path.name %></span>
-              <% if row.kind == :fork %>
-                <%= render AvatarStackComponent.new(users: choosers.users, total: choosers.count, limit: 5, size: :sm) %>
-              <% elsif steering? %>
-                <% other_paths.each do |path| %>
-                  <%= button_to "Switch to #{path.name}", choose_path_campaign_enrollment_path(enrollment),
-                        params: { path_id: path.id }, class: "campaign-steps__switch", form_class: "contents",
-                        form: { data: { turbo_confirm: format(SWITCH_CONFIRMATION, path: path.name) } } %>
-                <% end %>
-              <% end %>
-            </div>
-            <% if row.kind == :fork %>
-              <div class="campaign-steps__columns">
-                <% row.children.each do |column| %>
-                  <div class="campaign-steps__column">
-                    <h4 class="campaign-steps__path"><%= column.path.name %></h4>
-                    <% if column.path.description.present? %>
-                      <p class="campaign-steps__path-description"><%= column.path.description %></p>
-                    <% end %>
-                    <ol class="campaign-steps__nested">
-                      <% column.rows.each { |child| item.(child) } %>
-                    </ol>
-                    <% if at_fork? %>
-                      <%= render Ui::ButtonComponent.new(:primary, size: :sm, full_width: true,
-                            href: choose_path_campaign_enrollment_path(enrollment), method: :post,
-                            params: { path_id: column.path.id }) do %>Pick<span class="sr-only"> <%= column.path.name %></span><% end %>
-                    <% end %>
-                  </div>
-                <% end %>
-              </div>
-            <% else %>
-              <% if enrollment.path.description.present? %>
-                <p class="campaign-steps__path-description"><%= enrollment.path.description %></p>
-              <% end %>
-              <ol class="campaign-steps__nested">
-                <% row.children.each { |child| item.(child) } %>
-              </ol>
-            <% end %>
-          </li>
-        <% else %>
-          <% item.(row) %>
+<% visuals = proc do |list| %>
+  <% list.each do |visual| %>
+    <span class="campaign-scene__prize">
+      <% if visual.src %>
+        <%= image_tag visual.src, alt: "", loading: "lazy", class: "campaign-scene__thumb" %>
+      <% else %>
+        <span class="campaign-scene__thumb" aria-hidden="true"><%= icon(:chest) %></span>
+      <% end %>
+      <span><%= visual.name %></span>
+    </span>
+  <% end %>
+<% end %>
+
+<% finisher_crowd = proc do %>
+  <% if finishers.any? %>
+    <div class="campaign-scene__crowd">
+      <%= render AvatarStackComponent.new(users: finishers.users, total: finishers.count, limit: 5, size: :sm) %>
+      <span><%= pluralize(finishers.count, "voyager") %> <%= finishers.count == 1 ? "has" : "have" %> beaten this campaign!</span>
+    </div>
+  <% end %>
+<% end %>
+
+<% step_card = proc do |stop, main| %>
+  <% step = stop.step %>
+  <article class="campaign-scene__card">
+    <% if step.prize? && (status = prize_status(step)) %>
+      <p class="campaign-scene__status"><%= status %></p>
+    <% elsif stop.state == :done && (on = done_on(step)) %>
+      <p class="campaign-scene__status campaign-scene__status--done">Done <%= on.strftime("%-d %b") %></p>
+    <% end %>
+    <% unless step.prize? %><h3 class="campaign-scene__task"><%= step.descriptor %></h3><% end %>
+    <% if !step.prize? && stop.state != :done && step_detail(step, stop.state).present? %>
+      <p class="campaign-scene__hint"><%= step_detail(step, stop.state) %></p>
+    <% end %>
+    <% if stop.state == :current && counted?(step) %>
+      <%= render Ui::MeterComponent.new(value: progress_on(step), max: step.requirement, tone: :gold,
+            label: "Progress on #{step.descriptor}") %>
+    <% end %>
+    <% if stop.state == :done && (done = action_subjects(step)).any? %>
+      <p class="campaign-scene__hint"><%= done.to_sentence %></p>
+    <% end %>
+    <% if step.prize? %>
+      <div class="campaign-scene__prizes"><% visuals.(prize_visuals(step)) %></div>
+    <% elsif rewards(step).any? %>
+      <p class="campaign-scene__badges">
+        <% rewards(step).each do |label, tone| %><%= render Ui::BadgeComponent.new(label, tone: tone) %><% end %>
+      </p>
+    <% end %>
+    <% if !step.prize? && (people = users_on(step)).any? %>
+      <div class="campaign-scene__crowd">
+        <%= render AvatarStackComponent.new(users: people.users, total: people.count, limit: 5, size: :sm) %>
+        <span><%= pluralize(people.count, "voyager") %> <%= people.count == 1 ? "is" : "are" %> on this step.</span>
+      </div>
+    <% end %>
+    <% if main && (action = action_for(step)) %>
+      <div class="campaign-scene__actions">
+        <%= render Ui::ButtonComponent.new(:primary, size: :md, label: action[0], href: action[1]) %>
+      </div>
+    <% end %>
+    <% if main && steering? %>
+      <div class="campaign-scene__actions">
+        <% other_paths.each do |path| %>
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Switch to #{path.name}",
+                href: choose_path_campaign_enrollment_path(enrollment), method: :post, params: { path_id: path.id },
+                form: { data: { turbo_confirm: format(SWITCH_CONFIRMATION, path: path.name) } }) %>
         <% end %>
+      </div>
+    <% end %>
+  </article>
+<% end %>
+
+<% path_list = proc do |choosing| %>
+  <% campaign.paths.each do |path| %>
+    <% tag = choosing ? :label : :div %>
+    <%= content_tag tag, class: "campaign-fork__reply campaign-fork__reply--#{path_tone(path)}" do %>
+      <% if choosing %>
+        <input type="radio" name="path_id" value="<%= path.id %>" required class="campaign-fork__radio"
+               data-action="step-view#preview" data-index="path-<%= path.id %>">
+      <% end %>
+      <span class="campaign-fork__name"><%= path.name %></span>
+      <% if !choosing && path.description.present? %>
+        <span class="campaign-fork__description"><%= path.description %></span>
+      <% end %>
+      <span class="campaign-fork__tasks">
+        <% path_tasks(path).each do |task| %><span><%= task.descriptor %></span><% end %>
+      </span>
+      <% if (prizes = path_prizes(path)).any? %>
+        <span class="campaign-scene__prizes"><% visuals.(prizes) %></span>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<div class="campaign-scene">
+  <div class="campaign-scene__top">
+    <ol class="campaign-route" aria-label="Campaign steps">
+      <% stops.each do |stop| %>
+        <li>
+          <button type="button" class="<%= stop_classes(stop) %>" data-step-view-target="stop" data-index="<%= stop.index %>"
+                  data-action="step-view#pick" aria-label="<%= stop_label(stop) %>" title="<%= stop.label %>"
+                  aria-pressed="false" <%= "aria-current=step" if stop.state == :current %>>
+            <span class="campaign-route__mark" aria-hidden="true"><%= stop_mark(stop) %></span>
+          </button>
+        </li>
       <% end %>
     </ol>
+    <% if caption %><p class="campaign-route__caption"><%= caption %></p><% end %>
+  </div>
 
-    <div class="campaign-panel__side">
+  <div class="campaign-scene__stages" aria-live="polite"
+       <% if (art = region_art) %>style="background-image: url('<%= art %>')"<% end %>>
+    <% scene.(main_scene, true) if main_scene %>
+    <% extra_scenes.each { |s| scene.(s, false) } %>
+  </div>
+
+  <div class="campaign-scene__cards" id="campaign-cards-<%= campaign.id %>">
+    <div class="campaign-scene__view" data-step-view-target="view" data-index="main">
       <% if introducing? %>
+        <p class="campaign-scene__description">
+          <% if title_shown? %><b><%= campaign.title %>.</b><% end %>
+          <%= campaign.description %>
+        </p>
         <%= render Ui::ButtonComponent.new(:primary, size: :md, full_width: true, burst: 1,
               label: enrollment ? "Resume campaign" : "Start campaign",
-              href: campaign_enrollments_path, method: :post,
-              params: { campaign_id: campaign.id },
+              href: campaign_enrollments_path, method: :post, params: { campaign_id: campaign.id },
               form: switch_confirmation ? { data: { turbo_confirm: switch_confirmation } } : {}) %>
+        <% if campaign.forked? %>
+          <div class="campaign-fork"><% path_list.(false) %></div>
+        <% end %>
       <% end %>
 
       <% pending_prizes.each do |completion| %>
         <% item = completion.campaign_step.prize_item %>
-        <div class="campaign-panel__card campaign-panel__card--ready">
-          <div class="campaign-panel__reward">
-            <% if item.pictured? %>
-              <%= image_tag item.picture, alt: "", loading: "lazy", class: "campaign-panel__picture" %>
-            <% end %>
-            <p class="min-w-0 flex-1 text-sm font-bold leading-snug"><%= item.name %></p>
-          </div>
-          <%= form_with url: claim_campaign_step_prize_path(completion), method: :post, class: "campaign-panel__claim" do %>
-            <% if address_missing? %><%= render "shared/missing_address", css: "campaign-panel__hint", origin: helpers.map_region_path(campaign.region_id) %><% end %>
-            <details class="campaign-panel__notes">
+        <article class="campaign-scene__card campaign-scene__card--ready">
+          <div class="campaign-scene__prizes"><% visuals.([ Visual.new(name: item.name, src: (item.picture if item.pictured?)) ]) %></div>
+          <%= form_with url: claim_campaign_step_prize_path(completion), method: :post, class: "campaign-scene__claim" do %>
+            <% if address_missing? %><%= render "shared/missing_address", css: "campaign-scene__hint", origin: helpers.map_region_path(campaign.region_id) %><% end %>
+            <details class="campaign-scene__notes">
               <summary>Order notes (optional)</summary>
               <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note_#{completion.id}", rows: 2,
                     maxlength: 500, placeholder: "Please leave it at my building's front desk", class: "mt-1.5",
                     aria: { label: "Order notes" }) %>
             </details>
-            <div class="campaign-panel__actions">
-              <%= render Ui::ButtonComponent.new(:gold, size: :sm, type: :submit, burst: 3, label: "Claim") %>
+            <div class="campaign-scene__actions">
+              <%= render Ui::ButtonComponent.new(:gold, size: :md, type: :submit, burst: 3, label: "Claim #{item.name}") %>
               <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Decline",
                     href: decline_campaign_step_prize_path(completion), method: :post,
                     form: { data: { turbo_confirm: "Decline #{item.name}? This can't be undone." } }) %>
             </div>
           <% end %>
-        </div>
+        </article>
       <% end %>
 
       <% if at_fork? %>
-        <% if latest_lore %>
-          <div class="campaign-panel__card campaign-panel__card--sunken"><p class="campaign-panel__lore mb-0"><%= latest_lore %></p></div>
+        <%= form_with url: choose_path_campaign_enrollment_path(enrollment), method: :post, class: "campaign-fork" do %>
+          <fieldset class="campaign-fork__set">
+            <legend class="campaign-fork__legend">
+              <span class="sr-only">Pick a path</span>
+              <%= render AvatarStackComponent.new(users: choosers.users, total: choosers.count, limit: 5, size: :sm) %>
+            </legend>
+            <% path_list.(true) %>
+          </fieldset>
+          <%= render Ui::ButtonComponent.new(:primary, size: :md, full_width: true, type: :submit, label: "Pick") %>
         <% end %>
-      <% elsif active? && current_step %>
-        <% step = current_step %>
-        <div class="campaign-panel__card campaign-panel__card--white">
-          <% if latest_lore %><p class="campaign-panel__lore"><%= latest_lore %></p><% end %>
-          <h4 class="campaign-panel__step"><%= step.descriptor %></h4>
-          <% if step_detail(step, :current).present? %>
-            <p class="campaign-panel__hint"><%= step_detail(step, :current) %></p>
-          <% end %>
-          <% if rewards(step).any? %>
-            <p class="campaign-steps__rewards">
-              <% rewards(step).each do |label, tone| %><%= render Ui::BadgeComponent.new(label, tone: tone) %><% end %>
-            </p>
-          <% end %>
-          <% if (action = action_for(step)) %>
-            <div class="campaign-panel__actions">
-              <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: action[0], href: action[1]) %>
-            </div>
-          <% end %>
-        </div>
+      <% elsif active? && (now = stops.find { |stop| stop.state == :current && stop.step }) %>
+        <% step_card.(now, true) %>
       <% end %>
 
       <% if campaign.reward_item %>
         <% item = campaign.reward_item %>
-        <div class="campaign-panel__card <%= finish_state == :pending ? "campaign-panel__card--ready" : "campaign-panel__card--sunken" %>"
-             data-step-view-target="reward">
-          <% if finish_state != :ahead && latest_lore %><p class="campaign-panel__lore"><%= latest_lore %></p><% end %>
-          <div class="campaign-panel__reward">
-            <% if item.pictured? %>
-              <%= image_tag item.picture, alt: "", loading: "lazy", class: "campaign-panel__picture" %>
-            <% end %>
-            <div class="min-w-0 flex-1 text-sm">
-              <% if (status = FINISH_STATUS[finish_state]) %><p class="campaign-panel__hint"><%= status %></p><% end %>
-              <p class="font-bold leading-snug"><%= item.name %></p>
-              <% if bonus_summary.present? %><p class="campaign-panel__hint">plus <%= bonus_summary %></p><% end %>
-              <% if finish_state == :claimed %>
-                <p class="campaign-panel__hint">Order <%= enrollment.reward_order.status %></p>
-              <% end %>
+        <article class="campaign-scene__card campaign-scene__reward <%= "campaign-scene__card--ready" if finish_state == :pending %>"
+                 data-step-view-target="reward">
+          <div class="campaign-scene__reward-head">
+            <% if item.pictured? %><%= image_tag item.picture, alt: "", loading: "lazy", class: "campaign-scene__picture" %><% end %>
+            <div class="min-w-0">
+              <% if (status = FINISH_STATUS[finish_state]) %><p class="campaign-scene__status"><%= status %></p><% end %>
+              <p class="campaign-scene__task"><%= item.name %></p>
+              <% if bonus_summary.present? %><p class="campaign-scene__hint">plus <%= bonus_summary %></p><% end %>
+              <% if finish_state == :claimed %><p class="campaign-scene__hint">Order <%= enrollment.reward_order.status %></p><% end %>
             </div>
           </div>
           <% if finish_state == :pending %>
-            <%= form_with url: claim_reward_campaign_enrollment_path(enrollment), method: :post, class: "campaign-panel__claim" do %>
-              <% if address_missing? %><%= render "shared/missing_address", css: "campaign-panel__hint", origin: helpers.map_region_path(campaign.region_id) %><% end %>
-              <details class="campaign-panel__notes">
+            <%= form_with url: claim_reward_campaign_enrollment_path(enrollment), method: :post, class: "campaign-scene__claim" do %>
+              <% if address_missing? %><%= render "shared/missing_address", css: "campaign-scene__hint", origin: helpers.map_region_path(campaign.region_id) %><% end %>
+              <details class="campaign-scene__notes">
                 <summary>Order notes (optional)</summary>
-                <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note", rows: 2,
+                <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note_reward_#{enrollment.id}", rows: 2,
                       maxlength: 500, placeholder: "Please leave it at my building's front desk", class: "mt-1.5",
                       aria: { label: "Order notes" }) %>
               </details>
-              <div class="campaign-panel__actions">
-                <%= render Ui::ButtonComponent.new(:gold, size: :sm, type: :submit, burst: 3, label: "Claim #{item.name}") %>
+              <div class="campaign-scene__actions">
+                <%= render Ui::ButtonComponent.new(:gold, size: :md, type: :submit, burst: 3, label: "Claim #{item.name}") %>
                 <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Decline",
                       href: decline_reward_campaign_enrollment_path(enrollment), method: :post,
                       form: { data: { turbo_confirm: "Decline #{item.name}? This can't be undone." } }) %>
               </div>
             <% end %>
           <% end %>
-        </div>
-      <% elsif bonus_summary.present? %>
-        <div class="campaign-panel__card campaign-panel__card--sunken" data-step-view-target="reward">
-          <% if enrollment&.completed? && latest_lore %><p class="campaign-panel__lore"><%= latest_lore %></p><% end %>
-          <p class="text-sm"><span class="campaign-panel__hint"><%= enrollment&.completed? ? "Earned" : "Finish to earn" %></span> <%= bonus_summary %></p>
-        </div>
+          <% finisher_crowd.() %>
+        </article>
+      <% elsif bonus_summary.present? || finishers.any? %>
+        <article class="campaign-scene__card campaign-scene__reward" data-step-view-target="reward">
+          <% if bonus_summary.present? %>
+            <p class="campaign-scene__hint"><%= completed? ? "Earned" : "Finish to earn" %> <%= bonus_summary %></p>
+          <% end %>
+          <% finisher_crowd.() %>
+        </article>
       <% end %>
     </div>
+
+    <% card_stops.each do |stop| %>
+      <div class="campaign-scene__view" data-step-view-target="view" data-index="<%= view_index(stop) %>" hidden>
+        <% if stop.kind == :fork %>
+          <article class="campaign-scene__card">
+            <h3 class="campaign-scene__task">Pick a path</h3>
+            <div class="campaign-fork"><% path_list.(false) %></div>
+          </article>
+        <% else %>
+          <% step_card.(stop, false) %>
+        <% end %>
+        <button type="button" class="campaign-scene__back" data-action="step-view#reset"><%= back_label %></button>
+      </div>
+    <% end %>
   </div>
 </div>

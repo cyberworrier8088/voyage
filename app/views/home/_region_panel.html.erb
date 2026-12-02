@@ -1,7 +1,6 @@
 <%# locals: (panel:, active_enrollment:) %>
 <div class="map-panel map-panel--<%= panel.side %>" role="region" aria-labelledby="map-region-title-<%= panel.region["id"] %>"
      data-explore-target="panel" data-region="<%= panel.region["id"] %>" data-map-fit data-controller="step-view"
-     data-step-view-open-class="campaign-steps__item--open"
      data-action="trail:select@window->step-view#show explore:depth@window->step-view#reset keydown.esc@document->step-view#back" hidden>
   <div class="plate map-panel__card">
     <header class="map-panel__head">

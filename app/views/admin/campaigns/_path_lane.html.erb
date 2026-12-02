@@ -15,7 +15,12 @@
   <div class="trail-inspector__fields" hidden>
     <%= render Ui::FieldComponent.new(form: pf, name: :name, maxlength: 40, required: true, label: "Path name",
           placeholder: "The low road") %>
-    <%= render Ui::FieldComponent.new(form: pf, name: :description, label: "Description", note: "optional") %>
+    <%= render Ui::FieldComponent.new(form: pf, name: :description, label: "Description", note: "optional",
+          hint: "The path's NPC says this when a member views the path.") %>
+    <%= render Ui::FieldComponent.new(form: pf, name: :npc_name, label: "NPC name", maxlength: 40, note: "optional",
+          hint: "Blank uses the campaign's NPC.") %>
+    <%= render Ui::FieldComponent.new(form: pf, name: :npc_portrait, as: :file_field, label: "NPC portrait",
+          note: "optional", accept: ShopItem::IMAGE_TYPES.join(",")) %>
     <div class="flex">
       <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Delete path", class: "ms-auto",
             data: { action: "trail-editor#removePath" }) %>

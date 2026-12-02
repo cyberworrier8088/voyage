@@ -40,7 +40,8 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
         assert_selector ".map-panel__title"
         assert_selector ".map-panel__back"
       end
-      assert_selector ".campaign-steps__item--current", text: "Write a devlog"
+      assert_selector ".campaign-scene__card", text: "Write a devlog"
+      assert_selector ".campaign-route__caption", text: "Step 2 of 4 · The high road"
     end
     card_rect = card.rect
     back_rect = find(".map-panel__back").rect
@@ -52,7 +53,7 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
     assert_equal @high, @user.campaign_enrollments.sole.reload.path
 
     accept_confirm { click_on "Switch to The low road" }
-    assert_selector ".campaign-steps__band .campaign-steps__head", text: "The low road"
+    assert_selector ".campaign-route__caption", text: "The low road"
 
     page.driver.browser.manage.window.resize_to(390, 844)
     visit "/map/1"
@@ -60,10 +61,8 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
     screenshot "campaign_panel_phone"
   end
 
-  test "the step list joins steps with a bar, splits into path columns at the fork and shows a chosen path as a band" do
+  test "the route numbers the longest path, and the cards show who else is on a step or at the fork" do
     page.driver.browser.manage.window.resize_to(1280, 800)
-    @campaign.steps.find_by!(descriptor: "Ship again")
-             .update_columns(descriptor: "Ship again, this time with a longer step name that wraps over several lines")
     2.times { |n| CampaignEnrollment.start!(user: create_user(username: "crowd#{n}"), campaign: @campaign) }
     wren = create_user(username: "wren")
     enrollment = CampaignEnrollment.start!(user: wren, campaign: @campaign)
@@ -71,14 +70,11 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
     visit "/map/1"
 
     within(".map-panel__card") do
-      current = find(".campaign-steps > .campaign-steps__item--current")
-      assert_includes current.text, "Ship a project"
-      assert_equal 2, current.all(".avatar-stack__face").size
-      assert_no_selector ".campaign-steps__item--current > .campaign-steps__row a"
-      assert_selector ".campaign-steps__band .campaign-steps__column", count: 2
-      assert_no_button "Pick"
+      card = find(".campaign-scene__card", text: "Ship a project")
+      assert_equal 2, card.all(".avatar-stack__link").size
+      assert_selector ".campaign-route__stop[aria-label='Step 4, ahead: Ship again']"
+      assert_no_button "Pick", exact: true
     end
-    screenshot "campaign_steps_rail"
 
     chooser = create_user(username: "chooser")
     CampaignEnrollment.start!(user: chooser, campaign: @campaign)
@@ -87,65 +83,19 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
     assert enrollment.reload.at_fork?
     visit "/map/1"
     within(".map-panel__card") do
-      assert_selector ".campaign-steps > .campaign-steps__item--done", text: "Ship a project"
-      band = find(".campaign-steps__band.campaign-steps__item--current")
-      assert_includes band.find(".campaign-steps__head").text, "Choose a path"
-      assert_selector ".campaign-steps__head .avatar-stack__link", count: 1
-      high = find(".campaign-steps__column", text: "The high road")
-      assert_equal %w[2 3], high.all(".campaign-steps__mark").map(&:text)
-      assert_equal "4", find(".campaign-steps > .campaign-steps__item", text: "Ship again").find(".campaign-steps__mark").text
-      screenshot "campaign_steps_fork"
-      within(high) { click_on "Pick" }
+      assert_selector ".campaign-route__stop[aria-label='Step 1, done: Ship a project']"
+      assert_selector ".campaign-route__stop[aria-label='Step 4, ahead: Ship again']"
+      assert_selector ".campaign-fork__legend .avatar-stack__link", count: 1
+      find(".campaign-fork__reply", text: "The high road").click
+      assert_selector ".campaign-scene__line", text: "Two devlogs."
+      click_button "Pick", exact: true
     end
 
     within(".map-panel__card") do
-      assert_selector ".campaign-steps__band .campaign-steps__head", text: "The high road"
-      assert_selector ".campaign-steps__head button", text: "Switch to The low road"
-      assert_selector ".campaign-steps__nested .campaign-steps__item--current", text: "Write a devlog"
-      assert_no_selector ".campaign-steps__column"
+      assert_selector ".campaign-route__stop[aria-label='Step 3, ahead: Write another']"
+      assert_selector ".campaign-scene__card", text: "Write a devlog"
+      assert_button "Switch to The low road"
     end
-    assert_selector ".campaign-steps__band > .campaign-steps__path-description", text: "Two devlogs."
     assert_equal @high, enrollment.reload.path
-    assert_bar_reaches_marks
-    screenshot "campaign_steps_path_chosen"
-    phone_screenshot "campaign_steps_path_chosen_phone"
-  end
-
-  test "the step list fits a phone at the fork" do
-    wren = create_user(username: "wren")
-    CampaignEnrollment.start!(user: wren, campaign: @campaign)
-    create_shipped_project(user: wren)
-    sign_in_as wren
-    phone_screenshot "campaign_steps_fork_phone"
-    within(".campaign-steps__band") do
-      columns = all(".campaign-steps__column").map(&:rect)
-      assert_equal columns.first.y, columns.last.y, "path columns sit side by side"
-      all(".campaign-steps__column .key").each { |button| assert_operator button.rect.height, :>=, 24 }
-    end
-    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=,
-                    page.evaluate_script("window.innerWidth"), "the page scrolls sideways"
-  end
-
-  private
-
-  def phone_screenshot(name)
-    page.driver.browser.manage.window.resize_to(390, 844)
-    visit "/map/1"
-    page.execute_script("document.querySelector('.map-panel:not([hidden]) .campaign-panel').scrollIntoView({ block: 'start' })")
-    screenshot name
-  end
-
-  # The bar under each top-level row ends 1.125rem below the row; it has to reach the next mark.
-  def assert_bar_reaches_marks
-    gaps = page.evaluate_script(<<~JS)
-      [...document.querySelectorAll(".campaign-steps > .campaign-steps__item:not(.campaign-steps__band)")].flatMap((item) => {
-        const next = item.nextElementSibling
-        const mark = next?.querySelector(":scope > .campaign-steps__row .campaign-steps__mark")
-        if (!mark) return []
-        const barEnd = item.getBoundingClientRect().bottom + 1.125 * 16
-        return barEnd < mark.getBoundingClientRect().top + 2 ? [next.textContent.trim()] : []
-      })
-    JS
-    assert_empty gaps, "the step bar stops short of these marks"
   end
 end

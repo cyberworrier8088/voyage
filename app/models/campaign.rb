@@ -2,6 +2,8 @@
 
 # Publishing requires the full reward set so a participant can never finish a campaign that has nothing to hand out.
 class Campaign < ApplicationRecord
+  include NpcPortrait
+
   RARITIES = { common: 0, rare: 1, legendary: 2 }.freeze
 
   enum :badge_rarity, RARITIES, validate: true, prefix: :badge
