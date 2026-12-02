@@ -10080,10 +10080,26 @@
     }
     .campaign-scene {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
       align-items: start;
+      overflow: hidden;
     }
     .campaign-scene__top {
       grid-column: 1 / -1;
+    }
+    .campaign-scene__stages {
+      max-height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    .campaign-scene__cards {
+      align-self: stretch;
+      max-height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-ink-300) transparent;
     }
   }
   @media (width < 64rem) {

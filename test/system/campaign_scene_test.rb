@@ -172,6 +172,21 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
     end
   end
 
+  test "on a short laptop window the cards scroll on their own and the route stays in view" do
+    page.driver.browser.manage.window.resize_to(1280, 720)
+    sign_in_as @user
+    visit "/map/1"
+    panel = ".map-panel:not([hidden])"
+    assert_selector "#{panel} .campaign-scene__line"
+    scroll = ->(selector, prop) { page.evaluate_script("document.querySelector('#{panel} #{selector}').#{prop}") }
+
+    assert_operator scroll.(".campaign-scene", "scrollHeight"), :<=, scroll.(".campaign-scene", "clientHeight") + 1
+    assert_operator scroll.(".campaign-scene__cards", "scrollHeight"), :>, scroll.(".campaign-scene__cards", "clientHeight")
+    page.execute_script("document.querySelector('#{panel} .campaign-scene__cards').scrollTop = 9999")
+    assert_operator find("#{panel} .campaign-route__stop", match: :first).rect.y, :>=, find("#{panel} .map-panel__head").rect.y
+    screenshot "campaign_scene_short_laptop"
+  end
+
   test "the scene fits a phone at every stage and the replies are thumb-sized" do
     page.driver.browser.manage.window.resize_to(390, 844)
     sign_in_as @user
