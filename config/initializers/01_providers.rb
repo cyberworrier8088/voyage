@@ -44,6 +44,8 @@ Rails.application.config.slack.token =
     Rails.application.credentials.dig(:slack, :bot_token).presence ||
       ENV["SLACK_BOT_TOKEN"].presence
   end
+# Posting as Cecil or Annie needs the bot's chat:write.customize scope.
+Rails.application.config.slack.npc_senders = ENV["SLACK_NPC_SENDERS"] == "1"
 # Blank refuses every inbound Slack request, so drops stay off until it is set.
 Rails.application.config.slack.signing_secret =
   unless Rails.env.test?

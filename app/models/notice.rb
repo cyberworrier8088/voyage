@@ -29,6 +29,26 @@ module Notice
 
   def self.find(key) = BY_KEY[key.to_s]
 
+  Sender = Data.define(:username, :icon_path)
+  CECIL = Sender.new(username: "Cecil", icon_path: "/portraits/cecil.png")
+  ANNIE = Sender.new(username: "Annie", icon_path: "/portraits/quill.png")
+
+  SENDER_BY_CATEGORY = {
+    "shop" => ANNIE, "grant" => ANNIE,
+    "welcome" => CECIL, "verdict" => CECIL, "devlog" => CECIL, "standing" => CECIL, "streak" => CECIL,
+    "campaign" => CECIL, "circuit" => CECIL, "reminder" => CECIL
+  }.freeze
+  SENDER_BY_TEMPLATE = { "win_back_coins_unspent" => ANNIE }.freeze
+  # Removed coins and account restrictions read as coming from staff, so they keep the app's own name.
+  FROM_THE_APP = %w[integrity_failed reverted hours_corrected].freeze
+
+  def self.sender_for(category, template)
+    return nil unless Rails.application.config.slack.npc_senders
+    return nil if FROM_THE_APP.include?(template.to_s)
+
+    SENDER_BY_TEMPLATE[template.to_s] || SENDER_BY_CATEGORY[category.to_s]
+  end
+
   # Checked before enqueueing, not inside the job, so a muted notice never even reaches the queue.
   def self.wanted?(user, category)
     return false if user.blank?
@@ -46,8 +66,11 @@ module Notice
     blocks = Slack::Blocks.render("notices/#{template}", user: user, **locals) +
              Slack::Blocks.render("notices/footer", path: path, category: find(category),
                                                     link_label: link_label || "Open it in #{Keep::NAME}")
+    sender = sender_for(category, template)
     SlackDmJob.perform_later(user_id: user.id, category: category.to_s,
-                             text: Slack::Blocks.fallback(blocks), blocks: blocks)
+                             text: Slack::Blocks.fallback(blocks), blocks: blocks,
+                             username: sender&.username,
+                             icon_url: sender && ApplicationController.helpers.slack_url(sender.icon_path))
     true
   end
 end

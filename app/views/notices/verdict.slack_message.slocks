@@ -6,7 +6,7 @@ if approved
   earned << mrkdwn_text("*Coins awarded*\n🪙 #{coins}") if coins.positive?
   earned << mrkdwn_text("*Gems for high quality work*\n💎 #{gems}") if gems.positive?
 
-  section "Your submission #{slack_title(project)} was approved!", markdown: true, fields: earned.presence
+  section "#{slack_title(project)} was approved!", markdown: true, fields: earned.presence
   if held && check_failed
     context [ mrkdwn_text("🕐 A staff member is double-checking this review. Your approval stands, " \
                           "but the reward is on hold until they finish.") ]
@@ -16,7 +16,7 @@ if approved
   end
 else
   header "↩️ Submission rejected"
-  section "Your submission #{slack_title(project)} was rejected. Fix it and reship it.", markdown: true
+  section "#{slack_title(project)} was rejected. Fix it and reship it.", markdown: true
 end
 
 section slack_quote(reason, label: "The reviewer wrote"), markdown: true if reason.present?

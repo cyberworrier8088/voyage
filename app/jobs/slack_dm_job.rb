@@ -25,7 +25,7 @@ class SlackDmJob < ApplicationJob
   discard_on ActiveJob::DeserializationError, ActiveRecord::RecordNotFound
 
   # `path` and the rest of `**` are from jobs enqueued before notices rendered their own blocks.
-  def perform(user_id:, category:, text:, blocks: nil, path: nil, **)
+  def perform(user_id:, category:, text:, blocks: nil, path: nil, username: nil, icon_url: nil, **)
     user = User.find_by(id: user_id)
     return if user.blank?
 
@@ -40,7 +40,7 @@ class SlackDmJob < ApplicationJob
 
     text = "#{text}\n\n#{ApplicationController.helpers.slack_url(path)}" if blocks.nil? && path.present?
 
-    Slack::Client.new.post_message(channel: channel, text: text, blocks: blocks)
+    Slack::Client.new.post_message(channel: channel, text: text, blocks: blocks, username: username, icon_url: icon_url)
   rescue Slack::Client::Refused => e
     raise unless Slack::Client::UNREACHABLE.include?(e.code)
 
