@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_224031) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -445,6 +445,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_224031) do
     t.index ["likeable_type", "likeable_id"], name: "index_likes_on_likeable"
     t.index ["liker_type", "liker_id", "likeable_type", "likeable_id"], name: "index_likes_on_liker_and_likeable", unique: true
     t.index ["liker_type", "liker_id"], name: "index_likes_on_liker"
+  end
+
+  create_table "loops_events", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.jsonb "data", default: {}, null: false
+    t.string "key", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id", "key"], name: "index_loops_events_on_user_id_and_key", unique: true
   end
 
   create_table "mentions", force: :cascade do |t|
@@ -1165,6 +1175,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_224031) do
   add_foreign_key "hour_reviews", "users", column: "reviewer_id"
   add_foreign_key "ledger_entries", "users"
   add_foreign_key "ledger_entries", "users", column: "actor_id"
+  add_foreign_key "loops_events", "users"
   add_foreign_key "notifications", "users"
   add_foreign_key "profile_comments", "users"
   add_foreign_key "profile_comments", "users", column: "author_id"

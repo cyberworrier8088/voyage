@@ -4,6 +4,8 @@
 module Notices
   def self.routes = Rails.application.routes.url_helpers
 
+  ORDER_STATE_EVENTS = { order_held: :order_on_hold, order_approved: :order_approved }.freeze
+
   Standing = Data.define(:level, :badge_keys) do
     def self.take(user)
       new(level: user.level, badge_keys: user.badges.pluck(:key).to_set)
@@ -28,6 +30,8 @@ module Notices
     def verdict(project, verdict:, reason:, extra: [], anchor: nil, hours: nil, coins: 0, gems: 0)
       approved = verdict.to_sym == :approved
 
+      loops_project(project, approved ? :project_approved : :project_rejected,
+                    "Review Coins" => (coins if approved), "Review Note" => reason)
       Notice.deliver(
         user: project.user, category: :verdict, template: :verdict,
         path: routes.project_path(project, anchor: anchor),
@@ -54,6 +58,7 @@ module Notices
       held = "Your open shop orders are on hold until then too." if orders_held.positive?
       bell(project.user, :project, project, "#{project.title} needs another review",
            [ removed(coins, gems), held ].compact_blank.join(" "), routes.project_path(project))
+      loops_project(project, :integrity_failed, "Review Coins Removed" => coins)
       Notice.deliver(
         user: project.user, category: :verdict, template: :integrity_failed, path: routes.project_path(project),
         project: project, coins: coins, gems: gems, orders_held: orders_held, extra: extra
@@ -67,6 +72,8 @@ module Notices
 
       bell(project.user, :project, project, "We corrected the approved hours on #{project.title}",
            [ "#{hours} hours.", reason ].join(" "), routes.project_path(project))
+      loops_project(project, :hours_corrected, "Review Hours Before" => from_hours,
+                                               "Review Hours After" => review.approved_hours, "Review Note" => reason)
       Notice.deliver(
         user: project.user, category: :verdict, template: :hours_corrected, path: routes.project_path(project),
         project: project, hours: hours, repaid: repaid, paid: project.reward_released?,
@@ -78,6 +85,7 @@ module Notices
     def reverted(project, reason:, coins: 0, gems: 0, extra: [])
       bell(project.user, :coins, project, "An admin reversed the approval of #{project.title}",
            [ removed(coins, gems), reason.presence ].compact.join(" "), routes.project_path(project))
+      loops_project(project, :approval_reversed, "Review Coins Removed" => coins, "Review Note" => reason)
       Notice.deliver(
         user: project.user, category: :verdict, template: :reverted, path: routes.project_path(project),
         project: project, reason: reason, coins: coins, gems: gems, extra: extra
@@ -94,6 +102,7 @@ module Notices
     def released(project, coins: nil, gems: nil, extra: [])
       bell(project.user, :coins, project, "Your reward for #{project.title} was released!",
            earned(coins.to_i, gems.to_i), routes.project_path(project))
+      loops_project(project, :reward_released, "Review Coins" => coins.to_i)
       Notice.deliver(
         user: project.user, category: :verdict, template: :released, path: routes.project_path(project),
         project: project, coins: coins.to_i, gems: gems.to_i, extra: extra
@@ -116,6 +125,7 @@ module Notices
 
       unless to_reviewer
         bell(user, :message, project, "A reviewer sent you a message about #{project.title}", text, path)
+        loops_project(project, :reviewer_message, "Message Text" => text)
       end
       Notice.deliver(user: user, category: category, template: :unified_message, path: path,
                      project: project, message: text, to_reviewer: to_reviewer)
@@ -124,6 +134,7 @@ module Notices
     def staff_message(user, text:, from:)
       Notification.record!(user: user, actor: from, kind: :message, title: "#{from.display_name} sent you a message",
                            body: text, path: routes.notifications_path)
+      LoopsEvent.record!(user, :staff_message, "Message Sender" => from.display_name, "Message Text" => text)
       Notice.deliver(user: user, category: :staff, template: :staff_message, path: routes.notifications_path,
                      from: from, message: text)
     end
@@ -164,12 +175,14 @@ module Notices
     def order_placed(order)
       bell(order.user, :delivery, order, "Your #{order.item_name} order is in!", nil,
            routes.shop_order_path(order))
+      loops_order(order, :order_placed)
       Notice.deliver(user: order.user, category: :shop, template: :order_placed,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
 
     # The fulfiller's note is where tracking numbers and carrier details land, so it goes out in full.
     def order_fulfilled(order)
+      loops_order(order, :order_shipped, note: order.external_note)
       Notice.deliver(user: order.user, category: :shop, template: :order_fulfilled,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
@@ -186,6 +199,7 @@ module Notices
     def order_refunded(order)
       bell(order.user, :delivery, order, "#{order.item_name} was refunded", order.external_note,
            routes.shop_order_path(order))
+      loops_order(order, :order_refunded, note: order.external_note)
       Notice.deliver(user: order.user, category: :shop, template: :order_refunded,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
@@ -193,6 +207,7 @@ module Notices
     def order_rejected(order)
       bell(order.user, :delivery, order, "#{order.item_name} was rejected", order.external_note,
            routes.shop_order_path(order))
+      loops_order(order, :order_rejected, note: order.external_note)
       Notice.deliver(user: order.user, category: :shop, template: :order_rejected,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
@@ -212,6 +227,8 @@ module Notices
 
       bell(enrollment.user, :campaign, campaign, "You finished #{campaign.title}!", nil,
            routes.map_region_path(campaign.region_id))
+      LoopsEvent.record!(enrollment.user, :campaign_complete, "Campaign Name" => campaign.title,
+                                                              "Campaign URL" => url(routes.map_region_path(campaign.region_id)))
       Notice.deliver(user: enrollment.user, category: :campaign, template: :campaign_complete,
                      path: routes.map_region_path(campaign.region_id), campaign: campaign, extra: extra)
     end
@@ -295,6 +312,28 @@ module Notices
       true
     end
 
+    def url(path) = "#{Rails.application.config.app_url}#{path}"
+
+    def loops_project(project, key, values = {})
+      LoopsEvent.record!(project.user, key, { "Review Project ID" => project.id, "Review Project Title" => project.title,
+                                              "Review Project URL" => url(routes.project_path(project)) }.merge(values))
+    end
+
+    # The note is always sent, even blank, so an older order's note can't show in this order's email.
+    def loops_order(order, key, note: nil)
+      LoopsEvent.record!(order.user, key, "Order ID" => order.id, "Order Item Name" => order.item_name,
+                                          "Order Total" => order.price_line,
+                                          "Order Item Image URL" => order_image_url(order.shop_item),
+                                          "Order Note" => note, "Order URL" => url(routes.shop_order_path(order)))
+    end
+
+    # The original upload, behind Active Storage's redirect route, which doesn't expire the way a signed URL does.
+    def order_image_url(item)
+      return routes.rails_blob_url(item.image, host: Rails.application.config.app_url) if item.image.attachment&.persisted?
+
+      url(item.picture)
+    end
+
     # Slack DMs depend on the member's settings and Slack account; the bell row is what every member sees.
     def bell(user, kind, subject, title, body, path)
       Notification.record!(user: user, kind: kind, subject: subject, title: title,
@@ -303,6 +342,7 @@ module Notices
 
     def order_state(order, template, title)
       bell(order.user, :delivery, order, title, nil, routes.shop_order_path(order))
+      loops_order(order, ORDER_STATE_EVENTS[template]) if ORDER_STATE_EVENTS.key?(template)
       Notice.deliver(user: order.user, category: :shop, template: template,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end

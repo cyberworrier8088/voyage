@@ -72,7 +72,24 @@ module Airtable
 
     def self.audience_fields = UserRow::AUDIENCES.keys.map { |name| timestamp_field("#{prefix} - #{name}") }
 
-    def self.user_fields = USER_ATTRIBUTES + quest_fields + win_back_fields + audience_fields
+    def self.event_fields = LoopsEvent::KEYS.map { |key| timestamp_field("#{prefix} - #{LoopsEvent.airtable_field(key)}") }
+
+    VALUE_TYPES = {
+      text: { type: "singleLineText" }, long_text: { type: "multilineText" }, url: { type: "url" },
+      number: { type: "number", options: { precision: 0 } }, decimal: { type: "number", options: { precision: 1 } }
+    }.freeze
+
+    def self.event_value_fields = LoopsEvent::VALUE_FIELDS.map { |name, kind| { name: name, **VALUE_TYPES.fetch(kind) } }
+
+    def self.user_fields = USER_ATTRIBUTES + event_value_fields + quest_fields + win_back_fields + audience_fields + event_fields
+
+    # Loops properties are created by hand to match a column, and can't be renamed once created.
+    # "Loops - voyageX" maps to voyageX; any other column maps to its lowerCamelCase name ("Order URL" -> orderUrl).
+    def self.loops_property(column)
+      return column.delete_prefix("#{prefix} - ") if column.start_with?("#{prefix} - ")
+
+      column.split.map(&:downcase).each_with_index.map { |word, i| i.zero? ? word : word.capitalize }.join
+    end
 
     def self.tables
       { users_table => user_fields, transactions_table => TRANSACTION_FIELDS, rsvps_table => RSVP_FIELDS }

@@ -3,7 +3,7 @@
 module Airtable
   class UserRow
     # Part of the digest, so bumping it re-pushes everybody rather than leaving half the base on the old shape.
-    VERSION = 5
+    VERSION = 6
 
     # Loops skips an email when one of its tags has no value, so the first name always needs one.
     NAME_FALLBACK = "there"
@@ -38,7 +38,10 @@ module Airtable
                          .order(updated_at: :desc).group_by(&:user_id).transform_values(&:first)
         @marks = WinBackMark.where(user_id: ids).pluck(:user_id, :key, :marked_at)
                             .group_by(&:first).transform_values { |rows| rows.to_h { |_, key, at| [ key, at ] } }
+        @events = LoopsEvent.where(user_id: ids).order(occurred_at: :desc).group_by(&:user_id)
       end
+
+      def events(user) = @events.fetch(user.id, [])
 
       def audience_at(name, user) = @audiences.fetch(name)[user.id]
 
@@ -70,9 +73,9 @@ module Airtable
 
     # Suspended users keep their row but lose every Loops timestamp, so no audience filter matches them.
     def fields
-      loops = milestones.merge(win_back, audiences)
+      loops = milestones.merge(win_back, audiences, event_stamps)
       loops.transform_values! { nil } if user.suspended?
-      attributes.merge(loops)
+      attributes.merge(event_values, loops)
     end
 
     private
@@ -103,6 +106,23 @@ module Airtable
     def milestones
       Quests.synced.index_by { |task| Schema.field_name(task) }
             .transform_values { |task| lookup.milestone_at(task, user)&.utc&.iso8601 }
+    end
+
+    def event_stamps
+      at = lookup.events(user).to_h { |event| [ event.key, event.occurred_at ] }
+
+      LoopsEvent::KEYS.to_h do |key|
+        [ "#{Schema.prefix} - #{LoopsEvent.airtable_field(key)}", at[key]&.utc&.iso8601 ]
+      end
+    end
+
+    # Each column takes its value from the newest event that set it.
+    def event_values
+      events = lookup.events(user)
+
+      LoopsEvent::VALUE_FIELDS.keys.to_h do |name|
+        [ name, events.find { |event| event.data.key?(name) }&.data&.dig(name) ]
+      end
     end
 
     def win_back

@@ -16,9 +16,10 @@ module Airtable
       row = UserRow.for(create_user)
       prefixed, plain = row.keys.partition { |name| name.start_with?("#{Schema.prefix} - ") }
 
-      assert_equal Quests.synced.length + WinBack::TRIGGERS.length + UserRow::AUDIENCES.length, prefixed.length
+      assert_equal Quests.synced.length + WinBack::TRIGGERS.length + UserRow::AUDIENCES.length + LoopsEvent::KEYS.length,
+                   prefixed.length
       assert_equal [ "User ID", "Email", "Slack ID", "Country", "Birthday", "Suspended At",
-                     "First Name", "Coins", "Draft Title", "Draft Hours" ], plain
+                     "First Name", "Coins", "Draft Title", "Draft Hours", *LoopsEvent::VALUE_FIELDS.keys ], plain
       assert_equal Schema.user_fields.map { |field| field[:name] }.sort, row.keys.sort
     end
 

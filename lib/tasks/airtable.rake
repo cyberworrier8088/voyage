@@ -43,6 +43,27 @@ namespace :airtable do
     end
   end
 
+  LOOPS_TYPES = { "dateTime" => "Date", "date" => "Date", "number" => "Number" }.freeze
+
+  desc "List the Loops property to create for each Users column, and check the email templates use only those"
+  task loops_properties: :environment do
+    fields = Airtable::Schema.user_fields.drop(1)
+    properties = fields.to_h { |field| [ Airtable::Schema.loops_property(field[:name]), field ] }
+
+    properties.each do |property, field|
+      puts format("%-40s %-32s %s", field[:name], property, LOOPS_TYPES.fetch(field[:type], "String"))
+    end
+
+    templates = Rails.root.glob("emails/*/index.mjml")
+    unknown = templates.to_h do |path|
+      tags = path.read.scan(/\{(\w+)\}/).flatten.uniq - %w[unsubscribe_link]
+      [ path.parent.basename.to_s, tags - properties.keys ]
+    end.reject { |_, tags| tags.empty? }
+
+    unknown.each { |name, tags| puts "#{name} uses tags with no column: #{tags.join(', ')}" }
+    puts "checked #{templates.length} email templates" if unknown.empty?
+  end
+
   desc "Push every shop order to the Transactions table again"
   task resync_orders: :environment do
     abort "Airtable is not configured." unless Airtable::Client.configured?

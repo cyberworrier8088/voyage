@@ -43,6 +43,7 @@ class User < ApplicationRecord
 
   has_many :profile_comments, dependent: :destroy
   has_many :notifications, dependent: :destroy
+  has_many :loops_events, dependent: :delete_all
   has_many :circuit_memberships, dependent: :restrict_with_error
   has_many :circuit_invitations, foreign_key: :invitee_id, dependent: :destroy, inverse_of: :invitee
   has_many :authored_profile_comments, class_name: "ProfileComment", foreign_key: :author_id,
