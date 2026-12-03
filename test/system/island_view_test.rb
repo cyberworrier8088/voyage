@@ -2,9 +2,19 @@ require "application_system_test_case"
 
 class IslandViewTest < ApplicationSystemTestCase
   setup do
+    Flipper.enable(:island_view)
     @campaign = create_published_campaign(region_id: 1)
     sign_in_as create_user(username: "bramric")
     page.driver.browser.manage.window.resize_to(1280, 800)
+  end
+
+  test "with the island_view flag off a region opens on the flat map" do
+    Flipper.disable(:island_view)
+    visit "/map/#{@campaign.region_id}"
+    assert_selector ".map-trail-frame:not([hidden])", wait: 10
+    assert_no_selector ".island-view", visible: :all
+    assert_no_selector ".overview[data-island-view]"
+    screenshot "island-view-flag-off"
   end
 
   test "a region opens as a 3D island over the map and closes back to it" do

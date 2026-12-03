@@ -206,6 +206,11 @@ Rails.application.routes.draw do
     end
   end
 
+  # Mounted apps skip Admin::BaseController, so the admin check lives here.
+  constraints ->(request) { User.find_by(id: request.session[:user_id])&.admin? } do
+    mount Flipper::UI.app(Flipper), at: "/admin/flipper"
+  end
+
   namespace :admin do
     root "dashboard#show"
     get "palette" => "palette#show"

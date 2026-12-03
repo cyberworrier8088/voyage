@@ -109,3 +109,7 @@ group :test do
   # Tests must never touch the real Hack Club Auth or Hackatime.
   gem "webmock"
 end
+
+gem "flipper", "~> 1.5"
+gem "flipper-active_record", "~> 1.5"
+gem "flipper-ui", "~> 1.5"
