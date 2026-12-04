@@ -37,6 +37,7 @@ export default class extends Controller {
     window.addEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
     document.addEventListener("keydown", this.onKeydown)
     preload("press", "blip", ...new Set([ this.youVoiceValue, this.npcVoiceValue ].filter(Boolean)))
+    this.loadFigures()
     this.measureBox()
 
     if (this.openValue) {
@@ -56,6 +57,14 @@ export default class extends Controller {
         this.paint()
       }
     }
+  }
+
+  // Hidden figures are lazy so they don't compete with the scene's first paint; fetch them once the shown ones are in.
+  loadFigures() {
+    const shown = this.figureTargets.filter((figure) => !figure.hidden)
+    Promise.all(shown.map((figure) => figure.decode().catch(() => {}))).then(() => {
+      this.figureTargets.forEach((figure) => (figure.loading = "eager"))
+    })
   }
 
   disconnect() {
