@@ -1,9 +1,9 @@
 <% content_for :title, @project.title %>
 <%= render "projects/open_graph", project: @project, digest: @card_digest %>
 <% tutorial = @project.tutorial? %>
-<% shippable_now = !tutorial && @project.ready_to_ship? && !submissions_locked? && @project.user.can_ship? %>
-<% phrase, tone = project_status_phrase(@project, position: @queue_position, coins: @outcome&.coins.to_i) %>
-<% queue_line = review_queue_line(@queue_position, @review_wait_hours) if @project.submitted? %>
+<% hackatime_lapsed = @project.hackatime_links.any? && !current_user.hackatime_connected? %>
+<% shippable_now = !tutorial && @project.ready_to_ship? && !submissions_locked? && @project.user.can_ship? && !hackatime_lapsed %>
+<% queue_line = review_queue_line(@review_wait_hours) if @project.submitted? %>
 
 <div <%= tag.attributes(data: { controller: "ship-dialog" }) if shippable_now %>>
 <p class="mb-3">
@@ -14,7 +14,7 @@
 <header class="project-head project-status">
   <div class="project-head__line">
     <h1 class="project-head__title"><%= @project.title %></h1>
-    <span class="stamp stamp--<%= tone %>"><%= phrase %></span>
+    <%= status_badge(@project, position: @queue_position, coins: @outcome&.coins.to_i, class: "chip--lg") %>
     <%= project_tag_badges(@project) %>
   </div>
   <% if @project.description.present? %>
@@ -30,8 +30,12 @@
     <%= render Ui::ButtonComponent.new(:primary, href: "#ship",
           icon: :flag, label: @project.shipped_before? ? "Reship" : "Ship",
           class: "project-ship", data: { action: "ship-dialog#open" }) %>
+  <% elsif !tutorial && @project.shippable? && hackatime_lapsed %>
+    <span class="text-sm font-semibold text-ink-700" id="ship-wait-note">Reconnect Hackatime first</span>
+    <%= render Ui::ButtonComponent.new(:wait, icon: :flag, label: @project.shipped_before? ? "Reship" : "Ship",
+          class: "project-ship", aria: { disabled: true, describedby: "ship-wait-note" }) %>
   <% elsif !tutorial && @project.shippable? %>
-    <%= render Ui::ButtonComponent.new(:primary, icon: :flag, label: @project.shipped_before? ? "Reship" : "Ship",
+    <%= render Ui::ButtonComponent.new(:wait, icon: :flag, label: @project.shipped_before? ? "Reship" : "Ship",
           class: "project-ship", aria: { disabled: true, describedby: "ship-blockers" }) %>
   <% elsif tutorial && @project.draft? && !submissions_locked? %>
     <%= render Ui::ButtonComponent.new(:primary, href: ship_project_path(@project), method: :post,
@@ -78,9 +82,13 @@
   <div class="project-notes" id="ship-blockers">
     <% if @project.user == current_user && !current_user.hackatime_connected? %>
       <div class="project-notes__hackatime">
-        <p class="text-sm font-semibold text-ink-900">Connect Hackatime to post devlogs and ship this project.</p>
+        <p class="text-sm font-semibold text-ink-900">
+          <%= hackatime_lapsed ? "Hackatime is disconnected. Reconnect to keep your time updating." :
+                                 "Connect Hackatime to post devlogs and ship this project." %>
+        </p>
         <%= form_with(**provider_form_options("hackatime")) do %>
-          <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, label: "Connect Hackatime") %>
+          <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit,
+                label: hackatime_lapsed ? "Reconnect" : "Connect Hackatime") %>
         <% end %>
       </div>
     <% end %>

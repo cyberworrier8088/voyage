@@ -65,17 +65,17 @@
           <div class="flex gap-4">
             <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
               <%= render Ui::InputComponent.new(form: f, name: :used_tutorial, as: :radio_button,
-                    value: "false", checked: project.tutorial_links.empty?,
+                    value: "false", checked: false, required: true,
                     data: { ship_dialog_target: "tutorialChoice", action: "ship-dialog#tutorialChanged" }) %> No
             </label>
             <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
               <%= render Ui::InputComponent.new(form: f, name: :used_tutorial, as: :radio_button,
-                    value: "true", checked: project.tutorial_links.any?,
+                    value: "true", checked: false, required: true,
                     data: { ship_dialog_target: "tutorialChoice", action: "ship-dialog#tutorialChanged" }) %> Yes
             </label>
           </div>
         </div>
-        <div class="space-y-2" data-ship-dialog-target="tutorialLinks" <%= "hidden" if project.tutorial_links.empty? %>>
+        <div class="space-y-2" data-ship-dialog-target="tutorialLinks" hidden>
           <span class="caps-label block">Tutorial links</span>
           <% (project.tutorial_links.presence || [ nil ]).each do |link| %>
             <div class="flex gap-2" data-ship-dialog-target="tutorialLinkRow">

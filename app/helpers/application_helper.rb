@@ -168,9 +168,26 @@ module ApplicationHelper
     image_tag("screenshot_placeholder.svg", alt: "", width: 1600, height: 1000, **options)
   end
 
-  def status_badge(project)
+  def status_badge(project, position: nil, coins: 0, **options)
+    label, tone =
+      if project.tutorial?
+        project.approved? ? [ "Tutorial finished", :green ] : [ "Practice", :neutral ]
+      else
+        status_words(project, position: position, coins: coins)
+      end
+    render Ui::BadgeComponent.new(label, tone: tone, **options)
+  end
+
+  private def status_words(project, position:, coins:)
     label, tone = STATUS_BADGES.fetch(project.status, [ project.status.humanize, :neutral ])
-    render Ui::BadgeComponent.new(label, tone: tone)
+    label =
+      case project.reward_state
+      when :submitted then position ? "#{label}, #{position.ordinalize} in queue" : label
+      when :awaiting_release then "#{label}, payout on hold"
+      when :released then coins.positive? ? "#{label}, #{number_with_delimiter(coins)} coins paid" : label
+      else label
+      end
+    [ label, tone ]
   end
 
   def project_tag_badges(project)
@@ -232,27 +249,11 @@ module ApplicationHelper
 
   def short_date(date) = date.present? ? date.to_date.strftime("%-d %b %Y") : "—"
 
-  def review_queue_line(position, wait_hours)
-    wait = wait_hours && (wait_hours < 36 ? "about #{pluralize([ wait_hours, 1 ].max, 'hour')}" : "about #{pluralize((wait_hours / 24.0).round, 'day')}")
-    place = position&.ordinalize
-    if place && wait then "You're #{place} in the review queue. Typical wait: #{wait}."
-    elsif place then "You're #{place} in the review queue."
-    elsif wait then "Reviews usually take #{wait} right now."
-    end
-  end
+  def review_queue_line(wait_hours)
+    return unless wait_hours
 
-  def project_status_phrase(project, position: nil, coins: 0)
-    return(project.approved? ? [ "Tutorial finished", :green ] : [ "Practice", :neutral ]) if project.tutorial?
-
-    label, tone = STATUS_BADGES.fetch(project.status, [ project.status.humanize, :neutral ])
-    phrase =
-      case project.reward_state
-      when :submitted then position ? "#{label}, #{position.ordinalize} in queue" : label
-      when :awaiting_release then "#{label}, payout on hold"
-      when :released then coins.positive? ? "#{label}, #{number_with_delimiter(coins)} coins paid" : label
-      else label
-      end
-    [ phrase, tone ]
+    wait = wait_hours < 36 ? pluralize([ wait_hours, 1 ].max, "hour") : pluralize((wait_hours / 24.0).round, "day")
+    "Reviews usually take about #{wait} right now."
   end
 
   def hours_words(seconds)

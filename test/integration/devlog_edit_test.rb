@@ -4,7 +4,7 @@ require "test_helper"
 
 class DevlogEditTest < ActionDispatch::IntegrationTest
   setup do
-    @user = create_user
+    @user = connected_user
     @project = create_project(user: @user, hackatime_names: %w[thing])
     @devlog = create_devlog(@project)
     sign_in_as(@user)
@@ -68,7 +68,7 @@ class DevlogEditTest < ActionDispatch::IntegrationTest
   end
 
   test "a devlog is locked while its project is in review" do
-    post ship_project_path(@project)
+    post ship_project_path(@project), params: { project: { used_tutorial: "false" } }
     assert @project.reload.submitted?
 
     get edit_project_devlog_path(@project, @devlog)

@@ -4,12 +4,12 @@ require "test_helper"
 
 class ShipTagsTest < ActionDispatch::IntegrationTest
   test "shipping stores the platforms and ignores a posted type" do
-    user = create_user
+    user = connected_user
     project = create_project(user: user, project_type: :software, platforms: [])
     sign_in_as(user)
 
     post ship_project_path(project),
-         params: { project: { project_type: "hardware", platforms: %w[web linux] } }
+         params: { project: { project_type: "hardware", platforms: %w[web linux], used_tutorial: "false" } }
 
     project.reload
     assert project.submitted?
@@ -18,11 +18,11 @@ class ShipTagsTest < ActionDispatch::IntegrationTest
   end
 
   test "shipping without a type is turned back with the reason" do
-    user = create_user
+    user = connected_user
     project = create_project(user: user, project_type: nil, platforms: [])
     sign_in_as(user)
 
-    post ship_project_path(project)
+    post ship_project_path(project), params: { project: { used_tutorial: "false" } }
 
     assert project.reload.draft?
     assert_match(/project type is needed to ship/i, flash[:alert])
@@ -67,12 +67,12 @@ end
 
 class ShipElsewhereTest < ActionDispatch::IntegrationTest
   test "the other-programmes answer is asked at ship time and shown to reviewers" do
-    maker = create_user(name: "Cornifer", email: "cornifer@example.com", username: "cornifer")
+    maker = connected_user(name: "Cornifer", email: "cornifer@example.com", username: "cornifer")
     project = create_project(user: maker)
     sign_in_as(maker)
 
     post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ],
-                                                          submitted_elsewhere: "true",
+                                                          submitted_elsewhere: "true", used_tutorial: "false",
                                                           elsewhere_programs: "Boba Drops" } }
     assert_equal true, project.reload.submitted_elsewhere
     assert_equal "Boba Drops", project.elsewhere_programs
@@ -84,11 +84,11 @@ class ShipElsewhereTest < ActionDispatch::IntegrationTest
   end
 
   test "shipping stores the tutorial links, dropping blank rows, and shows them to the reviewer" do
-    maker = create_user(name: "Sly", email: "sly@example.com", username: "sly")
+    maker = connected_user(name: "Sly", email: "sly@example.com", username: "sly")
     project = create_project(user: maker)
     sign_in_as(maker)
 
-    post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ],
+    post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ], used_tutorial: "true",
                                                           tutorial_links: [ "https://example.com/tutorial", "" ] } }
     assert_predicate project.reload, :submitted?
     assert_equal %w[https://example.com/tutorial], project.tutorial_links
@@ -100,22 +100,24 @@ class ShipElsewhereTest < ActionDispatch::IntegrationTest
   end
 
   test "a tutorial link that is not a URL does not ship" do
-    maker = create_user(name: "Tiso", email: "tiso@example.com", username: "tiso")
+    maker = connected_user(name: "Tiso", email: "tiso@example.com", username: "tiso")
     project = create_project(user: maker)
     sign_in_as(maker)
 
-    post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ],
+    post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ], used_tutorial: "true",
                                                           tutorial_links: [ "javascript:alert(1)" ] } }
     assert_predicate project.reload, :draft?
+    assert_match(/must be http/, flash[:alert])
   end
 
   test "saying yes without naming the programme does not ship" do
-    maker = create_user(name: "Hornet", email: "hornet@example.com", username: "hornet")
+    maker = connected_user(name: "Hornet", email: "hornet@example.com", username: "hornet")
     project = create_project(user: maker)
     sign_in_as(maker)
 
-    post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ],
+    post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ], used_tutorial: "false",
                                                           submitted_elsewhere: "true", elsewhere_programs: "" } }
     assert_predicate project.reload, :draft?
+    assert_match(/Elsewhere programs is needed/, flash[:alert])
   end
 end

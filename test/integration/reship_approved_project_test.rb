@@ -5,10 +5,10 @@ require "test_helper"
 class ReshipApprovedProjectTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
-  SHIP_TAGS = { project_type: "software", platforms: %w[web] }.freeze
+  SHIP_TAGS = { project_type: "software", platforms: %w[web], used_tutorial: "false" }.freeze
 
   setup do
-    @project = create_shipped_project(hackatime_names: %w[alpha])
+    @project = create_shipped_project(user: connected_user, hackatime_names: %w[alpha])
     @reviewer = create_reviewer
     record_ship_hours(@project, seconds: 10 * 3600)
     sign_in_as @reviewer

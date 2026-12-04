@@ -26,5 +26,5 @@
 <% end %>
 
 <% if errors? %>
-  <p id="<%= error_id %>" class="mt-1.5 text-sm font-semibold text-red-700"><%= errors.to_sentence.upcase_first %></p>
+  <p id="<%= error_id %>" class="mt-1.5 text-sm font-semibold text-red-700"><%= errors.first.upcase_first %></p>
 <% end %>

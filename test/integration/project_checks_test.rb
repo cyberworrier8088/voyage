@@ -26,7 +26,7 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
   MD
 
   setup do
-    @owner = create_user
+    @owner = connected_user(hackatime_trust_checked_at: Time.current)
     stub_page("https://a-thing.example/")
     stub_page("https://docs.a-thing.example/guide")
   end
@@ -38,7 +38,7 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
 
     run_checks(project)
     assert_select "[role=alert]", text: /README/
-    post ship_project_path(project)
+    post ship_project_path(project), params: { project: { used_tutorial: "false" } }
     assert project.reload.draft?
     assert_match(/Fix these before shipping: README/, flash[:alert])
 
@@ -46,7 +46,7 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     run_checks(project, rerun: true)
     assert_select "[role=alert]", count: 0
 
-    post ship_project_path(project)
+    post ship_project_path(project), params: { project: { used_tutorial: "false" } }
     assert project.reload.submitted?
     assert_equal project.current_ship_snapshot, project.check_runs.newest_first.first.ship_snapshot
     save_artifact("project_checks_passed.html")
@@ -61,11 +61,11 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     run_checks(project)
     assert_select "input[type=checkbox][name='project[acknowledged_checks][]'][value=readme_length][form=ship-form]"
 
-    post ship_project_path(project)
+    post ship_project_path(project), params: { project: { used_tutorial: "false" } }
     assert project.reload.draft?
     assert_match(/Tick the warnings/, flash[:alert])
 
-    post ship_project_path(project), params: { project: { acknowledged_checks: %w[readme_length] } }
+    post ship_project_path(project), params: { project: { used_tutorial: "false", acknowledged_checks: %w[readme_length] } }
     assert project.reload.submitted?
     assert_equal %w[readme_length], project.events.find_by(kind: :shipped).details["acknowledged_checks"]
   end
@@ -95,7 +95,7 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     assert_equal 2, project.check_runs.count
     assert_select "[role=alert]", count: 0
 
-    post ship_project_path(project), params: { project: { acknowledged_checks: %w[readme_present] } }
+    post ship_project_path(project), params: { project: { used_tutorial: "false", acknowledged_checks: %w[readme_present] } }
     assert project.reload.submitted?
   end
 
@@ -106,7 +106,7 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     run_checks(project)
 
     project.update!(demo_url: "https://other.example")
-    post ship_project_path(project)
+    post ship_project_path(project), params: { project: { used_tutorial: "false" } }
     assert project.reload.draft?
     assert_match(/haven't finished for your current links/, flash[:alert])
   end
@@ -119,7 +119,7 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     run_checks(project)
 
     assert_select "[role=alert]", count: 0
-    post ship_project_path(project), params: { project: { acknowledged_checks: %w[readme_present] } }
+    post ship_project_path(project), params: { project: { used_tutorial: "false", acknowledged_checks: %w[readme_present] } }
     assert project.reload.submitted?
   end
 
@@ -229,7 +229,7 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     run_checks(project)
     assert_select "[role=alert]", text: /Demo video is public/
     save_artifact("demo_video_unlisted.html")
-    post ship_project_path(project)
+    post ship_project_path(project), params: { project: { used_tutorial: "false" } }
     assert project.reload.draft?
   ensure
     Rails.application.config.youtube.api_key = nil
@@ -270,7 +270,7 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     run_checks(project)
     assert_select "li", text: /README has a screenshot or video\s+optional/
     assert_select "input[value=readme_visual]", count: 0
-    post ship_project_path(project)
+    post ship_project_path(project), params: { project: { used_tutorial: "false" } }
     assert project.reload.submitted?, flash[:alert]
 
     hardware = check_results(create_project(user: create_user, checks_passed: false, project_type: :hardware,
@@ -362,7 +362,7 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     assert_select "input[name='project[acknowledged_checks][]'][value=readme_links]"
     assert_match "src/main.py", response.body
 
-    post ship_project_path(project), params: { project: { acknowledged_checks: %w[hardware_pcb readme_links] } }
+    post ship_project_path(project), params: { project: { used_tutorial: "false", acknowledged_checks: %w[hardware_pcb readme_links] } }
     assert project.reload.submitted?, flash[:alert]
 
     sign_in_as(create_reviewer)
@@ -378,7 +378,7 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     sign_in_as(@owner)
     run_checks(project)
     assert_no_match(/Forked from/, response.body)
-    post ship_project_path(project)
+    post ship_project_path(project), params: { project: { used_tutorial: "false" } }
     assert project.reload.submitted?
 
     sign_in_as(create_reviewer)

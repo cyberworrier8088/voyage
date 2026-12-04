@@ -6,7 +6,7 @@ class ShipChecksTest < ApplicationSystemTestCase
   Result = ProjectChecks::Result
 
   setup do
-    @maker = create_user
+    @maker = connected_user
     @project = create_project(user: @maker, checks_passed: false)
   end
 

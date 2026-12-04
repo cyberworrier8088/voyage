@@ -3,7 +3,7 @@
 require "test_helper"
 
 class ReshipHintTest < ActionDispatch::IntegrationTest
-  SHIP_TAGS = { project_type: "software", platforms: %w[web] }.freeze
+  SHIP_TAGS = { project_type: "software", platforms: %w[web], used_tutorial: "false" }.freeze
 
   def approve(project, features)
     record_ship_hours(project, seconds: 5 * 3600)
@@ -15,7 +15,7 @@ class ReshipHintTest < ActionDispatch::IntegrationTest
   end
 
   test "a reship is refused without a note and keeps the note when given" do
-    project = create_shipped_project
+    project = create_shipped_project(user: connected_user)
     project.reject!(reviewer: create_reviewer, reason: "Not yet.")
     sign_in_as(project.user)
 
@@ -32,7 +32,7 @@ class ReshipHintTest < ActionDispatch::IntegrationTest
   end
 
   test "a reship approval adds the new features after the earlier approved ones" do
-    project = create_shipped_project
+    project = create_shipped_project(user: connected_user)
     reviewer = create_reviewer
     sign_in_as reviewer
     approve(project, "Canvas renderer with undo history.")

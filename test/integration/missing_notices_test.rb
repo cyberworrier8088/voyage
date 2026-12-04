@@ -202,10 +202,10 @@ class MissingNoticesTest < ActionDispatch::IntegrationTest
   end
 
   test "a first ship that earns a badge writes a bell row" do
-    project = create_project
+    project = create_project(user: connected_user)
     member = sign_in_as project.user
 
-    post ship_project_path(project)
+    post ship_project_path(project), params: { project: { used_tutorial: "false" } }
 
     assert project.reload.submitted?
     row = member.notifications.find_by!(title: "You've earned a new level or badge")

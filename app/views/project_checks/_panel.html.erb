@@ -33,6 +33,9 @@
               <span class="font-semibold"><%= result.label %></span>
               <span class="ml-1 rounded-full bg-red-50 px-1.5 text-xs font-semibold text-red-700">must fix</span>
               <span class="block text-xs text-ink-500"><%= result.message %></span>
+              <%= link_to result.field == :demo_url ? "Fix playable URL" : "Fix repository",
+                    edit_project_path(project, anchor: "project_#{result.field}"),
+                    class: "link text-xs", data: { turbo_frame: "_top" } %>
             </span>
           </li>
         <% end %>

@@ -44,11 +44,11 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
   end
 
   test "a draft missing a link cannot be shipped" do
-    user = create_user
+    user = connected_user
     project = create_project(user: user, demo_url: "")
     sign_in_as(user)
 
-    post ship_project_path(project)
+    post ship_project_path(project), params: { project: { used_tutorial: "false" } }
 
     assert project.reload.draft?
     assert_nil project.shipped_at
