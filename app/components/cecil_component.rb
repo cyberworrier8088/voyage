@@ -2,22 +2,25 @@
 
 class CecilComponent < Ui::BaseComponent
   KINDS = %i[
-    approved_review streak_at_risk devlog_due tutorial tutorial_stickers first_project connect_hackatime
-    rejected draft aged_out in_review campaign fishing
+    approved_review rejected_review streak_at_risk devlog_due tutorial tutorial_stickers first_project
+    connect_hackatime draft aged_out in_review campaign fishing
   ].freeze
 
-  VARIANTS = { approved_review: :gold, streak_at_risk: :leaf, rejected: :secondary, draft: :secondary,
+  NEW_PROJECT_KINDS = %i[tutorial first_project in_review].freeze
+
+  VARIANTS = { approved_review: :gold, streak_at_risk: :leaf, rejected_review: :secondary, draft: :secondary,
                campaign: :secondary, fishing: :sky }.freeze
 
-  def initialize(user:)
+  def initialize(user:, locked: false)
     @user = user
+    @locked = locked
   end
 
   private
 
   attr_reader :user
 
-  def step = @step ||= NextStep.new(user).first(KINDS)
+  def step = @step ||= NextStep.new(user).first(@locked ? KINDS - NEW_PROJECT_KINDS : KINDS)
 
   def variant = VARIANTS.fetch(step.kind, :primary)
 
@@ -34,7 +37,7 @@ class CecilComponent < Ui::BaseComponent
       "Your tutorial stickers are waiting in the shop. Go grab them!"
     when :first_project
       "It's time to start your first real project. What will you build?"
-    when :rejected
+    when :rejected_review
       "#{step.subject.title} was rejected. The reviewer left a note."
     when :draft
       "#{step.subject.title} is still a draft. Keep building, then ship it when it's demoable!"

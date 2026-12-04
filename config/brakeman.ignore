@@ -35,40 +35,6 @@
       "note": "ShopItemSource validates url against HttpUrl::FORMAT, so only http and https URLs reach link_to."
     },
     {
-      "warning_type": "Dynamic Render Path",
-      "warning_code": 15,
-      "fingerprint": "42f730963d32b72d59c642aff0d3170f269627e4d6ecee0d9be11da55db4e7e5",
-      "check_name": "Render",
-      "message": "Render path contains parameter value",
-      "file": "app/views/admin/stats/show.html.erb",
-      "line": 29,
-      "link": "https://brakemanscanner.org/docs/warning_types/dynamic_render_path/",
-      "code": "render(action => \"admin/stats/#{(params[:tab] or \"activity\")}\", {})",
-      "render_path": [
-        {
-          "type": "controller",
-          "class": "Admin::StatsController",
-          "method": "show",
-          "line": 18,
-          "file": "app/controllers/admin/stats_controller.rb",
-          "rendered": {
-            "name": "admin/stats/show",
-            "file": "app/views/admin/stats/show.html.erb"
-          }
-        }
-      ],
-      "location": {
-        "type": "template",
-        "template": "admin/stats/show"
-      },
-      "user_input": "params[:tab]",
-      "confidence": "Medium",
-      "cwe_id": [
-        22
-      ],
-      "note": "Admin::StatsController sets @tab only from TABS keys and falls back to activity."
-    },
-    {
       "warning_type": "SQL Injection",
       "warning_code": 0,
       "fingerprint": "6f88bb60e416037ec926df5c9e44ff485f58a8dd82f0be3b8ee360990db45738",

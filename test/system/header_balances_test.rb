@@ -6,6 +6,8 @@ class HeaderBalancesTest < ApplicationSystemTestCase
   # Firefox won't shrink a window below 500px, so the phone size is emulated in Chrome.
   driven_by :selenium, using: :headless_chrome, options: { name: :header_chrome }
 
+  DEBT_LABEL = "Debt"
+
   setup do
     @item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun)
     @item.shop_item_regions.create!(region: :usa, hours: 1)
@@ -73,31 +75,47 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     assert_equal "false", find(".band__chip--coins")["aria-expanded"]
   end
 
-  test "a member in debt sees a negative balance, never the gross, beside gem and streak chips" do
+  test "a member in debt sees zero to spend and the amount owed, never the gross, beside gem and streak chips" do
     place_order_as_buyer_then_reverse
     LedgerEntry.grant!(user: @buyer, kind: :high_quality)
     @buyer.update_columns(streak_days: 4, streak_freezes: 1)
     gross = @buyer.reload.coins
-    spendable = @buyer.spendable_coins
-    assert_operator spendable, :<, 0
+    owed = @buyer.debt_coins
+    assert_operator owed, :>, 0
 
     sign_in_as @buyer
     visit shop_path
-    assert_selector ".band__chip--coins", text: spendable.to_s
-    assert_no_selector ".band__chip--coins", text: /\A#{gross}\z/
+    assert_selector ".band__chip--coins[aria-label='0 coins to spend']", exact_text: "0"
     assert_selector ".band__chip--gems", text: "1"
     assert_selector ".band__chip--streak", text: "4 days"
     assert_no_selector ".band__chip--streak.chip--red"
 
     open_popover
     within ".balance-popover" do
-      assert_row "Spendable", spendable
+      assert_row "Spendable", 0
+      assert_row DEBT_LABEL, owed
       assert_row "Earned all-time", gross
       assert_row "Gems", 1
       assert_row "Streak", "4 days"
       assert_text "You have 1 streak freeze left."
     end
     shot "debt_popover_1440", 1440, 900
+    screenshot "ui-edge-cases/debt-popover-1440"
+    viewport(MobileViewport::WIDTH, MobileViewport::HEIGHT)
+    screenshot "ui-edge-cases/debt-popover-390"
+  end
+
+  test "the balance popover closes when keyboard focus leaves it, without pulling focus back" do
+    sign_in_as @buyer
+    visit shop_path
+    open_popover
+
+    find(".band__chip--coins").send_keys(:tab)
+
+    assert_no_selector ".balance-popover"
+    assert_equal "false", find(".band__chip--coins")["aria-expanded"]
+    refute page.evaluate_script("document.activeElement.classList.contains('band__chip--coins')"),
+           "focus stays where the Tab key sent it"
   end
 
   private

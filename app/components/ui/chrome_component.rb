@@ -71,7 +71,9 @@ module Ui
 
     def coins = @coins ||= current_user.coins
 
-    def spendable_coins = @spendable_coins ||= current_user.spendable_coins
+    def spendable_coins = @spendable_coins ||= [ current_user.spendable_coins, 0 ].max
+
+    def debt_coins = @debt_coins ||= current_user.debt_coins
 
     def spendable_gems = @spendable_gems ||= current_user.spendable_gems
 

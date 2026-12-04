@@ -153,7 +153,7 @@
     <button type="button" class="key key--secondary key--md journal-open" data-action="explore#openJournal">Open journal</button>
 
     <%= render "home/book", locked: @locked, page: params[:book] %>
-    <%= render CecilComponent.new(user: current_user) %>
+    <%= render CecilComponent.new(user: current_user, locked: @locked) %>
   <% end %>
 </div>
 

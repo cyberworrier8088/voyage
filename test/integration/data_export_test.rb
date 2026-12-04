@@ -71,6 +71,72 @@ class DataExportTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the export leaves out notifications the member's notification list hides" do
+    member = create_user
+    gone = create_project(user: member, title: "Removed thing")
+    Notification.record!(user: member, kind: :review, subject: gone, title: "Hidden review note", path: "/")
+    Notification.record!(user: member, kind: :follow, title: "Visible note", path: "/")
+    gone.update_columns(deleted_at: Time.current)
+    sign_in_as(member)
+
+    get export_settings_path
+
+    assert_equal [ "Visible note" ], JSON.parse(response.body)["notifications"].map { it["title"] }
+  end
+
+  test "the export holds profile choices, history, unlocks, quests, invitations and file names" do
+    member = create_user(username: "exportee", avatar_parts: { "body" => "body-2" })
+    other = create_user(username: "bystander")
+    member.update!(card_color: "grape", guild: Onboarding::GUILD_NAMES.last, muted_notices: Notice::OPTIONAL_KEYS.first(1))
+    member.avatar.attach(screenshot_upload(as: "me.png"))
+    project = create_project(user: member, hackatime_names: %w[lantern-firmware])
+    devlog = create_devlog(project)
+    devlog.media.attach(screenshot_upload(as: "progress.png"))
+    item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun)
+    circuit = create_circuit(member, name: "Member circuit")
+    [ member, other ].each do |user|
+      user.former_usernames.create!(username: "#{user.username}-old")
+      user.saved_shop_items.create!(shop_item: item)
+      user.activity_days.create!(on: Date.new(2026, 11, 2), seconds: user == member ? 1_801 : 999_002)
+      user.visit_days.create!(on: Date.new(2026, 11, 3))
+      user.unlocks.create!(kind: :avatar_part, key: "#{user.username}-hat")
+      WeeklyQuestCompletion.create!(user: user, quest_key: user == member ? "weekly_hours" : "weekly_cheer",
+                                    week_of: Date.new(2026, 11, 2))
+    end
+    sent = CircuitInvitation.create!(circuit: circuit, inviter: member, invitee: other, expires_at: 1.day.from_now)
+    received = CircuitInvitation.create!(circuit: create_circuit(other, name: "Other circuit"), inviter: other,
+                                         invitee: member, expires_at: 1.day.from_now)
+    sign_in_as(member)
+
+    get export_settings_path
+    assert_response :success
+    path = Rails.root.join("tmp/screenshots/ui-edge-cases/export.json")
+    FileUtils.mkdir_p(path.dirname)
+    File.write(path, response.body)
+
+    data = JSON.parse(response.body)
+    account = data["account"]
+    assert_equal [ member.portrait, member.sigil, "grape", nil, Onboarding::GUILD_NAMES.last, member.experience_level,
+                   Notice::OPTIONAL_KEYS.first(1) ],
+                 account.values_at(*%w[portrait sigil card_color profile_frame guild experience_level muted_notices])
+    assert account.key?("profile_frame")
+    assert_equal %w[exportee-old], data["former_usernames"].map { it["username"] }
+    assert_equal [ item.id ], data["saved_shop_items"].map { it["shop_item_id"] }
+    assert_equal %w[lantern-firmware], data["hackatime_links"].map { it["hackatime_project_name"] }
+    assert_includes data["activity_days"].map { it["seconds"] }, 1_801
+    assert_includes data["visit_days"].map { it["on"] }, "2026-11-03"
+    assert_equal %w[exportee-hat], data["unlocks"].map { it["key"] }
+    assert_includes data["weekly_quest_completions"].map { it["quest_key"] }, "weekly_hours"
+    assert_equal [ sent.id, received.id ], data["circuit_invitations"].map { it["id"] }
+    files = data["files"].to_h { [ it["filename"], it ] }
+    assert_equal %w[me.png progress.png screenshot.png], files.keys.sort
+    assert_equal member.avatar.byte_size, files.dig("me.png", "byte_size")
+    assert_no_match(%r{/rails/active_storage|/blobs/}, response.body)
+    [ "999002", "bystander-old", "bystander-hat", "weekly_cheer" ].each do |foreign|
+      assert_no_match(/#{foreign}/, response.body)
+    end
+  end
+
   test "a member who never played tbh still gets an export" do
     sign_in_as(create_user)
 

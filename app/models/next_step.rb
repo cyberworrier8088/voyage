@@ -8,7 +8,7 @@ class NextStep
   end
 
   RULES = %i[
-    approved_review streak_at_risk devlog_due
+    approved_review rejected_review streak_at_risk devlog_due
     tutorial tutorial_stickers first_project connect_hackatime
     rejected draft aged_out in_review
     campaign fishing new_project
@@ -38,9 +38,18 @@ class NextStep
   attr_reader :user
 
   def approved_review
-    note = user.notifications.unread.review.newest_first.includes(:subject).select(&:showable?)
-               .find { |n| n.payload["verdict"] == "approved" }
+    note = unread_review("approved")
     Step.new(kind: :approved_review, label: "Open chest", href: nil, subject: note) if note
+  end
+
+  def rejected_review
+    note = unread_review("rejected")
+    Step.new(kind: :rejected_review, label: "Open project", href: note.path, subject: note.subject) if note
+  end
+
+  def unread_review(verdict)
+    @unread_reviews ||= user.notifications.unread.review.newest_first.includes(:subject).select(&:showable?)
+    @unread_reviews.find { |n| n.payload["verdict"] == verdict }
   end
 
   def streak_at_risk
@@ -133,7 +142,7 @@ class NextStep
   def campaign
     return if user.campaign_enrollments.active.exists?
 
-    campaign = Campaign.published.order(:region_id).first
+    campaign = Campaign.published.where.not(id: user.campaign_enrollments.select(:campaign_id)).order(:region_id).first
     return unless campaign
 
     Step.new(kind: :campaign, label: "See #{campaign.region_name}", href: map_region_path(campaign.region_id),

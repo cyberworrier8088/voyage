@@ -7,6 +7,7 @@
       label: "What did you build?",
       hint: "At least #{Devlog::BODY_MIN} characters. Describe what you've built, changed or fixed since your last update!",
       placeholder: "Got the login page working today! The hardest part was probably getting it to work on the actual website, and not locally.",
+      maxlength: Devlog::BODY_MAX,
       data: { markdown_toolbar_target: "field", action: "keydown->markdown-toolbar#submitShortcut" }) %>
 
 <%= render Ui::FieldComponent.new(form: f, name: :media, as: :file_field,
@@ -18,4 +19,4 @@
 
 <%= render Ui::FieldComponent.new(form: f, name: :link, as: :url_field,
       label: "Link", hint: "Optional. Link to a GitHub release.",
-      placeholder: "https://…") %>
+      placeholder: "https://…", maxlength: 2_000) %>
