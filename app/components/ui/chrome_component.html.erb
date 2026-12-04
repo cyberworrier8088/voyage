@@ -239,7 +239,7 @@
           <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Done", data: { action: "menu#close" }) %>
         </div>
 
-        <% if dev? %>
+        <% if dev? && helpers.admin? %>
           <details class="settings-dev mt-5">
             <summary class="settings-group__title text-red-700">Developer</summary>
             <div class="mt-2">

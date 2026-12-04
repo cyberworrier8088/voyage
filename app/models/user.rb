@@ -3,8 +3,6 @@
 class User < ApplicationRecord
   include Hours
 
-  self.ignored_columns += %w[profile_public]
-
   HACKATIME_BANNED_LEVEL = "red"
   HACKATIME_TRUST_RECHECK = 1.hour
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1068,7 +1068,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_100000) do
     t.string "portrait"
     t.string "postal_code"
     t.string "profile_frame"
-    t.boolean "profile_public", default: true, null: false
     t.bigint "referrer_id"
     t.integer "role", default: 0, null: false
     t.string "share_card_digest"
@@ -1076,7 +1075,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_100000) do
     t.datetime "shopkeeper_met_at"
     t.string "sigil", null: false
     t.datetime "slack_checked_at"
-    t.boolean "slack_dms", default: true, null: false
     t.datetime "slack_drops_disabled_at"
     t.string "slack_id"
     t.text "slack_user_token"

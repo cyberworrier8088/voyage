@@ -156,21 +156,19 @@ class MissingNoticesTest < ActionDispatch::IntegrationTest
             .tap { |item| item.shop_item_regions.create!(region: :usa, hours: 1) }
   end
 
-  test "a placed order writes a bell row when the member has Slack DMs off" do
+  test "a placed order writes a bell row" do
     item = priced_item
-    member = sign_in_as create_veteran(slack_dms: false, address_line_1: "1 Crossroads Way", country: "US",
+    member = sign_in_as create_veteran(address_line_1: "1 Crossroads Way", country: "US",
                                        verification_status: "verified")
 
-    assert_no_enqueued_jobs(only: SlackDmJob) do
-      post shop_orders_path, params: { item_id: item.id, region: "usa", quantity: 1 }
-    end
+    post shop_orders_path, params: { item_id: item.id, region: "usa", quantity: 1 }
 
     order = member.shop_orders.sole
     assert_equal shop_order_path(order), member.notifications.where(subject: order).sole.path
   end
 
-  test "the Hackatime reminder writes one bell row when the member has Slack DMs off" do
-    member = travel_to(3.days.ago) { create_user(time_zone: "Asia/Tokyo", slack_dms: false) }
+  test "the Hackatime reminder writes one bell row when the member muted reminders" do
+    member = travel_to(3.days.ago) { create_user(time_zone: "Asia/Tokyo", muted_notices: %w[reminder]) }
 
     travel_to(Time.current.in_time_zone("Asia/Tokyo").change(hour: 17, min: 20)) do
       assert_no_enqueued_jobs(only: SlackDmJob) { 2.times { HackatimeNudgeJob.perform_now } }

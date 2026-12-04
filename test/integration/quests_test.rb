@@ -48,6 +48,25 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_equal expected, @user.reload.coins
   end
 
+  test "the second-project quest promises no coins because a second project pays none" do
+    create_project(user: @user)
+    was = @user.reload.coins
+    create_project(user: @user)
+    assert_equal was, @user.reload.coins
+
+    week = (0...Quests::CATALOGUE.length).find do |n|
+      Quests.board(@user, on: Date.current + n.weeks).any? { it.key == "draft_two" }
+    end
+    travel_to(Time.current + week.weeks) do
+      get quest_board_path, headers: { "Turbo-Frame" => QuestBoardComponent::FRAME_ID }
+    end
+
+    assert_response :success
+    assert_select "li", text: /Start a second project/ do
+      assert_select ".quests__reward", count: 0
+    end
+  end
+
   test "work that was rejected outranks everything else on offer" do
     project = create_shipped_project(user: @user, title: "Wayward Compass")
     project.reject!(reviewer: create_reviewer, reason: "The demo link 404s.")

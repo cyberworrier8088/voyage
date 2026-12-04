@@ -84,9 +84,9 @@ outbound HTTP is stubbed with WebMock, credentials forced blank in test.
   rate limiter's IP buckets are wrong in either direction.
 - `compose.yml` is the production stack: `web`, `jobs` and `redis` (Action
   Cable for the shared map cursors); Postgres is managed, via `DATABASE_URL`. Development runs cable in-process.
-- Nothing schedules `AirtableSyncJob` or `StreakSweepJob`; put both on a cron
-  (half-hourly and daily are the intended cadences). Circuits need no cron:
-  weeks open, refresh and close on page reads, and settle from the approval hooks.
+- Recurring jobs (Airtable sync, streak and circuit sweeps, Hackatime nudges and
+  the rest) are scheduled by Solid Queue from `config/recurring.yml`, in
+  production only.
 
 ## More
 

@@ -52,7 +52,6 @@ module Notice
   # Checked before enqueueing, not inside the job, so a muted notice never even reaches the queue.
   def self.wanted?(user, category)
     return false if user.blank?
-    return false unless user.slack_dms?
     return false if user.muted_notices.include?(category.to_s)
 
     KEYS.include?(category.to_s)

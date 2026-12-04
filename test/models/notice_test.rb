@@ -12,12 +12,6 @@ class NoticeTest < ActiveSupport::TestCase
     (Notice::KEYS - Notice::OPTIONAL_KEYS).each { |key| assert Notice.wanted?(user.reload, key) }
   end
 
-  test "the global switch beats every individual one" do
-    user = create_user(slack_dms: false)
-
-    Notice::KEYS.each { |key| assert_not Notice.wanted?(user, key) }
-  end
-
   test "keys that are not in the catalogue are dropped on the way out of the column" do
     user = create_user
     user.update_column(:muted_notices, [ "streak", "removed_category" ])
