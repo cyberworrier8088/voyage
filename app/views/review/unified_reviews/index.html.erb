@@ -1,7 +1,6 @@
 <% content_for :title, "Unified DB reviews" %>
 
-<%= render Ui::PageHeaderComponent.new(title: "Unified DB reviews",
-      description: "The second pass over exported rounds.") do |header| %>
+<%= render Ui::PageHeaderComponent.new(title: "Unified DB reviews") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
   <% end %>

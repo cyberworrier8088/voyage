@@ -26,6 +26,7 @@ module Fulfilment
       @sources = @order.shop_item.shop_item_sources.select { |s| s.region == @order.region }
       @region_row = @order.shop_item.region_row(@order.region)
       @earlier_orders = @order.user.shop_orders.where(created_at: ...@order.created_at).count
+      @address_editor = AdminAction.where(target: @order, action: "order.shipping_changed").newest_first.first&.actor
       unless @order.fulfillable?
         @next_order = ShopOrder.where(status: %w[placed approved]).where.not(id: @order.id)
                                .order(:created_at, :id).first

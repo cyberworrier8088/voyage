@@ -61,6 +61,22 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
     screenshot "campaign_panel_phone"
   end
 
+  test "a current step with a progress meter shows the count without the step type" do
+    @campaign.steps.find_by!(position: 3).update!(requirement: 2, descriptor: "Keep a log")
+    sign_in_as @user
+    visit "/map/1"
+
+    within(".map-panel__card") do
+      card = find(".campaign-scene__card", text: "Keep a log")
+      within(card) do
+        assert_selector "[role=meter], meter, progress"
+        assert_selector ".campaign-scene__hint", exact_text: "0 of 2"
+        assert_no_text "Write devlogs"
+      end
+    end
+    screenshot "audit-leftovers/campaign_panel_meter_step"
+  end
+
   test "the route numbers the longest path, and the cards show who else is on a step or at the fork" do
     page.driver.browser.manage.window.resize_to(1280, 800)
     2.times { |n| CampaignEnrollment.start!(user: create_user(username: "crowd#{n}"), campaign: @campaign) }
