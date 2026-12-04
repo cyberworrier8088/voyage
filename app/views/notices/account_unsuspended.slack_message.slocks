@@ -1,0 +1,10 @@
+header "Your suspension is lifted"
+
+lines = [ "We lifted the suspension on your #{Keep::NAME} account. You can sign in again." ]
+if orders_released.positive?
+  lines << "#{pluralize(orders_released, 'shop order')} #{orders_released == 1 ? 'is' : 'are'} off hold " \
+           "and back in line to be fulfilled."
+end
+lines << "Questions? Email #{Keep::CONTACT_EMAIL}."
+
+section lines.join(" "), markdown: true

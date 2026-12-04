@@ -72,7 +72,7 @@ module Admin
         return redirect_to admin_user_path(@user), alert: "Only a super admin can lift another admin's suspension."
       end
 
-      @user.unsuspend!
+      @user.unsuspend!(actor: current_user)
       AdminAction.record(actor: current_user, target: @user, action: "user.unsuspended")
       redirect_to admin_user_path(@user), notice: "Suspension lifted."
     end

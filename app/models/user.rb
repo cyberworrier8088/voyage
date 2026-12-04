@@ -257,9 +257,11 @@ class User < ApplicationRecord
 
   def initial_order_status = id_verified? ? :placed : :awaiting_verification
 
+  SUSPENDED_HOLD_REASON = "The buyer's account is suspended."
+
   def restriction_reason
     if suspended?
-      "The buyer's account is suspended."
+      SUSPENDED_HOLD_REASON
     elsif hackatime_restricted?
       "Hackatime banned the buyer."
     end
@@ -342,7 +344,17 @@ class User < ApplicationRecord
     Notices.account_suspended(self, orders_held: hold_open_orders!(restriction_reason, announce: false))
   end
 
-  def unsuspend! = update_columns(suspended_at: nil, suspension_reason: nil)
+  # A member still banned by Hackatime is still restricted, so their orders stay held.
+  def unsuspend!(actor: nil)
+    return false unless suspended?
+
+    update_columns(suspended_at: nil, suspension_reason: nil)
+    held = restriction_reason ? [] : shop_orders.on_hold.where(hold_reason: SUSPENDED_HOLD_REASON, held_by_id: nil).to_a
+    released = held.count do |order|
+      order.release!(actor: actor, announce: false).tap { |done| ShopTransactionJob.perform_later(order.id) if done }
+    end
+    Notices.account_unsuspended(self, orders_released: released)
+  end
 
   def slack_drops_disabled? = slack_drops_disabled_at.present?
 

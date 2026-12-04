@@ -201,6 +201,7 @@ Rails.application.routes.draw do
         post :fulfil
         patch :buyer_note
         post :refund
+        post :reopen
         post :approve
         post :hold
         post :release
@@ -249,7 +250,11 @@ Rails.application.routes.draw do
       resources :sticker_grants, only: [ :create, :destroy ]
     end
     resources :projects, only: [ :index, :show, :edit, :update, :destroy ] do
-      member { post :restore }
+      member do
+        post :restore
+        post :release
+        post :reopen
+      end
     end
     resources :slack_drops, only: [ :index ]
     resources :circuits, only: [ :index ]
@@ -266,8 +271,8 @@ Rails.application.routes.draw do
           post :sale
           patch :end_sale
           patch :restore
+          get :versions
         end
-        resources :versions, only: :index
         resources :sales, only: %i[edit update destroy] do
           patch :toggle, on: :member
         end

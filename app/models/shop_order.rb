@@ -254,14 +254,14 @@ class ShopOrder < ApplicationRecord
     true
   end
 
-  def release!(actor:)
+  def release!(actor:, announce: true)
     with_lock do
       return false unless on_hold?
 
       update!(status: user.id_verified? ? :placed : :awaiting_verification, hold_reason: nil)
       AdminAction.record(actor: actor, target: self, action: "order.released")
     end
-    Notices.order_released(self)
+    Notices.order_released(self) if announce
     true
   end
 
@@ -338,15 +338,33 @@ class ShopOrder < ApplicationRecord
     true
   end
 
+  def refundable? = status.in?(OPEN_STATUSES) || fulfilled?
+
   # `note:` is the reason the buyer sees. `internal_reason:` is staff-only.
+  # A fulfilled order's item has left the warehouse, so its stock stays taken.
   def refund!(actor:, note: nil, internal_reason: nil)
     with_lock do
-      return false unless status.in?(OPEN_STATUSES)
+      return false unless refundable?
 
+      shipped = fulfilled?
       update!(status: :refunded, refunded_by: actor, refunded_at: Time.current, external_note: note.presence)
-      return_stock!
+      return_stock! unless shipped
       AdminAction.record(actor: actor, target: self, action: "order.refunded",
-                         changes: { "internal_reason" => internal_reason.presence }.compact)
+                         changes: { "internal_reason" => internal_reason.presence,
+                                    "reason" => (note.presence if shipped), "was_fulfilled" => (true if shipped) }.compact)
+    end
+    true
+  end
+
+  # Undoes a "fulfilled" marked by mistake; the order goes back to the queue as approved.
+  def reopen!(actor:, reason:)
+    raise ArgumentError, "a reopen needs a reason" if reason.blank?
+
+    with_lock do
+      return false unless fulfilled?
+
+      update!(status: :approved, fulfilled_by: nil, fulfilled_at: nil)
+      AdminAction.record(actor: actor, target: self, action: "order.reopened", changes: { "reason" => reason })
     end
     true
   end

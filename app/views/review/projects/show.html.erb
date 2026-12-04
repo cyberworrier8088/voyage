@@ -88,6 +88,7 @@
     <% if @project.claimed_by_other?(current_user) %>
       <p class="mb-3 text-sm font-semibold text-grape-600">
         <%= @project.claimed_by.display_name %> is reviewing this until <%= @project.claimed_until.strftime("%H:%M") %>.
+        You can still comment on it.
       </p>
     <% elsif @project.claimed_by_id == current_user.id %>
       <p class="mb-3 text-xs text-ink-500">Yours until <%= @project.claimed_until.strftime("%H:%M") %>.</p>
@@ -96,7 +97,7 @@
       <p class="mb-3 text-sm font-semibold text-ink-700"><%= waiting %></p>
     <% end %>
 
-    <% unless @project.decidable_by?(current_user) %>
+    <% unless @project.decidable_by?(current_user) || @project.claimed_by_other?(current_user) %>
       <p class="mb-3 text-sm font-semibold text-ink-700">
         <% if @project.flagged? %>
           Flagged for an admin. Only an admin can decide it.

@@ -87,6 +87,7 @@ class ReviewDecision
   validate :flagged_is_an_admins_to_decide
   validate :reviewer_must_be_a_reviewer
   validate :reviewer_must_not_own_it
+  validate :claim_must_be_the_reviewers
 
   def approving? = verdict == "approve"
 
@@ -296,5 +297,13 @@ class ReviewDecision
     return if reviewer.can_review_own_work?
 
     errors.add(:base, "You can't review your own submission.")
+  end
+
+  # An unclaimed or expired claim passes: nothing makes a reviewer open the page before posting.
+  def claim_must_be_the_reviewers
+    return unless project && reviewer && project.claimed_by_other?(reviewer)
+
+    errors.add(:base, "#{project.claimed_by.display_name} is reviewing this until " \
+                      "#{project.claimed_until.strftime('%H:%M')}.")
   end
 end

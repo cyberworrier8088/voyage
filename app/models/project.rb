@@ -526,6 +526,25 @@ class Project < ApplicationRecord
     true
   end
 
+  # A revert also leaves the project rejected, but its ship reads `reverted`; reopening that would pay the round again.
+  def reopenable? = rejected? && !deleted? && !!current_ship_snapshot&.rejected?
+
+  def reopen_rejection!(actor:, reason:)
+    raise ArgumentError, "a reopen needs a reason" if reason.blank?
+
+    transaction do
+      lock!
+      return false unless reopenable?
+
+      self.bypass_submission_lock = true
+      update!(status: :submitted)
+      current_ship_snapshot.update!(verdict: :pending, decided_at: nil)
+      events.create!(actor: actor, kind: :commented, visibility: :internal, body: "Rejection reopened: #{reason}")
+      AdminAction.record(actor: actor, target: self, action: "project.reopened", changes: { "reason" => reason })
+    end
+    true
+  end
+
   # Members read ledger reasons on the coins page, so this one leaves out why the reward was withheld.
   WITHHELD_LEDGER_REASON = "Removed for now while a staff member takes a second look at the review."
 
@@ -637,7 +656,8 @@ class Project < ApplicationRecord
 
     transaction do
       self.bypass_submission_lock = true # flagging/unflagging works after a round closes too
-      update!(flagged_at: Time.current)
+      # Only an admin can decide a flagged project, so the flagger's claim would only lock the admin out.
+      update!(flagged_at: Time.current, claimed_by_id: nil, claimed_until: nil)
       event.save!
     end
 

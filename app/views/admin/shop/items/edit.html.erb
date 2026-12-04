@@ -3,7 +3,7 @@
 
 <%= render Ui::PageHeaderComponent.new(title: "Edit #{@item.name}") do |header| %>
   <% header.with_action do %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: admin_shop_item_versions_path(@item),
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: versions_admin_shop_item_path(@item),
           label: "History") %>
   <% end %>
 <% end %>

@@ -203,11 +203,24 @@
           <% end %>
         <% end %>
 
-        <% if @order.fulfillable? %>
+        <% if @order.fulfilled? %>
+          <%= render Ui::PanelComponent.new(title: "Reopen", accent: :plain, dense: true) do %>
+            <%= form_with url: reopen_fulfilment_order_path(@order), method: :post, class: "space-y-2" do %>
+              <%= label_tag :reopen_reason, "Reason, only staff see this", class: "caps-label block" %>
+              <%= render Ui::InputComponent.new(name: :reason, as: :text_area, rows: 2, maxlength: 2_000,
+                    id: "reopen_reason", required: true) %>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Reopen") %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <% if @order.fulfillable? || @order.fulfilled? %>
+          <% refund_confirm = "Refund #{@order.price_line} to #{@order.user.display_name}?"
+             refund_confirm += " The item has shipped, so its stock isn't returned." if @order.fulfilled? %>
           <%= render Ui::PanelComponent.new(title: "Refund", accent: :plain, dense: true) do %>
             <%= form_with model: @order, url: refund_fulfilment_order_path(@order), method: :post,
                   id: "refund_form", class: "space-y-2",
-                  data: { turbo_confirm: "Refund #{@order.price_line} to #{@order.user.display_name}?" } do |f| %>
+                  data: { turbo_confirm: refund_confirm } do |f| %>
               <%= f.label :external_note, "Reason, shown to the buyer", class: "caps-label block", for: "refund_note" %>
               <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
                     maxlength: 500, id: "refund_note", required: true) %>

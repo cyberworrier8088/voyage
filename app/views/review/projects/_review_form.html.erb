@@ -1,5 +1,5 @@
 <%# locals: (project:, decision:, active_kind:) %>
-<% decidable = project.decidable_by?(current_user)
+<% decidable = project.decidable_by?(current_user) && !project.claimed_by_other?(current_user)
    kinds = []
    kinds += [ [ "Approve", "approve" ], [ "Reject", "reject" ] ] if decidable
    kinds << [ "Comment", "comment" ]

@@ -128,6 +128,13 @@ module Fulfilment
       end
     end
 
+    def reopen
+      reason = params[:reason].to_s.strip.first(2_000)
+      return redirect_to fulfilment_order_path(@order), alert: "Give a reason for reopening it." if reason.empty?
+
+      transition(@order.reopen!(actor: current_user, reason: reason), "Reopened.", "Only a fulfilled order can be reopened.")
+    end
+
     private
 
     EXPORT_FILTERS = %i[status region shop_item_id user_id q].freeze

@@ -47,6 +47,11 @@ module Notices
                      link_label: "Open #{Keep::NAME}", orders_held: orders_held)
     end
 
+    def account_unsuspended(user, orders_released: 0)
+      Notice.deliver(user: user, category: :staff, template: :account_unsuspended, path: routes.root_path,
+                     link_label: "Open #{Keep::NAME}", orders_released: orders_released)
+    end
+
     def hackatime_banned(user, orders_held: 0)
       Notice.deliver(user: user, category: :staff, template: :hackatime_banned,
                      path: routes.hackatime_restriction_path, link_label: "Reconnect Hackatime",

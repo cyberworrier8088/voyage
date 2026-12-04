@@ -71,6 +71,28 @@
       <%= render "projects/integrity", project: @project %>
     <% end %>
 
+    <% if @project.awaiting_release? && !@project.deleted? %>
+      <%= render Ui::PanelComponent.new(title: "Payout held", accent: :gold) do %>
+        <%= form_with url: release_admin_project_path(@project), method: :post, namespace: "release", class: "space-y-3",
+              data: { turbo_confirm: "Release the payout without a passed integrity check?" } do |form| %>
+          <%= render Ui::FieldComponent.new(form: form, name: :reason, as: :text_area, required: true,
+                label: "Reason", hint: "Only staff see this.", maxlength: 1000, rows: 2) %>
+          <%= render Ui::ButtonComponent.new(:primary, type: :submit, label: "Release payout") %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if @project.reopenable? %>
+      <%= render Ui::PanelComponent.new(title: "Rejected", accent: :plain) do %>
+        <%= form_with url: reopen_admin_project_path(@project), method: :post, namespace: "reopen", class: "space-y-3",
+              data: { turbo_confirm: "Put this ship back in the review queue?" } do |form| %>
+          <%= render Ui::FieldComponent.new(form: form, name: :reason, as: :text_area, required: true,
+                label: "Reason", hint: "Only staff see this.", maxlength: 1000, rows: 2) %>
+          <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Reopen") %>
+        <% end %>
+      <% end %>
+    <% end %>
+
     <% if @project.deletable? && !@project.deleted? %>
       <%= render Ui::PanelComponent.new(title: "Delete", accent: :red) do %>
         <%= form_with url: admin_project_path(@project), method: :delete, class: "space-y-3",
