@@ -2033,14 +2033,74 @@
     cursor: var(--cursor-default);
   }
 
-  a.band__chip {
+  button.band__chip {
     cursor: var(--cursor-pointer);
   }
 
+  button.band__chip:focus-visible,
+  button.band__chip[aria-expanded="true"] {
+    --chip-fill: var(--color-gold-300);
+  }
+
   @media (hover: hover) {
-    a.band__chip:hover {
+    button.band__chip:hover {
       --chip-fill: var(--color-gold-300);
     }
+  }
+
+  .balance {
+    position: relative;
+    flex: none;
+  }
+
+  .balance-popover {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 41;
+    width: min(18rem, calc(100vw - 1.5rem));
+    padding: 0.9rem 1rem 1rem;
+    animation: pop-in var(--dur-travel) linear both;
+    transform-origin: top left;
+  }
+
+  .balance-popover__list {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .balance-popover__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: var(--text-sm);
+  }
+
+  .balance-popover__row dt {
+    color: var(--color-ink-700);
+  }
+
+  .balance-popover__row dd {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .balance-popover__row .currency-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .balance-popover__rule {
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: var(--line) solid var(--color-soft-fill);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+    color: var(--color-ink-500);
   }
 
   .band__chip .currency-icon {

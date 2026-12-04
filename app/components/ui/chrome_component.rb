@@ -57,22 +57,23 @@ module Ui
 
     def streak_text = streak == 1 ? "1 day" : "#{number_with_delimiter(streak)} days"
 
-    def streak_label
+    def streak_rule
       minutes = (settings.streak_threshold_seconds / 60.0).round
-      "#{helpers.pluralize(streak, 'day')} streak. Track #{helpers.pluralize(minutes, 'minute')} " \
-        "in a day to keep it going! #{freeze_hint}"
+      "Track #{helpers.pluralize(minutes, 'minute')} in a day to keep your streak. #{freeze_hint}"
     end
 
     def freeze_hint
       freezes = current_user.streak_freezes
-      return "No streak freezes left." if freezes.zero?
+      return "You're out of streak freezes." if freezes.zero?
 
-      "You have #{helpers.pluralize(freezes, 'streak freeze')}."
+      "You have #{helpers.pluralize(freezes, 'streak freeze')} left."
     end
 
     def coins = @coins ||= current_user.coins
 
-    def gems = @gems ||= current_user.gems
+    def spendable_coins = @spendable_coins ||= current_user.spendable_coins
+
+    def spendable_gems = @spendable_gems ||= current_user.spendable_gems
 
     def latest_project = @latest_project ||= current_user.projects.newest_first.first
 

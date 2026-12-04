@@ -12,20 +12,53 @@
       <% end %>
 
       <% if signed_in_chrome? %>
-        <%= link_to shop_path, class: "chip chip--lg chip--gold band__chip band__chip--coins",
-              aria: { label: "#{helpers.pluralize(coins, 'coin')}, open the shop" },
-              data: { controller: "tally", tally_key_value: "coins", tally_amount_value: coins } do %>
-          <%= helpers.currency_icon(:coin) %>
-          <span class="tally" data-tally-target="count"><%= number_with_delimiter(coins) %></span>
+        <div class="balance" data-controller="balance-popover"
+             data-action="keydown.esc@document->balance-popover#escape">
+          <button type="button" class="chip chip--lg chip--gold band__chip band__chip--coins"
+                  aria-label="<%= helpers.pluralize(spendable_coins, 'coin') %> to spend"
+                  aria-expanded="false" aria-controls="balance-popover"
+                  data-controller="tally" data-tally-key-value="coins" data-tally-amount-value="<%= spendable_coins %>"
+                  data-balance-popover-target="button" data-action="balance-popover#toggle">
+            <%= helpers.currency_icon(:coin) %>
+            <span class="tally" data-tally-target="count"><%= number_with_delimiter(spendable_coins) %></span>
+          </button>
+          <div id="balance-popover" class="plate balance-popover" role="group" aria-label="Balances"
+               data-balance-popover-target="panel" hidden>
+            <dl class="balance-popover__list">
+              <div class="balance-popover__row">
+                <dt>Spendable</dt>
+                <dd class="tally"><%= helpers.currency_icon(:coin) %> <%= number_with_delimiter(spendable_coins) %></dd>
+              </div>
+              <div class="balance-popover__row">
+                <dt>Earned all-time</dt>
+                <dd class="tally"><%= helpers.currency_icon(:coin) %> <%= number_with_delimiter(coins) %></dd>
+              </div>
+              <div class="balance-popover__row">
+                <dt>Gems</dt>
+                <dd class="tally"><%= helpers.currency_icon(:gem) %> <%= number_with_delimiter(spendable_gems) %></dd>
+              </div>
+              <div class="balance-popover__row">
+                <dt>Streak</dt>
+                <dd class="tally"><%= helpers.currency_icon(:sun) %> <%= streak_text %></dd>
+              </div>
+            </dl>
+            <p class="balance-popover__rule"><%= streak_rule %></p>
+          </div>
+        </div>
+        <% if spendable_gems.positive? %>
+          <%= render Ui::BadgeComponent.new(tone: :grape, class: "chip--lg band__chip band__chip--gems") do %>
+            <%= helpers.currency_icon(:gem) %>
+            <span class="tally"><%= number_with_delimiter(spendable_gems) %></span>
+            <span class="sr-only"><%= "gem".pluralize(spendable_gems) %></span>
+          <% end %>
         <% end %>
-        <span class="chip chip--lg chip--grape band__chip band__chip--gems" aria-label="<%= helpers.pluralize(gems, 'gem') %>">
-          <%= helpers.currency_icon(:gem) %>
-          <span class="tally"><%= number_with_delimiter(gems) %></span>
-        </span>
-        <span class="chip chip--lg chip--red band__chip band__chip--streak" title="<%= streak_label %>" aria-label="<%= streak_label %>">
-          <%= helpers.currency_icon(:sun) %>
-          <span class="tally"><%= streak_text %></span>
-        </span>
+        <% if streak.positive? %>
+          <%= render Ui::BadgeComponent.new(class: "chip--lg band__chip band__chip--streak") do %>
+            <%= helpers.currency_icon(:sun) %>
+            <span class="tally"><%= streak_text %></span>
+            <span class="sr-only">streak</span>
+          <% end %>
+        <% end %>
       <% end %>
     </div>
 

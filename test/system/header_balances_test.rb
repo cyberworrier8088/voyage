@@ -1,0 +1,142 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+class HeaderBalancesTest < ApplicationSystemTestCase
+  # Firefox won't shrink a window below 500px, so the phone size is emulated in Chrome.
+  driven_by :selenium, using: :headless_chrome, options: { name: :header_chrome }
+
+  setup do
+    @item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun)
+    @item.shop_item_regions.create!(region: :usa, hours: 1)
+    @buyer = create_veteran(name: "Cornifer", address_first_name: "Corrin", address_last_name: "Mapwright",
+                            address_line_1: "1 Crossroads Way", city: "Dirtmouth", state: "VT",
+                            postal_code: "05401", country: "US")
+  end
+
+  teardown do
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
+  test "the coin chip drops by the order total and its popover lists every balance" do
+    @buyer.update_columns(streak_days: 0, streak_freezes: 0)
+    earned = @buyer.coins
+    sign_in_as @buyer
+
+    visit shop_path
+    assert_selector ".band__chip--coins", text: earned.to_s
+    assert_no_selector ".band__chip--gems"
+    assert_no_selector ".band__chip--streak"
+    shot "before_1440", 1440, 900
+    shot "before_390", 390, 844
+
+    viewport(1440, 900)
+    place_order
+    total = @buyer.shop_orders.sole.total_coins
+    assert_operator total, :>, 0
+
+    visit shop_path
+    assert_selector ".band__chip--coins", text: (earned - total).to_s
+    shot "after_1440", 1440, 900
+
+    open_popover
+    within ".balance-popover" do
+      assert_row "Spendable", earned - total
+      assert_row "Earned all-time", earned
+      assert_row "Gems", 0
+      assert_row "Streak", "0 days"
+      assert_text "You're out of streak freezes."
+    end
+    shot "popover_1440", 1440, 900
+
+    find("body").send_keys(:escape)
+    assert_no_selector ".balance-popover"
+    assert page.evaluate_script("document.activeElement.classList.contains('band__chip--coins')"),
+           "Escape returns focus to the coin chip"
+
+    shot "after_390", 390, 844
+    open_popover
+    popover = page.evaluate_script(<<~JS)
+      (() => {
+        const box = document.querySelector(".balance-popover").getBoundingClientRect()
+        const dock = document.querySelector(".dock").getBoundingClientRect()
+        return { left: box.left, right: box.right, bottom: box.bottom, dockTop: dock.top, width: innerWidth }
+      })()
+    JS
+    assert_operator popover["left"], :>=, 0
+    assert_operator popover["right"], :<=, popover["width"]
+    assert_operator popover["bottom"], :<=, popover["dockTop"], "the popover clears the dock"
+    shot "popover_390", 390, 844
+
+    find("main").click(x: 10, y: 10)
+    assert_no_selector ".balance-popover"
+    assert_equal "false", find(".band__chip--coins")["aria-expanded"]
+  end
+
+  test "a member in debt sees a negative balance, never the gross, beside gem and streak chips" do
+    place_order_as_buyer_then_reverse
+    LedgerEntry.grant!(user: @buyer, kind: :high_quality)
+    @buyer.update_columns(streak_days: 4, streak_freezes: 1)
+    gross = @buyer.reload.coins
+    spendable = @buyer.spendable_coins
+    assert_operator spendable, :<, 0
+
+    sign_in_as @buyer
+    visit shop_path
+    assert_selector ".band__chip--coins", text: spendable.to_s
+    assert_no_selector ".band__chip--coins", text: /\A#{gross}\z/
+    assert_selector ".band__chip--gems", text: "1"
+    assert_selector ".band__chip--streak", text: "4 days"
+    assert_no_selector ".band__chip--streak.chip--red"
+
+    open_popover
+    within ".balance-popover" do
+      assert_row "Spendable", spendable
+      assert_row "Earned all-time", gross
+      assert_row "Gems", 1
+      assert_row "Streak", "4 days"
+      assert_text "You have 1 streak freeze left."
+    end
+    shot "debt_popover_1440", 1440, 900
+  end
+
+  private
+
+  def place_order
+    visit shop_item_path(@item, region: "usa")
+    click_on "Purchase"
+    click_on "Ship here"
+    click_on "Next"
+    check "terms"
+    fill_in "region_confirm", with: ShopItemRegion::LABELS.fetch("usa")
+    click_on "Place order"
+    assert_text "placed"
+  end
+
+  def place_order_as_buyer_then_reverse
+    sign_in_as @buyer
+    place_order
+    over = @buyer.reload.spendable_coins + 5
+    LedgerEntry.grant!(user: @buyer, kind: :granted, coins: -over, reason: "Approval reversed after spending")
+  end
+
+  def assert_row(label, value)
+    assert_selector ".balance-popover__row", text: /\A#{Regexp.escape(label)}\s+#{Regexp.escape(value.to_s)}\z/
+  end
+
+  def open_popover
+    find(".band__chip--coins").click
+    assert_selector ".balance-popover"
+    assert_equal "true", find(".band__chip--coins")["aria-expanded"]
+  end
+
+  def shot(name, width, height)
+    viewport(width, height)
+    screenshot "header-balances/#{name}"
+  end
+
+  def viewport(width, height)
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
+                                    width:, height:, deviceScaleFactor: 1, mobile: width < 1100)
+  end
+end
