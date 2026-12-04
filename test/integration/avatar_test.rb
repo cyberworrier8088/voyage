@@ -25,6 +25,22 @@ class AvatarTest < ActionDispatch::IntegrationTest
     assert_select "input[value='9'][checked]"
   end
 
+  test "the maker loads every part from the small browser copies, and each one is served" do
+    sign_in_as(create_user(username: "tilde"))
+
+    get settings_path(tab: "profile")
+    urls = response.body.scan(%r{/assets/avatar/[^"'()&\s]+}).uniq
+    layers = urls.grep_v(%r{/avatar/thumbs/})
+    assert_operator layers.size, :>, 100
+    assert layers.all? { |url| url.start_with?("/assets/avatar/web/") && url.end_with?(".webp") }, layers.grep_v(/\.webp\z/).first(3).inspect
+
+    layers.each do |url|
+      get url
+      assert_response :success, url
+    end
+    File.write(Rails.root.join("tmp/screenshots/avatar-maker-layer-urls.txt"), layers.join("\n"))
+  end
+
   test "saving parts composes a png, keeps the parts and stops the Slack photo fetch overwriting it" do
     user = create_user(username: "tilde", avatar_url: "https://avatars.slack-edge.com/old.png")
     sign_in_as(user)

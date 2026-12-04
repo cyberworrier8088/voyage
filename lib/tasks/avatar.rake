@@ -50,5 +50,25 @@ namespace :avatar do
       end
       puts "#{layer}/#{name} <- #{File.basename(file)}#{" (+fixed)" if fixed}"
     end
+
+    Rake::Task["avatar:web"].invoke
+  end
+
+  desc "Write the WebP copies the avatar maker shows in the browser, skipping ones newer than their source"
+  task web: :environment do
+    require "vips"
+
+    Dir.glob(Avatar::ROOT.join("*", "*.png")).each do |source|
+      folder = File.basename(File.dirname(source))
+      next if folder == "thumbs"
+
+      target = Avatar::ROOT.join("web", folder, "#{File.basename(source, ".png")}.webp")
+      next if target.exist? && target.mtime >= File.mtime(source)
+
+      FileUtils.mkdir_p(target.dirname)
+      Vips::Image.thumbnail(source, Avatar::WEB_SIZE, height: Avatar::WEB_SIZE, size: :force)
+                 .write_to_file(target.to_s, lossless: true, effort: 4, strip: true)
+      puts target.relative_path_from(Avatar::ROOT)
+    end
   end
 end

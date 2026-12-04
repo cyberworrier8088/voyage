@@ -8,6 +8,8 @@ module Avatar
   ROOT = Rails.root.join("app/assets/images/avatar")
   CANVAS = 1500
   SIZE = 512
+  # Browser copies under ROOT/web, made by `bin/rails avatar:web`; composing reads the full-size PNGs.
+  WEB_SIZE = 1024
   NONE = "none"
 
   # Bottom to top.
@@ -105,7 +107,7 @@ module Avatar
 
   def self.color_key(group) = "#{group}_color"
 
-  def self.path(layer, name) = "avatar/#{layer}/#{name}.png"
+  def self.path(layer, name) = "avatar/web/#{layer}/#{name}.webp"
 
   def self.thumb_path(layer, name) = "avatar/thumbs/#{layer}-#{name}.png"
 
@@ -115,7 +117,7 @@ module Avatar
     @fixed[[ layer, name ]]
   end
 
-  def self.fixed_path(layer, name) = "avatar/#{layer}_fixed/#{name}.png"
+  def self.fixed_path(layer, name) = "avatar/web/#{layer}_fixed/#{name}.webp"
 
   def self.fixed_thumb_path(layer, name) = "avatar/thumbs/#{layer}-#{name}-fixed.png"
 
