@@ -44,6 +44,10 @@ Rails.application.config.slack.token =
     Rails.application.credentials.dig(:slack, :bot_token).presence ||
       ENV["SLACK_BOT_TOKEN"].presence
   end
+# Both blank turns LoopsSyncCheckJob off. The email is the Slack channel's own address, so Loops' test email
+# shows up as a post there; the bot needs channels:history in that channel.
+Rails.application.config.slack.sync_check_email = ENV["LOOPS_SYNC_CHECK_EMAIL"].presence
+Rails.application.config.slack.sync_check_channel = ENV["LOOPS_SYNC_CHECK_CHANNEL"].presence
 # Posting as Cecil or Annie needs the bot's chat:write.customize scope.
 Rails.application.config.slack.npc_senders = ENV["SLACK_NPC_SENDERS"] == "1"
 # Blank refuses every inbound Slack request, so drops stay off until it is set.

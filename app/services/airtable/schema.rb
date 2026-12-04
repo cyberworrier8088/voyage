@@ -80,7 +80,8 @@ module Airtable
         { name: loops_column("voyageDraftTitle"), type: "singleLineText" },
         { name: loops_column("voyageDraftHours"), type: "number", options: { precision: 0 } },
         timestamp_field(loops_column("voyageSignUpAt")),
-        timestamp_field(loops_column("voyageSuspendedAt"))
+        timestamp_field(loops_column("voyageSuspendedAt")),
+        timestamp_field(loops_column(LoopsSyncCheckJob::PROPERTY))
       ]
     end
 

@@ -98,6 +98,10 @@ module Slack
       call(:post, "chat.update", **body)
     end
 
+    def history(channel:, oldest:, limit: 100)
+      call(:get, "conversations.history", channel: channel, oldest: oldest.to_f.to_s, limit: limit)["messages"] || []
+    end
+
     def message(channel:, ts:)
       call(:get, "conversations.history", channel: channel, latest: ts, oldest: ts,
                                           inclusive: true, limit: 1)["messages"]&.first

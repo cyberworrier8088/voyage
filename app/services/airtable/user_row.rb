@@ -97,7 +97,8 @@ module Airtable
         Schema.loops_column("voyageDraftTitle") => draft&.title,
         Schema.loops_column("voyageDraftHours") => draft&.tracked_hours&.round,
         Schema.loops_column("voyageSignUpAt") => user.created_at.utc.iso8601,
-        Schema.loops_column("voyageSuspendedAt") => user.suspended_at&.utc&.iso8601
+        Schema.loops_column("voyageSuspendedAt") => user.suspended_at&.utc&.iso8601,
+        Schema.loops_column(LoopsSyncCheckJob::PROPERTY) => nil
       }
     end
 
