@@ -1,0 +1,43 @@
+<%# locals: (reviews:) %>
+<div class="overflow-x-auto" tabindex="0">
+  <table class="table table--tight table--stack">
+    <thead>
+      <tr class="caps-label">
+        <th>Submission</th>
+        <th>Submitter</th>
+        <th>Reviewer</th>
+        <th class="text-right">Hours</th>
+        <th>Approved</th>
+        <th><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% reviews.each do |review| %>
+        <tr>
+          <td class="table__primary font-bold"><%= review.project.title %></td>
+          <td data-label="Submitter"><%= user_link(review.project.user) %></td>
+          <td data-label="Reviewer"><%= review.reviewer&.display_name || "unattributed" %></td>
+          <td class="tally sm:text-right" data-label="Hours"><%= review.approved_hours %>h</td>
+          <td class="text-xs text-ink-500" data-label="Approved">
+            <%= time_ago_in_words(review.created_at) %> ago
+          </td>
+          <td>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Re-export", method: :post,
+                    href: reexport_review_unified_review_path(review)) %>
+              <% if review.current_round? %>
+                <%= form_with url: revert_review_unified_review_path(review), class: "flex items-center gap-2",
+                      data: { turbo_confirm: "Revert this approval and remove the reward?" } do %>
+                  <%= label_tag "reason_#{review.id}", "Revert reason", class: "sr-only" %>
+                  <%= render Ui::InputComponent.new(name: :reason, id: "reason_#{review.id}", required: true,
+                        maxlength: 2_000, placeholder: "Reason", class: "w-40") %>
+                  <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Revert") %>
+                <% end %>
+              <% end %>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

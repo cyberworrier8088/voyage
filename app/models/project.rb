@@ -86,7 +86,7 @@ class Project < ApplicationRecord
           "(SELECT id FROM users WHERE users.name ILIKE :t OR users.username ILIKE :t)", t: term)
   }
 
-  TRAILED_FIELDS = %w[title description repo_url demo_url].freeze
+  TRAILED_FIELDS = %w[title description repo_url demo_url project_type].freeze
 
   validates :title, presence: true, length: { maximum: 120 }
   validates :description, presence: true, length: { maximum: 5_000 }
@@ -143,6 +143,7 @@ class Project < ApplicationRecord
   }
 
   before_save { @screenshot_replaced = persisted? && attachment_changes.key?("screenshot") }
+  before_update :capture_link_names
 
   after_update :record_edit
   after_create :grant_first_draft
@@ -770,6 +771,7 @@ class Project < ApplicationRecord
   end
 
   attr_accessor :bypass_submission_lock
+  attr_reader :edit_trail
 
   after_save { self.bypass_submission_lock = false }
 
@@ -945,18 +947,33 @@ class Project < ApplicationRecord
     flag!(actor: nil, body: body)
   end
 
+  def capture_link_names
+    @link_names_change = nil
+    return unless association(:hackatime_links).loaded?
+
+    before = hackatime_links.reject(&:new_record?).map(&:hackatime_project_name_in_database).sort
+    after = hackatime_links.reject(&:marked_for_destruction?).map(&:hackatime_project_name).sort
+    @link_names_change = [ before, after ] if before != after
+  end
+
   def record_edit
+    @edit_trail = nil
     return if Current.actor.blank?
 
     diff = saved_changes.slice(*TRAILED_FIELDS).transform_values do |(before, after)|
       { "from" => truncate_for_trail(before), "to" => truncate_for_trail(after) }
     end
     diff["screenshot"] = { "from" => nil, "to" => "replaced" } if @screenshot_replaced
+    if @link_names_change
+      before, after = @link_names_change.map { |names| truncate_for_trail(names.join(", ")) }
+      diff["hackatime_projects"] = { "from" => before, "to" => after }
+    end
 
     return if diff.empty?
 
     events.create!(actor: Current.actor, kind: :edited, visibility: :internal,
                    details: diff)
+    @edit_trail = diff
   end
 
   def grant_first_draft

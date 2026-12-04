@@ -37,9 +37,13 @@ module Admin
       @project.bypass_submission_lock = true
 
       if @project.update(project_params)
+        if @project.edit_trail
+          AdminAction.record(actor: current_user, target: @project, action: "project.updated",
+                             changes: @project.edit_trail)
+        end
         HackatimeRefreshJob.perform_later(@project.id) if @project.user.hackatime_connected?
         if @project.submitted?
-          @project.current_ship_snapshot&.relink!(@project.hackatime_links.reload.map(&:hackatime_project_name))
+          @project.current_ship_snapshot&.relink!(@project.hackatime_links.order(:id).pluck(:hackatime_project_name))
         end
         redirect_to admin_project_path(@project), notice: "Submission updated."
       else

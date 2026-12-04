@@ -4,9 +4,9 @@ module Review
   class UnifiedReviewsController < BaseController
     before_action :require_admin!
     before_action :set_review, except: :index
-    before_action :refuse_own_project, only: %i[submit revert correct_hours message]
+    before_action :refuse_own_project, only: %i[submit revert correct_hours message reexport]
 
-    TABS = %w[awaiting submitted returned reverted].freeze
+    TABS = %w[awaiting submitted returned reverted not_exported].freeze
 
     def index
       @tab = params[:tab].presence_in(TABS) || "awaiting"
@@ -48,14 +48,13 @@ module Review
 
       return refuse "Only the latest approved round can be reverted." unless @review.current_round?
 
-      remove = ActiveModel::Type::Boolean.new.cast(params[:remove_airtable])
+      remove = @review.exported? && ActiveModel::Type::Boolean.new.cast(params[:remove_airtable])
       if @review.project.revert!(actor: current_user, reason: reason, remove_airtable: remove)
         if remove
           redirect_to review_project_path(@review.project),
                       notice: "Approval reverted and its YSWS record deleted."
         else
-          redirect_to review_unified_review_path(@review),
-                      notice: "Approval reverted."
+          redirect_to back_path, notice: "Approval reverted."
         end
       else
         refuse "This approval was already reverted."
@@ -122,9 +121,26 @@ module Review
       redirect_to review_unified_review_path(@review), notice: "Message sent."
     end
 
+    def reexport
+      return refuse "This round is already exported." if @review.exported?
+      return refuse "A reverted round can't be exported." if @review.reverted?
+      return refuse "The YSWS base isn't configured." unless Airtable::YswsExport.configured?
+      return refuse "This round is already exported." unless Airtable::YswsExport.call(@review)
+
+      AdminAction.record(actor: current_user, target: @review.project, action: "unified_review.reexport",
+                         changes: { "hour_review_id" => @review.id })
+      redirect_to review_unified_reviews_path(tab: "not_exported"), notice: "Exported."
+    rescue Airtable::Client::Error
+      refuse "Airtable couldn't be reached, so nothing was exported. Try again."
+    end
+
     private
 
-    def refuse(message) = reject_form(message, review_unified_review_path(@review))
+    def refuse(message) = reject_form(message, back_path)
+
+    def back_path
+      @review.exported? ? review_unified_review_path(@review) : review_unified_reviews_path(tab: "not_exported")
+    end
 
     def refuse_own_project
       return unless @review.project.user_id == current_user.id && !current_user.can_review_own_work?
@@ -133,10 +149,13 @@ module Review
     end
 
     def set_review
-      @review = HourReview.exported.includes(:reviewer, project: :user).find(params[:id])
+      rounds = action_name.in?(%w[reexport revert]) ? HourReview.all : HourReview.exported
+      @review = rounds.includes(:reviewer, project: :user).find(params[:id])
     end
 
     def scope_for(tab)
+      return HourReview.in_state(:not_exported) if tab == "not_exported"
+
       HourReview.exported.in_state(tab == "awaiting" ? :awaiting_second_pass : tab)
     end
 

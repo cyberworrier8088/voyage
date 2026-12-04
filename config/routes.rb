@@ -186,6 +186,7 @@ Rails.application.routes.draw do
         post :return_review
         post :message
         post :correct_hours
+        post :reexport
       end
     end
     resources :returns, only: [ :update ]
@@ -197,8 +198,10 @@ Rails.application.routes.draw do
     resources :orders, only: %i[show update] do
       get :export, on: :collection
       post :bulk_approve, on: :collection
+      post :bulk_fulfil, on: :collection
       member do
         post :fulfil
+        patch :shipping
         patch :buyer_note
         post :refund
         post :reopen

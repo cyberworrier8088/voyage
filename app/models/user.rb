@@ -87,16 +87,19 @@ class User < ApplicationRecord
              HACKATIME_BANNED_LEVEL)
   }
   scope :publicly_visible, -> { in_good_standing.where.not(username: nil) }
-  # SQL form of in_debt?.
-  scope :in_debt, -> {
+  # SQL form of spendable_coins.
+  def self.spendable_coins_sql
     returned = ShopOrder.statuses.values_at(*ShopOrder::RETURNED_STATUSES)
-    where(<<~SQL.squish, returned: returned, tutorial: ShopItem::TUTORIAL_PRICE)
+    Arel::Nodes::Grouping.new(Arel.sql(sanitize_sql_array([ <<~SQL.squish, { returned: returned, tutorial: ShopItem::TUTORIAL_PRICE } ])))
       (SELECT COALESCE(SUM(ledger_entries.coins), 0) FROM ledger_entries WHERE ledger_entries.user_id = users.id)
-      < (SELECT COALESCE(SUM(shop_orders.total_coins), 0) FROM shop_orders
+      - (SELECT COALESCE(SUM(shop_orders.total_coins), 0) FROM shop_orders
          WHERE shop_orders.user_id = users.id AND shop_orders.status NOT IN (:returned))
-        + CASE WHEN users.tutorial_reward_declined_at IS NULL THEN 0 ELSE :tutorial END
+      - CASE WHEN users.tutorial_reward_declined_at IS NULL THEN 0 ELSE :tutorial END
     SQL
-  }
+  end
+
+  scope :in_debt, -> { where(spendable_coins_sql.lt(0)) }
+  scope :with_spendable_coins, -> { select(spendable_coins_sql.as("selected_spendable_coins")) }
 
   enum :onboarding_step, { character: 0, first_project: 2, done: 3 },
        prefix: :onboarding, validate: true, default: :character

@@ -12,7 +12,7 @@ module Admin
 
     def index
       users = filtered_users.left_joins(:projects)
-                            .select("users.*, COUNT(projects.id) AS projects_count")
+                            .select("users.*, COUNT(projects.id) AS projects_count").with_spendable_coins
                             .group("users.id")
                             .order(created_at: :desc)
       @users = paginate(users, per: 50)

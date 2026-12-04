@@ -3,8 +3,8 @@
 module Fulfilment
   class OrdersController < ApplicationController
     before_action :require_fulfiller!
-    before_action :set_order, except: %i[index export bulk_approve]
-    before_action :refuse_own_order, except: %i[index export bulk_approve show]
+    before_action :set_order, except: %i[index export bulk_approve bulk_fulfil]
+    before_action :refuse_own_order, except: %i[index export bulk_approve bulk_fulfil show]
 
     BULK_LIMIT = 100
 
@@ -42,18 +42,21 @@ module Fulfilment
       end
     end
 
+    def shipping
+      attrs = params.expect(shop_order: %i[shipping_name shipping_address])
+      if @order.change_shipping!(name: attrs[:shipping_name], address: attrs[:shipping_address], actor: current_user)
+        redirect_to fulfilment_order_path(@order), notice: "Address saved."
+      else
+        alert = @order.errors.full_messages.to_sentence.presence || "Only an open order's address can be changed."
+        redirect_to fulfilment_order_path(@order), alert: alert
+      end
+    end
+
     def fulfil
       note = params.expect(shop_order: [ :external_note ])[:external_note]
 
       if @order.fulfil!(actor: current_user, note: note)
-        Notices.order_fulfilled(@order)
-        Notification.record!(
-          user: @order.user, kind: :delivery, subject: @order,
-          title: "#{@order.item_name} was fulfilled!",
-          body: @order.external_note.presence,
-          path: shop_order_path(@order)
-        )
-        ShopTransactionJob.perform_later(@order.id)
+        announce_fulfilled(@order)
         redirect_to fulfilment_order_path(@order), notice: "Marked fulfilled."
       else
         redirect_to fulfilment_order_path(@order), alert: "Only a waiting or approved order can be fulfilled."
@@ -92,6 +95,23 @@ module Fulfilment
         notice += " #{skipped} skipped: only waiting or held orders from verified, unrestricted buyers can be " \
                   "approved, and never your own."
       end
+      redirect_back_or_to fulfilment_root_path, notice: notice
+    end
+
+    def bulk_fulfil
+      ids = Array(params[:order_ids]).compact_blank.uniq.first(BULK_LIMIT)
+      return redirect_back_or_to fulfilment_root_path, alert: "Tick at least one order." if ids.empty?
+
+      orders = ShopOrder.where(id: ids).order(:id)
+      orders = orders.where.not(user_id: current_user.id) unless current_user.super_admin?
+      fulfilled = orders.count do |order|
+        done = order.with_lock { order.approved? && order.fulfil!(actor: current_user, note: order.external_note) }
+        announce_fulfilled(order) if done
+        done
+      end
+      skipped = ids.size - fulfilled
+      notice = "Fulfilled #{fulfilled} #{'order'.pluralize(fulfilled)}."
+      notice += " #{skipped} skipped: only approved orders can be fulfilled, and never your own." if skipped.positive?
       redirect_back_or_to fulfilment_root_path, notice: notice
     end
 
@@ -156,6 +176,17 @@ module Fulfilment
         "users.username ILIKE :t OR users.slack_id ILIKE :t",
         t: search_term(params[:q])
       )
+    end
+
+    def announce_fulfilled(order)
+      Notices.order_fulfilled(order)
+      Notification.record!(
+        user: order.user, kind: :delivery, subject: order,
+        title: "#{order.item_name} was fulfilled!",
+        body: order.external_note.presence,
+        path: shop_order_path(order)
+      )
+      ShopTransactionJob.perform_later(order.id)
     end
 
     def transition(done, notice, alert)

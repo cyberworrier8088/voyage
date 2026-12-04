@@ -48,15 +48,17 @@
     <% end %>
 
     <% if @orders.any? %>
-      <% bulk = list_view("list") == "list" && @orders.any? { |order| order.placed? || order.on_hold? } %>
+      <% bulk = list_view("list") == "list" && @orders.any? { |order| order.placed? || order.on_hold? || order.approved? } %>
       <div class="space-y-3" <%= tag.attributes(data: { controller: "bulk-select" }) if bulk %>>
         <% if bulk %>
-          <%= form_with url: bulk_approve_fulfilment_orders_path, id: "bulk-orders", class: "flex flex-wrap items-center gap-3",
-                data: { turbo_confirm: "Approve the ticked orders?" } do %>
+          <%= form_with url: bulk_approve_fulfilment_orders_path, id: "bulk-orders", class: "flex flex-wrap items-center gap-3" do %>
             <%= render Ui::ButtonComponent.new(:primary, size: :sm, type: :submit, label: "Approve ticked",
-                  data: { bulk_select_target: "submit" }) %>
+                  data: { bulk_select_target: "submit", turbo_confirm: "Approve the ticked orders?" }) %>
+            <%= render Ui::ButtonComponent.new(:leaf, size: :sm, type: :submit, label: "Fulfil ticked",
+                  formaction: bulk_fulfil_fulfilment_orders_path,
+                  data: { bulk_select_target: "submit", turbo_confirm: "Mark the ticked orders fulfilled?" }) %>
             <span class="text-sm text-ink-500" data-bulk-select-target="count" aria-live="polite">
-              Tick waiting or held orders below.
+              Tick orders below.
             </span>
           <% end %>
         <% end %>

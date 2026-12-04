@@ -7,14 +7,10 @@ module Review
     throttle to: 6, within: 1.minute, only: :fetch_hours, by: -> { current_user.id },
              with: -> { redirect_to review_project_path(params[:id]), alert: "Try again in a moment." }
 
-    SORTS = %w[oldest newest most_hours fewest_hours].freeze
-    GROUPS = %w[type ship].freeze
     LISTS = %w[tagged waiting flagged rejected approved].freeze
 
     def index
       tagged = tag_filtered(scope)
-      @sort = params[:sort].presence_in(SORTS)
-      @group = params[:group].presence_in(GROUPS)
       lists = {
         # Tagged submissions show only here, so the other lists never repeat them.
         "tagged" => tagged.submitted.assigned_to(current_user).order(:shipped_at),
@@ -72,31 +68,6 @@ module Review
     end
 
     def set_project = @project = scope.find(params[:id])
-
-    # With no sort chosen each list keeps its own order, under the grouping if any.
-    def arranged(relation)
-      return relation unless @sort || @group
-
-      orders = [ group_order, sort_order ].compact
-      orders += relation.order_values unless @sort
-      relation.reorder(*orders, :id)
-    end
-
-    def group_order
-      case @group
-      when "type" then Arel.sql("projects.project_type ASC NULLS LAST")
-      when "ship" then Arel.sql("#{Project.reship_sql} ASC")
-      end
-    end
-
-    def sort_order
-      case @sort
-      when "oldest" then Arel.sql("projects.shipped_at ASC NULLS LAST")
-      when "newest" then Arel.sql("projects.shipped_at DESC NULLS LAST")
-      when "most_hours" then Arel.sql("#{Project::COUNTED_SECONDS_SQL} DESC")
-      when "fewest_hours" then Arel.sql("#{Project::COUNTED_SECONDS_SQL} ASC")
-      end
-    end
 
     def reship_ids(*lists)
       ids = lists.flat_map { |list| list.map(&:id) }

@@ -34,6 +34,7 @@ class ShopOrder < ApplicationRecord
             numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validates :user_note, :shipping_address, length: { maximum: 500 }, allow_blank: true
   validates :admin_note, length: { maximum: 2_000 }, allow_blank: true
+  validates :shipping_name, presence: true, length: { maximum: 200 }, on: :shipping
   validates :external_note, length: { maximum: 500 }, allow_blank: true
 
   # Bypasses `place` deliberately: an earned reward is never blocked by price, stock or listing status.
@@ -315,6 +316,22 @@ class ShopOrder < ApplicationRecord
       AdminAction.record(actor: actor, target: self, action: "order.buyer_note_changed")
     end
     true
+  end
+
+  def shipping_editable? = status.in?(OPEN_STATUSES)
+
+  def change_shipping!(name:, address:, actor:)
+    with_lock do
+      next false unless shipping_editable?
+
+      self.shipping_name = name.to_s.strip
+      self.shipping_address = address.to_s.gsub("\r\n", "\n").strip.presence
+      next false unless save(context: :shipping)
+
+      changes = AdminAction.diff(self, %w[shipping_name shipping_address])
+      AdminAction.record(actor: actor, target: self, action: "order.shipping_changed", changes: changes) if changes.any?
+      true
+    end
   end
 
   def note!(note, actor:)
