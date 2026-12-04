@@ -26,7 +26,7 @@ services:
       resources:
         limits:
           cpus: "1"
-          memory: 512M
+          memory: 1G
     restart: unless-stopped
 
   # Solid Queue worker, dispatcher and scheduler. Its tables come from web's db:prepare, so it restarts until web has migrated.
