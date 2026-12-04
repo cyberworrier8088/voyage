@@ -75,11 +75,11 @@
   <%= render Ui::PanelComponent.new(title: "Decision", class: "review-decision") do %>
     <% if @project.claimed_by_other?(current_user) %>
       <p class="mb-3 text-sm font-semibold text-grape-600">
-        <%= @project.claimed_by.display_name %> is reviewing this until <%= @project.claimed_until.strftime("%H:%M") %>.
+        <%= @project.claimed_by.display_name %> is reviewing this for <%= @project.claim_time_left %>.
         You can still comment on it.
       </p>
-    <% elsif @project.claimed_by_id == current_user.id %>
-      <p class="mb-3 text-xs text-ink-500">Yours until <%= @project.claimed_until.strftime("%H:%M") %>.</p>
+    <% elsif @project.claimed_by_id == current_user.id && @project.claimed_until&.future? %>
+      <p class="mb-3 text-xs text-ink-500">Yours for <%= @project.claim_time_left %>.</p>
     <% end %>
     <% if (waiting = devlog_wait(@project)) %>
       <p class="mb-3 text-sm font-semibold text-ink-700"><%= waiting %></p>

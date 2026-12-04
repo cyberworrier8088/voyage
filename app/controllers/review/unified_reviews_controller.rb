@@ -125,7 +125,7 @@ module Review
     def reexport
       return refuse "This round is already exported." if @review.exported?
       return refuse "A reverted round can't be exported." if @review.reverted?
-      return refuse "This payout is held, so the round can't be exported yet." unless @review.project.reward_released?
+      return refuse "This payout is held, so the round can't be exported yet." if @review.payout_held?
       return refuse "The YSWS base isn't configured." unless Airtable::YswsExport.configured?
       return refuse "This round is already exported." unless Airtable::YswsExport.call(@review)
 

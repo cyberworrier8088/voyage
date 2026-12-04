@@ -212,6 +212,16 @@ module Airtable
       assert_not review.reload.exported?
     end
 
+    test "a queued export skips a round whose payout was withheld after it was queued" do
+      review = approve!
+      assert @project.reload.reward_released?
+      @project.withhold_reward!(reason: "Integrity check failed.")
+
+      with_ysws { assert_nil YswsExport.call(review.reload) }
+
+      assert_not review.reload.exported?
+    end
+
     test "an already exported round is not written twice" do
       review = approve!
       review.update!(airtable_record_id: "rec1", exported_at: Time.current)

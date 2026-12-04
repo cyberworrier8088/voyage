@@ -14,6 +14,7 @@ module Airtable
       @user = order.user
     end
 
+    # An upsert keeps any field it isn't sent, so "Fulfilled At" goes as nil to clear it after a reopen.
     def fields
       {
         Schema::TRANSACTION_KEY => "voyage-order-#{@order.id}",
@@ -24,11 +25,10 @@ module Airtable
         "Coins" => @order.total_coins,
         "Status" => STATUS.fetch(@order.status),
         "Purchased At" => @order.created_at.utc.iso8601,
-        "Fulfilled At" => @order.fulfilled_at&.utc&.iso8601,
         "Refunded At" => @order.refunded_at&.utc&.iso8601,
         "User Note" => @order.user_note.presence,
         "Admin Note" => @order.admin_note.presence
-      }.compact
+      }.compact.merge("Fulfilled At" => @order.fulfilled_at&.utc&.iso8601)
     end
   end
 end

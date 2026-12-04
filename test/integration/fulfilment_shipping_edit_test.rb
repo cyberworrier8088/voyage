@@ -40,7 +40,7 @@ class FulfilmentShippingEditTest < ActionDispatch::IntegrationTest
     assert_select "input[name='shop_order[shipping_name]'][value=?]", "Quirrel"
   end
 
-  test "a closed order's address can't be changed, and a blank name is refused" do
+  test "a closed order's address can't be changed, and a blank name or address is refused" do
     fulfilled = order(status: :fulfilled, fulfilled_at: Time.current, shipping_name: "Quirrel",
                       shipping_address: "1 Old Road")
     open = order(status: :placed, shipping_name: "Quirrel", shipping_address: "1 Old Road")
@@ -55,6 +55,9 @@ class FulfilmentShippingEditTest < ActionDispatch::IntegrationTest
       assert flash[:alert].present?
       patch shipping_fulfilment_order_path(open),
             params: { shop_order: { shipping_name: " ", shipping_address: "Elsewhere" } }
+      assert flash[:alert].present?
+      patch shipping_fulfilment_order_path(open),
+            params: { shop_order: { shipping_name: "Quirrel", shipping_address: " \r\n " } }
       assert flash[:alert].present?
     end
 

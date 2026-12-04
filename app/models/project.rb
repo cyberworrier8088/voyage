@@ -441,6 +441,12 @@ class Project < ApplicationRecord
 
   def claimed_by_other?(user) = claimed_by_id.present? && claimed_by_id != user.id && claimed_until&.future?
 
+  # Relative, since claimed_until is stored in UTC and reviewers are in every time zone.
+  def claim_time_left
+    minutes = [ ((claimed_until - Time.current) / 60).ceil, 1 ].max
+    "#{minutes} more #{'minute'.pluralize(minutes)}"
+  end
+
   # Conditional update so two reviewers opening the page at once can't both take it.
   def claim!(user)
     taken = self.class.where(id: id).claimable_by(user)
@@ -499,12 +505,13 @@ class Project < ApplicationRecord
     end
   end
 
-  def release_reward!(override_by: nil)
+  # The block runs inside the payout's transaction, so a record it fails to write rolls the payout back.
+  def release_reward!(override_by: nil, &on_release)
     return false unless awaiting_release?
     return false if integrity_blocking? && override_by.nil?
 
     released = nil
-    extra = Notices.standing_change(user) { released = grant_release!(override_by: override_by) }
+    extra = Notices.standing_change(user) { released = grant_release!(override_by: override_by, &on_release) }
     return false if released.nil?
 
     Notices.released(self, coins: released.sum(&:coins), gems: gems_released, extra: extra)
@@ -517,14 +524,12 @@ class Project < ApplicationRecord
     raise ArgumentError, "a manual release needs a reason" if reason.blank?
     return false unless awaiting_release?
 
-    released = release_reward!(override_by: actor)
-    return false unless released
-
-    events.create!(actor: actor, kind: :commented, visibility: :internal,
-                   body: "Reward released by hand: #{reason}")
-    AdminAction.record(actor: actor, target: self, action: "project.release",
-                       changes: { "reason" => reason, "integrity_status" => integrity_status })
-    true
+    release_reward!(override_by: actor) do
+      events.create!(actor: actor, kind: :commented, visibility: :internal,
+                     body: "Reward released by hand: #{reason}")
+      AdminAction.record(actor: actor, target: self, action: "project.release",
+                         changes: { "reason" => reason, "integrity_status" => integrity_status })
+    end
   end
 
   # A revert also leaves the project rejected, but its ship reads `reverted`; reopening that would pay the round again.
@@ -540,9 +545,12 @@ class Project < ApplicationRecord
       self.bypass_submission_lock = true
       update!(status: :submitted)
       current_ship_snapshot.update!(verdict: :pending, decided_at: nil)
+      widen_pending_window!
       events.create!(actor: actor, kind: :commented, visibility: :internal, body: "Rejection reopened: #{reason}")
       AdminAction.record(actor: actor, target: self, action: "project.reopened", changes: { "reason" => reason })
     end
+    snapshot = current_ship_snapshot
+    ShipSnapshotFetchJob.perform_later(snapshot.id) unless snapshot.fetched?
     true
   end
 
@@ -587,6 +595,8 @@ class Project < ApplicationRecord
     if remove_airtable && target&.exported?
       Airtable::YswsRecord.delete!(target)
       removed_record = target.airtable_record_id
+      # Cleared before the lock: a concurrent revert can make the transaction below bail or revert a different round.
+      target.update_columns(airtable_record_id: nil, exported_at: nil)
     end
 
     review = nil
@@ -604,9 +614,7 @@ class Project < ApplicationRecord
         ship&.update!(verdict: :reverted)
 
         review&.update!(reverted_at: Time.current, reverted_by_id: actor&.id)
-        if removed_record
-          review.update!(airtable_record_id: nil, exported_at: nil)
-        end
+        removed_record = nil unless review&.id == target&.id
 
         since = review&.created_at || events.where(kind: :approved).maximum(:created_at)
         reopen_approved_devlogs!
@@ -926,6 +934,7 @@ class Project < ApplicationRecord
       coins = ShopItem.coins_for_hours(hour_reviews.live.newest_first.first&.approved_seconds.to_i / 3600.0)
       paid << LedgerEntry.grant!(user: user, kind: :approved, source: self, coins: coins, once: false)
       paid << LedgerEntry.grant!(user: user, kind: :high_quality, source: self) if high_quality?
+      yield if block_given?
       paid.compact
     end
 

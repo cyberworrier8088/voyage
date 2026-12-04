@@ -188,7 +188,7 @@ class ShopOrderReviewTest < ActionDispatch::IntegrationTest
     assert order.reload.on_hold?, "a held order can't be fulfilled"
 
     post release_fulfilment_order_path(order)
-    assert order.reload.placed?
+    assert order.reload.approved?, "a release puts an approved order back to approved"
 
     post reject_fulfilment_order_path(order), params: { shop_order: { external_note: "Duplicate account" } }
     assert order.reload.rejected?

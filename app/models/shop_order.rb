@@ -35,6 +35,7 @@ class ShopOrder < ApplicationRecord
   validates :user_note, :shipping_address, length: { maximum: 500 }, allow_blank: true
   validates :admin_note, length: { maximum: 2_000 }, allow_blank: true
   validates :shipping_name, presence: true, length: { maximum: 200 }, on: :shipping
+  validates :shipping_address, presence: true, on: :shipping
   validates :external_note, length: { maximum: 500 }, allow_blank: true
 
   # Bypasses `place` deliberately: an earned reward is never blocked by price, stock or listing status.
@@ -259,7 +260,7 @@ class ShopOrder < ApplicationRecord
     with_lock do
       return false unless on_hold?
 
-      update!(status: user.id_verified? ? :placed : :awaiting_verification, hold_reason: nil)
+      update!(status: released_status, hold_reason: nil)
       AdminAction.record(actor: actor, target: self, action: "order.released")
     end
     Notices.order_released(self) if announce
@@ -373,14 +374,19 @@ class ShopOrder < ApplicationRecord
     true
   end
 
-  # Undoes a "fulfilled" marked by mistake; the order goes back to the queue as approved.
+  # Undoes a "fulfilled" marked by mistake; the order goes back to the queue as approved, or on hold for a restricted buyer.
   def reopen!(actor:, reason:)
     raise ArgumentError, "a reopen needs a reason" if reason.blank?
 
     with_lock do
       return false unless fulfilled?
 
-      update!(status: :approved, fulfilled_by: nil, fulfilled_at: nil)
+      assign_attributes(status: :approved, fulfilled_by: nil, fulfilled_at: nil, external_note: nil,
+                        approved_by: actor, approved_at: Time.current)
+      if (hold = user.restriction_reason)
+        assign_attributes(status: :on_hold, hold_reason: hold, held_by: nil, held_at: Time.current)
+      end
+      save!
       AdminAction.record(actor: actor, target: self, action: "order.reopened", changes: { "reason" => reason })
     end
     true
@@ -391,6 +397,13 @@ class ShopOrder < ApplicationRecord
   end
 
   private
+
+  def released_status
+    return :awaiting_verification unless user.id_verified?
+    return :approved if approved_at && !user.restriction_reason
+
+    :placed
+  end
 
   def return_stock!
     return unless stock_taken.positive?

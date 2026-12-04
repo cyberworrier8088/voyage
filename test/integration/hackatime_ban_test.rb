@@ -130,6 +130,25 @@ class HackatimeBanTest < ActionDispatch::IntegrationTest
     assert_not user.hackatime_restricted?
   end
 
+  test "orders held for a Hackatime ban go back to where they were once Hackatime lifts it" do
+    item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun)
+    user = create_veteran(hackatime_access_token: "ht_live", hackatime_user_id: "42")
+    order = ShopOrder.create!(user: user, shop_item: item, item_name: item.name, quantity: 1, region: "usa",
+                              status: :approved, approved_at: 1.day.ago, unit_coins: 10, total_coins: 10,
+                              unit_gems: 0, total_gems: 0)
+    user.record_hackatime_trust!(User::HACKATIME_BANNED_LEVEL)
+    assert order.reload.on_hold?
+
+    user.update_columns(hackatime_trust_checked_at: 2.hours.ago)
+    stub_hackatime_me("blue")
+    perform_enqueued_jobs(only: HackatimeTrustCheckJob) { sign_in_as(user) }
+
+    assert order.reload.approved?
+    get overview_path
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/hackatime_ban_lifted.html"), response.body)
+  end
+
   test "a refresh refused by Hackatime records the ban before disconnecting" do
     user = create_user(hackatime_access_token: "ht_live", hackatime_trust_checked_at: Time.current)
     project = create_project(user: user, hackatime_names: [ "thing" ])

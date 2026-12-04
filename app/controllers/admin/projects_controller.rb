@@ -79,7 +79,7 @@ module Admin
     end
 
     def release
-      reason = params[:reason].to_s.strip
+      reason = params[:reason].to_s.strip.first(1_000)
       if reason.empty?
         return redirect_to admin_project_path(@project), status: :see_other, alert: "Enter a reason to release the payout."
       end
@@ -92,7 +92,7 @@ module Admin
     end
 
     def reopen
-      reason = params[:reason].to_s.strip
+      reason = params[:reason].to_s.strip.first(1_000)
       if reason.empty?
         return redirect_to admin_project_path(@project), status: :see_other, alert: "Enter a reason to reopen it."
       end

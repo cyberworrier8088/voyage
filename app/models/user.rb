@@ -259,12 +259,24 @@ class User < ApplicationRecord
   def initial_order_status = id_verified? ? :placed : :awaiting_verification
 
   SUSPENDED_HOLD_REASON = "The buyer's account is suspended."
+  HACKATIME_HOLD_REASON = "Hackatime banned the buyer."
 
   def restriction_reason
     if suspended?
       SUSPENDED_HOLD_REASON
     elsif hackatime_restricted?
-      "Hackatime banned the buyer."
+      HACKATIME_HOLD_REASON
+    end
+  end
+
+  # A user can be both suspended and Hackatime-banned, so orders held for either wait until neither applies.
+  # Returns how many orders were released.
+  def release_restriction_holds!(actor: nil, announce: false)
+    return 0 if restriction_reason
+
+    held = shop_orders.on_hold.where(hold_reason: [ SUSPENDED_HOLD_REASON, HACKATIME_HOLD_REASON ], held_by_id: nil)
+    held.to_a.count do |order|
+      order.release!(actor: actor, announce: announce).tap { |done| ShopTransactionJob.perform_later(order.id) if done }
     end
   end
 
@@ -347,14 +359,13 @@ class User < ApplicationRecord
 
   # A member still banned by Hackatime is still restricted, so their orders stay held.
   def unsuspend!(actor: nil)
-    return false unless suspended?
+    with_lock do
+      return false unless suspended?
 
-    update_columns(suspended_at: nil, suspension_reason: nil)
-    held = restriction_reason ? [] : shop_orders.on_hold.where(hold_reason: SUSPENDED_HOLD_REASON, held_by_id: nil).to_a
-    released = held.count do |order|
-      order.release!(actor: actor, announce: false).tap { |done| ShopTransactionJob.perform_later(order.id) if done }
+      update_columns(suspended_at: nil, suspension_reason: nil)
     end
-    Notices.account_unsuspended(self, orders_released: released)
+    Notices.account_unsuspended(self, orders_released: release_restriction_holds!(actor: actor))
+    true
   end
 
   def slack_drops_disabled? = slack_drops_disabled_at.present?
@@ -377,7 +388,9 @@ class User < ApplicationRecord
     attributes = { hackatime_trust_level: level, hackatime_trust_checked_at: Time.current }
     attributes[:hackatime_ban_overridden_at] = nil unless level == HACKATIME_BANNED_LEVEL
     newly_banned = level == HACKATIME_BANNED_LEVEL && !hackatime_banned?
+    ban_lifted = level != HACKATIME_BANNED_LEVEL && hackatime_banned?
     update_columns(attributes)
+    release_restriction_holds!(announce: true) if ban_lifted
     return unless newly_banned && hackatime_restricted?
 
     Notices.hackatime_banned(self, orders_held: hold_open_orders!(restriction_reason, announce: false))

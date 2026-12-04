@@ -163,7 +163,8 @@ class StaffRecoveryTest < ActionDispatch::IntegrationTest
 
   test "a fulfiller reopens an order marked fulfilled by mistake" do
     buyer = create_veteran
-    order = order!(buyer, status: :fulfilled, fulfilled_by: @admin, fulfilled_at: Time.current)
+    order = order!(buyer, status: :fulfilled, fulfilled_by: @admin, fulfilled_at: Time.current,
+                          external_note: "Tracking number 1Z999.")
     sign_in_as @admin
 
     post reopen_fulfilment_order_path(order), params: { reason: "" }
@@ -174,6 +175,18 @@ class StaffRecoveryTest < ActionDispatch::IntegrationTest
     assert order.approved?
     assert_nil order.fulfilled_at
     assert_nil order.fulfilled_by
+    assert_nil order.external_note
+    assert_equal @admin, order.approved_by
+
+    with_airtable do
+      table = ERB::Util.url_encode(Airtable::Schema.transactions_table)
+      upsert = stub_request(:patch, airtable_url("/v0/appTest/#{table}")).with do |request|
+        fields = JSON.parse(request.body).dig("records", 0, "fields")
+        fields.key?("Fulfilled At") && fields["Fulfilled At"].nil?
+      end.to_return(status: 200, body: { records: [] }.to_json, headers: { "Content-Type" => "application/json" })
+      perform_enqueued_jobs(only: ShopTransactionJob)
+      assert_requested upsert
+    end
 
     get fulfilment_order_path(order)
     assert_select "form[action=?]", fulfil_fulfilment_order_path(order)
@@ -186,10 +199,25 @@ class StaffRecoveryTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "reopening a fulfilled order of a suspended buyer holds it until the suspension lifts" do
+    buyer = create_veteran
+    order = order!(buyer, status: :fulfilled, fulfilled_by: @admin, fulfilled_at: Time.current)
+    buyer.update_columns(suspended_at: Time.current)
+    sign_in_as @admin
+
+    post reopen_fulfilment_order_path(order), params: { reason: "Nothing shipped." }
+    order.reload
+    assert order.on_hold?
+    assert_equal User::SUSPENDED_HOLD_REASON, order.hold_reason
+
+    post unsuspend_admin_user_path(buyer)
+    assert order.reload.approved?
+  end
+
   test "lifting a suspension releases the orders it held and sends one message" do
     buyer = create_veteran
     waiting = order!(buyer, status: :placed)
-    approved = order!(buyer, status: :approved)
+    approved = order!(buyer, status: :approved, approved_by: @admin, approved_at: 1.day.ago)
     integrity = order!(buyer, status: :on_hold, hold_reason: ShopOrder::FAILED_INTEGRITY)
     by_hand = order!(buyer, status: :on_hold, held_by: @admin, hold_reason: "Checking the address.")
     sign_in_as @admin
@@ -199,14 +227,15 @@ class StaffRecoveryTest < ActionDispatch::IntegrationTest
 
     sent = dms_from { post unsuspend_admin_user_path(buyer) }
 
-    assert_not [ waiting, approved ].any? { it.reload.on_hold? }
+    assert waiting.reload.placed?
+    assert approved.reload.approved?
     assert [ integrity, by_hand ].all? { it.reload.on_hold? }
     assert_equal 2, AdminAction.where(actor: @admin, action: "order.released").count
     assert_equal [ "staff" ], sent.map { it[:category] }
     assert_match(/2 shop orders/, sent.sole[:text])
   end
 
-  test "a member still banned by Hackatime keeps their holds after the suspension lifts" do
+  test "a member still banned by Hackatime keeps their holds until an admin overrides the ban" do
     buyer = create_veteran
     order = order!(buyer, status: :placed)
     sign_in_as @admin
@@ -218,5 +247,63 @@ class StaffRecoveryTest < ActionDispatch::IntegrationTest
     assert order.reload.on_hold?
     assert_equal 1, sent.size
     assert_no_match(/shop order/, sent.sole[:text])
+
+    post override_hackatime_ban_admin_user_path(buyer)
+    assert order.reload.placed?
+  end
+
+  test "lifting a suspension twice is recorded and announced once" do
+    buyer = create_veteran
+    sign_in_as @admin
+    post suspend_admin_user_path(buyer), params: { reason: "Alt account." }
+
+    sent = dms_from do
+      post unsuspend_admin_user_path(buyer)
+      post unsuspend_admin_user_path(buyer)
+    end
+
+    assert_equal "This account isn't suspended.", flash[:alert]
+    assert_equal 1, AdminAction.where(target: buyer, action: "user.unsuspended").count
+    assert_equal 1, sent.size
+  end
+
+  test "an overlong release or reopen reason is cut short, not crashed on" do
+    held = approved_project
+    rejected = create_shipped_project
+    rejected.reject!(reviewer: create_reviewer, reason: "The demo link is dead.")
+    sign_in_as @admin
+
+    post release_admin_project_path(held), params: { reason: "x" * 6_000 }
+    assert_redirected_to admin_project_path(held)
+    assert held.reload.released_at
+    assert_equal 1_000, held.events.internal.last.body.count("x")
+
+    post reopen_admin_project_path(rejected), params: { reason: "y" * 6_000 }
+    assert_redirected_to admin_project_path(rejected)
+    assert rejected.reload.submitted?
+    follow_redirect!
+    save_body("overlong-reason")
+  end
+
+  test "reopening a rejected reship after the round before it was reverted widens its hour window" do
+    project = approved_project(integrity: :passed)
+    first_window = project.current_ship_snapshot.window_start_at
+    project.ship!(actor: project.user)
+    project.reload.reject!(reviewer: create_reviewer, reason: "The demo link is dead.")
+    project.reload.revert!(actor: @admin, reason: "Copied from a tutorial.")
+    reship = project.reload.current_ship_snapshot
+    assert_not_equal first_window, reship.window_start_at
+    sign_in_as @admin
+
+    assert_enqueued_with(job: ShipSnapshotFetchJob, args: [ reship.id ]) do
+      post reopen_admin_project_path(project), params: { reason: "The rejection was a mistake." }
+    end
+
+    reship.reload
+    assert reship.pending?
+    assert_equal first_window, reship.window_start_at
+    assert_nil reship.fetched_at
+    follow_redirect!
+    save_body("reopen-widened-window")
   end
 end

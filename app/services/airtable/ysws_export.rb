@@ -21,6 +21,7 @@ module Airtable
         return skip("already exported") if review.exported?
         # An in-flight export job can race a revert; a reverted round must never land in the base.
         return skip("the round was reverted") if review.reverted?
+        return skip("the payout is held") if review.payout_held?
 
         config = Rails.application.config.airtable
         record_id = Client.new(base_id: config.ysws_base_id)

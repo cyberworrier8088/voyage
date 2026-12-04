@@ -184,6 +184,37 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_not review.reload.exported?
   end
 
+  test "a paid round can still be re-exported after the project was reshipped" do
+    review = unexported_round
+    review.project.ship!(actor: review.project.user)
+    stub_airtable(ysws_url, { "records" => [ { "id" => "recNew" } ] })
+
+    sign_in_as(@admin)
+    get review_unified_reviews_path(tab: "not_exported")
+    assert_select "tbody td", text: /Payout held/, count: 0
+    File.write(Rails.root.join("tmp/screenshots/unified_review_reshipped_reexport.html"), response.body)
+
+    with_ysws { post reexport_review_unified_review_path(review) }
+
+    assert_equal "recNew", review.reload.airtable_record_id
+  end
+
+  test "a revert that loses a race after deleting the Airtable row still clears the round's record id" do
+    stub_request(:delete, record_url).to_return do
+      Project.find(@project.id).revert!(actor: create_user(admin: true), reason: "Reverted in another tab.")
+      { status: 200, body: { id: "recExp", deleted: true }.to_json, headers: { "Content-Type" => "application/json" } }
+    end
+
+    sign_in_as(@admin)
+    with_ysws do
+      post revert_review_unified_review_path(@review), params: { reason: "The repo is empty.", remove_airtable: "1" }
+    end
+
+    assert_match(/already reverted/, flash[:alert])
+    assert @review.reload.reverted?
+    assert_nil @review.airtable_record_id
+  end
+
   test "a revert aimed at a round that's no longer the latest leaves the older approval alone" do
     older = unexported_round
     project = older.project

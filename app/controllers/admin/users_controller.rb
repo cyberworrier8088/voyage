@@ -72,7 +72,10 @@ module Admin
         return redirect_to admin_user_path(@user), alert: "Only a super admin can lift another admin's suspension."
       end
 
-      @user.unsuspend!(actor: current_user)
+      unless @user.unsuspend!(actor: current_user)
+        return redirect_to admin_user_path(@user), alert: "This account isn't suspended."
+      end
+
       AdminAction.record(actor: current_user, target: @user, action: "user.unsuspended")
       redirect_to admin_user_path(@user), notice: "Suspension lifted."
     end
@@ -92,6 +95,7 @@ module Admin
     def override_hackatime_ban
       @user.override_hackatime_ban!
       AdminAction.record(actor: current_user, target: @user, action: "user.hackatime_ban_overridden")
+      @user.release_restriction_holds!(actor: current_user, announce: true)
       redirect_to admin_user_path(@user), notice: "Hackatime ban overridden."
     end
 

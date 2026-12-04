@@ -303,7 +303,6 @@ class ReviewDecision
   def claim_must_be_the_reviewers
     return unless project && reviewer && project.claimed_by_other?(reviewer)
 
-    errors.add(:base, "#{project.claimed_by.display_name} is reviewing this until " \
-                      "#{project.claimed_until.strftime('%H:%M')}.")
+    errors.add(:base, "#{project.claimed_by.display_name} is reviewing this for #{project.claim_time_left}.")
   end
 end
