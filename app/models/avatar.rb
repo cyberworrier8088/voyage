@@ -194,9 +194,14 @@ module Avatar
   end
 
   # Copies that leave the site (downloads, the Slack photo) carry the spiral and wordmark in opposite corners.
+  # Measured on the 1500px source canvas.
   BRAND_MARGIN = 48
   SPIRAL_WIDTH = 240
   WORDMARK_WIDTH = 520
+
+  # Decoding every CANVAS-sized layer for each compose took several hundred MB and got the web pod OOM-killed, so each
+  # file is shrunk to SIZE once and kept as png bytes (about 1MB for every file).
+  SHRUNK = Concurrent::Map.new
 
   def self.compose(parts, branded: false)
     parts = normalize(parts, unlocked: ALL_UNLOCKED)
@@ -207,15 +212,25 @@ module Avatar
               end
       names.flat_map { |name| name == NONE ? [] : layer_stack(parts, layer, name) }
     end
-    paper = Vips::Image.black(CANVAS, CANVAS).new_from_image(parts.fetch(BACKDROP).scan(/../).map(&:hex)).copy(interpretation: :srgb)
-    image = layers.reduce(paper) { |stack, layer| stack.composite2(layer, :over) }
+    paper = Vips::Image.black(SIZE, SIZE).new_from_image(parts.fetch(BACKDROP).scan(/../).map(&:hex)).copy(interpretation: :srgb)
+    image = paper.composite(layers, Array.new(layers.size, :over))
     image = brand(image) if branded
-    image.resize(SIZE.fdiv(CANVAS)).write_to_buffer(".png")
+    image.cast(:uchar).write_to_buffer(".png")
+  ensure
+    # Ruby can't see libvips memory, so without this the finished images pile up between requests until the pod OOMs.
+    GC.start
+  end
+
+  def self.shrunk_layer(path)
+    png = SHRUNK.compute_if_absent(path.to_s) do
+      Vips::Image.thumbnail(path.to_s, SIZE, height: SIZE, size: :force).write_to_buffer(".png")
+    end
+    Vips::Image.new_from_buffer(png, "")
   end
 
   def self.layer_stack(parts, layer, name)
     flipped = FLIPPABLE.include?(layer) && parts[flip_key(layer)] == "1"
-    source = Vips::Image.new_from_file(ROOT.join(layer, "#{name}.png").to_s)
+    source = shrunk_layer(ROOT.join(layer, "#{name}.png"))
     source = source.fliphor if flipped
     if TWO_TONE.include?(layer)
       white = source[0].cast(:float) / 255
@@ -225,24 +240,24 @@ module Avatar
 
     stack = [ tint(source[3], color_of(parts, layer)) ]
     if fixed?(layer, name)
-      fixed = Vips::Image.new_from_file(ROOT.join("#{layer}_fixed", "#{name}.png").to_s)
+      fixed = shrunk_layer(ROOT.join("#{layer}_fixed", "#{name}.png"))
       stack << (flipped ? fixed.fliphor : fixed)
     end
     stack
   end
 
   def self.brand(image)
-    spiral = Vips::Image.new_from_file(Rails.public_path.join("icon.png").to_s)
-    spiral = spiral.resize(SPIRAL_WIDTH.fdiv(spiral.width))
-    wordmark = Vips::Image.new_from_file(Rails.public_path.join("logo.webp").to_s)
-    wordmark = wordmark.resize(WORDMARK_WIDTH.fdiv(wordmark.width))
-    image.composite2(spiral, :over, x: BRAND_MARGIN, y: BRAND_MARGIN)
-         .composite2(wordmark, :over, x: CANVAS - wordmark.width - BRAND_MARGIN, y: CANVAS - wordmark.height - BRAND_MARGIN)
+    scale = SIZE.fdiv(CANVAS)
+    margin = (BRAND_MARGIN * scale).round
+    spiral = Vips::Image.thumbnail(Rails.public_path.join("icon.png").to_s, (SPIRAL_WIDTH * scale).round)
+    wordmark = Vips::Image.thumbnail(Rails.public_path.join("logo.webp").to_s, (WORDMARK_WIDTH * scale).round)
+    image.composite2(spiral, :over, x: margin, y: margin)
+         .composite2(wordmark, :over, x: SIZE - wordmark.width - margin, y: SIZE - wordmark.height - margin)
   end
 
   def self.tint(alpha, hex)
     alpha.new_from_image(hex.scan(/../).map(&:hex)).bandjoin(alpha).copy(interpretation: :srgb)
   end
 
-  private_class_method :tint, :brand, :layer_stack
+  private_class_method :tint, :brand, :layer_stack, :shrunk_layer
 end
