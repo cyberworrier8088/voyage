@@ -43,21 +43,16 @@ namespace :airtable do
     end
   end
 
-  LOOPS_TYPES = { "dateTime" => "Date", "date" => "Date", "number" => "Number" }.freeze
-
-  desc "List the Loops property to create for each Users column, and check the email templates use only those"
+  desc "Check that every email template tag is a Loops property the Users table syncs"
   task loops_properties: :environment do
-    fields = Airtable::Schema.user_fields.drop(1)
-    properties = fields.to_h { |field| [ Airtable::Schema.loops_property(field[:name]), field ] }
-
-    properties.each do |property, field|
-      puts format("%-40s %-32s %s", field[:name], property, LOOPS_TYPES.fetch(field[:type], "String"))
-    end
+    prefix = Airtable::Schema.loops_column("")
+    properties = Airtable::Schema.user_fields.filter_map { |field| field[:name].delete_prefix(prefix) if field[:name].start_with?(prefix) }
+    puts properties
 
     templates = Rails.root.glob("emails/*/index.mjml")
     unknown = templates.to_h do |path|
       tags = path.read.scan(/\{(\w+)\}/).flatten.uniq - %w[unsubscribe_link]
-      [ path.parent.basename.to_s, tags - properties.keys ]
+      [ path.parent.basename.to_s, tags - properties ]
     end.reject { |_, tags| tags.empty? }
 
     unknown.each { |name, tags| puts "#{name} uses tags with no column: #{tags.join(', ')}" }

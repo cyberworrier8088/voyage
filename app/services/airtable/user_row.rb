@@ -3,7 +3,7 @@
 module Airtable
   class UserRow
     # Part of the digest, so bumping it re-pushes everybody rather than leaving half the base on the old shape.
-    VERSION = 6
+    VERSION = 7
 
     # Loops skips an email when one of its tags has no value, so the first name always needs one.
     NAME_FALLBACK = "there"
@@ -92,15 +92,17 @@ module Airtable
         "Country" => user.country,
         "Birthday" => user.birthday&.iso8601,
         "Suspended At" => user.suspended_at&.utc&.iso8601,
-        "First Name" => user.postal_first_name.presence || user.username.presence || NAME_FALLBACK,
-        "Coins" => lookup.coins(user),
-        "Draft Title" => draft&.title,
-        "Draft Hours" => draft&.tracked_hours&.round
+        Schema.loops_column("voyageFirstName") => user.postal_first_name.presence || user.username.presence || NAME_FALLBACK,
+        Schema.loops_column("voyageCoins") => lookup.coins(user),
+        Schema.loops_column("voyageDraftTitle") => draft&.title,
+        Schema.loops_column("voyageDraftHours") => draft&.tracked_hours&.round,
+        Schema.loops_column("voyageSignUpAt") => user.created_at.utc.iso8601,
+        Schema.loops_column("voyageSuspendedAt") => user.suspended_at&.utc&.iso8601
       }
     end
 
     def audiences
-      AUDIENCES.keys.to_h { |name| [ "#{Schema.prefix} - #{name}", lookup.audience_at(name, user)&.utc&.iso8601 ] }
+      AUDIENCES.keys.to_h { |name| [ Schema.loops_column(name), lookup.audience_at(name, user)&.utc&.iso8601 ] }
     end
 
     def milestones
@@ -112,17 +114,13 @@ module Airtable
       at = lookup.events(user).to_h { |event| [ event.key, event.occurred_at ] }
 
       LoopsEvent::KEYS.to_h do |key|
-        [ "#{Schema.prefix} - #{LoopsEvent.airtable_field(key)}", at[key]&.utc&.iso8601 ]
+        [ Schema.loops_column(LoopsEvent.timestamp_property(key)), at[key]&.utc&.iso8601 ]
       end
     end
 
-    # Each column takes its value from the newest event that set it.
     def event_values
-      events = lookup.events(user)
-
-      LoopsEvent::VALUE_FIELDS.keys.to_h do |name|
-        [ name, events.find { |event| event.data.key?(name) }&.data&.dig(name) ]
-      end
+      data = lookup.events(user).map(&:data).reduce({}, :merge)
+      LoopsEvent.properties.to_h { |property| [ Schema.loops_column(property), data[property] ] }
     end
 
     def win_back

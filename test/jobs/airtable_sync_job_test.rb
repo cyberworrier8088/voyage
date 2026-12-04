@@ -105,8 +105,9 @@ class AirtableSyncJobTest < ActiveSupport::TestCase
 
     assert_requested(:patch, users_url) do |request|
       fields = JSON.parse(request.body)["records"].first["fields"]
-      loops = fields.select { |name, _| name.start_with?("#{Airtable::Schema.prefix} - ") }
-      fields["Suspended At"].present? && loops.values.all?(&:nil?)
+      triggers = Airtable::Schema.quest_fields + Airtable::Schema.win_back_fields +
+                 Airtable::Schema.audience_fields + Airtable::Schema.event_fields
+      fields["Suspended At"].present? && triggers.all? { |field| fields.fetch(field[:name]).nil? }
     end
     assert_requested stub, times: 2
   end

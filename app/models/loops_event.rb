@@ -5,39 +5,47 @@
 class LoopsEvent < ApplicationRecord
   belongs_to :user
 
-  KEYS = %w[
-    project_approved project_rejected reward_released integrity_failed approval_reversed hours_corrected
-    reviewer_message staff_message
-    order_placed order_approved order_shipped order_on_hold order_rejected order_refunded
-    campaign_complete
-  ].freeze
+  # Loops property names for each email's ID, name and optional reason. Each email reads only its own
+  # properties, so two different events in one sync can't mix their values.
+  FIELDS = {
+    "order_placed" => %w[voyagePlacedOrderId voyagePlacedItem],
+    "project_approved" => %w[voyageApprovedProjectId voyageApprovedProjectTitle],
+    "project_rejected" => %w[voyageRejectedProjectId voyageRejectedProjectTitle],
+    "order_shipped" => %w[voyageShippedOrderId voyageShippedItem],
+    "order_problem" => %w[voyageProblemOrderId voyageProblemItem],
+    "coins_removed" => %w[voyageCoinsRemovedProjectId voyageCoinsRemovedProjectTitle voyageCoinsRemovedReason]
+  }.freeze
+  KEYS = FIELDS.keys.freeze
 
-  # Airtable column => type. Loops skips an email whose tag is empty, so notes always get a value.
-  VALUE_FIELDS = {
-    "Review Project ID" => :number, "Review Project Title" => :text, "Review Project URL" => :url,
-    "Review Coins" => :number,
-    "Review Coins Removed" => :number, "Review Note" => :long_text,
-    "Review Hours Before" => :decimal, "Review Hours After" => :decimal,
-    "Message Sender" => :text, "Message Text" => :long_text,
-    "Order ID" => :number, "Order Item Name" => :text, "Order Item Image URL" => :url, "Order Total" => :text,
-    "Order Note" => :long_text, "Order URL" => :url,
-    "Campaign Name" => :text, "Campaign URL" => :url
+  REASONS = {
+    integrity_failed: "%{title} failed an integrity check and needs another review.",
+    orders_held: "Your open shop orders are on hold until then.",
+    approval_reversed: "Staff reversed the approval of %{title}.",
+    approval_reversed_with_note: "Staff reversed the approval of %{title}: %{note}"
   }.freeze
 
-  NOTE_FALLBACK = "No note this time."
-  NOTE_FIELDS = [ "Review Note", "Order Note" ].freeze
+  # Loops caps a property value at 500 characters.
+  MAX_VALUE = 450
 
-  def self.airtable_field(key) = "voyage#{key.camelize}"
+  def self.timestamp_property(key) = "voyage#{key.camelize}"
 
-  # An upsert skips validations, so the key and fields are checked here.
-  def self.record!(user, key, values = {})
+  def self.properties = FIELDS.values.flatten
+
+  def self.record!(user, key, id:, name:, reason: nil)
     key = key.to_s
-    raise ArgumentError, "unknown Loops event #{key}" unless KEYS.include?(key)
-    unknown = values.keys - VALUE_FIELDS.keys
-    raise ArgumentError, "unknown Loops fields #{unknown.join(', ')}" if unknown.any?
+    id_field, name_field, reason_field = FIELDS.fetch(key) { raise ArgumentError, "unknown Loops event #{key}" }
+    raise ArgumentError, "#{key} takes no reason" if reason && reason_field.nil?
 
-    NOTE_FIELDS.each { |name| values[name] = values[name].presence || NOTE_FALLBACK if values.key?(name) }
-    upsert({ user_id: user.id, key: key, data: values.compact, occurred_at: Time.current },
-           unique_by: %i[user_id key])
+    data = { id_field => id.to_s, name_field => name.to_s.truncate(MAX_VALUE) }
+    data[reason_field] = reason.to_s.truncate(MAX_VALUE) if reason_field
+    upsert({ user_id: user.id, key: key, data: data, occurred_at: Time.current }, unique_by: %i[user_id key])
+    AirtableSyncJob.perform_later(user_ids: [ user.id ])
+  end
+
+  def self.coins_removed_reason(project, note: nil, orders_held: false, reversed: false)
+    title = project.title
+    return format(REASONS[note.present? ? :approval_reversed_with_note : :approval_reversed], title:, note:) if reversed
+
+    [ format(REASONS[:integrity_failed], title:), (REASONS[:orders_held] if orders_held) ].compact.join(" ")
   end
 end

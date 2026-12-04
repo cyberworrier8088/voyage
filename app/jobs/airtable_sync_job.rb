@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
-# This sweep is the only writer, rather than enqueuing per change, to keep ordering and rate limiting in one place.
+# The only writer to the users table. A run is the half-hourly sweep, or one member's row right after an email
+# event. One run at a time, so a sweep that read a row before an event can't overwrite the newer push.
 class AirtableSyncJob < ApplicationJob
   queue_as :default
+  limits_concurrency to: 1, key: "airtable_users", duration: 15.minutes
+  # A push enqueued inside the event's transaction would otherwise read the row before the event exists.
+  self.enqueue_after_transaction_commit = true
 
   PAUSE_BETWEEN_BATCHES = 0.25
 
@@ -21,7 +25,7 @@ class AirtableSyncJob < ApplicationJob
     Rails.logger.info("[airtable] not configured, skipped the sweep: #{error.message}")
   end
 
-  def perform
+  def perform(user_ids: nil)
     return unless Airtable::Client.configured?
 
     client = Airtable::Client.new
@@ -29,8 +33,9 @@ class AirtableSyncJob < ApplicationJob
 
     # Suspended users who were already sent stay in the sweep, so their row is cleared rather than left stale.
     current = User.where(onboarding_step: :done).or(User.where(created_at: Airtable::UserRow::LOOK_BACK.ago..))
-    batches = User.where(suspended_at: nil).merge(current).or(User.where.not(airtable_digest: nil))
-                  .find_in_batches.flat_map { |users| pending_in(users) }
+    users = User.where(suspended_at: nil).merge(current).or(User.where.not(airtable_digest: nil))
+    users = users.where(id: user_ids) if user_ids
+    batches = users.find_in_batches.flat_map { |batch| pending_in(batch) }
                   .each_slice(Airtable::Client::BATCH_SIZE).to_a
 
     batches.each_with_index do |batch, index|
