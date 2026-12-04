@@ -1,0 +1,13 @@
+<%# locals: (user:, origin:, show_name: false, css: "") %>
+<% if user.address_on_file? %>
+  <div class="<%= css %>">
+    <% if show_name %><p class="font-semibold"><%= user.shipping_name %></p><% end %>
+    <p class="<%= "font-semibold" unless show_name %>"><%= safe_join(user.address_lines, tag.br) %></p>
+  </div>
+  <p class="mt-2 text-sm text-ink-700">
+    Wrong? Update it on <%= link_to "Hack Club Auth", Rails.application.config.hack_club_auth.base_url,
+                 class: "link", target: "_blank", rel: "noopener" %><%= render "shared/address_refresh", origin: origin %>
+  </p>
+<% else %>
+  <%= render "shared/missing_address", css: "mt-2 text-sm font-semibold", origin: origin %>
+<% end %>

@@ -245,8 +245,8 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     assert_includes @user.ledger_entries.pluck(:reason), "Typed 10 for 4 <oops>."
 
     follow_redirect!
-    assert_select "label", text: "Reason, only staff see this"
-    assert_select "label", text: "Reason, shown to the member"
+    assert_select "label[for=correct_reason] .field-note", text: "staff only"
+    assert_select "label[for=correct_member_reason] .field-note", text: "shown to the member"
     assert_select "dd", text: /Reviewer counted a tutorial clone\./
     assert_select "dd", text: /Typed 10 for 4 <oops>\./
     File.write(SAVED.join("hours-corrected-review-page.html"), response.body)

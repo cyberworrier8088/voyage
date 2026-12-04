@@ -1,0 +1,16 @@
+<%# locals: (id:, collapsed: false, html_form: nil) %>
+<% label = "Note for staff (optional)" %>
+<% field = render Ui::InputComponent.new(name: :user_note, as: :text_area, id: id, rows: 2, maxlength: 500,
+             placeholder: "Please leave it at the front desk", class: "mt-1.5", html_form: html_form,
+             aria: ({ label: label } if collapsed)) %>
+<% if collapsed %>
+  <details class="campaign-scene__notes">
+    <summary><%= label %></summary>
+    <%= field %>
+  </details>
+<% else %>
+  <div>
+    <label for="<%= id %>" class="caps-label block"><%= label %></label>
+    <%= field %>
+  </div>
+<% end %>

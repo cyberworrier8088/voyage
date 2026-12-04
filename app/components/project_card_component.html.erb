@@ -28,7 +28,7 @@
     <% end %>
     <%= render Ui::BadgeComponent.new("#{hours}h", tone: hours.positive? ? :green : :neutral) %>
     <% if link_count.positive? %>
-      <%= render Ui::BadgeComponent.new("#{link_count} linked", tone: :sky, icon: "⛓",
+      <%= render Ui::BadgeComponent.new("#{link_count} linked", tone: :sky, icon: :link,
             title: pluralize(link_count, "Hackatime project")) %>
     <% end %>
   </div>

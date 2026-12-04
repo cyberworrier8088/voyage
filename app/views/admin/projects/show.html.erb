@@ -98,7 +98,7 @@
         <%= form_with url: admin_project_path(@project), method: :delete, class: "space-y-3",
               data: { turbo_confirm: "Delete this submission? You can restore it later." } do |form| %>
           <%= render Ui::FieldComponent.new(form: form, name: :reason, as: :text_area, required: true,
-                label: "Reason", hint: "Only staff see this.", maxlength: 1000, rows: 2) %>
+                label: "Reason", note: "staff only", maxlength: 1000, rows: 2) %>
           <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Delete this project") %>
         <% end %>
       <% end %>

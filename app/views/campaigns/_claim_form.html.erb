@@ -1,0 +1,15 @@
+<%# locals: (item:, url:, decline_url:, note_id:, origin:, address_missing:) %>
+<% form_id = "#{note_id}_form" %>
+<%# Decline is a form of its own, so the claim form closes before it. %>
+<div class="campaign-scene__claim">
+  <%= form_with url: url, method: :post, id: form_id, class: "campaign-scene__claim" do %>
+    <% if address_missing %><%= render "shared/missing_address", css: "campaign-scene__hint", origin: origin %><% end %>
+    <%= render "shared/order_note_field", id: note_id, collapsed: true %>
+  <% end %>
+  <div class="campaign-scene__actions">
+    <%= render Ui::ButtonComponent.new(:gold, size: :md, type: :submit, burst: 3, form_id: form_id,
+          label: "Claim #{item.name}") %>
+    <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Decline", href: decline_url, method: :post,
+          form: { data: { turbo_confirm: "Decline #{item.name}? This can't be undone." } }) %>
+  </div>
+</div>

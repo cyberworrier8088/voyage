@@ -4909,23 +4909,6 @@
     margin-bottom: 1.25rem;
   }
 
-  .stamp {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.5rem;
-    padding: 0.35rem 1rem;
-    border-radius: 999px;
-    background-color: var(--stamp-fill, var(--color-soft-fill));
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.2;
-  }
-
-  .stamp--gold { --stamp-fill: var(--color-gold-100); }
-  .stamp--green { --stamp-fill: var(--color-green-50); }
-  .stamp--red { --stamp-fill: var(--color-red-100); }
-
   .project-next {
     padding: 1rem 1.1rem 1.1rem;
     background-color: var(--color-sky-100);

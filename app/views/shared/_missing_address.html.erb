@@ -1,6 +1,6 @@
 <%# locals: (css: "", origin: request.fullpath) %>
 <p class="<%= css %>">
-  There's no shipping address on your Hack Club Auth account.
-  <%= link_to "Add one", Rails.application.config.hack_club_auth.base_url, class: "link",
+  No shipping address is on file.
+  <%= link_to "Add one on Hack Club Auth", Rails.application.config.hack_club_auth.base_url, class: "link",
         target: "_blank", rel: "noopener" %><%= render "shared/address_refresh", origin: origin %>
 </p>

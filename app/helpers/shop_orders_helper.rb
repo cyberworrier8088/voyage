@@ -20,11 +20,11 @@ module ShopOrdersHelper
                                   tone: ORDER_STATUS_TONES.fetch(order.status))
   end
 
-  # The buyer's inventory filters group the statuses into open, fulfilled and returned.
+  # The buyer's inventory filters group the statuses into open, fulfilled and closed.
   def order_filter_group(order)
-    return "placed" if order.status.in?(ShopOrder::OPEN_STATUSES)
+    return "open" if order.status.in?(ShopOrder::OPEN_STATUSES)
 
-    order.fulfilled? ? "fulfilled" : "refunded"
+    order.fulfilled? ? "fulfilled" : "closed"
   end
 
   def order_status_filters = { "" => "To ship", "all" => "All" }.merge(ShopOrder::STATUS_LABELS)

@@ -13,11 +13,18 @@ module Ui
 
     def call
       tag.span(**merge_attrs(classes, @options)) do
-        safe_join([ (tag.span(@icon, aria: { hidden: true }) if @icon.present?), @label || content ].compact)
+        safe_join([ icon, @label || content ].compact)
       end
     end
 
     private
+
+    def icon
+      return if @icon.blank?
+      return render(IconComponent.new(@icon, class: "size-3.5")) if @icon.is_a?(Symbol)
+
+      tag.span(@icon, aria: { hidden: true })
+    end
 
     def classes = [ "chip", ("chip--#{@tone}" unless @tone == :neutral) ]
   end
