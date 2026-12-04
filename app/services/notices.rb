@@ -243,10 +243,7 @@ module Notices
 
     def win_back(user, trigger)
       case trigger.key
-      when "hackatime_unlinked"
-        # HackatimeNudgeJob covers members who never connected.
-        return false unless user.hackatime_access_token.present? && user.hackatime_token_expired?
-
+      when "hackatime_expired"
         remind(user, :project, nil, "Your Hackatime connection expired", template: :hackatime_expired,
                path: routes.settings_path(tab: "profile"), link_label: "Open settings")
       when "lapsed_with_draft"

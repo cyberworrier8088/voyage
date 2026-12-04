@@ -26,12 +26,18 @@ module WinBack
                 .pluck(:id)
       }
     ),
-    # Slack goes only to an expired connection: HackatimeNudgeJob already reminds members who never connected.
+    # No Slack here: HackatimeNudgeJob already reminds members who never connected.
     Trigger.new(
-      key: "hackatime_unlinked", airtable_field: "voyageHackatimeUnlinked", slack: true,
+      key: "hackatime_unlinked", airtable_field: "voyageHackatimeUnlinked", slack: false,
       user_ids: lambda {
-        eligible.where(created_at: ..UNLINKED_AFTER.ago)
-                .where("hackatime_access_token IS NULL OR hackatime_token_expires_at <= ?", Time.current)
+        eligible.where(created_at: ..UNLINKED_AFTER.ago, hackatime_access_token: nil).pluck(:id)
+      }
+    ),
+    Trigger.new(
+      key: "hackatime_expired", airtable_field: "voyageHackatimeExpired", slack: true,
+      user_ids: lambda {
+        eligible.where.not(hackatime_access_token: nil)
+                .where(hackatime_token_expires_at: LOOK_BACK.ago..Time.current)
                 .pluck(:id)
       }
     ),

@@ -3,7 +3,7 @@
 module Airtable
   class UserRow
     # Part of the digest, so bumping it re-pushes everybody rather than leaving half the base on the old shape.
-    VERSION = 7
+    VERSION = 8
 
     # Loops skips an email when one of its tags has no value, so the first name always needs one.
     NAME_FALLBACK = "there"
