@@ -72,6 +72,20 @@ class LoopsEventsTest < ActionDispatch::IntegrationTest
     assert_equal "Staff reversed the approval of Weather Bot: Idle editor time.", row[col("voyageCoinsRemovedReason")]
   end
 
+  test "a circuit invitation emails the invitee with the circuit and who invited them" do
+    inviter = create_veteran(name: "Hornet")
+    invitee = create_veteran(name: "Quirrel")
+    circuit = create_circuit(inviter, name: "Night Owls")
+
+    row = pushed_rows { CircuitInvitation.invite!(circuit: circuit, inviter: inviter, invitee: invitee) }
+          .last.fetch(invitee.id.to_s)
+
+    assert_not_nil row[col("voyageCircuitInvited")]
+    assert_equal circuit.id.to_s, row[col("voyageInvitedCircuitId")]
+    assert_equal "Night Owls", row[col("voyageInvitedCircuitName")]
+    assert_equal inviter.display_name, row[col("voyageCircuitInviter")]
+  end
+
   test "suspension clears every email timestamp so no workflow matches" do
     member = create_veteran(name: "Myla")
     pushed_rows { Notices.order_placed(place_order(member)) }

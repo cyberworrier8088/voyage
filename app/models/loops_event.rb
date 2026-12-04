@@ -5,7 +5,7 @@
 class LoopsEvent < ApplicationRecord
   belongs_to :user
 
-  # Loops property names for each email's ID, name and optional reason. Each email reads only its own
+  # Loops property names for each email's ID, name and optional detail. Each email reads only its own
   # properties, so two different events in one sync can't mix their values.
   FIELDS = {
     "order_placed" => %w[voyagePlacedOrderId voyagePlacedItem],
@@ -13,7 +13,8 @@ class LoopsEvent < ApplicationRecord
     "project_rejected" => %w[voyageRejectedProjectId voyageRejectedProjectTitle],
     "order_shipped" => %w[voyageShippedOrderId voyageShippedItem],
     "order_problem" => %w[voyageProblemOrderId voyageProblemItem],
-    "coins_removed" => %w[voyageCoinsRemovedProjectId voyageCoinsRemovedProjectTitle voyageCoinsRemovedReason]
+    "coins_removed" => %w[voyageCoinsRemovedProjectId voyageCoinsRemovedProjectTitle voyageCoinsRemovedReason],
+    "circuit_invited" => %w[voyageInvitedCircuitId voyageInvitedCircuitName voyageCircuitInviter]
   }.freeze
   KEYS = FIELDS.keys.freeze
 
@@ -31,13 +32,13 @@ class LoopsEvent < ApplicationRecord
 
   def self.properties = FIELDS.values.flatten
 
-  def self.record!(user, key, id:, name:, reason: nil)
+  def self.record!(user, key, id:, name:, detail: nil)
     key = key.to_s
-    id_field, name_field, reason_field = FIELDS.fetch(key) { raise ArgumentError, "unknown Loops event #{key}" }
-    raise ArgumentError, "#{key} takes no reason" if reason && reason_field.nil?
+    id_field, name_field, detail_field = FIELDS.fetch(key) { raise ArgumentError, "unknown Loops event #{key}" }
+    raise ArgumentError, "#{key} takes no detail" if detail && detail_field.nil?
 
     data = { id_field => id.to_s, name_field => name.to_s.truncate(MAX_VALUE) }
-    data[reason_field] = reason.to_s.truncate(MAX_VALUE) if reason_field
+    data[detail_field] = detail.to_s.truncate(MAX_VALUE) if detail_field
     upsert({ user_id: user.id, key: key, data: data, occurred_at: Time.current }, unique_by: %i[user_id key])
     AirtableSyncJob.perform_later(user_ids: [ user.id ])
   end

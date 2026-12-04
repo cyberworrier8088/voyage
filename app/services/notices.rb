@@ -287,6 +287,8 @@ module Notices
     end
 
     def circuit_invited(invitation)
+      LoopsEvent.record!(invitation.invitee, :circuit_invited, id: invitation.circuit_id, name: invitation.circuit.name,
+                                                               detail: invitation.inviter.display_name)
       Notice.deliver(user: invitation.invitee, category: :circuit, template: :circuit_invited,
                      path: routes.circuit_path, invitation: invitation)
     end
@@ -311,7 +313,7 @@ module Notices
     end
 
     def loops_project(project, key, reason: nil)
-      LoopsEvent.record!(project.user, key, id: project.id, name: project.title, reason: reason)
+      LoopsEvent.record!(project.user, key, id: project.id, name: project.title, detail: reason)
     end
 
     def loops_order(order, key)
