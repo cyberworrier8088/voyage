@@ -1,17 +1,17 @@
 <%= tag.div(**wrapper_attrs) do %>
   <% if projects.any? %>
-    <p class="home-row home-row__title"><%= projects_summary %></p>
+    <p class="home-row home-row__title"><%= helpers.pluralize(projects.size, "project") %></p>
   <% end %>
   <div class="next-step__note">
-    <% if act[:method] %>
-      <%= button_to act[:label], act[:href], method: act[:method], form: act[:form], class: "next-step__action" %>
+    <% if step.http_method %>
+      <%= button_to step.label, step.href, method: step.http_method, form: { data: { turbo: false } }, class: "next-step__action" %>
     <% else %>
-      <%= link_to act[:href], class: "next-step__action" do %>
-        <% if act[:icon] == :plus %><span aria-hidden="true">+ </span><% end %><%= act[:label] %>
+      <%= link_to step.href, class: "next-step__action" do %>
+        <% if step.kind.in?(%i[first_project in_review new_project]) %><span aria-hidden="true">+ </span><% end %><%= step.label %>
       <% end %>
     <% end %>
-    <% if act[:body] %>
-      <p class="next-step__body"><%= act[:body] %></p>
+    <% if step.body %>
+      <p class="next-step__body"><%= step.body %></p>
     <% end %>
   </div>
 <% end %>

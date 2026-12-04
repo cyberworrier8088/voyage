@@ -1,10 +1,11 @@
 <div class="cecil" data-controller="cecil">
   <div class="plate cecil__bubble" role="status">
-    <p class="cecil__line"><%= message.line %></p>
-    <% if message.chest %>
-      <%= render Ui::ButtonComponent.new(message.variant, size: :sm, label: message.label, data: chest_data(message.chest)) %>
-    <% elsif message.label %>
-      <%= render Ui::ButtonComponent.new(message.variant, size: :sm, label: message.label, href: message.href) %>
+    <p class="cecil__line"><%= line %></p>
+    <% if step.kind == :approved_review %>
+      <%= render Ui::ButtonComponent.new(variant, size: :sm, label: step.label, data: chest_data(step.subject)) %>
+    <% else %>
+      <%= render Ui::ButtonComponent.new(variant, size: :sm, label: step.label, href: step.href, method: step.http_method,
+            form: ({ data: { turbo: false } } if step.http_method)) %>
     <% end %>
   </div>
   <picture>

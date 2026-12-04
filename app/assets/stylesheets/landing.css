@@ -1088,33 +1088,33 @@
 }
 
 .landing-home {
-  --landing-outline-hero: -3px 0 0 #363255, 3px 0 0 #363255, 0 -3px 0 #363255, 0 3px 0 #363255, -3px -3px 0 #363255, 3px -3px 0 #363255, -3px 3px 0 #363255, 3px 3px 0 #363255;
-  --landing-outline-hero-heavy: -4px 0 0 #363255, 4px 0 0 #363255, 0 -4px 0 #363255, 0 4px 0 #363255, -4px -4px 0 #363255, 4px -4px 0 #363255, -4px 4px 0 #363255, 4px 4px 0 #363255;
-  --landing-outline-hero-light: -2px 0 0 #363255, 2px 0 0 #363255, 0 -2px 0 #363255, 0 2px 0 #363255, -2px -2px 0 #363255, 2px -2px 0 #363255, -2px 2px 0 #363255, 2px 2px 0 #363255;
-  --landing-outline-sky: -2px 0 0 #2251A7, 2px 0 0 #2251A7, 0 -2px 0 #2251A7, 0 2px 0 #2251A7, -2px -2px 0 #2251A7, 2px -2px 0 #2251A7, -2px 2px 0 #2251A7, 2px 2px 0 #2251A7;
-  --landing-outline-dirt: -2px 0 0 #7C4C36, 2px 0 0 #7C4C36, 0 -2px 0 #7C4C36, 0 2px 0 #7C4C36, -2px -2px 0 #7C4C36, 2px -2px 0 #7C4C36, -2px 2px 0 #7C4C36, 2px 2px 0 #7C4C36;
+  --landing-outline-hero: -3px 0 0 var(--color-ink-700), 3px 0 0 var(--color-ink-700), 0 -3px 0 var(--color-ink-700), 0 3px 0 var(--color-ink-700), -3px -3px 0 var(--color-ink-700), 3px -3px 0 var(--color-ink-700), -3px 3px 0 var(--color-ink-700), 3px 3px 0 var(--color-ink-700);
+  --landing-outline-hero-heavy: -4px 0 0 var(--color-ink-700), 4px 0 0 var(--color-ink-700), 0 -4px 0 var(--color-ink-700), 0 4px 0 var(--color-ink-700), -4px -4px 0 var(--color-ink-700), 4px -4px 0 var(--color-ink-700), -4px 4px 0 var(--color-ink-700), 4px 4px 0 var(--color-ink-700);
+  --landing-outline-hero-light: -2px 0 0 var(--color-ink-700), 2px 0 0 var(--color-ink-700), 0 -2px 0 var(--color-ink-700), 0 2px 0 var(--color-ink-700), -2px -2px 0 var(--color-ink-700), 2px -2px 0 var(--color-ink-700), -2px 2px 0 var(--color-ink-700), 2px 2px 0 var(--color-ink-700);
+  --landing-outline-sky: -2px 0 0 var(--color-blue-700), 2px 0 0 var(--color-blue-700), 0 -2px 0 var(--color-blue-700), 0 2px 0 var(--color-blue-700), -2px -2px 0 var(--color-blue-700), 2px -2px 0 var(--color-blue-700), -2px 2px 0 var(--color-blue-700), 2px 2px 0 var(--color-blue-700);
+  --landing-outline-dirt: -2px 0 0 var(--color-gold-700), 2px 0 0 var(--color-gold-700), 0 -2px 0 var(--color-gold-700), 0 2px 0 var(--color-gold-700), -2px -2px 0 var(--color-gold-700), 2px -2px 0 var(--color-gold-700), -2px 2px 0 var(--color-gold-700), 2px 2px 0 var(--color-gold-700);
 
   :is(h1, h2, h3, h4, h5, h6) {
     font-family: var(--font-heading); font-weight: bold;
-    color: #f3eedb; line-height: 95%;
+    color: var(--color-ground-200); line-height: 95%;
   }
   h2 {
     font-size: 3rem;
     text-shadow: var(--landing-outline-hero);
   }
   header {
-    background-color: #3F6FCB;
-    background-image: linear-gradient(to bottom, color-mix(in srgb, #41223B 20%, transparent) 55%, #41223B), url("landing/hero-1280.webp");
+    background-color: var(--color-blue-600);
+    background-image: linear-gradient(to bottom, color-mix(in srgb, var(--color-ink-900) 20%, transparent) 55%, var(--color-ink-900)), url("landing/hero-1280.webp");
     background-repeat: no-repeat;
     background-size: cover; background-position: 55% 25%;
     height: 110vh; position: relative; margin-bottom: -5vh;
     padding: 16vh 10% 0;
     h1>img {
       width: 100%; max-width: 30rem; margin: auto auto 1rem;
-      filter:drop-shadow(0 18px 30px rgb(90 52 81 / 0.45));
+      filter:drop-shadow(0 18px 30px color-mix(in srgb, var(--color-ink-900) 45%, transparent));
     }
     >p {
-      color: #F4EEDB; font-family: var(--font-sans);
+      color: var(--color-ground-200); font-family: var(--font-sans);
       text-align: center;
       text-shadow: var(--landing-outline-hero-light);
       &:first-of-type {
@@ -1126,7 +1126,7 @@
     }
     .landing-home__start { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin: 1.5rem 0; }
     .landing-ticket-stack { margin: 1.5rem auto 0; }
-    .landing-signin { margin: 1rem 0 0.5rem; color: #F4EEDB; text-shadow: var(--landing-outline-hero-light); }
+    .landing-signin { margin: 1rem 0 0.5rem; color: var(--color-ground-200); text-shadow: var(--landing-outline-hero-light); }
     .landing-home__locked { margin-top: 1rem; text-align: center; }
     .landing-peek__sticker:nth-child(1) { --peek-x: 90%; --peek-rest: -48%; --peek-tilt: -20deg; --peek-size: 6rem; z-index: 2; }
     .landing-peek__sticker:nth-child(2) { --peek-x: 90%; --peek-rest: -49%; --peek-tilt: 10deg; --peek-size: 5rem; z-index: 1; }
@@ -1138,7 +1138,7 @@
     }
   }
   #premise {
-    background-image: linear-gradient(to bottom, #99CBEB, #247BCC);
+    background-image: linear-gradient(to bottom, var(--color-sky-400), var(--color-blue-600));
     background-size: cover; background-repeat: no-repeat; background-position: center top;
     position: relative; overflow-x: clip;
     .pirate-line {
@@ -1147,14 +1147,14 @@
     }
     .pirate-line path {
       vector-effect: non-scaling-stroke;
-      stroke: #0F49B6; stroke-opacity: 0.5; stroke-width: 6px;
+      stroke: var(--color-blue-700); stroke-opacity: 0.5; stroke-width: 6px;
       stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16px 12px;
     }
     >div:first-of-type {
       width: 100%; margin: auto 1rem 4rem;
       text-align: center;
       p {
-        font-size: 1.25rem; color: #F4EEDB;
+        font-size: 1.25rem; color: var(--color-ground-200);
         text-shadow: var(--landing-outline-sky);
       }
     }
@@ -1163,14 +1163,14 @@
       padding: 0 1rem;
       max-width: 30rem; margin: 0 auto 10rem;
       .speechbubble {
-        background-color: #F4EEDB; border-radius: 1.75rem; padding: 0.75rem;
+        background-color: var(--color-ground-200); border-radius: 1.75rem; padding: 0.75rem;
         position: relative; transform: rotateZ(-1.5deg);
-        filter: drop-shadow(0 0.5rem 0 #e6d9c0);
-        p { color: #801F6D; margin: 0.5rem 0 0; }
+        filter: drop-shadow(0 0.5rem 0 var(--color-ground-300));
+        p { color: var(--color-grape-700); margin: 0.5rem 0 0; }
         h3 {
           color: var(--color-ink-900); text-align: center;
           font-size: 1.5rem; border-radius: 2rem; padding: 0.5rem 0.75rem;
-          background-color: #E4A0D0; background-image: url("background-pattern-25.webp"); background-size: 15rem;
+          background-color: var(--color-grape-300); background-image: url("background-pattern-25.webp"); background-size: 15rem;
           background-blend-mode: overlay;
         }
         &::after {
@@ -1187,8 +1187,8 @@
       &:nth-of-type(3) {
         .speechbubble {
           transform: rotateZ(1.5deg);
-          p { color: #17620E; }
-          h3 { background-color: #B7E889;}
+          p { color: var(--color-green-700); }
+          h3 { background-color: var(--color-green-200);}
           &::after { left: 42%; transform: rotateY(180deg); }
         }
         .premise-voyager:first-of-type { left: -2rem; }
@@ -1196,8 +1196,8 @@
       &:nth-of-type(4) {
         .speechbubble {
           transform: rotateZ(-1.5deg);
-          p { color: #8B4A11; }
-          h3 { background-color: #F1E78E;}
+          p { color: var(--color-gold-700); }
+          h3 { background-color: var(--color-gold-300);}
           &::after { right: 25%; }
         }
         .premise-voyager:first-of-type { left: 0; }
@@ -1207,7 +1207,7 @@
       text-align: center; padding-top: 1rem; position: relative;
       margin-bottom: 0;
       h3 { font-size: 3rem; line-height: 95%; text-shadow: var(--landing-outline-hero); }
-      p { font-size: 1.25rem; color: #F4EEDB; text-shadow: var(--landing-outline-sky); }
+      p { font-size: 1.25rem; color: var(--color-ground-200); text-shadow: var(--landing-outline-sky); }
       #prizeslist {
         position: relative; z-index: 2; height: 40rem; max-width: 22rem; margin: 1rem auto 0;
         img { position: absolute; width: 50%; height: auto; cursor: grab;}
@@ -1244,13 +1244,13 @@
   }
 
   #dirt {
-    background-image: linear-gradient(to bottom, #B19070, #9A7258);
+    background-image: linear-gradient(to bottom, var(--color-wood-500), var(--color-wood-700));
     position: relative; padding-top: 9rem;
     >div:first-of-type {
       padding: 0 1rem; margin: auto; position: relative; z-index: 1;
       text-align: center;
       p {
-        font-size: 1.25rem; color: #F4EEDB;
+        font-size: 1.25rem; color: var(--color-ground-200);
         text-shadow: var(--landing-outline-dirt);
       }
     }
@@ -1261,18 +1261,18 @@
         border-radius: 1rem; position: relative; z-index: 1;
         width: 100%; max-width: 30rem; margin: auto;
         summary {
-          background-color: #E4A0D0; border-radius: 0.75rem; padding: 0.5rem 1rem;
+          background-color: var(--color-grape-300); border-radius: 0.75rem; padding: 0.5rem 1rem;
           background-image: url("background-pattern-25.webp"); background-size: 15rem;
           background-blend-mode: overlay;
-          font-weight: 600; color: #661055;
+          font-weight: 600; color: var(--color-grape-700);
         }
-        p { background-color: #F3EEDB; border-radius: 0.75rem; padding: 0.5rem 1rem; }
+        p { background-color: var(--color-ground-200); border-radius: 0.75rem; padding: 0.5rem 1rem; }
       }
-      details:open { background-color: #F3EEDB; }
-      details:nth-child(5n+2) { summary { background-color: #9DD7EE; color: #1A489E; background-position: 25% 25%; } }
-      details:nth-child(5n+3) { summary { background-color: #F6B8BE; color: #99141A; background-position: 30% 10%; } }
-      details:nth-child(5n+4) { summary { background-color: #B7E889; color: #17620E; background-position: 50% 80%; } }
-      details:nth-child(5n+5) { summary { background-color: #F0E68E; color: #8B4A11; background-position: 75% 50%; } }
+      details:open { background-color: var(--color-ground-200); }
+      details:nth-child(5n+2) { summary { background-color: var(--color-sky-400); color: var(--color-blue-700); background-position: 25% 25%; } }
+      details:nth-child(5n+3) { summary { background-color: var(--color-red-200); color: var(--color-red-700); background-position: 30% 10%; } }
+      details:nth-child(5n+4) { summary { background-color: var(--color-green-200); color: var(--color-green-700); background-position: 50% 80%; } }
+      details:nth-child(5n+5) { summary { background-color: var(--color-gold-300); color: var(--color-gold-700); background-position: 75% 50%; } }
       &::before {
         content: ""; bottom: 0; left: 0; width: 100%; height: calc(100% + 10rem);
         background: transparent url("landing/tunnel.webp") repeat-y;
@@ -1282,8 +1282,8 @@
     }
     >img{ width: 100%; height: auto;  max-width: 40rem; margin: auto; }
     footer {
-      background-color: #82573F;
-      color: #F3EEDB;
+      background-color: var(--color-gold-700);
+      color: var(--color-ground-200);
     }
     &::before {
       content: ""; top: -6rem; width: 100%; height: 15rem;
@@ -1366,7 +1366,7 @@
 @media screen and (min-width: 67rem) {
   .landing-home {
     header {
-      background-image: linear-gradient(to bottom, color-mix(in srgb, #41223B 20%, transparent) 55%, #41223B), url("landing/hero.webp");
+      background-image: linear-gradient(to bottom, color-mix(in srgb, var(--color-ink-900) 20%, transparent) 55%, var(--color-ink-900)), url("landing/hero.webp");
       padding-left: 8vw; padding-top: 20vh;
       h1>img { max-width: 40rem;}
     }
@@ -1387,7 +1387,7 @@
     height: auto; min-height: 110vh; padding-bottom: 14rem;
     .college__mark img {
       width: 100%; max-width: 24rem; height: auto; margin: 0 auto 1rem;
-      filter: drop-shadow(0 18px 30px rgb(90 52 81 / 0.45));
+      filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--color-ink-900) 45%, transparent));
     }
     h1 {
       font-size: 2.25rem; text-align: center; max-width: 18ch; margin: 0 auto 1rem;
@@ -1425,8 +1425,8 @@
 }
 .college__photo {
   position: relative; margin-top: 3.5rem; rotate: 2deg;
-  border: 0.5rem solid #F4EEDB; border-radius: 1.25rem;
-  filter: drop-shadow(0 0.5rem 0 #e6d9c0);
+  border: 0.5rem solid var(--color-ground-200); border-radius: 1.25rem;
+  filter: drop-shadow(0 0.5rem 0 var(--color-ground-300));
   >img:first-child {
     display: block; width: 100%; height: auto;
     aspect-ratio: 16 / 10; object-fit: cover; border-radius: 0.75rem;

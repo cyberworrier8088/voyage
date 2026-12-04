@@ -167,7 +167,7 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
 
     visit "/map/1"
     within(".map-panel:not([hidden]) .map-panel__card") do
-      assert_selector ".campaign-route__caption", text: "3 steps"
+      assert_no_selector ".campaign-route__caption"
       assert_text "1 voyager has beaten this campaign!"
     end
   end
