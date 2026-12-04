@@ -13,9 +13,13 @@ class ProjectShareCardsController < ApplicationController
 
     card = project.share_card!
 
-    expires_in ShareCardsController::CACHE_FOR, public: true
-    fresh_when(etag: project.share_card_digest, last_modified: card.created_at, public: true)
-    return if performed?
+    if project.publicly_viewable?
+      expires_in ShareCardsController::CACHE_FOR, public: true
+      fresh_when(etag: project.share_card_digest, last_modified: card.created_at, public: true)
+      return if performed?
+    else
+      response.headers["Cache-Control"] = "private, no-store"
+    end
 
     send_data card.download, type: "image/png", disposition: params[:download].present? ? "attachment" : "inline",
               filename: "#{project.share_card_filename}-#{Keep::NAME.parameterize}.png"

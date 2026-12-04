@@ -68,6 +68,10 @@ module Admin
     end
 
     def unsuspend
+      if @user.admin? && !current_user.super_admin?
+        return redirect_to admin_user_path(@user), alert: "Only a super admin can lift another admin's suspension."
+      end
+
       @user.unsuspend!
       AdminAction.record(actor: current_user, target: @user, action: "user.unsuspended")
       redirect_to admin_user_path(@user), notice: "Suspension lifted."

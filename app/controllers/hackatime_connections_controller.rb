@@ -6,6 +6,7 @@ class HackatimeConnectionsController < ApplicationController
   include ConnectionResult
 
   NOT_CONNECTED = "Hackatime wasn't connected. Try again."
+  OTHER_ACCOUNT = "That isn't the Hackatime account on your profile. Sign into the linked one, or ask an admin to change it."
 
   # Exempt so the callback can land mid-onboarding, otherwise require_onboarding! would bounce it first.
   def onboarding_exempt? = true
@@ -19,6 +20,10 @@ class HackatimeConnectionsController < ApplicationController
 
     credentials = auth[:credentials] || {}
     info = auth[:info] || {}
+
+    if current_user.hackatime_user_id.present? && auth.uid.to_s != current_user.hackatime_user_id
+      return finish_connection(false, NOT_CONNECTED, status: :unprocessable_content, reason: OTHER_ACCOUNT)
+    end
 
     current_user.update!(
       hackatime_user_id: auth.uid.presence,

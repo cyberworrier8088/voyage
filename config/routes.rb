@@ -7,6 +7,9 @@ Rails.application.routes.draw do
   get "/sitemap.xml", to: "sitemaps#show", as: :sitemap, format: false
   get "/robots.txt", to: "sitemaps#robots", as: :robots, format: false
 
+  # Drawn before Active Storage's own routes: uploads go through form posts, so nobody may sign a direct upload.
+  post "/rails/active_storage/direct_uploads", to: ->(_env) { [ 404, {}, [] ] }
+
   post "/auth/:provider", to: "sessions#passthru", as: :auth_request,
        constraints: { provider: /hack_club|hackatime|lapse|slack/ }
   match "/auth/hack_club/callback", to: "sessions#create", via: [ :get, :post ]
@@ -207,7 +210,7 @@ Rails.application.routes.draw do
   end
 
   # Mounted apps skip Admin::BaseController, so the admin check lives here.
-  constraints ->(request) { User.find_by(id: request.session[:user_id])&.admin? } do
+  constraints ->(request) { User.find_by(id: request.session[:user_id]).then { it&.admin? && !it.suspended? } } do
     mount Flipper::UI.app(Flipper), at: "/admin/flipper"
   end
 

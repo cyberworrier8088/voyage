@@ -4,6 +4,7 @@ module Review
   class UnifiedReviewsController < BaseController
     before_action :require_admin!
     before_action :set_review, except: :index
+    before_action :refuse_own_project, only: %i[submit revert correct_hours message]
 
     TABS = %w[awaiting submitted returned reverted].freeze
 
@@ -124,6 +125,12 @@ module Review
     private
 
     def refuse(message) = reject_form(message, review_unified_review_path(@review))
+
+    def refuse_own_project
+      return unless @review.project.user_id == current_user.id && !current_user.can_review_own_work?
+
+      refuse "You can't change the review of your own project."
+    end
 
     def set_review
       @review = HourReview.exported.includes(:reviewer, project: :user).find(params[:id])

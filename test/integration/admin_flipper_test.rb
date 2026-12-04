@@ -21,4 +21,13 @@ class AdminFlipperTest < ActionDispatch::IntegrationTest
     get "/admin/flipper/features"
     assert_response :not_found
   end
+
+  test "a suspended admin with a live session doesn't reach the Flipper UI" do
+    admin = sign_in_as(create_user(admin: true))
+    admin.update!(suspended_at: Time.current)
+
+    get "/admin/flipper/features"
+
+    assert_response :not_found
+  end
 end

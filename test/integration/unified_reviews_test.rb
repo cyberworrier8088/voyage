@@ -113,8 +113,8 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_not ReviewReturn.exists?
   end
 
-  def corrected_project
-    project = create_shipped_project(hackatime_names: %w[alpha])
+  def corrected_project(user: nil)
+    project = create_shipped_project(user: user, hackatime_names: %w[alpha])
     record_ship_hours(project, seconds: 10 * 3600)
     project.approve!(reviewer: @reviewer, message: "Good.", justification: nil,
                      hours: project.next_hour_review(reviewer: @reviewer))
@@ -161,6 +161,33 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
 
     assert_match(/Airtable couldn't be updated/, flash[:alert])
     assert_equal 10.0, review.reload.approved_hours
+  end
+
+  test "a plain admin can't correct, revert, submit or message on their own project's round" do
+    review = corrected_project(user: @admin)
+    stub_airtable(record_url, { id: "recExp", fields: {} })
+
+    sign_in_as(@admin)
+    assert_no_difference -> { AdminAction.count } do
+      assert_no_difference -> { ProjectEvent.count } do
+        with_ysws do
+          post correct_hours_review_unified_review_path(review),
+               params: { approved_hours: "40", reason: "More.", member_reason: "More." }
+          assert_equal "You can't change the review of your own project.", flash[:alert]
+          post revert_review_unified_review_path(review), params: { reason: "No." }
+          post submit_review_unified_review_path(review)
+          post message_review_unified_review_path(review), params: { recipient: "submitter", text: "Hi." }
+        end
+      end
+    end
+
+    assert_redirected_to review_unified_review_path(review)
+    assert_equal "You can't change the review of your own project.", flash[:alert]
+    review.reload
+    assert_equal 10.0, review.approved_hours
+    assert_not review.reverted?
+    assert_not review.unified_submitted?
+    assert_not_requested :patch, record_url
   end
 
   test "a reverted round cannot be submitted to the Unified DB" do
