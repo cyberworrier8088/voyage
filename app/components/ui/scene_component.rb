@@ -124,7 +124,7 @@ module Ui
 
     def video_backdrop? = background_url.end_with?(".mp4")
 
-    def backdrop_poster = background_url.delete_suffix(".mp4") + ".jpg"
+    def backdrop_poster = background_url.delete_suffix(".mp4") + ".webp"
 
     # Firefox builds without a full H.264 decoder (Fedora's) can only play the VP9 copy.
     # A <source> list fell back to the mp4 after a Turbo visit, so the webm goes in src.

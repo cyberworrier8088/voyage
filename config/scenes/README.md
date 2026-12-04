@@ -23,7 +23,7 @@ cast:
 
 backgrounds:
   bar: /backgrounds/workbench.svg
-  train: /backgrounds/train.mp4   # an .mp4 plays as a muted loop, with train.jpg as its poster
+  train: /backgrounds/train.mp4   # an .mp4 plays as a muted loop, with train.webp as its poster
 
 scenes:
   arrival:
