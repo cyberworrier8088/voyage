@@ -13,6 +13,7 @@ module Review
       @counts = tab_counts
       @reviews = paginate(scope_for(@tab).newest_first.includes(:reviewer, project: :user))
       @stats = reviewer_stats if params[:stats].present?
+      @current_round_ids = current_round_ids(@reviews) if @tab == "not_exported"
     end
 
     def show
@@ -49,7 +50,7 @@ module Review
       return refuse "Only the latest approved round can be reverted." unless @review.current_round?
 
       remove = @review.exported? && ActiveModel::Type::Boolean.new.cast(params[:remove_airtable])
-      if @review.project.revert!(actor: current_user, reason: reason, remove_airtable: remove)
+      if @review.project.revert!(actor: current_user, reason: reason, remove_airtable: remove, round_id: @review.id)
         if remove
           redirect_to review_project_path(@review.project),
                       notice: "Approval reverted and its YSWS record deleted."
@@ -124,6 +125,7 @@ module Review
     def reexport
       return refuse "This round is already exported." if @review.exported?
       return refuse "A reverted round can't be exported." if @review.reverted?
+      return refuse "This payout is held, so the round can't be exported yet." unless @review.project.reward_released?
       return refuse "The YSWS base isn't configured." unless Airtable::YswsExport.configured?
       return refuse "This round is already exported." unless Airtable::YswsExport.call(@review)
 
@@ -137,6 +139,12 @@ module Review
     private
 
     def refuse(message) = reject_form(message, back_path)
+
+    def current_round_ids(reviews)
+      HourReview.live.where(project_id: reviews.map(&:project_id))
+                .select("DISTINCT ON (project_id) id").order(:project_id, created_at: :desc, id: :desc)
+                .map(&:id).to_set
+    end
 
     def back_path
       @review.exported? ? review_unified_review_path(@review) : review_unified_reviews_path(tab: "not_exported")

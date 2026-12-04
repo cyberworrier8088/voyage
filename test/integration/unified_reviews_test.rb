@@ -168,6 +168,32 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert review.project.reload.rejected?
   end
 
+  test "a round whose payout is held can't be re-exported" do
+    review = unexported_round
+    review.project.update_column(:released_at, nil)
+
+    sign_in_as(@admin)
+    get review_unified_reviews_path(tab: "not_exported")
+    assert_select "a[href=?], form[action=?]", reexport_review_unified_review_path(review),
+                  reexport_review_unified_review_path(review), count: 0
+    assert_select "tbody td", text: /Payout held/
+
+    with_ysws { post reexport_review_unified_review_path(review) }
+
+    assert_match(/held/, flash[:alert])
+    assert_not review.reload.exported?
+  end
+
+  test "a revert aimed at a round that's no longer the latest leaves the older approval alone" do
+    older = unexported_round
+    project = older.project
+    newer = project.hour_reviews.create!(older.attributes.except("id", "created_at", "updated_at", "airtable_record_id", "ship_snapshot_id"))
+    assert project.revert!(actor: @admin, reason: "First.", round_id: newer.id)
+
+    assert_not project.reload.revert!(actor: @admin, reason: "Second click.", round_id: newer.id)
+    assert_not older.reload.reverted?
+  end
+
   test "a plain admin can't re-export their own project's round" do
     review = unexported_round(user: @admin)
 

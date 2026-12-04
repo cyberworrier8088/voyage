@@ -1,4 +1,4 @@
-<%# locals: (reviews:) %>
+<%# locals: (reviews:, current_round_ids:) %>
 <div class="overflow-x-auto" tabindex="0">
   <table class="table table--tight table--stack">
     <thead>
@@ -23,9 +23,13 @@
           </td>
           <td>
             <div class="flex flex-wrap items-center justify-end gap-2">
-              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Re-export", method: :post,
-                    href: reexport_review_unified_review_path(review)) %>
-              <% if review.current_round? %>
+              <% if review.project.reward_released? %>
+                <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Re-export", method: :post,
+                      href: reexport_review_unified_review_path(review)) %>
+              <% else %>
+                <span class="text-xs font-semibold text-ink-500">Payout held</span>
+              <% end %>
+              <% if current_round_ids.include?(review.id) %>
                 <%= form_with url: revert_review_unified_review_path(review), class: "flex items-center gap-2",
                       data: { turbo_confirm: "Revert this approval and remove the reward?" } do %>
                   <%= label_tag "reason_#{review.id}", "Revert reason", class: "sr-only" %>

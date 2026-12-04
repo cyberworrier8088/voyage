@@ -62,7 +62,7 @@
   <% if @reviews.empty? %>
     <%= render Ui::EmptyStateComponent.new(title: "No rounds") %>
   <% elsif @tab == "not_exported" %>
-    <%= render "not_exported_rows", reviews: @reviews %>
+    <%= render "not_exported_rows", reviews: @reviews, current_round_ids: @current_round_ids %>
   <% else %>
     <%= render gallery ? "cards" : "rows", reviews: @reviews %>
   <% end %>

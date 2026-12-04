@@ -577,10 +577,12 @@ class Project < ApplicationRecord
 
   # Reverts the latest standing approval, whether or not a later ship is waiting or was rejected.
   # `remove_airtable` deletes the round's row from the YSWS table first; if that fails nothing changes.
-  def revert!(actor:, reason:, remove_airtable: false)
+  # `round_id` makes the revert fail when another revert already took that round, instead of reverting the one before it.
+  def revert!(actor:, reason:, remove_airtable: false, round_id: nil)
     raise ArgumentError, "a revert needs a reason" if reason.blank?
 
     target = revertible_review
+    return false if round_id && target&.id != round_id
     removed_record = nil
     if remove_airtable && target&.exported?
       Airtable::YswsRecord.delete!(target)
@@ -594,6 +596,7 @@ class Project < ApplicationRecord
       transaction do
         lock!
         review = hour_reviews.live.newest_first.first
+        next if round_id && review&.id != round_id
         next unless approved? || review
 
         self.bypass_submission_lock = true
