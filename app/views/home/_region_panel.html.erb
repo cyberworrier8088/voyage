@@ -21,6 +21,8 @@
     <% if panel.campaign %>
       <%= render CampaignPanelComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
             active_enrollment: active_enrollment, crowds: panel.crowds) %>
+    <% elsif panel.blocker %>
+      <p class="text-sm leading-relaxed text-ink-700">Finish <%= panel.blocker.region_name %> to unlock this island.</p>
     <% else %>
       <p class="text-sm leading-relaxed text-ink-700">The campaign for this island hasn't unlocked yet!</p>
     <% end %>

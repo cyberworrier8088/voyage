@@ -10026,7 +10026,8 @@
     stroke-linecap: round;
   }
 
-  .map-region--locked .map-lock__hatch {
+  .map-region--locked .map-lock__hatch,
+  .map-unlock .map-lock__hatch {
     fill: url("#map-lock-hatch");
     fill-opacity: 0.22;
     stroke: var(--color-ink-900);
@@ -10044,6 +10045,37 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     opacity: 0.4;
+  }
+
+  .map-unlock {
+    pointer-events: none;
+  }
+
+  .map-unlock .map-lock__icon {
+    transform-box: fill-box;
+    transform-origin: 50% 70%;
+  }
+
+  .map-unlock.is-opening .map-lock__icon {
+    animation: map-lock-open 1100ms var(--ease-key) 300ms both;
+  }
+
+  .map-unlock.is-opening .map-lock__hatch {
+    animation: map-hatch-clear 700ms ease-out 1100ms both;
+  }
+
+  @keyframes map-lock-open {
+    0% { transform: none; }
+    10% { transform: rotate(-12deg); }
+    20% { transform: rotate(10deg); }
+    30% { transform: rotate(-8deg); }
+    40% { transform: rotate(0deg) scale(1); opacity: 1; }
+    60% { transform: translateY(-2px) scale(1.35); opacity: 1; }
+    100% { transform: translateY(-6px) scale(1.8); opacity: 0; }
+  }
+
+  @keyframes map-hatch-clear {
+    to { opacity: 0; }
   }
 
   .map-panel {
@@ -10138,6 +10170,25 @@
       overscroll-behavior: contain;
       scrollbar-width: thin;
       scrollbar-color: var(--color-ink-300) transparent;
+    }
+    .campaign-scene > .campaign-scene__cards,
+    .campaign-scene__cards > .campaign-scene__view {
+      display: flex;
+      flex-direction: column;
+    }
+    .campaign-scene__cards > .campaign-scene__view {
+      flex: 1 0 auto;
+    }
+    .campaign-scene__view > .campaign-scene__card:last-child {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .campaign-scene__view > .campaign-scene__card:last-child > .campaign-scene__actions:last-child {
+      margin-top: auto;
+    }
+    .campaign-scene__view > .campaign-scene__card:last-child > .campaign-scene__actions .key {
+      flex: 1;
     }
   }
   @media (width < 64rem) {
@@ -10480,22 +10531,6 @@
     color: var(--color-ink-500);
   }
 
-  .campaign-scene__back {
-    justify-self: start;
-    min-height: 2.75rem;
-    font-family: var(--font-display);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--color-ink-700);
-    text-decoration: underline 2px var(--color-ink-300);
-    text-underline-offset: 3px;
-    cursor: var(--cursor-pointer);
-  }
-
-  .campaign-scene__back:focus-visible {
-    outline: var(--line) solid var(--color-blue-700);
-    outline-offset: 2px;
-  }
 
   .campaign-fork,
   .campaign-fork__set {

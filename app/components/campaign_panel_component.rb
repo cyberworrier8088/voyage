@@ -296,8 +296,6 @@ class CampaignPanelComponent < Ui::BaseComponent
 
   def address_missing? = !helpers.current_user&.address_on_file?
 
-  def back_label = active? ? "Current step" : "Overview"
-
   def finish_state
     return :pending if enrollment&.reward_pending?
     return :claimed if enrollment&.reward_order

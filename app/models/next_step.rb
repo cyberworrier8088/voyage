@@ -142,7 +142,8 @@ class NextStep
   def campaign
     return if user.campaign_enrollments.active.exists?
 
-    campaign = Campaign.published.where.not(id: user.campaign_enrollments.select(:campaign_id)).order(:region_id).first
+    started = user.campaign_enrollments.pluck(:campaign_id)
+    campaign = Campaign.unlocked_for(user).find { |open| started.exclude?(open.id) }
     return unless campaign
 
     Step.new(kind: :campaign, label: "See #{campaign.region_name}", href: map_region_path(campaign.region_id),

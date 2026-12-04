@@ -9,6 +9,7 @@ class CampaignEnrollmentTest < ActiveSupport::TestCase
     user = create_user
     first = publishable_campaign(region_id: 1)
     second = publishable_campaign(region_id: 2, title: "The Fiverlisian Way")
+    CampaignEnrollment.create!(user: user, campaign: second, status: :parked, started_at: Time.current)
 
     a = CampaignEnrollment.start!(user: user, campaign: first)
     step = first.steps.first

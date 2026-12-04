@@ -1,5 +1,5 @@
 <%# locals: (panels:) %>
-<% regions = panels.select(&:campaign).to_h do |panel|
+<% regions = panels.select(&:campaign).reject { |panel| panel.region["islandView"] == false }.to_h do |panel|
      region = panel.region
      [ region["id"].to_s, { slug: region["sigil"], outline: region["polygons"].flatten(1), start: panel.sprite.values_at(:x, :y) } ]
    end %>

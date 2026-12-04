@@ -3,7 +3,7 @@
 module MapCampaigns
   extend ActiveSupport::Concern
 
-  Panel = Data.define(:region, :campaign, :enrollment, :crowds, :layout, :frame, :narrow, :side, :bounds, :sprite)
+  Panel = Data.define(:region, :campaign, :enrollment, :crowds, :layout, :blocker, :frame, :narrow, :side, :bounds, :sprite)
 
   private
 
@@ -11,12 +11,19 @@ module MapCampaigns
   # never waits on the server; the page only fetches again when a form changes something.
   def load_map_campaigns
     @regions = WorldMap::STATES
-    campaigns = Campaign.published.includes(
+    published = Campaign.published.includes(
       { paths: { npc_portrait_attachment: AttachedMedia::DISPLAY_PRELOAD } },
       { npc_portrait_attachment: AttachedMedia::DISPLAY_PRELOAD },
       { steps: :path }, { reward_item: { image_attachment: AttachedMedia::DISPLAY_PRELOAD } }
-    ).index_by(&:region_id)
+    ).to_a
+    unlocked = Campaign.unlocked_for(current_user, published)
+    campaigns = unlocked.index_by(&:region_id)
     @unlocked_region_ids = campaigns.keys.to_set
+    # Regions opened by finishing an earlier campaign; the map plays their unlock animation once.
+    @progress_unlocked_region_ids = signed_in? ? unlocked.drop(1).map(&:region_id) : []
+    completed_ids = signed_in? ? current_user.campaign_enrollments.completed.pluck(:campaign_id) : []
+    blocker = unlocked.find { |campaign| completed_ids.exclude?(campaign.id) }
+    locked_ids = (published - unlocked).map(&:region_id).to_set
     crowds = CampaignCrowds.for(campaigns.values.map(&:id), except: current_user&.id)
     enrollments = {}
     if signed_in?
@@ -29,6 +36,7 @@ module MapCampaigns
       layout = campaign && WorldMap.trail_layout(region, campaign)
       side, frame = zoom_frame(region)
       Panel.new(region: region, campaign: campaign, enrollment: enrollment, crowds: crowds, layout: layout,
+                blocker: (blocker if locked_ids.include?(region["id"])),
                 frame: frame, narrow: narrow_frame(region), side: side,
                 bounds: region_bounds(region).values_at(0, 2, 1, 3).join(" "),
                 sprite: sprite_start(region, campaign, enrollment, layout))

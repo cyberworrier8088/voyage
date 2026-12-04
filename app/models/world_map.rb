@@ -28,9 +28,6 @@ module WorldMap
     @versioned[path] ||= "#{path}?v=#{Digest::MD5.file(Rails.public_path.join(path.delete_prefix("/"))).hexdigest[0, 8]}"
   end
 
-  HOME_ART = { "href" => "/map3/home.webp", "x" => 583.73, "y" => 326.13,
-               "width" => 320.27, "height" => 294.67, "layer" => 3 }.freeze
-
   # The jetty islet in public/map3/fishing-islet.svg, framed with room on its left for the reel.
   FISHING_FRAME = "-180 768 640 480"
   FISHING_BOUNDS = "140 927 374 1090"
@@ -43,9 +40,15 @@ module WorldMap
 
   def self.region_id(sigil) = STATES.find { |state| state["sigil"] == sigil }&.fetch("id")
 
+  # Campaigns open one region at a time, in this order.
+  UNLOCK_ORDER = %w[quicksand-island ferris-city pyrospokes merino-fields mount-blair lighthouse]
+                 .map { |sigil| region_id(sigil) }.freeze
+
+  def self.unlock_rank(region_id) = UNLOCK_ORDER.index(region_id) || UNLOCK_ORDER.size
+
   # The art pieces overlap, so they are drawn back to front; a region later in the list also wins clicks on the overlap.
   def self.layers
-    (STATES.map { |state| [ state["art"], state ] } + [ [ HOME_ART, nil ] ]).sort_by { |art, _| art["layer"] }
+    STATES.map { |state| [ state["art"], state ] }.sort_by { |art, _| art["layer"] }
   end
 
   def self.center(region)
