@@ -1,13 +1,9 @@
 <%# locals: (parts:, unlocked: current_user&.unlocked_keys(:avatar_part) || [], locked_note: "Locked: win these in campaign steps on the map") %>
 <%# Field names are avatar[...] whichever form this sits in, so the same params reach every controller. %>
 <div class="plate avatar-maker__picker">
-  <div class="avatar-maker__tabs" role="tablist" aria-label="Parts">
-    <% Avatar::TABS.each_key.with_index do |tab, index| %>
-      <button type="button" class="tab" role="tab" id="avatar-tab-<%= tab %>" aria-controls="avatar-panel-<%= tab %>"
-              aria-selected="<%= index.zero? %>" data-avatar-target="tab" data-tab="<%= tab %>"
-              data-action="avatar#show"><%= Avatar::TAB_LABELS.fetch(tab) %></button>
-    <% end %>
-  </div>
+  <%= render Ui::TabsComponent.new(tabs: Avatar::TABS.keys.index_with { |tab| Avatar::TAB_LABELS.fetch(tab) },
+        current: Avatar::TABS.keys.first, key: "tab", id: "avatar", label: "Parts",
+        controller: "avatar", select: "show", arrows: false, class: "avatar-maker__tabs") %>
 
   <div class="avatar-maker__parts">
     <%= fields_for :avatar do |a| %>

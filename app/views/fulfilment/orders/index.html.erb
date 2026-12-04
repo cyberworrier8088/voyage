@@ -1,7 +1,8 @@
 <% content_for :title, "Fulfilment · #{Keep::NAME}" %>
 
-<%= render Ui::HudComponent.new(title: "Fulfilment") do %>
-  <div class="space-y-4">
+<%= render Ui::PageHeaderComponent.new(title: "Fulfilment", back: overview_path, back_label: "Home") %>
+
+<div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
     <nav class="flex flex-wrap gap-2" aria-label="Status">
       <% order_status_filters.each do |key, label| %>
@@ -76,5 +77,4 @@
         <%= render Ui::EmptyStateComponent.new(title: "No orders here") %>
       <% end %>
     <% end %>
-  </div>
-<% end %>
+</div>

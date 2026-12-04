@@ -57,7 +57,7 @@ class TbhSystemTest < ApplicationSystemTestCase
     assert_equal 15, game.manual_clicks
     assert_operator game.lifetime, :>=, 15, "15 clicks plus whatever the plush made meanwhile"
 
-    click_on "Back to the map"
+    within(".map-panel[data-region=tbh]") { click_on "Map" }
     assert_current_path "/home"
     assert_no_selector ".tbh-spot", visible: :visible
   end

@@ -12,9 +12,9 @@
   <% end %>
 <% end %>
 
-<%= render Ui::HudComponent.new(title: "Order ##{@order.id}",
-      back_label: "All orders", back_href: fulfilment_root_path) do %>
-  <div class="space-y-3">
+<%= render Ui::PageHeaderComponent.new(title: "Order ##{@order.id}", back: fulfilment_root_path, back_label: "Orders") %>
+
+<div class="space-y-3">
     <% if @order.user.suspended? && @order.fulfillable? %>
       <p class="plate plate--sunken p-4 text-sm font-semibold text-red-700" role="alert">
         This buyer's account is suspended. Check with an admin before fulfilling. Refunding returns the stock.
@@ -325,5 +325,4 @@
         <%= internal_note if @order.fulfillable? %>
       </div>
     </div>
-  </div>
-<% end %>
+</div>

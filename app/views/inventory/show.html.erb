@@ -8,29 +8,14 @@
 
 <div class="plate book inventory-book" data-controller="tabs" data-tabs-key-value="tab">
   <div class="book__bar">
-    <div class="book__tabs" role="tablist" aria-label="Inventory sections">
-      <button type="button" role="tab" data-tabs-target="tab" data-tab="badges"
-              id="inventory-tab-badges" aria-controls="inventory-panel-badges"
-              aria-selected="true" tabindex="0"
-              data-action="tabs#select keydown->tabs#move" class="book__tab is-current">
-        Badges
-      </button>
-      <button type="button" role="tab" data-tabs-target="tab" data-tab="orders"
-              id="inventory-tab-orders" aria-controls="inventory-panel-orders"
-              aria-selected="false" tabindex="-1"
-              data-action="tabs#select keydown->tabs#move" class="book__tab">
-        Orders
-        <% if @awaiting.positive? %>
-          <span class="book__count" aria-label="<%= pluralize(@awaiting, "order") %> awaiting fulfilment"><%= @awaiting %></span>
-        <% end %>
-      </button>
-      <button type="button" role="tab" data-tabs-target="tab" data-tab="cosmetics"
-              id="inventory-tab-cosmetics" aria-controls="inventory-panel-cosmetics"
-              aria-selected="false" tabindex="-1"
-              data-action="tabs#select keydown->tabs#move" class="book__tab">
-        Cosmetics
-      </button>
-    </div>
+    <% orders_label = capture do %>
+      Orders
+      <% if @awaiting.positive? %>
+        <span class="book__count" aria-label="<%= pluralize(@awaiting, "order") %> awaiting fulfilment"><%= @awaiting %></span>
+      <% end %>
+    <% end %>
+    <%= render Ui::TabsComponent.new(tabs: { "badges" => "Badges", "orders" => orders_label, "cosmetics" => "Cosmetics" },
+          current: "badges", key: "tab", id: "inventory", label: "Inventory sections", class: "book__tabs") %>
   </div>
 
   <div class="book__page">

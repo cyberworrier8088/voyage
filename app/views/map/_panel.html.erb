@@ -1,0 +1,17 @@
+<%# locals: (region:, title:, side: "left", status: nil, back_action: "explore#unfocus", root: {}, scroll: {}) %>
+<% title_id = "map-region-title-#{region}" %>
+<%= tag.div(**root.except(:data), class: [ "map-panel", "map-panel--#{side}" ], role: "region", aria: { labelledby: title_id },
+      data: { explore_target: "panel", region: region, **root.fetch(:data, {}) }, hidden: true) do %>
+  <div class="plate map-panel__card">
+    <header class="map-panel__head">
+      <%= render Ui::BackLinkComponent.new(href: overview_path, label: "Map", data: { action: back_action }) %>
+      <div class="map-panel__title-row">
+        <h2 id="<%= title_id %>" class="pill-heading map-panel__title" tabindex="-1" data-explore-target="heading"><%= title %></h2>
+        <%= status %>
+      </div>
+    </header>
+    <%= tag.div(**scroll.except(:class), class: [ "plate-scroll", "map-panel__scroll", scroll[:class] ]) do %>
+      <%= yield %>
+    <% end %>
+  </div>
+<% end %>

@@ -2,10 +2,8 @@
 <%= render "projects/open_graph", project: @project, digest: @card_digest %>
 
 <div>
-  <p class="mb-3">
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, icon: :arrow_left, label: @project.user.display_name,
-          href: profile_path(@project.user.username)) %>
-  </p>
+  <%= render Ui::BackLinkComponent.new(href: profile_path(@project.user.username), label: @project.user.display_name,
+        class: "mb-3") %>
   <header class="project-head project-status">
     <div class="project-head__line">
       <h1 class="project-head__title"><%= @project.title %></h1>

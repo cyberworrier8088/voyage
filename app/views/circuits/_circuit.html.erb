@@ -4,25 +4,7 @@
 <% labels = { "ring" => "Ring", "members" => "Members", "invite" => "Invite", "history" => "History" } %>
 
 <div class="circuit-page" data-controller="tabs" data-tabs-key-value="tab">
-  <div class="circuit-page__bar">
-    <div class="circuit-tabs" role="tablist" aria-label="Circuit sections">
-      <% tabs.each_with_index do |name, i| %>
-        <button type="button" role="tab" class="tab <%= 'is-current' if i.zero? %>" data-tabs-target="tab" data-tab="<%= name %>"
-                id="circuit-tab-<%= name %>" aria-controls="circuit-panel-<%= name %>"
-                aria-selected="<%= i.zero? %>" tabindex="<%= i.zero? ? 0 : -1 %>"
-                data-action="tabs#select keydown->tabs#move"><%= labels.fetch(name) %></button>
-      <% end %>
-    </div>
-    <div class="hint hint--inline hint--below" data-controller="hint">
-      <button type="button" class="hint__button" aria-label="How circuits work" aria-describedby="hint-circuit" data-action="hint#toggle">
-        <%= render Ui::IconComponent.new(:info) %>
-      </button>
-      <div role="tooltip" id="hint-circuit" class="hint__bubble">
-        <%= render "circuits/how" %>
-        <p class="mt-2 text-xs text-ink-500">Hours refresh every 15 minutes.</p>
-      </div>
-    </div>
-  </div>
+  <%= render "circuits/bar", tabs: labels.slice(*tabs), current: tabs.first, footnote: "Hours refresh every 15 minutes." %>
 
   <section class="circuit-sky" data-controller="sky" data-tabs-target="panel" data-tab="ring" role="tabpanel"
            id="circuit-panel-ring" aria-labelledby="circuit-tab-ring">

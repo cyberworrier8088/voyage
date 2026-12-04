@@ -1,28 +1,20 @@
 <% content_for :title, "Settings · #{Keep::NAME}" %>
-<% tabs = [ [ "profile", "Profile" ], [ "preferences", "Notifications and playback" ] ] %>
+<% tabs = { "profile" => "Profile", "preferences" => "Notifications and playback" } %>
 
-<%= render Ui::HudComponent.new(title: "Settings") do %>
-  <div class="plate book" data-controller="tabs" data-tabs-key-value="tab">
-    <div class="book__bar">
-      <div class="book__tabs" role="tablist" aria-label="Settings sections">
-        <% tabs.each do |key, label| %>
-          <button type="button" role="tab" data-tabs-target="tab" data-tab="<%= key %>"
-                  id="settings-tab-<%= key %>" aria-controls="settings-panel-<%= key %>"
-                  aria-selected="<%= key == @tab %>" tabindex="<%= key == @tab ? 0 : -1 %>"
-                  data-action="tabs#select keydown->tabs#move"
-                  class="<%= class_names("book__tab", "is-current": key == @tab) %>"><%= label %></button>
-        <% end %>
-      </div>
-    </div>
+<%= render Ui::PageHeaderComponent.new(title: "Settings", back: overview_path, back_label: "Home") %>
 
-    <div class="book__page">
-      <% tabs.each do |key, _| %>
-        <section data-tabs-target="panel" data-tab="<%= key %>" role="tabpanel"
-                 id="settings-panel-<%= key %>" aria-labelledby="settings-tab-<%= key %>"
-                 class="book__panel" <%= "hidden" unless key == @tab %>>
-          <%= render "settings/#{key}" %>
-        </section>
-      <% end %>
-    </div>
+<div class="plate book" data-controller="tabs" data-tabs-key-value="tab">
+  <div class="book__bar">
+    <%= render Ui::TabsComponent.new(tabs: tabs, current: @tab, key: "tab", id: "settings", label: "Settings sections", class: "book__tabs") %>
   </div>
-<% end %>
+
+  <div class="book__page">
+    <% tabs.each_key do |key| %>
+      <section data-tabs-target="panel" data-tab="<%= key %>" role="tabpanel"
+               id="settings-panel-<%= key %>" aria-labelledby="settings-tab-<%= key %>"
+               class="book__panel" <%= "hidden" unless key == @tab %>>
+        <%= render "settings/#{key}" %>
+      </section>
+    <% end %>
+  </div>
+</div>

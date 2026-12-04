@@ -1,7 +1,7 @@
 <% content_for :title, "Edit devlog" %>
 
 <%= render Ui::PageHeaderComponent.new(title: "Edit devlog", back: project_path(@project, anchor: "devlog_#{@devlog.id}"),
-      back_label: "Back to project") %>
+      back_label: @project.title) %>
 
 <%= render Ui::PanelComponent.new(title: @project.title,
       subtitle: (@devlog.edited? ? "Last edited #{time_ago_in_words(@devlog.edited_at)} ago." : "Posted #{time_ago_in_words(@devlog.created_at)} ago.")) do %>

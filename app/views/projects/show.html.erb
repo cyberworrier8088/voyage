@@ -6,9 +6,7 @@
 <% queue_line = review_queue_line(@review_wait_hours) if @project.submitted? %>
 
 <div <%= tag.attributes(data: { controller: "ship-dialog" }) if shippable_now %>>
-<p class="mb-3">
-  <%= render Ui::ButtonComponent.new(:secondary, size: :sm, icon: :arrow_left, label: "All projects", href: projects_path) %>
-</p>
+<%= render Ui::BackLinkComponent.new(href: projects_path, label: "Projects", class: "mb-3") %>
 
 <div class="project-top">
 <header class="project-head project-status">

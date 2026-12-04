@@ -1,0 +1,8 @@
+<%# locals: (tabs:, current:, footnote:) %>
+<div class="circuit-page__bar">
+  <%= render Ui::TabsComponent.new(tabs: tabs, current: current, key: "tab", id: "circuit", label: "Circuit sections") %>
+  <%= render Ui::HintComponent.new(label: "How circuits work", id: "hint-circuit", below: true) do %>
+    <%= render "circuits/how" %>
+    <span class="mt-2 block text-xs text-ink-500"><%= footnote %></span>
+  <% end %>
+</div>

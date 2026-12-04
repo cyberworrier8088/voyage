@@ -1,7 +1,7 @@
 <% content_for :title, "Coin history · #{Keep::NAME}" %>
 
 <%= render Ui::PageHeaderComponent.new(title: "Coin history", dense: true, back: inventory_path,
-      back_label: "Back to inventory",
+      back_label: "Inventory",
       description: "#{number_with_delimiter(current_user.spendable_coins)} spendable · " \
                    "#{number_with_delimiter(current_user.spent_coins)} spent in the shop") %>
 

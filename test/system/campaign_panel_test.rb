@@ -38,13 +38,13 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
     within(card) do
       within(".map-panel__head") do
         assert_selector ".map-panel__title"
-        assert_selector ".map-panel__back"
+        assert_selector ".back-link", text: "Map"
       end
       assert_selector ".campaign-scene__card", text: "Write a devlog"
       assert_selector ".campaign-route__caption", text: "Step 2 of 4 · The high road"
     end
     card_rect = card.rect
-    back_rect = find(".map-panel__back").rect
+    back_rect = find(".map-panel__head .back-link").rect
     assert_operator back_rect.y, :>=, card_rect.y, "the back button stays inside the panel"
     assert_operator back_rect.x + back_rect.width, :<=, card_rect.x + card_rect.width
     screenshot "campaign_panel_desktop"

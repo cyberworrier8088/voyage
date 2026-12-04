@@ -1,42 +1,28 @@
 <%# locals: (panel:, active_enrollment:) %>
-<div class="map-panel map-panel--<%= panel.side %>" role="region" aria-labelledby="map-region-title-<%= panel.region["id"] %>"
-     data-explore-target="panel" data-region="<%= panel.region["id"] %>" data-map-fit data-controller="step-view"
-     data-action="trail:select@window->step-view#show explore:depth@window->step-view#reset keydown.esc@document->step-view#back" hidden>
-  <div class="plate map-panel__card">
-    <header class="map-panel__head">
-      <h2 id="map-region-title-<%= panel.region["id"] %>" class="pill-heading map-panel__title" tabindex="-1"
-          data-explore-target="heading">
-        <%= region_sigil(panel.region, class: "text-[1.25em]") %>
-        <span><%= panel.region["name"] %></span>
-        <% if panel.campaign && !CampaignPanelComponent.introducing?(panel.enrollment) %>
-          <span class="hint hint--inline hint--below map-panel__info" data-controller="hint">
-            <button type="button" class="hint__button" aria-label="About this campaign"
-                    aria-describedby="map-campaign-about-<%= panel.region["id"] %>" data-action="hint#toggle">
-              <%= render Ui::IconComponent.new(:info) %>
-            </button>
-            <span role="tooltip" id="map-campaign-about-<%= panel.region["id"] %>" class="hint__bubble">
-              <b><%= panel.campaign.title %></b>
-              <%= panel.campaign.description %>
-            </span>
-          </span>
-        <% end %>
-      </h2>
-      <% if panel.campaign && (status = CampaignPanelComponent.status_badge(panel.enrollment)) %>
-        <%= render Ui::BadgeComponent.new(status[0], tone: status[1], class: "map-panel__status") %>
-      <% end %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: :arrow_left, href: overview_path,
-            aria: { label: "Back" }, title: "Back",
-            data: { action: "step-view#back explore#unfocus" }, class: "map-panel__back") %>
-    </header>
-    <div class="plate-scroll map-panel__scroll">
-      <div class="map-panel__body">
-        <% if panel.campaign %>
-          <%= render CampaignPanelComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
-                active_enrollment: active_enrollment, crowds: panel.crowds) %>
-        <% else %>
-          <p class="text-sm leading-relaxed text-ink-700">The campaign for this island hasn't unlocked yet!</p>
-        <% end %>
-      </div>
-    </div>
+<% id = panel.region["id"] %>
+<% title = capture do %>
+  <%= region_sigil(panel.region, class: "text-[1.25em]") %>
+  <span><%= panel.region["name"] %></span>
+  <% if panel.campaign && !CampaignPanelComponent.introducing?(panel.enrollment) %>
+    <%= render Ui::HintComponent.new(label: "About this campaign", id: "map-campaign-about-#{id}", below: true, class: "map-panel__info") do %>
+      <b><%= panel.campaign.title %></b>
+      <%= panel.campaign.description %>
+    <% end %>
+  <% end %>
+<% end %>
+<% status = panel.campaign && CampaignPanelComponent.status_badge(panel.enrollment) %>
+<%= render layout: "map/panel", locals: {
+      region: id, title: title, side: panel.side, back_action: "step-view#back explore#unfocus",
+      status: (render(Ui::BadgeComponent.new(status[0], tone: status[1], class: "map-panel__status")) if status),
+      root: { data: { map_fit: "", controller: "step-view",
+                      action: "trail:select@window->step-view#show explore:depth@window->step-view#reset keydown.esc@document->step-view#back" } }
+    } do %>
+  <div class="map-panel__body">
+    <% if panel.campaign %>
+      <%= render CampaignPanelComponent.new(campaign: panel.campaign, enrollment: panel.enrollment,
+            active_enrollment: active_enrollment, crowds: panel.crowds) %>
+    <% else %>
+      <p class="text-sm leading-relaxed text-ink-700">The campaign for this island hasn't unlocked yet!</p>
+    <% end %>
   </div>
-</div>
+<% end %>

@@ -3,8 +3,7 @@
 <%= tag.div class: "shop-item", data: { controller: "till checkout", till_unit_value: @unit_coins.to_i,
                     till_gems_value: @unit_gems.to_i } do %>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, icon: :arrow_left, label: "Back to the shop",
-          href: shop_path(region: @region)) %>
+    <%= render Ui::BackLinkComponent.new(href: shop_path(region: @region), label: "Shop") %>
     <% if admin? %>
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm,
             href: edit_admin_shop_item_path(@item), label: "Edit") %>
@@ -110,19 +109,13 @@
               </div>
             <% end %>
             <% if @blockers.include?(:gems) %>
-              <p class="flex items-center gap-1 text-sm font-semibold text-ink-900">
+              <p class="relative flex items-center gap-1 text-sm font-semibold text-ink-900">
                 <% gems_short = @item.gem_cost - current_user.spendable_gems %>
                 You need <%= gems_short %> more <%= "gem".pluralize(gems_short) %>.
-                <span class="hint hint--inline">
-                  <button type="button" class="hint__button" aria-label="About gems"
-                          aria-describedby="hint-gems">
-                    <%= render Ui::IconComponent.new(:info) %>
-                  </button>
-                  <span role="tooltip" id="hint-gems" class="hint__bubble">
-                    You have
-                    <%= pluralize(current_user.spendable_gems, "gem") %>. Quests and reviewers award gems.
-                  </span>
-                </span>
+                <%= render Ui::HintComponent.new(label: "About gems", id: "hint-gems", inline: false) do %>
+                  You have
+                  <%= pluralize(current_user.spendable_gems, "gem") %>. Quests and reviewers award gems.
+                <% end %>
               </p>
             <% end %>
             <% if @blockers.empty? %>

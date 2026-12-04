@@ -30,31 +30,11 @@
     <turbo-frame id="shop_book" data-turbo-action="advance">
     <div class="plate book shop-book" data-controller="tabs shop-search" data-tabs-key-value="kind">
       <div class="book__bar">
-        <div class="book__tabs" role="tablist" aria-label="Category">
-          <button type="button" role="tab" data-tabs-target="tab" data-kind="all"
-                  id="category-tab-all" aria-controls="category-panel-all"
-                  aria-selected="true" tabindex="0"
-                  data-action="tabs#select keydown->tabs#move" class="book__tab is-current">
-            All
-          </button>
-          <% @kinds.each do |kind| %>
-            <% next if categories[kind].blank? %>
-            <button type="button" role="tab" data-tabs-target="tab" data-kind="<%= kind %>"
-                    id="category-tab-<%= kind %>" aria-controls="category-panel-<%= kind %>"
-                    aria-selected="false" tabindex="-1"
-                    data-action="tabs#select keydown->tabs#move" class="book__tab">
-              <%= ShopItem::KIND_LABELS.fetch(kind, kind.humanize) %>
-            </button>
-          <% end %>
-          <% if signed_in? %>
-            <button type="button" role="tab" data-tabs-target="tab" data-kind="saved"
-                    id="category-tab-saved" aria-controls="category-panel-saved"
-                    aria-selected="false" tabindex="-1"
-                    data-action="tabs#select keydown->tabs#move" class="book__tab">
-              Saved
-            </button>
-          <% end %>
-        </div>
+        <% category_tabs = { "all" => "All" }
+             @kinds.each { |kind| category_tabs[kind] = ShopItem::KIND_LABELS.fetch(kind, kind.humanize) if categories[kind].present? }
+             category_tabs["saved"] = "Saved" if signed_in? %>
+        <%= render Ui::TabsComponent.new(tabs: category_tabs, current: "all", key: "kind", id: "category",
+              label: "Category", class: "book__tabs") %>
 
         <div class="book__tools">
           <label class="shop-search">

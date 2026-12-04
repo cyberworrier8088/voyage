@@ -47,20 +47,8 @@
     <%= render Ui::PanelComponent.new(class: "review-reviews", dense: true,
           data: { controller: "tabs", tabs_key_value: "pane" }) do |panel| %>
       <% panel.with_action do %>
-        <div class="review-tabs !p-0" role="tablist" aria-label="Timeline, Lapses and past reviews">
-          <button type="button" role="tab" data-pane="timeline" id="pane-tab-timeline"
-                  aria-controls="pane-panel-timeline" aria-selected="true" tabindex="0"
-                  class="review-tabs__tab is-current"
-                  data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Timeline</button>
-          <button type="button" role="tab" data-pane="lapses" id="pane-tab-lapses"
-                  aria-controls="pane-panel-lapses" aria-selected="false" tabindex="-1"
-                  class="review-tabs__tab"
-                  data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Lapses</button>
-          <button type="button" role="tab" data-pane="past" id="pane-tab-past"
-                  aria-controls="pane-panel-past" aria-selected="false" tabindex="-1"
-                  class="review-tabs__tab"
-                  data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Past reviews</button>
-        </div>
+        <%= render Ui::TabsComponent.new(tabs: { "timeline" => "Timeline", "lapses" => "Lapses", "past" => "Past reviews" },
+              current: "timeline", key: "pane", id: "pane", label: "Timeline, Lapses and past reviews") %>
       <% end %>
 
       <div role="tabpanel" data-pane="timeline" id="pane-panel-timeline" aria-labelledby="pane-tab-timeline"

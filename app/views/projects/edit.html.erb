@@ -1,7 +1,7 @@
 <% content_for :title, "Editing #{@project.title}" %>
 
 <%= render Ui::PageHeaderComponent.new(title: "Edit #{@project.title}", back: project_path(@project),
-      back_label: "Back to project") %>
+      back_label: @project.title_in_database) %>
 
 <% if @locked %>
   <%= render Ui::PanelComponent.new(tone: :warning, class: "review-lock mb-6") do %>
