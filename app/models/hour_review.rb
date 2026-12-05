@@ -87,6 +87,9 @@ class HourReview < ApplicationRecord
   # The latest standing round; an older round's grant can't be told apart from a newer one's.
   def current_round? = project.hour_reviews.live.newest_first.pick(:id) == id
 
+  # A held project can't reship, so only the latest round can have an unpaid payout.
+  def payout_held? = current_round? && project.awaiting_release?
+
   # At most one, held by the partial unique index.
   def open_return = review_returns.open.first
 

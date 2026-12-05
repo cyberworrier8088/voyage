@@ -28,11 +28,18 @@
       <ul class="space-y-2.5 text-sm">
         <% blocking.each do |result| %>
           <li class="flex items-start gap-2" role="alert">
-            <span class="w-7 shrink-0 text-center font-bold text-red-700" aria-hidden="true">✗</span>
+            <span class="flex w-7 shrink-0 justify-center pt-0.5 text-red-700"><%= render Ui::IconComponent.new(:x_mark, class: "size-4") %></span>
             <span class="min-w-0">
               <span class="font-semibold"><%= result.label %></span>
               <span class="ml-1 rounded-full bg-red-50 px-1.5 text-xs font-semibold text-red-700">must fix</span>
               <span class="block text-xs text-ink-500"><%= result.message %></span>
+              <% if result.field %>
+                <%= link_to result.field == :demo_url ? "Fix playable URL" : "Fix repository",
+                      edit_project_path(project, anchor: "project_#{result.field}"),
+                      class: "link text-xs", data: { turbo_frame: "_top" } %>
+              <% elsif Ui::ExternalLinkComponent.safe_url?(project.repo_url) %>
+                <span class="text-xs"><%= render Ui::ExternalLinkComponent.new(project.repo_url, label: "Open repository ↗") %></span>
+              <% end %>
             </span>
           </li>
         <% end %>
@@ -68,7 +75,7 @@
     <% if passed.any? %>
       <details class="text-xs text-ink-700">
         <summary class="cursor-pointer">
-          <span class="text-green-700" aria-hidden="true">✔</span> <%= pluralize(passed.size, "check") %> passed
+          <%= render Ui::IconComponent.new(:check, class: "inline size-3.5 align-[-0.125em] text-green-700") %> <%= pluralize(passed.size, "check") %> passed
         </summary>
         <p class="mt-1 text-ink-500"><%= passed.map(&:label).join(", ") %></p>
       </details>

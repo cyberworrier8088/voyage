@@ -31,7 +31,8 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
       [ :post, submit_review_unified_review_path(@review) ],
       [ :post, revert_review_unified_review_path(@review), { reason: "No." } ],
       [ :post, return_review_review_unified_review_path(@review), { reason: "No." } ],
-      [ :post, message_review_unified_review_path(@review), { recipient: "reviewer", text: "Hi." } ]
+      [ :post, message_review_unified_review_path(@review), { recipient: "reviewer", text: "Hi." } ],
+      [ :post, reexport_review_unified_review_path(@review) ]
     ]
 
     [ create_user, @reviewer ].each do |user|
@@ -113,8 +114,129 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_not ReviewReturn.exists?
   end
 
-  def corrected_project
-    project = create_shipped_project(hackatime_names: %w[alpha])
+  def ysws_url = airtable_url("/v0/appYsws/#{ERB::Util.url_encode('YSWS Project Submission')}")
+
+  def unexported_round(user: nil, title: "Silksong Tracker")
+    project = create_shipped_project(user: user, title: title, hackatime_names: %w[alpha])
+    record_ship_hours(project, seconds: 10 * 3600)
+    project.approve!(reviewer: @reviewer, message: "Good.", justification: nil,
+                     hours: project.next_hour_review(reviewer: @reviewer))
+    project.reload.hour_reviews.sole
+  end
+
+  test "an admin finds an approval that never reached Airtable and re-exports it" do
+    review = unexported_round
+    stub_airtable(ysws_url, { "records" => [ { "id" => "recNew" } ] })
+
+    sign_in_as(@admin)
+    get review_unified_reviews_path(tab: "not_exported", view: "gallery")
+    assert_response :success
+    assert_includes response.body, "Not exported (1)"
+    assert_select "tbody td", text: "Silksong Tracker"
+    assert_select "a[href=?]", review_unified_review_path(review), count: 0
+    File.write(Rails.root.join("tmp/screenshots/unified_review_not_exported.html"), response.body)
+
+    with_ysws { post reexport_review_unified_review_path(review) }
+
+    assert_redirected_to review_unified_reviews_path(tab: "not_exported")
+    assert_equal "recNew", review.reload.airtable_record_id
+    assert AdminAction.exists?(actor: @admin, target: review.project, action: "unified_review.reexport")
+  end
+
+  test "a re-export Airtable refuses leaves the round on the tab" do
+    review = unexported_round
+    stub_airtable(ysws_url, {}, status: 503)
+
+    sign_in_as(@admin)
+    assert_no_difference -> { AdminAction.count } do
+      with_ysws { post reexport_review_unified_review_path(review) }
+    end
+
+    assert_redirected_to review_unified_reviews_path(tab: "not_exported")
+    assert_match(/Airtable/, flash[:alert])
+    assert_not review.reload.exported?
+  end
+
+  test "an approval with no export can be reverted from the tab" do
+    review = unexported_round
+
+    sign_in_as(@admin)
+    post revert_review_unified_review_path(review), params: { reason: "The repo is empty." }
+
+    assert_redirected_to review_unified_reviews_path(tab: "not_exported")
+    assert review.reload.reverted?
+    assert review.project.reload.rejected?
+  end
+
+  test "a round whose payout is held can't be re-exported" do
+    review = unexported_round
+    review.project.update_column(:released_at, nil)
+
+    sign_in_as(@admin)
+    get review_unified_reviews_path(tab: "not_exported")
+    assert_select "a[href=?], form[action=?]", reexport_review_unified_review_path(review),
+                  reexport_review_unified_review_path(review), count: 0
+    assert_select "tbody td", text: /Payout held/
+
+    with_ysws { post reexport_review_unified_review_path(review) }
+
+    assert_match(/held/, flash[:alert])
+    assert_not review.reload.exported?
+  end
+
+  test "a paid round can still be re-exported after the project was reshipped" do
+    review = unexported_round
+    review.project.ship!(actor: review.project.user)
+    stub_airtable(ysws_url, { "records" => [ { "id" => "recNew" } ] })
+
+    sign_in_as(@admin)
+    get review_unified_reviews_path(tab: "not_exported")
+    assert_select "tbody td", text: /Payout held/, count: 0
+    File.write(Rails.root.join("tmp/screenshots/unified_review_reshipped_reexport.html"), response.body)
+
+    with_ysws { post reexport_review_unified_review_path(review) }
+
+    assert_equal "recNew", review.reload.airtable_record_id
+  end
+
+  test "a revert that loses a race after deleting the Airtable row still clears the round's record id" do
+    stub_request(:delete, record_url).to_return do
+      Project.find(@project.id).revert!(actor: create_user(admin: true), reason: "Reverted in another tab.")
+      { status: 200, body: { id: "recExp", deleted: true }.to_json, headers: { "Content-Type" => "application/json" } }
+    end
+
+    sign_in_as(@admin)
+    with_ysws do
+      post revert_review_unified_review_path(@review), params: { reason: "The repo is empty.", remove_airtable: "1" }
+    end
+
+    assert_match(/already reverted/, flash[:alert])
+    assert @review.reload.reverted?
+    assert_nil @review.airtable_record_id
+  end
+
+  test "a revert aimed at a round that's no longer the latest leaves the older approval alone" do
+    older = unexported_round
+    project = older.project
+    newer = project.hour_reviews.create!(older.attributes.except("id", "created_at", "updated_at", "airtable_record_id", "ship_snapshot_id"))
+    assert project.revert!(actor: @admin, reason: "First.", round_id: newer.id)
+
+    assert_not project.reload.revert!(actor: @admin, reason: "Second click.", round_id: newer.id)
+    assert_not older.reload.reverted?
+  end
+
+  test "a plain admin can't re-export their own project's round" do
+    review = unexported_round(user: @admin)
+
+    sign_in_as(@admin)
+    with_ysws { post reexport_review_unified_review_path(review) }
+
+    assert_equal "You can't change the review of your own project.", flash[:alert]
+    assert_not review.reload.exported?
+  end
+
+  def corrected_project(user: nil)
+    project = create_shipped_project(user: user, hackatime_names: %w[alpha])
     record_ship_hours(project, seconds: 10 * 3600)
     project.approve!(reviewer: @reviewer, message: "Good.", justification: nil,
                      hours: project.next_hour_review(reviewer: @reviewer))
@@ -161,6 +283,33 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
 
     assert_match(/Airtable couldn't be updated/, flash[:alert])
     assert_equal 10.0, review.reload.approved_hours
+  end
+
+  test "a plain admin can't correct, revert, submit or message on their own project's round" do
+    review = corrected_project(user: @admin)
+    stub_airtable(record_url, { id: "recExp", fields: {} })
+
+    sign_in_as(@admin)
+    assert_no_difference -> { AdminAction.count } do
+      assert_no_difference -> { ProjectEvent.count } do
+        with_ysws do
+          post correct_hours_review_unified_review_path(review),
+               params: { approved_hours: "40", reason: "More.", member_reason: "More." }
+          assert_equal "You can't change the review of your own project.", flash[:alert]
+          post revert_review_unified_review_path(review), params: { reason: "No." }
+          post submit_review_unified_review_path(review)
+          post message_review_unified_review_path(review), params: { recipient: "submitter", text: "Hi." }
+        end
+      end
+    end
+
+    assert_redirected_to review_unified_review_path(review)
+    assert_equal "You can't change the review of your own project.", flash[:alert]
+    review.reload
+    assert_equal 10.0, review.approved_hours
+    assert_not review.reverted?
+    assert_not review.unified_submitted?
+    assert_not_requested :patch, record_url
   end
 
   test "a reverted round cannot be submitted to the Unified DB" do

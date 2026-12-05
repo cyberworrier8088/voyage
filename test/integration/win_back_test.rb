@@ -28,6 +28,8 @@ class WinBackTest < ActionDispatch::IntegrationTest
     VisitDay.record!(long_gone, on: 90.days.ago.to_date)
     old_rich = travel_to(90.days.ago) { create_veteran(hackatime_access_token: "tok", hackatime_token_expires_at: nil) }
     unlinked = travel_to(5.days.ago) { create_user(name: "Zote") }
+    expired = travel_to(20.days.ago) { linked(name: "Myla", hackatime_token_expires_at: 10.days.from_now) }
+    long_expired = travel_to(60.days.ago) { linked(hackatime_token_expires_at: 20.days.from_now) }
     short, done = 2.times.map { |i| linked(name: "Hornet #{i}") }
     circuit = create_circuit(short, done)
     circuit.current_week!.members.find_by!(user: done).update!(logged_at: Time.current)
@@ -36,10 +38,12 @@ class WinBackTest < ActionDispatch::IntegrationTest
     VisitDay.record!(rich, on: 10.days.ago.to_date)
     ShopItem.create!(name: "Lumafly lantern").shop_item_regions.create!(region: :usa, hours: 1)
 
-    assert_equal [ lapsed.id, rich.id, short.id ].sort, reminders_from { WinBackSweepJob.perform_now }.sort
+    assert_equal [ lapsed.id, rich.id, short.id, expired.id ].sort, reminders_from { WinBackSweepJob.perform_now }.sort
 
     assert_equal [ lapsed.id, rich.id ].sort, marked("lapsed_with_draft")
     assert_equal [ unlinked.id ], marked("hackatime_unlinked")
+    assert_equal [ expired.id ], marked("hackatime_expired")
+    assert_empty WinBackMark.where(user: long_expired)
     assert_equal [ short.id ], marked("circuit_short_hours")
     assert_equal [ rich.id ], marked("coins_unspent")
     assert_empty WinBackMark.where(user: [ long_gone, old_rich ]).where.not(key: "hackatime_unlinked")
@@ -61,6 +65,8 @@ class WinBackTest < ActionDispatch::IntegrationTest
     rows = upserts.flat_map { |body| body["records"] }.map { |record| record["fields"] }.index_by { |f| f["User ID"] }
     assert_nil rows[lapsed.id.to_s]["Loops - voyageLapsedWithDraft"]
     assert_equal WinBackMark.find_by!(user: unlinked).marked_at.utc.iso8601, rows[unlinked.id.to_s]["Loops - voyageHackatimeUnlinked"]
+    assert_not_nil rows[expired.id.to_s]["Loops - voyageHackatimeExpired"]
+    assert_nil rows[expired.id.to_s]["Loops - voyageHackatimeUnlinked"]
     assert_not_nil rows[short.id.to_s]["Loops - voyageCircuitShortHours"]
     assert_not_nil rows[rich.id.to_s]["Loops - voyageCoinsUnspent"]
     assert_nil rows[active.id.to_s]["Loops - voyageLapsedWithDraft"]

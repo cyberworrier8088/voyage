@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 class DialogErrorsTest < ApplicationSystemTestCase
   test "a ship refused by the server keeps the dialog open with the reason inside it" do
-    maker = create_user
+    maker = connected_user
     project = create_project(user: maker)
     sign_in_as(maker)
 
@@ -13,7 +13,10 @@ class DialogErrorsTest < ApplicationSystemTestCase
     assert_selector "#ship-form [type=submit]:not([disabled])"
 
     project.update!(repo_url: "https://github.com/maker/renamed")
-    within("#ship-form") { click_on "Ship" }
+    within("#ship-form") do
+      choose "No", name: "project[used_tutorial]"
+      click_on "Ship"
+    end
 
     assert_selector "#ship-error [role=alert]", text: /checks haven't finished/i
     assert_selector "#ship[open]"

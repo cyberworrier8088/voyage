@@ -7,6 +7,9 @@ Rails.application.routes.draw do
   get "/sitemap.xml", to: "sitemaps#show", as: :sitemap, format: false
   get "/robots.txt", to: "sitemaps#robots", as: :robots, format: false
 
+  # Drawn before Active Storage's own routes: uploads go through form posts, so nobody may sign a direct upload.
+  post "/rails/active_storage/direct_uploads", to: ->(_env) { [ 404, {}, [] ] }
+
   post "/auth/:provider", to: "sessions#passthru", as: :auth_request,
        constraints: { provider: /hack_club|hackatime|lapse|slack/ }
   match "/auth/hack_club/callback", to: "sessions#create", via: [ :get, :post ]
@@ -183,6 +186,7 @@ Rails.application.routes.draw do
         post :return_review
         post :message
         post :correct_hours
+        post :reexport
       end
     end
     resources :returns, only: [ :update ]
@@ -194,16 +198,24 @@ Rails.application.routes.draw do
     resources :orders, only: %i[show update] do
       get :export, on: :collection
       post :bulk_approve, on: :collection
+      post :bulk_fulfil, on: :collection
       member do
         post :fulfil
+        patch :shipping
         patch :buyer_note
         post :refund
+        post :reopen
         post :approve
         post :hold
         post :release
         post :reject
       end
     end
+  end
+
+  # Mounted apps skip Admin::BaseController, so the admin check lives here.
+  constraints ->(request) { User.find_by(id: request.session[:user_id]).then { it&.admin? && !it.suspended? } } do
+    mount Flipper::UI.app(Flipper), at: "/admin/flipper"
   end
 
   namespace :admin do
@@ -241,7 +253,11 @@ Rails.application.routes.draw do
       resources :sticker_grants, only: [ :create, :destroy ]
     end
     resources :projects, only: [ :index, :show, :edit, :update, :destroy ] do
-      member { post :restore }
+      member do
+        post :restore
+        post :release
+        post :reopen
+      end
     end
     resources :slack_drops, only: [ :index ]
     resources :circuits, only: [ :index ]
@@ -258,8 +274,8 @@ Rails.application.routes.draw do
           post :sale
           patch :end_sale
           patch :restore
+          get :versions
         end
-        resources :versions, only: :index
         resources :sales, only: %i[edit update destroy] do
           patch :toggle, on: :member
         end

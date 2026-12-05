@@ -17,25 +17,7 @@
     </div>
   <% end %>
 
-  <div class="circuit-page__bar">
-    <div class="circuit-tabs" role="tablist" aria-label="Circuit sections">
-      <% tabs.each_with_index do |name, i| %>
-        <button type="button" role="tab" class="tab <%= 'is-current' if i.zero? %>" data-tabs-target="tab" data-tab="<%= name %>"
-                id="circuit-tab-<%= name %>" aria-controls="circuit-panel-<%= name %>"
-                aria-selected="<%= i.zero? %>" tabindex="<%= i.zero? ? 0 : -1 %>"
-                data-action="tabs#select keydown->tabs#move"><%= labels.fetch(name) %></button>
-      <% end %>
-    </div>
-    <div class="hint hint--inline hint--below" data-controller="hint">
-      <button type="button" class="hint__button" aria-label="How circuits work" aria-describedby="hint-circuit" data-action="hint#toggle">
-        <%= render Ui::IconComponent.new(:info) %>
-      </button>
-      <div role="tooltip" id="hint-circuit" class="hint__bubble">
-        <%= render "circuits/how" %>
-        <p class="mt-2 text-xs text-ink-500"><%= Circuit.needed_line(@days_left, settings) %></p>
-      </div>
-    </div>
-  </div>
+  <%= render "circuits/bar", tabs: labels.slice(*tabs), current: tabs.first, footnote: Circuit.needed_line(@days_left, settings) %>
 
   <% if @received_invitations.any? %>
     <section data-tabs-target="panel" data-tab="invites" role="tabpanel"

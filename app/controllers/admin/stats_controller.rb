@@ -10,6 +10,14 @@ module Admin
       "engagement" => "Engagement"
     }.freeze
 
+    PARTIALS = {
+      "activity" => "admin/stats/activity",
+      "funnel" => "admin/stats/funnel",
+      "retention" => "admin/stats/retention",
+      "churn" => "admin/stats/churn",
+      "engagement" => "admin/stats/engagement"
+    }.freeze
+
     def show
       @filter = Stats::Filter.new(range: params[:range], segment: params[:segment])
       @tab = TABS.key?(params[:tab]) ? params[:tab] : "activity"

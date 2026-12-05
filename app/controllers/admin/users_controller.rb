@@ -12,7 +12,7 @@ module Admin
 
     def index
       users = filtered_users.left_joins(:projects)
-                            .select("users.*, COUNT(projects.id) AS projects_count")
+                            .select("users.*, COUNT(projects.id) AS projects_count").with_spendable_coins
                             .group("users.id")
                             .order(created_at: :desc)
       @users = paginate(users, per: 50)
@@ -68,7 +68,14 @@ module Admin
     end
 
     def unsuspend
-      @user.unsuspend!
+      if @user.admin? && !current_user.super_admin?
+        return redirect_to admin_user_path(@user), alert: "Only a super admin can lift another admin's suspension."
+      end
+
+      unless @user.unsuspend!(actor: current_user)
+        return redirect_to admin_user_path(@user), alert: "This account isn't suspended."
+      end
+
       AdminAction.record(actor: current_user, target: @user, action: "user.unsuspended")
       redirect_to admin_user_path(@user), notice: "Suspension lifted."
     end
@@ -88,6 +95,7 @@ module Admin
     def override_hackatime_ban
       @user.override_hackatime_ban!
       AdminAction.record(actor: current_user, target: @user, action: "user.hackatime_ban_overridden")
+      @user.release_restriction_holds!(actor: current_user, announce: true)
       redirect_to admin_user_path(@user), notice: "Hackatime ban overridden."
     end
 

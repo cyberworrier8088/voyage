@@ -49,7 +49,7 @@
             hint: "Priced at the tutorial payout, one per person. Only listed for someone who just finished the tutorial.") %>
       <%= render Ui::FieldComponent.new(form: f, name: :fulfilment_instructions, as: :text_area,
             rows: 4, label: "Fulfilment instructions",
-            hint: "Staff only. How to get the item to the buyer.") %>
+            note: "staff only", hint: "How to get the item to the buyer.") %>
     </div>
   <% end %>
 

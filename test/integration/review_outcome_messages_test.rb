@@ -8,7 +8,7 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
   SAVED = Rails.root.join("tmp/screenshots/review-outcome-messages")
 
   setup do
-    @project = create_shipped_project(title: "Tide <Clock> & Co", hackatime_names: %w[alpha])
+    @project = create_shipped_project(user: connected_user, title: "Tide <Clock> & Co", hackatime_names: %w[alpha])
     record_ship_hours(@project, seconds: 10 * 3600)
     @user = @project.user
     @reviewer = create_reviewer
@@ -195,7 +195,8 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     approve
     sign_in_as @user
     post ship_project_path(@project),
-         params: { project: { project_type: "software", platforms: %w[web], reship_summary: "Added tides." } }
+         params: { project: { project_type: "software", platforms: %w[web], reship_summary: "Added tides.",
+                              used_tutorial: "false" } }
     sign_in_as @reviewer
     post review_project_decision_path(@project), params: {
       review_decision: { verdict: "reject", message: "The demo link is dead." }
@@ -244,8 +245,8 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     assert_includes @user.ledger_entries.pluck(:reason), "Typed 10 for 4 <oops>."
 
     follow_redirect!
-    assert_select "label", text: "Reason, only staff see this"
-    assert_select "label", text: "Reason, shown to the member"
+    assert_select "label[for=correct_reason] .field-note", text: "staff only"
+    assert_select "label[for=correct_member_reason] .field-note", text: "shown to the member"
     assert_select "dd", text: /Reviewer counted a tutorial clone\./
     assert_select "dd", text: /Typed 10 for 4 <oops>\./
     File.write(SAVED.join("hours-corrected-review-page.html"), response.body)

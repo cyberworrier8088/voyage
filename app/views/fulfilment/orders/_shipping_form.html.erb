@@ -1,0 +1,15 @@
+<%# locals: (order:) %>
+<% if order.shipping_editable? %>
+  <details class="mt-3 pt-3">
+    <summary class="caps-label cursor-pointer">Edit address</summary>
+    <%= form_with model: order, url: shipping_fulfilment_order_path(order), method: :patch,
+          namespace: "shipping", class: "mt-2 space-y-2" do |f| %>
+      <%= render Ui::FieldComponent.new(form: f, name: :shipping_name, label: "Name", required: true, maxlength: 200,
+            value: order.shipping_name || order.user.shipping_name) %>
+      <%= render Ui::FieldComponent.new(form: f, name: :shipping_address, label: "Address", as: :text_area,
+            rows: 4, maxlength: 500,
+            value: order.shipping_name ? order.shipping_address : order.user.address_lines.join("\n")) %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Save address") %>
+    <% end %>
+  </details>
+<% end %>

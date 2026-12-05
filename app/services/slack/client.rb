@@ -71,10 +71,12 @@ module Slack
       nil
     end
 
-    def post_message(channel:, text:, blocks: nil, thread_ts: nil)
+    def post_message(channel:, text:, blocks: nil, thread_ts: nil, username: nil, icon_url: nil)
       body = { channel: channel, text: text }
       body[:blocks] = blocks if blocks.present?
       body[:thread_ts] = thread_ts if thread_ts.present?
+      body[:username] = username if username.present?
+      body[:icon_url] = icon_url if icon_url.present?
       body[:unfurl_links] = false
       body[:unfurl_media] = false
 
@@ -94,6 +96,10 @@ module Slack
       body[:blocks] = blocks if blocks.present?
 
       call(:post, "chat.update", **body)
+    end
+
+    def history(channel:, oldest:, limit: 100)
+      call(:get, "conversations.history", channel: channel, oldest: oldest.to_f.to_s, limit: limit)["messages"] || []
     end
 
     def message(channel:, ts:)

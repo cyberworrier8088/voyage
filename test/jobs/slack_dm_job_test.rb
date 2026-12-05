@@ -42,11 +42,11 @@ class SlackDmJobTest < ActiveSupport::TestCase
     assert_equal BLOCKS, body["blocks"]
   end
 
-  test "an opt-out between enqueue and run stops the send" do
-    @user.update!(slack_dms: false)
+  test "muting a category between enqueue and run stops the send" do
+    @user.keep_notices!(Notice::KEYS - [ "streak" ])
     stub = stub_slack("chat.postMessage", ok: true, ts: "1")
 
-    run_job
+    run_job(category: "streak")
 
     assert_not_requested stub
   end

@@ -35,18 +35,16 @@
 
   <div data-checkout-target="step">
     <p class="caps-label">Ship to</p>
-    <% if !current_user.address_on_file? && !away %>
-      <%= render "shared/missing_address", css: "mt-2 text-sm font-semibold text-ink-900",
-            origin: shop_item_path(item, region: region) %>
-    <% else %>
+    <% if away %>
       <div class="plate plate--sunken mt-2 px-4 py-3 leading-snug">
         <p class="font-semibold"><%= current_user.shipping_name %></p>
-        <% if away %>
-          <p class="text-ink-700"><%= region_label %> address: added on the next step</p>
-        <% else %>
-          <p><%= safe_join(current_user.address_lines, tag.br) %></p>
-        <% end %>
+        <p class="text-ink-700"><%= region_label %> address: added on the next step</p>
       </div>
+    <% else %>
+      <%= render "shared/address", user: current_user, origin: shop_item_path(item, region: region), show_name: true,
+            css: "plate plate--sunken mt-2 px-4 py-3 leading-snug" %>
+    <% end %>
+    <% if away || current_user.address_on_file? %>
       <p class="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
         <span class="font-semibold">Region: <%= region_label %></span>
         <%= link_to "Change region", shop_path, class: "link" %>
@@ -57,11 +55,6 @@
           Orders from the <%= region_label %> shop only ship to addresses in <%= region_label %>.
           Include that address in the next step.
         </div>
-      <% else %>
-        <p class="mt-2 text-sm text-ink-700">
-          Wrong? <%= link_to "Update it on Hack Club Auth", Rails.application.config.hack_club_auth.base_url,
-                       class: "link", target: "_blank", rel: "noopener" %><%= render "shared/address_refresh", origin: shop_item_path(item, region: region) %>
-        </p>
       <% end %>
       <div class="mt-4 flex justify-end">
         <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
@@ -80,11 +73,7 @@
         <p class="mt-1.5 text-sm text-ink-700">Your order will be rejected without an address in <%= region_label %>.</p>
       </div>
     <% end %>
-    <div>
-      <label for="user_note" class="caps-label block">Delivery notes (optional)</label>
-      <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note", rows: 2,
-            maxlength: 500, placeholder: "Leave it at the front desk", class: "mt-1.5", html_form: "shop_order_form") %>
-    </div>
+    <%= render "shared/order_note_field", id: "user_note", html_form: "shop_order_form" %>
     <div class="flex items-center justify-between">
       <%= render Ui::ButtonComponent.new(:ghost, size: :sm, type: :button,
           label: "Back", data: { action: "checkout#back" }) %>

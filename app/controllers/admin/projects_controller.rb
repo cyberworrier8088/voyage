@@ -7,8 +7,9 @@ module Admin
 
     include HackatimeProjects
 
-    before_action :set_project, only: %i[show edit update destroy restore]
+    before_action :set_project, only: %i[show edit update destroy restore release reopen]
     before_action :set_available_hackatime_projects, only: %i[edit update]
+    before_action :refuse_own_project, only: %i[release reopen]
 
     def index
       @projects = Project.including_deleted.newest_first
@@ -36,9 +37,13 @@ module Admin
       @project.bypass_submission_lock = true
 
       if @project.update(project_params)
+        if @project.edit_trail
+          AdminAction.record(actor: current_user, target: @project, action: "project.updated",
+                             changes: @project.edit_trail)
+        end
         HackatimeRefreshJob.perform_later(@project.id) if @project.user.hackatime_connected?
         if @project.submitted?
-          @project.current_ship_snapshot&.relink!(@project.hackatime_links.reload.map(&:hackatime_project_name))
+          @project.current_ship_snapshot&.relink!(@project.hackatime_links.order(:id).pluck(:hackatime_project_name))
         end
         redirect_to admin_project_path(@project), notice: "Submission updated."
       else
@@ -73,6 +78,33 @@ module Admin
                   notice: "Submission restored."
     end
 
+    def release
+      reason = params[:reason].to_s.strip.first(1_000)
+      if reason.empty?
+        return redirect_to admin_project_path(@project), status: :see_other, alert: "Enter a reason to release the payout."
+      end
+
+      if @project.release_by!(actor: current_user, reason: reason)
+        redirect_to admin_project_path(@project), status: :see_other, notice: "Payout released."
+      else
+        redirect_to admin_project_path(@project), status: :see_other, alert: "This project has no payout waiting."
+      end
+    end
+
+    def reopen
+      reason = params[:reason].to_s.strip.first(1_000)
+      if reason.empty?
+        return redirect_to admin_project_path(@project), status: :see_other, alert: "Enter a reason to reopen it."
+      end
+
+      if @project.reopen_rejection!(actor: current_user, reason: reason)
+        redirect_to admin_project_path(@project), status: :see_other, notice: "Back in the review queue."
+      else
+        redirect_to admin_project_path(@project), status: :see_other,
+                    alert: "Only a rejection can be reopened, not a reverted approval."
+      end
+    end
+
     private
 
     def attention_filtered(projects, filter)
@@ -87,6 +119,12 @@ module Admin
 
     def set_project
       @project = Project.including_deleted.includes(:user, :hackatime_links).find(params[:id])
+    end
+
+    def refuse_own_project
+      return unless @project.user_id == current_user.id && !current_user.can_review_own_work?
+
+      redirect_to admin_project_path(@project), status: :see_other, alert: "You can't change the review of your own project."
     end
 
     def set_available_hackatime_projects

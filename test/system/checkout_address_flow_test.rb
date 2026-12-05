@@ -39,6 +39,18 @@ class CheckoutAddressFlowTest < ApplicationSystemTestCase
     assert_text "Corrin Mapwright"
     assert_text "1 Crossroads Way"
     assert_text "Leave it at the front desk"
+    assert_text "Confirmed by the buyer at checkout."
     screenshot "fulfilment_order_address"
+
+    find("summary", text: "Edit address").click
+    fill_in "shipping_shop_order_shipping_address", with: "2 Lake Road\nBlue Lake, VT, 05401\nUS"
+    click_on "Save address"
+    assert_text "Address saved."
+    assert_text "Edited by Iselda."
+    assert_no_text "Confirmed by the buyer at checkout."
+    page.current_window.resize_to(1440, 1100)
+    screenshot "audit-leftovers/fulfilment_order_address_edited_1440"
+    page.current_window.resize_to(390, 844)
+    screenshot "audit-leftovers/fulfilment_order_address_edited_390"
   end
 end

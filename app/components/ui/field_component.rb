@@ -43,11 +43,15 @@ module Ui
       render InputComponent.new(form: form, name: name, as: as, invalid: errors?, **options)
     end
 
+    def label_options(css) = { class: css, for: @input_options[:id] }.compact
+
     def id_prefix = [ form.options[:namespace], form.object_name.presence ].compact.join("_")
 
-    def error_id = "#{id_prefix}_#{name}_error"
+    def id_stem = @input_options[:id] || "#{id_prefix}_#{name}"
 
-    def hint_id = "#{id_prefix}_#{name}_hint"
+    def error_id = "#{id_stem}_error"
+
+    def hint_id = "#{id_stem}_hint"
 
     def described_by
       ids = [ (error_id if errors?), (hint_id if hint.present?) ].compact

@@ -34,6 +34,8 @@ class ShopOrder < ApplicationRecord
             numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validates :user_note, :shipping_address, length: { maximum: 500 }, allow_blank: true
   validates :admin_note, length: { maximum: 2_000 }, allow_blank: true
+  validates :shipping_name, presence: true, length: { maximum: 200 }, on: :shipping
+  validates :shipping_address, presence: true, on: :shipping
   validates :external_note, length: { maximum: 500 }, allow_blank: true
 
   # Bypasses `place` deliberately: an earned reward is never blocked by price, stock or listing status.
@@ -254,14 +256,14 @@ class ShopOrder < ApplicationRecord
     true
   end
 
-  def release!(actor:)
+  def release!(actor:, announce: true)
     with_lock do
       return false unless on_hold?
 
-      update!(status: user.id_verified? ? :placed : :awaiting_verification, hold_reason: nil)
+      update!(status: released_status, hold_reason: nil)
       AdminAction.record(actor: actor, target: self, action: "order.released")
     end
-    Notices.order_released(self)
+    Notices.order_released(self) if announce
     true
   end
 
@@ -317,6 +319,22 @@ class ShopOrder < ApplicationRecord
     true
   end
 
+  def shipping_editable? = status.in?(OPEN_STATUSES)
+
+  def change_shipping!(name:, address:, actor:)
+    with_lock do
+      next false unless shipping_editable?
+
+      self.shipping_name = name.to_s.strip
+      self.shipping_address = address.to_s.gsub("\r\n", "\n").strip.presence
+      next false unless save(context: :shipping)
+
+      changes = AdminAction.diff(self, %w[shipping_name shipping_address])
+      AdminAction.record(actor: actor, target: self, action: "order.shipping_changed", changes: changes) if changes.any?
+      true
+    end
+  end
+
   def note!(note, actor:)
     return false unless update(admin_note: note)
 
@@ -338,15 +356,38 @@ class ShopOrder < ApplicationRecord
     true
   end
 
+  def refundable? = status.in?(OPEN_STATUSES) || fulfilled?
+
   # `note:` is the reason the buyer sees. `internal_reason:` is staff-only.
+  # A fulfilled order's item has left the warehouse, so its stock stays taken.
   def refund!(actor:, note: nil, internal_reason: nil)
     with_lock do
-      return false unless status.in?(OPEN_STATUSES)
+      return false unless refundable?
 
+      shipped = fulfilled?
       update!(status: :refunded, refunded_by: actor, refunded_at: Time.current, external_note: note.presence)
-      return_stock!
+      return_stock! unless shipped
       AdminAction.record(actor: actor, target: self, action: "order.refunded",
-                         changes: { "internal_reason" => internal_reason.presence }.compact)
+                         changes: { "internal_reason" => internal_reason.presence,
+                                    "reason" => (note.presence if shipped), "was_fulfilled" => (true if shipped) }.compact)
+    end
+    true
+  end
+
+  # Undoes a "fulfilled" marked by mistake; the order goes back to the queue as approved, or on hold for a restricted buyer.
+  def reopen!(actor:, reason:)
+    raise ArgumentError, "a reopen needs a reason" if reason.blank?
+
+    with_lock do
+      return false unless fulfilled?
+
+      assign_attributes(status: :approved, fulfilled_by: nil, fulfilled_at: nil, external_note: nil,
+                        approved_by: actor, approved_at: Time.current)
+      if (hold = user.restriction_reason)
+        assign_attributes(status: :on_hold, hold_reason: hold, held_by: nil, held_at: Time.current)
+      end
+      save!
+      AdminAction.record(actor: actor, target: self, action: "order.reopened", changes: { "reason" => reason })
     end
     true
   end
@@ -356,6 +397,13 @@ class ShopOrder < ApplicationRecord
   end
 
   private
+
+  def released_status
+    return :awaiting_verification unless user.id_verified?
+    return :approved if approved_at && !user.restriction_reason
+
+    :placed
+  end
 
   def return_stock!
     return unless stock_taken.positive?

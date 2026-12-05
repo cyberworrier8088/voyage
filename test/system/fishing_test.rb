@@ -68,7 +68,7 @@ class FishingSystemTest < ApplicationSystemTestCase
     assert fish.perfect
     assert_selector ".fishing__result-name", text: fish.fish.name
 
-    click_on "Back to the map"
+    within(".map-panel[data-region=fishing]") { click_on "Map" }
     assert_current_path "/home"
     assert_no_selector ".fishing-spot", visible: :visible
     sleep 1

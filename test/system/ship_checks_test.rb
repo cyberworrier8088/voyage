@@ -6,7 +6,7 @@ class ShipChecksTest < ApplicationSystemTestCase
   Result = ProjectChecks::Result
 
   setup do
-    @maker = create_user
+    @maker = connected_user
     @project = create_project(user: @maker, checks_passed: false)
   end
 
@@ -36,6 +36,33 @@ class ShipChecksTest < ApplicationSystemTestCase
     within("#project_checks") { assert_no_selector "[role=alert]" }
     assert_selector "#ship-form [type=submit]:not([disabled])"
     screenshot "ship_checks_warning_only"
+  end
+
+  test "a failing check about the repository's contents links to the repository, not the URL field" do
+    record_check_run(@project, results: [
+      Result.failure(:repo_public, :hard, "We couldn't find a public GitHub repository at this link."),
+      Result.failure(:readme_present, :hard, "There's no README in the repository."),
+      Result.failure(:new_commits, :hard, "There are no commits since you last shipped this project.")
+    ])
+    sign_in_as(@maker)
+
+    visit project_path(@project)
+    click_on "Ship"
+    within("#project_checks") do
+      within("[role=alert]", text: /Public repository/) do
+        assert_link "Fix repository", href: edit_project_path(@project, anchor: "project_repo_url")
+      end
+      %w[README New\ commits].each do |label|
+        within("[role=alert]", text: /#{label}/) do
+          assert_selector "a[href='#{@project.repo_url}'][target=_blank]", text: "Open repository"
+          assert_no_link "Fix repository"
+        end
+      end
+    end
+    page.current_window.resize_to(1440, 1100)
+    screenshot "audit-leftovers/ship_checks_repo_links_1440"
+    page.current_window.resize_to(390, 844)
+    screenshot "audit-leftovers/ship_checks_repo_links_390"
   end
 
   test "a draft missing links shows a greyed ship button that lists what is missing" do

@@ -14,8 +14,14 @@ module DevReset
 
   KEPT_RECORD_TYPES = %w[ShopItem Doc].freeze
 
+  LOCAL_HOSTS = [ nil, "", "localhost", "127.0.0.1", "::1" ].freeze
+
+  class Refused < StandardError; end
+
   def self.run!
-    raise "Refusing to reset production." if Rails.env.production?
+    raise Refused, "Refusing to reset production." if Rails.env.production?
+    raise Refused, "Refusing to reset a database on another host." unless LOCAL_HOSTS.include?(connection.pool.db_config.host)
+    raise Refused, "Refusing to reset while uploads are stored in R2." if Rails.configuration.active_storage.service.to_s == "r2"
 
     # Attachments before rows: Blob#purge on an attached blob swallows the FK error and skips the file if rows go first.
     ActiveStorage::Attachment.where.not(record_type: KEPT_RECORD_TYPES).find_each(&:purge)

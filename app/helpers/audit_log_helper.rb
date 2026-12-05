@@ -17,6 +17,7 @@ module AuditLogHelper
     "user.sticker_granted" => "Granted a sticker", "user.sticker_revoked" => "Revoked a sticker",
     "project.revert" => "Reverted an approval", "project.release" => "Released a held reward",
     "project.deleted" => "Deleted a project", "project.restored" => "Restored a project",
+    "project.reopened" => "Reopened a rejected project", "order.reopened" => "Reopened an order",
     "hour_review.correct" => "Corrected approved hours", "unified_review.submit" => "Sent a review to the unified DB",
     "order.approved" => "Approved an order", "order.fulfilled" => "Fulfilled an order",
     "order.held" => "Held an order", "order.released" => "Released an order",

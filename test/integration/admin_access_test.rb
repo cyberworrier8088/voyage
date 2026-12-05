@@ -180,6 +180,22 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_nil user.suspension_reason
   end
 
+  test "only a super admin lifts another admin's suspension" do
+    suspended = create_user(admin: true, suspended_at: Time.current, suspension_reason: "Shared a login.")
+    sign_in_as(create_user(admin: true))
+
+    post unsuspend_admin_user_path(suspended)
+
+    assert_redirected_to admin_user_path(suspended)
+    assert_equal "Only a super admin can lift another admin's suspension.", flash[:alert]
+    assert suspended.reload.suspended?
+    assert_not AdminAction.exists?(action: "user.unsuspended")
+
+    sign_in_as(create_user(role: :super_admin))
+    post unsuspend_admin_user_path(suspended)
+    assert_not suspended.reload.suspended?
+  end
+
   test "a super admin can appoint a reviewer" do
     user = create_user
     sign_in_as(create_user(role: :super_admin))

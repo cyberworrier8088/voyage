@@ -20,11 +20,8 @@ module SettingsHelper
         tag.span(class: "settings-row__label") do
           safe_join([
             label_tag("setting-#{key}", label),
-            tag.span(class: "hint") do
-              tag.button(render(Ui::IconComponent.new(:info)), type: "button", class: "hint__button",
-                         aria: { label: "About #{label.downcase}", describedby: "hint-#{key}" }) +
-                tag.span(hint, role: "tooltip", id: "hint-#{key}", class: "hint__bubble")
-            end
+            render(Ui::HintComponent.new(label: "About #{label.downcase}", id: "hint-#{key}", inline: false)
+                                    .with_content(hint))
           ])
         end,
         render(Ui::InputComponent.new(name: key, as: :check_box, checked: true, id: "setting-#{key}",

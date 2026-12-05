@@ -7,15 +7,10 @@
 <div class="home-book <%= "is-open" if open %>" data-controller="book" data-explore-target="aside"
      data-action="keydown.esc@window->book#close click@window->book#closeFromOutside:capture tour:reveal->book#reveal dock:map@window->book#close">
   <div class="home-book__spread" id="home-book-spread" data-book-target="spread" <%= "inert" unless open %>>
-    <div class="home-book__tabs" role="tablist" aria-label="Journal pages" aria-orientation="vertical">
-      <% pages.each do |key, name| %>
-        <button type="button" role="tab" id="home-book-tab-<%= key %>" aria-controls="home-book-page-<%= key %>"
-                aria-selected="<%= key == current %>" tabindex="<%= key == current ? 0 : -1 %>"
-                class="home-book__tab home-book__tab--<%= key %> <%= "home-book__tab--sheet" if key.in?(HomeBook::SHEETS) %>"
-                data-book-target="tab" data-page="<%= key %>"
-                data-action="book#select keydown->book#move"><%= name %></button>
-      <% end %>
-    </div>
+    <%= render Ui::TabsComponent.new(
+          tabs: pages.to_h { |key, name| [ key, { label: name, class: [ "home-book__tab--#{key}", ("home-book__tab--sheet" if key.in?(HomeBook::SHEETS)) ] } ] },
+          current: current, key: "page", id: "home-book", panel_id: "home-book-page", label: "Journal pages",
+          controller: "book", tab_class: "home-book__tab", orientation: "vertical", class: "home-book__tabs") %>
 
     <div class="home-book__pages" data-book-target="pages">
       <section class="home-book__panel" id="home-book-page-home" role="tabpanel" aria-labelledby="home-book-tab-home"

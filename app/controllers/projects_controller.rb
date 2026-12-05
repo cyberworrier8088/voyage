@@ -6,6 +6,9 @@ class ProjectsController < ApplicationController
   AGED_OUT_MESSAGE = "You're over 18, so you can't start new projects. " \
                      "You can still finish and ship what you've started, and spend your coins."
 
+  # Attributes the project form shows an error under; anything else needs the toast.
+  FIELD_ERRORS = %i[title description repo_url demo_url screenshot].freeze
+
   # The project page is public: the owner gets their own view, everyone else the public one.
   skip_before_action :require_authentication!, only: :show
   before_action :set_project, only: %i[edit update destroy refresh ship]
@@ -82,7 +85,8 @@ class ProjectsController < ApplicationController
         redirect_to @project, notice: "Draft saved."
       end
     else
-      flash.now[:alert] = @project.errors.full_messages.to_sentence
+      hidden = (first || tutorial ? %i[screenshot] : []) + (tutorial ? %i[repo_url demo_url] : [])
+      flash.now[:alert] = errors_without_a_field(@project, shown: FIELD_ERRORS - hidden)
       @tutorial = tutorial
       @first = first
       @idea = idea_answer || "yes"
@@ -104,7 +108,7 @@ class ProjectsController < ApplicationController
       HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
       redirect_to @project, notice: "#{@project.title.truncate(60)} was updated."
     else
-      flash.now[:alert] = @project.errors.full_messages.to_sentence
+      flash.now[:alert] = errors_without_a_field(@project)
       @available_hackatime_projects = available_hackatime_projects
       render :edit, status: :unprocessable_content
     end
@@ -123,10 +127,11 @@ class ProjectsController < ApplicationController
 
     summary = params.dig(:project, :reship_summary).to_s.strip
     run = @project.check_runs.newest_first.first
-    problem = @project.ship_problem(summary: summary, check_run: run, acknowledged_checks: acknowledged_checks)
+    problem = @project.ship_problem(summary: summary, check_run: run, acknowledged_checks: acknowledged_checks) ||
+              hackatime_problem || tutorial_answer_problem
     return ship_failed(problem) if problem
 
-    if @project.ship!(actor: current_user, tags: ship_params, summary: summary, check_run: run,
+    if @project.ship!(actor: current_user, tags: ship_tags, summary: summary, check_run: run,
                       acknowledged_checks: acknowledged_checks & run.warnings.map(&:key))
       place = @project.review_queue_position&.ordinalize
       redirect_to @project, notice: "Shipped! #{@project.title.truncate(60)} is #{"#{place} " if place}in the review queue."
@@ -173,8 +178,34 @@ class ProjectsController < ApplicationController
   end
 
   def ship_params
-    params.fetch(:project, {}).permit(:submitted_elsewhere, :elsewhere_programs,
+    params.fetch(:project, {}).permit(:submitted_elsewhere, :elsewhere_programs, :used_tutorial,
                                       platforms: [], tutorial_links: []).to_h
+  end
+
+  def used_tutorial = ship_params["used_tutorial"].presence_in(%w[true false])
+
+  def ship_tags
+    tags = ship_params.except("used_tutorial")
+    used_tutorial == "false" ? tags.merge("tutorial_links" => []) : tags
+  end
+
+  # HackatimeRefreshJob needs a live token, so a ship without one would carry stale hours.
+  def hackatime_problem
+    return if @project.user.hackatime_connected? || @project.hackatime_links.none?
+
+    "Reconnect Hackatime before shipping, or your hours will be out of date."
+  end
+
+  def tutorial_answer_problem
+    if used_tutorial.nil?
+      "Tell us whether you used a tutorial or guide."
+    elsif used_tutorial == "true" && Array(ship_params["tutorial_links"]).compact_blank.empty?
+      "Add a link to the tutorial or guide you used."
+    end
+  end
+
+  def errors_without_a_field(record, shown: FIELD_ERRORS)
+    record.errors.reject { |error| shown.include?(error.attribute) }.map(&:full_message).to_sentence.presence
   end
 
   def acknowledged_checks = Array(params.dig(:project, :acknowledged_checks)).map(&:to_s)

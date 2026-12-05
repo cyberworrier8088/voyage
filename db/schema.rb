@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -324,6 +324,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.index ["user_id", "species", "weight_grams"], name: "index_fish_catches_on_user_id_and_species_and_weight_grams"
   end
 
+  create_table "flipper_features", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "key", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_flipper_features_on_key", unique: true
+  end
+
+  create_table "flipper_gates", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "feature_key", null: false
+    t.string "key", null: false
+    t.datetime "updated_at", null: false
+    t.text "value"
+    t.index ["feature_key", "key", "value"], name: "index_flipper_gates_on_feature_key_and_key_and_value", unique: true
+  end
+
   create_table "follows", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "followable_id", null: false
@@ -429,6 +445,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.index ["likeable_type", "likeable_id"], name: "index_likes_on_likeable"
     t.index ["liker_type", "liker_id", "likeable_type", "likeable_id"], name: "index_likes_on_liker_and_likeable", unique: true
     t.index ["liker_type", "liker_id"], name: "index_likes_on_liker"
+  end
+
+  create_table "loops_events", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.jsonb "data", default: {}, null: false
+    t.string "key", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id", "key"], name: "index_loops_events_on_user_id_and_key", unique: true
   end
 
   create_table "mentions", force: :cascade do |t|
@@ -1042,7 +1068,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.string "portrait"
     t.string "postal_code"
     t.string "profile_frame"
-    t.boolean "profile_public", default: true, null: false
     t.bigint "referrer_id"
     t.integer "role", default: 0, null: false
     t.string "share_card_digest"
@@ -1050,7 +1075,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.datetime "shopkeeper_met_at"
     t.string "sigil", null: false
     t.datetime "slack_checked_at"
-    t.boolean "slack_dms", default: true, null: false
     t.datetime "slack_drops_disabled_at"
     t.string "slack_id"
     t.text "slack_user_token"
@@ -1149,6 +1173,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   add_foreign_key "hour_reviews", "users", column: "reviewer_id"
   add_foreign_key "ledger_entries", "users"
   add_foreign_key "ledger_entries", "users", column: "actor_id"
+  add_foreign_key "loops_events", "users"
   add_foreign_key "notifications", "users"
   add_foreign_key "profile_comments", "users"
   add_foreign_key "profile_comments", "users", column: "author_id"

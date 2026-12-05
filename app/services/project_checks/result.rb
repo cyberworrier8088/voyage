@@ -29,6 +29,11 @@ module ProjectChecks
     def info? = severity == "info"
     def suggestion? = severity == "suggestion"
     def label = LABELS.fetch(key, key.humanize)
+    def field
+      return :demo_url if key.start_with?("demo_")
+
+      :repo_url if key == "repo_public"
+    end
   end
 
   LABELS = {

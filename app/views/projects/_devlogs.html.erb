@@ -5,25 +5,7 @@
       class: "project-devlogs", id: "devlogs") do %>
   <%= form_with model: devlog, url: project_devlogs_path(project), class: "space-y-3",
                 data: { controller: "markdown-toolbar" } do |f| %>
-    <%= render Ui::ErrorsComponent.new(devlog, base_only: true) %>
-
-    <%= render "projects/markdown_bar" %>
-
-    <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 6,
-          label: "What did you build?",
-          hint: "At least #{Devlog::BODY_MIN} characters. Describe what you've built, changed or fixed since your last update!",
-          placeholder: "Got the login page working today! The hardest part was probably getting it to work on the actual website, and not locally.",
-          data: { markdown_toolbar_target: "field", action: "keydown->markdown-toolbar#submitShortcut" }) %>
-
-    <%= render Ui::FieldComponent.new(form: f, name: :media, as: :file_field,
-          label: "Image or video",
-          hint: "Optional. PNG, JPEG, GIF, WebP, AVIF, MP4, WebM or MOV, " \
-                "up to #{Devlog::MEDIA_MAX_BYTES / 1.megabyte} MB. You can also drop or paste a file.",
-          accept: Devlog::MEDIA_TYPES.join(",")) %>
-
-    <%= render Ui::FieldComponent.new(form: f, name: :link, as: :url_field,
-          label: "Link", hint: "Optional. For example, a GitHub release.",
-          placeholder: "https://…") %>
+    <%= render "devlogs/fields", f: f, devlog: devlog %>
 
     <div class="flex justify-end">
       <%= render Ui::ButtonComponent.new(:gold, type: :submit, label: "Post devlog", icon: :pencil, burst: 1,

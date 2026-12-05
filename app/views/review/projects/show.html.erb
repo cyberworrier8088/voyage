@@ -47,20 +47,8 @@
     <%= render Ui::PanelComponent.new(class: "review-reviews", dense: true,
           data: { controller: "tabs", tabs_key_value: "pane" }) do |panel| %>
       <% panel.with_action do %>
-        <div class="review-tabs !p-0" role="tablist" aria-label="Timeline, Lapses and past reviews">
-          <button type="button" role="tab" data-pane="timeline" id="pane-tab-timeline"
-                  aria-controls="pane-panel-timeline" aria-selected="true" tabindex="0"
-                  class="review-tabs__tab is-current"
-                  data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Timeline</button>
-          <button type="button" role="tab" data-pane="lapses" id="pane-tab-lapses"
-                  aria-controls="pane-panel-lapses" aria-selected="false" tabindex="-1"
-                  class="review-tabs__tab"
-                  data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Lapses</button>
-          <button type="button" role="tab" data-pane="past" id="pane-tab-past"
-                  aria-controls="pane-panel-past" aria-selected="false" tabindex="-1"
-                  class="review-tabs__tab"
-                  data-tabs-target="tab" data-action="tabs#select keydown->tabs#move">Past reviews</button>
-        </div>
+        <%= render Ui::TabsComponent.new(tabs: { "timeline" => "Timeline", "lapses" => "Lapses", "past" => "Past reviews" },
+              current: "timeline", key: "pane", id: "pane", label: "Timeline, Lapses and past reviews") %>
       <% end %>
 
       <div role="tabpanel" data-pane="timeline" id="pane-panel-timeline" aria-labelledby="pane-tab-timeline"
@@ -87,16 +75,17 @@
   <%= render Ui::PanelComponent.new(title: "Decision", class: "review-decision") do %>
     <% if @project.claimed_by_other?(current_user) %>
       <p class="mb-3 text-sm font-semibold text-grape-600">
-        <%= @project.claimed_by.display_name %> is reviewing this until <%= @project.claimed_until.strftime("%H:%M") %>.
+        <%= @project.claimed_by.display_name %> is reviewing this for <%= @project.claim_time_left %>.
+        You can still comment on it.
       </p>
-    <% elsif @project.claimed_by_id == current_user.id %>
-      <p class="mb-3 text-xs text-ink-500">Yours until <%= @project.claimed_until.strftime("%H:%M") %>.</p>
+    <% elsif @project.claimed_by_id == current_user.id && @project.claimed_until&.future? %>
+      <p class="mb-3 text-xs text-ink-500">Yours for <%= @project.claim_time_left %>.</p>
     <% end %>
     <% if (waiting = devlog_wait(@project)) %>
       <p class="mb-3 text-sm font-semibold text-ink-700"><%= waiting %></p>
     <% end %>
 
-    <% unless @project.decidable_by?(current_user) %>
+    <% unless @project.decidable_by?(current_user) || @project.claimed_by_other?(current_user) %>
       <p class="mb-3 text-sm font-semibold text-ink-700">
         <% if @project.flagged? %>
           Flagged for an admin. Only an admin can decide it.

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# A member with Slack DMs off, or no Slack account, still hears about everything that changes their coins or work.
+# A member with no Slack account still hears about everything that changes their coins or work.
 class InAppNoticesTest < ActionDispatch::IntegrationTest
   setup do
     @member = create_user(name: "Hornet", slack_id: nil)

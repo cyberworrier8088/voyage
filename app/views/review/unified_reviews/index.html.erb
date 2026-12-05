@@ -1,7 +1,6 @@
 <% content_for :title, "Unified DB reviews" %>
 
-<%= render Ui::PageHeaderComponent.new(title: "Unified DB reviews",
-      description: "The second pass over exported rounds.") do |header| %>
+<%= render Ui::PageHeaderComponent.new(title: "Unified DB reviews") do |header| %>
   <% header.with_action do %>
     <%= render Ui::ViewSwitchComponent.new(current: list_view("list")) %>
   <% end %>
@@ -50,7 +49,7 @@
 
 <nav class="mb-4 flex flex-wrap gap-2" aria-label="State">
   <% { "awaiting" => "Awaiting second pass", "submitted" => "Submitted",
-       "returned" => "Returned", "reverted" => "Reverted" }.each do |key, label| %>
+       "returned" => "Returned", "reverted" => "Reverted", "not_exported" => "Not exported" }.each do |key, label| %>
     <%= link_to "#{label} (#{@counts[key]})",
           review_unified_reviews_path(tab: key, stats: params[:stats].presence),
           class: class_names("tab", "is-current" => @tab == key),
@@ -58,11 +57,14 @@
   <% end %>
 </nav>
 
-<%= render Ui::PanelComponent.new(padded: @reviews.empty? || list_view("list") == "gallery") do %>
+<% gallery = list_view("list") == "gallery" && @tab != "not_exported" %>
+<%= render Ui::PanelComponent.new(padded: @reviews.empty? || gallery) do %>
   <% if @reviews.empty? %>
     <%= render Ui::EmptyStateComponent.new(title: "No rounds") %>
+  <% elsif @tab == "not_exported" %>
+    <%= render "not_exported_rows", reviews: @reviews, current_round_ids: @current_round_ids %>
   <% else %>
-    <%= render list_view("list") == "gallery" ? "cards" : "rows", reviews: @reviews %>
+    <%= render gallery ? "cards" : "rows", reviews: @reviews %>
   <% end %>
 <% end %>
 <%= render Ui::PagerComponent.new(paged: @reviews, noun: "round", label: "Round pages") %>

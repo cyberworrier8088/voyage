@@ -38,7 +38,7 @@ namespace :dev do
       User.find_or_create_by!(hca_id: "#{SEED_FEED_PREFIX}#{i}") do |user|
         user.assign_attributes(name: name.capitalize, email: "#{name}@seed.example.com", username: name,
                                onboarding_step: :done, ysws_eligible: true, verification_status: "verified",
-                               slack_dms: false, tour_seen_at: Time.current, devlog_tour_seen_at: Time.current)
+                               tour_seen_at: Time.current, devlog_tour_seen_at: Time.current)
       end
     end
 

@@ -41,7 +41,7 @@ module Quests
     Task.new(
       key: "draft_two", name: "Start a second project",
       line: "Have two projects created at once.",
-      glyph: "☰", coins: LedgerEntry::COIN_VALUES.fetch("first_project_created"), target: 2,
+      glyph: "☰", coins: 0, target: 2,
       done: ->(user) { user.projects.real.count }
     ),
     Task.new(

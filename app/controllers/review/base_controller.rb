@@ -7,6 +7,8 @@ module Review
 
     QUEUE_PARAMS = %i[list q type platform ship sort group mine page].freeze
     SHIPS = %w[first reship].freeze
+    SORTS = %w[oldest newest most_hours fewest_hours].freeze
+    GROUPS = %w[type ship].freeze
 
     helper_method :review_queue_params
 
@@ -18,11 +20,39 @@ module Review
     def review_queue_params = params.permit(*QUEUE_PARAMS).to_h.compact_blank
 
     def next_in_queue
-      tag_filtered(Project.awaiting_review).where.not(user: current_user)
-                                           .claimable_by(current_user).not_skipped_by(current_user).first
+      waiting = tag_filtered(Project.awaiting_review).where.not(user: current_user)
+                                                     .claimable_by(current_user).not_skipped_by(current_user)
+      arranged(waiting).first
+    end
+
+    # With no sort chosen each list keeps its own order, under the grouping if any.
+    def arranged(relation)
+      return relation unless @sort || @group
+
+      orders = [ group_order, sort_order ].compact
+      orders += relation.order_values unless @sort
+      relation.reorder(*orders, :id)
+    end
+
+    def group_order
+      case @group
+      when "type" then Arel.sql("projects.project_type ASC NULLS LAST")
+      when "ship" then Arel.sql("#{Project.reship_sql} ASC")
+      end
+    end
+
+    def sort_order
+      case @sort
+      when "oldest" then Arel.sql("projects.shipped_at ASC NULLS LAST")
+      when "newest" then Arel.sql("projects.shipped_at DESC NULLS LAST")
+      when "most_hours" then Arel.sql("#{Project::COUNTED_SECONDS_SQL} DESC")
+      when "fewest_hours" then Arel.sql("#{Project::COUNTED_SECONDS_SQL} ASC")
+      end
     end
 
     def tag_filtered(relation)
+      @sort = params[:sort].presence_in(SORTS)
+      @group = params[:group].presence_in(GROUPS)
       @type_filter = params[:type].presence_in(Project.project_types.keys)
       @platform_filter = params[:platform].presence_in(Project::PLATFORMS.keys)
       @ship_filter = params[:ship].presence_in(SHIPS)

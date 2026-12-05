@@ -25,6 +25,32 @@ class HackatimeBanTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/hackatime_ban_restricted.html"), response.body)
   end
 
+  test "a banned member can't lift the ban by connecting a different Hackatime account" do
+    user = sign_in_as(create_user(hackatime_user_id: "42", hackatime_access_token: "ht_old",
+                                  hackatime_trust_level: "red", hackatime_trust_checked_at: Time.current))
+
+    OmniAuth.config.mock_auth[:hackatime] =
+      hackatime_auth_hash(uid: "99", token: "ht_clean", trust_factor: { trust_level: "blue", trust_value: 1 })
+    get "/auth/hackatime/callback"
+
+    assert_response :unprocessable_content
+    assert_select "p", text: /That isn't the Hackatime account on your profile\./
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots/security-guards"))
+    File.write(Rails.root.join("tmp/screenshots/security-guards/hackatime_other_account.html"), response.body)
+    user.reload
+    assert_equal "42", user.hackatime_user_id
+    assert_equal "ht_old", user.hackatime_access_token
+    assert user.hackatime_restricted?
+
+    OmniAuth.config.mock_auth[:hackatime] =
+      hackatime_auth_hash(uid: "42", token: "ht_new", trust_factor: { trust_level: "blue", trust_value: 1 })
+    get "/auth/hackatime/callback"
+
+    assert_response :success
+    assert_equal "ht_new", user.reload.hackatime_access_token
+    assert_not user.hackatime_restricted?, "the same account still picks up a lifted ban"
+  end
+
   test "a banned account can't spend coins it already has" do
     item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun)
     item.shop_item_regions.create!(region: :usa, hours: 1)
@@ -102,6 +128,25 @@ class HackatimeBanTest < ActionDispatch::IntegrationTest
     assert_equal "blue", user.hackatime_trust_level
     assert_nil user.hackatime_ban_overridden_at, "a later ban needs a fresh override"
     assert_not user.hackatime_restricted?
+  end
+
+  test "orders held for a Hackatime ban go back to where they were once Hackatime lifts it" do
+    item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun)
+    user = create_veteran(hackatime_access_token: "ht_live", hackatime_user_id: "42")
+    order = ShopOrder.create!(user: user, shop_item: item, item_name: item.name, quantity: 1, region: "usa",
+                              status: :approved, approved_at: 1.day.ago, unit_coins: 10, total_coins: 10,
+                              unit_gems: 0, total_gems: 0)
+    user.record_hackatime_trust!(User::HACKATIME_BANNED_LEVEL)
+    assert order.reload.on_hold?
+
+    user.update_columns(hackatime_trust_checked_at: 2.hours.ago)
+    stub_hackatime_me("blue")
+    perform_enqueued_jobs(only: HackatimeTrustCheckJob) { sign_in_as(user) }
+
+    assert order.reload.approved?
+    get overview_path
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/hackatime_ban_lifted.html"), response.body)
   end
 
   test "a refresh refused by Hackatime records the ban before disconnecting" do

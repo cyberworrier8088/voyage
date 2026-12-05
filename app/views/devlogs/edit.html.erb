@@ -1,34 +1,19 @@
 <% content_for :title, "Edit devlog" %>
 
 <%= render Ui::PageHeaderComponent.new(title: "Edit devlog", back: project_path(@project, anchor: "devlog_#{@devlog.id}"),
-      back_label: "Back to project") %>
+      back_label: @project.title) %>
 
 <%= render Ui::PanelComponent.new(title: @project.title,
       subtitle: (@devlog.edited? ? "Last edited #{time_ago_in_words(@devlog.edited_at)} ago." : "Posted #{time_ago_in_words(@devlog.created_at)} ago.")) do %>
   <%= form_with model: @devlog, url: project_devlog_path(@project, @devlog), method: :patch, class: "space-y-3",
                 data: { controller: "markdown-toolbar" } do |f| %>
-    <%= render Ui::ErrorsComponent.new(@devlog, base_only: true) %>
-
-    <%= render "projects/markdown_bar" %>
-
-    <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 8,
-          label: "What did you build?",
-          hint: "At least #{Devlog::BODY_MIN} characters.",
-          data: { markdown_toolbar_target: "field", action: "keydown->markdown-toolbar#submitShortcut" }) %>
-
-    <%= render Ui::FieldComponent.new(form: f, name: :media, as: :file_field,
-          label: "Image or video",
-          hint: (@devlog.media.attached? ? "Optional. Choosing a new file replaces the current one." : "Optional."),
-          accept: Devlog::MEDIA_TYPES.join(",")) %>
-
-    <%= render Ui::FieldComponent.new(form: f, name: :link, as: :url_field,
-          label: "Link", hint: "Optional.", placeholder: "https://…") %>
+    <%= render "devlogs/fields", f: f, devlog: @devlog %>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
       <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Delete devlog", form_id: "delete_devlog") %>
       <div class="flex gap-3">
         <%= render Ui::ButtonComponent.new(:ghost, href: project_path(@project, anchor: "devlog_#{@devlog.id}"), label: "Cancel") %>
-        <%= render Ui::ButtonComponent.new(:gold, type: :submit, label: "Save changes", icon: :pencil) %>
+        <%= render Ui::ButtonComponent.new(:gold, type: :submit, label: "Save devlog", icon: :pencil) %>
       </div>
     </div>
   <% end %>

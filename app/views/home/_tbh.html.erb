@@ -1,84 +1,63 @@
 <%# locals: (game:) %>
-<% tabs = { "shop" => "shop", "upgrades" => "upgrades", "prestige" => "prestige", "top" => "top collectors" } %>
-<div class="map-panel map-panel--left" role="region" aria-labelledby="tbh-title"
-     data-explore-target="panel" data-region="tbh" hidden>
-  <div class="plate map-panel__card">
-    <header class="map-panel__head">
-      <h2 id="tbh-title" class="pill-heading map-panel__title" tabindex="-1" data-explore-target="heading">The tbh islet</h2>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: :arrow_left, href: overview_path,
-            aria: { label: "Back to the map" }, title: "Back to the map",
-            data: { action: "explore#unfocus" }, class: "map-panel__back") %>
-    </header>
-    <div class="plate-scroll map-panel__scroll tbh-panel" data-controller="tabs" data-tabs-key-value="tab">
-      <div class="tbh-tabs" role="tablist" aria-label="Islet sections">
-        <% tabs.each_with_index do |(key, label), i| %>
-          <button type="button" role="tab" class="tab tbh-tabs__tab <%= "is-current" if i.zero? %>" data-tabs-target="tab" data-tab="<%= key %>"
-                  id="tbh-tab-<%= key %>" aria-controls="tbh-panel-<%= key %>" aria-selected="<%= i.zero? %>" tabindex="<%= i.zero? ? 0 : -1 %>"
-                  data-action="tabs#select keydown->tabs#move<%= " tbh#board" if key == "top" %>"><%= label %></button>
-        <% end %>
-      </div>
+<% tabs = { "shop" => "shop", "upgrades" => "upgrades", "prestige" => "prestige", "top" => { label: "top collectors", action: "tbh#board" } } %>
+<%= render layout: "map/panel", locals: { region: "tbh", title: "The tbh islet",
+      scroll: { class: "tbh-panel", data: { controller: "tabs", tabs_key_value: "tab" } } } do %>
+  <%= render Ui::TabsComponent.new(tabs: tabs, current: "shop", key: "tab", id: "tbh", label: "Islet sections", size: :sm, class: "mb-3") %>
 
-      <section role="tabpanel" id="tbh-panel-shop" aria-labelledby="tbh-tab-shop" data-tabs-target="panel" data-tab="shop">
-        <div class="tbh-panel__row">
-          <span class="hint hint--inline hint--below fishing__hint" data-controller="hint">
-            <button type="button" class="hint__button" aria-label="How the tbh islet works" aria-describedby="tbh-help" data-action="hint#toggle">
-              <%= render Ui::IconComponent.new(:info) %>
-            </button>
-            <span role="tooltip" id="tbh-help" class="hint__bubble">
-              <ol class="fishing__help">
-                <li>Click the tbh to earn tbhs. It says yippee.</li>
-                <li>Spend your tbhs on upgrades in the tbh shop.</li>
-                <li>Prestige to reset your progress but give a permanent upgrade on your tbh production.</li>
-              </ol>
-            </span>
-          </span>
-          <div class="tbh-panel__quantity" role="group" aria-label="How many to buy">
-            <button type="button" class="tbh-panel__quantity-key is-active" data-action="tbh#quantity" data-tbh-amount-param="1" aria-pressed="true">buy 1</button>
-            <button type="button" class="tbh-panel__quantity-key" data-action="tbh#quantity" data-tbh-amount-param="10" aria-pressed="false">buy 10</button>
-          </div>
-        </div>
-        <ul class="tbh-shop" data-tbh-target="producers">
-          <% Tbh::PRODUCERS.each do |producer| %>
-            <li class="tbh-shop__row" data-producer="<%= producer.key %>" title="<%= producer.blurb %>">
-              <span class="tbh-shop__name"><%= producer.name %></span>
-              <span class="tbh-shop__owned" data-field="owned"><%= game.owned(producer.key) %></span>
-              <button type="button" class="tbh-shop__buy" data-action="tbh#buy" data-tbh-producer-param="<%= producer.key %>" disabled>
-                <span data-field="cost"><%= tbh_number(game.cost(producer)) %></span>
-              </button>
-            </li>
-          <% end %>
-        </ul>
-      </section>
-
-      <section role="tabpanel" id="tbh-panel-upgrades" aria-labelledby="tbh-tab-upgrades" data-tabs-target="panel" data-tab="upgrades" hidden>
-        <ul class="tbh-shop" data-tbh-target="upgrades">
-          <% Tbh::UPGRADES.each do |upgrade| %>
-            <li class="tbh-shop__row tbh-shop__row--upgrade" data-upgrade="<%= upgrade.key %>" <%= "hidden" unless game.available?(upgrade) %>>
-              <span class="tbh-shop__name"><%= upgrade.name %></span>
-              <span class="tbh-shop__blurb"><%= upgrade.blurb %></span>
-              <button type="button" class="tbh-shop__buy" data-action="tbh#buy" data-tbh-upgrade-param="<%= upgrade.key %>"
-                      data-cost="<%= upgrade.cost %>" disabled><%= tbh_number(upgrade.cost) %></button>
-            </li>
-          <% end %>
-          <li class="tbh-shop__empty" data-tbh-target="noUpgrades" <%= "hidden" if Tbh::UPGRADES.any? { |u| game.available?(u) } %>>Nothing to buy yet.</li>
-        </ul>
-      </section>
-
-      <section class="tbh-prestige" role="tabpanel" id="tbh-panel-prestige" aria-labelledby="tbh-tab-prestige" data-tabs-target="panel" data-tab="prestige" hidden>
-        <p class="tbh-prestige__text">Prestige resets your producers and upgrades. Each prestige point adds <%= (TbhGame::PRESTIGE_BONUS * 100).round %>% to everything you earn.</p>
-        <p class="tbh-prestige__lifetime">Lifetime tbhs: <span data-tbh-target="lifetime"><%= tbh_number(game.lifetime) %></span></p>
-        <button type="button" class="key key--gold key--sm key--block" data-action="tbh#prestige" data-tbh-target="prestige" <%= "disabled" if game.prestige_gain.zero? %>>
-          Prestige for <span data-tbh-target="prestigeGain"><%= game.prestige_gain %></span> points
-        </button>
-        <span class="chip chip--gold text-sm tbh-prestige__bonus" data-tbh-target="bonus" <%= "hidden" if game.prestige.zero? %>>+<span data-field="bonus"><%= (game.prestige * TbhGame::PRESTIGE_BONUS * 100).round %></span>% to everything</span>
-      </section>
-
-      <section role="tabpanel" id="tbh-panel-top" aria-labelledby="tbh-tab-top" data-tabs-target="panel" data-tab="top" hidden>
-        <ol class="tbh-board" data-tbh-target="board">
-          <li class="tbh-shop__empty" data-tbh-target="noBoard" hidden>Nobody has clicked yet.</li>
+  <section role="tabpanel" id="tbh-panel-shop" aria-labelledby="tbh-tab-shop" data-tabs-target="panel" data-tab="shop">
+    <div class="tbh-panel__row">
+      <%= render Ui::HintComponent.new(label: "How the tbh islet works", id: "tbh-help", below: true, class: "fishing__hint") do %>
+        <ol class="fishing__help">
+          <li>Click the tbh to earn tbhs. It says yippee.</li>
+          <li>Spend your tbhs on upgrades in the tbh shop.</li>
+          <li>Prestige to reset your progress but give a permanent upgrade on your tbh production.</li>
         </ol>
-        <p class="tbh-board__me" data-tbh-target="rank" hidden>You're ranked #<span data-field="rank"></span></p>
-      </section>
+      <% end %>
+      <div class="tbh-panel__quantity" role="group" aria-label="How many to buy">
+        <button type="button" class="tbh-panel__quantity-key is-active" data-action="tbh#quantity" data-tbh-amount-param="1" aria-pressed="true">buy 1</button>
+        <button type="button" class="tbh-panel__quantity-key" data-action="tbh#quantity" data-tbh-amount-param="10" aria-pressed="false">buy 10</button>
+      </div>
     </div>
-  </div>
-</div>
+    <ul class="tbh-shop" data-tbh-target="producers">
+      <% Tbh::PRODUCERS.each do |producer| %>
+        <li class="tbh-shop__row" data-producer="<%= producer.key %>" title="<%= producer.blurb %>">
+          <span class="tbh-shop__name"><%= producer.name %></span>
+          <span class="tbh-shop__owned" data-field="owned"><%= game.owned(producer.key) %></span>
+          <button type="button" class="tbh-shop__buy" data-action="tbh#buy" data-tbh-producer-param="<%= producer.key %>" disabled>
+            <span data-field="cost"><%= tbh_number(game.cost(producer)) %></span>
+          </button>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section role="tabpanel" id="tbh-panel-upgrades" aria-labelledby="tbh-tab-upgrades" data-tabs-target="panel" data-tab="upgrades" hidden>
+    <ul class="tbh-shop" data-tbh-target="upgrades">
+      <% Tbh::UPGRADES.each do |upgrade| %>
+        <li class="tbh-shop__row tbh-shop__row--upgrade" data-upgrade="<%= upgrade.key %>" <%= "hidden" unless game.available?(upgrade) %>>
+          <span class="tbh-shop__name"><%= upgrade.name %></span>
+          <span class="tbh-shop__blurb"><%= upgrade.blurb %></span>
+          <button type="button" class="tbh-shop__buy" data-action="tbh#buy" data-tbh-upgrade-param="<%= upgrade.key %>"
+                  data-cost="<%= upgrade.cost %>" disabled><%= tbh_number(upgrade.cost) %></button>
+        </li>
+      <% end %>
+      <li class="tbh-shop__empty" data-tbh-target="noUpgrades" <%= "hidden" if Tbh::UPGRADES.any? { |u| game.available?(u) } %>>Nothing to buy yet.</li>
+    </ul>
+  </section>
+
+  <section class="tbh-prestige" role="tabpanel" id="tbh-panel-prestige" aria-labelledby="tbh-tab-prestige" data-tabs-target="panel" data-tab="prestige" hidden>
+    <p class="tbh-prestige__text">Prestige resets your producers and upgrades. Each prestige point adds <%= (TbhGame::PRESTIGE_BONUS * 100).round %>% to everything you earn.</p>
+    <p class="tbh-prestige__lifetime">Lifetime tbhs: <span data-tbh-target="lifetime"><%= tbh_number(game.lifetime) %></span></p>
+    <button type="button" class="key key--gold key--sm key--block" data-action="tbh#prestige" data-tbh-target="prestige" <%= "disabled" if game.prestige_gain.zero? %>>
+      Prestige for <span data-tbh-target="prestigeGain"><%= game.prestige_gain %></span> points
+    </button>
+    <span class="chip chip--gold text-sm tbh-prestige__bonus" data-tbh-target="bonus" <%= "hidden" if game.prestige.zero? %>>+<span data-field="bonus"><%= (game.prestige * TbhGame::PRESTIGE_BONUS * 100).round %></span>% to everything</span>
+  </section>
+
+  <section role="tabpanel" id="tbh-panel-top" aria-labelledby="tbh-tab-top" data-tabs-target="panel" data-tab="top" hidden>
+    <ol class="tbh-board" data-tbh-target="board">
+      <li class="tbh-shop__empty" data-tbh-target="noBoard" hidden>Nobody has clicked yet.</li>
+    </ol>
+    <p class="tbh-board__me" data-tbh-target="rank" hidden>You're ranked #<span data-field="rank"></span></p>
+  </section>
+<% end %>

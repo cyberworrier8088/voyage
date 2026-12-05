@@ -2,7 +2,7 @@
   <div class="flex items-start gap-3">
     <div class="mt-0.5"><%= input %></div>
     <div class="min-w-0">
-      <%= form.label name, label_text, class: "block cursor-pointer text-sm font-semibold" %>
+      <%= form.label name, label_text, **label_options("block cursor-pointer text-sm font-semibold") %>
       <% if hint.present? %>
         <p id="<%= hint_id %>" class="mt-0.5 text-sm text-ink-700"><%= hint %></p>
       <% end %>
@@ -10,11 +10,12 @@
   </div>
 <% else %>
   <div>
-    <%= form.label name, class: "caps-label mb-1.5 block" do %>
+    <%= form.label name, **label_options("caps-label mb-1.5 block") do %>
       <%= label_text %>
       <% if required? %>
         <span class="field-note field-note--required">(required)</span>
-      <% elsif note.present? %>
+      <% end %>
+      <% if note.present? %>
         <span class="field-note"><%= note %></span>
       <% end %>
     <% end %>
@@ -26,5 +27,5 @@
 <% end %>
 
 <% if errors? %>
-  <p id="<%= error_id %>" class="mt-1.5 text-sm font-semibold text-red-700"><%= errors.to_sentence.upcase_first %></p>
+  <p id="<%= error_id %>" class="mt-1.5 text-sm font-semibold text-red-700"><%= errors.first.upcase_first %></p>
 <% end %>

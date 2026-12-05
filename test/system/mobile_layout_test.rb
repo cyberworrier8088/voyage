@@ -55,6 +55,7 @@ class MobileLayoutTest < ApplicationSystemTestCase
     assert_selector ".menu-panel[data-panel=alerts]", visible: :visible
     screenshot "mobile-notifications"
 
+    @maker.update!(hackatime_access_token: "tok_mobile", hackatime_token_expires_at: 1.day.from_now)
     visit project_path(@project)
     click_on "Ship"
     assert_selector "dialog.gate[open] .gate__panel", visible: :visible

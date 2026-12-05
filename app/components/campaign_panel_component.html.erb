@@ -145,21 +145,9 @@
           </div>
         </div>
         <% if finish_state == :pending %>
-          <%= form_with url: claim_reward_campaign_enrollment_path(enrollment), method: :post, class: "campaign-scene__claim" do %>
-            <% if address_missing? %><%= render "shared/missing_address", css: "campaign-scene__hint", origin: helpers.map_region_path(campaign.region_id) %><% end %>
-            <details class="campaign-scene__notes">
-              <summary>Order notes (optional)</summary>
-              <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note_reward_#{enrollment.id}", rows: 2,
-                    maxlength: 500, placeholder: "Please leave it at my building's front desk", class: "mt-1.5",
-                    aria: { label: "Order notes" }) %>
-            </details>
-            <div class="campaign-scene__actions">
-              <%= render Ui::ButtonComponent.new(:gold, size: :md, type: :submit, burst: 3, label: "Claim #{item.name}") %>
-              <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Decline",
-                    href: decline_reward_campaign_enrollment_path(enrollment), method: :post,
-                    form: { data: { turbo_confirm: "Decline #{item.name}? This can't be undone." } }) %>
-            </div>
-          <% end %>
+          <%= render "campaigns/claim_form", item: item, url: claim_reward_campaign_enrollment_path(enrollment),
+                decline_url: decline_reward_campaign_enrollment_path(enrollment), note_id: "user_note_reward_#{enrollment.id}",
+                origin: helpers.map_region_path(campaign.region_id), address_missing: address_missing? %>
         <% end %>
         <% finisher_crowd.() %>
       </article>
@@ -193,21 +181,9 @@
         <% item = completion.campaign_step.prize_item %>
         <article class="campaign-scene__card campaign-scene__card--ready">
           <div class="campaign-scene__prizes"><% visuals.([ Visual.new(name: item.name, src: (item.picture if item.pictured?)) ]) %></div>
-          <%= form_with url: claim_campaign_step_prize_path(completion), method: :post, class: "campaign-scene__claim" do %>
-            <% if address_missing? %><%= render "shared/missing_address", css: "campaign-scene__hint", origin: helpers.map_region_path(campaign.region_id) %><% end %>
-            <details class="campaign-scene__notes">
-              <summary>Order notes (optional)</summary>
-              <%= render Ui::InputComponent.new(name: :user_note, as: :text_area, id: "user_note_#{completion.id}", rows: 2,
-                    maxlength: 500, placeholder: "Please leave it at my building's front desk", class: "mt-1.5",
-                    aria: { label: "Order notes" }) %>
-            </details>
-            <div class="campaign-scene__actions">
-              <%= render Ui::ButtonComponent.new(:gold, size: :md, type: :submit, burst: 3, label: "Claim #{item.name}") %>
-              <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Decline",
-                    href: decline_campaign_step_prize_path(completion), method: :post,
-                    form: { data: { turbo_confirm: "Decline #{item.name}? This can't be undone." } }) %>
-            </div>
-          <% end %>
+          <%= render "campaigns/claim_form", item: item, url: claim_campaign_step_prize_path(completion),
+                decline_url: decline_campaign_step_prize_path(completion), note_id: "user_note_#{completion.id}",
+                origin: helpers.map_region_path(campaign.region_id), address_missing: address_missing? %>
         </article>
       <% end %>
 
@@ -237,7 +213,6 @@
         <% else %>
           <% step_card.(stop, false) %>
         <% end %>
-        <button type="button" class="campaign-scene__back" data-action="step-view#reset"><%= back_label %></button>
       </div>
     <% end %>
   </div>

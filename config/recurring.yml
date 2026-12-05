@@ -19,6 +19,9 @@ production:
   sync_airtable:
     class: AirtableSyncJob
     schedule: "*/30 * * * * UTC"
+  check_loops_sync:
+    class: LoopsSyncCheckJob
+    schedule: every hour at minute 50
   refresh_verifications:
     class: RefreshVerificationsJob
     schedule: "0 9 * * 1 UTC"

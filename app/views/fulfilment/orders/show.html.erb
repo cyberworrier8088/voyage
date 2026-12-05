@@ -4,21 +4,17 @@
 <% internal_note = capture do %>
   <%= render Ui::PanelComponent.new(title: "Internal note", accent: :plain, dense: true) do %>
     <%= form_with model: @order, url: fulfilment_order_path(@order), method: :patch, class: "space-y-2" do |f| %>
-      <%= f.label :admin_note, "Internal note", class: "sr-only" %>
-      <%= render Ui::InputComponent.new(form: f, name: :admin_note, as: :text_area, rows: 2,
-            value: @order.admin_note, maxlength: 2_000,
+      <%= render Ui::FieldComponent.new(form: f, name: :admin_note, as: :text_area, rows: 2,
+            label: "Note", note: "staff only", value: @order.admin_note, maxlength: 2_000,
             placeholder: "Ordered from Amazon, confirmation #12345") %>
-      <div class="flex flex-wrap items-center gap-3">
-        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Save note") %>
-        <p class="text-xs text-ink-500">The buyer never sees this.</p>
-      </div>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Save note") %>
     <% end %>
   <% end %>
 <% end %>
 
-<%= render Ui::HudComponent.new(title: "Order ##{@order.id}",
-      back_label: "All orders", back_href: fulfilment_root_path) do %>
-  <div class="space-y-3">
+<%= render Ui::PageHeaderComponent.new(title: "Order ##{@order.id}", back: fulfilment_root_path, back_label: "Orders") %>
+
+<div class="space-y-3">
     <% if @order.user.suspended? && @order.fulfillable? %>
       <p class="plate plate--sunken p-4 text-sm font-semibold text-red-700" role="alert">
         This buyer's account is suspended. Check with an admin before fulfilling. Refunding returns the stock.
@@ -37,8 +33,6 @@
                     label: "Next order →") %>
             <% else %>
               <p class="text-sm font-semibold">No other orders are waiting.</p>
-              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: fulfilment_root_path,
-                    label: "All orders") %>
             <% end %>
           </div>
         <% end %>
@@ -75,7 +69,9 @@
                       data: { action: "clipboard#copy" }) %>
               </div>
             </div>
-            <% if @order.shipping_name %>
+            <% if @address_editor %>
+              <p class="mt-1 text-xs text-ink-500">Edited by <%= user_link(@address_editor) %>.</p>
+            <% elsif @order.shipping_name %>
               <p class="mt-1 text-xs text-ink-500">
                 <%= @order.region_mismatch? ? "Typed by the buyer at checkout." : "Confirmed by the buyer at checkout." %>
               </p>
@@ -85,6 +81,7 @@
               No address on file. Ask them in Slack before buying anything.
             </p>
           <% end %>
+          <%= render "shipping_form", order: @order %>
 
           <div class="mt-3 flex flex-wrap items-center justify-between gap-3 pt-3"
                data-controller="clipboard" data-clipboard-done-value="Phone copied">
@@ -150,9 +147,9 @@
           <%= render Ui::PanelComponent.new(title: "Fulfil", accent: :green, dense: true) do %>
             <%= form_with model: @order, url: fulfil_fulfilment_order_path(@order), method: :post,
                   id: "fulfil_form", class: "space-y-2" do |f| %>
-              <%= f.label :external_note, "Note to the buyer (optional)", class: "caps-label block" %>
-              <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
-                    maxlength: 500, placeholder: "Ships Monday via USPS, tracking to follow") %>
+              <%= render Ui::FieldComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
+                    label: "Note to the buyer", note: "optional", id: "fulfil_note", maxlength: 500,
+                    placeholder: "Ships Monday via USPS, tracking to follow") %>
             <% end %>
             <%# Outside the fulfil form: Approve is its own form, and browsers drop nested forms. %>
             <div class="mt-2 flex flex-wrap items-center gap-3">
@@ -194,26 +191,37 @@
 
         <% if @order.fulfillable? || @order.awaiting_verification? %>
           <%= render Ui::PanelComponent.new(title: "Put on hold", accent: :plain, dense: true) do %>
-            <%= form_with url: hold_fulfilment_order_path(@order), method: :post, class: "space-y-2" do %>
-              <%= label_tag :hold_reason, "Reason, only staff see this", class: "caps-label block" %>
-              <%= render Ui::InputComponent.new(name: :reason, as: :text_area, rows: 2, maxlength: 500,
-                    id: "hold_reason", required: true) %>
+            <%= form_with url: hold_fulfilment_order_path(@order), method: :post, class: "space-y-2" do |f| %>
+              <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2, maxlength: 500,
+                    label: "Reason", note: "staff only", id: "hold_reason", required: true) %>
               <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Put on hold") %>
             <% end %>
           <% end %>
         <% end %>
 
-        <% if @order.fulfillable? %>
+        <% if @order.fulfilled? %>
+          <%= render Ui::PanelComponent.new(title: "Reopen", accent: :plain, dense: true) do %>
+            <%= form_with url: reopen_fulfilment_order_path(@order), method: :post, class: "space-y-2" do |f| %>
+              <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2,
+                    label: "Reason", note: "staff only", maxlength: 2_000, id: "reopen_reason", required: true) %>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Reopen") %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <% if @order.fulfillable? || @order.fulfilled? %>
+          <% refund_confirm = "Refund #{@order.price_line} to #{@order.user.display_name}?"
+             refund_confirm += " The item has shipped, so its stock isn't returned." if @order.fulfilled? %>
           <%= render Ui::PanelComponent.new(title: "Refund", accent: :plain, dense: true) do %>
             <%= form_with model: @order, url: refund_fulfilment_order_path(@order), method: :post,
                   id: "refund_form", class: "space-y-2",
-                  data: { turbo_confirm: "Refund #{@order.price_line} to #{@order.user.display_name}?" } do |f| %>
-              <%= f.label :external_note, "Reason, shown to the buyer", class: "caps-label block", for: "refund_note" %>
-              <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
-                    maxlength: 500, id: "refund_note", required: true) %>
-              <%= label_tag :refund_internal_reason, "Reason, only staff see this (optional)", class: "caps-label block" %>
-              <%= render Ui::InputComponent.new(name: :internal_reason, as: :text_area, rows: 2, maxlength: 2_000,
-                    id: "refund_internal_reason") %>
+                  data: { turbo_confirm: refund_confirm } do |f| %>
+              <%= render Ui::FieldComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
+                    label: "Reason", note: "shown to the buyer", maxlength: 500, id: "refund_note", required: true) %>
+              <%= fields do |top| %>
+                <%= render Ui::FieldComponent.new(form: top, name: :internal_reason, as: :text_area, rows: 2,
+                      label: "Reason", note: "staff only, optional", maxlength: 2_000, id: "refund_internal_reason") %>
+              <% end %>
               <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Refund") %>
             <% end %>
           <% end %>
@@ -224,9 +232,8 @@
             <%= form_with model: @order, url: reject_fulfilment_order_path(@order), method: :post,
                   id: "reject_form", class: "space-y-2",
                   data: { turbo_confirm: "Reject this order and return #{@order.price_line} to #{@order.user.display_name}?" } do |f| %>
-              <%= f.label :external_note, "Reason, shown to the buyer", class: "caps-label block", for: "reject_note" %>
-              <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
-                    maxlength: 500, id: "reject_note", required: true) %>
+              <%= render Ui::FieldComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
+                    label: "Reason", note: "shown to the buyer", maxlength: 500, id: "reject_note", required: true) %>
               <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Reject order") %>
             <% end %>
           <% end %>
@@ -274,10 +281,10 @@
           <%= render Ui::PanelComponent.new(title: "Note to the buyer", accent: :green, dense: true) do %>
             <%= form_with model: @order, url: buyer_note_fulfilment_order_path(@order), method: :patch,
                   class: "space-y-2" do |f| %>
-              <%= f.label :external_note, "Tracking number or update", class: "sr-only" %>
-              <%= render Ui::InputComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
-                    maxlength: 500, value: @order.external_note, placeholder: "USPS 9400 1000 0000 0000 0000 00") %>
-              <p class="text-xs text-ink-500">The buyer gets a notification when this changes.</p>
+              <%= render Ui::FieldComponent.new(form: f, name: :external_note, as: :text_area, rows: 2,
+                    label: "Tracking number or update", maxlength: 500, value: @order.external_note,
+                    placeholder: "USPS 9400 1000 0000 0000 0000 00",
+                    hint: "The buyer gets a notification when this changes.") %>
               <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Save note") %>
             <% end %>
           <% end %>
@@ -318,5 +325,4 @@
         <%= internal_note if @order.fulfillable? %>
       </div>
     </div>
-  </div>
-<% end %>
+</div>

@@ -73,7 +73,7 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
       assert_selector ".campaign-scene__line", text: "Your ship is the freshest thing at market!"
       assert_selector ".campaign-scene__card", text: "Done"
       screenshot "campaign_scene_replay"
-      click_on "Current step"
+      find(".campaign-route__stop[aria-label^='Step 1']").click
       assert_selector ".campaign-scene__card", text: "Ship for Odile"
     end
 
@@ -133,7 +133,6 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
       assert_button "Resume campaign"
       find(".campaign-route__stop[aria-label^='Step 1']").click
       assert_selector ".campaign-scene__card", text: "Ship a project"
-      assert_button "Overview"
     end
   end
 
@@ -150,6 +149,7 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
     ending.steps.create!(position: 4, kind: :write_devlogs, descriptor: "Log the mine", path: long)
     ending.update!(reward_item: campaign_item("Rope"))
     assert ending.publish!, ending.errors.full_messages.to_sentence
+    CampaignEnrollment.create!(user: @user, campaign: @campaign, started_at: 1.day.ago, status: :completed)
     CampaignEnrollment.start!(user: @user, campaign: ending)
     create_shipped_project(user: @user)
     finisher = create_user(username: "tiso")
@@ -167,7 +167,7 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
 
     visit "/map/1"
     within(".map-panel:not([hidden]) .map-panel__card") do
-      assert_selector ".campaign-route__caption", text: "3 steps"
+      assert_no_selector ".campaign-route__caption"
       assert_text "1 voyager has beaten this campaign!"
     end
   end
@@ -215,6 +215,7 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
     end
     long.update!(reward_item: campaign_item("Climbing rope"))
     assert long.publish!, long.errors.full_messages.to_sentence
+    CampaignEnrollment.create!(user: @user, campaign: @campaign, started_at: 1.day.ago, status: :completed)
     sign_in_as @user
 
     [ [ 1280, 800 ], [ 390, 844 ] ].each do |width, height|

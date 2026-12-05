@@ -486,10 +486,10 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
   end
 
   test "a participant ships a draft and it lands in the queue" do
-    project = create_project
+    project = create_project(user: connected_user)
     sign_in_as project.user
 
-    post ship_project_path(project)
+    post ship_project_path(project), params: { project: { used_tutorial: "false" } }
 
     assert_redirected_to project_path(project)
     assert project.reload.submitted?

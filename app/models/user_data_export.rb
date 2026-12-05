@@ -6,7 +6,8 @@ class UserDataExport
   USER_FIELDS = %w[username name first_name last_name email phone birthday country state city postal_code
                    address_first_name address_last_name address_line_1 address_line_2 bio tagline
                    time_zone slack_id hackatime_username lapse_handle verification_status ysws_eligible
-                   streak_days longest_streak_days profile_public created_at].freeze
+                   streak_days longest_streak_days avatar_parts portrait sigil card_color profile_frame
+                   guild experience_level muted_notices created_at].freeze
   PROJECT_FIELDS = %w[id title description repo_url demo_url project_type platforms status
                       shipped_at released_at deleted_at created_at updated_at].freeze
   DEVLOG_FIELDS = %w[id project_id body link status covered_seconds created_at edited_at].freeze
@@ -15,6 +16,24 @@ class UserDataExport
                     region shipping_name shipping_address user_note external_note
                     approved_at fulfilled_at rejected_at refunded_at created_at].freeze
   COMMENT_FIELDS = %w[id body created_at].freeze
+  BADGE_FIELDS = %w[key pinned_at created_at].freeze
+  STICKER_FIELDS = %w[key created_at].freeze
+  PLACED_STICKER_FIELDS = %w[user_id kind x y rotation created_at].freeze
+  CATCH_FIELDS = %w[species weight_grams perfect created_at].freeze
+  ENROLLMENT_FIELDS = %w[campaign_id campaign_path_id status started_at completed_at
+                         reward_order_id reward_declined_at].freeze
+  CIRCUIT_FIELDS = %w[circuit_id joined_at left_at].freeze
+  NOTIFICATION_FIELDS = %w[kind title body path read_at created_at].freeze
+  TBH_FIELDS = %w[bank lifetime manual_clicks prestige producers upgrades created_at updated_at].freeze
+  FORMER_USERNAME_FIELDS = %w[username created_at].freeze
+  SAVED_ITEM_FIELDS = %w[shop_item_id created_at].freeze
+  HACKATIME_LINK_FIELDS = %w[project_id hackatime_project_name counted_seconds created_at].freeze
+  ACTIVITY_DAY_FIELDS = %w[on seconds source].freeze
+  VISIT_DAY_FIELDS = %w[on].freeze
+  UNLOCK_FIELDS = %w[kind key created_at].freeze
+  QUEST_FIELDS = %w[quest_key week_of created_at].freeze
+  INVITATION_FIELDS = %w[id circuit_id inviter_id invitee_id status expires_at created_at].freeze
+  ATTACHMENTS = { "User" => %w[avatar], "Project" => %w[screenshot], "Devlog" => %w[media] }.freeze
 
   def initialize(user)
     @user = user
@@ -35,7 +54,25 @@ class UserDataExport
       devlog_comments: rows(user.authored_devlog_comments.order(:id), COMMENT_FIELDS + %w[devlog_id]),
       profile_notes_written: rows(user.authored_profile_comments.order(:id), COMMENT_FIELDS + %w[user_id]),
       follows: user.follows.order(:id).map { { type: it.followable_type, id: it.followable_id, at: it.created_at } },
-      likes: user.likes.order(:id).map { { type: it.likeable_type, id: it.likeable_id, at: it.created_at } }
+      likes: user.likes.order(:id).map { { type: it.likeable_type, id: it.likeable_id, at: it.created_at } },
+      badges: rows(user.badges.order(:id), BADGE_FIELDS),
+      stickers: rows(user.sticker_grants.order(:id), STICKER_FIELDS),
+      guestbook_stickers_placed: rows(user.placed_guestbook_stickers.order(:id), PLACED_STICKER_FIELDS),
+      fish_catches: rows(user.fish_catches.order(:id), CATCH_FIELDS),
+      campaign_enrollments: rows(user.campaign_enrollments.order(:id), ENROLLMENT_FIELDS),
+      circuit_memberships: rows(user.circuit_memberships.order(:id), CIRCUIT_FIELDS),
+      notifications: rows(user.notifications.order(:id).includes(:subject).select(&:showable?), NOTIFICATION_FIELDS),
+      tbh_game: user.tbh_game&.attributes&.slice(*TBH_FIELDS),
+      former_usernames: rows(user.former_usernames.order(:id), FORMER_USERNAME_FIELDS),
+      saved_shop_items: rows(user.saved_shop_items.order(:id), SAVED_ITEM_FIELDS),
+      hackatime_links: rows(HackatimeLink.where(project_id: project_ids).order(:id), HACKATIME_LINK_FIELDS),
+      activity_days: rows(user.activity_days, ACTIVITY_DAY_FIELDS),
+      visit_days: rows(user.visit_days.order(:on), VISIT_DAY_FIELDS),
+      unlocks: rows(user.unlocks.order(:id), UNLOCK_FIELDS),
+      weekly_quest_completions: rows(WeeklyQuestCompletion.where(user: user).order(:id), QUEST_FIELDS),
+      circuit_invitations: rows(CircuitInvitation.where(inviter: user).or(CircuitInvitation.where(invitee: user)).order(:id),
+                                INVITATION_FIELDS),
+      files: files
     }
   end
 
@@ -44,4 +81,16 @@ class UserDataExport
   attr_reader :user
 
   def rows(scope, fields) = scope.map { it.attributes.slice(*fields) }
+
+  def project_ids = @project_ids ||= Project.including_deleted.where(user: user).ids
+
+  def files
+    owners = { "User" => [ user.id ], "Project" => project_ids, "Devlog" => user.devlogs.ids }
+    scope = ATTACHMENTS.map { |type, names| ActiveStorage::Attachment.where(record_type: type, record_id: owners[type], name: names) }
+                       .reduce(:or)
+    scope.includes(:blob).order(:id).map do |file|
+      { "record_type" => file.record_type, "record_id" => file.record_id, "name" => file.name,
+        "filename" => file.filename.to_s, "byte_size" => file.byte_size }
+    end
+  end
 end

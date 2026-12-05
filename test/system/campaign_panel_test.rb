@@ -38,13 +38,13 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
     within(card) do
       within(".map-panel__head") do
         assert_selector ".map-panel__title"
-        assert_selector ".map-panel__back"
+        assert_selector ".back-link", text: "Map"
       end
       assert_selector ".campaign-scene__card", text: "Write a devlog"
       assert_selector ".campaign-route__caption", text: "Step 2 of 4 · The high road"
     end
     card_rect = card.rect
-    back_rect = find(".map-panel__back").rect
+    back_rect = find(".map-panel__head .back-link").rect
     assert_operator back_rect.y, :>=, card_rect.y, "the back button stays inside the panel"
     assert_operator back_rect.x + back_rect.width, :<=, card_rect.x + card_rect.width
     screenshot "campaign_panel_desktop"
@@ -59,6 +59,22 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
     visit "/map/1"
     assert_selector ".map-panel__head .map-panel__title"
     screenshot "campaign_panel_phone"
+  end
+
+  test "a current step with a progress meter shows the count without the step type" do
+    @campaign.steps.find_by!(position: 3).update!(requirement: 2, descriptor: "Keep a log")
+    sign_in_as @user
+    visit "/map/1"
+
+    within(".map-panel__card") do
+      card = find(".campaign-scene__card", text: "Keep a log")
+      within(card) do
+        assert_selector "[role=meter], meter, progress"
+        assert_selector ".campaign-scene__hint", exact_text: "0 of 2"
+        assert_no_text "Write devlogs"
+      end
+    end
+    screenshot "audit-leftovers/campaign_panel_meter_step"
   end
 
   test "the route numbers the longest path, and the cards show who else is on a step or at the fork" do

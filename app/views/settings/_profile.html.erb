@@ -1,7 +1,8 @@
 <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
   <div class="space-y-6">
     <%= render Ui::PanelComponent.new(tone: :sunken, title: "Your bio") do %>
-      <%= form_with model: current_user, url: profile_settings_path, method: :patch do |f| %>
+      <%= form_with model: current_user, url: profile_settings_path, method: :patch,
+            data: dirty_form_data(current_user) do |f| %>
         <div class="space-y-4">
           <%= render Ui::FieldComponent.new(form: f, name: :tagline, label: "Tagline",
                 maxlength: 120, placeholder: "come and say hi!") %>
@@ -46,26 +47,18 @@
         </div>
 
         <div class="mt-4">
-          <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Save", type: :submit) %>
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save", type: :submit) %>
         </div>
       <% end %>
     <% end %>
 
     <%= render Ui::PanelComponent.new(tone: :sunken, title: "Shipping",
           subtitle: "Only fulfilment staff and site admins from Voyage HQ can see your address.") do %>
-      <% address = [ current_user.address_line_1, current_user.address_line_2,
-                     [ current_user.city, current_user.state, current_user.postal_code ].compact_blank.join(", "),
-                     current_user.country ].compact_blank %>
-      <% hca = link_to("Hack Club Auth account", Rails.configuration.hack_club_auth.base_url,
-                       target: "_blank", rel: "noopener", class: "link") %>
-      <% if address.any? %>
-        <p class="mt-1 text-sm font-semibold leading-relaxed"><%= safe_join(address, tag.br) %></p>
-        <p class="mt-2 text-xs text-ink-500">Wrong? Fix it on your <%= hca %><%= render "shared/address_refresh", origin: settings_path(tab: "profile") %></p>
-      <% else %>
-        <p class="mt-1 text-sm text-ink-500">No address yet. Set it in your <%= hca %><%= render "shared/address_refresh", origin: settings_path(tab: "profile") %></p>
-      <% end %>
+      <%= render "shared/address", user: current_user, origin: settings_path(tab: "profile"),
+            css: "mt-1 text-sm leading-relaxed" %>
 
-      <%= form_with model: current_user, url: profile_settings_path, method: :patch, class: "mt-4" do |f| %>
+      <%= form_with model: current_user, url: profile_settings_path, method: :patch, class: "mt-4",
+            data: dirty_form_data(current_user) do |f| %>
         <%= render Ui::FieldComponent.new(form: f, name: :phone, as: :telephone_field, label: "Phone", autocomplete: "tel",
               placeholder: "+1 555 000 0000",
               hint: "Required for prize deliveries!") %>

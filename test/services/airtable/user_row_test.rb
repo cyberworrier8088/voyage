@@ -12,21 +12,23 @@ module Airtable
                    UserRow.for(user)[Schema.field_name(Quests.find("ship_one"))]
     end
 
-    test "milestone and win-back columns carry the programme prefix and identity columns do not" do
+    test "every column an email reads is named Loops - <property>, which is all Email Tools copies to Loops" do
       row = UserRow.for(create_user)
-      prefixed, plain = row.keys.partition { |name| name.start_with?("#{Schema.prefix} - ") }
+      prefixed, plain = row.keys.partition { |name| name.start_with?(Schema.loops_column("voyage")) }
 
-      assert_equal Quests.synced.length + WinBack::TRIGGERS.length + UserRow::AUDIENCES.length, prefixed.length
-      assert_equal [ "User ID", "Email", "Slack ID", "Country", "Birthday", "Suspended At",
-                     "First Name", "Coins", "Draft Title", "Draft Hours" ], plain
+      assert_equal [ "User ID", "Email", "Slack ID", "Country", "Birthday", "Suspended At" ], plain
+      assert_includes prefixed, Schema.loops_column("voyageFirstName")
+      LoopsEvent.properties.each { |property| assert_includes prefixed, Schema.loops_column(property) }
       assert_equal Schema.user_fields.map { |field| field[:name] }.sort, row.keys.sort
     end
 
     test "the first name is never blank, because Loops skips an email whose tag has no value" do
-      assert_equal "Nova", UserRow.for(create_user(first_name: "Nova", name: "Maker One"))["First Name"]
-      assert_equal "Maker", UserRow.for(create_user(first_name: nil, name: "Maker One"))["First Name"]
-      assert_equal "tiso", UserRow.for(create_user(first_name: nil, name: "", username: "tiso"))["First Name"]
-      assert_equal "there", UserRow.for(create_user(first_name: nil, name: "", username: nil))["First Name"]
+      name = ->(user) { UserRow.for(user)[Schema.loops_column("voyageFirstName")] }
+
+      assert_equal "Nova", name.(create_user(first_name: "Nova", name: "Maker One"))
+      assert_equal "Maker", name.(create_user(first_name: nil, name: "Maker One"))
+      assert_equal "tiso", name.(create_user(first_name: nil, name: "", username: "tiso"))
+      assert_equal "there", name.(create_user(first_name: nil, name: "", username: nil))
     end
 
     test "a row carries the coin balance and the newest draft, and leaves the tutorial project out" do
@@ -39,9 +41,9 @@ module Airtable
 
       row = UserRow.for(user.reload)
 
-      assert_equal user.spendable_coins, row["Coins"]
-      assert_equal "Tide Clock", row["Draft Title"]
-      assert_equal 4, row["Draft Hours"]
+      assert_equal user.spendable_coins, row[Schema.loops_column("voyageCoins")]
+      assert_equal "Tide Clock", row[Schema.loops_column("voyageDraftTitle")]
+      assert_equal 4, row[Schema.loops_column("voyageDraftHours")]
 
       FileUtils.mkdir_p(Rails.root.join("tmp/screenshots/email-merge-fields"))
       File.write(Rails.root.join("tmp/screenshots/email-merge-fields/user-row.json"), JSON.pretty_generate(row))
@@ -50,8 +52,8 @@ module Airtable
     test "a member with no draft has an empty draft title and hours" do
       row = UserRow.for(create_user)
 
-      assert_nil row["Draft Title"]
-      assert_nil row["Draft Hours"]
+      assert_nil row[Schema.loops_column("voyageDraftTitle")]
+      assert_nil row[Schema.loops_column("voyageDraftHours")]
     end
 
     test "audience columns hold the time each state began and are empty outside it" do

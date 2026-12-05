@@ -24,7 +24,7 @@
         <tr class="lift">
           <% if bulk %>
             <td data-label="Tick">
-              <% if order.placed? || order.on_hold? %>
+              <% if order.placed? || order.on_hold? || order.approved? %>
                 <input type="checkbox" class="tick" form="bulk-orders" name="order_ids[]" value="<%= order.id %>"
                        aria-label="Tick order #<%= order.id %>"
                        data-bulk-select-target="item" data-action="bulk-select#update">

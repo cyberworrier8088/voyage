@@ -24,7 +24,7 @@ class CampaignSummaryComponent < Ui::BaseComponent
 
   def campaign = enrollment.campaign
 
-  def campaigns = @campaigns ||= Campaign.published.order(:region_id).to_a
+  def campaigns = @campaigns ||= Campaign.unlocked_for(user)
 
   def steps = @steps ||= campaign.route_for(enrollment)
 

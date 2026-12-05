@@ -4,6 +4,7 @@ require "application_system_test_case"
 
 class CampaignTrailSystemTest < ApplicationSystemTestCase
   setup do
+    Flipper.enable(:island_view)
     @campaign = Campaign.create!(region_id: 1, title: "The Kiverian Road", description: "A road with a fork.",
                                  badge_name: "Roadwalker", badge_glyph: "⚑", gem_reward: 2)
     @low = @campaign.paths.create!(name: "The low road", description: "One devlog.", position: 1)

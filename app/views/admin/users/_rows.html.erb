@@ -21,7 +21,9 @@
               <% if user.ysws_eligible? %><%= render Ui::BadgeComponent.new("Eligible", tone: :green) %><% end %>
               <% if user.suspended? %><%= render Ui::BadgeComponent.new("Suspended", tone: :red) %><% end %>
               <% if user.hackatime_banned? %><%= render Ui::BadgeComponent.new("Hackatime banned", tone: :red) %><% end %>
-              <% if user.in_debt? %><%= render Ui::BadgeComponent.new("Owes #{user.debt_coins} coins", tone: :red) %><% end %>
+              <% if user.selected_spendable_coins.negative? %>
+                <%= render Ui::BadgeComponent.new("Owes #{-user.selected_spendable_coins} coins", tone: :red) %>
+              <% end %>
             </div>
             <p class="text-xs text-ink-500 break-all"><%= user.email.presence || "no email" %></p>
           </td>

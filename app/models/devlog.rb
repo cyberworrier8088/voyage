@@ -32,7 +32,7 @@ class Devlog < ApplicationRecord
   end
 
   validates :body, presence: { message: "is empty. Try writing a bit about what you completed!" },
-            length: { minimum: BODY_MIN, maximum: BODY_MAX,
+            length: { minimum: BODY_MIN, maximum: BODY_MAX, allow_blank: true,
                       too_short: "needs at least %{count} characters" }
   validates :link, allow_blank: true, length: { maximum: 2_000 },
             format: { with: HttpUrl::FORMAT, message: HttpUrl::MESSAGE }

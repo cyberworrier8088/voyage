@@ -41,7 +41,7 @@ class AppPolishTest < ActionDispatch::IntegrationTest
   end
 
   test "project messages name the project and its place in the queue" do
-    owner = create_user
+    owner = connected_user
     create_shipped_project(title: "Earlier Thing")
     project = create_project(user: owner, title: "Tide <Clock>")
     sign_in_as owner
@@ -51,7 +51,7 @@ class AppPolishTest < ActionDispatch::IntegrationTest
          params: { devlog: { body: "Wired the display up to the tide table and fixed an off-by-one in the refresh timer." } }
     assert_equal "Devlog posted on Tide <Clock>.", flash[:notice]
 
-    post ship_project_path(project)
+    post ship_project_path(project), params: { project: { used_tutorial: "false" } }
     assert project.reload.submitted?
     assert_equal "Shipped! Tide <Clock> is 2nd in the review queue.", flash[:notice]
     follow_redirect!

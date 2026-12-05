@@ -33,6 +33,18 @@ class ProjectShareCardTest < ActionDispatch::IntegrationTest
     assert_not_equal first, @project.reload.share_card.blob.id
   end
 
+  test "a card only its owner may see is not kept by a shared cache" do
+    get project_card_path(@project)
+    assert_includes response.headers["Cache-Control"], "public"
+
+    @user.update_column(:username, nil)
+    sign_in_as(@user)
+    get project_card_path(@project)
+
+    assert_response :success
+    assert_equal "private, no-store", response.headers["Cache-Control"]
+  end
+
   test "a suspended owner's project card is not there" do
     @user.update!(suspended_at: Time.current)
 

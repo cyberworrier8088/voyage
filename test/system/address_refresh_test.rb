@@ -19,7 +19,7 @@ class AddressRefreshSystemTest < ApplicationSystemTestCase
     sign_in_as buyer
     visit shop_item_path(item, region: "usa")
     find(".checkout-opener button").click
-    assert_selector "dialog[open]", text: "no shipping address"
+    assert_selector "dialog[open]", text: "No shipping address is on file."
 
     OmniAuth.config.mock_auth[:hack_club] = OmniAuth::AuthHash.new(
       provider: "hack_club", uid: buyer.hca_id, info: { email: buyer.email, name: buyer.name },

@@ -3,8 +3,6 @@
 class User < ApplicationRecord
   include Hours
 
-  self.ignored_columns += %w[profile_public]
-
   HACKATIME_BANNED_LEVEL = "red"
   HACKATIME_TRUST_RECHECK = 1.hour
 
@@ -43,6 +41,7 @@ class User < ApplicationRecord
 
   has_many :profile_comments, dependent: :destroy
   has_many :notifications, dependent: :destroy
+  has_many :loops_events, dependent: :delete_all
   has_many :circuit_memberships, dependent: :restrict_with_error
   has_many :circuit_invitations, foreign_key: :invitee_id, dependent: :destroy, inverse_of: :invitee
   has_many :authored_profile_comments, class_name: "ProfileComment", foreign_key: :author_id,
@@ -88,16 +87,19 @@ class User < ApplicationRecord
              HACKATIME_BANNED_LEVEL)
   }
   scope :publicly_visible, -> { in_good_standing.where.not(username: nil) }
-  # SQL form of in_debt?.
-  scope :in_debt, -> {
+  # SQL form of spendable_coins.
+  def self.spendable_coins_sql
     returned = ShopOrder.statuses.values_at(*ShopOrder::RETURNED_STATUSES)
-    where(<<~SQL.squish, returned: returned, tutorial: ShopItem::TUTORIAL_PRICE)
+    Arel::Nodes::Grouping.new(Arel.sql(sanitize_sql_array([ <<~SQL.squish, { returned: returned, tutorial: ShopItem::TUTORIAL_PRICE } ])))
       (SELECT COALESCE(SUM(ledger_entries.coins), 0) FROM ledger_entries WHERE ledger_entries.user_id = users.id)
-      < (SELECT COALESCE(SUM(shop_orders.total_coins), 0) FROM shop_orders
+      - (SELECT COALESCE(SUM(shop_orders.total_coins), 0) FROM shop_orders
          WHERE shop_orders.user_id = users.id AND shop_orders.status NOT IN (:returned))
-        + CASE WHEN users.tutorial_reward_declined_at IS NULL THEN 0 ELSE :tutorial END
+      - CASE WHEN users.tutorial_reward_declined_at IS NULL THEN 0 ELSE :tutorial END
     SQL
-  }
+  end
+
+  scope :in_debt, -> { where(spendable_coins_sql.lt(0)) }
+  scope :with_spendable_coins, -> { select(spendable_coins_sql.as("selected_spendable_coins")) }
 
   enum :onboarding_step, { character: 0, first_project: 2, done: 3 },
        prefix: :onboarding, validate: true, default: :character
@@ -256,11 +258,25 @@ class User < ApplicationRecord
 
   def initial_order_status = id_verified? ? :placed : :awaiting_verification
 
+  SUSPENDED_HOLD_REASON = "The buyer's account is suspended."
+  HACKATIME_HOLD_REASON = "Hackatime banned the buyer."
+
   def restriction_reason
     if suspended?
-      "The buyer's account is suspended."
+      SUSPENDED_HOLD_REASON
     elsif hackatime_restricted?
-      "Hackatime banned the buyer."
+      HACKATIME_HOLD_REASON
+    end
+  end
+
+  # A user can be both suspended and Hackatime-banned, so orders held for either wait until neither applies.
+  # Returns how many orders were released.
+  def release_restriction_holds!(actor: nil, announce: false)
+    return 0 if restriction_reason
+
+    held = shop_orders.on_hold.where(hold_reason: [ SUSPENDED_HOLD_REASON, HACKATIME_HOLD_REASON ], held_by_id: nil)
+    held.to_a.count do |order|
+      order.release!(actor: actor, announce: announce).tap { |done| ShopTransactionJob.perform_later(order.id) if done }
     end
   end
 
@@ -341,7 +357,16 @@ class User < ApplicationRecord
     Notices.account_suspended(self, orders_held: hold_open_orders!(restriction_reason, announce: false))
   end
 
-  def unsuspend! = update_columns(suspended_at: nil, suspension_reason: nil)
+  # A member still banned by Hackatime is still restricted, so their orders stay held.
+  def unsuspend!(actor: nil)
+    with_lock do
+      return false unless suspended?
+
+      update_columns(suspended_at: nil, suspension_reason: nil)
+    end
+    Notices.account_unsuspended(self, orders_released: release_restriction_holds!(actor: actor))
+    true
+  end
 
   def slack_drops_disabled? = slack_drops_disabled_at.present?
 
@@ -363,7 +388,9 @@ class User < ApplicationRecord
     attributes = { hackatime_trust_level: level, hackatime_trust_checked_at: Time.current }
     attributes[:hackatime_ban_overridden_at] = nil unless level == HACKATIME_BANNED_LEVEL
     newly_banned = level == HACKATIME_BANNED_LEVEL && !hackatime_banned?
+    ban_lifted = level != HACKATIME_BANNED_LEVEL && hackatime_banned?
     update_columns(attributes)
+    release_restriction_holds!(announce: true) if ban_lifted
     return unless newly_banned && hackatime_restricted?
 
     Notices.hackatime_banned(self, orders_held: hold_open_orders!(restriction_reason, announce: false))

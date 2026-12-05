@@ -111,8 +111,7 @@ class CampaignPanelComponent < Ui::BaseComponent
   end
 
   def caption
-    return nil if completed?
-    return pluralize(step_total, "step") if introducing?
+    return nil if completed? || introducing?
 
     now = stops.find { |stop| stop.state == :current }
     return nil unless now
@@ -267,7 +266,8 @@ class CampaignPanelComponent < Ui::BaseComponent
       state == :ahead ? "#{step.requirement} needed" : "#{progress_on(step)} of #{step.requirement}"
     end
     size = "#{step.min_members}+ people" if step.circuit_streak?
-    [ kind_hint(step), size, count ].compact.join(", ")
+    hint = kind_hint(step) unless state == :current && counted?(step)
+    [ hint, size, count ].compact.join(", ")
   end
 
   def rewards(step)
@@ -295,8 +295,6 @@ class CampaignPanelComponent < Ui::BaseComponent
   def pending_prizes = completions.select(&:reward_pending?)
 
   def address_missing? = !helpers.current_user&.address_on_file?
-
-  def back_label = active? ? "Current step" : "Overview"
 
   def finish_state
     return :pending if enrollment&.reward_pending?

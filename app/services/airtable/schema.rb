@@ -14,11 +14,7 @@ module Airtable
       { name: "Country", type: "singleLineText" },
       { name: "Birthday", type: "date", options: { dateFormat: { name: "iso" } } },
       { name: "Suspended At", type: "dateTime",
-        options: { dateFormat: { name: "iso" }, timeFormat: { name: "24hour" }, timeZone: "utc" } },
-      { name: "First Name", type: "singleLineText" },
-      { name: "Coins", type: "number", options: { precision: 0 } },
-      { name: "Draft Title", type: "singleLineText" },
-      { name: "Draft Hours", type: "number", options: { precision: 0 } }
+        options: { dateFormat: { name: "iso" }, timeFormat: { name: "24hour" }, timeZone: "utc" } }
     ].freeze
 
     TRANSACTION_FIELDS = [
@@ -59,7 +55,10 @@ module Airtable
 
     def self.rsvps_table = Rails.application.config.airtable.rsvps_table
 
-    def self.field_name(task) = "#{prefix} - #{task.airtable_field}"
+    # Email Tools copies only columns named "Loops - <property>" to Loops, under that property name.
+    def self.loops_column(property) = "#{prefix} - #{property}"
+
+    def self.field_name(task) = loops_column(task.airtable_field)
 
     def self.timestamp_field(name)
       { name: name, type: "dateTime",
@@ -70,9 +69,32 @@ module Airtable
 
     def self.win_back_fields = WinBack::TRIGGERS.map { |trigger| timestamp_field(field_name(trigger)) }
 
-    def self.audience_fields = UserRow::AUDIENCES.keys.map { |name| timestamp_field("#{prefix} - #{name}") }
+    def self.audience_fields = UserRow::AUDIENCES.keys.map { |name| timestamp_field(loops_column(name)) }
 
-    def self.user_fields = USER_ATTRIBUTES + quest_fields + win_back_fields + audience_fields
+    def self.event_fields = LoopsEvent::KEYS.map { |key| timestamp_field(loops_column(LoopsEvent.timestamp_property(key))) }
+
+    def self.member_fields
+      [
+        { name: loops_column("voyageFirstName"), type: "singleLineText" },
+        { name: loops_column("voyageCoins"), type: "number", options: { precision: 0 } },
+        { name: loops_column("voyageDraftTitle"), type: "singleLineText" },
+        { name: loops_column("voyageDraftHours"), type: "number", options: { precision: 0 } },
+        timestamp_field(loops_column("voyageSignUpAt")),
+        timestamp_field(loops_column("voyageSuspendedAt")),
+        timestamp_field(loops_column(LoopsSyncCheckJob::PROPERTY))
+      ]
+    end
+
+    # Text, not number, so an ID never renders with a thousands separator.
+    def self.event_value_fields
+      LoopsEvent.properties.map do |property|
+        { name: loops_column(property), type: property.end_with?("Reason") ? "multilineText" : "singleLineText" }
+      end
+    end
+
+    def self.user_fields
+      USER_ATTRIBUTES + member_fields + event_value_fields + quest_fields + win_back_fields + audience_fields + event_fields
+    end
 
     def self.tables
       { users_table => user_fields, transactions_table => TRANSACTION_FIELDS, rsvps_table => RSVP_FIELDS }

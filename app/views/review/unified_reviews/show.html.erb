@@ -110,10 +110,10 @@
                 step: 0.1, min: 0, max: @review.tracked_hours, label: "Approved hours",
                 value: @review.approved_hours) %>
           <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2,
-                label: "Reason, only staff see this",
+                label: "Reason", note: "staff only",
                 placeholder: "The reviewer typed 14 for 1.4") %>
           <%= render Ui::FieldComponent.new(form: f, name: :member_reason, as: :text_area, rows: 2,
-                label: "Reason, shown to the member", maxlength: 500,
+                label: "Reason", note: "shown to the member", maxlength: 500,
                 placeholder: "The hours were entered wrong") %>
           <div class="flex justify-end">
             <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Correct",

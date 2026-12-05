@@ -53,7 +53,7 @@ class UxEdgeCasesTest < ApplicationSystemTestCase
 
   test "the page behind an open dialog does not scroll" do
     set_viewport(768, 1024)
-    maker = create_user
+    maker = connected_user
     project = create_project(user: maker)
     create_devlog(project, body: ("Progress. " * 150).first(2000))
     create_devlog(project, body: ("More progress. " * 150).first(2000))

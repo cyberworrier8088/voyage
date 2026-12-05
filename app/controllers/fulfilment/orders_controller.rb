@@ -3,8 +3,8 @@
 module Fulfilment
   class OrdersController < ApplicationController
     before_action :require_fulfiller!
-    before_action :set_order, except: %i[index export bulk_approve]
-    before_action :refuse_own_order, except: %i[index export bulk_approve show]
+    before_action :set_order, except: %i[index export bulk_approve bulk_fulfil]
+    before_action :refuse_own_order, except: %i[index export bulk_approve bulk_fulfil show]
 
     BULK_LIMIT = 100
 
@@ -26,6 +26,7 @@ module Fulfilment
       @sources = @order.shop_item.shop_item_sources.select { |s| s.region == @order.region }
       @region_row = @order.shop_item.region_row(@order.region)
       @earlier_orders = @order.user.shop_orders.where(created_at: ...@order.created_at).count
+      @address_editor = AdminAction.where(target: @order, action: "order.shipping_changed").newest_first.first&.actor
       unless @order.fulfillable?
         @next_order = ShopOrder.where(status: %w[placed approved]).where.not(id: @order.id)
                                .order(:created_at, :id).first
@@ -42,18 +43,21 @@ module Fulfilment
       end
     end
 
+    def shipping
+      attrs = params.expect(shop_order: %i[shipping_name shipping_address])
+      if @order.change_shipping!(name: attrs[:shipping_name], address: attrs[:shipping_address], actor: current_user)
+        redirect_to fulfilment_order_path(@order), notice: "Address saved."
+      else
+        alert = @order.errors.full_messages.to_sentence.presence || "Only an open order's address can be changed."
+        redirect_to fulfilment_order_path(@order), alert: alert
+      end
+    end
+
     def fulfil
       note = params.expect(shop_order: [ :external_note ])[:external_note]
 
       if @order.fulfil!(actor: current_user, note: note)
-        Notices.order_fulfilled(@order)
-        Notification.record!(
-          user: @order.user, kind: :delivery, subject: @order,
-          title: "#{@order.item_name} was fulfilled!",
-          body: @order.external_note.presence,
-          path: shop_order_path(@order)
-        )
-        ShopTransactionJob.perform_later(@order.id)
+        announce_fulfilled(@order)
         redirect_to fulfilment_order_path(@order), notice: "Marked fulfilled."
       else
         redirect_to fulfilment_order_path(@order), alert: "Only a waiting or approved order can be fulfilled."
@@ -95,6 +99,23 @@ module Fulfilment
       redirect_back_or_to fulfilment_root_path, notice: notice
     end
 
+    def bulk_fulfil
+      ids = Array(params[:order_ids]).compact_blank.uniq.first(BULK_LIMIT)
+      return redirect_back_or_to fulfilment_root_path, alert: "Tick at least one order." if ids.empty?
+
+      orders = ShopOrder.where(id: ids).order(:id)
+      orders = orders.where.not(user_id: current_user.id) unless current_user.super_admin?
+      fulfilled = orders.count do |order|
+        done = order.with_lock { order.approved? && order.fulfil!(actor: current_user, note: order.external_note) }
+        announce_fulfilled(order) if done
+        done
+      end
+      skipped = ids.size - fulfilled
+      notice = "Fulfilled #{fulfilled} #{'order'.pluralize(fulfilled)}."
+      notice += " #{skipped} skipped: only approved orders can be fulfilled, and never your own." if skipped.positive?
+      redirect_back_or_to fulfilment_root_path, notice: notice
+    end
+
     def hold
       reason = params[:reason].to_s.strip
       return redirect_to fulfilment_order_path(@order), alert: "Give a reason for the hold." if reason.empty?
@@ -128,6 +149,13 @@ module Fulfilment
       end
     end
 
+    def reopen
+      reason = params[:reason].to_s.strip.first(2_000)
+      return redirect_to fulfilment_order_path(@order), alert: "Give a reason for reopening it." if reason.empty?
+
+      transition(@order.reopen!(actor: current_user, reason: reason), "Reopened.", "Only a fulfilled order can be reopened.")
+    end
+
     private
 
     EXPORT_FILTERS = %i[status region shop_item_id user_id q].freeze
@@ -149,6 +177,17 @@ module Fulfilment
         "users.username ILIKE :t OR users.slack_id ILIKE :t",
         t: search_term(params[:q])
       )
+    end
+
+    def announce_fulfilled(order)
+      Notices.order_fulfilled(order)
+      Notification.record!(
+        user: order.user, kind: :delivery, subject: order,
+        title: "#{order.item_name} was fulfilled!",
+        body: order.external_note.presence,
+        path: shop_order_path(order)
+      )
+      ShopTransactionJob.perform_later(order.id)
     end
 
     def transition(done, notice, alert)

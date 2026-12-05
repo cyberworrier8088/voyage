@@ -86,7 +86,7 @@ class Project < ApplicationRecord
           "(SELECT id FROM users WHERE users.name ILIKE :t OR users.username ILIKE :t)", t: term)
   }
 
-  TRAILED_FIELDS = %w[title description repo_url demo_url].freeze
+  TRAILED_FIELDS = %w[title description repo_url demo_url project_type].freeze
 
   validates :title, presence: true, length: { maximum: 120 }
   validates :description, presence: true, length: { maximum: 5_000 }
@@ -143,6 +143,7 @@ class Project < ApplicationRecord
   }
 
   before_save { @screenshot_replaced = persisted? && attachment_changes.key?("screenshot") }
+  before_update :capture_link_names
 
   after_update :record_edit
   after_create :grant_first_draft
@@ -440,6 +441,12 @@ class Project < ApplicationRecord
 
   def claimed_by_other?(user) = claimed_by_id.present? && claimed_by_id != user.id && claimed_until&.future?
 
+  # Relative, since claimed_until is stored in UTC and reviewers are in every time zone.
+  def claim_time_left
+    minutes = [ ((claimed_until - Time.current) / 60).ceil, 1 ].max
+    "#{minutes} more #{'minute'.pluralize(minutes)}"
+  end
+
   # Conditional update so two reviewers opening the page at once can't both take it.
   def claim!(user)
     taken = self.class.where(id: id).claimable_by(user)
@@ -498,12 +505,13 @@ class Project < ApplicationRecord
     end
   end
 
-  def release_reward!(override_by: nil)
+  # The block runs inside the payout's transaction, so a record it fails to write rolls the payout back.
+  def release_reward!(override_by: nil, &on_release)
     return false unless awaiting_release?
     return false if integrity_blocking? && override_by.nil?
 
     released = nil
-    extra = Notices.standing_change(user) { released = grant_release!(override_by: override_by) }
+    extra = Notices.standing_change(user) { released = grant_release!(override_by: override_by, &on_release) }
     return false if released.nil?
 
     Notices.released(self, coins: released.sum(&:coins), gems: gems_released, extra: extra)
@@ -516,13 +524,33 @@ class Project < ApplicationRecord
     raise ArgumentError, "a manual release needs a reason" if reason.blank?
     return false unless awaiting_release?
 
-    released = release_reward!(override_by: actor)
-    return false unless released
+    release_reward!(override_by: actor) do
+      events.create!(actor: actor, kind: :commented, visibility: :internal,
+                     body: "Reward released by hand: #{reason}")
+      AdminAction.record(actor: actor, target: self, action: "project.release",
+                         changes: { "reason" => reason, "integrity_status" => integrity_status })
+    end
+  end
 
-    events.create!(actor: actor, kind: :commented, visibility: :internal,
-                   body: "Reward released by hand: #{reason}")
-    AdminAction.record(actor: actor, target: self, action: "project.release",
-                       changes: { "reason" => reason, "integrity_status" => integrity_status })
+  # A revert also leaves the project rejected, but its ship reads `reverted`; reopening that would pay the round again.
+  def reopenable? = rejected? && !deleted? && !!current_ship_snapshot&.rejected?
+
+  def reopen_rejection!(actor:, reason:)
+    raise ArgumentError, "a reopen needs a reason" if reason.blank?
+
+    transaction do
+      lock!
+      return false unless reopenable?
+
+      self.bypass_submission_lock = true
+      update!(status: :submitted)
+      current_ship_snapshot.update!(verdict: :pending, decided_at: nil)
+      widen_pending_window!
+      events.create!(actor: actor, kind: :commented, visibility: :internal, body: "Rejection reopened: #{reason}")
+      AdminAction.record(actor: actor, target: self, action: "project.reopened", changes: { "reason" => reason })
+    end
+    snapshot = current_ship_snapshot
+    ShipSnapshotFetchJob.perform_later(snapshot.id) unless snapshot.fetched?
     true
   end
 
@@ -557,14 +585,18 @@ class Project < ApplicationRecord
 
   # Reverts the latest standing approval, whether or not a later ship is waiting or was rejected.
   # `remove_airtable` deletes the round's row from the YSWS table first; if that fails nothing changes.
-  def revert!(actor:, reason:, remove_airtable: false)
+  # `round_id` makes the revert fail when another revert already took that round, instead of reverting the one before it.
+  def revert!(actor:, reason:, remove_airtable: false, round_id: nil)
     raise ArgumentError, "a revert needs a reason" if reason.blank?
 
     target = revertible_review
+    return false if round_id && target&.id != round_id
     removed_record = nil
     if remove_airtable && target&.exported?
       Airtable::YswsRecord.delete!(target)
       removed_record = target.airtable_record_id
+      # Cleared before the lock: a concurrent revert can make the transaction below bail or revert a different round.
+      target.update_columns(airtable_record_id: nil, exported_at: nil)
     end
 
     review = nil
@@ -574,6 +606,7 @@ class Project < ApplicationRecord
       transaction do
         lock!
         review = hour_reviews.live.newest_first.first
+        next if round_id && review&.id != round_id
         next unless approved? || review
 
         self.bypass_submission_lock = true
@@ -581,9 +614,7 @@ class Project < ApplicationRecord
         ship&.update!(verdict: :reverted)
 
         review&.update!(reverted_at: Time.current, reverted_by_id: actor&.id)
-        if removed_record
-          review.update!(airtable_record_id: nil, exported_at: nil)
-        end
+        removed_record = nil unless review&.id == target&.id
 
         since = review&.created_at || events.where(kind: :approved).maximum(:created_at)
         reopen_approved_devlogs!
@@ -637,7 +668,8 @@ class Project < ApplicationRecord
 
     transaction do
       self.bypass_submission_lock = true # flagging/unflagging works after a round closes too
-      update!(flagged_at: Time.current)
+      # Only an admin can decide a flagged project, so the flagger's claim would only lock the admin out.
+      update!(flagged_at: Time.current, claimed_by_id: nil, claimed_until: nil)
       event.save!
     end
 
@@ -750,6 +782,7 @@ class Project < ApplicationRecord
   end
 
   attr_accessor :bypass_submission_lock
+  attr_reader :edit_trail
 
   after_save { self.bypass_submission_lock = false }
 
@@ -901,6 +934,7 @@ class Project < ApplicationRecord
       coins = ShopItem.coins_for_hours(hour_reviews.live.newest_first.first&.approved_seconds.to_i / 3600.0)
       paid << LedgerEntry.grant!(user: user, kind: :approved, source: self, coins: coins, once: false)
       paid << LedgerEntry.grant!(user: user, kind: :high_quality, source: self) if high_quality?
+      yield if block_given?
       paid.compact
     end
 
@@ -925,18 +959,33 @@ class Project < ApplicationRecord
     flag!(actor: nil, body: body)
   end
 
+  def capture_link_names
+    @link_names_change = nil
+    return unless association(:hackatime_links).loaded?
+
+    before = hackatime_links.reject(&:new_record?).map(&:hackatime_project_name_in_database).sort
+    after = hackatime_links.reject(&:marked_for_destruction?).map(&:hackatime_project_name).sort
+    @link_names_change = [ before, after ] if before != after
+  end
+
   def record_edit
+    @edit_trail = nil
     return if Current.actor.blank?
 
     diff = saved_changes.slice(*TRAILED_FIELDS).transform_values do |(before, after)|
       { "from" => truncate_for_trail(before), "to" => truncate_for_trail(after) }
     end
     diff["screenshot"] = { "from" => nil, "to" => "replaced" } if @screenshot_replaced
+    if @link_names_change
+      before, after = @link_names_change.map { |names| truncate_for_trail(names.join(", ")) }
+      diff["hackatime_projects"] = { "from" => before, "to" => after }
+    end
 
     return if diff.empty?
 
     events.create!(actor: Current.actor, kind: :edited, visibility: :internal,
                    details: diff)
+    @edit_trail = diff
   end
 
   def grant_first_draft

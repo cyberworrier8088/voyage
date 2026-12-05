@@ -1,0 +1,19 @@
+<%# locals: (title:, items:, subtitle: nil) %>
+<section id="dirt">
+  <div>
+    <h2 class="pill-heading pill-heading--inline"><%= title %></h2>
+    <% if subtitle %>
+      <p><%= subtitle %></p>
+    <% end %>
+  </div>
+  <div>
+    <% items.each do |question, answer| %>
+      <details>
+        <summary><%= question %></summary>
+        <p><%= sanitize answer %></p>
+      </details>
+    <% end %>
+  </div>
+  <%= image_tag "landing/tunnel-bottom.webp", alt: "Red voyager poking their head in room to the end of a tunnel, decorated by a 'h' picture frame and fairy lights. A purple and green voyager greet the red voyager inside.", loading: "lazy" %>
+  <%= render "home/footer" %>
+</section>

@@ -33,6 +33,10 @@ class CampaignEnrollment < ApplicationRecord
                                                        "You're over 18, so you can't start a campaign.")
         break
       end
+      if enrollment.new_record? && !campaign.unlocked_for?(user)
+        enrollment.errors.add(:base, "Finish the previous island's campaign first.")
+        break
+      end
       if enrollment.completed?
         enrollment.errors.add(:base, "You've already beaten this campaign.")
         break

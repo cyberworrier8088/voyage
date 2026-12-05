@@ -34,15 +34,6 @@
   <% end %>
 <% end %>
 
-<%= link_to docs_path, class: class_names("plate lift doc-card projects-guides mb-6 flex items-center gap-3",
-      "max-sm:hidden" => @projects.any?), data: { controller: "press" } do %>
-  <%= render Ui::IconComponent.new(:book_open, class: "size-6 shrink-0 text-grape-600") %>
-  <span class="min-w-0">
-    <span class="block font-display text-base font-bold leading-tight">Guides</span>
-  </span>
-  <%= render Ui::IconComponent.new(:arrow_right, class: "ml-auto size-5 shrink-0 text-ink-500") %>
-<% end %>
-
 <% if @projects.any? %>
   <%= render list_view("gallery") == "gallery" ? "gallery" : "rows" %>
   <%= render Ui::PagerComponent.new(paged: @projects, noun: "project") %>

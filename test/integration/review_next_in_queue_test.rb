@@ -17,6 +17,21 @@ class ReviewNextInQueueTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/review_next_in_queue.html"), response.body)
   end
 
+  test "skipping follows the reviewer's sort, not the oldest waiting" do
+    oldest_small = queued("Old Small", hours: 1, shipped: 3.days.ago)
+    biggest = queued("Biggest", hours: 9, shipped: 1.day.ago)
+    middle = queued("Middle", hours: 4, shipped: 2.days.ago)
+    sign_in_as create_reviewer
+
+    post review_project_skip_path(biggest, sort: "most_hours")
+
+    assert_redirected_to review_project_path(middle, sort: "most_hours")
+
+    post review_project_skip_path(middle, sort: "most_hours")
+
+    assert_redirected_to review_project_path(oldest_small, sort: "most_hours")
+  end
+
   test "with nothing left under the filters, the reviewer goes back to the filtered queue" do
     only = create_shipped_project(title: "Mantis Claw", project_type: :hardware)
     create_shipped_project(title: "Web Thing", project_type: :software)
@@ -26,5 +41,14 @@ class ReviewNextInQueueTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to review_root_path(type: "hardware")
     assert_equal "Nothing else is waiting.", flash[:notice]
+  end
+
+  private
+
+  def queued(title, hours:, shipped:)
+    project = create_shipped_project(title: title)
+    project.hackatime_links.create!(hackatime_project_name: title.parameterize, counted_seconds: hours * 3600)
+    project.update_column(:shipped_at, shipped)
+    project
   end
 end

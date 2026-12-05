@@ -1,13 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-label="No picture of this prize yet">
-  <!-- Placeholder art for a shop item nobody has photographed yet. Flat, and
-       deliberately reads as absent rather than as a product: an item with no
-       picture should look unfinished, not look like the thing it is not.
-       Local on purpose — the CSP allows images from self, data and blob only,
-       so a remote placeholder host would render as a broken image. Attach a
-       real picture on the item's admin form and nothing here needs to change. -->
-  <rect width="600" height="400" fill="#1f232e"/>
-  <rect x="12" y="12" width="576" height="376" fill="none" stroke="#bf9a80" stroke-opacity=".35" stroke-width="3"/>
-  <path d="M188 250l52-64 40 46 30-32 62 76z" fill="#866a55" fill-opacity=".7"/>
-  <circle cx="238" cy="164" r="18" fill="#866a55" fill-opacity=".7"/>
-  <text x="300" y="330" font-family="serif" font-size="22" fill="#bf9a80" fill-opacity=".75" text-anchor="middle">Not yet pictured</text>
+  <!-- Local because the CSP allows images from self, data and blob only. -->
+  <rect width="600" height="400" fill="#e7d9c1"/>
+  <path d="M188 250l52-64 40 46 30-32 62 76z" fill="#baa284"/>
+  <circle cx="238" cy="164" r="18" fill="#baa284"/>
 </svg>

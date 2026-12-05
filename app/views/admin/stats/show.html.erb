@@ -26,4 +26,4 @@
   <% end %>
 </div>
 
-<%= render "admin/stats/#{@tab}" %>
+<%= render Admin::StatsController::PARTIALS.fetch(@tab) %>

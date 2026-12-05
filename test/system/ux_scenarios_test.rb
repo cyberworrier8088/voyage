@@ -86,6 +86,7 @@ class UxScenariosTest < ApplicationSystemTestCase
   end
 
   test "double-clicking the ship trigger opens one dialog and the back button does not bring it back" do
+    connect_hackatime(@maker)
     project = create_project(user: @maker)
     create_devlog(project)
     sign_in_as @maker
@@ -121,6 +122,7 @@ class UxScenariosTest < ApplicationSystemTestCase
   end
 
   test "the project page can be worked with the keyboard only" do
+    connect_hackatime(@maker)
     project = create_project(user: @maker)
     create_devlog(project)
     sign_in_as @maker
@@ -161,6 +163,7 @@ class UxScenariosTest < ApplicationSystemTestCase
   end
 
   test "the ship dialog traps Tab and closes on a backdrop press" do
+    connect_hackatime(@maker)
     project = create_project(user: @maker)
     create_devlog(project)
     sign_in_as @maker
@@ -178,6 +181,7 @@ class UxScenariosTest < ApplicationSystemTestCase
   end
 
   test "a 200 percent zoom on a laptop keeps the project page inside the viewport" do
+    connect_hackatime(@maker)
     project = create_project(user: @maker)
     create_devlog(project)
     sign_in_as @maker
@@ -262,6 +266,10 @@ class UxScenariosTest < ApplicationSystemTestCase
   end
 
   private
+
+  def connect_hackatime(user)
+    user.update!(hackatime_access_token: "tok_scenarios", hackatime_token_expires_at: 1.day.from_now)
+  end
 
   def shoot(key)
     settle_the_screen

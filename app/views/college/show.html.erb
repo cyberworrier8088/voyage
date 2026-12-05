@@ -1,23 +1,10 @@
 <% content_for :title, "College credit for teen projects | #{Keep::NAME}" %>
-<% content_for :stylesheets, stylesheet_link_tag("landing") %>
-<% content_for :head do %>
-  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero-1280.webp"), media: "(width < 67rem)", fetchpriority: "high" %>
-  <%= tag.link rel: "preload", as: "image", href: image_path("landing/hero.webp"), media: "(width >= 67rem)", fetchpriority: "high" %>
-<% end %>
 <% credit_form = "https://forms.hackclub.com/college-credit" %>
 
 <div class="landing-home college">
-<header>
-  <a href="https://hackclub.com/"><img class="landing-hero__banner" src="https://assets.hackclub.com/banners/2026.svg" alt="Hack Club"/></a>
-
-  <div class="college__mark">
-    <%= image_tag Keep::LOGO_URL, alt: "Hack Club Voyage",
-          srcset: { Keep::SMALL_LOGO_URL => "480w", Keep::LOGO_URL => "1600w" }, sizes: "min(80vw, 32rem)",
-          width: 1600, height: 456, fetchpriority: "high" %>
-  </div>
-
+<%= render layout: "home/hero", locals: { mark_tag: :div, mark_class: "college__mark", logo_sizes: "min(80vw, 32rem)" } do %>
   <h1>Earn college credit for building projects.</h1>
-  <p>Teens 13-18 years old participating in Voyage are eligible for college credit issued through our partner institution, the <b>University of Silicon Valley</b>.</p>
+  <p>Teens 13–18 years old participating in Voyage are eligible for college credit issued through our partner institution, the <b>University of Silicon Valley</b>.</p>
 
   <% unless signed_in? %>
     <%= render "home/signup", id: "email" %>
@@ -30,7 +17,7 @@
     <%= render Ui::ButtonComponent.new(:secondary, size: :lg, label: "Request credit", href: credit_form,
           target: "_blank", rel: "noopener") %>
   </div>
-</header>
+<% end %>
 
 <section id="premise">
   <div>
@@ -103,24 +90,10 @@
   </div>
 </section>
 
-<section id="dirt">
-  <div>
-    <h2 class="pill-heading pill-heading--inline">For parents</h2>
-  </div>
-  <div>
-    <% [
-      ["Free", "Voyage is free for all teens! Our finances are public at <a href='https://hcb.hackclub.com/hq'>hcb.hackclub.com/hq</a>."],
-      ["Portfolio projects", "Students build projects they can add to a resume or portfolio."],
-      ["Technical grants", "We award technical grants (hosting credits, hardware kits, and more funding) so students can iterate and build their projects."],
-      ["Teacher or educator?", "Email us at <a href='mailto:voyage@hackclub.com'>voyage@hackclub.com</a> with questions."]
-    ].each do |question, answer| %>
-      <details>
-        <summary><%= question %></summary>
-        <p><%= sanitize answer %></p>
-      </details>
-    <% end %>
-  </div>
-  <%= image_tag "landing/tunnel-bottom.webp", alt: "Red voyager poking their head in room to the end of a tunnel, decorated by a 'h' picture frame and fairy lights. A purple and green voyager greet the red voyager inside.", loading: "lazy" %>
-  <%= render "home/footer" %>
-</section>
+<%= render "home/faq", title: "For parents", items: [
+  ["Free", "Voyage is free for all teens! Our finances are public at <a href='https://hcb.hackclub.com/hq'>hcb.hackclub.com/hq</a>."],
+  ["Portfolio projects", "Students build projects they can add to a resume or portfolio."],
+  ["Technical grants", "We award technical grants (hosting credits, hardware kits, and more funding) so students can iterate and build their projects."],
+  ["Teacher or educator?", "Email us at <a href='mailto:voyage@hackclub.com'>voyage@hackclub.com</a> with questions."]
+] %>
 </div>

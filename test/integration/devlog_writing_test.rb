@@ -34,6 +34,14 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
     assert @project.events.reload.last.devlogged?
   end
 
+  test "the devlog form caps the body and link at the lengths the model accepts" do
+    log_seconds(8.hours.to_i)
+    get project_path(@project)
+
+    assert_select "textarea[name='devlog[body]'][maxlength=?]", Devlog::BODY_MAX.to_s
+    assert_select "input[name='devlog[link]'][maxlength='2000']"
+  end
+
   test "nobody can devlog on somebody else's submission" do
     theirs = create_project(hackatime_names: %w[other])
     theirs.hackatime_links.first.update!(counted_seconds: 20.hours.to_i)

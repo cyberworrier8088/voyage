@@ -3,7 +3,7 @@
 
 <%= render Ui::PageHeaderComponent.new(
       title: title,
-      back: (projects_path unless @first || @tutorial), back_label: "All projects", centered: @gate) %>
+      back: (projects_path unless @first || @tutorial), back_label: "Projects", centered: @gate) %>
 
 <% if @tutorial %>
   <div class="mb-6">

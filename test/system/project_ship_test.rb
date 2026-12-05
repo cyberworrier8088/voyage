@@ -1,0 +1,92 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+class ProjectShipSystemTest < ApplicationSystemTestCase
+  # Firefox won't shrink a window below 500px, so both sizes are emulated in Chrome.
+  driven_by :selenium, using: :headless_chrome, options: { name: :project_ship_chrome }
+
+  teardown { page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride") }
+
+  SIZES = { "1440" => [ 1440, 900, false ], "390" => [ 390, 844, true ] }.freeze
+
+  def at_each_size
+    SIZES.each do |name, (width, height, mobile)|
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
+                                      width: width, height: height, deviceScaleFactor: 1, mobile: mobile)
+      yield name
+      assert_equal width, page.evaluate_script("window.innerWidth")
+    end
+  end
+
+  test "with Hackatime links and an expired token, Ship waits and Reconnect is the one primary key" do
+    user = connected_user(hackatime_token_expires_at: 1.day.ago)
+    project = create_project(user: user, title: "Solar tracker")
+    sign_in_as(user)
+
+    at_each_size do |size|
+      visit project_path(project)
+      assert_selector ".project-ship.key--wait", text: "Ship"
+      assert_text "Reconnect Hackatime first"
+      assert_selector "main .key--primary", count: 1
+      assert_selector "main .key--primary", text: "Reconnect"
+      assert_no_selector "#ship-form", visible: :all
+      screenshot "project-ship/expired-#{size}"
+    end
+  end
+
+  test "the ship dialog starts with the tutorial question unanswered and won't submit without it" do
+    user = connected_user
+    project = create_project(user: user, title: "Solar tracker")
+    sign_in_as(user)
+
+    at_each_size do |size|
+      visit project_path(project)
+      click_on "Ship"
+      within("#ship-form") do
+        assert_no_checked_field "project[used_tutorial]", visible: :all
+        assert_selector "input[name='project[used_tutorial]'][required]", count: 2, visible: :all
+      end
+      screenshot "project-ship/dialog-unanswered-#{size}"
+    end
+
+    within("#ship-form") do
+      choose "No", name: "project[submitted_elsewhere]"
+      click_on "Ship"
+    end
+    assert_selector "#ship[open]"
+    assert project.reload.draft?
+  end
+
+  test "an empty devlog shows one error under the field" do
+    user = connected_user
+    project = create_project(user: user, hackatime_names: %w[thing])
+    project.hackatime_links.first.update!(counted_seconds: 8.hours.to_i)
+    sign_in_as(user)
+
+    at_each_size do |size|
+      visit project_path(project)
+      click_on "Post devlog"
+      assert_selector "#devlog_body_error", exact_text: "Is empty. Try writing a bit about what you completed!"
+      scroll_to find("#devlog_body_error"), align: :center
+      screenshot "project-ship/devlog-empty-#{size}"
+    end
+  end
+
+  test "a must-fix check links to the field on the edit page" do
+    user = connected_user
+    project = create_project(user: user, checks_passed: false)
+    record_check_run(project, results: [
+      ProjectChecks::Result.failure(:demo_reachable, :hard, "The demo link answered 404 Not Found.")
+    ])
+    sign_in_as(user)
+
+    visit project_path(project)
+    click_on "Ship"
+    within("#project_checks") { click_on "Fix playable URL" }
+
+    assert_current_path edit_project_path(project)
+    assert_selector "#project_demo_url"
+    assert_equal "#project_demo_url", page.evaluate_script("location.hash")
+  end
+end

@@ -1,0 +1,131 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Cross-Site Scripting",
+      "warning_code": 4,
+      "fingerprint": "35db2fcbd4a4663d77e0796cb9b5ecbf6408b3bddfc8ae0bea056a021df70fb8",
+      "check_name": "LinkToHref",
+      "message": "Potentially unsafe model attribute in `link_to` href",
+      "file": "app/views/admin/shop/items/show.html.erb",
+      "line": 42,
+      "link": "https://brakemanscanner.org/docs/warning_types/link_to_href",
+      "code": "link_to((Unresolved Model).new.vendor, (Unresolved Model).new.url, :target => \"_blank\", :rel => \"noopener\", :class => \"link\")",
+      "render_path": [
+        {
+          "type": "controller",
+          "class": "Admin::Shop::ItemsController",
+          "method": "show",
+          "line": 36,
+          "file": "app/controllers/admin/shop/items_controller.rb",
+          "rendered": {
+            "name": "admin/shop/items/show",
+            "file": "app/views/admin/shop/items/show.html.erb"
+          }
+        }
+      ],
+      "location": {
+        "type": "template",
+        "template": "admin/shop/items/show"
+      },
+      "user_input": "(Unresolved Model).new.url",
+      "confidence": "Weak",
+      "cwe_id": [
+        79
+      ],
+      "note": "ShopItemSource validates url against HttpUrl::FORMAT, so only http and https URLs reach link_to."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "6f88bb60e416037ec926df5c9e44ff485f58a8dd82f0be3b8ee360990db45738",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/visit_day.rb",
+      "line": 34,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "connection.exec_update(\"INSERT INTO visit_days (user_id, \\\"on\\\", created_at)\\nSELECT DISTINCT events.user_id,\\n       (events.at AT TIME ZONE 'UTC' AT TIME ZONE\\n         CASE WHEN zones.name IS NULL THEN 'UTC' ELSE zones.name END)::date,\\n       now()\\nFROM (#{[\"SELECT id, created_at FROM users\", \"SELECT user_id, created_at FROM activity_days WHERE source = 1\", \"SELECT user_id, created_at FROM devlogs\", \"SELECT user_id, created_at FROM projects\", \"SELECT author_id, created_at FROM devlog_comments\", \"SELECT author_id, created_at FROM profile_comments\", \"SELECT liker_id, created_at FROM likes WHERE liker_type = 'User'\", \"SELECT follower_id, created_at FROM follows WHERE follower_type = 'User'\", \"SELECT user_id, created_at FROM fish_catches\", \"SELECT user_id, created_at FROM shop_orders\", \"SELECT user_id, read_at FROM notifications WHERE read_at IS NOT NULL\"].map do\n \"(#{:BRAKEMAN_SAFE_LITERAL})\"\n end.join(\" UNION ALL \")}) AS events (user_id, at)\\nJOIN users ON users.id = events.user_id\\nLEFT JOIN pg_timezone_names zones ON zones.name = users.time_zone\\nON CONFLICT (user_id, \\\"on\\\") DO NOTHING\\n\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "VisitDay",
+        "method": "VisitDay.backfill!"
+      },
+      "user_input": "[\"SELECT id, created_at FROM users\", \"SELECT user_id, created_at FROM activity_days WHERE source = 1\", \"SELECT user_id, created_at FROM devlogs\", \"SELECT user_id, created_at FROM projects\", \"SELECT author_id, created_at FROM devlog_comments\", \"SELECT author_id, created_at FROM profile_comments\", \"SELECT liker_id, created_at FROM likes WHERE liker_type = 'User'\", \"SELECT follower_id, created_at FROM follows WHERE follower_type = 'User'\", \"SELECT user_id, created_at FROM fish_catches\", \"SELECT user_id, created_at FROM shop_orders\", \"SELECT user_id, read_at FROM notifications WHERE read_at IS NOT NULL\"].map do\n \"(#{:BRAKEMAN_SAFE_LITERAL})\"\n end.join(\" UNION ALL \")",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "BACKFILL_SOURCES is a frozen list of constant SQL strings with no user input."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "81543ad58c6709e199c963d95a26160f3930cb1dfdaf66a406b36d3176c6b791",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/review/base_controller.rb",
+      "line": 40,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"#{Project.reship_sql} ASC\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Review::BaseController",
+        "method": "group_order"
+      },
+      "user_input": "Project.reship_sql",
+      "confidence": "High",
+      "cwe_id": [
+        89
+      ],
+      "note": "Project.reship_sql is constant SQL built from an enum integer."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "9fb5ec420703babcdac4d9b9d7ba3db400e11b579f74148240912b384521dc33",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/level_up.rb",
+      "line": 37,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "LedgerEntry.from(running, :running).joins(\"INNER JOIN users ON users.id = running.user_id\").merge(@users).where(\"#{level_sql(\"running.balance\")} > #{level_sql(\"running.balance - running.coins\")}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "LevelUp",
+        "method": "crossings"
+      },
+      "user_input": "level_sql(\"running.balance\")",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "level_sql interpolates THRESHOLDS from Keep::LEVEL_THRESHOLDS integers and fixed column names."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "a1311812e0c8903357c8d5d4bed53a08ddcea77235f72a4ea114448096f16e87",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/feed/popular_page.rb",
+      "line": 48,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Devlog.from(scope.select(\"devlogs.id, devlogs.project_id, devlogs.created_at, #{engagement_sql} AS engagement\"), :devlogs).where(\"engagement > 0\").select(\"devlogs.id, devlogs.project_id, devlogs.created_at, #{score_sql} AS score\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Feed::PopularPage",
+        "method": "popular_ids"
+      },
+      "user_input": "score_sql",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "engagement_sql and score_sql bind as_of through sanitize_sql_array; the rest is constant SQL."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}

@@ -18,6 +18,7 @@ class ReviewClaimsTest < ActionDispatch::IntegrationTest
       @project.reload
       assert_equal @reviewer, @project.claimed_by
       assert_equal 30.minutes.from_now, @project.claimed_until
+      assert_select "p", text: "Yours for 30 more minutes."
     end
   end
 
@@ -28,8 +29,47 @@ class ReviewClaimsTest < ActionDispatch::IntegrationTest
     get review_project_path(@project)
 
     assert_equal @reviewer, @project.reload.claimed_by
-    assert_select ".review-decision", text: /Elderbug is reviewing this/
-    assert_select "form#review_decision_form"
+    assert_select ".review-decision", text: /Elderbug is reviewing this for 30 more minutes\./
+    assert_select "select[name=review_kind] option[value=approve]", count: 0
+    assert_select "select[name=review_kind] option[value=comment]"
+    File.write(Rails.root.join("tmp/screenshots/review_claim_held_by_other.html").tap { it.dirname.mkpath }, response.body)
+  end
+
+  test "a second reviewer can't decide a submission someone else holds" do
+    get review_project_path(@project)
+
+    sign_in_as @other
+    post review_project_decision_path(@project),
+         params: { review_decision: { verdict: "reject", message: "The demo link is dead." } }
+
+    assert_response :unprocessable_content
+    assert @project.reload.submitted?
+    assert_match(/Elderbug is reviewing this for 30 more minutes\./, response.body)
+  end
+
+  test "a decision from a form left open past the claim is refused once someone else holds it" do
+    get review_project_path(@project)
+
+    travel 31.minutes do
+      sign_in_as @other
+      get review_project_path(@project)
+
+      sign_in_as @reviewer
+      post review_project_decision_path(@project),
+           params: { review_decision: { verdict: "reject", message: "The demo link is dead." } }
+
+      assert @project.reload.submitted?
+      assert_equal @other, @project.claimed_by
+    end
+  end
+
+  test "flagging a submission frees the claim for an admin" do
+    get review_project_path(@project)
+
+    post review_project_flag_path(@project), params: { project_event: { body: "Looks copied." } }
+
+    assert @project.reload.flagged?
+    assert_nil @project.claimed_by
   end
 
   test "an expired claim goes to whoever opens it next" do

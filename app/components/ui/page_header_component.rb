@@ -4,7 +4,9 @@ module Ui
   class PageHeaderComponent < BaseComponent
     renders_many :actions
 
-    def initialize(title:, description: nil, back: nil, back_label: "Back", dense: false, centered: false)
+    def initialize(title:, description: nil, back: nil, back_label: nil, dense: false, centered: false)
+      raise ArgumentError, "back_label names the destination and is required with back" if back.present? && back_label.blank?
+
       @title = title
       @description = description
       @back = back

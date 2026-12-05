@@ -28,6 +28,7 @@ module Notices
     def verdict(project, verdict:, reason:, extra: [], anchor: nil, hours: nil, coins: 0, gems: 0)
       approved = verdict.to_sym == :approved
 
+      loops_project(project, approved ? :project_approved : :project_rejected)
       Notice.deliver(
         user: project.user, category: :verdict, template: :verdict,
         path: routes.project_path(project, anchor: anchor),
@@ -43,6 +44,11 @@ module Notices
                      link_label: "Open #{Keep::NAME}", orders_held: orders_held)
     end
 
+    def account_unsuspended(user, orders_released: 0)
+      Notice.deliver(user: user, category: :staff, template: :account_unsuspended, path: routes.root_path,
+                     link_label: "Open #{Keep::NAME}", orders_released: orders_released)
+    end
+
     def hackatime_banned(user, orders_held: 0)
       Notice.deliver(user: user, category: :staff, template: :hackatime_banned,
                      path: routes.hackatime_restriction_path, link_label: "Reconnect Hackatime",
@@ -54,6 +60,10 @@ module Notices
       held = "Your open shop orders are on hold until then too." if orders_held.positive?
       bell(project.user, :project, project, "#{project.title} needs another review",
            [ removed(coins, gems), held ].compact_blank.join(" "), routes.project_path(project))
+      if coins.positive?
+        loops_project(project, :coins_removed,
+                      reason: LoopsEvent.coins_removed_reason(project, orders_held: orders_held.positive?))
+      end
       Notice.deliver(
         user: project.user, category: :verdict, template: :integrity_failed, path: routes.project_path(project),
         project: project, coins: coins, gems: gems, orders_held: orders_held, extra: extra
@@ -78,6 +88,10 @@ module Notices
     def reverted(project, reason:, coins: 0, gems: 0, extra: [])
       bell(project.user, :coins, project, "An admin reversed the approval of #{project.title}",
            [ removed(coins, gems), reason.presence ].compact.join(" "), routes.project_path(project))
+      if coins.positive?
+        loops_project(project, :coins_removed,
+                      reason: LoopsEvent.coins_removed_reason(project, note: reason, reversed: true))
+      end
       Notice.deliver(
         user: project.user, category: :verdict, template: :reverted, path: routes.project_path(project),
         project: project, reason: reason, coins: coins, gems: gems, extra: extra
@@ -114,9 +128,7 @@ module Notices
       category = to_reviewer ? :reviewer : :verdict
       path = to_reviewer ? routes.review_project_path(project) : routes.project_path(project)
 
-      unless to_reviewer
-        bell(user, :message, project, "A reviewer sent you a message about #{project.title}", text, path)
-      end
+      bell(user, :message, project, "A reviewer sent you a message about #{project.title}", text, path) unless to_reviewer
       Notice.deliver(user: user, category: category, template: :unified_message, path: path,
                      project: project, message: text, to_reviewer: to_reviewer)
     end
@@ -164,12 +176,14 @@ module Notices
     def order_placed(order)
       bell(order.user, :delivery, order, "Your #{order.item_name} order is in!", nil,
            routes.shop_order_path(order))
+      loops_order(order, :order_placed)
       Notice.deliver(user: order.user, category: :shop, template: :order_placed,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
 
     # The fulfiller's note is where tracking numbers and carrier details land, so it goes out in full.
     def order_fulfilled(order)
+      loops_order(order, :order_shipped)
       Notice.deliver(user: order.user, category: :shop, template: :order_fulfilled,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
@@ -193,6 +207,7 @@ module Notices
     def order_rejected(order)
       bell(order.user, :delivery, order, "#{order.item_name} was rejected", order.external_note,
            routes.shop_order_path(order))
+      loops_order(order, :order_problem)
       Notice.deliver(user: order.user, category: :shop, template: :order_rejected,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
@@ -228,10 +243,7 @@ module Notices
 
     def win_back(user, trigger)
       case trigger.key
-      when "hackatime_unlinked"
-        # HackatimeNudgeJob covers members who never connected.
-        return false unless user.hackatime_access_token.present? && user.hackatime_token_expired?
-
+      when "hackatime_expired"
         remind(user, :project, nil, "Your Hackatime connection expired", template: :hackatime_expired,
                path: routes.settings_path(tab: "profile"), link_label: "Open settings")
       when "lapsed_with_draft"
@@ -272,6 +284,8 @@ module Notices
     end
 
     def circuit_invited(invitation)
+      LoopsEvent.record!(invitation.invitee, :circuit_invited, id: invitation.circuit_id, name: invitation.circuit.name,
+                                                               detail: invitation.inviter.display_name)
       Notice.deliver(user: invitation.invitee, category: :circuit, template: :circuit_invited,
                      path: routes.circuit_path, invitation: invitation)
     end
@@ -295,6 +309,14 @@ module Notices
       true
     end
 
+    def loops_project(project, key, reason: nil)
+      LoopsEvent.record!(project.user, key, id: project.id, name: project.title, detail: reason)
+    end
+
+    def loops_order(order, key)
+      LoopsEvent.record!(order.user, key, id: order.id, name: order.item_name)
+    end
+
     # Slack DMs depend on the member's settings and Slack account; the bell row is what every member sees.
     def bell(user, kind, subject, title, body, path)
       Notification.record!(user: user, kind: kind, subject: subject, title: title,
@@ -303,6 +325,7 @@ module Notices
 
     def order_state(order, template, title)
       bell(order.user, :delivery, order, title, nil, routes.shop_order_path(order))
+      loops_order(order, :order_problem) if template == :order_held
       Notice.deliver(user: order.user, category: :shop, template: template,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end

@@ -23,7 +23,7 @@ class MapZoomTest < ApplicationSystemTestCase
     assert_no_selector ".map-panel", visible: :visible
     assert_equal "/home", URI(current_url).request_uri
     assert_equal WorldMap::VIEW_BOX, page.evaluate_script("document.querySelector('.overview__stage-svg').getAttribute('viewBox')")
-    assert_selector "image.map-art", count: WorldMap::STATES.size + 1, visible: :all
+    assert_selector "image.map-art", count: WorldMap::STATES.size, visible: :all
     screenshot "map-art"
 
     page.execute_script("document.querySelector('a.map-region:not(.map-region--locked)').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))")
@@ -34,6 +34,27 @@ class MapZoomTest < ApplicationSystemTestCase
     send_keys :escape
     assert_selector ".overview--explored"
     assert_selector ".emote-bar", visible: :visible
+  end
+
+  test "islands unlock in story order, and a newly opened island plays its unlock once" do
+    ferris = create_published_campaign(region_id: WorldMap.region_id("ferris-city"), title: "Lost-and-found")
+    pyrospokes = create_published_campaign(region_id: WorldMap.region_id("pyrospokes"), title: "Forged with friends")
+
+    visit "/home"
+    assert_selector "a.map-region--locked[href='/map/#{ferris.region_id}']"
+    visit "/map/#{ferris.region_id}"
+    assert_text "Finish Quicksand Island to unlock this island."
+    assert CampaignEnrollment.start!(user: @user, campaign: ferris).errors.any?
+
+    CampaignEnrollment.create!(user: @user, campaign: @campaign, started_at: 1.day.ago, status: :completed)
+    visit "/home"
+    assert_selector ".map-unlock.is-opening[data-region='#{ferris.region_id}']", visible: :all
+    screenshot "map-unlock"
+    assert_no_selector ".map-unlock[data-region='#{ferris.region_id}']", visible: :all, wait: 5
+    assert_selector "a.map-region--locked[href='/map/#{pyrospokes.region_id}']"
+
+    visit "/home"
+    assert_no_selector ".map-unlock.is-opening", visible: :all
   end
 
   test "a forked campaign's map trail splits into its paths and joins again" do
@@ -49,6 +70,7 @@ class MapZoomTest < ApplicationSystemTestCase
     campaign.steps.create!(position: 5, kind: :write_devlogs, descriptor: "Write it up")
     campaign.update!(reward_item: @campaign.reward_item)
     assert campaign.publish!
+    CampaignEnrollment.create!(user: @user, campaign: @campaign, started_at: 1.day.ago, status: :completed)
 
     page.driver.browser.manage.window.resize_to(1440, 1000)
     visit "/map/2"
@@ -130,6 +152,7 @@ class MapZoomTest < ApplicationSystemTestCase
     14.times { |i| campaign.steps.create!(position: i + 1, kind: :ship_project, descriptor: "Ship #{i + 1}") }
     campaign.update!(reward_item: @campaign.reward_item)
     assert campaign.publish!
+    CampaignEnrollment.create!(user: @user, campaign: @campaign, started_at: 1.day.ago, status: :completed)
 
     visit "/map/2"
     within(".map-panel[data-region='2']") do
