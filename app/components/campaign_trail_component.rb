@@ -10,6 +10,12 @@ class CampaignTrailComponent < Ui::BaseComponent
 
   CROWD_SHOWN = 3
 
+  # The overview's fragment cache digests only its own template, not the component's files.
+  SOURCE_DIGEST = ActiveSupport::Digest.hexdigest(
+    [ __FILE__, __FILE__.sub(/\.rb\z/, ".html.erb"), "app/components/concerns/campaign_step_states.rb",
+      "app/components/ui/icon_component.rb" ].map { |path| File.read(Rails.root.join(path)) }.join
+  )
+
   def initialize(campaign:, enrollment:, layout:, view_box:, here: nil, crowds: nil)
     @campaign = campaign
     @enrollment = enrollment
@@ -19,9 +25,30 @@ class CampaignTrailComponent < Ui::BaseComponent
     @crowds = crowds
   end
 
+  # Everything the rendered HTML reads, so a change to any of it renders a new fragment.
+  def cache_key
+    parts = [
+      SOURCE_DIGEST, campaign.id, campaign.updated_at,
+      steps.map { |step| [ step.id, step.updated_at ] }, campaign.paths.map { |path| [ path.id, path.updated_at ] },
+      @view_box, layout.points.to_a, layout.edges, here,
+      (fork_tags.map { |tag| [ tag[:path].id, tag[:rewards] ] } if fork_tags?),
+      (if enrollment
+         current = current_step
+         [ enrollment.id, enrollment.updated_at, enrollment.status, enrollment.campaign_path_id, done_ids.sort,
+           current&.id, (progress_on(current) if current && counted?(current)) ]
+       end),
+      [ *steps.map(&:id), :finish ].map { |key| crowd_digest(crowd_on(key)) }
+    ]
+    [ "campaign-trail", ActiveSupport::Digest.hexdigest(parts.inspect) ]
+  end
+
   private
 
   attr_reader :campaign, :enrollment, :layout, :here, :crowds
+
+  def crowd_digest(crowd)
+    [ crowd.count, crowd.users.select(&:profile_visible?).first(CROWD_SHOWN).map { |user| [ user.id, user.portrait_url ] } ]
+  end
 
   def progress_data
     return {} unless enrollment

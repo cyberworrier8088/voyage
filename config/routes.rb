@@ -275,5 +275,5 @@ Rails.application.routes.draw do
     post "/dev/reset", to: "dev/database#reset", as: :dev_reset
   end
 
-  get "up" => "rails/health#show", as: :rails_health_check
+  get "up" => "health#show", as: :rails_health_check
 end
