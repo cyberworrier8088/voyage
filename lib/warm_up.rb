@@ -19,7 +19,7 @@ module WarmUp
 
     def run(app)
       deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + TIMEOUT
-      targets = paths
+      targets = Rails.application.executor.wrap { paths }
       Rails.logger.silence do
         HITS.times do
           targets.each do |path|
