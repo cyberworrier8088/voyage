@@ -29,6 +29,13 @@ class WarmUpTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/warm-up-statuses.json"), JSON.pretty_generate(statuses))
   end
 
+  test "warm-up requests carry the app's Host header, which production's host authorization requires" do
+    hosts = []
+    WarmUp.start(->(env) { hosts << env["HTTP_HOST"]; [ 200, {}, [] ] }).join(5)
+
+    assert_equal [ URI.parse(ENV.fetch("APP_URL", "http://localhost")).authority ], hosts.uniq
+  end
+
   test "an error during warm-up still opens the health check" do
     WarmUp.start(->(_env) { raise "boom" }).join(5)
 

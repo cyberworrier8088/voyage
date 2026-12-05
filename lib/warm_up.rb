@@ -43,7 +43,10 @@ module WarmUp
     private
 
     def get(app, path)
-      env = Rack::MockRequest.env_for("#{base_url}#{path}", "HTTP_ACCEPT" => "text/html", "HTTP_USER_AGENT" => USER_AGENT)
+      url = "#{base_url}#{path}"
+      # MockRequest sets SERVER_NAME but no Host header, which production's host authorization rejects.
+      env = Rack::MockRequest.env_for(url, "HTTP_HOST" => URI.parse(url).authority, "HTTP_ACCEPT" => "text/html",
+                                           "HTTP_USER_AGENT" => USER_AGENT)
       _status, _headers, body = app.call(env)
       body.close if body.respond_to?(:close)
     end
