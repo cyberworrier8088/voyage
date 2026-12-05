@@ -64,7 +64,8 @@ class OnboardingAvatarTest < ApplicationSystemTestCase
   private
 
   def play_until_ask
-    assert_selector ".scene__lines", wait: 10
+    # A fade-in scene waits for its video and a fixed delay before showing the dialogue.
+    assert_selector ".scene--js:not(.scene--waiting) .scene__lines", wait: 15
     20.times do
       break if has_selector?(".scene__ask:not([hidden])", wait: 1)
 

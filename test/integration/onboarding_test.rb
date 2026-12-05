@@ -30,6 +30,15 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_redirected_to onboarding_path(step: "character")
   end
 
+  test "only the two figures on stage load up front; the rest of the tour figures are lazy" do
+    get onboarding_path(step: "character")
+
+    assert_select ".scene__figure:not([hidden])", count: 2
+    assert_select ".scene__figure:not([hidden])[loading]", count: 0
+    assert_select ".scene__figure[hidden]", minimum: 10
+    assert_select ".scene__figure[hidden]:not([loading=lazy])", count: 0
+  end
+
   test "the name is claimed partway through the first scene, and the experience question follows it" do
     get onboarding_path(step: "character")
     assert_select ".scene__ask input[name=?]", "user[username]"
