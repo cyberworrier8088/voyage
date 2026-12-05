@@ -9181,6 +9181,28 @@
     will-change: transform;
   }
 
+  /* explore_controller.js adds overview--art-ready once every map image has loaded. This animation ends
+     by itself, so the map still appears when the script or an image never arrives. */
+  .overview:not(.overview--art-ready) .map-stage__zoom {
+    animation: map-art-wait 3s linear;
+  }
+
+  .overview--art-ready:not(.overview--art-instant) .map-stage__zoom {
+    animation: map-art-in var(--dur-travel) var(--ease-key);
+  }
+
+  @keyframes map-art-wait {
+    from, 92% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes map-art-in {
+    from {
+      opacity: 0;
+    }
+  }
+
   .map-trail-frame {
     position: absolute;
     pointer-events: none;

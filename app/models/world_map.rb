@@ -54,6 +54,11 @@ module WorldMap
 
   def self.unlock_rank(region_id) = UNLOCK_ORDER.index(region_id) || UNLOCK_ORDER.size
 
+  def self.image_hrefs
+    %w[/map3/islets.svg /map3/tbh-islet.svg /map3/tbh.webp /map3/fishing-islet.svg /map3/shore.png]
+      .map { |path| versioned(path) } + layers.map { |art, _| art["href"] }
+  end
+
   # The art pieces overlap, so they are drawn back to front; a region later in the list also wins clicks on the overlap.
   def self.layers
     STATES.map { |state| [ state["art"].merge("href" => versioned(state["art"]["href"])), state ] }

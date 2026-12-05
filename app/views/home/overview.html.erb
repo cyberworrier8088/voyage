@@ -2,6 +2,19 @@
 <% weather = @weather %>
 <%# A cached preview would connect the live map once for the snapshot and again for the real page. %>
 <% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-preview") %>
+<%# Not preload_link_tag: it also adds every file to the Link response header. %>
+<% content_for :head do %>
+  <% WorldMap.image_hrefs.each do |href| %>
+    <%= tag.link rel: "preload", as: "image", href: href %>
+  <% end %>
+<% end %>
+<% content_for :module_preloads do %>
+  <% map_controllers = %w[explore map_zoom water weather] %>
+  <% map_controllers += %w[cursors fishing tbh region_unlock walk sky book] if signed_in? %>
+  <%# weather_controller.js imports cable, which imports actioncable. %>
+  <%= javascript_module_preload_tag(*map_controllers.map { |name| asset_path("controllers/#{name}_controller.js") },
+        asset_path("cable.js"), asset_path("actioncable.esm.js")) %>
+<% end %>
 <% content_for :menu_bar_status do %>
   <span class="chip chip--sky map-weather__chip" title="Weather on the map right now" data-weather-chip>
     <span class="map-weather__emoji" aria-hidden="true" data-weather-emoji><%= weather.emoji %></span><span class="map-weather__label" data-weather-label><%= weather.label %></span>
@@ -30,6 +43,7 @@
        data-water-shore-value="<%= WorldMap.versioned("/map3/shore.png") %>" data-water-width-value="<%= WorldMap::WIDTH %>"
        data-water-height-value="<%= WorldMap::HEIGHT %>" data-action="island-view:frame@window->water#island">
     <div class="map-grain" aria-hidden="true"></div>
+    <noscript><style>.overview .map-stage__zoom { animation: none; }</style></noscript>
     <div class="map-stage__zoom" data-controller="map-zoom">
       <svg class="overview__stage-svg" viewBox="<%= WorldMap::VIEW_BOX %>" role="group"
            preserveAspectRatio="xMidYMid meet" aria-label="World map" data-cursors-target="map" data-map-zoom-target="map" data-water-target="map">

@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { ambience, silence } from "sound"
+import { SETTINGS, enabled } from "settings"
 
 // The home page has two depths in one document: the map, and a region's panel over the zoomed
 // map. The address and the title follow the depth through Turbo's history, so reloads, bookmarks
@@ -10,9 +11,43 @@ export default class extends Controller {
   static values = { focus: String, homeTitle: String }
   static OPEN = "overview--explored"
   static REGION = "overview--region"
+  static ART_READY = "overview--art-ready"
+  static ART_INSTANT = "overview--art-instant"
+  static ART_CACHED_MS = 100
 
   connect() {
     this.depth = null
+    this.#revealArt()
+  }
+
+  // Loads through new Image(), not the <image> elements: an SVG <image> has no `complete`, so a
+  // load listener added here would miss one that had already finished.
+  #revealArt() {
+    const { ART_READY, ART_INSTANT } = this.constructor
+    if (this.element.classList.contains(ART_READY)) return
+
+    const started = performance.now()
+    const hrefs = new Set(Array.from(this.element.querySelectorAll(".map-stage__zoom image[href]"),
+                                     (image) => image.getAttribute("href")))
+    const loads = Array.from(hrefs, (href) => new Promise((resolve) => {
+      const image = new Image()
+      image.onload = image.onerror = resolve
+      image.src = href
+    }))
+    Promise.all(loads).then(() => {
+      const cached = performance.now() - started < this.constructor.ART_CACHED_MS
+      // Past the CSS time limit the stage is already visible, and a fade would hide it again first.
+      const stage = this.element.querySelector(".map-stage__zoom")
+      const shown = stage && getComputedStyle(stage).opacity !== "0"
+      this.element.classList.toggle(ART_INSTANT, cached || shown || !enabled(SETTINGS.transitions))
+      this.element.classList.add(ART_READY)
+    })
+    this.element.addEventListener("animationend", this.artShown)
+  }
+
+  // Without this the fade replays whenever the stage is inserted or displayed again, as on a Turbo cache restore.
+  artShown = (event) => {
+    if (event.animationName === "map-art-in") this.element.classList.add(this.constructor.ART_INSTANT)
   }
 
   // The zoom controller lives inside the stage and connects after this one; the opening depth
@@ -28,6 +63,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.element.removeEventListener("animationend", this.artShown)
     this.reset()
     silence({ fade: true })
   }

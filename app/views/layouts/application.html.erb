@@ -32,6 +32,10 @@
       <%= preload_link_tag font, as: :font, type: "font/woff2", crossorigin: "anonymous" %>
     <% end %>
     <%= javascript_importmap_tags %>
+    <%# application.js imports these on every page. A pin in config/importmap.rb cannot preload them: pin_all_from overrides it. %>
+    <%= javascript_module_preload_tag asset_path("controllers/index.js"), asset_path("controllers/application.js") %>
+    <%# After the import map: a module preload that starts before it makes the browser ignore the map. %>
+    <%= yield :module_preloads %>
   </head>
 
   <body class="antialiased" data-cursors>
