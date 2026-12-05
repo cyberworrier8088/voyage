@@ -21,13 +21,6 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-    # /up answers 503 until lib/warm_up.rb has rendered the public pages.
-    healthcheck:
-      test: [ "CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:80/up" ]
-      interval: 15s
-      timeout: 5s
-      retries: 3
-      start_period: 90s
     deploy:
       replicas: 2
       resources:

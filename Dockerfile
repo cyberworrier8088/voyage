@@ -43,4 +43,6 @@ USER 1000:1000
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
 EXPOSE 80
+# /up answers 503 until lib/warm_up.rb finishes. 8 retries cover boot plus warm-up when no start period is applied.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=90s --retries=8 CMD ["/rails/bin/healthcheck"]
 CMD ["./bin/thrust", "./bin/rails", "server"]

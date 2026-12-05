@@ -1,0 +1,4 @@
+#!/bin/bash
+# The jobs service runs this image without a web server, so only the web command is checked.
+grep -q thrust /proc/1/cmdline || exit 0
+exec curl -fsS -o /dev/null http://localhost:80/up
