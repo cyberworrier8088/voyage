@@ -16,7 +16,7 @@ class KeyboardAccessTest < ApplicationSystemTestCase
   JS
 
   test "the onboarding dialogue is played to its choices with Enter and Space alone" do
-    sign_in_as create_newcomer(name: "Quirrel")
+    sign_in_as create_newcomer(name: "Quirrel", username: "quirrel")
     visit onboarding_path("character")
     assert_selector ".scene__caret", visible: :visible, wait: 15
     assert_equal "BODY", evaluate_script("document.activeElement.tagName")
