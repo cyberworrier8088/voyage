@@ -12,8 +12,8 @@ Sentry.init do |config|
 
   config.traces_sampler = lambda do |context|
     path = context.dig(:env, "PATH_INFO").to_s
-    path.start_with?("/up", "/cable") ? 0.0 : 0.05
+    path.start_with?("/up", "/cable") ? 0.0 : (ENV["SENTRY_TRACES_SAMPLE_RATE"].presence || 0.05).to_f
   end
   # Relative to sampled traces.
-  config.profiles_sample_rate = 0.1
+  config.profiles_sample_rate = (ENV["SENTRY_PROFILES_SAMPLE_RATE"].presence || 0.1).to_f
 end
