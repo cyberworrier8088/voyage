@@ -42,19 +42,79 @@ class LoopsEventsTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/loops_events_airtable.json"), JSON.pretty_generate(row))
   end
 
-  test "a member who muted these DMs still gets the email, and on hold and rejected share one email" do
+  test "a member who muted these DMs still gets the email, and two events of one kind are sent one at a time" do
     muted = create_veteran(name: "Zote", muted_notices: %w[shop])
     held = place_order(muted)
     rejected = place_order(muted)
 
-    row = pushed_rows do
+    rows = pushed_rows do
       Notices.order_held(held)
-      travel 1.minute
       Notices.order_rejected(rejected)
-    end.last.fetch(muted.id.to_s)
+      travel LoopsEvent::GAP + 1.second
+      AirtableSyncJob.perform_now(user_ids: [ muted.id ])
+    end.map { |push| push.fetch(muted.id.to_s) }
 
-    assert_not_nil row[col("voyageOrderProblem")]
-    assert_equal rejected.id.to_s, row[col("voyageProblemOrderId")]
+    assert_equal [ held.id.to_s, rejected.id.to_s ], rows.map { |row| row[col("voyageProblemOrderId")] }
+    stamps = rows.map { |row| Time.iso8601(row[col("voyageOrderProblem")]) }
+    assert_operator stamps.first, :<, stamps.last, "Loops only starts the workflow again when the timestamp changes"
+
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/loops_events_one_at_a_time.json"), JSON.pretty_generate(rows))
+  end
+
+  test "a waiting event is scheduled for 10 minutes after the one before it was sent" do
+    member = create_veteran(name: "Cloth")
+    first = place_order(member)
+    second = place_order(member)
+    stub_airtable(airtable_records_url(Airtable::Schema.users_table), { records: [] })
+
+    freeze_time do
+      Notices.order_placed(first)
+      Notices.order_placed(second)
+
+      assert_enqueued_with(job: AirtableSyncJob, args: [ { user_ids: [ member.id ] } ], at: LoopsEvent::GAP.from_now) do
+        AirtableSyncJob.perform_now(user_ids: [ member.id ])
+      end
+    end
+  end
+
+  test "an event Airtable refused is sent before a later one of its kind" do
+    member = create_veteran(name: "Tiso")
+    first = place_order(member)
+    second = place_order(member)
+
+    stub_airtable(airtable_records_url(Airtable::Schema.users_table), { error: { type: "INVALID_REQUEST_UNKNOWN" } }, status: 422)
+    perform_enqueued_jobs(only: AirtableSyncJob) { Notices.order_placed(first) }
+    assert_nil LoopsEvent.sole.pushed_at
+
+    row = pushed_rows { Notices.order_placed(second) }.last.fetch(member.id.to_s)
+    assert_equal first.id.to_s, row[col("voyagePlacedOrderId")]
+  end
+
+  test "an event that waited longer than 6 hours is dropped, not emailed late" do
+    member = create_veteran(name: "Bretta")
+    stub_airtable(airtable_records_url(Airtable::Schema.users_table), { error: { type: "INVALID_REQUEST_UNKNOWN" } }, status: 422)
+    perform_enqueued_jobs(only: AirtableSyncJob) { Notices.order_placed(place_order(member)) }
+
+    travel LoopsEvent::MAX_AGE + 1.minute
+    row = pushed_rows { AirtableSyncJob.perform_now(user_ids: [ member.id ]) }.last.fetch(member.id.to_s)
+
+    assert_nil row[col("voyageOrderPlaced")]
+    assert_empty LoopsEvent.all
+  end
+
+  test "a suspended member's waiting event is not marked as sent" do
+    member = create_veteran(name: "Sly")
+    sent = place_order(member)
+    pushed_rows { Notices.order_placed(sent) }
+
+    member.update!(suspended_at: Time.current)
+    travel LoopsEvent::GAP + 1.second
+    row = pushed_rows { Notices.order_placed(place_order(member)) }.last.fetch(member.id.to_s)
+
+    assert_nil row[col("voyageOrderPlaced")]
+    assert_equal sent.id.to_s, row[col("voyagePlacedOrderId")]
+    assert_equal 1, LoopsEvent.waiting.count
   end
 
   test "coins removed says why, and sends nothing when no coins were removed" do
@@ -68,6 +128,7 @@ class LoopsEventsTest < ActionDispatch::IntegrationTest
     assert_equal "Weather Bot failed an integrity check and needs another review. " \
                  "Your open shop orders are on hold until then.", row[col("voyageCoinsRemovedReason")]
 
+    travel LoopsEvent::GAP + 1.second
     row = pushed_rows { Notices.reverted(project, reason: "Idle editor time.", coins: 120) }.last.fetch(member.id.to_s)
     assert_equal "Staff reversed the approval of Weather Bot: Idle editor time.", row[col("voyageCoinsRemovedReason")]
   end

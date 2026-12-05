@@ -130,6 +130,25 @@ class AirtableSyncJobTest < ActiveSupport::TestCase
     assert_requested stub, times: 2
   end
 
+  test "a row that changes during the sweep is pushed as it is when its batch is sent" do
+    users = Array.new(12) { create_user }
+    late = users.max_by(&:id)
+    requests = []
+    stub_request(:patch, users_url).to_return do |request|
+      LedgerEntry.grant!(user: late, kind: :devlogged) if requests.empty?
+      requests << JSON.parse(request.body)["records"].map { |record| record["fields"] }
+      { status: 200, body: { records: [] }.to_json, headers: { "Content-Type" => "application/json" } }
+    end
+
+    AirtableSyncJob.perform_now
+
+    row = requests.last.find { |fields| fields["User ID"] == late.id.to_s }
+    coins = late.reload.spendable_coins
+    assert_operator coins, :>, 0
+    assert_equal coins, row[Airtable::Schema.loops_column("voyageCoins")]
+    assert_equal 0, AirtableSyncJob.perform_now, "the stamped digest matches the row that was sent"
+  end
+
   test "a failed batch leaves its digests unstamped" do
     user = create_user
     stub_airtable(users_url, { error: { type: "INVALID_REQUEST_UNKNOWN" } }, status: 422)

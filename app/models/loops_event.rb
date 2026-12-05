@@ -1,9 +1,18 @@
 # frozen_string_literal: true
 
-# The latest event of each kind for a member, synced to Airtable so a Loops workflow can email about it.
-# Recorded whatever the member's Slack settings are, since the email doesn't depend on them.
+# A member's events, synced to Airtable so a Loops workflow can email about each. Airtable has one set of columns
+# per kind, so the events of a kind are shown one at a time. Recorded whatever the member's Slack settings are,
+# since the email doesn't depend on them.
 class LoopsEvent < ApplicationRecord
   belongs_to :user
+
+  # Email Tools can take 5 minutes to copy a row to Loops, so the next event of a kind waits this long.
+  GAP = 10.minutes
+  MAX_AGE = 6.hours
+  INSERT_ATTEMPTS = 60
+
+  scope :waiting, -> { where(pushed_at: nil) }
+  scope :expired, -> { waiting.where(occurred_at: ...MAX_AGE.ago) }
 
   # Loops property names for each email's ID, name and optional detail. Each email reads only its own
   # properties, so two different events in one sync can't mix their values.
@@ -39,29 +48,50 @@ class LoopsEvent < ApplicationRecord
 
     data = { id_field => id.to_s, name_field => name.to_s.truncate(MAX_VALUE) }
     data[detail_field] = detail.to_s.truncate(MAX_VALUE) if detail_field
-    save_latest(user, key, data)
+    insert_at_free_second(user, key, data)
+
+    recent = where(user_id: user.id, key: key, pushed_at: GAP.ago..).maximum(:pushed_at)
+    AirtableSyncJob.set(wait_until: recent + GAP).perform_later(user_ids: [ user.id ]) if recent
     AirtableSyncJob.perform_later(user_ids: [ user.id ])
   end
 
-  # Not upsert: that needs the unique index on user_id and key, and this code keeps running while a migration
-  # removes it. Only the id is read, because a prepared SELECT * fails once that migration adds a column.
-  def self.save_latest(user, key, data)
-    events = where(user_id: user.id, key: key)
-    now = Time.current
-    attributes = { data: data, occurred_at: now, updated_at: now }
-    return if update_latest(events, attributes)
+  # Picks, from one member's events, the event each kind's columns show. A waiting event replaces the last
+  # pushed one only after GAP, and never for a suspended member, whose timestamps are blank.
+  def self.shown(events, promote: true)
+    events.group_by(&:key).filter_map do |_key, of_kind|
+      pushed, waiting = of_kind.partition(&:pushed_at)
+      last = pushed.max_by(&:pushed_at)
+      next last unless promote && (last.nil? || last.pushed_at <= GAP.ago)
 
-    transaction(requires_new: true) { insert!({ user_id: user.id, key: key, **attributes }) }
-  rescue ActiveRecord::RecordNotUnique
-    update_latest(events, attributes)
+      waiting.select { |event| event.occurred_at >= MAX_AGE.ago }.min_by(&:occurred_at) || last
+    end
   end
-  private_class_method :save_latest
 
-  def self.update_latest(events, attributes)
-    id = events.order(occurred_at: :desc).pick(:id)
-    id.present? && where(id: id).update_all(attributes).positive?
+  # Takes the events one push showed, at most one per kind, and deletes the pushed event each one replaced.
+  def self.mark_pushed(events)
+    return if events.empty?
+
+    where(id: events.map(&:id)).update_all(pushed_at: Time.current)
+    events.each do |event|
+      where(user_id: event.user_id, key: event.key).where.not(pushed_at: nil).where.not(id: event.id).delete_all
+    end
   end
-  private_class_method :update_latest
+
+  # Loops starts a workflow when the timestamp changes, and the column holds whole seconds, so two events
+  # of a kind can't share a second. No lock: callers run this inside their own transactions.
+  def self.insert_at_free_second(user, key, data)
+    at = Time.current.change(usec: 0)
+
+    INSERT_ATTEMPTS.times do
+      row = { user_id: user.id, key: key, data: data, occurred_at: at }
+      return if insert(row, unique_by: %i[user_id key occurred_at]).length.positive?
+
+      at += 1.second
+    end
+
+    Sentry.capture_message("no free second for Loops event", extra: { user_id: user.id, key: key })
+  end
+  private_class_method :insert_at_free_second
 
   def self.coins_removed_reason(project, note: nil, orders_held: false, reversed: false)
     title = project.title

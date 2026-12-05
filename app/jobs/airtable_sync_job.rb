@@ -30,17 +30,18 @@ class AirtableSyncJob < ApplicationJob
 
     client = Airtable::Client.new
     sent = 0
+    drop_expired_events
 
     # Suspended users who were already sent stay in the sweep, so their row is cleared rather than left stale.
     current = User.where(onboarding_step: :done).or(User.where(created_at: Airtable::UserRow::LOOK_BACK.ago..))
     users = User.where(suspended_at: nil).merge(current).or(User.where.not(airtable_digest: nil))
     users = users.where(id: user_ids) if user_ids
-    batches = users.find_in_batches.flat_map { |batch| pending_in(batch) }
+    slices = users.find_in_batches.flat_map { |batch| pending_in(batch).last.map { |user, *| user.id } }
                   .each_slice(Airtable::Client::BATCH_SIZE).to_a
 
-    batches.each_with_index do |batch, index|
-      sent += push(client, batch)
-      sleep PAUSE_BETWEEN_BATCHES unless index == batches.length - 1
+    slices.each_with_index do |ids, index|
+      sent += push(client, ids)
+      sleep PAUSE_BETWEEN_BATCHES unless index == slices.length - 1
     end
 
     Rails.logger.info("[airtable] synced #{sent} #{'user'.pluralize(sent)}")
@@ -49,9 +50,14 @@ class AirtableSyncJob < ApplicationJob
 
   private
 
+  def drop_expired_events
+    dropped = LoopsEvent.expired.delete_all
+    Rails.logger.warn("[loops] dropped #{dropped} #{'event'.pluralize(dropped)} that waited too long") if dropped.positive?
+  end
+
   def pending_in(users)
     lookup = Airtable::UserRow::Lookup.new(users)
-    users.filter_map { |user| pending(user, lookup) }
+    [ lookup, users.filter_map { |user| pending(user, lookup) } ]
   end
 
   def pending(user, lookup)
@@ -65,21 +71,34 @@ class AirtableSyncJob < ApplicationJob
     nil
   end
 
-  # Digest stamped only after the write succeeds, so a failed batch retries next run.
-  def push(client, batch)
+  # The rows are built again here, so a sweep that outlasts the concurrency limit can't push a row read before
+  # a newer push. Digest stamped only after the write succeeds, so a failed batch retries next run.
+  def push(client, ids)
+    lookup, batch = pending_in(User.where(id: ids).order(:id).to_a)
+    return 0 if batch.empty?
+
     client.upsert(table: Airtable::Schema.users_table,
                   records: batch.map(&:last),
                   merge_on: Airtable::Schema::USER_KEY)
 
-    batch.each do |user, digest, _fields|
-      user.update_columns(airtable_digest: digest, airtable_synced_at: Time.current)
-    end
-
+    batch.each { |user, digest, _fields| stamp(user, digest, lookup) }
     batch.length
   rescue Airtable::Client::RateLimited
     raise
   rescue Airtable::Client::Error => e
-    Rails.logger.warn("[airtable] batch of #{batch.length} failed: #{e.message}")
+    Rails.logger.warn("[airtable] batch of #{ids.length} failed: #{e.message}")
     0
+  end
+
+  def stamp(user, digest, lookup)
+    sent = lookup.events(user).reject(&:pushed_at)
+
+    User.transaction do
+      user.update_columns(airtable_digest: digest, airtable_synced_at: Time.current)
+      LoopsEvent.mark_pushed(sent)
+    end
+
+    behind = sent.any? && LoopsEvent.waiting.exists?(user_id: user.id, key: sent.map(&:key))
+    self.class.set(wait: LoopsEvent::GAP).perform_later(user_ids: [ user.id ]) if behind
   end
 end

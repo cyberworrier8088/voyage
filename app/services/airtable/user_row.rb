@@ -38,10 +38,14 @@ module Airtable
                          .order(updated_at: :desc).group_by(&:user_id).transform_values(&:first)
         @marks = WinBackMark.where(user_id: ids).pluck(:user_id, :key, :marked_at)
                             .group_by(&:first).transform_values { |rows| rows.to_h { |_, key, at| [ key, at ] } }
-        @events = LoopsEvent.where(user_id: ids).order(occurred_at: :desc).group_by(&:user_id)
+        @events = LoopsEvent.where(user_id: ids).group_by(&:user_id)
+        @shown = {}
       end
 
-      def events(user) = @events.fetch(user.id, [])
+      # Memoized because the choice depends on the clock, and the job stamps the events this row was built from.
+      def events(user)
+        @shown[user.id] ||= LoopsEvent.shown(@events.fetch(user.id, []), promote: !user.suspended?)
+      end
 
       def audience_at(name, user) = @audiences.fetch(name)[user.id]
 
