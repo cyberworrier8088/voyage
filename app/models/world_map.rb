@@ -23,10 +23,18 @@ module WorldMap
   PAD = 240
 
   # Files in public/ keep their URL when replaced; the digest param makes browsers refetch.
+  # Digests are recomputed while code reloading is on, so art replaced in development shows up without a restart.
   def self.versioned(path)
+    return digest_url(path) if Rails.application.config.enable_reloading
+
     @versioned ||= {}
-    @versioned[path] ||= "#{path}?v=#{Digest::MD5.file(Rails.public_path.join(path.delete_prefix("/"))).hexdigest[0, 8]}"
+    @versioned[path] ||= digest_url(path)
   end
+
+  def self.digest_url(path)
+    "#{path}?v=#{Digest::MD5.file(Rails.public_path.join(path.delete_prefix("/"))).hexdigest[0, 8]}"
+  end
+  private_class_method :digest_url
 
   HOME_ART = { "href" => "/map3/home.webp", "x" => 583.73, "y" => 326.13,
                "width" => 320.27, "height" => 294.67, "layer" => 3 }.freeze
@@ -45,7 +53,9 @@ module WorldMap
 
   # The art pieces overlap, so they are drawn back to front; a region later in the list also wins clicks on the overlap.
   def self.layers
-    (STATES.map { |state| [ state["art"], state ] } + [ [ HOME_ART, nil ] ]).sort_by { |art, _| art["layer"] }
+    (STATES.map { |state| [ state["art"], state ] } + [ [ HOME_ART, nil ] ])
+      .map { |art, state| [ art.merge("href" => versioned(art["href"])), state ] }
+      .sort_by { |art, _| art["layer"] }
   end
 
   def self.center(region)
