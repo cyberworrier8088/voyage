@@ -39,9 +39,29 @@ class LoopsEvent < ApplicationRecord
 
     data = { id_field => id.to_s, name_field => name.to_s.truncate(MAX_VALUE) }
     data[detail_field] = detail.to_s.truncate(MAX_VALUE) if detail_field
-    upsert({ user_id: user.id, key: key, data: data, occurred_at: Time.current }, unique_by: %i[user_id key])
+    save_latest(user, key, data)
     AirtableSyncJob.perform_later(user_ids: [ user.id ])
   end
+
+  # Not upsert: that needs the unique index on user_id and key, and this code keeps running while a migration
+  # removes it. Only the id is read, because a prepared SELECT * fails once that migration adds a column.
+  def self.save_latest(user, key, data)
+    events = where(user_id: user.id, key: key)
+    now = Time.current
+    attributes = { data: data, occurred_at: now, updated_at: now }
+    return if update_latest(events, attributes)
+
+    transaction(requires_new: true) { insert!({ user_id: user.id, key: key, **attributes }) }
+  rescue ActiveRecord::RecordNotUnique
+    update_latest(events, attributes)
+  end
+  private_class_method :save_latest
+
+  def self.update_latest(events, attributes)
+    id = events.order(occurred_at: :desc).pick(:id)
+    id.present? && where(id: id).update_all(attributes).positive?
+  end
+  private_class_method :update_latest
 
   def self.coins_removed_reason(project, note: nil, orders_held: false, reversed: false)
     title = project.title
