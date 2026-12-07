@@ -37,13 +37,19 @@ class MapZoomTest < ApplicationSystemTestCase
   end
 
   test "islands unlock in story order, and a newly opened island plays its unlock once" do
-    ferris = create_published_campaign(region_id: WorldMap.region_id("ferris-city"), title: "Lost-and-found")
+    ferris = create_published_campaign(region_id: WorldMap.region_id("ferris-city"), title: "Lost-and-found",
+                                       lore: "Someone left a ticket stub under the wheel.")
     pyrospokes = create_published_campaign(region_id: WorldMap.region_id("pyrospokes"), title: "Forged with friends")
 
     visit "/home"
     assert_selector "a.map-region--locked[href='/map/#{ferris.region_id}']"
     visit "/map/#{ferris.region_id}"
     assert_text "Finish Quicksand Island to unlock this island."
+    assert_text "Someone left a ticket stub under the wheel."
+    assert_text "Road patch"
+    screenshot "map-locked-panel"
+    visit "/map/#{WorldMap.region_id("lighthouse")}"
+    assert_text "Secret prize"
     assert CampaignEnrollment.start!(user: @user, campaign: ferris).errors.any?
 
     CampaignEnrollment.create!(user: @user, campaign: @campaign, started_at: 1.day.ago, status: :completed)

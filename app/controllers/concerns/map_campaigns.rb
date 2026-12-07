@@ -3,7 +3,8 @@
 module MapCampaigns
   extend ActiveSupport::Concern
 
-  Panel = Data.define(:region, :campaign, :enrollment, :crowds, :layout, :blocker, :frame, :narrow, :side, :bounds, :sprite)
+  Panel = Data.define(:region, :campaign, :locked_campaign, :enrollment, :crowds, :layout, :blocker, :frame, :narrow,
+                      :side, :bounds, :sprite)
 
   private
 
@@ -23,7 +24,7 @@ module MapCampaigns
     @progress_unlocked_region_ids = signed_in? ? unlocked.drop(1).map(&:region_id) : []
     completed_ids = signed_in? ? current_user.campaign_enrollments.completed.pluck(:campaign_id) : []
     blocker = unlocked.find { |campaign| completed_ids.exclude?(campaign.id) }
-    locked_ids = (published - unlocked).map(&:region_id).to_set
+    locked = (published - unlocked).index_by(&:region_id)
     crowds = CampaignCrowds.for(campaigns.values.map(&:id), except: current_user&.id)
     enrollments = {}
     if signed_in?
@@ -35,8 +36,9 @@ module MapCampaigns
       enrollment = campaign && enrollments[campaign.id]
       layout = campaign && WorldMap.trail_layout(region, campaign)
       side, frame = zoom_frame(region)
-      Panel.new(region: region, campaign: campaign, enrollment: enrollment, crowds: crowds, layout: layout,
-                blocker: (blocker if locked_ids.include?(region["id"])),
+      locked_campaign = locked[region["id"]]
+      Panel.new(region: region, campaign: campaign, locked_campaign: locked_campaign, enrollment: enrollment,
+                crowds: crowds, layout: layout, blocker: (blocker if locked_campaign),
                 frame: frame, narrow: narrow_frame(region), side: side,
                 bounds: region_bounds(region).values_at(0, 2, 1, 3).join(" "),
                 sprite: sprite_start(region, campaign, enrollment, layout))
