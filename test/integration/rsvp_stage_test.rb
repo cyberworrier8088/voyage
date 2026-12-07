@@ -36,6 +36,21 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     assert_equal 1, Rsvp.count
   end
 
+  test "an admin sees how many people have RSVPed" do
+    Setting.current.update!(launch_stage: "live")
+    sign_in_as(create_user(role: :super_admin))
+    Setting.current.update!(launch_stage: "rsvp")
+    Rsvp.record!("orpheus@example.com", {})
+    travel_to(2.days.ago) { Rsvp.record!("heidi@example.com", {}) }
+
+    get admin_root_path
+    assert_response :success
+    File.write(Rails.root.join("tmp/screenshots/admin_rsvp_count.html"), response.body)
+    assert_select "dt", text: "RSVPs"
+    assert_select "dt + dd", text: "2"
+    assert_select "dd", text: "1 today"
+  end
+
   test "a signed-in member is sent back to the RSVP page from every other page" do
     Setting.current.update!(launch_stage: "live")
     sign_in_as(create_user)

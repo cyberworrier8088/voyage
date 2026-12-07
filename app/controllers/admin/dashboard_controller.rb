@@ -10,6 +10,8 @@ module Admin
 
       @user_count = User.count
       @admin_count = User.admins.count
+      @rsvp_count = Rsvp.count
+      @rsvp_today_count = Rsvp.where(created_at: Time.current.all_day).count
       @project_count = Project.count
       @connected_count = User.where.not(hackatime_access_token: nil).count
       @recent_projects = Project.newest_first.limit(6).includes(:user, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
